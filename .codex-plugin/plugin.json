@@ -1,0 +1,17 @@
+{
+  "name": "inner-lens",
+  "version": "0.1.0",
+  "description": "Reflective self-discovery tools grounded in Bazi and Ziwei chart data.",
+  "repository": "https://github.com/tuongbeo/inner-lens",
+  "keywords": ["self-discovery", "reflection", "bazi", "ziwei"],
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Inner Lens",
+    "shortDescription": "Reflect on life patterns through Bazi and Ziwei.",
+    "longDescription": "A stateless MCP server that provides structured Bazi and Ziwei context for thoughtful self-discovery conversations. It does not make predictions or guarantees.",
+    "developerName": "Inner Lens",
+    "category": "Lifestyle",
+    "capabilities": ["Read"]
+  }
+}
+

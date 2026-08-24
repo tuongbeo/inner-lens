@@ -1,0 +1,31 @@
+{
+  "name": "inner-lens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Stateless MCP server for Inner Lens self-discovery insights.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "tsc -p tsconfig.json",
+    "deploy": "wrangler deploy",
+    "preview": "wrangler versions upload",
+    "test": "vitest run",
+    "check": "npm run build && npm run test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "iztro": "^2.5.8",
+    "lunar-typescript": "^1.8.6",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260820.1",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0",
+    "wrangler": "^4.93.0"
+  }
+}
