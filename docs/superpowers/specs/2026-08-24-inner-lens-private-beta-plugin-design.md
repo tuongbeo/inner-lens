@@ -39,10 +39,10 @@ The private beta is stateless. It has no account database, does not persist birt
 
 ## 3. Product and architecture decision
 
-The Plugin uses the **interactive-decoupled** archetype:
+The Plugin uses the **react-widget** archetype with decoupled calculation and rendering boundaries:
 
 1. MCP tools calculate and return authoritative structured data.
-2. An MCP Apps UI resource renders that data in a sandboxed React widget.
+2. The calculating profile/Liuyao tool attaches one MCP Apps UI resource that renders the exact returned data in a sandboxed React widget; there is no separate model-mediated render round trip.
 3. The model interprets the structured result and uses reflective, non-deterministic language only for narrative guidance.
 
 ```mermaid
