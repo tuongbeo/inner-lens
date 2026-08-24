@@ -1,7 +1,7 @@
 # Inner Lens Private Beta ChatGPT Plugin Design
 
 **Date:** 2026-08-24  
-**Status:** Proposed for implementation  
+**Status:** Approved for implementation  
 **Target:** Private beta on `https://inner.lens.io.vn/mcp`
 
 ## 1. Summary
@@ -132,7 +132,7 @@ The old handler's uniform selection from `[6, 7, 8, 9]` is removed because it gi
 
 ### Shared calendar context
 
-Liuyao reuses only a new shared `ChineseCalendarContextService` backed by `lunar-typescript`. It derives the local casting date, day Ganzhi, month branch, solar-term context, and void branches from the cast instant and IANA timezone.
+Liuyao reuses only a new shared `ChineseCalendarContextService` backed by `lunar-typescript`. It derives the local casting date, day Ganzhi, month branch, solar-term context, and void branches from the cast instant and IANA timezone. Because the pinned library expresses JieQi instants in Beijing time, the service compares month boundaries in `Asia/Shanghai` and converts the same astronomical instant back to the casting-location timezone; it does not reinterpret a local wall clock as Beijing time.
 
 It does not call `BaziCalculator`, does not apply birth-time true-solar correction, and does not reuse Ziwei's `iztro` chart calculation. Bazi, Ziwei, and Liuyao share contracts, calendar primitives where semantically valid, UI shell, and export infrastructure—not domain formulas.
 
@@ -140,11 +140,11 @@ It does not call `BaziCalculator`, does not apply birth-time true-solar correcti
 
 One UI resource receives a versioned discriminated result and selects a renderer:
 
-- `BaziChart`: profile summary plus four pillars, element balance, useful structured context, and timing sections
+- `BaziChart`: profile summary plus four pillars, an explicitly unweighted visible-element distribution, useful structured context, and timing sections. It does not present that count as elemental strength or a favorable-element judgment.
 - `ZiweiChart`: profile summary plus the deterministic 12-palace layout and star data
 - `LiuyaoChart`: question and cast time, original/changed hexagrams, six aligned lines, moving indicators, and calculated annotations
 
-The widget is read-only for the private beta. It does not cast coins. The chart contains an `Export PNG` action that serializes the deterministic SVG chart, draws it to a correctly scaled canvas, and emits a PNG. The exporter uses embedded styles and a bundled, license-compatible CJK font subset with system fonts only as a display fallback; it makes no external asset request. The bundled font is used for export so the same structured input and pinned renderer produce stable geometry and pixels.
+The widget is read-only for the private beta. It does not cast coins. The chart contains an `Export PNG` action that serializes the deterministic SVG chart, draws it to a correctly scaled canvas, and emits a PNG. The exporter uses embedded styles, pinned Noto Sans SC regional files, and a generated GNU Unifont fallback subset covering all calculator/UI/library Han glyphs; it makes no external asset request. System fonts remain only a last display fallback for arbitrary user text outside the supported glyph set. The bundled fonts are used for export so supported structured input and the pinned renderer produce stable geometry and pixels.
 
 If `window.openai.uploadFile(..., { library: true })` is available, an explicit user action may save the PNG to ChatGPT File Library. Otherwise, the widget provides a local download. The export path is feature-detected so chart rendering still works in generic MCP Apps hosts.
 
@@ -232,7 +232,8 @@ Public Plugin submission, public metadata, a privacy-policy page, domain verific
 | Accidental Liuyao recast on retry | Mark tool non-idempotent, call once in skill, preserve result/audit in host state, retry rendering only |
 | Calendar boundary disagreement | Pin dependency/convention versions and test timezone, JieQi, DST, midnight, and year boundaries |
 | Ported formula or data defect | Selective port, independent fixtures, 64/4096 exhaustive tests, dual palace-algorithm cross-check |
-| CJK text differs in PNG | Use pinned renderer styles, system fallbacks, explicit dimensions, and visual/golden export checks |
+| CJK text differs in PNG | Embed the pinned Noto/Unifont subset inside the exported SVG, use explicit dimensions, and run visual/golden export checks |
+| Bundled widget exceeds Worker limits | Generate a source-derived rare-glyph subset, inline only required regional fonts, and gate the after-gzip Worker dry-run below 3 MB |
 | UI failure hides data | Keep complete authoritative result in `structuredContent`; UI is a deterministic view only |
 | Sensitive beta input in observability | Disable body/result logging and verify deployed logs before release |
 | Reflective copy becomes predictive | Central wording policy, skill instructions, output review cases, and visible scope disclaimer |
