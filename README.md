@@ -26,6 +26,7 @@ Run verification with `npm run check`.
 ## Documents
 
 - [Architecture](docs/architecture.md)
+- [Private beta implementation status](docs/private-beta-implementation-status.md)
 - [Migration analysis](docs/migration/mcp-tianji-analysis.md)
 - [Connect to ChatGPT](docs/connect-chatgpt.md)
 - [Deploy with Cloudflare](docs/deploy-cloudflare.md)
