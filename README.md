@@ -7,12 +7,16 @@ Inner Lens is a stateless MCP server for self-discovery conversations. It helps 
 - Streamable HTTP MCP endpoint: `POST /mcp`
 - Health endpoint: `GET /health`
 - Bazi and Ziwei calculations migrated from deterministic Tianji cores
+- Interpretation-free Liuyao line conversion with primary and changed hexagrams
+- Portable, script-free SVG chart widget export
 - Bazi life-cycle and compatibility context tools for reflective conversations
 - Plugin manifest and local MCP configuration for ChatGPT/Codex development
 - No database, accounts, history, analytics, admin console, or OpenAI API dependency
 - Calculator migration seam ready for deterministic code from `mcp-tianji`
 
 The Bazi engine is active. To apply true-solar-time correction, provide both `longitude` and `standardLongitude`; Inner Lens will never geocode a birthplace or retain the supplied details.
+
+For a new Liuyao cast, call `cast_liuyao` with a reflection question. It uses Web Crypto to toss three unbiased virtual coins for each of six lines. To calculate a chart from an existing cast instead, call `calculate_liuyao_chart` with exactly six values in bottom-to-top order. Values follow the three-coin convention (`6` old yin, `7` young yang, `8` young yin, `9` old yang). Both tools return chart structure only and do not claim certainty. Any structured chart returned by the service can be passed to `export_chart_widget` for a self-contained SVG.
 
 ## Local development
 
@@ -22,6 +26,10 @@ npm run dev
 ```
 
 Run verification with `npm run check`.
+
+## Private-beta package
+
+The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to the local `.mcp.json` development connection and `.app.json` private-beta app mapping. Replace the beta app ID with the environment-generated ID when promoting the package. Before release, set the production MCP URL in the consuming environment, run `npm ci && npm run check`, deploy the Worker, and smoke-test `/health` and every advertised tool. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
 
 ## Documents
 
