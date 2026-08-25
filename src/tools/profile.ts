@@ -1,10 +1,10 @@
 import { z } from "zod";
 
-import { insightSystems, type InsightSystem } from "../core/contracts.js";
+import type { InsightSystem } from "../core/contracts.js";
 import type { InsightService } from "../core/insight-service.js";
 
 export const profileInputSchema = {
-  system: z.enum(insightSystems).describe("Traditional system to calculate: bazi or ziwei."),
+  system: z.enum(["bazi", "ziwei"]).describe("Traditional system to calculate: bazi or ziwei."),
   birthDate: z.string().date().describe("Birth date in ISO-8601 format: YYYY-MM-DD."),
   birthTime: z.string().time().optional().describe("Local birth time in 24-hour HH:MM format, if known."),
   timezone: z.string().optional().describe("IANA timezone, for example Asia/Ho_Chi_Minh. Required when birthTime is supplied."),
@@ -17,7 +17,7 @@ export const profileInputSchema = {
 };
 
 export type ProfileInput = {
-  system: InsightSystem;
+  system: Exclude<InsightSystem, "liuyao">;
   birthDate: string;
   birthTime?: string;
   timezone?: string;
