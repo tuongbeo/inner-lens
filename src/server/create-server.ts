@@ -25,14 +25,14 @@ export function createServer() {
 
   server.tool(
     "cast_liuyao",
-    "Use this when the user wants a new Liuyao cast. First clarify one concrete question, its subject, situation, and relevant time horizon; confirm the casting time and casting location; do not cast while any of those are ambiguous. Uses three unbiased virtual coins per line. After success, automatically interpret the primary hexagram, changing lines, and changed hexagram using only this conversation and this result, unless raw data only was requested.",
+    "Use this when the user wants a new Liuyao cast. First clarify one concrete question, its subject, situation, and relevant time horizon; confirm the casting time and casting location, including its IANA timezone. For apparent solar time, also confirm the casting longitude; do not cast while any required detail is ambiguous, and call only with confirmedCastingDetails=true. Uses three unbiased virtual coins per line. The returned casting-time audit does not calculate Na Jia, Six Relations, Six Spirits, month/day strength, or void branches. After success, automatically interpret the primary hexagram, changing lines, and changed hexagram using only this conversation and this result, unless raw data only was requested.",
     castLiuyaoInputSchema,
     castLiuyao,
   );
 
   server.tool(
     "calculate_liuyao_chart",
-    "Use this when the user supplies an existing six-line Liuyao cast. Preserve exactly six values in bottom-to-top order and clarify one concrete question before calling. After success, automatically provide a conditional basic interpretation grounded only in this conversation and this result; never invent missing Na Jia, six-relations, or six-spirit data.",
+    "Use this when the user supplies an existing six-line Liuyao cast. Preserve exactly six values in bottom-to-top order and clarify one concrete question before calling. Historical casts may remain structural-only when no casting time is available; a supplied casting-time audit does not add calendrical Liuyao features. After success, automatically provide a conditional basic interpretation grounded only in this conversation and this result; never invent missing Na Jia, six-relations, or six-spirit data.",
     liuyaoInputSchema,
     calculateLiuyao,
   );
@@ -46,7 +46,7 @@ export function createServer() {
 
   server.tool(
     "generate_personal_profile",
-    "Use this when the user asks to calculate a Bazi or Ziwei profile. Before the first call for a subject, disambiguate numeric dates, collect the complete local birth date/time, calendar, gender, timezone and available birthplace, summarize them with the subject name, and obtain explicit confirmation; only then set confirmedBirthDetails=true. After success, automatically provide a basic multi-aspect interpretation grounded only in the current conversation and tool result, clearly separating chart facts from traditional interpretation.",
+    "Use this when the user asks to calculate a Bazi or Ziwei profile. Before the first call for a subject, disambiguate numeric dates, collect the complete local birth date/time, calendar, gender, IANA timezone and available birthplace, summarize them with the subject name, and obtain explicit confirmation; only then set confirmedBirthDetails=true. Confirm the selected time basis and day-boundary convention when solar correction, 23:00-23:59, or a possible date/two-hour-branch change is relevant; apparent solar time also requires confirmed longitude. If boundarySensitivity.materialChange is true, explain its changed fields and convention before interpretation. After success, automatically provide a basic multi-aspect interpretation grounded only in the current conversation and tool result, clearly separating chart facts from traditional interpretation.",
     profileInputSchema,
     async (input) => generateProfile(insightService, input),
   );
@@ -80,6 +80,12 @@ export function createServer() {
             persistence: "none",
             interpretationContext: "current-conversation-only",
             externalMemoryUse: "forbidden-by-server-policy",
+            timeNormalization: {
+              supportedBases: ["civil", "local-mean-solar", "apparent-solar"],
+              dayBoundaryConventions: ["civil-midnight", "zi-hour-start"],
+              algorithm: "noaa-gmd-fractional-year-v1",
+            },
+            liuyaoCalendricalFeatures: "not-yet-calculated",
           }),
         },
       ],

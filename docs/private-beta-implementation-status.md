@@ -1,7 +1,7 @@
 # Private beta implementation status
 
-Last reviewed: 2026-08-25  
-Reviewed revision: `8ac04ad` (`feat: add stateless Inner Lens MCP worker`)
+Last reviewed: 2026-08-29
+Reviewed revision: `575a90c` (`feat: record liuyao casting time audit`)
 
 This document records the repository evidence for the [private beta plugin design](https://github.com/tuongbeo/inner-lens/blob/codex/inner-lens-private-beta-spec/docs/superpowers/specs/2026-08-24-inner-lens-private-beta-plugin-design.md). It separates code-complete work from operational steps that cannot be proven by repository contents alone.
 
@@ -13,11 +13,11 @@ The implementation baseline is **code complete for a stateless MCP private-beta 
 | --- | --- | --- | --- |
 | Stateless MCP transport | Complete in code | `POST /mcp` uses a new server and sessionless transport per request; `GET /health` reports no persistence. | Exercise both endpoints against a deployed Worker. |
 | Personal profile tool | Complete in code | `generate_personal_profile` validates explicit birth input and dispatches through `InsightService`. | Add transport-level success and invalid-input tests. |
-| Bazi calculator | Complete in code | Deterministic calculator, true-solar-time inputs, and an upstream regression fixture are present. | Expand golden coverage for timezone, solar-term, lunar-calendar, and leap-month boundaries. |
-| Ziwei calculator | Complete in code | Deterministic default-school calculator and an upstream regression fixture are present. | Expand golden coverage for lunar/leap-month and hour boundaries. |
+| Bazi calculator and time normalization | Complete in code after Tasks 1-6 | Tasks 1-6 add civil, local-mean-solar, and apparent-solar normalization, IANA/DST validation, explicit day-boundary conventions, and Bazi integration with an audit record. | Run the recorded test/build gates and then validate a deployed Worker and selected-app, new-chat invocation. |
+| Ziwei calculator and time normalization | Complete in code after Tasks 1-6 | Tasks 1-6 add request-local corrected time, late-Zi handling, and synchronous restoration of iztro day-boundary configuration. | Run the recorded test/build gates and then validate a deployed Worker and selected-app, new-chat invocation. |
 | Reflection tools | Complete in code | Life-cycle and compatibility-context tools are registered; compatibility output intentionally has no score. | Add MCP-level schema/output tests. |
 | Safety and privacy boundary | Complete in code | Server instructions reject certainty framing; no database, accounts, geocoder, session, or LLM dependency is configured. | Perform a dependency/data-flow review before launch. |
-| Liuyao calculation | Complete in code | `cast_liuyao` performs a three-coin Web Crypto cast; the deterministic core returns King Wen numbers, trigrams, changing lines, and the changed hexagram without interpretation. `calculate_liuyao_chart` accepts an existing cast. | Validate additional published reference casts before wider release. |
+| Liuyao calculation | Casting-time audit only | `cast_liuyao` performs a three-coin Web Crypto cast and records a normalized casting-time audit; `calculate_liuyao_chart` accepts an existing structural-only cast. Neither path calculates Na Jia, Six Relations, Six Spirits, month/day strength, or void branches. | Validate additional published reference casts before wider release; implement calendrical Liuyao features only with separate fixtures and scope approval. |
 | Chart export | Complete in code | `export_chart_widget` produces a portable, escaped, script-free SVG without retaining input. | Validate rendering in supported clients. |
 | Plugin package | Complete in code | `.codex-plugin/plugin.json`, `.mcp.json`, and a private-beta `.app.json` mapping exist. | Replace the beta app ID with the environment-generated ID and validate installation in ChatGPT Developer mode. |
 | Cloudflare delivery | Configured, unverified | Worker and build/deploy instructions are committed. | Connect the repository, deploy, verify `/health` and `/mcp`, and attach the production custom domain. |
@@ -29,7 +29,7 @@ The implementation baseline is **code complete for a stateless MCP private-beta 
 - A Cloudflare Worker exposes a Streamable HTTP MCP endpoint and a health endpoint.
 - The MCP server registers callable Liuyao casting and manual-chart tools, personal-profile, SVG chart export, Bazi life-cycle, Bazi compatibility, and capability-discovery tools.
 - Calculator code is isolated behind `CalculatorPort`; transport, tool, core, and deterministic calculation concerns remain separate.
-- Bazi and Ziwei calculation provenance and deliberate exclusions are documented.
+- Bazi and Ziwei use the completed Tasks 1-6 time-normalization implementation; Liuyao remains a casting-time audit only.
 - The current repository has no persistence binding or credential requirement.
 - Local connection and Cloudflare deployment runbooks are present.
 

@@ -31,6 +31,9 @@ describe("HTTP worker", () => {
     expect(body).toContain(`"version":"${SERVICE_VERSION}"`);
     expect(body).toContain("SUBJECT AND CONTEXT ISOLATION");
     expect(body).toContain("Never use saved memory, prior chats, project history");
+    expect(body).toContain("apparent solar time");
+    expect(body).toContain("23:00-23:59");
+    expect(body).toContain("do not silently choose a Zi-hour convention");
   });
 
   it("calls the Liuyao tool through the MCP transport", async () => {
@@ -43,6 +46,23 @@ describe("HTTP worker", () => {
     const body = await response.text();
     expect(body).toContain('\"kingWenNumber\":1');
     expect(body).toContain('\"name\":\"The Creative\"');
+  });
+
+  it("reports supported time normalization and Liuyao calendrical boundaries", async () => {
+    const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "get_service_capabilities", arguments: {} } }),
+    }));
+    const body = await response.text();
+    const rpcResponse = JSON.parse(body.replace("event: message\ndata: ", ""));
+    const capabilities = JSON.parse(rpcResponse.result.content[0].text);
+    expect(capabilities.timeNormalization).toEqual({
+      supportedBases: ["civil", "local-mean-solar", "apparent-solar"],
+      dayBoundaryConventions: ["civil-midnight", "zi-hour-start"],
+      algorithm: "noaa-gmd-fractional-year-v1",
+    });
+    expect(capabilities.liuyaoCalendricalFeatures).toBe("not-yet-calculated");
   });
 
   it("exposes both casting and manual Liuyao tools to connected clients", async () => {
@@ -61,6 +81,7 @@ describe("HTTP worker", () => {
     expect(body).toContain('"dayBoundaryConvention"');
     expect(body).toContain('"castAtLocal"');
     expect(body).toContain("casting time and casting location");
+    expect(body).toContain("casting location");
     expect(body).not.toContain('"standardLongitude"');
     expect(body).toContain("automatically provide a basic multi-aspect interpretation");
   });

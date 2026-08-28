@@ -14,7 +14,7 @@ Inner Lens is a stateless MCP server for self-discovery conversations. It helps 
 - No database, accounts, history, analytics, admin console, or OpenAI API dependency
 - Calculator migration seam ready for deterministic code from `mcp-tianji`
 
-The Bazi engine is active. To apply true-solar-time correction, provide both `longitude` and `standardLongitude`; Inner Lens will never geocode a birthplace or retain the supplied details.
+The Bazi and Ziwei engines support three explicit time bases: `civil` (the confirmed wall-clock time under its IANA timezone), `local-mean-solar` (civil time plus longitude correction), and `apparent-solar` (local mean solar time plus the Equation of Time). `civil` remains the default for backward compatibility. The solar bases require a confirmed IANA timezone and longitude; Inner Lens never geocodes a birthplace or retains the supplied details. At `23:00-23:59`, or when a correction changes the date or two-hour branch, choose and disclose either `civil-midnight` or `zi-hour-start` before interpretation.
 
 For a new Liuyao cast, call `cast_liuyao` with a reflection question. It uses Web Crypto to toss three unbiased virtual coins for each of six lines. To calculate a chart from an existing cast instead, call `calculate_liuyao_chart` with exactly six values in bottom-to-top order. Values follow the three-coin convention (`6` old yin, `7` young yang, `8` young yin, `9` old yang). Both tools return chart structure only and do not claim certainty. Any structured chart returned by the service can be passed to `export_chart_widget` for a self-contained SVG.
 
@@ -25,6 +25,7 @@ For a new Liuyao cast, call `cast_liuyao` with a reflection question. It uses We
 - After a successful calculation, ChatGPT provides a basic interpretation automatically unless the user asks for raw data only. Claims must distinguish tool evidence from traditional interpretation and remain conditional.
 - A reading uses only personal details and Inner Lens results in the current conversation. Saved memory, prior chats, project history, and facts belonging to another subject are forbidden by the server policy.
 - If more than one chart is present and a follow-up has an ambiguous subject, ChatGPT asks which subject the user means.
+- A Liuyao casting-time audit records time normalization only. It does not calculate Na Jia, Six Relations, Six Spirits, month/day strength, or void branches.
 
 The MCP policy can guide the host but cannot change account-level ChatGPT Memory settings. Use a Temporary Chat or disable Memory in the host when host-level isolation must be guaranteed.
 
@@ -47,5 +48,6 @@ The repository root is the distributable plugin package. `.codex-plugin/plugin.j
 - [Private beta implementation status](docs/private-beta-implementation-status.md)
 - [Migration analysis](docs/migration/mcp-tianji-analysis.md)
 - [Interpretation accuracy and evidence plan](docs/research/interpretation-accuracy-plan.md)
+- [IANA Time Zone Database](https://www.iana.org/time-zones), [NOAA General Solar Position Calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF), and [NREL SPA](https://midcdmz.nrel.gov/spa/) sources for time normalization
 - [Connect to ChatGPT](docs/connect-chatgpt.md)
 - [Deploy with Cloudflare](docs/deploy-cloudflare.md)

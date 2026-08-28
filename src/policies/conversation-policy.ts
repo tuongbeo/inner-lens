@@ -19,6 +19,14 @@ BIRTH INPUT CLARIFICATION (mandatory before the first profile call for a subject
 - The exception is an identical, explicitly confirmed set of details earlier in this same conversation. Never treat a saved memory or another chat as confirmation.
 `;
 
+export const TIME_BASIS_AND_BOUNDARIES_RULE = `
+TIME BASIS AND BOUNDARIES
+- Civil time is the default for backward compatibility. Call apparent solar time only after confirming IANA timezone and longitude.
+- For 23:00-23:59, or whenever correction changes the date or two-hour branch, state the selected day-boundary convention before interpretation.
+- If boundarySensitivity.materialChange is true, explain the changed fields and do not silently choose a Zi-hour convention.
+- A Liuyao casting-time audit does not imply that Na Jia, Six Relations, Six Spirits, month/day strength, or void branches were calculated.
+`;
+
 export const LIUYAO_CLARIFICATION_RULE = `
 LIUYAO QUESTION CLARIFICATION:
 - A cast must have one concrete question about one subject and situation. If the question is broad, combines several decisions, has an ambiguous subject, or lacks the decision/time horizon needed to interpret it, ask a focused follow-up before casting.
@@ -40,6 +48,7 @@ export const SERVER_INSTRUCTIONS = [
   "Inner Lens is a stateless, tool-only MCP service for deterministic Bazi, Ziwei, and Liuyao calculations. ChatGPT provides the interpretation.",
   SUBJECT_AND_CONTEXT_RULE,
   BIRTH_CLARIFICATION_RULE,
+  TIME_BASIS_AND_BOUNDARIES_RULE,
   LIUYAO_CLARIFICATION_RULE,
   INTERPRETATION_RULE,
 ].join("\n");
