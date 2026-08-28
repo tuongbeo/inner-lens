@@ -1,17 +1,26 @@
+import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
+
 export const insightSystems = ["bazi", "ziwei", "liuyao"] as const;
 
 export type InsightSystem = (typeof insightSystems)[number];
 
-export interface BirthDetails {
+export interface TimeSelection {
+  timezone: string;
+  longitude?: number;
+  timeBasis?: TimeBasis;
+  dayBoundaryConvention?: DayBoundaryConvention;
+  repeatedTimeDisambiguation?: RepeatedTimeDisambiguation;
+}
+
+export interface BirthDetails extends TimeSelection {
   subjectName?: string;
   birthDate: string;
-  birthTime?: string;
-  timezone?: string;
+  birthTime: string;
   place?: string;
   calendar?: "gregorian" | "lunar";
   isLeapMonth?: boolean;
   gender?: "M" | "F";
-  longitude?: number;
+  /** Deprecated core-only compatibility input; new MCP schemas never expose it. */
   standardLongitude?: number;
 }
 
@@ -22,6 +31,11 @@ export interface LiuyaoDetails {
   lines: [LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue];
   question: string;
   subjectName?: string;
+  castingTime?: CastingTimeDetails;
+}
+
+export interface CastingTimeDetails extends TimeSelection {
+  localDateTime: string;
 }
 
 export type CalculationRequest =

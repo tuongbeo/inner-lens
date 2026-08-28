@@ -6,7 +6,7 @@ describe("BaziCalculator", () => {
   it("matches the upstream raw-time four-pillar regression case", async () => {
     const result = await new BaziCalculator().calculate({
       system: "bazi",
-      birth: { birthDate: "2000-08-01", birthTime: "16:54", gender: "M" },
+      birth: { birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Ho_Chi_Minh", gender: "M" },
     });
 
     expect(result.rawProfile).toMatchObject({
@@ -19,7 +19,7 @@ describe("BaziCalculator", () => {
     const result = await new BaziCalculator().calculate({
       system: "bazi",
       birth: {
-        birthDate: "2000-08-01", birthTime: "16:54", gender: "M",
+        birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Ho_Chi_Minh", gender: "M",
         longitude: 104.0668, standardLongitude: 120,
       },
     });

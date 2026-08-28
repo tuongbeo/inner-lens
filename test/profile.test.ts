@@ -46,4 +46,47 @@ describe("generateProfile", () => {
       },
     });
   });
+
+  it("passes explicit apparent-solar choices to CalculatorPort", async () => {
+    let captured: unknown;
+    const capturing: CalculatorPort = {
+      async calculate(request) {
+        captured = request;
+        return { system: request.system, rawProfile: {}, assumptions: [] };
+      },
+    };
+    await generateProfile(new InsightService(capturing), {
+      system: "ziwei",
+      birthDate: "2026-11-03",
+      birthTime: "23:45",
+      timezone: "Asia/Ho_Chi_Minh",
+      longitude: 105.8342,
+      timeBasis: "apparent-solar",
+      dayBoundaryConvention: "zi-hour-start",
+      gender: "F",
+      confirmedBirthDetails: true,
+    });
+    expect(captured).toMatchObject({
+      birth: {
+        timeBasis: "apparent-solar",
+        dayBoundaryConvention: "zi-hour-start",
+        repeatedTimeDisambiguation: undefined,
+      },
+    });
+  });
+
+  it("rejects apparent solar time without longitude", async () => {
+    const result = await generateProfile(new InsightService(calculator), {
+      system: "bazi",
+      birthDate: "1990-01-01",
+      birthTime: "08:00",
+      timezone: "Asia/Ho_Chi_Minh",
+      timeBasis: "apparent-solar",
+      dayBoundaryConvention: "civil-midnight",
+      gender: "M",
+      confirmedBirthDetails: true,
+    });
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain("longitude is required for apparent-solar");
+  });
 });

@@ -3,19 +3,30 @@ import { z } from "zod";
 import type { InsightSystem } from "../core/contracts.js";
 import type { InsightService } from "../core/insight-service.js";
 import { interpretationPolicy } from "../policies/conversation-policy.js";
+import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
+import {
+  dayBoundaryConventionField,
+  longitudeField,
+  repeatedTimeDisambiguationField,
+  timeBasisField,
+  timezoneField,
+  validateSolarTimeSelection,
+} from "./time-input.js";
 
 export const profileInputSchema = {
   system: z.enum(["bazi", "ziwei"]).describe("Traditional system to calculate: bazi or ziwei."),
   subjectName: z.string().trim().min(1).max(120).optional().describe("Name of the chart subject as stated in this conversation; omit when the user did not provide one."),
   birthDate: z.string().date().describe("Confirmed birth date in unambiguous ISO-8601 format: YYYY-MM-DD."),
   birthTime: z.string().time().describe("Confirmed local birth time in 24-hour HH:MM format."),
-  timezone: z.string().min(1).describe("Confirmed IANA timezone, for example Asia/Ho_Chi_Minh."),
+  timezone: timezoneField,
   place: z.string().trim().min(1).max(120).optional().describe("Birthplace, only when it materially affects the calculator."),
   calendar: z.enum(["gregorian", "lunar"]).default("gregorian").describe("Calendar used for the supplied date."),
   isLeapMonth: z.boolean().default(false).describe("Set true only for a leap lunar month."),
   gender: z.enum(["M", "F"]).describe("Gender used by the traditional Bazi life-cycle convention."),
-  longitude: z.number().min(-180).max(180).optional().describe("Birthplace longitude for optional true-solar-time correction."),
-  standardLongitude: z.number().min(-180).max(180).optional().describe("Standard longitude of the birth timezone, for example 105 for UTC+7."),
+  longitude: longitudeField,
+  timeBasis: timeBasisField,
+  dayBoundaryConvention: dayBoundaryConventionField,
+  repeatedTimeDisambiguation: repeatedTimeDisambiguationField,
   confirmedBirthDetails: z.literal(true).describe("Set true only after the user confirmed the complete subject, gender, date, time, calendar, timezone, and birthplace summary in this conversation."),
 };
 
@@ -30,7 +41,9 @@ export type ProfileInput = {
   isLeapMonth?: boolean;
   gender: "M" | "F";
   longitude?: number;
-  standardLongitude?: number;
+  timeBasis?: TimeBasis;
+  dayBoundaryConvention?: DayBoundaryConvention;
+  repeatedTimeDisambiguation?: RepeatedTimeDisambiguation;
   confirmedBirthDetails: true;
 };
 
@@ -47,6 +60,10 @@ export async function generateProfile(service: InsightService, input: ProfileInp
       isError: true,
     };
   }
+  const solarTimeError = validateSolarTimeSelection(input);
+  if (solarTimeError) {
+    return { content: [{ type: "text" as const, text: solarTimeError }], isError: true };
+  }
 
   try {
     const result = await service.getProfile({
@@ -61,7 +78,9 @@ export async function generateProfile(service: InsightService, input: ProfileInp
         isLeapMonth: input.isLeapMonth ?? false,
         gender: input.gender,
         longitude: input.longitude,
-        standardLongitude: input.standardLongitude,
+        timeBasis: input.timeBasis ?? "civil",
+        dayBoundaryConvention: input.dayBoundaryConvention ?? "civil-midnight",
+        repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
       },
     });
     const enrichedResult = {

@@ -6,7 +6,7 @@ describe("ZiweiCalculator", () => {
   it("matches the Tianji regression chart for 1991-09-01 at 21:00", async () => {
     const result = await new ZiweiCalculator().calculate({
       system: "ziwei",
-      birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
+      birth: { birthDate: "1991-09-01", birthTime: "21:00", timezone: "Asia/Ho_Chi_Minh", gender: "M" },
     });
 
     expect(result.rawProfile).toMatchObject({
@@ -23,14 +23,13 @@ describe("ZiweiCalculator", () => {
   it("uses the traditional hour boundaries", async () => {
     const calculator = new ZiweiCalculator();
     const midnight = await calculator.calculate({
-      system: "ziwei", birth: { birthDate: "1991-09-01", birthTime: "23:00", gender: "M" },
+      system: "ziwei", birth: { birthDate: "1991-09-01", birthTime: "23:00", timezone: "Asia/Ho_Chi_Minh", gender: "M" },
     });
     const evening = await calculator.calculate({
-      system: "ziwei", birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
+      system: "ziwei", birth: { birthDate: "1991-09-01", birthTime: "21:00", timezone: "Asia/Ho_Chi_Minh", gender: "M" },
     });
 
     expect(midnight.rawProfile).toMatchObject({ input: { timeIndex: 0 } });
     expect(evening.rawProfile).toMatchObject({ input: { timeIndex: 11 } });
   });
 });
-

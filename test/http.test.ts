@@ -57,6 +57,9 @@ describe("HTTP worker", () => {
     expect(body).toContain('"name":"generate_personal_profile"');
     expect(body).toContain('"confirmedBirthDetails"');
     expect(body).toContain('"confirmedQuestion"');
+    expect(body).toContain('"timeBasis"');
+    expect(body).toContain('"dayBoundaryConvention"');
+    expect(body).not.toContain('"standardLongitude"');
     expect(body).toContain("automatically provide a basic multi-aspect interpretation");
   });
 });
