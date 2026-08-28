@@ -1,0 +1,81 @@
+import { Temporal } from "@js-temporal/polyfill";
+
+import type { CivilDateTimeParts, SolarTimeAudit, SolarTimeInput } from "./contracts.js";
+import { equationOfTimeMinutes } from "./equation-of-time.js";
+import { traditionalTimeIndex } from "./traditional-boundary.js";
+
+const LOCAL_DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/;
+
+export function parseLocalDateTime(value: string): CivilDateTimeParts {
+  const match = LOCAL_DATE_TIME.exec(value);
+  if (!match) throw new Error("local datetime must use YYYY-MM-DDTHH:MM[:SS] without a UTC offset");
+  const [, year, month, day, hour, minute, second = "0"] = match;
+  return {
+    year: Number(year),
+    month: Number(month),
+    day: Number(day),
+    hour: Number(hour),
+    minute: Number(minute),
+    second: Number(second),
+  };
+}
+
+function toIso(parts: CivilDateTimeParts) {
+  return `${parts.year}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}T${String(parts.hour).padStart(2, "0")}:${String(parts.minute).padStart(2, "0")}:${String(parts.second).padStart(2, "0")}`;
+}
+
+function fromPlain(value: Temporal.PlainDateTime): CivilDateTimeParts {
+  return {
+    year: value.year,
+    month: value.month,
+    day: value.day,
+    hour: value.hour,
+    minute: value.minute,
+    second: value.second,
+  };
+}
+
+export function normalizeSolarTime(input: SolarTimeInput): SolarTimeAudit {
+  if (input.timeBasis !== "civil" && input.longitude === undefined) {
+    throw new Error(`longitude is required for ${input.timeBasis}`);
+  }
+  if (input.longitude !== undefined && (input.longitude < -180 || input.longitude > 180)) {
+    throw new Error("longitude must be between -180 and 180 degrees");
+  }
+
+  const disambiguation = input.repeatedTimeDisambiguation ?? "reject";
+  const zoned = Temporal.ZonedDateTime.from(
+    { timeZone: input.timezone, ...input.civilDateTime },
+    { disambiguation },
+  );
+  const plain = zoned.toPlainDateTime();
+  const utcOffsetMinutes = zoned.offsetNanoseconds / 60_000_000_000;
+  const longitudeCorrectionMinutes = input.longitude === undefined
+    ? null
+    : 4 * input.longitude - 60 * (utcOffsetMinutes / 60);
+  const equationMinutes = equationOfTimeMinutes(input.civilDateTime);
+  const totalCorrectionMinutes = input.timeBasis === "civil"
+    ? 0
+    : (longitudeCorrectionMinutes ?? 0) + (input.timeBasis === "apparent-solar" ? equationMinutes : 0);
+  const correctedPlain = plain.add({ seconds: Math.round(totalCorrectionMinutes * 60) });
+  const corrected = fromPlain(correctedPlain);
+
+  return {
+    timeBasis: input.timeBasis,
+    timezone: input.timezone,
+    longitude: input.longitude ?? null,
+    inputLocalDateTime: toIso(input.civilDateTime),
+    utcInstant: zoned.toInstant().toString(),
+    utcOffsetMinutes,
+    longitudeCorrectionMinutes,
+    equationOfTimeMinutes: equationMinutes,
+    totalCorrectionMinutes,
+    correctedLocalDateTime: toIso(corrected),
+    corrected,
+    crossedCivilDate: plain.toPlainDate().toString() !== correctedPlain.toPlainDate().toString(),
+    changedHourBranch: traditionalTimeIndex(input.civilDateTime) !== traditionalTimeIndex(corrected),
+    algorithm: "noaa-gmd-fractional-year-v1",
+    timezoneDataSource: "runtime-intl-iana",
+    runtimeCompatibilityDate: "2026-08-24",
+  };
+}

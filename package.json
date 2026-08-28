@@ -16,9 +16,10 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@js-temporal/polyfill": "0.5.1",
     "@modelcontextprotocol/sdk": "^1.0.0",
-    "iztro": "^2.5.8",
-    "lunar-typescript": "^1.8.6",
+    "iztro": "2.6.0",
+    "lunar-typescript": "1.8.6",
     "zod": "^3.24.0"
   },
   "devDependencies": {
