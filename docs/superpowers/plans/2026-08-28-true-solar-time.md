@@ -18,7 +18,7 @@
 - `timeBasis` defaults to `civil`; never silently opt a legacy request into solar correction.
 - `local-mean-solar` and `apparent-solar` require an IANA timezone and longitude.
 - Pin `@js-temporal/polyfill` 0.5.1, `lunar-typescript` 1.8.6, and iztro 2.6.0 exactly so calendar and chart fixtures cannot drift under semver ranges.
-- New MCP schemas must not expose `standardLongitude`; derive the standard meridian from the resolved UTC offset, including DST.
+- New MCP schemas must not expose `standardLongitude`; derive the meridian implied by the resolved UTC offset, including DST.
 - Keep unrounded correction components in the audit record; round only the applied corrected timestamp to the nearest second.
 - Reject invalid zones and DST gaps. Reject repeated civil times unless the caller chooses `earlier` or `later`.
 - Use only two day-boundary profiles: `civil-midnight` and `zi-hour-start`.

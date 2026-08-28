@@ -9,12 +9,12 @@ The server does not call an LLM, retain user profiles, create accounts, or persi
 ## Request flow
 
 ```text
-ChatGPT → clarification/confirmation → MCP tool → input validation → src/time → InsightService → CalculatorPort → structured result + interpretation policy → ChatGPT reflection
+ChatGPT → clarification/confirmation → MCP tool → input validation → InsightService → CalculatorPort implementation → src/time + deterministic chart calculation → structured result + interpretation policy → ChatGPT reflection
 ```
 
 `CalculatorPort` is the migration seam. Extracted calculation modules must depend only on their explicit input and return data; they must not import MCP, Express, storage, or user-session code.
 
-`src/time` is the request-independent time-normalization subsystem between tool validation and `CalculatorPort`. It resolves IANA timezone/DST semantics, applies the selected civil, local-mean-solar, or apparent-solar basis, and records boundary sensitivity. It has no HTTP, storage, geocoding, or interpretation responsibility.
+`src/time` is a request-independent time-normalization subsystem consumed inside each `CalculatorPort` implementation after tool validation and `InsightService` dispatch. It resolves IANA timezone/DST semantics, applies the selected civil, local-mean-solar, or apparent-solar basis, and records boundary sensitivity. It has no HTTP, storage, geocoding, or interpretation responsibility.
 
 ## Modules
 

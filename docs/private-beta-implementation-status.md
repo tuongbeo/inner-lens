@@ -1,7 +1,9 @@
 # Private beta implementation status
 
 Last reviewed: 2026-08-29
-Reviewed revision: `575a90c` (`feat: record liuyao casting time audit`)
+Feature implementation baseline (Tasks 1-6 snapshot): `575a90c` (`feat: record liuyao casting time audit`)
+
+Task 7 policy and documentation revisions are tracked separately by Git history; this document does not identify itself with a self-referential revision SHA.
 
 This document records the repository evidence for the [private beta plugin design](https://github.com/tuongbeo/inner-lens/blob/codex/inner-lens-private-beta-spec/docs/superpowers/specs/2026-08-24-inner-lens-private-beta-plugin-design.md). It separates code-complete work from operational steps that cannot be proven by repository contents alone.
 

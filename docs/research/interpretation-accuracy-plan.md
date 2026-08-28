@@ -50,7 +50,7 @@ The current structural cast has no calendrical input, so time normalization cann
 Inner Lens distinguishes three time bases and never uses “true solar time” as a label for longitude correction alone:
 
 - `civil`: the confirmed wall-clock datetime under the supplied IANA timezone, including the historical UTC offset and daylight-saving rule for that instant;
-- `local-mean-solar`: civil time plus the longitude correction relative to the effective UTC offset's standard meridian;
+- `local-mean-solar`: civil time plus the longitude correction relative to the meridian implied by the effective UTC offset, including DST;
 - `apparent-solar`: local mean solar time plus the Equation of Time.
 
 The deterministic implementation uses the [NOAA General Solar Position Calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) fractional-year Equation of Time formula as algorithm `noaa-gmd-fractional-year-v1` (`a2fe9b9`, primitives; `170438f`, normalizer). [NREL SPA](https://midcdmz.nrel.gov/spa/) and NOAA reference outputs are independent fixtures, not alternative production code paths. Longitude is positive east of Greenwich. Latitude is not required for the time correction itself because it is needed for solar elevation/azimuth, not for the Equation of Time or longitude offset.
@@ -59,7 +59,7 @@ Timezone conversion uses an exact, pinned Temporal-compatible dependency and run
 
 ### Shared normalizer contract
 
-The request-independent `SolarTimeNormalizer` is implemented below `CalculatorPort` in `170438f`. It accepts a Gregorian civil datetime, IANA timezone, longitude when required, and a selected time basis. It returns an immutable audit record containing:
+The request-independent `SolarTimeNormalizer` is consumed inside `CalculatorPort` implementations in `170438f`. It accepts a Gregorian civil datetime, IANA timezone, longitude when required, and a selected time basis. It returns an immutable audit record containing:
 
 - input civil datetime and resolved UTC instant;
 - effective UTC offset in minutes;
@@ -70,7 +70,7 @@ The request-independent `SolarTimeNormalizer` is implemented below `CalculatorPo
 
 Invalid IANA zones, nonexistent civil times during a DST jump, and ambiguous repeated civil times are rejected (`da4f387`). The caller must provide an explicit earlier/later disambiguation for a repeated time; no calculator guesses.
 
-`timeBasis` defaults to `civil` for backward compatibility. `local-mean-solar` and `apparent-solar` require both timezone and longitude. The existing `standardLongitude` tool field is removed: the standard meridian is derived from the resolved UTC offset, including DST (`45cd5a8`). New MCP calls do not emit the legacy field.
+`timeBasis` defaults to `civil` for backward compatibility. `local-mean-solar` and `apparent-solar` require both timezone and longitude. The existing `standardLongitude` tool field is removed: the meridian is implied by the resolved UTC offset, including DST (`45cd5a8`). New MCP calls do not emit the legacy field.
 
 ### Day-boundary conventions
 
