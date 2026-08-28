@@ -67,6 +67,7 @@ export class ZiweiCalculator implements CalculatorPort {
     const gender = request.birth.gender;
     if (!gender) throw new Error("gender (M or F) is required to calculate a Ziwei profile.");
     const civil = resolveBirthCivilDateTime(request.birth);
+    const sourceCalendar = request.birth.calendar ?? "gregorian";
     const timeBasis = request.birth.timeBasis ?? "civil";
     const dayBoundaryConvention = request.birth.dayBoundaryConvention ?? "civil-midnight";
     const timeAudit = normalizeSolarTime({
@@ -93,7 +94,9 @@ export class ZiweiCalculator implements CalculatorPort {
       rawProfile: {
         input: {
           subjectName: request.birth.subjectName,
-          sourceCalendar: request.birth.calendar ?? "gregorian",
+          localDate: request.birth.birthDate,
+          calendar: sourceCalendar,
+          sourceCalendar,
           sourceCalendarDate: request.birth.birthDate,
           civilGregorianDateTime: iso(civil),
           chartSolarDate,

@@ -12,7 +12,13 @@ describe("ZiweiCalculator", () => {
     });
 
     expect(result.rawProfile).toMatchObject({
-      input: { timeIndex: 11 },
+      input: {
+        localDate: "1991-09-01",
+        calendar: "gregorian",
+        sourceCalendarDate: "1991-09-01",
+        sourceCalendar: "gregorian",
+        timeIndex: 11,
+      },
       identity: {
         soulPalaceBranch: "酉", bodyPalaceBranch: "未",
         soulMainStar: "文曲", bodyMainStar: "天相", fiveElementsClass: "火六局",
@@ -68,6 +74,7 @@ describe("ZiweiCalculator", () => {
         timeIndex: 0,
         timeAudit: { correctedLocalDateTime: "2026-11-04T00:04:41" },
       },
+      dates: { solar: "2026-11-04" },
     });
   });
 
@@ -91,6 +98,17 @@ describe("ZiweiCalculator", () => {
     expect(() => withIztroDayDivide(requested, () => {
       throw new Error("synthetic iztro failure");
     })).toThrow("synthetic iztro failure");
+
+    expect(astro.getConfig().dayDivide).toBe(before);
+  });
+
+  it("rejects thenable callbacks and restores iztro global dayDivide", () => {
+    const before = astro.getConfig().dayDivide;
+    const requested = before === "current" ? "forward" : "current";
+    const thenableCallback = (() => Promise.resolve("not a chart")) as unknown as () => string;
+
+    expect(() => withIztroDayDivide(requested, thenableCallback))
+      .toThrow("withIztroDayDivide callback must return synchronously.");
 
     expect(astro.getConfig().dayDivide).toBe(before);
   });
