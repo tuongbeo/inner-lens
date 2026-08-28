@@ -20,8 +20,6 @@ export interface BirthDetails extends TimeSelection {
   calendar?: "gregorian" | "lunar";
   isLeapMonth?: boolean;
   gender?: "M" | "F";
-  /** Deprecated core-only compatibility input; new MCP schemas never expose it. */
-  standardLongitude?: number;
 }
 
 export type LiuyaoLineValue = 6 | 7 | 8 | 9;
