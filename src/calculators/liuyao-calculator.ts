@@ -1,4 +1,6 @@
 import type { CalculationRequest, CalculationResult, CalculatorPort, LiuyaoLineValue } from "../core/contracts.js";
+import { normalizeSolarTime, parseLocalDateTime } from "../time/solar-time-normalizer.js";
+import { buildBoundarySensitivity } from "../time/traditional-boundary.js";
 
 const trigrams = {
   "111": { name: "Qian", chinese: "乾", element: "Metal" },
@@ -54,6 +56,23 @@ export class LiuyaoCalculator implements CalculatorPort {
     const primaryBits = values.map((value) => value === 7 || value === 9 ? "1" : "0").join("");
     const changedBits = values.map((value) => value === 6 ? "1" : value === 9 ? "0" : value === 7 ? "1" : "0").join("");
     const changingLines = values.flatMap((value, index) => value === 6 || value === 9 ? [index + 1] : []);
+    const castingTime = request.liuyao.castingTime;
+    const normalizedCastingTime = castingTime ? (() => {
+      const dayBoundaryConvention = castingTime.dayBoundaryConvention ?? "civil-midnight";
+      const timeAudit = normalizeSolarTime({
+        civilDateTime: parseLocalDateTime(castingTime.localDateTime),
+        timezone: castingTime.timezone,
+        longitude: castingTime.longitude,
+        timeBasis: castingTime.timeBasis ?? "civil",
+        repeatedTimeDisambiguation: castingTime.repeatedTimeDisambiguation,
+      });
+      return {
+        timeAudit,
+        dayBoundaryConvention,
+        boundarySensitivity: buildBoundarySensitivity(timeAudit, dayBoundaryConvention),
+        calendricalFeaturesApplied: false,
+      };
+    })() : null;
 
     return {
       system: "liuyao",
@@ -70,11 +89,15 @@ export class LiuyaoCalculator implements CalculatorPort {
         changingLines,
         primary: describeHexagram(primaryBits),
         changed: changingLines.length ? describeHexagram(changedBits) : null,
+        castingTime: normalizedCastingTime,
       },
       assumptions: [
         "Lines are supplied and returned from bottom to top.",
         "Values use the three-coin convention: 6 old yin, 7 young yang, 8 young yin, and 9 old yang.",
         "The calculation is structural and does not provide a prediction or certainty claim.",
+        normalizedCastingTime
+          ? "Casting time is normalized for audit only; Na Jia and calendrical Liuyao features are not calculated."
+          : "No casting time was supplied; calendrical Liuyao features are not calculated.",
       ],
     };
   }

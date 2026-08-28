@@ -25,7 +25,7 @@ export function createServer() {
 
   server.tool(
     "cast_liuyao",
-    "Use this when the user wants a new Liuyao cast. First clarify one concrete question, its subject, situation, and relevant time horizon; do not cast while any of those are ambiguous. Uses three unbiased virtual coins per line. After success, automatically interpret the primary hexagram, changing lines, and changed hexagram using only this conversation and this result, unless raw data only was requested.",
+    "Use this when the user wants a new Liuyao cast. First clarify one concrete question, its subject, situation, and relevant time horizon; confirm the casting time and casting location; do not cast while any of those are ambiguous. Uses three unbiased virtual coins per line. After success, automatically interpret the primary hexagram, changing lines, and changed hexagram using only this conversation and this result, unless raw data only was requested.",
     castLiuyaoInputSchema,
     castLiuyao,
   );

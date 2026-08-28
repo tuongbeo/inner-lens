@@ -59,6 +59,8 @@ describe("HTTP worker", () => {
     expect(body).toContain('"confirmedQuestion"');
     expect(body).toContain('"timeBasis"');
     expect(body).toContain('"dayBoundaryConvention"');
+    expect(body).toContain('"castAtLocal"');
+    expect(body).toContain("casting time and casting location");
     expect(body).not.toContain('"standardLongitude"');
     expect(body).toContain("automatically provide a basic multi-aspect interpretation");
   });

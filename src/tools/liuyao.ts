@@ -3,6 +3,16 @@ import { z } from "zod";
 import { LiuyaoCalculator } from "../calculators/liuyao-calculator.js";
 import type { LiuyaoLineValue } from "../core/contracts.js";
 import { interpretationPolicy } from "../policies/conversation-policy.js";
+import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
+import {
+  dayBoundaryConventionField,
+  localDateTimeField,
+  longitudeField,
+  repeatedTimeDisambiguationField,
+  timeBasisField,
+  timezoneField,
+  validateSolarTimeSelection,
+} from "./time-input.js";
 
 const lineValue = z.union([z.literal(6), z.literal(7), z.literal(8), z.literal(9)]);
 const sixLines = z.tuple([lineValue, lineValue, lineValue, lineValue, lineValue, lineValue]);
@@ -12,12 +22,25 @@ export const liuyaoInputSchema = {
   question: z.string().trim().min(1).max(500).describe("One concrete, confirmed reflection question for this chart."),
   subjectName: z.string().trim().min(1).max(120).optional().describe("Name of the question subject as stated in this conversation; omit when no name was supplied."),
   confirmedQuestion: z.literal(true).describe("Set true once the question, subject, situation, and relevant time horizon are clear in this conversation."),
+  castAtLocal: localDateTimeField.optional(),
+  timezone: timezoneField.optional(),
+  longitude: longitudeField.optional(),
+  timeBasis: timeBasisField.optional(),
+  dayBoundaryConvention: dayBoundaryConventionField.optional(),
+  repeatedTimeDisambiguation: repeatedTimeDisambiguationField.optional(),
 };
 
 export const castLiuyaoInputSchema = {
   question: z.string().trim().min(1).max(500).describe("One concrete, confirmed reflection question for this randomized six-line cast."),
   subjectName: z.string().trim().min(1).max(120).optional().describe("Name of the question subject as stated in this conversation; omit when no name was supplied."),
   confirmedQuestion: z.literal(true).describe("Set true once the question, subject, situation, and relevant time horizon are clear in this conversation."),
+  castAtLocal: localDateTimeField,
+  timezone: timezoneField,
+  longitude: longitudeField,
+  timeBasis: timeBasisField,
+  dayBoundaryConvention: dayBoundaryConventionField,
+  repeatedTimeDisambiguation: repeatedTimeDisambiguationField,
+  confirmedCastingDetails: z.literal(true).describe("Set true after confirming the local casting time, IANA timezone, and casting location in this conversation."),
 };
 
 type RandomBytes = { getRandomValues(array: Uint8Array): Uint8Array };
@@ -27,12 +50,35 @@ function castLine(random: RandomBytes): LiuyaoLineValue {
   return coins.reduce<number>((sum, coin) => sum + (coin & 1 ? 3 : 2), 0) as LiuyaoLineValue;
 }
 
-/** Cast six lines with Web Crypto, then pass them through the same deterministic core as manual input. */
-type LiuyaoToolInput = { question: string; subjectName?: string; confirmedQuestion: true };
+type LiuyaoQuestionInput = {
+  question: string;
+  subjectName?: string;
+  confirmedQuestion: true;
+};
 
-export async function castLiuyaoWithRandom(input: LiuyaoToolInput, random: RandomBytes) {
+type OptionalCastingTimeInput = {
+  castAtLocal?: string;
+  timezone?: string;
+  longitude?: number;
+  timeBasis?: TimeBasis;
+  dayBoundaryConvention?: DayBoundaryConvention;
+  repeatedTimeDisambiguation?: RepeatedTimeDisambiguation;
+};
+
+type ConfirmedCastingTimeInput = Required<Pick<OptionalCastingTimeInput, "castAtLocal" | "timezone">>
+  & Omit<OptionalCastingTimeInput, "castAtLocal" | "timezone">
+  & { confirmedCastingDetails: true };
+
+type ManualLiuyaoToolInput = LiuyaoQuestionInput & OptionalCastingTimeInput & {
+  lines: [LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue];
+};
+
+type RandomLiuyaoToolInput = LiuyaoQuestionInput & ConfirmedCastingTimeInput;
+
+/** Cast six lines with Web Crypto, then pass them through the same deterministic core as manual input. */
+export async function castLiuyaoWithRandom(input: RandomLiuyaoToolInput, random: RandomBytes) {
   const lines = Array.from({ length: 6 }, () => castLine(random)) as [LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue];
-  const response = await calculateLiuyao({ lines, question: input.question, subjectName: input.subjectName, confirmedQuestion: input.confirmedQuestion });
+  const response = await calculateLiuyao({ ...input, lines });
   return {
     ...response,
     structuredContent: response.structuredContent && {
@@ -42,11 +88,11 @@ export async function castLiuyaoWithRandom(input: LiuyaoToolInput, random: Rando
   };
 }
 
-export async function castLiuyao(input: LiuyaoToolInput) {
+export async function castLiuyao(input: RandomLiuyaoToolInput) {
   return castLiuyaoWithRandom(input, crypto);
 }
 
-export async function calculateLiuyao(input: LiuyaoToolInput & { lines: [LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue] }) {
+export async function calculateLiuyao(input: ManualLiuyaoToolInput) {
   if (input.confirmedQuestion !== true) {
     return {
       content: [{ type: "text" as const, text: "Clarify the Liuyao subject and one concrete question in this conversation before casting or calculating the chart." }],
@@ -54,9 +100,38 @@ export async function calculateLiuyao(input: LiuyaoToolInput & { lines: [LiuyaoL
     };
   }
   try {
+    const hasCastingTimeField = [
+      input.castAtLocal,
+      input.timezone,
+      input.longitude,
+      input.timeBasis,
+      input.dayBoundaryConvention,
+      input.repeatedTimeDisambiguation,
+    ].some((value) => value !== undefined);
+    if (hasCastingTimeField && (!input.castAtLocal || !input.timezone)) {
+      throw new Error("casting-time fields require both castAtLocal and timezone.");
+    }
+    if (input.castAtLocal && input.timezone) {
+      const validationError = validateSolarTimeSelection({
+        timezone: input.timezone,
+        longitude: input.longitude,
+        timeBasis: input.timeBasis,
+        dayBoundaryConvention: input.dayBoundaryConvention,
+        repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
+      });
+      if (validationError) throw new Error(validationError);
+    }
+    const castingTime = input.castAtLocal && input.timezone ? {
+      localDateTime: input.castAtLocal,
+      timezone: input.timezone,
+      longitude: input.longitude,
+      timeBasis: input.timeBasis ?? "civil",
+      dayBoundaryConvention: input.dayBoundaryConvention ?? "civil-midnight",
+      repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
+    } : undefined;
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao",
-      liuyao: { lines: input.lines, question: input.question, subjectName: input.subjectName },
+      liuyao: { lines: input.lines, question: input.question, subjectName: input.subjectName, castingTime },
     });
     const enrichedResult = {
       ...result,
