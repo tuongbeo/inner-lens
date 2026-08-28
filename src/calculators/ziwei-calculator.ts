@@ -1,23 +1,14 @@
 import { astro } from "iztro";
 
 import type { CalculationRequest, CalculationResult, CalculatorPort } from "../core/contracts.js";
+import { withIztroDayDivide } from "./iztro-adapter.js";
+import { resolveBirthCivilDateTime } from "../time/birth-civil-time.js";
+import type { CivilDateTimeParts } from "../time/contracts.js";
+import { normalizeSolarTime } from "../time/solar-time-normalizer.js";
+import { buildBoundarySensitivity, traditionalTimeIndex } from "../time/traditional-boundary.js";
 
-function hourToTimeIndex(hour: number): number {
-  if (hour >= 23 || hour < 1) return 0;
-  return Math.floor((hour + 1) / 2);
-}
-
-function parseDate(value: string) {
-  const [year, month, day] = value.split("-").map(Number);
-  if (!year || !month || !day) throw new Error("birthDate must be a complete ISO date.");
-  return { year, month, day };
-}
-
-function parseHour(value: string | undefined) {
-  if (!value) throw new Error("A birth time is required for a Ziwei profile.");
-  const [hour] = value.split(":").map(Number);
-  if (hour === undefined || hour < 0 || hour > 23) throw new Error("birthTime must use HH:MM format.");
-  return hour;
+function iso(datetime: CivilDateTimeParts) {
+  return `${datetime.year}-${String(datetime.month).padStart(2, "0")}-${String(datetime.day).padStart(2, "0")}T${String(datetime.hour).padStart(2, "0")}:${String(datetime.minute).padStart(2, "0")}:${String(datetime.second).padStart(2, "0")}`;
 }
 
 function mapStar(star: any) {
@@ -73,16 +64,26 @@ export class ZiweiCalculator implements CalculatorPort {
   async calculate(request: CalculationRequest): Promise<CalculationResult> {
     if (request.system !== "ziwei") throw new Error("This calculator only supports Ziwei.");
 
-    const { year, month, day } = parseDate(request.birth.birthDate);
-    const hour = parseHour(request.birth.birthTime);
     const gender = request.birth.gender;
     if (!gender) throw new Error("gender (M or F) is required to calculate a Ziwei profile.");
-
-    const date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-    const timeIndex = hourToTimeIndex(hour);
-    const chart = request.birth.calendar === "lunar"
-      ? astro.byLunar(date, timeIndex, gender === "M" ? "male" : "female", request.birth.isLeapMonth ?? false, true)
-      : astro.bySolar(date, timeIndex, gender === "M" ? "male" : "female", true);
+    const civil = resolveBirthCivilDateTime(request.birth);
+    const timeBasis = request.birth.timeBasis ?? "civil";
+    const dayBoundaryConvention = request.birth.dayBoundaryConvention ?? "civil-midnight";
+    const timeAudit = normalizeSolarTime({
+      civilDateTime: civil,
+      timezone: request.birth.timezone,
+      longitude: request.birth.longitude,
+      timeBasis,
+      repeatedTimeDisambiguation: request.birth.repeatedTimeDisambiguation,
+    });
+    const corrected = timeAudit.corrected;
+    const chartSolarDate = `${corrected.year}-${String(corrected.month).padStart(2, "0")}-${String(corrected.day).padStart(2, "0")}`;
+    const timeIndex = traditionalTimeIndex(corrected);
+    const dayDivide = dayBoundaryConvention === "zi-hour-start" ? "forward" : "current";
+    const chart = withIztroDayDivide(dayDivide, () =>
+      astro.bySolar(chartSolarDate, timeIndex, gender === "M" ? "male" : "female", true),
+    );
+    const boundarySensitivity = buildBoundarySensitivity(timeAudit, dayBoundaryConvention);
     const palaces = (chart.palaces ?? []).map(mapPalace);
     const soulPalace = palaces.find((palace) => palace.earthlyBranch === chart.earthlyBranchOfSoulPalace);
     const bodyPalace = palaces.find((palace) => palace.earthlyBranch === chart.earthlyBranchOfBodyPalace);
@@ -92,9 +93,15 @@ export class ZiweiCalculator implements CalculatorPort {
       rawProfile: {
         input: {
           subjectName: request.birth.subjectName,
-          localDate: date,
+          sourceCalendar: request.birth.calendar ?? "gregorian",
+          sourceCalendarDate: request.birth.birthDate,
+          civilGregorianDateTime: iso(civil),
+          chartSolarDate,
           timeIndex,
-          calendar: request.birth.calendar ?? "gregorian",
+          timeBasis,
+          dayBoundaryConvention,
+          timeAudit,
+          boundarySensitivity,
           gender,
           timezone: request.birth.timezone,
           place: request.birth.place,
@@ -114,7 +121,8 @@ export class ZiweiCalculator implements CalculatorPort {
       },
       assumptions: [
         "Ziwei calculation uses iztro with the migrated Tianji default school configuration.",
-        "Ziwei uses the supplied local birth-hour segment. True solar time adjustment is not yet applied to Ziwei.",
+        `Time basis ${timeBasis} was applied with ${dayBoundaryConvention}.`,
+        "Equation of Time is applied only when timeBasis is apparent-solar.",
       ],
     };
   }
