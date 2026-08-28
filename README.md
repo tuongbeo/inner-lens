@@ -16,7 +16,7 @@ Inner Lens is a stateless MCP server for self-discovery conversations. It helps 
 
 The Bazi engine is active. To apply true-solar-time correction, provide both `longitude` and `standardLongitude`; Inner Lens will never geocode a birthplace or retain the supplied details.
 
-For Liuyao, call `calculate_liuyao_chart` with exactly six values in bottom-to-top order. Values follow the three-coin convention (`6` old yin, `7` young yang, `8` young yin, `9` old yang). The tool calculates structure only and deliberately does not divine an answer. Any structured chart returned by the service can be passed to `export_chart_widget` for a self-contained SVG.
+For a new Liuyao cast, call `cast_liuyao` with a reflection question. It uses Web Crypto to toss three unbiased virtual coins for each of six lines. To calculate a chart from an existing cast instead, call `calculate_liuyao_chart` with exactly six values in bottom-to-top order. Values follow the three-coin convention (`6` old yin, `7` young yang, `8` young yin, `9` old yang). Both tools return chart structure only and do not claim certainty. Any structured chart returned by the service can be passed to `export_chart_widget` for a self-contained SVG.
 
 ## Local development
 

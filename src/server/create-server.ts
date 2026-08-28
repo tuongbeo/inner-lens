@@ -9,18 +9,25 @@ import {
   generateLifeCycleContext,
   lifeCycleInputSchema,
 } from "../tools/reflection.js";
-import { calculateLiuyao, liuyaoInputSchema } from "../tools/liuyao.js";
+import { calculateLiuyao, castLiuyao, castLiuyaoInputSchema, liuyaoInputSchema } from "../tools/liuyao.js";
 import { chartWidgetInputSchema, exportChartWidget } from "../tools/chart-widget.js";
 
 export function createServer() {
   const server = new McpServer(
-    { name: "inner-lens", version: "0.2.0" },
+    { name: "inner-lens", version: "0.2.1" },
     {
       instructions:
         "Inner Lens provides structured traditional-wisdom calculations for self-reflection. Present results as reflective possibilities, not predictions or guarantees. Ask for missing birth details instead of guessing.",
     },
   );
   const insightService = new InsightService(new InnerLensCalculator());
+
+  server.tool(
+    "cast_liuyao",
+    "Cast a new six-line Liuyao chart for a supplied reflection question using three unbiased virtual coins per line. Returns chart structure, not a prediction or guarantee.",
+    castLiuyaoInputSchema,
+    castLiuyao,
+  );
 
   server.tool(
     "calculate_liuyao_chart",
@@ -66,6 +73,7 @@ export function createServer() {
           type: "text",
           text: JSON.stringify({
             available: ["personal_profile:bazi", "personal_profile:ziwei", "chart:liuyao", "life_cycle_context:bazi", "compatibility_context:bazi", "chart_widget:svg"],
+            callableTools: ["cast_liuyao", "calculate_liuyao_chart", "export_chart_widget", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context"],
             planned: [],
             state: "bazi-ziwei-and-liuyao-calculation-active",
             persistence: "none",

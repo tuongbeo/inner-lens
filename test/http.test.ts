@@ -18,7 +18,7 @@ describe("HTTP worker", () => {
     expect(missing.status).toBe(404);
   });
 
-  it("initializes the stateless MCP endpoint and advertises version 0.2.0", async () => {
+  it("initializes the stateless MCP endpoint and advertises version 0.2.1", async () => {
     const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
@@ -27,7 +27,7 @@ describe("HTTP worker", () => {
     expect(response.status).toBe(200);
     const body = await response.text();
     expect(body).toContain('"name":"inner-lens"');
-    expect(body).toContain('"version":"0.2.0"');
+    expect(body).toContain('"version":"0.2.1"');
   });
 
   it("calls the Liuyao tool through the MCP transport", async () => {
@@ -40,5 +40,16 @@ describe("HTTP worker", () => {
     const body = await response.text();
     expect(body).toContain('\"kingWenNumber\":1');
     expect(body).toContain('\"name\":\"The Creative\"');
+  });
+
+  it("exposes both casting and manual Liuyao tools to connected clients", async () => {
+    const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/list", params: {} }),
+    }));
+    const body = await response.text();
+    expect(body).toContain('"name":"cast_liuyao"');
+    expect(body).toContain('"name":"calculate_liuyao_chart"');
   });
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { LiuyaoCalculator } from "../src/calculators/liuyao-calculator.js";
+import { castLiuyaoWithRandom } from "../src/tools/liuyao.js";
 
 describe("LiuyaoCalculator", () => {
   it("maps six stable yang lines to King Wen hexagram 1", async () => {
@@ -29,6 +30,23 @@ describe("LiuyaoCalculator", () => {
       name: "Difficulty at the Beginning",
       lowerTrigram: { name: "Zhen" },
       upperTrigram: { name: "Kan" },
+    });
+  });
+});
+
+describe("castLiuyao", () => {
+  it("casts three virtual coins for each line and records the method", async () => {
+    let calls = 0;
+    const result = await castLiuyaoWithRandom({ question: "How should I approach this meeting?" }, {
+      getRandomValues(array) {
+        array.set(calls++ % 2 === 0 ? [0, 0, 0] : [1, 1, 1]);
+        return array;
+      },
+    });
+    expect(calls).toBe(6);
+    expect(result.structuredContent).toMatchObject({
+      castingMethod: "three-coins:web-crypto",
+      rawProfile: { changingLines: [1, 2, 3, 4, 5, 6] },
     });
   });
 });
