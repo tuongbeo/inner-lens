@@ -14,7 +14,7 @@ The implementation baseline is **code complete for a stateless MCP private-beta 
 | Area | Status | Repository evidence | Remaining acceptance work |
 | --- | --- | --- | --- |
 | Stateless MCP transport | Complete in code | `POST /mcp` uses a new server and sessionless transport per request; `GET /health` reports no persistence. | Exercise both endpoints against a deployed Worker. |
-| Personal profile tool | Complete in code | `generate_personal_profile` validates explicit birth input and dispatches through `InsightService`. | Add transport-level success and invalid-input tests. |
+| Personal profile tool | Complete in code and local MCP transport coverage | `generate_personal_profile` validates explicit birth input and dispatches through `InsightService`; local MCP tests cover civil/apparent Bazi, lunar and leap-month inputs, Ziwei rollover, and representative invalid inputs. | Exercise the same paths against the deployed Worker and selected app. |
 | Bazi calculator and time normalization | Complete in code after Tasks 1-6 | Tasks 1-6 add civil, local-mean-solar, and apparent-solar normalization, IANA/DST validation, explicit day-boundary conventions, and Bazi integration with an audit record. | Run the recorded test/build gates and then validate a deployed Worker and selected-app, new-chat invocation. |
 | Ziwei calculator and time normalization | Complete in code after Tasks 1-6 | Tasks 1-6 add request-local corrected time, late-Zi handling, and synchronous restoration of iztro day-boundary configuration. | Run the recorded test/build gates and then validate a deployed Worker and selected-app, new-chat invocation. |
 | Reflection tools | Complete in code | Life-cycle and compatibility-context tools are registered; compatibility output intentionally has no score. | Add MCP-level schema/output tests. |
@@ -24,7 +24,7 @@ The implementation baseline is **code complete for a stateless MCP private-beta 
 | Plugin package | Complete in code | `.codex-plugin/plugin.json`, `.mcp.json`, and a private-beta `.app.json` mapping exist. | Replace the beta app ID with the environment-generated ID and validate installation in ChatGPT Developer mode. |
 | Cloudflare delivery | Configured, unverified | Worker and build/deploy instructions are committed. | Connect the repository, deploy, verify `/health` and `/mcp`, and attach the production custom domain. |
 | Production controls | Pending | CORS is currently open and documentation explicitly delegates CORS/rate limiting to the edge. | Restrict the allowed origin policy as appropriate and configure rate limiting before wider access. |
-| Automated verification | Passing baseline | TypeScript compilation and unit tests pass via `npm run check`; request-level coverage includes health, preflight, routing, MCP initialization, and a Liuyao tool call. | Add a deployed smoke test. |
+| Automated verification | Task 8 local gate passed | On 2026-08-29, `npm run check` passed (10 files, 69 tests); the shuffled time-boundary suite passed with seed `2345` (4 files, 36 tests); Wrangler dry-run exited 0 and produced the inspected Worker bundle; verbose MCP HTTP tests passed (15 tests), including profile, Ziwei rollover, randomized Liuyao, and deterministic invalid-time paths. | Deploy and run the public Worker smoke test plus ChatGPT selected-app/new-chat acceptance. |
 
 ## Implemented scope
 

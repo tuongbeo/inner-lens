@@ -10,6 +10,16 @@ function iso(datetime: CivilDateTimeParts) {
   return `${datetime.year}-${String(datetime.month).padStart(2, "0")}-${String(datetime.day).padStart(2, "0")}T${String(datetime.hour).padStart(2, "0")}:${String(datetime.minute).padStart(2, "0")}:${String(datetime.second).padStart(2, "0")}`;
 }
 
+function legacyIso(datetime: CivilDateTimeParts) {
+  return `${datetime.year}-${String(datetime.month).padStart(2, "0")}-${String(datetime.day).padStart(2, "0")} ${String(datetime.hour).padStart(2, "0")}:${String(datetime.minute).padStart(2, "0")}`;
+}
+
+function legacyInputIso(birthDate: string, birthTime: string) {
+  const [year, month, day] = birthDate.split("-").map(Number);
+  const [hour, minute] = birthTime.split(":").map(Number);
+  return legacyIso({ year, month, day, hour, minute, second: 0 });
+}
+
 /**
  * Stateless extraction of the Bazi core from mcp-tianji at commit
  * 96a427993bdc369a2e54a25832d497181c92450a. It intentionally omits the
@@ -61,6 +71,9 @@ export class BaziCalculator implements CalculatorPort {
       rawProfile: {
         input: {
           subjectName: request.birth.subjectName,
+          localDateTime: legacyInputIso(request.birth.birthDate, request.birth.birthTime),
+          correctedDateTime: legacyIso(corrected),
+          calendar: request.birth.calendar ?? "gregorian",
           sourceCalendar: request.birth.calendar ?? "gregorian",
           sourceCalendarDate: request.birth.birthDate,
           civilGregorianDateTime: iso(civil),

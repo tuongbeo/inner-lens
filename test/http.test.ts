@@ -5,6 +5,23 @@ import { SERVICE_VERSION } from "../src/version.js";
 
 const fetchWorker = (request: Request) => worker.fetch(request, {} as never, {} as never);
 
+type McpToolResult = {
+  content: Array<{ type: string; text: string }>;
+  isError?: boolean;
+  structuredContent?: unknown;
+};
+
+async function callMcpTool(id: number, name: string, args: Record<string, unknown>): Promise<McpToolResult> {
+  const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } }),
+  }));
+  expect(response.status).toBe(200);
+  const body = await response.text();
+  return (JSON.parse(body.replace("event: message\ndata: ", "")) as { result: McpToolResult }).result;
+}
+
 describe("HTTP worker", () => {
   it("serves health, preflight, and not-found responses", async () => {
     const health = await fetchWorker(new Request("https://inner-lens.test/health"));
@@ -46,6 +63,103 @@ describe("HTTP worker", () => {
     const body = await response.text();
     expect(body).toContain('\"kingWenNumber\":1');
     expect(body).toContain('\"name\":\"The Creative\"');
+  });
+
+  it("routes a valid lunar-only date through the profile tool before calendar-specific conversion", async () => {
+    const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify({
+        jsonrpc: "2.0", id: 5, method: "tools/call", params: {
+          name: "generate_personal_profile",
+          arguments: {
+            system: "bazi", calendar: "lunar", birthDate: "2023-02-30", birthTime: "12:34:56",
+            timezone: "Asia/Ho_Chi_Minh", gender: "M", confirmedBirthDetails: true,
+          },
+        },
+      }),
+    }));
+    const body = await response.text();
+
+    expect(body).toContain('\"civilGregorianDateTime\":\"2023-03-21T12:34:56\"');
+  });
+
+  it("returns civil and apparent Bazi calculations through MCP", async () => {
+    const civil = await callMcpTool(6, "generate_personal_profile", {
+      system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai",
+      gender: "M", confirmedBirthDetails: true,
+    });
+    const apparent = await callMcpTool(7, "generate_personal_profile", {
+      system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai",
+      gender: "M", longitude: 104.0668, timeBasis: "apparent-solar", confirmedBirthDetails: true,
+    });
+
+    expect(JSON.parse(civil.content[0].text)).toMatchObject({
+      system: "bazi", rawProfile: { input: { timeAudit: { correctedLocalDateTime: "2000-08-01T16:54:00" } } },
+    });
+    expect(JSON.parse(apparent.content[0].text)).toMatchObject({
+      system: "bazi", rawProfile: { input: { timeAudit: { correctedLocalDateTime: "2000-08-01T15:43:48", changedHourBranch: false } } },
+    });
+  });
+
+  it("returns valid lunar and leap-month Bazi calculations through MCP", async () => {
+    const lunar = await callMcpTool(8, "generate_personal_profile", {
+      system: "bazi", calendar: "lunar", birthDate: "2023-02-30", birthTime: "12:34:56",
+      timezone: "Asia/Ho_Chi_Minh", gender: "M", confirmedBirthDetails: true,
+    });
+    const leapMonth = await callMcpTool(9, "generate_personal_profile", {
+      system: "bazi", calendar: "lunar", isLeapMonth: true, birthDate: "2023-02-29", birthTime: "12:34:56",
+      timezone: "Asia/Ho_Chi_Minh", gender: "M", confirmedBirthDetails: true,
+    });
+
+    expect(JSON.parse(lunar.content[0].text)).toMatchObject({
+      rawProfile: { input: { calendar: "lunar", civilGregorianDateTime: "2023-03-21T12:34:56" } },
+    });
+    expect(JSON.parse(leapMonth.content[0].text)).toMatchObject({
+      rawProfile: { input: { calendar: "lunar", civilGregorianDateTime: "2023-04-19T12:34:56" } },
+    });
+  });
+
+  it("returns the corrected Ziwei rollover chart through MCP", async () => {
+    const result = await callMcpTool(10, "generate_personal_profile", {
+      system: "ziwei", birthDate: "2026-11-03", birthTime: "23:45", timezone: "Asia/Ho_Chi_Minh",
+      longitude: 105.8342, timeBasis: "apparent-solar", dayBoundaryConvention: "civil-midnight",
+      gender: "F", confirmedBirthDetails: true,
+    });
+
+    expect(JSON.parse(result.content[0].text)).toMatchObject({
+      system: "ziwei",
+      rawProfile: { input: { chartSolarDate: "2026-11-04", timeIndex: 0, timeAudit: { correctedLocalDateTime: "2026-11-04T00:04:41" } } },
+    });
+  });
+
+  it("returns a confirmed randomized Liuyao casting audit through MCP", async () => {
+    const result = await callMcpTool(11, "cast_liuyao", {
+      question: "How should I approach this decision?", confirmedQuestion: true,
+      castAtLocal: "2026-11-03T23:45:00", timezone: "Asia/Ho_Chi_Minh", longitude: 105.8342,
+      timeBasis: "apparent-solar", dayBoundaryConvention: "zi-hour-start", confirmedCastingDetails: true,
+    });
+
+    expect(JSON.parse(result.content[0].text)).toMatchObject({
+      system: "liuyao",
+      rawProfile: { castingTime: { timeAudit: { correctedLocalDateTime: "2026-11-04T00:04:41" }, calendricalFeaturesApplied: false } },
+    });
+    expect(result.structuredContent).toMatchObject({ castingMethod: "three-coins:web-crypto" });
+  });
+
+  it.each([
+    ["invalid timezone", { timezone: "Mars/Olympus", birthDate: "2026-01-01", birthTime: "12:00" }, "unrecognized IANA timezone: Mars/Olympus"],
+    ["DST gap", { timezone: "America/New_York", birthDate: "2024-03-10", birthTime: "02:30" }, "local datetime does not exist in timezone"],
+    ["ambiguous DST time", { timezone: "America/New_York", birthDate: "2024-11-03", birthTime: "01:30" }, "local datetime is ambiguous in timezone; specify repeatedTimeDisambiguation as earlier or later"],
+    ["invalid Gregorian date", { timezone: "Asia/Ho_Chi_Minh", birthDate: "2023-02-30", birthTime: "12:00" }, "local datetime must use YYYY-MM-DDTHH:MM[:SS] without a UTC offset"],
+    ["invalid lunar date", { timezone: "Asia/Ho_Chi_Minh", calendar: "lunar", birthDate: "2023-02-31", birthTime: "12:00" }, "only 30 days in lunar year 2023 month 2"],
+  ])("returns a deterministic profile error for %s", async (_caseName, birth, expectedError) => {
+    const result = await callMcpTool(12, "generate_personal_profile", {
+      system: "bazi", gender: "M", confirmedBirthDetails: true, ...birth,
+    });
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain(expectedError);
   });
 
   it("reports supported time normalization and Liuyao calendrical boundaries", async () => {

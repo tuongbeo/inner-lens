@@ -10,7 +10,12 @@ describe("BaziCalculator", () => {
     });
 
     expect(result.rawProfile).toMatchObject({
-      input: { timeAudit: { timeBasis: "civil", correctedLocalDateTime: "2000-08-01T16:54:00" } },
+      input: {
+        localDateTime: "2000-08-01 16:54",
+        correctedDateTime: "2000-08-01 16:54",
+        calendar: "gregorian",
+        timeAudit: { timeBasis: "civil", correctedLocalDateTime: "2000-08-01T16:54:00" },
+      },
       fourPillars: { year: "庚辰", month: "癸未", day: "辛卯" },
     });
   });
@@ -26,6 +31,9 @@ describe("BaziCalculator", () => {
 
     expect(result.rawProfile).toMatchObject({
       input: {
+        localDateTime: "2000-08-01 16:54",
+        correctedDateTime: "2000-08-01 15:43",
+        calendar: "gregorian",
         timeAudit: { correctedLocalDateTime: "2000-08-01T15:43:48", changedHourBranch: false },
         boundarySensitivity: { materialChange: false, changedFields: [] },
       },
@@ -61,7 +69,12 @@ describe("BaziCalculator", () => {
     });
 
     expect(result.rawProfile).toMatchObject({
-      input: { civilGregorianDateTime: "2023-03-21T12:34:56" },
+      input: {
+        localDateTime: "2023-02-30 12:34",
+        correctedDateTime: "2023-03-21 12:34",
+        calendar: "lunar",
+        civilGregorianDateTime: "2023-03-21T12:34:56",
+      },
     });
   });
 

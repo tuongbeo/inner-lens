@@ -16,7 +16,7 @@ import {
 export const profileInputSchema = {
   system: z.enum(["bazi", "ziwei"]).describe("Traditional system to calculate: bazi or ziwei."),
   subjectName: z.string().trim().min(1).max(120).optional().describe("Name of the chart subject as stated in this conversation; omit when the user did not provide one."),
-  birthDate: z.string().date().describe("Confirmed birth date in unambiguous ISO-8601 format: YYYY-MM-DD."),
+  birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Confirmed birth date in unambiguous YYYY-MM-DD form; validation uses the selected calendar."),
   birthTime: z.string().time().describe("Confirmed local birth time in 24-hour HH:MM format."),
   timezone: timezoneField,
   place: z.string().trim().min(1).max(120).optional().describe("Birthplace, only when it materially affects the calculator."),

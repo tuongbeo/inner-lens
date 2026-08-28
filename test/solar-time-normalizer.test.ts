@@ -94,16 +94,16 @@ describe("normalizeSolarTime", () => {
     })).toThrow("longitude must be between -180 and 180 degrees");
   });
 
-  it("rejects invalid zones, DST gaps, and unresolved repeated times", () => {
+  it("returns stable errors for invalid zones, DST gaps, and unresolved repeated times", () => {
     expect(() => normalizeSolarTime({
       civilDateTime: parseLocalDateTime("2026-01-01T12:00:00"), timezone: "Mars/Olympus", timeBasis: "civil",
-    })).toThrow();
+    })).toThrow("unrecognized IANA timezone: Mars/Olympus");
     expect(() => normalizeSolarTime({
       civilDateTime: parseLocalDateTime("2024-03-10T02:30:00"), timezone: "America/New_York", timeBasis: "civil",
     })).toThrow();
     expect(() => normalizeSolarTime({
       civilDateTime: parseLocalDateTime("2024-11-03T01:30:00"), timezone: "America/New_York", timeBasis: "civil",
-    })).toThrow();
+    })).toThrow("local datetime is ambiguous in timezone; specify repeatedTimeDisambiguation as earlier or later");
   });
 
   it.each(["earlier", "later"] as const)("rejects DST gaps even when %s is requested", (repeatedTimeDisambiguation) => {

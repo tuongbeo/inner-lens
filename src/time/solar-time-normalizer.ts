@@ -48,16 +48,28 @@ function resolvesToInput(value: Temporal.ZonedDateTime, input: CivilDateTimePart
 
 function resolveZonedDateTime(input: SolarTimeInput) {
   const item = { timeZone: input.timezone, ...input.civilDateTime };
-  const candidates = [
-    Temporal.ZonedDateTime.from(item, { disambiguation: "earlier" }),
-    Temporal.ZonedDateTime.from(item, { disambiguation: "later" }),
-  ];
+  let candidates: Temporal.ZonedDateTime[];
+  try {
+    candidates = [
+      Temporal.ZonedDateTime.from(item, { disambiguation: "earlier" }),
+      Temporal.ZonedDateTime.from(item, { disambiguation: "later" }),
+    ];
+  } catch {
+    throw new Error(`unrecognized IANA timezone: ${input.timezone}`);
+  }
   if (!candidates.some((candidate) => resolvesToInput(candidate, input.civilDateTime))) {
     throw new Error("local datetime does not exist in timezone");
   }
-  return Temporal.ZonedDateTime.from(item, {
-    disambiguation: input.repeatedTimeDisambiguation ?? "reject",
-  });
+  try {
+    return Temporal.ZonedDateTime.from(item, {
+      disambiguation: input.repeatedTimeDisambiguation ?? "reject",
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("multiple instants found")) {
+      throw new Error("local datetime is ambiguous in timezone; specify repeatedTimeDisambiguation as earlier or later");
+    }
+    throw error;
+  }
 }
 
 export function normalizeSolarTime(input: SolarTimeInput): SolarTimeAudit {
