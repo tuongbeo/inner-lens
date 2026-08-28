@@ -91,6 +91,7 @@ export class ZiweiCalculator implements CalculatorPort {
       system: "ziwei",
       rawProfile: {
         input: {
+          subjectName: request.birth.subjectName,
           localDate: date,
           timeIndex,
           calendar: request.birth.calendar ?? "gregorian",
@@ -118,4 +119,3 @@ export class ZiweiCalculator implements CalculatorPort {
     };
   }
 }
-

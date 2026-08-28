@@ -13,6 +13,7 @@ This is a selective extraction, not a fork. Inner Lens keeps only deterministic 
 | `src/types` | Refactor | `src/core/contracts.ts` | Types describe product inputs/results, not legacy transport. |
 | `src/handlers` | Rewrite | `src/tools` | One recognizable user goal per MCP tool. |
 | `src/tools.ts` | Rewrite | `src/server/create-server.ts` | Stable names, precise schemas, safe descriptions. |
+| `src/tools.ts` clarification/overview rules | Selectively port | `src/policies/conversation-policy.ts` | Preserve ambiguity, confirmation, subject-isolation, and two-tier interpretation behavior without legacy persistence assumptions. |
 | `src/storage` | Remove for MVP | — | No database, profile cache, or conversation persistence. |
 | `schema.sql` | Remove for MVP | — | No schema is introduced. |
 | `admin` | Remove for MVP | — | No admin surface is introduced. |

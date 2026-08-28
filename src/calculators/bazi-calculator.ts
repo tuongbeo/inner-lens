@@ -76,6 +76,7 @@ export class BaziCalculator implements CalculatorPort {
       system: "bazi",
       rawProfile: {
         input: {
+          subjectName: request.birth.subjectName,
           localDateTime: iso(original),
           correctedDateTime: iso(corrected),
           calendar: request.birth.calendar ?? "gregorian",
@@ -110,4 +111,3 @@ export class BaziCalculator implements CalculatorPort {
     };
   }
 }
-

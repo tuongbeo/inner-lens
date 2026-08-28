@@ -9,7 +9,7 @@ The server does not call an LLM, retain user profiles, create accounts, or persi
 ## Request flow
 
 ```text
-ChatGPT → MCP tool → input validation → InsightService → CalculatorPort → structured result → ChatGPT reflection
+ChatGPT → clarification/confirmation → MCP tool → input validation → InsightService → CalculatorPort → structured result + interpretation policy → ChatGPT reflection
 ```
 
 `CalculatorPort` is the migration seam. Extracted calculation modules must depend only on their explicit input and return data; they must not import MCP, Express, storage, or user-session code.
@@ -22,15 +22,25 @@ ChatGPT → MCP tool → input validation → InsightService → CalculatorPort 
 | `src/tools` | Tool input schemas and user-safe errors | No |
 | `src/core` | Product contracts and use cases | No |
 | `src/calculators` | Deterministic metaphysics calculations | No |
+| `src/policies` | Subject isolation, clarification, evidence, and interpretation contract | No |
 
 ## MVP tools
 
-- `generate_personal_profile`: Bazi and Ziwei are active.
+- `generate_personal_profile`: Bazi and Ziwei are active; confirmed birth details are required.
+- `cast_liuyao`: creates a new three-coin cast for one confirmed question.
+- `calculate_liuyao_chart`: converts six supplied line values into primary and changed hexagrams.
+- `export_chart_widget`: renders supplied structured chart data as a script-free SVG.
 - `get_bazi_life_cycle_context`: returns active-decade and annual-pillar data from a Bazi raw profile.
 - `get_bazi_compatibility_context`: returns day/month branch structure from two Bazi raw profiles.
 - `get_service_capabilities`: exposes active and planned scope safely.
 
 Future tools may add richer, explicitly sourced context. They should never expose a deterministic compatibility or fate score.
+
+## Context boundary
+
+The MCP server is stateless, but stateless transport alone does not control context already available to the host model. `src/policies/conversation-policy.ts` therefore tells ChatGPT to use only current-conversation user messages and current-conversation Inner Lens results, labels the subject in each calculation result, and forbids saved memories, prior chats, project history, and cross-subject assumptions.
+
+This is an app-level behavior contract. Host-level guarantees require a Temporary Chat or disabled ChatGPT Memory because an MCP server cannot change account-level host settings.
 
 ## Product language
 

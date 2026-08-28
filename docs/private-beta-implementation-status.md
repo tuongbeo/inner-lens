@@ -17,15 +17,17 @@ The implementation baseline is **code complete for a stateless MCP private-beta 
 | Ziwei calculator | Complete in code | Deterministic default-school calculator and an upstream regression fixture are present. | Expand golden coverage for lunar/leap-month and hour boundaries. |
 | Reflection tools | Complete in code | Life-cycle and compatibility-context tools are registered; compatibility output intentionally has no score. | Add MCP-level schema/output tests. |
 | Safety and privacy boundary | Complete in code | Server instructions reject certainty framing; no database, accounts, geocoder, session, or LLM dependency is configured. | Perform a dependency/data-flow review before launch. |
-| Plugin package | Partial | `.codex-plugin/plugin.json` and `.mcp.json` exist. | Create the environment-specific `.app.json` connection mapping and validate installation in ChatGPT Developer mode. |
+| Liuyao calculation | Complete in code | `cast_liuyao` performs a three-coin Web Crypto cast; the deterministic core returns King Wen numbers, trigrams, changing lines, and the changed hexagram without interpretation. `calculate_liuyao_chart` accepts an existing cast. | Validate additional published reference casts before wider release. |
+| Chart export | Complete in code | `export_chart_widget` produces a portable, escaped, script-free SVG without retaining input. | Validate rendering in supported clients. |
+| Plugin package | Complete in code | `.codex-plugin/plugin.json`, `.mcp.json`, and a private-beta `.app.json` mapping exist. | Replace the beta app ID with the environment-generated ID and validate installation in ChatGPT Developer mode. |
 | Cloudflare delivery | Configured, unverified | Worker and build/deploy instructions are committed. | Connect the repository, deploy, verify `/health` and `/mcp`, and attach the production custom domain. |
 | Production controls | Pending | CORS is currently open and documentation explicitly delegates CORS/rate limiting to the edge. | Restrict the allowed origin policy as appropriate and configure rate limiting before wider access. |
-| Automated verification | Passing baseline | TypeScript compilation and 8 unit tests pass via `npm run check`. | Add HTTP integration tests and a deployed smoke test. |
+| Automated verification | Passing baseline | TypeScript compilation and unit tests pass via `npm run check`; request-level coverage includes health, preflight, routing, MCP initialization, and a Liuyao tool call. | Add a deployed smoke test. |
 
 ## Implemented scope
 
 - A Cloudflare Worker exposes a Streamable HTTP MCP endpoint and a health endpoint.
-- The MCP server registers personal-profile, Bazi life-cycle, Bazi compatibility, and capability-discovery tools.
+- The MCP server registers callable Liuyao casting and manual-chart tools, personal-profile, SVG chart export, Bazi life-cycle, Bazi compatibility, and capability-discovery tools.
 - Calculator code is isolated behind `CalculatorPort`; transport, tool, core, and deterministic calculation concerns remain separate.
 - Bazi and Ziwei calculation provenance and deliberate exclusions are documented.
 - The current repository has no persistence binding or credential requirement.
@@ -35,7 +37,7 @@ The implementation baseline is **code complete for a stateless MCP private-beta 
 
 ### Repository work
 
-- [ ] Add request-level tests covering `OPTIONS`, `/health`, unknown routes, MCP initialization, tool calls, and malformed input.
+- [ ] Extend request-level tests beyond the covered `OPTIONS`, `/health`, unknown-route, MCP-initialization, and Liuyao-tool paths to malformed input and the remaining tools.
 - [ ] Add golden fixtures at timezone/DST, solar-term, day/hour, lunar-calendar, and leap-month boundaries.
 - [ ] Decide whether the unused `PendingCalculator` migration scaffold should be removed now that both advertised calculators are active.
 - [ ] Document the intended production CORS allowlist, rate-limit policy, monitoring signals, and rollback procedure.
