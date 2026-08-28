@@ -11,6 +11,12 @@ describe("parseLocalDateTime", () => {
       "local datetime must use YYYY-MM-DDTHH:MM[:SS] without a UTC offset",
     );
   });
+
+  it.each(["2024-02-30T12:00:00", "2024-01-01T25:00:00"])("rejects impossible local value %s", (value) => {
+    expect(() => parseLocalDateTime(value)).toThrow(
+      "local datetime must use YYYY-MM-DDTHH:MM[:SS] without a UTC offset",
+    );
+  });
 });
 
 describe("normalizeSolarTime", () => {
@@ -98,6 +104,15 @@ describe("normalizeSolarTime", () => {
     expect(() => normalizeSolarTime({
       civilDateTime: parseLocalDateTime("2024-11-03T01:30:00"), timezone: "America/New_York", timeBasis: "civil",
     })).toThrow();
+  });
+
+  it.each(["earlier", "later"] as const)("rejects DST gaps even when %s is requested", (repeatedTimeDisambiguation) => {
+    expect(() => normalizeSolarTime({
+      civilDateTime: parseLocalDateTime("2024-03-10T02:30:00"),
+      timezone: "America/New_York",
+      timeBasis: "civil",
+      repeatedTimeDisambiguation,
+    })).toThrow("local datetime does not exist in timezone");
   });
 
   it("accepts explicit earlier/later disambiguation for a repeated time", () => {

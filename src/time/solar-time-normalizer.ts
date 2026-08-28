@@ -5,12 +5,13 @@ import { equationOfTimeMinutes } from "./equation-of-time.js";
 import { traditionalTimeIndex } from "./traditional-boundary.js";
 
 const LOCAL_DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/;
+const LOCAL_DATE_TIME_ERROR = "local datetime must use YYYY-MM-DDTHH:MM[:SS] without a UTC offset";
 
 export function parseLocalDateTime(value: string): CivilDateTimeParts {
   const match = LOCAL_DATE_TIME.exec(value);
-  if (!match) throw new Error("local datetime must use YYYY-MM-DDTHH:MM[:SS] without a UTC offset");
+  if (!match) throw new Error(LOCAL_DATE_TIME_ERROR);
   const [, year, month, day, hour, minute, second = "0"] = match;
-  return {
+  const parts = {
     year: Number(year),
     month: Number(month),
     day: Number(day),
@@ -18,6 +19,12 @@ export function parseLocalDateTime(value: string): CivilDateTimeParts {
     minute: Number(minute),
     second: Number(second),
   };
+  try {
+    Temporal.PlainDateTime.from(parts, { overflow: "reject" });
+  } catch {
+    throw new Error(LOCAL_DATE_TIME_ERROR);
+  }
+  return parts;
 }
 
 function toIso(parts: CivilDateTimeParts) {
@@ -35,6 +42,24 @@ function fromPlain(value: Temporal.PlainDateTime): CivilDateTimeParts {
   };
 }
 
+function resolvesToInput(value: Temporal.ZonedDateTime, input: CivilDateTimeParts) {
+  return toIso(fromPlain(value.toPlainDateTime())) === toIso(input);
+}
+
+function resolveZonedDateTime(input: SolarTimeInput) {
+  const item = { timeZone: input.timezone, ...input.civilDateTime };
+  const candidates = [
+    Temporal.ZonedDateTime.from(item, { disambiguation: "earlier" }),
+    Temporal.ZonedDateTime.from(item, { disambiguation: "later" }),
+  ];
+  if (!candidates.some((candidate) => resolvesToInput(candidate, input.civilDateTime))) {
+    throw new Error("local datetime does not exist in timezone");
+  }
+  return Temporal.ZonedDateTime.from(item, {
+    disambiguation: input.repeatedTimeDisambiguation ?? "reject",
+  });
+}
+
 export function normalizeSolarTime(input: SolarTimeInput): SolarTimeAudit {
   if (input.timeBasis !== "civil" && input.longitude === undefined) {
     throw new Error(`longitude is required for ${input.timeBasis}`);
@@ -43,11 +68,7 @@ export function normalizeSolarTime(input: SolarTimeInput): SolarTimeAudit {
     throw new Error("longitude must be between -180 and 180 degrees");
   }
 
-  const disambiguation = input.repeatedTimeDisambiguation ?? "reject";
-  const zoned = Temporal.ZonedDateTime.from(
-    { timeZone: input.timezone, ...input.civilDateTime },
-    { disambiguation },
-  );
+  const zoned = resolveZonedDateTime(input);
   const plain = zoned.toPlainDateTime();
   const utcOffsetMinutes = zoned.offsetNanoseconds / 60_000_000_000;
   const longitudeCorrectionMinutes = input.longitude === undefined
