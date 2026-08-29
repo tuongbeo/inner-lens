@@ -80,4 +80,14 @@ describe("public website", () => {
     expect(en).toContain("Three time bases");
     expect(en).toContain("does not create a compatibility or fate score");
   });
+
+  it("serves the Ziwei page with the twelve-palace framing and interpretation phrasing guidance", async () => {
+    const vi = await publicSiteResponse("/ziwei")?.text();
+    expect(vi).toContain("Lá số trước. Diễn giải sau.");
+    expect(vi).toContain("đủ 12 cung");
+    expect(vi).toContain("Theo cách đọc truyền thống");
+    const en = await publicSiteResponse("/en/ziwei")?.text();
+    expect(en).toContain("Chart first. Interpretation second.");
+    expect(en).toContain("complete twelve-palace chart");
+  });
 });
