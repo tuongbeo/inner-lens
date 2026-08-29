@@ -136,4 +136,14 @@ describe("public website", () => {
     expect(en).toContain("High-stakes safety");
     expect(en).toContain("iana.org/time-zones");
   });
+
+  it("serves Support with the basic service-check URLs and the do-not-email list", async () => {
+    const vi = await publicSiteResponse("/support")?.text();
+    expect(vi).toContain("inner.lens.io.vn/health");
+    expect(vi).toContain("Không gửi qua email nếu không cần");
+    expect(vi).toContain("[Inner Lens Support]");
+    const en = await publicSiteResponse("/en/support")?.text();
+    expect(en).toContain("inner.lens.io.vn/health");
+    expect(en).toContain("Do not email unless necessary");
+  });
 });
