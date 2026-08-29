@@ -137,4 +137,12 @@ describe("BaziCalculator", () => {
       })).rejects.toThrow("local datetime must use YYYY-MM-DDTHH:MM[:SS] without a UTC offset");
     }
   });
+
+  it("tallies the five elements across all stems and hidden stems", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    expect(result.rawProfile.fiveElementsCount).toEqual({ wood: 3, fire: 2, earth: 3, metal: 3, water: 3 });
+  });
 });
