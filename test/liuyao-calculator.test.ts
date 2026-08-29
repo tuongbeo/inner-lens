@@ -39,7 +39,7 @@ describe("LiuyaoCalculator", () => {
       liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "What should I reflect on?" },
     });
     expect(result.rawProfile.castingTime).toBeNull();
-    expect(result.assumptions).toContain("No casting time was supplied; calendrical Liuyao features are not calculated.");
+    expect(result.assumptions).toContain("No casting time was supplied; Lục Thú (day-stem dependent) is not calculated.");
   });
 
   it("returns an apparent-solar audit without changing supplied lines", async () => {
@@ -61,7 +61,7 @@ describe("LiuyaoCalculator", () => {
         calendricalFeaturesApplied: false,
       },
     });
-    expect(result.assumptions).toContain("Casting time is normalized for audit only; Na Jia and calendrical Liuyao features are not calculated.");
+    expect(result.assumptions).toContain("Casting time is normalized for audit only.");
   });
 
   it("assigns Nạp Giáp stem/branch per line from the trigram-fixed table (source: 六爻纳甲法速成指南, CSDN)", async () => {
@@ -113,6 +113,27 @@ describe("LiuyaoCalculator", () => {
     // primaryBits = "100010" (already asserted by the pre-existing "uses the canonical upper/lower trigram lookup" test)
     expect(result.rawProfile.lines[1]).toMatchObject({ isShi: true }); // line 2 (index 1)
     expect(result.rawProfile.lines[4]).toMatchObject({ isYing: true }); // line 5 (index 4)
+  });
+
+  it("assigns Lục Thú starting from the fixed creature for the casting day's stem, cycling upward (source: 卜筮正宗 via quanxue.cn)", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao",
+      liuyao: {
+        lines: [7, 7, 7, 7, 7, 7], question: "What should I reflect on?",
+        castingTime: { localDateTime: "2000-08-01T16:54:00", timezone: "Asia/Shanghai" },
+      },
+    });
+    // 2000-08-01 has day stem 辛 (verified via lunar-typescript for this date/timezone) -> 庚辛起白虎 (start index 4: Bạch Hổ)
+    expect(result.rawProfile.lines.map((l) => l.liuShou)).toEqual([
+      "Bạch Hổ", "Huyền Vũ", "Thanh Long", "Chu Tước", "Câu Trần", "Đằng Xà",
+    ]);
+  });
+
+  it("leaves liuShou null on every line when no casting time is supplied", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "What should I reflect on?" },
+    });
+    expect(result.rawProfile.lines.every((l) => l.liuShou === null)).toBe(true);
   });
 });
 

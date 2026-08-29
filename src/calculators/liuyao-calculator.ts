@@ -1,3 +1,5 @@
+import { Solar } from "lunar-typescript";
+
 import type { CalculationRequest, CalculationResult, CalculatorPort, LiuyaoLineValue } from "../core/contracts.js";
 import { branchElement, generates, overcomes, type FiveElement } from "./ganzhi-elements.js";
 import { normalizeSolarTime, parseLocalDateTime } from "../time/solar-time-normalizer.js";
@@ -62,6 +64,37 @@ function naJiaOf(bits: string, linePosition: number): { stem: string; branch: st
   const stem = ganZhi.slice(0, 1);
   const branch = ganZhi.slice(1);
   return { stem, branch, fiveElement: branchElement(branch) };
+}
+
+const sixBeastsOrder = ["Thanh Long", "Chu Tước", "Câu Trần", "Đằng Xà", "Bạch Hổ", "Huyền Vũ"] as const;
+const sixBeastStartByStem: Record<string, number> = {
+  "甲": 0, "乙": 0, "丙": 1, "丁": 1, "戊": 2, "己": 3, "庚": 4, "辛": 4, "壬": 5, "癸": 5,
+};
+
+/**
+ * Lục Thú (六獸): the six spirits assigned per line based on the casting
+ * day's Heavenly Stem, cycling upward from a fixed starting creature per
+ * stem-pair (甲乙起青龍, 丙丁起朱雀, 戊起勾陳, 己起螣蛇, 庚辛起白虎,
+ * 壬癸起玄武). Source: 卜筮正宗 via quanxue.cn.
+ */
+function liuShouOf(dayStem: string, linePosition: number): string {
+  const start = sixBeastStartByStem[dayStem];
+  return sixBeastsOrder[(start + linePosition - 1) % 6];
+}
+
+/**
+ * Derives the casting day's Heavenly Stem from the file's already-normalized
+ * casting time, reusing the same solar-time and day-boundary normalization
+ * used elsewhere in this codebase (see bazi-calculator.ts). Returns null
+ * when no casting time was supplied — Lục Thú is gracefully omitted rather
+ * than guessed.
+ */
+function castingDayStem(normalizedCastingTime: { timeAudit: { corrected: { year: number; month: number; day: number; hour: number; minute: number; second: number } }; dayBoundaryConvention: string } | null): string | null {
+  if (!normalizedCastingTime) return null;
+  const { corrected } = normalizedCastingTime.timeAudit;
+  const eightChar = Solar.fromYmdHms(corrected.year, corrected.month, corrected.day, corrected.hour, corrected.minute, corrected.second).getLunar().getEightChar();
+  eightChar.setSect(normalizedCastingTime.dayBoundaryConvention === "zi-hour-start" ? 1 : 2);
+  return eightChar.getDayGan();
 }
 
 /** 生我者父母, 我生者子孙, 比和者兄弟, 我克者妻财, 克我者官鬼 — palace element is "我" (self). */
@@ -154,6 +187,7 @@ export class LiuyaoCalculator implements CalculatorPort {
         calendricalFeaturesApplied: false,
       };
     })() : null;
+    const dayStem = castingDayStem(normalizedCastingTime);
 
     return {
       system: "liuyao",
@@ -172,6 +206,7 @@ export class LiuyaoCalculator implements CalculatorPort {
             isShi: index + 1 === palaceInfo.shiPosition,
             isYing: index + 1 === palaceInfo.yingPosition,
             liuQin: liuQinOf(palaceInfo.element.toLowerCase() as FiveElement, naJia.fiveElement),
+            liuShou: dayStem ? liuShouOf(dayStem, index + 1) : null,
           };
         }),
         changingLines,
@@ -185,8 +220,8 @@ export class LiuyaoCalculator implements CalculatorPort {
         "Values use the three-coin convention: 6 old yin, 7 young yang, 8 young yin, and 9 old yang.",
         "The calculation is structural and does not provide a prediction or certainty claim.",
         normalizedCastingTime
-          ? "Casting time is normalized for audit only; Na Jia and calendrical Liuyao features are not calculated."
-          : "No casting time was supplied; calendrical Liuyao features are not calculated.",
+          ? "Casting time is normalized for audit only."
+          : "No casting time was supplied; Lục Thú (day-stem dependent) is not calculated.",
       ],
     };
   }
