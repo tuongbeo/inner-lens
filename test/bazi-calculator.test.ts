@@ -145,4 +145,16 @@ describe("BaziCalculator", () => {
     });
     expect(result.rawProfile.fiveElementsCount).toEqual({ wood: 3, fire: 2, earth: 3, metal: 3, water: 3 });
   });
+
+  it("marks exactly one Đại Vận step as current, matching lifeCycles.currentYear", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    const { currentYear, daYun } = result.rawProfile.lifeCycles as { currentYear: number; daYun: Array<{ startYear: number; endYear: number; isCurrent: boolean }> };
+    const current = daYun.filter((step) => step.isCurrent);
+    expect(current).toHaveLength(1);
+    expect(current[0].startYear).toBeLessThanOrEqual(currentYear);
+    expect(current[0].endYear).toBeGreaterThanOrEqual(currentYear);
+  });
 });

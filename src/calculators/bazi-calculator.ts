@@ -81,6 +81,7 @@ export class BaziCalculator implements CalculatorPort {
       endAge: entry.getEndAge(),
       startYear: entry.getStartYear(),
       endYear: entry.getEndYear(),
+      isCurrent: currentYear >= entry.getStartYear() && currentYear <= entry.getEndYear(),
     }));
     const startSolar = yun.getStartSolar();
 
