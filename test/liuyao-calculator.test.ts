@@ -73,6 +73,31 @@ describe("LiuyaoCalculator", () => {
       "甲子", "甲寅", "甲辰", "壬午", "壬申", "壬戌",
     ]);
   });
+
+  it("generates exactly 64 distinct hexagram members across the 8 palaces (self-check on the generation algorithm)", async () => {
+    const { palaceLookup } = await import("../src/calculators/liuyao-calculator.js");
+    expect(palaceLookup.size).toBe(64);
+  });
+
+  it("places hexagram 111111 (pure Càn) at Thế 6 / Ứng 3 in the Càn palace", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "What should I reflect on?" },
+    });
+    expect(result.rawProfile.palace).toMatchObject({ trigramName: "Qian", element: "Metal" });
+    expect(result.rawProfile.lines[5]).toMatchObject({ isShi: true, isYing: false });
+    expect(result.rawProfile.lines[2]).toMatchObject({ isShi: false, isYing: true });
+    expect(result.rawProfile.lines.filter((l) => l.isShi)).toHaveLength(1);
+    expect(result.rawProfile.lines.filter((l) => l.isYing)).toHaveLength(1);
+  });
+
+  it("places hexagram 100010 (King Wen 3, Thủy Lôi Truân — Khảm palace's 二世/two-world member) at Thế 2 / Ứng 5 (source: 2743.com bagong world-line rules; cross-checked against the well-known Khảm-gong member list: Thuần Khảm 010010 → Thủy Trạch Tiết 110010 → Thủy Lôi Truân 100010 → ...)", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 8, 8, 8, 7, 8], question: "What should I reflect on?" },
+    });
+    // primaryBits = "100010" (already asserted by the pre-existing "uses the canonical upper/lower trigram lookup" test)
+    expect(result.rawProfile.lines[1]).toMatchObject({ isShi: true }); // line 2 (index 1)
+    expect(result.rawProfile.lines[4]).toMatchObject({ isYing: true }); // line 5 (index 4)
+  });
 });
 
 describe("castLiuyao", () => {

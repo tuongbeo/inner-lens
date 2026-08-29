@@ -64,6 +64,43 @@ function naJiaOf(bits: string, linePosition: number): { stem: string; branch: st
   return { stem, branch, fiveElement: branchElement(branch) };
 }
 
+const shiPositionByStep = [6, 1, 2, 3, 4, 5, 4, 3] as const; // bổn cung, 1-5 thế, du hồn, quy hồn
+
+function flipLine(bits: string, position: number): string {
+  const chars = bits.split("");
+  chars[position - 1] = chars[position - 1] === "1" ? "0" : "1";
+  return chars.join("");
+}
+
+function palaceMembersOf(pureTrigramBits: string): Array<{ bits: string; step: number }> {
+  const home = pureTrigramBits + pureTrigramBits;
+  const steps = [home];
+  for (let line = 1; line <= 5; line++) steps.push(flipLine(steps[steps.length - 1], line));
+  const wandering = flipLine(steps[5], 4);
+  const homeLower = home.slice(0, 3);
+  const returning = homeLower + wandering.slice(3);
+  return [...steps, wandering, returning].map((bits, step) => ({ bits, step }));
+}
+
+/**
+ * Bát Cung (八宮) palace membership: for each of the 8 pure/doubled-trigram
+ * hexagrams, the classical line-flip sequence (1,2,3,4,5, then wandering
+ * soul 游魂 re-flip of line 4, then return soul 歸魂 reverting the lower
+ * trigram) produces exactly 8 members per palace × 8 palaces = all 64
+ * hexagrams, each with a fixed Thế (world) line position by generation
+ * step. Source: https://2743.com/archives/12537 and
+ * https://zhuanlan.zhihu.com/p/633430632.
+ */
+export const palaceLookup = new Map<string, { palaceTrigramBits: string; element: string; step: number; shiPosition: number; yingPosition: number }>();
+for (const trigramBits of order) {
+  const element = trigrams[trigramBits as keyof typeof trigrams].element;
+  for (const { bits, step } of palaceMembersOf(trigramBits)) {
+    const shiPosition = shiPositionByStep[step];
+    const yingPosition = shiPosition > 3 ? shiPosition - 3 : shiPosition + 3;
+    palaceLookup.set(bits, { palaceTrigramBits: trigramBits, element, step, shiPosition, yingPosition });
+  }
+}
+
 function describeHexagram(bits: string) {
   const lowerBits = bits.slice(0, 3) as keyof typeof trigrams;
   const upperBits = bits.slice(3) as keyof typeof trigrams;
@@ -87,6 +124,8 @@ export class LiuyaoCalculator implements CalculatorPort {
       throw new Error("Liuyao lines must contain exactly six values (6, 7, 8, or 9), bottom line first.");
     }
     const primaryBits = values.map((value) => value === 7 || value === 9 ? "1" : "0").join("");
+    const palaceInfo = palaceLookup.get(primaryBits)!;
+    const palaceTrigram = trigrams[palaceInfo.palaceTrigramBits as keyof typeof trigrams];
     const changedBits = values.map((value) => value === 6 ? "1" : value === 9 ? "0" : value === 7 ? "1" : "0").join("");
     const changingLines = values.flatMap((value, index) => value === 6 || value === 9 ? [index + 1] : []);
     const castingTime = request.liuyao.castingTime;
@@ -119,11 +158,14 @@ export class LiuyaoCalculator implements CalculatorPort {
           polarity: value === 7 || value === 9 ? "yang" : "yin",
           changing: value === 6 || value === 9,
           naJia: naJiaOf(primaryBits, index + 1),
+          isShi: index + 1 === palaceInfo.shiPosition,
+          isYing: index + 1 === palaceInfo.yingPosition,
         })),
         changingLines,
         primary: describeHexagram(primaryBits),
         changed: changingLines.length ? describeHexagram(changedBits) : null,
         castingTime: normalizedCastingTime,
+        palace: { trigramName: palaceTrigram.name, element: palaceTrigram.element },
       },
       assumptions: [
         "Lines are supplied and returned from bottom to top.",
