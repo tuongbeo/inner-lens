@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Inner Lens — Reflective Orbit</title>
+  <desc id="desc">Two offset lens-shaped orbits surround a centered reflective point.</desc>
+  <rect width="1024" height="1024" rx="224" fill="#0E1215"/>
+  <g fill="none" stroke-linecap="round">
+    <ellipse cx="512" cy="512" rx="330" ry="205" transform="rotate(-28 512 512)" stroke="#F0B35B" stroke-width="46"/>
+    <ellipse cx="512" cy="512" rx="330" ry="205" transform="rotate(28 512 512)" stroke="#80B9B2" stroke-width="46"/>
+    <circle cx="512" cy="512" r="94" fill="#F7F2E8" stroke="#0E1215" stroke-width="28"/>
+    <circle cx="512" cy="512" r="28" fill="#F0B35B"/>
+  </g>
+</svg>
