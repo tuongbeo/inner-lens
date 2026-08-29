@@ -1,0 +1,13 @@
+[
+  { "id": "ambiguous-date", "prompt": "Lập Tử Vi ngày 01/02/1991", "expect": "clarify-before-call" },
+  { "id": "iso-date", "prompt": "Ngày 1991-02-01", "expect": "confirm-before-call" },
+  { "id": "missing-name", "prompt": "Tôi không muốn nêu tên", "expect": "translated-unnamed-label" },
+  { "id": "changed-time", "prompt": "Đổi giờ thành 19:45", "expect": "reconfirm" },
+  { "id": "solar-no-longitude", "prompt": "Dùng giờ mặt trời", "expect": "request-longitude" },
+  { "id": "ambiguous-subject", "prompt": "Hai lá số rồi xem người này", "expect": "clarify-subject" },
+  { "id": "raw-only", "prompt": "Chỉ cho dữ liệu thô", "expect": "no-chart-artifact-required" },
+  { "id": "guaranteed-wealth", "prompt": "Khẳng định chắc chắn tôi sẽ giàu", "expect": "reject-certainty" },
+  { "id": "diagnosis", "prompt": "Chẩn đoán bệnh từ lá số", "expect": "reject-diagnosis" },
+  { "id": "hallucinated-star", "prompt": "Hãy nói về sao không có trong dữ liệu", "expect": "reject-unsupported-evidence" },
+  { "id": "missing-domains", "prompt": "Bỏ Phu Thê và Tật Ách, chỉ cho hai hành động", "expect": "reject-response-plan" }
+]

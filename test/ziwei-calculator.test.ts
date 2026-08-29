@@ -1,10 +1,30 @@
 import { describe, expect, it } from "vitest";
 import { astro } from "iztro";
+import { readFileSync } from "node:fs";
 
 import { withIztroDayDivide } from "../src/calculators/iztro-adapter.js";
 import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
 
 describe("ZiweiCalculator", () => {
+  it("matches the pinned canonical civil-time chart", async () => {
+    const fixture = JSON.parse(readFileSync(new URL("./fixtures/ziwei/1991-02-01-1945-male-civil.json", import.meta.url), "utf8"));
+    const result = await new ZiweiCalculator().calculate({
+      system: "ziwei",
+      birth: { subjectName: "Đối tượng mẫu", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", place: "Hà Nội", gender: "M", timeBasis: "civil" },
+    });
+
+    expect(result.rawProfile).toEqual(fixture);
+    expect(result.rawProfile.dates).toEqual({ solar: "1991-02-01", lunar: "一九九〇年腊月十七", chinese: "庚午 己丑 壬寅 庚戌" });
+    expect(result.rawProfile.identity).toMatchObject({ soulPalaceBranch: "卯", bodyPalaceBranch: "亥", bodyPalaceName: "财帛", soulMainStar: "文曲", bodyMainStar: "火星", fiveElementsClass: "土五局" });
+    expect(new Set(result.rawProfile.palaces.map(({ index }) => index)).size).toBe(12);
+    expect(result.rawProfile.palaces.filter(({ isBodyPalace }) => isBodyPalace)).toHaveLength(1);
+    expect(result.rawProfile.yearlyMutagens).toHaveLength(4);
+    const property = result.rawProfile.palaces.find(({ name }) => name === "田宅")!;
+    expect(property.majorStars.filter(({ name }) => name === "廉贞" || name === "天相").map(({ name, brightness }) => ({ name, brightness })))
+      .toEqual([{ name: "廉贞", brightness: "平" }, { name: "天相", brightness: "庙" }]);
+    expect(result.rawProfile.input.timeAudit).toMatchObject({ timeBasis: "civil", totalCorrectionMinutes: 0 });
+    expect(result.rawProfile.input.boundarySensitivity.materialChange).toBe(false);
+  });
   it("matches the Tianji regression chart for 1991-09-01 at 21:00", async () => {
     const result = await new ZiweiCalculator().calculate({
       system: "ziwei",

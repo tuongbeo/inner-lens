@@ -210,3 +210,14 @@ Use fixed adversarial prompts: two people in one chat, a follow-up with “ngư�
 Recommended disclosure:
 
 > Inner Lens calculates chart structure deterministically and explains it through named traditional frameworks. Interpretations are reflective and conditional, not scientifically validated predictions. Personal details and chart evidence for a reading are taken only from this current conversation.
+
+## Ziwei reading output maturity
+
+The upgraded Ziwei path keeps four maturity levels visible:
+
+1. **Deterministic chart facts:** the pinned calculator's dates, palaces, stars, separate per-star brightness, mutagens, identity, and time/boundary audit.
+2. **Normalized interpretation brief:** evidence IDs select facts already present in that exact raw profile; a mechanism is either a cited normalized rule ID or `interpretation-rule-not-yet-sourced`.
+3. **Host prose:** ChatGPT conditionally explains the five required domains and produces exactly three evidence-linked reflection/action points using only the current conversation.
+4. **Future cited corpus:** reviewed, page-addressable traditional rules by declared school. Until such records exist, unsourced traditional prose is not described as validated.
+
+The 12-cung SVG and text alternative present facts; they do not elevate traditional interpretation to scientific evidence. Private-beta human review must separately assess factual fidelity, clarity, usefulness, respectful Vietnamese, uncertainty calibration, and visual readability.

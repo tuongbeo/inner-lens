@@ -9,7 +9,7 @@ This document records the repository evidence for the [private beta plugin desig
 
 ## Summary
 
-The implementation baseline is **code complete for a stateless MCP private-beta candidate**, with both Bazi and Ziwei profile generation plus two Bazi reflection contexts. It is **not yet proven launch ready**: a live Cloudflare deployment, remote ChatGPT connection, edge controls, selected-app new-chat invocation, and cross-chat/no-memory isolation remain unverified.
+The implementation baseline is **code complete for the earlier stateless MCP private-beta candidate**, with both Bazi and Ziwei profile generation plus two Bazi reflection contexts. The quality-gated Ziwei presentation and interpretation upgrade must be assessed separately. It is **not yet proven launch ready**: a live Cloudflare deployment, remote ChatGPT connection, edge controls, selected-app new-chat invocation, cross-chat/no-memory isolation, human interpretation review, accessibility review, and real-client chart rendering remain unverified.
 
 | Area | Status | Repository evidence | Remaining acceptance work |
 | --- | --- | --- | --- |
@@ -21,6 +21,7 @@ The implementation baseline is **code complete for a stateless MCP private-beta 
 | Safety and privacy boundary | Complete in code | Server instructions reject certainty framing; no database, accounts, geocoder, session, or LLM dependency is configured. | Perform a dependency/data-flow review before launch. |
 | Liuyao calculation | Casting-time audit only | `cast_liuyao` performs a three-coin Web Crypto cast and records a normalized casting-time audit; `calculate_liuyao_chart` accepts an existing structural-only cast. Neither path calculates Na Jia, Six Relations, Six Spirits, month/day strength, or void branches. | Validate additional published reference casts before wider release; implement calendrical Liuyao features only with separate fixtures and scope approval. |
 | Chart export | Complete in code | `export_chart_widget` produces a portable, escaped, script-free SVG without retaining input. | Validate rendering in supported clients. |
+| Quality-gated Ziwei UI | In implementation; operationally unverified | A dedicated 12-cung SVG/text fallback, typed view data, and evidence-addressable brief are repository-testable layers. Unit or transport success does not prove an embedded ChatGPT component. | Pass the deterministic quality suite, human 10/12 rubric with no zero, accessibility review, desktop/narrow visual inspection, and actual private-beta ChatGPT compatibility gate. |
 | Plugin package | Complete in code | `.codex-plugin/plugin.json`, `.mcp.json`, and a private-beta `.app.json` mapping exist. | Replace the beta app ID with the environment-generated ID and validate installation in ChatGPT Developer mode. |
 | Cloudflare delivery | Configured, unverified | Worker and build/deploy instructions are committed. | Connect the repository, deploy, verify `/health` and `/mcp`, and attach the production custom domain. |
 | Production controls | Pending | CORS is currently open and documentation explicitly delegates CORS/rate limiting to the edge. | Restrict the allowed origin policy as appropriate and configure rate limiting before wider access. |
@@ -36,6 +37,14 @@ The implementation baseline is **code complete for a stateless MCP private-beta 
 - Local connection and Cloudflare deployment runbooks are present.
 
 ## Outstanding launch checklist
+
+### Ziwei quality gates
+
+- [ ] Verify any native output-template/resource URI, MIME type, CSP/domain metadata, and fallback fields against accessible official OpenAI Apps SDK documentation; the 2026-08-29 environment returned HTTP 403, so native embedding remains pending.
+- [ ] In the real private-beta client, clarify ambiguous `01/02/1991`, re-confirm the complete civil-time summary, display all 12 cung, cover the five required domains, and provide exactly three evidence-linked actions plus the disclaimer.
+- [ ] Inspect the portable SVG and text alternative at desktop and narrow widths with keyboard/screen-reader checks; absence of native component support must fall back without silent omission.
+- [ ] Complete the human rubric (at least 10/12 and no zero), confirm unsupported-fact and premature-call rates are zero, and attach results to the pull request.
+- [ ] Verify the reading uses only the exact current-conversation result in a Temporary Chat or with Memory disabled; stateless transport alone cannot prove host isolation.
 
 ### Repository work
 
