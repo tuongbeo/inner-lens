@@ -9,34 +9,58 @@ import {
   generateLifeCycleContext,
   lifeCycleInputSchema,
 } from "../tools/reflection.js";
+import { calculateLiuyao, castLiuyao, castLiuyaoInputSchema, liuyaoInputSchema } from "../tools/liuyao.js";
+import { chartWidgetInputSchema, exportChartWidget } from "../tools/chart-widget.js";
+import { SERVICE_VERSION } from "../version.js";
+import { SERVER_INSTRUCTIONS } from "../policies/conversation-policy.js";
 
 export function createServer() {
   const server = new McpServer(
-    { name: "inner-lens", version: "0.1.0" },
+    { name: "inner-lens", version: SERVICE_VERSION },
     {
-      instructions:
-        "Inner Lens provides structured traditional-wisdom calculations for self-reflection. Present results as reflective possibilities, not predictions or guarantees. Ask for missing birth details instead of guessing.",
+      instructions: SERVER_INSTRUCTIONS,
     },
   );
   const insightService = new InsightService(new InnerLensCalculator());
 
   server.tool(
+    "cast_liuyao",
+    "Use this when the user wants a new Liuyao cast. First clarify one concrete question, its subject, situation, and relevant time horizon; do not cast while any of those are ambiguous. Uses three unbiased virtual coins per line. After success, automatically interpret the primary hexagram, changing lines, and changed hexagram using only this conversation and this result, unless raw data only was requested.",
+    castLiuyaoInputSchema,
+    castLiuyao,
+  );
+
+  server.tool(
+    "calculate_liuyao_chart",
+    "Use this when the user supplies an existing six-line Liuyao cast. Preserve exactly six values in bottom-to-top order and clarify one concrete question before calling. After success, automatically provide a conditional basic interpretation grounded only in this conversation and this result; never invent missing Na Jia, six-relations, or six-spirit data.",
+    liuyaoInputSchema,
+    calculateLiuyao,
+  );
+
+  server.tool(
+    "export_chart_widget",
+    "Export supplied Inner Lens chart data as a portable, script-free SVG widget. No chart data is stored.",
+    chartWidgetInputSchema,
+    exportChartWidget,
+  );
+
+  server.tool(
     "generate_personal_profile",
-    "Calculate a Bazi or Ziwei profile from supplied birth details. Returns source data for reflective interpretation; it does not predict or guarantee outcomes.",
+    "Use this when the user asks to calculate a Bazi or Ziwei profile. Before the first call for a subject, disambiguate numeric dates, collect the complete local birth date/time, calendar, gender, timezone and available birthplace, summarize them with the subject name, and obtain explicit confirmation; only then set confirmedBirthDetails=true. After success, automatically provide a basic multi-aspect interpretation grounded only in the current conversation and tool result, clearly separating chart facts from traditional interpretation.",
     profileInputSchema,
     async (input) => generateProfile(insightService, input),
   );
 
   server.tool(
     "get_bazi_life_cycle_context",
-    "Get structured Bazi annual and active-decade context for reflective discussion. It does not predict or guarantee outcomes.",
+    "Use this for a follow-up about a year or active decade after a Bazi profile was calculated in this conversation. Pass the exact rawProfile from that tool result; never rebuild it from memory or another chat. Returns structured context for conditional reflection, not a prediction.",
     lifeCycleInputSchema,
     generateLifeCycleContext,
   );
 
   server.tool(
     "get_bazi_compatibility_context",
-    "Compare the day and month branch structures of two Bazi profiles for reflection. It does not rate, predict, or determine a relationship.",
+    "Use this only after both subjects' Bazi profiles were calculated and confirmed in this conversation. Pass both exact rawProfile objects and name both subjects in the response. It compares branch structure for reflection; it does not rate, predict, or determine a relationship.",
     compatibilityInputSchema,
     generateCompatibilityContext,
   );
@@ -49,10 +73,13 @@ export function createServer() {
         {
           type: "text",
           text: JSON.stringify({
-            available: ["personal_profile:bazi", "personal_profile:ziwei", "life_cycle_context:bazi", "compatibility_context:bazi"],
+            available: ["personal_profile:bazi", "personal_profile:ziwei", "chart:liuyao", "life_cycle_context:bazi", "compatibility_context:bazi", "chart_widget:svg"],
+            callableTools: ["cast_liuyao", "calculate_liuyao_chart", "export_chart_widget", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_service_capabilities"],
             planned: [],
-            state: "bazi-and-ziwei-calculation-active",
+            state: "bazi-ziwei-and-liuyao-calculation-active",
             persistence: "none",
+            interpretationContext: "current-conversation-only",
+            externalMemoryUse: "forbidden-by-server-policy",
           }),
         },
       ],

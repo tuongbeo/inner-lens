@@ -1,36 +1,47 @@
 import { z } from "zod";
 
-import { insightSystems, type InsightSystem } from "../core/contracts.js";
+import type { InsightSystem } from "../core/contracts.js";
 import type { InsightService } from "../core/insight-service.js";
+import { interpretationPolicy } from "../policies/conversation-policy.js";
 
 export const profileInputSchema = {
-  system: z.enum(insightSystems).describe("Traditional system to calculate: bazi or ziwei."),
-  birthDate: z.string().date().describe("Birth date in ISO-8601 format: YYYY-MM-DD."),
-  birthTime: z.string().time().optional().describe("Local birth time in 24-hour HH:MM format, if known."),
-  timezone: z.string().optional().describe("IANA timezone, for example Asia/Ho_Chi_Minh. Required when birthTime is supplied."),
+  system: z.enum(["bazi", "ziwei"]).describe("Traditional system to calculate: bazi or ziwei."),
+  subjectName: z.string().trim().min(1).max(120).optional().describe("Name of the chart subject as stated in this conversation; omit when the user did not provide one."),
+  birthDate: z.string().date().describe("Confirmed birth date in unambiguous ISO-8601 format: YYYY-MM-DD."),
+  birthTime: z.string().time().describe("Confirmed local birth time in 24-hour HH:MM format."),
+  timezone: z.string().min(1).describe("Confirmed IANA timezone, for example Asia/Ho_Chi_Minh."),
   place: z.string().trim().min(1).max(120).optional().describe("Birthplace, only when it materially affects the calculator."),
   calendar: z.enum(["gregorian", "lunar"]).default("gregorian").describe("Calendar used for the supplied date."),
   isLeapMonth: z.boolean().default(false).describe("Set true only for a leap lunar month."),
   gender: z.enum(["M", "F"]).describe("Gender used by the traditional Bazi life-cycle convention."),
   longitude: z.number().min(-180).max(180).optional().describe("Birthplace longitude for optional true-solar-time correction."),
   standardLongitude: z.number().min(-180).max(180).optional().describe("Standard longitude of the birth timezone, for example 105 for UTC+7."),
+  confirmedBirthDetails: z.literal(true).describe("Set true only after the user confirmed the complete subject, gender, date, time, calendar, timezone, and birthplace summary in this conversation."),
 };
 
 export type ProfileInput = {
-  system: InsightSystem;
+  system: Exclude<InsightSystem, "liuyao">;
+  subjectName?: string;
   birthDate: string;
-  birthTime?: string;
-  timezone?: string;
+  birthTime: string;
+  timezone: string;
   place?: string;
   calendar?: "gregorian" | "lunar";
   isLeapMonth?: boolean;
   gender: "M" | "F";
   longitude?: number;
   standardLongitude?: number;
+  confirmedBirthDetails: true;
 };
 
 export async function generateProfile(service: InsightService, input: ProfileInput) {
-  if (input.birthTime && !input.timezone) {
+  if (input.confirmedBirthDetails !== true) {
+    return {
+      content: [{ type: "text" as const, text: "Confirm the complete birth-detail summary with the user in this conversation before calculating the profile." }],
+      isError: true,
+    };
+  }
+  if (!input.timezone) {
     return {
       content: [{ type: "text" as const, text: "Please provide an IANA timezone when supplying a birth time." }],
       isError: true,
@@ -41,6 +52,7 @@ export async function generateProfile(service: InsightService, input: ProfileInp
     const result = await service.getProfile({
       system: input.system,
       birth: {
+        subjectName: input.subjectName,
         birthDate: input.birthDate,
         birthTime: input.birthTime,
         timezone: input.timezone,
@@ -52,10 +64,14 @@ export async function generateProfile(service: InsightService, input: ProfileInp
         standardLongitude: input.standardLongitude,
       },
     });
+    const enrichedResult = {
+      ...result,
+      interpretationPolicy: interpretationPolicy(input.system, input.subjectName),
+    };
 
     return {
-      content: [{ type: "text" as const, text: JSON.stringify(result) }],
-      structuredContent: result,
+      content: [{ type: "text" as const, text: JSON.stringify(enrichedResult) }],
+      structuredContent: enrichedResult,
     };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to calculate the requested profile.";

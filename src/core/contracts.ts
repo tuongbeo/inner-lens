@@ -1,8 +1,9 @@
-export const insightSystems = ["bazi", "ziwei"] as const;
+export const insightSystems = ["bazi", "ziwei", "liuyao"] as const;
 
 export type InsightSystem = (typeof insightSystems)[number];
 
 export interface BirthDetails {
+  subjectName?: string;
   birthDate: string;
   birthTime?: string;
   timezone?: string;
@@ -14,10 +15,18 @@ export interface BirthDetails {
   standardLongitude?: number;
 }
 
-export interface CalculationRequest {
-  system: InsightSystem;
-  birth: BirthDetails;
+export type LiuyaoLineValue = 6 | 7 | 8 | 9;
+
+export interface LiuyaoDetails {
+  /** Six line values in casting order (bottom line first). */
+  lines: [LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue];
+  question: string;
+  subjectName?: string;
 }
+
+export type CalculationRequest =
+  | { system: "bazi" | "ziwei"; birth: BirthDetails; liuyao?: never }
+  | { system: "liuyao"; liuyao: LiuyaoDetails; birth?: never };
 
 export interface CalculationResult extends Record<string, unknown> {
   system: InsightSystem;
