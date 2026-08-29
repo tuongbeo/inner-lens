@@ -3,8 +3,10 @@ import { JSDOM } from "jsdom";
 
 import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
 import { BaziCalculator } from "../src/calculators/bazi-calculator.js";
+import { LiuyaoCalculator } from "../src/calculators/liuyao-calculator.js";
 import { createZiweiViewModel } from "../src/presentation/ziwei-view-model.js";
 import { createBaziViewModel } from "../src/presentation/bazi-view-model.js";
+import { createLiuyaoViewModel } from "../src/presentation/liuyao-view-model.js";
 import { renderChartAppHtml } from "../src/presentation/chart-app.js";
 
 async function canonicalViewModel() {
@@ -148,5 +150,22 @@ describe("chart-app Bazi widget", () => {
     const vm = createBaziViewModel(result.rawProfile);
     const root = await renderedRoot({ viewModel: vm });
     expect(root.querySelector(".dayun-step.current")).not.toBeNull();
+  });
+});
+
+describe("chart-app Liuyao widget", () => {
+  it("shows Thế/Ứng markers, translated Nạp Giáp, and Lục Thân — no raw Hán", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { subjectName: "Nguyễn An", lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const vm = createLiuyaoViewModel(result.rawProfile);
+    const root = await renderedRoot({ viewModel: vm });
+
+    expect(root.textContent).toContain("Thuần Càn");
+    expect(root.textContent).toContain("Tý");
+    expect(root.textContent).toContain("Tử Tôn");
+    expect(root.querySelectorAll(".shi-marker")).toHaveLength(1);
+    expect(root.querySelectorAll(".ying-marker")).toHaveLength(1);
+    expect(root.textContent).not.toMatch(/[一-鿿]/);
   });
 });
