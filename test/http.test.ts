@@ -217,6 +217,26 @@ describe("HTTP worker", () => {
     expect(profileTool.inputSchema.properties.confirmedBirthDetails).not.toHaveProperty("const");
   });
 
+  it("publishes ChatGPT-compatible Liuyao array and confirmation schemas", async () => {
+    const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 15, method: "tools/list", params: {} }),
+    }));
+    const body = await response.text();
+    const rpcResponse = JSON.parse(body.replace("event: message\ndata: ", ""));
+    const tools = rpcResponse.result.tools as Array<{ name: string; inputSchema: any }>;
+    const manual = tools.find((tool) => tool.name === "calculate_liuyao_chart")!;
+    const randomized = tools.find((tool) => tool.name === "cast_liuyao")!;
+
+    expect(manual.inputSchema.properties.lines).toMatchObject({ type: "array", minItems: 6, maxItems: 6 });
+    expect(Array.isArray(manual.inputSchema.properties.lines.items)).toBe(false);
+    expect(manual.inputSchema.properties.lines.items).toMatchObject({ type: "number", enum: [6, 7, 8, 9] });
+    expect(manual.inputSchema.properties.confirmedQuestion).toMatchObject({ type: "boolean" });
+    expect(manual.inputSchema.properties.confirmedQuestion).not.toHaveProperty("const");
+    expect(randomized.inputSchema.properties.confirmedCastingDetails).toMatchObject({ type: "boolean" });
+    expect(randomized.inputSchema.properties.confirmedCastingDetails).not.toHaveProperty("const");
+  });
   it("accepts the confirmed Tuấn Ziwei request through MCP", async () => {
     const result = await callMcpTool(14, "generate_personal_profile", {
       system: "ziwei", subjectName: "Tuấn", gender: "M", birthDate: "1998-08-05", birthTime: "07:45",
