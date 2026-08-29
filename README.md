@@ -26,7 +26,7 @@ For a new Liuyao cast, call `cast_liuyao` with a reflection question, `castAtLoc
 - After a successful calculation, ChatGPT provides a basic interpretation automatically unless the user asks for raw data only. Claims must distinguish tool evidence from traditional interpretation and remain conditional.
 - A reading uses only personal details and Inner Lens results in the current conversation. Saved memory, prior chats, project history, and facts belonging to another subject are forbidden by the server policy.
 - If more than one chart is present and a follow-up has an ambiguous subject, ChatGPT asks which subject the user means.
-- A Liuyao casting-time audit records time normalization only. It does not calculate Na Jia, Six Relations, Six Spirits, month/day strength, or void branches.
+- Every Liuyao result calculates Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng). Six Spirits (Lục Thú) is derived from the casting day's stem, so it is calculated only when a casting time is supplied. Month/day strength and void branches are not calculated.
 
 The MCP policy can guide the host but cannot change account-level ChatGPT Memory settings. Use a Temporary Chat or disable Memory in the host when host-level isolation must be guaranteed.
 
