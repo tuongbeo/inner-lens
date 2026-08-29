@@ -1,4 +1,5 @@
 import type { CalculationRequest, CalculationResult, CalculatorPort, LiuyaoLineValue } from "../core/contracts.js";
+import { branchElement, type FiveElement } from "./ganzhi-elements.js";
 import { normalizeSolarTime, parseLocalDateTime } from "../time/solar-time-normalizer.js";
 import { buildBoundarySensitivity } from "../time/traditional-boundary.js";
 
@@ -30,6 +31,38 @@ const hexagramNames = [
   "Revolution", "The Cauldron", "The Arousing", "Keeping Still", "Development", "The Marrying Maiden", "Abundance", "The Wanderer", "The Gentle",
   "The Joyous", "Dispersion", "Limitation", "Inner Truth", "Small Exceeding", "After Completion", "Before Completion",
 ] as const;
+
+/**
+ * Nạp Giáp: each trigram's fixed stem/branch assignment, transcribed from
+ * https://blog.csdn.net/qq_42971998/article/details/135358040 and
+ * https://k.sina.cn/article_7137219189_1a969527500100gxbl.html, and
+ * cross-checked against the standard mnemonic 乾金甲壬 坤土乙癸 震木庚
+ * 巽木辛 坎水戊 离火己 艮土丙 兑金丁. `inner`/`outer` are ordered
+ * bottom-to-top, matching this file's existing bit convention (position 1
+ * = bits[0]).
+ */
+const naJiaTable: Record<string, { inner: [string, string, string]; outer: [string, string, string] }> = {
+  "111": { inner: ["甲子", "甲寅", "甲辰"], outer: ["壬午", "壬申", "壬戌"] }, // Qian/Càn
+  "010": { inner: ["戊寅", "戊辰", "戊午"], outer: ["戊申", "戊戌", "戊子"] }, // Kan/Khảm
+  "001": { inner: ["丙辰", "丙午", "丙申"], outer: ["丙戌", "丙子", "丙寅"] }, // Gen/Cấn
+  "100": { inner: ["庚子", "庚寅", "庚辰"], outer: ["庚午", "庚申", "庚戌"] }, // Zhen/Chấn
+  "000": { inner: ["乙未", "乙巳", "乙卯"], outer: ["癸丑", "癸亥", "癸酉"] }, // Kun/Khôn
+  "011": { inner: ["辛丑", "辛亥", "辛酉"], outer: ["辛未", "辛巳", "辛卯"] }, // Xun/Tốn
+  "101": { inner: ["己卯", "己丑", "己亥"], outer: ["己酉", "己未", "己巳"] }, // Li/Ly
+  "110": { inner: ["丁巳", "丁卯", "丁丑"], outer: ["丁亥", "丁酉", "丁未"] }, // Dui/Đoài
+};
+
+function naJiaOf(bits: string, linePosition: number): { stem: string; branch: string; fiveElement: FiveElement } {
+  const lowerBits = bits.slice(0, 3);
+  const upperBits = bits.slice(3);
+  const isLower = linePosition <= 3;
+  const trigramBits = isLower ? lowerBits : upperBits;
+  const index = isLower ? linePosition - 1 : linePosition - 4;
+  const ganZhi = (isLower ? naJiaTable[trigramBits].inner : naJiaTable[trigramBits].outer)[index];
+  const stem = ganZhi.slice(0, 1);
+  const branch = ganZhi.slice(1);
+  return { stem, branch, fiveElement: branchElement(branch) };
+}
 
 function describeHexagram(bits: string) {
   const lowerBits = bits.slice(0, 3) as keyof typeof trigrams;
@@ -85,6 +118,7 @@ export class LiuyaoCalculator implements CalculatorPort {
           value,
           polarity: value === 7 || value === 9 ? "yang" : "yin",
           changing: value === 6 || value === 9,
+          naJia: naJiaOf(primaryBits, index + 1),
         })),
         changingLines,
         primary: describeHexagram(primaryBits),

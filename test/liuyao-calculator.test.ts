@@ -63,6 +63,16 @@ describe("LiuyaoCalculator", () => {
     });
     expect(result.assumptions).toContain("Casting time is normalized for audit only; Na Jia and calendrical Liuyao features are not calculated.");
   });
+
+  it("assigns Nạp Giáp stem/branch per line from the trigram-fixed table (source: 六爻纳甲法速成指南, CSDN)", async () => {
+    // hexagram 111111 (King Wen 1, pure Càn/Qian both halves)
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "What should I reflect on?" },
+    });
+    expect(result.rawProfile.lines.map((l) => `${l.naJia.stem}${l.naJia.branch}`)).toEqual([
+      "甲子", "甲寅", "甲辰", "壬午", "壬申", "壬戌",
+    ]);
+  });
 });
 
 describe("castLiuyao", () => {
