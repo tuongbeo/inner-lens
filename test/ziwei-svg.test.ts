@@ -20,6 +20,9 @@ describe("renderZiweiSvg", () => {
     expect(rendered.svg).toMatch(/Liêm Trinh · Bình/);
     expect(rendered.svg).toMatch(/Thiên Tướng · Miếu/);
     for (const label of ["Lộc", "Quyền", "Khoa", "Kỵ"]) expect(rendered.svg).toContain(label);
+    expect(rendered.svg).toContain("ĐV 5–14");
+    expect(rendered.svg).toContain("TS: Tử");
+    expect(rendered.svg).toContain("Nạp Âm: Lộ Bàng Thổ");
     expect(rendered.svg).toContain("Kỷ Mão");
   });
 
