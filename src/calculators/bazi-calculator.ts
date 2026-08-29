@@ -20,6 +20,14 @@ function legacyInputIso(birthDate: string, birthTime: string) {
   return legacyIso({ year, month, day, hour, minute, second: 0 });
 }
 
+function hiddenStemsOf(stems: string[], tenGods: string[]) {
+  return stems.map((stem, index) => ({ stem, tenGod: tenGods[index] }));
+}
+
+function pillarOf(stem: string, branch: string, tenGod: string, hiddenStems: string[], hiddenTenGods: string[], naYin: string) {
+  return { stem, branch, tenGod, hiddenStems: hiddenStemsOf(hiddenStems, hiddenTenGods), naYin };
+}
+
 /**
  * Stateless extraction of the Bazi core from mcp-tianji at commit
  * 96a427993bdc369a2e54a25832d497181c92450a. It intentionally omits the
@@ -85,17 +93,13 @@ export class BaziCalculator implements CalculatorPort {
           gender,
         },
         fourPillars: {
-          year: `${eightChar.getYearGan()}${eightChar.getYearZhi()}`,
-          month: `${eightChar.getMonthGan()}${eightChar.getMonthZhi()}`,
-          day: `${eightChar.getDayGan()}${eightChar.getDayZhi()}`,
-          hour: `${eightChar.getTimeGan()}${eightChar.getTimeZhi()}`,
+          year: pillarOf(eightChar.getYearGan(), eightChar.getYearZhi(), eightChar.getYearShiShenGan(), eightChar.getYearHideGan(), eightChar.getYearShiShenZhi(), eightChar.getYearNaYin()),
+          month: pillarOf(eightChar.getMonthGan(), eightChar.getMonthZhi(), eightChar.getMonthShiShenGan(), eightChar.getMonthHideGan(), eightChar.getMonthShiShenZhi(), eightChar.getMonthNaYin()),
+          day: pillarOf(eightChar.getDayGan(), eightChar.getDayZhi(), eightChar.getDayShiShenGan(), eightChar.getDayHideGan(), eightChar.getDayShiShenZhi(), eightChar.getDayNaYin()),
+          hour: pillarOf(eightChar.getTimeGan(), eightChar.getTimeZhi(), eightChar.getTimeShiShenGan(), eightChar.getTimeHideGan(), eightChar.getTimeShiShenZhi(), eightChar.getTimeNaYin()),
         },
         dayMaster: eightChar.getDayGan(),
         voidBranches: eightChar.getDayXunKong(),
-        nayin: {
-          year: eightChar.getYearNaYin(), month: eightChar.getMonthNaYin(),
-          day: eightChar.getDayNaYin(), hour: eightChar.getTimeNaYin(),
-        },
         lifeCycles: {
           begins: `${startSolar.getYear()}-${String(startSolar.getMonth()).padStart(2, "0")}-${String(startSolar.getDay()).padStart(2, "0")}`,
           currentYear,

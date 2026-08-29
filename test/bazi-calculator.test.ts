@@ -16,7 +16,21 @@ describe("BaziCalculator", () => {
         calendar: "gregorian",
         timeAudit: { timeBasis: "civil", correctedLocalDateTime: "2000-08-01T16:54:00" },
       },
-      fourPillars: { year: "庚辰", month: "癸未", day: "辛卯" },
+      fourPillars: { year: { stem: "庚", branch: "辰" }, month: { stem: "癸", branch: "未" }, day: { stem: "辛", branch: "卯" } },
+    });
+  });
+
+  it("shapes each pillar with stem, branch, Thập Thần, Tàng Can, and Nạp Âm", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+
+    expect(result.rawProfile.fourPillars).toMatchObject({
+      year: { stem: "庚", branch: "辰", tenGod: "劫财", naYin: "白蜡金", hiddenStems: [{ stem: "戊", tenGod: "正印" }, { stem: "乙", tenGod: "偏财" }, { stem: "癸", tenGod: "食神" }] },
+      month: { stem: "癸", branch: "未", tenGod: "食神", hiddenStems: [{ stem: "己", tenGod: "偏印" }, { stem: "丁", tenGod: "七杀" }, { stem: "乙", tenGod: "偏财" }] },
+      day: { stem: "辛", branch: "卯", tenGod: "日主", hiddenStems: [{ stem: "乙", tenGod: "偏财" }] },
+      hour: { stem: "丙", branch: "申", tenGod: "正官", hiddenStems: [{ stem: "庚", tenGod: "劫财" }, { stem: "壬", tenGod: "伤官" }, { stem: "戊", tenGod: "正印" }] },
     });
   });
 
@@ -56,7 +70,7 @@ describe("BaziCalculator", () => {
         timeAudit: { correctedLocalDateTime: "2026-11-04T00:04:41", crossedCivilDate: true },
         boundarySensitivity: { materialChange: true, effectiveTraditionalDate: "2026-11-04" },
       },
-      fourPillars: { year: "丙午", month: "戊戌", day: "壬午", hour: "庚子" },
+      fourPillars: { year: { stem: "丙", branch: "午" }, month: { stem: "戊", branch: "戌" }, day: { stem: "壬", branch: "午" }, hour: { stem: "庚", branch: "子" } },
     });
   });
 
@@ -104,10 +118,10 @@ describe("BaziCalculator", () => {
     });
 
     expect(ziHourStart.rawProfile).toMatchObject({
-      fourPillars: { year: "丙午", month: "戊戌", day: "壬午", hour: "庚子" },
+      fourPillars: { year: { stem: "丙", branch: "午" }, month: { stem: "戊", branch: "戌" }, day: { stem: "壬", branch: "午" }, hour: { stem: "庚", branch: "子" } },
     });
     expect(civilMidnight.rawProfile).toMatchObject({
-      fourPillars: { year: "丙午", month: "戊戌", day: "辛巳", hour: "庚子" },
+      fourPillars: { year: { stem: "丙", branch: "午" }, month: { stem: "戊", branch: "戌" }, day: { stem: "辛", branch: "巳" }, hour: { stem: "庚", branch: "子" } },
     });
   });
 
