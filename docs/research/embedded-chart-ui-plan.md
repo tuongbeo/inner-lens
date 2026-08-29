@@ -15,8 +15,9 @@ The component opens as an inline card and can expand when the host supports a la
 - an accessible title naming the chart system and subject label;
 - a compact audit strip for local date/time, timezone, time basis, day-boundary convention, and material boundary changes;
 - tabs or segmented navigation for `Tổng quan`, `Lá số`, `Dữ liệu`, and `Giải thích`;
-- an always-available plain-text view and an export action for the existing self-contained SVG;
-- a visible statement that traditional interpretation is conditional, non-scientific, and not professional advice.
+- an always-available plain-text view and an export action for the existing self-contained SVG.
+
+The visible statement that traditional interpretation is conditional, non-scientific, and not professional advice ships in the model's chat response (see `docs/architecture.md` and `docs/connect-chatgpt.md`), not as static copy inside the widget shell — the widget is read-only chart data, and duplicating the disclosure there only added visual clutter without adding a safety guarantee the response-contract check doesn't already enforce.
 
 The first render must be useful without interaction. Buttons enhance exploration but cannot hide the complete chart from keyboard, narrow-width, reduced-motion, or non-component clients.
 

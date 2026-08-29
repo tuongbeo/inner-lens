@@ -92,6 +92,28 @@ describe("chart-app Ziwei widget", () => {
     expect(html).toContain(".palaces .decade{flex-direction:column");
   });
 
+  it("marks Tuần/Triệt/Không Vong on the palaces that carry them, not buried in the star list", async () => {
+    const viewModel = await canonicalViewModel();
+    const root = await renderedRoot({ viewModel });
+
+    const trietCard = root.querySelector('[data-palace-index="4"]') as HTMLElement;
+    expect(trietCard.querySelector(".voidmark")!.textContent).toContain("Triệt Lộ");
+    const khongVongCard = root.querySelector('[data-palace-index="5"]') as HTMLElement;
+    expect(khongVongCard.querySelector(".voidmark")!.textContent).toContain("Không Vong");
+    const tuanCard = root.querySelector('[data-palace-index="8"]') as HTMLElement;
+    expect(tuanCard.querySelector(".voidmark")!.textContent).toContain("Tuần Không");
+
+    expect(root.textContent).not.toContain("截路");
+    expect(root.textContent).not.toContain("空亡");
+    expect(root.textContent).not.toContain("旬空");
+  });
+
+  it("does not show the static disclaimer note in the widget (safety disclosure lives in the chat response, not the UI)", () => {
+    const html = renderChartAppHtml();
+    expect(html).not.toContain("Dữ liệu truyền thống dùng để suy ngẫm");
+    expect(html).not.toContain('class="note"');
+  });
+
   it("still renders a plain list from an untranslated raw fallback without crashing", async () => {
     const root = await renderedRoot({ system: "ziwei", rawProfile: { palaces: [] } });
     expect(root.textContent).toContain("Chưa có dữ liệu 12 cung");
