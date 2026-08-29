@@ -1,5 +1,5 @@
 import type { FiveElement } from "../calculators/ganzhi-elements.js";
-import { type DisplayValue, translateBranchPair, translateGanZhi, translateValue, stemTranslations, branchTranslations, naYinTranslations } from "./ganzhi-translations.js";
+import { type DisplayValue, translateBranchPair, translateGanZhi, translateValue, stemTranslations, branchTranslations, naYinTranslations, fiveElementTranslations, fiveElementOrder } from "./ganzhi-translations.js";
 
 const tenGodTranslations: Record<string, string> = {
   比肩: "Tỷ Kiên", 劫财: "Kiếp Tài", 食神: "Thực Thần", 伤官: "Thương Quan",
@@ -43,6 +43,8 @@ export interface BaziViewModel extends UnknownRecord {
   voidBranches: DisplayValue;
   pillars: { year: BaziDisplayPillar; month: BaziDisplayPillar; day: BaziDisplayPillar; hour: BaziDisplayPillar };
   fiveElementsCount: Record<FiveElement, number>;
+  /** The same tally in fixed display order, with its Vietnamese label already resolved. */
+  fiveElements: Array<{ element: FiveElement; label: string; count: number }>;
   lifeCycles: { begins: string; currentYear: number; daYun: BaziDisplayDaYunStep[] };
   plainText: string;
 }
@@ -98,10 +100,19 @@ export function createBaziViewModel(rawProfile: unknown): BaziViewModel {
     };
   });
   const subjectLabel = (typeof input.subjectName === "string" && input.subjectName.trim()) || "Đương số chưa nêu tên";
-  const elementsLine = `Ngũ Hành: Mộc ${fiveElementsCount.wood}, Hỏa ${fiveElementsCount.fire}, Thổ ${fiveElementsCount.earth}, Kim ${fiveElementsCount.metal}, Thủy ${fiveElementsCount.water}`;
+  const dayMaster = translateValue(string(raw.dayMaster, "dayMaster"), stemTranslations);
+  const voidBranches = translateBranchPair(string(raw.voidBranches, "voidBranches"));
+  const begins = string(lifeCyclesRaw.begins, "lifeCycles.begins");
+  const fiveElements = fiveElementOrder.map((element) => ({
+    element, label: fiveElementTranslations[element], count: fiveElementsCount[element],
+  }));
+  // The tally deliberately counts stems and hidden stems only, not the branches themselves.
+  const elementsLine = `Ngũ Hành (Can + Tàng Can): ${fiveElements.map((e) => `${e.label} ${e.count}`).join(", ")}`;
+  const factsLine = `Nhật Chủ: ${dayMaster.translated} — Tuần Không: ${voidBranches.translated} — Mốc Đại Vận: ${begins}`;
   const daYunLine = `Đại Vận: ${daYun.map((d) => `${d.ganZhi.translated} (${d.startAge}-${d.endAge} tuổi, ${d.startYear}-${d.endYear})${d.isCurrent ? " [hiện tại]" : ""}`).join("; ")}`;
   const plainText = [
     `Lá số Bát Tự của ${subjectLabel}`,
+    factsLine,
     pillarPlainText("Năm", pillars.year), pillarPlainText("Tháng", pillars.month),
     pillarPlainText("Ngày", pillars.day), pillarPlainText("Giờ", pillars.hour),
     elementsLine, daYunLine,
@@ -109,10 +120,9 @@ export function createBaziViewModel(rawProfile: unknown): BaziViewModel {
   return {
     kind: "bazi-view-model",
     subject: { label: subjectLabel },
-    dayMaster: translateValue(string(raw.dayMaster, "dayMaster"), stemTranslations),
-    voidBranches: translateBranchPair(string(raw.voidBranches, "voidBranches")),
-    pillars, fiveElementsCount,
-    lifeCycles: { begins: string(lifeCyclesRaw.begins, "lifeCycles.begins"), currentYear: lifeCyclesRaw.currentYear as number, daYun },
+    dayMaster, voidBranches,
+    pillars, fiveElementsCount, fiveElements,
+    lifeCycles: { begins, currentYear: lifeCyclesRaw.currentYear as number, daYun },
     plainText,
   };
 }

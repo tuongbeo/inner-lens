@@ -151,6 +151,36 @@ describe("chart-app Bazi widget", () => {
     const root = await renderedRoot({ viewModel: vm });
     expect(root.querySelector(".dayun-step.current")).not.toBeNull();
   });
+
+  it("shows the Nhật Chủ / Tuần Không / Mốc Đại Vận facts the Thập Thần labels are computed against", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    const vm = createBaziViewModel(result.rawProfile);
+    const root = await renderedRoot({ viewModel: vm });
+
+    const facts = root.querySelector(".facts") as HTMLElement | null;
+    expect(facts).not.toBeNull();
+    expect(facts!.textContent).toContain("Nhật Chủ");
+    expect(facts!.textContent).toContain(vm.dayMaster.translated);
+    expect(facts!.textContent).toContain("Tuần Không");
+    expect(facts!.textContent).toContain("Ngọ Mùi");
+    expect(facts!.textContent).toContain("Mốc Đại Vận");
+    expect(facts!.textContent).toContain(vm.lifeCycles.begins);
+    expect(vm.plainText).toContain(`Nhật Chủ: ${vm.dayMaster.translated}`);
+    expect(vm.plainText).toContain(`Mốc Đại Vận: ${vm.lifeCycles.begins}`);
+  });
+
+  it("labels the Ngũ Hành tally with the scope it actually counts", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    const root = await renderedRoot({ viewModel: createBaziViewModel(result.rawProfile) });
+    expect(root.textContent).toContain("Ngũ Hành (Can + Tàng Can)");
+    expect(root.querySelectorAll(".element-chip")).toHaveLength(5);
+  });
 });
 
 describe("chart-app Liuyao widget", () => {
@@ -169,7 +199,7 @@ describe("chart-app Liuyao widget", () => {
     expect(root.textContent).not.toMatch(/[一-鿿]/);
   });
 
-  it("shows the casting-time summary when a casting time was supplied", async () => {
+  it("summarizes the actual recorded casting time, not a placeholder", async () => {
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao",
       liuyao: {
@@ -180,7 +210,54 @@ describe("chart-app Liuyao widget", () => {
     const vm = createLiuyaoViewModel(result.rawProfile);
     const root = await renderedRoot({ viewModel: vm });
 
-    expect(vm.castingSummary).not.toBeNull();
+    expect(vm.castingSummary).toBe(
+      "Giờ gieo quẻ (đã hiệu chỉnh): 2026-11-03 23:45:00 · Múi giờ: Asia/Ho_Chi_Minh · Ngày truyền thống hiệu lực: 2026-11-03",
+    );
     expect(root.textContent).toContain(vm.castingSummary);
+  });
+
+  it("shows the palace name and element in Vietnamese, never the English trigram name", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result.rawProfile) });
+
+    expect(root.textContent).toContain("Cung: Càn (Kim)");
+    expect(root.textContent).not.toContain("Qian");
+    expect(root.textContent).not.toContain("Metal");
+    expect(root.textContent).not.toContain("metal");
+  });
+
+  it("labels every hexagram column and shows each line's Nạp Giáp Ngũ Hành", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao",
+      liuyao: {
+        lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?",
+        castingTime: { localDateTime: "2000-08-01T16:54:00", timezone: "Asia/Shanghai" },
+      },
+    });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result.rawProfile) });
+
+    const headers = [...root.querySelectorAll(".hex-table thead th")].map((th) => th.textContent);
+    expect(headers).toEqual(["Lục Thú", "Nạp Giáp", "Ngũ Hành", "Lục Thân", "Trạng thái"]);
+    const bottomRow = root.querySelectorAll(".hex-table tbody tr")[5];
+    // bottom line of pure Càn is 甲子 — Giáp Tý, a Water branch
+    expect([...bottomRow.querySelectorAll("td")].map((td) => td.textContent)).toEqual([
+      "Hào 1, dương, tĩnh. Bạch Hổ", "Giáp Tý", "Thủy", "Tử Tôn", "Tĩnh",
+    ]);
+  });
+
+  it("gives every hexagram line a screen-reader description of its position, polarity, and movement", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result.rawProfile) });
+
+    const descriptions = [...root.querySelectorAll(".hex-table .sr-only")].map((s) => s.textContent!.trim());
+    expect(descriptions).toHaveLength(6);
+    expect(descriptions).toContain("Hào 1, âm, động.");
+    expect(descriptions).toContain("Hào 4, dương, động.");
+    expect(descriptions.some((d) => d.includes("hào Thế"))).toBe(true);
+    expect(descriptions.some((d) => d.includes("hào Ứng"))).toBe(true);
   });
 });
