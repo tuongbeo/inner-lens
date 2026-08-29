@@ -73,6 +73,50 @@ describe("createZiweiViewModel", () => {
     expect(view.plainText).toContain("Trường Sinh: Tử");
   });
 
+  it("translates every remaining adjective/decorative star iztro can place in a natal chart", async () => {
+    const view = createZiweiViewModel(await canonicalRaw());
+    const allStars = view.palaces.flatMap((palace) => [...palace.majorStars, ...palace.minorStars, ...palace.adjectiveStars]);
+    const bySource = Object.fromEntries(allStars.map((star) => [star.name.source, star.name.translated]));
+    expect(bySource["天厨"]).toBe("Thiên Trù");
+    expect(bySource["天月"]).toBe("Thiên Nguyệt");
+    expect(bySource["蜚廉"]).toBe("Phi Liêm");
+    expect(bySource["天喜"]).toBe("Thiên Hỷ");
+    expect(bySource["咸池"]).toBe("Hàm Trì");
+    expect(bySource["恩光"]).toBe("Ân Quang");
+    expect(bySource["天德"]).toBe("Thiên Đức");
+    expect(bySource["凤阁"]).toBe("Phụng Các");
+    expect(bySource["台辅"]).toBe("Đài Phụ");
+    expect(bySource["寡宿"]).toBe("Quả Tú");
+    expect(bySource["阴煞"]).toBe("Âm Sát");
+    expect(bySource["年解"]).toBe("Niên Giải");
+    expect(bySource["天贵"]).toBe("Thiên Quý");
+    expect(bySource["天寿"]).toBe("Thiên Thọ");
+    expect(bySource["破碎"]).toBe("Phá Toái");
+    expect(bySource["解神"]).toBe("Giải Thần");
+    expect(bySource["天福"]).toBe("Thiên Phúc");
+    expect(bySource["截路"]).toBe("Triệt Lộ");
+    expect(bySource["三台"]).toBe("Tam Thai");
+    expect(bySource["八座"]).toBe("Bát Tọa");
+    expect(bySource["天空"]).toBe("Thiên Không");
+    expect(bySource["空亡"]).toBe("Không Vong");
+    expect(bySource["孤辰"]).toBe("Cô Thần");
+    expect(bySource["天刑"]).toBe("Thiên Hình");
+    expect(bySource["天伤"]).toBe("Thiên Thương");
+    expect(bySource["红鸾"]).toBe("Hồng Loan");
+    expect(bySource["天才"]).toBe("Thiên Tài");
+    expect(bySource["龙池"]).toBe("Long Trì");
+    expect(bySource["华盖"]).toBe("Hoa Cái");
+    expect(bySource["旬空"]).toBe("Tuần Không");
+    expect(bySource["天使"]).toBe("Thiên Sứ");
+    expect(bySource["天巫"]).toBe("Thiên Vu");
+    expect(bySource["天官"]).toBe("Thiên Quan");
+    expect(bySource["月德"]).toBe("Nguyệt Đức");
+    expect(bySource["天姚"]).toBe("Thiên Diêu");
+    expect(bySource["封诰"]).toBe("Phong Cáo");
+    expect(bySource["天哭"]).toBe("Thiên Khốc");
+    expect(bySource["天虚"]).toBe("Thiên Hư");
+  });
+
   it("preserves unknown engine values and explicitly marks them untranslated", async () => {
     const raw = structuredClone(await canonicalRaw()) as any;
     raw.palaces[0].majorStars[0].name = "Unknown Star";

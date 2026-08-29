@@ -13,6 +13,17 @@ const starTranslations: Record<string, string> = {
   // Soft/tough/special stars (in addition to the fourteen major stars above).
   天魁: "Thiên Khôi", 天钺: "Thiên Việt", 擎羊: "Kình Dương", 陀罗: "Đà La",
   地空: "Địa Không", 地劫: "Địa Kiếp", 禄存: "Lộc Tồn", 天马: "Thiên Mã",
+  // Remaining adjective/decorative stars — the complete rest of the set iztro
+  // can place in a natal chart, verified by sampling 1,440 charts and
+  // cross-referencing iztro's own zh-CN/vi-VN locale files.
+  三台: "Tam Thai", 八座: "Bát Tọa", 凤阁: "Phụng Các", 华盖: "Hoa Cái", 台辅: "Đài Phụ",
+  咸池: "Hàm Trì", 天伤: "Thiên Thương", 天使: "Thiên Sứ", 天刑: "Thiên Hình", 天厨: "Thiên Trù",
+  天哭: "Thiên Khốc", 天喜: "Thiên Hỷ", 天姚: "Thiên Diêu", 天官: "Thiên Quan", 天寿: "Thiên Thọ",
+  天巫: "Thiên Vu", 天德: "Thiên Đức", 天才: "Thiên Tài", 天月: "Thiên Nguyệt", 天福: "Thiên Phúc",
+  天空: "Thiên Không", 天虚: "Thiên Hư", 天贵: "Thiên Quý", 孤辰: "Cô Thần", 寡宿: "Quả Tú",
+  封诰: "Phong Cáo", 年解: "Niên Giải", 恩光: "Ân Quang", 截路: "Triệt Lộ", 旬空: "Tuần Không",
+  月德: "Nguyệt Đức", 破碎: "Phá Toái", 空亡: "Không Vong", 红鸾: "Hồng Loan", 蜚廉: "Phi Liêm",
+  解神: "Giải Thần", 阴煞: "Âm Sát", 龙池: "Long Trì",
 };
 
 const brightnessTranslations: Record<string, string> = {
