@@ -41,4 +41,8 @@ describe("lookupVietnamPlace", () => {
     expect(lookupVietnamPlace("Đà Nẵng")).toMatchObject({ matchType: "exact" });
     expect(lookupVietnamPlace("Đà Nẵng, Việt Nam")).toMatchObject({ matchType: "partial", canonicalName: "Đà Nẵng" });
   });
+
+  it("resolves an ASCII (no-diacritics) spelling of Đà Nẵng via the đ→d fold", () => {
+    expect(lookupVietnamPlace("Da Nang")).toMatchObject({ canonicalName: "Đà Nẵng", matchType: "exact" });
+  });
 });
