@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { CalculatorPort } from "../src/core/contracts.js";
 import { InsightService } from "../src/core/insight-service.js";
 import { generateProfile } from "../src/tools/profile.js";
+import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
 
 const calculator: CalculatorPort = {
   async calculate(request) {
@@ -88,5 +89,18 @@ describe("generateProfile", () => {
     });
     expect(result.isError).toBe(true);
     expect(result.content[0].text).toContain("longitude is required for apparent-solar");
+  });
+
+  it("attaches an evidence-addressable brief only to Ziwei output", async () => {
+    const result = await generateProfile(new InsightService(new ZiweiCalculator()), {
+      system: "ziwei", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh",
+      gender: "M", subjectName: "Nguyễn Văn A", confirmedBirthDetails: true,
+    });
+    expect(result.structuredContent).toMatchObject({
+      interpretationBrief: {
+        subjectLabel: "Nguyễn Văn A", contextScope: "current-conversation-only", requiredActionCount: 3,
+        requiredDomains: ["life", "career", "wealth", "relationship", "health"],
+      },
+    });
   });
 });
