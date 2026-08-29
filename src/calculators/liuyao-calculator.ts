@@ -34,6 +34,21 @@ const hexagramNames = [
   "The Joyous", "Dispersion", "Limitation", "Inner Truth", "Small Exceeding", "After Completion", "Before Completion",
 ] as const;
 
+const hexagramNamesHanViet = [
+  "",
+  "Thuần Càn", "Thuần Khôn", "Thủy Lôi Truân", "Sơn Thủy Mông", "Thủy Thiên Nhu", "Thiên Thủy Tụng",
+  "Địa Thủy Sư", "Thủy Địa Tỷ", "Phong Thiên Tiểu Súc", "Thiên Trạch Lý", "Địa Thiên Thái", "Thiên Địa Bĩ",
+  "Thiên Hỏa Đồng Nhân", "Hỏa Thiên Đại Hữu", "Địa Sơn Khiêm", "Lôi Địa Dự", "Trạch Lôi Tùy", "Sơn Phong Cổ",
+  "Địa Trạch Lâm", "Phong Địa Quán", "Hỏa Lôi Phệ Hạp", "Sơn Hỏa Bí", "Sơn Địa Bác", "Địa Lôi Phục",
+  "Thiên Lôi Vô Vọng", "Sơn Thiên Đại Súc", "Sơn Lôi Di", "Trạch Phong Đại Quá", "Thuần Khảm", "Thuần Ly",
+  "Trạch Sơn Hàm", "Lôi Phong Hằng", "Thiên Sơn Độn", "Lôi Thiên Đại Tráng", "Hỏa Địa Tấn", "Địa Hỏa Minh Di",
+  "Phong Hỏa Gia Nhân", "Hỏa Trạch Khuê", "Thủy Sơn Kiển", "Lôi Thủy Giải", "Sơn Trạch Tổn", "Phong Lôi Ích",
+  "Trạch Thiên Quải", "Thiên Phong Cấu", "Trạch Địa Tụy", "Địa Phong Thăng", "Trạch Thủy Khốn", "Thủy Phong Tỉnh",
+  "Trạch Hỏa Cách", "Hỏa Phong Đỉnh", "Thuần Chấn", "Thuần Cấn", "Phong Sơn Tiệm", "Lôi Trạch Quy Muội",
+  "Lôi Hỏa Phong", "Hỏa Sơn Lữ", "Thuần Tốn", "Thuần Đoài", "Phong Thủy Hoán", "Thủy Trạch Tiết",
+  "Phong Trạch Trung Phu", "Lôi Sơn Tiểu Quá", "Thủy Hỏa Ký Tế", "Hỏa Thủy Vị Tế",
+] as const;
+
 /**
  * Nạp Giáp: each trigram's fixed stem/branch assignment, transcribed from
  * https://blog.csdn.net/qq_42971998/article/details/135358040 and
@@ -106,6 +121,30 @@ function liuQinOf(palaceElement: FiveElement, lineElement: FiveElement): string 
   return "Quan Quỷ";
 }
 
+const allLiuQin = ["Phụ Mẫu", "Huynh Đệ", "Tử Tôn", "Thê Tài", "Quan Quỷ"] as const;
+
+/**
+ * Phục Thần (伏神): when a Lục Thân category has no visible line in the cast
+ * hexagram, its stem/branch is looked up from the corresponding line of the
+ * hexagram's palace's own pure (doubled-trigram) hexagram — the "hidden"
+ * position it would occupy if this were the palace's home hexagram.
+ */
+function hiddenSpiritsOf(palaceTrigramBits: string, palaceElement: FiveElement, presentLiuQin: Set<string>) {
+  const pureBits = palaceTrigramBits + palaceTrigramBits;
+  const missing = allLiuQin.filter((type) => !presentLiuQin.has(type));
+  const found: Array<{ liuQin: string; stem: string; branch: string }> = [];
+  for (const type of missing) {
+    for (let position = 1; position <= 6; position++) {
+      const naJia = naJiaOf(pureBits, position);
+      if (liuQinOf(palaceElement, naJia.fiveElement) === type) {
+        found.push({ liuQin: type, stem: naJia.stem, branch: naJia.branch });
+        break;
+      }
+    }
+  }
+  return found;
+}
+
 const shiPositionByStep = [6, 1, 2, 3, 4, 5, 4, 3] as const; // bổn cung, 1-5 thế, du hồn, quy hồn
 
 function flipLine(bits: string, position: number): string {
@@ -148,9 +187,11 @@ function describeHexagram(bits: string) {
   const upperBits = bits.slice(3) as keyof typeof trigrams;
   const upperIndex = order.indexOf(upperBits);
   const lowerIndex = order.indexOf(lowerBits);
+  const kingWenNumber = kingWen[upperIndex][lowerIndex];
   return {
-    kingWenNumber: kingWen[upperIndex][lowerIndex],
-    name: hexagramNames[kingWen[upperIndex][lowerIndex]],
+    kingWenNumber,
+    name: hexagramNames[kingWenNumber],
+    nameHanViet: hexagramNamesHanViet[kingWenNumber],
     binary: bits,
     lowerTrigram: trigrams[lowerBits],
     upperTrigram: trigrams[upperBits],
@@ -188,6 +229,22 @@ export class LiuyaoCalculator implements CalculatorPort {
       };
     })() : null;
     const dayStem = castingDayStem(normalizedCastingTime);
+    const lines = values.map((value: LiuyaoLineValue, index) => {
+      const naJia = naJiaOf(primaryBits, index + 1);
+      return {
+        position: index + 1,
+        value,
+        polarity: value === 7 || value === 9 ? "yang" : "yin",
+        changing: value === 6 || value === 9,
+        naJia,
+        isShi: index + 1 === palaceInfo.shiPosition,
+        isYing: index + 1 === palaceInfo.yingPosition,
+        liuQin: liuQinOf(palaceInfo.element.toLowerCase() as FiveElement, naJia.fiveElement),
+        liuShou: dayStem ? liuShouOf(dayStem, index + 1) : null,
+      };
+    });
+    const presentLiuQin = new Set(lines.map((line) => line.liuQin));
+    const hiddenSpirits = hiddenSpiritsOf(palaceInfo.palaceTrigramBits, palaceInfo.element.toLowerCase() as FiveElement, presentLiuQin);
 
     return {
       system: "liuyao",
@@ -195,25 +252,13 @@ export class LiuyaoCalculator implements CalculatorPort {
         subjectName: request.liuyao.subjectName,
         question: request.liuyao.question,
         lineOrder: "bottom-to-top",
-        lines: values.map((value: LiuyaoLineValue, index) => {
-          const naJia = naJiaOf(primaryBits, index + 1);
-          return {
-            position: index + 1,
-            value,
-            polarity: value === 7 || value === 9 ? "yang" : "yin",
-            changing: value === 6 || value === 9,
-            naJia,
-            isShi: index + 1 === palaceInfo.shiPosition,
-            isYing: index + 1 === palaceInfo.yingPosition,
-            liuQin: liuQinOf(palaceInfo.element.toLowerCase() as FiveElement, naJia.fiveElement),
-            liuShou: dayStem ? liuShouOf(dayStem, index + 1) : null,
-          };
-        }),
+        lines,
         changingLines,
         primary: describeHexagram(primaryBits),
         changed: changingLines.length ? describeHexagram(changedBits) : null,
         castingTime: normalizedCastingTime,
         palace: { trigramName: palaceTrigram.name, element: palaceTrigram.element },
+        hiddenSpirits,
       },
       assumptions: [
         "Lines are supplied and returned from bottom to top.",

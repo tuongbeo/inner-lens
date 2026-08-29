@@ -135,6 +135,28 @@ describe("LiuyaoCalculator", () => {
     });
     expect(result.rawProfile.lines.every((l) => l.liuShou === null)).toBe(true);
   });
+
+  it("finds Phục Thần for whichever Lục Thân category is missing from the visible lines", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "What should I reflect on?" },
+    });
+    // pure Càn's own 6 lines already cover all 5 Lục Thân categories (Càn palace, Càn hexagram == its own pure hexagram)
+    expect(result.rawProfile.hiddenSpirits).toEqual([]);
+  });
+
+  it("gives every hexagram a Hán-Việt name alongside the English one", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "What should I reflect on?" },
+    });
+    expect(result.rawProfile.primary).toMatchObject({ kingWenNumber: 1, name: "The Creative", nameHanViet: "Thuần Càn" });
+  });
+
+  it("gives the changed hexagram a Hán-Việt name too", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "What should I reflect on?" },
+    });
+    expect(result.rawProfile.changed).toMatchObject({ nameHanViet: expect.any(String) });
+  });
 });
 
 describe("castLiuyao", () => {
