@@ -50,6 +50,8 @@ This document is the working source of truth for submitting **Inner Lens** to th
 | Directory screenshots | Capture after production connection is approved | Show confirmation, chart, evidence-separated interpretation, and narrow-layout text fallback. Use fictional regression data only. |
 | Landing-page screenshot | Capture `https://inner.lens.io.vn/` after deploy | Verify desktop and mobile; not a substitute for in-product screenshots. |
 
+See the [logo design directions](logo-design-directions.md) for four evaluated mark concepts and the recommended direction before finalizing the directory icon.
+
 Do not include the OpenAI or ChatGPT logo in Inner Lens artwork, imply endorsement, or submit screenshots containing real user data.
 
 ## Product and data disclosure

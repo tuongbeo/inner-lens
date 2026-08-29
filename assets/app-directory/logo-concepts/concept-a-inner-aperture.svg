@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Inner Lens — Inner Aperture</title>
+  <desc id="desc">Six warm-gold aperture blades create a quiet inner circle on midnight blue.</desc>
+  <rect width="1024" height="1024" rx="224" fill="#0E1215"/>
+  <g transform="translate(512 512)" fill="none" stroke="#F0B35B" stroke-width="42" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0-330 172-230 92-92 0-54Z"/>
+    <path d="M286-165 285 34 126 34 46-80Z" transform="rotate(60)"/>
+    <path d="M286-165 285 34 126 34 46-80Z" transform="rotate(120)"/>
+    <path d="M286-165 285 34 126 34 46-80Z" transform="rotate(180)"/>
+    <path d="M286-165 285 34 126 34 46-80Z" transform="rotate(240)"/>
+    <path d="M286-165 285 34 126 34 46-80Z" transform="rotate(300)"/>
+    <circle r="104" stroke="#F7F2E8" stroke-width="24"/>
+  </g>
+</svg>
