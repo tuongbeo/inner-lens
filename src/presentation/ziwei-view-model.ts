@@ -130,7 +130,7 @@ function star(value: unknown): ZiweiDisplayStar {
   };
 }
 function decadalOf(value: unknown): { ageRange: [number, number]; heavenlyStem: string; earthlyBranch: string } {
-  const item = record(value, "decadal");
+  const item = value && typeof value === "object" && !Array.isArray(value) ? (value as UnknownRecord) : {};
   const range = Array.isArray(item.range) && item.range.length === 2 ? (item.range as [number, number]) : ([0, 0] as [number, number]);
   const stem = optionalString(item.heavenlyStem);
   const branch = optionalString(item.earthlyBranch);
@@ -178,7 +178,7 @@ export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
       isBodyPalace: item.isBodyPalace === true || item.earthlyBranch === bodyBranch,
       isSoulPalace: item.isSoulPalace === true || item.earthlyBranch === soulBranch,
       majorStars: stars("majorStars"), minorStars: stars("minorStars"), adjectiveStars: stars("adjectiveStars"),
-      changsheng12: translated(string(item.changsheng12, "changsheng12"), changshengTranslations),
+      changsheng12: translated(optionalString(item.changsheng12), changshengTranslations),
       decadal: decadalOf(item.decadal),
       tieuHan: Array.isArray(item.ages) ? (item.ages as number[]) : [],
     };
@@ -197,7 +197,7 @@ export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
     soulMainStar: starTranslations[string(identityRaw.soulMainStar, "Mệnh chủ")] ?? string(identityRaw.soulMainStar, "Mệnh chủ"),
     bodyMainStar: starTranslations[string(identityRaw.bodyMainStar, "Thân chủ")] ?? string(identityRaw.bodyMainStar, "Thân chủ"),
     fiveElementsClass: fiveElementsClassTranslations[string(identityRaw.fiveElementsClass, "cục")] ?? string(identityRaw.fiveElementsClass, "cục"),
-    mingNaYin: naYinTranslations[string(identityRaw.mingNaYin, "Nạp Âm")] ?? string(identityRaw.mingNaYin, "Nạp Âm"),
+    mingNaYin: naYinTranslations[optionalString(identityRaw.mingNaYin)] ?? optionalString(identityRaw.mingNaYin),
   };
   const timeBasis = string(input.timeBasis, "time basis");
   const boundary = string(input.dayBoundaryConvention, "boundary convention");
@@ -210,7 +210,7 @@ export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
   const palaceText = palaces.map((palace) => {
     const allStars = [...palace.majorStars, ...palace.minorStars, ...palace.adjectiveStars];
     const details = allStars.map((item) => `${item.name.translated}${item.brightness.source ? ` (${item.brightness.translated})` : ""}${item.mutagen ? ` [${item.mutagen.translated}]` : ""}`).join(", ");
-    return `${palace.index + 1}. ${palace.name.translated} (${palace.heavenlyStem} ${palace.earthlyBranch})${palace.isSoulPalace ? " [MỆNH]" : ""}${palace.isBodyPalace ? " [THÂN]" : ""}: ${details || "Không có sao hiển thị"} — Đại Vận ${palace.decadal.ageRange[0]}–${palace.decadal.ageRange[1]} (${palace.decadal.heavenlyStem} ${palace.decadal.earthlyBranch}), Trường Sinh: ${palace.changsheng12.translated}`;
+    return `${palace.index + 1}. ${palace.name.translated} (${palace.heavenlyStem} ${palace.earthlyBranch})${palace.isSoulPalace ? " [MỆNH]" : ""}${palace.isBodyPalace ? " [THÂN]" : ""}: ${details || "Không có sao hiển thị"} — Đại Vận ${palace.decadal.ageRange[0]}–${palace.decadal.ageRange[1]} (${palace.decadal.heavenlyStem} ${palace.decadal.earthlyBranch}), Trường Sinh: ${palace.changsheng12.translated}, Tiểu Hạn: ${palace.tieuHan.join(", ")}`;
   });
   const plainText = [`Lá số Tử Vi của ${subjectLabel} (${gender})`, `Dương lịch: ${dateValues.solar}; Âm lịch: ${dateValues.lunar}; Can Chi: ${dateValues.chinese}`, `Thời gian: ${summary}`, `Cục: ${identity.fiveElementsClass}; Mệnh chủ: ${identity.soulMainStar}; Thân chủ: ${identity.bodyMainStar}; Nạp Âm: ${identity.mingNaYin}`, ...palaceText].join("\n");
   return { kind: "ziwei-view-model", subject: { label: subjectLabel, gender }, dates: dateValues, time: { basis: timeBasis, boundaryConvention: boundary, summary }, identity, palaces, yearlyMutagens, plainText };

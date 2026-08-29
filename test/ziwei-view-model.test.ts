@@ -71,6 +71,7 @@ describe("createZiweiViewModel", () => {
     expect(soulPalace.tieuHan).toEqual([12, 24, 36, 48, 60, 72, 84, 96, 108, 120]);
     expect(view.plainText).toContain("Đại Vận 5–14 (Kỷ Mão)");
     expect(view.plainText).toContain("Trường Sinh: Tử");
+    expect(view.plainText).toContain("Tiểu Hạn: 12, 24, 36, 48, 60, 72, 84, 96, 108, 120");
   });
 
   it("translates every remaining adjective/decorative star iztro can place in a natal chart", async () => {
@@ -124,6 +125,17 @@ describe("createZiweiViewModel", () => {
     const star = createZiweiViewModel(raw).palaces[0]!.majorStars[0]!;
     expect(star.name).toEqual({ source: "Unknown Star", translated: "Unknown Star", isTranslated: false });
     expect(star.brightness).toEqual({ source: "Unknown Brightness", translated: "Unknown Brightness", isTranslated: false });
+  });
+
+  it("tolerates a missing changsheng12, decadal, or Nạp Âm instead of failing the whole chart closed", async () => {
+    const raw = structuredClone(await canonicalRaw()) as any;
+    delete raw.palaces[0].changsheng12;
+    delete raw.palaces[0].decadal;
+    delete raw.identity.mingNaYin;
+    const view = createZiweiViewModel(raw);
+    expect(view.palaces[0]!.changsheng12).toEqual({ source: "", translated: "", isTranslated: false });
+    expect(view.palaces[0]!.decadal).toEqual({ ageRange: [0, 0], heavenlyStem: "", earthlyBranch: "" });
+    expect(view.identity.mingNaYin).toBe("");
   });
 
   it("fails closed for partial, duplicate, or unconfirmed identity data", async () => {

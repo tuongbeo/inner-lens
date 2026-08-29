@@ -34,6 +34,7 @@ describe("chart-app Ziwei widget", () => {
     expect(root.textContent).not.toContain("[object Object]");
     expect(root.textContent).not.toContain("官禄");
     expect(root.textContent).not.toContain("紫微");
+    expect(root.textContent).not.toContain("死");
   });
 
   it("shows Hán-Việt stem/branch with a space, and translated Mệnh chủ/Thân chủ/Cục", async () => {
@@ -76,12 +77,19 @@ describe("chart-app Ziwei widget", () => {
     const root = await renderedRoot({ viewModel });
 
     const soulCard = root.querySelector('[data-palace-index="1"]') as HTMLElement;
-    expect(soulCard.textContent).toContain("ĐV 5–14");
-    expect(soulCard.textContent).toContain("Tử");
+    const soulFooter = soulCard.querySelector(".decade") as HTMLElement;
+    expect(soulFooter).not.toBeNull();
+    expect(soulFooter.textContent).toContain("ĐV 5–14");
+    expect(soulFooter.textContent).toContain("Tử");
 
     const center = root.querySelector('[data-panel="center"]') as HTMLElement;
     expect(center.textContent).toContain("Nạp Âm");
     expect(center.textContent).toContain("Lộ Bàng Thổ");
+  });
+
+  it("stacks the palace footer row vertically below 420px so age range and Trường Sinh never split mid-word", () => {
+    const html = renderChartAppHtml();
+    expect(html).toContain(".palaces .decade{flex-direction:column");
   });
 
   it("still renders a plain list from an untranslated raw fallback without crashing", async () => {
