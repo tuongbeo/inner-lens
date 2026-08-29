@@ -11,7 +11,8 @@
     "preview": "wrangler versions upload",
     "test": "vitest run",
     "test:e2e": "vitest run test/e2e-three-systems.test.ts",
-    "check": "npm run build && npm run test"
+    "check": "npm run build && npm run test",
+    "export:icon": "node scripts/export-app-icon.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260820.1",
+    "@resvg/resvg-js": "2.6.2",
     "@types/node": "^22.0.0",
     "typescript": "^5.7.0",
     "vitest": "^3.0.0",

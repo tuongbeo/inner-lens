@@ -7,4 +7,6 @@ dist/
 .dev.vars
 .wrangler/
 .worktrees/
+.superpowers/
 .DS_Store
+assets/app-directory/inner-lens-mark-*.png
