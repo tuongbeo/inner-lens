@@ -11,6 +11,7 @@ import {
 } from "../tools/reflection.js";
 import { calculateLiuyao, castLiuyao, castLiuyaoInputSchema, liuyaoInputSchema } from "../tools/liuyao.js";
 import { chartWidgetInputSchema, exportChartWidget } from "../tools/chart-widget.js";
+import { exportZiweiChart, ziweiChartInputSchema } from "../tools/ziwei-chart.js";
 import { SERVICE_VERSION } from "../version.js";
 import { SERVER_INSTRUCTIONS } from "../policies/conversation-policy.js";
 
@@ -28,6 +29,13 @@ export function createServer() {
     "Use this when the user wants a new Liuyao cast. First clarify one concrete question, its subject, situation, and relevant time horizon; confirm the casting time and casting location, including its IANA timezone. For apparent solar time, also confirm the casting longitude; do not cast while any required detail is ambiguous, and call only with confirmedCastingDetails=true. Uses three unbiased virtual coins per line. The returned casting-time audit does not calculate Na Jia, Six Relations, Six Spirits, month/day strength, or void branches. After success, automatically interpret the primary hexagram, changing lines, and changed hexagram using only this conversation and this result, unless raw data only was requested.",
     castLiuyaoInputSchema,
     castLiuyao,
+  );
+
+  server.tool(
+    "export_ziwei_chart",
+    "Immediately after a successful Ziwei profile, pass the exact rawProfile from that result to render a complete twelve-palace SVG and text alternative. Never reconstruct chart data from memory or another conversation. No data is retained.",
+    ziweiChartInputSchema,
+    exportZiweiChart,
   );
 
   server.tool(
@@ -73,8 +81,8 @@ export function createServer() {
         {
           type: "text",
           text: JSON.stringify({
-            available: ["personal_profile:bazi", "personal_profile:ziwei", "chart:liuyao", "life_cycle_context:bazi", "compatibility_context:bazi", "chart_widget:svg"],
-            callableTools: ["cast_liuyao", "calculate_liuyao_chart", "export_chart_widget", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_service_capabilities"],
+            available: ["personal_profile:bazi", "personal_profile:ziwei", "chart:liuyao", "life_cycle_context:bazi", "compatibility_context:bazi", "chart_widget:svg", "chart:ziwei-svg"],
+            callableTools: ["cast_liuyao", "calculate_liuyao_chart", "export_chart_widget", "export_ziwei_chart", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_service_capabilities"],
             planned: [],
             state: "bazi-ziwei-and-liuyao-calculation-active",
             persistence: "none",

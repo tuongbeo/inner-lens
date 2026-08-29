@@ -1,6 +1,6 @@
 import { astro } from "iztro";
 
-import type { CalculationRequest, CalculationResult, CalculatorPort } from "../core/contracts.js";
+import type { CalculationRequest, CalculatorPort, ZiweiCalculationResult, ZiweiPalace, ZiweiStar } from "../core/contracts.js";
 import { withIztroDayDivide } from "./iztro-adapter.js";
 import { resolveBirthCivilDateTime } from "../time/birth-civil-time.js";
 import type { CivilDateTimeParts } from "../time/contracts.js";
@@ -11,17 +11,17 @@ function iso(datetime: CivilDateTimeParts) {
   return `${datetime.year}-${String(datetime.month).padStart(2, "0")}-${String(datetime.day).padStart(2, "0")}T${String(datetime.hour).padStart(2, "0")}:${String(datetime.minute).padStart(2, "0")}:${String(datetime.second).padStart(2, "0")}`;
 }
 
-function mapStar(star: any) {
+function mapStar(star: Record<string, unknown>): ZiweiStar {
   return {
-    name: star.name ?? "",
-    type: star.type ?? "",
-    scope: star.scope ?? "",
-    brightness: star.brightness ?? "",
-    mutagen: star.mutagen,
+    name: typeof star.name === "string" ? star.name : "",
+    type: typeof star.type === "string" ? star.type : "",
+    scope: typeof star.scope === "string" ? star.scope : "",
+    brightness: typeof star.brightness === "string" ? star.brightness : "",
+    ...(typeof star.mutagen === "string" ? { mutagen: star.mutagen } : {}),
   };
 }
 
-function mapPalace(palace: any) {
+function mapPalace(palace: any): ZiweiPalace {
   return {
     index: palace.index,
     name: palace.name ?? "",
@@ -34,7 +34,7 @@ function mapPalace(palace: any) {
     adjectiveStars: (palace.adjectiveStars ?? []).map(mapStar),
     changsheng12: palace.changsheng12 ?? "",
     decadal: {
-      range: palace.decadal?.range ?? [0, 0],
+      range: palace.decadal?.range ?? [0, 0] as [number, number],
       heavenlyStem: palace.decadal?.heavenlyStem ?? "",
       earthlyBranch: palace.decadal?.earthlyBranch ?? "",
     },
@@ -61,7 +61,7 @@ function yearlyMutagens(palaces: any[]) {
  * computation; this adapter only normalizes its structured output.
  */
 export class ZiweiCalculator implements CalculatorPort {
-  async calculate(request: CalculationRequest): Promise<CalculationResult> {
+  async calculate(request: CalculationRequest): Promise<ZiweiCalculationResult> {
     if (request.system !== "ziwei") throw new Error("This calculator only supports Ziwei.");
 
     const gender = request.birth.gender;
@@ -85,7 +85,11 @@ export class ZiweiCalculator implements CalculatorPort {
       astro.bySolar(chartSolarDate, timeIndex, gender === "M" ? "male" : "female", true),
     );
     const boundarySensitivity = buildBoundarySensitivity(timeAudit, dayBoundaryConvention);
-    const palaces = (chart.palaces ?? []).map(mapPalace);
+    const palaces = (chart.palaces ?? []).map(mapPalace).map((palace) => ({
+      ...palace,
+      isSoulPalace: palace.earthlyBranch === chart.earthlyBranchOfSoulPalace,
+      isBodyPalace: palace.earthlyBranch === chart.earthlyBranchOfBodyPalace,
+    }));
     const soulPalace = palaces.find((palace) => palace.earthlyBranch === chart.earthlyBranchOfSoulPalace);
     const bodyPalace = palaces.find((palace) => palace.earthlyBranch === chart.earthlyBranchOfBodyPalace);
 
