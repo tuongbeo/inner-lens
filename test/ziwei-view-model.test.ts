@@ -63,6 +63,16 @@ describe("createZiweiViewModel", () => {
     expect(bySource["地空"]).toBe("Địa Không");
   });
 
+  it("surfaces Đại Vận, Trường Sinh, and Tiểu Hạn per palace", async () => {
+    const view = createZiweiViewModel(await canonicalRaw());
+    const soulPalace = view.palaces.find((palace) => palace.isSoulPalace)!;
+    expect(soulPalace.changsheng12.translated).toBe("Tử");
+    expect(soulPalace.decadal).toEqual({ ageRange: [5, 14], heavenlyStem: "Kỷ", earthlyBranch: "Mão" });
+    expect(soulPalace.tieuHan).toEqual([12, 24, 36, 48, 60, 72, 84, 96, 108, 120]);
+    expect(view.plainText).toContain("Đại Vận 5–14 (Kỷ Mão)");
+    expect(view.plainText).toContain("Trường Sinh: Tử");
+  });
+
   it("preserves unknown engine values and explicitly marks them untranslated", async () => {
     const raw = structuredClone(await canonicalRaw()) as any;
     raw.palaces[0].majorStars[0].name = "Unknown Star";

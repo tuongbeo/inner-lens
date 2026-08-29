@@ -19,6 +19,10 @@ const brightnessTranslations: Record<string, string> = {
   庙: "Miếu", 旺: "Vượng", 得: "Đắc", 利: "Lợi", 平: "Bình", 不: "Bất", 陷: "Hãm",
 };
 const mutagenTranslations: Record<string, string> = { 禄: "Lộc", 权: "Quyền", 科: "Khoa", 忌: "Kỵ" };
+const changshengTranslations: Record<string, string> = {
+  长生: "Trường Sinh", 沐浴: "Mục Dục", 冠带: "Quan Đới", 临官: "Lâm Quan",
+  帝旺: "Đế Vượng", 衰: "Suy", 病: "Bệnh", 死: "Tử", 墓: "Mộ", 绝: "Tuyệt", 胎: "Thai", 养: "Dưỡng",
+};
 
 const stemTranslations: Record<string, string> = {
   甲: "Giáp", 乙: "Ất", 丙: "Bính", 丁: "Đinh", 戊: "Mậu",
@@ -70,6 +74,9 @@ export interface ZiweiDisplayPalace {
   majorStars: ZiweiDisplayStar[];
   minorStars: ZiweiDisplayStar[];
   adjectiveStars: ZiweiDisplayStar[];
+  changsheng12: ZiweiDisplayValue;
+  decadal: { ageRange: [number, number]; heavenlyStem: string; earthlyBranch: string };
+  tieuHan: number[];
 }
 
 export interface ZiweiViewModel extends UnknownRecord {
@@ -110,6 +117,13 @@ function star(value: unknown): ZiweiDisplayStar {
     ...(mutagen ? { mutagen: translated(mutagen, mutagenTranslations) } : {}),
     type: optionalString(item.type), scope: optionalString(item.scope),
   };
+}
+function decadalOf(value: unknown): { ageRange: [number, number]; heavenlyStem: string; earthlyBranch: string } {
+  const item = record(value, "decadal");
+  const range = Array.isArray(item.range) && item.range.length === 2 ? (item.range as [number, number]) : ([0, 0] as [number, number]);
+  const stem = optionalString(item.heavenlyStem);
+  const branch = optionalString(item.earthlyBranch);
+  return { ageRange: range, heavenlyStem: stemTranslations[stem] ?? stem, earthlyBranch: branchTranslations[branch] ?? branch };
 }
 
 const gridPositions = [
@@ -153,6 +167,9 @@ export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
       isBodyPalace: item.isBodyPalace === true || item.earthlyBranch === bodyBranch,
       isSoulPalace: item.isSoulPalace === true || item.earthlyBranch === soulBranch,
       majorStars: stars("majorStars"), minorStars: stars("minorStars"), adjectiveStars: stars("adjectiveStars"),
+      changsheng12: translated(string(item.changsheng12, "changsheng12"), changshengTranslations),
+      decadal: decadalOf(item.decadal),
+      tieuHan: Array.isArray(item.ages) ? (item.ages as number[]) : [],
     };
   }).sort((a, b) => a.index - b.index);
   if (palaces.filter((palace) => palace.isBodyPalace).length !== 1 || palaces.filter((palace) => palace.isSoulPalace).length !== 1) {
@@ -182,7 +199,7 @@ export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
   const palaceText = palaces.map((palace) => {
     const allStars = [...palace.majorStars, ...palace.minorStars, ...palace.adjectiveStars];
     const details = allStars.map((item) => `${item.name.translated}${item.brightness.source ? ` (${item.brightness.translated})` : ""}${item.mutagen ? ` [${item.mutagen.translated}]` : ""}`).join(", ");
-    return `${palace.index + 1}. ${palace.name.translated} (${palace.heavenlyStem} ${palace.earthlyBranch})${palace.isSoulPalace ? " [MỆNH]" : ""}${palace.isBodyPalace ? " [THÂN]" : ""}: ${details || "Không có sao hiển thị"}`;
+    return `${palace.index + 1}. ${palace.name.translated} (${palace.heavenlyStem} ${palace.earthlyBranch})${palace.isSoulPalace ? " [MỆNH]" : ""}${palace.isBodyPalace ? " [THÂN]" : ""}: ${details || "Không có sao hiển thị"} — Đại Vận ${palace.decadal.ageRange[0]}–${palace.decadal.ageRange[1]} (${palace.decadal.heavenlyStem} ${palace.decadal.earthlyBranch}), Trường Sinh: ${palace.changsheng12.translated}`;
   });
   const plainText = [`Lá số Tử Vi của ${subjectLabel} (${gender})`, `Dương lịch: ${dateValues.solar}; Âm lịch: ${dateValues.lunar}; Can Chi: ${dateValues.chinese}`, `Thời gian: ${summary}`, `Cục: ${identity.fiveElementsClass}; Mệnh chủ: ${identity.soulMainStar}; Thân chủ: ${identity.bodyMainStar}; Nạp Âm: ${identity.mingNaYin}`, ...palaceText].join("\n");
   return { kind: "ziwei-view-model", subject: { label: subjectLabel, gender }, dates: dateValues, time: { basis: timeBasis, boundaryConvention: boundary, summary }, identity, palaces, yearlyMutagens, plainText };
