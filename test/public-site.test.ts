@@ -101,4 +101,14 @@ describe("public website", () => {
     expect(en).toContain("Na Jia");
     expect(en).toContain("void branches");
   });
+
+  it("serves the How it works page with the pipeline diagram and the core principle", async () => {
+    const vi = await publicSiteResponse("/how-it-works")?.text();
+    expect(vi).toContain("<pre>");
+    expect(vi).toContain("ChatGPT làm rõ và xác nhận");
+    expect(vi).toContain("Người dùng giữ quyền quyết định");
+    const en = await publicSiteResponse("/en/how-it-works")?.text();
+    expect(en).toContain("<pre>");
+    expect(en).toContain("You keep the decision");
+  });
 });
