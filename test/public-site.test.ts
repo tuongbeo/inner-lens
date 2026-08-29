@@ -111,4 +111,14 @@ describe("public website", () => {
     expect(en).toContain("<pre>");
     expect(en).toContain("You keep the decision");
   });
+
+  it("serves the Methodology & Safety page with the high-stakes-safety list and time-normalization details", async () => {
+    const vi = await publicSiteResponse("/methodology")?.text();
+    expect(vi).toContain("Deterministic calculation");
+    expect(vi).toContain("<code>apparent-solar</code>");
+    expect(vi).toContain("medical diagnosis");
+    const en = await publicSiteResponse("/en/methodology")?.text();
+    expect(en).toContain("High-stakes safety");
+    expect(en).toContain("iana.org/time-zones");
+  });
 });

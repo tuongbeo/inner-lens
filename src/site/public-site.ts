@@ -2,6 +2,7 @@ import { renderAboutPage } from "./content/about.js";
 import { renderBaziPage } from "./content/bazi.js";
 import { renderHowItWorksPage } from "./content/how-it-works.js";
 import { renderLiuyaoPage } from "./content/liuyao.js";
+import { renderMethodologyPage } from "./content/methodology.js";
 import { renderZiweiPage } from "./content/ziwei.js";
 import { CONTACT, layout, type Lang } from "./layout.js";
 
@@ -79,6 +80,7 @@ const pages: Record<string, string> = {
   "/ziwei": renderZiweiPage("vi"),
   "/liuyao": renderLiuyaoPage("vi"),
   "/how-it-works": renderHowItWorksPage("vi"),
+  "/methodology": renderMethodologyPage("vi"),
   "/en": home_en,
   "/en/privacy": privacy_en,
   "/en/terms": terms_en,
@@ -88,6 +90,7 @@ const pages: Record<string, string> = {
   "/en/ziwei": renderZiweiPage("en"),
   "/en/liuyao": renderLiuyaoPage("en"),
   "/en/how-it-works": renderHowItWorksPage("en"),
+  "/en/methodology": renderMethodologyPage("en"),
 };
 
 export function publicSiteResponse(pathname: string): Response | undefined {
