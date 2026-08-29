@@ -7,4 +7,5 @@ dist/
 .dev.vars
 .wrangler/
 .worktrees/
+.superpowers/
 .DS_Store
