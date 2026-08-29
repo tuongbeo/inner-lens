@@ -28,6 +28,7 @@
     "@cloudflare/workers-types": "^5.20260820.1",
     "@resvg/resvg-js": "2.6.2",
     "@types/node": "^22.0.0",
+    "jsdom": "^30.0.1",
     "typescript": "^5.7.0",
     "vitest": "^3.0.0",
     "wrangler": "^4.93.0"
