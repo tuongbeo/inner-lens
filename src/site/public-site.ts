@@ -1,46 +1,4 @@
-import { SERVICE_VERSION } from "../version.js";
-
-const CONTACT = "support@inner.lens.io.vn";
-const SITE = "https://inner.lens.io.vn";
-
-const styles = `
-:root{color-scheme:dark;--ink:#f7f2e8;--muted:#c9c2b5;--accent:#f0b35b;--line:#ffffff1f;--card:#181c20cc}*{box-sizing:border-box}body{margin:0;background:#0e1215;color:var(--ink);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 15% 10%,#5f3929 0,transparent 35%),radial-gradient(circle at 85% 15%,#214c4a 0,transparent 32%),linear-gradient(145deg,#11161a,#080a0c)}a{color:var(--accent)}.wrap{width:min(1080px,calc(100% - 40px));margin:auto}nav{display:flex;align-items:center;justify-content:space-between;padding:24px 0}.brand{display:flex;align-items:center;gap:12px;color:var(--ink);font-weight:700;text-decoration:none}.mark{display:grid;place-items:center;width:38px;height:38px;border:1px solid #f0b35b88;border-radius:50%;color:var(--accent);font-family:serif;font-size:22px}.links{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.links a{color:var(--muted);text-decoration:none}.links a.lang{color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:700}main{padding:70px 0 90px}.hero{max-width:800px}.eyebrow{color:var(--accent);font-size:.78rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}h1{font:clamp(3rem,8vw,6.6rem)/.95 Georgia,serif;letter-spacing:-.055em;margin:.25em 0}h2{font:2rem/1.2 Georgia,serif;margin:0 0 14px}p{color:var(--muted)}.lead{font-size:clamp(1.1rem,2.2vw,1.4rem);max-width:680px}.cta{display:inline-block;margin-top:18px;padding:13px 20px;border-radius:999px;background:var(--accent);color:#21170e;text-decoration:none;font-weight:800}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:72px}.card{padding:28px;border:1px solid var(--line);border-radius:20px;background:var(--card);backdrop-filter:blur(12px)}.card b{color:var(--accent)}.note{margin-top:56px;padding:24px 28px;border-left:3px solid var(--accent);background:#ffffff0a}footer{padding:30px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}.policy{max-width:760px}.policy h1{font-size:clamp(2.7rem,7vw,4.8rem)}.policy h2{margin-top:42px}.policy li{color:var(--muted);margin:.45em 0}@media(max-width:760px){.grid{grid-template-columns:1fr}.links{gap:12px;font-size:.9rem}main{padding-top:40px}}
-`;
-
-type Lang = "vi" | "en";
-
-const NAV_TEXT: Record<Lang, { about: string; privacy: string; terms: string; support: string; switchLabel: string }> = {
-  vi: { about: "Giới thiệu", privacy: "Quyền riêng tư", terms: "Điều khoản", support: "Hỗ trợ", switchLabel: "EN" },
-  en: { about: "About", privacy: "Privacy", terms: "Terms", support: "Support", switchLabel: "VI" },
-};
-
-const FOOTER_TAGLINE: Record<Lang, string> = {
-  vi: "Công cụ suy ngẫm, không phải dịch vụ dự đoán.",
-  en: "A reflection tool, not a prediction service.",
-};
-
-function homeHref(lang: Lang) {
-  return lang === "en" ? "/en" : "/";
-}
-
-function langPath(lang: Lang, path: string) {
-  const p = lang === "en" ? "/en" : "";
-  return path === "" ? (p || "/") : `${p}${path}`;
-}
-
-function switchHref(lang: Lang, path: string) {
-  const other: Lang = lang === "en" ? "vi" : "en";
-  return langPath(other, path);
-}
-
-function layout(lang: Lang, path: string, title: string, description: string, content: string) {
-  const t = NAV_TEXT[lang];
-  const viURL = path === "" ? `${SITE}/` : `${SITE}${path}`;
-  const enURL = path === "" ? `${SITE}/en` : `${SITE}/en${path}`;
-  const canonical = lang === "vi" ? viURL : enURL;
-  const home = homeHref(lang);
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · Inner Lens</title><meta name="description" content="${description}"><meta property="og:title" content="${title} · Inner Lens"><meta property="og:description" content="${description}"><meta property="og:type" content="website"><meta property="og:url" content="${canonical}"><link rel="canonical" href="${canonical}"><link rel="alternate" hreflang="vi" href="${viURL}"><link rel="alternate" hreflang="en" href="${enURL}"><link rel="alternate" hreflang="x-default" href="${viURL}"><style>${styles}</style></head><body><div class="wrap"><nav><a class="brand" href="${home}"><span class="mark" aria-hidden="true">內</span>Inner Lens</a><div class="links"><a href="${home}#about">${t.about}</a><a href="${langPath(lang, "/privacy")}">${t.privacy}</a><a href="${langPath(lang, "/terms")}">${t.terms}</a><a href="${langPath(lang, "/support")}">${t.support}</a><a class="lang" href="${switchHref(lang, path)}" rel="alternate" hreflang="${lang === "en" ? "vi" : "en"}">${t.switchLabel}</a></div></nav><main>${content}</main><footer>© 2026 Inner Lens · ${lang === "en" ? "Version" : "Phiên bản"} ${SERVICE_VERSION} · ${FOOTER_TAGLINE[lang]}</footer></div></body></html>`;
-}
+import { CONTACT, layout, type Lang } from "./layout.js";
 
 const home_vi = layout(
   "vi",
