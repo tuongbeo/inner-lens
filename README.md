@@ -40,7 +40,7 @@ Run verification with `npm run check`.
 
 ## Private-beta package
 
-The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to the local `.mcp.json` development connection and `.app.json` private-beta app mapping. Replace the beta app ID with the environment-generated ID when promoting the package. Before release, set the production MCP URL in the consuming environment, run `npm ci && npm run check`, deploy the Worker, and smoke-test `/health` and every advertised tool. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
+The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to `.mcp.json`, whose committed URL is the public HTTPS MCP endpoint so a remotely hosted ChatGPT session never tries to connect to the developer machine's `localhost`. `.app.json` remains a private-beta app mapping; replace its beta app ID with the environment-generated ID when promoting the package. For local development, register `http://localhost:8787/mcp` as a separate local connection rather than committing it as the distributable default. Before release, run `npm ci && npm run check`, deploy the Worker, and smoke-test `/health` and every advertised tool. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
 
 ## Documents
 

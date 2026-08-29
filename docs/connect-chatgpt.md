@@ -6,7 +6,9 @@
 2. Confirm `http://localhost:8787/health` returns a healthy response.
 3. In ChatGPT Developer mode, register an MCP connection pointing to the public HTTPS URL of the deployed `/mcp` endpoint.
 
-`localhost` is included in `.mcp.json` for local plugin development only. ChatGPT cannot reach a local-only URL remotely; production requires a public HTTPS deployment.
+The committed `.mcp.json` uses `https://inner.lens.io.vn/mcp`, because a remotely hosted ChatGPT session cannot reach a developer machine's `localhost`. For local development, add `http://localhost:8787/mcp` directly to a local MCP client configuration; do not replace the distributable default with a loopback URL.
+
+If ChatGPT says that Inner Lens is unavailable after a refresh, first open `https://inner.lens.io.vn/health` in a browser. A non-200 response is a deployment or DNS problem, not a birth-data validation problem. If health succeeds, remove and re-add the Developer mode connection using `https://inner.lens.io.vn/mcp`, refresh its tools, and start a new chat with Inner Lens selected. Do not continue with a simulated chart when the tool is unavailable.
 
 ## Plugin package
 
