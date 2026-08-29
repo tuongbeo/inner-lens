@@ -239,12 +239,52 @@ describe("chart-app Liuyao widget", () => {
     const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result.rawProfile) });
 
     const headers = [...root.querySelectorAll(".hex-table thead th")].map((th) => th.textContent);
-    expect(headers).toEqual(["Lục Thú", "Nạp Giáp", "Ngũ Hành", "Lục Thân", "Trạng thái"]);
+    expect(headers).toEqual(["Lục Thú", "Vạch Hào", "Nạp Giáp", "Ngũ Hành", "Lục Thân", "Trạng thái"]);
     const bottomRow = root.querySelectorAll(".hex-table tbody tr")[5];
     // bottom line of pure Càn is 甲子 — Giáp Tý, a Water branch
     expect([...bottomRow.querySelectorAll("td")].map((td) => td.textContent)).toEqual([
-      "Hào 1, dương, tĩnh. Bạch Hổ", "Giáp Tý", "Thủy", "Tử Tôn", "Tĩnh",
+      "Hào 1, dương, tĩnh. Bạch Hổ", "", "Giáp Tý", "Thủy", "Tử Tôn", "Tĩnh",
     ]);
+  });
+
+  it("draws each hào as a solid (dương) or broken (âm) bar, not just table text", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result.rawProfile) });
+
+    const bars = [...root.querySelectorAll(".hex-table .hao-cell .hao-line")];
+    expect(bars).toHaveLength(6);
+    // yang lines draw a single unbroken segment; yin lines draw two segments (the broken bar).
+    const yangBars = bars.filter((b) => b.classList.contains("yang"));
+    const yinBars = bars.filter((b) => b.classList.contains("yin"));
+    expect(yangBars.length + yinBars.length).toBe(6);
+    yangBars.forEach((b) => expect(b.querySelectorAll(".seg")).toHaveLength(1));
+    yinBars.forEach((b) => expect(b.querySelectorAll(".seg")).toHaveLength(2));
+    // the two changing lines (values 6 and 9) get a distinguishing class
+    expect(root.querySelectorAll(".hex-table .hao-line.changing")).toHaveLength(2);
+  });
+
+  it("renders the changed hexagram (quẻ biến) as its own six-line shape when there are changing lines", async () => {
+    const changing = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const changingVm = createLiuyaoViewModel(changing.rawProfile);
+    const rootWithChange = await renderedRoot({ viewModel: changingVm });
+
+    expect(changingVm.changed).not.toBeNull();
+    const changedBlock = rootWithChange.querySelector(".changed-hex");
+    expect(changedBlock).not.toBeNull();
+    expect(changedBlock!.querySelectorAll(".hao-line")).toHaveLength(6);
+    expect(rootWithChange.textContent).toContain("Quẻ biến: #" + changingVm.changed!.kingWenNumber);
+
+    const noChange = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const noChangeVm = createLiuyaoViewModel(noChange.rawProfile);
+    const rootNoChange = await renderedRoot({ viewModel: noChangeVm });
+    expect(noChangeVm.changed).toBeNull();
+    expect(rootNoChange.querySelector(".changed-hex")).toBeNull();
   });
 
   it("gives every hexagram line a screen-reader description of its position, polarity, and movement", async () => {
