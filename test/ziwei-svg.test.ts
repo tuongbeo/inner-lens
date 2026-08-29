@@ -20,7 +20,21 @@ describe("renderZiweiSvg", () => {
     expect(rendered.svg).toMatch(/Liêm Trinh · Bình/);
     expect(rendered.svg).toMatch(/Thiên Tướng · Miếu/);
     for (const label of ["Lộc", "Quyền", "Khoa", "Kỵ"]) expect(rendered.svg).toContain(label);
+    expect(rendered.svg).toContain("ĐV 5–14");
+    expect(rendered.svg).toContain("TS: Tử");
+    expect(rendered.svg).toContain("Nạp Âm: Lộ Bàng Thổ");
     expect(rendered.svg).toContain("Kỷ Mão");
+  });
+
+  it("marks Tuần/Triệt/Không Vong on the palaces that carry them, not buried in the star list", async () => {
+    const rendered = renderZiweiSvg(await view());
+    expect(rendered.svg).toContain('id="ziwei-palace-4"');
+    expect(rendered.svg).toMatch(/id="ziwei-palace-4"[\s\S]*?Triệt Lộ/);
+    expect(rendered.svg).toMatch(/id="ziwei-palace-5"[\s\S]*?Không Vong/);
+    expect(rendered.svg).toMatch(/id="ziwei-palace-8"[\s\S]*?Tuần Không/);
+    expect(rendered.svg).not.toContain("截路");
+    expect(rendered.svg).not.toContain("空亡");
+    expect(rendered.svg).not.toContain("旬空");
   });
 
   it("is accessible, responsive, self-contained, and escapes untrusted text", async () => {

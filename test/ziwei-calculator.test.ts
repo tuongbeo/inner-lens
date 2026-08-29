@@ -15,7 +15,7 @@ describe("ZiweiCalculator", () => {
 
     expect(result.rawProfile).toEqual(fixture);
     expect(result.rawProfile.dates).toEqual({ solar: "1991-02-01", lunar: "一九九〇年腊月十七", chinese: "庚午 己丑 壬寅 庚戌" });
-    expect(result.rawProfile.identity).toMatchObject({ soulPalaceBranch: "卯", bodyPalaceBranch: "亥", bodyPalaceName: "财帛", soulMainStar: "文曲", bodyMainStar: "火星", fiveElementsClass: "土五局" });
+    expect(result.rawProfile.identity).toMatchObject({ soulPalaceBranch: "卯", bodyPalaceBranch: "亥", bodyPalaceName: "财帛", soulMainStar: "文曲", bodyMainStar: "火星", fiveElementsClass: "土五局", mingNaYin: "路旁土" });
     expect(new Set(result.rawProfile.palaces.map(({ index }) => index)).size).toBe(12);
     expect(result.rawProfile.palaces.filter(({ isBodyPalace }) => isBodyPalace)).toHaveLength(1);
     expect(result.rawProfile.yearlyMutagens).toHaveLength(4);

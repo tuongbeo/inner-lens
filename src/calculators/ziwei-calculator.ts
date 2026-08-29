@@ -1,4 +1,5 @@
 import { astro } from "iztro";
+import { Solar } from "lunar-typescript";
 
 import type { CalculationRequest, CalculatorPort, ZiweiCalculationResult, ZiweiPalace, ZiweiStar } from "../core/contracts.js";
 import { withIztroDayDivide } from "./iztro-adapter.js";
@@ -78,6 +79,9 @@ export class ZiweiCalculator implements CalculatorPort {
       repeatedTimeDisambiguation: request.birth.repeatedTimeDisambiguation,
     });
     const corrected = timeAudit.corrected;
+    const mingNaYin = Solar.fromYmdHms(
+      corrected.year, corrected.month, corrected.day, corrected.hour, corrected.minute, corrected.second,
+    ).getLunar().getEightChar().getYearNaYin();
     const chartSolarDate = `${corrected.year}-${String(corrected.month).padStart(2, "0")}-${String(corrected.day).padStart(2, "0")}`;
     const timeIndex = traditionalTimeIndex(corrected);
     const dayDivide = dayBoundaryConvention === "zi-hour-start" ? "forward" : "current";
@@ -122,6 +126,7 @@ export class ZiweiCalculator implements CalculatorPort {
           soulMainStar: chart.soul,
           bodyMainStar: chart.body,
           fiveElementsClass: chart.fiveElementsClass,
+          mingNaYin,
         },
         yearlyMutagens: yearlyMutagens(chart.palaces ?? []),
         palaces,

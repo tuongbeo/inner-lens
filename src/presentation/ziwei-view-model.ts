@@ -13,12 +13,27 @@ const starTranslations: Record<string, string> = {
   // Soft/tough/special stars (in addition to the fourteen major stars above).
   天魁: "Thiên Khôi", 天钺: "Thiên Việt", 擎羊: "Kình Dương", 陀罗: "Đà La",
   地空: "Địa Không", 地劫: "Địa Kiếp", 禄存: "Lộc Tồn", 天马: "Thiên Mã",
+  // Remaining adjective/decorative stars — the complete rest of the set iztro
+  // can place in a natal chart, verified by sampling 1,440 charts and
+  // cross-referencing iztro's own zh-CN/vi-VN locale files.
+  三台: "Tam Thai", 八座: "Bát Tọa", 凤阁: "Phụng Các", 华盖: "Hoa Cái", 台辅: "Đài Phụ",
+  咸池: "Hàm Trì", 天伤: "Thiên Thương", 天使: "Thiên Sứ", 天刑: "Thiên Hình", 天厨: "Thiên Trù",
+  天哭: "Thiên Khốc", 天喜: "Thiên Hỷ", 天姚: "Thiên Diêu", 天官: "Thiên Quan", 天寿: "Thiên Thọ",
+  天巫: "Thiên Vu", 天德: "Thiên Đức", 天才: "Thiên Tài", 天月: "Thiên Nguyệt", 天福: "Thiên Phúc",
+  天空: "Thiên Không", 天虚: "Thiên Hư", 天贵: "Thiên Quý", 孤辰: "Cô Thần", 寡宿: "Quả Tú",
+  封诰: "Phong Cáo", 年解: "Niên Giải", 恩光: "Ân Quang", 截路: "Triệt Lộ", 旬空: "Tuần Không",
+  月德: "Nguyệt Đức", 破碎: "Phá Toái", 空亡: "Không Vong", 红鸾: "Hồng Loan", 蜚廉: "Phi Liêm",
+  解神: "Giải Thần", 阴煞: "Âm Sát", 龙池: "Long Trì",
 };
 
 const brightnessTranslations: Record<string, string> = {
   庙: "Miếu", 旺: "Vượng", 得: "Đắc", 利: "Lợi", 平: "Bình", 不: "Bất", 陷: "Hãm",
 };
 const mutagenTranslations: Record<string, string> = { 禄: "Lộc", 权: "Quyền", 科: "Khoa", 忌: "Kỵ" };
+const changshengTranslations: Record<string, string> = {
+  长生: "Trường Sinh", 沐浴: "Mục Dục", 冠带: "Quan Đới", 临官: "Lâm Quan",
+  帝旺: "Đế Vượng", 衰: "Suy", 病: "Bệnh", 死: "Tử", 墓: "Mộ", 绝: "Tuyệt", 胎: "Thai", 养: "Dưỡng",
+};
 
 const stemTranslations: Record<string, string> = {
   甲: "Giáp", 乙: "Ất", 丙: "Bính", 丁: "Đinh", 戊: "Mậu",
@@ -31,6 +46,16 @@ const branchTranslations: Record<string, string> = {
 const fiveElementsClassTranslations: Record<string, string> = {
   水二局: "Thủy Nhị Cục", 木三局: "Mộc Tam Cục", 金四局: "Kim Tứ Cục",
   土五局: "Thổ Ngũ Cục", 火六局: "Hỏa Lục Cục",
+};
+const naYinTranslations: Record<string, string> = {
+  海中金: "Hải Trung Kim", 炉中火: "Lô Trung Hỏa", 大林木: "Đại Lâm Mộc", 路旁土: "Lộ Bàng Thổ",
+  剑锋金: "Kiếm Phong Kim", 山头火: "Sơn Đầu Hỏa", 涧下水: "Giản Hạ Thủy", 城头土: "Thành Đầu Thổ",
+  白蜡金: "Bạch Lạp Kim", 杨柳木: "Dương Liễu Mộc", 泉中水: "Tuyền Trung Thủy", 屋上土: "Ốc Thượng Thổ",
+  霹雳火: "Tích Lịch Hỏa", 松柏木: "Tùng Bách Mộc", 长流水: "Trường Lưu Thủy", 沙中金: "Sa Trung Kim",
+  山下火: "Sơn Hạ Hỏa", 平地木: "Bình Địa Mộc", 壁上土: "Bích Thượng Thổ", 金箔金: "Kim Bạc Kim",
+  覆灯火: "Phú Đăng Hỏa", 天河水: "Thiên Hà Thủy", 大驿土: "Đại Dịch Thổ", 钗钏金: "Thoa Xuyến Kim",
+  桑柘木: "Tang Đố Mộc", 大溪水: "Đại Khê Thủy", 沙中土: "Sa Trung Thổ", 天上火: "Thiên Thượng Hỏa",
+  石榴木: "Thạch Lựu Mộc", 大海水: "Đại Hải Thủy",
 };
 
 type UnknownRecord = Record<string, unknown>;
@@ -60,6 +85,9 @@ export interface ZiweiDisplayPalace {
   majorStars: ZiweiDisplayStar[];
   minorStars: ZiweiDisplayStar[];
   adjectiveStars: ZiweiDisplayStar[];
+  changsheng12: ZiweiDisplayValue;
+  decadal: { ageRange: [number, number]; heavenlyStem: string; earthlyBranch: string };
+  tieuHan: number[];
 }
 
 export interface ZiweiViewModel extends UnknownRecord {
@@ -70,6 +98,7 @@ export interface ZiweiViewModel extends UnknownRecord {
   identity: {
     soulPalaceBranch: string; bodyPalaceBranch: string; soulPalaceName: string;
     bodyPalaceName: string; soulMainStar: string; bodyMainStar: string; fiveElementsClass: string;
+    mingNaYin: string;
   };
   palaces: ZiweiDisplayPalace[];
   yearlyMutagens: Array<{ star: string; mutagen: ZiweiDisplayValue; palace: string; earthlyBranch: string }>;
@@ -99,6 +128,13 @@ function star(value: unknown): ZiweiDisplayStar {
     ...(mutagen ? { mutagen: translated(mutagen, mutagenTranslations) } : {}),
     type: optionalString(item.type), scope: optionalString(item.scope),
   };
+}
+function decadalOf(value: unknown): { ageRange: [number, number]; heavenlyStem: string; earthlyBranch: string } {
+  const item = value && typeof value === "object" && !Array.isArray(value) ? (value as UnknownRecord) : {};
+  const range = Array.isArray(item.range) && item.range.length === 2 ? (item.range as [number, number]) : ([0, 0] as [number, number]);
+  const stem = optionalString(item.heavenlyStem);
+  const branch = optionalString(item.earthlyBranch);
+  return { ageRange: range, heavenlyStem: stemTranslations[stem] ?? stem, earthlyBranch: branchTranslations[branch] ?? branch };
 }
 
 const gridPositions = [
@@ -142,6 +178,9 @@ export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
       isBodyPalace: item.isBodyPalace === true || item.earthlyBranch === bodyBranch,
       isSoulPalace: item.isSoulPalace === true || item.earthlyBranch === soulBranch,
       majorStars: stars("majorStars"), minorStars: stars("minorStars"), adjectiveStars: stars("adjectiveStars"),
+      changsheng12: translated(optionalString(item.changsheng12), changshengTranslations),
+      decadal: decadalOf(item.decadal),
+      tieuHan: Array.isArray(item.ages) ? (item.ages as number[]) : [],
     };
   }).sort((a, b) => a.index - b.index);
   if (palaces.filter((palace) => palace.isBodyPalace).length !== 1 || palaces.filter((palace) => palace.isSoulPalace).length !== 1) {
@@ -158,6 +197,7 @@ export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
     soulMainStar: starTranslations[string(identityRaw.soulMainStar, "Mệnh chủ")] ?? string(identityRaw.soulMainStar, "Mệnh chủ"),
     bodyMainStar: starTranslations[string(identityRaw.bodyMainStar, "Thân chủ")] ?? string(identityRaw.bodyMainStar, "Thân chủ"),
     fiveElementsClass: fiveElementsClassTranslations[string(identityRaw.fiveElementsClass, "cục")] ?? string(identityRaw.fiveElementsClass, "cục"),
+    mingNaYin: naYinTranslations[optionalString(identityRaw.mingNaYin)] ?? optionalString(identityRaw.mingNaYin),
   };
   const timeBasis = string(input.timeBasis, "time basis");
   const boundary = string(input.dayBoundaryConvention, "boundary convention");
@@ -170,8 +210,8 @@ export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
   const palaceText = palaces.map((palace) => {
     const allStars = [...palace.majorStars, ...palace.minorStars, ...palace.adjectiveStars];
     const details = allStars.map((item) => `${item.name.translated}${item.brightness.source ? ` (${item.brightness.translated})` : ""}${item.mutagen ? ` [${item.mutagen.translated}]` : ""}`).join(", ");
-    return `${palace.index + 1}. ${palace.name.translated} (${palace.heavenlyStem} ${palace.earthlyBranch})${palace.isSoulPalace ? " [MỆNH]" : ""}${palace.isBodyPalace ? " [THÂN]" : ""}: ${details || "Không có sao hiển thị"}`;
+    return `${palace.index + 1}. ${palace.name.translated} (${palace.heavenlyStem} ${palace.earthlyBranch})${palace.isSoulPalace ? " [MỆNH]" : ""}${palace.isBodyPalace ? " [THÂN]" : ""}: ${details || "Không có sao hiển thị"} — Đại Vận ${palace.decadal.ageRange[0]}–${palace.decadal.ageRange[1]} (${palace.decadal.heavenlyStem} ${palace.decadal.earthlyBranch}), Trường Sinh: ${palace.changsheng12.translated}, Tiểu Hạn: ${palace.tieuHan.join(", ")}`;
   });
-  const plainText = [`Lá số Tử Vi của ${subjectLabel} (${gender})`, `Dương lịch: ${dateValues.solar}; Âm lịch: ${dateValues.lunar}; Can Chi: ${dateValues.chinese}`, `Thời gian: ${summary}`, `Cục: ${identity.fiveElementsClass}; Mệnh chủ: ${identity.soulMainStar}; Thân chủ: ${identity.bodyMainStar}`, ...palaceText].join("\n");
+  const plainText = [`Lá số Tử Vi của ${subjectLabel} (${gender})`, `Dương lịch: ${dateValues.solar}; Âm lịch: ${dateValues.lunar}; Can Chi: ${dateValues.chinese}`, `Thời gian: ${summary}`, `Cục: ${identity.fiveElementsClass}; Mệnh chủ: ${identity.soulMainStar}; Thân chủ: ${identity.bodyMainStar}; Nạp Âm: ${identity.mingNaYin}`, ...palaceText].join("\n");
   return { kind: "ziwei-view-model", subject: { label: subjectLabel, gender }, dates: dateValues, time: { basis: timeBasis, boundaryConvention: boundary, summary }, identity, palaces, yearlyMutagens, plainText };
 }

@@ -89,6 +89,7 @@ export interface ZiweiRawProfile extends Record<string, unknown> {
   identity: {
     soulPalaceBranch: string; bodyPalaceBranch: string; soulPalaceName: string;
     bodyPalaceName: string; soulMainStar: string; bodyMainStar: string; fiveElementsClass: string;
+    mingNaYin: string;
   };
   yearlyMutagens: ZiweiMutagen[];
   palaces: ZiweiPalace[];
