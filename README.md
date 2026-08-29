@@ -44,6 +44,8 @@ The repository root is the distributable plugin package. `.codex-plugin/plugin.j
 
 ## Documents
 
+- [ChatGPT app directory submission kit](docs/app-directory-submission.md)
+- [Logo design directions](docs/logo-design-directions.md)
 - [Architecture](docs/architecture.md)
 - [Private beta implementation status](docs/private-beta-implementation-status.md)
 - [Migration analysis](docs/migration/mcp-tianji-analysis.md)
