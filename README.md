@@ -55,6 +55,7 @@ The repository root is the distributable plugin package. `.codex-plugin/plugin.j
 - [IANA Time Zone Database](https://www.iana.org/time-zones), [NOAA General Solar Position Calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF), and [NREL SPA](https://midcdmz.nrel.gov/spa/) sources for time normalization
 - [Connect to ChatGPT](docs/connect-chatgpt.md)
 - [Deploy with Cloudflare](docs/deploy-cloudflare.md)
+- [Plugin/connector directory readiness report](docs/plugin-directory-readiness.md)
 
 ## Ziwei quality flow
 
