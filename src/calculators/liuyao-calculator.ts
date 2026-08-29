@@ -1,5 +1,5 @@
 import type { CalculationRequest, CalculationResult, CalculatorPort, LiuyaoLineValue } from "../core/contracts.js";
-import { branchElement, type FiveElement } from "./ganzhi-elements.js";
+import { branchElement, generates, overcomes, type FiveElement } from "./ganzhi-elements.js";
 import { normalizeSolarTime, parseLocalDateTime } from "../time/solar-time-normalizer.js";
 import { buildBoundarySensitivity } from "../time/traditional-boundary.js";
 
@@ -62,6 +62,15 @@ function naJiaOf(bits: string, linePosition: number): { stem: string; branch: st
   const stem = ganZhi.slice(0, 1);
   const branch = ganZhi.slice(1);
   return { stem, branch, fiveElement: branchElement(branch) };
+}
+
+/** 生我者父母, 我生者子孙, 比和者兄弟, 我克者妻财, 克我者官鬼 — palace element is "我" (self). */
+function liuQinOf(palaceElement: FiveElement, lineElement: FiveElement): string {
+  if (lineElement === palaceElement) return "Huynh Đệ";
+  if (generates(lineElement) === palaceElement) return "Phụ Mẫu";
+  if (generates(palaceElement) === lineElement) return "Tử Tôn";
+  if (overcomes(palaceElement) === lineElement) return "Thê Tài";
+  return "Quan Quỷ";
 }
 
 const shiPositionByStep = [6, 1, 2, 3, 4, 5, 4, 3] as const; // bổn cung, 1-5 thế, du hồn, quy hồn
@@ -152,15 +161,19 @@ export class LiuyaoCalculator implements CalculatorPort {
         subjectName: request.liuyao.subjectName,
         question: request.liuyao.question,
         lineOrder: "bottom-to-top",
-        lines: values.map((value: LiuyaoLineValue, index) => ({
-          position: index + 1,
-          value,
-          polarity: value === 7 || value === 9 ? "yang" : "yin",
-          changing: value === 6 || value === 9,
-          naJia: naJiaOf(primaryBits, index + 1),
-          isShi: index + 1 === palaceInfo.shiPosition,
-          isYing: index + 1 === palaceInfo.yingPosition,
-        })),
+        lines: values.map((value: LiuyaoLineValue, index) => {
+          const naJia = naJiaOf(primaryBits, index + 1);
+          return {
+            position: index + 1,
+            value,
+            polarity: value === 7 || value === 9 ? "yang" : "yin",
+            changing: value === 6 || value === 9,
+            naJia,
+            isShi: index + 1 === palaceInfo.shiPosition,
+            isYing: index + 1 === palaceInfo.yingPosition,
+            liuQin: liuQinOf(palaceInfo.element.toLowerCase() as FiveElement, naJia.fiveElement),
+          };
+        }),
         changingLines,
         primary: describeHexagram(primaryBits),
         changed: changingLines.length ? describeHexagram(changedBits) : null,

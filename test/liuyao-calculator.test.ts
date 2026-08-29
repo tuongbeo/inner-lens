@@ -74,6 +74,22 @@ describe("LiuyaoCalculator", () => {
     ]);
   });
 
+  it("derives Lục Thân from each line's Nạp Giáp element vs the palace element (生我父母/我生子孙/比和兄弟/我克妻财/克我官鬼)", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "What should I reflect on?" },
+    });
+    // Càn palace (Metal). Lines' Nạp Giáp elements: 甲子(water) 甲寅(wood) 甲辰(earth) 壬午(fire) 壬申(metal) 壬戌(earth)
+    // line1 water: metal sinh water (metal generates line) -> Tử Tôn
+    // line2 wood: metal khắc wood (palace overcomes line) -> Thê Tài
+    // line3 earth: earth sinh metal (line generates palace) -> Phụ Mẫu
+    // line4 fire: fire khắc metal (line overcomes palace) -> Quan Quỷ
+    // line5 metal: same as palace -> Huynh Đệ
+    // line6 earth: earth sinh metal again -> Phụ Mẫu
+    expect(result.rawProfile.lines.map((l) => l.liuQin)).toEqual([
+      "Tử Tôn", "Thê Tài", "Phụ Mẫu", "Quan Quỷ", "Huynh Đệ", "Phụ Mẫu",
+    ]);
+  });
+
   it("generates exactly 64 distinct hexagram members across the 8 palaces (self-check on the generation algorithm)", async () => {
     const { palaceLookup } = await import("../src/calculators/liuyao-calculator.js");
     expect(palaceLookup.size).toBe(64);
