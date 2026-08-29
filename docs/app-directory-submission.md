@@ -4,7 +4,7 @@ This document is the working source of truth for submitting **Inner Lens** to th
 
 ## Release gate
 
-- [ ] Deploy this branch and verify `https://inner.lens.io.vn/`, `/privacy`, `/terms`, `/support`, `/health`, and `/mcp`.
+- [ ] Deploy this branch and verify `https://inner.lens.io.vn/`, `/privacy`, `/terms`, `/support`, `/en`, `/en/privacy`, `/en/terms`, `/en/support`, `/health`, and `/mcp`.
 - [ ] Confirm `inner.lens.io.vn` is verified/controlled by the submitter and TLS is valid.
 - [ ] Replace `.app.json`'s private-beta placeholder with the app/connection ID created in the ChatGPT developer platform.
 - [ ] Run `npm ci && npm run check`, then complete all reviewer scenarios below in a fresh ChatGPT conversation.
@@ -32,15 +32,17 @@ This document is the working source of truth for submitting **Inner Lens** to th
 3. `Guide me through a Liuyao cast for one question I am considering.`
 4. `Compare two Bazi profiles as a reflection exercise, without rating the relationship.`
 
-**Landing page:** `https://inner.lens.io.vn/`
+**Landing page:** `https://inner.lens.io.vn/` (Vietnamese, default) / `https://inner.lens.io.vn/en` (English)
 
-**Privacy policy:** `https://inner.lens.io.vn/privacy`
+**Privacy policy:** `https://inner.lens.io.vn/privacy` / `https://inner.lens.io.vn/en/privacy`
 
-**Terms of use:** `https://inner.lens.io.vn/terms`
+**Terms of use:** `https://inner.lens.io.vn/terms` / `https://inner.lens.io.vn/en/terms`
 
-**Support:** `https://inner.lens.io.vn/support`
+**Support:** `https://inner.lens.io.vn/support` / `https://inner.lens.io.vn/en/support`
 
 **Support contact:** `support@inner.lens.io.vn`
+
+**Localization:** The site is bilingual (Vietnamese default, English at `/en/*`), with reciprocal language-switch links and `hreflang` alternates on every page. Submission copy in this document is in English; use the `/en/*` URLs when a reviewer field expects a single English privacy/terms link.
 
 ## Asset inventory
 
