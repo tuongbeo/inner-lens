@@ -1,26 +1,11 @@
 import { renderAboutPage } from "./content/about.js";
 import { renderBaziPage } from "./content/bazi.js";
+import { renderHomePage } from "./content/home.js";
 import { renderHowItWorksPage } from "./content/how-it-works.js";
 import { renderLiuyaoPage } from "./content/liuyao.js";
 import { renderMethodologyPage } from "./content/methodology.js";
 import { renderZiweiPage } from "./content/ziwei.js";
 import { CONTACT, layout, type Lang } from "./layout.js";
-
-const home_vi = layout(
-  "vi",
-  "",
-  "Hiểu mình qua những lăng kính cổ truyền",
-  "Inner Lens đưa dữ liệu Bát Tự, Tử Vi và Lục Hào có cấu trúc vào cuộc trò chuyện suy ngẫm cùng ChatGPT.",
-  `<section class="hero"><div class="eyebrow">Self-discovery, not certainty</div><h1>Nhìn vào bên trong.</h1><p class="lead">Inner Lens giúp bạn khám phá những câu hỏi về bản thân qua dữ liệu có cấu trúc từ Bát Tự, Tử Vi và Lục Hào — với ngôn ngữ thận trọng, minh bạch và không đưa ra lời tiên đoán.</p><a class="cta" href="https://chatgpt.com/" rel="noopener">Mở ChatGPT</a></section><section class="grid" id="about"><article class="card"><b>01 · Có căn cứ</b><h2>Dữ liệu trước, diễn giải sau</h2><p>Các lá số được tính toán nhất quán. ChatGPT phân biệt rõ dữ kiện từ công cụ với cách diễn giải truyền thống.</p></article><article class="card"><b>02 · Riêng tư</b><h2>Không lưu hồ sơ</h2><p>Dịch vụ không có tài khoản, cơ sở dữ liệu hay lịch sử. Mỗi yêu cầu được xử lý độc lập.</p></article><article class="card"><b>03 · Có giới hạn</b><h2>Suy ngẫm, không quyết định thay bạn</h2><p>Kết quả không phải sự thật khoa học, dự đoán chắc chắn, hay lời khuyên y tế, pháp lý hoặc tài chính.</p></article></section><aside class="note"><strong>Trước khi bắt đầu</strong><p>ChatGPT sẽ yêu cầu bạn xác nhận ngày, giờ, múi giờ và các chi tiết cần thiết trước khi lập lá số. Chỉ chia sẻ thông tin bạn thấy thoải mái.</p></aside>`,
-);
-
-const home_en = layout(
-  "en",
-  "",
-  "Understand yourself through traditional lenses",
-  "Inner Lens brings structured Bazi, Ziwei, and Liuyao chart data into a reflective conversation with ChatGPT.",
-  `<section class="hero"><div class="eyebrow">Self-discovery, not certainty</div><h1>Look within.</h1><p class="lead">Inner Lens helps you explore questions about yourself through structured Bazi, Ziwei, and Liuyao chart data — with careful, transparent language and no predictions of certainty.</p><a class="cta" href="https://chatgpt.com/" rel="noopener">Open ChatGPT</a></section><section class="grid" id="about"><article class="card"><b>01 · Evidence-based</b><h2>Facts first, interpretation second</h2><p>Charts are calculated consistently. ChatGPT clearly separates tool-generated facts from traditional interpretation.</p></article><article class="card"><b>02 · Private</b><h2>No stored profiles</h2><p>The service has no account, database, or history. Every request is handled independently.</p></article><article class="card"><b>03 · Bounded</b><h2>Reflection, not a decision for you</h2><p>Results are not scientific fact, a certain prediction, or medical, legal, or financial advice.</p></article></section><aside class="note"><strong>Before you start</strong><p>ChatGPT will ask you to confirm the date, time, timezone, and other necessary details before generating a chart. Only share information you are comfortable sharing.</p></aside>`,
-);
 
 const privacy_vi = layout(
   "vi",
@@ -71,7 +56,7 @@ const support_en = layout(
 );
 
 const pages: Record<string, string> = {
-  "/": home_vi,
+  "/": renderHomePage("vi"),
   "/privacy": privacy_vi,
   "/terms": terms_vi,
   "/support": support_vi,
@@ -81,7 +66,7 @@ const pages: Record<string, string> = {
   "/liuyao": renderLiuyaoPage("vi"),
   "/how-it-works": renderHowItWorksPage("vi"),
   "/methodology": renderMethodologyPage("vi"),
-  "/en": home_en,
+  "/en": renderHomePage("en"),
   "/en/privacy": privacy_en,
   "/en/terms": terms_en,
   "/en/support": support_en,

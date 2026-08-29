@@ -112,6 +112,19 @@ describe("public website", () => {
     expect(en).toContain("You keep the decision");
   });
 
+  it("serves the rewritten Home page with links to all three method pages and the how-it-works CTA", async () => {
+    const vi = await publicSiteResponse("/")?.text();
+    expect(vi).toContain('href="/bazi"');
+    expect(vi).toContain('href="/ziwei"');
+    expect(vi).toContain('href="/liuyao"');
+    expect(vi).toContain('href="/how-it-works"');
+    expect(vi).toContain('href="/methodology"');
+    expect(vi).toContain("tính toán trước, diễn giải sau");
+    const en = await publicSiteResponse("/en")?.text();
+    expect(en).toContain('href="/en/bazi"');
+    expect(en).toContain("calculate first, interpret second");
+  });
+
   it("serves the Methodology & Safety page with the high-stakes-safety list and time-normalization details", async () => {
     const vi = await publicSiteResponse("/methodology")?.text();
     expect(vi).toContain("Deterministic calculation");
