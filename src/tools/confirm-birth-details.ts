@@ -78,10 +78,14 @@ export function confirmBirthDetails(input: ConfirmBirthDetailsInput) {
     const civil = resolveBirthCivilDateTime({
       birthDate: input.birthDate, birthTime: input.birthTime, calendar, isLeapMonth, timezone: resolvedTimezone,
     });
-    civilAudit = normalizeSolarTime({ civilDateTime: civil, timezone: resolvedTimezone, timeBasis: "civil" });
+    civilAudit = normalizeSolarTime({
+      civilDateTime: civil, timezone: resolvedTimezone, timeBasis: "civil",
+      repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
+    });
 
     apparentAudit = resolvedLongitude === undefined ? null : normalizeSolarTime({
       civilDateTime: civil, timezone: resolvedTimezone, longitude: resolvedLongitude, timeBasis: "apparent-solar",
+      repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Không thể chuẩn hoá thời gian sinh.";

@@ -50,4 +50,20 @@ describe("confirmBirthDetails", () => {
     });
     expect(result.isError).toBe(true);
   });
+
+  it("surfaces the ambiguous-time error for a repeated DST-fallback local time when disambiguation is omitted", () => {
+    const result = confirmBirthDetails({
+      system: "bazi", birthDate: "2024-11-03", birthTime: "01:30", timezone: "America/New_York", gender: "M",
+    });
+    expect(result.isError).toBe(true);
+    expect(result.content[0]!.text).toMatch(/ambiguous/i);
+  });
+
+  it("resolves a repeated DST-fallback local time without error when repeatedTimeDisambiguation is supplied", () => {
+    const result = confirmBirthDetails({
+      system: "bazi", birthDate: "2024-11-03", birthTime: "01:30", timezone: "America/New_York", gender: "M",
+      repeatedTimeDisambiguation: "earlier",
+    });
+    expect(result.isError).toBeUndefined();
+  });
 });
