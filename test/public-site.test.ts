@@ -90,4 +90,15 @@ describe("public website", () => {
     expect(en).toContain("Chart first. Interpretation second.");
     expect(en).toContain("complete twelve-palace chart");
   });
+
+  it("serves the Liuyao page and discloses the calendrical calculation-scope limits", async () => {
+    const vi = await publicSiteResponse("/liuyao")?.text();
+    expect(vi).toContain("Three-coin convention");
+    expect(vi).toContain("Na Jia");
+    expect(vi).toContain("Six Relations");
+    expect(vi).toContain("void branches");
+    const en = await publicSiteResponse("/en/liuyao")?.text();
+    expect(en).toContain("Na Jia");
+    expect(en).toContain("void branches");
+  });
 });
