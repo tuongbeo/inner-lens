@@ -183,8 +183,12 @@ curl -s -o /dev/null -w "%{http_code}\n" https://inner.lens.io.vn/
 curl -s -o /dev/null -w "%{http_code}\n" https://inner.lens.io.vn/privacy
 curl -s -o /dev/null -w "%{http_code}\n" https://inner.lens.io.vn/terms
 curl -s -o /dev/null -w "%{http_code}\n" https://inner.lens.io.vn/support
+curl -s -o /dev/null -w "%{http_code}\n" https://inner.lens.io.vn/en
+curl -s -o /dev/null -w "%{http_code}\n" https://inner.lens.io.vn/en/privacy
+curl -s -o /dev/null -w "%{http_code}\n" https://inner.lens.io.vn/en/terms
+curl -s -o /dev/null -w "%{http_code}\n" https://inner.lens.io.vn/en/support
 ```
-Expected: `200` for each.
+Expected: `200` for each. (The English routes were added during the pre-submission content/legal review; the site is now bilingual — Vietnamese default, English at `/en/*`.)
 
 Run:
 ```bash

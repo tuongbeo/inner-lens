@@ -3,13 +3,16 @@ import { describe, expect, it } from "vitest";
 import { publicSiteResponse } from "../src/site/public-site.js";
 
 describe("public website", () => {
-  it.each(["/", "/privacy", "/privacy/", "/terms", "/support"])("serves %s", async (path) => {
-    const response = publicSiteResponse(path);
-    expect(response?.status).toBe(200);
-    expect(response?.headers.get("content-type")).toContain("text/html");
-    expect(response?.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
-    expect(await response?.text()).toContain("Inner Lens");
-  });
+  it.each(["/", "/privacy", "/privacy/", "/terms", "/support", "/en", "/en/privacy", "/en/terms", "/en/support"])(
+    "serves %s",
+    async (path) => {
+      const response = publicSiteResponse(path);
+      expect(response?.status).toBe(200);
+      expect(response?.headers.get("content-type")).toContain("text/html");
+      expect(response?.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+      expect(await response?.text()).toContain("Inner Lens");
+    },
+  );
 
   it("does not claim unknown paths", () => {
     expect(publicSiteResponse("/not-a-page")).toBeUndefined();
@@ -20,5 +23,40 @@ describe("public website", () => {
     expect(html).toContain('href="/privacy"');
     expect(html).toContain('href="/terms"');
     expect(html).toContain('href="/support"');
+  });
+
+  it("publishes stable policy and support links from the English home page", async () => {
+    const html = await publicSiteResponse("/en")?.text();
+    expect(html).toContain('href="/en/privacy"');
+    expect(html).toContain('href="/en/terms"');
+    expect(html).toContain('href="/en/support"');
+  });
+
+  it("cross-links each page to its other-language counterpart", async () => {
+    const vi = await publicSiteResponse("/privacy")?.text();
+    expect(vi).toContain('href="/en/privacy"');
+    const en = await publicSiteResponse("/en/privacy")?.text();
+    expect(en).toContain('href="/privacy"');
+  });
+
+  it("declares hreflang alternates for each page", async () => {
+    const html = await publicSiteResponse("/terms")?.text();
+    expect(html).toContain('hreflang="vi" href="https://inner.lens.io.vn/terms"');
+    expect(html).toContain('hreflang="en" href="https://inner.lens.io.vn/en/terms"');
+  });
+
+  it("discloses that Inner Lens is not created or endorsed by OpenAI/ChatGPT", async () => {
+    for (const path of ["/terms", "/en/terms"]) {
+      const html = await publicSiteResponse(path)?.text();
+      expect(html).toMatch(/OpenAI/);
+      expect(html).toMatch(/ChatGPT/);
+    }
+  });
+
+  it("discloses that sensitive data categories are not collected", async () => {
+    const vi = await publicSiteResponse("/privacy")?.text();
+    expect(vi).toContain("thẻ thanh toán");
+    const en = await publicSiteResponse("/en/privacy")?.text();
+    expect(en).toContain("payment card data");
   });
 });
