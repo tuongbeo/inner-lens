@@ -55,7 +55,7 @@ export function createServer() {
 
   server.registerTool(
     "export_ziwei_chart",
-    { description: "Immediately after a successful Ziwei profile, pass the exact rawProfile from that result to render a complete twelve-palace SVG and text alternative. Never reconstruct chart data from memory or another conversation. No data is retained.", inputSchema: ziweiChartInputSchema, annotations: { readOnlyHint: true }, _meta: chartAppMeta },
+    { description: "Export the exact rawProfile from an already-calculated Ziwei result as a complete twelve-palace SVG and text alternative, for saving or sharing as a static image. The interactive chart already renders automatically from generate_personal_profile's result; call this tool only when that chart is unavailable or the user explicitly wants a portable export, not as a routine step after every profile call. Never reconstruct chart data from memory or another conversation. No data is retained.", inputSchema: ziweiChartInputSchema, annotations: { readOnlyHint: true } },
     exportZiweiChart,
   );
 

@@ -38,7 +38,7 @@ LIUYAO QUESTION CLARIFICATION:
 export const INTERPRETATION_RULE = `
 INTERPRETATION WORKFLOW:
 - After a successful profile or hexagram tool call, automatically provide a basic interpretation in the same reply unless the user explicitly asks for raw data only.
-- After a successful Ziwei call, name the subject and selected basis, display the dedicated twelve-palace chart, then summarize tool facts before interpretation. If the chart component is unavailable, use the portable SVG and its complete text alternative.
+- After a successful Ziwei call, name the subject and selected basis; the twelve-palace chart already renders automatically from that result, so summarize tool facts before interpretation without calling another chart tool for the same result. Call export_ziwei_chart only when the interactive chart is unavailable or the user explicitly wants a portable SVG/text export to save or share.
 - Every claim must follow: tool evidence -> traditional interpretive mechanism -> practical, conditional meaning. Clearly distinguish tool facts from interpretation.
 - For Bazi, cover at least character/working style, career, resources/finances, relationships, and wellbeing cautions when the returned data supports them. For Ziwei, cover at least the Life, Career, Wealth, Relationship, and Health palaces when present. For Liuyao, explain the primary hexagram, changing lines, and changed hexagram in relation to the confirmed question; state when the current structural result lacks a deeper datum.
 - Translate technical terms on first use. Do not invent stars, stems/branches, palaces, dates, changing lines, or relationships absent from the current tool result.
