@@ -5,6 +5,7 @@ import type { InsightService } from "../core/insight-service.js";
 import { interpretationPolicy } from "../policies/conversation-policy.js";
 import { createZiweiInterpretationBrief } from "../interpretation/ziwei-brief.js";
 import { createZiweiViewModel } from "../presentation/ziwei-view-model.js";
+import { CONFIRMATION_TTL_MINUTES, validateConfirmationToken, type BirthConfirmationPayload } from "../time/confirmation-token.js";
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
 import {
   dayBoundaryConventionField,
@@ -29,10 +30,7 @@ export const profileInputSchema = {
   timeBasis: timeBasisField,
   dayBoundaryConvention: dayBoundaryConventionField,
   repeatedTimeDisambiguation: repeatedTimeDisambiguationField,
-  // Keep this as an ordinary required boolean in the published JSON Schema.
-  // Some MCP hosts omit or cannot synthesize fields expressed as JSON Schema
-  // `const`, while the handler below still enforces that the value is true.
-  confirmedBirthDetails: z.boolean().describe("Required confirmation flag. Send true only after the user confirmed the complete subject, gender, date, time, calendar, timezone, and birthplace summary in this conversation; false is rejected."),
+  confirmationToken: z.string().min(1).describe("Token returned by confirm_birth_details for this exact subject and field set. Call confirm_birth_details first, relay its summary to the user, and only pass the token here once the user agrees; never invent, reuse from a different subject, or guess one."),
 };
 
 export type ProfileInput = {
@@ -49,7 +47,7 @@ export type ProfileInput = {
   timeBasis?: TimeBasis;
   dayBoundaryConvention?: DayBoundaryConvention;
   repeatedTimeDisambiguation?: RepeatedTimeDisambiguation;
-  confirmedBirthDetails: boolean;
+  confirmationToken: string;
 };
 
 /** A malformed calculator payload must not fail the primary profile result; this is presentation, not the tool contract. */
@@ -62,9 +60,26 @@ function safeZiweiExtra<T>(build: () => T): T | undefined {
 }
 
 export async function generateProfile(service: InsightService, input: ProfileInput) {
-  if (input.confirmedBirthDetails !== true) {
+  const payload: BirthConfirmationPayload = {
+    kind: "birth",
+    system: input.system,
+    subjectName: input.subjectName,
+    birthDate: input.birthDate,
+    birthTime: input.birthTime,
+    calendar: input.calendar ?? "gregorian",
+    isLeapMonth: input.isLeapMonth ?? false,
+    gender: input.gender,
+    timezone: input.timezone,
+    longitude: input.longitude,
+    timeBasis: input.timeBasis ?? "civil",
+    dayBoundaryConvention: input.dayBoundaryConvention ?? "civil-midnight",
+    repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
+    place: input.place,
+  };
+  const validation = validateConfirmationToken(input.confirmationToken, payload, CONFIRMATION_TTL_MINUTES, Date.now());
+  if (!validation.valid) {
     return {
-      content: [{ type: "text" as const, text: "Confirm the complete birth-detail summary with the user in this conversation before calculating the profile." }],
+      content: [{ type: "text" as const, text: `Confirmation invalid (${validation.reason}). Call confirm_birth_details with the current birth details, relay its summary to the user, and pass the token it returns.` }],
       isError: true,
     };
   }
