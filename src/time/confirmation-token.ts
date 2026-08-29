@@ -86,8 +86,8 @@ export function validateConfirmationToken(
   if (!decoded) return { valid: false, reason: "malformed" };
   if (now - decoded.issuedAt > ttlMinutes * 60_000) return { valid: false, reason: "expired" };
 
-  const decodedRecord = decoded.payload as Record<string, unknown>;
-  const currentRecord = currentPayload as Record<string, unknown>;
+  const decodedRecord = decoded.payload as unknown as Record<string, unknown>;
+  const currentRecord = currentPayload as unknown as Record<string, unknown>;
   const allKeys = new Set([...Object.keys(decodedRecord), ...Object.keys(currentRecord)]);
   for (const key of allKeys) {
     if (decodedRecord[key] !== currentRecord[key]) {
