@@ -36,6 +36,31 @@ describe("createZiweiViewModel", () => {
     expect(view.plainText.split("\n")).toHaveLength(16);
   });
 
+  it("translates stem/branch, five-elements class, and soul/body main stars to Hán-Việt", async () => {
+    const view = createZiweiViewModel(await canonicalRaw());
+    const soulPalace = view.palaces.find((palace) => palace.isSoulPalace);
+    expect(soulPalace?.heavenlyStem).toBe("Kỷ");
+    expect(soulPalace?.earthlyBranch).toBe("Mão");
+    expect(view.identity.fiveElementsClass).toBe("Thổ Ngũ Cục");
+    expect(view.identity.soulMainStar).toBe("Văn Khúc");
+    expect(view.identity.bodyMainStar).toBe("Hỏa Tinh");
+    expect(view.plainText).toContain("(Kỷ Mão)");
+  });
+
+  it("translates the auxiliary soft/tough/special stars, not just the fourteen major stars", async () => {
+    const view = createZiweiViewModel(await canonicalRaw());
+    const allStars = view.palaces.flatMap((palace) => [...palace.majorStars, ...palace.minorStars, ...palace.adjectiveStars]);
+    const bySource = Object.fromEntries(allStars.map((star) => [star.name.source, star.name.translated]));
+    expect(bySource["天钺"]).toBe("Thiên Việt");
+    expect(bySource["陀罗"]).toBe("Đà La");
+    expect(bySource["禄存"]).toBe("Lộc Tồn");
+    expect(bySource["天马"]).toBe("Thiên Mã");
+    expect(bySource["地劫"]).toBe("Địa Kiếp");
+    expect(bySource["擎羊"]).toBe("Kình Dương");
+    expect(bySource["天魁"]).toBe("Thiên Khôi");
+    expect(bySource["地空"]).toBe("Địa Không");
+  });
+
   it("preserves unknown engine values and explicitly marks them untranslated", async () => {
     const raw = structuredClone(await canonicalRaw()) as any;
     raw.palaces[0].majorStars[0].name = "Unknown Star";

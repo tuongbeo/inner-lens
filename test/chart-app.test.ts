@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import { JSDOM } from "jsdom";
+
+import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
+import { createZiweiViewModel } from "../src/presentation/ziwei-view-model.js";
+import { renderChartAppHtml } from "../src/presentation/chart-app.js";
+
+async function canonicalViewModel() {
+  const result = await new ZiweiCalculator().calculate({
+    system: "ziwei",
+    birth: { subjectName: "Nguyễn An", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", place: "Hà Nội", gender: "M" },
+  });
+  return createZiweiViewModel(result.rawProfile);
+}
+
+async function renderedRoot(toolOutput: unknown) {
+  const html = renderChartAppHtml();
+  const dom = new JSDOM(html, {
+    runScripts: "dangerously",
+    beforeParse(window) {
+      (window as unknown as { openai: unknown }).openai = { toolOutput };
+    },
+  });
+  return dom.window.document.getElementById("root")!;
+}
+
+describe("chart-app Ziwei widget", () => {
+  it("shows translated palace and star names, not raw source objects", async () => {
+    const viewModel = await canonicalViewModel();
+    const root = await renderedRoot({ viewModel });
+
+    expect(root.textContent).toContain("Quan Lộc");
+    expect(root.textContent).toContain("Tử Vi");
+    expect(root.textContent).not.toContain("[object Object]");
+    expect(root.textContent).not.toContain("官禄");
+    expect(root.textContent).not.toContain("紫微");
+  });
+
+  it("shows Hán-Việt stem/branch with a space, and translated Mệnh chủ/Thân chủ/Cục", async () => {
+    const viewModel = await canonicalViewModel();
+    const root = await renderedRoot({ viewModel });
+
+    expect(root.textContent).toContain("Kỷ Mão");
+    expect(root.textContent).toContain("Văn Khúc");
+    expect(root.textContent).toContain("Hỏa Tinh");
+    expect(root.textContent).toContain("Thổ Ngũ Cục");
+  });
+
+  it("places every palace at its classic grid position, not a sequential list", async () => {
+    const viewModel = await canonicalViewModel();
+    const root = await renderedRoot({ viewModel });
+
+    for (const palace of viewModel.palaces) {
+      const card = root.querySelector(`[data-palace-index="${palace.index}"]`) as HTMLElement | null;
+      expect(card, `palace ${palace.index} should be rendered`).not.toBeNull();
+      expect(card!.style.gridRow).toBe(String(palace.position.row + 1));
+      expect(card!.style.gridColumn).toBe(String(palace.position.column + 1));
+    }
+  });
+
+  it("renders one merged center panel in the classic 2x2 hole, not a separate facts section", async () => {
+    const viewModel = await canonicalViewModel();
+    const root = await renderedRoot({ viewModel });
+
+    const center = root.querySelector('[data-panel="center"]') as HTMLElement | null;
+    expect(center).not.toBeNull();
+    expect(center!.style.gridRow).toBe("2 / span 2");
+    expect(center!.style.gridColumn).toBe("2 / span 2");
+    expect(center!.textContent).toContain("Thổ Ngũ Cục");
+    expect(center!.textContent).toContain("Văn Khúc");
+    expect(center!.textContent).toContain("Hỏa Tinh");
+  });
+
+  it("still renders a plain list from an untranslated raw fallback without crashing", async () => {
+    const root = await renderedRoot({ system: "ziwei", rawProfile: { palaces: [] } });
+    expect(root.textContent).toContain("Chưa có dữ liệu 12 cung");
+  });
+});
