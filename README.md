@@ -11,6 +11,7 @@ Inner Lens is a stateless MCP server for self-discovery conversations. It helps 
 - Portable, script-free SVG chart widget export
 - Bazi life-cycle and compatibility context tools for reflective conversations
 - Plugin manifest and local MCP configuration for ChatGPT/Codex development
+- Embedded, responsive ChatGPT chart component for Tử Vi, Bát Tự, and Lục Hào, with SVG/text fallback
 - No database, accounts, history, analytics, admin console, or OpenAI API dependency
 - Calculator migration seam ready for deterministic code from `mcp-tianji`
 
@@ -40,10 +41,12 @@ Run verification with `npm run check`.
 
 ## Private-beta package
 
-The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to the local `.mcp.json` development connection and `.app.json` private-beta app mapping. Replace the beta app ID with the environment-generated ID when promoting the package. Before release, set the production MCP URL in the consuming environment, run `npm ci && npm run check`, deploy the Worker, and smoke-test `/health` and every advertised tool. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
+The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to `.mcp.json`, whose committed URL is the public HTTPS MCP endpoint so a remotely hosted ChatGPT session never tries to connect to the developer machine's `localhost`. `.app.json` remains a private-beta app mapping; replace its beta app ID with the environment-generated ID when promoting the package. For local development, register `http://localhost:8787/mcp` as a separate local connection rather than committing it as the distributable default. Before release, run `npm ci && npm run check`, deploy the Worker, and smoke-test `/health` and every advertised tool. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
 
 ## Documents
 
+- [ChatGPT app directory submission kit](docs/app-directory-submission.md)
+- [Embedded ChatGPT chart UI research plan](docs/research/embedded-chart-ui-plan.md)
 - [Architecture](docs/architecture.md)
 - [Private beta implementation status](docs/private-beta-implementation-status.md)
 - [Migration analysis](docs/migration/mcp-tianji-analysis.md)

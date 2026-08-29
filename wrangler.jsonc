@@ -4,6 +4,12 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-08-24",
   "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "inner.lens.io.vn",
+      "custom_domain": true
+    }
+  ],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.1

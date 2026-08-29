@@ -237,7 +237,6 @@ describe("HTTP worker", () => {
     expect(randomized.inputSchema.properties.confirmedCastingDetails).toMatchObject({ type: "boolean" });
     expect(randomized.inputSchema.properties.confirmedCastingDetails).not.toHaveProperty("const");
   });
-
   it("accepts the confirmed Tuấn Ziwei request through MCP", async () => {
     const result = await callMcpTool(14, "generate_personal_profile", {
       system: "ziwei", subjectName: "Tuấn", gender: "M", birthDate: "1998-08-05", birthTime: "07:45",
