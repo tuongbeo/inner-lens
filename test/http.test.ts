@@ -248,4 +248,62 @@ describe("HTTP worker", () => {
       system: "ziwei", rawProfile: { input: { subjectName: "Tuấn", localDate: "1998-08-05" } },
     });
   });
+
+  it("places a requested year in the Bazi life-cycle context through MCP", async () => {
+    const profile = await callMcpTool(16, "generate_personal_profile", {
+      system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Ho_Chi_Minh",
+      gender: "M", confirmedBirthDetails: true,
+    });
+    const rawProfile = JSON.parse(profile.content[0].text).rawProfile;
+
+    const result = await callMcpTool(17, "get_bazi_life_cycle_context", { baziProfile: rawProfile, year: 2026 });
+
+    expect(result.isError).toBeUndefined();
+    expect(JSON.parse(result.content[0].text)).toMatchObject({ annualPillar: "丙午" });
+  });
+
+  it("compares two confirmed Bazi profiles through MCP without a compatibility score", async () => {
+    const first = await callMcpTool(18, "generate_personal_profile", {
+      system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Ho_Chi_Minh",
+      gender: "M", confirmedBirthDetails: true,
+    });
+    const second = await callMcpTool(19, "generate_personal_profile", {
+      system: "bazi", birthDate: "1991-09-01", birthTime: "21:00", timezone: "Asia/Ho_Chi_Minh",
+      gender: "F", confirmedBirthDetails: true,
+    });
+
+    const result = await callMcpTool(20, "get_bazi_compatibility_context", {
+      firstBaziProfile: JSON.parse(first.content[0].text).rawProfile,
+      secondBaziProfile: JSON.parse(second.content[0].text).rawProfile,
+    });
+
+    expect(result.isError).toBeUndefined();
+    const context = JSON.parse(result.content[0].text);
+    expect(context).toMatchObject({ dayPillars: ["辛卯", expect.any(String)] });
+    expect(context).not.toHaveProperty("score");
+  });
+
+  it("exports a generic chart through the export_chart_widget MCP tool", async () => {
+    const result = await callMcpTool(21, "export_chart_widget", {
+      title: "Sample", chart: { system: "bazi", pillars: ["甲子", "乙丑"] },
+    });
+
+    expect(result.isError).toBeUndefined();
+    expect(result.structuredContent).toMatchObject({ format: "image/svg+xml" });
+    expect(result.content[0].text).toContain("<svg");
+  });
+
+  it("exports the twelve-palace Ziwei SVG through the export_ziwei_chart MCP tool", async () => {
+    const profile = await callMcpTool(22, "generate_personal_profile", {
+      system: "ziwei", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh",
+      gender: "M", confirmedBirthDetails: true,
+    });
+    const rawProfile = JSON.parse(profile.content[0].text).rawProfile;
+
+    const result = await callMcpTool(23, "export_ziwei_chart", { rawProfile });
+
+    expect(result.isError).toBeUndefined();
+    expect(result.structuredContent).toMatchObject({ format: "image/svg+xml" });
+    expect(result.content[0].text.match(/data-palace-index=/g)).toHaveLength(12);
+  });
 });
