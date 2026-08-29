@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { JSDOM } from "jsdom";
 
 import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
+import { BaziCalculator } from "../src/calculators/bazi-calculator.js";
 import { createZiweiViewModel } from "../src/presentation/ziwei-view-model.js";
+import { createBaziViewModel } from "../src/presentation/bazi-view-model.js";
 import { renderChartAppHtml } from "../src/presentation/chart-app.js";
 
 async function canonicalViewModel() {
@@ -117,5 +119,34 @@ describe("chart-app Ziwei widget", () => {
   it("still renders a plain list from an untranslated raw fallback without crashing", async () => {
     const root = await renderedRoot({ system: "ziwei", rawProfile: { palaces: [] } });
     expect(root.textContent).toContain("Chưa có dữ liệu 12 cung");
+  });
+});
+
+describe("chart-app Bazi widget", () => {
+  it("shows translated pillar Can-Chi, Thập Thần, Tàng Can, Ngũ Hành, and Đại Vận — no raw Hán", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    const vm = createBaziViewModel(result.rawProfile);
+    const root = await renderedRoot({ viewModel: vm });
+
+    expect(root.textContent).toContain("Canh");
+    expect(root.textContent).toContain("Thìn");
+    expect(root.textContent).toContain("Kiếp Tài");
+    expect(root.textContent).toContain("Bạch Lạp Kim");
+    expect(root.textContent).toContain("Ngũ Hành");
+    expect(root.textContent).toContain("Đại Vận");
+    expect(root.textContent).not.toMatch(/[一-鿿]/);
+  });
+
+  it("marks the current Đại Vận step visually", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    const vm = createBaziViewModel(result.rawProfile);
+    const root = await renderedRoot({ viewModel: vm });
+    expect(root.querySelector(".dayun-step.current")).not.toBeNull();
   });
 });
