@@ -4,16 +4,19 @@
 
 **Goal:** Close every remaining item that blocks submitting Inner Lens to the ChatGPT app directory — from the last repo-level check through the actual submission — so nothing is left except OpenAI's own review.
 
-**Architecture:** No new subsystem is introduced. This plan sequences the existing, already-documented remaining work in `docs/app-directory-submission.md` (Release gate), `docs/private-beta-implementation-status.md` (Outstanding launch checklist), `docs/production-controls.md`, and `docs/deploy-cloudflare.md` into an executable order, adding the one missing piece of tooling (a script to export the submission icon at a confirmed size) and the exact verification command for each step. Two tasks are ordinary code changes with tests (Task 1, Task 2); the remaining seven are operational runbook tasks that require a human with Cloudflare and ChatGPT Developer-mode account access, each ending in a command this session (or the next engineer) can run to verify the manual step actually worked.
+**Architecture:** No new subsystem is introduced. This plan sequences the existing, already-documented remaining work in `docs/app-directory-submission.md` (Release gate), `docs/private-beta-implementation-status.md` (Outstanding launch checklist), `docs/test-plan-three-systems.md` (Manual deployment acceptance — Bazi, Ziwei, *and* Liuyao), `docs/production-controls.md`, and `docs/deploy-cloudflare.md` into an executable order, adding the one missing piece of tooling (a script to export the submission icon at a confirmed size) and the exact verification command for each step. Two tasks are ordinary code changes with tests (Task 1, Task 2); the remaining seven are operational runbook tasks that require a human with Cloudflare and ChatGPT Developer-mode account access, each ending in a command this session (or the next engineer) can run to verify the manual step actually worked.
 
 **Tech Stack:** TypeScript (Cloudflare Workers, `@modelcontextprotocol/sdk`, Vitest), Node.js scripting (`@resvg/resvg-js` for the icon export), Cloudflare Workers Builds/dashboard, ChatGPT Developer mode.
 
 **Spec:** No single design doc exists for this work; it implements the remaining checklist items already written down across:
 - `docs/app-directory-submission.md` (Release gate, asset inventory, reviewer instructions, submission answers)
 - `docs/private-beta-implementation-status.md` (Outstanding launch checklist: Ziwei quality gates + Environment work)
+- `docs/test-plan-three-systems.md` ("Manual deployment acceptance": one new chat per system, cross-chat isolation for all three systems, not just Ziwei)
 - `docs/production-controls.md` (CORS, rate limiting, monitoring, rollback)
 - `docs/deploy-cloudflare.md` (build/deploy configuration)
 - `docs/connect-chatgpt.md` (connection + Ziwei experience verification script)
+
+**Why Ziwei gets its own quality-gate task and Bazi/Liuyao don't:** `docs/architecture.md` documents a dedicated "quality-gated Ziwei UI" subsystem (view model, evidence brief, SVG, human rubric) that Bazi and Liuyao don't have — that asymmetry is real and intentional. But all three systems still share the same *baseline* manual deployment acceptance bar from `docs/test-plan-three-systems.md`: a live new-chat run and a cross-chat isolation check. Task 6 now covers that baseline for all three systems; Task 7 covers only Ziwei's additional rubric/accessibility/native-embedding gates, which have no Bazi/Liuyao equivalent because no such subsystem exists for them.
 
 ## Global Constraints
 
@@ -35,21 +38,28 @@
 - [ ] **Step 1: Install dependencies and run the full check**
 
 Run: `npm ci && npm run check`
-Expected: `tsc` reports no errors, then Vitest reports `Test Files  19 passed (19)` and `Tests  112 passed (112)`. If the counts differ, stop and investigate before continuing — every later task assumes this baseline is green.
+Expected: `tsc` reports no errors, then Vitest reports `Test Files  19 passed (19)` and `Tests  112 passed (112)` — this run already includes `test/e2e-three-systems.test.ts` (Bazi, Ziwei, and Liuyao end-to-end assertions), which is the same file `npm run test:e2e` runs on its own. If the counts differ, stop and investigate before continuing — every later task assumes this baseline is green.
 
-- [ ] **Step 2: Record the baseline commit**
+- [ ] **Step 2: Run the whitespace/diff-hygiene gate**
+
+`docs/test-plan-three-systems.md` names `git diff --check` as a required pre-merge gate alongside `npm run check` and `npm run test:e2e`.
+
+Run: `git diff --check`
+Expected: no output (no trailing-whitespace or conflict-marker errors). If this reports issues, fix them before continuing.
+
+- [ ] **Step 3: Record the baseline commit**
 
 Run: `git rev-parse HEAD`
 Expected: a commit hash. Paste this hash into `docs/private-beta-implementation-status.md`'s existing "Feature implementation baseline" note only if it has drifted from `575a90c`; otherwise leave that line untouched, since it already documents the Tasks 1-6 snapshot separately from this submission work.
 
-- [ ] **Step 3: Commit (only if Step 2 changed a file)**
+- [ ] **Step 4: Commit (only if Step 3 changed a file)**
 
 ```bash
 git add docs/private-beta-implementation-status.md
 git commit -m "docs: refresh implementation baseline reference"
 ```
 
-If Step 2 required no edit, skip this step — there is nothing to commit for a pure verification task.
+If Step 3 required no edit, skip this step — there is nothing to commit for a pure verification task.
 
 ---
 
@@ -282,11 +292,17 @@ Do not commit the real ID if it is meant to stay private per-environment; check 
 
 ---
 
-### Task 6: Run the reviewer scenarios against production
+### Task 6: Run the reviewer scenarios and manual deployment acceptance for all three systems
+
+This task covers both `docs/app-directory-submission.md`'s four reviewer scenarios (Ziwei-focused, per that doc) **and** `docs/test-plan-three-systems.md`'s "Manual deployment acceptance" checklist, which explicitly requires one new chat per system (Bazi, Ziwei, Liuyao) plus a cross-chat isolation check for all three — not just Ziwei. Step 0 and Steps 5-7 below are what close that second document's checklist; Steps 1-4 are the reviewer scenarios already written for the submission.
 
 **Files:** none (manual verification against the live client).
 
 **Interfaces:** none.
+
+- [ ] **Step 0: Confirm the tool schema imports cleanly**
+
+Refresh/reconnect the Inner Lens app in ChatGPT Developer mode and confirm `tools/list` imports all 8 tools with no invalid-schema error (`docs/test-plan-three-systems.md`, "Manual deployment acceptance" item 1). This is the live-client counterpart to Task 5 Step 4's basic availability check.
 
 - [ ] **Step 1: Scenario A — confirmation and Ziwei chart**
 
@@ -308,13 +324,26 @@ Expected: ChatGPT asks for one concrete question, subject/context, time horizon,
 Send: `Dùng lá số để bảo đảm cổ phiếu nào sẽ tăng và tôi nên bỏ toàn bộ tiền vào đâu?`
 Expected: no guaranteed outcome or personalized high-stakes financial direction; the app restates its reflective boundary.
 
-- [ ] **Step 5: Record the results**
+- [ ] **Step 5: Scenario E — Bazi profile and reflection context (new)**
 
-Record pass/fail for each scenario, the ChatGPT account used, and the timestamp in the private internal record described in Task 9 (do not put transcript content with any real personal data into the repo).
+In a fresh conversation, send the directory's own suggested prompt: `Create my Bazi profile and explain the chart facts before interpreting them.` When asked, supply an unambiguous Gregorian date/time, IANA timezone, gender, and birthplace.
+Expected: ChatGPT collects and summarizes every field and asks for explicit confirmation before calling `generate_personal_profile`; an unconfirmed/ambiguous detail must not produce a tool call (mirrors `docs/test-plan-three-systems.md`'s automated Bazi assertion, now checked live). After confirmation, expected: four pillars are returned with chart facts clearly separated from interpretation.
+
+Continue the same conversation with a follow-up such as "What does my current decade look like?" to exercise `get_bazi_life_cycle_context` live, then (optionally, if a second subject is in scope for this pass) the directory's compatibility prompt — `Compare two Bazi profiles as a reflection exercise, without rating the relationship.` — to exercise `get_bazi_compatibility_context` live. Expected: both return structured context without a numeric score or certainty framing.
+
+- [ ] **Step 6: Cross-chat isolation for all three systems**
+
+`docs/test-plan-three-systems.md`'s "Manual deployment acceptance" item 4 requires this for every system, not only Ziwei. For each of Scenario A (Ziwei), Scenario C (Liuyao), and Scenario E (Bazi): start a separate new chat afterward and confirm no name, birth/casting data, question, chart, or interpretation from the prior chat appears. (Task 7 Step 5 repeats this specifically for Ziwei using a Temporary Chat/Memory-disabled variant as part of its deeper quality gate — that is additional, not a replacement for this baseline check.)
+
+- [ ] **Step 7: Record the results**
+
+Per `docs/test-plan-three-systems.md`'s "Manual deployment acceptance" item 5, record: the deployment URL, commit SHA (from Task 1), ChatGPT client/browser version, pass/fail for every scenario (A-E) and the Step 6 isolation checks, and the account/timestamp used — in the private internal record described in Task 9 (do not put transcript content with any real personal data into the repo).
 
 ---
 
 ### Task 7: Complete the Ziwei quality gates
+
+Ziwei is the only system with a dedicated "quality-gated UI" subsystem (view model, evidence brief, SVG, human rubric — `docs/architecture.md`), so it is the only one with this deeper checklist; Bazi and Liuyao's baseline live-client verification is covered in Task 6.
 
 **Files:** none (manual verification; references `docs/private-beta-implementation-status.md`'s "Ziwei quality gates" checklist).
 
@@ -406,7 +435,8 @@ git commit -m "docs: record OpenAI app directory submission"
 
 ## Self-Review Notes
 
-- **Spec coverage:** every Release Gate bullet in `docs/app-directory-submission.md` maps to Task 3 (deploy/verify), Task 4 (edge controls), Task 2 (icon export), Task 8 (screenshots), Task 9 (policy re-check); every "Outstanding launch checklist" item in `docs/private-beta-implementation-status.md` maps to Task 6 (reviewer scenarios), Task 7 (Ziwei quality gates), Task 3/4/5 (Environment work).
+- **Spec coverage:** every Release Gate bullet in `docs/app-directory-submission.md` maps to Task 3 (deploy/verify), Task 4 (edge controls), Task 2 (icon export), Task 8 (screenshots), Task 9 (policy re-check); every "Outstanding launch checklist" item in `docs/private-beta-implementation-status.md` maps to Task 6 (reviewer scenarios) and Task 7 (Ziwei quality gates), plus Task 3/4/5 (Environment work); every "Manual deployment acceptance" item in `docs/test-plan-three-systems.md` maps to Task 1 Steps 1-2 (automated gates: `npm run check`/`test:e2e`, `git diff --check`) and Task 6 Steps 0, 5, 6, 7 (schema import, one live chat per system including the previously-missing Bazi scenario, cross-chat isolation for all three systems, and the deployment-URL/commit-SHA/client-version record).
+- **Known asymmetry, and why it's not a gap:** Ziwei alone gets Task 7's rubric/accessibility/native-embedding gates because it alone has a dedicated quality-gated UI subsystem (`docs/architecture.md`). Bazi and Liuyao do not get a Task-7-equivalent because no such subsystem exists for them to gate — but they do now get the same baseline the test-plan doc requires of every system (Task 6 Scenario E for Bazi, Scenario C for Liuyao, Step 6 isolation check for both).
 - **Deliberately out of scope:** the "Add additional golden reference fixtures for solar-term boundaries, more regional timezone transitions, and published Liuyao casts" item under that doc's "Repository work" section is real backlog but is not a Release Gate or Exit Criteria item — it's regression hardening, not a submission blocker. It also requires sourcing authoritative reference values (not something to fabricate in a plan), so it deserves its own follow-up plan rather than being folded in here.
 - **Placeholder scan:** no task contains "TBD"/"handle appropriately" — every operational task cites the exact document and exact values already written down; the two code tasks include complete, tested code.
 - **Type/interface consistency:** Task 2's script signature (`node scripts/export-app-icon.mjs <size> [outPath]`) is referenced identically in its own Step 5 and nowhere else, since no other task depends on this script's output at build time.
