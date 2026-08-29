@@ -20,6 +20,7 @@ describe("renderZiweiSvg", () => {
     expect(rendered.svg).toMatch(/Liêm Trinh · Bình/);
     expect(rendered.svg).toMatch(/Thiên Tướng · Miếu/);
     for (const label of ["Lộc", "Quyền", "Khoa", "Kỵ"]) expect(rendered.svg).toContain(label);
+    expect(rendered.svg).toContain("Kỷ Mão");
   });
 
   it("is accessible, responsive, self-contained, and escapes untrusted text", async () => {

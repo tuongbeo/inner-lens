@@ -36,6 +36,17 @@ describe("createZiweiViewModel", () => {
     expect(view.plainText.split("\n")).toHaveLength(16);
   });
 
+  it("translates stem/branch, five-elements class, and soul/body main stars to Hán-Việt", async () => {
+    const view = createZiweiViewModel(await canonicalRaw());
+    const soulPalace = view.palaces.find((palace) => palace.isSoulPalace);
+    expect(soulPalace?.heavenlyStem).toBe("Kỷ");
+    expect(soulPalace?.earthlyBranch).toBe("Mão");
+    expect(view.identity.fiveElementsClass).toBe("Thổ Ngũ Cục");
+    expect(view.identity.soulMainStar).toBe("Văn Khúc");
+    expect(view.identity.bodyMainStar).toBe("Hỏa Tinh");
+    expect(view.plainText).toContain("(Kỷ Mão)");
+  });
+
   it("preserves unknown engine values and explicitly marks them untranslated", async () => {
     const raw = structuredClone(await canonicalRaw()) as any;
     raw.palaces[0].majorStars[0].name = "Unknown Star";

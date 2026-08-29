@@ -14,7 +14,7 @@ function palaceGroup(palace: ZiweiDisplayPalace) {
   const markers = `${palace.isSoulPalace ? '<tspan class="badge">MỆNH</tspan>' : ""}${palace.isBodyPalace ? '<tspan class="badge"> THÂN</tspan>' : ""}`;
   const visibleStars = [...palace.majorStars, ...palace.minorStars].slice(0, 5);
   const lines = visibleStars.map((star, index) => `<text x="${x + 12}" y="${y + 76 + index * 19}" class="star${star.mutagen ? " mutagen" : ""}">${escapeXml(starLabel(star))}</text>`).join("");
-  return `<g id="ziwei-palace-${palace.index}" data-palace-index="${palace.index}" data-palace-name="${escapeXml(palace.name.source)}"><rect x="${x + 2}" y="${y + 2}" width="236" height="176" rx="8"/><text x="${x + 12}" y="${y + 27}" class="palace">${escapeXml(palace.name.translated)} · ${escapeXml(palace.heavenlyStem + palace.earthlyBranch)}</text><text x="${x + 12}" y="${y + 51}" class="markers">${markers}</text>${lines}</g>`;
+  return `<g id="ziwei-palace-${palace.index}" data-palace-index="${palace.index}" data-palace-name="${escapeXml(palace.name.source)}"><rect x="${x + 2}" y="${y + 2}" width="236" height="176" rx="8"/><text x="${x + 12}" y="${y + 27}" class="palace">${escapeXml(palace.name.translated)} · ${escapeXml(`${palace.heavenlyStem} ${palace.earthlyBranch}`)}</text><text x="${x + 12}" y="${y + 51}" class="markers">${markers}</text>${lines}</g>`;
 }
 
 /** Render a self-contained, responsive and script-free twelve-palace chart. */
