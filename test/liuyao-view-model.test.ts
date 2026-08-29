@@ -16,8 +16,23 @@ describe("createLiuyaoViewModel", () => {
     const vm = createLiuyaoViewModel(await pureQianRawProfile());
     expect(vm.lines[0].naJia.stem.translated).toBe("Giáp");
     expect(vm.lines[0].naJia.branch.translated).toBe("Tý");
+    expect(vm.lines[0].naJia.fiveElement.translated).toBe("Thủy");
     expect(vm.lines[0].liuQin).toBe("Tử Tôn");
     expect(vm.lines[0].liuShou).toBeNull();
+  });
+
+  it("translates the palace's trigram name and element into Vietnamese", async () => {
+    const vm = createLiuyaoViewModel(await pureQianRawProfile());
+    expect(vm.palace.trigramName).toMatchObject({ source: "Qian", translated: "Càn", isTranslated: true });
+    expect(vm.palace.element).toMatchObject({ source: "metal", translated: "Kim", isTranslated: true });
+    expect(vm.plainText).toContain("Cung: Càn (Kim)");
+    expect(vm.plainText).not.toContain("Qian");
+    expect(vm.plainText).not.toContain("metal");
+  });
+
+  it("leaves castingSummary null with no casting time", async () => {
+    const vm = createLiuyaoViewModel(await pureQianRawProfile());
+    expect(vm.castingSummary).toBeNull();
   });
 
   it("marks isShi/isYing on the display lines", async () => {

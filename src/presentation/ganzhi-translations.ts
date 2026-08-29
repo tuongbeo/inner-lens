@@ -1,4 +1,14 @@
+import type { FiveElement } from "../calculators/ganzhi-elements.js";
+
 export interface DisplayValue { source: string; translated: string; isTranslated: boolean }
+
+/** Ngũ Hành display names, shared by the Bazi element tally and the Liuyao palace/line elements. */
+export const fiveElementTranslations: Record<FiveElement, string> = {
+  wood: "Mộc", fire: "Hỏa", earth: "Thổ", metal: "Kim", water: "Thủy",
+};
+
+/** Fixed display order for Ngũ Hành (sinh cycle: Mộc → Hỏa → Thổ → Kim → Thủy). */
+export const fiveElementOrder: FiveElement[] = ["wood", "fire", "earth", "metal", "water"];
 
 export const stemTranslations: Record<string, string> = {
   甲: "Giáp", 乙: "Ất", 丙: "Bính", 丁: "Đinh", 戊: "Mậu",
