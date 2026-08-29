@@ -27,19 +27,20 @@ describe("MCP tool publication", () => {
     expect(read.result.contents[0].text).toContain("Quẻ Lục Hào");
 
     const tools = await mcpRequest("tools/list", {}, 205);
-    for (const name of ["generate_personal_profile", "cast_liuyao", "calculate_liuyao_chart", "export_ziwei_chart"]) {
+    for (const name of ["generate_personal_profile", "cast_liuyao", "calculate_liuyao_chart"]) {
       const tool = tools.result.tools.find((candidate: { name: string }) => candidate.name === name);
       expect(tool._meta["openai/outputTemplate"]).toBe(app.uri);
       expect(tool.annotations.readOnlyHint).toBe(true);
     }
   });
 
-  it("advertises the dedicated Ziwei chart exporter", async () => {
+  it("advertises the dedicated Ziwei chart exporter as a portable export, not the automatic widget trigger", async () => {
     const response = await mcpRequest("tools/list", {}, 201);
     const exporter = response.result.tools.find((tool: { name: string }) => tool.name === "export_ziwei_chart");
 
     expect(exporter).toBeDefined();
     expect(exporter.description).toContain("complete twelve-palace SVG and text alternative");
+    expect(exporter._meta?.["openai/outputTemplate"]).toBeUndefined();
   });
 
   it("publishes confirmedBirthDetails as a required writable boolean", async () => {
