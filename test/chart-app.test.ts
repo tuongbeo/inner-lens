@@ -71,6 +71,19 @@ describe("chart-app Ziwei widget", () => {
     expect(center!.textContent).toContain("Hỏa Tinh");
   });
 
+  it("shows Đại Vận, Trường Sinh per palace, and Nạp Âm in the center panel", async () => {
+    const viewModel = await canonicalViewModel();
+    const root = await renderedRoot({ viewModel });
+
+    const soulCard = root.querySelector('[data-palace-index="1"]') as HTMLElement;
+    expect(soulCard.textContent).toContain("ĐV 5–14");
+    expect(soulCard.textContent).toContain("Tử");
+
+    const center = root.querySelector('[data-panel="center"]') as HTMLElement;
+    expect(center.textContent).toContain("Nạp Âm");
+    expect(center.textContent).toContain("Lộ Bàng Thổ");
+  });
+
   it("still renders a plain list from an untranslated raw fallback without crashing", async () => {
     const root = await renderedRoot({ system: "ziwei", rawProfile: { palaces: [] } });
     expect(root.textContent).toContain("Chưa có dữ liệu 12 cung");
