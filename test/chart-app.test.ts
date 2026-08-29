@@ -168,4 +168,19 @@ describe("chart-app Liuyao widget", () => {
     expect(root.querySelectorAll(".ying-marker")).toHaveLength(1);
     expect(root.textContent).not.toMatch(/[一-鿿]/);
   });
+
+  it("shows the casting-time summary when a casting time was supplied", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao",
+      liuyao: {
+        subjectName: "Nguyễn An", lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?",
+        castingTime: { localDateTime: "2026-11-03T23:45:00", timezone: "Asia/Ho_Chi_Minh" },
+      },
+    });
+    const vm = createLiuyaoViewModel(result.rawProfile);
+    const root = await renderedRoot({ viewModel: vm });
+
+    expect(vm.castingSummary).not.toBeNull();
+    expect(root.textContent).toContain(vm.castingSummary);
+  });
 });
