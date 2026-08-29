@@ -138,6 +138,8 @@ Run: `npm run export:icon -- <confirmed-size> assets/app-directory/inner-lens-ma
 
 Do not commit this generated PNG speculatively — generate it right before attaching it to the submission form (Task 9), since the confirmed size only needs to exist as a file at upload time, not as permanent repo content. If the team prefers to keep a copy under version control for the record, commit it under `assets/app-directory/` with the size in the filename.
 
+**Known limitation, adjudicated during the final whole-branch review (see the SDD ledger):** the script's built-in non-blank-glyph safety check (added during the review's fix wave) verifies the CJK glyph 內 actually rendered by checking that gold-colored pixels exceed 6.5% of the image — but that fraction only holds reliably at realistic app-icon sizes. Measured in this sandbox: 512px→8.19%, 256px→7.59%, 180px→7.56%, 128px→6.73% (all safely above the threshold, glyph rendering correctly), but 96px→6.16%, 64px→4.86%, 48px→4.08%, 32px→0.20% (below threshold *even with a correctly rendering font*, since the glyph's proportional footprint shrinks faster than the ring's at small render sizes). **If the confirmed submission size is below ~150px, the script may refuse to write the file even when the render is actually correct — do not treat that refusal as proof the glyph is missing at small sizes; open the PNG and check visually instead.** This was deliberately left as a documented limitation rather than a further code change, since standard app/connector-directory icon submissions are almost always ≥256px.
+
 - [ ] **Step 6: Commit the script and package.json changes**
 
 ```bash
