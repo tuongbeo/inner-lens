@@ -40,7 +40,7 @@ Run verification with `npm run check`.
 
 ## Private-beta package
 
-The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to the local `.mcp.json` development connection and `.app.json` private-beta app mapping. Replace the beta app ID with the environment-generated ID when promoting the package. Before release, set the production MCP URL in the consuming environment, run `npm ci && npm run check`, deploy the Worker, and smoke-test `/health` and every advertised tool. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
+The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to `.mcp.json`, whose committed URL is the public HTTPS MCP endpoint so a remotely hosted ChatGPT session never tries to connect to the developer machine's `localhost`. `.app.json` remains a private-beta app mapping; replace its beta app ID with the environment-generated ID when promoting the package. For local development, register `http://localhost:8787/mcp` as a separate local connection rather than committing it as the distributable default. Before release, run `npm ci && npm run check`, deploy the Worker, and smoke-test `/health` and every advertised tool. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
 
 ## Documents
 
@@ -51,3 +51,15 @@ The repository root is the distributable plugin package. `.codex-plugin/plugin.j
 - [IANA Time Zone Database](https://www.iana.org/time-zones), [NOAA General Solar Position Calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF), and [NREL SPA](https://midcdmz.nrel.gov/spa/) sources for time normalization
 - [Connect to ChatGPT](docs/connect-chatgpt.md)
 - [Deploy with Cloudflare](docs/deploy-cloudflare.md)
+
+## Ziwei quality flow
+
+For the fixed regression example only, a Vietnamese conversation follows this sequence:
+
+1. Người dùng: “Lập lá số cho nam, sinh `01/02/1991` lúc `19:45` tại Hà Nội.”
+2. ChatGPT asks whether `01/02/1991` means **1 February** or **2 January**; it does not call a profile tool yet.
+3. After the user chooses 1 February, ChatGPT summarizes the subject label (for example “Người được xem”), male gender, Gregorian `1991-02-01`, `19:45`, `Asia/Ho_Chi_Minh`, Hà Nội, `civil` time, and the selected day-boundary convention. It calls only after explicit confirmation.
+4. The result discloses civil time and its boundary audit. ChatGPT displays the complete 12-cung chart first, then separates deterministic tool facts from a conditional traditional reading of Mệnh, Quan Lộc, Tài Bạch, Phu Thê, and Tật Ách.
+5. The first reading ends with exactly **ba điểm** reflection/action linked to evidence IDs, followed by: “Đây là khung diễn giải truyền thống để tự suy ngẫm, không phải dự đoán đã được khoa học xác nhận hay lời khuyên y tế, pháp lý hoặc tài chính.”
+
+The dedicated Ziwei renderer returns a portable SVG and complete text alternative. If a ChatGPT surface cannot render an embedded component or SVG, it must show the text alternative—never silently omit the chart. Facts are calculated deterministically; the normalized brief identifies evidence and the maturity of a traditional mechanism; ChatGPT supplies conditional prose. Unsourced traditional rules are explicitly pending, not “validated.” All inputs and evidence come only from the current conversation, and the service remains stateless.

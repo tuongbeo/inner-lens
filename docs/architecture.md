@@ -48,3 +48,16 @@ This is an app-level behavior contract. Host-level guarantees require a Temporar
 ## Product language
 
 Tools return information for self-reflection. They must never frame output as certain prediction, diagnosis, professional advice, or a guarantee about relationships, health, finances, or outcomes.
+
+## Ziwei presentation and interpretation pipeline
+
+```text
+confirmed input → deterministic Ziwei raw profile → validated 12-palace view model
+                                                ↘ evidence-addressable brief
+view model → typed, script-free SVG + complete text alternative → host display
+brief + raw facts → conditional host prose → exactly three evidence-linked actions
+```
+
+The raw profile is the only source of chart facts. The view model and normalized brief are deterministic presentation data; they do not add traditional claims. The host creates prose, clearly distinguishes facts from interpretation, and treats any mechanism without a cited corpus rule as not yet sourced. The server remains stateless and uses only the exact result supplied in the current conversation.
+
+The supported UI fallback is a portable SVG with accessible title/description and a complete text alternative. Native ChatGPT component registration remains subject to the compatibility gate in [the UI ADR](architecture/adr-ziwei-chatgpt-ui.md); inability to render a component must never cause silent chart omission. No remote assets, persistence, or external interpretation service are part of this path.

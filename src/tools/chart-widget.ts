@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { isZiweiViewModel } from "../presentation/ziwei-view-model.js";
+import { renderZiweiSvg } from "../presentation/ziwei-svg.js";
 
 const escapeXml = (value: string) => value.replace(/[&<>"']/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;",
@@ -11,6 +13,13 @@ export const chartWidgetInputSchema = {
 
 /** Export a portable, script-free SVG rather than retaining or hosting personal chart data. */
 export function exportChartWidget(input: { title: string; chart: Record<string, unknown> }) {
+  if (isZiweiViewModel(input.chart)) {
+    const rendered = renderZiweiSvg(input.chart, input.title);
+    return {
+      content: [{ type: "text" as const, text: rendered.svg }],
+      structuredContent: { format: "image/svg+xml", svg: rendered.svg, truncated: false, plainText: rendered.plainText },
+    };
+  }
   const payload = JSON.stringify(input.chart, null, 2);
   const rows = payload.split("\n").slice(0, 24);
   const height = 96 + rows.length * 18;

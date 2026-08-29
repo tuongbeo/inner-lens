@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { InsightSystem } from "../core/contracts.js";
 import type { InsightService } from "../core/insight-service.js";
 import { interpretationPolicy } from "../policies/conversation-policy.js";
+import { createZiweiInterpretationBrief } from "../interpretation/ziwei-brief.js";
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
 import {
   dayBoundaryConventionField,
@@ -27,7 +28,10 @@ export const profileInputSchema = {
   timeBasis: timeBasisField,
   dayBoundaryConvention: dayBoundaryConventionField,
   repeatedTimeDisambiguation: repeatedTimeDisambiguationField,
-  confirmedBirthDetails: z.literal(true).describe("Set true only after the user confirmed the complete subject, gender, date, time, calendar, timezone, and birthplace summary in this conversation."),
+  // Keep this as an ordinary required boolean in the published JSON Schema.
+  // Some MCP hosts omit or cannot synthesize fields expressed as JSON Schema
+  // `const`, while the handler below still enforces that the value is true.
+  confirmedBirthDetails: z.boolean().describe("Required confirmation flag. Send true only after the user confirmed the complete subject, gender, date, time, calendar, timezone, and birthplace summary in this conversation; false is rejected."),
 };
 
 export type ProfileInput = {
@@ -44,7 +48,7 @@ export type ProfileInput = {
   timeBasis?: TimeBasis;
   dayBoundaryConvention?: DayBoundaryConvention;
   repeatedTimeDisambiguation?: RepeatedTimeDisambiguation;
-  confirmedBirthDetails: true;
+  confirmedBirthDetails: boolean;
 };
 
 export async function generateProfile(service: InsightService, input: ProfileInput) {
@@ -86,6 +90,7 @@ export async function generateProfile(service: InsightService, input: ProfileInp
     const enrichedResult = {
       ...result,
       interpretationPolicy: interpretationPolicy(input.system, input.subjectName),
+      ...(input.system === "ziwei" ? { interpretationBrief: createZiweiInterpretationBrief(result.rawProfile, input.subjectName) } : {}),
     };
 
     return {
