@@ -1,20 +1,21 @@
 import { Solar } from "lunar-typescript";
 
-import type { CalculationRequest, CalculationResult, CalculatorPort, LiuyaoLineValue } from "../core/contracts.js";
+import type { CalculationRequest, CalculatorPort, LiuyaoCalculationResult, LiuyaoLine, LiuyaoLineValue } from "../core/contracts.js";
 import { branchElement, generates, overcomes, type FiveElement } from "./ganzhi-elements.js";
 import { normalizeSolarTime, parseLocalDateTime } from "../time/solar-time-normalizer.js";
 import { buildBoundarySensitivity } from "../time/traditional-boundary.js";
 
+/** `element` uses the lowercase `FiveElement` vocabulary shared with ganzhi-elements.ts. */
 const trigrams = {
-  "111": { name: "Qian", chinese: "乾", element: "Metal" },
-  "110": { name: "Dui", chinese: "兌", element: "Metal" },
-  "101": { name: "Li", chinese: "離", element: "Fire" },
-  "100": { name: "Zhen", chinese: "震", element: "Wood" },
-  "011": { name: "Xun", chinese: "巽", element: "Wood" },
-  "010": { name: "Kan", chinese: "坎", element: "Water" },
-  "001": { name: "Gen", chinese: "艮", element: "Earth" },
-  "000": { name: "Kun", chinese: "坤", element: "Earth" },
-} as const;
+  "111": { name: "Qian", chinese: "乾", element: "metal" },
+  "110": { name: "Dui", chinese: "兌", element: "metal" },
+  "101": { name: "Li", chinese: "離", element: "fire" },
+  "100": { name: "Zhen", chinese: "震", element: "wood" },
+  "011": { name: "Xun", chinese: "巽", element: "wood" },
+  "010": { name: "Kan", chinese: "坎", element: "water" },
+  "001": { name: "Gen", chinese: "艮", element: "earth" },
+  "000": { name: "Kun", chinese: "坤", element: "earth" },
+} as const satisfies Record<string, { name: string; chinese: string; element: FiveElement }>;
 
 const order = ["111", "110", "101", "100", "011", "010", "001", "000"] as const;
 const kingWen = [
@@ -172,7 +173,7 @@ function palaceMembersOf(pureTrigramBits: string): Array<{ bits: string; step: n
  * step. Source: https://2743.com/archives/12537 and
  * https://zhuanlan.zhihu.com/p/633430632.
  */
-export const palaceLookup = new Map<string, { palaceTrigramBits: string; element: string; step: number; shiPosition: number; yingPosition: number }>();
+export const palaceLookup = new Map<string, { palaceTrigramBits: string; element: FiveElement; step: number; shiPosition: number; yingPosition: number }>();
 for (const trigramBits of order) {
   const element = trigrams[trigramBits as keyof typeof trigrams].element;
   for (const { bits, step } of palaceMembersOf(trigramBits)) {
@@ -200,7 +201,7 @@ function describeHexagram(bits: string) {
 
 /** Deterministic, interpretation-free conversion of six coin-method line values. */
 export class LiuyaoCalculator implements CalculatorPort {
-  async calculate(request: CalculationRequest): Promise<CalculationResult> {
+  async calculate(request: CalculationRequest): Promise<LiuyaoCalculationResult> {
     if (request.system !== "liuyao" || !request.liuyao) throw new Error("Six Liuyao line values are required.");
     const values = request.liuyao.lines;
     if (values.length !== 6 || values.some((value) => ![6, 7, 8, 9].includes(value))) {
@@ -212,7 +213,7 @@ export class LiuyaoCalculator implements CalculatorPort {
     const changedBits = values.map((value) => value === 6 ? "1" : value === 9 ? "0" : value === 7 ? "1" : "0").join("");
     const changingLines = values.flatMap((value, index) => value === 6 || value === 9 ? [index + 1] : []);
     const castingTime = request.liuyao.castingTime;
-    const normalizedCastingTime = castingTime ? (() => {
+    const normalizedCastingTimeBase = castingTime ? (() => {
       const dayBoundaryConvention = castingTime.dayBoundaryConvention ?? "civil-midnight";
       const timeAudit = normalizeSolarTime({
         civilDateTime: parseLocalDateTime(castingTime.localDateTime),
@@ -225,11 +226,15 @@ export class LiuyaoCalculator implements CalculatorPort {
         timeAudit,
         dayBoundaryConvention,
         boundarySensitivity: buildBoundarySensitivity(timeAudit, dayBoundaryConvention),
-        calendricalFeaturesApplied: false,
       };
     })() : null;
-    const dayStem = castingDayStem(normalizedCastingTime);
-    const lines = values.map((value: LiuyaoLineValue, index) => {
+    // The casting day's stem is the one calendrical feature this calculator derives
+    // from the normalized casting time, so it is exactly what the flag reports.
+    const dayStem = castingDayStem(normalizedCastingTimeBase);
+    const normalizedCastingTime = normalizedCastingTimeBase
+      ? { ...normalizedCastingTimeBase, calendricalFeaturesApplied: dayStem !== null }
+      : null;
+    const lines = values.map((value: LiuyaoLineValue, index): LiuyaoLine => {
       const naJia = naJiaOf(primaryBits, index + 1);
       return {
         position: index + 1,
@@ -239,12 +244,12 @@ export class LiuyaoCalculator implements CalculatorPort {
         naJia,
         isShi: index + 1 === palaceInfo.shiPosition,
         isYing: index + 1 === palaceInfo.yingPosition,
-        liuQin: liuQinOf(palaceInfo.element.toLowerCase() as FiveElement, naJia.fiveElement),
+        liuQin: liuQinOf(palaceInfo.element, naJia.fiveElement),
         liuShou: dayStem ? liuShouOf(dayStem, index + 1) : null,
       };
     });
     const presentLiuQin = new Set(lines.map((line) => line.liuQin));
-    const hiddenSpirits = hiddenSpiritsOf(palaceInfo.palaceTrigramBits, palaceInfo.element.toLowerCase() as FiveElement, presentLiuQin);
+    const hiddenSpirits = hiddenSpiritsOf(palaceInfo.palaceTrigramBits, palaceInfo.element, presentLiuQin);
 
     return {
       system: "liuyao",
@@ -265,7 +270,7 @@ export class LiuyaoCalculator implements CalculatorPort {
         "Values use the three-coin convention: 6 old yin, 7 young yang, 8 young yin, and 9 old yang.",
         "The calculation is structural and does not provide a prediction or certainty claim.",
         normalizedCastingTime
-          ? "Casting time is normalized for audit only."
+          ? "Casting time is normalized and used to derive Lục Thú (day-stem dependent); month/day strength and void branches are not calculated."
           : "No casting time was supplied; Lục Thú (day-stem dependent) is not calculated.",
       ],
     };

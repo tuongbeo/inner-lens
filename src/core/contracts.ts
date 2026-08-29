@@ -140,8 +140,8 @@ export interface HexagramDescription {
   name: string;
   nameHanViet: string;
   binary: string;
-  lowerTrigram: { name: string; chinese: string; element: string };
-  upperTrigram: { name: string; chinese: string; element: string };
+  lowerTrigram: { name: string; chinese: string; element: FiveElement };
+  upperTrigram: { name: string; chinese: string; element: FiveElement };
 }
 
 export interface LiuyaoLine {

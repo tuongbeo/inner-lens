@@ -58,10 +58,10 @@ describe("LiuyaoCalculator", () => {
       castingTime: {
         timeAudit: { correctedLocalDateTime: "2026-11-04T00:04:41" },
         boundarySensitivity: { materialChange: true, effectiveTraditionalDate: "2026-11-04" },
-        calendricalFeaturesApplied: false,
+        calendricalFeaturesApplied: true,
       },
     });
-    expect(result.assumptions).toContain("Casting time is normalized for audit only.");
+    expect(result.assumptions).toContain("Casting time is normalized and used to derive Lục Thú (day-stem dependent); month/day strength and void branches are not calculated.");
   });
 
   it("assigns Nạp Giáp stem/branch per line from the trigram-fixed table (source: 六爻纳甲法速成指南, CSDN)", async () => {
@@ -99,7 +99,7 @@ describe("LiuyaoCalculator", () => {
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "What should I reflect on?" },
     });
-    expect(result.rawProfile.palace).toMatchObject({ trigramName: "Qian", element: "Metal" });
+    expect(result.rawProfile.palace).toMatchObject({ trigramName: "Qian", element: "metal" });
     expect(result.rawProfile.lines[5]).toMatchObject({ isShi: true, isYing: false });
     expect(result.rawProfile.lines[2]).toMatchObject({ isShi: false, isYing: true });
     expect(result.rawProfile.lines.filter((l) => l.isShi)).toHaveLength(1);
@@ -197,7 +197,7 @@ describe("castLiuyao", () => {
       castingMethod: "three-coins:web-crypto",
       rawProfile: {
         changingLines: [1, 2, 3, 4, 5, 6],
-        castingTime: { calendricalFeaturesApplied: false },
+        castingTime: { calendricalFeaturesApplied: true },
       },
       interpretationPolicy: { subject: "Nguyen Van A", contextScope: "current-conversation-only" },
     });

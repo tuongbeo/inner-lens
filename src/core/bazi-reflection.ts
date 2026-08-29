@@ -1,9 +1,12 @@
 import { Solar } from "lunar-typescript";
 
-type BaziPillar = { stem: string; branch: string };
+import type { BaziPillar } from "./contracts.js";
+
+/** These reflection helpers only ever read a pillar's stem and branch. */
+type ReflectionPillar = Pick<BaziPillar, "stem" | "branch">;
 
 type BaziProfile = {
-  fourPillars: { year: BaziPillar; month: BaziPillar; day: BaziPillar; hour: BaziPillar };
+  fourPillars: { year: ReflectionPillar; month: ReflectionPillar; day: ReflectionPillar; hour: ReflectionPillar };
   lifeCycles: {
     begins: string;
     currentYear: number;

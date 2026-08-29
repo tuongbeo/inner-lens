@@ -1,6 +1,6 @@
 import { Solar } from "lunar-typescript";
 
-import type { CalculationRequest, CalculationResult, CalculatorPort } from "../core/contracts.js";
+import type { BaziCalculationResult, CalculationRequest, CalculatorPort } from "../core/contracts.js";
 import { resolveBirthCivilDateTime } from "../time/birth-civil-time.js";
 import type { CivilDateTimeParts } from "../time/contracts.js";
 import { normalizeSolarTime } from "../time/solar-time-normalizer.js";
@@ -44,7 +44,7 @@ function tallyFiveElements(pillars: Array<{ stem: string; hiddenStems: Array<{ s
  * upstream geocoder, D1 persistence, slugs, and rendering artifacts.
  */
 export class BaziCalculator implements CalculatorPort {
-  async calculate(request: CalculationRequest): Promise<CalculationResult> {
+  async calculate(request: CalculationRequest): Promise<BaziCalculationResult> {
     if (request.system !== "bazi") throw new Error("Ziwei calculation is not migrated yet.");
 
     const civil = resolveBirthCivilDateTime(request.birth);
