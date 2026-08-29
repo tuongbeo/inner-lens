@@ -4,6 +4,7 @@ import type { InsightSystem } from "../core/contracts.js";
 import type { InsightService } from "../core/insight-service.js";
 import { interpretationPolicy } from "../policies/conversation-policy.js";
 import { createZiweiInterpretationBrief } from "../interpretation/ziwei-brief.js";
+import { createZiweiViewModel } from "../presentation/ziwei-view-model.js";
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
 import {
   dayBoundaryConventionField,
@@ -51,6 +52,15 @@ export type ProfileInput = {
   confirmedBirthDetails: boolean;
 };
 
+/** A malformed calculator payload must not fail the primary profile result; this is presentation, not the tool contract. */
+function safeZiweiExtra<T>(build: () => T): T | undefined {
+  try {
+    return build();
+  } catch {
+    return undefined;
+  }
+}
+
 export async function generateProfile(service: InsightService, input: ProfileInput) {
   if (input.confirmedBirthDetails !== true) {
     return {
@@ -90,7 +100,13 @@ export async function generateProfile(service: InsightService, input: ProfileInp
     const enrichedResult = {
       ...result,
       interpretationPolicy: interpretationPolicy(input.system, input.subjectName),
-      ...(input.system === "ziwei" ? { interpretationBrief: createZiweiInterpretationBrief(result.rawProfile, input.subjectName) } : {}),
+      ...(input.system === "ziwei" ? {
+        interpretationBrief: safeZiweiExtra(() => createZiweiInterpretationBrief(result.rawProfile, input.subjectName)),
+        // The widget shares its output template with generate_personal_profile, so it
+        // needs a translated, grid-positioned view model immediately, without waiting
+        // for a separate export_ziwei_chart call.
+        viewModel: safeZiweiExtra(() => createZiweiViewModel(result.rawProfile)),
+      } : {}),
     };
 
     return {
