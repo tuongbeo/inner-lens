@@ -46,7 +46,7 @@ This document is the working source of truth for submitting **Inner Lens** to th
 
 | Asset | Source / action | Submission notes |
 | --- | --- | --- |
-| Square app mark | `assets/app-directory/inner-lens-mark.svg` | Export to PNG at the dimensions required by the live form. Keep generous safe area and no transparency. |
+| Square app mark | `assets/app-directory/inner-lens-mark.svg` | Export to PNG at the dimensions required by the live form. Keep generous safe area and no transparency. Run `npm run export:icon -- <size> <path>` (see `scripts/export-app-icon.mjs`). |
 | Directory screenshots | Capture after production connection is approved | Show confirmation, chart, evidence-separated interpretation, and narrow-layout text fallback. Use fictional regression data only. |
 | Landing-page screenshot | Capture `https://inner.lens.io.vn/` after deploy | Verify desktop and mobile; not a substitute for in-product screenshots. |
 
