@@ -189,6 +189,8 @@ describe("HTTP worker", () => {
     expect(body).toContain('"name":"cast_liuyao"');
     expect(body).toContain('"name":"calculate_liuyao_chart"');
     expect(body).toContain('"name":"generate_personal_profile"');
+    expect(body).toContain('"name":"export_ziwei_chart"');
+    expect(body).toContain("complete twelve-palace SVG and text alternative");
     expect(body).toContain('"confirmedBirthDetails"');
     expect(body).toContain('"confirmedQuestion"');
     expect(body).toContain('"timeBasis"');

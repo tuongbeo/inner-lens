@@ -1,0 +1,159 @@
+const palaceTranslations: Record<string, string> = {
+  命宫: "Mệnh", 兄弟: "Huynh Đệ", 夫妻: "Phu Thê", 子女: "Tử Tức",
+  财帛: "Tài Bạch", 疾厄: "Tật Ách", 迁移: "Thiên Di", 仆役: "Nô Bộc",
+  官禄: "Quan Lộc", 田宅: "Điền Trạch", 福德: "Phúc Đức", 父母: "Phụ Mẫu",
+};
+
+const starTranslations: Record<string, string> = {
+  紫微: "Tử Vi", 天机: "Thiên Cơ", 太阳: "Thái Dương", 武曲: "Vũ Khúc",
+  天同: "Thiên Đồng", 廉贞: "Liêm Trinh", 天府: "Thiên Phủ", 太阴: "Thái Âm",
+  贪狼: "Tham Lang", 巨门: "Cự Môn", 天相: "Thiên Tướng", 天梁: "Thiên Lương",
+  七杀: "Thất Sát", 破军: "Phá Quân", 文昌: "Văn Xương", 文曲: "Văn Khúc",
+  火星: "Hỏa Tinh", 铃星: "Linh Tinh", 左辅: "Tả Phù", 右弼: "Hữu Bật",
+};
+
+const brightnessTranslations: Record<string, string> = {
+  庙: "Miếu", 旺: "Vượng", 得: "Đắc", 利: "Lợi", 平: "Bình", 不: "Bất", 陷: "Hãm",
+};
+const mutagenTranslations: Record<string, string> = { 禄: "Lộc", 权: "Quyền", 科: "Khoa", 忌: "Kỵ" };
+
+type UnknownRecord = Record<string, unknown>;
+
+export interface ZiweiDisplayValue {
+  source: string;
+  translated: string;
+  isTranslated: boolean;
+}
+
+export interface ZiweiDisplayStar {
+  name: ZiweiDisplayValue;
+  brightness: ZiweiDisplayValue;
+  mutagen?: ZiweiDisplayValue;
+  type: string;
+  scope: string;
+}
+
+export interface ZiweiDisplayPalace {
+  index: number;
+  position: { row: number; column: number };
+  name: ZiweiDisplayValue;
+  earthlyBranch: string;
+  heavenlyStem: string;
+  isBodyPalace: boolean;
+  isSoulPalace: boolean;
+  majorStars: ZiweiDisplayStar[];
+  minorStars: ZiweiDisplayStar[];
+  adjectiveStars: ZiweiDisplayStar[];
+}
+
+export interface ZiweiViewModel extends UnknownRecord {
+  kind: "ziwei-view-model";
+  subject: { label: string; gender: "M" | "F" };
+  dates: { solar: string; lunar: string; chinese: string };
+  time: { basis: string; boundaryConvention: string; summary: string };
+  identity: {
+    soulPalaceBranch: string; bodyPalaceBranch: string; soulPalaceName: string;
+    bodyPalaceName: string; soulMainStar: string; bodyMainStar: string; fiveElementsClass: string;
+  };
+  palaces: ZiweiDisplayPalace[];
+  yearlyMutagens: Array<{ star: string; mutagen: ZiweiDisplayValue; palace: string; earthlyBranch: string }>;
+  plainText: string;
+}
+
+function record(value: unknown, label: string): UnknownRecord {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(`Invalid Ziwei profile: ${label} is missing.`);
+  return value as UnknownRecord;
+}
+function string(value: unknown, label: string) {
+  if (typeof value !== "string" || !value.trim()) throw new Error(`Invalid Ziwei profile: ${label} is missing.`);
+  return value;
+}
+function optionalString(value: unknown) { return typeof value === "string" ? value : ""; }
+function translated(source: string, dictionary: Record<string, string>): ZiweiDisplayValue {
+  const value = dictionary[source];
+  return { source, translated: value ?? source, isTranslated: value !== undefined };
+}
+function star(value: unknown): ZiweiDisplayStar {
+  const item = record(value, "star");
+  const name = string(item.name, "star name");
+  const brightness = optionalString(item.brightness);
+  const mutagen = optionalString(item.mutagen);
+  return {
+    name: translated(name, starTranslations), brightness: translated(brightness, brightnessTranslations),
+    ...(mutagen ? { mutagen: translated(mutagen, mutagenTranslations) } : {}),
+    type: optionalString(item.type), scope: optionalString(item.scope),
+  };
+}
+
+const gridPositions = [
+  [3, 0], [2, 0], [1, 0], [0, 0], [0, 1], [0, 2],
+  [0, 3], [1, 3], [2, 3], [3, 3], [3, 2], [3, 1],
+] as const;
+
+export function isZiweiViewModel(value: unknown): value is ZiweiViewModel {
+  return !!value && typeof value === "object" && (value as { kind?: unknown }).kind === "ziwei-view-model";
+}
+
+/** Convert calculator output to complete display-only data, rejecting partial charts. */
+export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
+  const raw = record(rawProfile, "rawProfile");
+  const input = record(raw.input, "input");
+  const dates = record(raw.dates, "dates");
+  const identityRaw = record(raw.identity, "identity");
+  const soulBranch = string(identityRaw.soulPalaceBranch, "Mệnh branch");
+  const bodyBranch = string(identityRaw.bodyPalaceBranch, "Thân branch");
+  if (!Array.isArray(raw.palaces) || raw.palaces.length !== 12) throw new Error("Invalid Ziwei profile: exactly 12 palaces are required.");
+  const seen = new Set<number>();
+  const palaces = raw.palaces.map((value, order): ZiweiDisplayPalace => {
+    const item = record(value, "palace");
+    if (!Number.isInteger(item.index) || (item.index as number) < 0 || (item.index as number) > 11 || seen.has(item.index as number)) {
+      throw new Error("Invalid Ziwei profile: palace indices must be unique integers from 0 to 11.");
+    }
+    const index = item.index as number;
+    seen.add(index);
+    const stars = (key: string) => {
+      if (!Array.isArray(item[key])) throw new Error(`Invalid Ziwei profile: ${key} is missing.`);
+      return item[key].map(star);
+    };
+    const position = gridPositions[index] ?? gridPositions[order]!;
+    return {
+      index, position: { row: position[0], column: position[1] },
+      name: translated(string(item.name, "palace name"), palaceTranslations),
+      earthlyBranch: string(item.earthlyBranch, "earthly branch"), heavenlyStem: optionalString(item.heavenlyStem),
+      // The adapter's branch identities are authoritative; older iztro versions
+      // do not consistently expose isSoulPalace on each palace.
+      isBodyPalace: item.isBodyPalace === true || item.earthlyBranch === bodyBranch,
+      isSoulPalace: item.isSoulPalace === true || item.earthlyBranch === soulBranch,
+      majorStars: stars("majorStars"), minorStars: stars("minorStars"), adjectiveStars: stars("adjectiveStars"),
+    };
+  }).sort((a, b) => a.index - b.index);
+  if (palaces.filter((palace) => palace.isBodyPalace).length !== 1 || palaces.filter((palace) => palace.isSoulPalace).length !== 1) {
+    throw new Error("Invalid Ziwei profile: exactly one Mệnh palace and one Thân palace are required.");
+  }
+  const gender = input.gender;
+  if (gender !== "M" && gender !== "F") throw new Error("Invalid Ziwei profile: gender is missing.");
+  const subjectLabel = optionalString(input.subjectName).trim() || "Đương số chưa nêu tên";
+  const identity = {
+    soulPalaceBranch: soulBranch,
+    bodyPalaceBranch: bodyBranch,
+    soulPalaceName: string(identityRaw.soulPalaceName, "Mệnh palace"),
+    bodyPalaceName: string(identityRaw.bodyPalaceName, "Thân palace"),
+    soulMainStar: string(identityRaw.soulMainStar, "Mệnh chủ"), bodyMainStar: string(identityRaw.bodyMainStar, "Thân chủ"),
+    fiveElementsClass: string(identityRaw.fiveElementsClass, "cục"),
+  };
+  const timeBasis = string(input.timeBasis, "time basis");
+  const boundary = string(input.dayBoundaryConvention, "boundary convention");
+  const dateValues = { solar: string(dates.solar, "solar date"), lunar: string(dates.lunar, "lunar date"), chinese: string(dates.chinese, "Chinese date") };
+  const yearlyMutagens = Array.isArray(raw.yearlyMutagens) ? raw.yearlyMutagens.map((value) => {
+    const item = record(value, "yearly mutagen");
+    return { star: string(item.star, "mutagen star"), mutagen: translated(string(item.mutagen, "mutagen"), mutagenTranslations), palace: string(item.palace, "mutagen palace"), earthlyBranch: string(item.earthlyBranch, "mutagen branch") };
+  }) : [];
+  const summary = `${timeBasis}; ${boundary}`;
+  const palaceText = palaces.map((palace) => {
+    const allStars = [...palace.majorStars, ...palace.minorStars, ...palace.adjectiveStars];
+    const details = allStars.map((item) => `${item.name.translated}${item.brightness.source ? ` (${item.brightness.translated})` : ""}${item.mutagen ? ` [${item.mutagen.translated}]` : ""}`).join(", ");
+    return `${palace.index + 1}. ${palace.name.translated} (${palace.heavenlyStem}${palace.earthlyBranch})${palace.isSoulPalace ? " [MỆNH]" : ""}${palace.isBodyPalace ? " [THÂN]" : ""}: ${details || "Không có sao hiển thị"}`;
+  });
+  const plainText = [`Lá số Tử Vi của ${subjectLabel} (${gender})`, `Dương lịch: ${dateValues.solar}; Âm lịch: ${dateValues.lunar}; Can Chi: ${dateValues.chinese}`, `Thời gian: ${summary}`, `Cục: ${identity.fiveElementsClass}; Mệnh chủ: ${identity.soulMainStar}; Thân chủ: ${identity.bodyMainStar}`, ...palaceText].join("\n");
+  return { kind: "ziwei-view-model", subject: { label: subjectLabel, gender }, dates: dateValues, time: { basis: timeBasis, boundaryConvention: boundary, summary }, identity, palaces, yearlyMutagens, plainText };
+}

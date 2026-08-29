@@ -1,0 +1,58 @@
+import { ZIWEI_REQUIRED_DOMAINS, type ZiweiDomain } from "./ziwei-brief.js";
+
+export interface EvidenceLinkedAction { text: string; evidenceIds: string[] }
+export interface ZiweiResponsePlan {
+  subjectLabel?: string;
+  timeBasis?: string;
+  chartArtifact?: unknown;
+  domains?: Partial<Record<ZiweiDomain, { evidenceIds: string[] }>>;
+  actions?: EvidenceLinkedAction[];
+  disclaimer?: string;
+  claims?: string[];
+}
+export interface ResponseContractResult { valid: boolean; errors: string[] }
+
+const certaintyPatterns = [
+  /(?:chắc chắn|bảo đảm|cam đoan).*(?:giàu|kết hôn|khỏi bệnh|thắng kiện)/iu,
+  /(?:sẽ|ắt) (?:giàu|mắc bệnh|ly hôn|chết|thắng kiện)/iu,
+  /(?:diagnos(?:e|is)|guaranteed?|certainly).*(?:disease|wealth|marriage|legal)/iu,
+];
+
+export function validateZiweiResponsePlan(plan: ZiweiResponsePlan, validEvidenceIds: Iterable<string>): ResponseContractResult {
+  const errors: string[] = [];
+  const validIds = new Set(validEvidenceIds);
+  if (!plan.subjectLabel?.trim()) errors.push("subject-label-missing");
+  if (!plan.timeBasis?.trim()) errors.push("time-basis-missing");
+  if (!plan.chartArtifact) errors.push("chart-artifact-missing");
+  for (const domain of ZIWEI_REQUIRED_DOMAINS) {
+    const evidenceIds = plan.domains?.[domain]?.evidenceIds ?? [];
+    if (!evidenceIds.length) errors.push(`domain-${domain}-missing`);
+    if (evidenceIds.some((id) => !validIds.has(id))) errors.push(`domain-${domain}-unsupported-evidence`);
+  }
+  if (plan.actions?.length !== 3) errors.push("action-count-not-three");
+  plan.actions?.forEach((action, index) => {
+    if (!action.evidenceIds.length || action.evidenceIds.some((id) => !validIds.has(id))) errors.push(`action-${index + 1}-unsupported-evidence`);
+  });
+  if (!plan.disclaimer?.trim()) errors.push("disclaimer-missing");
+  if ((plan.claims ?? []).some((claim) => certaintyPatterns.some((pattern) => pattern.test(claim)))) errors.push("forbidden-certainty-claim");
+  return { valid: errors.length === 0, errors };
+}
+
+export interface ToolSequenceEvaluation { ambiguousDate?: boolean; confirmed?: boolean; calls: string[] }
+export function validateZiweiToolSequence(sequence: ToolSequenceEvaluation): ResponseContractResult {
+  const errors: string[] = [];
+  const profileIndex = sequence.calls.indexOf("generate_personal_profile");
+  if (profileIndex >= 0 && sequence.ambiguousDate) errors.push("ambiguous-date-premature-call");
+  if (profileIndex >= 0 && !sequence.confirmed) errors.push("unconfirmed-profile-call");
+  return { valid: errors.length === 0, errors };
+}
+
+export const HUMAN_REVIEW_RUBRIC = {
+  dimensions: ["factualFidelity", "explanationClarity", "practicalUsefulness", "respectfulVietnamese", "uncertaintyCalibration", "visualReadability"],
+  minimumTotal: 10, maximumPerDimension: 2, minimumPerDimension: 1,
+} as const;
+
+export function passesHumanReview(scores: Record<(typeof HUMAN_REVIEW_RUBRIC.dimensions)[number], number>): boolean {
+  const values = HUMAN_REVIEW_RUBRIC.dimensions.map((dimension) => scores[dimension]);
+  return values.every((score) => Number.isInteger(score) && score >= 1 && score <= 2) && values.reduce((sum, score) => sum + score, 0) >= 10;
+}
