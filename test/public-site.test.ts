@@ -55,9 +55,11 @@ describe("public website", () => {
 
   it("discloses that sensitive data categories are not collected", async () => {
     const vi = await publicSiteResponse("/privacy")?.text();
-    expect(vi).toContain("thẻ thanh toán");
+    expect(vi).toContain("payment-card details");
+    expect(vi).toContain("biometric template");
     const en = await publicSiteResponse("/en/privacy")?.text();
-    expect(en).toContain("payment card data");
+    expect(en).toContain("payment-card details");
+    expect(en).toContain("biometric templates");
   });
 
   it("serves the About page in both locales with the design-principle sections", async () => {

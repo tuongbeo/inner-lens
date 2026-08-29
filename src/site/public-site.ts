@@ -4,24 +4,9 @@ import { renderHomePage } from "./content/home.js";
 import { renderHowItWorksPage } from "./content/how-it-works.js";
 import { renderLiuyaoPage } from "./content/liuyao.js";
 import { renderMethodologyPage } from "./content/methodology.js";
+import { renderPrivacyPage } from "./content/privacy.js";
 import { renderZiweiPage } from "./content/ziwei.js";
 import { CONTACT, layout, type Lang } from "./layout.js";
-
-const privacy_vi = layout(
-  "vi",
-  "/privacy",
-  "Chính sách quyền riêng tư",
-  "Cách Inner Lens xử lý dữ liệu khi cung cấp công cụ cho ChatGPT.",
-  `<article class="policy"><div class="eyebrow">Cập nhật 29/08/2026</div><h1>Chính sách quyền riêng tư</h1><p>Chính sách này áp dụng cho website và máy chủ MCP của Inner Lens.</p><h2>Dữ liệu chúng tôi xử lý</h2><p>Khi bạn yêu cầu lập biểu đồ, dịch vụ có thể xử lý nội dung câu hỏi, ngày giờ sinh hoặc gieo quẻ, giới tính, múi giờ, địa điểm/kinh độ và dữ liệu biểu đồ do ChatGPT gửi. Chỉ cung cấp dữ liệu của người khác khi bạn có quyền làm vậy. Chúng tôi không yêu cầu và không xử lý dữ liệu thẻ thanh toán, hồ sơ y tế/sức khỏe, hay số định danh do cơ quan nhà nước cấp (CMND/CCCD, hộ chiếu, mã số thuế...).</p><h2>Mục đích và cách xử lý</h2><p>Dữ liệu được xử lý chỉ để tính toán và trả kết quả cho yêu cầu hiện tại. Inner Lens không tạo tài khoản, không bán dữ liệu, không dùng dữ liệu cho quảng cáo và không dùng dữ liệu để huấn luyện mô hình.</p><h2>Lưu trữ và chia sẻ</h2><p>Ứng dụng không có cơ sở dữ liệu và không lưu hồ sơ, biểu đồ hay lịch sử trò chuyện. Hạ tầng vận hành có thể tạo nhật ký kỹ thuật giới hạn để bảo mật và chẩn đoán; chúng tôi không cố ý ghi nội dung công cụ vào nhật ký ứng dụng. Dữ liệu truyền qua nhà cung cấp hạ tầng Cloudflare để thực hiện yêu cầu. Việc ChatGPT xử lý cuộc trò chuyện tuân theo chính sách và cài đặt tài khoản OpenAI của bạn.</p><h2>Bảo mật và thời hạn</h2><p>Kết nối sản xuất dùng HTTPS. Nhật ký hạ tầng, nếu có, được giữ theo cấu hình vận hành của nhà cung cấp và chỉ trong thời gian cần thiết cho bảo mật, độ tin cậy hoặc nghĩa vụ pháp lý.</p><h2>Quyền và liên hệ</h2><p>Vì Inner Lens không duy trì tài khoản hay kho hồ sơ người dùng, thông thường chúng tôi không có dữ liệu lưu trữ để truy xuất hoặc xóa. Để hỏi về quyền riêng tư hoặc báo cáo sự cố, email <a href="mailto:${CONTACT}">${CONTACT}</a>.</p><h2>Trẻ em và thay đổi</h2><p>Nội dung phù hợp cho người dùng từ 13 tuổi trở lên và không hướng tới trẻ em dưới 13 tuổi. Chúng tôi có thể cập nhật chính sách này; ngày cập nhật mới nhất sẽ luôn được ghi ở đầu trang.</p></article>`,
-);
-
-const privacy_en = layout(
-  "en",
-  "/privacy",
-  "Privacy Policy",
-  "How Inner Lens handles data while serving tools to ChatGPT.",
-  `<article class="policy"><div class="eyebrow">Updated 2026-08-29</div><h1>Privacy Policy</h1><p>This policy applies to the Inner Lens website and MCP server.</p><h2>Data we process</h2><p>When you request a chart, the service may process the text of your question, the birth or casting date and time, gender, timezone, place/longitude, and chart data sent by ChatGPT. Only provide someone else's data if you have the right to do so. We do not request or process payment card data, medical/health records, or government-issued identification numbers.</p><h2>Purpose and handling</h2><p>Data is processed only to calculate and return the result for the current request. Inner Lens does not create accounts, sell data, use data for advertising, or use data to train models.</p><h2>Storage and sharing</h2><p>The application has no database and keeps no profiles, charts, or conversation history. Operating infrastructure may generate limited technical logs for security and diagnostics; we do not intentionally record tool content in application logs. Data passes through the Cloudflare infrastructure provider to fulfill requests. ChatGPT's handling of the conversation is governed by your own OpenAI account settings and policies.</p><h2>Security and retention</h2><p>Production connections use HTTPS. Infrastructure logs, if any, are retained per the provider's operational configuration and only for as long as needed for security, reliability, or legal obligations.</p><h2>Rights and contact</h2><p>Because Inner Lens does not maintain accounts or a user-record store, we typically have no stored data to retrieve or delete. For privacy questions or to report an incident, email <a href="mailto:${CONTACT}">${CONTACT}</a>.</p><h2>Children and changes</h2><p>The content is suitable for users aged 13 and up and is not directed at children under 13. We may update this policy; the latest update date will always appear at the top of the page.</p></article>`,
-);
 
 const terms_vi = layout(
   "vi",
@@ -57,7 +42,7 @@ const support_en = layout(
 
 const pages: Record<string, string> = {
   "/": renderHomePage("vi"),
-  "/privacy": privacy_vi,
+  "/privacy": renderPrivacyPage("vi"),
   "/terms": terms_vi,
   "/support": support_vi,
   "/about": renderAboutPage("vi"),
@@ -67,7 +52,7 @@ const pages: Record<string, string> = {
   "/how-it-works": renderHowItWorksPage("vi"),
   "/methodology": renderMethodologyPage("vi"),
   "/en": renderHomePage("en"),
-  "/en/privacy": privacy_en,
+  "/en/privacy": renderPrivacyPage("en"),
   "/en/terms": terms_en,
   "/en/support": support_en,
   "/en/about": renderAboutPage("en"),
