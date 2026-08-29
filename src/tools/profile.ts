@@ -28,7 +28,10 @@ export const profileInputSchema = {
   timeBasis: timeBasisField,
   dayBoundaryConvention: dayBoundaryConventionField,
   repeatedTimeDisambiguation: repeatedTimeDisambiguationField,
-  confirmedBirthDetails: z.literal(true).describe("Set true only after the user confirmed the complete subject, gender, date, time, calendar, timezone, and birthplace summary in this conversation."),
+  // Keep this as an ordinary required boolean in the published JSON Schema.
+  // Some MCP hosts omit or cannot synthesize fields expressed as JSON Schema
+  // `const`, while the handler below still enforces that the value is true.
+  confirmedBirthDetails: z.boolean().describe("Required confirmation flag. Send true only after the user confirmed the complete subject, gender, date, time, calendar, timezone, and birthplace summary in this conversation; false is rejected."),
 };
 
 export type ProfileInput = {
@@ -45,7 +48,7 @@ export type ProfileInput = {
   timeBasis?: TimeBasis;
   dayBoundaryConvention?: DayBoundaryConvention;
   repeatedTimeDisambiguation?: RepeatedTimeDisambiguation;
-  confirmedBirthDetails: true;
+  confirmedBirthDetails: boolean;
 };
 
 export async function generateProfile(service: InsightService, input: ProfileInput) {

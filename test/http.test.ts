@@ -201,4 +201,31 @@ describe("HTTP worker", () => {
     expect(body).not.toContain('"standardLongitude"');
     expect(body).toContain("automatically provide a basic multi-aspect interpretation");
   });
+
+  it("publishes confirmedBirthDetails as a required writable boolean", async () => {
+    const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 13, method: "tools/list", params: {} }),
+    }));
+    const body = await response.text();
+    const rpcResponse = JSON.parse(body.replace("event: message\ndata: ", ""));
+    const profileTool = rpcResponse.result.tools.find((tool: { name: string }) => tool.name === "generate_personal_profile");
+
+    expect(profileTool.inputSchema.required).toContain("confirmedBirthDetails");
+    expect(profileTool.inputSchema.properties.confirmedBirthDetails).toMatchObject({ type: "boolean" });
+    expect(profileTool.inputSchema.properties.confirmedBirthDetails).not.toHaveProperty("const");
+  });
+
+  it("accepts the confirmed Tuấn Ziwei request through MCP", async () => {
+    const result = await callMcpTool(14, "generate_personal_profile", {
+      system: "ziwei", subjectName: "Tuấn", gender: "M", birthDate: "1998-08-05", birthTime: "07:45",
+      calendar: "gregorian", place: "Hà Nội", timezone: "Asia/Ho_Chi_Minh", confirmedBirthDetails: true,
+    });
+
+    expect(result.isError).toBeUndefined();
+    expect(JSON.parse(result.content[0].text)).toMatchObject({
+      system: "ziwei", rawProfile: { input: { subjectName: "Tuấn", localDate: "1998-08-05" } },
+    });
+  });
 });
