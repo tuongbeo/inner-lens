@@ -70,4 +70,14 @@ describe("public website", () => {
     expect(en).toContain("Design principles");
     expect(en).toContain("No “fate score”");
   });
+
+  it("serves the Bazi page with the three time bases and the no-fate-score disclaimer", async () => {
+    const vi = await publicSiteResponse("/bazi")?.text();
+    expect(vi).toContain("Ba time basis");
+    expect(vi).toContain("Local mean solar time");
+    expect(vi).toContain("không tạo compatibility score");
+    const en = await publicSiteResponse("/en/bazi")?.text();
+    expect(en).toContain("Three time bases");
+    expect(en).toContain("does not create a compatibility or fate score");
+  });
 });
