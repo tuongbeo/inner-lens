@@ -1,3 +1,4 @@
+import { renderAboutPage } from "./content/about.js";
 import { CONTACT, layout, type Lang } from "./layout.js";
 
 const home_vi = layout(
@@ -69,10 +70,12 @@ const pages: Record<string, string> = {
   "/privacy": privacy_vi,
   "/terms": terms_vi,
   "/support": support_vi,
+  "/about": renderAboutPage("vi"),
   "/en": home_en,
   "/en/privacy": privacy_en,
   "/en/terms": terms_en,
   "/en/support": support_en,
+  "/en/about": renderAboutPage("en"),
 };
 
 export function publicSiteResponse(pathname: string): Response | undefined {

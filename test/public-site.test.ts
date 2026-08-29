@@ -59,4 +59,15 @@ describe("public website", () => {
     const en = await publicSiteResponse("/en/privacy")?.text();
     expect(en).toContain("payment card data");
   });
+
+  it("serves the About page in both locales with the design-principle sections", async () => {
+    const vi = await publicSiteResponse("/about")?.text();
+    expect(vi).toContain("Về Inner Lens");
+    expect(vi).toContain("Nguyên tắc thiết kế");
+    expect(vi).toContain("Không có “fate score”");
+    const en = await publicSiteResponse("/en/about")?.text();
+    expect(en).toContain("About Inner Lens");
+    expect(en).toContain("Design principles");
+    expect(en).toContain("No “fate score”");
+  });
 });
