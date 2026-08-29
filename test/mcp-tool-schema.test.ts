@@ -14,6 +14,26 @@ async function mcpRequest(method: string, params: Record<string, unknown>, id: n
 }
 
 describe("MCP tool publication", () => {
+  it("publishes the embedded chart app and links chart-producing tools to it", async () => {
+    const resources = await mcpRequest("resources/list", {}, 200);
+    const app = resources.result.resources.find((resource: { uri: string }) => resource.uri === "ui://widget/inner-lens-chart.html");
+    expect(app).toMatchObject({ mimeType: "text/html+skybridge" });
+
+    const read = await mcpRequest("resources/read", { uri: app.uri }, 204);
+    expect(read.result.contents[0].text).toContain("Inner Lens · Lá số");
+    expect(read.result.contents[0].text).toContain("window.openai.toolOutput");
+    expect(read.result.contents[0].text).toContain("Lá số Bát Tự");
+    expect(read.result.contents[0].text).toContain("Lá số Tử Vi");
+    expect(read.result.contents[0].text).toContain("Quẻ Lục Hào");
+
+    const tools = await mcpRequest("tools/list", {}, 205);
+    for (const name of ["generate_personal_profile", "cast_liuyao", "calculate_liuyao_chart", "export_ziwei_chart"]) {
+      const tool = tools.result.tools.find((candidate: { name: string }) => candidate.name === name);
+      expect(tool._meta["openai/outputTemplate"]).toBe(app.uri);
+      expect(tool.annotations.readOnlyHint).toBe(true);
+    }
+  });
+
   it("advertises the dedicated Ziwei chart exporter", async () => {
     const response = await mcpRequest("tools/list", {}, 201);
     const exporter = response.result.tools.find((tool: { name: string }) => tool.name === "export_ziwei_chart");
