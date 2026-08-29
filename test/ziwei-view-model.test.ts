@@ -45,6 +45,8 @@ describe("createZiweiViewModel", () => {
     expect(view.identity.soulMainStar).toBe("Văn Khúc");
     expect(view.identity.bodyMainStar).toBe("Hỏa Tinh");
     expect(view.plainText).toContain("(Kỷ Mão)");
+    expect(view.identity.mingNaYin).toBe("Lộ Bàng Thổ");
+    expect(view.plainText).toContain("Nạp Âm: Lộ Bàng Thổ");
   });
 
   it("translates the auxiliary soft/tough/special stars, not just the fourteen major stars", async () => {
