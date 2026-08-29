@@ -19,3 +19,11 @@ After registering the server in ChatGPT Developer mode, create an `.app.json` ma
 - Keep `/mcp` public over HTTPS; do not use a database or user-specific state for this MVP.
 - Set CORS and rate limits at the deployment edge before opening access beyond development.
 - Do not add credentials unless a later product requirement needs user-specific protected data.
+
+## Verify the Ziwei experience
+
+Use only the fixed regression data during beta acceptance: male, `1991-02-01 19:45`, `Asia/Ho_Chi_Minh`, Hà Nội, civil time. First enter the ambiguous form `01/02/1991` and verify ChatGPT asks which date is intended before a tool call. After choosing 1 February, verify it summarizes every field and waits for explicit confirmation.
+
+After confirmation, verify the client discloses the civil-time basis, displays all 12 cung before interpretation, covers Mệnh, Quan Lộc, Tài Bạch, Phu Thê, and Tật Ách, and ends with exactly ba điểm evidence-linked actions plus the reflective/non-scientific and high-stakes disclaimer. Repeat with “raw data only” to confirm prose is omitted when requested.
+
+The supported fallback is the typed portable SVG plus its complete text alternative. If the client cannot render an embedded component or SVG, the text alternative must remain available; silent omission is a failure. Native component rendering is not established by `tools/list` or HTTP tests: test the actual private-beta ChatGPT client at desktop and narrow widths, with keyboard and screen-reader inspection. Use a Temporary Chat or disable Memory when host-level isolation is required; the MCP server itself is stateless and accepts evidence only from the current conversation.

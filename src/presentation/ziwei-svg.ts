@@ -1,0 +1,28 @@
+import type { ZiweiDisplayPalace, ZiweiDisplayStar, ZiweiViewModel } from "./ziwei-view-model.js";
+
+const escapeXml = (value: string) => value.replace(/[&<>"']/g, (character) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;",
+})[character]!);
+
+function starLabel(star: ZiweiDisplayStar) {
+  return `${star.name.translated}${star.brightness.source ? ` · ${star.brightness.translated}` : ""}${star.mutagen ? ` · ${star.mutagen.translated}` : ""}`;
+}
+
+function palaceGroup(palace: ZiweiDisplayPalace) {
+  const x = palace.position.column * 240;
+  const y = palace.position.row * 180;
+  const markers = `${palace.isSoulPalace ? '<tspan class="badge">MỆNH</tspan>' : ""}${palace.isBodyPalace ? '<tspan class="badge"> THÂN</tspan>' : ""}`;
+  const visibleStars = [...palace.majorStars, ...palace.minorStars].slice(0, 5);
+  const lines = visibleStars.map((star, index) => `<text x="${x + 12}" y="${y + 76 + index * 19}" class="star${star.mutagen ? " mutagen" : ""}">${escapeXml(starLabel(star))}</text>`).join("");
+  return `<g id="ziwei-palace-${palace.index}" data-palace-index="${palace.index}" data-palace-name="${escapeXml(palace.name.source)}"><rect x="${x + 2}" y="${y + 2}" width="236" height="176" rx="8"/><text x="${x + 12}" y="${y + 27}" class="palace">${escapeXml(palace.name.translated)} · ${escapeXml(palace.heavenlyStem + palace.earthlyBranch)}</text><text x="${x + 12}" y="${y + 51}" class="markers">${markers}</text>${lines}</g>`;
+}
+
+/** Render a self-contained, responsive and script-free twelve-palace chart. */
+export function renderZiweiSvg(viewModel: ZiweiViewModel, title = `Lá số Tử Vi — ${viewModel.subject.label}`) {
+  const safeTitle = escapeXml(title);
+  const description = `Lá số mười hai cung của ${viewModel.subject.label}. Bản thay thế văn bản đầy đủ được cung cấp kèm theo.`;
+  const palaces = viewModel.palaces.map(palaceGroup).join("");
+  const mutagens = viewModel.yearlyMutagens.map((item) => `${item.mutagen.translated}: ${item.star} (${item.palace})`).join(" · ");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="ziwei-title ziwei-description" preserveAspectRatio="xMidYMid meet"><title id="ziwei-title">${safeTitle}</title><desc id="ziwei-description">${escapeXml(description)}</desc><style>svg{background:#fffdf8;color:#211d18;font-family:system-ui,-apple-system,sans-serif}rect{fill:#fffaf0;stroke:#51483d;stroke-width:1.5}.palace{font-size:16px;font-weight:700;fill:#211d18}.markers{font-size:13px;font-weight:800;fill:#6b1f1f}.badge{paint-order:stroke;stroke:#fff;stroke-width:2px}.star{font-size:13px;fill:#28231e}.mutagen{font-weight:700;text-decoration:underline}.center{fill:#f2e8d8;stroke:#51483d;stroke-width:2}.meta-title{font-size:24px;font-weight:750;fill:#211d18}.meta{font-size:15px;fill:#28231e}.hoa{font-size:13px;font-weight:700;fill:#512323}@media(max-width:600px){.star{font-size:12px}.palace{font-size:14px}.meta{font-size:14px}}</style>${palaces}<g id="ziwei-central-metadata" data-panel="metadata"><rect class="center" x="242" y="182" width="476" height="356" rx="12"/><text x="480" y="225" text-anchor="middle" class="meta-title">${safeTitle}</text><text x="480" y="260" text-anchor="middle" class="meta">${escapeXml(`${viewModel.dates.solar} · ${viewModel.dates.lunar}`)}</text><text x="480" y="288" text-anchor="middle" class="meta">${escapeXml(viewModel.dates.chinese)}</text><text x="480" y="326" text-anchor="middle" class="meta">${escapeXml(`${viewModel.identity.fiveElementsClass} · Mệnh chủ ${viewModel.identity.soulMainStar} · Thân chủ ${viewModel.identity.bodyMainStar}`)}</text><text x="480" y="356" text-anchor="middle" class="meta">${escapeXml(viewModel.time.summary)}</text><foreignObject x="270" y="380" width="420" height="125"><div xmlns="http://www.w3.org/1999/xhtml" class="hoa" style="text-align:center;line-height:1.5">${escapeXml(mutagens)}</div></foreignObject></g></svg>`;
+  return { svg, plainText: viewModel.plainText, title, description };
+}

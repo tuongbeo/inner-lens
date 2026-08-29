@@ -10,6 +10,7 @@
     "deploy": "wrangler deploy",
     "preview": "wrangler versions upload",
     "test": "vitest run",
+    "test:e2e": "vitest run test/e2e-three-systems.test.ts",
     "check": "npm run build && npm run test"
   },
   "engines": {
