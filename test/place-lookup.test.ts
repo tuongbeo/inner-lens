@@ -7,7 +7,7 @@ describe("normalizePlaceName", () => {
     const variants = ["Hà Nội", "Ha Noi", "hanoi", "HÀ NỘI", "Hà  Nội", "Hà-Nội"];
     const normalized = variants.map(normalizePlaceName);
     expect(new Set(normalized).size).toBe(1);
-    expect(normalized[0]).toBe("ha noi");
+    expect(normalized[0]).toBe("hanoi");
   });
 });
 

@@ -1,10 +1,11 @@
-/** NFD-normalize, strip combining diacritical marks, lowercase, collapse whitespace/punctuation. */
+/** Lowercase, fold đ/Đ to d, strip diacritics via NFD, and remove every remaining non-alphanumeric character (fully space/case/diacritic-insensitive). */
 export function normalizePlaceName(input: string): string {
   return input
+    .toLowerCase()
+    .replace(/đ/g, "d")
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/[^a-z0-9]+/g, "")
     .trim();
 }
 
@@ -89,7 +90,7 @@ export const VIETNAM_PROVINCES: readonly VietnamPlace[] = [
 
 /** Colloquial names that are not spelling variants of their canonical entry (normalization alone cannot bridge them). */
 const ALIASES: Readonly<Record<string, string>> = {
-  "sai gon": "TP. Hồ Chí Minh",
+  "saigon": "TP. Hồ Chí Minh",
 };
 
 export interface PlaceLookupResult extends VietnamPlace {
@@ -117,10 +118,7 @@ export function lookupVietnamPlace(input: string): PlaceLookupResult | null {
 
   const partialMatches = VIETNAM_PROVINCES.filter((place) => {
     const normalizedName = normalizePlaceName(place.canonicalName);
-    const nameNoSpace = normalizedName.replace(/ /g, "");
-    const inputNoSpace = normalizedInput.replace(/ /g, "");
-    return normalizedName.includes(normalizedInput) || normalizedInput.includes(normalizedName) ||
-           nameNoSpace.includes(inputNoSpace) || inputNoSpace.includes(nameNoSpace);
+    return normalizedName.includes(normalizedInput) || normalizedInput.includes(normalizedName);
   });
   if (partialMatches.length === 1) return toResult(partialMatches[0]!, "partial");
 
