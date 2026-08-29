@@ -24,6 +24,9 @@ Cloudflare installs the dependencies from `package-lock.json`; never add an API 
 4. Add `inner.lens.io.vn` as a Custom Domain under **Settings → Domains & Routes**, then verify `https://inner.lens.io.vn/health`.
 5. Use `https://inner.lens.io.vn/mcp` when registering the MCP connection in ChatGPT Developer mode.
 
+Before granting access beyond the private beta reviewer, configure the CORS, rate-limit,
+monitoring, and rollback controls in [production-controls.md](production-controls.md).
+
 ## Preview workflow
 
 Push a branch or open a pull request. Cloudflare runs `npm run preview`, creates an unpromoted Worker version, and reports its preview URL in the build/PR status. Only `main` promotes a release to production.
