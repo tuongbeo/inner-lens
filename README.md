@@ -11,6 +11,7 @@ Inner Lens is a stateless MCP server for self-discovery conversations. It helps 
 - Portable, script-free SVG chart widget export
 - Bazi life-cycle and compatibility context tools for reflective conversations
 - Plugin manifest and local MCP configuration for ChatGPT/Codex development
+- Embedded, responsive ChatGPT chart component for Tử Vi, Bát Tự, and Lục Hào, with SVG/text fallback
 - No database, accounts, history, analytics, admin console, or OpenAI API dependency
 - Calculator migration seam ready for deterministic code from `mcp-tianji`
 
@@ -45,6 +46,7 @@ The repository root is the distributable plugin package. `.codex-plugin/plugin.j
 ## Documents
 
 - [ChatGPT app directory submission kit](docs/app-directory-submission.md)
+- [Embedded ChatGPT chart UI research plan](docs/research/embedded-chart-ui-plan.md)
 - [Architecture](docs/architecture.md)
 - [Private beta implementation status](docs/private-beta-implementation-status.md)
 - [Migration analysis](docs/migration/mcp-tianji-analysis.md)

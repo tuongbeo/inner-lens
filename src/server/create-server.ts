@@ -14,6 +14,13 @@ import { chartWidgetInputSchema, exportChartWidget } from "../tools/chart-widget
 import { exportZiweiChart, ziweiChartInputSchema } from "../tools/ziwei-chart.js";
 import { SERVICE_VERSION } from "../version.js";
 import { SERVER_INSTRUCTIONS } from "../policies/conversation-policy.js";
+import { CHART_APP_URI, renderChartAppHtml } from "../presentation/chart-app.js";
+
+const chartAppMeta = {
+  "openai/outputTemplate": CHART_APP_URI,
+  "openai/toolInvocation/invoking": "Đang lập lá số…",
+  "openai/toolInvocation/invoked": "Đã lập xong lá số",
+};
 
 export function createServer() {
   const server = new McpServer(
@@ -24,24 +31,37 @@ export function createServer() {
   );
   const insightService = new InsightService(new InnerLensCalculator());
 
-  server.tool(
+  server.registerResource(
+    "inner-lens-chart-app",
+    CHART_APP_URI,
+    {
+      title: "Inner Lens Chart",
+      description: "Interactive presentation for Ziwei, Bazi, and Liuyao chart results.",
+      mimeType: "text/html+skybridge",
+      _meta: {
+        "openai/widgetDescription": "Displays the current Inner Lens Ziwei, Bazi, or Liuyao result as an accessible chart.",
+        "openai/widgetPrefersBorder": true,
+        "openai/widgetCSP": { connect_domains: [], resource_domains: [] },
+      },
+    },
+    async () => ({ contents: [{ uri: CHART_APP_URI, mimeType: "text/html+skybridge", text: renderChartAppHtml() }] }),
+  );
+
+  server.registerTool(
     "cast_liuyao",
-    "Use this when the user wants a new Liuyao cast. First clarify one concrete question, its subject, situation, and relevant time horizon; confirm the casting time and casting location, including its IANA timezone. For apparent solar time, also confirm the casting longitude; do not cast while any required detail is ambiguous, and call only with confirmedCastingDetails=true. Uses three unbiased virtual coins per line. The returned casting-time audit does not calculate Na Jia, Six Relations, Six Spirits, month/day strength, or void branches. After success, automatically interpret the primary hexagram, changing lines, and changed hexagram using only this conversation and this result, unless raw data only was requested.",
-    castLiuyaoInputSchema,
+    { description: "Use this when the user wants a new Liuyao cast. First clarify one concrete question, its subject, situation, and relevant time horizon; confirm the casting time and casting location, including its IANA timezone. For apparent solar time, also confirm the casting longitude; do not cast while any required detail is ambiguous, and call only with confirmedCastingDetails=true. Uses three unbiased virtual coins per line. The returned casting-time audit does not calculate Na Jia, Six Relations, Six Spirits, month/day strength, or void branches. After success, automatically interpret the primary hexagram, changing lines, and changed hexagram using only this conversation and this result, unless raw data only was requested.", inputSchema: castLiuyaoInputSchema, annotations: { readOnlyHint: true }, _meta: chartAppMeta },
     castLiuyao,
   );
 
-  server.tool(
+  server.registerTool(
     "export_ziwei_chart",
-    "Immediately after a successful Ziwei profile, pass the exact rawProfile from that result to render a complete twelve-palace SVG and text alternative. Never reconstruct chart data from memory or another conversation. No data is retained.",
-    ziweiChartInputSchema,
+    { description: "Immediately after a successful Ziwei profile, pass the exact rawProfile from that result to render a complete twelve-palace SVG and text alternative. Never reconstruct chart data from memory or another conversation. No data is retained.", inputSchema: ziweiChartInputSchema, annotations: { readOnlyHint: true }, _meta: chartAppMeta },
     exportZiweiChart,
   );
 
-  server.tool(
+  server.registerTool(
     "calculate_liuyao_chart",
-    "Use this when the user supplies an existing six-line Liuyao cast. Preserve exactly six values in bottom-to-top order and clarify one concrete question before calling. Historical casts may remain structural-only when no casting time is available; a supplied casting-time audit does not add calendrical Liuyao features. After success, automatically provide a conditional basic interpretation grounded only in this conversation and this result; never invent missing Na Jia, six-relations, or six-spirit data.",
-    liuyaoInputSchema,
+    { description: "Use this when the user supplies an existing six-line Liuyao cast. Preserve exactly six values in bottom-to-top order and clarify one concrete question before calling. Historical casts may remain structural-only when no casting time is available; a supplied casting-time audit does not add calendrical Liuyao features. After success, automatically provide a conditional basic interpretation grounded only in this conversation and this result; never invent missing Na Jia, six-relations, or six-spirit data.", inputSchema: liuyaoInputSchema, annotations: { readOnlyHint: true }, _meta: chartAppMeta },
     calculateLiuyao,
   );
 
@@ -52,10 +72,9 @@ export function createServer() {
     exportChartWidget,
   );
 
-  server.tool(
+  server.registerTool(
     "generate_personal_profile",
-    "Use this when the user asks to calculate a Bazi or Ziwei profile. Before the first call for a subject, disambiguate numeric dates, collect the complete local birth date/time, calendar, gender, IANA timezone and available birthplace, summarize them with the subject name, and obtain explicit confirmation; only then set confirmedBirthDetails=true. Confirm the selected time basis and day-boundary convention when solar correction, 23:00-23:59, or a possible date/two-hour-branch change is relevant; apparent solar time also requires confirmed longitude. If boundarySensitivity.materialChange is true, explain its changed fields and convention before interpretation. After success, automatically provide a basic multi-aspect interpretation grounded only in the current conversation and tool result, clearly separating chart facts from traditional interpretation.",
-    profileInputSchema,
+    { description: "Use this when the user asks to calculate a Bazi or Ziwei profile. Before the first call for a subject, disambiguate numeric dates, collect the complete local birth date/time, calendar, gender, IANA timezone and available birthplace, summarize them with the subject name, and obtain explicit confirmation; only then set confirmedBirthDetails=true. Confirm the selected time basis and day-boundary convention when solar correction, 23:00-23:59, or a possible date/two-hour-branch change is relevant; apparent solar time also requires confirmed longitude. If boundarySensitivity.materialChange is true, explain its changed fields and convention before interpretation. After success, automatically provide a basic multi-aspect interpretation grounded only in the current conversation and tool result, clearly separating chart facts from traditional interpretation.", inputSchema: profileInputSchema, annotations: { readOnlyHint: true }, _meta: chartAppMeta },
     async (input) => generateProfile(insightService, input),
   );
 

@@ -1,6 +1,6 @@
-# ADR: Ziwei chart UI contract and portable fallback
+# ADR: Embedded chart UI contract and portable fallback
 
-- **Status:** Accepted for the portable fallback; native component adoption is blocked on private-beta verification
+- **Status:** Embedded component implemented; private-beta rendering verification pending
 - **Date:** 2026-08-29
 - **Decision owners:** Inner Lens maintainers
 
@@ -16,11 +16,13 @@ The installed `@modelcontextprotocol/sdk` is 1.30.0. Its types support `register
 
 Use a dedicated typed Ziwei export tool and a portable, self-contained, script-free SVG as the shipping integration. After a successful Ziwei calculation, the host passes the exact current-call `rawProfile` to that renderer; it must never reconstruct a chart from memory. The tool returns both the SVG and a complete plain-text alternative. A surface that cannot render the SVG presents the text alternative rather than silently omitting the chart.
 
-Do not register a native Apps SDK resource or add an OpenAI output template `_meta` field until the official fields are re-read in an environment that can access the documentation and the actual private-beta ChatGPT client passes the compatibility gate below. `structuredContent` remains the machine-readable delivery mechanism for the typed tool result, not evidence that native UI embedding is available.
+Register one self-contained Apps SDK resource at `ui://widget/inner-lens-chart.html` and link all chart-producing tools through `openai/outputTemplate`. The component reads only the current tool's `structuredContent`, renders dedicated Tử Vi, Bát Tự, and Lục Hào layouts, and performs no network request or persistence. The SVG and plain-text paths remain supported fallbacks; registration and MCP tests are not evidence that a particular ChatGPT client rendered the component correctly.
+
+The planned cross-system component architecture, trust boundaries, phased rollout, and acceptance matrix are documented in the [embedded ChatGPT chart UI research plan](../research/embedded-chart-ui-plan.md). That plan does not relax this compatibility gate.
 
 No chart, birth detail, SVG, or interpretation is persisted. Rendering uses no remote asset, external service, script, event handler, or inferred data. All untrusted labels are escaped. Accessibility requires an SVG accessible name and description plus equivalent plain text; meaning cannot rely on color alone.
 
-## Native component adoption checklist
+## Native component acceptance checklist
 
 Before replacing or supplementing the fallback, record verbatim field names and behavior from the official sources for:
 
