@@ -15,13 +15,16 @@ import {
 } from "./time-input.js";
 
 const lineValue = z.union([z.literal(6), z.literal(7), z.literal(8), z.literal(9)]);
-const sixLines = z.tuple([lineValue, lineValue, lineValue, lineValue, lineValue, lineValue]);
+// Publish a homogeneous array schema (`items` is one schema) rather than a
+// JSON Schema draft-07 tuple (`items` is an array). ChatGPT's MCP action
+// importer rejects the latter even when minItems/maxItems are both six.
+const sixLines = z.array(lineValue).length(6);
 
 export const liuyaoInputSchema = {
   lines: sixLines.describe("Six coin-method line values, bottom line first: 6, 7, 8, or 9."),
   question: z.string().trim().min(1).max(500).describe("One concrete, confirmed reflection question for this chart."),
   subjectName: z.string().trim().min(1).max(120).optional().describe("Name of the question subject as stated in this conversation; omit when no name was supplied."),
-  confirmedQuestion: z.literal(true).describe("Set true once the question, subject, situation, and relevant time horizon are clear in this conversation."),
+  confirmedQuestion: z.boolean().describe("Required confirmation flag. Send true once the question, subject, situation, and relevant time horizon are clear; false is rejected."),
   castAtLocal: localDateTimeField.optional(),
   timezone: timezoneField.optional(),
   longitude: longitudeField.optional(),
@@ -33,14 +36,14 @@ export const liuyaoInputSchema = {
 export const castLiuyaoInputSchema = {
   question: z.string().trim().min(1).max(500).describe("One concrete, confirmed reflection question for this randomized six-line cast."),
   subjectName: z.string().trim().min(1).max(120).optional().describe("Name of the question subject as stated in this conversation; omit when no name was supplied."),
-  confirmedQuestion: z.literal(true).describe("Set true once the question, subject, situation, and relevant time horizon are clear in this conversation."),
+  confirmedQuestion: z.boolean().describe("Required confirmation flag. Send true once the question, subject, situation, and relevant time horizon are clear; false is rejected."),
   castAtLocal: localDateTimeField,
   timezone: timezoneField,
   longitude: longitudeField,
   timeBasis: timeBasisField,
   dayBoundaryConvention: dayBoundaryConventionField,
   repeatedTimeDisambiguation: repeatedTimeDisambiguationField,
-  confirmedCastingDetails: z.literal(true).describe("Set true after confirming the local casting time, IANA timezone, and casting location in this conversation."),
+  confirmedCastingDetails: z.boolean().describe("Required confirmation flag. Send true after confirming the local casting time, IANA timezone, and casting location; false is rejected."),
 };
 
 type RandomBytes = { getRandomValues(array: Uint8Array): Uint8Array };
@@ -53,7 +56,7 @@ function castLine(random: RandomBytes): LiuyaoLineValue {
 type LiuyaoQuestionInput = {
   question: string;
   subjectName?: string;
-  confirmedQuestion: true;
+  confirmedQuestion: boolean;
 };
 
 type OptionalCastingTimeInput = {
@@ -67,16 +70,22 @@ type OptionalCastingTimeInput = {
 
 type ConfirmedCastingTimeInput = Required<Pick<OptionalCastingTimeInput, "castAtLocal" | "timezone">>
   & Omit<OptionalCastingTimeInput, "castAtLocal" | "timezone">
-  & { confirmedCastingDetails: true };
+  & { confirmedCastingDetails: boolean };
 
 type ManualLiuyaoToolInput = LiuyaoQuestionInput & OptionalCastingTimeInput & {
-  lines: [LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue];
+  lines: LiuyaoLineValue[];
 };
 
 type RandomLiuyaoToolInput = LiuyaoQuestionInput & ConfirmedCastingTimeInput;
 
 /** Cast six lines with Web Crypto, then pass them through the same deterministic core as manual input. */
 export async function castLiuyaoWithRandom(input: RandomLiuyaoToolInput, random: RandomBytes) {
+  if (input.confirmedCastingDetails !== true) {
+    return {
+      content: [{ type: "text" as const, text: "Confirm the casting time, IANA timezone, and casting location in this conversation before casting." }],
+      isError: true,
+    };
+  }
   const lines = Array.from({ length: 6 }, () => castLine(random)) as [LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue];
   const response = await calculateLiuyao({ ...input, lines });
   return {
@@ -131,7 +140,10 @@ export async function calculateLiuyao(input: ManualLiuyaoToolInput) {
     } : undefined;
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao",
-      liuyao: { lines: input.lines, question: input.question, subjectName: input.subjectName, castingTime },
+      liuyao: {
+        lines: input.lines as [LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue],
+        question: input.question, subjectName: input.subjectName, castingTime,
+      },
     });
     const enrichedResult = {
       ...result,

@@ -66,6 +66,20 @@ describe("LiuyaoCalculator", () => {
 });
 
 describe("castLiuyao", () => {
+  it("rejects false casting confirmation before consuming randomness", async () => {
+    let calls = 0;
+    const result = await castLiuyaoWithRandom({
+      question: "How should I approach this meeting?", castAtLocal: "2026-08-28T22:15:00",
+      timezone: "Asia/Ho_Chi_Minh", confirmedQuestion: true, confirmedCastingDetails: false,
+    }, {
+      getRandomValues(array) { calls += 1; return array; },
+    });
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain("Confirm the casting time");
+    expect(calls).toBe(0);
+  });
+
   it("casts three virtual coins for each line and records the method", async () => {
     let calls = 0;
     const result = await castLiuyaoWithRandom({
