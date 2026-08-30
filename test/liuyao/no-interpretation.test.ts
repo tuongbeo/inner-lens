@@ -8,6 +8,7 @@ import {
 } from "../../src/calculators/liuyao/runtime-contract.js";
 import type { LiuyaoReading } from "../../src/calculators/liuyao/types.js";
 import type { LiuyaoLineValue } from "../../src/core/contracts.js";
+import worker from "../../src/index.js";
 import { calculateLiuyao, castLiuyaoWithRandom } from "../../src/tools/liuyao.js";
 
 type SemanticViolationKind =
@@ -275,5 +276,45 @@ describe("Liuyao interpretation-free boundary", () => {
     }
     expect(manualInvalid).toMatchObject({ isError: true });
     expect(randomizedFailure).toMatchObject({ isError: true });
+  });
+
+  it("production-validates and semantically scans schema-rejected MCP tool results", async () => {
+    const response = await worker.fetch(new Request("https://inner-lens.test/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: "semantic-invalid",
+        method: "tools/call",
+        params: {
+          name: "cast_liuyao",
+          arguments: {
+            castAt: "You will win selected:liuyao.method.timing.v1",
+            timezone: "Recommendation: quit your job",
+          },
+        },
+      }),
+    }), {} as never, {} as never);
+    expect(response.status).toBe(200);
+    const data = (await response.text())
+      .split("\n")
+      .find((line) => line.startsWith("data: "));
+    if (!data) throw new Error("Expected an MCP SSE response message.");
+    const message = JSON.parse(data.slice("data: ".length)) as { result: unknown };
+
+    expectFactOnlyBoundary(message.result, "schema-rejected MCP error result");
+    expect(message.result).toEqual({
+      content: [{
+        type: "text",
+        text: '{"error":{"code":"LIUYAO_INVALID_INPUT","message":"The Liuyao request is invalid."}}',
+      }],
+      structuredContent: {
+        error: {
+          code: "LIUYAO_INVALID_INPUT",
+          message: "The Liuyao request is invalid.",
+        },
+      },
+      isError: true,
+    });
   });
 });

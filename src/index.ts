@@ -1,6 +1,7 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 
 import { createServer } from "./server/create-server.js";
+import { installLiuyaoCallPreflight } from "./server/liuyao-call-preflight.js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -20,6 +21,7 @@ async function handleMcp(request: Request) {
   const server = createServer();
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   await server.connect(transport);
+  installLiuyaoCallPreflight(transport);
   return transport.handleRequest(request);
 }
 

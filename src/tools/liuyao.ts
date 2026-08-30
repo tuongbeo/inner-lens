@@ -38,19 +38,6 @@ function requireTemporalPair(input: { castAt?: string; timezone?: string }, cont
   }
 }
 
-const liuyaoInput = z.object({
-  lines: sixLines,
-  question: question.optional(),
-  castAt: castAt.optional(),
-  timezone: timezone.optional(),
-}).strict().superRefine(requireTemporalPair);
-
-const randomizedCastInput = z.object({
-  question,
-  castAt: castAt.optional(),
-  timezone: timezone.optional(),
-}).strict().superRefine(requireTemporalPair);
-
 export const liuyaoInputSchema = {
   lines: sixLines.describe("Six coin-method line values, bottom line first: 6, 7, 8, or 9."),
   question: question.optional().describe("Optional reflection question; it is echoed but not interpreted."),
@@ -64,6 +51,14 @@ export const castLiuyaoInputSchema = {
   timezone: timezone.optional().describe("Optional IANA timezone for castAt; requires castAt."),
 };
 
+export const liuyaoRequestSchema = z.object(liuyaoInputSchema)
+  .strict()
+  .superRefine(requireTemporalPair);
+
+export const castLiuyaoRequestSchema = z.object(castLiuyaoInputSchema)
+  .strict()
+  .superRefine(requireTemporalPair);
+
 type RandomBytes = { getRandomValues(array: Uint8Array): Uint8Array };
 
 function castLine(random: RandomBytes): LiuyaoLineValue {
@@ -72,10 +67,10 @@ function castLine(random: RandomBytes): LiuyaoLineValue {
 }
 
 /** Cast six lines with Web Crypto, then pass them through the same deterministic core as manual input. */
-export async function castLiuyaoWithRandom(input: { question: string; castAt?: string; timezone?: string }, random: RandomBytes) {
-  let validated: z.output<typeof randomizedCastInput>;
+export async function castLiuyaoWithRandom(input: z.input<typeof castLiuyaoRequestSchema>, random: RandomBytes) {
+  let validated: z.output<typeof castLiuyaoRequestSchema>;
   try {
-    const parsed = randomizedCastInput.safeParse(input);
+    const parsed = castLiuyaoRequestSchema.safeParse(input);
     if (!parsed.success) return buildLiuyaoToolErrorResult("LIUYAO_INVALID_INPUT");
     validated = parsed.data;
   } catch {
@@ -93,14 +88,14 @@ export async function castLiuyaoWithRandom(input: { question: string; castAt?: s
   }
 }
 
-export async function castLiuyao(input: { question: string; castAt?: string; timezone?: string }) {
+export async function castLiuyao(input: z.input<typeof castLiuyaoRequestSchema>) {
   return castLiuyaoWithRandom(input, crypto);
 }
 
-export async function calculateLiuyao(input: z.input<typeof liuyaoInput>) {
-  let validated: z.output<typeof liuyaoInput>;
+export async function calculateLiuyao(input: z.input<typeof liuyaoRequestSchema>) {
+  let validated: z.output<typeof liuyaoRequestSchema>;
   try {
-    const parsed = liuyaoInput.safeParse(input);
+    const parsed = liuyaoRequestSchema.safeParse(input);
     if (!parsed.success) return buildLiuyaoToolErrorResult("LIUYAO_INVALID_INPUT");
     validated = parsed.data;
   } catch {
