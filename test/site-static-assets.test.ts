@@ -92,7 +92,7 @@ describe("Cloudflare static asset cutover", () => {
       directory: "./dist-site",
       not_found_handling: "404-page",
       html_handling: "drop-trailing-slash",
-      run_worker_first: ["/mcp", "/health"],
+      run_worker_first: ["/mcp", "/health", "/.well-known/openai-apps-challenge"],
     });
   });
 
