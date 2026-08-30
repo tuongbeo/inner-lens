@@ -45,11 +45,24 @@ const KEYWORD_TO_LIU_QIN: ReadonlyArray<{ keywords: readonly string[]; liuQin: r
   { keywords: ["anh em", "bạn bè", "đối thủ", "cạnh tranh"], liuQin: ["Huynh Đệ"] },
 ];
 
+// Keyword matching here is a loose substring match over a fully space/diacritic-stripped
+// normalized form (via normalizeForMatching), so it can produce false positives across word
+// boundaries (e.g. an unrelated compound word that happens to contain a keyword as a
+// substring). This is acceptable because the section is already labeled non-authoritative
+// in its `note` field.
+// KEYWORD_TO_LIU_QIN never changes at runtime, so its keywords are normalized once here at
+// module load rather than on every matchLiuQinCategories call.
+const NORMALIZED_KEYWORD_TO_LIU_QIN: ReadonlyArray<{ normalizedKeywords: readonly string[]; liuQin: readonly string[] }> =
+  KEYWORD_TO_LIU_QIN.map((entry) => ({
+    normalizedKeywords: entry.keywords.map((keyword) => normalizeForMatching(keyword)),
+    liuQin: entry.liuQin,
+  }));
+
 function matchLiuQinCategories(question: string): string[] {
   const normalizedQuestion = normalizeForMatching(question);
   const matched = new Set<string>();
-  for (const entry of KEYWORD_TO_LIU_QIN) {
-    if (entry.keywords.some((keyword) => normalizedQuestion.includes(normalizeForMatching(keyword)))) {
+  for (const entry of NORMALIZED_KEYWORD_TO_LIU_QIN) {
+    if (entry.normalizedKeywords.some((keyword) => normalizedQuestion.includes(keyword))) {
       entry.liuQin.forEach((category) => matched.add(category));
     }
   }
