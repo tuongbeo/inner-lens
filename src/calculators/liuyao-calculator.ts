@@ -141,7 +141,6 @@ function buildLiuyaoReading(input: {
       input.ganzhi
         ? "Ganzhi, Six Spirits, and independent strength states use the explicit casting instant and timezone."
         : "Ganzhi, Six Spirits, and strength states are absent because no explicit casting instant and timezone were supplied.",
-      "The calculation is structural and does not provide a prediction or certainty claim.",
     ],
   };
 }
