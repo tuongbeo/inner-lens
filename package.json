@@ -10,7 +10,9 @@
     "deploy": "wrangler deploy",
     "preview": "wrangler versions upload",
     "test": "vitest run",
-    "check": "npm run build && npm run test"
+    "check": "npm run check:omds && npm run build && npm run test",
+    "generate:omds": "tsx scripts/generate-omds.ts --write",
+    "check:omds": "tsx scripts/generate-omds.ts --check"
   },
   "engines": {
     "node": ">=20"
@@ -24,8 +26,12 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260820.1",
     "@types/node": "^22.0.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "tsx": "^4.23.13",
     "typescript": "^5.7.0",
     "vitest": "^3.0.0",
-    "wrangler": "^4.93.0"
+    "wrangler": "^4.93.0",
+    "yaml": "^2.9.0"
   }
 }
