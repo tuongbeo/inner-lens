@@ -362,6 +362,7 @@ describe("HTTP worker", () => {
     expect(result.isError).toBeUndefined();
     const { overlap } = JSON.parse(result.content[0].text) as { overlap: Array<{ commonDomain: string }> };
     expect(overlap.map((entry) => entry.commonDomain)).toContain("career_authority");
+    expect(overlap.every((entry: Record<string, unknown>) => !("resultType" in entry))).toBe(true);
   });
 
   it("exposes get_cross_method_overlap in service capabilities' callableTools", async () => {

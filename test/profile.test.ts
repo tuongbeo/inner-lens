@@ -213,4 +213,18 @@ describe("generateProfile", () => {
     expect(result.isError).toBeUndefined();
     expect(result.structuredContent).toMatchObject({ inputConfidence: "C" });
   });
+
+  it("marks inputConfidence B for a profile with material boundary sensitivity", async () => {
+    const payload: BirthConfirmationPayload = {
+      ...basePayload, subjectName: "Nguyễn An", calendar: "lunar", birthDate: "2026-09-25", birthTime: "23:45",
+      gender: "F", longitude: 105.8342, timeBasis: "apparent-solar",
+    };
+    const result = await generateProfile(new InsightService(new BaziCalculator()), {
+      system: "bazi", birthDate: "2026-09-25", birthTime: "23:45", timezone: "Asia/Ho_Chi_Minh", gender: "F",
+      calendar: "lunar", longitude: 105.8342, timeBasis: "apparent-solar",
+      subjectName: "Nguyễn An", confirmationToken: tokenFor(payload),
+    });
+    expect(result.isError).toBeUndefined();
+    expect(result.structuredContent).toMatchObject({ inputConfidence: "B" });
+  });
 });

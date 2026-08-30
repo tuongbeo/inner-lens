@@ -26,13 +26,13 @@ const lineValue = z.union([z.literal(6), z.literal(7), z.literal(8), z.literal(9
 const sixLines = z.array(lineValue).length(6);
 
 const liuyaoQuestionClassificationSchema = z.object({
-  domain: z.string().trim().min(1),
-  object: z.string().trim().min(1),
-  desiredOutcome: z.string().trim().min(1),
+  domain: z.string().trim().min(1).optional(),
+  object: z.string().trim().min(1).optional(),
+  desiredOutcome: z.string().trim().min(1).optional(),
   counterparty: z.string().trim().min(1).optional(),
-  timeHorizon: z.string().trim().min(1),
+  timeHorizon: z.string().trim().min(1).optional(),
   decisionAlternatives: z.array(z.string().trim().min(1)).optional(),
-}).optional().describe("Optional structured breakdown of the question (IL-TIF question contract): domain, object, desired outcome, counterparty, time horizon, decision alternatives. Omitting it is fine; the result will note that in questionQualityWarnings rather than blocking the cast.");
+}).optional().describe("Optional structured breakdown of the question (IL-TIF question contract): domain, object, desired outcome, counterparty, time horizon, decision alternatives. Any or all fields may be omitted; the result will note what's missing in questionQualityWarnings rather than blocking the cast.");
 
 export const liuyaoInputSchema = {
   lines: sixLines.describe("Six coin-method line values, bottom line first: 6, 7, 8, or 9."),

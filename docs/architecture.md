@@ -38,6 +38,7 @@ ChatGPT → clarification/confirmation → MCP tool → input validation → Ins
 - `get_bazi_life_cycle_context`: returns active-decade and annual-pillar data from a Bazi raw profile.
 - `get_bazi_compatibility_context`: returns day/month branch structure from two Bazi raw profiles.
 - `get_service_capabilities`: exposes active and planned scope safely.
+- `get_cross_method_overlap`: takes the exact `overview` payloads already returned for two or more methods (Bazi, Ziwei, Liuyao) in this conversation and returns which common domains have structural evidence from more than one method. It never classifies a domain as convergent, complementary, or conflicting — ChatGPT must state that judgment itself.
 
 Future tools may add richer, explicitly sourced context. They should never expose a deterministic compatibility or fate score.
 

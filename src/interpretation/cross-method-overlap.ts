@@ -15,17 +15,20 @@ export interface CrossMethodOverlapEntry {
 export function computeCrossMethodOverlap(inputs: CrossMethodOverlapInput[]): CrossMethodOverlapEntry[] {
   const entries: CrossMethodOverlapEntry[] = [];
   for (const taxonomyEntry of DOMAIN_TAXONOMY) {
-    const evidenceRefs: Array<{ method: MethodId; evidenceIds: string[] }> = [];
+    const evidenceIdsByMethod = new Map<MethodId, string[]>();
     for (const input of inputs) {
       const allowedDomains = taxonomyEntry.methodDomains[input.method];
       if (!allowedDomains) continue;
       const evidenceIds = input.overview.sections
         .filter((section) => allowedDomains.includes(section.domain))
         .flatMap((section) => section.evidence.map((item) => item.id));
-      if (evidenceIds.length > 0) evidenceRefs.push({ method: input.method, evidenceIds });
+      if (evidenceIds.length === 0) continue;
+      const existing = evidenceIdsByMethod.get(input.method) ?? [];
+      evidenceIdsByMethod.set(input.method, [...existing, ...evidenceIds]);
     }
-    if (evidenceRefs.length >= 2) {
-      entries.push({ commonDomain: taxonomyEntry.commonDomain, contributingMethods: evidenceRefs.map((ref) => ref.method), evidenceRefs });
+    if (evidenceIdsByMethod.size >= 2) {
+      const evidenceRefs = [...evidenceIdsByMethod.entries()].map(([method, evidenceIds]) => ({ method, evidenceIds }));
+      entries.push({ commonDomain: taxonomyEntry.commonDomain, contributingMethods: [...evidenceIdsByMethod.keys()], evidenceRefs });
     }
   }
   return entries;

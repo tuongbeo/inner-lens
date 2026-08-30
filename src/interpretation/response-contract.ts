@@ -53,6 +53,11 @@ export function validateResponsePlan<D extends string>(
   if (plan.temporalLayers?.some((layer) => layer.level !== "natal") && !plan.temporalLayers?.some((layer) => layer.level === "natal")) {
     errors.push("temporal-layer-missing-natal-basis");
   }
+  for (const layer of plan.temporalLayers ?? []) {
+    if (!layer.evidenceIds.length || layer.evidenceIds.some((id) => !validIds.has(id))) {
+      errors.push(`temporal-layer-${layer.level}-unsupported-evidence`);
+    }
+  }
   if (plan.scenarios) {
     if (plan.scenarios.length !== 3) errors.push("scenario-count-not-three");
     const kinds = plan.scenarios.map((scenario) => scenario.kind);

@@ -67,6 +67,13 @@ describe("temporal layers and scenarios", () => {
     expect(result.valid).toBe(true);
   });
 
+  it("requires every temporal layer's evidence to be supported", () => {
+    const result = validateZiweiResponsePlan({ ...validPlan, temporalLayers: [
+      { level: "natal", label: "Bản mệnh", evidenceIds: ["palace.unknown"] },
+    ] }, ids);
+    expect(result.errors).toContain("temporal-layer-natal-unsupported-evidence");
+  });
+
   it("requires exactly three scenarios, one of each kind", () => {
     const tooFew = validateZiweiResponsePlan({ ...validPlan, scenarios: [
       { kind: "favorable", trigger: "Có sponsor nội bộ", evidenceIds: ["palace.career"] },

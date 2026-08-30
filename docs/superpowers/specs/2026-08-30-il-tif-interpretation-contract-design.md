@@ -138,3 +138,9 @@ New/extended rules for: temporal-layer separation and mandatory three-branch sce
 - No automatic convergent/complementary/conflicting classification; the server only detects structural overlap (decision 9).
 - No golden-case corpus, blind review workflow, or prospective-prediction tracking (decision 10).
 - No changes to the existing Ziwei-specific `HUMAN_REVIEW_RUBRIC`/`passesHumanReview` pair.
+
+## Errata (post-implementation, found during final review)
+
+1. **Decision 5's scenario cardinality is per-reading, not per-domain.** The original decision 5 text read as if every domain conclusion gets its own three-branch scenario set; `ResponsePlan.scenarios` and its validator are a single flat array of exactly three entries for the whole plan. `TEMPORAL_AND_SCENARIO_RULE`'s policy wording was softened to say "the reading's central conclusion," not "every domain conclusion," to match the actual mechanism.
+2. **Decision 8 landed on `cast_liuyao`/`calculate_liuyao_chart`, not `confirm_casting_details`/`cast_liuyao`.** `confirm_casting_details` only mints a time-bound confirmation token and has no use for question-quality classification; the optional `classification` field and `questionQualityWarnings` output correctly live on the two chart-calculation tools instead.
+3. **`computeCrossMethodOverlap` counts distinct contributing methods, not raw input entries.** The final whole-branch review found that two input entries for the same method were miscounted as two contributors; fixed to deduplicate by method (merging evidence ids for repeated entries) before applying the `>=2` threshold.

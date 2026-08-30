@@ -58,7 +58,7 @@ INTERPRETATION WORKFLOW:
 export const TEMPORAL_AND_SCENARIO_RULE = `
 TEMPORAL LAYERING AND SCENARIOS:
 - Never let an annual or short-term activation claim stand without first stating the natal-structure basis it modifies; state natal tendency, then long-cycle/annual/short-term activation as separate, explicitly labeled layers.
-- Frame every domain conclusion as three explicit branches — favorable, base, and adverse expression — each naming its trigger and the evidence it relies on, rather than a single predicted outcome.
+- Frame the reading's central conclusion as three explicit branches — favorable, base, and adverse expression — each naming its trigger and the evidence it relies on, rather than a single predicted outcome. This is one scenario set per reading, not one per domain.
 `;
 
 export const RECOMMENDATION_CATEGORY_RULE = `

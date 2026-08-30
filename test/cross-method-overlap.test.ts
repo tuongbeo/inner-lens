@@ -28,6 +28,27 @@ describe("computeCrossMethodOverlap", () => {
     const overlap = computeCrossMethodOverlap([{ method: "bazi", overview: baziOverview }]);
     expect(overlap.find((entry) => entry.commonDomain === "health_vitality")).toBeUndefined();
   });
+
+  it("does not count a repeated method as two contributors", () => {
+    const overlap = computeCrossMethodOverlap([
+      { method: "bazi", overview: baziOverview },
+      { method: "bazi", overview: baziOverview },
+    ]);
+    expect(overlap.find((entry) => entry.commonDomain === "career_authority")).toBeUndefined();
+  });
+
+  it("merges evidence ids from repeated entries of the same method", () => {
+    const baziOverviewExtra = { sections: [{ domain: "career", evidence: [{ id: "tenGod.officer.year.stem" }] }] };
+    const overlap = computeCrossMethodOverlap([
+      { method: "bazi", overview: baziOverview },
+      { method: "bazi", overview: baziOverviewExtra },
+      { method: "ziwei", overview: ziweiOverview },
+    ]);
+    const careerOverlap = overlap.find((entry) => entry.commonDomain === "career_authority")!;
+    const baziRef = careerOverlap.evidenceRefs.find((ref) => ref.method === "bazi")!;
+    expect(baziRef.evidenceIds.sort()).toEqual(["tenGod.officer.month.stem", "tenGod.officer.year.stem"]);
+    expect(careerOverlap.contributingMethods.sort()).toEqual(["bazi", "ziwei"]);
+  });
 });
 
 describe("validateCrossMethodClaims", () => {
