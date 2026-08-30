@@ -3,8 +3,8 @@ import { z } from "zod";
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
 
 export const timeBasisField = z.enum(["civil", "local-mean-solar", "apparent-solar"])
-  .default("civil")
-  .describe("Time basis: civil, local mean solar, or apparent/true solar time.");
+  .optional()
+  .describe("Time basis: civil, local mean solar, or apparent/true solar time. Omit to let the tool choose the traditionally appropriate default.");
 export const dayBoundaryConventionField = z.enum(["civil-midnight", "zi-hour-start"])
   .default("civil-midnight")
   .describe("Late-Zi convention: keep 23:00-23:59 on the civil date or assign it to the next traditional day.");
