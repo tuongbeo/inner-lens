@@ -75,13 +75,13 @@ export const VI_LIUYAO_CONTENT = {
       id: "scope",
       heading: "Phạm vi chức năng hiện tại",
       paragraphs: [
-        "Inner Lens luôn trả về Na Jia và Six Relations trong kết quả có cấu trúc.",
-        "Six Spirits chỉ được trả về khi có thời điểm gieo quẻ.",
+        "Inner Lens luôn trả về Nạp Giáp (Na Jia) và Lục Thân (Six Relations) trong kết quả có cấu trúc.",
+        "Lục Thú (Six Spirits) chỉ được trả về khi có thời điểm gieo quẻ.",
       ],
       subsections: [
         {
           heading: "Phạm vi chưa hỗ trợ",
-          bullets: ["độ mạnh theo tháng/ngày", "void branches"],
+          bullets: ["độ vượng suy theo tháng/ngày", "Không Vong (void branches)"],
           paragraphs: [
             "Một câu trả lời trông đầy đủ nhưng chứa dữ liệu do AI tự bịa kém đáng tin hơn câu trả lời nói rõ giới hạn tính toán.",
           ],

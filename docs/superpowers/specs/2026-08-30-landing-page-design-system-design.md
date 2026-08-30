@@ -1,8 +1,8 @@
 # Inner Lens Landing Page and Design System Design
 
-**Status:** Approved in chat on 2026-08-30  
-**Repository baseline:** `origin/main` at `33f9553`  
-**Production surface reviewed:** `https://inner.lens.io.vn/` and `https://inner.lens.io.vn/en`  
+**Status:** Approved in chat on 2026-08-30
+**Repository baseline:** `origin/main` at `33f9553`
+**Production surface reviewed:** `https://inner.lens.io.vn/` and `https://inner.lens.io.vn/en`
 **Brand source:** `inner-lens-brand-assets-v2.zip` (57 files; supplied SHA-256 manifest verified)
 
 ## 1. Purpose
@@ -448,4 +448,3 @@ The upgrade is complete only when:
 8. The full existing test suite and three-system E2E suite pass unchanged in intent.
 9. `/health` and real MCP invocation still work after the same deployment that serves the new frontend.
 10. The exact preview build reviewed visually is the build promoted to production.
-

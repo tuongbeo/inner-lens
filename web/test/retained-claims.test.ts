@@ -35,10 +35,10 @@ const REQUIRED_CLAIMS: Readonly<
   },
   liuyao: {
     vi: [
-      "luôn trả về Na Jia và Six Relations",
-      "Six Spirits chỉ được trả về khi có thời điểm gieo quẻ",
-      "độ mạnh theo tháng/ngày",
-      "void branches",
+      "luôn trả về Nạp Giáp (Na Jia) và Lục Thân (Six Relations)",
+      "Lục Thú (Six Spirits) chỉ được trả về khi có thời điểm gieo quẻ",
+      "độ vượng suy theo tháng/ngày",
+      "Không Vong (void branches)",
       "phạm vi chưa hỗ trợ",
     ],
     en: [
@@ -56,8 +56,8 @@ const REQUIRED_CLAIMS: Readonly<
     vi: [
       "apparent-solar",
       "chẩn đoán y tế",
-      "luôn trả về Na Jia và Six Relations",
-      "Six Spirits khi có thời điểm gieo quẻ",
+      "luôn trả về Nạp Giáp (Na Jia) và Lục Thân (Six Relations)",
+      "Lục Thú (Six Spirits) khi có thời điểm gieo quẻ",
     ],
     en: [
       "apparent-solar",

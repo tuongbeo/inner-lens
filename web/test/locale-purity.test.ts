@@ -54,7 +54,6 @@ const ALLOWED_IDENTIFIERS = [
   "civil",
   "local-mean-solar",
   "apparent-solar",
-  "Na Jia",
   "Equation of Time",
 ];
 
@@ -107,6 +106,45 @@ describe("locale purity", () => {
   it("preserves exact protocol, code, and proper-name identifiers", () => {
     expect(() => assertLocalePurity("vi", { home: ALLOWED_IDENTIFIERS })).not.toThrow();
     expect(() => assertLocalePurity("en", { home: ALLOWED_IDENTIFIERS })).not.toThrow();
+  });
+
+  it.each([
+    "Na Jia",
+    "Six Relations",
+    "Six Spirits",
+    "void branches",
+    "month/day strength",
+  ])("rejects an English-first specialist term in Vietnamese prose: %s", (term) => {
+    const message = thrownMessage(() =>
+      assertLocalePurity("vi", { liuyao: `Inner Lens trả về ${term}.` }),
+    );
+
+    expect(message).toContain('scope "liuyao"');
+    expect(message).toContain(`term "${term}"`);
+  });
+
+  it("allows approved Vietnamese-first specialist terminology", () => {
+    expect(() =>
+      assertLocalePurity("vi", {
+        liuyao: [
+          "Nạp Giáp (Na Jia)",
+          "Lục Thân (Six Relations)",
+          "Lục Thú (Six Spirits)",
+          "Không Vong (void branches)",
+          "độ vượng suy theo tháng/ngày",
+        ],
+      }),
+    ).not.toThrow();
+  });
+
+  it("rejects a later English-first usage after an approved parenthetical definition", () => {
+    const message = thrownMessage(() =>
+      assertLocalePurity("vi", {
+        liuyao: "Nạp Giáp (Na Jia) được giải thích trước. Na Jia không được đứng riêng sau đó.",
+      }),
+    );
+
+    expect(message).toContain('term "Na Jia"');
   });
 
   it("does not reject a forbidden phrase embedded inside a larger Unicode word", () => {

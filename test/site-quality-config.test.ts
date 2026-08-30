@@ -38,4 +38,30 @@ describe("site quality automation", () => {
     }
     expect(workflow).toContain("if: failure()");
   });
+
+  it("checks whitespace across the fetched pull-request or push revision range", () => {
+    const workflow = fs.readFileSync(".github/workflows/site-quality.yml", "utf8");
+
+    expect(workflow).toContain("fetch-depth: 0");
+    expect(workflow).toContain("EVENT_NAME: ${{ github.event_name }}");
+    expect(workflow).toContain("PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}");
+    expect(workflow).toContain("PUSH_BEFORE_SHA: ${{ github.event.before }}");
+    expect(workflow).toContain("CURRENT_SHA: ${{ github.sha }}");
+    expect(workflow).toContain('git diff --check "$PR_BASE_SHA...$CURRENT_SHA"');
+    expect(workflow).toContain('git diff --check "$PUSH_BEFORE_SHA..$CURRENT_SHA"');
+    expect(workflow).not.toMatch(/^\s*- run: git diff --check\s*$/m);
+  });
+
+  it("uses a Vite 8-compatible Vitest graph without a plugin type bridge", () => {
+    const packageJson = JSON.parse(fs.readFileSync("package.json", "utf8"));
+    const vitestConfig = fs.readFileSync("vitest.web.config.ts", "utf8");
+
+    expect(packageJson.devDependencies).toMatchObject({
+      "@vitejs/plugin-react": "6.1.1",
+      vite: "8.2.2",
+      vitest: "4.1.11",
+    });
+    expect(vitestConfig).not.toContain("VitestPlugin");
+    expect(vitestConfig).not.toContain("as unknown as");
+  });
 });

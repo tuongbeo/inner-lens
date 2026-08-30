@@ -173,15 +173,15 @@ export const VI_METHODOLOGY_CONTENT = {
         "hào động",
         "quẻ biến",
         "dấu vết chuẩn hóa thời điểm gieo khi có dữ liệu",
-        "Six Spirits khi có thời điểm gieo quẻ",
+        "Lục Thú (Six Spirits) khi có thời điểm gieo quẻ",
       ],
       paragraphs: [
-        "Phép tính Lục Hào hiện hỗ trợ các thành phần sau. Inner Lens luôn trả về Na Jia và Six Relations.",
+        "Phép tính Lục Hào hiện hỗ trợ các thành phần sau. Inner Lens luôn trả về Nạp Giáp (Na Jia) và Lục Thân (Six Relations).",
       ],
       subsections: [
         {
           heading: "Chưa được hỗ trợ",
-          bullets: ["độ mạnh theo tháng/ngày", "void branches"],
+          bullets: ["độ vượng suy theo tháng/ngày", "Không Vong (void branches)"],
           paragraphs: [
             "Hai yếu tố này chưa có trong kết quả tính toán hiện tại.",
           ],

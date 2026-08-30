@@ -106,6 +106,29 @@ test("prerendered pages remain meaningful without JavaScript", async ({ browser 
   await context.close();
 });
 
+test("mobile no-JavaScript navigation preserves the article across languages", async ({ browser }) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await context.newPage();
+
+  await page.goto("/bazi");
+  const fallback = page.locator("noscript nav");
+  await expect(fallback).toBeVisible();
+  await expect(fallback.getByRole("link", { name: "Bát Tự" })).toHaveAttribute("href", "/bazi");
+  await expect(fallback.getByRole("link", { name: "Cách hoạt động" })).toHaveAttribute("href", "/how-it-works");
+  await expect(fallback.getByRole("link", { name: "Giới thiệu" })).toHaveAttribute("href", "/about");
+
+  const languageLink = fallback.getByRole("link", { name: "Ngôn ngữ: English" });
+  await expect(languageLink).toHaveAttribute("href", "/en/bazi");
+  await languageLink.click();
+  await expect(page).toHaveURL(/\/en\/bazi$/);
+  await expect(page.locator("article h1")).toHaveText("Bazi on Inner Lens");
+
+  await context.close();
+});
+
 for (const route of ["/", "/en", "/bazi", "/en/privacy"] as const) {
   test(`has no serious or critical axe violations on ${route}`, async ({ page }) => {
     await page.goto(route);

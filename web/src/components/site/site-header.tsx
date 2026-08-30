@@ -125,6 +125,27 @@ export function SiteHeader({ locale, pageKey, copy }: SiteHeaderProps) {
           </SheetContent>
         </Sheet>
       </div>
+      <noscript>
+        <nav
+          aria-label={copy.menuLabel}
+          className="site-container flex flex-wrap items-center gap-x-4 gap-y-2 border-t py-3 md:hidden"
+        >
+          {items.map((item) => (
+            <a
+              key={item.key}
+              href={item.href}
+              className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground"
+            >
+              {item.label}
+            </a>
+          ))}
+          <LanguageSwitcher
+            locale={locale}
+            pageKey={pageKey}
+            label={copy.languageLabel}
+          />
+        </nav>
+      </noscript>
     </header>
   );
 }

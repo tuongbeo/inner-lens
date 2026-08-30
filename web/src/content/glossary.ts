@@ -37,6 +37,14 @@ const EN_FORBIDDEN = [
   "Dữ liệu chúng tôi không yêu cầu",
 ];
 
+const VI_SPECIALIST_TERMS = [
+  { english: "Na Jia", vietnamese: "Nạp Giáp" },
+  { english: "Six Relations", vietnamese: "Lục Thân" },
+  { english: "Six Spirits", vietnamese: "Lục Thú" },
+  { english: "void branches", vietnamese: "Không Vong" },
+  { english: "month/day strength", vietnamese: null },
+] as const;
+
 function flatten(value: unknown): string[] {
   if (typeof value === "string") return [value];
   if (Array.isArray(value)) return value.flatMap(flatten);
@@ -44,9 +52,28 @@ function flatten(value: unknown): string[] {
   return [];
 }
 
-function standaloneTerm(term: string): RegExp {
+function standaloneTerm(term: string, global = false): RegExp {
   const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?<![\\p{L}\\p{N}_])${escaped}(?![\\p{L}\\p{N}_])`, "iu");
+  return new RegExp(
+    `(?<![\\p{L}\\p{N}_])${escaped}(?![\\p{L}\\p{N}_])`,
+    global ? "giu" : "iu",
+  );
+}
+
+function hasOnlyApprovedVietnameseFirstUsage(
+  text: string,
+  english: string,
+  vietnamese: string | null,
+): boolean {
+  const matches = [...text.matchAll(standaloneTerm(english, true))];
+  if (matches.length === 0) return true;
+  if (vietnamese === null) return false;
+
+  const approved = `${vietnamese} (${english})`;
+  return matches.every((match) => {
+    const start = match.index - `${vietnamese} (`.length;
+    return start >= 0 && text.slice(start, match.index + english.length + 1) === approved;
+  });
 }
 
 export function assertLocalePurity(
@@ -57,6 +84,15 @@ export function assertLocalePurity(
 
   for (const [scope, value] of Object.entries(scopes)) {
     for (const text of flatten(value)) {
+      if (locale === "vi") {
+        for (const { english, vietnamese } of VI_SPECIALIST_TERMS) {
+          if (!hasOnlyApprovedVietnameseFirstUsage(text, english, vietnamese)) {
+            throw new Error(
+              `${locale} content scope "${scope}" contains forbidden prose term "${english}": ${text}`,
+            );
+          }
+        }
+      }
       for (const term of forbidden) {
         if (standaloneTerm(term).test(text)) {
           throw new Error(
