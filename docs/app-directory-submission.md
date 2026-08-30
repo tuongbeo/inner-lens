@@ -4,7 +4,7 @@ This document is the working source of truth for submitting **Inner Lens** to th
 
 ## Release gate
 
-- [ ] Deploy this branch and verify `https://inner.lens.io.vn/`, `/privacy`, `/terms`, `/support`, `/en`, `/en/privacy`, `/en/terms`, `/en/support`, `/health`, and `/mcp`.
+- [ ] Deploy this branch and verify `https://inner.lens.io.vn/`, `/about`, `/bazi`, `/ziwei`, `/liuyao`, `/how-it-works`, `/methodology`, `/privacy`, `/terms`, `/support`, `/en`, `/en/about`, `/en/bazi`, `/en/ziwei`, `/en/liuyao`, `/en/how-it-works`, `/en/methodology`, `/en/privacy`, `/en/terms`, `/en/support`, `/health`, and `/mcp`.
 - [ ] Confirm `inner.lens.io.vn` is verified/controlled by the submitter and TLS is valid.
 - [ ] Replace `.app.json`'s private-beta placeholder with the app/connection ID created in the ChatGPT developer platform.
 - [ ] Run `npm ci && npm run check`, then complete all reviewer scenarios below in a fresh ChatGPT conversation.
