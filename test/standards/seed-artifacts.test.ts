@@ -97,6 +97,12 @@ describe("OMDS seed artifacts", () => {
       "liuyao.method.month-day-strength",
       "liuyao.method.moving-change",
     ]);
+    expect(liuyao.sources).toContainEqual({
+      sourceId: "johnson-liuyao-divination",
+      locator: "skill/liuyao-divination/SKILL.md#interpretation-workflow--断卦八步",
+      revision: "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+      note: "Use-spirit selection workflow reference.",
+    });
     expect(bazi.id).toBe("bazi.school.ziping-structure.v1");
     expect(bazi.prohibitedMixing).toEqual([
       "bazi.method.useful-god.balance",
