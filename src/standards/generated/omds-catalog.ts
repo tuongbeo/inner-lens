@@ -716,7 +716,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tables.json#/generation_names/5",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "note": "Normalized the pinned snake_case generation identifier to a display label; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -736,7 +736,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tables.json#/generation_names/1",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "note": "Normalized the pinned snake_case generation identifier to a display label; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -756,7 +756,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tables.json#/generation_names/4",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "note": "Normalized the pinned snake_case generation identifier to a display label; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -776,7 +776,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tables.json#/generation_names/0",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "note": "Normalized the pinned snake_case generation identifier to a display label; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -796,7 +796,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tables.json#/generation_names/7",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "note": "Normalized the pinned snake_case generation identifier to a display label; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -816,7 +816,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tables.json#/generation_names/2",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "note": "Normalized the pinned snake_case generation identifier to a display label; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -836,7 +836,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tables.json#/generation_names/3",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "note": "Normalized the pinned snake_case generation identifier to a display label; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -856,7 +856,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tables.json#/generation_names/6",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "note": "Normalized the pinned snake_case generation identifier to a display label; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2285,8 +2285,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/palace_element/dui",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:KW 58",
+          "note": "Normalized the pinned pure-trigram identity by appending Palace and the Traditional Chinese palace suffix; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2307,8 +2307,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/palace_element/gen",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:KW 52",
+          "note": "Normalized the pinned pure-trigram identity by appending Palace and the Traditional Chinese palace suffix; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2329,8 +2329,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/palace_element/kan",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:KW 29",
+          "note": "Normalized the pinned pure-trigram identity by appending Palace and the Traditional Chinese palace suffix; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2351,8 +2351,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/palace_element/kun",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:KW 2",
+          "note": "Normalized the pinned pure-trigram identity by appending Palace and the Traditional Chinese palace suffix; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2373,8 +2373,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/palace_element/li",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:KW 30",
+          "note": "Normalized the pinned pure-trigram identity by appending Palace and the Traditional Chinese palace suffix; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2395,8 +2395,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/palace_element/qian",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:KW 1",
+          "note": "Normalized the pinned pure-trigram identity by appending Palace and the Traditional Chinese palace suffix; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2417,8 +2417,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/palace_element/xun",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:KW 57",
+          "note": "Normalized the pinned pure-trigram identity by appending Palace and the Traditional Chinese palace suffix; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2439,8 +2439,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/palace_element/zhen",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:KW 51",
+          "note": "Normalized the pinned pure-trigram identity by appending Palace and the Traditional Chinese palace suffix; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2461,8 +2461,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/six_relative_rule",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/six-relatives.md:relation officer-ghost",
+          "note": "Normalized pinned simplified Chinese to Traditional Chinese, title-cased the English label, and normalized officer-ghost to the canonical official-ghost ID; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2483,8 +2483,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/six_relative_rule",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/six-relatives.md:relation offspring",
+          "note": "Normalized pinned source wording to a Traditional-Chinese and title-case English canonical label; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2505,8 +2505,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/six_relative_rule",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/six-relatives.md:relation parents",
+          "note": "Normalized pinned source wording to a Traditional-Chinese and title-case English canonical label; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2527,8 +2527,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/six_relative_rule",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/six-relatives.md:relation siblings",
+          "note": "Normalized pinned source wording to a Traditional-Chinese and title-case English canonical label; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2549,8 +2549,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/six_relative_rule",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/six-relatives.md:relation wealth",
+          "note": "Normalized pinned source wording to a Traditional-Chinese and title-case English canonical label; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2571,8 +2571,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/shi_ying_by_generation",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:Generation index → shi / ying",
+          "note": "Normalized pinned Ying 应 (other) to Response and its Traditional Chinese glyph 應; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2593,8 +2593,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/shi_ying_by_generation",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:Generation index → shi / ying",
+          "note": "Normalized pinned Shi 世 (self) to World; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2615,8 +2615,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/najia_branch/dui",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:KW 58",
+          "note": "Pinned pure-hexagram row supplies the trigram Chinese and English identity; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2637,8 +2637,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/najia_branch/gen",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:KW 52",
+          "note": "Pinned pure-hexagram row supplies the trigram Chinese and English identity; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2659,8 +2659,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/najia_branch/kan",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:KW 29",
+          "note": "Pinned pure-hexagram row supplies the trigram Chinese and English identity; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2681,8 +2681,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/najia_branch/kun",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:KW 2",
+          "note": "Pinned pure-hexagram row supplies the trigram Chinese and English identity; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2703,8 +2703,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/najia_branch/li",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:KW 30",
+          "note": "Pinned pure-hexagram row supplies the trigram Chinese and English identity; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2725,8 +2725,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/najia_branch/qian",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:KW 1",
+          "note": "Pinned pure-hexagram row supplies the trigram Chinese and English identity; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2747,8 +2747,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/najia_branch/xun",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:KW 57",
+          "note": "Pinned pure-hexagram row supplies the trigram Chinese and English identity; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }
@@ -2769,8 +2769,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tables.json#/najia_branch/zhen",
-          "note": "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
+          "locator": "rules/palace-and-generation.md:KW 51",
+          "note": "Pinned pure-hexagram row supplies the trigram Chinese and English identity; audit status remains unaudited_draft.",
           "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
           "sourceId": "yigram-najia-rules"
         }

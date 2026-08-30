@@ -11,7 +11,7 @@ definitions:
       - sourceId: yigram-najia-rules
         locator: tables.json#/generation_names/5
         revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
-        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+        note: Normalized the pinned snake_case generation identifier to a display label; audit status remains unaudited_draft.
   - id: liuyao.generation.first-generation
     system: liuyao
     kind: generation-state
@@ -24,7 +24,7 @@ definitions:
       - sourceId: yigram-najia-rules
         locator: tables.json#/generation_names/1
         revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
-        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+        note: Normalized the pinned snake_case generation identifier to a display label; audit status remains unaudited_draft.
   - id: liuyao.generation.fourth-generation
     system: liuyao
     kind: generation-state
@@ -37,7 +37,7 @@ definitions:
       - sourceId: yigram-najia-rules
         locator: tables.json#/generation_names/4
         revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
-        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+        note: Normalized the pinned snake_case generation identifier to a display label; audit status remains unaudited_draft.
   - id: liuyao.generation.native
     system: liuyao
     kind: generation-state
@@ -50,7 +50,7 @@ definitions:
       - sourceId: yigram-najia-rules
         locator: tables.json#/generation_names/0
         revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
-        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+        note: Normalized the pinned snake_case generation identifier to a display label; audit status remains unaudited_draft.
   - id: liuyao.generation.returning-soul
     system: liuyao
     kind: generation-state
@@ -63,7 +63,7 @@ definitions:
       - sourceId: yigram-najia-rules
         locator: tables.json#/generation_names/7
         revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
-        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+        note: Normalized the pinned snake_case generation identifier to a display label; audit status remains unaudited_draft.
   - id: liuyao.generation.second-generation
     system: liuyao
     kind: generation-state
@@ -76,7 +76,7 @@ definitions:
       - sourceId: yigram-najia-rules
         locator: tables.json#/generation_names/2
         revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
-        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+        note: Normalized the pinned snake_case generation identifier to a display label; audit status remains unaudited_draft.
   - id: liuyao.generation.third-generation
     system: liuyao
     kind: generation-state
@@ -89,7 +89,7 @@ definitions:
       - sourceId: yigram-najia-rules
         locator: tables.json#/generation_names/3
         revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
-        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+        note: Normalized the pinned snake_case generation identifier to a display label; audit status remains unaudited_draft.
   - id: liuyao.generation.wandering-soul
     system: liuyao
     kind: generation-state
@@ -102,7 +102,7 @@ definitions:
       - sourceId: yigram-najia-rules
         locator: tables.json#/generation_names/6
         revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
-        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+        note: Normalized the pinned snake_case generation identifier to a display label; audit status remains unaudited_draft.
   - id: liuyao.role.response
     system: liuyao
     kind: line-role
@@ -115,9 +115,9 @@ definitions:
     status: proposed
     sources:
       - sourceId: yigram-najia-rules
-        locator: tables.json#/shi_ying_by_generation
+        locator: rules/palace-and-generation.md:Generation index → shi / ying
         revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
-        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+        note: Normalized pinned Ying 应 (other) to Response and its Traditional Chinese glyph 應; audit status remains unaudited_draft.
   - id: liuyao.role.world
     system: liuyao
     kind: line-role
@@ -130,6 +130,6 @@ definitions:
     status: proposed
     sources:
       - sourceId: yigram-najia-rules
-        locator: tables.json#/shi_ying_by_generation
+        locator: rules/palace-and-generation.md:Generation index → shi / ying
         revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
-        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+        note: Normalized pinned Shi 世 (self) to World; audit status remains unaudited_draft.

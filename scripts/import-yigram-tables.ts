@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -33,10 +34,60 @@ export interface RenderedYigramArtifacts {
   runtimeModule: string;
 }
 
+export interface PinnedYigramSources {
+  tablesJson: string;
+  palaceAndGeneration: string;
+  najiaBranches: string;
+  sixRelations: string;
+}
+
+export interface ValidatedYigramSources {
+  hexagramRows: Array<{
+    kingWenNumber: number;
+    binary: string;
+    chinese: string;
+    english: string;
+    palaceSlug: TrigramSlug;
+    generationName: string;
+    worldLine: LineNumber;
+    responseLine: LineNumber;
+  }>;
+  najiaRows: Array<{ trigramSlug: TrigramSlug; branches: string[] }>;
+  relationRows: Array<{ rule: string; upstreamValue: string }>;
+}
+
 const SOURCE_ID = "yigram-najia-rules" as const;
 const REVISION = "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9" as const;
 const AUDIT_STATUS = "upstream-unaudited-draft" as const;
+const ROOT_KEYS = [
+  "version",
+  "audit_status",
+  "source_policy",
+  "casting_probability",
+  "najia_branch",
+  "branch_element",
+  "palace_element",
+  "shi_ying_by_generation",
+  "generation_names",
+  "use_spirit_default",
+  "palace_by_hexagram",
+  "six_relative_rule",
+] as const;
+const SOURCE_POLICY = "卜筮正宗 skeleton; cross-checked vs 增删卜易 + 黄金策";
+const DANGEROUS_KEYS = new Set(["__proto__", "prototype", "constructor"]);
 const VENDOR_FILE = join("standards", "vendor", "liuyao", "yigram-tables.json");
+const PINNED_SOURCE_FILES = {
+  tablesJson: VENDOR_FILE,
+  palaceAndGeneration: join("standards", "vendor", "liuyao", "rules", "palace-and-generation.md"),
+  najiaBranches: join("standards", "vendor", "liuyao", "rules", "najia-branches.md"),
+  sixRelations: join("standards", "vendor", "liuyao", "rules", "six-relatives.md"),
+} as const;
+const PINNED_SOURCE_HASHES: Record<keyof PinnedYigramSources, string> = {
+  tablesJson: "e297288a4ac092e6630b43ca7f1da7f6a2daa9beecdfb4079e5b7c9f7b27be1e",
+  palaceAndGeneration: "40346a741bb09d08f72e05bd07d2610f1f1fbf0f4b1735f838446b561b928f05",
+  najiaBranches: "6e1c271011c6b8c858dc6607505575c9ba6e01cdf800040b5fe9d33917ff047e",
+  sixRelations: "209466b33ae40dd1f38aabf7d327862a8a3d30ba91e79fa33e30ccdee4ce21cd",
+};
 const BRANCHES = ["zi", "chou", "yin", "mao", "chen", "si", "wu", "wei", "shen", "you", "xu", "hai"] as const;
 const OUTPUT_FILES = {
   hexagramsYaml: join("standards", "registry", "liuyao", "hexagrams.yaml"),
@@ -56,6 +107,17 @@ const TRIGRAMS = {
   gen: { binary: "001", chinese: "艮", english: "Mountain" },
   kun: { binary: "000", chinese: "坤", english: "Earth" },
 } as const;
+
+const PURE_HEXAGRAM_BY_TRIGRAM: Record<keyof typeof TRIGRAMS, number> = {
+  qian: 1,
+  kun: 2,
+  kan: 29,
+  li: 30,
+  zhen: 51,
+  gen: 52,
+  xun: 57,
+  dui: 58,
+};
 
 type TrigramSlug = keyof typeof TRIGRAMS;
 
@@ -110,6 +172,52 @@ const GENERATION_LABELS: Record<string, string> = {
   returning_soul: "Returning soul",
 };
 
+const EXPECTED_GENERATION_NAMES = [
+  "native",
+  "first_generation",
+  "second_generation",
+  "third_generation",
+  "fourth_generation",
+  "fifth_generation",
+  "wandering_soul",
+  "returning_soul",
+] as const;
+
+const EXPECTED_SHI_YING: ReadonlyArray<readonly [LineNumber, LineNumber]> = [
+  [6, 3], [1, 4], [2, 5], [3, 6], [4, 1], [5, 2], [4, 1], [3, 6],
+];
+
+const REQUIRED_RELATION_RULES = Object.freeze({
+  generates_self: "parents",
+  self_generates: "offspring",
+  self_controls: "wealth",
+  controls_self: "officer_ghost",
+  same: "siblings",
+});
+
+const OPTIONAL_RELATION_RULES = Object.freeze({
+  neutral: "neutral",
+  self: "self",
+  neutral_self: "neutral_self",
+});
+
+const CASTING_PROBABILITIES = Object.freeze({
+  "6": "1/8",
+  "7": "3/8",
+  "8": "3/8",
+  "9": "1/8",
+});
+
+const USE_SPIRIT_DEFAULTS: Readonly<Record<string, string | null>> = Object.freeze({
+  career: "officer_ghost",
+  business: "wealth",
+  finance: "wealth",
+  health: "officer_ghost",
+  relationship: null,
+  life: null,
+  other: null,
+});
+
 const RELATION_SLUGS: Record<string, string> = {
   parents: "parents",
   siblings: "siblings",
@@ -133,11 +241,51 @@ const RELATION_LABELS: Record<string, readonly [string, string]> = {
   "neutral-self": ["中性自身", "Neutral self"],
 };
 
+const GENERATION_ID_BY_PINNED_LABEL: Record<string, string> = Object.freeze({
+  "本卦 (native)": "native",
+  "一世 (1st)": "first_generation",
+  "二世 (2nd)": "second_generation",
+  "三世 (3rd)": "third_generation",
+  "四世 (4th)": "fourth_generation",
+  "五世 (5th)": "fifth_generation",
+  "游魂 (wandering soul)": "wandering_soul",
+  "归魂 (returning soul)": "returning_soul",
+});
+
+const RELATION_RULE_BY_PINNED_CHINESE: Record<string, string> = Object.freeze({
+  生我: "generates_self",
+  我生: "self_generates",
+  我克: "self_controls",
+  克我: "controls_self",
+  比和: "same",
+});
+
+const ELEMENT_BY_PINNED_CHINESE: Record<string, string> = Object.freeze({
+  木: "wood",
+  火: "fire",
+  土: "earth",
+  金: "metal",
+  水: "water",
+});
+
+function assertNoDangerousKeys(value: object, path: string): void {
+  if (Object.getOwnPropertySymbols(value).length > 0) throw new Error(`Unsafe symbol key at ${path}`);
+  for (const key of Object.getOwnPropertyNames(value)) {
+    if (DANGEROUS_KEYS.has(key)) throw new Error(`Unsafe key ${key} at ${path}`);
+  }
+}
+
 function asObject(value: unknown, path: string): JsonObject {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new Error(`Expected object at ${path}`);
   }
+  assertNoDangerousKeys(value, path);
   return value as JsonObject;
+}
+
+function ownValue(object: JsonObject, key: string, path: string): unknown {
+  if (!Object.hasOwn(object, key)) throw new Error(`Missing own property ${path}.${key}`);
+  return object[key];
 }
 
 function asNonEmptyString(value: unknown, path: string): string {
@@ -167,6 +315,7 @@ function definition(
   kind: string,
   labels: Record<string, string>,
   locator: string,
+  note = "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.",
 ): DefinitionRecord {
   return {
     id: canonical(id),
@@ -175,7 +324,7 @@ function definition(
     labels,
     aliases: Object.fromEntries(Object.keys(labels).sort().map((locale) => [locale, []])),
     status: "proposed",
-    sources: [sourceRef(locator, "Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.")],
+    sources: [sourceRef(locator, note)],
   };
 }
 
@@ -195,29 +344,189 @@ function kingWenByBinary(): Map<string, number> {
 }
 
 function validateExactKeys(object: JsonObject, expected: readonly string[], path: string): void {
-  const actual = Object.keys(object).sort();
+  const actual = Object.getOwnPropertyNames(object).sort();
   const wanted = [...expected].sort();
   if (actual.length !== wanted.length || actual.some((key, index) => key !== wanted[index])) {
     throw new Error(`Expected ${path} keys ${wanted.join(", ")}`);
   }
 }
 
+function validateExactScalarRecord(
+  object: JsonObject,
+  expected: Readonly<Record<string, unknown>>,
+  path: string,
+): void {
+  validateExactKeys(object, Object.keys(expected), path);
+  for (const [key, expectedValue] of Object.entries(expected)) {
+    if (ownValue(object, key, path) !== expectedValue) {
+      throw new Error(`Expected ${path}.${key} to be ${String(expectedValue)}`);
+    }
+  }
+}
+
+function validateArrayKeys(value: unknown[], expectedLength: number, path: string): void {
+  assertNoDangerousKeys(value, path);
+  const expectedKeys = Array.from({ length: expectedLength }, (_, index) => String(index)).sort();
+  const actualKeys = Object.getOwnPropertyNames(value).filter((key) => key !== "length").sort();
+  if (
+    actualKeys.length !== expectedKeys.length ||
+    actualKeys.some((key, index) => key !== expectedKeys[index])
+  ) {
+    throw new Error(`Expected ${path} to contain exactly ${expectedLength} entries`);
+  }
+}
+
+function markdownCells(line: string): string[] {
+  return line.split("|").slice(1, -1).map((cell) => cell.trim());
+}
+
+function trigramSlugFromChinese(value: string, path: string): TrigramSlug {
+  const entry = Object.entries(TRIGRAMS).find(([, trigram]) => trigram.chinese === value);
+  if (!entry) throw new Error(`Unknown pinned trigram identity ${value} at ${path}`);
+  return entry[0] as TrigramSlug;
+}
+
+function validateDefinitionRecord(record: DefinitionRecord, path: string): void {
+  const object = asObject(record, path);
+  validateExactKeys(
+    object,
+    ["id", "system", "kind", "labels", "aliases", "status", "sources"],
+    path,
+  );
+  parseCanonicalId(asNonEmptyString(ownValue(object, "id", path), `${path}.id`));
+  if (ownValue(object, "system", path) !== "liuyao") throw new Error(`Expected liuyao system at ${path}`);
+  asNonEmptyString(ownValue(object, "kind", path), `${path}.kind`);
+  if (ownValue(object, "status", path) !== "proposed") throw new Error(`Expected proposed status at ${path}`);
+
+  const labels = asObject(ownValue(object, "labels", path), `${path}.labels`);
+  const labelKeys = Object.getOwnPropertyNames(labels);
+  if (labelKeys.length === 0) throw new Error(`Expected labels at ${path}`);
+  for (const locale of labelKeys) {
+    const label = ownValue(labels, locale, `${path}.labels`);
+    asNonEmptyString(label, `${path}.labels.${locale}`);
+  }
+  const aliases = asObject(ownValue(object, "aliases", path), `${path}.aliases`);
+  validateExactKeys(aliases, labelKeys, `${path}.aliases`);
+  for (const locale of labelKeys) {
+    const values = ownValue(aliases, locale, `${path}.aliases`);
+    if (!Array.isArray(values)) throw new Error(`Expected aliases array at ${path}.aliases.${locale}`);
+    validateArrayKeys(values, values.length, `${path}.aliases.${locale}`);
+    for (const [index, value] of values.entries()) {
+      asNonEmptyString(value, `${path}.aliases.${locale}[${index}]`);
+    }
+  }
+
+  const sources = ownValue(object, "sources", path);
+  if (!Array.isArray(sources) || sources.length === 0) throw new Error(`Expected sources at ${path}`);
+  validateArrayKeys(sources, sources.length, `${path}.sources`);
+  for (const [index, rawSource] of sources.entries()) {
+    const source = asObject(rawSource, `${path}.sources[${index}]`);
+    validateExactKeys(source, ["sourceId", "locator", "revision", "note"], `${path}.sources[${index}]`);
+    if (ownValue(source, "sourceId", `${path}.sources[${index}]`) !== SOURCE_ID) {
+      throw new Error(`Unexpected sourceId at ${path}.sources[${index}]`);
+    }
+    if (ownValue(source, "revision", `${path}.sources[${index}]`) !== REVISION) {
+      throw new Error(`Unexpected revision at ${path}.sources[${index}]`);
+    }
+    asNonEmptyString(ownValue(source, "locator", `${path}.sources[${index}]`), `${path}.sources[${index}].locator`);
+    asNonEmptyString(ownValue(source, "note", `${path}.sources[${index}]`), `${path}.sources[${index}].note`);
+  }
+}
+
+function validateHexagramFact(record: HexagramFact, path: string): void {
+  const object = asObject(record, path);
+  validateExactKeys(object, [
+    "id",
+    "kingWenNumber",
+    "binary",
+    "lowerTrigramId",
+    "upperTrigramId",
+    "palaceId",
+    "palaceElementId",
+    "generationId",
+    "worldLine",
+    "responseLine",
+  ], path);
+  for (const key of ["id", "lowerTrigramId", "upperTrigramId", "palaceId", "palaceElementId", "generationId"]) {
+    parseCanonicalId(asNonEmptyString(ownValue(object, key, path), `${path}.${key}`));
+  }
+  const kingWenNumber = ownValue(object, "kingWenNumber", path);
+  if (!Number.isInteger(kingWenNumber) || (kingWenNumber as number) < 1 || (kingWenNumber as number) > 64) {
+    throw new Error(`Invalid King Wen number at ${path}`);
+  }
+  if (!/^[01]{6}$/.test(asNonEmptyString(ownValue(object, "binary", path), `${path}.binary`))) {
+    throw new Error(`Invalid binary at ${path}`);
+  }
+  asLineNumber(ownValue(object, "worldLine", path), `${path}.worldLine`);
+  asLineNumber(ownValue(object, "responseLine", path), `${path}.responseLine`);
+}
+
+function validateImportedStaticData(data: OmdsLiuyaoStaticData): void {
+  const root = asObject(data, "result");
+  validateExactKeys(
+    root,
+    ["sourceId", "revision", "auditStatus", "hexagrams", "definitions", "najiaByTrigram"],
+    "result",
+  );
+  if (data.sourceId !== SOURCE_ID || data.revision !== REVISION || data.auditStatus !== AUDIT_STATUS) {
+    throw new Error("Invalid imported YiGram source identity");
+  }
+  validateArrayKeys(data.hexagrams, 64, "result.hexagrams");
+  validateArrayKeys(data.definitions, data.definitions.length, "result.definitions");
+  for (const [index, fact] of data.hexagrams.entries()) {
+    validateHexagramFact(fact, `result.hexagrams[${index}]`);
+  }
+  for (const [index, record] of data.definitions.entries()) {
+    validateDefinitionRecord(record, `result.definitions[${index}]`);
+  }
+  if (new Set(data.definitions.map((record) => record.id)).size !== data.definitions.length) {
+    throw new Error("Duplicate imported definition ID");
+  }
+  const najia = asObject(data.najiaByTrigram, "result.najiaByTrigram");
+  validateExactKeys(
+    najia,
+    Object.keys(TRIGRAMS).map((slug) => `liuyao.trigram.${slug}`),
+    "result.najiaByTrigram",
+  );
+  for (const [trigramId, assignments] of Object.entries(data.najiaByTrigram)) {
+    parseCanonicalId(trigramId);
+    validateArrayKeys(assignments, 6, `result.najiaByTrigram.${trigramId}`);
+    for (const [index, assignment] of assignments.entries()) {
+      const object = asObject(assignment, `result.najiaByTrigram.${trigramId}[${index}]`);
+      validateExactKeys(object, ["stemId", "branchId", "elementId"], `result.najiaByTrigram.${trigramId}[${index}]`);
+      if (ownValue(object, "stemId", `result.najiaByTrigram.${trigramId}[${index}]`) !== null) {
+        throw new Error(`Expected null stem at result.najiaByTrigram.${trigramId}[${index}]`);
+      }
+      parseCanonicalId(asNonEmptyString(ownValue(object, "branchId", `result.najiaByTrigram.${trigramId}[${index}]`), "branchId"));
+      parseCanonicalId(asNonEmptyString(ownValue(object, "elementId", `result.najiaByTrigram.${trigramId}[${index}]`), "elementId"));
+    }
+  }
+}
+
 export function importYigramTables(input: unknown): OmdsLiuyaoStaticData {
   const root = asObject(input, "$");
-  const version = asNonEmptyString(root.version, "$.version");
+  validateExactKeys(root, ROOT_KEYS, "$");
+  const version = asNonEmptyString(ownValue(root, "version", "$"), "$.version");
   if (version !== "0.1.0") throw new Error(`Unsupported YiGram version: ${version}`);
-  const auditStatus = asNonEmptyString(root.audit_status, "$.audit_status");
+  const auditStatus = asNonEmptyString(ownValue(root, "audit_status", "$"), "$.audit_status");
   if (auditStatus !== "unaudited_draft") {
     throw new Error(`Unsupported YiGram audit_status: ${auditStatus}`);
   }
+  const sourcePolicy = asNonEmptyString(ownValue(root, "source_policy", "$"), "$.source_policy");
+  if (sourcePolicy !== SOURCE_POLICY) throw new Error(`Unexpected YiGram source_policy: ${sourcePolicy}`);
 
-  const branchElements = asObject(root.branch_element, "$.branch_element");
-  const palaceElements = asObject(root.palace_element, "$.palace_element");
-  const najiaBranches = asObject(root.najia_branch, "$.najia_branch");
-  const palaceByHexagram = asObject(root.palace_by_hexagram, "$.palace_by_hexagram");
-  const shiYing = asObject(root.shi_ying_by_generation, "$.shi_ying_by_generation");
-  const generationNames = asObject(root.generation_names, "$.generation_names");
-  const relativeRules = asObject(root.six_relative_rule, "$.six_relative_rule");
+  const castingProbabilities = asObject(ownValue(root, "casting_probability", "$"), "$.casting_probability");
+  const useSpiritDefaults = asObject(ownValue(root, "use_spirit_default", "$"), "$.use_spirit_default");
+  validateExactScalarRecord(castingProbabilities, CASTING_PROBABILITIES, "$.casting_probability");
+  validateExactScalarRecord(useSpiritDefaults, USE_SPIRIT_DEFAULTS, "$.use_spirit_default");
+
+  const branchElements = asObject(ownValue(root, "branch_element", "$"), "$.branch_element");
+  const palaceElements = asObject(ownValue(root, "palace_element", "$"), "$.palace_element");
+  const najiaBranches = asObject(ownValue(root, "najia_branch", "$"), "$.najia_branch");
+  const palaceByHexagram = asObject(ownValue(root, "palace_by_hexagram", "$"), "$.palace_by_hexagram");
+  const shiYing = asObject(ownValue(root, "shi_ying_by_generation", "$"), "$.shi_ying_by_generation");
+  const generationNames = asObject(ownValue(root, "generation_names", "$"), "$.generation_names");
+  const relativeRules = asObject(ownValue(root, "six_relative_rule", "$"), "$.six_relative_rule");
 
   validateExactKeys(palaceElements, Object.keys(TRIGRAMS), "$.palace_element");
   validateExactKeys(najiaBranches, Object.keys(TRIGRAMS), "$.najia_branch");
@@ -237,17 +546,28 @@ export function importYigramTables(input: unknown): OmdsLiuyaoStaticData {
   const generationByIndex = new Map<number, { id: CanonicalId; world: LineNumber; response: LineNumber }>();
   const generationIds = new Set<CanonicalId>();
   for (let index = 0; index < 8; index += 1) {
-    const pair = shiYing[String(index)];
+    const pair = ownValue(shiYing, String(index), "$.shi_ying_by_generation");
     if (!Array.isArray(pair) || pair.length !== 2) {
       throw new Error(`Expected world/response pair at $.shi_ying_by_generation.${index}`);
     }
+    validateArrayKeys(pair, 2, `$.shi_ying_by_generation.${index}`);
     const world = asLineNumber(pair[0], `$.shi_ying_by_generation.${index}[0]`);
     const response = asLineNumber(pair[1], `$.shi_ying_by_generation.${index}[1]`);
     if (Math.abs(world - response) !== 3) {
       throw new Error(`Invalid world/response distance at generation ${index}`);
     }
-    const name = asNonEmptyString(generationNames[String(index)], `$.generation_names.${index}`);
-    if (!(name in GENERATION_LABELS)) throw new Error(`Unknown generation name: ${name}`);
+    const expectedPair = EXPECTED_SHI_YING[index]!;
+    if (world !== expectedPair[0] || response !== expectedPair[1]) {
+      throw new Error(`Unexpected world/response pair at generation ${index}`);
+    }
+    const name = asNonEmptyString(
+      ownValue(generationNames, String(index), "$.generation_names"),
+      `$.generation_names.${index}`,
+    );
+    if (!Object.hasOwn(GENERATION_LABELS, name)) throw new Error(`Unknown generation name: ${name}`);
+    if (name !== EXPECTED_GENERATION_NAMES[index]) {
+      throw new Error(`Unexpected generation name at index ${index}: ${name}`);
+    }
     const generationId = canonical(`liuyao.generation.${name.replaceAll("_", "-")}`);
     if (generationIds.has(generationId)) throw new Error(`Duplicate generation name: ${name}`);
     generationIds.add(generationId);
@@ -259,7 +579,6 @@ export function importYigramTables(input: unknown): OmdsLiuyaoStaticData {
   }
 
   const kingWenLookup = kingWenByBinary();
-  const explicitKingWenNumbers = new Map<string, number>();
   const entries = Object.entries(palaceByHexagram);
   for (const [binary] of entries) {
     if (!/^[01]{6}$/.test(binary)) throw new Error(`Invalid six-line binary key: ${binary}`);
@@ -268,29 +587,26 @@ export function importYigramTables(input: unknown): OmdsLiuyaoStaticData {
 
   const hexagrams: HexagramFact[] = entries.map(([binary, rawRecord]) => {
     const record = asObject(rawRecord, `$.palace_by_hexagram.${binary}`);
-    const palace = asNonEmptyString(record.palace, `$.palace_by_hexagram.${binary}.palace`);
-    if (!(palace in TRIGRAMS)) throw new Error(`Unknown palace ${palace} for ${binary}`);
-    const generationIndex = record.generation_index;
+    validateExactKeys(record, ["palace", "generation_index"], `$.palace_by_hexagram.${binary}`);
+    const palace = asNonEmptyString(
+      ownValue(record, "palace", `$.palace_by_hexagram.${binary}`),
+      `$.palace_by_hexagram.${binary}.palace`,
+    );
+    if (!Object.hasOwn(TRIGRAMS, palace)) throw new Error(`Unknown palace ${palace} for ${binary}`);
+    const generationIndex = ownValue(record, "generation_index", `$.palace_by_hexagram.${binary}`);
     if (!Number.isInteger(generationIndex) || (generationIndex as number) < 0 || (generationIndex as number) > 7) {
       throw new Error(`Invalid generation_index for ${binary}`);
     }
     const generation = generationByIndex.get(generationIndex as number)!;
-    const palaceElement = asNonEmptyString(palaceElements[palace], `$.palace_element.${palace}`);
+    const palaceElement = asNonEmptyString(
+      ownValue(palaceElements, palace, "$.palace_element"),
+      `$.palace_element.${palace}`,
+    );
     if (!validElements.has(palaceElement)) throw new Error(`Unknown palace element ${palaceElement}`);
 
     const supplementalKingWen = kingWenLookup.get(binary);
     if (supplementalKingWen === undefined) throw new Error(`Missing King Wen identity for ${binary}`);
-    const explicitKingWen = record.king_wen_number;
-    if (explicitKingWen !== undefined && (
-      typeof explicitKingWen !== "number" ||
-      !Number.isInteger(explicitKingWen) ||
-      explicitKingWen < 1 ||
-      explicitKingWen > 64
-    )) {
-      throw new Error(`Invalid King Wen number for ${binary}`);
-    }
-    if (explicitKingWen !== undefined) explicitKingWenNumbers.set(binary, explicitKingWen as number);
-    const kingWenNumber = (explicitKingWen as number | undefined) ?? supplementalKingWen;
+    const kingWenNumber = supplementalKingWen;
     const lower = TRIGRAM_BY_BINARY[binary.slice(0, 3)];
     const upper = TRIGRAM_BY_BINARY[binary.slice(3, 6)];
     if (!lower || !upper) throw new Error(`Unknown trigram binary in ${binary}`);
@@ -311,20 +627,18 @@ export function importYigramTables(input: unknown): OmdsLiuyaoStaticData {
 
   const kingWenNumbers = hexagrams.map((item) => item.kingWenNumber);
   if (new Set(kingWenNumbers).size !== 64) throw new Error("Duplicate King Wen number in imported hexagrams");
-  for (const [binary, explicitKingWen] of explicitKingWenNumbers) {
-    if (kingWenLookup.get(binary) !== explicitKingWen) {
-      throw new Error(`King Wen number disagrees with pinned revision for ${binary}`);
-    }
-  }
   hexagrams.sort((left, right) => left.kingWenNumber - right.kingWenNumber);
 
   const najiaByTrigram: Record<string, YigramNajiaAssignment[]> = {};
   for (const slug of Object.keys(TRIGRAMS).sort() as TrigramSlug[]) {
-    const lines = asObject(najiaBranches[slug], `$.najia_branch.${slug}`);
+    const lines = asObject(ownValue(najiaBranches, slug, "$.najia_branch"), `$.najia_branch.${slug}`);
     validateExactKeys(lines, ["1", "2", "3", "4", "5", "6"], `$.najia_branch.${slug}`);
     najiaByTrigram[`liuyao.trigram.${slug}`] = Array.from({ length: 6 }, (_, offset) => {
       const line = offset + 1;
-      const branch = asNonEmptyString(lines[String(line)], `$.najia_branch.${slug}.${line}`);
+      const branch = asNonEmptyString(
+        ownValue(lines, String(line), `$.najia_branch.${slug}`),
+        `$.najia_branch.${slug}.${line}`,
+      );
       const elementId = branchElementIds.get(branch);
       if (!elementId) throw new Error(`Unknown branch ${branch} at $.najia_branch.${slug}.${line}`);
       return { stemId: null, branchId: canonical(`common.branch.${branch}`), elementId };
@@ -332,11 +646,32 @@ export function importYigramTables(input: unknown): OmdsLiuyaoStaticData {
   }
 
   const relationSlugs = new Set<string>();
+  const relationUpstreamValueBySlug = new Map<string, string>();
+  const relationRuleBySlug = new Map<string, string>();
+  const requiredRelationKeys = Object.keys(REQUIRED_RELATION_RULES);
+  const optionalRelationKeys = Object.keys(OPTIONAL_RELATION_RULES);
+  const allowedRelationKeys = new Set([...requiredRelationKeys, ...optionalRelationKeys]);
+  for (const key of requiredRelationKeys) {
+    if (!Object.hasOwn(relativeRules, key)) {
+      throw new Error(`Missing required six-relative rule: ${key}`);
+    }
+  }
+  for (const key of Object.keys(relativeRules)) {
+    if (!allowedRelationKeys.has(key)) throw new Error(`Unknown six-relative rule key: ${key}`);
+    const expectedValue = Object.hasOwn(REQUIRED_RELATION_RULES, key)
+      ? REQUIRED_RELATION_RULES[key as keyof typeof REQUIRED_RELATION_RULES]
+      : OPTIONAL_RELATION_RULES[key as keyof typeof OPTIONAL_RELATION_RULES];
+    if (ownValue(relativeRules, key, "$.six_relative_rule") !== expectedValue) {
+      throw new Error(`Expected $.six_relative_rule.${key} to be ${expectedValue}`);
+    }
+  }
   for (const [rule, value] of Object.entries(relativeRules)) {
     const rawSlug = asNonEmptyString(value, `$.six_relative_rule.${rule}`);
-    const slug = RELATION_SLUGS[rawSlug];
+    const slug = Object.hasOwn(RELATION_SLUGS, rawSlug) ? RELATION_SLUGS[rawSlug] : undefined;
     if (!slug) throw new Error(`Unknown six-relative marker: ${rawSlug}`);
     relationSlugs.add(slug);
+    relationUpstreamValueBySlug.set(slug, rawSlug);
+    relationRuleBySlug.set(slug, rule);
   }
   const requiredRelations = ["parents", "siblings", "offspring", "wealth", "official-ghost"];
   for (const slug of requiredRelations) {
@@ -355,44 +690,72 @@ export function importYigramTables(input: unknown): OmdsLiuyaoStaticData {
   }
   for (const slug of Object.keys(TRIGRAMS).sort() as TrigramSlug[]) {
     const trigram = TRIGRAMS[slug];
+    const pureHexagram = PURE_HEXAGRAM_BY_TRIGRAM[slug];
     definitions.push(definition(
       `liuyao.trigram.${slug}`,
       "trigram",
       { "zh-Hant": trigram.chinese, en: trigram.english },
-      `tables.json#/najia_branch/${slug}`,
+      `rules/palace-and-generation.md:KW ${pureHexagram}`,
+      "Pinned pure-hexagram row supplies the trigram Chinese and English identity; audit status remains unaudited_draft.",
     ));
     definitions.push(definition(
       `liuyao.palace.${slug}`,
       "palace",
       { "zh-Hant": `${trigram.chinese}宮`, en: `${trigram.english} palace` },
-      `tables.json#/palace_element/${slug}`,
+      `rules/palace-and-generation.md:KW ${pureHexagram}`,
+      "Normalized the pinned pure-trigram identity by appending Palace and the Traditional Chinese palace suffix; audit status remains unaudited_draft.",
     ));
   }
   for (const slug of [...relationSlugs].sort()) {
     const [chinese, english] = RELATION_LABELS[slug]!;
+    const upstreamValue = relationUpstreamValueBySlug.get(slug)!;
+    const upstreamRule = relationRuleBySlug.get(slug)!;
+    const isRequiredRelation = Object.hasOwn(REQUIRED_RELATION_RULES, upstreamRule);
+    const relationLocator = isRequiredRelation
+      ? `rules/six-relatives.md:relation ${upstreamValue.replaceAll("_", "-")}`
+      : `tables.json#/six_relative_rule/${upstreamRule}`;
+    const normalizationNote = !isRequiredRelation
+      ? "Normalized an explicitly allowed optional upstream neutral/self marker to its own canonical definition; audit status remains unaudited_draft."
+      : slug === "official-ghost"
+        ? "Normalized pinned simplified Chinese to Traditional Chinese, title-cased the English label, and normalized officer-ghost to the canonical official-ghost ID; audit status remains unaudited_draft."
+        : "Normalized pinned source wording to a Traditional-Chinese and title-case English canonical label; audit status remains unaudited_draft.";
     definitions.push(definition(
       `liuyao.relation.${slug}`,
       "line-relation",
       { "zh-Hant": chinese, en: english },
-      "tables.json#/six_relative_rule",
+      relationLocator,
+      normalizationNote,
     ));
   }
   definitions.push(
-    definition("liuyao.role.response", "line-role", { "zh-Hant": "應", en: "Response" }, "tables.json#/shi_ying_by_generation"),
-    definition("liuyao.role.world", "line-role", { "zh-Hant": "世", en: "World" }, "tables.json#/shi_ying_by_generation"),
+    definition(
+      "liuyao.role.response",
+      "line-role",
+      { "zh-Hant": "應", en: "Response" },
+      "rules/palace-and-generation.md:Generation index → shi / ying",
+      "Normalized pinned Ying 应 (other) to Response and its Traditional Chinese glyph 應; audit status remains unaudited_draft.",
+    ),
+    definition(
+      "liuyao.role.world",
+      "line-role",
+      { "zh-Hant": "世", en: "World" },
+      "rules/palace-and-generation.md:Generation index → shi / ying",
+      "Normalized pinned Shi 世 (self) to World; audit status remains unaudited_draft.",
+    ),
   );
   for (let index = 0; index < 8; index += 1) {
-    const rawName = generationNames[String(index)] as string;
+    const rawName = ownValue(generationNames, String(index), "$.generation_names") as string;
     definitions.push(definition(
       `liuyao.generation.${rawName.replaceAll("_", "-")}`,
       "generation-state",
       { en: GENERATION_LABELS[rawName]! },
       `tables.json#/generation_names/${index}`,
+      "Normalized the pinned snake_case generation identifier to a display label; audit status remains unaudited_draft.",
     ));
   }
   definitions.sort((left, right) => left.id.localeCompare(right.id));
 
-  return {
+  const result: OmdsLiuyaoStaticData = {
     sourceId: SOURCE_ID,
     revision: REVISION,
     auditStatus: AUDIT_STATUS,
@@ -400,11 +763,176 @@ export function importYigramTables(input: unknown): OmdsLiuyaoStaticData {
     definitions,
     najiaByTrigram,
   };
+  validateImportedStaticData(result);
+  return result;
+}
+
+export function validatePinnedYigramSources(
+  sources: PinnedYigramSources,
+): ValidatedYigramSources {
+  for (const key of Object.keys(PINNED_SOURCE_FILES) as Array<keyof PinnedYigramSources>) {
+    const actual = createHash("sha256").update(sources[key]).digest("hex");
+    if (actual !== PINNED_SOURCE_HASHES[key]) {
+      const displayPath = PINNED_SOURCE_FILES[key].replace(/^standards\/vendor\/liuyao\//, "");
+      throw new Error(`Pinned YiGram source hash mismatch for ${displayPath}`);
+    }
+  }
+
+  const imported = importYigramTables(JSON.parse(sources.tablesJson) as unknown);
+  const definitionById = new Map(imported.definitions.map((record) => [record.id, record]));
+  const hexagramRows = sources.palaceAndGeneration
+    .split("\n")
+    .map(markdownCells)
+    .filter((cells) => cells.length === 8 && /^\d+$/.test(cells[0]!))
+    .map((cells) => {
+      const kingWenNumber = Number(cells[0]);
+      const binary = cells[1]!.replaceAll("`", "");
+      const chinese = cells[2]!;
+      const english = cells[3]!;
+      const palaceChinese = cells[4]!.split(/\s+/u)[0]!;
+      const generationLabel = cells[5]!;
+      const worldLine = asLineNumber(Number(cells[6]), `rules/palace-and-generation.md:KW ${kingWenNumber}:Shi`);
+      const responseLine = asLineNumber(Number(cells[7]), `rules/palace-and-generation.md:KW ${kingWenNumber}:Ying`);
+      const palaceSlug = trigramSlugFromChinese(
+        palaceChinese,
+        `rules/palace-and-generation.md:KW ${kingWenNumber}:Palace`,
+      );
+      const generationName = Object.hasOwn(GENERATION_ID_BY_PINNED_LABEL, generationLabel)
+        ? GENERATION_ID_BY_PINNED_LABEL[generationLabel]
+        : undefined;
+      if (generationName === undefined) {
+        throw new Error(`Unknown pinned generation label at KW ${kingWenNumber}: ${generationLabel}`);
+      }
+      return {
+        kingWenNumber,
+        binary,
+        chinese,
+        english,
+        palaceSlug,
+        generationName,
+        worldLine,
+        responseLine,
+      };
+    });
+  if (hexagramRows.length !== 64) {
+    throw new Error(`Expected 64 pinned palace rows, received ${hexagramRows.length}`);
+  }
+
+  for (const row of hexagramRows) {
+    const fact = imported.hexagrams[row.kingWenNumber - 1];
+    if (
+      fact?.kingWenNumber !== row.kingWenNumber ||
+      fact.binary !== row.binary ||
+      fact.palaceId !== `liuyao.palace.${row.palaceSlug}` ||
+      fact.generationId !== `liuyao.generation.${row.generationName.replaceAll("_", "-")}` ||
+      fact.worldLine !== row.worldLine ||
+      fact.responseLine !== row.responseLine
+    ) {
+      throw new Error(`Pinned palace row disagrees with normalized fact at KW ${row.kingWenNumber}`);
+    }
+    const definitionRecord = definitionById.get(fact.id);
+    if (
+      definitionRecord?.labels["zh-Hant"] !== row.chinese ||
+      definitionRecord.labels.en !== row.english
+    ) {
+      throw new Error(`Pinned identity row disagrees with normalized labels at KW ${row.kingWenNumber}`);
+    }
+  }
+  for (const [slug, kingWenNumber] of Object.entries(PURE_HEXAGRAM_BY_TRIGRAM) as Array<[
+    TrigramSlug,
+    number,
+  ]>) {
+    const row = hexagramRows[kingWenNumber - 1]!;
+    const trigram = TRIGRAMS[slug];
+    const trigramDefinition = definitionById.get(canonical(`liuyao.trigram.${slug}`));
+    if (
+      row.binary !== `${trigram.binary}${trigram.binary}` ||
+      row.chinese !== trigram.chinese ||
+      row.english !== trigram.english ||
+      trigramDefinition?.labels["zh-Hant"] !== row.chinese ||
+      trigramDefinition.labels.en !== row.english
+    ) {
+      throw new Error(`Pinned pure-hexagram row disagrees with trigram identity for ${slug}`);
+    }
+  }
+
+  const najiaRows = sources.najiaBranches
+    .split("\n")
+    .map(markdownCells)
+    .filter((cells) => cells.length === 7 && cells[0]!.startsWith("**"))
+    .map((cells) => {
+      const trigramChinese = cells[0]!.replaceAll("**", "").split(/\s+/u)[0]!;
+      const trigramSlug = trigramSlugFromChinese(trigramChinese, "rules/najia-branches.md:Najia table");
+      const branches = cells.slice(1).map((cell, offset) => {
+        const match = cell.match(/^\S+\s+([a-z]+)\s+\(([^)]+)\)$/u);
+        if (!match) throw new Error(`Invalid pinned Najia cell for ${trigramSlug} line ${offset + 1}`);
+        const branch = match[1]!;
+        const pinnedElement = Object.hasOwn(ELEMENT_BY_PINNED_CHINESE, match[2]!)
+          ? ELEMENT_BY_PINNED_CHINESE[match[2]!]
+          : undefined;
+        const assignment = imported.najiaByTrigram[`liuyao.trigram.${trigramSlug}`]?.[offset];
+        if (
+          pinnedElement === undefined ||
+          assignment?.branchId !== `common.branch.${branch}` ||
+          assignment.elementId !== `common.element.${pinnedElement}` ||
+          assignment.stemId !== null
+        ) {
+          throw new Error(`Pinned Najia row disagrees with normalized assignment for ${trigramSlug} line ${offset + 1}`);
+        }
+        return branch;
+      });
+      return { trigramSlug, branches };
+    });
+  if (najiaRows.length !== 8) {
+    throw new Error(`Expected 8 pinned Najia rows, received ${najiaRows.length}`);
+  }
+
+  const tablesRoot = asObject(JSON.parse(sources.tablesJson) as unknown, "tables.json");
+  const relativeRules = asObject(tablesRoot.six_relative_rule, "tables.json#/six_relative_rule");
+  const relationRows = sources.sixRelations
+    .split("\n")
+    .map(markdownCells)
+    .filter((cells) => cells.length === 3 && Object.keys(RELATION_RULE_BY_PINNED_CHINESE).some(
+      (prefix) => cells[0]!.startsWith(prefix),
+    ))
+    .map((cells) => {
+      const pinnedChineseRule = Object.keys(RELATION_RULE_BY_PINNED_CHINESE).find(
+        (prefix) => cells[0]!.startsWith(prefix),
+      )!;
+      const rule = RELATION_RULE_BY_PINNED_CHINESE[pinnedChineseRule]!;
+      const labelMatch = cells[2]!.replaceAll("**", "").match(/^(\S+)\s+([a-z-]+)$/u);
+      if (!labelMatch) throw new Error(`Invalid pinned six-relative row for ${rule}`);
+      const upstreamValue = labelMatch[2]!.replaceAll("-", "_");
+      if (relativeRules[rule] !== upstreamValue) {
+        throw new Error(`Pinned six-relative row disagrees with tables.json for ${rule}`);
+      }
+      const normalizedSlug = Object.hasOwn(RELATION_SLUGS, upstreamValue)
+        ? RELATION_SLUGS[upstreamValue]
+        : undefined;
+      const normalizedLabels = normalizedSlug !== undefined && Object.hasOwn(RELATION_LABELS, normalizedSlug)
+        ? RELATION_LABELS[normalizedSlug]
+        : undefined;
+      const normalizedChinese = labelMatch[1]!.replaceAll("孙", "孫").replaceAll("财", "財");
+      if (
+        normalizedSlug === undefined ||
+        normalizedLabels?.[0] !== normalizedChinese ||
+        definitionById.get(canonical(`liuyao.relation.${normalizedSlug}`))?.labels.en !== normalizedLabels[1]
+      ) {
+        throw new Error(`Pinned six-relative labels disagree with normalization for ${rule}`);
+      }
+      return { rule, upstreamValue };
+    });
+  if (relationRows.length !== 5) {
+    throw new Error(`Expected 5 pinned six-relative rows, received ${relationRows.length}`);
+  }
+
+  return { hexagramRows, najiaRows, relationRows };
 }
 
 function recursivelySortKeys(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(recursivelySortKeys);
   if (typeof value !== "object" || value === null) return value;
+  assertNoDangerousKeys(value, "generated artifact");
   return Object.fromEntries(
     Object.entries(value as JsonObject)
       .sort(([left], [right]) => left.localeCompare(right))
@@ -417,16 +945,27 @@ function renderDefinitions(definitions: DefinitionRecord[]): string {
 }
 
 export function renderYigramArtifacts(data: OmdsLiuyaoStaticData): RenderedYigramArtifacts {
+  validateImportedStaticData(data);
   const definitionsOfKind = (...kinds: string[]) =>
     data.definitions.filter((record) => kinds.includes(record.kind));
   const runtimeData = {
     sourceId: data.sourceId,
     revision: data.revision,
     auditStatus: data.auditStatus,
-    provenance: [sourceRef(
-      "tables.json",
-      "Pinned unaudited YiGram static tables; heavenly stems are absent and remain null.",
-    )],
+    provenance: [
+      sourceRef(
+        "tables.json",
+        "Pinned unaudited YiGram machine tables for palace, generation, Shi/Ying, branches, elements, and relations; heavenly stems are absent and remain null.",
+      ),
+      sourceRef(
+        "rules/najia-branches.md:Najia branch assignment; Earthly branch → element",
+        "Pinned human-reviewable Najia branch and branch-element tables; heavenly stems are not published.",
+      ),
+      sourceRef(
+        "rules/palace-and-generation.md:KW 1-64; Generation index → shi / ying",
+        "Pinned supplemental source for all King Wen identities, bottom-up binaries, palace/generation assignments, and Shi/Ying positions.",
+      ),
+    ],
     hexagrams: data.hexagrams,
     najiaByTrigram: data.najiaByTrigram,
   };
@@ -437,21 +976,32 @@ export function renderYigramArtifacts(data: OmdsLiuyaoStaticData): RenderedYigra
     'import type { SourceRef } from "../../../standards/types.js";',
     "",
     "export interface LiuyaoStaticNajiaAssignment {",
-    "  stemId: CanonicalId | null;",
-    "  branchId: CanonicalId;",
-    "  elementId: CanonicalId;",
+    "  readonly stemId: CanonicalId | null;",
+    "  readonly branchId: CanonicalId;",
+    "  readonly elementId: CanonicalId;",
     "}",
     "",
     "export interface LiuyaoStaticTables {",
-    `  sourceId: "${SOURCE_ID}";`,
-    `  revision: "${REVISION}";`,
-    `  auditStatus: "${AUDIT_STATUS}";`,
-    "  provenance: SourceRef[];",
-    "  hexagrams: HexagramFact[];",
-    "  najiaByTrigram: Record<string, LiuyaoStaticNajiaAssignment[]>;",
+    `  readonly sourceId: "${SOURCE_ID}";`,
+    `  readonly revision: "${REVISION}";`,
+    `  readonly auditStatus: "${AUDIT_STATUS}";`,
+    "  readonly provenance: readonly Readonly<SourceRef>[];",
+    "  readonly hexagrams: readonly Readonly<HexagramFact>[];",
+    "  readonly najiaByTrigram: Readonly<Record<string, readonly LiuyaoStaticNajiaAssignment[]>>;",
     "}",
     "",
-    `export const liuyaoStaticTables = ${stableRuntimeJson} as unknown as LiuyaoStaticTables;`,
+    "function deepFreeze<T>(value: T, seen: WeakSet<object> = new WeakSet()): T {",
+    '  if (typeof value !== "object" || value === null) return value;',
+    "  const object = value as object;",
+    "  if (seen.has(object)) return value;",
+    "  seen.add(object);",
+    "  for (const child of Object.values(object)) deepFreeze(child, seen);",
+    "  return Object.freeze(value);",
+    "}",
+    "",
+    `const generatedLiuyaoStaticTables = ${stableRuntimeJson} as unknown as LiuyaoStaticTables;`,
+    "",
+    "export const liuyaoStaticTables = deepFreeze(generatedLiuyaoStaticTables);",
     "",
   ].join("\n");
 
@@ -464,8 +1014,13 @@ export function renderYigramArtifacts(data: OmdsLiuyaoStaticData): RenderedYigra
   };
 }
 
-function loadPinnedSource(rootDir: string): unknown {
-  return JSON.parse(readFileSync(join(rootDir, VENDOR_FILE), "utf8")) as unknown;
+function loadPinnedSources(rootDir: string): PinnedYigramSources {
+  return Object.fromEntries(
+    Object.entries(PINNED_SOURCE_FILES).map(([key, filename]) => [
+      key,
+      readFileSync(join(rootDir, filename), "utf8"),
+    ]),
+  ) as unknown as PinnedYigramSources;
 }
 
 function runCli(args: string[]): void {
@@ -473,7 +1028,11 @@ function runCli(args: string[]): void {
     throw new Error("Usage: tsx scripts/import-yigram-tables.ts --write|--check");
   }
   const rootDir = process.cwd();
-  const rendered = renderYigramArtifacts(importYigramTables(loadPinnedSource(rootDir)));
+  const pinnedSources = loadPinnedSources(rootDir);
+  validatePinnedYigramSources(pinnedSources);
+  const rendered = renderYigramArtifacts(
+    importYigramTables(JSON.parse(pinnedSources.tablesJson) as unknown),
+  );
   const mode = args[0];
   for (const [key, relativePath] of Object.entries(OUTPUT_FILES) as Array<[
     keyof RenderedYigramArtifacts,

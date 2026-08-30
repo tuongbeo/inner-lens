@@ -3,21 +3,30 @@ import type { CanonicalId } from "../../../standards/canonical-id.js";
 import type { SourceRef } from "../../../standards/types.js";
 
 export interface LiuyaoStaticNajiaAssignment {
-  stemId: CanonicalId | null;
-  branchId: CanonicalId;
-  elementId: CanonicalId;
+  readonly stemId: CanonicalId | null;
+  readonly branchId: CanonicalId;
+  readonly elementId: CanonicalId;
 }
 
 export interface LiuyaoStaticTables {
-  sourceId: "yigram-najia-rules";
-  revision: "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9";
-  auditStatus: "upstream-unaudited-draft";
-  provenance: SourceRef[];
-  hexagrams: HexagramFact[];
-  najiaByTrigram: Record<string, LiuyaoStaticNajiaAssignment[]>;
+  readonly sourceId: "yigram-najia-rules";
+  readonly revision: "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9";
+  readonly auditStatus: "upstream-unaudited-draft";
+  readonly provenance: readonly Readonly<SourceRef>[];
+  readonly hexagrams: readonly Readonly<HexagramFact>[];
+  readonly najiaByTrigram: Readonly<Record<string, readonly LiuyaoStaticNajiaAssignment[]>>;
 }
 
-export const liuyaoStaticTables = {
+function deepFreeze<T>(value: T, seen: WeakSet<object> = new WeakSet()): T {
+  if (typeof value !== "object" || value === null) return value;
+  const object = value as object;
+  if (seen.has(object)) return value;
+  seen.add(object);
+  for (const child of Object.values(object)) deepFreeze(child, seen);
+  return Object.freeze(value);
+}
+
+const generatedLiuyaoStaticTables = {
   "auditStatus": "upstream-unaudited-draft",
   "hexagrams": [
     {
@@ -1050,7 +1059,19 @@ export const liuyaoStaticTables = {
   "provenance": [
     {
       "locator": "tables.json",
-      "note": "Pinned unaudited YiGram static tables; heavenly stems are absent and remain null.",
+      "note": "Pinned unaudited YiGram machine tables for palace, generation, Shi/Ying, branches, elements, and relations; heavenly stems are absent and remain null.",
+      "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
+      "sourceId": "yigram-najia-rules"
+    },
+    {
+      "locator": "rules/najia-branches.md:Najia branch assignment; Earthly branch → element",
+      "note": "Pinned human-reviewable Najia branch and branch-element tables; heavenly stems are not published.",
+      "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
+      "sourceId": "yigram-najia-rules"
+    },
+    {
+      "locator": "rules/palace-and-generation.md:KW 1-64; Generation index → shi / ying",
+      "note": "Pinned supplemental source for all King Wen identities, bottom-up binaries, palace/generation assignments, and Shi/Ying positions.",
       "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
       "sourceId": "yigram-najia-rules"
     }
@@ -1058,3 +1079,5 @@ export const liuyaoStaticTables = {
   "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
   "sourceId": "yigram-najia-rules"
 } as unknown as LiuyaoStaticTables;
+
+export const liuyaoStaticTables = deepFreeze(generatedLiuyaoStaticTables);

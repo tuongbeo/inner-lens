@@ -1,25 +1,139 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import source from "../../standards/vendor/liuyao/yigram-tables.json";
 import { describe, expect, it } from "vitest";
 import {
   importYigramTables,
   renderYigramArtifacts,
+  validatePinnedYigramSources,
 } from "../../scripts/import-yigram-tables.js";
+import { liuyaoStaticTables } from "../../src/calculators/liuyao/generated/static-tables.js";
 
 interface MutableSource {
   version?: unknown;
   audit_status?: unknown;
+  source_policy?: unknown;
+  casting_probability: Record<string, unknown>;
   palace_by_hexagram: Record<string, Record<string, unknown>>;
   shi_ying_by_generation: Record<string, unknown>;
+  generation_names: Record<string, unknown>;
   najia_branch: Record<string, Record<string, unknown>>;
   six_relative_rule: Record<string, unknown>;
+  use_spirit_default: Record<string, unknown>;
 }
 
 function mutableSource(): MutableSource {
   return structuredClone(source) as unknown as MutableSource;
 }
 
+function pinnedSourceBytes() {
+  return {
+    tablesJson: readFileSync("standards/vendor/liuyao/yigram-tables.json", "utf8"),
+    palaceAndGeneration: readFileSync(
+      "standards/vendor/liuyao/rules/palace-and-generation.md",
+      "utf8",
+    ),
+    najiaBranches: readFileSync("standards/vendor/liuyao/rules/najia-branches.md", "utf8"),
+    sixRelations: readFileSync("standards/vendor/liuyao/rules/six-relatives.md", "utf8"),
+  };
+}
+
 describe("YiGram table importer", () => {
+  it("locks every pinned source and cites the artifact that supports each identity", () => {
+    const pinnedHashes = {
+      "standards/vendor/liuyao/yigram-tables.json":
+        "e297288a4ac092e6630b43ca7f1da7f6a2daa9beecdfb4079e5b7c9f7b27be1e",
+      "standards/vendor/liuyao/rules/palace-and-generation.md":
+        "40346a741bb09d08f72e05bd07d2610f1f1fbf0f4b1735f838446b561b928f05",
+      "standards/vendor/liuyao/rules/najia-branches.md":
+        "6e1c271011c6b8c858dc6607505575c9ba6e01cdf800040b5fe9d33917ff047e",
+      "standards/vendor/liuyao/rules/six-relatives.md":
+        "209466b33ae40dd1f38aabf7d327862a8a3d30ba91e79fa33e30ccdee4ce21cd",
+    } as const;
+
+    for (const [filename, hash] of Object.entries(pinnedHashes)) {
+      expect(createHash("sha256").update(readFileSync(filename)).digest("hex")).toBe(hash);
+    }
+
+    const definitions = new Map(importYigramTables(source).definitions.map((item) => [item.id, item]));
+    for (let kingWenNumber = 1; kingWenNumber <= 64; kingWenNumber += 1) {
+      const id = `liuyao.hexagram.${String(kingWenNumber).padStart(2, "0")}`;
+      expect(definitions.get(id)?.sources[0]?.locator).toBe(
+        `rules/palace-and-generation.md:KW ${kingWenNumber}`,
+      );
+    }
+    const pureHexagrams = { qian: 1, kun: 2, kan: 29, li: 30, zhen: 51, gen: 52, xun: 57, dui: 58 };
+    for (const [slug, kingWenNumber] of Object.entries(pureHexagrams)) {
+      expect(definitions.get(`liuyao.trigram.${slug}`)?.sources[0]?.locator).toBe(
+        `rules/palace-and-generation.md:KW ${kingWenNumber}`,
+      );
+      expect(definitions.get(`liuyao.palace.${slug}`)?.sources[0]?.locator).toBe(
+        `rules/palace-and-generation.md:KW ${kingWenNumber}`,
+      );
+      expect(definitions.get(`liuyao.palace.${slug}`)?.sources[0]?.note).toContain("Normalized");
+    }
+    const relationLocators = {
+      parents: "parents",
+      siblings: "siblings",
+      offspring: "offspring",
+      wealth: "wealth",
+      "official-ghost": "officer-ghost",
+    };
+    for (const [slug, upstream] of Object.entries(relationLocators)) {
+      expect(definitions.get(`liuyao.relation.${slug}`)?.sources[0]).toMatchObject({
+        locator: `rules/six-relatives.md:relation ${upstream}`,
+        revision: "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
+      });
+    }
+    expect(definitions.get("liuyao.relation.official-ghost")?.sources[0]?.note).toContain(
+      "Normalized",
+    );
+    for (const role of ["world", "response"]) {
+      expect(definitions.get(`liuyao.role.${role}`)?.sources[0]?.locator).toBe(
+        "rules/palace-and-generation.md:Generation index → shi / ying",
+      );
+      expect(definitions.get(`liuyao.role.${role}`)?.sources[0]?.note).toContain("Normalized");
+    }
+    for (const definition of [...definitions.values()].filter((item) => item.kind === "generation-state")) {
+      expect(definition.sources[0]?.locator).toMatch(/^tables\.json#\/generation_names\/[0-7]$/);
+      expect(definition.sources[0]?.note).toContain("Normalized");
+    }
+
+    expect(liuyaoStaticTables.provenance.map((item) => item.locator)).toEqual([
+      "tables.json",
+      "rules/najia-branches.md:Najia branch assignment; Earthly branch → element",
+      "rules/palace-and-generation.md:KW 1-64; Generation index → shi / ying",
+    ]);
+    expect(liuyaoStaticTables.provenance.every((item) =>
+      item.sourceId === "yigram-najia-rules" &&
+      item.revision === "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9"
+    )).toBe(true);
+  });
+
+  it("exhaustively validates supplemental rows against normalized constants and rejects pin drift", () => {
+    const pinned = pinnedSourceBytes();
+    expect(validatePinnedYigramSources(pinned)).toMatchObject({
+      hexagramRows: { length: 64 },
+      najiaRows: { length: 8 },
+      relationRows: { length: 5 },
+    });
+
+    expect(() => validatePinnedYigramSources({
+      ...pinned,
+      palaceAndGeneration: `${pinned.palaceAndGeneration}\n`,
+    })).toThrow(
+      "Pinned YiGram source hash mismatch for rules/palace-and-generation.md",
+    );
+    expect(() => validatePinnedYigramSources({
+      ...pinned,
+      tablesJson: `${pinned.tablesJson} `,
+    })).toThrow("Pinned YiGram source hash mismatch for yigram-tables.json");
+    expect(() => validatePinnedYigramSources({
+      ...pinned,
+      sixRelations: pinned.sixRelations.replace("officer-ghost", "official-ghost"),
+    })).toThrow("Pinned YiGram source hash mismatch for rules/six-relatives.md");
+  });
+
   it("normalizes all 64 hexagrams without upgrading audit status", () => {
     const result = importYigramTables(source);
 
@@ -83,9 +197,9 @@ describe("YiGram table importer", () => {
       delete input.palace_by_hexagram["111111"];
       input.palace_by_hexagram["11111x"] = record;
     }, "Invalid six-line binary key: 11111x"],
-    ["duplicate King Wen number", (input: MutableSource) => {
+    ["unexpected per-record King Wen override", (input: MutableSource) => {
       input.palace_by_hexagram["000000"]!.king_wen_number = 1;
-    }, "Duplicate King Wen number in imported hexagrams"],
+    }, "Expected $.palace_by_hexagram.000000 keys generation_index, palace"],
     ["invalid world/response distance", (input: MutableSource) => {
       input.shi_ying_by_generation["0"] = [6, 2];
     }, "Invalid world/response distance at generation 0"],
@@ -99,13 +213,122 @@ describe("YiGram table importer", () => {
     expect(() => importYigramTables(input)).toThrow(message);
   });
 
+  it.each([
+    ["unknown root key", (input: MutableSource) => {
+      (input as unknown as Record<string, unknown>).unexpected = true;
+    }, "Expected $ keys"],
+    ["unknown hexagram-record key", (input: MutableSource) => {
+      input.palace_by_hexagram["111111"]!.ignored = true;
+    }, "Expected $.palace_by_hexagram.111111 keys generation_index, palace"],
+    ["ignored source-policy drift", (input: MutableSource) => {
+      input.source_policy = "changed but previously ignored";
+    }, "Unexpected YiGram source_policy"],
+    ["swapped relation semantics", (input: MutableSource) => {
+      input.six_relative_rule.generates_self = "offspring";
+      input.six_relative_rule.self_generates = "parents";
+    }, "Expected $.six_relative_rule.generates_self to be parents"],
+    ["arbitrary optional relation marker", (input: MutableSource) => {
+      input.six_relative_rule.upstream_self_marker = "self";
+    }, "Unknown six-relative rule key: upstream_self_marker"],
+    ["prototype-chain generation name", (input: MutableSource) => {
+      input.generation_names["0"] = "constructor";
+    }, "Unknown generation name: constructor"],
+    ["own dangerous relation key", (input: MutableSource) => {
+      Object.defineProperty(input.six_relative_rule, "__proto__", {
+        configurable: true,
+        enumerable: true,
+        value: "self",
+        writable: true,
+      });
+    }, "Unsafe key __proto__ at $.six_relative_rule"],
+    ["missing ignored nested entry", (input: MutableSource) => {
+      delete input.casting_probability["6"];
+    }, "Expected $.casting_probability keys 6, 7, 8, 9"],
+    ["extra ignored nested entry", (input: MutableSource) => {
+      input.use_spirit_default.unknown = null;
+    }, "Expected $.use_spirit_default keys business, career, finance, health, life, other, relationship"],
+  ] as const)("fails closed for malformed schema drift: %s", (_name, mutate, message) => {
+    const input = mutableSource();
+    mutate(input);
+
+    expect(() => importYigramTables(input)).toThrow(message);
+  });
+
+  it.each(["__proto__", "prototype", "constructor"])(
+    "rejects dangerous key %s at a nested generated-data path",
+    (key) => {
+      const input = mutableSource();
+      Object.defineProperty(input.palace_by_hexagram["111111"]!, key, {
+        configurable: true,
+        enumerable: false,
+        value: "unsafe",
+        writable: true,
+      });
+
+      expect(() => importYigramTables(input)).toThrow(
+        `Unsafe key ${key} at $.palace_by_hexagram.111111`,
+      );
+    },
+  );
+
+  it("uses own properties while accepting a null-prototype source map", () => {
+    const input = mutableSource();
+    const nullPrototypeNames = Object.assign(Object.create(null), input.generation_names);
+    input.generation_names = nullPrototypeNames;
+
+    expect(importYigramTables(input).hexagrams).toHaveLength(64);
+
+    const inheritedNames = Object.assign(
+      Object.create({ "0": "native" }),
+      Object.fromEntries(Object.entries(input.generation_names).filter(([key]) => key !== "0")),
+    );
+    input.generation_names = inheritedNames;
+    expect(() => importYigramTables(input)).toThrow(
+      "Expected $.generation_names keys 0, 1, 2, 3, 4, 5, 6, 7",
+    );
+  });
+
   it("retains an upstream neutral or self relation marker as its own definition", () => {
     const input = mutableSource();
-    input.six_relative_rule.upstream_self_marker = "self";
+    input.six_relative_rule.self = "self";
 
-    expect(importYigramTables(input).definitions.map((item) => item.id)).toContain(
-      "liuyao.relation.self",
+    const selfDefinition = importYigramTables(input).definitions.find(
+      (item) => item.id === "liuyao.relation.self",
     );
+    expect(selfDefinition?.sources[0]?.locator).toBe("tables.json#/six_relative_rule/self");
+    expect(selfDefinition?.sources[0]?.note).toContain("optional upstream neutral/self marker");
+  });
+
+  it("deeply freezes the generated runtime snapshot", () => {
+    const firstHexagram = liuyaoStaticTables.hexagrams[0]!;
+    const firstNajia = liuyaoStaticTables.najiaByTrigram["liuyao.trigram.qian"]![0]!;
+    const firstProvenance = liuyaoStaticTables.provenance[0]!;
+
+    expect(Object.isFrozen(liuyaoStaticTables)).toBe(true);
+    expect(Object.isFrozen(liuyaoStaticTables.hexagrams)).toBe(true);
+    expect(Object.isFrozen(firstHexagram)).toBe(true);
+    expect(Object.isFrozen(liuyaoStaticTables.najiaByTrigram)).toBe(true);
+    expect(Object.isFrozen(liuyaoStaticTables.najiaByTrigram["liuyao.trigram.qian"])).toBe(true);
+    expect(Object.isFrozen(firstNajia)).toBe(true);
+    expect(Object.isFrozen(liuyaoStaticTables.provenance)).toBe(true);
+    expect(Object.isFrozen(firstProvenance)).toBe(true);
+
+    expect(() => {
+      (firstHexagram as unknown as { worldLine: number }).worldLine = 1;
+    }).toThrow(TypeError);
+    expect(() => {
+      (liuyaoStaticTables.hexagrams as unknown as unknown[]).pop();
+    }).toThrow(TypeError);
+    expect(() => {
+      (firstNajia as unknown as { branchId: string }).branchId = "common.branch.hai";
+    }).toThrow(TypeError);
+    expect(() => {
+      (firstProvenance as unknown as { note: string }).note = "mutated";
+    }).toThrow(TypeError);
+
+    expect(firstHexagram.worldLine).toBe(6);
+    expect(firstNajia.branchId).toBe("common.branch.zi");
+    expect(firstProvenance.note).toContain("Pinned unaudited YiGram machine tables");
   });
 
   it("renders byte-stable generated artifacts", () => {
@@ -116,7 +339,7 @@ describe("YiGram table importer", () => {
       .join("\0");
 
     expect(createHash("sha256").update(bytes).digest("hex")).toBe(
-      "f15b051ece5e8ea05529fd1251b3015723eeedd9d1043b167baf5ffb1524619e",
+      "9f84ad98107f534b2d2a3900a60429bfefb5ff5dd674c8b93a274e5a98550f23",
     );
   });
 });
