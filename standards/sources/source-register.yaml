@@ -1,0 +1,51 @@
+version: 1
+sources:
+  - sourceId: yaomancy-liuyao-engine
+    repository: https://github.com/yaomancy/liuyao-engine
+    revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+    role: calculation-oracle
+    scope: liuyao deterministic chart facts and JSON contract
+    upstreamStatus: maintained
+    reviewStatus: proposed
+  - sourceId: yigram-najia-rules
+    repository: https://github.com/AdrienSterling/yigram-najia-rules
+    revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+    role: static-tables
+    scope: najia palace six-relatives shi-ying and use-spirit tables
+    upstreamStatus: unaudited-draft
+    reviewStatus: proposed
+  - sourceId: bopo-najia
+    repository: https://github.com/bopo/najia
+    revision: 9cf119169d7eb8e48febc05274aebf3f7106d647
+    role: differential-oracle
+    scope: independent najia palace six-relatives six-spirits and shi-ying implementation
+    upstreamStatus: maintained
+    reviewStatus: proposed
+  - sourceId: johnson-liuyao-divination
+    repository: https://github.com/Johnson-Jia/liuyao-divination
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    role: methodology-reference
+    scope: question classification use-spirit strength moving-lines combinations tomb-storage and timing
+    upstreamStatus: maintained
+    reviewStatus: proposed
+  - sourceId: jinchenma94-bazi-skill
+    repository: https://github.com/jinchenma94/bazi-skill
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    role: methodology-reference
+    scope: Bazi workflow reference taxonomy and deterministic tables
+    upstreamStatus: maintained
+    reviewStatus: proposed
+  - sourceId: linden-ziwei-doushu-skill
+    repository: https://github.com/Linden-TR/ziwei-doushu-skill
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    role: methodology-reference
+    scope: Zhongzhou-first Ziwei workflow taxonomy and patterns
+    upstreamStatus: maintained
+    reviewStatus: proposed
+  - sourceId: iztro
+    repository: https://github.com/SylarLong/iztro
+    revision: 1ba89cca577c6d5d46754d6f49b6b51467c577d1
+    role: calculation-library
+    scope: Ziwei chart structure stars palaces transformations and timing
+    upstreamStatus: maintained
+    reviewStatus: proposed
