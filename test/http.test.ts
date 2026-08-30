@@ -41,9 +41,11 @@ describe("HTTP worker", () => {
     expect(body).toContain('\"schemaVersion\":\"omds.liuyao-reading.v1\"');
     expect(body).toContain('\"schoolProfileId\":\"liuyao.school.jingfang-zengshan.v1\"');
     expect(body).toContain('\"lineOrder\":\"bottom-to-top\"');
-    expect(body).toContain('\"id\":\"liuyao.hexagram.01\"');
+    expect(body).toContain('\"display\"');
     expect(body).toContain('\"kingWenNumber\":1');
+    expect(body).toContain('\"binary\":\"111111\"');
     expect(body).toContain('\"name\":\"The Creative\"');
+    expect(body).not.toContain('liuyao.hexagram.');
   });
 
   it("exposes both casting and manual Liuyao tools to connected clients", async () => {

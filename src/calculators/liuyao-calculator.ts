@@ -1,16 +1,21 @@
 import type { CalculationRequest, CalculatorPort, LiuyaoLineValue } from "../core/contracts.js";
 import { parseCanonicalId } from "../standards/canonical-id.js";
-import type { HexagramFact, LiuyaoLineFact, LiuyaoReading } from "./liuyao/types.js";
+import type {
+  LiuyaoHexagramDisplay,
+  LiuyaoLineDisplay,
+  LiuyaoRequestContext,
+  LiuyaoTransitionalEnvelope,
+} from "./liuyao/types.js";
 
 const trigrams = {
-  "111": { slug: "qian", name: "Qian", chinese: "乾", element: "metal" },
-  "110": { slug: "dui", name: "Dui", chinese: "兌", element: "metal" },
-  "101": { slug: "li", name: "Li", chinese: "離", element: "fire" },
-  "100": { slug: "zhen", name: "Zhen", chinese: "震", element: "wood" },
-  "011": { slug: "xun", name: "Xun", chinese: "巽", element: "wood" },
-  "010": { slug: "kan", name: "Kan", chinese: "坎", element: "water" },
-  "001": { slug: "gen", name: "Gen", chinese: "艮", element: "earth" },
-  "000": { slug: "kun", name: "Kun", chinese: "坤", element: "earth" },
+  "111": { name: "Qian", chinese: "乾", element: "Metal" },
+  "110": { name: "Dui", chinese: "兌", element: "Metal" },
+  "101": { name: "Li", chinese: "離", element: "Fire" },
+  "100": { name: "Zhen", chinese: "震", element: "Wood" },
+  "011": { name: "Xun", chinese: "巽", element: "Wood" },
+  "010": { name: "Kan", chinese: "坎", element: "Water" },
+  "001": { name: "Gen", chinese: "艮", element: "Earth" },
+  "000": { name: "Kun", chinese: "坤", element: "Earth" },
 } as const;
 
 const order = ["111", "110", "101", "100", "011", "010", "001", "000"] as const;
@@ -31,88 +36,36 @@ const hexagramNames = [
   "The Joyous", "Dispersion", "Limitation", "Inner Truth", "Small Exceeding", "After Completion", "Before Completion",
 ] as const;
 
-const generationMasks = ["000000", "100000", "110000", "111000", "111100", "111110", "111010", "000010"] as const;
-const generationSlugs = ["pure", "first", "second", "third", "fourth", "fifth", "wandering-soul", "returning-soul"] as const;
-const worldLines = [6, 1, 2, 3, 4, 5, 4, 3] as const;
-const responseLines = [3, 4, 5, 6, 1, 2, 1, 6] as const;
-
-function xorBits(left: string, right: string): string {
-  return [...left].map((bit, index) => bit === right[index] ? "0" : "1").join("");
-}
-
-function palaceFacts(bits: string) {
-  for (const palaceBits of order) {
-    const base = `${palaceBits}${palaceBits}`;
-    const generationIndex = generationMasks.findIndex((mask) => xorBits(base, mask) === bits);
-    if (generationIndex >= 0) {
-      const palace = trigrams[palaceBits];
-      return {
-        palaceId: parseCanonicalId(`liuyao.palace.${palace.slug}`),
-        palaceElementId: parseCanonicalId(`common.element.${palace.element}`),
-        generationId: parseCanonicalId(`liuyao.generation.${generationSlugs[generationIndex]}`),
-        worldLine: worldLines[generationIndex],
-        responseLine: responseLines[generationIndex],
-      };
-    }
-  }
-  throw new Error(`Unable to derive Liuyao palace facts for ${bits}.`);
-}
-
-function describeHexagram(bits: string): { fact: HexagramFact; display: Record<string, unknown> } {
+function describeHexagram(bits: string): LiuyaoHexagramDisplay {
   const lowerBits = bits.slice(0, 3) as keyof typeof trigrams;
   const upperBits = bits.slice(3) as keyof typeof trigrams;
   const upperIndex = order.indexOf(upperBits);
   const lowerIndex = order.indexOf(lowerBits);
   const kingWenNumber = kingWen[upperIndex][lowerIndex];
   return {
-    fact: {
-      id: parseCanonicalId(`liuyao.hexagram.${String(kingWenNumber).padStart(2, "0")}`),
-      kingWenNumber,
-      binary: bits,
-      lowerTrigramId: parseCanonicalId(`liuyao.trigram.${trigrams[lowerBits].slug}`),
-      upperTrigramId: parseCanonicalId(`liuyao.trigram.${trigrams[upperBits].slug}`),
-      ...palaceFacts(bits),
-    },
-    display: {
-      name: hexagramNames[kingWenNumber],
-      lowerTrigram: trigrams[lowerBits],
-      upperTrigram: trigrams[upperBits],
-    },
+    kingWenNumber,
+    name: hexagramNames[kingWenNumber],
+    binary: bits,
+    lowerTrigram: trigrams[lowerBits],
+    upperTrigram: trigrams[upperBits],
   };
 }
 
-const unassignedStemId = parseCanonicalId("common.stem.unassigned");
-const unassignedBranchId = parseCanonicalId("common.branch.unassigned");
-const unassignedElementId = parseCanonicalId("common.element.unassigned");
-const unassignedRelationId = parseCanonicalId("liuyao.relation.unassigned");
-const unassignedSpiritId = parseCanonicalId("liuyao.spirit.unassigned");
-
-function lineFacts(values: CalculationRequest & { system: "liuyao" }, primary: HexagramFact): LiuyaoLineFact[] {
-  return values.liuyao.lines.map((value: LiuyaoLineValue, index) => {
-    const position = (index + 1) as LiuyaoLineFact["position"];
-    const roleIds = [];
-    if (position === primary.worldLine) roleIds.push(parseCanonicalId("liuyao.role.world"));
-    if (position === primary.responseLine) roleIds.push(parseCanonicalId("liuyao.role.response"));
+function lineDisplay(values: readonly LiuyaoLineValue[]): LiuyaoLineDisplay[] {
+  return values.map((value, index) => {
+    const position = (index + 1) as LiuyaoLineDisplay["position"];
     return {
       position,
       value,
-      polarityId: parseCanonicalId(`liuyao.polarity.${value === 7 || value === 9 ? "yang" : "yin"}`),
+      polarity: value === 7 || value === 9 ? "yang" : "yin",
       changing: value === 6 || value === 9,
-      stemId: unassignedStemId,
-      branchId: unassignedBranchId,
-      elementId: unassignedElementId,
-      relationId: unassignedRelationId,
-      spiritId: unassignedSpiritId,
-      roleIds,
-      stateIds: [],
-      hiddenLine: null,
     };
   });
 }
 
 /** Deterministic, interpretation-free conversion of six coin-method line values. */
 export class LiuyaoCalculator implements CalculatorPort {
-  async calculate(request: CalculationRequest): Promise<LiuyaoReading> {
+  async calculate(request: CalculationRequest): Promise<LiuyaoTransitionalEnvelope> {
     if (request.system !== "liuyao" || !request.liuyao) throw new Error("Six Liuyao line values are required.");
     const values = request.liuyao.lines;
     if (values.length !== 6 || values.some((value) => ![6, 7, 8, 9].includes(value))) {
@@ -120,31 +73,29 @@ export class LiuyaoCalculator implements CalculatorPort {
     }
     const primaryBits = values.map((value) => value === 7 || value === 9 ? "1" : "0").join("");
     const changedBits = values.map((value) => value === 6 ? "1" : value === 9 ? "0" : value === 7 ? "1" : "0").join("");
-    const changingLines = values.flatMap((value, index) => value === 6 || value === 9 ? [index + 1] : []);
+    const changingLines = values.flatMap((value, index) =>
+      value === 6 || value === 9 ? [(index + 1) as LiuyaoLineDisplay["position"]] : []
+    );
 
     const primary = describeHexagram(primaryBits);
     const changed = changingLines.length ? describeHexagram(changedBits) : null;
-    const context = Object.fromEntries(Object.entries({
-      question: request.liuyao.question,
-      castAt: request.liuyao.castAt,
-      timezone: request.liuyao.timezone,
-    }).filter(([, value]) => value !== undefined));
+    const context: LiuyaoRequestContext = {};
+    if (request.liuyao.question !== undefined) context.question = request.liuyao.question;
+    if (request.liuyao.castAt !== undefined) context.castAt = request.liuyao.castAt;
+    if (request.liuyao.timezone !== undefined) context.timezone = request.liuyao.timezone;
 
-    const result: LiuyaoReading = {
+    return {
       system: "liuyao",
       schemaVersion: "omds.liuyao-reading.v1",
       schoolProfileId: parseCanonicalId("liuyao.school.jingfang-zengshan.v1"),
       lineOrder: "bottom-to-top",
-      primary: primary.fact,
-      changed: changed?.fact ?? null,
-      lines: lineFacts(request, primary.fact),
-      ganzhi: null,
       provenance: [],
       context,
       display: {
+        lines: lineDisplay(values),
         changingLines,
-        primary: primary.display,
-        changed: changed?.display ?? null,
+        primary,
+        changed,
       },
       assumptions: [
         "Lines are supplied and returned from bottom to top.",
@@ -152,6 +103,5 @@ export class LiuyaoCalculator implements CalculatorPort {
         "The calculation is structural and does not provide a prediction or certainty claim.",
       ],
     };
-    return result;
   }
 }
