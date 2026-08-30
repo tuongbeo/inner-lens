@@ -30,7 +30,7 @@ function resolvesInOmds(id: CanonicalId): boolean {
 }
 
 describe("Liuyao contract", () => {
-  it("returns a versioned transitional envelope without premature canonical facts", async () => {
+  it("returns a versioned canonical fact envelope with honest Task 4 absences", async () => {
     const response = await calculateLiuyao({
       lines: [7, 7, 7, 7, 7, 7],
       castAt: "2026-08-30T14:30:00+07:00",
@@ -41,12 +41,35 @@ describe("Liuyao contract", () => {
       schemaVersion: "omds.liuyao-reading.v1",
       schoolProfileId: "liuyao.school.jingfang-zengshan.v1",
       lineOrder: "bottom-to-top",
+      primary: {
+        id: "liuyao.hexagram.01",
+        worldLine: 6,
+        responseLine: 3,
+      },
+      changed: null,
+      ganzhi: null,
+    });
+    expect(response.structuredContent?.lines[0]).toMatchObject({
+      position: 1,
+      stemId: "common.stem.jia",
+      branchId: "common.branch.zi",
+      spiritId: null,
+      stateIds: [],
+      hiddenLine: null,
+      changed: null,
     });
     expect(response.structuredContent).not.toHaveProperty("rawProfile");
-    expect(response.structuredContent).not.toHaveProperty("primary");
-    expect(response.structuredContent).not.toHaveProperty("changed");
-    expect(response.structuredContent).not.toHaveProperty("lines");
-    expect(response.structuredContent).not.toHaveProperty("ganzhi");
+    expect(response.structuredContent?.provenance).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        sourceId: "yigram-najia-rules",
+        revision: "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
+      }),
+      expect.objectContaining({
+        sourceId: "yaomancy-liuyao-engine",
+        revision: "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+        locator: "liuyao/hexagram.py:NAJIA",
+      }),
+    ]));
   });
 
   it("echoes request fields only in typed context", async () => {
@@ -141,7 +164,13 @@ describe("Liuyao contract", () => {
     });
     const ids = canonicalIdsIn(response.structuredContent);
 
-    expect(ids).toEqual([parseCanonicalId("liuyao.school.jingfang-zengshan.v1")]);
+    expect(ids).toEqual(expect.arrayContaining([
+      parseCanonicalId("liuyao.school.jingfang-zengshan.v1"),
+      parseCanonicalId("liuyao.hexagram.64"),
+      parseCanonicalId("liuyao.hexagram.41"),
+      parseCanonicalId("liuyao.polarity.yin"),
+      parseCanonicalId("liuyao.polarity.yang"),
+    ]));
     expect(ids.filter((id) => !resolvesInOmds(id))).toEqual([]);
   });
 });

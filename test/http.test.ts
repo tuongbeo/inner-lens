@@ -45,7 +45,9 @@ describe("HTTP worker", () => {
     expect(body).toContain('\"kingWenNumber\":1');
     expect(body).toContain('\"binary\":\"111111\"');
     expect(body).toContain('\"name\":\"The Creative\"');
-    expect(body).not.toContain('liuyao.hexagram.');
+    expect(body).toContain('\"id\":\"liuyao.hexagram.01\"');
+    expect(body).toContain('\"stemId\":\"common.stem.jia\"');
+    expect(body).toContain('\"spiritId\":null');
   });
 
   it("exposes both casting and manual Liuyao tools to connected clients", async () => {

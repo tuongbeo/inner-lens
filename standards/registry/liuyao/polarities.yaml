@@ -1,0 +1,31 @@
+definitions:
+  - id: liuyao.polarity.yin
+    system: liuyao
+    kind: line-polarity
+    labels:
+      en: Yin
+      zh-Hans: 阴
+    aliases:
+      en: []
+      zh-Hans: []
+    status: proposed
+    sources:
+      - sourceId: yaomancy-liuyao-engine
+        locator: liuyao/hexagram.py:Yao.yin_yang; cast_chart
+        revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+        note: Normalized the pinned simplified-Chinese line label 阴 to the canonical Yin ID; cast_chart maps binary 0 to this polarity.
+  - id: liuyao.polarity.yang
+    system: liuyao
+    kind: line-polarity
+    labels:
+      en: Yang
+      zh-Hans: 阳
+    aliases:
+      en: []
+      zh-Hans: []
+    status: proposed
+    sources:
+      - sourceId: yaomancy-liuyao-engine
+        locator: liuyao/hexagram.py:Yao.yin_yang; cast_chart
+        revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+        note: Normalized the pinned simplified-Chinese line label 阳 to the canonical Yang ID; cast_chart maps binary 1 to this polarity.

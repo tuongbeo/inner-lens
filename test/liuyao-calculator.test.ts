@@ -14,8 +14,18 @@ describe("LiuyaoCalculator", () => {
       name: "The Creative",
     });
     expect(result.display.changed).toBeNull();
-    expect(result).not.toHaveProperty("primary");
-    expect(result).not.toHaveProperty("changed");
+    expect(result).toMatchObject({
+      primary: {
+        id: "liuyao.hexagram.01",
+        palaceId: "liuyao.palace.qian",
+        worldLine: 6,
+        responseLine: 3,
+      },
+      changed: null,
+      ganzhi: null,
+    });
+    expect(result.lines).toHaveLength(6);
+    expect(result.lines.every((line) => line.spiritId === null)).toBe(true);
   });
 
   it("changes old yin and old yang while retaining bottom-to-top positions", async () => {

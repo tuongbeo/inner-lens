@@ -2451,6 +2451,50 @@ export const omdsCatalogData = {
     {
       "aliases": {
         "en": [],
+        "zh-Hans": []
+      },
+      "id": "liuyao.polarity.yang",
+      "kind": "line-polarity",
+      "labels": {
+        "en": "Yang",
+        "zh-Hans": "阳"
+      },
+      "sources": [
+        {
+          "locator": "liuyao/hexagram.py:Yao.yin_yang; cast_chart",
+          "note": "Normalized the pinned simplified-Chinese line label 阳 to the canonical Yang ID; cast_chart maps binary 1 to this polarity.",
+          "revision": "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+          "sourceId": "yaomancy-liuyao-engine"
+        }
+      ],
+      "status": "proposed",
+      "system": "liuyao"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "zh-Hans": []
+      },
+      "id": "liuyao.polarity.yin",
+      "kind": "line-polarity",
+      "labels": {
+        "en": "Yin",
+        "zh-Hans": "阴"
+      },
+      "sources": [
+        {
+          "locator": "liuyao/hexagram.py:Yao.yin_yang; cast_chart",
+          "note": "Normalized the pinned simplified-Chinese line label 阴 to the canonical Yin ID; cast_chart maps binary 0 to this polarity.",
+          "revision": "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+          "sourceId": "yaomancy-liuyao-engine"
+        }
+      ],
+      "status": "proposed",
+      "system": "liuyao"
+    },
+    {
+      "aliases": {
+        "en": [],
         "zh-Hant": []
       },
       "id": "liuyao.relation.official-ghost",

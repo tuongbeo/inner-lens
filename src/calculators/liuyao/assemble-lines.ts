@@ -1,0 +1,78 @@
+import type { LiuyaoLineValue } from "../../core/contracts.js";
+import { parseCanonicalId } from "../../standards/canonical-id.js";
+import { assignNajia } from "./najia.js";
+import { deriveRelation } from "./relations.js";
+import type {
+  GanzhiContext,
+  HexagramFact,
+  LiuyaoChangedLineFact,
+  LiuyaoLineFact,
+} from "./types.js";
+
+export interface AssembleLinesInput {
+  values: readonly LiuyaoLineValue[];
+  primary: HexagramFact;
+  changed: HexagramFact | null;
+  ganzhi: GanzhiContext | null;
+}
+
+function polarityIdForValue(value: LiuyaoLineValue) {
+  return parseCanonicalId(`liuyao.polarity.${value === 7 || value === 9 ? "yang" : "yin"}`);
+}
+
+function polarityIdForBit(bit: string) {
+  if (bit !== "0" && bit !== "1") throw new Error(`Invalid changed-hexagram line bit: ${bit}`);
+  return parseCanonicalId(`liuyao.polarity.${bit === "1" ? "yang" : "yin"}`);
+}
+
+/** Assemble time-independent primary and moving-line canonical facts bottom-to-top. */
+export function assembleLines(input: AssembleLinesInput): LiuyaoLineFact[] {
+  if (input.values.length !== 6) {
+    throw new Error("Liuyao line assembly requires exactly six bottom-to-top values.");
+  }
+  const dayStemId = input.ganzhi?.day.stemId ?? null;
+  const primaryAssignments = assignNajia(input.primary, dayStemId);
+  const changedAssignments = input.changed ? assignNajia(input.changed, dayStemId) : null;
+
+  return input.values.map((value, offset) => {
+    const position = (offset + 1) as LiuyaoLineFact["position"];
+    const assignment = primaryAssignments[offset];
+    if (!assignment) throw new Error(`Missing primary Najia assignment at line ${position}`);
+    const changing = value === 6 || value === 9;
+    const changedAssignment = changing ? changedAssignments?.[offset] : undefined;
+    if (changing && (!input.changed || !changedAssignment)) {
+      throw new Error(`Moving Liuyao line ${position} requires a changed-hexagram assignment.`);
+    }
+
+    const roleIds = [];
+    if (position === input.primary.worldLine) roleIds.push(parseCanonicalId("liuyao.role.world"));
+    if (position === input.primary.responseLine) roleIds.push(parseCanonicalId("liuyao.role.response"));
+
+    let changed: LiuyaoChangedLineFact | null = null;
+    if (changing && input.changed && changedAssignment) {
+      changed = {
+        polarityId: polarityIdForBit(input.changed.binary[offset]!),
+        stemId: changedAssignment.stemId,
+        branchId: changedAssignment.branchId,
+        elementId: changedAssignment.elementId,
+        relationId: deriveRelation(input.primary.palaceElementId, changedAssignment.elementId),
+      };
+    }
+
+    return {
+      position,
+      value,
+      polarityId: polarityIdForValue(value),
+      changing,
+      stemId: assignment.stemId,
+      branchId: assignment.branchId,
+      elementId: assignment.elementId,
+      relationId: deriveRelation(input.primary.palaceElementId, assignment.elementId),
+      spiritId: null,
+      roleIds,
+      stateIds: [],
+      hiddenLine: null,
+      changed,
+    };
+  });
+}

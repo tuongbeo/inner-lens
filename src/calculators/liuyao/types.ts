@@ -40,21 +40,6 @@ export interface LiuyaoTransitionalDisplay extends Record<string, unknown> {
   changed: LiuyaoHexagramDisplay | null;
 }
 
-/**
- * Runtime envelope used until the sourced canonical facts below are supplied
- * by the static-table, Najia, and Ganzhi implementation tasks.
- */
-export interface LiuyaoTransitionalEnvelope extends CalculationResult {
-  system: "liuyao";
-  schemaVersion: "omds.liuyao-reading.v1";
-  schoolProfileId: CanonicalId;
-  lineOrder: "bottom-to-top";
-  context: LiuyaoRequestContext;
-  metadata?: LiuyaoCastingMetadata;
-  display: LiuyaoTransitionalDisplay;
-  provenance: SourceRef[];
-}
-
 export interface LiuyaoLineFact {
   position: 1 | 2 | 3 | 4 | 5 | 6;
   value: LiuyaoLineValue;
@@ -64,10 +49,20 @@ export interface LiuyaoLineFact {
   branchId: CanonicalId;
   elementId: CanonicalId;
   relationId: CanonicalId;
-  spiritId: CanonicalId;
+  spiritId: CanonicalId | null;
   roleIds: CanonicalId[];
   stateIds: CanonicalId[];
   hiddenLine: HiddenLineFact | null;
+  changed: LiuyaoChangedLineFact | null;
+}
+
+/** Time-independent changed-line facts. Roles remain properties of the primary chart. */
+export interface LiuyaoChangedLineFact {
+  polarityId: CanonicalId;
+  stemId: CanonicalId;
+  branchId: CanonicalId;
+  elementId: CanonicalId;
+  relationId: CanonicalId;
 }
 
 export interface HiddenLineFact {
@@ -113,5 +108,8 @@ export interface LiuyaoReading extends CalculationResult {
   changed: HexagramFact | null;
   lines: LiuyaoLineFact[];
   ganzhi: GanzhiContext | null;
+  context: LiuyaoRequestContext;
+  metadata?: LiuyaoCastingMetadata;
+  display: LiuyaoTransitionalDisplay;
   provenance: SourceRef[];
 }
