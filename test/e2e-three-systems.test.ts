@@ -115,6 +115,7 @@ describe("three-system MCP journeys", () => {
     expect(chart.rawProfile.lines.map((line: { value: number }) => line.value)).toEqual(lines);
     expect(chart.rawProfile.lines).toHaveLength(6);
     expect(chart.rawProfile.changed).not.toBeNull();
+    expect(chart.overview.requiredDomains).toEqual(["world-response", "changing-lines", "hexagram-transformation", "application-line"]);
     expect(result.structuredContent).toEqual(chart);
   });
 

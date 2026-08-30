@@ -4,6 +4,7 @@ import { LiuyaoCalculator } from "../calculators/liuyao-calculator.js";
 import type { LiuyaoLineValue } from "../core/contracts.js";
 import { interpretationPolicy } from "../policies/conversation-policy.js";
 import { createLiuyaoViewModel } from "../presentation/liuyao-view-model.js";
+import { createLiuyaoInterpretationBrief } from "../interpretation/liuyao-brief.js";
 import { buildCastingConfirmationPayload, CONFIRMATION_TTL_MINUTES, validateConfirmationToken } from "../time/confirmation-token.js";
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
 import {
@@ -159,6 +160,7 @@ export async function calculateLiuyao(input: ManualLiuyaoToolInput) {
     const enrichedResult = {
       ...result,
       viewModel: createLiuyaoViewModel(result.rawProfile),
+      overview: createLiuyaoInterpretationBrief(result.rawProfile, input.subjectName),
       interpretationPolicy: interpretationPolicy("liuyao", input.subjectName),
     };
     return {

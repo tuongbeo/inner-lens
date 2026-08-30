@@ -224,6 +224,7 @@ describe("castLiuyao", () => {
         castingTime: { calendricalFeaturesApplied: true },
       },
       interpretationPolicy: { subject: "Nguyen Van A", contextScope: "current-conversation-only" },
+      overview: { requiredDomains: ["world-response", "changing-lines", "hexagram-transformation", "application-line"] },
     });
   });
 
@@ -244,5 +245,20 @@ describe("castLiuyao", () => {
     });
     expect(result).toMatchObject({ isError: true });
     expect(result.content[0].text).toContain("longitude is required for apparent-solar");
+  });
+});
+
+describe("calculateLiuyao overview", () => {
+  it("attaches an evidence-addressable overview alongside the view model", async () => {
+    const result = await calculateLiuyao({
+      lines: [7, 7, 7, 7, 7, 7], question: "Tôi nên cân nhắc điều gì trước quyết định thăng chức trong công việc?",
+      subjectName: "Chi", confirmedQuestion: true,
+    });
+    expect(result.structuredContent).toMatchObject({
+      overview: {
+        subjectLabel: "Chi", contextScope: "current-conversation-only", requiredActionCount: 3,
+        requiredDomains: ["world-response", "changing-lines", "hexagram-transformation", "application-line"],
+      },
+    });
   });
 });
