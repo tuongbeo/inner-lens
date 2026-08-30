@@ -29,7 +29,7 @@ ChatGPT → clarification/confirmation → MCP tool → input validation → Ins
 
 ## MVP tools
 
-- `confirm_birth_details`: previews the resolved time basis (civil vs. apparent-solar) and, when a birthplace resolves against the bundled Vietnam province/city table, its coordinates; returns a confirmation summary plus a short-lived token.
+- `confirm_birth_details`: previews the resolved time basis (civil vs. apparent-solar) and, when a birthplace resolves against the bundled Vietnam province/city table, its coordinates; defaults to apparent-solar whenever a longitude is available (civil otherwise), and returns a confirmation summary plus a short-lived token bound to whichever basis is actually in effect.
 - `confirm_casting_details`: the same preview and token flow for a Liuyao casting time.
 - `generate_personal_profile`: Bazi and Ziwei are active; requires the exact `confirmationToken` from a matching `confirm_birth_details` call.
 - `cast_liuyao`: creates a new three-coin cast for one confirmed question; requires the exact `confirmationToken` from a matching `confirm_casting_details` call.

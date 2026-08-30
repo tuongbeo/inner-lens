@@ -70,7 +70,7 @@ The request-independent `SolarTimeNormalizer` is consumed inside `CalculatorPort
 
 Invalid IANA zones, nonexistent civil times during a DST jump, and ambiguous repeated civil times are rejected (`da4f387`). The caller must provide an explicit earlier/later disambiguation for a repeated time; no calculator guesses.
 
-`timeBasis` defaults to `civil` for backward compatibility. `local-mean-solar` and `apparent-solar` require both timezone and longitude. The existing `standardLongitude` tool field is removed: the meridian is implied by the resolved UTC offset, including DST (`45cd5a8`). New MCP calls do not emit the legacy field.
+`timeBasis` defaults to `apparent-solar` for a birth chart whenever a longitude is resolved or supplied, civil otherwise; it defaults to `civil` unconditionally for a Liuyao cast (`docs/superpowers/specs/2026-08-30-apparent-solar-default-for-birth-charts-design.md`) — the original backward-compatibility rationale for a blanket civil default no longer applies, since Inner Lens has no external integrators pinned to the prior schema. `local-mean-solar` and `apparent-solar` require both timezone and longitude. The existing `standardLongitude` tool field is removed: the meridian is implied by the resolved UTC offset, including DST (`45cd5a8`). New MCP calls do not emit the legacy field.
 
 ### Day-boundary conventions
 

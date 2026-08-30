@@ -16,6 +16,7 @@
 - Do not add an LLM or OpenAI API dependency; ChatGPT remains the interpretation layer.
 - Use algorithm ID `noaa-gmd-fractional-year-v1`; longitude is positive east of Greenwich.
 - `timeBasis` defaults to `civil`; never silently opt a legacy request into solar correction.
+  > **Superseded for birth charts only** by `docs/superpowers/specs/2026-08-30-apparent-solar-default-for-birth-charts-design.md`: `generate_personal_profile` now defaults to apparent-solar whenever a longitude is available, because Inner Lens has no external integrators pinned to the prior civil-default schema. Unchanged for Liuyao casting (`cast_liuyao`/`confirm_casting_details` still default to civil unconditionally).
 - `local-mean-solar` and `apparent-solar` require an IANA timezone and longitude.
 - Pin `@js-temporal/polyfill` 0.5.1, `lunar-typescript` 1.8.6, and iztro 2.6.0 exactly so calendar and chart fixtures cannot drift under semver ranges.
 - New MCP schemas must not expose `standardLongitude`; derive the meridian implied by the resolved UTC offset, including DST.

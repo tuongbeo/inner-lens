@@ -270,9 +270,13 @@ describe("HTTP worker", () => {
     }));
 
     expect(result.isError).toBeUndefined();
-    expect(JSON.parse(result.content[0].text)).toMatchObject({
+    const parsed = JSON.parse(result.content[0].text);
+    expect(parsed).toMatchObject({
       system: "ziwei", rawProfile: { input: { subjectName: "Tuấn", localDate: "1998-08-05" } },
     });
+    // "Hà Nội" resolves a longitude, and no timeBasis was supplied, so this call now runs under
+    // the apparent-solar default (Decision 1 of the 2026-08-30 apparent-solar-default spec).
+    expect(parsed.assumptions).toContain("Time basis apparent-solar was applied with civil-midnight.");
   });
 
   it("places a requested year in the Bazi life-cycle context through MCP", async () => {
