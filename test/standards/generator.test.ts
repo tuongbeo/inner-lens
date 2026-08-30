@@ -41,6 +41,75 @@ describe("OMDS generator", () => {
     });
   });
 
+  it("rejects duplicate source IDs in the separate source register", () => {
+    withCopiedStandards((rootDir) => {
+      const sourceRegisterFile = join(
+        rootDir,
+        "standards",
+        "sources",
+        "source-register.yaml",
+      );
+      const sourceRegister = readFileSync(sourceRegisterFile, "utf8").replace(
+        "sourceId: yigram-najia-rules",
+        "sourceId: yaomancy-liuyao-engine",
+      );
+      writeFileSync(sourceRegisterFile, sourceRegister, "utf8");
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        "Duplicate sourceId yaomancy-liuyao-engine in standards/sources/source-register.yaml",
+      );
+    });
+  });
+
+  it("strict-compiles every discovered schema including unused schemas", () => {
+    withCopiedStandards((rootDir) => {
+      const unusedSchemaFile = join(
+        rootDir,
+        "standards",
+        "schemas",
+        "unused-invalid.schema.json",
+      );
+      writeFileSync(
+        unusedSchemaFile,
+        JSON.stringify(
+          {
+            $schema: "https://json-schema.org/draft/2020-12/schema",
+            $id: "https://inner.lens/omds/schemas/unused-invalid.schema.json",
+            type: "object",
+            unknownKeyword: true,
+          },
+          null,
+          2,
+        ),
+        "utf8",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(/unknown keyword.*unknownKeyword/);
+    });
+  });
+
+  it("rejects object-literal keys that would change generated runtime semantics", () => {
+    withCopiedStandards((rootDir) => {
+      const registryFile = join(
+        rootDir,
+        "standards",
+        "registry",
+        "common",
+        "earthly-branches.yaml",
+      );
+      const registry = readFileSync(registryFile, "utf8").replace(
+        "aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }",
+        "aliases: { __proto__: [injected], zh-Hant: [], zh-Hans: [], vi: [], en: [] }",
+      );
+      writeFileSync(registryFile, registry, "utf8");
+
+      const catalog = generateCatalog(rootDir);
+      expect(() => renderCatalogModule(catalog)).toThrow(
+        'Unsafe object key "__proto__" in OMDS catalog data',
+      );
+    });
+  });
+
   it("rejects method cards that reference an unknown school profile", () => {
     withCopiedStandards((rootDir) => {
       const methodCardFile = join(

@@ -35,6 +35,7 @@ const SCHEMA_IDS = {
 } as const;
 
 const GENERATED_CATALOG = join("src", "standards", "generated", "omds-catalog.ts");
+const UNSAFE_OBJECT_LITERAL_KEYS = new Set(["__proto__"]);
 
 function walkFiles(directory: string, accepts: (filename: string) => boolean): string[] {
   if (!existsSync(directory)) return [];
@@ -61,6 +62,12 @@ function loadValidators(rootDir: string): Validators {
   addFormats(ajv);
 
   for (const schema of schemas) ajv.addSchema(schema);
+
+  for (const schema of schemas) {
+    const schemaId = schema.$id;
+    if (typeof schemaId !== "string") throw new Error("OMDS schema is missing $id");
+    if (!ajv.getSchema(schemaId)) throw new Error(`Missing OMDS schema ${schemaId}`);
+  }
 
   const getValidator = (schemaId: string): ValidateFunction => {
     const validator = ajv.getSchema(schemaId);
@@ -141,7 +148,17 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
 
   const sourceRegisterFile = join(standardsDirectory, "sources", "source-register.yaml");
   const sourceRegister = parseYaml(sourceRegisterFile);
-  validateArtifact(validators.sourceRegister, sourceRegister, relative(rootDir, sourceRegisterFile));
+  const sourceRegisterPath = relative(rootDir, sourceRegisterFile);
+  validateArtifact(validators.sourceRegister, sourceRegister, sourceRegisterPath);
+
+  const sourceIds = new Set<string>();
+  for (const source of sourceRegister.sources as JsonObject[]) {
+    const sourceId = source.sourceId as string;
+    if (sourceIds.has(sourceId)) {
+      throw new Error(`Duplicate sourceId ${sourceId} in ${sourceRegisterPath}`);
+    }
+    sourceIds.add(sourceId);
+  }
 
   const definitions = walkFiles(join(standardsDirectory, "registry"), (filename) =>
     filename.endsWith(".yaml"),
@@ -194,8 +211,15 @@ function recursivelySortKeys(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(recursivelySortKeys);
   if (typeof value !== "object" || value === null) return value;
 
+  const entries = Object.entries(value as JsonObject);
+  for (const [key] of entries) {
+    if (UNSAFE_OBJECT_LITERAL_KEYS.has(key)) {
+      throw new Error(`Unsafe object key "${key}" in OMDS catalog data`);
+    }
+  }
+
   return Object.fromEntries(
-    Object.entries(value as JsonObject)
+    entries
       .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
       .map(([key, child]) => [key, recursivelySortKeys(child)]),
   );
