@@ -4,7 +4,6 @@ type BaziProfile = {
   fourPillars: { year: string; month: string; day: string; hour: string };
   lifeCycles: {
     begins: string;
-    currentYear: number;
     daYun: Array<{ step: number; ganZhi: string; startAge: number; endAge: number; startYear: number; endYear: number }>;
   };
 };

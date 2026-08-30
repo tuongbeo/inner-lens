@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { Solar } from "lunar-typescript";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   adaptBaziProfile,
@@ -7,12 +8,14 @@ import {
   canonicalRelation,
   canonicalStem,
   canonicalTenGod,
+  deriveBaziRelations,
 } from "../../src/calculators/bazi/canonical-adapter.js";
 import { baziStaticTables } from "../../src/calculators/bazi/static-tables.js";
 import { BaziCalculator } from "../../src/calculators/bazi-calculator.js";
-import type { BaziProfile } from "../../src/calculators/bazi/types.js";
+import type { BaziPillarFact, BaziProfile } from "../../src/calculators/bazi/types.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import { omdsCatalog } from "../../src/standards/catalog.js";
+import type { SourceRef } from "../../src/standards/types.js";
 
 const EXPECTED_HIDDEN_STEMS = {
   "common.branch.zi": ["common.stem.gui"],
@@ -61,6 +64,34 @@ const EXPECTED_NAYIN_GROUPS = [
   ["bazi.nayin.pomegranate-wood", "庚申", "辛酉"],
   ["bazi.nayin.ocean-water", "壬戌", "癸亥"],
 ] as const;
+
+const TEST_PROVENANCE: readonly SourceRef[] = [{
+  sourceId: "lunar-typescript-calendar",
+  locator: "test fixture",
+  revision: "0f3e95d15e31f1a7c7b93d624542649347328a20",
+  note: "Adapter boundary test.",
+}];
+
+function profileWithDisplay(display: Record<string, unknown>): BaziProfile {
+  const eightChar = Solar.fromYmdHms(2000, 8, 1, 16, 54, 0).getLunar().getEightChar();
+  eightChar.setSect(2);
+  return adaptBaziProfile({ eightChar, luckPillars: [], assumptions: [], display }, TEST_PROVENANCE);
+}
+
+function pillar(
+  position: BaziPillarFact["position"],
+  branchId: string,
+  stemId = "common.stem.jia",
+): BaziPillarFact {
+  return {
+    position,
+    stemId: parseCanonicalId(stemId),
+    branchId: parseCanonicalId(branchId),
+    hiddenStemIds: [],
+    tenGodIds: [],
+    nayinId: parseCanonicalId("bazi.nayin.sea-gold"),
+  };
+}
 
 function definitionIds(profile: BaziProfile): string[] {
   return [
@@ -122,6 +153,15 @@ describe("Bazi canonical adapter", () => {
     expect(map).toThrow(message);
   });
 
+  it.each(["__proto__", "constructor", "prototype"])(
+    "fails closed for prototype-like label %s in every canonical map",
+    (label) => {
+      for (const map of [canonicalStem, canonicalBranch, canonicalTenGod, canonicalNayin, canonicalRelation]) {
+        expect(() => map(label)).toThrow(/^Unknown Bazi /);
+      }
+    },
+  );
+
   it("locks all 12 hidden-stem branches and all 30 Nayin pairs in immutable runtime tables", () => {
     expect(baziStaticTables.hiddenStemsByBranch).toEqual(EXPECTED_HIDDEN_STEMS);
     expect(Object.keys(baziStaticTables.hiddenStemsByBranch)).toHaveLength(12);
@@ -149,8 +189,8 @@ describe("Bazi canonical adapter", () => {
 
   it("locks every required relation family and marks the source gap for destruction", () => {
     const relations = baziStaticTables.relations;
-    expect(relations.branchCombinations.map(({ participantIds, transformedElementId }) =>
-      `${participantIds.join("+")}=>${transformedElementId}`)).toEqual([
+    expect(relations.branchCombinations.map(({ participantIds, associatedElementId }) =>
+      `${participantIds.join("+")}=>${associatedElementId}`)).toEqual([
       "common.branch.zi+common.branch.chou=>common.element.earth",
       "common.branch.yin+common.branch.hai=>common.element.wood",
       "common.branch.mao+common.branch.xu=>common.element.fire",
@@ -180,16 +220,16 @@ describe("Bazi canonical adapter", () => {
       "common.branch.yin+common.branch.hai", "common.branch.mao+common.branch.wu",
       "common.branch.si+common.branch.shen", "common.branch.wei+common.branch.xu",
     ]);
-    expect(relations.stemCombinations.map(({ participantIds, transformedElementId }) =>
-      `${participantIds.join("+")}=>${transformedElementId}`)).toEqual([
+    expect(relations.stemCombinations.map(({ participantIds, associatedElementId }) =>
+      `${participantIds.join("+")}=>${associatedElementId}`)).toEqual([
       "common.stem.jia+common.stem.ji=>common.element.earth",
       "common.stem.yi+common.stem.geng=>common.element.metal",
       "common.stem.bing+common.stem.xin=>common.element.water",
       "common.stem.ding+common.stem.ren=>common.element.wood",
       "common.stem.wu+common.stem.gui=>common.element.fire",
     ]);
-    expect(relations.branchTrines.map(({ participantIds, transformedElementId }) =>
-      `${participantIds.join("+")}=>${transformedElementId}`)).toEqual([
+    expect(relations.branchTrines.map(({ participantIds, associatedElementId }) =>
+      `${participantIds.join("+")}=>${associatedElementId}`)).toEqual([
       "common.branch.shen+common.branch.zi+common.branch.chen=>common.element.water",
       "common.branch.hai+common.branch.mao+common.branch.wei=>common.element.wood",
       "common.branch.yin+common.branch.wu+common.branch.xu=>common.element.fire",
@@ -271,7 +311,7 @@ describe("Bazi canonical adapter", () => {
         relationId: "bazi.relation.stem-combination",
         participantIds: ["common.stem.xin", "common.stem.bing"],
         pillarPositions: ["day", "hour"],
-        transformedElementId: "common.element.water",
+        transformedElementId: null,
       },
     ]));
     expect(result.provenance).toEqual(expect.arrayContaining([
@@ -299,7 +339,7 @@ describe("Bazi canonical adapter", () => {
       ...relationPatterns.flatMap((pattern) => [
         pattern.relationId,
         ...pattern.participantIds,
-        ...(pattern.transformedElementId === null ? [] : [pattern.transformedElementId]),
+        ...(pattern.associatedElementId === null ? [] : [pattern.associatedElementId]),
       ]),
       ...[
         "比肩", "劫财", "食神", "伤官", "偏财", "正财", "七杀", "正官", "偏印", "正印",
@@ -312,5 +352,107 @@ describe("Bazi canonical adapter", () => {
 
   it("requires a complete raw calculation envelope instead of publishing partial facts", () => {
     expect(() => adaptBaziProfile({} as never, [])).toThrow("Bazi adapter requires a lunar-typescript EightChar instance");
+  });
+
+  it("deep-clones nested JSON display data across the adapter boundary", () => {
+    const display = { nested: { items: [{ label: "original" }] } };
+    const profile = profileWithDisplay(display);
+
+    expect(profile.display).not.toBe(display);
+    expect(profile.display?.nested).not.toBe(display.nested);
+    display.nested.items[0]!.label = "mutated";
+
+    expect(profile.display).toEqual({ nested: { items: [{ label: "original" }] } });
+  });
+
+  it("rejects cyclic and unsupported display values", () => {
+    const cyclic: Record<string, unknown> = {};
+    cyclic.self = cyclic;
+    const customPrototype = Object.create({ inherited: true }) as Record<string, unknown>;
+
+    for (const display of [
+      cyclic,
+      { value: undefined },
+      { value: Number.NaN },
+      { value: 1n },
+      { value: () => "unsafe" },
+      { value: new Date("2000-01-01T00:00:00.000Z") },
+      customPrototype,
+    ]) {
+      expect(() => profileWithDisplay(display)).toThrow(/Bazi display/);
+    }
+  });
+
+  it("rejects unsafe display keys and accessors without invoking getters", () => {
+    const getter = vi.fn(() => "unsafe");
+    const accessor: Record<string, unknown> = {};
+    Object.defineProperty(accessor, "secret", { enumerable: true, get: getter });
+
+    expect(() => profileWithDisplay(accessor)).toThrow("Unsafe accessor at Bazi display.secret");
+    expect(getter).not.toHaveBeenCalled();
+
+    for (const display of [
+      JSON.parse('{"__proto__":{"polluted":true}}') as Record<string, unknown>,
+      { constructor: "unsafe" },
+      { prototype: "unsafe" },
+    ]) {
+      expect(() => profileWithDisplay(display)).toThrow(/Unsafe key .* at Bazi display/);
+    }
+  });
+
+  it("emits every self-punishment occurrence for three repeated branches", () => {
+    const facts = deriveBaziRelations([
+      pillar("year", "common.branch.chen"),
+      pillar("month", "common.branch.chen"),
+      pillar("day", "common.branch.chen"),
+      pillar("hour", "common.branch.zi"),
+    ]).filter(({ relationId }) => relationId === "bazi.relation.punishment");
+
+    expect(facts.map(({ pillarPositions }) => pillarPositions)).toEqual([
+      ["year", "month"],
+      ["year", "day"],
+      ["month", "day"],
+    ]);
+  });
+
+  it("retains the same participants when separate relation families both apply", () => {
+    const facts = deriveBaziRelations([
+      pillar("year", "common.branch.yin"),
+      pillar("month", "common.branch.hai"),
+      pillar("day", "common.branch.zi"),
+      pillar("hour", "common.branch.wu"),
+    ]).filter(({ pillarPositions }) => (
+      pillarPositions.length === 2
+      && pillarPositions[0] === "year"
+      && pillarPositions[1] === "month"
+    ));
+
+    expect(facts.map(({ relationId }) => relationId)).toEqual([
+      "bazi.relation.combination",
+      "bazi.relation.destruction",
+    ]);
+  });
+
+  it("keeps traditional element associations as metadata without claiming transformations", () => {
+    expect(baziStaticTables.relations.branchCombinations[0]!.associatedElementId)
+      .toBe("common.element.earth");
+    expect(baziStaticTables.relations.branchTrines[0]!.associatedElementId)
+      .toBe("common.element.water");
+    expect(baziStaticTables.relations.stemCombinations[0]!.associatedElementId)
+      .toBe("common.element.earth");
+
+    const facts = deriveBaziRelations([
+      pillar("year", "common.branch.shen", "common.stem.jia"),
+      pillar("month", "common.branch.zi", "common.stem.ji"),
+      pillar("day", "common.branch.chen", "common.stem.bing"),
+      pillar("hour", "common.branch.chou", "common.stem.xin"),
+    ]);
+
+    expect(facts.map(({ relationId }) => relationId)).toEqual(expect.arrayContaining([
+      "bazi.relation.combination",
+      "bazi.relation.branch-trine",
+      "bazi.relation.stem-combination",
+    ]));
+    expect(facts.every(({ transformedElementId }) => transformedElementId === null)).toBe(true);
   });
 });

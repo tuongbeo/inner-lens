@@ -15,6 +15,7 @@ export interface BaziRelationFact {
   relationId: CanonicalId;
   participantIds: CanonicalId[];
   pillarPositions: Array<"year" | "month" | "day" | "hour">;
+  /** Non-null only after every applicable transformation condition is evaluated and satisfied. */
   transformedElementId: CanonicalId | null;
 }
 

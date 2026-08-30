@@ -5,7 +5,8 @@ export type BaziTableReviewStatus = "source-checked" | "proposed";
 export interface BaziRelationPattern {
   readonly relationId: CanonicalId;
   readonly participantIds: readonly CanonicalId[];
-  readonly transformedElementId: CanonicalId | null;
+  /** Traditional element association; it does not prove that a transformation occurred. */
+  readonly associatedElementId: CanonicalId | null;
   readonly reviewStatus: BaziTableReviewStatus;
 }
 
@@ -23,13 +24,13 @@ const id = (value: string): CanonicalId => parseCanonicalId(value);
 function relationPattern(
   relation: string,
   participants: readonly string[],
-  transformedElement: string | null = null,
+  associatedElement: string | null = null,
   reviewStatus: BaziTableReviewStatus = "source-checked",
 ): BaziRelationPattern {
   return {
     relationId: id(`bazi.relation.${relation}`),
     participantIds: participants.map(id),
-    transformedElementId: transformedElement === null ? null : id(transformedElement),
+    associatedElementId: associatedElement === null ? null : id(associatedElement),
     reviewStatus,
   };
 }

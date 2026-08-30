@@ -19,8 +19,9 @@ describe("OMDS source register", () => {
       repository: "https://github.com/6tail/lunar-typescript",
       revision: "0f3e95d15e31f1a7c7b93d624542649347328a20",
       packageGitHead: "a376ec2b8fd1b3069e24c92801bab8707fccd49d",
+      locator: "tag:0f3e95d15e31f1a7c7b93d624542649347328a20/src/lib/{Lunar,LunarYear,ShouXingUtil,LunarUtil,EightChar,Yun,DaYun}.ts; npm-githead:a376ec2b8fd1b3069e24c92801bab8707fccd49d/src/lib/{Lunar,LunarYear,ShouXingUtil,LunarUtil,EightChar,Yun,DaYun}.ts; npm:lunar-typescript@1.8.6/dist/lib/{Lunar,LunarYear,ShouXingUtil,LunarUtil,EightChar,Yun,DaYun}.mjs",
       role: "calculation-library",
-      scope: "authoritative exact solar-term boundaries and Ganzhi conversion for explicit Liuyao casting-time facts",
+      scope: "authoritative exact solar-term and Ganzhi boundaries for Liuyao plus Bazi EightChar, hidden-stem, Nayin, Yun, and DaYun facts",
       upstreamStatus: "maintained",
       reviewStatus: "source-checked",
       package: {

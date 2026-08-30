@@ -64,7 +64,6 @@ export class BaziCalculator implements CalculatorPort {
     const gender = request.birth.gender;
     if (!gender) throw new Error("gender (M or F) is required to calculate Bazi life cycles.");
     const yun = eightChar.getYun(gender === "M" ? 1 : 0);
-    const currentYear = new Date().getFullYear();
     const daYun = yun.getDaYun().filter((entry) => entry.getIndex() !== 0).map((entry, index) => ({
       step: index + 1,
       ganZhi: entry.getGanZhi(),
@@ -83,9 +82,9 @@ export class BaziCalculator implements CalculatorPort {
     const provenance: SourceRef[] = [
       {
         sourceId: "lunar-typescript-calendar",
-        locator: "npm:lunar-typescript@1.8.6; tag:0f3e95d15e31f1a7c7b93d624542649347328a20; npm-gitHead:a376ec2b8fd1b3069e24c92801bab8707fccd49d; dist/lib/EightChar.mjs,dist/lib/Yun.mjs,dist/lib/DaYun.mjs",
+        locator: "tag:0f3e95d15e31f1a7c7b93d624542649347328a20/src/lib/{LunarUtil,EightChar,Yun,DaYun}.ts; npm-gitHead:a376ec2b8fd1b3069e24c92801bab8707fccd49d/src/lib/{LunarUtil,EightChar,Yun,DaYun}.ts; npm:lunar-typescript@1.8.6/dist/lib/{LunarUtil,EightChar,Yun,DaYun}.mjs",
         revision: "0f3e95d15e31f1a7c7b93d624542649347328a20",
-        note: "Exact-pinned calculation authority for the four pillars, Ten-God labels, hidden stems, Nayin labels, and luck-pillar dates; npm integrity is recorded in the source register.",
+        note: "Byte-verified tag and npm gitHead sources plus hash-locked npm runtime modules for EightChar, LunarUtil, Yun, and DaYun; npm integrity is recorded in the source register.",
       },
       {
         sourceId: "jinchenma94-bazi-skill",
@@ -105,8 +104,8 @@ export class BaziCalculator implements CalculatorPort {
           localDateTime: iso(original),
           correctedDateTime: iso(corrected),
           calendar: request.birth.calendar ?? "gregorian",
-          timezone: request.birth.timezone,
-          place: request.birth.place,
+          ...(request.birth.timezone === undefined ? {} : { timezone: request.birth.timezone }),
+          ...(request.birth.place === undefined ? {} : { place: request.birth.place }),
           gender,
         },
         fourPillars: {
@@ -123,7 +122,6 @@ export class BaziCalculator implements CalculatorPort {
         },
         lifeCycles: {
           begins: `${startSolar.getYear()}-${String(startSolar.getMonth()).padStart(2, "0")}-${String(startSolar.getDay()).padStart(2, "0")}`,
-          currentYear,
           daYun,
         },
       },

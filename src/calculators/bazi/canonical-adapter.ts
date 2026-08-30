@@ -202,7 +202,8 @@ function factsForPatterns(
     relationId: pattern.relationId,
     participantIds: participants.map((pillar) => domain === "stem" ? pillar.stemId : pillar.branchId),
     pillarPositions: participants.map((pillar) => pillar.position),
-    transformedElementId: pattern.transformedElementId,
+    // Traditional element associations are metadata, not confirmed transformations.
+    transformedElementId: null,
   })));
 }
 
@@ -232,6 +233,74 @@ function adaptLuckPillar(raw: RawBaziLuckPillar): BaziProfile["luckPillars"][num
     startYear: raw.startYear,
     endYear: raw.endYear,
   };
+}
+
+const UNSAFE_DISPLAY_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function cloneDisplayValue(value: unknown, path: string, ancestors: Set<object>): unknown {
+  if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) throw new Error(`${path} must contain only finite JSON numbers`);
+    return value;
+  }
+  if (typeof value !== "object") {
+    throw new Error(`${path} must contain only JSON-compatible values`);
+  }
+  if (ancestors.has(value)) throw new Error(`Cycle detected at ${path}`);
+
+  const array = Array.isArray(value);
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== (array ? Array.prototype : Object.prototype)) {
+    throw new Error(`Unsafe custom prototype at ${path}`);
+  }
+
+  const keys = Reflect.ownKeys(value);
+  const descriptors = Object.getOwnPropertyDescriptors(value);
+  const dataKeys: string[] = [];
+  for (const key of keys) {
+    if (typeof key === "symbol") throw new Error(`Unsafe symbol key at ${path}`);
+    if (array && key === "length") continue;
+    if (UNSAFE_DISPLAY_KEYS.has(key)) throw new Error(`Unsafe key ${key} at ${path}`);
+    const descriptor = descriptors[key];
+    if (!descriptor || descriptor.get !== undefined || descriptor.set !== undefined || !("value" in descriptor)) {
+      throw new Error(`Unsafe accessor at ${path}.${key}`);
+    }
+    if (!descriptor.enumerable) throw new Error(`Unsafe non-enumerable property at ${path}.${key}`);
+    dataKeys.push(key);
+  }
+
+  if (array) {
+    if (dataKeys.length !== value.length || dataKeys.some((key, index) => key !== String(index))) {
+      throw new Error(`Array at ${path} must be dense and contain no custom fields`);
+    }
+  }
+
+  ancestors.add(value);
+  try {
+    if (array) {
+      return dataKeys.map((key) => cloneDisplayValue(
+        (descriptors[key] as PropertyDescriptor & { value: unknown }).value,
+        `${path}[${key}]`,
+        ancestors,
+      ));
+    }
+
+    const clone: Record<string, unknown> = {};
+    for (const key of dataKeys) {
+      clone[key] = cloneDisplayValue(
+        (descriptors[key] as PropertyDescriptor & { value: unknown }).value,
+        `${path}.${key}`,
+        ancestors,
+      );
+    }
+    return clone;
+  } finally {
+    ancestors.delete(value);
+  }
+}
+
+function cloneDisplay(display: Record<string, unknown>): Record<string, unknown> {
+  return cloneDisplayValue(display, "Bazi display", new Set()) as Record<string, unknown>;
 }
 
 export function adaptBaziProfile(
@@ -292,6 +361,6 @@ export function adaptBaziProfile(
     luckPillars: raw.luckPillars.map(adaptLuckPillar),
     assumptions: [...raw.assumptions],
     provenance: provenance.map((source) => ({ ...source })),
-    display: { ...raw.display },
+    display: cloneDisplay(raw.display),
   };
 }

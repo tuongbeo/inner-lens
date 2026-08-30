@@ -13,6 +13,7 @@
           "repository": { "type": "string" },
           "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
           "packageGitHead": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "locator": { "type": "string" },
           "package": {
             "type": "object",
             "properties": {
