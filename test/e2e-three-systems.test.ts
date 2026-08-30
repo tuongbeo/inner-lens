@@ -61,6 +61,7 @@ describe("three-system MCP journeys", () => {
       interpretationPolicy: { contextScope: "current-conversation-only" },
     });
     expect(Object.keys(profile.rawProfile.fourPillars)).toEqual(["year", "month", "day", "hour"]);
+    expect(profile.overview.requiredDomains).toEqual(["character", "career", "wealth", "relationship", "wellbeing"]);
     expect(result.structuredContent).toEqual(profile);
   });
 

@@ -5,6 +5,7 @@ import { InsightService } from "../src/core/insight-service.js";
 import { encodeConfirmationToken, type BirthConfirmationPayload } from "../src/time/confirmation-token.js";
 import { generateProfile } from "../src/tools/profile.js";
 import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
+import { BaziCalculator } from "../src/calculators/bazi-calculator.js";
 
 const calculator: CalculatorPort = {
   async calculate(request) {
@@ -148,5 +149,24 @@ describe("generateProfile", () => {
     });
     expect(result.isError).toBeUndefined();
     expect((result.structuredContent as { viewModel?: unknown }).viewModel).toBeUndefined();
+  });
+
+  it("attaches an evidence-addressable overview to Bazi output too", async () => {
+    const payload: BirthConfirmationPayload = {
+      kind: "birth", system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", calendar: "gregorian",
+      isLeapMonth: false, gender: "M", timezone: "Asia/Shanghai", longitude: undefined,
+      timeBasis: "civil", dayBoundaryConvention: "civil-midnight", repeatedTimeDisambiguation: undefined,
+      place: undefined, subjectName: "Nguyễn An",
+    };
+    const result = await generateProfile(new InsightService(new BaziCalculator()), {
+      system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai",
+      gender: "M", subjectName: "Nguyễn An", confirmationToken: tokenFor(payload),
+    });
+    expect(result.structuredContent).toMatchObject({
+      overview: {
+        subjectLabel: "Nguyễn An", contextScope: "current-conversation-only", requiredActionCount: 3,
+        requiredDomains: ["character", "career", "wealth", "relationship", "wellbeing"],
+      },
+    });
   });
 });
