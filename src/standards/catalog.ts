@@ -35,8 +35,39 @@ function deepFreeze<T>(value: T, seen: WeakSet<object> = new WeakSet()): T {
   return Object.freeze(value);
 }
 
+function cloneOmdsCatalogData(data: OmdsCatalogData): OmdsCatalogData {
+  return {
+    definitions: data.definitions.map((record) => ({
+      ...record,
+      labels: { ...record.labels },
+      aliases: Object.fromEntries(
+        Object.entries(record.aliases).map(([locale, aliases]) => [locale, [...aliases]]),
+      ),
+      sources: record.sources.map((source) => ({ ...source })),
+    })),
+    schools: data.schools.map((record) => ({
+      ...record,
+      primaryMethods: [...record.primaryMethods],
+      optionalMethods: [...record.optionalMethods],
+      prohibitedMixing: [...record.prohibitedMixing],
+      disputes: record.disputes.map((dispute) => ({ ...dispute })),
+      sources: record.sources.map((source) => ({ ...source })),
+    })),
+    methodCards: data.methodCards.map((record) => ({
+      ...record,
+      requires: [...record.requires],
+      workflow: [...record.workflow],
+      supportingIndicators: [...record.supportingIndicators],
+      counterIndicators: [...record.counterIndicators],
+      prohibitedInferences: [...record.prohibitedInferences],
+      outputSections: [...record.outputSections],
+      sources: record.sources.map((source) => ({ ...source })),
+    })),
+  };
+}
+
 export function createOmdsCatalog(data: OmdsCatalogData = omdsCatalogData): OmdsCatalog {
-  const immutableData = deepFreeze(data);
+  const immutableData = deepFreeze(cloneOmdsCatalogData(data));
   const definitions = new Map(
     immutableData.definitions.map((record) => [record.id, record] as const),
   );
