@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { LiuyaoCalculator } from "../src/calculators/liuyao-calculator.js";
+import { parseCanonicalId } from "../src/standards/canonical-id.js";
+import { omdsCatalog } from "../src/standards/catalog.js";
 import { castLiuyaoWithRandom } from "../src/tools/liuyao.js";
 
 describe("LiuyaoCalculator", () => {
@@ -11,7 +13,7 @@ describe("LiuyaoCalculator", () => {
     expect(result.display.primary).toMatchObject({
       kingWenNumber: 1,
       binary: "111111",
-      name: "The Creative",
+      name: "Heaven",
     });
     expect(result.display.changed).toBeNull();
     expect(result).toMatchObject({
@@ -44,10 +46,40 @@ describe("LiuyaoCalculator", () => {
     });
     expect(result.display.primary).toMatchObject({
       kingWenNumber: 3,
-      name: "Difficulty at the Beginning",
+      name: "Sprouting",
       lowerTrigram: { name: "Zhen" },
       upperTrigram: { name: "Kan" },
     });
+  });
+
+  it("resolves every King Wen display identity by canonical OMDS ID", async () => {
+    const calculator = new LiuyaoCalculator();
+    const observed = new Map<number, { id: string; name: string }>();
+
+    for (let pattern = 0; pattern < 64; pattern += 1) {
+      const lines = Array.from({ length: 6 }, (_, position) =>
+        pattern & (1 << position) ? 7 as const : 8 as const
+      );
+      const result = await calculator.calculate({ system: "liuyao", liuyao: { lines } });
+      const definition = omdsCatalog.getDefinition(result.primary.id);
+
+      expect(result.display.primary.name).toBe(definition.labels.en);
+      observed.set(result.primary.kingWenNumber, {
+        id: result.primary.id,
+        name: result.display.primary.name,
+      });
+    }
+
+    expect(observed.size).toBe(64);
+    for (let kingWenNumber = 1; kingWenNumber <= 64; kingWenNumber += 1) {
+      const id = parseCanonicalId(
+        `liuyao.hexagram.${String(kingWenNumber).padStart(2, "0")}`,
+      );
+      expect(observed.get(kingWenNumber)).toEqual({
+        id,
+        name: omdsCatalog.getDefinition(id).labels.en,
+      });
+    }
   });
 });
 

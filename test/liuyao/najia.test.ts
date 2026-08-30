@@ -3,7 +3,10 @@ import { readFileSync } from "node:fs";
 import yigramSource from "../../standards/vendor/liuyao/yigram-tables.json";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { importYaomancyNajiaStems } from "../../scripts/import-yaomancy-najia-stems.js";
-import { importYigramTables } from "../../scripts/import-yigram-tables.js";
+import {
+  importYigramTables,
+  type OmdsLiuyaoStaticData,
+} from "../../scripts/import-yigram-tables.js";
 import { liuyaoNajiaStemTables } from "../../src/calculators/liuyao/generated/najia-stems.js";
 import { assembleLines } from "../../src/calculators/liuyao/assemble-lines.js";
 import { deriveHexagrams } from "../../src/calculators/liuyao/hexagrams.js";
@@ -13,6 +16,15 @@ import { omdsCatalog } from "../../src/standards/catalog.js";
 import type { LiuyaoChangedLineFact, LiuyaoLineFact } from "../../src/calculators/liuyao/types.js";
 import type { CanonicalId } from "../../src/standards/canonical-id.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
+
+const pinnedYaomancySource = readFileSync(
+  "standards/vendor/liuyao/yaomancy/hexagram.py",
+  "utf8",
+);
+
+function mutableYigramComparison(): OmdsLiuyaoStaticData {
+  return structuredClone(importYigramTables(yigramSource));
+}
 
 describe("Jingfang palace and Shi-Ying", () => {
   it.each([
@@ -61,10 +73,12 @@ describe("Jingfang palace and Shi-Ying", () => {
 
 describe("Jingfang Najia", () => {
   it("hash-locks and exhaustively imports the exact pinned Yaomancy stem table", () => {
-    const source = readFileSync("standards/vendor/liuyao/yaomancy/hexagram.py", "utf8");
-    const imported = importYaomancyNajiaStems(source, importYigramTables(yigramSource));
+    const imported = importYaomancyNajiaStems(
+      pinnedYaomancySource,
+      importYigramTables(yigramSource),
+    );
 
-    expect(createHash("sha256").update(source).digest("hex")).toBe(
+    expect(createHash("sha256").update(pinnedYaomancySource).digest("hex")).toBe(
       "cc14eb94b3d1c5191f214b814e65801ace945bcbe41f54a7aef43fb5602ffb8e",
     );
     expect(Object.values(imported.stemIdsByTrigram)).toHaveLength(8);
@@ -79,11 +93,197 @@ describe("Jingfang Najia", () => {
       locator: "liuyao/hexagram.py:NAJIA",
       note: expect.stringContaining("all 48 paired branches are cross-checked"),
     }]);
-    expect(() => importYaomancyNajiaStems(`${source}\n`, importYigramTables(yigramSource))).toThrow(
+    expect(() => importYaomancyNajiaStems(
+      `${pinnedYaomancySource}\n`,
+      importYigramTables(yigramSource),
+    )).toThrow(
       "Pinned Yaomancy source hash mismatch for liuyao/hexagram.py",
     );
     expect(Object.isFrozen(liuyaoNajiaStemTables)).toBe(true);
     expect(Object.isFrozen(liuyaoNajiaStemTables.stemIdsByTrigram["liuyao.trigram.qian"])).toBe(true);
+  });
+
+  it.each([
+    ["sourceId", "not-yigram"],
+    ["revision", "deadbeef"],
+    ["auditStatus", "audited"],
+  ] as const)("rejects a wrong normalized YiGram %s pin", (field, value) => {
+    const yigram = mutableYigramComparison();
+    Object.defineProperty(yigram, field, {
+      configurable: true,
+      enumerable: true,
+      value,
+      writable: true,
+    });
+
+    expect(() => importYaomancyNajiaStems(pinnedYaomancySource, yigram)).toThrow(
+      "Invalid imported YiGram source identity",
+    );
+  });
+
+  it("requires the exact normalized YiGram root and definition inventory", () => {
+    const extraRoot = mutableYigramComparison();
+    (extraRoot as unknown as Record<string, unknown>).unexpected = true;
+    expect(() => importYaomancyNajiaStems(pinnedYaomancySource, extraRoot)).toThrow(
+      "Expected result keys",
+    );
+
+    const emptyDefinitions = mutableYigramComparison();
+    emptyDefinitions.definitions = [];
+    expect(() => importYaomancyNajiaStems(pinnedYaomancySource, emptyDefinitions)).toThrow(
+      "Expected result.definitions to contain exactly",
+    );
+  });
+
+  it("rejects inherited, hidden, and extra YiGram trigram rows", () => {
+    const inherited = mutableYigramComparison();
+    inherited.najiaByTrigram = Object.create(inherited.najiaByTrigram) as Record<
+      string,
+      typeof inherited.najiaByTrigram[string]
+    >;
+    expect(() => importYaomancyNajiaStems(pinnedYaomancySource, inherited)).toThrow(
+      "Expected result.najiaByTrigram keys",
+    );
+
+    const hidden = mutableYigramComparison();
+    const hiddenRows: Record<string, typeof hidden.najiaByTrigram[string]> = {};
+    for (const [trigramId, assignments] of Object.entries(hidden.najiaByTrigram)) {
+      Object.defineProperty(hiddenRows, trigramId, {
+        configurable: true,
+        enumerable: false,
+        value: assignments,
+        writable: true,
+      });
+    }
+    hidden.najiaByTrigram = hiddenRows;
+    expect(() => importYaomancyNajiaStems(pinnedYaomancySource, hidden)).toThrow(
+      "Expected enumerable data property result.najiaByTrigram.liuyao.trigram",
+    );
+
+    const extra = mutableYigramComparison();
+    extra.najiaByTrigram["liuyao.trigram.extra"] =
+      extra.najiaByTrigram["liuyao.trigram.qian"]!;
+    expect(() => importYaomancyNajiaStems(pinnedYaomancySource, extra)).toThrow(
+      "Expected result.najiaByTrigram keys",
+    );
+  });
+
+  it.each(["__proto__", "prototype", "constructor"])(
+    "rejects dangerous YiGram row key %s",
+    (key) => {
+      const yigram = mutableYigramComparison();
+      Object.defineProperty(yigram.najiaByTrigram, key, {
+        configurable: true,
+        enumerable: false,
+        value: yigram.najiaByTrigram["liuyao.trigram.qian"],
+        writable: true,
+      });
+
+      expect(() => importYaomancyNajiaStems(pinnedYaomancySource, yigram)).toThrow(
+        `Unsafe key ${key} at result.najiaByTrigram`,
+      );
+    },
+  );
+
+  it("rejects symbols and accessors before invoking any YiGram getter", () => {
+    const symbolRows = mutableYigramComparison();
+    Object.defineProperty(symbolRows.najiaByTrigram, Symbol("hidden"), {
+      configurable: true,
+      enumerable: false,
+      value: symbolRows.najiaByTrigram["liuyao.trigram.qian"],
+      writable: true,
+    });
+    expect(() => importYaomancyNajiaStems(pinnedYaomancySource, symbolRows)).toThrow(
+      "Unsafe symbol key at result.najiaByTrigram",
+    );
+
+    let getterCount = 0;
+
+    const rootAccessor = mutableYigramComparison();
+    Object.defineProperty(rootAccessor, "sourceId", {
+      configurable: true,
+      enumerable: true,
+      get() {
+        getterCount += 1;
+        return "yigram-najia-rules";
+      },
+    });
+    expect(() => importYaomancyNajiaStems(pinnedYaomancySource, rootAccessor)).toThrow(
+      "Unsafe accessor key sourceId at result",
+    );
+
+    const rowAccessor = mutableYigramComparison();
+    const qianRow = rowAccessor.najiaByTrigram["liuyao.trigram.qian"]!;
+    Object.defineProperty(rowAccessor.najiaByTrigram, "liuyao.trigram.qian", {
+      configurable: true,
+      enumerable: true,
+      get() {
+        getterCount += 1;
+        return qianRow;
+      },
+    });
+    expect(() => importYaomancyNajiaStems(pinnedYaomancySource, rowAccessor)).toThrow(
+      "Unsafe accessor key liuyao.trigram.qian at result.najiaByTrigram",
+    );
+
+    const arrayAccessor = mutableYigramComparison();
+    const firstAssignment = arrayAccessor.najiaByTrigram["liuyao.trigram.qian"]![0]!;
+    Object.defineProperty(arrayAccessor.najiaByTrigram["liuyao.trigram.qian"]!, "0", {
+      configurable: true,
+      enumerable: true,
+      get() {
+        getterCount += 1;
+        return firstAssignment;
+      },
+    });
+    expect(() => importYaomancyNajiaStems(pinnedYaomancySource, arrayAccessor)).toThrow(
+      "Unsafe accessor key 0 at result.najiaByTrigram.liuyao.trigram.qian",
+    );
+
+    const assignmentAccessor = mutableYigramComparison();
+    const assignment = assignmentAccessor.najiaByTrigram["liuyao.trigram.qian"]![0]!;
+    const qianBranch = assignment.branchId;
+    Object.defineProperty(assignment, "branchId", {
+      configurable: true,
+      enumerable: true,
+      get() {
+        getterCount += 1;
+        return qianBranch;
+      },
+    });
+    expect(() => importYaomancyNajiaStems(pinnedYaomancySource, assignmentAccessor)).toThrow(
+      "Unsafe accessor key branchId at result.najiaByTrigram.liuyao.trigram.qian[0]",
+    );
+
+    expect(getterCount).toBe(0);
+  });
+
+  it("requires exact enumerable YiGram array indices and assignment fields", () => {
+    const hiddenIndex = mutableYigramComparison();
+    const qianAssignments = hiddenIndex.najiaByTrigram["liuyao.trigram.qian"]!;
+    Object.defineProperty(qianAssignments, "0", {
+      configurable: true,
+      enumerable: false,
+      value: qianAssignments[0],
+      writable: true,
+    });
+    expect(() => importYaomancyNajiaStems(pinnedYaomancySource, hiddenIndex)).toThrow(
+      "Expected enumerable data property result.najiaByTrigram.liuyao.trigram.qian[0]",
+    );
+
+    const extraField = mutableYigramComparison();
+    (extraField.najiaByTrigram["liuyao.trigram.qian"]![0] as unknown as Record<string, unknown>)
+      .unexpected = true;
+    expect(() => importYaomancyNajiaStems(pinnedYaomancySource, extraField)).toThrow(
+      "Expected result.najiaByTrigram.liuyao.trigram.qian[0] keys",
+    );
+
+    const wrongType = mutableYigramComparison();
+    (wrongType.najiaByTrigram["liuyao.trigram.qian"]![0] as unknown as Record<string, unknown>)
+      .branchId = 42;
+    expect(() => importYaomancyNajiaStems(pinnedYaomancySource, wrongType)).toThrow(
+      "Expected non-empty string at branchId",
+    );
   });
 
   it("assigns the sourced Qian inner-Jia and outer-Ren stems bottom-to-top", () => {

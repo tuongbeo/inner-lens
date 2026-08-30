@@ -44,7 +44,7 @@ describe("HTTP worker", () => {
     expect(body).toContain('\"display\"');
     expect(body).toContain('\"kingWenNumber\":1');
     expect(body).toContain('\"binary\":\"111111\"');
-    expect(body).toContain('\"name\":\"The Creative\"');
+    expect(body).toContain('\"name\":\"Heaven\"');
     expect(body).toContain('\"id\":\"liuyao.hexagram.01\"');
     expect(body).toContain('\"stemId\":\"common.stem.jia\"');
     expect(body).toContain('\"spiritId\":null');

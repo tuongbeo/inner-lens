@@ -16,16 +16,6 @@ import type {
   LiuyaoTransitionalDisplay,
 } from "./liuyao/types.js";
 
-const hexagramNames = [
-  "", "The Creative", "The Receptive", "Difficulty at the Beginning", "Youthful Folly", "Waiting", "Conflict", "The Army", "Holding Together",
-  "Small Taming", "Treading", "Peace", "Standstill", "Fellowship", "Great Possession", "Modesty", "Enthusiasm", "Following", "Work on the Decayed",
-  "Approach", "Contemplation", "Biting Through", "Grace", "Splitting Apart", "Return", "Innocence", "Great Taming", "Nourishment", "Great Exceeding",
-  "The Abysmal", "The Clinging", "Influence", "Duration", "Retreat", "Great Power", "Progress", "Darkening of the Light", "The Family", "Opposition",
-  "Obstruction", "Deliverance", "Decrease", "Increase", "Breakthrough", "Coming to Meet", "Gathering Together", "Pushing Upward", "Oppression", "The Well",
-  "Revolution", "The Cauldron", "The Arousing", "Keeping Still", "Development", "The Marrying Maiden", "Abundance", "The Wanderer", "The Gentle",
-  "The Joyous", "Dispersion", "Limitation", "Inner Truth", "Small Exceeding", "After Completion", "Before Completion",
-] as const;
-
 const relationSource: SourceRef = {
   sourceId: "yigram-najia-rules",
   revision: "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
@@ -62,8 +52,11 @@ function trigramDisplay(trigramId: CanonicalId) {
 }
 
 function hexagramDisplay(hexagram: HexagramFact): LiuyaoHexagramDisplay {
-  const name = hexagramNames[hexagram.kingWenNumber];
-  if (!name) throw new Error(`Missing legacy display name for King Wen ${hexagram.kingWenNumber}`);
+  const definition = omdsCatalog.getDefinition(hexagram.id);
+  const name = definition.labels.en;
+  if (definition.kind !== "hexagram" || !name) {
+    throw new Error(`Missing OMDS hexagram display label for ${hexagram.id}`);
+  }
   return {
     kingWenNumber: hexagram.kingWenNumber,
     name,

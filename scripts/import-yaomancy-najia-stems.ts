@@ -3,7 +3,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { OmdsLiuyaoStaticData } from "./import-yigram-tables.js";
-import { importYigramTables } from "./import-yigram-tables.js";
+import {
+  importYigramTables,
+  validateImportedStaticData,
+} from "./import-yigram-tables.js";
 import { parseCanonicalId, type CanonicalId } from "../src/standards/canonical-id.js";
 import type { SourceRef } from "../src/standards/types.js";
 
@@ -134,6 +137,8 @@ export function importYaomancyNajiaStems(
   source: string,
   yigram: OmdsLiuyaoStaticData,
 ): YaomancyNajiaStemData {
+  validateImportedStaticData(yigram);
+
   const actualHash = sourceHash(source);
   if (actualHash !== SOURCE_HASH) {
     throw new Error(`Pinned Yaomancy source hash mismatch for liuyao/hexagram.py: ${actualHash}`);
@@ -180,7 +185,7 @@ function recursivelySortKeys(value: unknown): unknown {
   );
 }
 
-export function renderYaomancyNajiaStemModule(data: YaomancyNajiaStemData): string {
+function renderYaomancyNajiaStemModule(data: YaomancyNajiaStemData): string {
   const stableJson = JSON.stringify(recursivelySortKeys(data), null, 2);
   return [
     'import type { CanonicalId } from "../../../standards/canonical-id.js";',

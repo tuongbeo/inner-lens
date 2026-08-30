@@ -279,6 +279,18 @@ function assertNoDangerousKeys(value: object, path: string): void {
   }
 }
 
+function assertEnumerableDataProperty(object: object, key: string, path: string): void {
+  const descriptor = Object.getOwnPropertyDescriptor(object, key);
+  if (
+    descriptor === undefined ||
+    descriptor.enumerable !== true ||
+    descriptor.get !== undefined ||
+    descriptor.set !== undefined
+  ) {
+    throw new Error(`Expected enumerable data property ${path}`);
+  }
+}
+
 function asObject(value: unknown, path: string): JsonObject {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new Error(`Expected object at ${path}`);
@@ -358,6 +370,7 @@ function validateExactKeys(object: JsonObject, expected: readonly string[], path
   if (actual.length !== wanted.length || actual.some((key, index) => key !== wanted[index])) {
     throw new Error(`Expected ${path} keys ${wanted.join(", ")}`);
   }
+  for (const key of wanted) assertEnumerableDataProperty(object, key, `${path}.${key}`);
 }
 
 function validateExactScalarRecord(
@@ -382,6 +395,9 @@ function validateArrayKeys(value: unknown[], expectedLength: number, path: strin
     actualKeys.some((key, index) => key !== expectedKeys[index])
   ) {
     throw new Error(`Expected ${path} to contain exactly ${expectedLength} entries`);
+  }
+  for (const key of expectedKeys) {
+    assertEnumerableDataProperty(value, key, `${path}[${key}]`);
   }
 }
 
@@ -470,35 +486,147 @@ function validateHexagramFact(record: HexagramFact, path: string): void {
   asLineNumber(ownValue(object, "responseLine", path), `${path}.responseLine`);
 }
 
-function validateImportedStaticData(data: OmdsLiuyaoStaticData): void {
+function normalizedDefinitionKinds(): ReadonlyMap<string, string> {
+  const entries: Array<readonly [string, string]> = [];
+  for (let kingWenNumber = 1; kingWenNumber <= 64; kingWenNumber += 1) {
+    entries.push([
+      `liuyao.hexagram.${String(kingWenNumber).padStart(2, "0")}`,
+      "hexagram",
+    ]);
+  }
+  for (const slug of Object.keys(TRIGRAMS)) {
+    entries.push(
+      [`liuyao.trigram.${slug}`, "trigram"],
+      [`liuyao.palace.${slug}`, "palace"],
+    );
+  }
+  for (const slug of ["parents", "siblings", "offspring", "wealth", "official-ghost"]) {
+    entries.push([`liuyao.relation.${slug}`, "line-relation"]);
+  }
+  entries.push(
+    ["liuyao.role.response", "line-role"],
+    ["liuyao.role.world", "line-role"],
+  );
+  for (const generation of EXPECTED_GENERATION_NAMES) {
+    entries.push([
+      `liuyao.generation.${generation.replaceAll("_", "-")}`,
+      "generation-state",
+    ]);
+  }
+  return new Map(entries);
+}
+
+const REQUIRED_NORMALIZED_DEFINITION_KINDS = normalizedDefinitionKinds();
+const OPTIONAL_NORMALIZED_DEFINITION_KINDS = new Map<string, string>([
+  ["liuyao.relation.neutral", "line-relation"],
+  ["liuyao.relation.self", "line-relation"],
+  ["liuyao.relation.neutral-self", "line-relation"],
+]);
+
+function validateNormalizedDefinitionInventory(definitions: DefinitionRecord[]): void {
+  const definitionById = new Map(definitions.map((record) => [record.id, record] as const));
+  const allowedIds = new Set([
+    ...REQUIRED_NORMALIZED_DEFINITION_KINDS.keys(),
+    ...OPTIONAL_NORMALIZED_DEFINITION_KINDS.keys(),
+  ]);
+  if (
+    definitionById.size !== definitions.length ||
+    [...REQUIRED_NORMALIZED_DEFINITION_KINDS.keys()].some((id) => !definitionById.has(id)) ||
+    [...definitionById.keys()].some((id) => !allowedIds.has(id))
+  ) {
+    throw new Error(
+      `Expected result.definitions to contain exactly the normalized YiGram definition inventory`,
+    );
+  }
+  for (const [id, record] of definitionById) {
+    const expectedKind = REQUIRED_NORMALIZED_DEFINITION_KINDS.get(id) ??
+      OPTIONAL_NORMALIZED_DEFINITION_KINDS.get(id);
+    if (record.kind !== expectedKind) {
+      throw new Error(`Unexpected definition kind for ${id}: ${record.kind}`);
+    }
+  }
+}
+
+const BRANCH_ELEMENT_BY_ID = new Map<string, string>([
+  ["common.branch.zi", "common.element.water"],
+  ["common.branch.chou", "common.element.earth"],
+  ["common.branch.yin", "common.element.wood"],
+  ["common.branch.mao", "common.element.wood"],
+  ["common.branch.chen", "common.element.earth"],
+  ["common.branch.si", "common.element.fire"],
+  ["common.branch.wu", "common.element.fire"],
+  ["common.branch.wei", "common.element.earth"],
+  ["common.branch.shen", "common.element.metal"],
+  ["common.branch.you", "common.element.metal"],
+  ["common.branch.xu", "common.element.earth"],
+  ["common.branch.hai", "common.element.water"],
+]);
+
+/**
+ * Validate the complete normalized YiGram snapshot without reading a value
+ * until its exact own enumerable data-property descriptor has been accepted.
+ */
+export function validateImportedStaticData(
+  data: unknown,
+): asserts data is OmdsLiuyaoStaticData {
   const root = asObject(data, "result");
   validateExactKeys(
     root,
     ["sourceId", "revision", "auditStatus", "hexagrams", "definitions", "najiaByTrigram"],
     "result",
   );
-  if (data.sourceId !== SOURCE_ID || data.revision !== REVISION || data.auditStatus !== AUDIT_STATUS) {
+  if (
+    ownValue(root, "sourceId", "result") !== SOURCE_ID ||
+    ownValue(root, "revision", "result") !== REVISION ||
+    ownValue(root, "auditStatus", "result") !== AUDIT_STATUS
+  ) {
     throw new Error("Invalid imported YiGram source identity");
   }
-  validateArrayKeys(data.hexagrams, 64, "result.hexagrams");
-  validateArrayKeys(data.definitions, data.definitions.length, "result.definitions");
-  for (const [index, fact] of data.hexagrams.entries()) {
+
+  const hexagrams = ownValue(root, "hexagrams", "result");
+  if (!Array.isArray(hexagrams)) throw new Error("Expected array at result.hexagrams");
+  validateArrayKeys(hexagrams, 64, "result.hexagrams");
+  for (const [index, fact] of hexagrams.entries()) {
     validateHexagramFact(fact, `result.hexagrams[${index}]`);
   }
-  for (const [index, record] of data.definitions.entries()) {
+  const hexagramFacts = hexagrams as HexagramFact[];
+  const kingWenNumbers = new Set<number>();
+  const binaries = new Set<string>();
+  for (const fact of hexagramFacts) {
+    if (fact.id !== `liuyao.hexagram.${String(fact.kingWenNumber).padStart(2, "0")}`) {
+      throw new Error(`Unexpected hexagram ID for King Wen ${fact.kingWenNumber}`);
+    }
+    kingWenNumbers.add(fact.kingWenNumber);
+    binaries.add(fact.binary);
+  }
+  if (kingWenNumbers.size !== 64 || binaries.size !== 64) {
+    throw new Error("Expected 64 unique normalized YiGram hexagrams");
+  }
+
+  const definitions = ownValue(root, "definitions", "result");
+  if (!Array.isArray(definitions)) throw new Error("Expected array at result.definitions");
+  validateArrayKeys(definitions, definitions.length, "result.definitions");
+  for (const [index, record] of definitions.entries()) {
     validateDefinitionRecord(record, `result.definitions[${index}]`);
   }
-  if (new Set(data.definitions.map((record) => record.id)).size !== data.definitions.length) {
-    throw new Error("Duplicate imported definition ID");
-  }
-  const najia = asObject(data.najiaByTrigram, "result.najiaByTrigram");
-  validateExactKeys(
-    najia,
-    Object.keys(TRIGRAMS).map((slug) => `liuyao.trigram.${slug}`),
+  validateNormalizedDefinitionInventory(definitions as DefinitionRecord[]);
+
+  const najia = asObject(
+    ownValue(root, "najiaByTrigram", "result"),
     "result.najiaByTrigram",
   );
-  for (const [trigramId, assignments] of Object.entries(data.najiaByTrigram)) {
+  const trigramIds = Object.keys(TRIGRAMS).map((slug) => `liuyao.trigram.${slug}`);
+  validateExactKeys(
+    najia,
+    trigramIds,
+    "result.najiaByTrigram",
+  );
+  for (const trigramId of trigramIds) {
     parseCanonicalId(trigramId);
+    const assignments = ownValue(najia, trigramId, "result.najiaByTrigram");
+    if (!Array.isArray(assignments)) {
+      throw new Error(`Expected array at result.najiaByTrigram.${trigramId}`);
+    }
     validateArrayKeys(assignments, 6, `result.najiaByTrigram.${trigramId}`);
     for (const [index, assignment] of assignments.entries()) {
       const object = asObject(assignment, `result.najiaByTrigram.${trigramId}[${index}]`);
@@ -506,8 +634,21 @@ function validateImportedStaticData(data: OmdsLiuyaoStaticData): void {
       if (ownValue(object, "stemId", `result.najiaByTrigram.${trigramId}[${index}]`) !== null) {
         throw new Error(`Expected null stem at result.najiaByTrigram.${trigramId}[${index}]`);
       }
-      parseCanonicalId(asNonEmptyString(ownValue(object, "branchId", `result.najiaByTrigram.${trigramId}[${index}]`), "branchId"));
-      parseCanonicalId(asNonEmptyString(ownValue(object, "elementId", `result.najiaByTrigram.${trigramId}[${index}]`), "elementId"));
+      const branchId = asNonEmptyString(
+        ownValue(object, "branchId", `result.najiaByTrigram.${trigramId}[${index}]`),
+        "branchId",
+      );
+      const elementId = asNonEmptyString(
+        ownValue(object, "elementId", `result.najiaByTrigram.${trigramId}[${index}]`),
+        "elementId",
+      );
+      parseCanonicalId(branchId);
+      parseCanonicalId(elementId);
+      if (BRANCH_ELEMENT_BY_ID.get(branchId) !== elementId) {
+        throw new Error(
+          `Unexpected branch-element assignment at result.najiaByTrigram.${trigramId}[${index}]`,
+        );
+      }
     }
   }
 }
