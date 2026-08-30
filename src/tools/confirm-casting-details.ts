@@ -24,6 +24,11 @@ export const confirmCastingDetailsInputSchema = {
   repeatedTimeDisambiguation: repeatedTimeDisambiguationField,
 };
 
+export const confirmCastingDetailsOutputSchema = {
+  confirmationToken: z.string(),
+  resolvedFields: z.object({ timezone: z.string(), longitude: z.number().optional() }),
+};
+
 export type ConfirmCastingDetailsInput = {
   castAtLocal: string;
   timezone?: string;

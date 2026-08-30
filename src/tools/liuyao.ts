@@ -3,7 +3,7 @@ import { z } from "zod";
 import { LiuyaoCalculator } from "../calculators/liuyao-calculator.js";
 import type { LiuyaoLineValue } from "../core/contracts.js";
 import { createLiuyaoInterpretationBrief } from "../interpretation/liuyao-brief.js";
-import { interpretationPolicy } from "../policies/conversation-policy.js";
+import { interpretationPolicy, interpretationPolicySchema } from "../policies/conversation-policy.js";
 import { createLiuyaoViewModel } from "../presentation/liuyao-view-model.js";
 import { buildCastingConfirmationPayload, CONFIRMATION_TTL_MINUTES, validateConfirmationToken } from "../time/confirmation-token.js";
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
@@ -47,6 +47,22 @@ export const castLiuyaoInputSchema = {
   dayBoundaryConvention: dayBoundaryConventionField,
   repeatedTimeDisambiguation: repeatedTimeDisambiguationField,
   confirmationToken: z.string().min(1).describe("Token returned by confirm_casting_details for this exact casting time, timezone, and time basis. Call confirm_casting_details first, relay its summary to the user, and only pass the token here once the user agrees; never invent, reuse from a different cast, or guess one."),
+};
+
+const liuyaoStructuredContentSchema = {
+  system: z.literal("liuyao"),
+  rawProfile: z.record(z.unknown()).describe("Calculated Liuyao chart data: lines, primary/changed hexagrams, Na Jia, Six Relations, Six Spirits, Shi/Ying, and casting-time audit."),
+  assumptions: z.array(z.string()),
+  viewModel: z.record(z.unknown()).describe("Presentation view model used to render the chart widget."),
+  overview: z.record(z.unknown()).describe("Structured, evidence-linked interpretation brief."),
+  interpretationPolicy: interpretationPolicySchema,
+};
+
+export const liuyaoOutputSchema = liuyaoStructuredContentSchema;
+
+export const castLiuyaoOutputSchema = {
+  ...liuyaoStructuredContentSchema,
+  castingMethod: z.literal("three-coins:web-crypto"),
 };
 
 type RandomBytes = { getRandomValues(array: Uint8Array): Uint8Array };
