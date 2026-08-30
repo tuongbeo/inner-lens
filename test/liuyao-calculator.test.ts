@@ -262,3 +262,20 @@ describe("calculateLiuyao overview", () => {
     });
   });
 });
+
+describe("calculateLiuyao inputConfidence", () => {
+  it("marks inputConfidence C for a structural-only cast with no casting time", async () => {
+    const result = await calculateLiuyao({
+      lines: [7, 7, 7, 7, 7, 7], question: "Một câu hỏi cụ thể.", confirmedQuestion: true,
+    });
+    expect(result.structuredContent).toMatchObject({ inputConfidence: "C" });
+  });
+
+  it("marks inputConfidence A for a cast with a fully resolved casting time away from any boundary", async () => {
+    const result = await calculateLiuyao({
+      lines: [7, 7, 7, 7, 7, 7], question: "Một câu hỏi cụ thể.", confirmedQuestion: true,
+      castAtLocal: "2026-06-15T10:00", timezone: "Asia/Ho_Chi_Minh",
+    });
+    expect(result.structuredContent).toMatchObject({ inputConfidence: "A" });
+  });
+});

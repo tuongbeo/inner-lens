@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { LiuyaoCalculator } from "../calculators/liuyao-calculator.js";
 import type { LiuyaoLineValue } from "../core/contracts.js";
+import { computeInputConfidenceGrade } from "../interpretation/input-confidence.js";
 import { createLiuyaoInterpretationBrief } from "../interpretation/liuyao-brief.js";
 import { interpretationPolicy } from "../policies/conversation-policy.js";
 import { createLiuyaoViewModel } from "../presentation/liuyao-view-model.js";
@@ -157,11 +158,17 @@ export async function calculateLiuyao(input: ManualLiuyaoToolInput) {
         question: input.question, subjectName: input.subjectName, castingTime,
       },
     });
+    const castingTimeRaw = result.rawProfile.castingTime as { boundarySensitivity?: { materialChange?: unknown } } | null;
+    const inputConfidence = computeInputConfidenceGrade({
+      reducedPrecisionSignal: castingTimeRaw === null,
+      materialChange: castingTimeRaw?.boundarySensitivity?.materialChange === true,
+    });
     const enrichedResult = {
       ...result,
       viewModel: createLiuyaoViewModel(result.rawProfile),
       overview: createLiuyaoInterpretationBrief(result.rawProfile, input.subjectName),
       interpretationPolicy: interpretationPolicy("liuyao", input.subjectName),
+      inputConfidence,
     };
     return {
       content: [{ type: "text" as const, text: JSON.stringify(enrichedResult) }],
