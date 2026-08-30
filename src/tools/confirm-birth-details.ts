@@ -125,10 +125,17 @@ export function confirmBirthDetails(input: ConfirmBirthDetailsInput) {
         : "Sai lệch nhỏ, không đổi canh giờ, nhưng bạn vẫn có thể chọn giờ dân sự nếu muốn.",
       "Thông tin trên đã đúng chưa? Bạn có muốn đổi sang giờ dân sự thay vì giờ mặt trời thực không?",
     );
-  } else if (apparentAudit) {
+  } else if (apparentAudit && effectiveBasis === "civil") {
     lines.push(
       `- Giờ dân sự (civil): ${civilAudit.correctedLocalDateTime} — theo lựa chọn của bạn.`,
       `- Giờ mặt trời thực (apparent-solar, kinh độ ${resolvedLongitude}°, chính xác hơn theo truyền thống nếu muốn đổi): ${apparentAudit.correctedLocalDateTime}`,
+      "Thông tin trên đã đúng chưa?",
+    );
+  } else if (apparentAudit) {
+    lines.push(
+      `- Giờ dân sự (civil): ${civilAudit.correctedLocalDateTime}`,
+      `- Giờ mặt trời thực (apparent-solar, kinh độ ${resolvedLongitude}°): ${apparentAudit.correctedLocalDateTime}`,
+      `- Đã yêu cầu dùng ${effectiveBasis} — Inner Lens sẽ dùng đúng lựa chọn này khi lập lá số.`,
       "Thông tin trên đã đúng chưa?",
     );
   } else {

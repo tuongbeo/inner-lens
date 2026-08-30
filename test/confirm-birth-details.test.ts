@@ -137,4 +137,16 @@ describe("confirmBirthDetails", () => {
     );
     expect(secondTokenAgainstCivil).toEqual({ valid: true });
   });
+
+  it("states both previews and names the actual basis when an explicit basis other than civil/apparent-solar is requested", () => {
+    const result = confirmBirthDetails({
+      system: "bazi", birthDate: "1991-02-01", birthTime: "19:45", place: "Hà Nội", gender: "M",
+      timeBasis: "local-mean-solar",
+    });
+    const text = result.content[0]!.text;
+    expect(text).toContain("Giờ dân sự");
+    expect(text).toContain("Giờ mặt trời thực");
+    expect(text).toContain("Đã yêu cầu dùng local-mean-solar");
+    expect(text).not.toContain("theo lựa chọn của bạn");
+  });
 });
