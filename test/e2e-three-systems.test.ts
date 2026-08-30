@@ -61,6 +61,7 @@ describe("three-system MCP journeys", () => {
       interpretationPolicy: { contextScope: "current-conversation-only" },
     });
     expect(Object.keys(profile.rawProfile.fourPillars)).toEqual(["year", "month", "day", "hour"]);
+    expect(profile.overview.requiredDomains).toEqual(["character", "career", "wealth", "relationship", "wellbeing"]);
     expect(result.structuredContent).toEqual(profile);
     // "Ho Chi Minh City" resolves a longitude, and no timeBasis was supplied, so this call now
     // runs under the apparent-solar default (Decision 1 of the 2026-08-30 apparent-solar-default spec).
@@ -86,7 +87,7 @@ describe("three-system MCP journeys", () => {
 
     expect(profile.system).toBe("ziwei");
     expect(profile.rawProfile.palaces).toHaveLength(12);
-    expect(profile.interpretationBrief.requiredDomains).toHaveLength(5);
+    expect(profile.overview.requiredDomains).toHaveLength(5);
     // Same default as above — "Ho Chi Minh City" resolves a longitude and no timeBasis was supplied.
     expect(profile.assumptions).toContain("Time basis apparent-solar was applied with civil-midnight.");
 
@@ -119,6 +120,7 @@ describe("three-system MCP journeys", () => {
     expect(chart.rawProfile.lines.map((line: { value: number }) => line.value)).toEqual(lines);
     expect(chart.rawProfile.lines).toHaveLength(6);
     expect(chart.rawProfile.changed).not.toBeNull();
+    expect(chart.overview.requiredDomains).toEqual(["world-response", "changing-lines", "hexagram-transformation", "application-line"]);
     expect(result.structuredContent).toEqual(chart);
   });
 

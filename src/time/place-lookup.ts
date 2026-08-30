@@ -1,11 +1,8 @@
+import { normalizeForMatching } from "../text/normalize.js";
+
 /** Lowercase, fold đ/Đ to d, strip diacritics via NFD, and remove every remaining non-alphanumeric character (fully space/case/diacritic-insensitive). */
 export function normalizePlaceName(input: string): string {
-  return input
-    .toLowerCase()
-    .replace(/đ/g, "d")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]+/g, "");
+  return normalizeForMatching(input);
 }
 
 export interface VietnamPlace {
