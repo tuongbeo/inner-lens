@@ -6,6 +6,65 @@ import { assertLocalePurity } from "@/content/glossary";
 import { VI_HOME_CONTENT } from "@/content/vi/home";
 import { VI_SITE_COPY } from "@/content/vi/site";
 
+const VI_FORBIDDEN_CASES = [
+  "calculation core",
+  "calculation",
+  "engine",
+  "profile",
+  "context",
+  "deterministic",
+  "chart facts",
+  "chart data",
+  "chart",
+  "traditional interpretation",
+  "capability",
+  "input",
+  "convention",
+  "conversation history",
+  "conversation",
+  "request",
+  "model",
+  "text alternative",
+  "time basis",
+  "time branch",
+  "solar time",
+] as const;
+
+const EN_FORBIDDEN_CASES = [
+  "DẤU HIỆU BẢN THÂN",
+  "TỰ KHÁM PHÁ, KHÔNG KHẲNG ĐỊNH SỐ PHẬN",
+  "Giới thiệu",
+  "Cách hoạt động",
+  "Phương pháp & An toàn",
+  "Quyền riêng tư",
+  "Điều khoản",
+  "Hỗ trợ",
+] as const;
+
+const ALLOWED_IDENTIFIERS = [
+  "Inner Lens",
+  "ChatGPT",
+  "MCP",
+  "IANA",
+  "Bát Tự",
+  "Tử Vi",
+  "Lục Hào",
+  "civil",
+  "local-mean-solar",
+  "apparent-solar",
+  "Na Jia",
+  "Equation of Time",
+];
+
+function thrownMessage(run: () => void): string {
+  try {
+    run();
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+  return "";
+}
+
 describe("locale purity", () => {
   it("accepts independently authored Vietnamese prose", () => {
     expect(() =>
@@ -19,35 +78,38 @@ describe("locale purity", () => {
     ).not.toThrow();
   });
 
-  it("reports the keyed scope and offending English term in Vietnamese content", () => {
-    expect(() =>
-      assertLocalePurity("vi", { home: { intro: "Một profile được lưu." } }),
-    ).toThrowError(/scope "home".*term "profile"/iu);
-  });
+  it.each(VI_FORBIDDEN_CASES)(
+    "reports scope and exact term for Vietnamese prose leakage: %s",
+    (term) => {
+      const message = thrownMessage(() =>
+        assertLocalePurity("vi", { home: { intro: `Nội dung ${term} bị trộn.` } }),
+      );
 
-  it("covers mixed terms from the complete approved Vietnamese glossary", () => {
-    expect(() =>
-      assertLocalePurity("vi", { home: { intro: "Xác nhận input trước." } }),
-    ).toThrowError(/scope "home".*term "input"/iu);
-  });
+      expect(message).toContain('scope "home"');
+      expect(message).toContain(`term "${term}"`);
+    },
+  );
 
-  it("reports a Vietnamese phrase ending in a diacritic with Unicode-aware boundaries", () => {
-    expect(() =>
-      assertLocalePurity("en", { home: { cta: "Contact Hỗ trợ today." } }),
-    ).toThrowError(/scope "home".*term "Hỗ trợ"/iu);
+  it.each(EN_FORBIDDEN_CASES)(
+    "reports scope and exact term for English prose leakage: %s",
+    (term) => {
+      const message = thrownMessage(() =>
+        assertLocalePurity("en", { home: { intro: `English copy with ${term} mixed in.` } }),
+      );
+
+      expect(message).toContain('scope "home"');
+      expect(message).toContain(`term "${term}"`);
+    },
+  );
+
+  it("preserves exact protocol, code, and proper-name identifiers", () => {
+    expect(() => assertLocalePurity("vi", { home: ALLOWED_IDENTIFIERS })).not.toThrow();
+    expect(() => assertLocalePurity("en", { home: ALLOWED_IDENTIFIERS })).not.toThrow();
   });
 
   it("does not reject a forbidden phrase embedded inside a larger Unicode word", () => {
     expect(() =>
       assertLocalePurity("en", { home: { cta: "The internal token is Hỗ trợn." } }),
     ).not.toThrow();
-  });
-
-  it("rejects the approved Vietnamese eyebrow on an English page", () => {
-    expect(() =>
-      assertLocalePurity("en", {
-        home: { eyebrow: "TỰ KHÁM PHÁ, KHÔNG KHẲNG ĐỊNH SỐ PHẬN" },
-      }),
-    ).toThrowError(/scope "home".*term "TỰ KHÁM PHÁ, KHÔNG KHẲNG ĐỊNH SỐ PHẬN"/iu);
   });
 });

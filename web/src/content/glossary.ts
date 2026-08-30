@@ -1,7 +1,9 @@
 import type { Locale } from "@/content/types";
 
 const VI_FORBIDDEN = [
+  "calculation core",
   "calculation",
+  "engine",
   "profile",
   "context",
   "deterministic",
@@ -25,6 +27,8 @@ const VI_FORBIDDEN = [
 const EN_FORBIDDEN = [
   "DẤU HIỆU BẢN THÂN",
   "TỰ KHÁM PHÁ, KHÔNG KHẲNG ĐỊNH SỐ PHẬN",
+  "Giới thiệu",
+  "Cách hoạt động",
   "Phương pháp & An toàn",
   "Quyền riêng tư",
   "Điều khoản",
