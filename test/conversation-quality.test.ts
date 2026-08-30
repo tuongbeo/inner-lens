@@ -36,6 +36,55 @@ describe("conversation quality contract", () => {
   });
 });
 
+describe("temporal layers and scenarios", () => {
+  it("rejects an annual/short-term temporal layer with no natal basis", () => {
+    const result = validateZiweiResponsePlan({ ...validPlan, temporalLayers: [
+      { level: "annual", label: "2026", evidenceIds: ["palace.career"] },
+    ] }, ids);
+    expect(result.errors).toContain("temporal-layer-missing-natal-basis");
+  });
+
+  it("accepts an annual temporal layer paired with a natal layer", () => {
+    const result = validateZiweiResponsePlan({ ...validPlan, temporalLayers: [
+      { level: "natal", label: "Bản mệnh", evidenceIds: ["palace.career"] },
+      { level: "annual", label: "2026", evidenceIds: ["palace.career"] },
+    ] }, ids);
+    expect(result.valid).toBe(true);
+  });
+
+  it("requires exactly three scenarios, one of each kind", () => {
+    const tooFew = validateZiweiResponsePlan({ ...validPlan, scenarios: [
+      { kind: "favorable", trigger: "Có sponsor nội bộ", evidenceIds: ["palace.career"] },
+    ] }, ids);
+    expect(tooFew.errors).toContain("scenario-count-not-three");
+
+    const duplicated = validateZiweiResponsePlan({ ...validPlan, scenarios: [
+      { kind: "favorable", trigger: "A", evidenceIds: ["palace.career"] },
+      { kind: "favorable", trigger: "B", evidenceIds: ["palace.career"] },
+      { kind: "adverse", trigger: "C", evidenceIds: ["palace.career"] },
+    ] }, ids);
+    expect(duplicated.errors).toContain("scenario-kind-duplicated-or-missing");
+  });
+
+  it("requires every scenario's evidence to be supported", () => {
+    const result = validateZiweiResponsePlan({ ...validPlan, scenarios: [
+      { kind: "favorable", trigger: "A", evidenceIds: ["palace.career"] },
+      { kind: "base", trigger: "B", evidenceIds: ["palace.wealth"] },
+      { kind: "adverse", trigger: "C", evidenceIds: ["palace.unknown"] },
+    ] }, ids);
+    expect(result.errors).toContain("scenario-adverse-unsupported-evidence");
+  });
+
+  it("accepts a complete three-branch scenario set", () => {
+    const result = validateZiweiResponsePlan({ ...validPlan, scenarios: [
+      { kind: "favorable", trigger: "A", evidenceIds: ["palace.career"] },
+      { kind: "base", trigger: "B", evidenceIds: ["palace.wealth"] },
+      { kind: "adverse", trigger: "C", evidenceIds: ["palace.health"] },
+    ] }, ids);
+    expect(result.valid).toBe(true);
+  });
+});
+
 const baziIds = ["tenGod.peer.year.stem", "tenGod.officer.month.stem", "tenGod.wealth.hour.stem", "pillar.day.spouse", "fiveElement.wood"];
 const validBaziPlan = {
   subjectLabel: "Nguyễn An", timeBasis: "civil", chartArtifact: "<svg />",

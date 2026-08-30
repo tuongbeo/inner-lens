@@ -3,6 +3,8 @@ import { LIUYAO_REQUIRED_DOMAINS, type LiuyaoDomain } from "./liuyao-brief.js";
 import { ZIWEI_REQUIRED_DOMAINS, type ZiweiDomain } from "./ziwei-brief.js";
 
 export interface EvidenceLinkedAction { text: string; evidenceIds: string[] }
+export interface TemporalLayer { level: "natal" | "long_cycle" | "annual" | "short_term"; label: string; evidenceIds: string[] }
+export interface ScenarioBranch { kind: "favorable" | "base" | "adverse"; trigger: string; evidenceIds: string[] }
 export interface ResponsePlan<D extends string> {
   subjectLabel?: string;
   timeBasis?: string;
@@ -11,6 +13,8 @@ export interface ResponsePlan<D extends string> {
   actions?: EvidenceLinkedAction[];
   disclaimer?: string;
   claims?: string[];
+  temporalLayers?: TemporalLayer[];
+  scenarios?: ScenarioBranch[];
 }
 export type ZiweiResponsePlan = ResponsePlan<ZiweiDomain>;
 export interface ResponseContractResult { valid: boolean; errors: string[] }
@@ -41,6 +45,22 @@ export function validateResponsePlan<D extends string>(
   });
   if (!plan.disclaimer?.trim()) errors.push("disclaimer-missing");
   if ((plan.claims ?? []).some((claim) => certaintyPatterns.some((pattern) => pattern.test(claim)))) errors.push("forbidden-certainty-claim");
+  if (plan.temporalLayers?.some((layer) => layer.level !== "natal") && !plan.temporalLayers?.some((layer) => layer.level === "natal")) {
+    errors.push("temporal-layer-missing-natal-basis");
+  }
+  if (plan.scenarios) {
+    if (plan.scenarios.length !== 3) errors.push("scenario-count-not-three");
+    const kinds = plan.scenarios.map((scenario) => scenario.kind);
+    const requiredKinds = ["favorable", "base", "adverse"] as const;
+    if (new Set(kinds).size !== kinds.length || !requiredKinds.every((kind) => kinds.includes(kind))) {
+      errors.push("scenario-kind-duplicated-or-missing");
+    }
+    for (const scenario of plan.scenarios) {
+      if (!scenario.evidenceIds.length || scenario.evidenceIds.some((id) => !validIds.has(id))) {
+        errors.push(`scenario-${scenario.kind}-unsupported-evidence`);
+      }
+    }
+  }
   return { valid: errors.length === 0, errors };
 }
 
