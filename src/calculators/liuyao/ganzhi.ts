@@ -58,8 +58,8 @@ export const ganzhiSourceRefs: readonly Readonly<SourceRef>[] = freezeSourceRefs
   {
     sourceId: "lunar-typescript-calendar",
     revision: "0f3e95d15e31f1a7c7b93d624542649347328a20",
-    locator: "src/lib/Lunar.ts:142-190,193-225; npm:lunar-typescript@1.8.6",
-    note: "Pinned authoritative exact solar-term boundary and Ganzhi conversion engine; npm integrity sha512-5Eo4T/cnuXfrgO4k5LCpOGHIUOuz5hCF/IfNv0T29WY2shR36Hiz+ecN9WjnUuxUKhql9gbOkPaQoqLFKtPRNA==.",
+    locator: "git:0f3e95d15e31f1a7c7b93d624542649347328a20/src/lib/LunarYear.ts:51-80,src/lib/Lunar.ts:119-125,142-190,193-260,src/lib/ShouXingUtil.ts:588-639; git:a376ec2b8fd1b3069e24c92801bab8707fccd49d/src/lib/LunarYear.ts:51-80,src/lib/Lunar.ts:119-125,142-190,193-260,src/lib/ShouXingUtil.ts:588-639; npm:lunar-typescript@1.8.6",
+    note: "Pinned authoritative exact solar-term generation, JieQi mapping, year/month boundary assignment, and returned day/hour Ganzhi engine. Source tag v1.8.6 commit 0f3e95d15e31f1a7c7b93d624542649347328a20 and npm metadata gitHead a376ec2b8fd1b3069e24c92801bab8707fccd49d have byte-identical calendar source snapshots; npm integrity sha512-5Eo4T/cnuXfrgO4k5LCpOGHIUOuz5hCF/IfNv0T29WY2shR36Hiz+ecN9WjnUuxUKhql9gbOkPaQoqLFKtPRNA==.",
   },
   {
     sourceId: "yaomancy-liuyao-engine",

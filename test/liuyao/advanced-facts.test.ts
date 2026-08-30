@@ -265,7 +265,7 @@ describe("Liuyao advanced OMDS facts", () => {
     ["standards/vendor/liuyao/yaomancy/hexagram.py", "cc14eb94b3d1c5191f214b814e65801ace945bcbe41f54a7aef43fb5602ffb8e"],
     ["standards/vendor/liuyao/yaomancy/calendar.py", "eea545a04e2e7dc97a3b3e64c54c52ee9a0e3a100d7c5e8565afb772cde77616"],
     ["standards/vendor/liuyao/yaomancy/analysis.py", "ce6bfc16129d62e43da62ea37d681e117ac9dce3f0e44ac0620a9294eddca644"],
-    ["standards/vendor/liuyao/calendar-boundary-dispute.json", "6c86a9c5c6bfae6c9222bc75795d9d2ac13719aaa4492eeed6315297a04b8cd9"],
+    ["standards/vendor/liuyao/calendar-boundary-dispute.json", "3c553b5bf474483cbdd92e7c258a19a2c98b68554bcfdcc72d5ee713df489ca6"],
   ] as const)("hash-locks the exact pinned source artifact %s", (filename, expectedHash) => {
     expect(createHash("sha256").update(readFileSync(filename)).digest("hex")).toBe(expectedHash);
   });

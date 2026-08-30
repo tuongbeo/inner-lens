@@ -78,7 +78,7 @@ describe("Liuyao contract", () => {
       expect.objectContaining({
         sourceId: "lunar-typescript-calendar",
         revision: "0f3e95d15e31f1a7c7b93d624542649347328a20",
-        locator: "src/lib/Lunar.ts:142-190,193-225; npm:lunar-typescript@1.8.6",
+        locator: "git:0f3e95d15e31f1a7c7b93d624542649347328a20/src/lib/LunarYear.ts:51-80,src/lib/Lunar.ts:119-125,142-190,193-260,src/lib/ShouXingUtil.ts:588-639; git:a376ec2b8fd1b3069e24c92801bab8707fccd49d/src/lib/LunarYear.ts:51-80,src/lib/Lunar.ts:119-125,142-190,193-260,src/lib/ShouXingUtil.ts:588-639; npm:lunar-typescript@1.8.6",
       }),
       expect.objectContaining({
         sourceId: "yaomancy-liuyao-engine",

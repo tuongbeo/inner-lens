@@ -18,6 +18,7 @@ describe("OMDS source register", () => {
       sourceId: "lunar-typescript-calendar",
       repository: "https://github.com/6tail/lunar-typescript",
       revision: "0f3e95d15e31f1a7c7b93d624542649347328a20",
+      packageGitHead: "a376ec2b8fd1b3069e24c92801bab8707fccd49d",
       role: "calculation-library",
       scope: "authoritative exact solar-term boundaries and Ganzhi conversion for explicit Liuyao casting-time facts",
       upstreamStatus: "maintained",

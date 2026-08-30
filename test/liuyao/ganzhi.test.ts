@@ -112,10 +112,11 @@ describe("Liuyao Ganzhi context", () => {
         {
           sourceId: "lunar-typescript-calendar",
           revision: "0f3e95d15e31f1a7c7b93d624542649347328a20",
-          locator: "src/lib/Lunar.ts:142-190,193-225",
+          locator: "tag 0f3e95d15e31f1a7c7b93d624542649347328a20 and npm gitHead a376ec2b8fd1b3069e24c92801bab8707fccd49d: src/lib/LunarYear.ts:51-80; src/lib/Lunar.ts:119-125,142-190,193-260; src/lib/ShouXingUtil.ts:588-639",
           package: {
             name: "lunar-typescript",
             version: "1.8.6",
+            gitHead: "a376ec2b8fd1b3069e24c92801bab8707fccd49d",
             integrity: "sha512-5Eo4T/cnuXfrgO4k5LCpOGHIUOuz5hCF/IfNv0T29WY2shR36Hiz+ecN9WjnUuxUKhql9gbOkPaQoqLFKtPRNA==",
           },
           boundary: "2026-02-04T04:02:08+08:00",
@@ -133,8 +134,8 @@ describe("Liuyao Ganzhi context", () => {
       expect.objectContaining({
         sourceId: "lunar-typescript-calendar",
         revision: "0f3e95d15e31f1a7c7b93d624542649347328a20",
-        locator: "src/lib/Lunar.ts:142-190,193-225; npm:lunar-typescript@1.8.6",
-        note: expect.stringContaining("authoritative exact solar-term boundary"),
+        locator: "git:0f3e95d15e31f1a7c7b93d624542649347328a20/src/lib/LunarYear.ts:51-80,src/lib/Lunar.ts:119-125,142-190,193-260,src/lib/ShouXingUtil.ts:588-639; git:a376ec2b8fd1b3069e24c92801bab8707fccd49d/src/lib/LunarYear.ts:51-80,src/lib/Lunar.ts:119-125,142-190,193-260,src/lib/ShouXingUtil.ts:588-639; npm:lunar-typescript@1.8.6",
+        note: expect.stringContaining("authoritative exact solar-term generation"),
       }),
       expect.objectContaining({
         sourceId: "yaomancy-liuyao-engine",
@@ -147,6 +148,10 @@ describe("Liuyao Ganzhi context", () => {
         note: expect.stringContaining("day pillar only"),
       }),
     ]));
+    expect(ganzhiSourceRefs[0]?.note).toContain(
+      "npm metadata gitHead a376ec2b8fd1b3069e24c92801bab8707fccd49d",
+    );
+    expect(ganzhiSourceRefs[0]?.note).toContain("byte-identical calendar source snapshots");
   });
 
   it("does not consult the server clock", () => {

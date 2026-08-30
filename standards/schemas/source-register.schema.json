@@ -12,6 +12,7 @@
           "sourceId": { "type": "string" },
           "repository": { "type": "string" },
           "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "packageGitHead": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
           "package": {
             "type": "object",
             "properties": {
@@ -44,6 +45,10 @@
           "upstreamStatus",
           "reviewStatus"
         ],
+        "dependentRequired": {
+          "package": ["packageGitHead"],
+          "packageGitHead": ["package"]
+        },
         "additionalProperties": false
       },
       "minItems": 1
