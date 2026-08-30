@@ -10,9 +10,10 @@
     "deploy": "wrangler deploy",
     "preview": "wrangler versions upload",
     "test": "vitest run",
-    "check": "npm run check:omds && npm run build && npm run test",
+    "check": "npm run check:omds && npm run build && npm run typecheck:contracts && npm run test",
     "generate:omds": "tsx scripts/generate-omds.ts --write",
-    "check:omds": "tsx scripts/generate-omds.ts --check"
+    "check:omds": "tsx scripts/generate-omds.ts --check",
+    "typecheck:contracts": "tsc -p tsconfig.contracts.json"
   },
   "engines": {
     "node": ">=20"
