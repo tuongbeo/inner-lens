@@ -39,6 +39,8 @@ const EN_FORBIDDEN_CASES = [
   "Quyền riêng tư",
   "Điều khoản",
   "Hỗ trợ",
+  "Người dùng giữ quyền quyết định",
+  "Dữ liệu chúng tôi không yêu cầu",
 ] as const;
 
 const ALLOWED_IDENTIFIERS = [

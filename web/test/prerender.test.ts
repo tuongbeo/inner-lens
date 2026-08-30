@@ -3,7 +3,12 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { outputFileFor, prerenderAll } from "../scripts/prerender";
+import {
+  escapeHtmlAttribute,
+  outputFileFor,
+  prerenderAll,
+  resolveOutputDestination,
+} from "../scripts/prerender";
 
 const EXPECTED_OUTPUTS = [
   "index.html",
@@ -38,7 +43,10 @@ afterEach(async () => {
   );
 });
 
-async function makeFixture(): Promise<{
+async function makeFixture(
+  entryFile = "assets/entry-client-abc123.js",
+  cssFiles: readonly string[] = ["assets/site-def456.css"],
+): Promise<{
   outDir: string;
   manifestPath: string;
 }> {
@@ -51,11 +59,11 @@ async function makeFixture(): Promise<{
     manifestPath,
     JSON.stringify({
       "src/app/entry-client.tsx": {
-        file: "assets/entry-client-abc123.js",
+        file: entryFile,
         name: "entry-client",
         src: "src/app/entry-client.tsx",
         isEntry: true,
-        css: ["assets/site-def456.css"],
+        css: cssFiles,
       },
     }),
   );
@@ -82,6 +90,12 @@ async function listHtmlFiles(directory: string, prefix = ""): Promise<string[]> 
 }
 
 describe("static route prerendering", () => {
+  it("escapes fallback-document attribute values defensively", () => {
+    expect(escapeHtmlAttribute('/assets/x\"><script>&\'')).toBe(
+      "/assets/x&quot;&gt;&lt;script&gt;&amp;&#39;",
+    );
+  });
+
   it("maps every canonical route to the exact flat HTML contract", () => {
     const paths = [
       "/",
@@ -111,6 +125,32 @@ describe("static route prerendering", () => {
     expect(paths.map(outputFileFor).some((file) => file.includes("/.html"))).toBe(
       false,
     );
+  });
+
+  it.each(["/safe/../../outside", "/safe\\..\\..\\outside"])(
+    "rejects a non-canonical route pathname before deriving an output file: %s",
+    (pathname) => {
+      expect(() => outputFileFor(pathname)).toThrow(
+        `Non-canonical route pathname: ${pathname}`,
+      );
+    },
+  );
+
+  it("keeps every output destination inside the configured root", () => {
+    const root = path.join(tmpdir(), "inner-lens-output-root");
+
+    expect(resolveOutputDestination(root, "index.html")).toBe(
+      path.join(root, "index.html"),
+    );
+    expect(resolveOutputDestination(root, "en/privacy.html")).toBe(
+      path.join(root, "en/privacy.html"),
+    );
+    expect(() => resolveOutputDestination(root, "../../outside.html")).toThrow(
+      "Prerender output escapes the configured root",
+    );
+    expect(() =>
+      resolveOutputDestination(root, "..\\..\\outside.html"),
+    ).toThrow("Prerender output escapes the configured root");
   });
 
   it("writes 20 complete route documents plus a neutral 404", async () => {
@@ -159,6 +199,36 @@ describe("static route prerendering", () => {
 
     await expect(prerenderAll(outDir, manifestPath)).rejects.toThrow(
       'Vite manifest entry "src/app/entry-client.tsx" is missing',
+    );
+  });
+
+  it.each([
+    "/\\evil.example/a.css",
+    "/\n/evil.example/a.css",
+    "//evil.example/a.css",
+    '/assets/x\"><script>',
+    "https://evil.example/a.css",
+  ])(
+    "rejects an unsafe stylesheet from the Vite manifest: %s",
+    async (asset) => {
+      const { outDir, manifestPath } = await makeFixture(
+        "assets/entry-client-abc123.js",
+        [asset],
+      );
+
+      await expect(prerenderAll(outDir, manifestPath)).rejects.toThrow(
+        "Document assets must use root-relative URLs",
+      );
+    },
+  );
+
+  it("rejects an unsafe entry script from the Vite manifest", async () => {
+    const { outDir, manifestPath } = await makeFixture(
+      "//evil.example/entry.js",
+    );
+
+    await expect(prerenderAll(outDir, manifestPath)).rejects.toThrow(
+      "Document assets must use root-relative URLs",
     );
   });
 });

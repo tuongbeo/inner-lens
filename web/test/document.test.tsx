@@ -80,15 +80,43 @@ describe("Document", () => {
     expect(html).not.toContain("Phương pháp &amp; An toàn");
   });
 
-  it("rejects external entry and stylesheet URLs", () => {
+  it.each([
+    "/\\evil.example/a.css",
+    "/\n/evil.example/a.css",
+    "//evil.example/a.css",
+    '/assets/x\"><script>',
+    "https://cdn.example.com/entry.js",
+  ])("rejects an unsafe entry URL: %s", (asset) => {
     expect(() =>
       renderToStaticMarkup(
         <Document
           route={privacyRoute}
           locale="en"
           content={EN_PRIVACY_CONTENT}
-          entryFile="https://cdn.example.com/entry.js"
+          entryFile={asset}
           cssFiles={["/assets/site.css"]}
+        >
+          <PageApp pageKey="privacy" locale="en" />
+        </Document>,
+      ),
+    ).toThrow("Document assets must use root-relative URLs");
+  });
+
+  it.each([
+    "/\\evil.example/a.css",
+    "/\n/evil.example/a.css",
+    "//evil.example/a.css",
+    '/assets/x\"><script>',
+    "https://cdn.example.com/site.css",
+  ])("rejects an unsafe stylesheet URL: %s", (asset) => {
+    expect(() =>
+      renderToStaticMarkup(
+        <Document
+          route={privacyRoute}
+          locale="en"
+          content={EN_PRIVACY_CONTENT}
+          entryFile="/assets/entry-client.js"
+          cssFiles={[asset]}
         >
           <PageApp pageKey="privacy" locale="en" />
         </Document>,

@@ -34,19 +34,40 @@ const REQUIRED_CLAIMS: Readonly<
     en: ["complete twelve-palace chart"],
   },
   liuyao: {
-    vi: ["Na Jia", "Six Relations", "void branches", "phạm vi chưa hỗ trợ"],
-    en: ["Na Jia", "Six Relations", "void branches"],
+    vi: [
+      "luôn trả về Na Jia và Six Relations",
+      "Six Spirits chỉ được trả về khi có thời điểm gieo quẻ",
+      "độ mạnh theo tháng/ngày",
+      "void branches",
+      "phạm vi chưa hỗ trợ",
+    ],
+    en: [
+      "always returns Na Jia and Six Relations",
+      "Six Spirits only when casting time is available",
+      "month/day strength",
+      "void branches",
+    ],
   },
   "how-it-works": {
     vi: ["Người dùng giữ quyền quyết định", "MCP"],
     en: ["You keep the decision", "MCP"],
   },
   methodology: {
-    vi: ["apparent-solar", "chẩn đoán y tế"],
-    en: ["apparent-solar", "medical diagnosis"],
+    vi: [
+      "apparent-solar",
+      "chẩn đoán y tế",
+      "luôn trả về Na Jia và Six Relations",
+      "Six Spirits khi có thời điểm gieo quẻ",
+    ],
+    en: [
+      "apparent-solar",
+      "medical diagnosis",
+      "always returns Na Jia and Six Relations",
+      "Six Spirits when casting time is available",
+    ],
   },
   privacy: {
-    vi: ["payment-card details", "biometric template", "không lưu"],
+    vi: ["thông tin thẻ thanh toán", "mẫu sinh trắc học", "không lưu"],
     en: ["payment-card details", "biometric template", "does not store"],
   },
   terms: {

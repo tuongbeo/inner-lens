@@ -167,20 +167,23 @@ export const EN_METHODOLOGY_CONTENT = {
     {
       id: "liuyao-limit",
       heading: "8. Liuyao limitation",
-      paragraphs: ["The current Liuyao calculation supports:"],
+      paragraphs: [
+        "The current Liuyao calculation supports the following components. Inner Lens always returns Na Jia and Six Relations.",
+      ],
       bullets: [
         "six-line structure",
         "primary hexagram",
         "changing lines",
         "changed hexagram",
         "casting-time normalization audit when available",
+        "Six Spirits when casting time is available",
       ],
       subsections: [
         {
-          heading: "Not automatically included",
-          bullets: ["Na Jia", "Six Relations", "Six Spirits", "month/day strength", "void branches"],
+          heading: "Not currently supported",
+          bullets: ["month/day strength", "void branches"],
           paragraphs: [
-            "These features should appear only when the calculation engine actually implements and returns them.",
+            "These two features are not included in the current calculation result.",
           ],
         },
       ],

@@ -77,12 +77,13 @@ export const EN_LIUYAO_CONTENT = {
       id: "scope",
       heading: "Current capability scope",
       paragraphs: [
-        "Inner Lens should not claim to calculate the following calendrical Liuyao features unless they actually appear in the structured result:",
+        "Inner Lens always returns Na Jia and Six Relations in the structured result.",
+        "Inner Lens returns Six Spirits only when casting time is available.",
       ],
-      bullets: ["Na Jia", "Six Relations", "Six Spirits", "month/day strength", "void branches"],
       subsections: [
         {
           heading: "Calculation boundary",
+          bullets: ["month/day strength", "void branches"],
           paragraphs: [
             "A response that looks complete but contains model-invented data is less trustworthy than a response that explicitly states the calculation boundary.",
           ],

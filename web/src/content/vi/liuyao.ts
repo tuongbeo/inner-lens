@@ -75,12 +75,13 @@ export const VI_LIUYAO_CONTENT = {
       id: "scope",
       heading: "Phạm vi chức năng hiện tại",
       paragraphs: [
-        "Inner Lens không tuyên bố đã tính các yếu tố lịch pháp dưới đây nếu chúng không xuất hiện trong kết quả có cấu trúc:",
+        "Inner Lens luôn trả về Na Jia và Six Relations trong kết quả có cấu trúc.",
+        "Six Spirits chỉ được trả về khi có thời điểm gieo quẻ.",
       ],
-      bullets: ["Na Jia", "Six Relations", "Six Spirits", "độ mạnh theo tháng/ngày", "void branches"],
       subsections: [
         {
           heading: "Phạm vi chưa hỗ trợ",
+          bullets: ["độ mạnh theo tháng/ngày", "void branches"],
           paragraphs: [
             "Một câu trả lời trông đầy đủ nhưng chứa dữ liệu do AI tự bịa kém đáng tin hơn câu trả lời nói rõ giới hạn tính toán.",
           ],

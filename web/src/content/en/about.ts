@@ -105,7 +105,7 @@ export const EN_ABOUT_CONTENT = {
             "Casting-time normalization audit when provided",
           ],
           paragraphs: [
-            "Current capability should not be described more broadly than the implementation. Calendrical Liuyao features such as Na Jia, Six Relations, Six Spirits, month/day strength, or void branches should not be represented as available unless the calculation engine actually supplies them.",
+            "Current capability should not be described more broadly than the implementation. Liuyao always returns Na Jia and Six Relations; Six Spirits is available when casting time is supplied. Month/day strength and void branches remain outside the current scope.",
           ],
         },
       ],

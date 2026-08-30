@@ -167,20 +167,23 @@ export const VI_METHODOLOGY_CONTENT = {
     {
       id: "liuyao-limit",
       heading: "8. Giới hạn Lục Hào",
-      paragraphs: ["Phép tính Lục Hào hiện hỗ trợ:"],
       bullets: [
         "cấu trúc sáu hào",
         "quẻ chính",
         "hào động",
         "quẻ biến",
         "dấu vết chuẩn hóa thời điểm gieo khi có dữ liệu",
+        "Six Spirits khi có thời điểm gieo quẻ",
+      ],
+      paragraphs: [
+        "Phép tính Lục Hào hiện hỗ trợ các thành phần sau. Inner Lens luôn trả về Na Jia và Six Relations.",
       ],
       subsections: [
         {
-          heading: "Chưa tự động bao gồm",
-          bullets: ["Na Jia", "Six Relations", "Six Spirits", "độ mạnh theo tháng/ngày", "void branches"],
+          heading: "Chưa được hỗ trợ",
+          bullets: ["độ mạnh theo tháng/ngày", "void branches"],
           paragraphs: [
-            "Các yếu tố này chỉ xuất hiện khi bộ máy tính toán thực sự triển khai và trả dữ liệu tương ứng.",
+            "Hai yếu tố này chưa có trong kết quả tính toán hiện tại.",
           ],
         },
       ],

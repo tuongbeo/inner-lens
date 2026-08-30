@@ -105,7 +105,7 @@ export const VI_ABOUT_CONTENT = {
             "Dấu vết chuẩn hóa thời điểm gieo khi có dữ liệu",
           ],
           paragraphs: [
-            "Không mô tả chức năng rộng hơn phần đã triển khai. Các yếu tố lịch pháp Lục Hào như Na Jia, Six Relations, Six Spirits, độ mạnh theo tháng/ngày hoặc void branches chưa được xem là có nếu bộ máy tính toán chưa cung cấp chúng.",
+            "Không mô tả chức năng rộng hơn phần đã triển khai. Kết quả Lục Hào luôn trả về Na Jia và Six Relations; Six Spirits chỉ có khi thời điểm gieo được cung cấp. Độ mạnh theo tháng/ngày và void branches vẫn ngoài phạm vi hiện tại.",
           ],
         },
       ],

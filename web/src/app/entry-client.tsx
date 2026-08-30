@@ -11,4 +11,8 @@ if (!route || !root) {
   throw new Error(`Cannot hydrate route: ${window.location.pathname}`);
 }
 
-hydrateRoot(root, <PageApp pageKey={route.pageKey} locale={route.locale} />);
+hydrateRoot(root, <PageApp pageKey={route.pageKey} locale={route.locale} />, {
+  onRecoverableError(error) {
+    console.error("React recoverable hydration error", error);
+  },
+});

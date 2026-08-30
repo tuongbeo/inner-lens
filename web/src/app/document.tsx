@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { RouteDefinition } from "@/app/route-manifest";
 import type { Locale, PageContent } from "@/content/types";
+import { validateRootRelativeAssetUrl } from "@/lib/asset-url";
 import { metadataFor, SITE_ORIGIN } from "@/lib/metadata";
 
 interface DocumentProps {
@@ -13,14 +14,6 @@ interface DocumentProps {
   children: ReactNode;
 }
 
-function assertRootRelativeAssets(assets: readonly string[]): void {
-  for (const asset of assets) {
-    if (!asset.startsWith("/") || asset.startsWith("//")) {
-      throw new Error(`Document assets must use root-relative URLs: ${asset}`);
-    }
-  }
-}
-
 export function Document({
   route,
   locale,
@@ -29,7 +22,9 @@ export function Document({
   cssFiles,
   children,
 }: DocumentProps) {
-  assertRootRelativeAssets([entryFile, ...cssFiles]);
+  for (const asset of [entryFile, ...cssFiles]) {
+    validateRootRelativeAssetUrl(asset);
+  }
 
   const metadata = metadataFor(route, locale, content.meta);
   const ogLocale = locale === "vi" ? "vi_VN" : "en_US";

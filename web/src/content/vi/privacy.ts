@@ -55,7 +55,7 @@ export const VI_PRIVACY_CONTENT = {
         "Inner Lens không yêu cầu các dữ liệu sau cho phép tính hiện tại:",
       ],
       bullets: [
-        "payment-card details",
+        "thông tin thẻ thanh toán",
         "thông tin đăng nhập ngân hàng",
         "mật khẩu",
         "mã MFA",
@@ -64,7 +64,7 @@ export const VI_PRIVACY_CONTENT = {
         "mã số thuế",
         "hồ sơ y tế",
         "chẩn đoán sức khỏe",
-        "biometric template",
+        "mẫu sinh trắc học",
       ],
       subsections: [
         {

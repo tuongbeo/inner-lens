@@ -33,6 +33,8 @@ const EN_FORBIDDEN = [
   "Quyền riêng tư",
   "Điều khoản",
   "Hỗ trợ",
+  "Người dùng giữ quyền quyết định",
+  "Dữ liệu chúng tôi không yêu cầu",
 ];
 
 function flatten(value: unknown): string[] {
