@@ -1,0 +1,6 @@
+{
+  "metric": "raw-bytes",
+  "baselineBytes": 384888,
+  "tolerancePercent": 10,
+  "note": "Reviewed production client JavaScript total from fingerprinted dist-site/assets/*.js. Update only with intentional bundle review."
+}

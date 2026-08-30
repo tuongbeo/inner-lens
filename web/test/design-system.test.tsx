@@ -13,6 +13,14 @@ describe("Inner Lens design system", () => {
     }
   });
 
+  it("keeps local display fonts non-blocking on slow connections", () => {
+    const css = fs.readFileSync("web/src/styles/globals.css", "utf8");
+
+    expect(css).not.toContain('@import "@fontsource-variable/inter"');
+    expect(css).not.toContain('@import "@fontsource-variable/source-serif-4"');
+    expect(css.match(/font-display: optional/g)).toHaveLength(4);
+  });
+
   it("renders the locally owned Button and Card primitives", () => {
     render(<Card><CardHeader><CardTitle>Method</CardTitle></CardHeader><CardContent><Button>Explore</Button></CardContent></Card>);
     expect(screen.getByRole("heading", { name: "Method" })).toBeVisible();

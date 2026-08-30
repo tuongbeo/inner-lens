@@ -1,0 +1,36 @@
+name: Site quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  site-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
+      - run: npm run test:e2e
+      - run: npm run test:site:e2e
+      - run: npm run test:site:visual
+      - run: npm run test:bundle
+      - run: npm run test:lighthouse
+      - run: git diff --check
+      - name: Upload Playwright failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-artifacts
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
