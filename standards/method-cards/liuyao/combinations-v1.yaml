@@ -26,8 +26,10 @@ requires:
 workflow:
   - "Inventory branchId values from primary lines, moving-line changed facts, ganzhi.month, and ganzhi.day while preserving each branch origin and changing status."
   - "Use TRIADS exactly: common.branch.shen+common.branch.zi+common.branch.chen[middle=common.branch.zi], common.branch.hai+common.branch.mao+common.branch.wei[middle=common.branch.mao], common.branch.yin+common.branch.wu+common.branch.xu[middle=common.branch.wu], common.branch.si+common.branch.you+common.branch.chou[middle=common.branch.you]; do not infer a triad from shared elementId."
-  - "For a complete triad, count participating changing lines and distinguish three changing participants, two changing plus one static participant, changed facts completing the set, and a set completed only by month or day context."
-  - "Require at least two changing participants and an explicit middle-branch line carrying liuyao.state.month-supported or liuyao.state.day-supported before recording a movement-supported triad candidate; otherwise record the exact missing condition, and never treat month/day completion alone as realized."
+  - "Derive activity locally for this card from each primary line: DARK_MOVEMENT_CANDIDATE := changing === false AND liuyao.state.day-clashed present AND (liuyao.state.month-supported OR liuyao.state.day-supported) AND liuyao.state.month-broken absent AND liuyao.state.void absent. Do not consume an ephemeral label from another card."
+  - "Define ACTIVE_TRIAD_PARTICIPANT := changing === true OR DARK_MOVEMENT_CANDIDATE. A changed branch inherits active status from its explicitly changing source line, but count that source line at most once; month and day context branches never count as active participants."
+  - "For a complete triad, count unique ACTIVE_TRIAD_PARTICIPANT sources. Three active participants or two active plus one inactive branch meet the activity threshold; one changing participant plus one qualifying DARK_MOVEMENT_CANDIDATE counts as two active participants."
+  - "Record a realized triad candidate only with at least two unique ACTIVE_TRIAD_PARTICIPANT sources and an explicit middle-branch line carrying liuyao.state.month-supported or liuyao.state.day-supported. Zero or one active participant cannot satisfy the threshold, and a static day-clashed line carrying liuyao.state.month-broken or liuyao.state.void is not active; record the exact unmet condition."
   - "Use COMBINE_PAIRS exactly: common.branch.zi+common.branch.chou, common.branch.yin+common.branch.hai, common.branch.mao+common.branch.xu, common.branch.chen+common.branch.you, common.branch.si+common.branch.shen, common.branch.wu+common.branch.wei."
   - "For each exact pair, record whether each participant is static, changing, changed, month, or day context before retaining binding and activation as unresolved alternatives."
   - "Use OPPOSITION_PAIRS exactly: common.branch.zi<>common.branch.wu, common.branch.chou<>common.branch.wei, common.branch.yin<>common.branch.shen, common.branch.mao<>common.branch.you, common.branch.chen<>common.branch.xu, common.branch.si<>common.branch.hai."
@@ -63,7 +65,7 @@ sources:
   - sourceId: johnson-liuyao-divination
     locator: references/06-三合六合.md#L5-L42
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
-    note: Exact triads and movement thresholds are retained; asserted meanings are excluded or made conditional.
+    note: Triad sets use a local supported and unbroken dark-movement derivation plus a two-active-source threshold; asserted meanings are excluded.
   - sourceId: johnson-liuyao-divination
     locator: references/06-三合六合.md#L43-L65
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e

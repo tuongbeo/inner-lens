@@ -3121,7 +3121,7 @@ export const omdsCatalogData = {
         },
         {
           "locator": "references/06-三合六合.md#L5-L42",
-          "note": "Exact triads and movement thresholds are retained; asserted meanings are excluded or made conditional.",
+          "note": "Triad sets use a local supported and unbroken dark-movement derivation plus a two-active-source threshold; asserted meanings are excluded.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
         },
@@ -3149,8 +3149,10 @@ export const omdsCatalogData = {
       "workflow": [
         "Inventory branchId values from primary lines, moving-line changed facts, ganzhi.month, and ganzhi.day while preserving each branch origin and changing status.",
         "Use TRIADS exactly: common.branch.shen+common.branch.zi+common.branch.chen[middle=common.branch.zi], common.branch.hai+common.branch.mao+common.branch.wei[middle=common.branch.mao], common.branch.yin+common.branch.wu+common.branch.xu[middle=common.branch.wu], common.branch.si+common.branch.you+common.branch.chou[middle=common.branch.you]; do not infer a triad from shared elementId.",
-        "For a complete triad, count participating changing lines and distinguish three changing participants, two changing plus one static participant, changed facts completing the set, and a set completed only by month or day context.",
-        "Require at least two changing participants and an explicit middle-branch line carrying liuyao.state.month-supported or liuyao.state.day-supported before recording a movement-supported triad candidate; otherwise record the exact missing condition, and never treat month/day completion alone as realized.",
+        "Derive activity locally for this card from each primary line: DARK_MOVEMENT_CANDIDATE := changing === false AND liuyao.state.day-clashed present AND (liuyao.state.month-supported OR liuyao.state.day-supported) AND liuyao.state.month-broken absent AND liuyao.state.void absent. Do not consume an ephemeral label from another card.",
+        "Define ACTIVE_TRIAD_PARTICIPANT := changing === true OR DARK_MOVEMENT_CANDIDATE. A changed branch inherits active status from its explicitly changing source line, but count that source line at most once; month and day context branches never count as active participants.",
+        "For a complete triad, count unique ACTIVE_TRIAD_PARTICIPANT sources. Three active participants or two active plus one inactive branch meet the activity threshold; one changing participant plus one qualifying DARK_MOVEMENT_CANDIDATE counts as two active participants.",
+        "Record a realized triad candidate only with at least two unique ACTIVE_TRIAD_PARTICIPANT sources and an explicit middle-branch line carrying liuyao.state.month-supported or liuyao.state.day-supported. Zero or one active participant cannot satisfy the threshold, and a static day-clashed line carrying liuyao.state.month-broken or liuyao.state.void is not active; record the exact unmet condition.",
         "Use COMBINE_PAIRS exactly: common.branch.zi+common.branch.chou, common.branch.yin+common.branch.hai, common.branch.mao+common.branch.xu, common.branch.chen+common.branch.you, common.branch.si+common.branch.shen, common.branch.wu+common.branch.wei.",
         "For each exact pair, record whether each participant is static, changing, changed, month, or day context before retaining binding and activation as unresolved alternatives.",
         "Use OPPOSITION_PAIRS exactly: common.branch.zi<>common.branch.wu, common.branch.chou<>common.branch.wei, common.branch.yin<>common.branch.shen, common.branch.mao<>common.branch.you, common.branch.chen<>common.branch.xu, common.branch.si<>common.branch.hai.",
@@ -3539,6 +3541,12 @@ export const omdsCatalogData = {
           "sourceId": "johnson-liuyao-divination"
         },
         {
+          "locator": "references/04-动静暗破.md#L52-L79",
+          "note": "Void state membership remains separate from value-fill and opposition trigger candidates; asserted effects are excluded.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
           "locator": "references/05-进退神化.md#L5-L25",
           "note": "Exact progression and retreat pairs gate candidate triggers without importing direction or outcome meanings.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
@@ -3564,7 +3572,7 @@ export const omdsCatalogData = {
         },
         {
           "locator": "references/08-断卦步骤.md#L94-L123",
-          "note": "State-to-trigger rules are converted into conditional branch candidates with required counter-checks.",
+          "note": "Selected rows become conditional candidates; progression uses current only, while retreat uses changed plus opposition, with counterchecks.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
         },
@@ -3590,13 +3598,13 @@ export const omdsCatalogData = {
         "Use GENERATION_CYCLE exactly as common.element.wood->common.element.fire, common.element.fire->common.element.earth, common.element.earth->common.element.metal, common.element.metal->common.element.water, common.element.water->common.element.wood, and CONTROL_CYCLE exactly as common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood.",
         "Use COMBINE_PAIRS exactly: common.branch.zi+common.branch.chou, common.branch.yin+common.branch.hai, common.branch.mao+common.branch.xu, common.branch.chen+common.branch.you, common.branch.si+common.branch.shen, common.branch.wu+common.branch.wei.",
         "Use OPPOSITION_PAIRS exactly: common.branch.zi<>common.branch.wu, common.branch.chou<>common.branch.wei, common.branch.yin<>common.branch.shen, common.branch.mao<>common.branch.you, common.branch.chen<>common.branch.xu, common.branch.si<>common.branch.hai.",
-        "From explicit focus facts only, set STATIC_TRIGGER_CANDIDATES to the focus value branch plus its exact OPPOSITION_PAIRS partner when changing is false; set MOVING_TRIGGER_CANDIDATES to the focus value branch plus its exact COMBINE_PAIRS partner when changing is true.",
+        "From explicit focus facts only, set STATIC_TRIGGER_CANDIDATES to the focus value branch plus its exact OPPOSITION_PAIRS partner when changing is false. For a changing line, set MOVING_TRIGGER_CANDIDATES to the focus value branch plus its COMBINE_PAIRS partner only when no progression or retreat transition matched; when either transition matched, do not also emit MOVING_TRIGGER_CANDIDATES and use only the source-specific map below.",
         "When liuyao.state.month-broken is present, set BROKEN_TRIGGER_CANDIDATES to the focus value branch plus its combine partner; when liuyao.state.void is present, set VOID_TRIGGER_CANDIDATES to the focus value branch plus its opposition partner. liuyao.state.day-clashed remains a countercheck rather than a separate deterministic window.",
         "Use TOMB_RELEASE_PAIRS exactly: tomb:common.branch.wei->release:common.branch.chou, tomb:common.branch.xu->release:common.branch.chen, tomb:common.branch.chou->release:common.branch.wei, tomb:common.branch.chen->release:common.branch.xu; retain only the mapped release branch from a prior tomb candidate. For a prior pair or triad, retain only its explicit missing participant or exact opposing branch.",
         "Record COUNTER_ONLY_FOCUS only when neither liuyao.state.month-supported nor liuyao.state.day-supported is present and at least one counter marker is present; this is not a weak classification. Its conditional support-branch candidates are only branches whose BRANCH_ELEMENT_MAP element equals or generates the focus element through GENERATION_CYCLE.",
         "Record TOO_STRONG_UNAVAILABLE because LiuyaoReading has no strength magnitude, growth-stage, or multiple-support threshold; do not derive a too-strong class or its upstream tomb/opposition timing rule from support markers alone.",
-        "When the moving-line card matched an exact PROGRESSION_PAIRS transition, record PROGRESSION_TRIGGER_CANDIDATES as both transition endpoint value branches and each endpoint's COMBINE_PAIRS partner; do not attach directional outcome meaning.",
-        "When the moving-line card matched an exact RETREAT_PAIRS transition, record RETREAT_TRIGGER_CANDIDATES as both transition endpoint value branches and each endpoint's OPPOSITION_PAIRS partner; do not attach avoidance, certainty, or adverse meaning.",
+        "When the moving-line card matched an exact progression transition, use PROGRESSION_TRIGGER_MAP exactly: common.branch.yin->common.branch.mao=>current:common.branch.yin; common.branch.si->common.branch.wu=>current:common.branch.si; common.branch.shen->common.branch.you=>current:common.branch.shen; common.branch.hai->common.branch.zi=>current:common.branch.hai; common.branch.chou->common.branch.chen=>current:common.branch.chou; common.branch.chen->common.branch.wei=>current:common.branch.chen; common.branch.wei->common.branch.xu=>current:common.branch.wei. PROGRESSION_TRIGGER_CANDIDATES contain only the primary/current endpoint.",
+        "When the moving-line card matched an exact retreat transition, use RETREAT_TRIGGER_MAP exactly: common.branch.mao->common.branch.yin=>changed:common.branch.yin+opposition:common.branch.shen; common.branch.wu->common.branch.si=>changed:common.branch.si+opposition:common.branch.hai; common.branch.you->common.branch.shen=>changed:common.branch.shen+opposition:common.branch.yin; common.branch.zi->common.branch.hai=>changed:common.branch.hai+opposition:common.branch.si; common.branch.chen->common.branch.chou=>changed:common.branch.chou+opposition:common.branch.wei; common.branch.wei->common.branch.chen=>changed:common.branch.chen+opposition:common.branch.xu; common.branch.xu->common.branch.wei=>changed:common.branch.wei+opposition:common.branch.chou. RETREAT_TRIGGER_CANDIDATES contain only the changed endpoint and that branch's opposition partner.",
         "Express candidates as canonical branch triggers and relative month, day, or stated-horizon units; do not manufacture a Gregorian date from branch symbolism.",
         "For each trigger, use BRANCH_ELEMENT_MAP with GENERATION_CYCLE and CONTROL_CYCLE to record its element relation to the focus and other selected lines, plus any exact opposition, combination, break, void, or competing condition it introduces.",
         "Intersect independent prerequisites when more than one gate is present; retain conflicting windows instead of choosing one favorable trigger.",

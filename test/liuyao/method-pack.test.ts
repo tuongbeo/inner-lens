@@ -100,6 +100,24 @@ const TOMB_RELEASE_PAIRS = [
   ["common.branch.chou", "common.branch.wei"],
   ["common.branch.chen", "common.branch.xu"],
 ] as const;
+const PROGRESSION_TIMING_TRIGGERS = [
+  "common.branch.yin->common.branch.mao=>current:common.branch.yin",
+  "common.branch.si->common.branch.wu=>current:common.branch.si",
+  "common.branch.shen->common.branch.you=>current:common.branch.shen",
+  "common.branch.hai->common.branch.zi=>current:common.branch.hai",
+  "common.branch.chou->common.branch.chen=>current:common.branch.chou",
+  "common.branch.chen->common.branch.wei=>current:common.branch.chen",
+  "common.branch.wei->common.branch.xu=>current:common.branch.wei",
+] as const;
+const RETREAT_TIMING_TRIGGERS = [
+  "common.branch.mao->common.branch.yin=>changed:common.branch.yin+opposition:common.branch.shen",
+  "common.branch.wu->common.branch.si=>changed:common.branch.si+opposition:common.branch.hai",
+  "common.branch.you->common.branch.shen=>changed:common.branch.shen+opposition:common.branch.yin",
+  "common.branch.zi->common.branch.hai=>changed:common.branch.hai+opposition:common.branch.si",
+  "common.branch.chen->common.branch.chou=>changed:common.branch.chou+opposition:common.branch.wei",
+  "common.branch.wei->common.branch.chen=>changed:common.branch.chen+opposition:common.branch.xu",
+  "common.branch.xu->common.branch.wei=>changed:common.branch.wei+opposition:common.branch.chou",
+] as const;
 
 const READING_FACT_IDS = new Set([
   "liuyao.school.jingfang-zengshan.v1",
@@ -385,6 +403,44 @@ describe("Jingfang-Zengshan method pack", () => {
     expect(timing).toContain("do not derive a too-strong class");
   });
 
+  it("uses only the pinned progression and retreat endpoints from timing source lines 110-111", () => {
+    const timingSource = readFileSync(
+      join(JOHNSON_VENDOR_ROOT, "references/08-断卦步骤.md"),
+      "utf8",
+    ).trimEnd().split(/\r?\n/);
+    expect(timingSource.slice(109, 111)).toEqual([
+      "| **化进神** | 逢值、逢合 | 申动化酉，应申(值)月日 |",
+      "| **化退神** | 忌值、忌冲 | 酉动化申退，应申(值)或寅(冲)月日 |",
+    ]);
+
+    const timing = cardWorkflow("liuyao.method.timing.v1");
+    expectTokens(timing, PROGRESSION_TIMING_TRIGGERS);
+    expectTokens(timing, RETREAT_TIMING_TRIGGERS);
+    expect(timing).toContain("do not also emit MOVING_TRIGGER_CANDIDATES");
+    expect(timing).not.toContain("both transition endpoint value branches");
+    expect(timing).not.toContain("each endpoint's COMBINE_PAIRS partner");
+    expect(timing).not.toContain("each endpoint's OPPOSITION_PAIRS partner");
+  });
+
+  it("derives qualifying dark movement locally before applying the two-active triad threshold", () => {
+    const combinations = cardWorkflow("liuyao.method.combinations.v1");
+    expectTokens(combinations, [
+      "DARK_MOVEMENT_CANDIDATE := changing === false",
+      "liuyao.state.day-clashed present",
+      "liuyao.state.month-supported OR liuyao.state.day-supported",
+      "liuyao.state.month-broken absent",
+      "liuyao.state.void absent",
+      "ACTIVE_TRIAD_PARTICIPANT := changing === true OR DARK_MOVEMENT_CANDIDATE",
+      "at least two unique ACTIVE_TRIAD_PARTICIPANT sources",
+      "one changing participant plus one qualifying DARK_MOVEMENT_CANDIDATE counts as two active participants",
+      "a static day-clashed line carrying liuyao.state.month-broken or liuyao.state.void is not active",
+    ]);
+    expect(combinations).toMatch(/zero or one active participant cannot satisfy the threshold/i);
+    expect(combinations).toContain(
+      "month and day context branches never count as active participants",
+    );
+  });
+
   it("requires only canonical facts available from LiuyaoReading and resolves every card ID", () => {
     const cards = omdsCatalog.listMethodCards({ system: "liuyao", schoolProfileId: SCHOOL_ID });
 
@@ -577,6 +633,49 @@ describe("Jingfang-Zengshan method pack", () => {
       const row = rowFor(rows, locator);
       expect(row.decision).not.toBe("excluded");
       expect(row.target.split(", ")).toContain(methodId);
+      const card = omdsCatalog.getMethodCard(parseCanonicalId(methodId));
+      expect(card.sources, `${methodId} does not cite ${locator}`).toEqual(
+        expect.arrayContaining([expect.objectContaining({ locator })]),
+      );
+      expectTokens(card.workflow.join(" "), tokens);
+    }
+  });
+
+  it("targets void, triad activity, and timing adaptations to the cards that realize them", () => {
+    const rows = normalizationRows(
+      readFileSync("standards/references/liuyao/johnson-methodology.md", "utf8"),
+    );
+    const voidRow = rowFor(rows, "references/04-动静暗破.md#L52-L79");
+    expect(voidRow).toMatchObject({
+      decision: "conditionalized",
+      target: "liuyao.method.moving-line-effects.v1, liuyao.method.timing.v1",
+    });
+    expect(voidRow.reason).toMatch(/membership.*moving.*fill.*opposition.*timing.*excluded/i);
+
+    const triadRow = rowFor(rows, "references/06-三合六合.md#L5-L42");
+    expect(triadRow).toMatchObject({
+      decision: "conditionalized",
+      target: "liuyao.method.combinations.v1",
+    });
+    expect(triadRow.reason).toMatch(/locally derived.*dark.*two.*active.*excluded/i);
+    expect(triadRow.reason).not.toMatch(/retains exact/i);
+
+    const timingRow = rowFor(rows, "references/08-断卦步骤.md#L94-L123");
+    expect(timingRow).toMatchObject({
+      decision: "conditionalized",
+      target: "liuyao.method.timing.v1",
+    });
+    expect(timingRow.reason)
+      .toMatch(/progression.*current.*retreat.*changed.*opposition.*excluded/i);
+    expect(timingRow.reason).not.toMatch(/retains exact/i);
+
+    const realizationChecks = [
+      ["references/04-动静暗破.md#L52-L79", "liuyao.method.moving-line-effects.v1", ["ganzhi.voidBranchIds membership"]],
+      ["references/04-动静暗破.md#L52-L79", "liuyao.method.timing.v1", ["VOID_TRIGGER_CANDIDATES", "focus value branch plus its opposition partner"]],
+      ["references/06-三合六合.md#L5-L42", "liuyao.method.combinations.v1", ["DARK_MOVEMENT_CANDIDATE := changing === false", "at least two unique ACTIVE_TRIAD_PARTICIPANT sources"]],
+      ["references/08-断卦步骤.md#L94-L123", "liuyao.method.timing.v1", [...PROGRESSION_TIMING_TRIGGERS, ...RETREAT_TIMING_TRIGGERS]],
+    ] as const;
+    for (const [locator, methodId, tokens] of realizationChecks) {
       const card = omdsCatalog.getMethodCard(parseCanonicalId(methodId));
       expect(card.sources, `${methodId} does not cite ${locator}`).toEqual(
         expect.arrayContaining([expect.objectContaining({ locator })]),
