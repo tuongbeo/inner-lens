@@ -32,6 +32,8 @@ export interface Overview<D extends string> {
   requiredActionCount: 3;
   contextScope: "current-conversation-only";
   disclaimer: string;
+  /** States which calculation convention/library/school is actually in effect for this reading (IL-TIF Layer 0 Reading Contract). Not a selectable registry — one static declaration per system. */
+  schoolDeclaration: string;
   sections: OverviewSection<D>[];
 }
 

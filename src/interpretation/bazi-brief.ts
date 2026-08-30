@@ -23,6 +23,8 @@ const PEER_TEN_GODS = new Set(["比肩", "劫财"]);
 const OFFICER_TEN_GODS = new Set(["正官", "七杀"]);
 const WEALTH_TEN_GODS = new Set(["正财", "偏财"]);
 
+const SCHOOL_DECLARATION = "Thập Thần, tàng can và Ngũ Hành được tính theo quy ước Tử Bình chuẩn qua thư viện lunar-typescript đã ghim phiên bản; chưa khai báo trường phái Dụng Thần cụ thể (格局/扶抑/调候/通关).";
+
 function tenGodOccurrences(fourPillars: UnknownRecord, matchSet: Set<string>, idPrefix: string): OverviewEvidence[] {
   const evidence: OverviewEvidence[] = [];
   for (const pillarName of PILLAR_NAMES) {
@@ -90,6 +92,7 @@ export function createBaziInterpretationBrief(rawProfile: unknown, suppliedSubje
   const subject = suppliedSubject?.trim() || text(profile.input?.subjectName).trim();
   return {
     kind: "bazi-overview",
+    schoolDeclaration: SCHOOL_DECLARATION,
     subjectLabel: subject || "Đương số (chưa cung cấp tên)",
     requiredDomains: BAZI_REQUIRED_DOMAINS, requiredActionCount: 3, contextScope: "current-conversation-only",
     disclaimer: "Bát Tự là khung diễn giải truyền thống để tự phản tư, không được khoa học xác nhận và không thay thế tư vấn y khoa, pháp lý, tài chính hay an toàn.",

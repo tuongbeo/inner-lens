@@ -67,4 +67,9 @@ describe("createBaziInterpretationBrief", () => {
     expect(() => createBaziInterpretationBrief({ fourPillars: {}, fiveElementsCount: {}, dayMaster: "甲", input: {} }))
       .toThrow("gender");
   });
+
+  it("declares which calculation convention is in effect", async () => {
+    const brief = createBaziInterpretationBrief(await canonicalRawProfile("M"));
+    expect(brief.schoolDeclaration).toContain("lunar-typescript");
+  });
 });

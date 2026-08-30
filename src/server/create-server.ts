@@ -27,6 +27,8 @@ import { confirmCastingDetails, confirmCastingDetailsInputSchema, confirmCasting
 import { SERVICE_VERSION } from "../version.js";
 import { SERVER_INSTRUCTIONS } from "../policies/conversation-policy.js";
 import { CHART_APP_URI, renderChartAppHtml } from "../presentation/chart-app.js";
+import { DOMAIN_TAXONOMY, METHOD_ROUTER } from "../interpretation/domain-taxonomy.js";
+import { crossMethodOverlapInputSchema, crossMethodOverlapOutputSchema, getCrossMethodOverlap } from "../tools/cross-method-overlap.js";
 
 const capabilitiesOutputSchema = {
   available: z.array(z.string()),
@@ -46,6 +48,16 @@ const capabilitiesOutputSchema = {
     monthDayStrength: z.string(),
     voidBranches: z.string(),
   }),
+  domainTaxonomy: z.array(z.object({
+    commonDomain: z.string(),
+    methodDomains: z.record(z.array(z.string())),
+  })),
+  methodRouter: z.array(z.object({
+    category: z.string(),
+    primaryMethods: z.array(z.string()),
+    secondaryMethods: z.array(z.string()).optional(),
+    guidance: z.string(),
+  })),
 };
 
 const chartAppMeta = {
@@ -149,6 +161,17 @@ export function createServer() {
   );
 
   server.registerTool(
+    "get_cross_method_overlap",
+    {
+      description: "Use this before combining Bazi/Ziwei/Liuyao results for the same common domain in one answer. Pass the exact overview payloads already returned by each method's tool call in this current conversation. Returns which common domains have structural evidence from more than one method — it does NOT classify them as convergent, complementary, or conflicting; state that judgment yourself.",
+      inputSchema: crossMethodOverlapInputSchema,
+      outputSchema: crossMethodOverlapOutputSchema,
+      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
+    },
+    getCrossMethodOverlap,
+  );
+
+  server.registerTool(
     "get_service_capabilities",
     {
       description: "Return the currently available Inner Lens capabilities and MVP boundaries.",
@@ -158,7 +181,7 @@ export function createServer() {
     async () => {
       const capabilities = {
         available: ["personal_profile:bazi", "personal_profile:ziwei", "chart:liuyao", "life_cycle_context:bazi", "compatibility_context:bazi", "chart_widget:svg", "chart:ziwei-svg"],
-        callableTools: ["cast_liuyao", "calculate_liuyao_chart", "export_chart_widget", "export_ziwei_chart", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_service_capabilities", "confirm_birth_details", "confirm_casting_details"],
+        callableTools: ["cast_liuyao", "calculate_liuyao_chart", "export_chart_widget", "export_ziwei_chart", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_cross_method_overlap", "get_service_capabilities", "confirm_birth_details", "confirm_casting_details"],
         planned: [],
         state: "bazi-ziwei-and-liuyao-calculation-active",
         persistence: "none",
@@ -174,6 +197,8 @@ export function createServer() {
           monthDayStrength: "not-yet-calculated",
           voidBranches: "not-yet-calculated",
         },
+        domainTaxonomy: DOMAIN_TAXONOMY,
+        methodRouter: METHOD_ROUTER,
       };
       return {
         content: [{ type: "text" as const, text: JSON.stringify(capabilities) }],

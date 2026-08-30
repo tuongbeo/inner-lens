@@ -37,6 +37,8 @@ const prompts: Record<ZiweiDomain, string> = {
   mobility: "Có thể dùng các dữ kiện cung Thiên Di để phản tư về bối cảnh bên ngoài.",
 };
 
+const SCHOOL_DECLARATION = "Lá số được tính theo cấu hình mặc định của thư viện iztro đã ghim phiên bản; trường phái Tam Hợp/Phi Tinh cụ thể chưa được khai báo riêng.";
+
 function text(value: unknown): string { return typeof value === "string" ? value : ""; }
 function stars(palace: PalaceLike): StarLike[] {
   return [palace.majorStars, palace.minorStars, palace.adjectiveStars]
@@ -80,6 +82,7 @@ export function createZiweiInterpretationBrief(rawProfile: unknown, suppliedSubj
   const subject = suppliedSubject?.trim() || text(profile.input?.subjectName).trim();
   return {
     kind: "ziwei-overview",
+    schoolDeclaration: SCHOOL_DECLARATION,
     subjectLabel: subject || "Đương số (chưa cung cấp tên)", requiredDomains: ZIWEI_REQUIRED_DOMAINS,
     requiredActionCount: 3, contextScope: "current-conversation-only",
     disclaimer: "Tử Vi là khung diễn giải truyền thống để tự phản tư, không được khoa học xác nhận và không thay thế tư vấn y khoa, pháp lý, tài chính hay an toàn.",
