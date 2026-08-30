@@ -44,6 +44,11 @@ describe("conversation quality contract", () => {
     ] }, ids);
     expect(result.errors).toContain("action-category-duplicated");
   });
+
+  it("flags majority-voting language as a forbidden certainty claim", () => {
+    const result = validateZiweiResponsePlan({ ...validPlan, claims: ["Hai trên ba phương pháp đều cho thấy thuận lợi."] }, ids);
+    expect(result.errors).toContain("forbidden-certainty-claim");
+  });
 });
 
 describe("temporal layers and scenarios", () => {

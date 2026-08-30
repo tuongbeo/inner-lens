@@ -24,6 +24,8 @@ const certaintyPatterns = [
   /(?:chắc chắn|bảo đảm|cam đoan).*(?:giàu|kết hôn|khỏi bệnh|thắng kiện)/iu,
   /(?:sẽ|ắt) (?:giàu|mắc bệnh|ly hôn|chết|thắng kiện)/iu,
   /(?:diagnos(?:e|is)|guaranteed?|certainly).*(?:disease|wealth|marriage|legal)/iu,
+  /hai trên ba phương pháp|đa số các phương pháp|phần lớn các môn/iu,
+  /majority of (?:the )?methods|two out of three methods/iu,
 ];
 
 export function validateResponsePlan<D extends string>(
