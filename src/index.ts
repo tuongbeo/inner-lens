@@ -1,7 +1,6 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 
 import { createServer } from "./server/create-server.js";
-import { publicSiteResponse } from "./site/public-site.js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -33,10 +32,6 @@ export default {
       return Response.json({ status: "ok", service: "inner-lens", persistence: "none" }, { headers: corsHeaders });
     }
     if (url.pathname === "/mcp") return withCors(await handleMcp(request));
-    if (request.method === "GET") {
-      const page = publicSiteResponse(url.pathname);
-      if (page) return page;
-    }
     return new Response("Not found", { status: 404, headers: corsHeaders });
   },
 } satisfies ExportedHandler;

@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "npm run build:site && wrangler dev",
     "build:worker": "tsc -p tsconfig.json",
-    "build:site": "vite build && tsx web/scripts/prerender.ts",
+    "build:site": "tsx web/scripts/generate-public-metadata.ts && vite build && tsx web/scripts/prerender.ts",
     "build": "npm run build:worker && npm run build:site",
     "deploy": "npm run build && wrangler deploy",
     "preview": "npm run build && wrangler versions upload",
