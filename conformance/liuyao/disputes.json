@@ -8,9 +8,9 @@
     "resolutionRationale": "Inner Lens intentionally derives changed-line Six Relations against the primary palace. Bopo's pinned primary-gong implementation supports that runtime contract; Yaomancy's differing value remains preserved here as an independent source observation.",
     "resolutionStatus": "resolved",
     "sourceNotes": {
-      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:153-156,215-216 passes the primary gong into _transform for changed qin6.",
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:153-156,193,215-216 passes the primary gong into _transform for changed qin6.",
       "innerLens": "src/calculators/liuyao/assemble-lines.ts:63-69 derives the changed relation from input.primary.palaceElementId.",
-      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/reading.py:89-90,168-190 rebuilds and serializes the changed chart under its own palace."
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/reading.py:89-90; liuyao/hexagram.py:160-183 rebuilds the changed chart under its own palace and derives its line relations from that palace."
     },
     "yaomancy": "liuyao.relation.offspring"
   },
@@ -23,9 +23,9 @@
     "resolutionRationale": "Inner Lens intentionally derives changed-line Six Relations against the primary palace. Bopo's pinned primary-gong implementation supports that runtime contract; Yaomancy's differing value remains preserved here as an independent source observation.",
     "resolutionStatus": "resolved",
     "sourceNotes": {
-      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:153-156,215-216 passes the primary gong into _transform for changed qin6.",
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:153-156,193,215-216 passes the primary gong into _transform for changed qin6.",
       "innerLens": "src/calculators/liuyao/assemble-lines.ts:63-69 derives the changed relation from input.primary.palaceElementId.",
-      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/reading.py:89-90,168-190 rebuilds and serializes the changed chart under its own palace."
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/reading.py:89-90; liuyao/hexagram.py:160-183 rebuilds the changed chart under its own palace and derives its line relations from that palace."
     },
     "yaomancy": "liuyao.relation.siblings"
   },
@@ -38,9 +38,9 @@
     "resolutionRationale": "Inner Lens intentionally derives changed-line Six Relations against the primary palace. Bopo's pinned primary-gong implementation supports that runtime contract; Yaomancy's differing value remains preserved here as an independent source observation.",
     "resolutionStatus": "resolved",
     "sourceNotes": {
-      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:153-156,215-216 passes the primary gong into _transform for changed qin6.",
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:153-156,193,215-216 passes the primary gong into _transform for changed qin6.",
       "innerLens": "src/calculators/liuyao/assemble-lines.ts:63-69 derives the changed relation from input.primary.palaceElementId.",
-      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/reading.py:89-90,168-190 rebuilds and serializes the changed chart under its own palace."
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/reading.py:89-90; liuyao/hexagram.py:160-183 rebuilds the changed chart under its own palace and derives its line relations from that palace."
     },
     "yaomancy": "liuyao.relation.wealth"
   },
@@ -53,9 +53,9 @@
     "resolutionRationale": "Inner Lens intentionally derives changed-line Six Relations against the primary palace. Bopo's pinned primary-gong implementation supports that runtime contract; Yaomancy's differing value remains preserved here as an independent source observation.",
     "resolutionStatus": "resolved",
     "sourceNotes": {
-      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:153-156,215-216 passes the primary gong into _transform for changed qin6.",
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:153-156,193,215-216 passes the primary gong into _transform for changed qin6.",
       "innerLens": "src/calculators/liuyao/assemble-lines.ts:63-69 derives the changed relation from input.primary.palaceElementId.",
-      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/reading.py:89-90,168-190 rebuilds and serializes the changed chart under its own palace."
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/reading.py:89-90; liuyao/hexagram.py:160-183 rebuilds the changed chart under its own palace and derives its line relations from that palace."
     },
     "yaomancy": "liuyao.relation.siblings"
   }

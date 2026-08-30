@@ -107,16 +107,31 @@ function digest(value: unknown): string {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
 }
 
+function stableDigest(value: unknown): string {
+  return createHash("sha256").update(JSON.stringify(JSON.parse(stableJson(value)))).digest("hex");
+}
+
 function fixtureDocument(sourceId: OracleSourceId, entries: OracleFixtureEntry[], casesHash: string) {
   const provenance = ORACLE_PROVENANCE[sourceId];
+  const commonExclusions = [
+    "kingWenNumber/lowerTrigramId/upperTrigramId: upstream chart surfaces do not publish these canonical fields",
+    "line.value/changing and cast metadata: deterministic case inputs, not independent oracle facts",
+    "system/schemaVersion/schoolProfileId/lineOrder/context/display/provenance: Inner Lens transport and presentation fields, not upstream chart facts",
+  ];
   const sourceSpecific = sourceId === YAOMANCY_SOURCE_ID
     ? {
-        entrypoints: ["compute_four_pillars", "cast_chart", "build_reading"],
-        limitation: "Strength markers use the pinned force_entry and structured build_reading flags; exact solar-term values remain source-specific.",
+        entrypoints: ["compute_four_pillars", "cast_chart", "build_reading", "find_fushen"],
+        limitation: "Strength markers use the pinned force_entry and structured build_reading flags; exact solar-term values remain source-specific. Hidden lines and complete changed-chart palace structure are included from the pinned chart surface.",
+        exclusions: commonExclusions,
       }
     : {
         entrypoints: ["Najia.compile"],
-        limitation: "Bopo does not publish per-line strength markers; changed-line relations are emitted from its primary-palace compiler behavior.",
+        limitation: "Bopo does not publish per-line strength markers; hidden lines and changed palace are included from data['hide'] and data['bian'], while changed-line relations retain its primary-palace compiler behavior.",
+        exclusions: [
+          "changed.palaceElementId/generationId/worldLine/responseLine: data['bian'] does not publish them",
+          "line.stateIds: Bopo does not publish per-line strength markers",
+          ...commonExclusions,
+        ],
       };
   return {
     schemaVersion: "inner-lens.liuyao-oracle-fixture.v1",
@@ -124,7 +139,7 @@ function fixtureDocument(sourceId: OracleSourceId, entries: OracleFixtureEntry[]
     revision: provenance.revision,
     generatedAt: provenance.generatedAt,
     casesHash,
-    fixtureHash: digest(entries),
+    fixtureHash: stableDigest(entries),
     extractor: {
       mode: "detached-pinned-upstream-python",
       python: "3.11",

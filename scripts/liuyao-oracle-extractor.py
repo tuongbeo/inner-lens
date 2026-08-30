@@ -95,6 +95,11 @@ def raw_changed_chart(chart: object | None) -> dict[str, object] | None:
     return {
         "bits": chart.bits,
         "name": chart.name,
+        "palace": chart.palace,
+        "palaceWuxing": chart.palace_wuxing,
+        "guaType": chart.gua_type,
+        "worldLine": chart.shi_pos,
+        "responseLine": chart.ying_pos,
         "lines": [
             {
                 "position": yao.position,
@@ -112,6 +117,7 @@ def raw_changed_chart(chart: object | None) -> dict[str, object] | None:
 def extract_yaomancy(cases: list[dict[str, object]]) -> list[dict[str, object]]:
     from liuyao import build_reading, cast_chart, compute_four_pillars
     from liuyao.analysis import force_entry
+    from liuyao.hexagram import find_fushen
 
     entries: list[dict[str, object]] = []
     for case in cases:
@@ -131,6 +137,18 @@ def extract_yaomancy(cases: list[dict[str, object]]) -> list[dict[str, object]]:
         chart = cast_chart(bits, pillars.day.gan)
         changed_binary = changed_bits(lines)
         changed = cast_chart(changed_binary, pillars.day.gan) if changed_binary else None
+        hidden = []
+        for relation in ("父母", "兄弟", "子孙", "妻财", "官鬼"):
+            yao = find_fushen(chart, relation, pillars.day.gan)
+            if yao is not None:
+                hidden.append({
+                    "sourcePosition": yao.position,
+                    "gan": yao.gan,
+                    "zhi": yao.zhi,
+                    "wuxing": yao.wuxing,
+                    "liuqin": yao.liuqin,
+                })
+        hidden.sort(key=lambda row: (int(row["sourcePosition"]), str(row["liuqin"])))
 
         # Documented structured-output entrypoint; its line flags are source facts.
         reading = build_reading(
@@ -180,6 +198,7 @@ def extract_yaomancy(cases: list[dict[str, object]]) -> list[dict[str, object]]:
         entries.append({
             "caseId": case["caseId"],
             "primary": raw_primary_chart(chart),
+            "hidden": hidden,
             "changed": raw_changed_chart(changed),
             "ganzhi": ganzhi,
             "strength": strength,
@@ -239,6 +258,20 @@ def extract_bopo(cases: list[dict[str, object]]) -> list[dict[str, object]]:
                 "shiying": "世" if position == shiy[0] else ("应" if position == shiy[1] else None),
             })
 
+        hidden = []
+        if data["hide"] is not None:
+            # Bopo derives seat from a set difference. Normalize that source
+            # collection explicitly so interpreter hash-order cannot affect fixtures.
+            for seat in sorted(set(data["hide"]["seat"])):
+                najia_value = data["hide"]["qinx"][seat]
+                hidden.append({
+                    "sourcePosition": seat + 1,
+                    "gan": najia_value[0],
+                    "zhi": najia_value[1],
+                    "wuxing": najia_value[2],
+                    "liuqin": data["hide"]["qin6"][seat],
+                })
+
         changed = None
         if data["bian"] is not None:
             bian = data["bian"]
@@ -247,6 +280,7 @@ def extract_bopo(cases: list[dict[str, object]]) -> list[dict[str, object]]:
             changed = {
                 "bits": bian["mark"],
                 "name": bian["name"],
+                "palace": bian["gong"],
                 "lines": [
                     {
                         "position": index + 1,
@@ -284,6 +318,7 @@ def extract_bopo(cases: list[dict[str, object]]) -> list[dict[str, object]]:
                 "responseLine": shiy[1],
                 "lines": primary_lines,
             },
+            "hidden": hidden,
             "changed": changed,
             "ganzhi": ganzhi,
             "strength": None,

@@ -6,8 +6,13 @@ import { parse as parseYaml } from "yaml";
 
 import { LiuyaoCalculator } from "../src/calculators/liuyao-calculator.js";
 import { liuyaoStaticTables } from "../src/calculators/liuyao/generated/static-tables.js";
-import type { LiuyaoReading } from "../src/calculators/liuyao/types.js";
+import { deriveRelation } from "../src/calculators/liuyao/relations.js";
+import { spiritSequence } from "../src/calculators/liuyao/six-spirits.js";
+import { deriveStrengthStates } from "../src/calculators/liuyao/strength.js";
+import type { GanzhiContext, LiuyaoReading } from "../src/calculators/liuyao/types.js";
 import type { LiuyaoLineValue } from "../src/core/contracts.js";
+import { omdsCatalog } from "../src/standards/catalog.js";
+import { parseCanonicalId } from "../src/standards/canonical-id.js";
 
 export const YAOMANCY_SOURCE_ID = "yaomancy-liuyao-engine" as const;
 export const BOPO_SOURCE_ID = "bopo-najia" as const;
@@ -40,7 +45,10 @@ export type OracleSourceId = keyof typeof ORACLE_PROVENANCE;
 export type OracleFactSubset =
   | "primary"
   | "lines"
+  | "hidden-lines"
   | "changed"
+  | "changed-palace"
+  | "changed-structure"
   | "ganzhi"
   | "spirits"
   | "strength";
@@ -75,8 +83,17 @@ interface NormalizedLineFacts {
   elementId: string;
   relationId: string;
   roleIds: string[];
+  hiddenLine?: NormalizedHiddenLineFacts | null;
   spiritId?: string;
   stateIds?: string[];
+}
+
+interface NormalizedHiddenLineFacts {
+  sourcePosition: number;
+  stemId: string;
+  branchId: string;
+  elementId: string;
+  relationId: string;
 }
 
 interface NormalizedChangedLineFacts {
@@ -94,6 +111,11 @@ export interface NormalizedOracleFacts {
   changed?: {
     binary: string;
     hexagramId: string;
+    palaceId?: string;
+    palaceElementId?: string;
+    generationId?: string;
+    worldLine?: number;
+    responseLine?: number;
     lines: NormalizedChangedLineFacts[];
   };
   ganzhi?: {
@@ -115,11 +137,26 @@ export interface OracleFixtureEntry {
   facts: NormalizedOracleFacts;
 }
 
-const BASE_SUBSETS = Object.freeze(["primary", "lines"] as const);
-const MOVING_SUBSETS = Object.freeze(["primary", "lines", "changed"] as const);
+const BASE_SUBSETS = Object.freeze(["primary", "lines", "hidden-lines"] as const);
+const YAOMANCY_MOVING_SUBSETS = Object.freeze([
+  "primary",
+  "lines",
+  "hidden-lines",
+  "changed",
+  "changed-palace",
+  "changed-structure",
+] as const);
+const BOPO_MOVING_SUBSETS = Object.freeze([
+  "primary",
+  "lines",
+  "hidden-lines",
+  "changed",
+  "changed-palace",
+] as const);
 const YAOMANCY_TIME_SUBSETS = Object.freeze([
   "primary",
   "lines",
+  "hidden-lines",
   "ganzhi",
   "spirits",
   "strength",
@@ -127,6 +164,7 @@ const YAOMANCY_TIME_SUBSETS = Object.freeze([
 const BOPO_TIME_SUBSETS = Object.freeze([
   "primary",
   "lines",
+  "hidden-lines",
   "ganzhi",
   "spirits",
 ] as const);
@@ -169,8 +207,8 @@ function movingCase(input: {
       ...(input.dispute ? ["changed-relation-dispute"] : []),
     ],
     oracleFactSubsets: {
-      [BOPO_SOURCE_ID]: MOVING_SUBSETS,
-      [YAOMANCY_SOURCE_ID]: MOVING_SUBSETS,
+      [BOPO_SOURCE_ID]: BOPO_MOVING_SUBSETS,
+      [YAOMANCY_SOURCE_ID]: YAOMANCY_MOVING_SUBSETS,
     },
   };
 }
@@ -189,12 +227,12 @@ const SPIRIT_DATES = [
 ] as const;
 
 const VOID_DATES = [
-  ["zi-chou", "2026-02-19"],
+  ["zi-chou", "2026-02-09"],
   ["yin-mao", "2026-01-30"],
   ["chen-si", "2026-01-20"],
   ["wu-wei", "2026-01-10"],
   ["shen-you", "2026-03-01"],
-  ["xu-hai", "2026-02-09"],
+  ["xu-hai", "2026-02-19"],
 ] as const;
 
 function timeCase(input: {
@@ -294,6 +332,7 @@ export function buildExpectedCases(): LiuyaoOracleCase[] {
 }
 
 type PlainRecord = Record<string, unknown>;
+const DANGEROUS_KEYS = new Set(["__proto__", "prototype", "constructor"]);
 
 const HEXAGRAM_BY_BINARY = new Map(
   liuyaoStaticTables.hexagrams.map((hexagram) => [hexagram.binary, hexagram] as const),
@@ -389,19 +428,66 @@ const STATE_IDS = Object.freeze({
   void: "liuyao.state.void",
 });
 
+function domainOf(mapping: Readonly<Record<string, string>>): ReadonlySet<string> {
+  return new Set(Object.values(mapping));
+}
+
+const HEXAGRAM_ID_DOMAIN = new Set(liuyaoStaticTables.hexagrams.map(({ id }) => id));
+const PALACE_ID_DOMAIN = domainOf(PALACE_IDS);
+const ELEMENT_ID_DOMAIN = domainOf(ELEMENT_IDS);
+const GENERATION_ID_DOMAIN = domainOf(GENERATION_IDS);
+const RELATION_ID_DOMAIN = domainOf(RELATION_IDS);
+const SPIRIT_ID_DOMAIN = domainOf(SPIRIT_IDS);
+const STATE_ID_DOMAIN = domainOf(STATE_IDS);
+const STEM_ID_ORDER = [...new Set(Object.values(STEM_IDS))];
+const BRANCH_ID_ORDER = [...new Set(Object.values(BRANCH_IDS))];
+const STEM_ID_DOMAIN = new Set(STEM_ID_ORDER);
+const BRANCH_ID_DOMAIN = new Set(BRANCH_ID_ORDER);
+const POLARITY_ID_DOMAIN = new Set(["liuyao.polarity.yin", "liuyao.polarity.yang"]);
+const ROLE_ID_DOMAIN = new Set(["liuyao.role.world", "liuyao.role.response"]);
+
+const BRANCH_ELEMENT_BY_ID = new Map<string, string>();
+for (const assignments of Object.values(liuyaoStaticTables.najiaByTrigram)) {
+  for (const assignment of assignments) {
+    const current = BRANCH_ELEMENT_BY_ID.get(assignment.branchId);
+    if (current !== undefined && current !== assignment.elementId) {
+      throw new Error(`Conflicting branch element for ${assignment.branchId}`);
+    }
+    BRANCH_ELEMENT_BY_ID.set(assignment.branchId, assignment.elementId);
+  }
+}
+if (BRANCH_ELEMENT_BY_ID.size !== 12) throw new Error("Canonical branch-element domain is incomplete");
+
+function assertCanonicalDomain(value: string, domain: ReadonlySet<string>, label: string): void {
+  if (!domain.has(value)) throw new Error(`${label} is not in its closed canonical domain: ${value}`);
+  try {
+    omdsCatalog.getDefinition(parseCanonicalId(value));
+  } catch {
+    throw new Error(`${label} does not resolve in OMDS: ${value}`);
+  }
+}
+
+function assertExactList(actual: readonly string[], expected: readonly string[], label: string): void {
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    throw new Error(`${label} has invalid order, uniqueness, or values`);
+  }
+}
+
 function ownRecord(value: unknown, label: string, keys: readonly string[]): PlainRecord {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new Error(`${label} must be a plain object`);
   }
   const prototype = Object.getPrototypeOf(value);
-  if (prototype !== Object.prototype && prototype !== null) {
-    throw new Error(`${label} must not inherit fields`);
+  if (prototype !== Object.prototype) {
+    throw new Error(`${label} must be a plain object with Object.prototype`);
   }
   const ownKeys = Reflect.ownKeys(value);
   if (ownKeys.some((key) => typeof key !== "string")) {
     throw new Error(`${label} must not contain symbol keys`);
   }
   const actual = ownKeys as string[];
+  const dangerous = actual.find((key) => DANGEROUS_KEYS.has(key));
+  if (dangerous !== undefined) throw new Error(`${label}.${dangerous} is a dangerous key`);
   const missing = keys.filter((key) => !actual.includes(key));
   const unknown = actual.filter((key) => !keys.includes(key));
   if (missing.length > 0 || unknown.length > 0) {
@@ -412,14 +498,17 @@ function ownRecord(value: unknown, label: string, keys: readonly string[]): Plai
     if (!descriptor || !("value" in descriptor)) {
       throw new Error(`${label}.${key} must be a data field, not an accessor`);
     }
+    if (!descriptor.enumerable) {
+      throw new Error(`${label}.${key} must be an enumerable own data field`);
+    }
   }
   return value as PlainRecord;
 }
 
 function field(record: PlainRecord, key: string, label: string): unknown {
   const descriptor = Object.getOwnPropertyDescriptor(record, key);
-  if (!descriptor || !("value" in descriptor)) {
-    throw new Error(`${label}.${key} must be an own data field`);
+  if (!descriptor || !("value" in descriptor) || !descriptor.enumerable) {
+    throw new Error(`${label}.${key} must be an enumerable own data field`);
   }
   return descriptor.value;
 }
@@ -433,6 +522,8 @@ function strictArray(value: unknown, label: string, length?: number): unknown[] 
   }
   const expectedKeys = Array.from({ length: value.length }, (_, index) => String(index));
   const actualKeys = Reflect.ownKeys(value).filter((key) => key !== "length");
+  const dangerous = actualKeys.find((key) => typeof key === "string" && DANGEROUS_KEYS.has(key));
+  if (dangerous !== undefined) throw new Error(`${label}.${String(dangerous)} is a dangerous key`);
   if (actualKeys.some((key) => typeof key !== "string")
     || actualKeys.length !== expectedKeys.length
     || expectedKeys.some((key) => !actualKeys.includes(key))) {
@@ -442,6 +533,9 @@ function strictArray(value: unknown, label: string, length?: number): unknown[] 
     const descriptor = Object.getOwnPropertyDescriptor(value, key);
     if (!descriptor || !("value" in descriptor)) {
       throw new Error(`${label}[${key}] must be a data field, not an accessor`);
+    }
+    if (!descriptor.enumerable) {
+      throw new Error(`${label}[${key}] must be an enumerable own data field`);
     }
     return descriptor.value;
   });
@@ -576,6 +670,50 @@ function normalizeStrength(value: unknown, lines: NormalizedLineFacts[]): void {
   }
 }
 
+function normalizeHiddenLines(value: unknown, lines: NormalizedLineFacts[]): void {
+  for (const line of lines) line.hiddenLine = null;
+  const visibleRelations = new Set(lines.map((line) => line.relationId));
+  const seenPositions = new Set<number>();
+  const seenRelations = new Set<string>();
+  const normalized = strictArray(value, "hidden").map((rowValue, index): NormalizedHiddenLineFacts => {
+    const label = `hidden[${index}]`;
+    const row = ownRecord(rowValue, label, [
+      "sourcePosition",
+      "gan",
+      "zhi",
+      "wuxing",
+      "liuqin",
+    ]);
+    const sourcePosition = integerValue(
+      field(row, "sourcePosition", label),
+      `${label}.sourcePosition`,
+      1,
+      6,
+    );
+    const relationId = mapped(field(row, "liuqin", label), RELATION_IDS, `${label}.liuqin`);
+    return {
+      sourcePosition,
+      stemId: mapped(field(row, "gan", label), STEM_IDS, `${label}.gan`),
+      branchId: mapped(field(row, "zhi", label), BRANCH_IDS, `${label}.zhi`),
+      elementId: mapped(field(row, "wuxing", label), ELEMENT_IDS, `${label}.wuxing`),
+      relationId,
+    };
+  }).sort((left, right) => left.sourcePosition - right.sourcePosition
+    || compareText(left.relationId, right.relationId));
+
+  for (const hiddenLine of normalized) {
+    if (seenPositions.has(hiddenLine.sourcePosition)) {
+      throw new Error("hidden facts must have unique source positions");
+    }
+    if (visibleRelations.has(hiddenLine.relationId) || seenRelations.has(hiddenLine.relationId)) {
+      throw new Error("hidden facts must represent unique relations absent from the visible chart");
+    }
+    seenPositions.add(hiddenLine.sourcePosition);
+    seenRelations.add(hiddenLine.relationId);
+    lines[hiddenLine.sourcePosition - 1]!.hiddenLine = hiddenLine;
+  }
+}
+
 function normalizeOracleEntry(
   rawValue: unknown,
   testCase: LiuyaoOracleCase,
@@ -584,6 +722,7 @@ function normalizeOracleEntry(
   const raw = ownRecord(rawValue, `${sourceId} raw entry`, [
     "caseId",
     "primary",
+    "hidden",
     "changed",
     "ganzhi",
     "strength",
@@ -593,6 +732,7 @@ function normalizeOracleEntry(
   const factSubset = [...testCase.oracleFactSubsets[sourceId]];
   const includeSpirit = factSubset.includes("spirits");
   const includeStrength = factSubset.includes("strength");
+  const includeHidden = factSubset.includes("hidden-lines");
 
   const primary = ownRecord(field(raw, "primary", sourceId), `${sourceId}.primary`, [
     "bits",
@@ -621,6 +761,12 @@ function normalizeOracleEntry(
   const lines = strictArray(field(primary, "lines", "primary"), "primary.lines", 6)
     .map((line, offset) => normalizePrimaryLine(line, offset, includeSpirit));
 
+  if (includeHidden) {
+    normalizeHiddenLines(field(raw, "hidden", sourceId), lines);
+  } else if (strictArray(field(raw, "hidden", sourceId), "hidden").length !== 0) {
+    throw new Error(`${sourceId} supplied hidden facts outside its applicable fact subset`);
+  }
+
   const roleWorld = lines.find((line) => line.roleIds.includes("liuyao.role.world"))?.position;
   const roleResponse = lines.find((line) => line.roleIds.includes("liuyao.role.response"))?.position;
   if (roleWorld !== primaryFacts.worldLine || roleResponse !== primaryFacts.responseLine) {
@@ -636,7 +782,19 @@ function normalizeOracleEntry(
   const facts: NormalizedOracleFacts = { primary: primaryFacts, lines };
   const changedValue = field(raw, "changed", sourceId);
   if (factSubset.includes("changed")) {
-    const changed = ownRecord(changedValue, `${sourceId}.changed`, ["bits", "name", "lines"]);
+    const changedKeys = sourceId === YAOMANCY_SOURCE_ID
+      ? [
+          "bits",
+          "name",
+          "palace",
+          "palaceWuxing",
+          "guaType",
+          "worldLine",
+          "responseLine",
+          "lines",
+        ]
+      : ["bits", "name", "palace", "lines"];
+    const changed = ownRecord(changedValue, `${sourceId}.changed`, changedKeys);
     const changedBinary = stringValue(field(changed, "bits", "changed"), "changed.bits");
     if (!/^[01]{6}$/u.test(changedBinary)) throw new Error("changed.bits must be a six-line binary");
     stringValue(field(changed, "name", "changed"), "changed.name");
@@ -649,6 +807,37 @@ function normalizeOracleEntry(
       hexagramId: changedHexagram.id,
       lines: testCase.movingPositions.map((position) => allChangedLines[position - 1]!),
     };
+    if (factSubset.includes("changed-palace")) {
+      facts.changed.palaceId = mapped(
+        field(changed, "palace", "changed"),
+        PALACE_IDS,
+        "changed.palace",
+      );
+    }
+    if (factSubset.includes("changed-structure")) {
+      facts.changed.palaceElementId = mapped(
+        field(changed, "palaceWuxing", "changed"),
+        ELEMENT_IDS,
+        "changed.palaceWuxing",
+      );
+      facts.changed.generationId = mapped(
+        field(changed, "guaType", "changed"),
+        GENERATION_IDS,
+        "changed.guaType",
+      );
+      facts.changed.worldLine = integerValue(
+        field(changed, "worldLine", "changed"),
+        "changed.worldLine",
+        1,
+        6,
+      );
+      facts.changed.responseLine = integerValue(
+        field(changed, "responseLine", "changed"),
+        "changed.responseLine",
+        1,
+        6,
+      );
+    }
   } else if (changedValue !== null) {
     throw new Error(`${sourceId} supplied changed facts outside its applicable fact subset`);
   }
@@ -677,6 +866,8 @@ function normalizeOracleEntry(
 
   const expectedBinary = testCase.lines.map((value) => value === 7 || value === 9 ? "1" : "0").join("");
   if (binary !== expectedBinary) throw new Error(`${sourceId} primary binary does not match case input`);
+
+  assertNormalizedFactSemantics(facts, testCase, sourceId);
 
   const provenance = ORACLE_PROVENANCE[sourceId];
   return {
@@ -713,6 +904,7 @@ export interface OracleFixtureDocument {
     dependencyPins: string[];
     entrypoints: string[];
     limitation: string;
+    exclusions: string[];
   };
   entries: OracleFixtureEntry[];
 }
@@ -736,6 +928,22 @@ export interface StoredOracleDispute extends OracleDifference {
   innerLensTest: string;
 }
 
+const CHANGED_RELATION_RESOLUTION_RATIONALE =
+  "Inner Lens intentionally derives changed-line Six Relations against the primary palace. Bopo's pinned primary-gong implementation supports that runtime contract; Yaomancy's differing value remains preserved here as an independent source observation.";
+const CHANGED_RELATION_INNER_LENS_TEST =
+  "test/liuyao/differential.test.ts:keeps every changed-relation divergence while testing the primary-palace resolution";
+const CHANGED_RELATION_SOURCE_NOTES = Object.freeze({
+  innerLens: "src/calculators/liuyao/assemble-lines.ts:63-69 derives the changed relation from input.primary.palaceElementId.",
+  yaomancy: `git:${ORACLE_PROVENANCE[YAOMANCY_SOURCE_ID].revision}/liuyao/reading.py:89-90; liuyao/hexagram.py:160-183 rebuilds the changed chart under its own palace and derives its line relations from that palace.`,
+  bopo: `git:${ORACLE_PROVENANCE[BOPO_SOURCE_ID].revision}/najia/najia.py:153-156,193,215-216 passes the primary gong into _transform for changed qin6.`,
+});
+const RESOLVED_CHANGED_RELATION_OBSERVATIONS = new Map([
+  ["landmark-dispute-qian-moving-2", "liuyao.relation.offspring"],
+  ["landmark-dispute-qian-moving-3", "liuyao.relation.siblings"],
+  ["landmark-dispute-qian-moving-4", "liuyao.relation.wealth"],
+  ["landmark-dispute-qian-moving-6", "liuyao.relation.siblings"],
+]);
+
 function strictJsonValue(value: unknown, label: string): unknown {
   if (value === null || typeof value === "string" || typeof value === "boolean") return value;
   if (typeof value === "number" && Number.isFinite(value)) return value;
@@ -744,14 +952,24 @@ function strictJsonValue(value: unknown, label: string): unknown {
   }
   if (typeof value === "object" && value !== null) {
     const prototype = Object.getPrototypeOf(value);
-    if (prototype !== Object.prototype && prototype !== null) throw new Error(`${label} must be plain JSON`);
+    if (prototype !== Object.prototype) throw new Error(`${label} must be a plain object with Object.prototype`);
     const keys = Reflect.ownKeys(value);
     if (keys.some((key) => typeof key !== "string")) throw new Error(`${label} contains a symbol key`);
-    const result: PlainRecord = {};
+    const dangerous = (keys as string[]).find((key) => DANGEROUS_KEYS.has(key));
+    if (dangerous !== undefined) throw new Error(`${label}.${dangerous} is a dangerous key`);
+    const result = Object.create(null) as PlainRecord;
     for (const key of keys as string[]) {
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
       if (!descriptor || !("value" in descriptor)) throw new Error(`${label}.${key} must not be an accessor`);
-      result[key] = strictJsonValue(descriptor.value, `${label}.${key}`);
+      if (!descriptor.enumerable) {
+        throw new Error(`${label}.${key} must be an enumerable own data field`);
+      }
+      Object.defineProperty(result, key, {
+        value: strictJsonValue(descriptor.value, `${label}.${key}`),
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      });
     }
     return result;
   }
@@ -790,20 +1008,52 @@ export function validateDisputes(value: unknown): StoredOracleDispute[] {
     if (resolutionStatus !== "resolved" && resolutionStatus !== "unresolved") {
       throw new Error(`${label}.resolutionStatus must be resolved or unresolved`);
     }
+    const caseId = stringValue(field(row, "caseId", label), `${label}.caseId`);
+    const disputeField = stringValue(field(row, "field", label), `${label}.field`);
+    const fieldMatch = /^facts\.changed\.lines\[(\d+)\]\.relationId$/u.exec(disputeField);
+    const testCase = buildExpectedCases().find((candidate) => candidate.caseId === caseId);
+    const changedIndex = fieldMatch ? Number(fieldMatch[1]) : -1;
+    if (!testCase || !fieldMatch || !Number.isSafeInteger(changedIndex)
+      || changedIndex < 0 || changedIndex >= testCase.movingPositions.length) {
+      throw new Error(`${label} field is not an allowlisted changed-line relation observation`);
+    }
+    const innerLens = strictJsonValue(field(row, "innerLens", label), `${label}.innerLens`);
+    const yaomancy = strictJsonValue(field(row, "yaomancy", label), `${label}.yaomancy`);
+    const bopo = strictJsonValue(field(row, "bopo", label), `${label}.bopo`);
+    for (const [source, observation] of [
+      ["innerLens", innerLens],
+      ["yaomancy", yaomancy],
+      ["bopo", bopo],
+    ] as const) {
+      if (typeof observation !== "string") {
+        throw new Error(`${label}.${source} must be a canonical relation ID`);
+      }
+      assertCanonicalDomain(observation, RELATION_ID_DOMAIN, `${label}.${source}`);
+    }
     const resolutionRationale = field(row, "resolutionRationale", label);
     const innerLensTest = field(row, "innerLensTest", label);
-    if (resolutionStatus === "resolved"
-      && (typeof resolutionRationale !== "string" || resolutionRationale.length === 0
-        || typeof innerLensTest !== "string" || !innerLensTest.startsWith("test/")
-        || !innerLensTest.includes(":"))) {
-      throw new Error(`${label} resolved dispute requires source-backed rationale and an Inner Lens behavior test`);
+    if (resolutionStatus === "resolved") {
+      const expectedYaomancy = RESOLVED_CHANGED_RELATION_OBSERVATIONS.get(caseId);
+      const evidenceMatches = expectedYaomancy !== undefined
+        && disputeField === "facts.changed.lines[0].relationId"
+        && innerLens === "liuyao.relation.parents"
+        && bopo === "liuyao.relation.parents"
+        && yaomancy === expectedYaomancy
+        && JSON.stringify(sourceNotes) === JSON.stringify(CHANGED_RELATION_SOURCE_NOTES)
+        && resolutionRationale === CHANGED_RELATION_RESOLUTION_RATIONALE
+        && innerLensTest === CHANGED_RELATION_INNER_LENS_TEST;
+      if (!evidenceMatches) {
+        throw new Error(
+          `${label} resolved dispute requires source-backed rationale and an allowlisted Inner Lens behavior test`,
+        );
+      }
     }
     return {
-      caseId: stringValue(field(row, "caseId", label), `${label}.caseId`),
-      field: stringValue(field(row, "field", label), `${label}.field`),
-      innerLens: strictJsonValue(field(row, "innerLens", label), `${label}.innerLens`),
-      yaomancy: strictJsonValue(field(row, "yaomancy", label), `${label}.yaomancy`),
-      bopo: strictJsonValue(field(row, "bopo", label), `${label}.bopo`),
+      caseId,
+      field: disputeField,
+      innerLens,
+      yaomancy,
+      bopo,
       sourceNotes,
       resolutionStatus,
       resolutionRationale: typeof resolutionRationale === "string" ? resolutionRationale : "",
@@ -859,6 +1109,7 @@ function normalizedPrimary(value: unknown, label: string): NormalizedPrimaryFact
 function normalizedLine(
   value: unknown,
   offset: number,
+  includeHidden: boolean,
   includeSpirit: boolean,
   includeStrength: boolean,
 ): NormalizedLineFacts {
@@ -872,6 +1123,7 @@ function normalizedLine(
     "relationId",
     "roleIds",
   ];
+  if (includeHidden) keys.push("hiddenLine");
   if (includeSpirit) keys.push("spiritId");
   if (includeStrength) keys.push("stateIds");
   const raw = ownRecord(value, label, keys);
@@ -886,6 +1138,36 @@ function normalizedLine(
     relationId: stringValue(field(raw, "relationId", label), `${label}.relationId`),
     roleIds: strictStrings(field(raw, "roleIds", label), `${label}.roleIds`),
   };
+  if (includeHidden) {
+    const hiddenValue = field(raw, "hiddenLine", label);
+    if (hiddenValue === null) {
+      result.hiddenLine = null;
+    } else {
+      const hidden = ownRecord(hiddenValue, `${label}.hiddenLine`, [
+        "sourcePosition",
+        "stemId",
+        "branchId",
+        "elementId",
+        "relationId",
+      ]);
+      const sourcePosition = integerValue(
+        field(hidden, "sourcePosition", `${label}.hiddenLine`),
+        `${label}.hiddenLine.sourcePosition`,
+        1,
+        6,
+      );
+      if (sourcePosition !== position) {
+        throw new Error(`${label}.hiddenLine.sourcePosition must match its visible line position`);
+      }
+      result.hiddenLine = {
+        sourcePosition,
+        stemId: stringValue(field(hidden, "stemId", `${label}.hiddenLine`), `${label}.hiddenLine.stemId`),
+        branchId: stringValue(field(hidden, "branchId", `${label}.hiddenLine`), `${label}.hiddenLine.branchId`),
+        elementId: stringValue(field(hidden, "elementId", `${label}.hiddenLine`), `${label}.hiddenLine.elementId`),
+        relationId: stringValue(field(hidden, "relationId", `${label}.hiddenLine`), `${label}.hiddenLine.relationId`),
+      };
+    }
+  }
   if (includeSpirit) {
     result.spiritId = stringValue(field(raw, "spiritId", label), `${label}.spiritId`);
   }
@@ -923,6 +1205,254 @@ function normalizedPillar(value: unknown, label: string): { stemId: string; bran
   };
 }
 
+function assertPillarDomain(
+  pillar: { stemId: string; branchId: string },
+  label: string,
+): void {
+  assertCanonicalDomain(pillar.stemId, STEM_ID_DOMAIN, `${label}.stemId`);
+  assertCanonicalDomain(pillar.branchId, BRANCH_ID_DOMAIN, `${label}.branchId`);
+  const stemIndex = STEM_ID_ORDER.indexOf(pillar.stemId);
+  const branchIndex = BRANCH_ID_ORDER.indexOf(pillar.branchId);
+  if (stemIndex % 2 !== branchIndex % 2) {
+    throw new Error(`${label} is not a valid sexagenary stem-branch pair`);
+  }
+}
+
+function expectedVoidBranches(day: { stemId: string; branchId: string }): [string, string] {
+  const stemIndex = STEM_ID_ORDER.indexOf(day.stemId);
+  const branchIndex = BRANCH_ID_ORDER.indexOf(day.branchId);
+  if (stemIndex < 0 || branchIndex < 0) throw new Error("Cannot derive void from unknown day pillar");
+  const xunStartBranch = (branchIndex - stemIndex + 12) % 12;
+  return [
+    BRANCH_ID_ORDER[(xunStartBranch + 10) % 12]!,
+    BRANCH_ID_ORDER[(xunStartBranch + 11) % 12]!,
+  ];
+}
+
+function casePrimaryBinary(testCase: LiuyaoOracleCase): string {
+  return testCase.lines.map((value) => value === 7 || value === 9 ? "1" : "0").join("");
+}
+
+function caseChangedBinary(testCase: LiuyaoOracleCase): string {
+  return testCase.lines.map((value) => {
+    if (value === 6 || value === 7) return "1";
+    return "0";
+  }).join("");
+}
+
+function assertHexagramStructure(
+  value: NormalizedPrimaryFacts,
+  label: string,
+): void {
+  assertCanonicalDomain(value.hexagramId, HEXAGRAM_ID_DOMAIN, `${label}.hexagramId`);
+  assertCanonicalDomain(value.palaceId, PALACE_ID_DOMAIN, `${label}.palaceId`);
+  assertCanonicalDomain(value.palaceElementId, ELEMENT_ID_DOMAIN, `${label}.palaceElementId`);
+  assertCanonicalDomain(value.generationId, GENERATION_ID_DOMAIN, `${label}.generationId`);
+  const expected = HEXAGRAM_BY_BINARY.get(value.binary);
+  if (!expected
+    || value.hexagramId !== expected.id
+    || value.palaceId !== expected.palaceId
+    || value.palaceElementId !== expected.palaceElementId
+    || value.generationId !== expected.generationId
+    || value.worldLine !== expected.worldLine
+    || value.responseLine !== expected.responseLine) {
+    throw new Error(`${label} does not match the canonical hexagram record for ${value.binary}`);
+  }
+}
+
+function canonicalGanzhi(facts: NonNullable<NormalizedOracleFacts["ganzhi"]>): GanzhiContext {
+  return {
+    year: {
+      stemId: parseCanonicalId(facts.year.stemId),
+      branchId: parseCanonicalId(facts.year.branchId),
+    },
+    month: {
+      stemId: parseCanonicalId(facts.month.stemId),
+      branchId: parseCanonicalId(facts.month.branchId),
+    },
+    day: {
+      stemId: parseCanonicalId(facts.day.stemId),
+      branchId: parseCanonicalId(facts.day.branchId),
+    },
+    hour: {
+      stemId: parseCanonicalId(facts.hour.stemId),
+      branchId: parseCanonicalId(facts.hour.branchId),
+    },
+    voidBranchIds: facts.voidBranchIds.map(parseCanonicalId) as GanzhiContext["voidBranchIds"],
+  };
+}
+
+function assertNormalizedFactSemantics(
+  facts: NormalizedOracleFacts,
+  testCase: LiuyaoOracleCase,
+  sourceId: OracleSourceId,
+): void {
+  const factSubset = testCase.oracleFactSubsets[sourceId];
+  assertHexagramStructure(facts.primary, "facts.primary");
+  if (facts.primary.binary !== casePrimaryBinary(testCase)) {
+    throw new Error("facts.primary.binary does not match the registered case values");
+  }
+
+  let ganzhi: GanzhiContext | null = null;
+  if (factSubset.includes("ganzhi")) {
+    if (!facts.ganzhi) throw new Error("Ganzhi subset requires facts.ganzhi");
+    assertPillarDomain(facts.ganzhi.year, "facts.ganzhi.year");
+    assertPillarDomain(facts.ganzhi.month, "facts.ganzhi.month");
+    assertPillarDomain(facts.ganzhi.day, "facts.ganzhi.day");
+    assertPillarDomain(facts.ganzhi.hour, "facts.ganzhi.hour");
+    for (const [index, branchId] of facts.ganzhi.voidBranchIds.entries()) {
+      assertCanonicalDomain(branchId, BRANCH_ID_DOMAIN, `facts.ganzhi.voidBranchIds[${index}]`);
+    }
+    assertExactList(
+      facts.ganzhi.voidBranchIds,
+      expectedVoidBranches(facts.ganzhi.day),
+      "facts.ganzhi.voidBranchIds",
+    );
+    ganzhi = canonicalGanzhi(facts.ganzhi);
+  }
+
+  const visibleRelations = new Set(facts.lines.map((line) => line.relationId));
+  const hiddenRelations = new Set<string>();
+  const expectedSpirits = ganzhi && factSubset.includes("spirits")
+    ? spiritSequence(ganzhi.day.stemId)
+    : null;
+  for (const [offset, line] of facts.lines.entries()) {
+    const label = `facts.lines[${offset}]`;
+    assertCanonicalDomain(line.polarityId, POLARITY_ID_DOMAIN, `${label}.polarityId`);
+    assertCanonicalDomain(line.stemId, STEM_ID_DOMAIN, `${label}.stemId`);
+    assertCanonicalDomain(line.branchId, BRANCH_ID_DOMAIN, `${label}.branchId`);
+    assertCanonicalDomain(line.elementId, ELEMENT_ID_DOMAIN, `${label}.elementId`);
+    assertCanonicalDomain(line.relationId, RELATION_ID_DOMAIN, `${label}.relationId`);
+    const expectedPolarity = testCase.lines[offset] === 7 || testCase.lines[offset] === 9
+      ? "liuyao.polarity.yang"
+      : "liuyao.polarity.yin";
+    if (line.polarityId !== expectedPolarity) {
+      throw new Error(`${label}.polarityId does not match the registered case value`);
+    }
+    if (BRANCH_ELEMENT_BY_ID.get(line.branchId) !== line.elementId) {
+      throw new Error(`${label}.elementId does not match its branch`);
+    }
+    const expectedRelation = deriveRelation(
+      parseCanonicalId(facts.primary.palaceElementId),
+      parseCanonicalId(line.elementId),
+    );
+    if (line.relationId !== expectedRelation) {
+      throw new Error(`${label}.relationId does not match palace and line elements`);
+    }
+    const expectedRoles: string[] = [];
+    if (line.position === facts.primary.worldLine) expectedRoles.push("liuyao.role.world");
+    if (line.position === facts.primary.responseLine) expectedRoles.push("liuyao.role.response");
+    for (const [index, roleId] of line.roleIds.entries()) {
+      assertCanonicalDomain(roleId, ROLE_ID_DOMAIN, `${label}.roleIds[${index}]`);
+    }
+    assertExactList(line.roleIds, expectedRoles, `${label}.roleIds`);
+
+    if (factSubset.includes("hidden-lines")) {
+      if (line.hiddenLine === undefined) throw new Error(`${label}.hiddenLine is required`);
+      if (line.hiddenLine !== null) {
+        const hiddenLabel = `${label}.hiddenLine`;
+        assertCanonicalDomain(line.hiddenLine.stemId, STEM_ID_DOMAIN, `${hiddenLabel}.stemId`);
+        assertCanonicalDomain(line.hiddenLine.branchId, BRANCH_ID_DOMAIN, `${hiddenLabel}.branchId`);
+        assertCanonicalDomain(line.hiddenLine.elementId, ELEMENT_ID_DOMAIN, `${hiddenLabel}.elementId`);
+        assertCanonicalDomain(line.hiddenLine.relationId, RELATION_ID_DOMAIN, `${hiddenLabel}.relationId`);
+        if (line.hiddenLine.sourcePosition !== line.position
+          || BRANCH_ELEMENT_BY_ID.get(line.hiddenLine.branchId) !== line.hiddenLine.elementId
+          || visibleRelations.has(line.hiddenLine.relationId)
+          || hiddenRelations.has(line.hiddenLine.relationId)) {
+          throw new Error(`${hiddenLabel} violates hidden-line source, element, or missing-relation invariants`);
+        }
+        const hiddenRelation = deriveRelation(
+          parseCanonicalId(facts.primary.palaceElementId),
+          parseCanonicalId(line.hiddenLine.elementId),
+        );
+        if (line.hiddenLine.relationId !== hiddenRelation) {
+          throw new Error(`${hiddenLabel}.relationId does not match palace and hidden elements`);
+        }
+        hiddenRelations.add(line.hiddenLine.relationId);
+      }
+    }
+
+    if (factSubset.includes("spirits")) {
+      if (!line.spiritId || !expectedSpirits) throw new Error(`${label}.spiritId is required`);
+      assertCanonicalDomain(line.spiritId, SPIRIT_ID_DOMAIN, `${label}.spiritId`);
+      if (line.spiritId !== expectedSpirits[offset]) {
+        throw new Error(`${label}.spiritId does not match the day-stem rotation`);
+      }
+    }
+    if (factSubset.includes("strength")) {
+      if (!line.stateIds || !ganzhi) throw new Error(`${label}.stateIds requires Ganzhi`);
+      for (const [index, stateId] of line.stateIds.entries()) {
+        assertCanonicalDomain(stateId, STATE_ID_DOMAIN, `${label}.stateIds[${index}]`);
+      }
+      const expectedStates = deriveStrengthStates(
+        { branchId: parseCanonicalId(line.branchId) },
+        ganzhi,
+      );
+      assertExactList(line.stateIds, expectedStates, `${label}.stateIds`);
+    }
+  }
+
+  if (factSubset.includes("changed")) {
+    if (!facts.changed) throw new Error("Changed subset requires facts.changed");
+    const expectedBinary = caseChangedBinary(testCase);
+    if (facts.changed.binary !== expectedBinary) {
+      throw new Error("facts.changed.binary does not match the registered moving positions");
+    }
+    const expectedChanged = HEXAGRAM_BY_BINARY.get(expectedBinary);
+    if (!expectedChanged) throw new Error(`Unknown canonical changed binary ${expectedBinary}`);
+    assertCanonicalDomain(facts.changed.hexagramId, HEXAGRAM_ID_DOMAIN, "facts.changed.hexagramId");
+    if (facts.changed.hexagramId !== expectedChanged.id) {
+      throw new Error("facts.changed.hexagramId does not match its binary");
+    }
+    if (factSubset.includes("changed-palace")) {
+      if (!facts.changed.palaceId) throw new Error("Changed-palace subset requires palaceId");
+      assertCanonicalDomain(facts.changed.palaceId, PALACE_ID_DOMAIN, "facts.changed.palaceId");
+      if (facts.changed.palaceId !== expectedChanged.palaceId) {
+        throw new Error("facts.changed.palaceId does not match its binary");
+      }
+    }
+    if (factSubset.includes("changed-structure")) {
+      if (!facts.changed.palaceElementId || !facts.changed.generationId
+        || facts.changed.worldLine === undefined || facts.changed.responseLine === undefined) {
+        throw new Error("Changed-structure subset is incomplete");
+      }
+      assertCanonicalDomain(
+        facts.changed.palaceElementId,
+        ELEMENT_ID_DOMAIN,
+        "facts.changed.palaceElementId",
+      );
+      assertCanonicalDomain(
+        facts.changed.generationId,
+        GENERATION_ID_DOMAIN,
+        "facts.changed.generationId",
+      );
+      if (facts.changed.palaceElementId !== expectedChanged.palaceElementId
+        || facts.changed.generationId !== expectedChanged.generationId
+        || facts.changed.worldLine !== expectedChanged.worldLine
+        || facts.changed.responseLine !== expectedChanged.responseLine) {
+        throw new Error("facts.changed structure does not match its binary");
+      }
+    }
+    for (const [index, line] of facts.changed.lines.entries()) {
+      const label = `facts.changed.lines[${index}]`;
+      assertCanonicalDomain(line.polarityId, POLARITY_ID_DOMAIN, `${label}.polarityId`);
+      assertCanonicalDomain(line.stemId, STEM_ID_DOMAIN, `${label}.stemId`);
+      assertCanonicalDomain(line.branchId, BRANCH_ID_DOMAIN, `${label}.branchId`);
+      assertCanonicalDomain(line.elementId, ELEMENT_ID_DOMAIN, `${label}.elementId`);
+      assertCanonicalDomain(line.relationId, RELATION_ID_DOMAIN, `${label}.relationId`);
+      const expectedPolarity = expectedBinary[line.position - 1] === "1"
+        ? "liuyao.polarity.yang"
+        : "liuyao.polarity.yin";
+      if (line.polarityId !== expectedPolarity) {
+        throw new Error(`${label}.polarityId does not match the changed binary`);
+      }
+      if (BRANCH_ELEMENT_BY_ID.get(line.branchId) !== line.elementId) {
+        throw new Error(`${label}.elementId does not match its branch`);
+      }
+    }
+  }
+}
+
 function parseNormalizedFacts(
   value: unknown,
   testCase: LiuyaoOracleCase,
@@ -935,17 +1465,29 @@ function parseNormalizedFacts(
   const raw = ownRecord(value, `${sourceId}.facts`, keys);
   const includeSpirit = factSubset.includes("spirits");
   const includeStrength = factSubset.includes("strength");
+  const includeHidden = factSubset.includes("hidden-lines");
   const facts: NormalizedOracleFacts = {
     primary: normalizedPrimary(field(raw, "primary", "facts"), "facts.primary"),
     lines: strictArray(field(raw, "lines", "facts"), "facts.lines", 6)
-      .map((line, offset) => normalizedLine(line, offset, includeSpirit, includeStrength)),
+      .map((line, offset) => normalizedLine(
+        line,
+        offset,
+        includeHidden,
+        includeSpirit,
+        includeStrength,
+      )),
   };
   if (factSubset.includes("changed")) {
-    const changed = ownRecord(field(raw, "changed", "facts"), "facts.changed", [
+    const changedKeys = [
       "binary",
       "hexagramId",
       "lines",
-    ]);
+    ];
+    if (factSubset.includes("changed-palace")) changedKeys.push("palaceId");
+    if (factSubset.includes("changed-structure")) {
+      changedKeys.push("palaceElementId", "generationId", "worldLine", "responseLine");
+    }
+    const changed = ownRecord(field(raw, "changed", "facts"), "facts.changed", changedKeys);
     const changedBinary = stringValue(field(changed, "binary", "facts.changed"), "facts.changed.binary");
     if (!/^[01]{6}$/u.test(changedBinary)) throw new Error("facts.changed.binary must be a six-line binary");
     facts.changed = {
@@ -957,6 +1499,34 @@ function parseNormalizedFacts(
         testCase.movingPositions.length,
       ).map((line, index) => normalizedChangedLine(line, index, testCase.movingPositions[index]!)),
     };
+    if (factSubset.includes("changed-palace")) {
+      facts.changed.palaceId = stringValue(
+        field(changed, "palaceId", "facts.changed"),
+        "facts.changed.palaceId",
+      );
+    }
+    if (factSubset.includes("changed-structure")) {
+      facts.changed.palaceElementId = stringValue(
+        field(changed, "palaceElementId", "facts.changed"),
+        "facts.changed.palaceElementId",
+      );
+      facts.changed.generationId = stringValue(
+        field(changed, "generationId", "facts.changed"),
+        "facts.changed.generationId",
+      );
+      facts.changed.worldLine = integerValue(
+        field(changed, "worldLine", "facts.changed"),
+        "facts.changed.worldLine",
+        1,
+        6,
+      );
+      facts.changed.responseLine = integerValue(
+        field(changed, "responseLine", "facts.changed"),
+        "facts.changed.responseLine",
+        1,
+        6,
+      );
+    }
   }
   if (factSubset.includes("ganzhi")) {
     const ganzhi = ownRecord(field(raw, "ganzhi", "facts"), "facts.ganzhi", [
@@ -979,24 +1549,36 @@ function parseNormalizedFacts(
       voidBranchIds: voidBranchIds as [string, string],
     };
   }
+  assertNormalizedFactSemantics(facts, testCase, sourceId);
   return facts;
 }
 
 function expectedExtractor(sourceId: OracleSourceId): OracleFixtureDocument["extractor"] {
+  const commonExclusions = [
+    "kingWenNumber/lowerTrigramId/upperTrigramId: upstream chart surfaces do not publish these canonical fields",
+    "line.value/changing and cast metadata: deterministic case inputs, not independent oracle facts",
+    "system/schemaVersion/schoolProfileId/lineOrder/context/display/provenance: Inner Lens transport and presentation fields, not upstream chart facts",
+  ];
   return sourceId === YAOMANCY_SOURCE_ID
     ? {
         mode: "detached-pinned-upstream-python",
         python: "3.11",
         dependencyPins: [...ORACLE_DEPENDENCY_PINS],
-        entrypoints: ["compute_four_pillars", "cast_chart", "build_reading"],
-        limitation: "Strength markers use the pinned force_entry and structured build_reading flags; exact solar-term values remain source-specific.",
+        entrypoints: ["compute_four_pillars", "cast_chart", "build_reading", "find_fushen"],
+        limitation: "Strength markers use the pinned force_entry and structured build_reading flags; exact solar-term values remain source-specific. Hidden lines and complete changed-chart palace structure are included from the pinned chart surface.",
+        exclusions: commonExclusions,
       }
     : {
         mode: "detached-pinned-upstream-python",
         python: "3.11",
         dependencyPins: [...ORACLE_DEPENDENCY_PINS],
         entrypoints: ["Najia.compile"],
-        limitation: "Bopo does not publish per-line strength markers; changed-line relations are emitted from its primary-palace compiler behavior.",
+        limitation: "Bopo does not publish per-line strength markers; hidden lines and changed palace are included from data['hide'] and data['bian'], while changed-line relations retain its primary-palace compiler behavior.",
+        exclusions: [
+          "changed.palaceElementId/generationId/worldLine/responseLine: data['bian'] does not publish them",
+          "line.stateIds: Bopo does not publish per-line strength markers",
+          ...commonExclusions,
+        ],
       };
 }
 
@@ -1069,7 +1651,7 @@ export function validateFixtureDocument(
   const entries = strictArray(field(raw, "entries", label), `${label}.entries`, cases.length)
     .map((entry, index) => parseFixtureEntry(entry, cases[index]!, sourceId));
   const fixtureHash = stringValue(field(raw, "fixtureHash", label), `${label}.fixtureHash`);
-  if (fixtureHash !== orderedDigest(entries)) throw new Error(`${label} fixture hash mismatch`);
+  if (fixtureHash !== sha256(entries)) throw new Error(`${label} fixture hash mismatch`);
   return {
     schemaVersion: "inner-lens.liuyao-oracle-fixture.v1",
     sourceId,
@@ -1132,6 +1714,7 @@ export function validateCaseCorpus(value: unknown): LiuyaoOracleCase[] {
 }
 
 function projectInnerLens(reading: LiuyaoReading, factSubset: readonly OracleFactSubset[]): NormalizedOracleFacts {
+  const includeHidden = factSubset.includes("hidden-lines");
   const includeSpirit = factSubset.includes("spirits");
   const includeStrength = factSubset.includes("strength");
   const facts: NormalizedOracleFacts = {
@@ -1154,6 +1737,9 @@ function projectInnerLens(reading: LiuyaoReading, factSubset: readonly OracleFac
         relationId: line.relationId,
         roleIds: [...line.roleIds],
       };
+      if (includeHidden) {
+        normalized.hiddenLine = line.hiddenLine === null ? null : { ...line.hiddenLine };
+      }
       if (includeSpirit) {
         if (line.spiritId === null) throw new Error("Oracle spirit subset requires explicit Inner Lens time facts");
         normalized.spiritId = line.spiritId;
@@ -1179,6 +1765,15 @@ function projectInnerLens(reading: LiuyaoReading, factSubset: readonly OracleFac
         };
       }),
     };
+    if (factSubset.includes("changed-palace")) {
+      facts.changed.palaceId = reading.changed.palaceId;
+    }
+    if (factSubset.includes("changed-structure")) {
+      facts.changed.palaceElementId = reading.changed.palaceElementId;
+      facts.changed.generationId = reading.changed.generationId;
+      facts.changed.worldLine = reading.changed.worldLine;
+      facts.changed.responseLine = reading.changed.responseLine;
+    }
   }
   if (factSubset.includes("ganzhi")) {
     if (!reading.ganzhi) throw new Error("Oracle Ganzhi subset requires explicit Inner Lens time facts");
@@ -1366,6 +1961,21 @@ function assertCoverage(
     throw new Error("Pinned changed-line facts must cover all five Six Relations");
   }
 
+  for (const fixture of [yaomancy, bopo]) {
+    const staticEntries = fixture.entries.filter((entry) => entry.caseId.startsWith("static-"));
+    const hiddenCounts = staticEntries.map((entry) =>
+      entry.facts.lines.filter((line) => line.hiddenLine !== null).length
+    );
+    const affectedCases = hiddenCounts.filter((count) => count > 0).length;
+    const hiddenFacts = hiddenCounts.reduce((sum, count) => sum + count, 0);
+    if (affectedCases !== 44 || hiddenFacts !== 56
+      || hiddenCounts.filter((count) => count === 0).length !== 20
+      || hiddenCounts.filter((count) => count === 1).length !== 32
+      || hiddenCounts.filter((count) => count === 2).length !== 12) {
+      throw new Error(`${fixture.sourceId} hidden-line coverage must be 44 cases and 56 facts`);
+    }
+  }
+
   const timedYaomancy = yaomancy.entries.filter((entry) => entry.facts.ganzhi !== undefined);
   const timedBopo = bopo.entries.filter((entry) => entry.facts.ganzhi !== undefined);
   for (const [sourceId, entries] of [
@@ -1388,6 +1998,31 @@ function assertCoverage(
   ));
   if ([...requiredStates].some((stateId) => !states.has(stateId))) {
     throw new Error("Yaomancy landmarks must cover every supported Inner Lens strength boundary");
+  }
+
+  const voidPairByName = new Map<string, readonly string[]>([
+    ["zi-chou", ["common.branch.zi", "common.branch.chou"]],
+    ["yin-mao", ["common.branch.yin", "common.branch.mao"]],
+    ["chen-si", ["common.branch.chen", "common.branch.si"]],
+    ["wu-wei", ["common.branch.wu", "common.branch.wei"]],
+    ["shen-you", ["common.branch.shen", "common.branch.you"]],
+    ["xu-hai", ["common.branch.xu", "common.branch.hai"]],
+  ]);
+  for (const testCase of cases.filter(({ caseId }) => caseId.startsWith("landmark-void-"))) {
+    const pairName = testCase.caseId.slice("landmark-void-".length);
+    const expectedPair = voidPairByName.get(pairName);
+    if (!expectedPair) throw new Error(`Unknown named void landmark ${testCase.caseId}`);
+    const coverageLabels = testCase.coverage.filter((label) => label.startsWith("void-pair-"));
+    if (coverageLabels.length !== 1 || coverageLabels[0] !== `void-pair-${pairName}`) {
+      throw new Error(`${testCase.caseId} coverage label does not match its identity`);
+    }
+    const index = cases.indexOf(testCase);
+    for (const fixture of [yaomancy, bopo]) {
+      const actual = fixture.entries[index]?.facts.ganzhi?.voidBranchIds;
+      if (JSON.stringify(actual) !== JSON.stringify(expectedPair)) {
+        throw new Error(`${fixture.sourceId} ${testCase.caseId} void facts do not match its identity`);
+      }
+    }
   }
 }
 
