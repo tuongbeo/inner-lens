@@ -221,6 +221,15 @@ describe("HTTP worker", () => {
     });
   });
 
+  it("exposes domain taxonomy and method router in service capabilities", async () => {
+    const response = await callMcpTool(40, "get_service_capabilities", {});
+    const capabilities = JSON.parse(response.content[0].text);
+    expect(Array.isArray(capabilities.domainTaxonomy)).toBe(true);
+    expect(capabilities.domainTaxonomy.some((entry: { commonDomain: string }) => entry.commonDomain === "career_authority")).toBe(true);
+    expect(Array.isArray(capabilities.methodRouter)).toBe(true);
+    expect(capabilities.methodRouter.length).toBeGreaterThan(0);
+  });
+
   it("exposes both casting and manual Liuyao tools to connected clients", async () => {
     const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
       method: "POST",

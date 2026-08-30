@@ -17,6 +17,7 @@ import { confirmCastingDetails, confirmCastingDetailsInputSchema } from "../tool
 import { SERVICE_VERSION } from "../version.js";
 import { SERVER_INSTRUCTIONS } from "../policies/conversation-policy.js";
 import { CHART_APP_URI, renderChartAppHtml } from "../presentation/chart-app.js";
+import { DOMAIN_TAXONOMY, METHOD_ROUTER } from "../interpretation/domain-taxonomy.js";
 
 const chartAppMeta = {
   "openai/outputTemplate": CHART_APP_URI,
@@ -131,6 +132,8 @@ export function createServer() {
               monthDayStrength: "not-yet-calculated",
               voidBranches: "not-yet-calculated",
             },
+            domainTaxonomy: DOMAIN_TAXONOMY,
+            methodRouter: METHOD_ROUTER,
           }),
         },
       ],
