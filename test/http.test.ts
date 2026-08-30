@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import worker from "../src/index.js";
+import { encodeConfirmationToken, type BirthConfirmationPayload } from "../src/time/confirmation-token.js";
 import { SERVICE_VERSION } from "../src/version.js";
 
 const fetchWorker = (request: Request) => worker.fetch(request, {} as never, {} as never);
@@ -20,6 +21,29 @@ async function callMcpTool(id: number, name: string, args: Record<string, unknow
   expect(response.status).toBe(200);
   const body = await response.text();
   return (JSON.parse(body.replace("event: message\ndata: ", "")) as { result: McpToolResult }).result;
+}
+
+async function confirmedProfileArgs(id: number, args: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const { confirmationToken: _dropped, ...confirmArgs } = args as Record<string, unknown> & { confirmationToken?: unknown };
+  const confirmation = await callMcpTool(id, "confirm_birth_details", confirmArgs);
+  const { confirmationToken, resolvedFields } = confirmation.structuredContent as {
+    confirmationToken: string;
+    resolvedFields: { timezone?: string; longitude?: number };
+  };
+  // confirm_birth_details may resolve timezone/longitude from a Vietnamese `place` even when a
+  // timezone was already supplied (e.g. "Hà Nội" also resolves a longitude); the confirmationToken
+  // is bound to those resolved values, so they must be threaded into the confirmed call too.
+  return { ...args, timezone: resolvedFields.timezone, longitude: resolvedFields.longitude, confirmationToken };
+}
+
+async function confirmedCastingArgs(id: number, args: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const { question: _q, subjectName: _s, confirmedQuestion: _c, confirmationToken: _dropped, ...confirmArgs } = args as Record<string, unknown>;
+  const confirmation = await callMcpTool(id, "confirm_casting_details", confirmArgs);
+  const { confirmationToken, resolvedFields } = confirmation.structuredContent as {
+    confirmationToken: string;
+    resolvedFields: { timezone?: string; longitude?: number };
+  };
+  return { ...args, timezone: resolvedFields.timezone, longitude: resolvedFields.longitude, confirmationToken };
 }
 
 describe("HTTP worker", () => {
@@ -48,8 +72,7 @@ describe("HTTP worker", () => {
     expect(body).toContain(`"version":"${SERVICE_VERSION}"`);
     expect(body).toContain("SUBJECT AND CONTEXT ISOLATION");
     expect(body).toContain("Never use saved memory, prior chats, project history");
-    expect(body).toContain("apparent solar time");
-    expect(body).toContain("23:00-23:59");
+    expect(body).toContain("civil-vs-apparent-solar choice");
     expect(body).toContain("do not silently choose a Zi-hour convention");
   });
 
@@ -66,16 +89,17 @@ describe("HTTP worker", () => {
   });
 
   it("routes a valid lunar-only date through the profile tool before calendar-specific conversion", async () => {
+    const args = await confirmedProfileArgs(1005, {
+      system: "bazi", calendar: "lunar", birthDate: "2023-02-30", birthTime: "12:34:56",
+      timezone: "Asia/Ho_Chi_Minh", gender: "M",
+    });
     const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
       body: JSON.stringify({
         jsonrpc: "2.0", id: 5, method: "tools/call", params: {
           name: "generate_personal_profile",
-          arguments: {
-            system: "bazi", calendar: "lunar", birthDate: "2023-02-30", birthTime: "12:34:56",
-            timezone: "Asia/Ho_Chi_Minh", gender: "M", confirmedBirthDetails: true,
-          },
+          arguments: args,
         },
       }),
     }));
@@ -85,14 +109,14 @@ describe("HTTP worker", () => {
   });
 
   it("returns civil and apparent Bazi calculations through MCP", async () => {
-    const civil = await callMcpTool(6, "generate_personal_profile", {
+    const civil = await callMcpTool(6, "generate_personal_profile", await confirmedProfileArgs(1006, {
       system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai",
-      gender: "M", confirmedBirthDetails: true,
-    });
-    const apparent = await callMcpTool(7, "generate_personal_profile", {
+      gender: "M",
+    }));
+    const apparent = await callMcpTool(7, "generate_personal_profile", await confirmedProfileArgs(1007, {
       system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai",
-      gender: "M", longitude: 104.0668, timeBasis: "apparent-solar", confirmedBirthDetails: true,
-    });
+      gender: "M", longitude: 104.0668, timeBasis: "apparent-solar",
+    }));
 
     expect(JSON.parse(civil.content[0].text)).toMatchObject({
       system: "bazi", rawProfile: { input: { timeAudit: { correctedLocalDateTime: "2000-08-01T16:54:00" } } },
@@ -103,14 +127,14 @@ describe("HTTP worker", () => {
   });
 
   it("returns valid lunar and leap-month Bazi calculations through MCP", async () => {
-    const lunar = await callMcpTool(8, "generate_personal_profile", {
+    const lunar = await callMcpTool(8, "generate_personal_profile", await confirmedProfileArgs(1008, {
       system: "bazi", calendar: "lunar", birthDate: "2023-02-30", birthTime: "12:34:56",
-      timezone: "Asia/Ho_Chi_Minh", gender: "M", confirmedBirthDetails: true,
-    });
-    const leapMonth = await callMcpTool(9, "generate_personal_profile", {
+      timezone: "Asia/Ho_Chi_Minh", gender: "M",
+    }));
+    const leapMonth = await callMcpTool(9, "generate_personal_profile", await confirmedProfileArgs(1009, {
       system: "bazi", calendar: "lunar", isLeapMonth: true, birthDate: "2023-02-29", birthTime: "12:34:56",
-      timezone: "Asia/Ho_Chi_Minh", gender: "M", confirmedBirthDetails: true,
-    });
+      timezone: "Asia/Ho_Chi_Minh", gender: "M",
+    }));
 
     expect(JSON.parse(lunar.content[0].text)).toMatchObject({
       rawProfile: { input: { calendar: "lunar", civilGregorianDateTime: "2023-03-21T12:34:56" } },
@@ -121,11 +145,11 @@ describe("HTTP worker", () => {
   });
 
   it("returns the corrected Ziwei rollover chart through MCP", async () => {
-    const result = await callMcpTool(10, "generate_personal_profile", {
+    const result = await callMcpTool(10, "generate_personal_profile", await confirmedProfileArgs(1010, {
       system: "ziwei", birthDate: "2026-11-03", birthTime: "23:45", timezone: "Asia/Ho_Chi_Minh",
       longitude: 105.8342, timeBasis: "apparent-solar", dayBoundaryConvention: "civil-midnight",
-      gender: "F", confirmedBirthDetails: true,
-    });
+      gender: "F",
+    }));
 
     expect(JSON.parse(result.content[0].text)).toMatchObject({
       system: "ziwei",
@@ -136,8 +160,10 @@ describe("HTTP worker", () => {
   it("returns a confirmed randomized Liuyao casting audit through MCP", async () => {
     const result = await callMcpTool(11, "cast_liuyao", {
       question: "How should I approach this decision?", confirmedQuestion: true,
-      castAtLocal: "2026-11-03T23:45:00", timezone: "Asia/Ho_Chi_Minh", longitude: 105.8342,
-      timeBasis: "apparent-solar", dayBoundaryConvention: "zi-hour-start", confirmedCastingDetails: true,
+      ...(await confirmedCastingArgs(1110, {
+        castAtLocal: "2026-11-03T23:45:00", timezone: "Asia/Ho_Chi_Minh", longitude: 105.8342,
+        timeBasis: "apparent-solar", dayBoundaryConvention: "zi-hour-start",
+      })),
     });
 
     expect(JSON.parse(result.content[0].text)).toMatchObject({
@@ -154,8 +180,20 @@ describe("HTTP worker", () => {
     ["invalid Gregorian date", { timezone: "Asia/Ho_Chi_Minh", birthDate: "2023-02-30", birthTime: "12:00" }, "local datetime must use YYYY-MM-DDTHH:MM[:SS] without a UTC offset"],
     ["invalid lunar date", { timezone: "Asia/Ho_Chi_Minh", calendar: "lunar", birthDate: "2023-02-31", birthTime: "12:00" }, "only 30 days in lunar year 2023 month 2"],
   ])("returns a deterministic profile error for %s", async (_caseName, birth, expectedError) => {
+    // These malformed birth details are rejected by generate_personal_profile's own date/timezone
+    // validation, but confirm_birth_details would reject the exact same malformed input before ever
+    // issuing a token — so the token is built directly here (matching the payload fields exactly)
+    // rather than obtained through a confirm-first transport call.
+    const details = birth as { timezone: string; birthDate: string; birthTime: string; calendar?: "gregorian" | "lunar" };
+    const payload: BirthConfirmationPayload = {
+      kind: "birth", system: "bazi", subjectName: undefined,
+      birthDate: details.birthDate, birthTime: details.birthTime,
+      calendar: details.calendar ?? "gregorian", isLeapMonth: false, gender: "M", timezone: details.timezone,
+      longitude: undefined, timeBasis: "civil", dayBoundaryConvention: "civil-midnight",
+      repeatedTimeDisambiguation: undefined, place: undefined,
+    };
     const result = await callMcpTool(12, "generate_personal_profile", {
-      system: "bazi", gender: "M", confirmedBirthDetails: true, ...birth,
+      system: "bazi", gender: "M", confirmationToken: encodeConfirmationToken(payload, Date.now()), ...birth,
     });
 
     expect(result.isError).toBe(true);
@@ -191,7 +229,7 @@ describe("HTTP worker", () => {
     expect(body).toContain('"name":"generate_personal_profile"');
     expect(body).toContain('"name":"export_ziwei_chart"');
     expect(body).toContain("complete twelve-palace SVG and text alternative");
-    expect(body).toContain('"confirmedBirthDetails"');
+    expect(body).toContain('"confirmationToken"');
     expect(body).toContain('"confirmedQuestion"');
     expect(body).toContain('"timeBasis"');
     expect(body).toContain('"dayBoundaryConvention"');
@@ -200,21 +238,6 @@ describe("HTTP worker", () => {
     expect(body).toContain("casting location");
     expect(body).not.toContain('"standardLongitude"');
     expect(body).toContain("automatically provide a basic multi-aspect interpretation");
-  });
-
-  it("publishes confirmedBirthDetails as a required writable boolean", async () => {
-    const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
-      method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 13, method: "tools/list", params: {} }),
-    }));
-    const body = await response.text();
-    const rpcResponse = JSON.parse(body.replace("event: message\ndata: ", ""));
-    const profileTool = rpcResponse.result.tools.find((tool: { name: string }) => tool.name === "generate_personal_profile");
-
-    expect(profileTool.inputSchema.required).toContain("confirmedBirthDetails");
-    expect(profileTool.inputSchema.properties.confirmedBirthDetails).toMatchObject({ type: "boolean" });
-    expect(profileTool.inputSchema.properties.confirmedBirthDetails).not.toHaveProperty("const");
   });
 
   it("publishes ChatGPT-compatible Liuyao array and confirmation schemas", async () => {
@@ -234,14 +257,13 @@ describe("HTTP worker", () => {
     expect(manual.inputSchema.properties.lines.items).toMatchObject({ type: "number", enum: [6, 7, 8, 9] });
     expect(manual.inputSchema.properties.confirmedQuestion).toMatchObject({ type: "boolean" });
     expect(manual.inputSchema.properties.confirmedQuestion).not.toHaveProperty("const");
-    expect(randomized.inputSchema.properties.confirmedCastingDetails).toMatchObject({ type: "boolean" });
-    expect(randomized.inputSchema.properties.confirmedCastingDetails).not.toHaveProperty("const");
+    expect(randomized.inputSchema.properties.confirmationToken).toMatchObject({ type: "string" });
   });
   it("accepts the confirmed Tuấn Ziwei request through MCP", async () => {
-    const result = await callMcpTool(14, "generate_personal_profile", {
+    const result = await callMcpTool(14, "generate_personal_profile", await confirmedProfileArgs(1014, {
       system: "ziwei", subjectName: "Tuấn", gender: "M", birthDate: "1998-08-05", birthTime: "07:45",
-      calendar: "gregorian", place: "Hà Nội", timezone: "Asia/Ho_Chi_Minh", confirmedBirthDetails: true,
-    });
+      calendar: "gregorian", place: "Hà Nội", timezone: "Asia/Ho_Chi_Minh",
+    }));
 
     expect(result.isError).toBeUndefined();
     expect(JSON.parse(result.content[0].text)).toMatchObject({
@@ -250,10 +272,10 @@ describe("HTTP worker", () => {
   });
 
   it("places a requested year in the Bazi life-cycle context through MCP", async () => {
-    const profile = await callMcpTool(16, "generate_personal_profile", {
+    const profile = await callMcpTool(16, "generate_personal_profile", await confirmedProfileArgs(1016, {
       system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Ho_Chi_Minh",
-      gender: "M", confirmedBirthDetails: true,
-    });
+      gender: "M",
+    }));
     const rawProfile = JSON.parse(profile.content[0].text).rawProfile;
 
     const result = await callMcpTool(17, "get_bazi_life_cycle_context", { baziProfile: rawProfile, year: 2026 });
@@ -263,14 +285,14 @@ describe("HTTP worker", () => {
   });
 
   it("compares two confirmed Bazi profiles through MCP without a compatibility score", async () => {
-    const first = await callMcpTool(18, "generate_personal_profile", {
+    const first = await callMcpTool(18, "generate_personal_profile", await confirmedProfileArgs(1018, {
       system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Ho_Chi_Minh",
-      gender: "M", confirmedBirthDetails: true,
-    });
-    const second = await callMcpTool(19, "generate_personal_profile", {
+      gender: "M",
+    }));
+    const second = await callMcpTool(19, "generate_personal_profile", await confirmedProfileArgs(1019, {
       system: "bazi", birthDate: "1991-09-01", birthTime: "21:00", timezone: "Asia/Ho_Chi_Minh",
-      gender: "F", confirmedBirthDetails: true,
-    });
+      gender: "F",
+    }));
 
     const result = await callMcpTool(20, "get_bazi_compatibility_context", {
       firstBaziProfile: JSON.parse(first.content[0].text).rawProfile,
@@ -294,10 +316,10 @@ describe("HTTP worker", () => {
   });
 
   it("exports the twelve-palace Ziwei SVG through the export_ziwei_chart MCP tool", async () => {
-    const profile = await callMcpTool(22, "generate_personal_profile", {
+    const profile = await callMcpTool(22, "generate_personal_profile", await confirmedProfileArgs(1022, {
       system: "ziwei", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh",
-      gender: "M", confirmedBirthDetails: true,
-    });
+      gender: "M",
+    }));
     const rawProfile = JSON.parse(profile.content[0].text).rawProfile;
 
     const result = await callMcpTool(23, "export_ziwei_chart", { rawProfile });

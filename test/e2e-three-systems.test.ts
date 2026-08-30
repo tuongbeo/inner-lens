@@ -39,23 +39,21 @@ function parseText(result: ToolResult): Record<string, any> {
 
 describe("three-system MCP journeys", () => {
   it("calculates a confirmed Bazi profile and returns interpretation guardrails", async () => {
+    const confirmation = await callTool("confirm_birth_details", {
+      system: "bazi", subjectName: "An", birthDate: "1991-02-01", birthTime: "19:45",
+      timezone: "Asia/Ho_Chi_Minh", place: "Ho Chi Minh City", gender: "M",
+    });
+    const confirmationToken = (confirmation.structuredContent as { confirmationToken: string }).confirmationToken;
+
     const result = await callTool("generate_personal_profile", {
-      system: "bazi",
-      subjectName: "An",
-      birthDate: "1991-02-01",
-      birthTime: "19:45",
-      timezone: "Asia/Ho_Chi_Minh",
-      place: "Ho Chi Minh City",
-      gender: "M",
-      confirmedBirthDetails: true,
+      system: "bazi", subjectName: "An", birthDate: "1991-02-01", birthTime: "19:45",
+      timezone: "Asia/Ho_Chi_Minh", place: "Ho Chi Minh City", gender: "M", confirmationToken,
     });
     const profile = parseText(result);
 
     expect(profile).toMatchObject({
       system: "bazi",
-      rawProfile: {
-        input: { subjectName: "An", localDateTime: "1991-02-01 19:45" },
-      },
+      rawProfile: { input: { subjectName: "An", localDateTime: "1991-02-01 19:45" } },
       interpretationPolicy: { contextScope: "current-conversation-only" },
     });
     expect(Object.keys(profile.rawProfile.fourPillars)).toEqual(["year", "month", "day", "hour"]);
@@ -63,15 +61,15 @@ describe("three-system MCP journeys", () => {
   });
 
   it("calculates Ziwei, then exports the exact returned profile as accessible SVG and text", async () => {
+    const confirmation = await callTool("confirm_birth_details", {
+      system: "ziwei", subjectName: "Bình", birthDate: "1991-02-01", birthTime: "19:45",
+      timezone: "Asia/Ho_Chi_Minh", place: "Ho Chi Minh City", gender: "M",
+    });
+    const confirmationToken = (confirmation.structuredContent as { confirmationToken: string }).confirmationToken;
+
     const calculation = await callTool("generate_personal_profile", {
-      system: "ziwei",
-      subjectName: "Bình",
-      birthDate: "1991-02-01",
-      birthTime: "19:45",
-      timezone: "Asia/Ho_Chi_Minh",
-      place: "Ho Chi Minh City",
-      gender: "M",
-      confirmedBirthDetails: true,
+      system: "ziwei", subjectName: "Bình", birthDate: "1991-02-01", birthTime: "19:45",
+      timezone: "Asia/Ho_Chi_Minh", place: "Ho Chi Minh City", gender: "M", confirmationToken,
     });
     const profile = parseText(calculation);
 
@@ -112,10 +110,6 @@ describe("three-system MCP journeys", () => {
   });
 
   it.each([
-    ["Bazi/Ziwei", "generate_personal_profile", {
-      system: "bazi", birthDate: "1991-02-01", birthTime: "19:45",
-      timezone: "Asia/Ho_Chi_Minh", gender: "M", confirmedBirthDetails: false,
-    }, "Confirm the complete birth-detail summary"],
     ["Liuyao", "calculate_liuyao_chart", {
       lines: [7, 7, 7, 7, 7, 7], question: "Một câu hỏi", confirmedQuestion: false,
     }, "Clarify the Liuyao subject"],
@@ -123,5 +117,17 @@ describe("three-system MCP journeys", () => {
     const result = await callTool(tool, args);
     expect(result.isError).toBe(true);
     expect(result.content[0].text).toContain(message);
+  });
+
+  it("rejects a Bazi/Ziwei profile call with a missing confirmationToken", async () => {
+    // An empty string fails the tool's own required-field schema before reaching the confirmation
+    // check itself, so this uses an unmistakably invalid (never obtained from confirm_birth_details)
+    // token to exercise the actual "Confirmation invalid" rejection through the full MCP transport.
+    const result = await callTool("generate_personal_profile", {
+      system: "bazi", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", gender: "M",
+      confirmationToken: "not-a-real-confirmation-token",
+    });
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain("Confirmation invalid");
   });
 });
