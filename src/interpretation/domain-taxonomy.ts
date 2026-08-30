@@ -1,5 +1,7 @@
-/** No existing type in this codebase already spans all three systems (contracts.ts and each tool spell out "bazi" | "ziwei" ad hoc, or handle Liuyao as a separate union member). This is the one place MethodId is defined. */
-export type MethodId = "bazi" | "ziwei" | "liuyao";
+import type { InsightSystem } from "../core/contracts.js";
+
+/** Alias of the existing cross-system InsightSystem type (src/core/contracts.ts), so this taxonomy never drifts from the system identifiers the rest of the codebase already uses. */
+export type MethodId = InsightSystem;
 
 export type CommonDomain =
   | "self_operating_style" | "career_authority" | "wealth_resources" | "relationship_partnership"
