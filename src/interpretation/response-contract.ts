@@ -1,15 +1,18 @@
+import { BAZI_REQUIRED_DOMAINS, type BaziDomain } from "./bazi-brief.js";
+import { LIUYAO_REQUIRED_DOMAINS, type LiuyaoDomain } from "./liuyao-brief.js";
 import { ZIWEI_REQUIRED_DOMAINS, type ZiweiDomain } from "./ziwei-brief.js";
 
 export interface EvidenceLinkedAction { text: string; evidenceIds: string[] }
-export interface ZiweiResponsePlan {
+export interface ResponsePlan<D extends string> {
   subjectLabel?: string;
   timeBasis?: string;
   chartArtifact?: unknown;
-  domains?: Partial<Record<ZiweiDomain, { evidenceIds: string[] }>>;
+  domains?: Partial<Record<D, { evidenceIds: string[] }>>;
   actions?: EvidenceLinkedAction[];
   disclaimer?: string;
   claims?: string[];
 }
+export type ZiweiResponsePlan = ResponsePlan<ZiweiDomain>;
 export interface ResponseContractResult { valid: boolean; errors: string[] }
 
 const certaintyPatterns = [
@@ -18,13 +21,16 @@ const certaintyPatterns = [
   /(?:diagnos(?:e|is)|guaranteed?|certainly).*(?:disease|wealth|marriage|legal)/iu,
 ];
 
-export function validateZiweiResponsePlan(plan: ZiweiResponsePlan, validEvidenceIds: Iterable<string>): ResponseContractResult {
+export function validateResponsePlan<D extends string>(
+  plan: ResponsePlan<D>,
+  requiredDomains: readonly D[],
+  validEvidenceIds: Iterable<string>,
+): ResponseContractResult {
   const errors: string[] = [];
   const validIds = new Set(validEvidenceIds);
   if (!plan.subjectLabel?.trim()) errors.push("subject-label-missing");
-  if (!plan.timeBasis?.trim()) errors.push("time-basis-missing");
   if (!plan.chartArtifact) errors.push("chart-artifact-missing");
-  for (const domain of ZIWEI_REQUIRED_DOMAINS) {
+  for (const domain of requiredDomains) {
     const evidenceIds = plan.domains?.[domain]?.evidenceIds ?? [];
     if (!evidenceIds.length) errors.push(`domain-${domain}-missing`);
     if (evidenceIds.some((id) => !validIds.has(id))) errors.push(`domain-${domain}-unsupported-evidence`);
@@ -36,6 +42,20 @@ export function validateZiweiResponsePlan(plan: ZiweiResponsePlan, validEvidence
   if (!plan.disclaimer?.trim()) errors.push("disclaimer-missing");
   if ((plan.claims ?? []).some((claim) => certaintyPatterns.some((pattern) => pattern.test(claim)))) errors.push("forbidden-certainty-claim");
   return { valid: errors.length === 0, errors };
+}
+
+export function validateZiweiResponsePlan(plan: ResponsePlan<ZiweiDomain>, validEvidenceIds: Iterable<string>): ResponseContractResult {
+  const errors = validateResponsePlan(plan, ZIWEI_REQUIRED_DOMAINS, validEvidenceIds).errors;
+  if (!plan.timeBasis?.trim()) errors.push("time-basis-missing");
+  return { valid: errors.length === 0, errors };
+}
+export function validateBaziResponsePlan(plan: ResponsePlan<BaziDomain>, validEvidenceIds: Iterable<string>): ResponseContractResult {
+  const errors = validateResponsePlan(plan, BAZI_REQUIRED_DOMAINS, validEvidenceIds).errors;
+  if (!plan.timeBasis?.trim()) errors.push("time-basis-missing");
+  return { valid: errors.length === 0, errors };
+}
+export function validateLiuyaoResponsePlan(plan: ResponsePlan<LiuyaoDomain>, validEvidenceIds: Iterable<string>): ResponseContractResult {
+  return validateResponsePlan(plan, LIUYAO_REQUIRED_DOMAINS, validEvidenceIds);
 }
 
 export interface ToolSequenceEvaluation { ambiguousDate?: boolean; confirmed?: boolean; calls: string[] }

@@ -61,6 +61,7 @@ describe("three-system MCP journeys", () => {
       interpretationPolicy: { contextScope: "current-conversation-only" },
     });
     expect(Object.keys(profile.rawProfile.fourPillars)).toEqual(["year", "month", "day", "hour"]);
+    expect(profile.overview.requiredDomains).toEqual(["character", "career", "wealth", "relationship", "wellbeing"]);
     expect(result.structuredContent).toEqual(profile);
   });
 
@@ -83,7 +84,7 @@ describe("three-system MCP journeys", () => {
 
     expect(profile.system).toBe("ziwei");
     expect(profile.rawProfile.palaces).toHaveLength(12);
-    expect(profile.interpretationBrief.requiredDomains).toHaveLength(5);
+    expect(profile.overview.requiredDomains).toHaveLength(5);
 
     const chartResult = await callTool("export_ziwei_chart", { rawProfile: profile.rawProfile });
     expect(chartResult.isError).toBeUndefined();
@@ -114,6 +115,7 @@ describe("three-system MCP journeys", () => {
     expect(chart.rawProfile.lines.map((line: { value: number }) => line.value)).toEqual(lines);
     expect(chart.rawProfile.lines).toHaveLength(6);
     expect(chart.rawProfile.changed).not.toBeNull();
+    expect(chart.overview.requiredDomains).toEqual(["world-response", "changing-lines", "hexagram-transformation", "application-line"]);
     expect(result.structuredContent).toEqual(chart);
   });
 

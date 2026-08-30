@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { InsightSystem } from "../core/contracts.js";
 import type { InsightService } from "../core/insight-service.js";
 import { interpretationPolicy } from "../policies/conversation-policy.js";
+import { createBaziInterpretationBrief } from "../interpretation/bazi-brief.js";
 import { createZiweiInterpretationBrief } from "../interpretation/ziwei-brief.js";
 import { createZiweiViewModel } from "../presentation/ziwei-view-model.js";
 import { createBaziViewModel } from "../presentation/bazi-view-model.js";
@@ -121,15 +122,17 @@ export async function generateProfile(service: InsightService, input: ProfileInp
       ...result,
       interpretationPolicy: interpretationPolicy(input.system, input.subjectName),
       ...(input.system === "ziwei" ? {
-        interpretationBrief: safeZiweiExtra(() => createZiweiInterpretationBrief(result.rawProfile, input.subjectName)),
+        overview: safeZiweiExtra(() => createZiweiInterpretationBrief(result.rawProfile, input.subjectName)),
         // The widget shares its output template with generate_personal_profile, so it
         // needs a translated, grid-positioned view model immediately, without waiting
         // for a separate export_ziwei_chart call.
         viewModel: safeZiweiExtra(() => createZiweiViewModel(result.rawProfile)),
       } : {}),
       ...(input.system === "bazi" ? {
-        // Same rationale as the Ziwei branch above: the widget needs a translated
-        // view model immediately, without waiting for a separate export call.
+        // Same rationale as the Ziwei branch above: both overview and viewModel are
+        // computed synchronously in this same call, so the widget has them immediately,
+        // without waiting for a separate export call.
+        overview: safeZiweiExtra(() => createBaziInterpretationBrief(result.rawProfile, input.subjectName)),
         viewModel: safeZiweiExtra(() => createBaziViewModel(result.rawProfile)),
       } : {}),
     };
