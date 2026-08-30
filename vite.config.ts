@@ -13,6 +13,6 @@ export default defineConfig({
     emptyOutDir: true,
     manifest: true,
     assetsDir: "assets",
-    rollupOptions: { input: path.resolve(import.meta.dirname, "web/src/app/build-probe.tsx") },
+    rollupOptions: { input: path.resolve(import.meta.dirname, "web/src/app/entry-client.tsx") },
   },
 });

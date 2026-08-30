@@ -22,7 +22,7 @@ export const VI_HOME_CONTENT = {
       title: "Bát Tự",
       body: "Xem cấu trúc Tứ Trụ từ ngày, giờ và múi giờ sinh đã được xác nhận. Inner Lens có thể cung cấp lá số Bát Tự, bối cảnh theo đại vận và năm, cùng bối cảnh so sánh giữa hai lá số để phục vụ suy ngẫm.",
       boundary:
-        "Không tạo điểm hợp và không kết luận số phận của một mối quan hệ.",
+        "Không chấm điểm mức độ tương hợp và không kết luận số phận của một mối quan hệ.",
       linkLabel: "Khám phá Bát Tự",
     },
     {

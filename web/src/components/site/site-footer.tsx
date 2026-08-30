@@ -27,7 +27,7 @@ export function SiteFooter({ locale, copy }: SiteFooterProps) {
             />
           </a>
           <p className="text-sm font-medium text-muted-foreground">
-            v{SERVICE_VERSION}
+            {`v${SERVICE_VERSION}`}
           </p>
         </div>
 

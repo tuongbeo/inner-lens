@@ -78,13 +78,34 @@ export interface ArticleSection {
   paragraphs?: string[];
   bullets?: string[];
   codeBlock?: string;
+  subsections?: ArticleSubsection[];
+  quotes?: string[];
+  links?: LinkCopy[];
+  definitions?: DefinitionItem[];
+}
+
+export interface ArticleSubsection {
+  heading: string;
+  paragraphs?: string[];
+  bullets?: string[];
+  codeBlock?: string;
+  quotes?: string[];
+  links?: LinkCopy[];
+  definitions?: DefinitionItem[];
+}
+
+export interface DefinitionItem {
+  term: string;
+  description: string;
 }
 
 export interface ArticleContent {
   kind: "method" | "article" | "legal";
   meta: PageMetaCopy;
   heading: string;
-  intro?: string;
+  eyebrow?: string;
+  intro?: string[];
+  updated?: string;
   sections: ArticleSection[];
 }
 

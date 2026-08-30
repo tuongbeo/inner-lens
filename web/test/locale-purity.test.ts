@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { EN_HOME_CONTENT } from "@/content/en/home";
+import { EN_CONTENT } from "@/content/en";
 import { EN_SITE_COPY } from "@/content/en/site";
 import { assertLocalePurity } from "@/content/glossary";
-import { VI_HOME_CONTENT } from "@/content/vi/home";
+import { VI_CONTENT } from "@/content/vi";
 import { VI_SITE_COPY } from "@/content/vi/site";
 
 const VI_FORBIDDEN_CASES = [
@@ -68,13 +68,13 @@ function thrownMessage(run: () => void): string {
 describe("locale purity", () => {
   it("accepts independently authored Vietnamese prose", () => {
     expect(() =>
-      assertLocalePurity("vi", { site: VI_SITE_COPY, home: VI_HOME_CONTENT }),
+      assertLocalePurity("vi", { site: VI_SITE_COPY, ...VI_CONTENT }),
     ).not.toThrow();
   });
 
   it("accepts independently authored English prose", () => {
     expect(() =>
-      assertLocalePurity("en", { site: EN_SITE_COPY, home: EN_HOME_CONTENT }),
+      assertLocalePurity("en", { site: EN_SITE_COPY, ...EN_CONTENT }),
     ).not.toThrow();
   });
 

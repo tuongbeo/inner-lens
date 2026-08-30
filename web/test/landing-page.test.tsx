@@ -159,9 +159,11 @@ describe("PageApp", () => {
     ).toHaveAttribute("href", "#main-content");
   });
 
-  it("rejects non-home pages until their content is migrated", () => {
-    expect(() => render(<PageApp pageKey="privacy" locale="vi" />)).toThrow(
-      "Page content not migrated: privacy",
-    );
+  it("routes non-home keys to their migrated article content", () => {
+    render(<PageApp pageKey="privacy" locale="vi" />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Chính sách quyền riêng tư" }),
+    ).toBeVisible();
   });
 });
