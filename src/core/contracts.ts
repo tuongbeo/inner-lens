@@ -1,3 +1,6 @@
+import type { CanonicalId } from "../standards/canonical-id.js";
+import type { SourceRef } from "../standards/types.js";
+
 export const insightSystems = ["bazi", "ziwei", "liuyao"] as const;
 
 export type InsightSystem = (typeof insightSystems)[number];
@@ -20,6 +23,8 @@ export interface LiuyaoDetails {
   /** Six line values in casting order (bottom line first). */
   lines: [LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue];
   question?: string;
+  castAt?: string;
+  timezone?: string;
 }
 
 export type CalculationRequest =
@@ -28,8 +33,12 @@ export type CalculationRequest =
 
 export interface CalculationResult extends Record<string, unknown> {
   system: InsightSystem;
-  rawProfile: Record<string, unknown>;
+  schemaVersion?: string;
+  schoolProfileId?: CanonicalId;
+  rawProfile?: Record<string, unknown>;
+  display?: Record<string, unknown>;
   assumptions: string[];
+  provenance?: SourceRef[];
 }
 
 /**

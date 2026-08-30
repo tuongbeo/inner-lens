@@ -8,28 +8,45 @@ describe("LiuyaoCalculator", () => {
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7] },
     });
-    expect(result.rawProfile.primary).toMatchObject({ kingWenNumber: 1, name: "The Creative", binary: "111111" });
-    expect(result.rawProfile.changed).toBeNull();
+    expect(result.primary).toMatchObject({
+      id: "liuyao.hexagram.01",
+      kingWenNumber: 1,
+      binary: "111111",
+      palaceId: "liuyao.palace.qian",
+      palaceElementId: "common.element.metal",
+      generationId: "liuyao.generation.pure",
+      worldLine: 6,
+      responseLine: 3,
+    });
+    expect(result.display).toMatchObject({ primary: { name: "The Creative" } });
+    expect(result.changed).toBeNull();
   });
 
   it("changes old yin and old yang while retaining bottom-to-top positions", async () => {
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "What should I reflect on?" },
     });
-    expect(result.rawProfile.changingLines).toEqual([1, 4]);
-    expect(result.rawProfile.primary).toMatchObject({ binary: "010101" });
-    expect(result.rawProfile.changed).toMatchObject({ binary: "110001" });
+    expect(result.lines.filter((line) => line.changing).map((line) => line.position)).toEqual([1, 4]);
+    expect(result.primary).toMatchObject({ binary: "010101" });
+    expect(result.changed).toMatchObject({ binary: "110001" });
+    expect(result.context).toEqual({ question: "What should I reflect on?" });
   });
 
   it("uses the canonical upper/lower trigram lookup", async () => {
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { lines: [7, 8, 8, 8, 7, 8] },
     });
-    expect(result.rawProfile.primary).toMatchObject({
+    expect(result.primary).toMatchObject({
       kingWenNumber: 3,
-      name: "Difficulty at the Beginning",
-      lowerTrigram: { name: "Zhen" },
-      upperTrigram: { name: "Kan" },
+      lowerTrigramId: "liuyao.trigram.zhen",
+      upperTrigramId: "liuyao.trigram.kan",
+    });
+    expect(result.display).toMatchObject({
+      primary: {
+        name: "Difficulty at the Beginning",
+        lowerTrigram: { name: "Zhen" },
+        upperTrigram: { name: "Kan" },
+      },
     });
   });
 });
@@ -46,7 +63,15 @@ describe("castLiuyao", () => {
     expect(calls).toBe(6);
     expect(result.structuredContent).toMatchObject({
       castingMethod: "three-coins:web-crypto",
-      rawProfile: { changingLines: [1, 2, 3, 4, 5, 6] },
+      lines: [
+        { position: 1, changing: true },
+        { position: 2, changing: true },
+        { position: 3, changing: true },
+        { position: 4, changing: true },
+        { position: 5, changing: true },
+        { position: 6, changing: true },
+      ],
     });
+    expect(result.structuredContent).not.toHaveProperty("rawProfile");
   });
 });

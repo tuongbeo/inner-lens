@@ -38,6 +38,10 @@ describe("HTTP worker", () => {
     }));
     expect(response.status).toBe(200);
     const body = await response.text();
+    expect(body).toContain('\"schemaVersion\":\"omds.liuyao-reading.v1\"');
+    expect(body).toContain('\"schoolProfileId\":\"liuyao.school.jingfang-zengshan.v1\"');
+    expect(body).toContain('\"lineOrder\":\"bottom-to-top\"');
+    expect(body).toContain('\"id\":\"liuyao.hexagram.01\"');
     expect(body).toContain('\"kingWenNumber\":1');
     expect(body).toContain('\"name\":\"The Creative\"');
   });
