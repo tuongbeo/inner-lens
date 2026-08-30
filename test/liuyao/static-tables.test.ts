@@ -395,4 +395,23 @@ describe("YiGram table importer", () => {
       "9f84ad98107f534b2d2a3900a60429bfefb5ff5dd674c8b93a274e5a98550f23",
     );
   });
+
+  it("certifies renderer input before any caller-controlled traversal", () => {
+    const imported = importYigramTables(source);
+    let getterCount = 0;
+    const hostilePrototype = Object.create(Array.prototype);
+    Object.defineProperty(hostilePrototype, "map", {
+      configurable: true,
+      get() {
+        getterCount += 1;
+        throw new Error("renderer must not invoke caller-controlled map");
+      },
+    });
+    Object.setPrototypeOf(imported.definitions, hostilePrototype);
+
+    expect(() => renderYigramArtifacts(imported)).toThrow(
+      "Unsafe array prototype at result.definitions",
+    );
+    expect(getterCount).toBe(0);
+  });
 });

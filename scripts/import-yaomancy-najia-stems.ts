@@ -137,7 +137,7 @@ export function importYaomancyNajiaStems(
   source: string,
   yigram: OmdsLiuyaoStaticData,
 ): YaomancyNajiaStemData {
-  validateImportedStaticData(yigram);
+  const validatedYigram = validateImportedStaticData(yigram);
 
   const actualHash = sourceHash(source);
   if (actualHash !== SOURCE_HASH) {
@@ -147,7 +147,7 @@ export function importYaomancyNajiaStems(
   const rows = parseNajiaRows(source);
   const stemIdsByTrigram: Record<string, CanonicalId[]> = {};
   for (const row of rows) {
-    const yigramAssignments = yigram.najiaByTrigram[row.trigramId];
+    const yigramAssignments = validatedYigram.najiaByTrigram[row.trigramId];
     if (!yigramAssignments || yigramAssignments.length !== 6) {
       throw new Error(`Missing YiGram Najia comparison row for ${row.trigramId}`);
     }

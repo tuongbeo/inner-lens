@@ -268,19 +268,55 @@ const ELEMENT_BY_PINNED_CHINESE: Record<string, string> = Object.freeze({
   水: "water",
 });
 
-function assertNoDangerousKeys(value: object, path: string): void {
-  if (Object.getOwnPropertySymbols(value).length > 0) throw new Error(`Unsafe symbol key at ${path}`);
-  for (const key of Object.getOwnPropertyNames(value)) {
+const trustedArrayIsArray = Array.isArray;
+const trustedCreateObject = Object.create;
+const trustedGetOwnPropertyDescriptor = Object.getOwnPropertyDescriptor;
+const trustedGetOwnPropertyDescriptors = Object.getOwnPropertyDescriptors;
+const trustedGetPrototypeOf = Object.getPrototypeOf;
+const trustedHasOwn = Object.hasOwn;
+const trustedReflectOwnKeys = Reflect.ownKeys;
+const trustedArrayPrototype = Array.prototype;
+const trustedObjectPrototype = Object.prototype;
+
+interface InspectedOwnData {
+  keys: string[];
+  descriptors: PropertyDescriptorMap;
+}
+
+function inspectedDescriptor(
+  inspected: InspectedOwnData,
+  key: string,
+  path: string,
+): PropertyDescriptor {
+  const holder = trustedGetOwnPropertyDescriptor(inspected.descriptors, key);
+  const descriptor = holder?.value as PropertyDescriptor | undefined;
+  if (descriptor === undefined) throw new Error(`Missing own property ${path}`);
+  return descriptor;
+}
+
+function inspectOwnData(value: object, path: string): InspectedOwnData {
+  const ownKeys = trustedReflectOwnKeys(value);
+  const descriptors = trustedGetOwnPropertyDescriptors(value);
+  const keys: string[] = [];
+  for (let index = 0; index < ownKeys.length; index += 1) {
+    const key = ownKeys[index]!;
+    if (typeof key === "symbol") throw new Error(`Unsafe symbol key at ${path}`);
     if (DANGEROUS_KEYS.has(key)) throw new Error(`Unsafe key ${key} at ${path}`);
-    const descriptor = Object.getOwnPropertyDescriptor(value, key);
-    if (descriptor && (descriptor.get !== undefined || descriptor.set !== undefined)) {
+    const descriptor = inspectedDescriptor({ keys, descriptors }, key, `${path}.${key}`);
+    if (descriptor.get !== undefined || descriptor.set !== undefined) {
       throw new Error(`Unsafe accessor key ${key} at ${path}`);
     }
+    keys.push(key);
   }
+  return { keys, descriptors };
+}
+
+function assertNoDangerousKeys(value: object, path: string): void {
+  inspectOwnData(value, path);
 }
 
 function assertEnumerableDataProperty(object: object, key: string, path: string): void {
-  const descriptor = Object.getOwnPropertyDescriptor(object, key);
+  const descriptor = trustedGetOwnPropertyDescriptor(object, key);
   if (
     descriptor === undefined ||
     descriptor.enumerable !== true ||
@@ -299,8 +335,90 @@ function asObject(value: unknown, path: string): JsonObject {
   return value as JsonObject;
 }
 
+function readNormalizedObject(
+  value: unknown,
+  expectedKeys: readonly string[],
+  path: string,
+): JsonObject {
+  if (typeof value !== "object" || value === null || trustedArrayIsArray(value)) {
+    throw new Error(`Expected object at ${path}`);
+  }
+  const prototype = trustedGetPrototypeOf(value);
+  if (prototype !== trustedObjectPrototype && prototype !== null) {
+    throw new Error(`Unsafe object prototype at ${path}`);
+  }
+  const inspected = inspectOwnData(value, path);
+  const expected = new Set(expectedKeys);
+  for (let index = 0; index < inspected.keys.length; index += 1) {
+    const key = inspected.keys[index]!;
+    const descriptor = inspectedDescriptor(inspected, key, `${path}.${key}`);
+    if (descriptor.enumerable !== true) {
+      throw new Error(`Expected enumerable data property ${path}.${key}`);
+    }
+  }
+  if (
+    inspected.keys.length !== expected.size ||
+    inspected.keys.some((key) => !expected.has(key))
+  ) {
+    const wanted = [...expectedKeys].sort();
+    throw new Error(`Expected ${path} keys ${wanted.join(", ")}`);
+  }
+  const result = trustedCreateObject(null) as JsonObject;
+  for (let index = 0; index < expectedKeys.length; index += 1) {
+    const key = expectedKeys[index]!;
+    result[key] = inspectedDescriptor(inspected, key, `${path}.${key}`).value;
+  }
+  return result;
+}
+
+function readNormalizedArray(
+  value: unknown,
+  expectedLength: number | null,
+  path: string,
+): unknown[] {
+  if (!trustedArrayIsArray(value)) throw new Error(`Expected array at ${path}`);
+  if (trustedGetPrototypeOf(value) !== trustedArrayPrototype) {
+    throw new Error(`Unsafe array prototype at ${path}`);
+  }
+  const inspected = inspectOwnData(value, path);
+  const lengthDescriptor = inspectedDescriptor(inspected, "length", `${path}.length`);
+  const actualLength = lengthDescriptor.value;
+  if (
+    lengthDescriptor.enumerable !== false ||
+    !Number.isSafeInteger(actualLength) ||
+    (actualLength as number) < 0
+  ) {
+    throw new Error(`Invalid array length at ${path}`);
+  }
+  const length = actualLength as number;
+  if (expectedLength !== null && length !== expectedLength) {
+    throw new Error(`Expected ${path} to contain exactly ${expectedLength} entries`);
+  }
+  if (inspected.keys.length !== length + 1) {
+    throw new Error(`Expected ${path} to contain exactly ${length} entries`);
+  }
+
+  const result: unknown[] = [];
+  result.length = length;
+  for (let index = 0; index < length; index += 1) {
+    const key = String(index);
+    const descriptor = inspectedDescriptor(inspected, key, `${path}[${index}]`);
+    if (descriptor.enumerable !== true) {
+      throw new Error(`Expected enumerable data property ${path}[${index}]`);
+    }
+    result[index] = descriptor.value;
+  }
+  for (let index = 0; index < inspected.keys.length; index += 1) {
+    const key = inspected.keys[index]!;
+    if (key !== "length" && !/^(0|[1-9]\d*)$/u.test(key)) {
+      throw new Error(`Expected ${path} to contain exactly ${length} entries`);
+    }
+  }
+  return result;
+}
+
 function ownValue(object: JsonObject, key: string, path: string): unknown {
-  if (!Object.hasOwn(object, key)) throw new Error(`Missing own property ${path}.${key}`);
+  if (!trustedHasOwn(object, key)) throw new Error(`Missing own property ${path}.${key}`);
   return object[key];
 }
 
@@ -411,56 +529,84 @@ function trigramSlugFromChinese(value: string, path: string): TrigramSlug {
   return entry[0] as TrigramSlug;
 }
 
-function validateDefinitionRecord(record: DefinitionRecord, path: string): void {
-  const object = asObject(record, path);
-  validateExactKeys(
-    object,
+const NORMALIZED_BILINGUAL_DEFINITION_KINDS = new Set([
+  "hexagram",
+  "trigram",
+  "palace",
+  "line-relation",
+  "line-role",
+]);
+
+function normalizedLabelKeys(kind: string, path: string): readonly string[] {
+  if (kind === "generation-state") return ["en"];
+  if (NORMALIZED_BILINGUAL_DEFINITION_KINDS.has(kind)) return ["zh-Hant", "en"];
+  throw new Error(`Unexpected normalized definition kind at ${path}: ${kind}`);
+}
+
+function validateDefinitionRecord(record: unknown, path: string): DefinitionRecord {
+  const object = readNormalizedObject(
+    record,
     ["id", "system", "kind", "labels", "aliases", "status", "sources"],
     path,
   );
-  parseCanonicalId(asNonEmptyString(ownValue(object, "id", path), `${path}.id`));
-  if (ownValue(object, "system", path) !== "liuyao") throw new Error(`Expected liuyao system at ${path}`);
-  asNonEmptyString(ownValue(object, "kind", path), `${path}.kind`);
-  if (ownValue(object, "status", path) !== "proposed") throw new Error(`Expected proposed status at ${path}`);
+  const id = parseCanonicalId(asNonEmptyString(object.id, `${path}.id`));
+  if (object.system !== "liuyao") throw new Error(`Expected liuyao system at ${path}`);
+  const kind = asNonEmptyString(object.kind, `${path}.kind`);
+  if (object.status !== "proposed") throw new Error(`Expected proposed status at ${path}`);
 
-  const labels = asObject(ownValue(object, "labels", path), `${path}.labels`);
-  const labelKeys = Object.getOwnPropertyNames(labels);
-  if (labelKeys.length === 0) throw new Error(`Expected labels at ${path}`);
-  for (const locale of labelKeys) {
-    const label = ownValue(labels, locale, `${path}.labels`);
-    asNonEmptyString(label, `${path}.labels.${locale}`);
-  }
-  const aliases = asObject(ownValue(object, "aliases", path), `${path}.aliases`);
-  validateExactKeys(aliases, labelKeys, `${path}.aliases`);
-  for (const locale of labelKeys) {
-    const values = ownValue(aliases, locale, `${path}.aliases`);
-    if (!Array.isArray(values)) throw new Error(`Expected aliases array at ${path}.aliases.${locale}`);
-    validateArrayKeys(values, values.length, `${path}.aliases.${locale}`);
-    for (const [index, value] of values.entries()) {
-      asNonEmptyString(value, `${path}.aliases.${locale}[${index}]`);
-    }
+  const labelKeys = normalizedLabelKeys(kind, path);
+  const rawLabels = readNormalizedObject(object.labels, labelKeys, `${path}.labels`);
+  const labels: Record<string, string> = {};
+  for (let localeIndex = 0; localeIndex < labelKeys.length; localeIndex += 1) {
+    const locale = labelKeys[localeIndex]!;
+    labels[locale] = asNonEmptyString(rawLabels[locale], `${path}.labels.${locale}`);
   }
 
-  const sources = ownValue(object, "sources", path);
-  if (!Array.isArray(sources) || sources.length === 0) throw new Error(`Expected sources at ${path}`);
-  validateArrayKeys(sources, sources.length, `${path}.sources`);
-  for (const [index, rawSource] of sources.entries()) {
-    const source = asObject(rawSource, `${path}.sources[${index}]`);
-    validateExactKeys(source, ["sourceId", "locator", "revision", "note"], `${path}.sources[${index}]`);
-    if (ownValue(source, "sourceId", `${path}.sources[${index}]`) !== SOURCE_ID) {
-      throw new Error(`Unexpected sourceId at ${path}.sources[${index}]`);
+  const aliasKeys = [...labelKeys].sort();
+  const rawAliases = readNormalizedObject(object.aliases, aliasKeys, `${path}.aliases`);
+  const aliases: Record<string, string[]> = {};
+  for (let localeIndex = 0; localeIndex < aliasKeys.length; localeIndex += 1) {
+    const locale = aliasKeys[localeIndex]!;
+    const rawValues = readNormalizedArray(rawAliases[locale], null, `${path}.aliases.${locale}`);
+    const values: string[] = [];
+    for (let index = 0; index < rawValues.length; index += 1) {
+      values.push(asNonEmptyString(rawValues[index], `${path}.aliases.${locale}[${index}]`));
     }
-    if (ownValue(source, "revision", `${path}.sources[${index}]`) !== REVISION) {
-      throw new Error(`Unexpected revision at ${path}.sources[${index}]`);
-    }
-    asNonEmptyString(ownValue(source, "locator", `${path}.sources[${index}]`), `${path}.sources[${index}].locator`);
-    asNonEmptyString(ownValue(source, "note", `${path}.sources[${index}]`), `${path}.sources[${index}].note`);
+    aliases[locale] = values;
   }
+
+  const rawSources = readNormalizedArray(object.sources, 1, `${path}.sources`);
+  const sources: SourceRef[] = [];
+  for (let index = 0; index < rawSources.length; index += 1) {
+    const sourcePath = `${path}.sources[${index}]`;
+    const source = readNormalizedObject(
+      rawSources[index],
+      ["sourceId", "locator", "revision", "note"],
+      sourcePath,
+    );
+    if (source.sourceId !== SOURCE_ID) throw new Error(`Unexpected sourceId at ${sourcePath}`);
+    if (source.revision !== REVISION) throw new Error(`Unexpected revision at ${sourcePath}`);
+    sources.push({
+      sourceId: SOURCE_ID,
+      locator: asNonEmptyString(source.locator, `${sourcePath}.locator`),
+      revision: REVISION,
+      note: asNonEmptyString(source.note, `${sourcePath}.note`),
+    });
+  }
+
+  return {
+    id,
+    system: "liuyao",
+    kind,
+    labels,
+    aliases,
+    status: "proposed",
+    sources,
+  };
 }
 
-function validateHexagramFact(record: HexagramFact, path: string): void {
-  const object = asObject(record, path);
-  validateExactKeys(object, [
+function validateHexagramFact(record: unknown, path: string): HexagramFact {
+  const object = readNormalizedObject(record, [
     "id",
     "kingWenNumber",
     "binary",
@@ -472,18 +618,39 @@ function validateHexagramFact(record: HexagramFact, path: string): void {
     "worldLine",
     "responseLine",
   ], path);
-  for (const key of ["id", "lowerTrigramId", "upperTrigramId", "palaceId", "palaceElementId", "generationId"]) {
-    parseCanonicalId(asNonEmptyString(ownValue(object, key, path), `${path}.${key}`));
-  }
-  const kingWenNumber = ownValue(object, "kingWenNumber", path);
+  const id = parseCanonicalId(asNonEmptyString(object.id, `${path}.id`));
+  const lowerTrigramId = parseCanonicalId(
+    asNonEmptyString(object.lowerTrigramId, `${path}.lowerTrigramId`),
+  );
+  const upperTrigramId = parseCanonicalId(
+    asNonEmptyString(object.upperTrigramId, `${path}.upperTrigramId`),
+  );
+  const palaceId = parseCanonicalId(asNonEmptyString(object.palaceId, `${path}.palaceId`));
+  const palaceElementId = parseCanonicalId(
+    asNonEmptyString(object.palaceElementId, `${path}.palaceElementId`),
+  );
+  const generationId = parseCanonicalId(
+    asNonEmptyString(object.generationId, `${path}.generationId`),
+  );
+  const kingWenNumber = object.kingWenNumber;
   if (!Number.isInteger(kingWenNumber) || (kingWenNumber as number) < 1 || (kingWenNumber as number) > 64) {
     throw new Error(`Invalid King Wen number at ${path}`);
   }
-  if (!/^[01]{6}$/.test(asNonEmptyString(ownValue(object, "binary", path), `${path}.binary`))) {
-    throw new Error(`Invalid binary at ${path}`);
-  }
-  asLineNumber(ownValue(object, "worldLine", path), `${path}.worldLine`);
-  asLineNumber(ownValue(object, "responseLine", path), `${path}.responseLine`);
+  const binary = asNonEmptyString(object.binary, `${path}.binary`);
+  if (!/^[01]{6}$/.test(binary)) throw new Error(`Invalid binary at ${path}`);
+
+  return {
+    id,
+    kingWenNumber: kingWenNumber as number,
+    binary,
+    lowerTrigramId,
+    upperTrigramId,
+    palaceId,
+    palaceElementId,
+    generationId,
+    worldLine: asLineNumber(object.worldLine, `${path}.worldLine`),
+    responseLine: asLineNumber(object.responseLine, `${path}.responseLine`),
+  };
 }
 
 function normalizedDefinitionKinds(): ReadonlyMap<string, string> {
@@ -524,23 +691,33 @@ const OPTIONAL_NORMALIZED_DEFINITION_KINDS = new Map<string, string>([
 ]);
 
 function validateNormalizedDefinitionInventory(definitions: DefinitionRecord[]): void {
-  const definitionById = new Map(definitions.map((record) => [record.id, record] as const));
-  const allowedIds = new Set([
-    ...REQUIRED_NORMALIZED_DEFINITION_KINDS.keys(),
-    ...OPTIONAL_NORMALIZED_DEFINITION_KINDS.keys(),
-  ]);
-  if (
-    definitionById.size !== definitions.length ||
-    [...REQUIRED_NORMALIZED_DEFINITION_KINDS.keys()].some((id) => !definitionById.has(id)) ||
-    [...definitionById.keys()].some((id) => !allowedIds.has(id))
-  ) {
-    throw new Error(
-      `Expected result.definitions to contain exactly the normalized YiGram definition inventory`,
-    );
+  const definitionById = new Map<CanonicalId, DefinitionRecord>();
+  for (let index = 0; index < definitions.length; index += 1) {
+    const record = definitions[index]!;
+    if (definitionById.has(record.id)) {
+      throw new Error(
+        `Expected result.definitions to contain exactly the normalized YiGram definition inventory`,
+      );
+    }
+    definitionById.set(record.id, record);
   }
-  for (const [id, record] of definitionById) {
+  for (const [id] of REQUIRED_NORMALIZED_DEFINITION_KINDS) {
+    if (!definitionById.has(parseCanonicalId(id))) {
+      throw new Error(
+        `Expected result.definitions to contain exactly the normalized YiGram definition inventory`,
+      );
+    }
+  }
+  for (let index = 0; index < definitions.length; index += 1) {
+    const record = definitions[index]!;
+    const id = record.id;
     const expectedKind = REQUIRED_NORMALIZED_DEFINITION_KINDS.get(id) ??
       OPTIONAL_NORMALIZED_DEFINITION_KINDS.get(id);
+    if (expectedKind === undefined) {
+      throw new Error(
+        `Expected result.definitions to contain exactly the normalized YiGram definition inventory`,
+      );
+    }
     if (record.kind !== expectedKind) {
       throw new Error(`Unexpected definition kind for ${id}: ${record.kind}`);
     }
@@ -568,10 +745,9 @@ const BRANCH_ELEMENT_BY_ID = new Map<string, string>([
  */
 export function validateImportedStaticData(
   data: unknown,
-): asserts data is OmdsLiuyaoStaticData {
-  const root = asObject(data, "result");
-  validateExactKeys(
-    root,
+): OmdsLiuyaoStaticData {
+  const root = readNormalizedObject(
+    data,
     ["sourceId", "revision", "auditStatus", "hexagrams", "definitions", "najiaByTrigram"],
     "result",
   );
@@ -583,16 +759,15 @@ export function validateImportedStaticData(
     throw new Error("Invalid imported YiGram source identity");
   }
 
-  const hexagrams = ownValue(root, "hexagrams", "result");
-  if (!Array.isArray(hexagrams)) throw new Error("Expected array at result.hexagrams");
-  validateArrayKeys(hexagrams, 64, "result.hexagrams");
-  for (const [index, fact] of hexagrams.entries()) {
-    validateHexagramFact(fact, `result.hexagrams[${index}]`);
+  const rawHexagrams = readNormalizedArray(root.hexagrams, 64, "result.hexagrams");
+  const hexagrams: HexagramFact[] = [];
+  for (let index = 0; index < rawHexagrams.length; index += 1) {
+    hexagrams.push(validateHexagramFact(rawHexagrams[index], `result.hexagrams[${index}]`));
   }
-  const hexagramFacts = hexagrams as HexagramFact[];
   const kingWenNumbers = new Set<number>();
   const binaries = new Set<string>();
-  for (const fact of hexagramFacts) {
+  for (let index = 0; index < hexagrams.length; index += 1) {
+    const fact = hexagrams[index]!;
     if (fact.id !== `liuyao.hexagram.${String(fact.kingWenNumber).padStart(2, "0")}`) {
       throw new Error(`Unexpected hexagram ID for King Wen ${fact.kingWenNumber}`);
     }
@@ -603,54 +778,73 @@ export function validateImportedStaticData(
     throw new Error("Expected 64 unique normalized YiGram hexagrams");
   }
 
-  const definitions = ownValue(root, "definitions", "result");
-  if (!Array.isArray(definitions)) throw new Error("Expected array at result.definitions");
-  validateArrayKeys(definitions, definitions.length, "result.definitions");
-  for (const [index, record] of definitions.entries()) {
-    validateDefinitionRecord(record, `result.definitions[${index}]`);
+  const rawDefinitions = readNormalizedArray(root.definitions, null, "result.definitions");
+  const definitions: DefinitionRecord[] = [];
+  for (let index = 0; index < rawDefinitions.length; index += 1) {
+    definitions.push(validateDefinitionRecord(
+      rawDefinitions[index],
+      `result.definitions[${index}]`,
+    ));
   }
-  validateNormalizedDefinitionInventory(definitions as DefinitionRecord[]);
+  validateNormalizedDefinitionInventory(definitions);
 
-  const najia = asObject(
-    ownValue(root, "najiaByTrigram", "result"),
-    "result.najiaByTrigram",
-  );
-  const trigramIds = Object.keys(TRIGRAMS).map((slug) => `liuyao.trigram.${slug}`);
-  validateExactKeys(
-    najia,
+  const trigramIds: string[] = [];
+  const trigramSlugs = Object.keys(TRIGRAMS);
+  for (let index = 0; index < trigramSlugs.length; index += 1) {
+    trigramIds.push(`liuyao.trigram.${trigramSlugs[index]!}`);
+  }
+  const najia = readNormalizedObject(
+    root.najiaByTrigram,
     trigramIds,
     "result.najiaByTrigram",
   );
-  for (const trigramId of trigramIds) {
+  const najiaByTrigram: Record<string, YigramNajiaAssignment[]> = {};
+  for (let trigramIndex = 0; trigramIndex < trigramIds.length; trigramIndex += 1) {
+    const trigramId = trigramIds[trigramIndex]!;
     parseCanonicalId(trigramId);
-    const assignments = ownValue(najia, trigramId, "result.najiaByTrigram");
-    if (!Array.isArray(assignments)) {
-      throw new Error(`Expected array at result.najiaByTrigram.${trigramId}`);
-    }
-    validateArrayKeys(assignments, 6, `result.najiaByTrigram.${trigramId}`);
-    for (const [index, assignment] of assignments.entries()) {
-      const object = asObject(assignment, `result.najiaByTrigram.${trigramId}[${index}]`);
-      validateExactKeys(object, ["stemId", "branchId", "elementId"], `result.najiaByTrigram.${trigramId}[${index}]`);
-      if (ownValue(object, "stemId", `result.najiaByTrigram.${trigramId}[${index}]`) !== null) {
-        throw new Error(`Expected null stem at result.najiaByTrigram.${trigramId}[${index}]`);
+    const rowPath = `result.najiaByTrigram.${trigramId}`;
+    const rawAssignments = readNormalizedArray(najia[trigramId], 6, rowPath);
+    const assignments: YigramNajiaAssignment[] = [];
+    for (let index = 0; index < rawAssignments.length; index += 1) {
+      const assignmentPath = `${rowPath}[${index}]`;
+      const object = readNormalizedObject(
+        rawAssignments[index],
+        ["stemId", "branchId", "elementId"],
+        assignmentPath,
+      );
+      if (object.stemId !== null) {
+        throw new Error(`Expected null stem at ${assignmentPath}`);
       }
       const branchId = asNonEmptyString(
-        ownValue(object, "branchId", `result.najiaByTrigram.${trigramId}[${index}]`),
+        object.branchId,
         "branchId",
       );
       const elementId = asNonEmptyString(
-        ownValue(object, "elementId", `result.najiaByTrigram.${trigramId}[${index}]`),
+        object.elementId,
         "elementId",
       );
-      parseCanonicalId(branchId);
-      parseCanonicalId(elementId);
+      const canonicalBranchId = parseCanonicalId(branchId);
+      const canonicalElementId = parseCanonicalId(elementId);
       if (BRANCH_ELEMENT_BY_ID.get(branchId) !== elementId) {
-        throw new Error(
-          `Unexpected branch-element assignment at result.najiaByTrigram.${trigramId}[${index}]`,
-        );
+        throw new Error(`Unexpected branch-element assignment at ${assignmentPath}`);
       }
+      assignments.push({
+        stemId: null,
+        branchId: canonicalBranchId,
+        elementId: canonicalElementId,
+      });
     }
+    najiaByTrigram[trigramId] = assignments;
   }
+
+  return {
+    sourceId: SOURCE_ID,
+    revision: REVISION,
+    auditStatus: AUDIT_STATUS,
+    hexagrams,
+    definitions,
+    najiaByTrigram,
+  };
 }
 
 export function importYigramTables(input: unknown): OmdsLiuyaoStaticData {
@@ -918,8 +1112,7 @@ export function importYigramTables(input: unknown): OmdsLiuyaoStaticData {
     definitions,
     najiaByTrigram,
   };
-  validateImportedStaticData(result);
-  return result;
+  return validateImportedStaticData(result);
 }
 
 export function validatePinnedYigramSources(
@@ -1100,7 +1293,7 @@ function renderDefinitions(definitions: DefinitionRecord[]): string {
 }
 
 export function renderYigramArtifacts(data: OmdsLiuyaoStaticData): RenderedYigramArtifacts {
-  validateImportedStaticData(data);
+  data = validateImportedStaticData(data);
   const definitionsOfKind = (...kinds: string[]) =>
     data.definitions.filter((record) => kinds.includes(record.kind));
   const runtimeData = {
