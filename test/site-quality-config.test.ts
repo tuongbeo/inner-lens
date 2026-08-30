@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 
 describe("site quality automation", () => {
   it("runs three bilingual Lighthouse passes at the approved thresholds", () => {
-    const config = JSON.parse(fs.readFileSync("lighthouserc.json", "utf8"));
+    const configSource = fs.readFileSync("lighthouserc.json", "utf8");
+    const config = JSON.parse(configSource);
 
     expect(config.ci.collect).toMatchObject({
       numberOfRuns: 3,
@@ -20,6 +21,11 @@ describe("site quality automation", () => {
       "categories:best-practices": ["error", { minScore: 0.95 }],
       "categories:seo": ["error", { minScore: 0.95 }],
     });
+    expect(config.ci.upload).toEqual({
+      target: "filesystem",
+      outputDir: ".lighthouseci",
+    });
+    expect(configSource).not.toContain("temporary-public-storage");
   });
 
   it("wires every site quality gate into package scripts and CI", () => {

@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import { EN_PRIVACY_CONTENT } from "../web/src/content/en/privacy";
+
 const METHOD_LINKS = ["/bazi", "/ziwei", "/liuyao"] as const;
 const ROUTE_PAIRS = [
   ["/", "/en"],
@@ -16,9 +18,15 @@ const ROUTE_PAIRS = [
 ] as const;
 
 test("Vietnamese and English homes expose one heading and all method links", async ({ page }) => {
-  for (const localePath of ["/", "/en"] as const) {
+  const homes = [
+    { localePath: "/", heading: "Nhìn vào bên trong, với dữ liệu rõ ràng hơn." },
+    { localePath: "/en", heading: "Look within, with clearer data." },
+  ] as const;
+
+  for (const { localePath, heading } of homes) {
     await page.goto(localePath);
     await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("h1")).toHaveText(heading);
 
     for (const methodPath of METHOD_LINKS) {
       const href = localePath === "/en" ? `/en${methodPath}` : methodPath;
@@ -45,11 +53,18 @@ test("mobile menu traps focus, closes with Escape, and returns focus", async ({ 
   await trigger.click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
+  const closeButton = dialog.getByRole("button", { name: "Close menu" });
+  const lastLink = dialog.getByRole("link", { name: "Language: Tiếng Việt" });
 
-  for (let index = 0; index < 10; index += 1) {
-    await page.keyboard.press("Tab");
-    await expect.poll(() => page.evaluate(() => document.activeElement?.closest('[role="dialog"]') !== null)).toBe(true);
-  }
+  await lastLink.focus();
+  await page.keyboard.press("Tab");
+  await expect.poll(() => page.evaluate(() => document.activeElement?.closest('[role="dialog"]') !== null)).toBe(true);
+  await expect(closeButton).toBeFocused();
+
+  await closeButton.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect.poll(() => page.evaluate(() => document.activeElement?.closest('[role="dialog"]') !== null)).toBe(true);
+  await expect(lastLink).toBeFocused();
 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
@@ -68,7 +83,25 @@ test("prerendered pages remain meaningful without JavaScript", async ({ browser 
   await page.goto("/en/privacy");
   await expect(page.locator("article h1")).toHaveText("Privacy Policy");
   await expect(page.locator("article h2")).toHaveCount(13);
-  await expect(page.getByRole("heading", { name: "13. Contact" })).toBeVisible();
+  const checkpoints = [
+    {
+      heading: EN_PRIVACY_CONTENT.sections[0].heading,
+      body: EN_PRIVACY_CONTENT.sections[0].subsections?.[0].paragraphs?.[0],
+    },
+    {
+      heading: EN_PRIVACY_CONTENT.sections[6].heading,
+      body: EN_PRIVACY_CONTENT.sections[6].paragraphs?.[1],
+    },
+    {
+      heading: EN_PRIVACY_CONTENT.sections[12].heading,
+      body: EN_PRIVACY_CONTENT.sections[12].paragraphs?.[0],
+    },
+  ];
+  for (const { heading, body } of checkpoints) {
+    expect(body).toBeTruthy();
+    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    await expect(page.getByText(body!, { exact: true })).toBeVisible();
+  }
 
   await context.close();
 });
