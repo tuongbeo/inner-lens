@@ -21,6 +21,8 @@ interface NaJiaLike { stem?: unknown; branch?: unknown }
 interface LineLike { position?: unknown; liuQin?: unknown; changing?: unknown; isShi?: unknown; isYing?: unknown; naJia?: unknown }
 interface HexagramLike { kingWenNumber?: unknown; nameHanViet?: unknown }
 
+const SCHOOL_DECLARATION = "Nạp Giáp, Lục Thân và Thế/Ứng được tính theo phép Kinh Phòng (Jing Fang) tiêu chuẩn; vượng suy nguyệt/nhật và tuần không chưa được tính.";
+
 function lineSummary(line: LineLike): string {
   const naJia = record(line.naJia, "line naJia") as NaJiaLike;
   return `${text(naJia.stem)}${text(naJia.branch)} ${text(line.liuQin)}${line.changing === true ? " (động)" : ""}`;
@@ -120,6 +122,7 @@ export function createLiuyaoInterpretationBrief(rawProfile: unknown, suppliedSub
   const subject = suppliedSubject?.trim() || text(profile.subjectName).trim();
   return {
     kind: "liuyao-overview",
+    schoolDeclaration: SCHOOL_DECLARATION,
     subjectLabel: subject || "Đương số (chưa cung cấp tên)",
     requiredDomains: LIUYAO_REQUIRED_DOMAINS, requiredActionCount: 3, contextScope: "current-conversation-only",
     disclaimer: "Lục Hào là khung diễn giải truyền thống để tự phản tư, không được khoa học xác nhận và không thay thế tư vấn y khoa, pháp lý, tài chính hay an toàn.",
