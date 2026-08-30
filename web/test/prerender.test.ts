@@ -1,4 +1,12 @@
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -207,6 +215,10 @@ describe("static route prerendering", () => {
     "/\n/evil.example/a.css",
     "//evil.example/a.css",
     '/assets/x\"><script>',
+    "/assets/%2e/a.css",
+    "/assets/%2E/a.css",
+    "/assets/.%2e/a.css",
+    "/assets/%2e./a.css",
     "https://evil.example/a.css",
   ])(
     "rejects an unsafe stylesheet from the Vite manifest: %s",
@@ -229,6 +241,48 @@ describe("static route prerendering", () => {
 
     await expect(prerenderAll(outDir, manifestPath)).rejects.toThrow(
       "Document assets must use root-relative URLs",
+    );
+  });
+
+  it("does not follow a pre-existing parent-directory symlink", async () => {
+    const { outDir, manifestPath } = await makeFixture();
+    const outside = path.join(path.dirname(outDir), "outside-parent");
+    await mkdir(outDir, { recursive: true });
+    await mkdir(outside, { recursive: true });
+    await symlink(outside, path.join(outDir, "en"), "dir");
+
+    await expect(prerenderAll(outDir, manifestPath)).rejects.toThrow(
+      "Prerender output path contains a symbolic link",
+    );
+    expect(await readdir(outside)).toEqual([]);
+  });
+
+  it("does not follow a pre-existing final-file symlink", async () => {
+    const { outDir, manifestPath } = await makeFixture();
+    const outside = path.join(path.dirname(outDir), "outside-file");
+    await mkdir(path.join(outDir, "en"), { recursive: true });
+    await mkdir(outside, { recursive: true });
+    await symlink(
+      path.join(outside, "privacy.html"),
+      path.join(outDir, "en/privacy.html"),
+      "file",
+    );
+
+    await expect(prerenderAll(outDir, manifestPath)).rejects.toThrow(
+      "Prerender output path contains a symbolic link",
+    );
+    expect(await readdir(outside)).toEqual([]);
+  });
+
+  it("writes canonical outputs through a pre-existing ordinary directory", async () => {
+    const { outDir, manifestPath } = await makeFixture();
+    await mkdir(path.join(outDir, "en"), { recursive: true });
+
+    await prerenderAll(outDir, manifestPath);
+
+    const privacy = await readFile(path.join(outDir, "en/privacy.html"), "utf8");
+    expect(privacy).toContain(
+      '<link rel="canonical" href="https://inner.lens.io.vn/en/privacy"/>',
     );
   });
 });

@@ -1,4 +1,5 @@
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { constants, type Stats } from "node:fs";
+import { lstat, mkdir, open, readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import * as React from "react";
@@ -103,6 +104,170 @@ export function resolveOutputDestination(
   return destination;
 }
 
+function hasErrorCode(error: unknown, code: string): boolean {
+  return (
+    error instanceof Error &&
+    "code" in error &&
+    (error as NodeJS.ErrnoException).code === code
+  );
+}
+
+function assertRealPathContained(realRoot: string, candidate: string): void {
+  const relative = path.relative(realRoot, candidate);
+  if (
+    relative === ".." ||
+    relative.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relative)
+  ) {
+    throw new Error(
+      `Prerender output escapes the configured root: ${candidate}`,
+    );
+  }
+}
+
+async function lstatIfPresent(candidate: string): Promise<Stats | undefined> {
+  try {
+    return await lstat(candidate);
+  } catch (error) {
+    if (hasErrorCode(error, "ENOENT")) return undefined;
+    throw error;
+  }
+}
+
+async function prepareOutputRoot(outDir: string): Promise<string> {
+  const root = path.resolve(outDir);
+  await mkdir(root, { recursive: true });
+  const realRoot = await realpath(root);
+  const rootInfo = await lstat(realRoot);
+  if (!rootInfo.isDirectory()) {
+    throw new Error(`Prerender output root is not a directory: ${outDir}`);
+  }
+  return realRoot;
+}
+
+async function resolveSafeOutputDestination(
+  realRoot: string,
+  candidate: string,
+  createParent: boolean,
+): Promise<string> {
+  const lexicalDestination = resolveOutputDestination(realRoot, candidate);
+  const relative = path.relative(realRoot, lexicalDestination);
+  const segments = relative.split(path.sep);
+  const fileName = segments.pop();
+  if (!fileName) {
+    throw new Error(`Prerender output has no filename: ${candidate}`);
+  }
+
+  let parent = realRoot;
+  for (const segment of segments) {
+    const next = path.join(parent, segment);
+    if (createParent) {
+      try {
+        await mkdir(next);
+      } catch (error) {
+        if (!hasErrorCode(error, "EEXIST")) throw error;
+      }
+    }
+
+    const info = await lstatIfPresent(next);
+    if (!info) {
+      throw new Error(`Prerender output parent is missing: ${candidate}`);
+    }
+    if (info.isSymbolicLink()) {
+      throw new Error(
+        `Prerender output path contains a symbolic link: ${candidate}`,
+      );
+    }
+    if (!info.isDirectory()) {
+      throw new Error(
+        `Prerender output parent is not a directory: ${candidate}`,
+      );
+    }
+
+    parent = await realpath(next);
+    assertRealPathContained(realRoot, parent);
+  }
+
+  const destination = path.join(parent, fileName);
+  const destinationInfo = await lstatIfPresent(destination);
+  if (destinationInfo?.isSymbolicLink()) {
+    throw new Error(
+      `Prerender output path contains a symbolic link: ${candidate}`,
+    );
+  }
+  if (destinationInfo && !destinationInfo.isFile()) {
+    throw new Error(`Prerender output is not a regular file: ${candidate}`);
+  }
+
+  return destination;
+}
+
+const NO_FOLLOW = constants.O_NOFOLLOW ?? 0;
+
+async function writeSafeOutput(
+  realRoot: string,
+  candidate: string,
+  contents: string,
+): Promise<void> {
+  const destination = await resolveSafeOutputDestination(
+    realRoot,
+    candidate,
+    true,
+  );
+  let file;
+  try {
+    file = await open(
+      destination,
+      constants.O_WRONLY |
+        constants.O_CREAT |
+        constants.O_TRUNC |
+        NO_FOLLOW,
+      0o666,
+    );
+  } catch (error) {
+    if (hasErrorCode(error, "ELOOP")) {
+      throw new Error(
+        `Prerender output path contains a symbolic link: ${candidate}`,
+      );
+    }
+    throw error;
+  }
+
+  try {
+    await file.writeFile(contents, "utf8");
+  } finally {
+    await file.close();
+  }
+}
+
+async function statSafeOutput(
+  realRoot: string,
+  candidate: string,
+): Promise<Stats> {
+  const destination = await resolveSafeOutputDestination(
+    realRoot,
+    candidate,
+    false,
+  );
+  let file;
+  try {
+    file = await open(destination, constants.O_RDONLY | NO_FOLLOW);
+  } catch (error) {
+    if (hasErrorCode(error, "ELOOP")) {
+      throw new Error(
+        `Prerender output path contains a symbolic link: ${candidate}`,
+      );
+    }
+    throw error;
+  }
+
+  try {
+    return await file.stat();
+  } finally {
+    await file.close();
+  }
+}
+
 export function escapeHtmlAttribute(value: string): string {
   return value.replace(
     /[&"'<>]/g,
@@ -142,29 +307,26 @@ export async function prerenderAll(
       `Expected 20 unique prerender outputs, received ${new Set(outputFiles).size}`,
     );
   }
+  const realOutDir = await prepareOutputRoot(outDir);
 
   await Promise.all(
     routePaths.map(async (pathname, index) => {
       const html = renderPageDocument(pathname, assets);
       if (!html) throw new Error(`Cannot prerender unknown route: ${pathname}`);
 
-      const destination = resolveOutputDestination(outDir, outputFiles[index]);
-      await mkdir(path.dirname(destination), { recursive: true });
-      await writeFile(destination, html, "utf8");
+      await writeSafeOutput(realOutDir, outputFiles[index], html);
     }),
   );
 
-  await mkdir(path.resolve(outDir), { recursive: true });
-  await writeFile(
-    resolveOutputDestination(outDir, "404.html"),
+  await writeSafeOutput(
+    realOutDir,
+    "404.html",
     renderNotFoundDocument(assets.cssFiles),
-    "utf8",
   );
 
   await Promise.all(
     outputFiles.map(async (outputFile) => {
-      const destination = resolveOutputDestination(outDir, outputFile);
-      const file = await stat(destination);
+      const file = await statSafeOutput(realOutDir, outputFile);
       if (!file.isFile() || file.size === 0) {
         throw new Error(`Prerender output is missing or empty: ${outputFile}`);
       }

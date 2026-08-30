@@ -1,4 +1,4 @@
-const UNSAFE_ASSET_CHARACTERS = /[\u0000-\u0020\u007f\\"'`<>=&:#?]/u;
+const UNSAFE_ASSET_CHARACTERS = /[\u0000-\u0020\u007f%\\"'`<>=&:#?]/u;
 
 export function validateRootRelativeAssetUrl(asset: string): string {
   const segments = asset.slice(1).split("/");

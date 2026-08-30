@@ -85,6 +85,7 @@ describe("Document", () => {
     "/\n/evil.example/a.css",
     "//evil.example/a.css",
     '/assets/x\"><script>',
+    "/assets/%2e%2e/entry.js",
     "https://cdn.example.com/entry.js",
   ])("rejects an unsafe entry URL: %s", (asset) => {
     expect(() =>
@@ -107,6 +108,7 @@ describe("Document", () => {
     "/\n/evil.example/a.css",
     "//evil.example/a.css",
     '/assets/x\"><script>',
+    "/assets/.%2e/site.css",
     "https://cdn.example.com/site.css",
   ])("rejects an unsafe stylesheet URL: %s", (asset) => {
     expect(() =>
