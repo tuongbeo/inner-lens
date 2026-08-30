@@ -4,6 +4,9 @@ Repository: https://github.com/Johnson-Jia/liuyao-divination
 
 Registered revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
 
+Methodology review status remains `proposed`: byte and locator verification is complete, but the
+semantic adaptations below have not yet received independent expert/source review.
+
 The inspected files are checked in byte-for-byte under
 `standards/vendor/liuyao/johnson-liuyao-divination/1a5a78b513c0e7b46dfb29f74043bcf978c32a3e/`.
 The method pack retains only ordered procedure that can start from canonical facts present in
@@ -21,7 +24,7 @@ or professional-advice pattern.
 | `skill/liuyao-divination/SKILL.md#L20-L36` | retained | all seven cards | Uses the board inventory only to name prerequisites already emitted by LiuyaoReading; no upstream engine output is trusted. |
 | `skill/liuyao-divination/SKILL.md#L37-L76` | conditionalized | all seven cards | Retains the source order as card dependencies, replacing absolute evaluations with evidence checks and unresolved branches. |
 | `skill/liuyao-divination/SKILL.md#L77-L118` | conditionalized | all seven cards | Converts listed distinctions into counter-check obligations and excludes examples, categorical valence, and fate language. |
-| `skill/liuyao-divination/SKILL.md#L119-L161` | conditionalized | liuyao.method.timing.v1 | Uses the compact tables only as candidate mappings and trigger classes; no row becomes a ready-made reading or date. |
+| `skill/liuyao-divination/SKILL.md#L119-L161` | conditionalized | liuyao.method.use-spirit-selection.v1, liuyao.method.month-day-strength.v1, liuyao.method.tomb-storage.v1, liuyao.method.timing.v1 | Retains safe object, element, tomb, void, and timing lookups across the named cards, but excludes the twelve-growth table, Najia and Six Spirit construction, true-void seasons, gender defaults, diagnosis mappings, and every outcome mnemonic. |
 | `skill/liuyao-divination/SKILL.md#L162-L174` | retained | all seven cards | Retains the error checklist as negative tests against conflation, single-marker reasoning, and unsupported void claims. |
 | `skill/liuyao-divination/SKILL.md#L175-L186` | excluded | none | The Python engine invocation and its asserted derived fields are outside the stateless TypeScript reading contract. |
 | `skill/liuyao-divination/SKILL.md#L187-L200` | retained | all seven cards | Retains the reference index solely to define the inspected-source boundary and trace each procedural card to a pinned file. |
@@ -44,50 +47,50 @@ or professional-advice pattern.
 | `references/03-旺衰月日.md#L7-L12` | retained | liuyao.method.month-day-strength.v1 | Retains separate month and day context inputs exactly as available in ganzhi, without assigning combined force or direction. |
 | `references/03-旺衰月日.md#L13-L32` | conditionalized | liuyao.method.month-day-strength.v1 | Limits seasonal language to the calculator's emitted month-supported and month-broken markers, excluding an extra scoring layer. |
 | `references/03-旺衰月日.md#L33-L49` | excluded | none | Twelve-growth-stage facts are not emitted by LiuyaoReading, so this section cannot be a satisfiable card prerequisite. |
-| `references/03-旺衰月日.md#L50-L62` | retained | liuyao.method.month-day-strength.v1 | Retains independent support, break, and clash comparisons that map directly to emitted line stateIds. |
+| `references/03-旺衰月日.md#L50-L62` | conditionalized | liuyao.method.month-day-strength.v1 | Retains only independent emitted support, break, and clash comparisons; control, drain, expenditure, and combination relations are explicitly excluded from this state-marker procedure. |
 | `references/03-旺衰月日.md#L63-L69` | conditionalized | liuyao.method.month-day-strength.v1 | Replaces the source's combined strength verdict with a fact matrix that preserves mixed month and day evidence. |
 | `references/03-旺衰月日.md#L70-L80` | retained | liuyao.method.month-day-strength.v1 | Retains the warning that line position is not strength, preventing unsupported force claims from rank or placement. |
 | `references/03-旺衰月日.md#L81-L87` | excluded | none | The section supplies prewritten real-world outcome meanings, which are not procedural facts and cannot enter a card. |
-| `references/03-旺衰月日.md#L88-L101` | conditionalized | liuyao.method.month-day-strength.v1 | Retains multiple-support and multiple-control counter-checks while removing categorical immunity from a single marker. |
+| `references/03-旺衰月日.md#L88-L101` | conditionalized | liuyao.method.month-day-strength.v1 | A distinct multiple-control inventory is implemented from month and changing-line elements, while every categorical privilege, immunity, damage, and force claim is excluded. |
 | `references/04-动静暗破.md#L1-L4` | conditionalized | liuyao.method.moving-line-effects.v1 | Retains movement and damage as separate questions, but removes the introduction's categorical event and obstacle claims. |
 | `references/04-动静暗破.md#L5-L9` | retained | liuyao.method.moving-line-effects.v1 | Retains the explicit changing-versus-static distinction already present in each Liuyao line fact. |
-| `references/04-动静暗破.md#L10-L22` | conditionalized | liuyao.method.moving-line-effects.v1 | Uses month-broken only as an emitted counter indicator and excludes the section's predicted external consequences. |
+| `references/04-动静暗破.md#L10-L22` | conditionalized | liuyao.method.moving-line-effects.v1, liuyao.method.combinations.v1, liuyao.method.tomb-storage.v1, liuyao.method.timing.v1 | Retains the exact six opposition pairs and month-broken marker for structural checks across the named cards, while excluding every predicted consequence. |
 | `references/04-动静暗破.md#L23-L51` | conditionalized | liuyao.method.moving-line-effects.v1 | Tests day-clashed together with changing and support facts; it never infers hidden action or failure from one marker. |
 | `references/04-动静暗破.md#L52-L79` | conditionalized | liuyao.method.moving-line-effects.v1 | Retains void membership and fill-or-opposition candidates only when ganzhi and branch facts make them testable. |
 | `references/04-动静暗破.md#L80-L93` | conditionalized | liuyao.method.moving-line-effects.v1 | Converts the summary into an evidence checklist and removes every ready-made meaning or result label. |
 | `references/05-进退神化.md#L1-L4` | conditionalized | liuyao.method.moving-line-effects.v1 | Retains primary-to-changed comparison as the section topic, while excluding its deterministic trend and result premise. |
-| `references/05-进退神化.md#L5-L25` | conditionalized | liuyao.method.moving-line-effects.v1 | Retains exact same-element branch pairs as conditional direction tests while excluding progress or retreat outcomes. |
+| `references/05-进退神化.md#L5-L25` | conditionalized | liuyao.method.moving-line-effects.v1, liuyao.method.timing.v1 | Retains exact same-element branch pairs for transition classification and later conditional triggers, while excluding progress, retreat, and outcome meanings. |
 | `references/05-进退神化.md#L26-L38` | conditionalized | liuyao.method.moving-line-effects.v1 | Retains changed-element generating and controlling comparisons, but does not convert them into an overall evaluation. |
 | `references/05-进退神化.md#L39-L48` | conditionalized | liuyao.method.moving-line-effects.v1 | Derives changed-branch void, break, or tomb candidates only from emitted branches and ganzhi, with counter-checks. |
-| `references/05-进退神化.md#L49-L59` | retained | liuyao.method.moving-line-effects.v1 | Retains the ordered comparison questions and requires unresolved status whenever an input or counter-check is absent. |
+| `references/05-进退神化.md#L49-L59` | conditionalized | liuyao.method.moving-line-effects.v1 | Retains the ordered comparison questions and requires unresolved status when input is absent, while excluding the final favorable-versus-adverse synthesis. |
 | `references/05-进退神化.md#L60-L71` | excluded | none | The quick table is a prewritten favorable-versus-adverse result template rather than a reasoning procedure. |
 | `references/06-三合六合.md#L1-L4` | conditionalized | liuyao.method.combinations.v1 | Retains combination and clash as structural branch relations, while removing the introduction's social and event meanings. |
 | `references/06-三合六合.md#L5-L42` | conditionalized | liuyao.method.combinations.v1 | Retains exact triads and movement thresholds, with month-day completion classified as conditional rather than realized. |
-| `references/06-三合六合.md#L43-L65` | conditionalized | liuyao.method.combinations.v1 | Retains exact branch pairs while treating binding and activation as alternatives requiring participant facts. |
-| `references/06-三合六合.md#L66-L77` | retained | liuyao.method.combinations.v1 | Retains clash-versus-combination interaction as a bilateral counter-check instead of a favorable or adverse rule. |
-| `references/06-三合六合.md#L78-L101` | conditionalized | liuyao.method.combinations.v1 | Retains enumerated forms as candidate classifications and requires exact moving, static, changed, month, or day origins. |
+| `references/06-三合六合.md#L43-L65` | conditionalized | liuyao.method.combinations.v1, liuyao.method.timing.v1 | Retains exact branch pairs for participant and conditional trigger checks while treating binding and activation as unresolved alternatives. |
+| `references/06-三合六合.md#L66-L77` | conditionalized | liuyao.method.combinations.v1, liuyao.method.timing.v1 | Retains exact clash-versus-combination interaction as a bilateral structural counter-check while excluding favorable, adverse, social, and event meanings. |
+| `references/06-三合六合.md#L78-L101` | excluded | none | Hexagram-level Liuhe, Liuchong, and transformation-form classifications are not emitted by LiuyaoReading and cannot be reconstructed safely from the available line facts. |
 | `references/06-三合六合.md#L102-L115` | excluded | none | The summary table supplies ready-made domain meanings and results, so it is not included in procedure-only cards. |
 | `references/07-墓库论.md#L1-L4` | conditionalized | liuyao.method.tomb-storage.v1 | Retains tomb and storage as a fact-check topic, but excludes the introduction's asserted constraint and case diagnosis. |
 | `references/07-墓库论.md#L5-L24` | retained | liuyao.method.tomb-storage.v1 | Retains the exact element-to-tomb-branch mapping as a candidate lookup over emitted canonical IDs. |
 | `references/07-墓库论.md#L25-L35` | retained | liuyao.method.tomb-storage.v1 | Retains month, day, moving, and changed entry locations only when the corresponding branch fact exists. |
 | `references/07-墓库论.md#L36-L44` | conditionalized | liuyao.method.tomb-storage.v1 | Replaces storage-versus-constraint meanings with hypotheses gated by independent month and day state markers. |
-| `references/07-墓库论.md#L45-L74` | conditionalized | liuyao.method.tomb-storage.v1 | Retains void and opposing-branch checks bilaterally, including effects on every selected line before keeping a trigger. |
+| `references/07-墓库论.md#L45-L74` | conditionalized | liuyao.method.tomb-storage.v1, liuyao.method.timing.v1 | Retains exact tomb-release opposition pairs and bilateral element checks for tomb and timing candidates, while excluding asserted release outcomes and dates. |
 | `references/07-墓库论.md#L75-L85` | excluded | none | The section assigns favorable and adverse outcomes from tomb status, which violates the procedure-only boundary. |
 | `references/07-墓库论.md#L86-L98` | conditionalized | liuyao.method.tomb-storage.v1 | Uses the summary only as a candidate checklist and removes every prewritten result attached to those candidates. |
 | `references/08-断卦步骤.md#L1-L4` | retained | all seven cards | Retains the stated goal of a repeatable workflow, while explicitly excluding the worked case as reusable method content. |
-| `references/08-断卦步骤.md#L5-L22` | retained | all seven cards | Retains the source sequence as the school profile's exact primaryMethods order, stopping before conclusion writing. |
+| `references/08-断卦步骤.md#L5-L22` | conditionalized | all seven cards | Adapts the sequence by adding question-contract, omitting calculator construction and conclusion writing, distributing world-line checks, and splitting change, combination, and tomb procedures into the seven source-backed cards. |
 | `references/08-断卦步骤.md#L23-L33` | retained | all seven cards | Retains per-step error checks and prerequisites to make each later procedure depend on the earlier evidence. |
 | `references/08-断卦步骤.md#L34-L93` | excluded | none | The worked case, reading paragraphs, outcome wording, and selected timing window are expressly excluded as templates. |
-| `references/08-断卦步骤.md#L94-L123` | conditionalized | liuyao.method.timing.v1 | Converts state-to-time assertions into canonical branch trigger candidates with competing-effect checks and uncertainty. |
+| `references/08-断卦步骤.md#L94-L123` | conditionalized | liuyao.method.timing.v1 | Retains exact static, moving, broken, void, tomb, combination, counter-only, progression, and retreat branch candidates with counterchecks; excludes the too-strong class, kill-the-controller rule, un-emitted distant classes, dates, and certainty. |
 | `references/08-断卦步骤.md#L124-L134` | conditionalized | all seven cards | Retains evidence-section requirements while excluding the requested conclusion, prediction, and ready-made narrative structure. |
 | `references/08-断卦步骤.md#L135-L137` | retained | all seven cards | Retains the reflective-use and professional-advice safety boundary as prohibited inferences on every method card. |
 | `references/09-四神与有力无力.md#L1-L6` | conditionalized | liuyao.method.use-spirit-selection.v1 | Retains the need to test supporting and controlling lines, but excludes automatic effectiveness and outcome claims. |
 | `references/09-四神与有力无力.md#L7-L19` | conditionalized | liuyao.method.use-spirit-selection.v1 | Uses emitted elementId facts to list possible supporting and controlling lines without inventing un-emitted role IDs. |
-| `references/09-四神与有力无力.md#L20-L27` | conditionalized | liuyao.method.month-day-strength.v1 | Retains only conditions representable by support states and changed facts; categorical favorable claims are removed. |
-| `references/09-四神与有力无力.md#L28-L38` | conditionalized | liuyao.method.month-day-strength.v1 | Retains break, void, retreat, and tomb items as counter-check candidates when their required facts are available. |
-| `references/09-四神与有力无力.md#L39-L46` | conditionalized | liuyao.method.month-day-strength.v1 | Retains support and changed-line checks for controlling candidates while excluding categorical harmful-force language. |
-| `references/09-四神与有力无力.md#L47-L56` | conditionalized | liuyao.method.month-day-strength.v1 | Retains the requirement to test whether a counter line is effective, preserving unresolved status instead of reversal claims. |
-| `references/09-四神与有力无力.md#L57-L62` | conditionalized | liuyao.method.month-day-strength.v1 | Retains the focus-line-evidence prerequisite and removes the source's absolute viability or outcome language. |
+| `references/09-四神与有力无力.md#L20-L27` | conditionalized | liuyao.method.use-spirit-selection.v1 | Retains generator-line support and changed-element checks only through emitted state and element facts; categorical favorable and effectiveness claims are removed. |
+| `references/09-四神与有力无力.md#L28-L38` | conditionalized | liuyao.method.use-spirit-selection.v1 | Retains emitted break, clash, void, and changed-element counterchecks for generator candidates while excluding un-emitted growth-stage, retreat, tomb, and absolute ineffectiveness claims. |
+| `references/09-四神与有力无力.md#L39-L46` | conditionalized | liuyao.method.use-spirit-selection.v1 | Retains exact controller-line element lookup plus emitted support and changed-element checks, without categorical harmful-force language. |
+| `references/09-四神与有力无力.md#L47-L56` | conditionalized | liuyao.method.use-spirit-selection.v1 | Retains emitted counterchecks for controller candidates and preserves unresolved mixed evidence instead of reversal or effectiveness claims. |
+| `references/09-四神与有力无力.md#L57-L62` | conditionalized | liuyao.method.use-spirit-selection.v1 | Retains a resolved focus element as a prerequisite for four-spirit candidates and removes the source's absolute root, viability, and outcome language. |
 | `references/09-四神与有力无力.md#L63-L66` | conditionalized | liuyao.method.use-spirit-selection.v1 | Retains indirect element-chain inspection only as an optional counter-check over emitted line elements. |
 | `references/09-四神与有力无力.md#L67-L77` | excluded | none | The upstream engine's role, effective, and reason fields are not emitted by LiuyaoReading, and its example is not reusable procedure. |
 | `references/10-卦变反伏.md#L1-L6` | conditionalized | liuyao.method.moving-line-effects.v1 | Retains whole-chart comparison as an auxiliary layer, while excluding the introduction's asserted trend and repetition meanings. |

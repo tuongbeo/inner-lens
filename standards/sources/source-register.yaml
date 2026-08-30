@@ -39,7 +39,7 @@ sources:
     role: methodology-reference
     scope: question classification use-spirit strength moving-lines combinations tomb-storage and timing
     upstreamStatus: maintained
-    reviewStatus: source-checked
+    reviewStatus: proposed
   - sourceId: jinchenma94-bazi-skill
     repository: https://github.com/jinchenma94/bazi-skill
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9

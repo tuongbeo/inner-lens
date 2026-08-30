@@ -16,14 +16,29 @@ requires:
   - common.element.earth
   - common.element.metal
   - common.element.water
+  - common.branch.zi
+  - common.branch.chou
+  - common.branch.yin
+  - common.branch.mao
+  - common.branch.chen
+  - common.branch.si
+  - common.branch.wu
+  - common.branch.wei
+  - common.branch.shen
+  - common.branch.you
+  - common.branch.xu
+  - common.branch.hai
 workflow:
   - "Require a non-null ganzhi context; when it is absent, mark month, day, and void evaluation unavailable rather than reconstructing a casting time."
-  - "For the selected focus, world, and response lines, record branchId, elementId, and every emitted stateId before comparing lines."
-  - "Evaluate liuyao.state.month-supported and liuyao.state.month-broken independently, preserving both when the deterministic reading emits both."
-  - "Evaluate liuyao.state.day-supported and liuyao.state.day-clashed independently, without turning one marker into a combined strength label."
+  - "For the selected focus, world, and response lines, record branchId, elementId, and the exact liuyao.state.month-supported, liuyao.state.month-broken, liuyao.state.day-supported, liuyao.state.day-clashed, and liuyao.state.void values present before comparing lines."
+  - "Evaluate liuyao.state.month-supported and liuyao.state.month-broken independently, preserving both when the deterministic reading emits both and never deriving control, drain, expenditure, or combination from these two markers."
+  - "Evaluate liuyao.state.day-supported and liuyao.state.day-clashed independently, without turning either marker into a combined strength label."
   - "Cross-check liuyao.state.void against ganzhi.voidBranchIds and identify missing or conflicting evidence instead of inferring a void effect."
-  - "Compare support and counter indicators line by line; keep mixed month-day evidence unresolved and do not replace it with a numeric score."
-  - "Pass the fact matrix and unresolved conflicts to later cards without converting strength into direction, result, or timing."
+  - "Use BRANCH_ELEMENT_MAP only to compare explicit control sources: common.branch.yin|common.branch.mao=>common.element.wood; common.branch.si|common.branch.wu=>common.element.fire; common.branch.chen|common.branch.xu|common.branch.chou|common.branch.wei=>common.element.earth; common.branch.shen|common.branch.you=>common.element.metal; common.branch.hai|common.branch.zi=>common.element.water."
+  - "Use CONTROL_CYCLE only in these directions: common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood."
+  - "For the selected focus, inventory distinct control-source candidates from ganzhi.month.branchId, every changing line's elementId, and each present changed.elementId; count a source only when its mapped element points to the focus element through CONTROL_CYCLE."
+  - "When the focus branchId exactly equals ganzhi.day.branchId or ganzhi.month.branchId, do not infer immunity. Record MULTIPLE_CONTROL_CANDIDATE only when at least two distinct control sources were found, keep all emitted support and counter markers beside the count, and withhold any damage or override verdict."
+  - "Compare the fact matrix line by line; keep mixed month-day evidence unresolved, do not replace it with a numeric score, and pass only facts and conditional control-source counts to later cards."
 supportingIndicators:
   - liuyao.state.month-supported
   - liuyao.state.day-supported
@@ -53,7 +68,7 @@ sources:
   - sourceId: johnson-liuyao-divination
     locator: references/03-旺衰月日.md#L50-L62
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
-    note: Interaction checks are limited to emitted independent state markers; absolute result language is excluded.
+    note: Only emitted support, break, and clash markers are retained; control, drain, expenditure, and combination claims are excluded.
   - sourceId: johnson-liuyao-divination
     locator: references/03-旺衰月日.md#L63-L69
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
@@ -61,4 +76,4 @@ sources:
   - sourceId: johnson-liuyao-divination
     locator: references/03-旺衰月日.md#L88-L101
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
-    note: Competing support and control are retained as mandatory counter-checks; immunity claims are conditionalized.
+    note: A distinct multiple-control inventory is implemented while categorical privilege, immunity, and damage claims are excluded.

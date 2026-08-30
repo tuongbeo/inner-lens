@@ -41,6 +41,66 @@ const EXPECTED_METHOD_IDS = [
   "liuyao.method.timing.v1",
 ] as const;
 
+const ELEMENT_GENERATION_PAIRS = [
+  ["common.element.wood", "common.element.fire"],
+  ["common.element.fire", "common.element.earth"],
+  ["common.element.earth", "common.element.metal"],
+  ["common.element.metal", "common.element.water"],
+  ["common.element.water", "common.element.wood"],
+] as const;
+const ELEMENT_CONTROL_PAIRS = [
+  ["common.element.wood", "common.element.earth"],
+  ["common.element.earth", "common.element.water"],
+  ["common.element.water", "common.element.fire"],
+  ["common.element.fire", "common.element.metal"],
+  ["common.element.metal", "common.element.wood"],
+] as const;
+const PROGRESSION_PAIRS = [
+  ["common.branch.yin", "common.branch.mao"],
+  ["common.branch.si", "common.branch.wu"],
+  ["common.branch.shen", "common.branch.you"],
+  ["common.branch.hai", "common.branch.zi"],
+  ["common.branch.chou", "common.branch.chen"],
+  ["common.branch.chen", "common.branch.wei"],
+  ["common.branch.wei", "common.branch.xu"],
+] as const;
+const RETREAT_PAIRS = PROGRESSION_PAIRS.map(([from, to]) => [to, from] as const);
+const COMBINE_PAIRS = [
+  ["common.branch.zi", "common.branch.chou"],
+  ["common.branch.yin", "common.branch.hai"],
+  ["common.branch.mao", "common.branch.xu"],
+  ["common.branch.chen", "common.branch.you"],
+  ["common.branch.si", "common.branch.shen"],
+  ["common.branch.wu", "common.branch.wei"],
+] as const;
+const OPPOSITION_PAIRS = [
+  ["common.branch.zi", "common.branch.wu"],
+  ["common.branch.chou", "common.branch.wei"],
+  ["common.branch.yin", "common.branch.shen"],
+  ["common.branch.mao", "common.branch.you"],
+  ["common.branch.chen", "common.branch.xu"],
+  ["common.branch.si", "common.branch.hai"],
+] as const;
+const TRIADS = [
+  ["common.branch.shen", "common.branch.zi", "common.branch.chen", "common.branch.zi"],
+  ["common.branch.hai", "common.branch.mao", "common.branch.wei", "common.branch.mao"],
+  ["common.branch.yin", "common.branch.wu", "common.branch.xu", "common.branch.wu"],
+  ["common.branch.si", "common.branch.you", "common.branch.chou", "common.branch.you"],
+] as const;
+const TOMB_MAP = [
+  ["common.element.wood", "common.branch.wei"],
+  ["common.element.fire", "common.branch.xu"],
+  ["common.element.metal", "common.branch.chou"],
+  ["common.element.water", "common.branch.chen"],
+  ["common.element.earth", "common.branch.chen"],
+] as const;
+const TOMB_RELEASE_PAIRS = [
+  ["common.branch.wei", "common.branch.chou"],
+  ["common.branch.xu", "common.branch.chen"],
+  ["common.branch.chou", "common.branch.wei"],
+  ["common.branch.chen", "common.branch.xu"],
+] as const;
+
 const READING_FACT_IDS = new Set([
   "liuyao.school.jingfang-zengshan.v1",
   "liuyao.polarity.yin",
@@ -128,6 +188,23 @@ function normalizationRows(markdown: string): Array<{
   });
 }
 
+function cardWorkflow(methodId: (typeof EXPECTED_METHOD_IDS)[number]): string {
+  return omdsCatalog.getMethodCard(parseCanonicalId(methodId)).workflow.join(" ");
+}
+
+function expectTokens(haystack: string, tokens: readonly string[]): void {
+  for (const token of tokens) expect(haystack, `missing procedure token ${token}`).toContain(token);
+}
+
+function rowFor(
+  rows: ReturnType<typeof normalizationRows>,
+  locator: string,
+): ReturnType<typeof normalizationRows>[number] {
+  const row = rows.find((candidate) => candidate.locator === locator);
+  expect(row, `missing normalization row ${locator}`).toBeDefined();
+  return row!;
+}
+
 describe("Jingfang-Zengshan method pack", () => {
   it("covers the exact seven-topic reasoning sequence without adding conclusions", () => {
     const cards = omdsCatalog.listMethodCards({
@@ -187,8 +264,6 @@ describe("Jingfang-Zengshan method pack", () => {
       expect(card.schoolProfileId).toBe(SCHOOL_ID);
       expect(card.workflow.length).toBeGreaterThanOrEqual(6);
       expect(card.workflow.join(" ").length).toBeGreaterThan(500);
-      expect(card.supportingIndicators.length).toBeGreaterThanOrEqual(2);
-      expect(card.counterIndicators.length).toBeGreaterThanOrEqual(2);
       expect(card.outputSections.length).toBeGreaterThanOrEqual(5);
       expect(card.sources.length).toBeGreaterThanOrEqual(2);
       expect(card.workflow.join(" ")).toMatch(/counter|conflict|unresolved|missing|without|separate/i);
@@ -199,12 +274,115 @@ describe("Jingfang-Zengshan method pack", () => {
         .toBe(true);
       expect(card.sources.every((source) => source.note.length >= 60)).toBe(true);
 
+      for (const indicator of [...card.supportingIndicators, ...card.counterIndicators]) {
+        expect(
+          card.workflow.join(" "),
+          `${card.id} classifies ${indicator} without using it in its procedure`,
+        ).toContain(indicator);
+      }
+
       firstSteps.add(card.workflow[0]!);
       outputSignatures.add(card.outputSections.join("|"));
     }
 
     expect(firstSteps.size).toBe(cards.length);
     expect(outputSignatures.size).toBe(cards.length);
+    expect(omdsCatalog.getMethodCard(parseCanonicalId("liuyao.method.question-contract.v1")))
+      .toMatchObject({ supportingIndicators: [], counterIndicators: [] });
+    expect(omdsCatalog.getMethodCard(parseCanonicalId("liuyao.method.use-spirit-selection.v1")))
+      .toMatchObject({ supportingIndicators: [], counterIndicators: [] });
+  });
+
+  it("carries every reviewed lookup mapping needed to execute the procedures", () => {
+    const useSpirit = cardWorkflow("liuyao.method.use-spirit-selection.v1");
+    expectTokens(useSpirit, [
+      "parents|elders|documents|contracts|credentials|houses|land|vehicles=>liuyao.relation.parents",
+      "siblings|peers|friends|business-partners|competitors|colleagues=>liuyao.relation.siblings",
+      "children|juniors|subordinates|students|pets|livestock|entertainment=>liuyao.relation.offspring",
+      "money|funds|goods|food-stocks|crops=>liuyao.relation.wealth",
+      "jobs|offices|promotions|authority|managers|explicit-theft-suspects=>liuyao.relation.official-ghost",
+      "examinations|job-applications|promotions=>liuyao.relation.official-ghost+liuyao.relation.parents",
+      ...ELEMENT_GENERATION_PAIRS.map(([from, to]) => `${from}->${to}`),
+      ...ELEMENT_CONTROL_PAIRS.map(([from, to]) => `${from}->${to}`),
+    ]);
+
+    const moving = cardWorkflow("liuyao.method.moving-line-effects.v1");
+    expectTokens(moving, [
+      ...PROGRESSION_PAIRS.map(([from, to]) => `${from}->${to}`),
+      ...RETREAT_PAIRS.map(([from, to]) => `${from}->${to}`),
+      ...ELEMENT_GENERATION_PAIRS.map(([from, to]) => `${from}->${to}`),
+      ...ELEMENT_CONTROL_PAIRS.map(([from, to]) => `${from}->${to}`),
+      ...OPPOSITION_PAIRS.map(([left, right]) => `${left}<>${right}`),
+    ]);
+
+    const combinations = cardWorkflow("liuyao.method.combinations.v1");
+    expectTokens(combinations, [
+      ...TRIADS.map(([a, b, c, middle]) => `${a}+${b}+${c}[middle=${middle}]`),
+      ...COMBINE_PAIRS.map(([left, right]) => `${left}+${right}`),
+      ...OPPOSITION_PAIRS.map(([left, right]) => `${left}<>${right}`),
+    ]);
+
+    const tomb = cardWorkflow("liuyao.method.tomb-storage.v1");
+    expectTokens(tomb, [
+      ...TOMB_MAP.map(([element, branch]) => `${element}->tomb:${branch}`),
+      ...TOMB_RELEASE_PAIRS.map(([tombBranch, release]) =>
+        `tomb:${tombBranch}->release:${release}`),
+    ]);
+
+    const timing = cardWorkflow("liuyao.method.timing.v1");
+    expectTokens(timing, [
+      ...COMBINE_PAIRS.map(([left, right]) => `${left}+${right}`),
+      ...OPPOSITION_PAIRS.map(([left, right]) => `${left}<>${right}`),
+      ...TOMB_RELEASE_PAIRS.map(([tombBranch, release]) =>
+        `tomb:${tombBranch}->release:${release}`),
+    ]);
+  });
+
+  it("implements the cited conditional distinctions from emitted line facts", () => {
+    const moving = cardWorkflow("liuyao.method.moving-line-effects.v1");
+    expectTokens(moving, [
+      "changing === false",
+      "liuyao.state.day-clashed",
+      "DARK_MOVEMENT_CANDIDATE",
+      "DAY_BREAK_CANDIDATE",
+      "every changing line",
+      "FAN_YIN_CANDIDATE",
+      "all six positions",
+      "changed.branchId === primary branchId",
+      "FU_YIN_CANDIDATE",
+    ]);
+    expect(moving).toMatch(/DARK_MOVEMENT_CANDIDATE[\s\S]*month-supported[\s\S]*day-supported/i);
+    expect(moving).toMatch(/DAY_BREAK_CANDIDATE[\s\S]*month-broken[\s\S]*void/i);
+
+    const useSpirit = cardWorkflow("liuyao.method.use-spirit-selection.v1");
+    expectTokens(useSpirit, [
+      "selected focus elementId",
+      "generator-line candidate",
+      "controller-line candidate",
+      "changed.elementId",
+      "liuyao.state.month-supported",
+      "liuyao.state.month-broken",
+      "liuyao.state.day-supported",
+      "liuyao.state.day-clashed",
+      "liuyao.state.void",
+    ]);
+
+    const monthDay = cardWorkflow("liuyao.method.month-day-strength.v1");
+    expectTokens(monthDay, [
+      "ganzhi.month.branchId",
+      "every changing line's elementId",
+      "MULTIPLE_CONTROL_CANDIDATE",
+      ...ELEMENT_CONTROL_PAIRS.map(([from, to]) => `${from}->${to}`),
+    ]);
+
+    const timing = cardWorkflow("liuyao.method.timing.v1");
+    expectTokens(timing, [
+      "COUNTER_ONLY_FOCUS",
+      "PROGRESSION_TRIGGER_CANDIDATES",
+      "RETREAT_TRIGGER_CANDIDATES",
+      "TOO_STRONG_UNAVAILABLE",
+    ]);
+    expect(timing).toContain("do not derive a too-strong class");
   });
 
   it("requires only canonical facts available from LiuyaoReading and resolves every card ID", () => {
@@ -220,6 +398,36 @@ describe("Jingfang-Zengshan method pack", () => {
         expect(READING_FACT_IDS.has(id), `${card.id} requires non-reading fact ${id}`).toBe(true);
         expect(resolvesInCatalog(id), `${card.id} has unresolved ID ${id}`).toBe(true);
       }
+    }
+
+    const requiredByProcedure = new Map<(typeof EXPECTED_METHOD_IDS)[number], readonly string[]>([
+      ["liuyao.method.use-spirit-selection.v1", [
+        ...ELEMENT_GENERATION_PAIRS.flat(),
+        "liuyao.state.month-supported",
+        "liuyao.state.month-broken",
+        "liuyao.state.day-supported",
+        "liuyao.state.day-clashed",
+        "liuyao.state.void",
+      ]],
+      ["liuyao.method.moving-line-effects.v1", [
+        "liuyao.polarity.yin",
+        "liuyao.polarity.yang",
+        "liuyao.relation.parents",
+        "liuyao.relation.siblings",
+        "liuyao.relation.offspring",
+        "liuyao.relation.wealth",
+        "liuyao.relation.official-ghost",
+        ...ELEMENT_GENERATION_PAIRS.flat(),
+        ...OPPOSITION_PAIRS.flat(),
+      ]],
+      ["liuyao.method.timing.v1", [
+        ...ELEMENT_GENERATION_PAIRS.flat(),
+        ...OPPOSITION_PAIRS.flat(),
+      ]],
+    ]);
+    for (const [methodId, requiredIds] of requiredByProcedure) {
+      expect(omdsCatalog.getMethodCard(parseCanonicalId(methodId)).requires)
+        .toEqual(expect.arrayContaining([...new Set(requiredIds)]));
     }
   });
 
@@ -251,7 +459,7 @@ describe("Jingfang-Zengshan method pack", () => {
       repository: "https://github.com/Johnson-Jia/liuyao-divination",
       revision: JOHNSON_REVISION,
       role: "methodology-reference",
-      reviewStatus: "source-checked",
+      reviewStatus: "proposed",
     }));
 
     for (const [relativePath, expectedHash] of Object.entries(JOHNSON_SOURCE_HASHES)) {
@@ -270,6 +478,7 @@ describe("Jingfang-Zengshan method pack", () => {
 
     expect(note).toContain("https://github.com/Johnson-Jia/liuyao-divination");
     expect(note).toContain(JOHNSON_REVISION);
+    expect(note).toContain("Methodology review status remains `proposed`");
     expect(rows.map((row) => row.locator)).toEqual(expectedLocators);
     expect(new Set(rows.map((row) => row.locator)).size).toBe(rows.length);
     expect(new Set(rows.map((row) => row.decision))).toEqual(
@@ -304,6 +513,75 @@ describe("Jingfang-Zengshan method pack", () => {
           `${source.locator} does not target ${card.id}`,
         ).toBe(true);
       }
+    }
+
+
+    expect(rowFor(rows, "references/03-旺衰月日.md#L50-L62")).toMatchObject({
+      decision: "conditionalized",
+      target: "liuyao.method.month-day-strength.v1",
+    });
+    expect(rowFor(rows, "references/03-旺衰月日.md#L50-L62").reason)
+      .toMatch(/control.*drain.*expenditure.*combination.*excluded/i);
+    expect(rowFor(rows, "references/03-旺衰月日.md#L88-L101")).toMatchObject({
+      decision: "conditionalized",
+      target: "liuyao.method.month-day-strength.v1",
+    });
+    expect(rowFor(rows, "references/03-旺衰月日.md#L88-L101").reason)
+      .toMatch(/multiple-control.*implemented.*categorical.*excluded/i);
+    expect(rowFor(rows, "references/06-三合六合.md#L78-L101")).toMatchObject({
+      decision: "excluded",
+      target: "none",
+    });
+    expect(rowFor(rows, "references/08-断卦步骤.md#L5-L22").decision)
+      .toBe("conditionalized");
+    expect(rowFor(rows, "skill/liuyao-divination/SKILL.md#L119-L161")).toMatchObject({
+      decision: "conditionalized",
+      target: "liuyao.method.use-spirit-selection.v1, liuyao.method.month-day-strength.v1, liuyao.method.tomb-storage.v1, liuyao.method.timing.v1",
+    });
+    expect(rowFor(rows, "skill/liuyao-divination/SKILL.md#L119-L161").reason)
+      .toMatch(/excludes.*twelve-growth.*Najia.*Six Spirit.*true-void/i);
+
+    const unsupportedForms = "references/06-三合六合.md#L78-L101";
+    expect(sourceRefs.some((source) => source.locator === unsupportedForms)).toBe(false);
+  });
+
+  it("realizes every safety-adapted source section named by the review in a cited workflow", () => {
+    const note = readFileSync("standards/references/liuyao/johnson-methodology.md", "utf8");
+    const rows = normalizationRows(note);
+    const realizations = [
+      ["references/02-用神取用.md#L5-L14", "liuyao.method.use-spirit-selection.v1", ["=>liuyao.relation.parents", "=>liuyao.relation.official-ghost"]],
+      ["references/03-旺衰月日.md#L50-L62", "liuyao.method.month-day-strength.v1", ["liuyao.state.month-supported", "control, drain, expenditure, or combination"]],
+      ["references/03-旺衰月日.md#L88-L101", "liuyao.method.month-day-strength.v1", ["MULTIPLE_CONTROL_CANDIDATE", "at least two distinct control sources"]],
+      ["references/04-动静暗破.md#L23-L51", "liuyao.method.moving-line-effects.v1", ["DARK_MOVEMENT_CANDIDATE", "DAY_BREAK_CANDIDATE"]],
+      ["references/05-进退神化.md#L5-L25", "liuyao.method.moving-line-effects.v1", PROGRESSION_PAIRS.map(([from, to]) => `${from}->${to}`)],
+      ["references/05-进退神化.md#L26-L38", "liuyao.method.moving-line-effects.v1", ELEMENT_CONTROL_PAIRS.map(([from, to]) => `${from}->${to}`)],
+      ["references/06-三合六合.md#L5-L42", "liuyao.method.combinations.v1", TRIADS.map(([a, b, c, middle]) => `${a}+${b}+${c}[middle=${middle}]`)],
+      ["references/06-三合六合.md#L43-L65", "liuyao.method.combinations.v1", COMBINE_PAIRS.map(([left, right]) => `${left}+${right}`)],
+      ["references/06-三合六合.md#L66-L77", "liuyao.method.combinations.v1", OPPOSITION_PAIRS.map(([left, right]) => `${left}<>${right}`)],
+      ["references/07-墓库论.md#L5-L24", "liuyao.method.tomb-storage.v1", TOMB_MAP.map(([element, branch]) => `${element}->tomb:${branch}`)],
+      ["references/07-墓库论.md#L45-L74", "liuyao.method.tomb-storage.v1", TOMB_RELEASE_PAIRS.map(([branch, release]) => `tomb:${branch}->release:${release}`)],
+      ["references/08-断卦步骤.md#L94-L123", "liuyao.method.timing.v1", ["COUNTER_ONLY_FOCUS", "PROGRESSION_TRIGGER_CANDIDATES", "RETREAT_TRIGGER_CANDIDATES"]],
+      ["references/09-四神与有力无力.md#L7-L19", "liuyao.method.use-spirit-selection.v1", ["generator-line candidate", "controller-line candidate"]],
+      ["references/09-四神与有力无力.md#L20-L27", "liuyao.method.use-spirit-selection.v1", ["liuyao.state.month-supported", "changed.elementId"]],
+      ["references/09-四神与有力无力.md#L28-L38", "liuyao.method.use-spirit-selection.v1", ["liuyao.state.month-broken", "liuyao.state.void"]],
+      ["references/09-四神与有力无力.md#L39-L46", "liuyao.method.use-spirit-selection.v1", ["controller-line candidate", "liuyao.state.day-supported"]],
+      ["references/09-四神与有力无力.md#L47-L56", "liuyao.method.use-spirit-selection.v1", ["controller-line candidate", "liuyao.state.day-clashed"]],
+      ["references/09-四神与有力无力.md#L57-L62", "liuyao.method.use-spirit-selection.v1", ["selected focus elementId"]],
+      ["references/09-四神与有力无力.md#L63-L66", "liuyao.method.use-spirit-selection.v1", ["indirect-line candidate"]],
+      ["references/10-卦变反伏.md#L22-L30", "liuyao.method.moving-line-effects.v1", ["every changing line", "FAN_YIN_CANDIDATE"]],
+      ["references/10-卦变反伏.md#L31-L39", "liuyao.method.moving-line-effects.v1", ["all six positions", "FU_YIN_CANDIDATE"]],
+      ["references/10-卦变反伏.md#L40-L46", "liuyao.method.moving-line-effects.v1", ["FAN_YIN_CANDIDATE", "FU_YIN_CANDIDATE"]],
+    ] as const;
+
+    for (const [locator, methodId, tokens] of realizations) {
+      const row = rowFor(rows, locator);
+      expect(row.decision).not.toBe("excluded");
+      expect(row.target.split(", ")).toContain(methodId);
+      const card = omdsCatalog.getMethodCard(parseCanonicalId(methodId));
+      expect(card.sources, `${methodId} does not cite ${locator}`).toEqual(
+        expect.arrayContaining([expect.objectContaining({ locator })]),
+      );
+      expectTokens(card.workflow.join(" "), tokens);
     }
   });
 

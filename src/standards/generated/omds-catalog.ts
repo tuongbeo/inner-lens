@@ -3114,6 +3114,12 @@ export const omdsCatalogData = {
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "sources": [
         {
+          "locator": "references/04-动静暗破.md#L10-L22",
+          "note": "The exact opposition table is retained only for bilateral checks; predicted month-break effects are excluded.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
           "locator": "references/06-三合六合.md#L5-L42",
           "note": "Exact triads and movement thresholds are retained; asserted meanings are excluded or made conditional.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
@@ -3130,12 +3136,6 @@ export const omdsCatalogData = {
           "note": "Clash interactions are retained as counter-checks without favorable or adverse outcome labels.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
-        },
-        {
-          "locator": "references/06-三合六合.md#L78-L101",
-          "note": "Enumerated combination and clash forms are retained as candidate classifications requiring exact participants.",
-          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
-          "sourceId": "johnson-liuyao-divination"
         }
       ],
       "status": "school-specific",
@@ -3148,11 +3148,13 @@ export const omdsCatalogData = {
       "version": 1,
       "workflow": [
         "Inventory branchId values from primary lines, moving-line changed facts, ganzhi.month, and ganzhi.day while preserving each branch origin and changing status.",
-        "Test only the four pinned three-branch sets and six pinned two-branch pairs; do not infer a combination from shared elementId alone.",
-        "For a three-branch set, count participating moving lines and distinguish a movement-supported set from one completed only by month or day context.",
-        "Require the source movement condition and middle-branch support before recording a realized three-branch candidate; otherwise record the exact missing condition.",
-        "For a two-branch pair, record participants and whether each is static, moving, changed, month, or day context before considering binding or activation alternatives.",
-        "Counter-check every candidate against month-broken, day-clashed, void, and opposing branch facts without assuming that one counter marker automatically cancels it.",
+        "Use TRIADS exactly: common.branch.shen+common.branch.zi+common.branch.chen[middle=common.branch.zi], common.branch.hai+common.branch.mao+common.branch.wei[middle=common.branch.mao], common.branch.yin+common.branch.wu+common.branch.xu[middle=common.branch.wu], common.branch.si+common.branch.you+common.branch.chou[middle=common.branch.you]; do not infer a triad from shared elementId.",
+        "For a complete triad, count participating changing lines and distinguish three changing participants, two changing plus one static participant, changed facts completing the set, and a set completed only by month or day context.",
+        "Require at least two changing participants and an explicit middle-branch line carrying liuyao.state.month-supported or liuyao.state.day-supported before recording a movement-supported triad candidate; otherwise record the exact missing condition, and never treat month/day completion alone as realized.",
+        "Use COMBINE_PAIRS exactly: common.branch.zi+common.branch.chou, common.branch.yin+common.branch.hai, common.branch.mao+common.branch.xu, common.branch.chen+common.branch.you, common.branch.si+common.branch.shen, common.branch.wu+common.branch.wei.",
+        "For each exact pair, record whether each participant is static, changing, changed, month, or day context before retaining binding and activation as unresolved alternatives.",
+        "Use OPPOSITION_PAIRS exactly: common.branch.zi<>common.branch.wu, common.branch.chou<>common.branch.wei, common.branch.yin<>common.branch.shen, common.branch.mao<>common.branch.you, common.branch.chen<>common.branch.xu, common.branch.si<>common.branch.hai.",
+        "Counter-check every pair or triad against exact opposing participants and against liuyao.state.month-broken, liuyao.state.day-clashed, and liuyao.state.void on participating lines; a single marker does not automatically cancel a candidate.",
         "Do not assign a resultant element force unless the realization conditions and supporting markers are explicit; preserve competing combination candidates.",
         "Output the branch evidence, classification test, counter-checks, and unresolved conditions as structured procedure results."
       ]
@@ -3191,7 +3193,19 @@ export const omdsCatalogData = {
         "common.element.fire",
         "common.element.earth",
         "common.element.metal",
-        "common.element.water"
+        "common.element.water",
+        "common.branch.zi",
+        "common.branch.chou",
+        "common.branch.yin",
+        "common.branch.mao",
+        "common.branch.chen",
+        "common.branch.si",
+        "common.branch.wu",
+        "common.branch.wei",
+        "common.branch.shen",
+        "common.branch.you",
+        "common.branch.xu",
+        "common.branch.hai"
       ],
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "sources": [
@@ -3203,7 +3217,7 @@ export const omdsCatalogData = {
         },
         {
           "locator": "references/03-旺衰月日.md#L50-L62",
-          "note": "Interaction checks are limited to emitted independent state markers; absolute result language is excluded.",
+          "note": "Only emitted support, break, and clash markers are retained; control, drain, expenditure, and combination claims are excluded.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
         },
@@ -3215,7 +3229,7 @@ export const omdsCatalogData = {
         },
         {
           "locator": "references/03-旺衰月日.md#L88-L101",
-          "note": "Competing support and control are retained as mandatory counter-checks; immunity claims are conditionalized.",
+          "note": "A distinct multiple-control inventory is implemented while categorical privilege, immunity, and damage claims are excluded.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
         }
@@ -3230,12 +3244,15 @@ export const omdsCatalogData = {
       "version": 1,
       "workflow": [
         "Require a non-null ganzhi context; when it is absent, mark month, day, and void evaluation unavailable rather than reconstructing a casting time.",
-        "For the selected focus, world, and response lines, record branchId, elementId, and every emitted stateId before comparing lines.",
-        "Evaluate liuyao.state.month-supported and liuyao.state.month-broken independently, preserving both when the deterministic reading emits both.",
-        "Evaluate liuyao.state.day-supported and liuyao.state.day-clashed independently, without turning one marker into a combined strength label.",
+        "For the selected focus, world, and response lines, record branchId, elementId, and the exact liuyao.state.month-supported, liuyao.state.month-broken, liuyao.state.day-supported, liuyao.state.day-clashed, and liuyao.state.void values present before comparing lines.",
+        "Evaluate liuyao.state.month-supported and liuyao.state.month-broken independently, preserving both when the deterministic reading emits both and never deriving control, drain, expenditure, or combination from these two markers.",
+        "Evaluate liuyao.state.day-supported and liuyao.state.day-clashed independently, without turning either marker into a combined strength label.",
         "Cross-check liuyao.state.void against ganzhi.voidBranchIds and identify missing or conflicting evidence instead of inferring a void effect.",
-        "Compare support and counter indicators line by line; keep mixed month-day evidence unresolved and do not replace it with a numeric score.",
-        "Pass the fact matrix and unresolved conflicts to later cards without converting strength into direction, result, or timing."
+        "Use BRANCH_ELEMENT_MAP only to compare explicit control sources: common.branch.yin|common.branch.mao=>common.element.wood; common.branch.si|common.branch.wu=>common.element.fire; common.branch.chen|common.branch.xu|common.branch.chou|common.branch.wei=>common.element.earth; common.branch.shen|common.branch.you=>common.element.metal; common.branch.hai|common.branch.zi=>common.element.water.",
+        "Use CONTROL_CYCLE only in these directions: common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood.",
+        "For the selected focus, inventory distinct control-source candidates from ganzhi.month.branchId, every changing line's elementId, and each present changed.elementId; count a source only when its mapped element points to the focus element through CONTROL_CYCLE.",
+        "When the focus branchId exactly equals ganzhi.day.branchId or ganzhi.month.branchId, do not infer immunity. Record MULTIPLE_CONTROL_CANDIDATE only when at least two distinct control sources were found, keep all emitted support and counter markers beside the count, and withhold any damage or override verdict.",
+        "Compare the fact matrix line by line; keep mixed month-day evidence unresolved, do not replace it with a numeric score, and pass only facts and conditional control-source counts to later cards."
       ]
     },
     {
@@ -3246,9 +3263,11 @@ export const omdsCatalogData = {
       ],
       "id": "liuyao.method.moving-line-effects.v1",
       "outputSections": [
+        "static-day-clash-candidates",
         "moving-lines",
         "primary-to-changed-facts",
         "conditional-transition-tests",
+        "aggregate-fan-fu-checks",
         "palace-level-cross-check",
         "unresolved-conflicts"
       ],
@@ -3282,6 +3301,11 @@ export const omdsCatalogData = {
         "common.element.earth",
         "common.element.metal",
         "common.element.water",
+        "liuyao.relation.parents",
+        "liuyao.relation.siblings",
+        "liuyao.relation.offspring",
+        "liuyao.relation.wealth",
+        "liuyao.relation.official-ghost",
         "liuyao.state.month-supported",
         "liuyao.state.month-broken",
         "liuyao.state.day-supported",
@@ -3290,6 +3314,12 @@ export const omdsCatalogData = {
       ],
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "sources": [
+        {
+          "locator": "references/04-动静暗破.md#L10-L22",
+          "note": "The exact six opposition pairs are retained for branch checks while month-break outcome meanings are excluded.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
         {
           "locator": "references/04-动静暗破.md#L5-L9",
           "note": "Explicit changing status is retained; narrative meanings of movement are excluded.",
@@ -3366,24 +3396,28 @@ export const omdsCatalogData = {
       "topic": "moving-line-effects",
       "version": 1,
       "workflow": [
-        "Enumerate lines where changing is true; if none exist, emit a no-moving-lines fact and do not manufacture changed-line effects.",
+        "Inventory every line and split it explicitly into changing === true and changing === false groups; an empty changing group skips only primary-to-changed tests and does not skip static day-clash review.",
+        "For each changing === false line containing liuyao.state.day-clashed, record DARK_MOVEMENT_CANDIDATE only when liuyao.state.month-supported or liuyao.state.day-supported is also present; retain liuyao.state.month-broken and liuyao.state.void as counterconditions, and mark mixed evidence unresolved rather than scoring it.",
+        "For the same static day-clashed set, record DAY_BREAK_CANDIDATE only when neither support marker is present and liuyao.state.month-broken or liuyao.state.void is present; otherwise record an unresolved day-clash candidate, never a definitive movement or break state.",
+        "Enumerate lines where changing === true; if none exist, emit a no-moving-lines fact and do not manufacture changed-line effects.",
         "Verify that every changing line has a changed object and that the reading has a changed hexagram; record any mismatch as unavailable evidence.",
-        "For each moving line, compare primary and changed polarityId, branchId, elementId, and relationId as separate transitions.",
-        "When primary and changed elementId match, test only the pinned branch-direction pairs; if no exact pair matches, keep the same-element transition unclassified.",
-        "When elementId differs, test the changed element against the primary element for generating or controlling direction while withholding any overall evaluation.",
-        "Derive changed-branch void, support, and clash candidates only from emitted ganzhi facts, keeping them separate from the primary line stateIds.",
-        "Compare primary and changed palaceElementId as an auxiliary pattern, then counter-check it against focus-line transitions and mixed state evidence.",
-        "Return the transition facts, matched procedures, counter indicators, and unresolved cases without a narrative result."
+        "For each moving line, compare primary and changed polarityId, branchId, elementId, and relationId as separate transitions using only the declared liuyao.polarity.yin, liuyao.polarity.yang, and five liuyao.relation IDs.",
+        "When primary and changed elementId match, use PROGRESSION_PAIRS exactly: common.branch.yin->common.branch.mao, common.branch.si->common.branch.wu, common.branch.shen->common.branch.you, common.branch.hai->common.branch.zi, common.branch.chou->common.branch.chen, common.branch.chen->common.branch.wei, common.branch.wei->common.branch.xu.",
+        "Use RETREAT_PAIRS only in the reverse directions: common.branch.mao->common.branch.yin, common.branch.wu->common.branch.si, common.branch.you->common.branch.shen, common.branch.zi->common.branch.hai, common.branch.chen->common.branch.chou, common.branch.wei->common.branch.chen, common.branch.xu->common.branch.wei; any other same-element transition remains unclassified.",
+        "Use GENERATION_CYCLE exactly as common.element.wood->common.element.fire, common.element.fire->common.element.earth, common.element.earth->common.element.metal, common.element.metal->common.element.water, common.element.water->common.element.wood.",
+        "Use CONTROL_CYCLE exactly as common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood; when elementId differs, compare changed.elementId toward the primary elementId through these cycles and withhold an overall evaluation.",
+        "Use BRANCH_ELEMENT_MAP for emitted branches: common.branch.yin|common.branch.mao=>common.element.wood; common.branch.si|common.branch.wu=>common.element.fire; common.branch.chen|common.branch.xu|common.branch.chou|common.branch.wei=>common.element.earth; common.branch.shen|common.branch.you=>common.element.metal; common.branch.hai|common.branch.zi=>common.element.water.",
+        "For each changed.branchId, derive liuyao.state.void only by ganzhi.voidBranchIds membership, derive month/day break or clash only by the opposition table below, and derive support only from same element or GENERATION_CYCLE; keep these changed-branch candidates separate from primary stateIds.",
+        "Use TOMB_MAP for a changed-tomb candidate only: common.element.wood->tomb:common.branch.wei, common.element.fire->tomb:common.branch.xu, common.element.metal->tomb:common.branch.chou, common.element.water->tomb:common.branch.chen, common.element.earth->tomb:common.branch.chen; require changed.branchId to equal the primary element's mapped tomb and defer release checks to the tomb card.",
+        "Use OPPOSITION_PAIRS exactly: common.branch.zi<>common.branch.wu, common.branch.chou<>common.branch.wei, common.branch.yin<>common.branch.shen, common.branch.mao<>common.branch.you, common.branch.chen<>common.branch.xu, common.branch.si<>common.branch.hai.",
+        "When at least one moving line exists and every changing line has a changed.branchId that is the exact opposition partner of its primary branchId, record FAN_YIN_CANDIDATE as the source's limited sufficient pattern; incomplete or nonmatching comparisons do not establish absence.",
+        "For fu-yin, require comparable current and changed branches at all six positions; only when all six positions are present and each changed.branchId === primary branchId may the procedure record FU_YIN_CANDIDATE. Fewer than six complete pairs make this aggregate check unavailable.",
+        "Keep FAN_YIN_CANDIDATE and FU_YIN_CANDIDATE separate from the primary-versus-changed palaceElementId comparison; apply the same element cycles to palace elements only as an auxiliary pattern and counter-check every aggregate candidate against focus-line transitions and mixed states.",
+        "Return static day-clash candidates, transition facts, matched lookup procedures, aggregate checks, counter indicators, and unresolved cases without a narrative result."
       ]
     },
     {
-      "counterIndicators": [
-        "liuyao.relation.parents",
-        "liuyao.relation.siblings",
-        "liuyao.relation.offspring",
-        "liuyao.relation.wealth",
-        "liuyao.relation.official-ghost"
-      ],
+      "counterIndicators": [],
       "id": "liuyao.method.question-contract.v1",
       "outputSections": [
         "explicit-question",
@@ -3434,10 +3468,7 @@ export const omdsCatalogData = {
         }
       ],
       "status": "core",
-      "supportingIndicators": [
-        "liuyao.role.world",
-        "liuyao.role.response"
-      ],
+      "supportingIndicators": [],
       "system": "liuyao",
       "topic": "question-contract",
       "version": 1,
@@ -3461,6 +3492,7 @@ export const omdsCatalogData = {
         "time-horizon",
         "focus-state",
         "candidate-trigger-branches",
+        "state-and-transition-classes",
         "competing-effects",
         "evidence-boundary"
       ],
@@ -3487,6 +3519,11 @@ export const omdsCatalogData = {
         "common.branch.you",
         "common.branch.xu",
         "common.branch.hai",
+        "common.element.wood",
+        "common.element.fire",
+        "common.element.earth",
+        "common.element.metal",
+        "common.element.water",
         "liuyao.state.month-supported",
         "liuyao.state.month-broken",
         "liuyao.state.day-supported",
@@ -3496,14 +3533,38 @@ export const omdsCatalogData = {
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "sources": [
         {
-          "locator": "references/08-断卦步骤.md#L94-L123",
-          "note": "State-to-trigger rules are converted into conditional branch candidates with required counter-checks.",
+          "locator": "references/04-动静暗破.md#L10-L22",
+          "note": "The exact opposition table is used for conditional trigger lookup only; month-break consequence claims are excluded.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
         },
         {
-          "locator": "skill/liuyao-divination/SKILL.md#L119-L161",
-          "note": "Quick-reference timing claims are retained only as candidate trigger classes, never guarantees.",
+          "locator": "references/05-进退神化.md#L5-L25",
+          "note": "Exact progression and retreat pairs gate candidate triggers without importing direction or outcome meanings.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/06-三合六合.md#L43-L65",
+          "note": "Exact combine pairs support conditional pair-trigger lookup; binding and activation meanings remain unresolved.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/06-三合六合.md#L66-L77",
+          "note": "Combination-opposition interaction is retained only as a competing-trigger countercheck without valence.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/07-墓库论.md#L45-L74",
+          "note": "Tomb release branches and their bilateral element effects are retained as candidates, never promised windows.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/08-断卦步骤.md#L94-L123",
+          "note": "State-to-trigger rules are converted into conditional branch candidates with required counter-checks.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
         },
@@ -3524,11 +3585,20 @@ export const omdsCatalogData = {
       "version": 1,
       "workflow": [
         "Require an explicit time horizon from the question contract, a resolved focus line, and non-null ganzhi; otherwise mark timing procedure unavailable.",
-        "Record the focus branchId, changing status, stateIds, changed branchId when present, and any combination or tomb candidate from prior cards.",
-        "Select candidate trigger classes only from explicit conditions: value or opposition for static lines, value or pair for moving lines, fill or pair for broken lines, and fill or opposition for void lines.",
-        "For tomb and combination candidates, use only the exact missing or opposing canonical branch as a trigger candidate, preserving which prior condition supplied it.",
+        "Record the focus branchId, elementId, changing status, exact liuyao.state.month-supported, liuyao.state.day-supported, liuyao.state.month-broken, liuyao.state.day-clashed, and liuyao.state.void markers, changed.branchId when present, and prior combination or tomb candidates.",
+        "Use BRANCH_ELEMENT_MAP exactly: common.branch.yin|common.branch.mao=>common.element.wood; common.branch.si|common.branch.wu=>common.element.fire; common.branch.chen|common.branch.xu|common.branch.chou|common.branch.wei=>common.element.earth; common.branch.shen|common.branch.you=>common.element.metal; common.branch.hai|common.branch.zi=>common.element.water.",
+        "Use GENERATION_CYCLE exactly as common.element.wood->common.element.fire, common.element.fire->common.element.earth, common.element.earth->common.element.metal, common.element.metal->common.element.water, common.element.water->common.element.wood, and CONTROL_CYCLE exactly as common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood.",
+        "Use COMBINE_PAIRS exactly: common.branch.zi+common.branch.chou, common.branch.yin+common.branch.hai, common.branch.mao+common.branch.xu, common.branch.chen+common.branch.you, common.branch.si+common.branch.shen, common.branch.wu+common.branch.wei.",
+        "Use OPPOSITION_PAIRS exactly: common.branch.zi<>common.branch.wu, common.branch.chou<>common.branch.wei, common.branch.yin<>common.branch.shen, common.branch.mao<>common.branch.you, common.branch.chen<>common.branch.xu, common.branch.si<>common.branch.hai.",
+        "From explicit focus facts only, set STATIC_TRIGGER_CANDIDATES to the focus value branch plus its exact OPPOSITION_PAIRS partner when changing is false; set MOVING_TRIGGER_CANDIDATES to the focus value branch plus its exact COMBINE_PAIRS partner when changing is true.",
+        "When liuyao.state.month-broken is present, set BROKEN_TRIGGER_CANDIDATES to the focus value branch plus its combine partner; when liuyao.state.void is present, set VOID_TRIGGER_CANDIDATES to the focus value branch plus its opposition partner. liuyao.state.day-clashed remains a countercheck rather than a separate deterministic window.",
+        "Use TOMB_RELEASE_PAIRS exactly: tomb:common.branch.wei->release:common.branch.chou, tomb:common.branch.xu->release:common.branch.chen, tomb:common.branch.chou->release:common.branch.wei, tomb:common.branch.chen->release:common.branch.xu; retain only the mapped release branch from a prior tomb candidate. For a prior pair or triad, retain only its explicit missing participant or exact opposing branch.",
+        "Record COUNTER_ONLY_FOCUS only when neither liuyao.state.month-supported nor liuyao.state.day-supported is present and at least one counter marker is present; this is not a weak classification. Its conditional support-branch candidates are only branches whose BRANCH_ELEMENT_MAP element equals or generates the focus element through GENERATION_CYCLE.",
+        "Record TOO_STRONG_UNAVAILABLE because LiuyaoReading has no strength magnitude, growth-stage, or multiple-support threshold; do not derive a too-strong class or its upstream tomb/opposition timing rule from support markers alone.",
+        "When the moving-line card matched an exact PROGRESSION_PAIRS transition, record PROGRESSION_TRIGGER_CANDIDATES as both transition endpoint value branches and each endpoint's COMBINE_PAIRS partner; do not attach directional outcome meaning.",
+        "When the moving-line card matched an exact RETREAT_PAIRS transition, record RETREAT_TRIGGER_CANDIDATES as both transition endpoint value branches and each endpoint's OPPOSITION_PAIRS partner; do not attach avoidance, certainty, or adverse meaning.",
         "Express candidates as canonical branch triggers and relative month, day, or stated-horizon units; do not manufacture a Gregorian date from branch symbolism.",
-        "For each trigger, counter-check its element effect on the focus and other selected lines, plus any clash, break, void, or competing combination it introduces.",
+        "For each trigger, use BRANCH_ELEMENT_MAP with GENERATION_CYCLE and CONTROL_CYCLE to record its element relation to the focus and other selected lines, plus any exact opposition, combination, break, void, or competing condition it introduces.",
         "Intersect independent prerequisites when more than one gate is present; retain conflicting windows instead of choosing one favorable trigger.",
         "Label every candidate as fact-backed, conditional, or unavailable according to emitted inputs and return the evidence boundary without certainty language."
       ]
@@ -3576,6 +3646,12 @@ export const omdsCatalogData = {
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "sources": [
         {
+          "locator": "references/04-动静暗破.md#L10-L22",
+          "note": "The exact opposition pairs are reused only to identify release candidates, not to import month-break meanings.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
           "locator": "references/07-墓库论.md#L5-L24",
           "note": "Element-to-tomb mapping is retained as a deterministic candidate lookup without narrative meaning.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
@@ -3615,27 +3691,28 @@ export const omdsCatalogData = {
       "topic": "tomb-storage",
       "version": 1,
       "workflow": [
-        "Map each selected line elementId to the pinned tomb branch: wood to wei, fire to xu, metal to chou, water to chen, and earth to chen.",
+        "Use TOMB_MAP exactly: common.element.wood->tomb:common.branch.wei, common.element.fire->tomb:common.branch.xu, common.element.metal->tomb:common.branch.chou, common.element.water->tomb:common.branch.chen, common.element.earth->tomb:common.branch.chen.",
         "Inspect ganzhi.month, ganzhi.day, moving primary branches, and moving changed branches for the mapped tomb branch, recording the exact entry source.",
-        "Evaluate selected-line month and day support markers before distinguishing storage-like and constraint-like hypotheses; keep mixed markers unresolved.",
-        "If the mapped tomb branch appears in ganzhi.voidBranchIds, record a void countercondition without assuming release or continuation.",
-        "Identify the branch opposing the mapped tomb as a release candidate, then test that branch element against every selected focus before retaining it.",
-        "When a moving line changes to its mapped tomb branch, record a conditional changed-tomb transition and cross-check void, break, and clash facts.",
+        "Evaluate liuyao.state.month-supported and liuyao.state.day-supported beside liuyao.state.month-broken and liuyao.state.day-clashed on every selected line before distinguishing storage-like and constraint-like hypotheses; keep mixed markers unresolved.",
+        "If the mapped tomb branch appears in ganzhi.voidBranchIds or the selected line carries liuyao.state.void, record a void countercondition without assuming release or continuation.",
+        "Use TOMB_RELEASE_PAIRS exactly: tomb:common.branch.wei->release:common.branch.chou, tomb:common.branch.xu->release:common.branch.chen, tomb:common.branch.chou->release:common.branch.wei, tomb:common.branch.chen->release:common.branch.xu.",
+        "Treat a mapped release branch as a candidate only when it appears in month, day, a changing line, or changed.branchId; these four release branches map to common.element.earth, so test common.element.earth against every selected focus through GENERATION_CYCLE common.element.wood->common.element.fire, common.element.fire->common.element.earth, common.element.earth->common.element.metal, common.element.metal->common.element.water, common.element.water->common.element.wood.",
+        "Also counter-check the release element through CONTROL_CYCLE common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood; an opposing branch is not presumed supportive.",
+        "When a moving line changes to its TOMB_MAP branch, record a conditional changed-tomb transition and cross-check liuyao.state.void, liuyao.state.month-broken, and liuyao.state.day-clashed facts.",
         "Return tomb candidates, entry sources, strength context, release counter-effects, and missing evidence without assigning a result."
       ]
     },
     {
-      "counterIndicators": [
-        "liuyao.role.world",
-        "liuyao.role.response"
-      ],
+      "counterIndicators": [],
       "id": "liuyao.method.use-spirit-selection.v1",
       "outputSections": [
         "selection-basis",
         "candidate-lines",
         "hidden-line-check",
         "role-cross-check",
-        "selected-focus-or-clarification"
+        "selected-focus-or-clarification",
+        "element-relation-candidates",
+        "candidate-state-counterchecks"
       ],
       "prohibitedInferences": [
         "medical diagnosis or treatment selection from a relationId",
@@ -3654,7 +3731,17 @@ export const omdsCatalogData = {
         "liuyao.relation.wealth",
         "liuyao.relation.official-ghost",
         "liuyao.role.world",
-        "liuyao.role.response"
+        "liuyao.role.response",
+        "common.element.wood",
+        "common.element.fire",
+        "common.element.earth",
+        "common.element.metal",
+        "common.element.water",
+        "liuyao.state.month-supported",
+        "liuyao.state.month-broken",
+        "liuyao.state.day-supported",
+        "liuyao.state.day-clashed",
+        "liuyao.state.void"
       ],
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "sources": [
@@ -3687,27 +3774,72 @@ export const omdsCatalogData = {
           "note": "Question-first selection and ambiguity handling are retained as ordered procedure.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/09-四神与有力无力.md#L7-L19",
+          "note": "Four-spirit definitions are reduced to exact element-cycle candidates because LiuyaoReading emits no four-spirit role IDs.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/09-四神与有力无力.md#L20-L27",
+          "note": "Generator support tests use only emitted state markers and changed element facts, without an effectiveness verdict.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/09-四神与有力无力.md#L28-L38",
+          "note": "Generator counterconditions are limited to emitted break, clash, and void markers; un-emitted stages are excluded.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/09-四神与有力无力.md#L39-L46",
+          "note": "Controller candidates are identified by the exact control cycle and evaluated only through available line facts.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/09-四神与有力无力.md#L47-L56",
+          "note": "Controller counterchecks preserve mixed or missing evidence rather than reversing or asserting an effect.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/09-四神与有力无力.md#L57-L62",
+          "note": "A resolved focus element is retained as a hard prerequisite; root, viability, and outcome claims are excluded.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/09-四神与有力无力.md#L63-L66",
+          "note": "The indirect chain is retained only as an element-cycle candidate with no asserted force or domain meaning.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
         }
       ],
       "status": "school-specific",
-      "supportingIndicators": [
-        "liuyao.relation.parents",
-        "liuyao.relation.siblings",
-        "liuyao.relation.offspring",
-        "liuyao.relation.wealth",
-        "liuyao.relation.official-ghost"
-      ],
+      "supportingIndicators": [],
       "system": "liuyao",
       "topic": "use-spirit-selection",
       "version": 1,
       "workflow": [
         "Read context.question together with the question-contract output; if either lacks an explicit object, record selection as unresolved and stop before evaluating line strength.",
-        "Map only the explicitly named object or declared relationship to candidate relationId values, retaining every plausible relation when the wording supports more than one.",
-        "Locate visible lines whose relationId matches each candidate and preserve position, elementId, branchId, roleIds, stateIds, and changing without ranking them yet.",
+        "Apply OBJECT_RELATION_MAP only to explicit wording: parents|elders|documents|contracts|credentials|houses|land|vehicles=>liuyao.relation.parents; siblings|peers|friends|business-partners|competitors|colleagues=>liuyao.relation.siblings; children|juniors|subordinates|students|pets|livestock|entertainment=>liuyao.relation.offspring; money|funds|goods|food-stocks|crops=>liuyao.relation.wealth; jobs|offices|promotions|authority|managers|explicit-theft-suspects=>liuyao.relation.official-ghost.",
+        "Apply safe source extensions only to the named object: ancestral-property|boats|clothing=>liuyao.relation.parents; clergy=>liuyao.relation.offspring; litigation|legal-dispute=>liuyao.relation.official-ghost; finance|business=>liuyao.relation.wealth, adding liuyao.relation.offspring only when the explicit object is an income source rather than a projected return.",
+        "Apply only explicit compound classes: examinations|job-applications|promotions=>liuyao.relation.official-ghost+liuyao.relation.parents; lost-property|theft=>liuyao.relation.wealth, adding liuyao.relation.official-ghost only when the question explicitly asks about a responsible party; partnership|competition=>liuyao.relation.siblings; building-or-buying-home=>liuyao.relation.parents.",
+        "For an explicitly named wife or girlfriend use liuyao.relation.wealth as a source-tradition candidate, and for an explicitly named husband or boyfriend use liuyao.relation.official-ghost; never infer the questioner's gender, identity, or relationship role. A traveler uses the declared kin or object mapping, while an unspecified counterpart remains liuyao.role.response rather than a relationId.",
+        "For a self-directed general question use liuyao.role.world as the structural focus, and for another person or an object with no supported relation class use liuyao.role.response; neither role is converted into a relationId.",
+        "Do not map symptoms, diagnosis, treatment, legal merits, investment recommendations, weather-state claims, servitude labels, or asserted worries through the source table; record the professional or factual-prediction boundary and leave selection unresolved unless a safe explicit object independently maps above.",
+        "Locate visible lines whose relationId matches each candidate and preserve position, elementId, roleIds, stateIds, changing, and changed.elementId when present without ranking them.",
         "If no visible line matches, inspect hiddenLine.relationId and record a hidden candidate with its sourcePosition; absence is missing evidence rather than a result.",
         "Compare candidate positions with liuyao.role.world and liuyao.role.response to distinguish self and counterpart while keeping role and relation conceptually separate.",
-        "For each candidate, list supporting and counter indicators from emitted stateIds and changed facts; do not discard a candidate because one marker is adverse.",
-        "Select one focus only when the explicit question and structural facts agree; otherwise return the candidate set and the exact clarification needed."
+        "Select one focus only when the explicit question and structural facts agree; otherwise return the candidate set and exact clarification, and stop before the element comparison below.",
+        "Use GENERATION_CYCLE exactly as directional pairs: common.element.wood->common.element.fire, common.element.fire->common.element.earth, common.element.earth->common.element.metal, common.element.metal->common.element.water, common.element.water->common.element.wood.",
+        "Use CONTROL_CYCLE exactly as directional pairs: common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood.",
+        "Relative to the selected focus elementId, record a generator-line candidate only when another line's elementId points to the focus through GENERATION_CYCLE, and record a controller-line candidate only when it points to the focus through CONTROL_CYCLE; record an indirect-line candidate only when its element controls the generator element and generates the controller element. These are procedural candidates, not emitted four-spirit role IDs.",
+        "For every generator-line candidate, controller-line candidate, and indirect-line candidate, record changing and the exact liuyao.state.month-supported, liuyao.state.day-supported, liuyao.state.month-broken, liuyao.state.day-clashed, and liuyao.state.void markers present; when changed.elementId exists, rerun both cycles for that changed element. Preserve mixed evidence and do not manufacture an effectiveness score.",
+        "Return the focus basis, visible and hidden candidates, structural role cross-check, element-relation candidates, emitted counterchecks, and unresolved inputs without a narrative conclusion."
       ]
     }
   ],

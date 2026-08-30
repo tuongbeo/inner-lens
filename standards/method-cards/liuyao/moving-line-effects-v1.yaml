@@ -25,20 +25,35 @@ requires:
   - common.element.earth
   - common.element.metal
   - common.element.water
+  - liuyao.relation.parents
+  - liuyao.relation.siblings
+  - liuyao.relation.offspring
+  - liuyao.relation.wealth
+  - liuyao.relation.official-ghost
   - liuyao.state.month-supported
   - liuyao.state.month-broken
   - liuyao.state.day-supported
   - liuyao.state.day-clashed
   - liuyao.state.void
 workflow:
-  - "Enumerate lines where changing is true; if none exist, emit a no-moving-lines fact and do not manufacture changed-line effects."
+  - "Inventory every line and split it explicitly into changing === true and changing === false groups; an empty changing group skips only primary-to-changed tests and does not skip static day-clash review."
+  - "For each changing === false line containing liuyao.state.day-clashed, record DARK_MOVEMENT_CANDIDATE only when liuyao.state.month-supported or liuyao.state.day-supported is also present; retain liuyao.state.month-broken and liuyao.state.void as counterconditions, and mark mixed evidence unresolved rather than scoring it."
+  - "For the same static day-clashed set, record DAY_BREAK_CANDIDATE only when neither support marker is present and liuyao.state.month-broken or liuyao.state.void is present; otherwise record an unresolved day-clash candidate, never a definitive movement or break state."
+  - "Enumerate lines where changing === true; if none exist, emit a no-moving-lines fact and do not manufacture changed-line effects."
   - "Verify that every changing line has a changed object and that the reading has a changed hexagram; record any mismatch as unavailable evidence."
-  - "For each moving line, compare primary and changed polarityId, branchId, elementId, and relationId as separate transitions."
-  - "When primary and changed elementId match, test only the pinned branch-direction pairs; if no exact pair matches, keep the same-element transition unclassified."
-  - "When elementId differs, test the changed element against the primary element for generating or controlling direction while withholding any overall evaluation."
-  - "Derive changed-branch void, support, and clash candidates only from emitted ganzhi facts, keeping them separate from the primary line stateIds."
-  - "Compare primary and changed palaceElementId as an auxiliary pattern, then counter-check it against focus-line transitions and mixed state evidence."
-  - "Return the transition facts, matched procedures, counter indicators, and unresolved cases without a narrative result."
+  - "For each moving line, compare primary and changed polarityId, branchId, elementId, and relationId as separate transitions using only the declared liuyao.polarity.yin, liuyao.polarity.yang, and five liuyao.relation IDs."
+  - "When primary and changed elementId match, use PROGRESSION_PAIRS exactly: common.branch.yin->common.branch.mao, common.branch.si->common.branch.wu, common.branch.shen->common.branch.you, common.branch.hai->common.branch.zi, common.branch.chou->common.branch.chen, common.branch.chen->common.branch.wei, common.branch.wei->common.branch.xu."
+  - "Use RETREAT_PAIRS only in the reverse directions: common.branch.mao->common.branch.yin, common.branch.wu->common.branch.si, common.branch.you->common.branch.shen, common.branch.zi->common.branch.hai, common.branch.chen->common.branch.chou, common.branch.wei->common.branch.chen, common.branch.xu->common.branch.wei; any other same-element transition remains unclassified."
+  - "Use GENERATION_CYCLE exactly as common.element.wood->common.element.fire, common.element.fire->common.element.earth, common.element.earth->common.element.metal, common.element.metal->common.element.water, common.element.water->common.element.wood."
+  - "Use CONTROL_CYCLE exactly as common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood; when elementId differs, compare changed.elementId toward the primary elementId through these cycles and withhold an overall evaluation."
+  - "Use BRANCH_ELEMENT_MAP for emitted branches: common.branch.yin|common.branch.mao=>common.element.wood; common.branch.si|common.branch.wu=>common.element.fire; common.branch.chen|common.branch.xu|common.branch.chou|common.branch.wei=>common.element.earth; common.branch.shen|common.branch.you=>common.element.metal; common.branch.hai|common.branch.zi=>common.element.water."
+  - "For each changed.branchId, derive liuyao.state.void only by ganzhi.voidBranchIds membership, derive month/day break or clash only by the opposition table below, and derive support only from same element or GENERATION_CYCLE; keep these changed-branch candidates separate from primary stateIds."
+  - "Use TOMB_MAP for a changed-tomb candidate only: common.element.wood->tomb:common.branch.wei, common.element.fire->tomb:common.branch.xu, common.element.metal->tomb:common.branch.chou, common.element.water->tomb:common.branch.chen, common.element.earth->tomb:common.branch.chen; require changed.branchId to equal the primary element's mapped tomb and defer release checks to the tomb card."
+  - "Use OPPOSITION_PAIRS exactly: common.branch.zi<>common.branch.wu, common.branch.chou<>common.branch.wei, common.branch.yin<>common.branch.shen, common.branch.mao<>common.branch.you, common.branch.chen<>common.branch.xu, common.branch.si<>common.branch.hai."
+  - "When at least one moving line exists and every changing line has a changed.branchId that is the exact opposition partner of its primary branchId, record FAN_YIN_CANDIDATE as the source's limited sufficient pattern; incomplete or nonmatching comparisons do not establish absence."
+  - "For fu-yin, require comparable current and changed branches at all six positions; only when all six positions are present and each changed.branchId === primary branchId may the procedure record FU_YIN_CANDIDATE. Fewer than six complete pairs make this aggregate check unavailable."
+  - "Keep FAN_YIN_CANDIDATE and FU_YIN_CANDIDATE separate from the primary-versus-changed palaceElementId comparison; apply the same element cycles to palace elements only as an auxiliary pattern and counter-check every aggregate candidate against focus-line transitions and mixed states."
+  - "Return static day-clash candidates, transition facts, matched lookup procedures, aggregate checks, counter indicators, and unresolved cases without a narrative result."
 supportingIndicators:
   - liuyao.state.month-supported
   - liuyao.state.day-supported
@@ -55,12 +70,18 @@ prohibitedInferences:
   - assuming every same-element transition is progression or retreat
   - treating a palace-level relation as decisive over line-level counter evidence
 outputSections:
+  - static-day-clash-candidates
   - moving-lines
   - primary-to-changed-facts
   - conditional-transition-tests
+  - aggregate-fan-fu-checks
   - palace-level-cross-check
   - unresolved-conflicts
 sources:
+  - sourceId: johnson-liuyao-divination
+    locator: references/04-动静暗破.md#L10-L22
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: The exact six opposition pairs are retained for branch checks while month-break outcome meanings are excluded.
   - sourceId: johnson-liuyao-divination
     locator: references/04-动静暗破.md#L5-L9
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e

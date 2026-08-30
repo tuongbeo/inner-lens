@@ -18,6 +18,11 @@ requires:
   - common.branch.you
   - common.branch.xu
   - common.branch.hai
+  - common.element.wood
+  - common.element.fire
+  - common.element.earth
+  - common.element.metal
+  - common.element.water
   - liuyao.state.month-supported
   - liuyao.state.month-broken
   - liuyao.state.day-supported
@@ -25,11 +30,20 @@ requires:
   - liuyao.state.void
 workflow:
   - "Require an explicit time horizon from the question contract, a resolved focus line, and non-null ganzhi; otherwise mark timing procedure unavailable."
-  - "Record the focus branchId, changing status, stateIds, changed branchId when present, and any combination or tomb candidate from prior cards."
-  - "Select candidate trigger classes only from explicit conditions: value or opposition for static lines, value or pair for moving lines, fill or pair for broken lines, and fill or opposition for void lines."
-  - "For tomb and combination candidates, use only the exact missing or opposing canonical branch as a trigger candidate, preserving which prior condition supplied it."
+  - "Record the focus branchId, elementId, changing status, exact liuyao.state.month-supported, liuyao.state.day-supported, liuyao.state.month-broken, liuyao.state.day-clashed, and liuyao.state.void markers, changed.branchId when present, and prior combination or tomb candidates."
+  - "Use BRANCH_ELEMENT_MAP exactly: common.branch.yin|common.branch.mao=>common.element.wood; common.branch.si|common.branch.wu=>common.element.fire; common.branch.chen|common.branch.xu|common.branch.chou|common.branch.wei=>common.element.earth; common.branch.shen|common.branch.you=>common.element.metal; common.branch.hai|common.branch.zi=>common.element.water."
+  - "Use GENERATION_CYCLE exactly as common.element.wood->common.element.fire, common.element.fire->common.element.earth, common.element.earth->common.element.metal, common.element.metal->common.element.water, common.element.water->common.element.wood, and CONTROL_CYCLE exactly as common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood."
+  - "Use COMBINE_PAIRS exactly: common.branch.zi+common.branch.chou, common.branch.yin+common.branch.hai, common.branch.mao+common.branch.xu, common.branch.chen+common.branch.you, common.branch.si+common.branch.shen, common.branch.wu+common.branch.wei."
+  - "Use OPPOSITION_PAIRS exactly: common.branch.zi<>common.branch.wu, common.branch.chou<>common.branch.wei, common.branch.yin<>common.branch.shen, common.branch.mao<>common.branch.you, common.branch.chen<>common.branch.xu, common.branch.si<>common.branch.hai."
+  - "From explicit focus facts only, set STATIC_TRIGGER_CANDIDATES to the focus value branch plus its exact OPPOSITION_PAIRS partner when changing is false; set MOVING_TRIGGER_CANDIDATES to the focus value branch plus its exact COMBINE_PAIRS partner when changing is true."
+  - "When liuyao.state.month-broken is present, set BROKEN_TRIGGER_CANDIDATES to the focus value branch plus its combine partner; when liuyao.state.void is present, set VOID_TRIGGER_CANDIDATES to the focus value branch plus its opposition partner. liuyao.state.day-clashed remains a countercheck rather than a separate deterministic window."
+  - "Use TOMB_RELEASE_PAIRS exactly: tomb:common.branch.wei->release:common.branch.chou, tomb:common.branch.xu->release:common.branch.chen, tomb:common.branch.chou->release:common.branch.wei, tomb:common.branch.chen->release:common.branch.xu; retain only the mapped release branch from a prior tomb candidate. For a prior pair or triad, retain only its explicit missing participant or exact opposing branch."
+  - "Record COUNTER_ONLY_FOCUS only when neither liuyao.state.month-supported nor liuyao.state.day-supported is present and at least one counter marker is present; this is not a weak classification. Its conditional support-branch candidates are only branches whose BRANCH_ELEMENT_MAP element equals or generates the focus element through GENERATION_CYCLE."
+  - "Record TOO_STRONG_UNAVAILABLE because LiuyaoReading has no strength magnitude, growth-stage, or multiple-support threshold; do not derive a too-strong class or its upstream tomb/opposition timing rule from support markers alone."
+  - "When the moving-line card matched an exact PROGRESSION_PAIRS transition, record PROGRESSION_TRIGGER_CANDIDATES as both transition endpoint value branches and each endpoint's COMBINE_PAIRS partner; do not attach directional outcome meaning."
+  - "When the moving-line card matched an exact RETREAT_PAIRS transition, record RETREAT_TRIGGER_CANDIDATES as both transition endpoint value branches and each endpoint's OPPOSITION_PAIRS partner; do not attach avoidance, certainty, or adverse meaning."
   - "Express candidates as canonical branch triggers and relative month, day, or stated-horizon units; do not manufacture a Gregorian date from branch symbolism."
-  - "For each trigger, counter-check its element effect on the focus and other selected lines, plus any clash, break, void, or competing combination it introduces."
+  - "For each trigger, use BRANCH_ELEMENT_MAP with GENERATION_CYCLE and CONTROL_CYCLE to record its element relation to the focus and other selected lines, plus any exact opposition, combination, break, void, or competing condition it introduces."
   - "Intersect independent prerequisites when more than one gate is present; retain conflicting windows instead of choosing one favorable trigger."
   - "Label every candidate as fact-backed, conditional, or unavailable according to emitted inputs and return the evidence boundary without certainty language."
 supportingIndicators:
@@ -51,17 +65,34 @@ outputSections:
   - time-horizon
   - focus-state
   - candidate-trigger-branches
+  - state-and-transition-classes
   - competing-effects
   - evidence-boundary
 sources:
   - sourceId: johnson-liuyao-divination
+    locator: references/04-动静暗破.md#L10-L22
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: The exact opposition table is used for conditional trigger lookup only; month-break consequence claims are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/05-进退神化.md#L5-L25
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Exact progression and retreat pairs gate candidate triggers without importing direction or outcome meanings.
+  - sourceId: johnson-liuyao-divination
+    locator: references/06-三合六合.md#L43-L65
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Exact combine pairs support conditional pair-trigger lookup; binding and activation meanings remain unresolved.
+  - sourceId: johnson-liuyao-divination
+    locator: references/06-三合六合.md#L66-L77
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Combination-opposition interaction is retained only as a competing-trigger countercheck without valence.
+  - sourceId: johnson-liuyao-divination
+    locator: references/07-墓库论.md#L45-L74
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Tomb release branches and their bilateral element effects are retained as candidates, never promised windows.
+  - sourceId: johnson-liuyao-divination
     locator: references/08-断卦步骤.md#L94-L123
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
     note: State-to-trigger rules are converted into conditional branch candidates with required counter-checks.
-  - sourceId: johnson-liuyao-divination
-    locator: skill/liuyao-divination/SKILL.md#L119-L161
-    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
-    note: Quick-reference timing claims are retained only as candidate trigger classes, never guarantees.
   - sourceId: johnson-liuyao-divination
     locator: references/08-断卦步骤.md#L135-L137
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e

@@ -20,15 +20,8 @@ workflow:
   - "Use liuyao.role.world and liuyao.role.response only as structural self and counterpart positions, keeping those roles separate from the five relationId categories."
   - "List missing inputs that would change relation selection, especially an unnamed object, ambiguous counterpart, or absent time horizon."
   - "Hand the explicit object and every unresolved alternative to use-spirit selection without evaluating strength, timing, or result."
-supportingIndicators:
-  - liuyao.role.world
-  - liuyao.role.response
-counterIndicators:
-  - liuyao.relation.parents
-  - liuyao.relation.siblings
-  - liuyao.relation.offspring
-  - liuyao.relation.wealth
-  - liuyao.relation.official-ghost
+supportingIndicators: []
+counterIndicators: []
 prohibitedInferences:
   - medical diagnosis or treatment selection from the question wording
   - legal or financial professional advice from the question classification

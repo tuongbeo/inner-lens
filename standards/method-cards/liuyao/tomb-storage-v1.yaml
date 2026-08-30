@@ -21,12 +21,14 @@ requires:
   - liuyao.state.day-clashed
   - liuyao.state.void
 workflow:
-  - "Map each selected line elementId to the pinned tomb branch: wood to wei, fire to xu, metal to chou, water to chen, and earth to chen."
+  - "Use TOMB_MAP exactly: common.element.wood->tomb:common.branch.wei, common.element.fire->tomb:common.branch.xu, common.element.metal->tomb:common.branch.chou, common.element.water->tomb:common.branch.chen, common.element.earth->tomb:common.branch.chen."
   - "Inspect ganzhi.month, ganzhi.day, moving primary branches, and moving changed branches for the mapped tomb branch, recording the exact entry source."
-  - "Evaluate selected-line month and day support markers before distinguishing storage-like and constraint-like hypotheses; keep mixed markers unresolved."
-  - "If the mapped tomb branch appears in ganzhi.voidBranchIds, record a void countercondition without assuming release or continuation."
-  - "Identify the branch opposing the mapped tomb as a release candidate, then test that branch element against every selected focus before retaining it."
-  - "When a moving line changes to its mapped tomb branch, record a conditional changed-tomb transition and cross-check void, break, and clash facts."
+  - "Evaluate liuyao.state.month-supported and liuyao.state.day-supported beside liuyao.state.month-broken and liuyao.state.day-clashed on every selected line before distinguishing storage-like and constraint-like hypotheses; keep mixed markers unresolved."
+  - "If the mapped tomb branch appears in ganzhi.voidBranchIds or the selected line carries liuyao.state.void, record a void countercondition without assuming release or continuation."
+  - "Use TOMB_RELEASE_PAIRS exactly: tomb:common.branch.wei->release:common.branch.chou, tomb:common.branch.xu->release:common.branch.chen, tomb:common.branch.chou->release:common.branch.wei, tomb:common.branch.chen->release:common.branch.xu."
+  - "Treat a mapped release branch as a candidate only when it appears in month, day, a changing line, or changed.branchId; these four release branches map to common.element.earth, so test common.element.earth against every selected focus through GENERATION_CYCLE common.element.wood->common.element.fire, common.element.fire->common.element.earth, common.element.earth->common.element.metal, common.element.metal->common.element.water, common.element.water->common.element.wood."
+  - "Also counter-check the release element through CONTROL_CYCLE common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood; an opposing branch is not presumed supportive."
+  - "When a moving line changes to its TOMB_MAP branch, record a conditional changed-tomb transition and cross-check liuyao.state.void, liuyao.state.month-broken, and liuyao.state.day-clashed facts."
   - "Return tomb candidates, entry sources, strength context, release counter-effects, and missing evidence without assigning a result."
 supportingIndicators:
   - liuyao.state.month-supported
@@ -50,6 +52,10 @@ outputSections:
   - void-and-release-counterchecks
   - unresolved-conditions
 sources:
+  - sourceId: johnson-liuyao-divination
+    locator: references/04-动静暗破.md#L10-L22
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: The exact opposition pairs are reused only to identify release candidates, not to import month-break meanings.
   - sourceId: johnson-liuyao-divination
     locator: references/07-墓库论.md#L5-L24
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
