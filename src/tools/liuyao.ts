@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { LiuyaoCalculator } from "../calculators/liuyao-calculator.js";
+import { buildLiuyaoToolResult } from "../calculators/liuyao/runtime-contract.js";
 import type { LiuyaoCastingMetadata } from "../calculators/liuyao/types.js";
 import type { LiuyaoLineValue } from "../core/contracts.js";
 
@@ -66,13 +67,7 @@ export async function castLiuyaoWithRandom(input: { question: string; castAt?: s
     const response = await calculateLiuyao({ lines, ...validated });
     if (!("structuredContent" in response)) return response;
     const metadata: LiuyaoCastingMetadata = { castingMethod: "three-coins:web-crypto" };
-    return {
-      ...response,
-      structuredContent: {
-        ...response.structuredContent,
-        metadata,
-      },
-    };
+    return buildLiuyaoToolResult({ ...response.structuredContent, metadata });
   } catch (error) {
     return toolError(error);
   }
@@ -89,10 +84,7 @@ export async function calculateLiuyao(input: z.input<typeof liuyaoInput>) {
       system: "liuyao",
       liuyao: validated,
     });
-    return {
-      content: [{ type: "text" as const, text: JSON.stringify(result) }],
-      structuredContent: result,
-    };
+    return buildLiuyaoToolResult(result);
   } catch (error) {
     return toolError(error);
   }

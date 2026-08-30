@@ -7,6 +7,7 @@ import { liuyaoNajiaStemTables } from "./liuyao/generated/najia-stems.js";
 import { liuyaoStaticTables } from "./liuyao/generated/static-tables.js";
 import { deriveHexagrams } from "./liuyao/hexagrams.js";
 import { hiddenLineSourceRefs } from "./liuyao/hidden-lines.js";
+import { validateLiuyaoReading } from "./liuyao/runtime-contract.js";
 import { sixSpiritSourceRefs } from "./liuyao/six-spirits.js";
 import { strengthSourceRefs } from "./liuyao/strength.js";
 import type {
@@ -145,6 +146,6 @@ export class LiuyaoCalculator implements CalculatorPort {
       ? computeGanzhiContext(castAt, timezone)
       : null;
     const lines = assembleLines({ values, primary, changed, ganzhi });
-    return buildLiuyaoReading({ request, primary, changed, lines, ganzhi });
+    return validateLiuyaoReading(buildLiuyaoReading({ request, primary, changed, lines, ganzhi }));
   }
 }
