@@ -345,4 +345,28 @@ describe("HTTP worker", () => {
     expect(result.structuredContent).toMatchObject({ format: "image/svg+xml" });
     expect(result.content[0].text.match(/data-palace-index=/g)).toHaveLength(12);
   });
+
+  it("computes cross-method overlap from two confirmed profiles", async () => {
+    const bazi = await callMcpTool(41, "generate_personal_profile", await confirmedProfileArgs(41, {
+      system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Ho_Chi_Minh", gender: "M",
+    }));
+    const ziwei = await callMcpTool(42, "generate_personal_profile", await confirmedProfileArgs(42, {
+      system: "ziwei", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", gender: "M",
+    }));
+    const baziOverview = (bazi.structuredContent as { overview: unknown }).overview;
+    const ziweiOverview = (ziwei.structuredContent as { overview: unknown }).overview;
+
+    const result = await callMcpTool(43, "get_cross_method_overlap", {
+      inputs: [{ method: "bazi", overview: baziOverview }, { method: "ziwei", overview: ziweiOverview }],
+    });
+    expect(result.isError).toBeUndefined();
+    const { overlap } = JSON.parse(result.content[0].text) as { overlap: Array<{ commonDomain: string }> };
+    expect(overlap.map((entry) => entry.commonDomain)).toContain("career_authority");
+  });
+
+  it("exposes get_cross_method_overlap in service capabilities' callableTools", async () => {
+    const response = await callMcpTool(44, "get_service_capabilities", {});
+    const capabilities = JSON.parse(response.content[0].text);
+    expect(capabilities.callableTools).toContain("get_cross_method_overlap");
+  });
 });
