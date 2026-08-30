@@ -1,0 +1,107 @@
+id: liuyao.method.moving-line-effects.v1
+system: liuyao
+schoolProfileId: liuyao.school.jingfang-zengshan.v1
+version: 1
+topic: moving-line-effects
+status: school-specific
+requires:
+  - liuyao.school.jingfang-zengshan.v1
+  - liuyao.polarity.yin
+  - liuyao.polarity.yang
+  - common.branch.zi
+  - common.branch.chou
+  - common.branch.yin
+  - common.branch.mao
+  - common.branch.chen
+  - common.branch.si
+  - common.branch.wu
+  - common.branch.wei
+  - common.branch.shen
+  - common.branch.you
+  - common.branch.xu
+  - common.branch.hai
+  - common.element.wood
+  - common.element.fire
+  - common.element.earth
+  - common.element.metal
+  - common.element.water
+  - liuyao.state.month-supported
+  - liuyao.state.month-broken
+  - liuyao.state.day-supported
+  - liuyao.state.day-clashed
+  - liuyao.state.void
+workflow:
+  - "Enumerate lines where changing is true; if none exist, emit a no-moving-lines fact and do not manufacture changed-line effects."
+  - "Verify that every changing line has a changed object and that the reading has a changed hexagram; record any mismatch as unavailable evidence."
+  - "For each moving line, compare primary and changed polarityId, branchId, elementId, and relationId as separate transitions."
+  - "When primary and changed elementId match, test only the pinned branch-direction pairs; if no exact pair matches, keep the same-element transition unclassified."
+  - "When elementId differs, test the changed element against the primary element for generating or controlling direction while withholding any overall evaluation."
+  - "Derive changed-branch void, support, and clash candidates only from emitted ganzhi facts, keeping them separate from the primary line stateIds."
+  - "Compare primary and changed palaceElementId as an auxiliary pattern, then counter-check it against focus-line transitions and mixed state evidence."
+  - "Return the transition facts, matched procedures, counter indicators, and unresolved cases without a narrative result."
+supportingIndicators:
+  - liuyao.state.month-supported
+  - liuyao.state.day-supported
+counterIndicators:
+  - liuyao.state.month-broken
+  - liuyao.state.day-clashed
+  - liuyao.state.void
+prohibitedInferences:
+  - medical diagnosis or health trajectory from a moving line
+  - legal or financial professional advice from a line transition
+  - guaranteed outcome or fate certainty from progression or retreat
+  - remediation, ritual, or purchase prescriptions for a transition
+  - retrospective chart tuning or backfitting to known past events
+  - assuming every same-element transition is progression or retreat
+  - treating a palace-level relation as decisive over line-level counter evidence
+outputSections:
+  - moving-lines
+  - primary-to-changed-facts
+  - conditional-transition-tests
+  - palace-level-cross-check
+  - unresolved-conflicts
+sources:
+  - sourceId: johnson-liuyao-divination
+    locator: references/04-动静暗破.md#L5-L9
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Explicit changing status is retained; narrative meanings of movement are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/04-动静暗破.md#L23-L51
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Day-clash distinctions are converted into conditional checks using emitted facts and counter evidence.
+  - sourceId: johnson-liuyao-divination
+    locator: references/04-动静暗破.md#L52-L79
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Void distinctions are retained only when ganzhi and changed branch facts support the conditional check.
+  - sourceId: johnson-liuyao-divination
+    locator: references/05-进退神化.md#L5-L25
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Exact same-element branch direction pairs are retained while directional result claims are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/05-进退神化.md#L26-L38
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Changed-to-primary element relations are retained as conditional structural comparisons, not outcomes.
+  - sourceId: johnson-liuyao-divination
+    locator: references/05-进退神化.md#L39-L48
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Changed branch void, break, and tomb checks are retained only when derivable from emitted ganzhi facts.
+  - sourceId: johnson-liuyao-divination
+    locator: references/05-进退神化.md#L49-L59
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: The ordered transition questions are retained as procedure with a required counter-evidence pass.
+  - sourceId: johnson-liuyao-divination
+    locator: references/10-卦变反伏.md#L7-L21
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Palace element comparison is retained as an auxiliary pattern; absolute favorable and adverse claims are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/10-卦变反伏.md#L22-L30
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Reversal is conditionalized to exact emitted branch transitions; narrative domain outcomes are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/10-卦变反伏.md#L31-L39
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Repetition is conditionalized to complete emitted branch comparisons; narrative domain outcomes are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/10-卦变反伏.md#L40-L46
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: The distinction checklist is retained only as an evidence test with unresolved status when incomplete.

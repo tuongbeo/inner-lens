@@ -3069,50 +3069,645 @@ export const omdsCatalogData = {
   ],
   "methodCards": [
     {
-      "counterIndicators": [],
-      "id": "liuyao.method.question-contract.v1",
+      "counterIndicators": [
+        "liuyao.state.month-broken",
+        "liuyao.state.day-clashed",
+        "liuyao.state.void"
+      ],
+      "id": "liuyao.method.combinations.v1",
       "outputSections": [
-        "domain",
-        "object",
-        "desired-outcome",
-        "counterparty",
-        "time-horizon",
-        "decision-alternatives"
+        "branch-inventory",
+        "candidate-pairs-and-triads",
+        "realization-test",
+        "clash-and-void-counterchecks",
+        "unresolved-conditions"
       ],
       "prohibitedInferences": [
-        "personality profiling",
-        "conclusions before use-spirit selection"
+        "medical diagnosis or relationship prognosis from a branch combination",
+        "legal or financial professional advice from a combination candidate",
+        "guaranteed outcome or fate certainty from a pair or triad",
+        "remediation, ritual, or purchase prescriptions to alter a combination",
+        "retrospective chart tuning or backfitting to known past events",
+        "treating month or day completion alone as a realized three-branch force",
+        "assuming every combination is favorable or every clash is adverse"
       ],
       "requires": [
-        "liuyao.school.jingfang-zengshan.v1"
+        "liuyao.school.jingfang-zengshan.v1",
+        "common.branch.zi",
+        "common.branch.chou",
+        "common.branch.yin",
+        "common.branch.mao",
+        "common.branch.chen",
+        "common.branch.si",
+        "common.branch.wu",
+        "common.branch.wei",
+        "common.branch.shen",
+        "common.branch.you",
+        "common.branch.xu",
+        "common.branch.hai",
+        "liuyao.state.month-supported",
+        "liuyao.state.month-broken",
+        "liuyao.state.day-supported",
+        "liuyao.state.day-clashed",
+        "liuyao.state.void"
       ],
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "sources": [
         {
-          "locator": "skill/liuyao-divination/SKILL.md#when-to-use",
-          "note": "Question scope and object selection seed reference.",
+          "locator": "references/06-三合六合.md#L5-L42",
+          "note": "Exact triads and movement thresholds are retained; asserted meanings are excluded or made conditional.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
         },
         {
-          "locator": "skill/liuyao-divination/SKILL.md#interpretation-workflow--断卦八步",
-          "note": "Use-spirit selection precedes conclusions.",
+          "locator": "references/06-三合六合.md#L43-L65",
+          "note": "Exact branch pairs are retained with binding and activation treated as alternatives requiring facts.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/06-三合六合.md#L66-L77",
+          "note": "Clash interactions are retained as counter-checks without favorable or adverse outcome labels.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/06-三合六合.md#L78-L101",
+          "note": "Enumerated combination and clash forms are retained as candidate classifications requiring exact participants.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [
+        "liuyao.state.month-supported",
+        "liuyao.state.day-supported"
+      ],
+      "system": "liuyao",
+      "topic": "combinations",
+      "version": 1,
+      "workflow": [
+        "Inventory branchId values from primary lines, moving-line changed facts, ganzhi.month, and ganzhi.day while preserving each branch origin and changing status.",
+        "Test only the four pinned three-branch sets and six pinned two-branch pairs; do not infer a combination from shared elementId alone.",
+        "For a three-branch set, count participating moving lines and distinguish a movement-supported set from one completed only by month or day context.",
+        "Require the source movement condition and middle-branch support before recording a realized three-branch candidate; otherwise record the exact missing condition.",
+        "For a two-branch pair, record participants and whether each is static, moving, changed, month, or day context before considering binding or activation alternatives.",
+        "Counter-check every candidate against month-broken, day-clashed, void, and opposing branch facts without assuming that one counter marker automatically cancels it.",
+        "Do not assign a resultant element force unless the realization conditions and supporting markers are explicit; preserve competing combination candidates.",
+        "Output the branch evidence, classification test, counter-checks, and unresolved conditions as structured procedure results."
+      ]
+    },
+    {
+      "counterIndicators": [
+        "liuyao.state.month-broken",
+        "liuyao.state.day-clashed",
+        "liuyao.state.void"
+      ],
+      "id": "liuyao.method.month-day-strength.v1",
+      "outputSections": [
+        "focus-line-facts",
+        "month-markers",
+        "day-markers",
+        "void-cross-check",
+        "unresolved-conflicts"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis or health prognosis from a strength marker",
+        "legal or financial professional advice from month-day states",
+        "guaranteed outcome or fate certainty from aggregate strength",
+        "remediation, ritual, or purchase prescriptions for adverse states",
+        "retrospective chart tuning or backfitting to known past events",
+        "overall strength scores not emitted by LiuyaoReading",
+        "treating line position or Six Spirit as proof of force"
+      ],
+      "requires": [
+        "liuyao.school.jingfang-zengshan.v1",
+        "liuyao.state.month-supported",
+        "liuyao.state.month-broken",
+        "liuyao.state.day-supported",
+        "liuyao.state.day-clashed",
+        "liuyao.state.void",
+        "common.element.wood",
+        "common.element.fire",
+        "common.element.earth",
+        "common.element.metal",
+        "common.element.water"
+      ],
+      "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
+      "sources": [
+        {
+          "locator": "references/03-旺衰月日.md#L7-L12",
+          "note": "Month and day are retained as separate context inputs rather than a certainty rule.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/03-旺衰月日.md#L50-L62",
+          "note": "Interaction checks are limited to emitted independent state markers; absolute result language is excluded.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/03-旺衰月日.md#L63-L69",
+          "note": "Aggregate strength language is replaced by an ordered comparison that preserves conflicting emitted states.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/03-旺衰月日.md#L88-L101",
+          "note": "Competing support and control are retained as mandatory counter-checks; immunity claims are conditionalized.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [
+        "liuyao.state.month-supported",
+        "liuyao.state.day-supported"
+      ],
+      "system": "liuyao",
+      "topic": "month-day-strength",
+      "version": 1,
+      "workflow": [
+        "Require a non-null ganzhi context; when it is absent, mark month, day, and void evaluation unavailable rather than reconstructing a casting time.",
+        "For the selected focus, world, and response lines, record branchId, elementId, and every emitted stateId before comparing lines.",
+        "Evaluate liuyao.state.month-supported and liuyao.state.month-broken independently, preserving both when the deterministic reading emits both.",
+        "Evaluate liuyao.state.day-supported and liuyao.state.day-clashed independently, without turning one marker into a combined strength label.",
+        "Cross-check liuyao.state.void against ganzhi.voidBranchIds and identify missing or conflicting evidence instead of inferring a void effect.",
+        "Compare support and counter indicators line by line; keep mixed month-day evidence unresolved and do not replace it with a numeric score.",
+        "Pass the fact matrix and unresolved conflicts to later cards without converting strength into direction, result, or timing."
+      ]
+    },
+    {
+      "counterIndicators": [
+        "liuyao.state.month-broken",
+        "liuyao.state.day-clashed",
+        "liuyao.state.void"
+      ],
+      "id": "liuyao.method.moving-line-effects.v1",
+      "outputSections": [
+        "moving-lines",
+        "primary-to-changed-facts",
+        "conditional-transition-tests",
+        "palace-level-cross-check",
+        "unresolved-conflicts"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis or health trajectory from a moving line",
+        "legal or financial professional advice from a line transition",
+        "guaranteed outcome or fate certainty from progression or retreat",
+        "remediation, ritual, or purchase prescriptions for a transition",
+        "retrospective chart tuning or backfitting to known past events",
+        "assuming every same-element transition is progression or retreat",
+        "treating a palace-level relation as decisive over line-level counter evidence"
+      ],
+      "requires": [
+        "liuyao.school.jingfang-zengshan.v1",
+        "liuyao.polarity.yin",
+        "liuyao.polarity.yang",
+        "common.branch.zi",
+        "common.branch.chou",
+        "common.branch.yin",
+        "common.branch.mao",
+        "common.branch.chen",
+        "common.branch.si",
+        "common.branch.wu",
+        "common.branch.wei",
+        "common.branch.shen",
+        "common.branch.you",
+        "common.branch.xu",
+        "common.branch.hai",
+        "common.element.wood",
+        "common.element.fire",
+        "common.element.earth",
+        "common.element.metal",
+        "common.element.water",
+        "liuyao.state.month-supported",
+        "liuyao.state.month-broken",
+        "liuyao.state.day-supported",
+        "liuyao.state.day-clashed",
+        "liuyao.state.void"
+      ],
+      "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
+      "sources": [
+        {
+          "locator": "references/04-动静暗破.md#L5-L9",
+          "note": "Explicit changing status is retained; narrative meanings of movement are excluded.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/04-动静暗破.md#L23-L51",
+          "note": "Day-clash distinctions are converted into conditional checks using emitted facts and counter evidence.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/04-动静暗破.md#L52-L79",
+          "note": "Void distinctions are retained only when ganzhi and changed branch facts support the conditional check.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/05-进退神化.md#L5-L25",
+          "note": "Exact same-element branch direction pairs are retained while directional result claims are excluded.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/05-进退神化.md#L26-L38",
+          "note": "Changed-to-primary element relations are retained as conditional structural comparisons, not outcomes.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/05-进退神化.md#L39-L48",
+          "note": "Changed branch void, break, and tomb checks are retained only when derivable from emitted ganzhi facts.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/05-进退神化.md#L49-L59",
+          "note": "The ordered transition questions are retained as procedure with a required counter-evidence pass.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/10-卦变反伏.md#L7-L21",
+          "note": "Palace element comparison is retained as an auxiliary pattern; absolute favorable and adverse claims are excluded.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/10-卦变反伏.md#L22-L30",
+          "note": "Reversal is conditionalized to exact emitted branch transitions; narrative domain outcomes are excluded.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/10-卦变反伏.md#L31-L39",
+          "note": "Repetition is conditionalized to complete emitted branch comparisons; narrative domain outcomes are excluded.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/10-卦变反伏.md#L40-L46",
+          "note": "The distinction checklist is retained only as an evidence test with unresolved status when incomplete.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [
+        "liuyao.state.month-supported",
+        "liuyao.state.day-supported"
+      ],
+      "system": "liuyao",
+      "topic": "moving-line-effects",
+      "version": 1,
+      "workflow": [
+        "Enumerate lines where changing is true; if none exist, emit a no-moving-lines fact and do not manufacture changed-line effects.",
+        "Verify that every changing line has a changed object and that the reading has a changed hexagram; record any mismatch as unavailable evidence.",
+        "For each moving line, compare primary and changed polarityId, branchId, elementId, and relationId as separate transitions.",
+        "When primary and changed elementId match, test only the pinned branch-direction pairs; if no exact pair matches, keep the same-element transition unclassified.",
+        "When elementId differs, test the changed element against the primary element for generating or controlling direction while withholding any overall evaluation.",
+        "Derive changed-branch void, support, and clash candidates only from emitted ganzhi facts, keeping them separate from the primary line stateIds.",
+        "Compare primary and changed palaceElementId as an auxiliary pattern, then counter-check it against focus-line transitions and mixed state evidence.",
+        "Return the transition facts, matched procedures, counter indicators, and unresolved cases without a narrative result."
+      ]
+    },
+    {
+      "counterIndicators": [
+        "liuyao.relation.parents",
+        "liuyao.relation.siblings",
+        "liuyao.relation.offspring",
+        "liuyao.relation.wealth",
+        "liuyao.relation.official-ghost"
+      ],
+      "id": "liuyao.method.question-contract.v1",
+      "outputSections": [
+        "explicit-question",
+        "decision-object",
+        "structural-parties",
+        "time-horizon",
+        "alternatives-and-missing-inputs",
+        "selection-handoff"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis or treatment selection from the question wording",
+        "legal or financial professional advice from the question classification",
+        "guaranteed outcome or fate certainty before fact review",
+        "remediation, ritual, or purchase prescriptions",
+        "retrospective chart tuning or backfitting to known past events",
+        "personality profiling or inferred motives from the question",
+        "conclusions before use-spirit selection and counter-checks"
+      ],
+      "requires": [
+        "liuyao.school.jingfang-zengshan.v1",
+        "liuyao.role.world",
+        "liuyao.role.response",
+        "liuyao.relation.parents",
+        "liuyao.relation.siblings",
+        "liuyao.relation.offspring",
+        "liuyao.relation.wealth",
+        "liuyao.relation.official-ghost"
+      ],
+      "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
+      "sources": [
+        {
+          "locator": "skill/liuyao-divination/SKILL.md#L14-L19",
+          "note": "Scope distinctions retained while prediction and professional-domain examples are excluded.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/02-用神取用.md#L54-L63",
+          "note": "The explicit question-object prerequisite is retained; absolute result claims are excluded.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "skill/liuyao-divination/SKILL.md#L201-L203",
+          "note": "Professional-advice and factual-prediction boundaries are retained as prohibited inferences.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
         }
       ],
       "status": "core",
-      "supportingIndicators": [],
+      "supportingIndicators": [
+        "liuyao.role.world",
+        "liuyao.role.response"
+      ],
       "system": "liuyao",
       "topic": "question-contract",
       "version": 1,
       "workflow": [
-        "classify-domain",
-        "identify-object",
-        "record-desired-outcome",
-        "record-counterparty",
-        "record-time-horizon",
-        "record-decision-alternatives"
+        "Read context.question exactly as supplied; if it is absent, record the question contract as incomplete and stop before selecting a focus line.",
+        "Extract only the explicit subject, object, declared relationship, time horizon, and decision alternatives without adding motives, traits, or unstated history.",
+        "Classify whether the request concerns a Liuyao decision object; preserve ambiguity when the text could refer to more than one object or relation category.",
+        "Use liuyao.role.world and liuyao.role.response only as structural self and counterpart positions, keeping those roles separate from the five relationId categories.",
+        "List missing inputs that would change relation selection, especially an unnamed object, ambiguous counterpart, or absent time horizon.",
+        "Hand the explicit object and every unresolved alternative to use-spirit selection without evaluating strength, timing, or result."
+      ]
+    },
+    {
+      "counterIndicators": [
+        "liuyao.state.month-broken",
+        "liuyao.state.day-clashed",
+        "liuyao.state.void"
+      ],
+      "id": "liuyao.method.timing.v1",
+      "outputSections": [
+        "time-horizon",
+        "focus-state",
+        "candidate-trigger-branches",
+        "competing-effects",
+        "evidence-boundary"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis or treatment timing from branch triggers",
+        "legal or financial professional advice tied to a candidate window",
+        "guaranteed timing, guaranteed outcome, or fate certainty",
+        "remediation, ritual, or purchase prescriptions for a candidate window",
+        "retrospective chart tuning or backfitting to known past events",
+        "calendar dates not deterministically derived from explicit input",
+        "selecting a favorable window while suppressing conflicting effects"
+      ],
+      "requires": [
+        "liuyao.school.jingfang-zengshan.v1",
+        "common.branch.zi",
+        "common.branch.chou",
+        "common.branch.yin",
+        "common.branch.mao",
+        "common.branch.chen",
+        "common.branch.si",
+        "common.branch.wu",
+        "common.branch.wei",
+        "common.branch.shen",
+        "common.branch.you",
+        "common.branch.xu",
+        "common.branch.hai",
+        "liuyao.state.month-supported",
+        "liuyao.state.month-broken",
+        "liuyao.state.day-supported",
+        "liuyao.state.day-clashed",
+        "liuyao.state.void"
+      ],
+      "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
+      "sources": [
+        {
+          "locator": "references/08-断卦步骤.md#L94-L123",
+          "note": "State-to-trigger rules are converted into conditional branch candidates with required counter-checks.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "skill/liuyao-divination/SKILL.md#L119-L161",
+          "note": "Quick-reference timing claims are retained only as candidate trigger classes, never guarantees.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/08-断卦步骤.md#L135-L137",
+          "note": "The safety boundary is retained: method output is reflective procedure, not factual prediction or professional advice.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [
+        "liuyao.state.month-supported",
+        "liuyao.state.day-supported"
+      ],
+      "system": "liuyao",
+      "topic": "timing",
+      "version": 1,
+      "workflow": [
+        "Require an explicit time horizon from the question contract, a resolved focus line, and non-null ganzhi; otherwise mark timing procedure unavailable.",
+        "Record the focus branchId, changing status, stateIds, changed branchId when present, and any combination or tomb candidate from prior cards.",
+        "Select candidate trigger classes only from explicit conditions: value or opposition for static lines, value or pair for moving lines, fill or pair for broken lines, and fill or opposition for void lines.",
+        "For tomb and combination candidates, use only the exact missing or opposing canonical branch as a trigger candidate, preserving which prior condition supplied it.",
+        "Express candidates as canonical branch triggers and relative month, day, or stated-horizon units; do not manufacture a Gregorian date from branch symbolism.",
+        "For each trigger, counter-check its element effect on the focus and other selected lines, plus any clash, break, void, or competing combination it introduces.",
+        "Intersect independent prerequisites when more than one gate is present; retain conflicting windows instead of choosing one favorable trigger.",
+        "Label every candidate as fact-backed, conditional, or unavailable according to emitted inputs and return the evidence boundary without certainty language."
+      ]
+    },
+    {
+      "counterIndicators": [
+        "liuyao.state.month-broken",
+        "liuyao.state.day-clashed",
+        "liuyao.state.void"
+      ],
+      "id": "liuyao.method.tomb-storage.v1",
+      "outputSections": [
+        "tomb-candidates",
+        "entry-source",
+        "strength-context",
+        "void-and-release-counterchecks",
+        "unresolved-conditions"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis or confinement prognosis from a tomb candidate",
+        "legal or financial professional advice from tomb or storage status",
+        "guaranteed outcome or fate certainty from entry or release conditions",
+        "remediation, ritual, or purchase prescriptions to open a tomb",
+        "retrospective chart tuning or backfitting to known past events",
+        "treating a tomb branch as element support",
+        "treating an opposing branch as beneficial without checking its other effects"
+      ],
+      "requires": [
+        "liuyao.school.jingfang-zengshan.v1",
+        "common.element.wood",
+        "common.element.fire",
+        "common.element.earth",
+        "common.element.metal",
+        "common.element.water",
+        "common.branch.chen",
+        "common.branch.xu",
+        "common.branch.chou",
+        "common.branch.wei",
+        "liuyao.state.month-supported",
+        "liuyao.state.month-broken",
+        "liuyao.state.day-supported",
+        "liuyao.state.day-clashed",
+        "liuyao.state.void"
+      ],
+      "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
+      "sources": [
+        {
+          "locator": "references/07-墓库论.md#L5-L24",
+          "note": "Element-to-tomb mapping is retained as a deterministic candidate lookup without narrative meaning.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/07-墓库论.md#L25-L35",
+          "note": "Entry locations are retained only when the corresponding month, day, moving, or changed branch is emitted.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/07-墓库论.md#L36-L44",
+          "note": "Storage and constraint alternatives are conditionalized on independent strength markers, not assumed.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/07-墓库论.md#L45-L74",
+          "note": "Void and opposing-branch effects are retained as bilateral counter-checks; asserted outcomes are excluded.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/07-墓库论.md#L86-L98",
+          "note": "The summary is used only as a candidate checklist, never as a result template.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [
+        "liuyao.state.month-supported",
+        "liuyao.state.day-supported"
+      ],
+      "system": "liuyao",
+      "topic": "tomb-storage",
+      "version": 1,
+      "workflow": [
+        "Map each selected line elementId to the pinned tomb branch: wood to wei, fire to xu, metal to chou, water to chen, and earth to chen.",
+        "Inspect ganzhi.month, ganzhi.day, moving primary branches, and moving changed branches for the mapped tomb branch, recording the exact entry source.",
+        "Evaluate selected-line month and day support markers before distinguishing storage-like and constraint-like hypotheses; keep mixed markers unresolved.",
+        "If the mapped tomb branch appears in ganzhi.voidBranchIds, record a void countercondition without assuming release or continuation.",
+        "Identify the branch opposing the mapped tomb as a release candidate, then test that branch element against every selected focus before retaining it.",
+        "When a moving line changes to its mapped tomb branch, record a conditional changed-tomb transition and cross-check void, break, and clash facts.",
+        "Return tomb candidates, entry sources, strength context, release counter-effects, and missing evidence without assigning a result."
+      ]
+    },
+    {
+      "counterIndicators": [
+        "liuyao.role.world",
+        "liuyao.role.response"
+      ],
+      "id": "liuyao.method.use-spirit-selection.v1",
+      "outputSections": [
+        "selection-basis",
+        "candidate-lines",
+        "hidden-line-check",
+        "role-cross-check",
+        "selected-focus-or-clarification"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis or treatment selection from a relationId",
+        "legal or financial professional advice from use-spirit choice",
+        "guaranteed outcome or fate certainty from the selected line",
+        "sex- or gender-based relationship assumptions not stated by the questioner",
+        "remediation, ritual, or purchase prescriptions",
+        "retrospective chart tuning or backfitting to known past events",
+        "personality profiling from the selected relation or role"
+      ],
+      "requires": [
+        "liuyao.school.jingfang-zengshan.v1",
+        "liuyao.relation.parents",
+        "liuyao.relation.siblings",
+        "liuyao.relation.offspring",
+        "liuyao.relation.wealth",
+        "liuyao.relation.official-ghost",
+        "liuyao.role.world",
+        "liuyao.role.response"
+      ],
+      "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
+      "sources": [
+        {
+          "locator": "references/02-用神取用.md#L5-L14",
+          "note": "Object-to-relation mappings are conditionalized on explicit wording; diagnosis and gender assumptions are excluded.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/02-用神取用.md#L15-L32",
+          "note": "Common selection mappings are conditionalized on the declared object and never treated as universal outcomes.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/02-用神取用.md#L33-L43",
+          "note": "World and response are retained as structural cross-checks without favorable or adverse result claims.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/02-用神取用.md#L44-L53",
+          "note": "Hidden-line lookup is retained as missing-visible-candidate procedure; asserted implications are excluded.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/02-用神取用.md#L54-L63",
+          "note": "Question-first selection and ambiguity handling are retained as ordered procedure.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [
+        "liuyao.relation.parents",
+        "liuyao.relation.siblings",
+        "liuyao.relation.offspring",
+        "liuyao.relation.wealth",
+        "liuyao.relation.official-ghost"
+      ],
+      "system": "liuyao",
+      "topic": "use-spirit-selection",
+      "version": 1,
+      "workflow": [
+        "Read context.question together with the question-contract output; if either lacks an explicit object, record selection as unresolved and stop before evaluating line strength.",
+        "Map only the explicitly named object or declared relationship to candidate relationId values, retaining every plausible relation when the wording supports more than one.",
+        "Locate visible lines whose relationId matches each candidate and preserve position, elementId, branchId, roleIds, stateIds, and changing without ranking them yet.",
+        "If no visible line matches, inspect hiddenLine.relationId and record a hidden candidate with its sourcePosition; absence is missing evidence rather than a result.",
+        "Compare candidate positions with liuyao.role.world and liuyao.role.response to distinguish self and counterpart while keeping role and relation conceptually separate.",
+        "For each candidate, list supporting and counter indicators from emitted stateIds and changed facts; do not discard a candidate because one marker is adverse.",
+        "Select one focus only when the explicit question and structural facts agree; otherwise return the candidate set and the exact clarification needed."
       ]
     }
   ],
@@ -3145,12 +3740,13 @@ export const omdsCatalogData = {
       "id": "liuyao.school.jingfang-zengshan.v1",
       "optionalMethods": [],
       "primaryMethods": [
-        "liuyao.method.jingfang-najia",
-        "liuyao.method.eight-palace",
-        "liuyao.method.shi-ying",
-        "liuyao.method.use-spirit",
-        "liuyao.method.month-day-strength",
-        "liuyao.method.moving-change"
+        "liuyao.method.question-contract.v1",
+        "liuyao.method.use-spirit-selection.v1",
+        "liuyao.method.month-day-strength.v1",
+        "liuyao.method.moving-line-effects.v1",
+        "liuyao.method.combinations.v1",
+        "liuyao.method.tomb-storage.v1",
+        "liuyao.method.timing.v1"
       ],
       "prohibitedMixing": [],
       "sources": [
@@ -3161,14 +3757,26 @@ export const omdsCatalogData = {
           "sourceId": "yigram-najia-rules"
         },
         {
-          "locator": "skill/liuyao-divination/SKILL.md#the-board--排盘要素",
+          "locator": "skill/liuyao-divination/SKILL.md#L20-L36",
           "note": "Najia, month-day, and moving-change board reference.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
         },
         {
-          "locator": "skill/liuyao-divination/SKILL.md#interpretation-workflow--断卦八步",
-          "note": "Use-spirit selection workflow reference.",
+          "locator": "skill/liuyao-divination/SKILL.md#L37-L76",
+          "note": "Pinned source order normalized into the seven procedure-only cards listed in primaryMethods.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/08-断卦步骤.md#L5-L22",
+          "note": "Pinned eight-step order normalized into method-card dependencies; conclusion-writing stages are excluded.",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/08-断卦步骤.md#L23-L33",
+          "note": "Pinned per-step counter-checks retained to support the source-backed primaryMethods order.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
         }

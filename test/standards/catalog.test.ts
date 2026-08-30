@@ -90,7 +90,7 @@ describe("OMDS runtime catalog", () => {
         system: "liuyao",
         schoolProfileId: school.id,
       }),
-    ).toHaveLength(1);
+    ).toHaveLength(7);
   });
 
   it("fails closed for an unknown ID", () => {
@@ -148,7 +148,9 @@ describe("OMDS runtime catalog", () => {
 
     expect(definition.labels.en).toBe("Wood");
     expect(school.primaryMethods).not.toContain("liuyao.method.mutated");
-    expect(card.sources[0]!.note).toBe("Question scope and object selection seed reference.");
+    expect(card.sources[0]!.note).toBe(
+      "Scope distinctions retained while prediction and professional-domain examples are excluded.",
+    );
   });
 
   it("freezes every filtered result array", () => {
@@ -161,7 +163,7 @@ describe("OMDS runtime catalog", () => {
     expect(() => {
       (cards as unknown[]).pop();
     }).toThrow(TypeError);
-    expect(cards).toHaveLength(1);
+    expect(cards).toHaveLength(7);
   });
 
   it("leaves caller-owned input and all nested data unfrozen", () => {

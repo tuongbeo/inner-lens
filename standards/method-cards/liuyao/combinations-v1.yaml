@@ -1,0 +1,72 @@
+id: liuyao.method.combinations.v1
+system: liuyao
+schoolProfileId: liuyao.school.jingfang-zengshan.v1
+version: 1
+topic: combinations
+status: school-specific
+requires:
+  - liuyao.school.jingfang-zengshan.v1
+  - common.branch.zi
+  - common.branch.chou
+  - common.branch.yin
+  - common.branch.mao
+  - common.branch.chen
+  - common.branch.si
+  - common.branch.wu
+  - common.branch.wei
+  - common.branch.shen
+  - common.branch.you
+  - common.branch.xu
+  - common.branch.hai
+  - liuyao.state.month-supported
+  - liuyao.state.month-broken
+  - liuyao.state.day-supported
+  - liuyao.state.day-clashed
+  - liuyao.state.void
+workflow:
+  - "Inventory branchId values from primary lines, moving-line changed facts, ganzhi.month, and ganzhi.day while preserving each branch origin and changing status."
+  - "Test only the four pinned three-branch sets and six pinned two-branch pairs; do not infer a combination from shared elementId alone."
+  - "For a three-branch set, count participating moving lines and distinguish a movement-supported set from one completed only by month or day context."
+  - "Require the source movement condition and middle-branch support before recording a realized three-branch candidate; otherwise record the exact missing condition."
+  - "For a two-branch pair, record participants and whether each is static, moving, changed, month, or day context before considering binding or activation alternatives."
+  - "Counter-check every candidate against month-broken, day-clashed, void, and opposing branch facts without assuming that one counter marker automatically cancels it."
+  - "Do not assign a resultant element force unless the realization conditions and supporting markers are explicit; preserve competing combination candidates."
+  - "Output the branch evidence, classification test, counter-checks, and unresolved conditions as structured procedure results."
+supportingIndicators:
+  - liuyao.state.month-supported
+  - liuyao.state.day-supported
+counterIndicators:
+  - liuyao.state.month-broken
+  - liuyao.state.day-clashed
+  - liuyao.state.void
+prohibitedInferences:
+  - medical diagnosis or relationship prognosis from a branch combination
+  - legal or financial professional advice from a combination candidate
+  - guaranteed outcome or fate certainty from a pair or triad
+  - remediation, ritual, or purchase prescriptions to alter a combination
+  - retrospective chart tuning or backfitting to known past events
+  - treating month or day completion alone as a realized three-branch force
+  - assuming every combination is favorable or every clash is adverse
+outputSections:
+  - branch-inventory
+  - candidate-pairs-and-triads
+  - realization-test
+  - clash-and-void-counterchecks
+  - unresolved-conditions
+sources:
+  - sourceId: johnson-liuyao-divination
+    locator: references/06-三合六合.md#L5-L42
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Exact triads and movement thresholds are retained; asserted meanings are excluded or made conditional.
+  - sourceId: johnson-liuyao-divination
+    locator: references/06-三合六合.md#L43-L65
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Exact branch pairs are retained with binding and activation treated as alternatives requiring facts.
+  - sourceId: johnson-liuyao-divination
+    locator: references/06-三合六合.md#L66-L77
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Clash interactions are retained as counter-checks without favorable or adverse outcome labels.
+  - sourceId: johnson-liuyao-divination
+    locator: references/06-三合六合.md#L78-L101
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Enumerated combination and clash forms are retained as candidate classifications requiring exact participants.

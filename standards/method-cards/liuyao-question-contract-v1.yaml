@@ -6,31 +6,54 @@ topic: question-contract
 status: core
 requires:
   - liuyao.school.jingfang-zengshan.v1
+  - liuyao.role.world
+  - liuyao.role.response
+  - liuyao.relation.parents
+  - liuyao.relation.siblings
+  - liuyao.relation.offspring
+  - liuyao.relation.wealth
+  - liuyao.relation.official-ghost
 workflow:
-  - classify-domain
-  - identify-object
-  - record-desired-outcome
-  - record-counterparty
-  - record-time-horizon
-  - record-decision-alternatives
-supportingIndicators: []
-counterIndicators: []
+  - "Read context.question exactly as supplied; if it is absent, record the question contract as incomplete and stop before selecting a focus line."
+  - "Extract only the explicit subject, object, declared relationship, time horizon, and decision alternatives without adding motives, traits, or unstated history."
+  - "Classify whether the request concerns a Liuyao decision object; preserve ambiguity when the text could refer to more than one object or relation category."
+  - "Use liuyao.role.world and liuyao.role.response only as structural self and counterpart positions, keeping those roles separate from the five relationId categories."
+  - "List missing inputs that would change relation selection, especially an unnamed object, ambiguous counterpart, or absent time horizon."
+  - "Hand the explicit object and every unresolved alternative to use-spirit selection without evaluating strength, timing, or result."
+supportingIndicators:
+  - liuyao.role.world
+  - liuyao.role.response
+counterIndicators:
+  - liuyao.relation.parents
+  - liuyao.relation.siblings
+  - liuyao.relation.offspring
+  - liuyao.relation.wealth
+  - liuyao.relation.official-ghost
 prohibitedInferences:
-  - personality profiling
-  - conclusions before use-spirit selection
+  - medical diagnosis or treatment selection from the question wording
+  - legal or financial professional advice from the question classification
+  - guaranteed outcome or fate certainty before fact review
+  - remediation, ritual, or purchase prescriptions
+  - retrospective chart tuning or backfitting to known past events
+  - personality profiling or inferred motives from the question
+  - conclusions before use-spirit selection and counter-checks
 outputSections:
-  - domain
-  - object
-  - desired-outcome
-  - counterparty
+  - explicit-question
+  - decision-object
+  - structural-parties
   - time-horizon
-  - decision-alternatives
+  - alternatives-and-missing-inputs
+  - selection-handoff
 sources:
   - sourceId: johnson-liuyao-divination
-    locator: skill/liuyao-divination/SKILL.md#when-to-use
+    locator: skill/liuyao-divination/SKILL.md#L14-L19
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
-    note: Question scope and object selection seed reference.
+    note: Scope distinctions retained while prediction and professional-domain examples are excluded.
   - sourceId: johnson-liuyao-divination
-    locator: skill/liuyao-divination/SKILL.md#interpretation-workflow--断卦八步
+    locator: references/02-用神取用.md#L54-L63
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
-    note: Use-spirit selection precedes conclusions.
+    note: The explicit question-object prerequisite is retained; absolute result claims are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: skill/liuyao-divination/SKILL.md#L201-L203
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Professional-advice and factual-prediction boundaries are retained as prohibited inferences.

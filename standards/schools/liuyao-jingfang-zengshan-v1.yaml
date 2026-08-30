@@ -2,12 +2,13 @@ id: liuyao.school.jingfang-zengshan.v1
 system: liuyao
 version: 1
 primaryMethods:
-  - liuyao.method.jingfang-najia
-  - liuyao.method.eight-palace
-  - liuyao.method.shi-ying
-  - liuyao.method.use-spirit
-  - liuyao.method.month-day-strength
-  - liuyao.method.moving-change
+  - liuyao.method.question-contract.v1
+  - liuyao.method.use-spirit-selection.v1
+  - liuyao.method.month-day-strength.v1
+  - liuyao.method.moving-line-effects.v1
+  - liuyao.method.combinations.v1
+  - liuyao.method.tomb-storage.v1
+  - liuyao.method.timing.v1
 optionalMethods: []
 prohibitedMixing: []
 disputes: []
@@ -17,10 +18,18 @@ sources:
     revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
     note: Jingfang eight-palace and Shi-Ying seed reference.
   - sourceId: johnson-liuyao-divination
-    locator: skill/liuyao-divination/SKILL.md#the-board--排盘要素
+    locator: skill/liuyao-divination/SKILL.md#L20-L36
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
     note: Najia, month-day, and moving-change board reference.
   - sourceId: johnson-liuyao-divination
-    locator: skill/liuyao-divination/SKILL.md#interpretation-workflow--断卦八步
+    locator: skill/liuyao-divination/SKILL.md#L37-L76
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
-    note: Use-spirit selection workflow reference.
+    note: Pinned source order normalized into the seven procedure-only cards listed in primaryMethods.
+  - sourceId: johnson-liuyao-divination
+    locator: references/08-断卦步骤.md#L5-L22
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Pinned eight-step order normalized into method-card dependencies; conclusion-writing stages are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/08-断卦步骤.md#L23-L33
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Pinned per-step counter-checks retained to support the source-backed primaryMethods order.

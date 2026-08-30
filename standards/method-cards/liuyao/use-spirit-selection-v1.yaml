@@ -1,0 +1,67 @@
+id: liuyao.method.use-spirit-selection.v1
+system: liuyao
+schoolProfileId: liuyao.school.jingfang-zengshan.v1
+version: 1
+topic: use-spirit-selection
+status: school-specific
+requires:
+  - liuyao.school.jingfang-zengshan.v1
+  - liuyao.relation.parents
+  - liuyao.relation.siblings
+  - liuyao.relation.offspring
+  - liuyao.relation.wealth
+  - liuyao.relation.official-ghost
+  - liuyao.role.world
+  - liuyao.role.response
+workflow:
+  - "Read context.question together with the question-contract output; if either lacks an explicit object, record selection as unresolved and stop before evaluating line strength."
+  - "Map only the explicitly named object or declared relationship to candidate relationId values, retaining every plausible relation when the wording supports more than one."
+  - "Locate visible lines whose relationId matches each candidate and preserve position, elementId, branchId, roleIds, stateIds, and changing without ranking them yet."
+  - "If no visible line matches, inspect hiddenLine.relationId and record a hidden candidate with its sourcePosition; absence is missing evidence rather than a result."
+  - "Compare candidate positions with liuyao.role.world and liuyao.role.response to distinguish self and counterpart while keeping role and relation conceptually separate."
+  - "For each candidate, list supporting and counter indicators from emitted stateIds and changed facts; do not discard a candidate because one marker is adverse."
+  - "Select one focus only when the explicit question and structural facts agree; otherwise return the candidate set and the exact clarification needed."
+supportingIndicators:
+  - liuyao.relation.parents
+  - liuyao.relation.siblings
+  - liuyao.relation.offspring
+  - liuyao.relation.wealth
+  - liuyao.relation.official-ghost
+counterIndicators:
+  - liuyao.role.world
+  - liuyao.role.response
+prohibitedInferences:
+  - medical diagnosis or treatment selection from a relationId
+  - legal or financial professional advice from use-spirit choice
+  - guaranteed outcome or fate certainty from the selected line
+  - sex- or gender-based relationship assumptions not stated by the questioner
+  - remediation, ritual, or purchase prescriptions
+  - retrospective chart tuning or backfitting to known past events
+  - personality profiling from the selected relation or role
+outputSections:
+  - selection-basis
+  - candidate-lines
+  - hidden-line-check
+  - role-cross-check
+  - selected-focus-or-clarification
+sources:
+  - sourceId: johnson-liuyao-divination
+    locator: references/02-用神取用.md#L5-L14
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Object-to-relation mappings are conditionalized on explicit wording; diagnosis and gender assumptions are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/02-用神取用.md#L15-L32
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Common selection mappings are conditionalized on the declared object and never treated as universal outcomes.
+  - sourceId: johnson-liuyao-divination
+    locator: references/02-用神取用.md#L33-L43
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: World and response are retained as structural cross-checks without favorable or adverse result claims.
+  - sourceId: johnson-liuyao-divination
+    locator: references/02-用神取用.md#L44-L53
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Hidden-line lookup is retained as missing-visible-candidate procedure; asserted implications are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/02-用神取用.md#L54-L63
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Question-first selection and ambiguity handling are retained as ordered procedure.

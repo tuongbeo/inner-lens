@@ -1,0 +1,68 @@
+id: liuyao.method.timing.v1
+system: liuyao
+schoolProfileId: liuyao.school.jingfang-zengshan.v1
+version: 1
+topic: timing
+status: school-specific
+requires:
+  - liuyao.school.jingfang-zengshan.v1
+  - common.branch.zi
+  - common.branch.chou
+  - common.branch.yin
+  - common.branch.mao
+  - common.branch.chen
+  - common.branch.si
+  - common.branch.wu
+  - common.branch.wei
+  - common.branch.shen
+  - common.branch.you
+  - common.branch.xu
+  - common.branch.hai
+  - liuyao.state.month-supported
+  - liuyao.state.month-broken
+  - liuyao.state.day-supported
+  - liuyao.state.day-clashed
+  - liuyao.state.void
+workflow:
+  - "Require an explicit time horizon from the question contract, a resolved focus line, and non-null ganzhi; otherwise mark timing procedure unavailable."
+  - "Record the focus branchId, changing status, stateIds, changed branchId when present, and any combination or tomb candidate from prior cards."
+  - "Select candidate trigger classes only from explicit conditions: value or opposition for static lines, value or pair for moving lines, fill or pair for broken lines, and fill or opposition for void lines."
+  - "For tomb and combination candidates, use only the exact missing or opposing canonical branch as a trigger candidate, preserving which prior condition supplied it."
+  - "Express candidates as canonical branch triggers and relative month, day, or stated-horizon units; do not manufacture a Gregorian date from branch symbolism."
+  - "For each trigger, counter-check its element effect on the focus and other selected lines, plus any clash, break, void, or competing combination it introduces."
+  - "Intersect independent prerequisites when more than one gate is present; retain conflicting windows instead of choosing one favorable trigger."
+  - "Label every candidate as fact-backed, conditional, or unavailable according to emitted inputs and return the evidence boundary without certainty language."
+supportingIndicators:
+  - liuyao.state.month-supported
+  - liuyao.state.day-supported
+counterIndicators:
+  - liuyao.state.month-broken
+  - liuyao.state.day-clashed
+  - liuyao.state.void
+prohibitedInferences:
+  - medical diagnosis or treatment timing from branch triggers
+  - legal or financial professional advice tied to a candidate window
+  - guaranteed timing, guaranteed outcome, or fate certainty
+  - remediation, ritual, or purchase prescriptions for a candidate window
+  - retrospective chart tuning or backfitting to known past events
+  - calendar dates not deterministically derived from explicit input
+  - selecting a favorable window while suppressing conflicting effects
+outputSections:
+  - time-horizon
+  - focus-state
+  - candidate-trigger-branches
+  - competing-effects
+  - evidence-boundary
+sources:
+  - sourceId: johnson-liuyao-divination
+    locator: references/08-断卦步骤.md#L94-L123
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: State-to-trigger rules are converted into conditional branch candidates with required counter-checks.
+  - sourceId: johnson-liuyao-divination
+    locator: skill/liuyao-divination/SKILL.md#L119-L161
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Quick-reference timing claims are retained only as candidate trigger classes, never guarantees.
+  - sourceId: johnson-liuyao-divination
+    locator: references/08-断卦步骤.md#L135-L137
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: "The safety boundary is retained: method output is reflective procedure, not factual prediction or professional advice."

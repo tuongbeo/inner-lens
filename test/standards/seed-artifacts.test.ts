@@ -90,18 +90,19 @@ describe("OMDS seed artifacts", () => {
 
     expect(liuyao.id).toBe("liuyao.school.jingfang-zengshan.v1");
     expect(liuyao.primaryMethods).toEqual([
-      "liuyao.method.jingfang-najia",
-      "liuyao.method.eight-palace",
-      "liuyao.method.shi-ying",
-      "liuyao.method.use-spirit",
-      "liuyao.method.month-day-strength",
-      "liuyao.method.moving-change",
+      "liuyao.method.question-contract.v1",
+      "liuyao.method.use-spirit-selection.v1",
+      "liuyao.method.month-day-strength.v1",
+      "liuyao.method.moving-line-effects.v1",
+      "liuyao.method.combinations.v1",
+      "liuyao.method.tomb-storage.v1",
+      "liuyao.method.timing.v1",
     ]);
     expect(liuyao.sources).toContainEqual({
       sourceId: "johnson-liuyao-divination",
-      locator: "skill/liuyao-divination/SKILL.md#interpretation-workflow--断卦八步",
+      locator: "skill/liuyao-divination/SKILL.md#L37-L76",
       revision: "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
-      note: "Use-spirit selection workflow reference.",
+      note: "Pinned source order normalized into the seven procedure-only cards listed in primaryMethods.",
     });
     expect(bazi.id).toBe("bazi.school.ziping-structure.v1");
     expect(bazi.prohibitedMixing).toEqual([
@@ -123,16 +124,21 @@ describe("OMDS seed artifacts", () => {
     expect(methodCard.id).toBe("liuyao.method.question-contract.v1");
     expect(methodCard.schoolProfileId).toBe("liuyao.school.jingfang-zengshan.v1");
     expect(methodCard.workflow).toEqual([
-      "classify-domain",
-      "identify-object",
-      "record-desired-outcome",
-      "record-counterparty",
-      "record-time-horizon",
-      "record-decision-alternatives",
+      "Read context.question exactly as supplied; if it is absent, record the question contract as incomplete and stop before selecting a focus line.",
+      "Extract only the explicit subject, object, declared relationship, time horizon, and decision alternatives without adding motives, traits, or unstated history.",
+      "Classify whether the request concerns a Liuyao decision object; preserve ambiguity when the text could refer to more than one object or relation category.",
+      "Use liuyao.role.world and liuyao.role.response only as structural self and counterpart positions, keeping those roles separate from the five relationId categories.",
+      "List missing inputs that would change relation selection, especially an unnamed object, ambiguous counterpart, or absent time horizon.",
+      "Hand the explicit object and every unresolved alternative to use-spirit selection without evaluating strength, timing, or result.",
     ]);
     expect(methodCard.prohibitedInferences).toEqual([
-      "personality profiling",
-      "conclusions before use-spirit selection",
+      "medical diagnosis or treatment selection from the question wording",
+      "legal or financial professional advice from the question classification",
+      "guaranteed outcome or fate certainty before fact review",
+      "remediation, ritual, or purchase prescriptions",
+      "retrospective chart tuning or backfitting to known past events",
+      "personality profiling or inferred motives from the question",
+      "conclusions before use-spirit selection and counter-checks",
     ]);
     expect(ajv.validate(methodCardSchema.$id, methodCard), ajv.errorsText()).toBe(true);
   });
