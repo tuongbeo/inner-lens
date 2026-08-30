@@ -279,3 +279,20 @@ describe("calculateLiuyao inputConfidence", () => {
     expect(result.structuredContent).toMatchObject({ inputConfidence: "A" });
   });
 });
+
+describe("calculateLiuyao questionQualityWarnings", () => {
+  it("warns when no classification is supplied", async () => {
+    const result = await calculateLiuyao({
+      lines: [7, 7, 7, 7, 7, 7], question: "Một câu hỏi cụ thể.", confirmedQuestion: true,
+    });
+    expect(result.structuredContent).toMatchObject({ questionQualityWarnings: ["classification-not-supplied"] });
+  });
+
+  it("returns no warnings when a complete classification is supplied", async () => {
+    const result = await calculateLiuyao({
+      lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên nhận vị trí trưởng nhóm không?", confirmedQuestion: true,
+      classification: { domain: "công việc", object: "vị trí trưởng nhóm", desiredOutcome: "được phê duyệt", timeHorizon: "ba tháng tới" },
+    });
+    expect(result.structuredContent).toMatchObject({ questionQualityWarnings: [] });
+  });
+});
