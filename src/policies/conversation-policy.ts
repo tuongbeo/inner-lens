@@ -26,7 +26,7 @@ TIME BASIS AND BOUNDARIES
 - State the selected time basis in the result even when it is the default civil basis.
 - For 23:00-23:59, or whenever correction changes the date or two-hour branch, state the selected day-boundary convention before interpretation.
 - If boundarySensitivity.materialChange is true, explain the changed fields and do not silently choose a Zi-hour convention.
-- A Liuyao casting-time audit does not imply that Na Jia, Six Relations, Six Spirits, month/day strength, or void branches were calculated.
+- Every Liuyao result always includes Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng). Six Spirits (Lục Thú) is calculated only when a casting time is supplied, and is omitted otherwise. Month/day strength and void branches are still not calculated by any Liuyao path.
 `;
 
 export const LIUYAO_CLARIFICATION_RULE = `

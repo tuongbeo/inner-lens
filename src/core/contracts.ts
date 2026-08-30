@@ -100,6 +100,91 @@ export interface ZiweiCalculationResult extends CalculationResult {
   rawProfile: ZiweiRawProfile;
 }
 
+export type { FiveElement } from "../calculators/ganzhi-elements.js";
+import type { FiveElement } from "../calculators/ganzhi-elements.js";
+
+export interface BaziPillar {
+  stem: string;
+  branch: string;
+  tenGod: string;
+  hiddenStems: Array<{ stem: string; tenGod: string }>;
+  naYin: string;
+}
+
+export interface BaziDaYunStep {
+  step: number;
+  ganZhi: string;
+  startAge: number;
+  endAge: number;
+  startYear: number;
+  endYear: number;
+  isCurrent: boolean;
+}
+
+export interface BaziRawProfile extends Record<string, unknown> {
+  input: Record<string, unknown>;
+  fourPillars: { year: BaziPillar; month: BaziPillar; day: BaziPillar; hour: BaziPillar };
+  dayMaster: string;
+  voidBranches: string;
+  fiveElementsCount: Record<FiveElement, number>;
+  lifeCycles: { begins: string; currentYear: number; daYun: BaziDaYunStep[] };
+}
+
+export interface BaziCalculationResult extends CalculationResult {
+  system: "bazi";
+  rawProfile: BaziRawProfile;
+}
+
+export interface HexagramDescription {
+  kingWenNumber: number;
+  name: string;
+  nameHanViet: string;
+  binary: string;
+  lowerTrigram: { name: string; chinese: string; element: FiveElement };
+  upperTrigram: { name: string; chinese: string; element: FiveElement };
+}
+
+export interface LiuyaoLine {
+  position: number;
+  value: LiuyaoLineValue;
+  polarity: "yin" | "yang";
+  changing: boolean;
+  naJia: { stem: string; branch: string; fiveElement: FiveElement };
+  liuQin: string;
+  liuShou: string | null;
+  isShi: boolean;
+  isYing: boolean;
+}
+
+export interface LiuyaoPalace {
+  trigramName: string;
+  element: FiveElement;
+}
+
+export interface LiuyaoHiddenSpirit {
+  liuQin: string;
+  stem: string;
+  branch: string;
+}
+
+export interface LiuyaoRawProfile extends Record<string, unknown> {
+  subjectName?: string;
+  question: string;
+  lineOrder: "bottom-to-top";
+  lines: LiuyaoLine[];
+  changingLines: number[];
+  primary: HexagramDescription;
+  changed: HexagramDescription | null;
+  palace: LiuyaoPalace;
+  hiddenSpirits: LiuyaoHiddenSpirit[];
+  castingTime: Record<string, unknown> | null;
+}
+
+export interface LiuyaoCalculationResult extends CalculationResult {
+  system: "liuyao";
+  rawProfile: LiuyaoRawProfile;
+}
+
 /**
  * The only boundary that migration code needs to implement. No persistence,
  * session, or HTTP concerns belong in calculator modules.

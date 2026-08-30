@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { JSDOM } from "jsdom";
 
 import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
+import { BaziCalculator } from "../src/calculators/bazi-calculator.js";
+import { LiuyaoCalculator } from "../src/calculators/liuyao-calculator.js";
 import { createZiweiViewModel } from "../src/presentation/ziwei-view-model.js";
+import { createBaziViewModel } from "../src/presentation/bazi-view-model.js";
+import { createLiuyaoViewModel } from "../src/presentation/liuyao-view-model.js";
 import { renderChartAppHtml } from "../src/presentation/chart-app.js";
 
 async function canonicalViewModel() {
@@ -117,5 +121,183 @@ describe("chart-app Ziwei widget", () => {
   it("still renders a plain list from an untranslated raw fallback without crashing", async () => {
     const root = await renderedRoot({ system: "ziwei", rawProfile: { palaces: [] } });
     expect(root.textContent).toContain("Chưa có dữ liệu 12 cung");
+  });
+});
+
+describe("chart-app Bazi widget", () => {
+  it("shows translated pillar Can-Chi, Thập Thần, Tàng Can, Ngũ Hành, and Đại Vận — no raw Hán", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    const vm = createBaziViewModel(result.rawProfile);
+    const root = await renderedRoot({ viewModel: vm });
+
+    expect(root.textContent).toContain("Canh");
+    expect(root.textContent).toContain("Thìn");
+    expect(root.textContent).toContain("Kiếp Tài");
+    expect(root.textContent).toContain("Bạch Lạp Kim");
+    expect(root.textContent).toContain("Ngũ Hành");
+    expect(root.textContent).toContain("Đại Vận");
+    expect(root.textContent).not.toMatch(/[一-鿿]/);
+  });
+
+  it("marks the current Đại Vận step visually", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    const vm = createBaziViewModel(result.rawProfile);
+    const root = await renderedRoot({ viewModel: vm });
+    expect(root.querySelector(".dayun-step.current")).not.toBeNull();
+  });
+
+  it("shows the Nhật Chủ / Tuần Không / Mốc Đại Vận facts the Thập Thần labels are computed against", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    const vm = createBaziViewModel(result.rawProfile);
+    const root = await renderedRoot({ viewModel: vm });
+
+    const facts = root.querySelector(".facts") as HTMLElement | null;
+    expect(facts).not.toBeNull();
+    expect(facts!.textContent).toContain("Nhật Chủ");
+    expect(facts!.textContent).toContain(vm.dayMaster.translated);
+    expect(facts!.textContent).toContain("Tuần Không");
+    expect(facts!.textContent).toContain("Ngọ Mùi");
+    expect(facts!.textContent).toContain("Mốc Đại Vận");
+    expect(facts!.textContent).toContain(vm.lifeCycles.begins);
+    expect(vm.plainText).toContain(`Nhật Chủ: ${vm.dayMaster.translated}`);
+    expect(vm.plainText).toContain(`Mốc Đại Vận: ${vm.lifeCycles.begins}`);
+  });
+
+  it("labels the Ngũ Hành tally with the scope it actually counts", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    const root = await renderedRoot({ viewModel: createBaziViewModel(result.rawProfile) });
+    expect(root.textContent).toContain("Ngũ Hành (Can + Tàng Can)");
+    expect(root.querySelectorAll(".element-chip")).toHaveLength(5);
+  });
+});
+
+describe("chart-app Liuyao widget", () => {
+  it("shows Thế/Ứng markers, translated Nạp Giáp, and Lục Thân — no raw Hán", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { subjectName: "Nguyễn An", lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const vm = createLiuyaoViewModel(result.rawProfile);
+    const root = await renderedRoot({ viewModel: vm });
+
+    expect(root.textContent).toContain("Thuần Càn");
+    expect(root.textContent).toContain("Tý");
+    expect(root.textContent).toContain("Tử Tôn");
+    expect(root.querySelectorAll(".shi-marker")).toHaveLength(1);
+    expect(root.querySelectorAll(".ying-marker")).toHaveLength(1);
+    expect(root.textContent).not.toMatch(/[一-鿿]/);
+  });
+
+  it("summarizes the actual recorded casting time, not a placeholder", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao",
+      liuyao: {
+        subjectName: "Nguyễn An", lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?",
+        castingTime: { localDateTime: "2026-11-03T23:45:00", timezone: "Asia/Ho_Chi_Minh" },
+      },
+    });
+    const vm = createLiuyaoViewModel(result.rawProfile);
+    const root = await renderedRoot({ viewModel: vm });
+
+    expect(vm.castingSummary).toBe(
+      "Giờ gieo quẻ (đã hiệu chỉnh): 2026-11-03 23:45:00 · Múi giờ: Asia/Ho_Chi_Minh · Ngày truyền thống hiệu lực: 2026-11-03",
+    );
+    expect(root.textContent).toContain(vm.castingSummary);
+  });
+
+  it("shows the palace name and element in Vietnamese, never the English trigram name", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result.rawProfile) });
+
+    expect(root.textContent).toContain("Cung: Càn (Kim)");
+    expect(root.textContent).not.toContain("Qian");
+    expect(root.textContent).not.toContain("Metal");
+    expect(root.textContent).not.toContain("metal");
+  });
+
+  it("labels every hexagram column and shows each line's Nạp Giáp Ngũ Hành", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao",
+      liuyao: {
+        lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?",
+        castingTime: { localDateTime: "2000-08-01T16:54:00", timezone: "Asia/Shanghai" },
+      },
+    });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result.rawProfile) });
+
+    const headers = [...root.querySelectorAll(".hex-table thead th")].map((th) => th.textContent);
+    expect(headers).toEqual(["Lục Thú", "Vạch Hào", "Nạp Giáp", "Ngũ Hành", "Lục Thân", "Trạng thái"]);
+    const bottomRow = root.querySelectorAll(".hex-table tbody tr")[5];
+    // bottom line of pure Càn is 甲子 — Giáp Tý, a Water branch
+    expect([...bottomRow.querySelectorAll("td")].map((td) => td.textContent)).toEqual([
+      "Hào 1, dương, tĩnh. Bạch Hổ", "", "Giáp Tý", "Thủy", "Tử Tôn", "Tĩnh",
+    ]);
+  });
+
+  it("draws each hào as a solid (dương) or broken (âm) bar, not just table text", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result.rawProfile) });
+
+    const bars = [...root.querySelectorAll(".hex-table .hao-cell .hao-line")];
+    expect(bars).toHaveLength(6);
+    // yang lines draw a single unbroken segment; yin lines draw two segments (the broken bar).
+    const yangBars = bars.filter((b) => b.classList.contains("yang"));
+    const yinBars = bars.filter((b) => b.classList.contains("yin"));
+    expect(yangBars.length + yinBars.length).toBe(6);
+    yangBars.forEach((b) => expect(b.querySelectorAll(".seg")).toHaveLength(1));
+    yinBars.forEach((b) => expect(b.querySelectorAll(".seg")).toHaveLength(2));
+    // the two changing lines (values 6 and 9) get a distinguishing class
+    expect(root.querySelectorAll(".hex-table .hao-line.changing")).toHaveLength(2);
+  });
+
+  it("renders the changed hexagram (quẻ biến) as its own six-line shape when there are changing lines", async () => {
+    const changing = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const changingVm = createLiuyaoViewModel(changing.rawProfile);
+    const rootWithChange = await renderedRoot({ viewModel: changingVm });
+
+    expect(changingVm.changed).not.toBeNull();
+    const changedBlock = rootWithChange.querySelector(".changed-hex");
+    expect(changedBlock).not.toBeNull();
+    expect(changedBlock!.querySelectorAll(".hao-line")).toHaveLength(6);
+    expect(rootWithChange.textContent).toContain("Quẻ biến: #" + changingVm.changed!.kingWenNumber);
+
+    const noChange = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const noChangeVm = createLiuyaoViewModel(noChange.rawProfile);
+    const rootNoChange = await renderedRoot({ viewModel: noChangeVm });
+    expect(noChangeVm.changed).toBeNull();
+    expect(rootNoChange.querySelector(".changed-hex")).toBeNull();
+  });
+
+  it("gives every hexagram line a screen-reader description of its position, polarity, and movement", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result.rawProfile) });
+
+    const descriptions = [...root.querySelectorAll(".hex-table .sr-only")].map((s) => s.textContent!.trim());
+    expect(descriptions).toHaveLength(6);
+    expect(descriptions).toContain("Hào 1, âm, động.");
+    expect(descriptions).toContain("Hào 4, dương, động.");
+    expect(descriptions.some((d) => d.includes("hào Thế"))).toBe(true);
+    expect(descriptions.some((d) => d.includes("hào Ứng"))).toBe(true);
   });
 });

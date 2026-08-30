@@ -1,7 +1,12 @@
 import { Solar } from "lunar-typescript";
 
+import type { BaziPillar } from "./contracts.js";
+
+/** These reflection helpers only ever read a pillar's stem and branch. */
+type ReflectionPillar = Pick<BaziPillar, "stem" | "branch">;
+
 type BaziProfile = {
-  fourPillars: { year: string; month: string; day: string; hour: string };
+  fourPillars: { year: ReflectionPillar; month: ReflectionPillar; day: ReflectionPillar; hour: ReflectionPillar };
   lifeCycles: {
     begins: string;
     currentYear: number;
@@ -61,13 +66,13 @@ function relation(a: string, b: string): BranchRelation {
 export function getCompatibilityContext(a: unknown, b: unknown) {
   const first = asBaziProfile(a);
   const second = asBaziProfile(b);
-  const dayBranchA = Array.from(first.fourPillars.day).at(-1)!;
-  const dayBranchB = Array.from(second.fourPillars.day).at(-1)!;
-  const monthBranchA = Array.from(first.fourPillars.month).at(-1)!;
-  const monthBranchB = Array.from(second.fourPillars.month).at(-1)!;
+  const dayBranchA = first.fourPillars.day.branch;
+  const dayBranchB = second.fourPillars.day.branch;
+  const monthBranchA = first.fourPillars.month.branch;
+  const monthBranchB = second.fourPillars.month.branch;
   return {
-    dayPillars: [first.fourPillars.day, second.fourPillars.day],
-    monthPillars: [first.fourPillars.month, second.fourPillars.month],
+    dayPillars: [`${first.fourPillars.day.stem}${first.fourPillars.day.branch}`, `${second.fourPillars.day.stem}${second.fourPillars.day.branch}`],
+    monthPillars: [`${first.fourPillars.month.stem}${first.fourPillars.month.branch}`, `${second.fourPillars.month.stem}${second.fourPillars.month.branch}`],
     dayBranchRelation: relation(dayBranchA, dayBranchB),
     monthBranchRelation: relation(monthBranchA, monthBranchB),
     calculationNotes: [
