@@ -1,0 +1,85 @@
+definitions:
+  - id: common.branch.zi
+    system: common
+    kind: earthly-branch
+    labels: { zh-Hant: 子, zh-Hans: 子, vi: Tý, en: Zi }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十二地支阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.branch.chou
+    system: common
+    kind: earthly-branch
+    labels: { zh-Hant: 丑, zh-Hans: 丑, vi: Sửu, en: Chou }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十二地支阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.branch.yin
+    system: common
+    kind: earthly-branch
+    labels: { zh-Hant: 寅, zh-Hans: 寅, vi: Dần, en: Yin }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十二地支阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.branch.mao
+    system: common
+    kind: earthly-branch
+    labels: { zh-Hant: 卯, zh-Hans: 卯, vi: Mão, en: Mao }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十二地支阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.branch.chen
+    system: common
+    kind: earthly-branch
+    labels: { zh-Hant: 辰, zh-Hans: 辰, vi: Thìn, en: Chen }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十二地支阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.branch.si
+    system: common
+    kind: earthly-branch
+    labels: { zh-Hant: 巳, zh-Hans: 巳, vi: Tỵ, en: Si }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十二地支阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.branch.wu
+    system: common
+    kind: earthly-branch
+    labels: { zh-Hant: 午, zh-Hans: 午, vi: Ngọ, en: Wu }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十二地支阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.branch.wei
+    system: common
+    kind: earthly-branch
+    labels: { zh-Hant: 未, zh-Hans: 未, vi: Mùi, en: Wei }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十二地支阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.branch.shen
+    system: common
+    kind: earthly-branch
+    labels: { zh-Hant: 申, zh-Hans: 申, vi: Thân, en: Shen }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十二地支阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.branch.you
+    system: common
+    kind: earthly-branch
+    labels: { zh-Hant: 酉, zh-Hans: 酉, vi: Dậu, en: You }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十二地支阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.branch.xu
+    system: common
+    kind: earthly-branch
+    labels: { zh-Hant: 戌, zh-Hans: 戌, vi: Tuất, en: Xu }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十二地支阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.branch.hai
+    system: common
+    kind: earthly-branch
+    labels: { zh-Hant: 亥, zh-Hans: 亥, vi: Hợi, en: Hai }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十二地支阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]

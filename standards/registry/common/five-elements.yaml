@@ -1,0 +1,56 @@
+definitions:
+  - id: common.element.wood
+    system: common
+    kind: element
+    labels: { zh-Hant: 木, zh-Hans: 木, vi: Mộc, en: Wood }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources:
+      - sourceId: jinchenma94-bazi-skill
+        locator: references/wuxing-tables.md#五行生克
+        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+        note: Seed evidence for the common cycle only; not cross-school interpretive authority.
+  - id: common.element.fire
+    system: common
+    kind: element
+    labels: { zh-Hant: 火, zh-Hans: 火, vi: Hỏa, en: Fire }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources:
+      - sourceId: jinchenma94-bazi-skill
+        locator: references/wuxing-tables.md#五行生克
+        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+        note: Seed evidence for the common cycle only; not cross-school interpretive authority.
+  - id: common.element.earth
+    system: common
+    kind: element
+    labels: { zh-Hant: 土, zh-Hans: 土, vi: Thổ, en: Earth }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources:
+      - sourceId: jinchenma94-bazi-skill
+        locator: references/wuxing-tables.md#五行生克
+        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+        note: Seed evidence for the common cycle only; not cross-school interpretive authority.
+  - id: common.element.metal
+    system: common
+    kind: element
+    labels: { zh-Hant: 金, zh-Hans: 金, vi: Kim, en: Metal }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources:
+      - sourceId: jinchenma94-bazi-skill
+        locator: references/wuxing-tables.md#五行生克
+        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+        note: Seed evidence for the common cycle only; not cross-school interpretive authority.
+  - id: common.element.water
+    system: common
+    kind: element
+    labels: { zh-Hant: 水, zh-Hans: 水, vi: Thủy, en: Water }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources:
+      - sourceId: jinchenma94-bazi-skill
+        locator: references/wuxing-tables.md#五行生克
+        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+        note: Seed evidence for the common cycle only; not cross-school interpretive authority.

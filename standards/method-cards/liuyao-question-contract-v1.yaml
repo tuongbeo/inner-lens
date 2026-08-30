@@ -1,0 +1,36 @@
+id: liuyao.method.question-contract.v1
+system: liuyao
+schoolProfileId: liuyao.school.jingfang-zengshan.v1
+version: 1
+topic: question-contract
+status: core
+requires:
+  - liuyao.school.jingfang-zengshan.v1
+workflow:
+  - classify-domain
+  - identify-object
+  - record-desired-outcome
+  - record-counterparty
+  - record-time-horizon
+  - record-decision-alternatives
+supportingIndicators: []
+counterIndicators: []
+prohibitedInferences:
+  - personality profiling
+  - conclusions before use-spirit selection
+outputSections:
+  - domain
+  - object
+  - desired-outcome
+  - counterparty
+  - time-horizon
+  - decision-alternatives
+sources:
+  - sourceId: johnson-liuyao-divination
+    locator: skill/liuyao-divination/SKILL.md#when-to-use
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Question scope and object selection seed reference.
+  - sourceId: johnson-liuyao-divination
+    locator: skill/liuyao-divination/SKILL.md#interpretation-workflow--断卦八步
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Use-spirit selection precedes conclusions.

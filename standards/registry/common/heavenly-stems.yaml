@@ -1,0 +1,71 @@
+definitions:
+  - id: common.stem.jia
+    system: common
+    kind: heavenly-stem
+    labels: { zh-Hant: 甲, zh-Hans: 甲, vi: Giáp, en: Jia }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十天干阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.stem.yi
+    system: common
+    kind: heavenly-stem
+    labels: { zh-Hant: 乙, zh-Hans: 乙, vi: Ất, en: Yi }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十天干阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.stem.bing
+    system: common
+    kind: heavenly-stem
+    labels: { zh-Hant: 丙, zh-Hans: 丙, vi: Bính, en: Bing }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十天干阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.stem.ding
+    system: common
+    kind: heavenly-stem
+    labels: { zh-Hant: 丁, zh-Hans: 丁, vi: Đinh, en: Ding }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十天干阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.stem.wu
+    system: common
+    kind: heavenly-stem
+    labels: { zh-Hant: 戊, zh-Hans: 戊, vi: Mậu, en: Wu }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十天干阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.stem.ji
+    system: common
+    kind: heavenly-stem
+    labels: { zh-Hant: 己, zh-Hans: 己, vi: Kỷ, en: Ji }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十天干阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.stem.geng
+    system: common
+    kind: heavenly-stem
+    labels: { zh-Hant: 庚, zh-Hans: 庚, vi: Canh, en: Geng }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十天干阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.stem.xin
+    system: common
+    kind: heavenly-stem
+    labels: { zh-Hant: 辛, zh-Hans: 辛, vi: Tân, en: Xin }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十天干阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.stem.ren
+    system: common
+    kind: heavenly-stem
+    labels: { zh-Hant: 壬, zh-Hans: 壬, vi: Nhâm, en: Ren }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十天干阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]
+  - id: common.stem.gui
+    system: common
+    kind: heavenly-stem
+    labels: { zh-Hant: 癸, zh-Hans: 癸, vi: Quý, en: Gui }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十天干阴阳五行表, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Seed evidence for the common cycle only; not cross-school interpretive authority. }]

@@ -1,0 +1,14 @@
+id: ziwei.school.zhongzhou.v1
+system: ziwei
+version: 1
+primaryMethods:
+  - ziwei.method.zhongzhou-structure
+optionalMethods: []
+prohibitedMixing:
+  - ziwei.method.qintian-sihua
+disputes: []
+sources:
+  - sourceId: linden-ziwei-doushu-skill
+    locator: SKILL.md#方法论声明
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Zhongzhou-first seed reference; Qintian Sihua requires explicit activation.

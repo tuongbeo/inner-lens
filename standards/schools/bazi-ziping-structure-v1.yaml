@@ -1,0 +1,16 @@
+id: bazi.school.ziping-structure.v1
+system: bazi
+version: 1
+primaryMethods:
+  - bazi.method.ziping-structure
+optionalMethods: []
+prohibitedMixing:
+  - bazi.method.useful-god.balance
+  - bazi.method.useful-god.climate-adjustment
+  - bazi.method.useful-god.bridging
+disputes: []
+sources:
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#子平真诠
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Ziping structure seed reference; alternative useful-god methods remain separate.
