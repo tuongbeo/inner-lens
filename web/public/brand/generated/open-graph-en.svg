@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0B132B"/>
+  <g transform="translate(94 99) scale(.42)">
+<defs>
+<linearGradient id="brandGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+ <stop offset="0%" stop-color="#2563EB"/>
+ <stop offset="55%" stop-color="#7C3AED"/>
+ <stop offset="100%" stop-color="#8B5CF6"/>
+</linearGradient>
+</defs><circle cx="512.0" cy="512.0" r="358.4" fill="none" stroke="url(#brandGradient)" stroke-width="56.32" stroke-dasharray="189.44 66.56" transform="rotate(-90 512.0 512.0)"/><circle cx="512.0" cy="512.0" r="261.12" fill="none" stroke="url(#brandGradient)" stroke-width="17.408"/><text x="512.0" y="619.52" text-anchor="middle"
+      font-family="Noto Sans CJK TC, PingFang TC, Arial Unicode MS, sans-serif"
+      font-size="291.84" font-weight="700" fill="url(#brandGradient)">內</text>
+</g>
+  <text x="555" y="276" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-size="76" font-weight="700" letter-spacing="5">INNER LENS</text>
+  <text x="559" y="348" fill="#E7EBF3" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="500">Bazi · Ziwei · Liuyao</text>
+</svg>
