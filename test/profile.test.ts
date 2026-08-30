@@ -96,7 +96,7 @@ describe("generateProfile", () => {
     expect(result.content[0].text).toContain("longitude is required for apparent-solar");
   });
 
-  it("attaches an evidence-addressable brief only to Ziwei output", async () => {
+  it("attaches an evidence-addressable overview to Ziwei output", async () => {
     const payload: BirthConfirmationPayload = {
       kind: "birth", system: "ziwei", birthDate: "1991-02-01", birthTime: "19:45", calendar: "gregorian",
       isLeapMonth: false, gender: "M", timezone: "Asia/Ho_Chi_Minh", longitude: undefined,
@@ -108,7 +108,7 @@ describe("generateProfile", () => {
       gender: "M", subjectName: "Nguyễn Văn A", confirmationToken: tokenFor(payload),
     });
     expect(result.structuredContent).toMatchObject({
-      interpretationBrief: {
+      overview: {
         subjectLabel: "Nguyễn Văn A", contextScope: "current-conversation-only", requiredActionCount: 3,
         requiredDomains: ["life", "career", "wealth", "relationship", "health"],
       },

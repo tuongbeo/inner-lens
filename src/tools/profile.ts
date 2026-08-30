@@ -121,7 +121,7 @@ export async function generateProfile(service: InsightService, input: ProfileInp
       ...result,
       interpretationPolicy: interpretationPolicy(input.system, input.subjectName),
       ...(input.system === "ziwei" ? {
-        interpretationBrief: safeZiweiExtra(() => createZiweiInterpretationBrief(result.rawProfile, input.subjectName)),
+        overview: safeZiweiExtra(() => createZiweiInterpretationBrief(result.rawProfile, input.subjectName)),
         // The widget shares its output template with generate_personal_profile, so it
         // needs a translated, grid-positioned view model immediately, without waiting
         // for a separate export_ziwei_chart call.

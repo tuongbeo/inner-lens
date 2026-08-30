@@ -83,7 +83,7 @@ describe("three-system MCP journeys", () => {
 
     expect(profile.system).toBe("ziwei");
     expect(profile.rawProfile.palaces).toHaveLength(12);
-    expect(profile.interpretationBrief.requiredDomains).toHaveLength(5);
+    expect(profile.overview.requiredDomains).toHaveLength(5);
 
     const chartResult = await callTool("export_ziwei_chart", { rawProfile: profile.rawProfile });
     expect(chartResult.isError).toBeUndefined();
