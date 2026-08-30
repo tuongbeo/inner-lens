@@ -12,19 +12,21 @@ SUBJECT AND CONTEXT ISOLATION (mandatory):
 
 export const BIRTH_CLARIFICATION_RULE = `
 BIRTH INPUT CLARIFICATION (mandatory before the first profile call for a subject):
-- For a numeric slash date DD/MM/YYYY, DD > 12 is unambiguous and DD == MM is equivalent either way. If DD <= 12 and DD != MM, do not guess: ask the user to choose explicitly between "day DD month MM year YYYY" and "day MM month DD year YYYY". A month written as a word is unambiguous.
+- For a numeric slash date DD/MM/YYYY, DD > 12 is unambiguous and DD == MM is equivalent either way. If DD <= 12 and DD != MM, do not guess: ask the user to choose explicitly between "Ngày DD tháng MM năm YYYY" and "Ngày MM tháng DD năm YYYY" as two distinct options. A month written as a word is unambiguous.
+- TIME-OF-DAY CLARIFICATION: if the stated birth time has no unambiguous signal — no explicit 24-hour value, no qualifier such as sáng/trưa/chiều/tối/khuya, no AM/PM — ask which one before filling birthTime; never silently assume morning or afternoon.
 - Reject impossible or incomplete dates and ask for the missing/correct value.
-- Summarize and ask the user to confirm: subject name (or not supplied), gender, complete date, local time, calendar type, leap-month status when lunar, timezone, and birthplace (or not supplied).
-- A birthplace never authorizes guessing an IANA timezone or longitude; ask for either value when the selected calculation requires it.
-- Only set confirmedBirthDetails=true after the user clearly confirms that summary. If any value changes, summarize the complete set again and reconfirm.
-- The exception is an identical, explicitly confirmed set of details earlier in this same conversation. Never treat a saved memory or another chat as confirmation.
+- Call confirm_birth_details with the current subject name (or not supplied), gender, complete date, local time, calendar type, leap-month status when lunar, timezone (or birthplace to resolve it), and time basis choice. Relay its returned summary to the user verbatim and wait for explicit confirmation.
+- Always pass confirm_birth_details' returned resolvedFields.timezone and resolvedFields.longitude verbatim into the eventual generate_personal_profile call (the token was built from those resolved values, not the raw input) — never substitute the original unresolved place-only input.
+- If the user chooses apparent-solar time in response to confirm_birth_details' recommendation, call confirm_birth_details again with timeBasis="apparent-solar" (and the same resolvedFields) to get a token actually bound to that basis before calling generate_personal_profile with timeBasis="apparent-solar" — the first call's token is bound to civil by default and will not validate against an apparent-solar calculation request.
+- Only call generate_personal_profile, with the exact confirmationToken the relevant confirm_birth_details call returned, after the user clearly confirms that summary. If any value changes, call confirm_birth_details again with the updated values and reconfirm — never invent, reuse from a different subject, or guess a token.
+- The confirmationToken is internal plumbing: never display, quote, or mention it to the user.
+- The exception is an identical, explicitly confirmed set of details earlier in this same conversation, still within the same confirm_birth_details call's result. Never treat a saved memory or another chat as confirmation.
 `;
 
 export const TIME_BASIS_AND_BOUNDARIES_RULE = `
 TIME BASIS AND BOUNDARIES
-- Civil time is the default for backward compatibility. Call apparent solar time only after confirming IANA timezone and longitude.
+- confirm_birth_details and confirm_casting_details already surface the civil-vs-apparent-solar choice (recommending apparent-solar and previewing both when a longitude is available); act on the user's choice rather than asking cold. Civil is only the fallback when no longitude is available.
 - State the selected time basis in the result even when it is the default civil basis.
-- For 23:00-23:59, or whenever correction changes the date or two-hour branch, state the selected day-boundary convention before interpretation.
 - If boundarySensitivity.materialChange is true, explain the changed fields and do not silently choose a Zi-hour convention.
 - Every Liuyao result always includes Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng). Six Spirits (Lục Thú) is calculated only when a casting time is supplied, and is omitted otherwise. Month/day strength and void branches are still not calculated by any Liuyao path.
 `;
@@ -33,6 +35,9 @@ export const LIUYAO_CLARIFICATION_RULE = `
 LIUYAO QUESTION CLARIFICATION:
 - A cast must have one concrete question about one subject and situation. If the question is broad, combines several decisions, has an ambiguous subject, or lacks the decision/time horizon needed to interpret it, ask a focused follow-up before casting.
 - For supplied line values, preserve all six values exactly in bottom-to-top order. Never reconstruct or reorder them from memory.
+- CASTING TIME CONFIRMATION (cast_liuyao only): call confirm_casting_details with the current casting time, timezone (or casting location to resolve it), and time basis choice before the first cast_liuyao call for that cast, and again if any value changes. Relay its returned summary to the user verbatim, wait for explicit confirmation, then call cast_liuyao with the exact confirmationToken it returned — never invent, reuse from a different cast, or guess a token, and never display, quote, or mention the token itself to the user.
+- Always pass confirm_casting_details' returned resolvedFields.timezone and resolvedFields.longitude verbatim into the eventual cast_liuyao call (the token was built from those resolved values, not the raw input) — never substitute the original unresolved place-only input.
+- If the user chooses apparent-solar time in response to confirm_casting_details' recommendation, call confirm_casting_details again with timeBasis="apparent-solar" (and the same resolvedFields) to get a token actually bound to that basis before calling cast_liuyao with timeBasis="apparent-solar" — the first call's token is bound to civil by default and will not validate against an apparent-solar cast request.
 `;
 
 export const INTERPRETATION_RULE = `

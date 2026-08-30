@@ -4,6 +4,7 @@ import { LiuyaoCalculator } from "../calculators/liuyao-calculator.js";
 import type { LiuyaoLineValue } from "../core/contracts.js";
 import { interpretationPolicy } from "../policies/conversation-policy.js";
 import { createLiuyaoViewModel } from "../presentation/liuyao-view-model.js";
+import { buildCastingConfirmationPayload, CONFIRMATION_TTL_MINUTES, validateConfirmationToken } from "../time/confirmation-token.js";
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
 import {
   dayBoundaryConventionField,
@@ -44,7 +45,7 @@ export const castLiuyaoInputSchema = {
   timeBasis: timeBasisField,
   dayBoundaryConvention: dayBoundaryConventionField,
   repeatedTimeDisambiguation: repeatedTimeDisambiguationField,
-  confirmedCastingDetails: z.boolean().describe("Required confirmation flag. Send true after confirming the local casting time, IANA timezone, and casting location; false is rejected."),
+  confirmationToken: z.string().min(1).describe("Token returned by confirm_casting_details for this exact casting time, timezone, and time basis. Call confirm_casting_details first, relay its summary to the user, and only pass the token here once the user agrees; never invent, reuse from a different cast, or guess one."),
 };
 
 type RandomBytes = { getRandomValues(array: Uint8Array): Uint8Array };
@@ -71,7 +72,7 @@ type OptionalCastingTimeInput = {
 
 type ConfirmedCastingTimeInput = Required<Pick<OptionalCastingTimeInput, "castAtLocal" | "timezone">>
   & Omit<OptionalCastingTimeInput, "castAtLocal" | "timezone">
-  & { confirmedCastingDetails: boolean };
+  & { confirmationToken: string };
 
 type ManualLiuyaoToolInput = LiuyaoQuestionInput & OptionalCastingTimeInput & {
   lines: LiuyaoLineValue[];
@@ -81,9 +82,18 @@ type RandomLiuyaoToolInput = LiuyaoQuestionInput & ConfirmedCastingTimeInput;
 
 /** Cast six lines with Web Crypto, then pass them through the same deterministic core as manual input. */
 export async function castLiuyaoWithRandom(input: RandomLiuyaoToolInput, random: RandomBytes) {
-  if (input.confirmedCastingDetails !== true) {
+  const payload = buildCastingConfirmationPayload({
+    castAtLocal: input.castAtLocal,
+    timezone: input.timezone,
+    longitude: input.longitude,
+    timeBasis: input.timeBasis,
+    dayBoundaryConvention: input.dayBoundaryConvention,
+    repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
+  });
+  const validation = validateConfirmationToken(input.confirmationToken, payload, CONFIRMATION_TTL_MINUTES, Date.now());
+  if (!validation.valid) {
     return {
-      content: [{ type: "text" as const, text: "Confirm the casting time, IANA timezone, and casting location in this conversation before casting." }],
+      content: [{ type: "text" as const, text: `Confirmation invalid (${validation.reason}). Call confirm_casting_details with the current casting details, relay its summary to the user, and pass the token it returns.` }],
       isError: true,
     };
   }

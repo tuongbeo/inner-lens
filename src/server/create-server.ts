@@ -12,6 +12,8 @@ import {
 import { calculateLiuyao, castLiuyao, castLiuyaoInputSchema, liuyaoInputSchema } from "../tools/liuyao.js";
 import { chartWidgetInputSchema, exportChartWidget } from "../tools/chart-widget.js";
 import { exportZiweiChart, ziweiChartInputSchema } from "../tools/ziwei-chart.js";
+import { confirmBirthDetails, confirmBirthDetailsInputSchema } from "../tools/confirm-birth-details.js";
+import { confirmCastingDetails, confirmCastingDetailsInputSchema } from "../tools/confirm-casting-details.js";
 import { SERVICE_VERSION } from "../version.js";
 import { SERVER_INSTRUCTIONS } from "../policies/conversation-policy.js";
 import { CHART_APP_URI, renderChartAppHtml } from "../presentation/chart-app.js";
@@ -49,7 +51,7 @@ export function createServer() {
 
   server.registerTool(
     "cast_liuyao",
-    { description: "Use this when the user wants a new Liuyao cast. First clarify one concrete question, its subject, situation, and relevant time horizon; confirm the casting time and casting location, including its IANA timezone. For apparent solar time, also confirm the casting longitude; do not cast while any required detail is ambiguous, and call only with confirmedCastingDetails=true. Uses three unbiased virtual coins per line. The result always includes Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng); because a casting time is supplied here, Six Spirits (Lục Thú) is calculated too. Month/day strength and void branches are still not calculated. After success, automatically interpret the primary hexagram, changing lines, and changed hexagram using only this conversation and this result, unless raw data only was requested.", inputSchema: castLiuyaoInputSchema, annotations: { readOnlyHint: true }, _meta: chartAppMeta },
+    { description: "Use this when the user wants a new Liuyao cast. First clarify one concrete question, its subject, situation, and relevant time horizon; confirm the casting time and casting location, including its IANA timezone. For apparent solar time, also confirm the casting longitude; do not cast while any required detail is ambiguous. Call confirm_casting_details first, relay its returned summary to the user, and cast only with the exact confirmationToken it returned — never invent, reuse from a different cast, or guess one. Uses three unbiased virtual coins per line. The result always includes Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng); because a casting time is supplied here, Six Spirits (Lục Thú) is calculated too. Month/day strength and void branches are still not calculated. After success, automatically interpret the primary hexagram, changing lines, and changed hexagram using only this conversation and this result, unless raw data only was requested.", inputSchema: castLiuyaoInputSchema, annotations: { readOnlyHint: true }, _meta: chartAppMeta },
     castLiuyao,
   );
 
@@ -73,8 +75,20 @@ export function createServer() {
   );
 
   server.registerTool(
+    "confirm_birth_details",
+    { description: "Call this before the first generate_personal_profile call for a subject (and again if any birth detail changes). Pass the exact birth details as stated in the conversation; if timezone is omitted, place is resolved against a bundled Vietnam province/city table when possible. Returns a Vietnamese-language summary to relay to the user verbatim and a confirmationToken to pass into generate_personal_profile once the user agrees — never display, quote, or mention the token itself to the user.", inputSchema: confirmBirthDetailsInputSchema, annotations: { readOnlyHint: true } },
+    confirmBirthDetails,
+  );
+
+  server.registerTool(
+    "confirm_casting_details",
+    { description: "Call this before cast_liuyao whenever a casting time is being confirmed for the first time (or it changes). Pass the exact casting details as stated in the conversation; if timezone is omitted, place is resolved against a bundled Vietnam province/city table when possible. Returns a Vietnamese-language summary to relay to the user verbatim and a confirmationToken to pass into cast_liuyao once the user agrees — never display, quote, or mention the token itself to the user.", inputSchema: confirmCastingDetailsInputSchema, annotations: { readOnlyHint: true } },
+    confirmCastingDetails,
+  );
+
+  server.registerTool(
     "generate_personal_profile",
-    { description: "Use this when the user asks to calculate a Bazi or Ziwei profile. Before the first call for a subject, disambiguate numeric dates, collect the complete local birth date/time, calendar, gender, IANA timezone and available birthplace, summarize them with the subject name, and obtain explicit confirmation; only then set confirmedBirthDetails=true. Confirm the selected time basis and day-boundary convention when solar correction, 23:00-23:59, or a possible date/two-hour-branch change is relevant; apparent solar time also requires confirmed longitude. If boundarySensitivity.materialChange is true, explain its changed fields and convention before interpretation. After success, automatically provide a basic multi-aspect interpretation grounded only in the current conversation and tool result, clearly separating chart facts from traditional interpretation.", inputSchema: profileInputSchema, annotations: { readOnlyHint: true }, _meta: chartAppMeta },
+    { description: "Use this when the user asks to calculate a Bazi or Ziwei profile. Before the first call for a subject, disambiguate numeric dates, collect the complete local birth date/time, calendar, gender, IANA timezone and available birthplace. Call confirm_birth_details with those details, relay its returned summary to the user, and obtain explicit confirmation; only then call this tool with the exact confirmationToken confirm_birth_details returned — never invent, reuse from a different subject, or guess one. Confirm the selected time basis and day-boundary convention when solar correction, 23:00-23:59, or a possible date/two-hour-branch change is relevant; apparent solar time also requires confirmed longitude. If boundarySensitivity.materialChange is true, explain its changed fields and convention before interpretation. After success, automatically provide a basic multi-aspect interpretation grounded only in the current conversation and tool result, clearly separating chart facts from traditional interpretation.", inputSchema: profileInputSchema, annotations: { readOnlyHint: true }, _meta: chartAppMeta },
     async (input) => generateProfile(insightService, input),
   );
 
@@ -101,7 +115,7 @@ export function createServer() {
           type: "text",
           text: JSON.stringify({
             available: ["personal_profile:bazi", "personal_profile:ziwei", "chart:liuyao", "life_cycle_context:bazi", "compatibility_context:bazi", "chart_widget:svg", "chart:ziwei-svg"],
-            callableTools: ["cast_liuyao", "calculate_liuyao_chart", "export_chart_widget", "export_ziwei_chart", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_service_capabilities"],
+            callableTools: ["cast_liuyao", "calculate_liuyao_chart", "export_chart_widget", "export_ziwei_chart", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_service_capabilities", "confirm_birth_details", "confirm_casting_details"],
             planned: [],
             state: "bazi-ziwei-and-liuyao-calculation-active",
             persistence: "none",

@@ -43,27 +43,33 @@ describe("MCP tool publication", () => {
     expect(exporter._meta?.["openai/outputTemplate"]).toBeUndefined();
   });
 
-  it("publishes confirmedBirthDetails as a required writable boolean", async () => {
-    const response = await mcpRequest("tools/list", {}, 202);
-    const profile = response.result.tools.find((tool: { name: string }) => tool.name === "generate_personal_profile");
-
-    expect(profile.inputSchema.required).toContain("confirmedBirthDetails");
-    expect(profile.inputSchema.properties.confirmedBirthDetails).toMatchObject({ type: "boolean" });
-    expect(profile.inputSchema.properties.confirmedBirthDetails).not.toHaveProperty("const");
-  });
-
   it("publishes ChatGPT-compatible Liuyao array and confirmation schemas", async () => {
     const response = await mcpRequest("tools/list", {}, 203);
     const tools = response.result.tools as Array<{ name: string; inputSchema: any }>;
     const manual = tools.find((tool) => tool.name === "calculate_liuyao_chart")!;
-    const randomized = tools.find((tool) => tool.name === "cast_liuyao")!;
 
     expect(manual.inputSchema.properties.lines).toMatchObject({ type: "array", minItems: 6, maxItems: 6 });
     expect(Array.isArray(manual.inputSchema.properties.lines.items)).toBe(false);
     expect(manual.inputSchema.properties.lines.items).toMatchObject({ type: "number", enum: [6, 7, 8, 9] });
     expect(manual.inputSchema.properties.confirmedQuestion).toMatchObject({ type: "boolean" });
     expect(manual.inputSchema.properties.confirmedQuestion).not.toHaveProperty("const");
-    expect(randomized.inputSchema.properties.confirmedCastingDetails).toMatchObject({ type: "boolean" });
-    expect(randomized.inputSchema.properties.confirmedCastingDetails).not.toHaveProperty("const");
+  });
+
+  it("publishes confirmationToken as a required string on generate_personal_profile and cast_liuyao, and advertises the confirm tools", async () => {
+    const response = await mcpRequest("tools/list", {}, 202);
+    const tools = response.result.tools as Array<{ name: string; inputSchema: any; _meta?: Record<string, unknown> }>;
+    const profile = tools.find((tool) => tool.name === "generate_personal_profile")!;
+    const randomized = tools.find((tool) => tool.name === "cast_liuyao")!;
+    const confirmBirth = tools.find((tool) => tool.name === "confirm_birth_details")!;
+    const confirmCasting = tools.find((tool) => tool.name === "confirm_casting_details")!;
+
+    expect(profile.inputSchema.required).toContain("confirmationToken");
+    expect(profile.inputSchema.properties).not.toHaveProperty("confirmedBirthDetails");
+    expect(randomized.inputSchema.required).toContain("confirmationToken");
+    expect(randomized.inputSchema.properties).not.toHaveProperty("confirmedCastingDetails");
+    expect(confirmBirth).toBeDefined();
+    expect(confirmBirth._meta?.["openai/outputTemplate"]).toBeUndefined();
+    expect(confirmCasting).toBeDefined();
+    expect(confirmCasting._meta?.["openai/outputTemplate"]).toBeUndefined();
   });
 });

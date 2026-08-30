@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { CalculatorPort } from "../src/core/contracts.js";
 import { InsightService } from "../src/core/insight-service.js";
+import { encodeConfirmationToken, type BirthConfirmationPayload } from "../src/time/confirmation-token.js";
 import { generateProfile } from "../src/tools/profile.js";
 import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
 
@@ -11,40 +12,50 @@ const calculator: CalculatorPort = {
   },
 };
 
-describe("generateProfile", () => {
-  it("requires current-conversation confirmation before calculation", async () => {
-    const result = await generateProfile(new InsightService(calculator), {
-      system: "bazi",
-      birthDate: "1990-01-01",
-      birthTime: "08:00",
-      timezone: "Asia/Ho_Chi_Minh",
-      gender: "M",
-      confirmedBirthDetails: false,
-    } as unknown as Parameters<typeof generateProfile>[1]);
+function tokenFor(payload: BirthConfirmationPayload, issuedAt = Date.now()): string {
+  return encodeConfirmationToken(payload, issuedAt);
+}
 
+const basePayload: BirthConfirmationPayload = {
+  kind: "birth", system: "bazi", birthDate: "1990-01-01", birthTime: "08:00", calendar: "gregorian",
+  isLeapMonth: false, gender: "M", timezone: "Asia/Ho_Chi_Minh", longitude: undefined,
+  timeBasis: "civil", dayBoundaryConvention: "civil-midnight", repeatedTimeDisambiguation: undefined,
+  place: undefined, subjectName: undefined,
+};
+
+describe("generateProfile", () => {
+  it("rejects a missing confirmationToken before calculation", async () => {
+    const result = await generateProfile(new InsightService(calculator), {
+      system: "bazi", birthDate: "1990-01-01", birthTime: "08:00", timezone: "Asia/Ho_Chi_Minh", gender: "M",
+      confirmationToken: "",
+    } as unknown as Parameters<typeof generateProfile>[1]);
     expect(result.isError).toBe(true);
-    expect(result.content[0].text).toContain("Confirm the complete birth-detail summary");
+    expect(result.content[0].text).toContain("Confirmation invalid");
   });
 
-  it("passes explicit birth details to the calculator boundary", async () => {
+  it("rejects a confirmationToken whose fields no longer match the current call", async () => {
+    const token = tokenFor(basePayload);
     const result = await generateProfile(new InsightService(calculator), {
-      system: "bazi",
-      birthDate: "1990-01-01",
-      birthTime: "08:00",
-      timezone: "Asia/Ho_Chi_Minh",
-      gender: "M",
-      subjectName: "Nguyen Van A",
-      confirmedBirthDetails: true,
+      system: "bazi", birthDate: "1990-01-01", birthTime: "09:00", timezone: "Asia/Ho_Chi_Minh", gender: "M",
+      confirmationToken: token,
+    });
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain("mismatched:birthTime");
+  });
+
+  it("passes explicit birth details to the calculator boundary when the token matches", async () => {
+    const payload: BirthConfirmationPayload = {
+      ...basePayload, subjectName: "Nguyen Van A",
+    };
+    const result = await generateProfile(new InsightService(calculator), {
+      system: "bazi", birthDate: "1990-01-01", birthTime: "08:00", timezone: "Asia/Ho_Chi_Minh", gender: "M",
+      subjectName: "Nguyen Van A", confirmationToken: tokenFor(payload),
     });
 
     expect(result.isError).toBeUndefined();
     expect(result.structuredContent).toMatchObject({
-      system: "bazi",
-      rawProfile: { marker: "test" },
-      interpretationPolicy: {
-        subject: "Nguyen Van A",
-        contextScope: "current-conversation-only",
-      },
+      system: "bazi", rawProfile: { marker: "test" },
+      interpretationPolicy: { subject: "Nguyen Van A", contextScope: "current-conversation-only" },
     });
   });
 
@@ -56,45 +67,45 @@ describe("generateProfile", () => {
         return { system: request.system, rawProfile: {}, assumptions: [] };
       },
     };
+    const payload: BirthConfirmationPayload = {
+      kind: "birth", system: "ziwei", birthDate: "2026-11-03", birthTime: "23:45", calendar: "gregorian",
+      isLeapMonth: false, gender: "F", timezone: "Asia/Ho_Chi_Minh", longitude: 105.8342,
+      timeBasis: "apparent-solar", dayBoundaryConvention: "zi-hour-start", repeatedTimeDisambiguation: undefined,
+      place: undefined, subjectName: undefined,
+    };
     await generateProfile(new InsightService(capturing), {
-      system: "ziwei",
-      birthDate: "2026-11-03",
-      birthTime: "23:45",
-      timezone: "Asia/Ho_Chi_Minh",
-      longitude: 105.8342,
-      timeBasis: "apparent-solar",
-      dayBoundaryConvention: "zi-hour-start",
-      gender: "F",
-      confirmedBirthDetails: true,
+      system: "ziwei", birthDate: "2026-11-03", birthTime: "23:45", timezone: "Asia/Ho_Chi_Minh",
+      longitude: 105.8342, timeBasis: "apparent-solar", dayBoundaryConvention: "zi-hour-start", gender: "F",
+      confirmationToken: tokenFor(payload),
     });
     expect(captured).toMatchObject({
-      birth: {
-        timeBasis: "apparent-solar",
-        dayBoundaryConvention: "zi-hour-start",
-        repeatedTimeDisambiguation: undefined,
-      },
+      birth: { timeBasis: "apparent-solar", dayBoundaryConvention: "zi-hour-start", repeatedTimeDisambiguation: undefined },
     });
   });
 
   it("rejects apparent solar time without longitude", async () => {
+    const payload: BirthConfirmationPayload = {
+      ...basePayload, timeBasis: "apparent-solar", longitude: undefined,
+    };
     const result = await generateProfile(new InsightService(calculator), {
-      system: "bazi",
-      birthDate: "1990-01-01",
-      birthTime: "08:00",
-      timezone: "Asia/Ho_Chi_Minh",
-      timeBasis: "apparent-solar",
-      dayBoundaryConvention: "civil-midnight",
-      gender: "M",
-      confirmedBirthDetails: true,
+      system: "bazi", birthDate: "1990-01-01", birthTime: "08:00", timezone: "Asia/Ho_Chi_Minh",
+      timeBasis: "apparent-solar", dayBoundaryConvention: "civil-midnight", gender: "M",
+      confirmationToken: tokenFor(payload),
     });
     expect(result.isError).toBe(true);
     expect(result.content[0].text).toContain("longitude is required for apparent-solar");
   });
 
   it("attaches an evidence-addressable brief only to Ziwei output", async () => {
+    const payload: BirthConfirmationPayload = {
+      kind: "birth", system: "ziwei", birthDate: "1991-02-01", birthTime: "19:45", calendar: "gregorian",
+      isLeapMonth: false, gender: "M", timezone: "Asia/Ho_Chi_Minh", longitude: undefined,
+      timeBasis: "civil", dayBoundaryConvention: "civil-midnight", repeatedTimeDisambiguation: undefined,
+      place: undefined, subjectName: "Nguyễn Văn A",
+    };
     const result = await generateProfile(new InsightService(new ZiweiCalculator()), {
       system: "ziwei", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh",
-      gender: "M", subjectName: "Nguyễn Văn A", confirmedBirthDetails: true,
+      gender: "M", subjectName: "Nguyễn Văn A", confirmationToken: tokenFor(payload),
     });
     expect(result.structuredContent).toMatchObject({
       interpretationBrief: {
@@ -105,13 +116,17 @@ describe("generateProfile", () => {
   });
 
   it("attaches a translated, grid-positioned view model to Ziwei output for immediate widget rendering", async () => {
+    const payload: BirthConfirmationPayload = {
+      kind: "birth", system: "ziwei", birthDate: "1991-02-01", birthTime: "19:45", calendar: "gregorian",
+      isLeapMonth: false, gender: "M", timezone: "Asia/Ho_Chi_Minh", longitude: undefined,
+      timeBasis: "civil", dayBoundaryConvention: "civil-midnight", repeatedTimeDisambiguation: undefined,
+      place: undefined, subjectName: "Nguyễn Văn A",
+    };
     const result = await generateProfile(new InsightService(new ZiweiCalculator()), {
       system: "ziwei", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh",
-      gender: "M", subjectName: "Nguyễn Văn A", confirmedBirthDetails: true,
+      gender: "M", subjectName: "Nguyễn Văn A", confirmationToken: tokenFor(payload),
     });
-    expect(result.structuredContent).toMatchObject({
-      viewModel: { kind: "ziwei-view-model", subject: { label: "Nguyễn Văn A" } },
-    });
+    expect(result.structuredContent).toMatchObject({ viewModel: { kind: "ziwei-view-model", subject: { label: "Nguyễn Văn A" } } });
     expect((result.structuredContent as { viewModel: { palaces: unknown[] } }).viewModel.palaces).toHaveLength(12);
   });
 
@@ -121,9 +136,15 @@ describe("generateProfile", () => {
         return { system: request.system, rawProfile: { not: "a valid ziwei profile" }, assumptions: [] };
       },
     };
+    const payload: BirthConfirmationPayload = {
+      kind: "birth", system: "ziwei", birthDate: "1991-02-01", birthTime: "19:45", calendar: "gregorian",
+      isLeapMonth: false, gender: "M", timezone: "Asia/Ho_Chi_Minh", longitude: undefined,
+      timeBasis: "civil", dayBoundaryConvention: "civil-midnight", repeatedTimeDisambiguation: undefined,
+      place: undefined, subjectName: undefined,
+    };
     const result = await generateProfile(new InsightService(brokenCalculator), {
       system: "ziwei", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh",
-      gender: "M", confirmedBirthDetails: true,
+      gender: "M", confirmationToken: tokenFor(payload),
     });
     expect(result.isError).toBeUndefined();
     expect((result.structuredContent as { viewModel?: unknown }).viewModel).toBeUndefined();

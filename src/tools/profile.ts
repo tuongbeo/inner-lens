@@ -6,6 +6,7 @@ import { interpretationPolicy } from "../policies/conversation-policy.js";
 import { createZiweiInterpretationBrief } from "../interpretation/ziwei-brief.js";
 import { createZiweiViewModel } from "../presentation/ziwei-view-model.js";
 import { createBaziViewModel } from "../presentation/bazi-view-model.js";
+import { buildBirthConfirmationPayload, CONFIRMATION_TTL_MINUTES, validateConfirmationToken } from "../time/confirmation-token.js";
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
 import {
   dayBoundaryConventionField,
@@ -22,7 +23,7 @@ export const profileInputSchema = {
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Confirmed birth date in unambiguous YYYY-MM-DD form; validation uses the selected calendar."),
   birthTime: z.string().time().describe("Confirmed local birth time in 24-hour HH:MM format."),
   timezone: timezoneField,
-  place: z.string().trim().min(1).max(120).optional().describe("Birthplace, only when it materially affects the calculator."),
+  place: z.string().trim().min(1).max(120).optional().describe("Birthplace exactly as passed to confirm_birth_details; the confirmationToken will not validate if this differs from that call."),
   calendar: z.enum(["gregorian", "lunar"]).default("gregorian").describe("Calendar used for the supplied date."),
   isLeapMonth: z.boolean().default(false).describe("Set true only for a leap lunar month."),
   gender: z.enum(["M", "F"]).describe("Gender used by the traditional Bazi life-cycle convention."),
@@ -30,10 +31,7 @@ export const profileInputSchema = {
   timeBasis: timeBasisField,
   dayBoundaryConvention: dayBoundaryConventionField,
   repeatedTimeDisambiguation: repeatedTimeDisambiguationField,
-  // Keep this as an ordinary required boolean in the published JSON Schema.
-  // Some MCP hosts omit or cannot synthesize fields expressed as JSON Schema
-  // `const`, while the handler below still enforces that the value is true.
-  confirmedBirthDetails: z.boolean().describe("Required confirmation flag. Send true only after the user confirmed the complete subject, gender, date, time, calendar, timezone, and birthplace summary in this conversation; false is rejected."),
+  confirmationToken: z.string().min(1).describe("Token returned by confirm_birth_details for this exact subject and field set. Call confirm_birth_details first, relay its summary to the user, and only pass the token here once the user agrees; never invent, reuse from a different subject, or guess one."),
 };
 
 export type ProfileInput = {
@@ -50,7 +48,7 @@ export type ProfileInput = {
   timeBasis?: TimeBasis;
   dayBoundaryConvention?: DayBoundaryConvention;
   repeatedTimeDisambiguation?: RepeatedTimeDisambiguation;
-  confirmedBirthDetails: boolean;
+  confirmationToken: string;
 };
 
 /** A malformed calculator payload must not fail the primary profile result; this is presentation, not the tool contract. */
@@ -63,9 +61,30 @@ function safeZiweiExtra<T>(build: () => T): T | undefined {
 }
 
 export async function generateProfile(service: InsightService, input: ProfileInput) {
-  if (input.confirmedBirthDetails !== true) {
+  const calendar = input.calendar ?? "gregorian";
+  const isLeapMonth = input.isLeapMonth ?? false;
+  const timeBasis = input.timeBasis ?? "civil";
+  const dayBoundaryConvention = input.dayBoundaryConvention ?? "civil-midnight";
+
+  const payload = buildBirthConfirmationPayload({
+    system: input.system,
+    subjectName: input.subjectName,
+    birthDate: input.birthDate,
+    birthTime: input.birthTime,
+    gender: input.gender,
+    timezone: input.timezone,
+    longitude: input.longitude,
+    calendar,
+    isLeapMonth,
+    timeBasis,
+    dayBoundaryConvention,
+    repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
+    place: input.place,
+  });
+  const validation = validateConfirmationToken(input.confirmationToken, payload, CONFIRMATION_TTL_MINUTES, Date.now());
+  if (!validation.valid) {
     return {
-      content: [{ type: "text" as const, text: "Confirm the complete birth-detail summary with the user in this conversation before calculating the profile." }],
+      content: [{ type: "text" as const, text: `Confirmation invalid (${validation.reason}). Call confirm_birth_details with the current birth details, relay its summary to the user, and pass the token it returns.` }],
       isError: true,
     };
   }
@@ -89,12 +108,12 @@ export async function generateProfile(service: InsightService, input: ProfileInp
         birthTime: input.birthTime,
         timezone: input.timezone,
         place: input.place,
-        calendar: input.calendar ?? "gregorian",
-        isLeapMonth: input.isLeapMonth ?? false,
+        calendar,
+        isLeapMonth,
         gender: input.gender,
         longitude: input.longitude,
-        timeBasis: input.timeBasis ?? "civil",
-        dayBoundaryConvention: input.dayBoundaryConvention ?? "civil-midnight",
+        timeBasis,
+        dayBoundaryConvention,
         repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
       },
     });
