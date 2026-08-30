@@ -1,6 +1,9 @@
-import { astro } from "iztro";
+import { astro, data } from "iztro";
 
-import type { CalculationRequest, CalculationResult, CalculatorPort } from "../core/contracts.js";
+import type { CalculationRequest, CalculatorPort } from "../core/contracts.js";
+import type { SourceRef } from "../standards/types.js";
+import { adaptZiweiProfile } from "./ziwei/canonical-adapter.js";
+import type { ZiweiProfile } from "./ziwei/types.js";
 
 function hourToTimeIndex(hour: number): number {
   if (hour >= 23 || hour < 1) return 0;
@@ -8,69 +11,68 @@ function hourToTimeIndex(hour: number): number {
 }
 
 function parseDate(value: string) {
-  const [year, month, day] = value.split("-").map(Number);
-  if (!year || !month || !day) throw new Error("birthDate must be a complete ISO date.");
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) throw new Error("birthDate must be a complete ISO date.");
+  const [, yearLabel, monthLabel, dayLabel] = match;
+  const year = Number(yearLabel);
+  const month = Number(monthLabel);
+  const day = Number(dayLabel);
+  if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) {
+    throw new Error("birthDate must be a complete ISO date.");
+  }
   return { year, month, day };
 }
 
 function parseHour(value: string | undefined) {
-  if (!value) throw new Error("A birth time is required for a Ziwei profile.");
-  const [hour] = value.split(":").map(Number);
-  if (hour === undefined || hour < 0 || hour > 23) throw new Error("birthTime must use HH:MM format.");
+  const match = value === undefined ? null : /^(\d{2}):(\d{2})$/.exec(value);
+  if (!match) {
+    if (value === undefined) throw new Error("A birth time is required for a Ziwei profile.");
+    throw new Error("birthTime must use HH:MM format.");
+  }
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+    throw new Error("birthTime must use HH:MM format.");
+  }
   return hour;
 }
 
-function mapStar(star: any) {
-  return {
-    name: star.name ?? "",
-    type: star.type ?? "",
-    scope: star.scope ?? "",
-    brightness: star.brightness ?? "",
-    mutagen: star.mutagen,
-  };
+const DEFAULT_MUTAGENS = Object.fromEntries(
+  Object.entries(data.heavenlyStems).map(([stem, record]) => [stem, [...record.mutagen]]),
+);
+
+const DEFAULT_BRIGHTNESS = Object.fromEntries(
+  Object.entries(data.STARS_INFO).map(([star, record]) => [star, [...record.brightness]]),
+);
+
+function configurePinnedIztroDefaults(): void {
+  // iztro 2.5.8 stores configuration globally. Reapply the complete source
+  // defaults synchronously before every chart so prior callers cannot alter
+  // deterministic natal facts.
+  astro.config({
+    mutagens: DEFAULT_MUTAGENS,
+    brightness: DEFAULT_BRIGHTNESS,
+    yearDivide: "normal",
+    horoscopeDivide: "normal",
+    ageDivide: "normal",
+    dayDivide: "forward",
+    algorithm: "default",
+  });
 }
 
-function mapPalace(palace: any) {
-  return {
-    index: palace.index,
-    name: palace.name ?? "",
-    earthlyBranch: palace.earthlyBranch ?? "",
-    heavenlyStem: palace.heavenlyStem ?? "",
-    isBodyPalace: palace.isBodyPalace ?? false,
-    isSoulPalace: palace.isSoulPalace ?? false,
-    majorStars: (palace.majorStars ?? []).map(mapStar),
-    minorStars: (palace.minorStars ?? []).map(mapStar),
-    adjectiveStars: (palace.adjectiveStars ?? []).map(mapStar),
-    changsheng12: palace.changsheng12 ?? "",
-    decadal: {
-      range: palace.decadal?.range ?? [0, 0],
-      heavenlyStem: palace.decadal?.heavenlyStem ?? "",
-      earthlyBranch: palace.decadal?.earthlyBranch ?? "",
-    },
-    ages: palace.ages ?? [],
-  };
-}
-
-function yearlyMutagens(palaces: any[]) {
-  return palaces.flatMap((palace) =>
-    [...(palace.majorStars ?? []), ...(palace.minorStars ?? [])]
-      .filter((star: any) => star.mutagen && star.scope === "origin")
-      .map((star: any) => ({
-        star: star.name,
-        mutagen: star.mutagen,
-        palace: palace.name,
-        earthlyBranch: palace.earthlyBranch,
-      })),
-  );
-}
+const PROVENANCE: readonly SourceRef[] = [{
+  sourceId: "iztro",
+  locator: "tag:2.5.8@9d39f1743bf31c2b3c635c9b9556215d9c90ee2c/src/{astro/astro,data/{constants,stars,heavenlyStems},star/{majorStar,minorStar,adjectiveStar},i18n/locales/{zh-CN,zh-TW,vi-VN}}.ts; npm:iztro@2.5.8/dist/iztro.min.js.map",
+  revision: "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+  note: "The npm package has no gitHead metadata; relevant npm source-map contents were byte-verified against Git tag 2.5.8 and package integrity is source-locked.",
+}];
 
 /**
- * Stateless extraction of mcp-tianji's default-school Ziwei calculation at
- * commit 96a427993bdc369a2e54a25832d497181c92450a. Iztro owns the chart
- * computation; this adapter only normalizes its structured output.
+ * Stateless Ziwei calculator boundary. iztro owns deterministic chart
+ * computation; the canonical adapter translates its emitted identities.
  */
 export class ZiweiCalculator implements CalculatorPort {
-  async calculate(request: CalculationRequest): Promise<CalculationResult> {
+  async calculate(request: CalculationRequest): Promise<ZiweiProfile> {
     if (request.system !== "ziwei") throw new Error("This calculator only supports Ziwei.");
 
     const { year, month, day } = parseDate(request.birth.birthDate);
@@ -80,41 +82,32 @@ export class ZiweiCalculator implements CalculatorPort {
 
     const date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     const timeIndex = hourToTimeIndex(hour);
+    configurePinnedIztroDefaults();
     const chart = request.birth.calendar === "lunar"
-      ? astro.byLunar(date, timeIndex, gender === "M" ? "male" : "female", request.birth.isLeapMonth ?? false, true)
-      : astro.bySolar(date, timeIndex, gender === "M" ? "male" : "female", true);
-    const palaces = (chart.palaces ?? []).map(mapPalace);
-    const soulPalace = palaces.find((palace) => palace.earthlyBranch === chart.earthlyBranchOfSoulPalace);
-    const bodyPalace = palaces.find((palace) => palace.earthlyBranch === chart.earthlyBranchOfBodyPalace);
+      ? astro.byLunar(
+        date,
+        timeIndex,
+        gender === "M" ? "male" : "female",
+        request.birth.isLeapMonth ?? false,
+        true,
+        "zh-CN",
+      )
+      : astro.bySolar(date, timeIndex, gender === "M" ? "male" : "female", true, "zh-CN");
+    const profile = adaptZiweiProfile(chart, PROVENANCE);
 
     return {
-      system: "ziwei",
-      rawProfile: {
+      ...profile,
+      display: {
+        ...profile.display,
         input: {
           localDate: date,
           timeIndex,
           calendar: request.birth.calendar ?? "gregorian",
           gender,
-          timezone: request.birth.timezone,
-          place: request.birth.place,
+          ...(request.birth.timezone === undefined ? {} : { timezone: request.birth.timezone }),
+          ...(request.birth.place === undefined ? {} : { place: request.birth.place }),
         },
-        dates: { solar: chart.solarDate, lunar: chart.lunarDate, chinese: chart.chineseDate },
-        identity: {
-          soulPalaceBranch: chart.earthlyBranchOfSoulPalace,
-          bodyPalaceBranch: chart.earthlyBranchOfBodyPalace,
-          soulPalaceName: soulPalace?.name ?? "",
-          bodyPalaceName: bodyPalace?.name ?? "",
-          soulMainStar: chart.soul,
-          bodyMainStar: chart.body,
-          fiveElementsClass: chart.fiveElementsClass,
-        },
-        yearlyMutagens: yearlyMutagens(chart.palaces ?? []),
-        palaces,
       },
-      assumptions: [
-        "Ziwei calculation uses iztro with the migrated Tianji default school configuration.",
-        "Ziwei uses the supplied local birth-hour segment. True solar time adjustment is not yet applied to Ziwei.",
-      ],
     };
   }
 }

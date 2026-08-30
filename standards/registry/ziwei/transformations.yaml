@@ -1,0 +1,77 @@
+definitions:
+  - id: ziwei.transformation.lu
+    system: ziwei
+    kind: transformation
+    labels:
+      zh-Hans: 禄
+      zh-Hant: 祿
+      vi: Lộc
+      en: A
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/{heavenlyStems,stars}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/mutagen.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.transformation.quan
+    system: ziwei
+    kind: transformation
+    labels:
+      zh-Hans: 权
+      zh-Hant: 權
+      vi: Quyền
+      en: B
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/{heavenlyStems,stars}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/mutagen.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.transformation.ke
+    system: ziwei
+    kind: transformation
+    labels:
+      zh-Hans: 科
+      zh-Hant: 科
+      vi: Khoa
+      en: C
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/{heavenlyStems,stars}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/mutagen.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.transformation.ji
+    system: ziwei
+    kind: transformation
+    labels:
+      zh-Hans: 忌
+      zh-Hant: 忌
+      vi: Kỵ
+      en: D
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/{heavenlyStems,stars}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/mutagen.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.

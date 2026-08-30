@@ -9,15 +9,22 @@ describe("ZiweiCalculator", () => {
       birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
     });
 
-    expect(result.rawProfile).toMatchObject({
-      input: { timeIndex: 11 },
-      identity: {
-        soulPalaceBranch: "酉", bodyPalaceBranch: "未",
-        soulMainStar: "文曲", bodyMainStar: "天相", fiveElementsClass: "火六局",
+    expect(result).toMatchObject({
+      schemaVersion: "omds.ziwei-profile.v1",
+      lifePalaceId: "ziwei.palace.life",
+      bodyPalaceId: "ziwei.palace.spouse",
+      display: {
+        input: { timeIndex: 11 },
+        identity: {
+          soulPalaceBranch: "酉", bodyPalaceBranch: "未",
+          soulMainStar: "文曲", bodyMainStar: "天相", fiveElementsClass: "火六局",
+        },
       },
     });
-    expect((result.rawProfile.palaces as unknown[])).toHaveLength(12);
-    expect((result.rawProfile.yearlyMutagens as unknown[])).toHaveLength(4);
+    expect(result).not.toHaveProperty("rawProfile");
+    expect(result.palaces).toHaveLength(12);
+    expect(result.palaces.flatMap(({ stars }) => stars).filter(({ transformationId }) =>
+      transformationId !== null)).toHaveLength(4);
   });
 
   it("uses the traditional hour boundaries", async () => {
@@ -29,8 +36,7 @@ describe("ZiweiCalculator", () => {
       system: "ziwei", birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
     });
 
-    expect(midnight.rawProfile).toMatchObject({ input: { timeIndex: 0 } });
-    expect(evening.rawProfile).toMatchObject({ input: { timeIndex: 11 } });
+    expect(midnight.display).toMatchObject({ input: { timeIndex: 0 } });
+    expect(evening.display).toMatchObject({ input: { timeIndex: 11 } });
   });
 });
-

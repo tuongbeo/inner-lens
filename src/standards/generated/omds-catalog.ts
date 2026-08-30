@@ -4662,6 +4662,2878 @@ export const omdsCatalogData = {
       ],
       "status": "proposed",
       "system": "liuyao"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.brightness.bu",
+      "kind": "brightness",
+      "labels": {
+        "en": "-2",
+        "vi": "Bất",
+        "zh-Hans": "不",
+        "zh-Hant": "不"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.brightness.de",
+      "kind": "brightness",
+      "labels": {
+        "en": "+1",
+        "vi": "Đắc",
+        "zh-Hans": "得",
+        "zh-Hant": "得"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.brightness.li",
+      "kind": "brightness",
+      "labels": {
+        "en": "0",
+        "vi": "Lợi",
+        "zh-Hans": "利",
+        "zh-Hant": "利"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.brightness.miao",
+      "kind": "brightness",
+      "labels": {
+        "en": "+3",
+        "vi": "Miếu",
+        "zh-Hans": "庙",
+        "zh-Hant": "廟"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.brightness.ping",
+      "kind": "brightness",
+      "labels": {
+        "en": "-1",
+        "vi": "Bình",
+        "zh-Hans": "平",
+        "zh-Hant": "平"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.brightness.wang",
+      "kind": "brightness",
+      "labels": {
+        "en": "+2",
+        "vi": "Vượng",
+        "zh-Hans": "旺",
+        "zh-Hant": "旺"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.brightness.xian",
+      "kind": "brightness",
+      "labels": {
+        "en": "-3",
+        "vi": "Hạn",
+        "zh-Hans": "陷",
+        "zh-Hant": "陷"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.palace-relation.opposite",
+      "kind": "palace-relation",
+      "labels": {
+        "en": "Opposite",
+        "vi": "Đối Cung",
+        "zh-Hans": "对宫",
+        "zh-Hant": "對宮"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/astro/FunctionalSurpalaces.ts; OMDS chart-array modulo-12 relation contract",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.palace-relation.trine",
+      "kind": "palace-relation",
+      "labels": {
+        "en": "Trine",
+        "vi": "Tam Phương",
+        "zh-Hans": "三方",
+        "zh-Hant": "三方"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/astro/FunctionalSurpalaces.ts; OMDS chart-array modulo-12 relation contract",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.palace.career",
+      "kind": "palace",
+      "labels": {
+        "en": "Career",
+        "vi": "Quan Lộc",
+        "zh-Hans": "官禄",
+        "zh-Hant": "官祿"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.palace.children",
+      "kind": "palace",
+      "labels": {
+        "en": "Children",
+        "vi": "Tử Nữ",
+        "zh-Hans": "子女",
+        "zh-Hant": "子女"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [
+          "Spirit"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.palace.fortune",
+      "kind": "palace",
+      "labels": {
+        "en": "Fortune",
+        "vi": "Phúc Đức",
+        "zh-Hans": "福德",
+        "zh-Hant": "福德"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [
+          "交友"
+        ],
+        "zh-Hant": [
+          "交友"
+        ]
+      },
+      "id": "ziwei.palace.friends",
+      "kind": "palace",
+      "labels": {
+        "en": "Friends",
+        "vi": "Nô Bộc",
+        "zh-Hans": "仆役",
+        "zh-Hant": "僕役"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.palace.health",
+      "kind": "palace",
+      "labels": {
+        "en": "Health",
+        "vi": "Tật Ách",
+        "zh-Hans": "疾厄",
+        "zh-Hant": "疾厄"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [
+          "Mệnh Cung"
+        ],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.palace.life",
+      "kind": "palace",
+      "labels": {
+        "en": "Life",
+        "vi": "Mệnh",
+        "zh-Hans": "命宫",
+        "zh-Hant": "命宮"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.palace.parents",
+      "kind": "palace",
+      "labels": {
+        "en": "Parents",
+        "vi": "Phụ Mẫu",
+        "zh-Hans": "父母",
+        "zh-Hant": "父母"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.palace.property",
+      "kind": "palace",
+      "labels": {
+        "en": "Property",
+        "vi": "Điền Trạch",
+        "zh-Hans": "田宅",
+        "zh-Hant": "田宅"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.palace.siblings",
+      "kind": "palace",
+      "labels": {
+        "en": "Siblings",
+        "vi": "Huynh Đệ",
+        "zh-Hans": "兄弟",
+        "zh-Hant": "兄弟"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.palace.spouse",
+      "kind": "palace",
+      "labels": {
+        "en": "Spouse",
+        "vi": "Phu Thê",
+        "zh-Hans": "夫妻",
+        "zh-Hant": "夫妻"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [
+          "Surface"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.palace.travel",
+      "kind": "palace",
+      "labels": {
+        "en": "Travel",
+        "vi": "Thiên Di",
+        "zh-Hans": "迁移",
+        "zh-Hant": "遷移"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.palace.wealth",
+      "kind": "palace",
+      "labels": {
+        "en": "Wealth",
+        "vi": "Tài Bạch",
+        "zh-Hans": "财帛",
+        "zh-Hant": "財帛"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [
+          "daily"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star-scope.daily",
+      "kind": "star-scope",
+      "labels": {
+        "en": "Daily",
+        "vi": "Lưu Nhật",
+        "zh-Hans": "流日",
+        "zh-Hant": "流日"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [
+          "decadal"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star-scope.decadal",
+      "kind": "star-scope",
+      "labels": {
+        "en": "Decadal",
+        "vi": "Đại Hạn",
+        "zh-Hans": "大限",
+        "zh-Hant": "大限"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [
+          "hourly"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star-scope.hourly",
+      "kind": "star-scope",
+      "labels": {
+        "en": "Hourly",
+        "vi": "Lưu Thời",
+        "zh-Hans": "流时",
+        "zh-Hant": "流時"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [
+          "monthly"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star-scope.monthly",
+      "kind": "star-scope",
+      "labels": {
+        "en": "Monthly",
+        "vi": "Lưu Nguyệt",
+        "zh-Hans": "流月",
+        "zh-Hant": "流月"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [
+          "origin"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star-scope.natal",
+      "kind": "star-scope",
+      "labels": {
+        "en": "Origin",
+        "vi": "Bản Mệnh",
+        "zh-Hans": "本命",
+        "zh-Hant": "本命"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [
+          "yearly"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star-scope.yearly",
+      "kind": "star-scope",
+      "labels": {
+        "en": "Yearly",
+        "vi": "Lưu Niên",
+        "zh-Hans": "流年",
+        "zh-Hant": "流年"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [
+          "adjective:adjective"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star-type.adjective-adjective",
+      "kind": "star-type",
+      "labels": {
+        "en": "Adjective",
+        "vi": "Tạp Diệu",
+        "zh-Hans": "杂耀",
+        "zh-Hant": "雜曜"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [
+          "adjective:flower"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star-type.adjective-flower",
+      "kind": "star-type",
+      "labels": {
+        "en": "Adjective flower",
+        "vi": "Tạp Diệu-Đào Hoa",
+        "zh-Hans": "杂耀-桃花",
+        "zh-Hant": "雜曜-桃花"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [
+          "adjective:helper"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star-type.adjective-helper",
+      "kind": "star-type",
+      "labels": {
+        "en": "Adjective helper",
+        "vi": "Tạp Diệu-Giải",
+        "zh-Hans": "杂耀-解神",
+        "zh-Hant": "雜曜-解神"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [
+          "major:major"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star-type.major",
+      "kind": "star-type",
+      "labels": {
+        "en": "Major",
+        "vi": "Chính Tinh",
+        "zh-Hans": "主星",
+        "zh-Hant": "主星"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [
+          "minor:lucun"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star-type.minor-lucun",
+      "kind": "star-type",
+      "labels": {
+        "en": "Minor Lucun",
+        "vi": "Phụ Tinh-Lộc Tồn",
+        "zh-Hans": "辅星-禄存",
+        "zh-Hant": "輔星-祿存"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [
+          "minor:soft"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star-type.minor-soft",
+      "kind": "star-type",
+      "labels": {
+        "en": "Minor soft",
+        "vi": "Phụ Tinh-Cát",
+        "zh-Hans": "辅星-吉",
+        "zh-Hant": "輔星-吉"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [
+          "minor:tianma"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star-type.minor-tianma",
+      "kind": "star-type",
+      "labels": {
+        "en": "Minor Tianma",
+        "vi": "Phụ Tinh-Thiên Mã",
+        "zh-Hans": "辅星-天马",
+        "zh-Hant": "輔星-天馬"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [
+          "minor:tough"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star-type.minor-tough",
+      "kind": "star-type",
+      "labels": {
+        "en": "Minor tough",
+        "vi": "Phụ Tinh-Sát",
+        "zh-Hans": "辅星-煞",
+        "zh-Hant": "輔星-煞"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.ba-zuo",
+      "kind": "star",
+      "labels": {
+        "en": "Dignified",
+        "vi": "Bát Tọa",
+        "zh-Hans": "八座",
+        "zh-Hant": "八座"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.da-hao",
+      "kind": "star",
+      "labels": {
+        "en": "Da Hao",
+        "vi": "Đại Hao",
+        "zh-Hans": "大耗",
+        "zh-Hant": "大耗"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.di-jie",
+      "kind": "star",
+      "labels": {
+        "en": "Fickle",
+        "vi": "Địa Kiếp",
+        "zh-Hans": "地劫",
+        "zh-Hant": "地劫"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.di-kong",
+      "kind": "star",
+      "labels": {
+        "en": "Ideologue",
+        "vi": "Địa Không",
+        "zh-Hans": "地空",
+        "zh-Hant": "地空"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.en-guang",
+      "kind": "star",
+      "labels": {
+        "en": "Grateful",
+        "vi": "Ân Quang",
+        "zh-Hans": "恩光",
+        "zh-Hant": "恩光"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.fei-lian",
+      "kind": "star",
+      "labels": {
+        "en": "Instigated",
+        "vi": "Phi Liêm",
+        "zh-Hans": "蜚廉",
+        "zh-Hant": "蜚廉"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.feng-gao",
+      "kind": "star",
+      "labels": {
+        "en": "Awarded",
+        "vi": "Phong Cáo",
+        "zh-Hans": "封诰",
+        "zh-Hant": "封誥"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.feng-ge",
+      "kind": "star",
+      "labels": {
+        "en": "Refined",
+        "vi": "Phụng Các",
+        "zh-Hans": "凤阁",
+        "zh-Hant": "鳳閣"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.gu-chen",
+      "kind": "star",
+      "labels": {
+        "en": "Gu Chen",
+        "vi": "Cô Thần",
+        "zh-Hans": "孤辰",
+        "zh-Hant": "孤辰"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.gua-su",
+      "kind": "star",
+      "labels": {
+        "en": "Gua Su",
+        "vi": "Quả Tú",
+        "zh-Hans": "寡宿",
+        "zh-Hant": "寡宿"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.hong-luan",
+      "kind": "star",
+      "labels": {
+        "en": "Attractive",
+        "vi": "Hồng Loan",
+        "zh-Hans": "红鸾",
+        "zh-Hant": "紅鸞"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.hua-gai",
+      "kind": "star",
+      "labels": {
+        "en": "Religious",
+        "vi": "Hoa Cái",
+        "zh-Hans": "华盖",
+        "zh-Hant": "華蓋"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.huo-xing",
+      "kind": "star",
+      "labels": {
+        "en": "Impulsive",
+        "vi": "Hỏa Tinh",
+        "zh-Hans": "火星",
+        "zh-Hant": "火星"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.jie-kong",
+      "kind": "star",
+      "labels": {
+        "en": "Interrupted",
+        "vi": "Triệt Không",
+        "zh-Hans": "截空",
+        "zh-Hant": "截空"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.jie-lu",
+      "kind": "star",
+      "labels": {
+        "en": "Intercepted",
+        "vi": "Triệt Lộ",
+        "zh-Hans": "截路",
+        "zh-Hant": "截路"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.jie-sha",
+      "kind": "star",
+      "labels": {
+        "en": "Jie Sha",
+        "vi": "Kiếp Sát",
+        "zh-Hans": "劫杀",
+        "zh-Hant": "劫殺"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.jie-shen",
+      "kind": "star",
+      "labels": {
+        "en": "Considery",
+        "vi": "Giải Thần",
+        "zh-Hans": "解神",
+        "zh-Hant": "解神"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.ju-men",
+      "kind": "star",
+      "labels": {
+        "en": "Advocator",
+        "vi": "Cự Môn",
+        "zh-Hans": "巨门",
+        "zh-Hant": "巨門"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.kong-wang",
+      "kind": "star",
+      "labels": {
+        "en": "Kong Wang",
+        "vi": "Không Vong",
+        "zh-Hans": "空亡",
+        "zh-Hant": "空亡"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.lian-zhen",
+      "kind": "star",
+      "labels": {
+        "en": "Judge",
+        "vi": "Liêm Trinh",
+        "zh-Hans": "廉贞",
+        "zh-Hant": "廉貞"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.ling-xing",
+      "kind": "star",
+      "labels": {
+        "en": "Spark",
+        "vi": "Linh Tinh",
+        "zh-Hans": "铃星",
+        "zh-Hant": "鈴星"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.long-chi",
+      "kind": "star",
+      "labels": {
+        "en": "Talented",
+        "vi": "Long Trì",
+        "zh-Hans": "龙池",
+        "zh-Hant": "龍池"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.long-de",
+      "kind": "star",
+      "labels": {
+        "en": "Virtuous",
+        "vi": "Long Đức",
+        "zh-Hans": "龙德",
+        "zh-Hant": "龍德"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.lu-cun",
+      "kind": "star",
+      "labels": {
+        "en": "Money",
+        "vi": "Lộc Tồn",
+        "zh-Hans": "禄存",
+        "zh-Hant": "祿存"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.nian-jie",
+      "kind": "star",
+      "labels": {
+        "en": "Considery (year)",
+        "vi": "Niên Giải",
+        "zh-Hans": "年解",
+        "zh-Hant": "年解"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.po-jun",
+      "kind": "star",
+      "labels": {
+        "en": "Rebel",
+        "vi": "Phá Quân",
+        "zh-Hans": "破军",
+        "zh-Hant": "破軍"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.po-sui",
+      "kind": "star",
+      "labels": {
+        "en": "Broken",
+        "vi": "Phá Toái",
+        "zh-Hans": "破碎",
+        "zh-Hant": "破碎"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.qi-sha",
+      "kind": "star",
+      "labels": {
+        "en": "Marshal",
+        "vi": "Thất Sát",
+        "zh-Hans": "七杀",
+        "zh-Hant": "七殺"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.qing-yang",
+      "kind": "star",
+      "labels": {
+        "en": "Driven",
+        "vi": "Kình Dương",
+        "zh-Hans": "擎羊",
+        "zh-Hant": "擎羊"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.san-tai",
+      "kind": "star",
+      "labels": {
+        "en": "Senior",
+        "vi": "Tam Thai",
+        "zh-Hans": "三台",
+        "zh-Hant": "三台"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tai-fu",
+      "kind": "star",
+      "labels": {
+        "en": "Honorable",
+        "vi": "Đài Phụ",
+        "zh-Hans": "台辅",
+        "zh-Hant": "台輔"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tai-yang",
+      "kind": "star",
+      "labels": {
+        "en": "Sun",
+        "vi": "Thái Dương",
+        "zh-Hans": "太阳",
+        "zh-Hant": "太陽"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tai-yin",
+      "kind": "star",
+      "labels": {
+        "en": "Moon",
+        "vi": "Thái Âm",
+        "zh-Hans": "太阴",
+        "zh-Hant": "太陰"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tan-lang",
+      "kind": "star",
+      "labels": {
+        "en": "Wolf",
+        "vi": "Tham Lang",
+        "zh-Hans": "贪狼",
+        "zh-Hant": "貪狼"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-cai",
+      "kind": "star",
+      "labels": {
+        "en": "Gifted",
+        "vi": "Thiên Tài",
+        "zh-Hans": "天才",
+        "zh-Hant": "天才"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-chu",
+      "kind": "star",
+      "labels": {
+        "en": "Gourmet",
+        "vi": "Thiên Trù",
+        "zh-Hans": "天厨",
+        "zh-Hant": "天廚"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-de",
+      "kind": "star",
+      "labels": {
+        "en": "Blessed",
+        "vi": "Thiên Đức",
+        "zh-Hans": "天德",
+        "zh-Hant": "天德"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-fu",
+      "kind": "star",
+      "labels": {
+        "en": "Empress",
+        "vi": "Thiên Phủ",
+        "zh-Hans": "天府",
+        "zh-Hant": "天府"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-fu-blessing",
+      "kind": "star",
+      "labels": {
+        "en": "Lucky",
+        "vi": "Thiên Phúc",
+        "zh-Hans": "天福",
+        "zh-Hant": "天福"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-guan",
+      "kind": "star",
+      "labels": {
+        "en": "Solemn",
+        "vi": "Thiên Quan",
+        "zh-Hans": "天官",
+        "zh-Hant": "天官"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-gui",
+      "kind": "star",
+      "labels": {
+        "en": "Noble",
+        "vi": "Thiên Quý",
+        "zh-Hans": "天贵",
+        "zh-Hant": "天貴"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-ji",
+      "kind": "star",
+      "labels": {
+        "en": "Advisor",
+        "vi": "Thiên Cơ",
+        "zh-Hans": "天机",
+        "zh-Hant": "天機"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-kong",
+      "kind": "star",
+      "labels": {
+        "en": "Utopian",
+        "vi": "Thiên Không",
+        "zh-Hans": "天空",
+        "zh-Hant": "天空"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-ku",
+      "kind": "star",
+      "labels": {
+        "en": "Tian Ku",
+        "vi": "Thiên Khốc",
+        "zh-Hans": "天哭",
+        "zh-Hant": "天哭"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-kui",
+      "kind": "star",
+      "labels": {
+        "en": "Assistant",
+        "vi": "Thiên Khôi",
+        "zh-Hans": "天魁",
+        "zh-Hant": "天魁"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-liang",
+      "kind": "star",
+      "labels": {
+        "en": "Sage",
+        "vi": "Thiên Lương",
+        "zh-Hans": "天梁",
+        "zh-Hant": "天梁"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-ma",
+      "kind": "star",
+      "labels": {
+        "en": "Horse",
+        "vi": "Thiên Mã",
+        "zh-Hans": "天马",
+        "zh-Hant": "天馬"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-shang",
+      "kind": "star",
+      "labels": {
+        "en": "Tian Shang",
+        "vi": "Thiên Thương",
+        "zh-Hans": "天伤",
+        "zh-Hant": "天傷"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-shi",
+      "kind": "star",
+      "labels": {
+        "en": "Heaven",
+        "vi": "Thiên Sứ",
+        "zh-Hans": "天使",
+        "zh-Hant": "天使"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-shou",
+      "kind": "star",
+      "labels": {
+        "en": "Ageless",
+        "vi": "Thiên Thọ",
+        "zh-Hans": "天寿",
+        "zh-Hant": "天壽"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-tong",
+      "kind": "star",
+      "labels": {
+        "en": "Fortunate",
+        "vi": "Thiên Đồng",
+        "zh-Hans": "天同",
+        "zh-Hant": "天同"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-wu",
+      "kind": "star",
+      "labels": {
+        "en": "Psychic",
+        "vi": "Thiên Vu",
+        "zh-Hans": "天巫",
+        "zh-Hant": "天巫"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-xi",
+      "kind": "star",
+      "labels": {
+        "en": "Cheerful",
+        "vi": "Thiên Hỷ",
+        "zh-Hans": "天喜",
+        "zh-Hant": "天喜"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-xiang",
+      "kind": "star",
+      "labels": {
+        "en": "Minister",
+        "vi": "Thiên Tướng",
+        "zh-Hans": "天相",
+        "zh-Hant": "天相"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-xing",
+      "kind": "star",
+      "labels": {
+        "en": "Serious",
+        "vi": "Thiên Hình",
+        "zh-Hans": "天刑",
+        "zh-Hant": "天刑"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-xu",
+      "kind": "star",
+      "labels": {
+        "en": "Tian Xu",
+        "vi": "Thiên Hư",
+        "zh-Hans": "天虚",
+        "zh-Hant": "天虛"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-yao",
+      "kind": "star",
+      "labels": {
+        "en": "Social",
+        "vi": "Thiên Diêu",
+        "zh-Hans": "天姚",
+        "zh-Hant": "天姚"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-yue",
+      "kind": "star",
+      "labels": {
+        "en": "Aide",
+        "vi": "Thiên Việt",
+        "zh-Hans": "天钺",
+        "zh-Hant": "天鉞"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tian-yue-moon",
+      "kind": "star",
+      "labels": {
+        "en": "Tian Yue (Moon)",
+        "vi": "Thiên Nguyệt",
+        "zh-Hans": "天月",
+        "zh-Hant": "天月"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.tuo-luo",
+      "kind": "star",
+      "labels": {
+        "en": "Tangled",
+        "vi": "Đà La",
+        "zh-Hans": "陀罗",
+        "zh-Hant": "陀羅"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.wen-chang",
+      "kind": "star",
+      "labels": {
+        "en": "Scholar",
+        "vi": "Văn Xương",
+        "zh-Hans": "文昌",
+        "zh-Hant": "文昌"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.wen-qu",
+      "kind": "star",
+      "labels": {
+        "en": "Artist",
+        "vi": "Văn Khúc",
+        "zh-Hans": "文曲",
+        "zh-Hant": "文曲"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.wu-qu",
+      "kind": "star",
+      "labels": {
+        "en": "General",
+        "vi": "Vũ Khúc",
+        "zh-Hans": "武曲",
+        "zh-Hant": "武曲"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.xian-chi",
+      "kind": "star",
+      "labels": {
+        "en": "Passionate",
+        "vi": "Hàm Trì",
+        "zh-Hans": "咸池",
+        "zh-Hant": "咸池"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.xun-kong",
+      "kind": "star",
+      "labels": {
+        "en": "Fancied",
+        "vi": "Tuần Không",
+        "zh-Hans": "旬空",
+        "zh-Hant": "旬空"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.yin-sha",
+      "kind": "star",
+      "labels": {
+        "en": "Yin Sha",
+        "vi": "Âm Sát",
+        "zh-Hans": "阴煞",
+        "zh-Hant": "陰煞"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.you-bi",
+      "kind": "star",
+      "labels": {
+        "en": "Helper",
+        "vi": "Hữu Bật",
+        "zh-Hans": "右弼",
+        "zh-Hant": "右弼"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.yue-de",
+      "kind": "star",
+      "labels": {
+        "en": "Peaceful",
+        "vi": "Nguyệt Đức",
+        "zh-Hans": "月德",
+        "zh-Hant": "月德"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.zi-wei",
+      "kind": "star",
+      "labels": {
+        "en": "Emperor",
+        "vi": "Tử Vi",
+        "zh-Hans": "紫微",
+        "zh-Hant": "紫微"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.star.zuo-fu",
+      "kind": "star",
+      "labels": {
+        "en": "Officer",
+        "vi": "Tả Phù",
+        "zh-Hans": "左辅",
+        "zh-Hant": "左輔"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.transformation.ji",
+      "kind": "transformation",
+      "labels": {
+        "en": "D",
+        "vi": "Kỵ",
+        "zh-Hans": "忌",
+        "zh-Hant": "忌"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/{heavenlyStems,stars}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/mutagen.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.transformation.ke",
+      "kind": "transformation",
+      "labels": {
+        "en": "C",
+        "vi": "Khoa",
+        "zh-Hans": "科",
+        "zh-Hant": "科"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/{heavenlyStems,stars}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/mutagen.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.transformation.lu",
+      "kind": "transformation",
+      "labels": {
+        "en": "A",
+        "vi": "Lộc",
+        "zh-Hans": "禄",
+        "zh-Hant": "祿"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/{heavenlyStems,stars}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/mutagen.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.transformation.quan",
+      "kind": "transformation",
+      "labels": {
+        "en": "B",
+        "vi": "Quyền",
+        "zh-Hans": "权",
+        "zh-Hant": "權"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/data/{heavenlyStems,stars}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/mutagen.ts",
+          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "source-checked",
+      "system": "ziwei"
     }
   ],
   "methodCards": [

@@ -11,6 +11,7 @@
     "preview": "wrangler versions upload",
     "test": "vitest run",
     "check": "npm run check:omds && npm run build && npm run typecheck:contracts && npm run test",
+    "generate:ziwei-registry": "tsx scripts/generate-ziwei-registry.ts",
     "generate:omds": "tsx scripts/generate-omds.ts --write",
     "check:omds": "tsx scripts/generate-omds.ts --check",
     "typecheck:contracts": "tsc -p tsconfig.contracts.json"
@@ -20,7 +21,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
-    "iztro": "^2.5.8",
+    "iztro": "2.5.8",
     "lunar-typescript": "1.8.6",
     "zod": "^3.24.0"
   },

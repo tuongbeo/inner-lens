@@ -1,0 +1,1611 @@
+definitions:
+  - id: ziwei.star.zi-wei
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 紫微
+      zh-Hant: 紫微
+      vi: Tử Vi
+      en: Emperor
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-ji
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天机
+      zh-Hant: 天機
+      vi: Thiên Cơ
+      en: Advisor
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tai-yang
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 太阳
+      zh-Hant: 太陽
+      vi: Thái Dương
+      en: Sun
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.wu-qu
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 武曲
+      zh-Hant: 武曲
+      vi: Vũ Khúc
+      en: General
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-tong
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天同
+      zh-Hant: 天同
+      vi: Thiên Đồng
+      en: Fortunate
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.lian-zhen
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 廉贞
+      zh-Hant: 廉貞
+      vi: Liêm Trinh
+      en: Judge
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-fu
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天府
+      zh-Hant: 天府
+      vi: Thiên Phủ
+      en: Empress
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tai-yin
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 太阴
+      zh-Hant: 太陰
+      vi: Thái Âm
+      en: Moon
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tan-lang
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 贪狼
+      zh-Hant: 貪狼
+      vi: Tham Lang
+      en: Wolf
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.ju-men
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 巨门
+      zh-Hant: 巨門
+      vi: Cự Môn
+      en: Advocator
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-xiang
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天相
+      zh-Hant: 天相
+      vi: Thiên Tướng
+      en: Minister
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-liang
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天梁
+      zh-Hant: 天梁
+      vi: Thiên Lương
+      en: Sage
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.qi-sha
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 七杀
+      zh-Hant: 七殺
+      vi: Thất Sát
+      en: Marshal
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.po-jun
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 破军
+      zh-Hant: 破軍
+      vi: Phá Quân
+      en: Rebel
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.zuo-fu
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 左辅
+      zh-Hant: 左輔
+      vi: Tả Phù
+      en: Officer
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.you-bi
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 右弼
+      zh-Hant: 右弼
+      vi: Hữu Bật
+      en: Helper
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.wen-chang
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 文昌
+      zh-Hant: 文昌
+      vi: Văn Xương
+      en: Scholar
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.wen-qu
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 文曲
+      zh-Hant: 文曲
+      vi: Văn Khúc
+      en: Artist
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-kui
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天魁
+      zh-Hant: 天魁
+      vi: Thiên Khôi
+      en: Assistant
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-yue
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天钺
+      zh-Hant: 天鉞
+      vi: Thiên Việt
+      en: Aide
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.lu-cun
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 禄存
+      zh-Hant: 祿存
+      vi: Lộc Tồn
+      en: Money
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-ma
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天马
+      zh-Hant: 天馬
+      vi: Thiên Mã
+      en: Horse
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.di-kong
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 地空
+      zh-Hant: 地空
+      vi: Địa Không
+      en: Ideologue
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.di-jie
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 地劫
+      zh-Hant: 地劫
+      vi: Địa Kiếp
+      en: Fickle
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.huo-xing
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 火星
+      zh-Hant: 火星
+      vi: Hỏa Tinh
+      en: Impulsive
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.ling-xing
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 铃星
+      zh-Hant: 鈴星
+      vi: Linh Tinh
+      en: Spark
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.qing-yang
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 擎羊
+      zh-Hant: 擎羊
+      vi: Kình Dương
+      en: Driven
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tuo-luo
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 陀罗
+      zh-Hant: 陀羅
+      vi: Đà La
+      en: Tangled
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.hong-luan
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 红鸾
+      zh-Hant: 紅鸞
+      vi: Hồng Loan
+      en: Attractive
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-xi
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天喜
+      zh-Hant: 天喜
+      vi: Thiên Hỷ
+      en: Cheerful
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-yao
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天姚
+      zh-Hant: 天姚
+      vi: Thiên Diêu
+      en: Social
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.xian-chi
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 咸池
+      zh-Hant: 咸池
+      vi: Hàm Trì
+      en: Passionate
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.jie-shen
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 解神
+      zh-Hant: 解神
+      vi: Giải Thần
+      en: Considery
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.san-tai
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 三台
+      zh-Hant: 三台
+      vi: Tam Thai
+      en: Senior
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.ba-zuo
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 八座
+      zh-Hant: 八座
+      vi: Bát Tọa
+      en: Dignified
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.en-guang
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 恩光
+      zh-Hant: 恩光
+      vi: Ân Quang
+      en: Grateful
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-gui
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天贵
+      zh-Hant: 天貴
+      vi: Thiên Quý
+      en: Noble
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.long-chi
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 龙池
+      zh-Hant: 龍池
+      vi: Long Trì
+      en: Talented
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.feng-ge
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 凤阁
+      zh-Hant: 鳳閣
+      vi: Phụng Các
+      en: Refined
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-cai
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天才
+      zh-Hant: 天才
+      vi: Thiên Tài
+      en: Gifted
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-shou
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天寿
+      zh-Hant: 天壽
+      vi: Thiên Thọ
+      en: Ageless
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tai-fu
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 台辅
+      zh-Hant: 台輔
+      vi: Đài Phụ
+      en: Honorable
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.feng-gao
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 封诰
+      zh-Hant: 封誥
+      vi: Phong Cáo
+      en: Awarded
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-wu
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天巫
+      zh-Hant: 天巫
+      vi: Thiên Vu
+      en: Psychic
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.hua-gai
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 华盖
+      zh-Hant: 華蓋
+      vi: Hoa Cái
+      en: Religious
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-guan
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天官
+      zh-Hant: 天官
+      vi: Thiên Quan
+      en: Solemn
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-fu-blessing
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天福
+      zh-Hant: 天福
+      vi: Thiên Phúc
+      en: Lucky
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-chu
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天厨
+      zh-Hant: 天廚
+      vi: Thiên Trù
+      en: Gourmet
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-yue-moon
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天月
+      zh-Hant: 天月
+      vi: Thiên Nguyệt
+      en: Tian Yue (Moon)
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-de
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天德
+      zh-Hant: 天德
+      vi: Thiên Đức
+      en: Blessed
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.yue-de
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 月德
+      zh-Hant: 月德
+      vi: Nguyệt Đức
+      en: Peaceful
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-kong
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天空
+      zh-Hant: 天空
+      vi: Thiên Không
+      en: Utopian
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.xun-kong
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 旬空
+      zh-Hant: 旬空
+      vi: Tuần Không
+      en: Fancied
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.jie-lu
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 截路
+      zh-Hant: 截路
+      vi: Triệt Lộ
+      en: Intercepted
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.kong-wang
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 空亡
+      zh-Hant: 空亡
+      vi: Không Vong
+      en: Kong Wang
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.long-de
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 龙德
+      zh-Hant: 龍德
+      vi: Long Đức
+      en: Virtuous
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.jie-kong
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 截空
+      zh-Hant: 截空
+      vi: Triệt Không
+      en: Interrupted
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.jie-sha
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 劫杀
+      zh-Hant: 劫殺
+      vi: Kiếp Sát
+      en: Jie Sha
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.da-hao
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 大耗
+      zh-Hant: 大耗
+      vi: Đại Hao
+      en: Da Hao
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.gu-chen
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 孤辰
+      zh-Hant: 孤辰
+      vi: Cô Thần
+      en: Gu Chen
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.gua-su
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 寡宿
+      zh-Hant: 寡宿
+      vi: Quả Tú
+      en: Gua Su
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.fei-lian
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 蜚廉
+      zh-Hant: 蜚廉
+      vi: Phi Liêm
+      en: Instigated
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.po-sui
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 破碎
+      zh-Hant: 破碎
+      vi: Phá Toái
+      en: Broken
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-xing
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天刑
+      zh-Hant: 天刑
+      vi: Thiên Hình
+      en: Serious
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.yin-sha
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 阴煞
+      zh-Hant: 陰煞
+      vi: Âm Sát
+      en: Yin Sha
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-ku
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天哭
+      zh-Hant: 天哭
+      vi: Thiên Khốc
+      en: Tian Ku
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-xu
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天虚
+      zh-Hant: 天虛
+      vi: Thiên Hư
+      en: Tian Xu
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-shi
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天使
+      zh-Hant: 天使
+      vi: Thiên Sứ
+      en: Heaven
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.tian-shang
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 天伤
+      zh-Hant: 天傷
+      vi: Thiên Thương
+      en: Tian Shang
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star.nian-jie
+    system: ziwei
+    kind: star
+    labels:
+      zh-Hans: 年解
+      zh-Hant: 年解
+      vi: Niên Giải
+      en: Considery (year)
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star-type.major
+    system: ziwei
+    kind: star-type
+    labels:
+      zh-Hans: 主星
+      zh-Hant: 主星
+      vi: Chính Tinh
+      en: Major
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en:
+        - major:major
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star-type.minor-soft
+    system: ziwei
+    kind: star-type
+    labels:
+      zh-Hans: 辅星-吉
+      zh-Hant: 輔星-吉
+      vi: Phụ Tinh-Cát
+      en: Minor soft
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en:
+        - minor:soft
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star-type.minor-tough
+    system: ziwei
+    kind: star-type
+    labels:
+      zh-Hans: 辅星-煞
+      zh-Hant: 輔星-煞
+      vi: Phụ Tinh-Sát
+      en: Minor tough
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en:
+        - minor:tough
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star-type.minor-lucun
+    system: ziwei
+    kind: star-type
+    labels:
+      zh-Hans: 辅星-禄存
+      zh-Hant: 輔星-祿存
+      vi: Phụ Tinh-Lộc Tồn
+      en: Minor Lucun
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en:
+        - minor:lucun
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star-type.minor-tianma
+    system: ziwei
+    kind: star-type
+    labels:
+      zh-Hans: 辅星-天马
+      zh-Hant: 輔星-天馬
+      vi: Phụ Tinh-Thiên Mã
+      en: Minor Tianma
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en:
+        - minor:tianma
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star-type.adjective-adjective
+    system: ziwei
+    kind: star-type
+    labels:
+      zh-Hans: 杂耀
+      zh-Hant: 雜曜
+      vi: Tạp Diệu
+      en: Adjective
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en:
+        - adjective:adjective
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star-type.adjective-flower
+    system: ziwei
+    kind: star-type
+    labels:
+      zh-Hans: 杂耀-桃花
+      zh-Hant: 雜曜-桃花
+      vi: Tạp Diệu-Đào Hoa
+      en: Adjective flower
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en:
+        - adjective:flower
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star-type.adjective-helper
+    system: ziwei
+    kind: star-type
+    labels:
+      zh-Hans: 杂耀-解神
+      zh-Hant: 雜曜-解神
+      vi: Tạp Diệu-Giải
+      en: Adjective helper
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en:
+        - adjective:helper
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star-scope.natal
+    system: ziwei
+    kind: star-scope
+    labels:
+      zh-Hans: 本命
+      zh-Hant: 本命
+      vi: Bản Mệnh
+      en: Origin
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en:
+        - origin
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star-scope.decadal
+    system: ziwei
+    kind: star-scope
+    labels:
+      zh-Hans: 大限
+      zh-Hant: 大限
+      vi: Đại Hạn
+      en: Decadal
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en:
+        - decadal
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star-scope.yearly
+    system: ziwei
+    kind: star-scope
+    labels:
+      zh-Hans: 流年
+      zh-Hant: 流年
+      vi: Lưu Niên
+      en: Yearly
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en:
+        - yearly
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star-scope.monthly
+    system: ziwei
+    kind: star-scope
+    labels:
+      zh-Hans: 流月
+      zh-Hant: 流月
+      vi: Lưu Nguyệt
+      en: Monthly
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en:
+        - monthly
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star-scope.daily
+    system: ziwei
+    kind: star-scope
+    labels:
+      zh-Hans: 流日
+      zh-Hant: 流日
+      vi: Lưu Nhật
+      en: Daily
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en:
+        - daily
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+  - id: ziwei.star-scope.hourly
+    system: ziwei
+    kind: star-scope
+    labels:
+      zh-Hans: 流时
+      zh-Hant: 流時
+      vi: Lưu Thời
+      en: Hourly
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en:
+        - hourly
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.

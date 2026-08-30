@@ -57,8 +57,9 @@ sources:
     reviewStatus: proposed
   - sourceId: iztro
     repository: https://github.com/SylarLong/iztro
-    revision: 1ba89cca577c6d5d46754d6f49b6b51467c577d1
+    revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+    locator: tag:2.5.8@9d39f1743bf31c2b3c635c9b9556215d9c90ee2c/src/{astro/astro,data/{constants,stars,heavenlyStems},star/{majorStar,minorStar,adjectiveStar},i18n/locales/{zh-CN,zh-TW,vi-VN}}.ts; npm:iztro@2.5.8/dist/iztro.min.js.map; npm artifact has no gitHead metadata and verified source hashes are recorded in src/calculators/ziwei/static-tables.ts
     role: calculation-library
-    scope: Ziwei chart structure stars palaces transformations and timing
+    scope: exact-pinned Ziwei 2.5.8 natal chart structure, palace and star identities, transformations, brightness, types, and scopes
     upstreamStatus: maintained
-    reviewStatus: proposed
+    reviewStatus: source-checked
