@@ -105,6 +105,22 @@ export function confirmBirthDetails(input: ConfirmBirthDetailsInput) {
     return { content: [{ type: "text" as const, text: message }], isError: true };
   }
 
+  const payload = buildBirthConfirmationPayload({
+    system: input.system,
+    subjectName: input.subjectName,
+    birthDate: input.birthDate,
+    birthTime: input.birthTime,
+    gender: input.gender,
+    timezone: resolvedTimezone,
+    longitude: resolvedLongitude,
+    calendar,
+    isLeapMonth,
+    timeBasis: input.timeBasis,
+    dayBoundaryConvention: input.dayBoundaryConvention,
+    repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
+    place: input.place,
+  });
+
   const lines: string[] = [
     "Trước khi lập lá số, xác nhận lại với bạn:",
     `- Họ tên: ${input.subjectName ?? "chưa có tên"}`,
@@ -114,7 +130,7 @@ export function confirmBirthDetails(input: ConfirmBirthDetailsInput) {
     `- Múi giờ: ${resolvedTimezone}${placeNote ? " — " + placeNote : ""}`,
   ];
 
-  const effectiveBasis = apparentAudit ? (input.timeBasis ?? "apparent-solar") : "civil";
+  const effectiveBasis = payload.timeBasis;
 
   if (apparentAudit && effectiveBasis === "apparent-solar") {
     lines.push(
@@ -144,22 +160,6 @@ export function confirmBirthDetails(input: ConfirmBirthDetailsInput) {
       "Thông tin trên đã đúng chưa?",
     );
   }
-
-  const payload = buildBirthConfirmationPayload({
-    system: input.system,
-    subjectName: input.subjectName,
-    birthDate: input.birthDate,
-    birthTime: input.birthTime,
-    gender: input.gender,
-    timezone: resolvedTimezone,
-    longitude: resolvedLongitude,
-    calendar,
-    isLeapMonth,
-    timeBasis: input.timeBasis,
-    dayBoundaryConvention: input.dayBoundaryConvention,
-    repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
-    place: input.place,
-  });
 
   return {
     content: [{ type: "text" as const, text: lines.join("\n") }],

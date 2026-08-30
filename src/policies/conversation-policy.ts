@@ -27,7 +27,7 @@ BIRTH INPUT CLARIFICATION (mandatory before the first profile call for a subject
 export const TIME_BASIS_AND_BOUNDARIES_RULE = `
 TIME BASIS AND BOUNDARIES
 - confirm_birth_details and confirm_casting_details already surface the civil-vs-apparent-solar choice and preview both when a longitude is available. Do not pre-select timeBasis on the first confirm call for a subject or cast unless the user already explicitly stated a preference in this conversation; let the tool present its own default and relay it in full. Only skip re-asking (act on the user's already-made choice rather than asking cold) once they have genuinely chosen. For a birth chart (confirm_birth_details/generate_personal_profile), the tool's own default is apparent-solar whenever a longitude is available, civil only when none is available. For a Liuyao cast (confirm_casting_details/cast_liuyao), the default is civil unconditionally — a casting time is a reading of the wall clock at the moment of the cast, not a compatibility fallback.
-- State the selected time basis in the result even when it is the default civil basis.
+- State the selected time basis in the result even when it is the tool's own default basis.
 - If boundarySensitivity.materialChange is true, explain the changed fields and do not silently choose a Zi-hour convention.
 - Every Liuyao result always includes Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng). Six Spirits (Lục Thú) is calculated only when a casting time is supplied, and is omitted otherwise. Month/day strength and void branches are still not calculated by any Liuyao path.
 `;
