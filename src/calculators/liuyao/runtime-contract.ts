@@ -1,14 +1,38 @@
 import { z } from "zod";
 
 import { parseCanonicalId, type CanonicalId } from "../../standards/canonical-id.js";
+import { computeGanzhiContext, validateCastingInstantInTimezone } from "./ganzhi.js";
 import { liuyaoNajiaStemTables } from "./generated/najia-stems.js";
 import { liuyaoStaticTables } from "./generated/static-tables.js";
-import type { HexagramFact, LiuyaoHexagramDisplay, LiuyaoReading } from "./types.js";
+import { spiritSequence } from "./six-spirits.js";
+import { deriveStrengthStates } from "./strength.js";
+import type {
+  HexagramFact,
+  LiuyaoHexagramDisplay,
+  LiuyaoReading,
+} from "./types.js";
 
-export interface LiuyaoToolResult extends Record<string, unknown> {
+export interface LiuyaoToolSuccessResult extends Record<string, unknown> {
   content: [{ type: "text"; text: string }];
   structuredContent: LiuyaoReading;
 }
+
+export type LiuyaoToolErrorCode = "LIUYAO_INVALID_INPUT" | "LIUYAO_CALCULATION_FAILED";
+
+export interface LiuyaoToolErrorPayload extends Record<string, unknown> {
+  error: {
+    code: LiuyaoToolErrorCode;
+    message: "The Liuyao request is invalid." | "The Liuyao chart could not be calculated.";
+  };
+}
+
+export interface LiuyaoToolErrorResult extends Record<string, unknown> {
+  content: [{ type: "text"; text: string }];
+  structuredContent: LiuyaoToolErrorPayload;
+  isError: true;
+}
+
+export type LiuyaoToolResult = LiuyaoToolSuccessResult | LiuyaoToolErrorResult;
 
 const lineValueSchema = z.union([z.literal(6), z.literal(7), z.literal(8), z.literal(9)]);
 const positionSchema = z.union([
@@ -161,14 +185,25 @@ const ganzhiSchema = z.object({
     .refine((values) => values[0] !== values[1], "Void branch IDs must be distinct"),
 }).strict();
 
-const timezoneSchema = z.string().min(1).regex(/^(?:UTC|[A-Za-z_+-]+(?:\/[A-Za-z0-9_+-]+)+)$/u, "Expected an IANA timezone");
+const timezoneSchema = z.string().min(1);
 const requestContextSchema = z.object({
   question: z.string().min(1).max(500).optional(),
-  castAt: z.string().datetime({ offset: true }).optional(),
+  castAt: z.string().min(1).optional(),
   timezone: timezoneSchema.optional(),
 }).strict().superRefine((context, refinement) => {
   if ((context.castAt === undefined) !== (context.timezone === undefined)) {
     refinement.addIssue({ code: z.ZodIssueCode.custom, message: "castAt and timezone must be present together" });
+    return;
+  }
+  if (context.castAt !== undefined && context.timezone !== undefined) {
+    try {
+      validateCastingInstantInTimezone(context.castAt, context.timezone);
+    } catch {
+      refinement.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "castAt and timezone must identify the same valid casting instant",
+      });
+    }
   }
 });
 
@@ -292,8 +327,15 @@ const readingObjectSchema = z.object({
     if (reading.ganzhi === null) {
       if (line.spiritId !== null) issue(context, ["lines", index, "spiritId"], "Timeless lines cannot have spirit IDs");
       if (line.stateIds.length !== 0) issue(context, ["lines", index, "stateIds"], "Timeless lines cannot have strength states");
-    } else if (line.spiritId === null) {
-      issue(context, ["lines", index, "spiritId"], "Timed lines require spirit IDs");
+    } else {
+      const expectedSpirits = spiritSequence(reading.ganzhi.day.stemId);
+      if (line.spiritId !== expectedSpirits[index]) {
+        issue(context, ["lines", index, "spiritId"], "Timed spirit ID must match the emitted Ganzhi day stem");
+      }
+      const expectedStates = deriveStrengthStates({ branchId: line.branchId }, reading.ganzhi);
+      if (JSON.stringify(line.stateIds) !== JSON.stringify(expectedStates)) {
+        issue(context, ["lines", index, "stateIds"], "Timed strength states must match the emitted Ganzhi context");
+      }
     }
   }
 
@@ -325,6 +367,16 @@ const readingObjectSchema = z.object({
   const timedContext = reading.context.castAt !== undefined && reading.context.timezone !== undefined;
   if ((reading.ganzhi !== null) !== timedContext) {
     issue(context, ["ganzhi"], "Ganzhi must be present exactly when an explicit casting instant and timezone are present");
+  }
+  if (timedContext && reading.ganzhi !== null) {
+    try {
+      const expectedGanzhi = computeGanzhiContext(reading.context.castAt!, reading.context.timezone!);
+      if (JSON.stringify(reading.ganzhi) !== JSON.stringify(expectedGanzhi)) {
+        issue(context, ["ganzhi"], "Ganzhi must exactly match the explicit casting instant and timezone");
+      }
+    } catch {
+      issue(context, ["context"], "Casting instant and timezone are invalid or inconsistent");
+    }
   }
   const expectedTemporalAssumption = timedContext
     ? "Ganzhi, Six Spirits, and independent strength states use the explicit casting instant and timezone."
@@ -391,7 +443,7 @@ const contentItemSchema = z.object({
   text: z.string(),
 }).strict();
 
-const toolResultObjectSchema = z.object({
+const toolSuccessResultObjectSchema = z.object({
   content: z.tuple([contentItemSchema]),
   structuredContent: readingObjectSchema,
 }).strict().superRefine((result, context) => {
@@ -401,9 +453,40 @@ const toolResultObjectSchema = z.object({
   }
 });
 
+const errorDetailSchema = z.discriminatedUnion("code", [
+  z.object({
+    code: z.literal("LIUYAO_INVALID_INPUT"),
+    message: z.literal("The Liuyao request is invalid."),
+  }).strict(),
+  z.object({
+    code: z.literal("LIUYAO_CALCULATION_FAILED"),
+    message: z.literal("The Liuyao chart could not be calculated."),
+  }).strict(),
+]);
+
+const errorPayloadSchema = z.object({
+  error: errorDetailSchema,
+}).strict();
+
+const toolErrorResultObjectSchema = z.object({
+  content: z.tuple([contentItemSchema]),
+  structuredContent: errorPayloadSchema,
+  isError: z.literal(true),
+}).strict().superRefine((result, context) => {
+  const expected = JSON.stringify(result.structuredContent);
+  if (result.content[0].text !== expected) {
+    issue(context, ["content", 0, "text"], "Tool text must equal the known Liuyao error rendering");
+  }
+});
+
+export const liuyaoToolErrorResultSchema: z.ZodType<LiuyaoToolErrorResult, z.ZodTypeDef, unknown> = z.preprocess(
+  (value) => preflight(value, "LiuyaoToolErrorResult"),
+  toolErrorResultObjectSchema,
+) as z.ZodType<LiuyaoToolErrorResult, z.ZodTypeDef, unknown>;
+
 export const liuyaoToolResultSchema: z.ZodType<LiuyaoToolResult, z.ZodTypeDef, unknown> = z.preprocess(
   (value) => preflight(value, "LiuyaoToolResult"),
-  toolResultObjectSchema,
+  z.union([toolSuccessResultObjectSchema, toolErrorResultObjectSchema]),
 ) as z.ZodType<LiuyaoToolResult, z.ZodTypeDef, unknown>;
 
 export function validateLiuyaoReading(value: unknown): LiuyaoReading {
@@ -414,10 +497,22 @@ export function validateLiuyaoToolResult(value: unknown): LiuyaoToolResult {
   return liuyaoToolResultSchema.parse(value) as LiuyaoToolResult;
 }
 
-export function buildLiuyaoToolResult(reading: LiuyaoReading): LiuyaoToolResult {
+export function buildLiuyaoToolResult(reading: LiuyaoReading): LiuyaoToolSuccessResult {
   const validated = validateLiuyaoReading(reading);
   return validateLiuyaoToolResult({
     content: [{ type: "text", text: JSON.stringify(validated) }],
     structuredContent: validated,
+  }) as LiuyaoToolSuccessResult;
+}
+
+export function buildLiuyaoToolErrorResult(code: LiuyaoToolErrorCode): LiuyaoToolErrorResult {
+  const error = code === "LIUYAO_INVALID_INPUT"
+    ? { code, message: "The Liuyao request is invalid." as const }
+    : { code, message: "The Liuyao chart could not be calculated." as const };
+  const structuredContent: LiuyaoToolErrorPayload = { error };
+  return liuyaoToolErrorResultSchema.parse({
+    content: [{ type: "text", text: JSON.stringify(structuredContent) }],
+    structuredContent,
+    isError: true,
   });
 }

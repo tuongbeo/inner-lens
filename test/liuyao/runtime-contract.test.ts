@@ -7,7 +7,29 @@ import {
   validateLiuyaoReading,
   validateLiuyaoToolResult,
 } from "../../src/calculators/liuyao/runtime-contract.js";
-import { calculateLiuyao } from "../../src/tools/liuyao.js";
+import { calculateLiuyao, castLiuyaoWithRandom } from "../../src/tools/liuyao.js";
+
+const invalidInputPayload = {
+  error: {
+    code: "LIUYAO_INVALID_INPUT",
+    message: "The Liuyao request is invalid.",
+  },
+} as const;
+
+const calculationFailedPayload = {
+  error: {
+    code: "LIUYAO_CALCULATION_FAILED",
+    message: "The Liuyao chart could not be calculated.",
+  },
+} as const;
+
+function expectedError(payload: typeof invalidInputPayload | typeof calculationFailedPayload) {
+  return {
+    content: [{ type: "text", text: JSON.stringify(payload) }],
+    structuredContent: payload,
+    isError: true,
+  };
+}
 
 async function reading(timed = false): Promise<LiuyaoReading> {
   return new LiuyaoCalculator().calculate({
@@ -33,6 +55,53 @@ describe("Liuyao runtime result contracts", () => {
     expect(validateLiuyaoReading(timeless)).toEqual(timeless);
     expect(validateLiuyaoReading(timed)).toEqual(timed);
     expect(validateLiuyaoToolResult(buildLiuyaoToolResult(timed)).structuredContent).toEqual(timed);
+  });
+
+  it("accepts GMT and CET when the declared offset matches the authoritative zone", async () => {
+    const cases = [
+      { castAt: "2026-02-04T09:30:00Z", timezone: "GMT" },
+      { castAt: "2026-02-04T10:30:00+01:00", timezone: "CET" },
+      { castAt: "2026-07-15T12:00:00+02:00", timezone: "CET" },
+    ];
+
+    for (const temporal of cases) {
+      const result = await new LiuyaoCalculator().calculate({
+        system: "liuyao",
+        liuyao: { lines: [7, 7, 7, 7, 7, 7], ...temporal },
+      });
+      expect(validateLiuyaoReading(result).context).toMatchObject(temporal);
+    }
+  });
+
+  it("recomputes timed Ganzhi and rejects stale context or in-domain temporal mutations", async () => {
+    const valid = await reading(true);
+    const cases: Array<[string, LiuyaoReading]> = [
+      ["timezone no longer matches offset", mutate(valid, (draft) => { draft.context.timezone = "GMT"; })],
+      ["offset no longer matches timezone", mutate(valid, (draft) => { draft.context.castAt = "2026-02-04T10:30:00+06:00"; })],
+      ["stale Ganzhi after date change", mutate(valid, (draft) => { draft.context.castAt = "2026-03-04T10:30:00+07:00"; })],
+      ["mutated year pillar", mutate(valid, (draft) => { draft.ganzhi!.year.stemId = "common.stem.jia" as typeof draft.ganzhi.year.stemId; })],
+      ["mutated day pillar", mutate(valid, (draft) => { draft.ganzhi!.day.branchId = "common.branch.zi" as typeof draft.ganzhi.day.branchId; })],
+      ["mutated void branch", mutate(valid, (draft) => { draft.ganzhi!.voidBranchIds[0] = "common.branch.zi" as typeof draft.ganzhi.voidBranchIds[0]; })],
+      ["mutated spirit", mutate(valid, (draft) => { draft.lines[0]!.spiritId = "liuyao.spirit.qinglong" as typeof draft.lines[0]["spiritId"]; })],
+      ["mutated strength states", mutate(valid, (draft) => { draft.lines[0]!.stateIds = []; })],
+    ];
+
+    for (const [label, candidate] of cases) {
+      expect(() => validateLiuyaoReading(candidate), label).toThrow();
+    }
+  });
+
+  it("keeps timeless spirits and strength states null and empty", async () => {
+    const valid = await reading(false);
+    const spirit = mutate(valid, (draft) => {
+      draft.lines[0]!.spiritId = "liuyao.spirit.qinglong" as typeof draft.lines[0]["spiritId"];
+    });
+    const state = mutate(valid, (draft) => {
+      draft.lines[0]!.stateIds = ["liuyao.state.void" as typeof draft.lines[0]["stateIds"][number]];
+    });
+
+    expect(() => validateLiuyaoReading(spirit)).toThrow();
+    expect(() => validateLiuyaoReading(state)).toThrow();
   });
 
   it("rejects the exact review bypasses", async () => {
@@ -131,5 +200,77 @@ describe("Liuyao runtime result contracts", () => {
     const result = await calculateLiuyao({ lines: [6, 7, 8, 9, 7, 8] });
     expect("structuredContent" in result).toBe(true);
     if ("structuredContent" in result) expect(validateLiuyaoToolResult(result)).toEqual(result);
+  });
+
+  it("returns only strict allowlisted invalid-input envelopes without echoing unsafe input", async () => {
+    const unsafeValues = [
+      "Mars/Olympus_Mons",
+      "Recommendation: quit your job",
+      "liuyao.method.timing.v1",
+      "not-a-date You will win. Take the job.",
+    ];
+    const invalidInputs: unknown[] = [
+      { lines: [7, 7, 7, 7, 7, 5] },
+      { lines: [7, 7, 7, 7, 7, 7], castAt: "2026-02-04T09:30:00Z" },
+      { lines: [7, 7, 7, 7, 7, 7], timezone: "GMT" },
+      ...unsafeValues.slice(0, 3).map((timezone) => ({
+        lines: [7, 7, 7, 7, 7, 7],
+        castAt: "2026-02-04T09:30:00Z",
+        timezone,
+      })),
+      {
+        lines: [7, 7, 7, 7, 7, 7],
+        castAt: unsafeValues[3],
+        timezone: "GMT",
+      },
+    ];
+
+    for (const input of invalidInputs) {
+      const result = await calculateLiuyao(input as Parameters<typeof calculateLiuyao>[0]);
+      expect(result).toEqual(expectedError(invalidInputPayload));
+      expect(validateLiuyaoToolResult(result)).toEqual(result);
+      for (const unsafe of unsafeValues) expect(JSON.stringify(result)).not.toContain(unsafe);
+    }
+
+    let randomCalls = 0;
+    const randomizedInvalid = await castLiuyaoWithRandom({
+      question: "What facts does this cast contain?",
+      castAt: "2026-02-04T09:30:00Z",
+      timezone: "liuyao.method.timing.v1 Recommendation: quit your job",
+    }, {
+      getRandomValues(array) {
+        randomCalls += 1;
+        return array;
+      },
+    });
+    expect(randomCalls).toBe(0);
+    expect(randomizedInvalid).toEqual(expectedError(invalidInputPayload));
+    expect(validateLiuyaoToolResult(randomizedInvalid)).toEqual(randomizedInvalid);
+    expect(JSON.stringify(randomizedInvalid)).not.toMatch(/method\.timing|recommendation|quit your job/i);
+  });
+
+  it("returns a strict calculation-failure envelope when randomized casting throws", async () => {
+    const unsafeFailure = "selected:liuyao.method.timing.v1 You will win. Take the job.";
+    const result = await castLiuyaoWithRandom({ question: "What facts does this cast contain?" }, {
+      getRandomValues() {
+        throw new Error(unsafeFailure);
+      },
+    });
+
+    expect(result).toEqual(expectedError(calculationFailedPayload));
+    expect(validateLiuyaoToolResult(result)).toEqual(result);
+    expect(JSON.stringify(result)).not.toContain(unsafeFailure);
+  });
+
+  it("rejects malformed or divergent error envelopes", () => {
+    const valid = expectedError(invalidInputPayload);
+    const candidates = [
+      { ...structuredClone(valid), extra: true },
+      mutate(valid, (draft) => { draft.content[0].text = "Recommendation: quit your job"; }),
+      mutate(valid, (draft) => { (draft.structuredContent.error as { code: string }).code = "LIUYAO_UNKNOWN"; }),
+      mutate(valid, (draft) => { (draft.structuredContent.error as Record<string, unknown>).methodId = "liuyao.method.timing.v1"; }),
+    ];
+
+    for (const candidate of candidates) expect(() => validateLiuyaoToolResult(candidate)).toThrow();
   });
 });

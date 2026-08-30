@@ -29,6 +29,20 @@ function resolvesInOmds(id: CanonicalId): boolean {
   return false;
 }
 
+function expectInvalidInputError(response: unknown): void {
+  const payload = {
+    error: {
+      code: "LIUYAO_INVALID_INPUT",
+      message: "The Liuyao request is invalid.",
+    },
+  };
+  expect(response).toEqual({
+    content: [{ type: "text", text: JSON.stringify(payload) }],
+    structuredContent: payload,
+    isError: true,
+  });
+}
+
 describe("Liuyao contract", () => {
   it("returns a versioned canonical fact envelope with explicit time facts", async () => {
     const response = await calculateLiuyao({
@@ -169,8 +183,7 @@ describe("Liuyao contract", () => {
       timezone,
     });
 
-    expect(response).toMatchObject({ isError: true });
-    expect(response).not.toHaveProperty("structuredContent");
+    expectInvalidInputError(response);
   });
 
   it("echoes request fields only in typed context", async () => {
@@ -214,8 +227,7 @@ describe("Liuyao contract", () => {
   ])("rejects $name", async ({ input }) => {
     const response = await calculateLiuyao(input);
 
-    expect(response).toMatchObject({ isError: true });
-    expect(response).not.toHaveProperty("structuredContent");
+    expectInvalidInputError(response);
   });
 
   it("preserves explicit casting time through randomized casting", async () => {
@@ -254,8 +266,7 @@ describe("Liuyao contract", () => {
     });
 
     expect(calls).toBe(0);
-    expect(response).toMatchObject({ isError: true });
-    expect(response).not.toHaveProperty("structuredContent");
+    expectInvalidInputError(response);
   });
 
   it("emits only canonical IDs that resolve in the OMDS catalog", async () => {

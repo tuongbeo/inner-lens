@@ -39,7 +39,7 @@ const BRANCH_INDEX_BY_HAN = new Map([..."子丑寅卯辰巳午未申酉戌亥"].
 const OFFSET_DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(Z|([+-])(\d{2}):(\d{2}))$/u;
 const CALENDAR_REFERENCE_OFFSET_MINUTES = 480;
 
-interface WallTime {
+export interface WallTime {
   year: number;
   month: number;
   day: number;
@@ -49,7 +49,7 @@ interface WallTime {
   millisecond: number;
 }
 
-interface ValidatedInstant {
+export interface ValidatedCastingInstant {
   epochMilliseconds: number;
   wallTime: WallTime;
 }
@@ -189,7 +189,11 @@ function wallTimeAtFixedOffset(epochMilliseconds: number, offsetMinutes: number)
   };
 }
 
-function validateInstantInTimezone(castAt: string, timezone: string): ValidatedInstant {
+/** Validate that an offset-bearing wall time identifies the same instant in the declared IANA zone. */
+export function validateCastingInstantInTimezone(
+  castAt: string,
+  timezone: string,
+): ValidatedCastingInstant {
   const parsed = parseOffsetInstant(castAt);
   const resolvedWallTime = wallTimeInZone(parsed.epochMilliseconds, timezone);
   const instantAtWholeSecond = Math.floor(parsed.epochMilliseconds / 1_000) * 1_000;
@@ -230,7 +234,7 @@ function xunKong(day: GanzhiPillarFact): [CanonicalId, CanonicalId] {
 
 /** Compute explicit casting-time pillars without consulting the server clock. */
 export function computeGanzhiContext(castAt: string, timezone: string): GanzhiContext {
-  const validated = validateInstantInTimezone(castAt, timezone);
+  const validated = validateCastingInstantInTimezone(castAt, timezone);
   const local = validated.wallTime;
   const beijingReference = wallTimeAtFixedOffset(
     validated.epochMilliseconds,

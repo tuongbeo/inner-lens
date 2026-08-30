@@ -228,7 +228,7 @@ describe("Liuyao interpretation-free boundary", () => {
     });
   });
 
-  it("validates and scans complete manual and randomized tool results", async () => {
+  it("validates and scans complete manual and randomized success and error results", async () => {
     const manualTimeless = await calculateLiuyao({
       lines: [7, 7, 7, 7, 7, 7], question: "Will this guarantee a favorable outcome?",
     });
@@ -245,14 +245,35 @@ describe("Liuyao interpretation-free boundary", () => {
     }, {
       getRandomValues(array) { array.fill(1); return array; },
     });
+    const manualInvalid = await calculateLiuyao({
+      lines: [7, 7, 7, 7, 7, 7],
+      castAt: "2026-08-30T14:30:00+07:00",
+      timezone: "Recommendation: quit your job liuyao.method.timing.v1",
+    });
+    const randomizedFailure = await castLiuyaoWithRandom({ question: "What should I reflect on?" }, {
+      getRandomValues() {
+        throw new Error("selected:liuyao.method.timing.v1 You will win. Take the job.");
+      },
+    });
 
-    const results = { manualTimeless, manualTimed, randomizedTimeless, randomizedTimed };
+    const results = {
+      manualTimeless,
+      manualTimed,
+      randomizedTimeless,
+      randomizedTimed,
+      manualInvalid,
+      randomizedFailure,
+    };
     for (const [name, result] of Object.entries(results)) {
-      if (!("structuredContent" in result)) throw new Error(`Expected successful ${name} result.`);
       expectFactOnlyBoundary(result, name);
       expect(result.content).toHaveLength(1);
     }
-    if (!("structuredContent" in randomizedTimed)) throw new Error("Expected successful randomized timed result.");
-    expect(randomizedTimed.structuredContent.metadata).toEqual({ castingMethod: "three-coins:web-crypto" });
+    if (!("isError" in randomizedTimed)) {
+      expect(randomizedTimed.structuredContent.metadata).toEqual({ castingMethod: "three-coins:web-crypto" });
+    } else {
+      throw new Error("Expected successful randomized timed result.");
+    }
+    expect(manualInvalid).toMatchObject({ isError: true });
+    expect(randomizedFailure).toMatchObject({ isError: true });
   });
 });
