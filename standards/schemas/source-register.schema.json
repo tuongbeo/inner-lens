@@ -12,6 +12,16 @@
           "sourceId": { "type": "string" },
           "repository": { "type": "string" },
           "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "package": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+              "integrity": { "type": "string", "pattern": "^sha512-[A-Za-z0-9+/]+={0,2}$" }
+            },
+            "required": ["name", "version", "integrity"],
+            "additionalProperties": false
+          },
           "role": {
             "enum": [
               "calculation-oracle",

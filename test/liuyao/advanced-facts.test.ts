@@ -4,10 +4,20 @@ import { describe, expect, it } from "vitest";
 
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import { omdsCatalog } from "../../src/standards/catalog.js";
+import { ganzhiSourceRefs } from "../../src/calculators/liuyao/ganzhi.js";
 import { deriveHexagrams } from "../../src/calculators/liuyao/hexagrams.js";
-import { deriveHiddenLines } from "../../src/calculators/liuyao/hidden-lines.js";
-import { spiritSequence } from "../../src/calculators/liuyao/six-spirits.js";
-import { deriveStrengthStates } from "../../src/calculators/liuyao/strength.js";
+import {
+  deriveHiddenLines,
+  hiddenLineSourceRefs,
+} from "../../src/calculators/liuyao/hidden-lines.js";
+import {
+  sixSpiritSourceRefs,
+  spiritSequence,
+} from "../../src/calculators/liuyao/six-spirits.js";
+import {
+  deriveStrengthStates,
+  strengthSourceRefs,
+} from "../../src/calculators/liuyao/strength.js";
 import type { GanzhiContext } from "../../src/calculators/liuyao/types.js";
 
 const SPIRIT_ORDER = [
@@ -225,6 +235,19 @@ describe("Liuyao independent strength states", () => {
 });
 
 describe("Liuyao advanced OMDS facts", () => {
+  it("deep-freezes every exported provenance array and record", () => {
+    for (const sourceRefs of [
+      ganzhiSourceRefs,
+      sixSpiritSourceRefs,
+      hiddenLineSourceRefs,
+      strengthSourceRefs,
+    ]) {
+      expect(Object.isFrozen(sourceRefs)).toBe(true);
+      expect(sourceRefs.length).toBeGreaterThan(0);
+      for (const sourceRef of sourceRefs) expect(Object.isFrozen(sourceRef)).toBe(true);
+    }
+  });
+
   it("resolves every emitted spirit and state ID", () => {
     const emittedIds = [
       ...SPIRIT_ORDER,
@@ -242,6 +265,7 @@ describe("Liuyao advanced OMDS facts", () => {
     ["standards/vendor/liuyao/yaomancy/hexagram.py", "cc14eb94b3d1c5191f214b814e65801ace945bcbe41f54a7aef43fb5602ffb8e"],
     ["standards/vendor/liuyao/yaomancy/calendar.py", "eea545a04e2e7dc97a3b3e64c54c52ee9a0e3a100d7c5e8565afb772cde77616"],
     ["standards/vendor/liuyao/yaomancy/analysis.py", "ce6bfc16129d62e43da62ea37d681e117ac9dce3f0e44ac0620a9294eddca644"],
+    ["standards/vendor/liuyao/calendar-boundary-dispute.json", "6c86a9c5c6bfae6c9222bc75795d9d2ac13719aaa4492eeed6315297a04b8cd9"],
   ] as const)("hash-locks the exact pinned source artifact %s", (filename, expectedHash) => {
     expect(createHash("sha256").update(readFileSync(filename)).digest("hex")).toBe(expectedHash);
   });
@@ -252,6 +276,7 @@ describe("Liuyao advanced OMDS facts", () => {
       "src/calculators/liuyao/six-spirits.ts",
       "src/calculators/liuyao/hidden-lines.ts",
       "src/calculators/liuyao/strength.ts",
+      "src/calculators/liuyao/provenance.ts",
     ]) {
       const source = readFileSync(filename, "utf8");
       expect(source).not.toMatch(/\bDate\.now\s*\(|\bnew Date\s*\(\s*\)|\bMath\.random\s*\(|\bcrypto\b|\bfetch\s*\(|node:child_process|node:fs/u);

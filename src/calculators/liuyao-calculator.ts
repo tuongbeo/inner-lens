@@ -93,12 +93,12 @@ function readingProvenance(hasGanzhi: boolean): SourceRef[] {
     ...liuyaoNajiaStemTables.provenance.map((source) => ({ ...source })),
     { ...relationSource },
     { ...polaritySource },
+    ...hiddenLineSourceRefs.map((source) => ({ ...source })),
   ];
   if (hasGanzhi) {
     sources.push(
       ...ganzhiSourceRefs.map((source) => ({ ...source })),
       ...sixSpiritSourceRefs.map((source) => ({ ...source })),
-      ...hiddenLineSourceRefs.map((source) => ({ ...source })),
       ...strengthSourceRefs.map((source) => ({ ...source })),
     );
   }
@@ -137,9 +137,10 @@ function buildLiuyaoReading(input: {
     assumptions: [
       "Lines are supplied and returned from bottom to top.",
       "Values use the three-coin convention: 6 old yin, 7 young yang, 8 young yin, and 9 old yang.",
+      "Hidden lines are derived structurally from the primary palace base and visible primary relations.",
       input.ganzhi
-        ? "Ganzhi, Six Spirits, independent strength states, and hidden lines use the explicit casting instant and timezone."
-        : "Ganzhi, Six Spirits, strength states, and hidden lines are absent because no explicit casting instant and timezone were supplied.",
+        ? "Ganzhi, Six Spirits, and independent strength states use the explicit casting instant and timezone."
+        : "Ganzhi, Six Spirits, and strength states are absent because no explicit casting instant and timezone were supplied.",
       "The calculation is structural and does not provide a prediction or certainty claim.",
     ],
   };

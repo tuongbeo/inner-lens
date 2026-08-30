@@ -1,6 +1,7 @@
 import { parseCanonicalId, type CanonicalId } from "../../standards/canonical-id.js";
 import type { SourceRef } from "../../standards/types.js";
 import { liuyaoStaticTables } from "./generated/static-tables.js";
+import { freezeSourceRefs } from "./provenance.js";
 import type { GanzhiContext } from "./types.js";
 
 export interface StrengthLine {
@@ -52,7 +53,7 @@ const STATE_IDS = Object.freeze({
   void: parseCanonicalId("liuyao.state.void"),
 });
 
-export const strengthSourceRefs: readonly Readonly<SourceRef>[] = Object.freeze([
+export const strengthSourceRefs: readonly Readonly<SourceRef>[] = freezeSourceRefs([
   {
     sourceId: "yaomancy-liuyao-engine",
     revision: "53291663a4c733c4cbdfa174a8d3075475c07fd3",

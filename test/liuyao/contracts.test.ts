@@ -76,9 +76,19 @@ describe("Liuyao contract", () => {
         locator: "liuyao/hexagram.py:NAJIA",
       }),
       expect.objectContaining({
+        sourceId: "lunar-typescript-calendar",
+        revision: "0f3e95d15e31f1a7c7b93d624542649347328a20",
+        locator: "src/lib/Lunar.ts:142-190,193-225; npm:lunar-typescript@1.8.6",
+      }),
+      expect.objectContaining({
         sourceId: "yaomancy-liuyao-engine",
         revision: "53291663a4c733c4cbdfa174a8d3075475c07fd3",
-        locator: "liuyao/calendar.py:77-84,116-163",
+        locator: "tests/test_calendar_tz.py:3-5,29-64; liuyao/calendar.py:116-163",
+      }),
+      expect.objectContaining({
+        sourceId: "yaomancy-liuyao-engine",
+        revision: "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+        locator: "liuyao/calendar.py:77-84",
       }),
       expect.objectContaining({
         sourceId: "yaomancy-liuyao-engine",
@@ -99,13 +109,41 @@ describe("Liuyao contract", () => {
     ]));
   });
 
-  it("keeps all time-dependent facts absent without explicit casting time", async () => {
-    const response = await calculateLiuyao({ lines: [7, 7, 7, 7, 7, 7] });
+  it("keeps time facts absent but emits structural hidden lines without casting time", async () => {
+    const response = await calculateLiuyao({ lines: [8, 7, 7, 7, 7, 7] });
 
     expect(response.structuredContent?.ganzhi).toBeNull();
     expect(response.structuredContent?.lines.every((line) => (
-      line.spiritId === null && line.stateIds.length === 0 && line.hiddenLine === null
+      line.spiritId === null && line.stateIds.length === 0
     ))).toBe(true);
+    expect(response.structuredContent?.lines.map((line) => line.hiddenLine)).toEqual([
+      null,
+      {
+        sourcePosition: 2,
+        stemId: "common.stem.jia",
+        branchId: "common.branch.yin",
+        elementId: "common.element.wood",
+        relationId: "liuyao.relation.wealth",
+      },
+      null,
+      null,
+      null,
+      null,
+    ]);
+
+    const provenance = response.structuredContent?.provenance ?? [];
+    expect(provenance).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        sourceId: "yaomancy-liuyao-engine",
+        locator: "liuyao/hexagram.py:201-213",
+      }),
+    ]));
+    expect(provenance.some((source) => source.sourceId === "lunar-typescript-calendar")).toBe(false);
+    expect(provenance.some((source) => (
+      source.locator === "liuyao/hexagram.py:44,113-115,168-185"
+      || source.locator === "liuyao/analysis.py:23-38,118-156,194-195"
+      || source.locator === "liuyao/calendar.py:77-84"
+    ))).toBe(false);
   });
 
   it.each([

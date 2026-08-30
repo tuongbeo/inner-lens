@@ -1,5 +1,6 @@
 import { parseCanonicalId, type CanonicalId } from "../../standards/canonical-id.js";
 import type { SourceRef } from "../../standards/types.js";
+import { freezeSourceRefs } from "./provenance.js";
 
 const SPIRIT_IDS = Object.freeze([
   parseCanonicalId("liuyao.spirit.qinglong"),
@@ -23,7 +24,7 @@ const START_INDEX_BY_DAY_STEM: Readonly<Record<string, number>> = Object.freeze(
   "common.stem.gui": 5,
 });
 
-export const sixSpiritSourceRefs: readonly Readonly<SourceRef>[] = Object.freeze([{
+export const sixSpiritSourceRefs: readonly Readonly<SourceRef>[] = freezeSourceRefs([{
   sourceId: "yaomancy-liuyao-engine",
   revision: "53291663a4c733c4cbdfa174a8d3075475c07fd3",
   locator: "liuyao/hexagram.py:44,113-115,168-185",

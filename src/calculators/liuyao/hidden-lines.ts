@@ -2,6 +2,7 @@ import type { CanonicalId } from "../../standards/canonical-id.js";
 import type { SourceRef } from "../../standards/types.js";
 import { liuyaoStaticTables } from "./generated/static-tables.js";
 import { assignNajia } from "./najia.js";
+import { freezeSourceRefs } from "./provenance.js";
 import { deriveRelation } from "./relations.js";
 import type { HexagramFact, HiddenLineFact } from "./types.js";
 
@@ -17,7 +18,7 @@ if (palaceBaseById.size !== 8) {
   throw new Error(`Expected eight Liuyao palace-base hexagrams, received ${palaceBaseById.size}`);
 }
 
-export const hiddenLineSourceRefs: readonly Readonly<SourceRef>[] = Object.freeze([{
+export const hiddenLineSourceRefs: readonly Readonly<SourceRef>[] = freezeSourceRefs([{
   sourceId: "yaomancy-liuyao-engine",
   revision: "53291663a4c733c4cbdfa174a8d3075475c07fd3",
   locator: "liuyao/hexagram.py:201-213",

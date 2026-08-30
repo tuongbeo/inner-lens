@@ -2,6 +2,7 @@ import { Solar } from "lunar-typescript";
 
 import { parseCanonicalId, type CanonicalId } from "../../standards/canonical-id.js";
 import type { SourceRef } from "../../standards/types.js";
+import { freezeSourceRefs } from "./provenance.js";
 import type { GanzhiContext, GanzhiPillarFact } from "./types.js";
 
 const STEM_IDS = [
@@ -53,12 +54,26 @@ interface ValidatedInstant {
   wallTime: WallTime;
 }
 
-export const ganzhiSourceRefs: readonly Readonly<SourceRef>[] = Object.freeze([{
-  sourceId: "yaomancy-liuyao-engine",
-  revision: "53291663a4c733c4cbdfa174a8d3075475c07fd3",
-  locator: "liuyao/calendar.py:77-84,116-163",
-  note: "Pinned local-wall-time day/hour, absolute-event year/month, and day-pillar Xun Kong rules; lunar-typescript 1.8.6 supplies the deterministic calendar conversion.",
-}]);
+export const ganzhiSourceRefs: readonly Readonly<SourceRef>[] = freezeSourceRefs([
+  {
+    sourceId: "lunar-typescript-calendar",
+    revision: "0f3e95d15e31f1a7c7b93d624542649347328a20",
+    locator: "src/lib/Lunar.ts:142-190,193-225; npm:lunar-typescript@1.8.6",
+    note: "Pinned authoritative exact solar-term boundary and Ganzhi conversion engine; npm integrity sha512-5Eo4T/cnuXfrgO4k5LCpOGHIUOuz5hCF/IfNv0T29WY2shR36Hiz+ecN9WjnUuxUKhql9gbOkPaQoqLFKtPRNA==.",
+  },
+  {
+    sourceId: "yaomancy-liuyao-engine",
+    revision: "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+    locator: "tests/test_calendar_tz.py:3-5,29-64; liuyao/calendar.py:116-163",
+    note: "Pinned absolute-event +08:00 year/month projection and local-wall day/hour rollover contract; this reference does not assert Yaomancy's solar-term event timestamps.",
+  },
+  {
+    sourceId: "yaomancy-liuyao-engine",
+    revision: "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+    locator: "liuyao/calendar.py:77-84",
+    note: "Pinned Xun Kong formula derived from the day pillar only.",
+  },
+]);
 
 function wallEpochMilliseconds(wall: WallTime): number {
   const value = new Date(0);

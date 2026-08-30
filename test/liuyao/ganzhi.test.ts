@@ -1,6 +1,20 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { computeGanzhiContext } from "../../src/calculators/liuyao/ganzhi.js";
+import {
+  computeGanzhiContext,
+  ganzhiSourceRefs,
+} from "../../src/calculators/liuyao/ganzhi.js";
+
+const BEFORE_LI_CHUN = {
+  year: { stemId: "common.stem.yi", branchId: "common.branch.si" },
+  month: { stemId: "common.stem.ji", branchId: "common.branch.chou" },
+} as const;
+
+const AFTER_LI_CHUN = {
+  year: { stemId: "common.stem.bing", branchId: "common.branch.wu" },
+  month: { stemId: "common.stem.geng", branchId: "common.branch.yin" },
+} as const;
 
 describe("Liuyao Ganzhi context", () => {
   afterEach(() => {
@@ -62,6 +76,77 @@ describe("Liuyao Ganzhi context", () => {
       day: shanghai.day,
       hour: shanghai.hour,
     });
+  });
+
+  it.each([
+    ["one second before the Yaomancy reference", "2026-02-04T04:01:50+08:00", "Asia/Shanghai", BEFORE_LI_CHUN],
+    ["one second after the Yaomancy reference", "2026-02-04T04:01:52+08:00", "Asia/Shanghai", BEFORE_LI_CHUN],
+    ["one second before the lunar-typescript boundary", "2026-02-04T04:02:07+08:00", "Asia/Shanghai", BEFORE_LI_CHUN],
+    ["at the lunar-typescript boundary", "2026-02-04T04:02:08+08:00", "Asia/Shanghai", AFTER_LI_CHUN],
+    ["one second after the lunar-typescript boundary", "2026-02-04T04:02:09+08:00", "Asia/Shanghai", AFTER_LI_CHUN],
+    ["Yaomancy reference minus one second from New York", "2026-02-03T15:01:50-05:00", "America/New_York", BEFORE_LI_CHUN],
+    ["Yaomancy reference plus one second from New York", "2026-02-03T15:01:52-05:00", "America/New_York", BEFORE_LI_CHUN],
+    ["lunar boundary minus one second from New York", "2026-02-03T15:02:07-05:00", "America/New_York", BEFORE_LI_CHUN],
+    ["lunar boundary plus one second from New York", "2026-02-03T15:02:09-05:00", "America/New_York", AFTER_LI_CHUN],
+  ] as const)("follows the declared lunar engine at %s", (_name, castAt, timezone, expected) => {
+    const context = computeGanzhiContext(castAt, timezone);
+    expect({ year: context.year, month: context.month }).toEqual(expected);
+  });
+
+  it("registers the 2026 Li Chun boundary disagreement without adjudicating it", () => {
+    const record = JSON.parse(readFileSync(
+      "standards/vendor/liuyao/calendar-boundary-dispute.json",
+      "utf8",
+    ));
+    expect(record).toEqual({
+      recordVersion: 1,
+      topic: "2026 Li Chun exact solar-term boundary divergence",
+      referenceTimezone: "Asia/Shanghai",
+      observations: [
+        {
+          sourceId: "yaomancy-liuyao-engine",
+          revision: "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+          locator: "tests/test_calendar_tz.py:3-5,19-21",
+          boundary: "2026-02-04T04:01:51+08:00",
+        },
+        {
+          sourceId: "lunar-typescript-calendar",
+          revision: "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          locator: "src/lib/Lunar.ts:142-190,193-225",
+          package: {
+            name: "lunar-typescript",
+            version: "1.8.6",
+            integrity: "sha512-5Eo4T/cnuXfrgO4k5LCpOGHIUOuz5hCF/IfNv0T29WY2shR36Hiz+ecN9WjnUuxUKhql9gbOkPaQoqLFKtPRNA==",
+          },
+          boundary: "2026-02-04T04:02:08+08:00",
+        },
+      ],
+      runtimeBoundaryAuthority: {
+        sourceId: "lunar-typescript-calendar",
+        statement: "Inner Lens follows the pinned lunar-typescript engine consistently; selecting a runtime authority does not resolve or rank the recorded observations.",
+      },
+    });
+  });
+
+  it("attributes exact boundaries to lunar-typescript and only projection/rollover rules to Yaomancy", () => {
+    expect(ganzhiSourceRefs).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        sourceId: "lunar-typescript-calendar",
+        revision: "0f3e95d15e31f1a7c7b93d624542649347328a20",
+        locator: "src/lib/Lunar.ts:142-190,193-225; npm:lunar-typescript@1.8.6",
+        note: expect.stringContaining("authoritative exact solar-term boundary"),
+      }),
+      expect.objectContaining({
+        sourceId: "yaomancy-liuyao-engine",
+        locator: "tests/test_calendar_tz.py:3-5,29-64; liuyao/calendar.py:116-163",
+        note: expect.stringContaining("does not assert Yaomancy's solar-term event timestamps"),
+      }),
+      expect.objectContaining({
+        sourceId: "yaomancy-liuyao-engine",
+        locator: "liuyao/calendar.py:77-84",
+        note: expect.stringContaining("day pillar only"),
+      }),
+    ]));
   });
 
   it("does not consult the server clock", () => {

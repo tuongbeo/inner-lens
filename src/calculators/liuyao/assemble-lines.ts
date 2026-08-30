@@ -28,7 +28,7 @@ function polarityIdForBit(bit: string) {
   return parseCanonicalId(`liuyao.polarity.${bit === "1" ? "yang" : "yin"}`);
 }
 
-/** Assemble primary and moving-line facts bottom-to-top, adding time facts only when explicit. */
+/** Assemble structural facts bottom-to-top, adding only time-dependent facts when explicit. */
 export function assembleLines(input: AssembleLinesInput): LiuyaoLineFact[] {
   if (input.values.length !== 6) {
     throw new Error("Liuyao line assembly requires exactly six bottom-to-top values.");
@@ -41,9 +41,7 @@ export function assembleLines(input: AssembleLinesInput): LiuyaoLineFact[] {
   );
   const spirits = input.ganzhi ? spiritSequence(input.ganzhi.day.stemId) : null;
   const hiddenByPosition = new Map(
-    input.ganzhi
-      ? deriveHiddenLines(input.primary, primaryRelations).map((line) => [line.sourcePosition, line] as const)
-      : [],
+    deriveHiddenLines(input.primary, primaryRelations).map((line) => [line.sourcePosition, line] as const),
   );
 
   return input.values.map((value, offset) => {

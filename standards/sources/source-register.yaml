@@ -7,6 +7,17 @@ sources:
     scope: liuyao deterministic chart facts and JSON contract
     upstreamStatus: maintained
     reviewStatus: proposed
+  - sourceId: lunar-typescript-calendar
+    repository: https://github.com/6tail/lunar-typescript
+    revision: 0f3e95d15e31f1a7c7b93d624542649347328a20
+    package:
+      name: lunar-typescript
+      version: "1.8.6"
+      integrity: sha512-5Eo4T/cnuXfrgO4k5LCpOGHIUOuz5hCF/IfNv0T29WY2shR36Hiz+ecN9WjnUuxUKhql9gbOkPaQoqLFKtPRNA==
+    role: calculation-library
+    scope: authoritative exact solar-term boundaries and Ganzhi conversion for explicit Liuyao casting-time facts
+    upstreamStatus: maintained
+    reviewStatus: source-checked
   - sourceId: yigram-najia-rules
     repository: https://github.com/AdrienSterling/yigram-najia-rules
     revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9

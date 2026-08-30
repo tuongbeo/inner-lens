@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { LiuyaoCalculator } from "../src/calculators/liuyao-calculator.js";
+import { ganzhiSourceRefs } from "../src/calculators/liuyao/ganzhi.js";
 import { parseCanonicalId } from "../src/standards/canonical-id.js";
 import { omdsCatalog } from "../src/standards/catalog.js";
 import { castLiuyaoWithRandom } from "../src/tools/liuyao.js";
@@ -82,6 +83,71 @@ describe("LiuyaoCalculator", () => {
       null,
     ]);
     expect(request).toEqual(original);
+  });
+
+  it("derives palace-base hidden lines without casting time", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao",
+      liuyao: { lines: [8, 7, 7, 7, 7, 7] },
+    });
+
+    expect(result.ganzhi).toBeNull();
+    expect(result.lines.map((line) => ({
+      spiritId: line.spiritId,
+      stateIds: line.stateIds,
+      hiddenLine: line.hiddenLine,
+    }))).toEqual([
+      { spiritId: null, stateIds: [], hiddenLine: null },
+      {
+        spiritId: null,
+        stateIds: [],
+        hiddenLine: {
+          sourcePosition: 2,
+          stemId: "common.stem.jia",
+          branchId: "common.branch.yin",
+          elementId: "common.element.wood",
+          relationId: "liuyao.relation.wealth",
+        },
+      },
+      { spiritId: null, stateIds: [], hiddenLine: null },
+      { spiritId: null, stateIds: [], hiddenLine: null },
+      { spiritId: null, stateIds: [], hiddenLine: null },
+      { spiritId: null, stateIds: [], hiddenLine: null },
+    ]);
+    expect(result.assumptions).toContain(
+      "Hidden lines are derived structurally from the primary palace base and visible primary relations.",
+    );
+    expect(result.assumptions.join(" ")).not.toContain("hidden lines are absent");
+  });
+
+  it("prevents exported provenance mutation from poisoning a later reading", async () => {
+    const calculator = new LiuyaoCalculator();
+    const request = {
+      system: "liuyao" as const,
+      liuyao: {
+        lines: [8, 7, 7, 7, 7, 7] as const,
+        castAt: "2026-06-29T14:30:00+08:00",
+        timezone: "Asia/Shanghai",
+      },
+    };
+    const before = await calculator.calculate(request);
+    const exported = ganzhiSourceRefs[0]!;
+    const originalRevision = exported.revision;
+    let mutationError: unknown;
+
+    try {
+      (exported as { revision: string }).revision = "MUTATED";
+    } catch (error) {
+      mutationError = error;
+    }
+    const after = await calculator.calculate(request);
+    if (!Object.isFrozen(exported)) {
+      (exported as { revision: string }).revision = originalRevision;
+    }
+
+    expect(mutationError).toBeInstanceOf(TypeError);
+    expect(after.provenance).toEqual(before.provenance);
+    expect(after.provenance.some((source) => source.revision === "MUTATED")).toBe(false);
   });
 
   it("changes old yin and old yang while retaining bottom-to-top positions", async () => {

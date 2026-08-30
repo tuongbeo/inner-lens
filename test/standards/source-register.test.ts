@@ -5,8 +5,36 @@ import { describe, expect, it } from "vitest";
 describe("OMDS source register", () => {
   it("pins every adopted upstream to a full Git revision", () => {
     const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8"));
-    expect(register.sources).toHaveLength(7);
-    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(7);
+    expect(register.sources).toHaveLength(8);
+    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(8);
     for (const source of register.sources) expect(source.revision).toMatch(/^[0-9a-f]{40}$/);
+  });
+
+  it("pins the authoritative lunar calendar engine to its tag commit and npm artifact", () => {
+    const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8"));
+    expect(register.sources.find((source: { sourceId: string }) => (
+      source.sourceId === "lunar-typescript-calendar"
+    ))).toEqual({
+      sourceId: "lunar-typescript-calendar",
+      repository: "https://github.com/6tail/lunar-typescript",
+      revision: "0f3e95d15e31f1a7c7b93d624542649347328a20",
+      role: "calculation-library",
+      scope: "authoritative exact solar-term boundaries and Ganzhi conversion for explicit Liuyao casting-time facts",
+      upstreamStatus: "maintained",
+      reviewStatus: "source-checked",
+      package: {
+        name: "lunar-typescript",
+        version: "1.8.6",
+        integrity: "sha512-5Eo4T/cnuXfrgO4k5LCpOGHIUOuz5hCF/IfNv0T29WY2shR36Hiz+ecN9WjnUuxUKhql9gbOkPaQoqLFKtPRNA==",
+      },
+    });
+
+    const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
+    expect(lock.packages[""].dependencies["lunar-typescript"]).toBe("1.8.6");
+    expect(lock.packages["node_modules/lunar-typescript"]).toMatchObject({
+      version: "1.8.6",
+      resolved: "https://registry.npmjs.org/lunar-typescript/-/lunar-typescript-1.8.6.tgz",
+      integrity: "sha512-5Eo4T/cnuXfrgO4k5LCpOGHIUOuz5hCF/IfNv0T29WY2shR36Hiz+ecN9WjnUuxUKhql9gbOkPaQoqLFKtPRNA==",
+    });
   });
 });

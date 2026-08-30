@@ -1,0 +1,28 @@
+{
+  "recordVersion": 1,
+  "topic": "2026 Li Chun exact solar-term boundary divergence",
+  "referenceTimezone": "Asia/Shanghai",
+  "observations": [
+    {
+      "sourceId": "yaomancy-liuyao-engine",
+      "revision": "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+      "locator": "tests/test_calendar_tz.py:3-5,19-21",
+      "boundary": "2026-02-04T04:01:51+08:00"
+    },
+    {
+      "sourceId": "lunar-typescript-calendar",
+      "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+      "locator": "src/lib/Lunar.ts:142-190,193-225",
+      "package": {
+        "name": "lunar-typescript",
+        "version": "1.8.6",
+        "integrity": "sha512-5Eo4T/cnuXfrgO4k5LCpOGHIUOuz5hCF/IfNv0T29WY2shR36Hiz+ecN9WjnUuxUKhql9gbOkPaQoqLFKtPRNA=="
+      },
+      "boundary": "2026-02-04T04:02:08+08:00"
+    }
+  ],
+  "runtimeBoundaryAuthority": {
+    "sourceId": "lunar-typescript-calendar",
+    "statement": "Inner Lens follows the pinned lunar-typescript engine consistently; selecting a runtime authority does not resolve or rank the recorded observations."
+  }
+}
