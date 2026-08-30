@@ -271,6 +271,59 @@ describe("YiGram table importer", () => {
     },
   );
 
+  it("rejects a non-enumerable unknown hexagram key", () => {
+    const input = mutableSource();
+    Object.defineProperty(input.palace_by_hexagram, "hidden", {
+      configurable: true,
+      enumerable: false,
+      value: input.palace_by_hexagram["111111"],
+      writable: true,
+    });
+
+    expect(() => importYigramTables(input)).toThrow("Invalid six-line binary key: hidden");
+  });
+
+  it("rejects a non-enumerable unknown six-relative key", () => {
+    const input = mutableSource();
+    Object.defineProperty(input.six_relative_rule, "hidden", {
+      configurable: true,
+      enumerable: false,
+      value: "self",
+      writable: true,
+    });
+
+    expect(() => importYigramTables(input)).toThrow("Unknown six-relative rule key: hidden");
+  });
+
+  it("rejects symbol keys and accessors without invoking getters", () => {
+    const symbolInput = mutableSource();
+    Object.defineProperty(symbolInput.six_relative_rule, Symbol("hidden"), {
+      configurable: true,
+      enumerable: false,
+      value: "self",
+      writable: true,
+    });
+    expect(() => importYigramTables(symbolInput)).toThrow(
+      "Unsafe symbol key at $.six_relative_rule",
+    );
+
+    const accessorInput = mutableSource();
+    let getterInvoked = false;
+    Object.defineProperty(accessorInput.six_relative_rule, "generates_self", {
+      configurable: true,
+      enumerable: true,
+      get() {
+        getterInvoked = true;
+        throw new Error("getter must not execute");
+      },
+    });
+
+    expect(() => importYigramTables(accessorInput)).toThrow(
+      "Unsafe accessor key generates_self at $.six_relative_rule",
+    );
+    expect(getterInvoked).toBe(false);
+  });
+
   it("uses own properties while accepting a null-prototype source map", () => {
     const input = mutableSource();
     const nullPrototypeNames = Object.assign(Object.create(null), input.generation_names);

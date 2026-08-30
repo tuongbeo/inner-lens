@@ -272,6 +272,10 @@ function assertNoDangerousKeys(value: object, path: string): void {
   if (Object.getOwnPropertySymbols(value).length > 0) throw new Error(`Unsafe symbol key at ${path}`);
   for (const key of Object.getOwnPropertyNames(value)) {
     if (DANGEROUS_KEYS.has(key)) throw new Error(`Unsafe key ${key} at ${path}`);
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (descriptor && (descriptor.get !== undefined || descriptor.set !== undefined)) {
+      throw new Error(`Unsafe accessor key ${key} at ${path}`);
+    }
   }
 }
 
@@ -286,6 +290,11 @@ function asObject(value: unknown, path: string): JsonObject {
 function ownValue(object: JsonObject, key: string, path: string): unknown {
   if (!Object.hasOwn(object, key)) throw new Error(`Missing own property ${path}.${key}`);
   return object[key];
+}
+
+function ownPropertyNames(object: JsonObject, path: string): string[] {
+  assertNoDangerousKeys(object, path);
+  return Object.getOwnPropertyNames(object);
 }
 
 function asNonEmptyString(value: unknown, path: string): string {
@@ -344,7 +353,7 @@ function kingWenByBinary(): Map<string, number> {
 }
 
 function validateExactKeys(object: JsonObject, expected: readonly string[], path: string): void {
-  const actual = Object.getOwnPropertyNames(object).sort();
+  const actual = ownPropertyNames(object, path).sort();
   const wanted = [...expected].sort();
   if (actual.length !== wanted.length || actual.some((key, index) => key !== wanted[index])) {
     throw new Error(`Expected ${path} keys ${wanted.join(", ")}`);
@@ -579,13 +588,16 @@ export function importYigramTables(input: unknown): OmdsLiuyaoStaticData {
   }
 
   const kingWenLookup = kingWenByBinary();
-  const entries = Object.entries(palaceByHexagram);
-  for (const [binary] of entries) {
+  const palaceHexagramKeys = ownPropertyNames(palaceByHexagram, "$.palace_by_hexagram");
+  for (const binary of palaceHexagramKeys) {
     if (!/^[01]{6}$/.test(binary)) throw new Error(`Invalid six-line binary key: ${binary}`);
   }
-  if (entries.length !== 64) throw new Error(`Expected 64 hexagram records, received ${entries.length}`);
+  if (palaceHexagramKeys.length !== 64) {
+    throw new Error(`Expected 64 hexagram records, received ${palaceHexagramKeys.length}`);
+  }
 
-  const hexagrams: HexagramFact[] = entries.map(([binary, rawRecord]) => {
+  const hexagrams: HexagramFact[] = palaceHexagramKeys.map((binary) => {
+    const rawRecord = ownValue(palaceByHexagram, binary, "$.palace_by_hexagram");
     const record = asObject(rawRecord, `$.palace_by_hexagram.${binary}`);
     validateExactKeys(record, ["palace", "generation_index"], `$.palace_by_hexagram.${binary}`);
     const palace = asNonEmptyString(
@@ -656,7 +668,8 @@ export function importYigramTables(input: unknown): OmdsLiuyaoStaticData {
       throw new Error(`Missing required six-relative rule: ${key}`);
     }
   }
-  for (const key of Object.keys(relativeRules)) {
+  const relativeRuleKeys = ownPropertyNames(relativeRules, "$.six_relative_rule");
+  for (const key of relativeRuleKeys) {
     if (!allowedRelationKeys.has(key)) throw new Error(`Unknown six-relative rule key: ${key}`);
     const expectedValue = Object.hasOwn(REQUIRED_RELATION_RULES, key)
       ? REQUIRED_RELATION_RULES[key as keyof typeof REQUIRED_RELATION_RULES]
@@ -665,7 +678,8 @@ export function importYigramTables(input: unknown): OmdsLiuyaoStaticData {
       throw new Error(`Expected $.six_relative_rule.${key} to be ${expectedValue}`);
     }
   }
-  for (const [rule, value] of Object.entries(relativeRules)) {
+  for (const rule of relativeRuleKeys) {
+    const value = ownValue(relativeRules, rule, "$.six_relative_rule");
     const rawSlug = asNonEmptyString(value, `$.six_relative_rule.${rule}`);
     const slug = Object.hasOwn(RELATION_SLUGS, rawSlug) ? RELATION_SLUGS[rawSlug] : undefined;
     if (!slug) throw new Error(`Unknown six-relative marker: ${rawSlug}`);
