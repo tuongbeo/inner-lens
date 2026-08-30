@@ -1,7 +1,9 @@
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import "@/styles/globals.css";
 
 export function BuildProbe() {
-  return <main><h1>Inner Lens web build</h1></main>;
+  return <main className="p-8"><Card><CardHeader><CardTitle>Inner Lens web build</CardTitle></CardHeader><CardContent><Button>Verified</Button></CardContent></Card></main>;
 }
 
 const mount = document.getElementById("root");
