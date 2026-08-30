@@ -2,7 +2,8 @@ import { BAZI_REQUIRED_DOMAINS, type BaziDomain } from "./bazi-brief.js";
 import { LIUYAO_REQUIRED_DOMAINS, type LiuyaoDomain } from "./liuyao-brief.js";
 import { ZIWEI_REQUIRED_DOMAINS, type ZiweiDomain } from "./ziwei-brief.js";
 
-export interface EvidenceLinkedAction { text: string; evidenceIds: string[] }
+export type RecommendationCategory = "leverage" | "protect" | "prepare" | "avoid" | "verify";
+export interface EvidenceLinkedAction { text: string; evidenceIds: string[]; category: RecommendationCategory }
 export interface TemporalLayer { level: "natal" | "long_cycle" | "annual" | "short_term"; label: string; evidenceIds: string[] }
 export interface ScenarioBranch { kind: "favorable" | "base" | "adverse"; trigger: string; evidenceIds: string[] }
 export interface ResponsePlan<D extends string> {
@@ -40,6 +41,8 @@ export function validateResponsePlan<D extends string>(
     if (evidenceIds.some((id) => !validIds.has(id))) errors.push(`domain-${domain}-unsupported-evidence`);
   }
   if (plan.actions?.length !== 3) errors.push("action-count-not-three");
+  const actionCategories = (plan.actions ?? []).map((action) => action.category);
+  if (new Set(actionCategories).size !== actionCategories.length) errors.push("action-category-duplicated");
   plan.actions?.forEach((action, index) => {
     if (!action.evidenceIds.length || action.evidenceIds.some((id) => !validIds.has(id))) errors.push(`action-${index + 1}-unsupported-evidence`);
   });
