@@ -2,17 +2,38 @@ import { describe, expect, it } from "vitest";
 
 import { publicSiteResponse } from "../src/site/public-site.js";
 
+const ALL_ROUTES = [
+  "/",
+  "/about",
+  "/bazi",
+  "/ziwei",
+  "/liuyao",
+  "/how-it-works",
+  "/methodology",
+  "/privacy",
+  "/privacy/",
+  "/terms",
+  "/support",
+  "/en",
+  "/en/about",
+  "/en/bazi",
+  "/en/ziwei",
+  "/en/liuyao",
+  "/en/how-it-works",
+  "/en/methodology",
+  "/en/privacy",
+  "/en/terms",
+  "/en/support",
+];
+
 describe("public website", () => {
-  it.each(["/", "/privacy", "/privacy/", "/terms", "/support", "/en", "/en/privacy", "/en/terms", "/en/support"])(
-    "serves %s",
-    async (path) => {
-      const response = publicSiteResponse(path);
-      expect(response?.status).toBe(200);
-      expect(response?.headers.get("content-type")).toContain("text/html");
-      expect(response?.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
-      expect(await response?.text()).toContain("Inner Lens");
-    },
-  );
+  it.each(ALL_ROUTES)("serves %s", async (path) => {
+    const response = publicSiteResponse(path);
+    expect(response?.status).toBe(200);
+    expect(response?.headers.get("content-type")).toContain("text/html");
+    expect(response?.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+    expect(await response?.text()).toContain("Inner Lens");
+  });
 
   it("does not claim unknown paths", () => {
     expect(publicSiteResponse("/not-a-page")).toBeUndefined();
@@ -145,5 +166,23 @@ describe("public website", () => {
     const en = await publicSiteResponse("/en/support")?.text();
     expect(en).toContain("inner.lens.io.vn/health");
     expect(en).toContain("Do not email unless necessary");
+  });
+
+  it("links every page from the shared primary/footer navigation", async () => {
+    const html = await publicSiteResponse("/about")?.text();
+    for (const path of ["/bazi", "/ziwei", "/liuyao", "/how-it-works", "/about"]) {
+      expect(html).toContain(`href="${path}"`);
+    }
+    for (const path of ["/methodology", "/privacy", "/terms", "/support"]) {
+      expect(html).toContain(`href="${path}"`);
+    }
+  });
+
+  it("declares hreflang alternates for every new page, not just the legacy four", async () => {
+    for (const path of ["/about", "/bazi", "/ziwei", "/liuyao", "/how-it-works", "/methodology"]) {
+      const html = await publicSiteResponse(path)?.text();
+      expect(html).toContain(`hreflang="vi" href="https://inner.lens.io.vn${path}"`);
+      expect(html).toContain(`hreflang="en" href="https://inner.lens.io.vn/en${path}"`);
+    }
   });
 });
