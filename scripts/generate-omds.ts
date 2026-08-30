@@ -1,0 +1,245 @@
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import Ajv2020, { type ValidateFunction } from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
+import { parse } from "yaml";
+import { parseCanonicalId } from "../src/standards/canonical-id.js";
+import type {
+  DefinitionRecord,
+  MethodCard,
+  OmdsCatalogData,
+  SchoolProfile,
+} from "../src/standards/types.js";
+
+type JsonObject = Record<string, unknown>;
+
+interface Validators {
+  definition: ValidateFunction;
+  methodCard: ValidateFunction;
+  schoolProfile: ValidateFunction;
+  sourceRegister: ValidateFunction;
+}
+
+const SCHEMA_IDS = {
+  definition: "https://inner.lens/omds/schemas/definition.schema.json",
+  methodCard: "https://inner.lens/omds/schemas/method-card.schema.json",
+  schoolProfile: "https://inner.lens/omds/schemas/school-profile.schema.json",
+  sourceRegister: "https://inner.lens/omds/schemas/source-register.schema.json",
+} as const;
+
+const GENERATED_CATALOG = join("src", "standards", "generated", "omds-catalog.ts");
+
+function walkFiles(directory: string, accepts: (filename: string) => boolean): string[] {
+  if (!existsSync(directory)) return [];
+
+  const files: string[] = [];
+  const entries = readdirSync(directory, { withFileTypes: true }).sort((left, right) =>
+    left.name < right.name ? -1 : left.name > right.name ? 1 : 0,
+  );
+
+  for (const entry of entries) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...walkFiles(path, accepts));
+    else if (entry.isFile() && accepts(entry.name)) files.push(path);
+  }
+
+  return files;
+}
+
+function loadValidators(rootDir: string): Validators {
+  const schemasDirectory = join(rootDir, "standards", "schemas");
+  const schemaFiles = walkFiles(schemasDirectory, (filename) => filename.endsWith(".schema.json"));
+  const schemas = schemaFiles.map((filename) => JSON.parse(readFileSync(filename, "utf8")) as JsonObject);
+  const ajv = new Ajv2020({ allErrors: true, strict: true });
+  addFormats(ajv);
+
+  for (const schema of schemas) ajv.addSchema(schema);
+
+  const getValidator = (schemaId: string): ValidateFunction => {
+    const validator = ajv.getSchema(schemaId);
+    if (!validator) throw new Error(`Missing OMDS schema ${schemaId}`);
+    return validator;
+  };
+
+  return {
+    definition: getValidator(SCHEMA_IDS.definition),
+    methodCard: getValidator(SCHEMA_IDS.methodCard),
+    schoolProfile: getValidator(SCHEMA_IDS.schoolProfile),
+    sourceRegister: getValidator(SCHEMA_IDS.sourceRegister),
+  };
+}
+
+function parseYaml(filename: string): unknown {
+  return parse(readFileSync(filename, "utf8")) as unknown;
+}
+
+function assertObject(value: unknown, filename: string): asserts value is JsonObject {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error(`Expected object in ${filename}`);
+  }
+}
+
+function validateArtifact(
+  validator: ValidateFunction,
+  artifact: unknown,
+  filename: string,
+): asserts artifact is JsonObject {
+  if (!validator(artifact)) {
+    const details = validator.errors
+      ?.map((error) => `${error.instancePath || "/"} ${error.message ?? "is invalid"}`)
+      .join("; ");
+    throw new Error(`Invalid OMDS artifact ${filename}: ${details ?? "schema validation failed"}`);
+  }
+}
+
+function parseDefinition(artifact: JsonObject): DefinitionRecord {
+  return {
+    ...artifact,
+    id: parseCanonicalId(artifact.id as string),
+  } as unknown as DefinitionRecord;
+}
+
+function parseSchoolProfile(artifact: JsonObject): SchoolProfile {
+  return {
+    ...artifact,
+    id: parseCanonicalId(artifact.id as string),
+    primaryMethods: (artifact.primaryMethods as string[]).map(parseCanonicalId),
+    optionalMethods: (artifact.optionalMethods as string[]).map(parseCanonicalId),
+    prohibitedMixing: (artifact.prohibitedMixing as string[]).map(parseCanonicalId),
+    disputes: (artifact.disputes as Array<JsonObject>).map((dispute) => ({
+      ...dispute,
+      topic: parseCanonicalId(dispute.topic as string),
+    })),
+  } as unknown as SchoolProfile;
+}
+
+function parseMethodCard(artifact: JsonObject): MethodCard {
+  return {
+    ...artifact,
+    id: parseCanonicalId(artifact.id as string),
+    schoolProfileId: parseCanonicalId(artifact.schoolProfileId as string),
+    requires: (artifact.requires as string[]).map(parseCanonicalId),
+    supportingIndicators: (artifact.supportingIndicators as string[]).map(parseCanonicalId),
+    counterIndicators: (artifact.counterIndicators as string[]).map(parseCanonicalId),
+  } as unknown as MethodCard;
+}
+
+function compareIds(left: { id: string }, right: { id: string }): number {
+  return left.id < right.id ? -1 : left.id > right.id ? 1 : 0;
+}
+
+export function generateCatalog(rootDir: string): OmdsCatalogData {
+  const validators = loadValidators(rootDir);
+  const standardsDirectory = join(rootDir, "standards");
+
+  const sourceRegisterFile = join(standardsDirectory, "sources", "source-register.yaml");
+  const sourceRegister = parseYaml(sourceRegisterFile);
+  validateArtifact(validators.sourceRegister, sourceRegister, relative(rootDir, sourceRegisterFile));
+
+  const definitions = walkFiles(join(standardsDirectory, "registry"), (filename) =>
+    filename.endsWith(".yaml"),
+  ).flatMap((filename) => {
+    const registry = parseYaml(filename);
+    assertObject(registry, relative(rootDir, filename));
+    if (!Array.isArray(registry.definitions)) {
+      throw new Error(`Expected definitions array in ${relative(rootDir, filename)}`);
+    }
+
+    return registry.definitions.map((artifact) => {
+      validateArtifact(validators.definition, artifact, relative(rootDir, filename));
+      return parseDefinition(artifact);
+    });
+  });
+
+  const schools = walkFiles(join(standardsDirectory, "schools"), (filename) =>
+    filename.endsWith(".yaml"),
+  ).map((filename) => {
+    const artifact = parseYaml(filename);
+    validateArtifact(validators.schoolProfile, artifact, relative(rootDir, filename));
+    return parseSchoolProfile(artifact);
+  });
+
+  const methodCards = walkFiles(join(standardsDirectory, "method-cards"), (filename) =>
+    filename.endsWith(".yaml"),
+  ).map((filename) => {
+    const artifact = parseYaml(filename);
+    validateArtifact(validators.methodCard, artifact, relative(rootDir, filename));
+    return parseMethodCard(artifact);
+  });
+
+  definitions.sort(compareIds);
+  schools.sort(compareIds);
+  methodCards.sort(compareIds);
+
+  const allIds = [...definitions, ...schools, ...methodCards].map((entry) => entry.id);
+  if (new Set(allIds).size !== allIds.length) throw new Error("Duplicate canonical ID");
+
+  for (const card of methodCards) {
+    if (!schools.some((school) => school.id === card.schoolProfileId)) {
+      throw new Error(`Unknown schoolProfileId ${card.schoolProfileId} in ${card.id}`);
+    }
+  }
+
+  return { definitions, schools, methodCards };
+}
+
+function recursivelySortKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(recursivelySortKeys);
+  if (typeof value !== "object" || value === null) return value;
+
+  return Object.fromEntries(
+    Object.entries(value as JsonObject)
+      .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
+      .map(([key, child]) => [key, recursivelySortKeys(child)]),
+  );
+}
+
+export function renderCatalogModule(data: OmdsCatalogData): string {
+  const stableJson = JSON.stringify(recursivelySortKeys(data), null, 2);
+  return [
+    'import type { OmdsCatalogData } from "../types.js";',
+    "",
+    `export const omdsCatalogData = ${stableJson} as unknown as OmdsCatalogData;`,
+    "",
+  ].join("\n");
+}
+
+function runCli(args: string[]): void {
+  if (args.length !== 1 || (args[0] !== "--write" && args[0] !== "--check")) {
+    throw new Error("Usage: tsx scripts/generate-omds.ts --write|--check");
+  }
+
+  const rootDir = process.cwd();
+  const outputFile = join(rootDir, GENERATED_CATALOG);
+  const rendered = renderCatalogModule(generateCatalog(rootDir));
+
+  if (args[0] === "--write") {
+    mkdirSync(dirname(outputFile), { recursive: true });
+    writeFileSync(outputFile, rendered, "utf8");
+    return;
+  }
+
+  const current = existsSync(outputFile) ? readFileSync(outputFile, "utf8") : undefined;
+  if (current !== rendered) {
+    throw new Error("OMDS generated catalog is stale; run npm run generate:omds");
+  }
+}
+
+const isMainModule =
+  process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+
+if (isMainModule) {
+  try {
+    runCli(process.argv.slice(2));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
+}
