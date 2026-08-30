@@ -5,6 +5,7 @@ import type { InsightService } from "../core/insight-service.js";
 import { interpretationPolicy } from "../policies/conversation-policy.js";
 import { createZiweiInterpretationBrief } from "../interpretation/ziwei-brief.js";
 import { createZiweiViewModel } from "../presentation/ziwei-view-model.js";
+import { createBaziViewModel } from "../presentation/bazi-view-model.js";
 import { buildBirthConfirmationPayload, CONFIRMATION_TTL_MINUTES, validateConfirmationToken } from "../time/confirmation-token.js";
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
 import {
@@ -125,6 +126,11 @@ export async function generateProfile(service: InsightService, input: ProfileInp
         // needs a translated, grid-positioned view model immediately, without waiting
         // for a separate export_ziwei_chart call.
         viewModel: safeZiweiExtra(() => createZiweiViewModel(result.rawProfile)),
+      } : {}),
+      ...(input.system === "bazi" ? {
+        // Same rationale as the Ziwei branch above: the widget needs a translated
+        // view model immediately, without waiting for a separate export call.
+        viewModel: safeZiweiExtra(() => createBaziViewModel(result.rawProfile)),
       } : {}),
     };
 

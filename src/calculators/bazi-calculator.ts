@@ -1,10 +1,11 @@
 import { Solar } from "lunar-typescript";
 
-import type { CalculationRequest, CalculationResult, CalculatorPort } from "../core/contracts.js";
+import type { BaziCalculationResult, CalculationRequest, CalculatorPort } from "../core/contracts.js";
 import { resolveBirthCivilDateTime } from "../time/birth-civil-time.js";
 import type { CivilDateTimeParts } from "../time/contracts.js";
 import { normalizeSolarTime } from "../time/solar-time-normalizer.js";
 import { buildBoundarySensitivity } from "../time/traditional-boundary.js";
+import { stemElement, type FiveElement } from "./ganzhi-elements.js";
 
 function iso(datetime: CivilDateTimeParts) {
   return `${datetime.year}-${String(datetime.month).padStart(2, "0")}-${String(datetime.day).padStart(2, "0")}T${String(datetime.hour).padStart(2, "0")}:${String(datetime.minute).padStart(2, "0")}:${String(datetime.second).padStart(2, "0")}`;
@@ -20,13 +21,30 @@ function legacyInputIso(birthDate: string, birthTime: string) {
   return legacyIso({ year, month, day, hour, minute, second: 0 });
 }
 
+function hiddenStemsOf(stems: string[], tenGods: string[]) {
+  return stems.map((stem, index) => ({ stem, tenGod: tenGods[index] }));
+}
+
+function pillarOf(stem: string, branch: string, tenGod: string, hiddenStems: string[], hiddenTenGods: string[], naYin: string) {
+  return { stem, branch, tenGod, hiddenStems: hiddenStemsOf(hiddenStems, hiddenTenGods), naYin };
+}
+
+function tallyFiveElements(pillars: Array<{ stem: string; hiddenStems: Array<{ stem: string }> }>): Record<FiveElement, number> {
+  const counts: Record<FiveElement, number> = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+  for (const pillar of pillars) {
+    counts[stemElement(pillar.stem)] += 1;
+    for (const hidden of pillar.hiddenStems) counts[stemElement(hidden.stem)] += 1;
+  }
+  return counts;
+}
+
 /**
  * Stateless extraction of the Bazi core from mcp-tianji at commit
  * 96a427993bdc369a2e54a25832d497181c92450a. It intentionally omits the
  * upstream geocoder, D1 persistence, slugs, and rendering artifacts.
  */
 export class BaziCalculator implements CalculatorPort {
-  async calculate(request: CalculationRequest): Promise<CalculationResult> {
+  async calculate(request: CalculationRequest): Promise<BaziCalculationResult> {
     if (request.system !== "bazi") throw new Error("Ziwei calculation is not migrated yet.");
 
     const civil = resolveBirthCivilDateTime(request.birth);
@@ -63,8 +81,15 @@ export class BaziCalculator implements CalculatorPort {
       endAge: entry.getEndAge(),
       startYear: entry.getStartYear(),
       endYear: entry.getEndYear(),
+      isCurrent: currentYear >= entry.getStartYear() && currentYear <= entry.getEndYear(),
     }));
     const startSolar = yun.getStartSolar();
+
+    const yearPillar = pillarOf(eightChar.getYearGan(), eightChar.getYearZhi(), eightChar.getYearShiShenGan(), eightChar.getYearHideGan(), eightChar.getYearShiShenZhi(), eightChar.getYearNaYin());
+    const monthPillar = pillarOf(eightChar.getMonthGan(), eightChar.getMonthZhi(), eightChar.getMonthShiShenGan(), eightChar.getMonthHideGan(), eightChar.getMonthShiShenZhi(), eightChar.getMonthNaYin());
+    const dayPillar = pillarOf(eightChar.getDayGan(), eightChar.getDayZhi(), eightChar.getDayShiShenGan(), eightChar.getDayHideGan(), eightChar.getDayShiShenZhi(), eightChar.getDayNaYin());
+    const hourPillar = pillarOf(eightChar.getTimeGan(), eightChar.getTimeZhi(), eightChar.getTimeShiShenGan(), eightChar.getTimeHideGan(), eightChar.getTimeShiShenZhi(), eightChar.getTimeNaYin());
+    const fiveElementsCount = tallyFiveElements([yearPillar, monthPillar, dayPillar, hourPillar]);
 
     return {
       system: "bazi",
@@ -85,17 +110,14 @@ export class BaziCalculator implements CalculatorPort {
           gender,
         },
         fourPillars: {
-          year: `${eightChar.getYearGan()}${eightChar.getYearZhi()}`,
-          month: `${eightChar.getMonthGan()}${eightChar.getMonthZhi()}`,
-          day: `${eightChar.getDayGan()}${eightChar.getDayZhi()}`,
-          hour: `${eightChar.getTimeGan()}${eightChar.getTimeZhi()}`,
+          year: yearPillar,
+          month: monthPillar,
+          day: dayPillar,
+          hour: hourPillar,
         },
+        fiveElementsCount,
         dayMaster: eightChar.getDayGan(),
         voidBranches: eightChar.getDayXunKong(),
-        nayin: {
-          year: eightChar.getYearNaYin(), month: eightChar.getMonthNaYin(),
-          day: eightChar.getDayNaYin(), hour: eightChar.getTimeNaYin(),
-        },
         lifeCycles: {
           begins: `${startSolar.getYear()}-${String(startSolar.getMonth()).padStart(2, "0")}-${String(startSolar.getDay()).padStart(2, "0")}`,
           currentYear,

@@ -28,7 +28,7 @@ TIME BASIS AND BOUNDARIES
 - confirm_birth_details and confirm_casting_details already surface the civil-vs-apparent-solar choice (recommending apparent-solar and previewing both when a longitude is available); act on the user's choice rather than asking cold. Civil is only the fallback when no longitude is available.
 - State the selected time basis in the result even when it is the default civil basis.
 - If boundarySensitivity.materialChange is true, explain the changed fields and do not silently choose a Zi-hour convention.
-- A Liuyao casting-time audit does not imply that Na Jia, Six Relations, Six Spirits, month/day strength, or void branches were calculated.
+- Every Liuyao result always includes Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng). Six Spirits (Lục Thú) is calculated only when a casting time is supplied, and is omitted otherwise. Month/day strength and void branches are still not calculated by any Liuyao path.
 `;
 
 export const LIUYAO_CLARIFICATION_RULE = `

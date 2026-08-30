@@ -51,7 +51,7 @@ export function createServer() {
 
   server.registerTool(
     "cast_liuyao",
-    { description: "Use this when the user wants a new Liuyao cast. First clarify one concrete question, its subject, situation, and relevant time horizon; confirm the casting time and casting location, including its IANA timezone. For apparent solar time, also confirm the casting longitude; do not cast while any required detail is ambiguous. Call confirm_casting_details first, relay its returned summary to the user, and cast only with the exact confirmationToken it returned — never invent, reuse from a different cast, or guess one. Uses three unbiased virtual coins per line. The returned casting-time audit does not calculate Na Jia, Six Relations, Six Spirits, month/day strength, or void branches. After success, automatically interpret the primary hexagram, changing lines, and changed hexagram using only this conversation and this result, unless raw data only was requested.", inputSchema: castLiuyaoInputSchema, annotations: { readOnlyHint: true }, _meta: chartAppMeta },
+    { description: "Use this when the user wants a new Liuyao cast. First clarify one concrete question, its subject, situation, and relevant time horizon; confirm the casting time and casting location, including its IANA timezone. For apparent solar time, also confirm the casting longitude; do not cast while any required detail is ambiguous. Call confirm_casting_details first, relay its returned summary to the user, and cast only with the exact confirmationToken it returned — never invent, reuse from a different cast, or guess one. Uses three unbiased virtual coins per line. The result always includes Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng); because a casting time is supplied here, Six Spirits (Lục Thú) is calculated too. Month/day strength and void branches are still not calculated. After success, automatically interpret the primary hexagram, changing lines, and changed hexagram using only this conversation and this result, unless raw data only was requested.", inputSchema: castLiuyaoInputSchema, annotations: { readOnlyHint: true }, _meta: chartAppMeta },
     castLiuyao,
   );
 
@@ -63,7 +63,7 @@ export function createServer() {
 
   server.registerTool(
     "calculate_liuyao_chart",
-    { description: "Use this when the user supplies an existing six-line Liuyao cast. Preserve exactly six values in bottom-to-top order and clarify one concrete question before calling. Historical casts may remain structural-only when no casting time is available; a supplied casting-time audit does not add calendrical Liuyao features. After success, automatically provide a conditional basic interpretation grounded only in this conversation and this result; never invent missing Na Jia, six-relations, or six-spirit data.", inputSchema: liuyaoInputSchema, annotations: { readOnlyHint: true }, _meta: chartAppMeta },
+    { description: "Use this when the user supplies an existing six-line Liuyao cast. Preserve exactly six values in bottom-to-top order and clarify one concrete question before calling. Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng) are always calculated. Six Spirits (Lục Thú) needs the casting day's stem, so it is calculated only when a casting time is supplied and is null on every line otherwise; month/day strength and void branches are not calculated on either path. After success, automatically provide a conditional basic interpretation grounded only in this conversation and this result; never invent Six Spirits or any other datum the result reports as missing.", inputSchema: liuyaoInputSchema, annotations: { readOnlyHint: true }, _meta: chartAppMeta },
     calculateLiuyao,
   );
 
@@ -126,7 +126,11 @@ export function createServer() {
               dayBoundaryConventions: ["civil-midnight", "zi-hour-start"],
               algorithm: "noaa-gmd-fractional-year-v1",
             },
-            liuyaoCalendricalFeatures: "not-yet-calculated",
+            liuyaoCalendricalFeatures: {
+              lucThu: "calculated-when-casting-time-supplied",
+              monthDayStrength: "not-yet-calculated",
+              voidBranches: "not-yet-calculated",
+            },
           }),
         },
       ],

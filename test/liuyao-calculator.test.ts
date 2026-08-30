@@ -49,7 +49,7 @@ describe("LiuyaoCalculator", () => {
       liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "What should I reflect on?" },
     });
     expect(result.rawProfile.castingTime).toBeNull();
-    expect(result.assumptions).toContain("No casting time was supplied; calendrical Liuyao features are not calculated.");
+    expect(result.assumptions).toContain("No casting time was supplied; Lục Thú (day-stem dependent) is not calculated.");
   });
 
   it("returns an apparent-solar audit without changing supplied lines", async () => {
@@ -68,10 +68,104 @@ describe("LiuyaoCalculator", () => {
       castingTime: {
         timeAudit: { correctedLocalDateTime: "2026-11-04T00:04:41" },
         boundarySensitivity: { materialChange: true, effectiveTraditionalDate: "2026-11-04" },
-        calendricalFeaturesApplied: false,
+        calendricalFeaturesApplied: true,
       },
     });
-    expect(result.assumptions).toContain("Casting time is normalized for audit only; Na Jia and calendrical Liuyao features are not calculated.");
+    expect(result.assumptions).toContain("Casting time is normalized and used to derive Lục Thú (day-stem dependent); month/day strength and void branches are not calculated.");
+  });
+
+  it("assigns Nạp Giáp stem/branch per line from the trigram-fixed table (source: 六爻纳甲法速成指南, CSDN)", async () => {
+    // hexagram 111111 (King Wen 1, pure Càn/Qian both halves)
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "What should I reflect on?" },
+    });
+    expect(result.rawProfile.lines.map((l) => `${l.naJia.stem}${l.naJia.branch}`)).toEqual([
+      "甲子", "甲寅", "甲辰", "壬午", "壬申", "壬戌",
+    ]);
+  });
+
+  it("derives Lục Thân from each line's Nạp Giáp element vs the palace element (生我父母/我生子孙/比和兄弟/我克妻财/克我官鬼)", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "What should I reflect on?" },
+    });
+    // Càn palace (Metal). Lines' Nạp Giáp elements: 甲子(water) 甲寅(wood) 甲辰(earth) 壬午(fire) 壬申(metal) 壬戌(earth)
+    // line1 water: metal sinh water (metal generates line) -> Tử Tôn
+    // line2 wood: metal khắc wood (palace overcomes line) -> Thê Tài
+    // line3 earth: earth sinh metal (line generates palace) -> Phụ Mẫu
+    // line4 fire: fire khắc metal (line overcomes palace) -> Quan Quỷ
+    // line5 metal: same as palace -> Huynh Đệ
+    // line6 earth: earth sinh metal again -> Phụ Mẫu
+    expect(result.rawProfile.lines.map((l) => l.liuQin)).toEqual([
+      "Tử Tôn", "Thê Tài", "Phụ Mẫu", "Quan Quỷ", "Huynh Đệ", "Phụ Mẫu",
+    ]);
+  });
+
+  it("generates exactly 64 distinct hexagram members across the 8 palaces (self-check on the generation algorithm)", async () => {
+    const { palaceLookup } = await import("../src/calculators/liuyao-calculator.js");
+    expect(palaceLookup.size).toBe(64);
+  });
+
+  it("places hexagram 111111 (pure Càn) at Thế 6 / Ứng 3 in the Càn palace", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "What should I reflect on?" },
+    });
+    expect(result.rawProfile.palace).toMatchObject({ trigramName: "Qian", element: "metal" });
+    expect(result.rawProfile.lines[5]).toMatchObject({ isShi: true, isYing: false });
+    expect(result.rawProfile.lines[2]).toMatchObject({ isShi: false, isYing: true });
+    expect(result.rawProfile.lines.filter((l) => l.isShi)).toHaveLength(1);
+    expect(result.rawProfile.lines.filter((l) => l.isYing)).toHaveLength(1);
+  });
+
+  it("places hexagram 100010 (King Wen 3, Thủy Lôi Truân — Khảm palace's 二世/two-world member) at Thế 2 / Ứng 5 (source: 2743.com bagong world-line rules; cross-checked against the well-known Khảm-gong member list: Thuần Khảm 010010 → Thủy Trạch Tiết 110010 → Thủy Lôi Truân 100010 → ...)", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 8, 8, 8, 7, 8], question: "What should I reflect on?" },
+    });
+    // primaryBits = "100010" (already asserted by the pre-existing "uses the canonical upper/lower trigram lookup" test)
+    expect(result.rawProfile.lines[1]).toMatchObject({ isShi: true }); // line 2 (index 1)
+    expect(result.rawProfile.lines[4]).toMatchObject({ isYing: true }); // line 5 (index 4)
+  });
+
+  it("assigns Lục Thú starting from the fixed creature for the casting day's stem, cycling upward (source: 卜筮正宗 via quanxue.cn)", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao",
+      liuyao: {
+        lines: [7, 7, 7, 7, 7, 7], question: "What should I reflect on?",
+        castingTime: { localDateTime: "2000-08-01T16:54:00", timezone: "Asia/Shanghai" },
+      },
+    });
+    // 2000-08-01 has day stem 辛 (verified via lunar-typescript for this date/timezone) -> 庚辛起白虎 (start index 4: Bạch Hổ)
+    expect(result.rawProfile.lines.map((l) => l.liuShou)).toEqual([
+      "Bạch Hổ", "Huyền Vũ", "Thanh Long", "Chu Tước", "Câu Trần", "Đằng Xà",
+    ]);
+  });
+
+  it("leaves liuShou null on every line when no casting time is supplied", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "What should I reflect on?" },
+    });
+    expect(result.rawProfile.lines.every((l) => l.liuShou === null)).toBe(true);
+  });
+
+  it("finds Phục Thần for whichever Lục Thân category is missing from the visible lines", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "What should I reflect on?" },
+    });
+    // pure Càn's own 6 lines already cover all 5 Lục Thân categories (Càn palace, Càn hexagram == its own pure hexagram)
+    expect(result.rawProfile.hiddenSpirits).toEqual([]);
+  });
+
+  it("gives every hexagram a Hán-Việt name alongside the English one", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "What should I reflect on?" },
+    });
+    expect(result.rawProfile.primary).toMatchObject({ kingWenNumber: 1, name: "The Creative", nameHanViet: "Thuần Càn" });
+  });
+
+  it("gives the changed hexagram a Hán-Việt name too", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "What should I reflect on?" },
+    });
+    expect(result.rawProfile.changed).toMatchObject({ nameHanViet: expect.any(String) });
   });
 });
 
@@ -125,7 +219,10 @@ describe("castLiuyao", () => {
     expect(calls).toBe(6);
     expect(result.structuredContent).toMatchObject({
       castingMethod: "three-coins:web-crypto",
-      rawProfile: { changingLines: [1, 2, 3, 4, 5, 6], castingTime: { calendricalFeaturesApplied: false } },
+      rawProfile: {
+        changingLines: [1, 2, 3, 4, 5, 6],
+        castingTime: { calendricalFeaturesApplied: true },
+      },
       interpretationPolicy: { subject: "Nguyen Van A", contextScope: "current-conversation-only" },
     });
   });

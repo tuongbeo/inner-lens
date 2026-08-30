@@ -168,7 +168,7 @@ describe("HTTP worker", () => {
 
     expect(JSON.parse(result.content[0].text)).toMatchObject({
       system: "liuyao",
-      rawProfile: { castingTime: { timeAudit: { correctedLocalDateTime: "2026-11-04T00:04:41" }, calendricalFeaturesApplied: false } },
+      rawProfile: { castingTime: { timeAudit: { correctedLocalDateTime: "2026-11-04T00:04:41" }, calendricalFeaturesApplied: true } },
     });
     expect(result.structuredContent).toMatchObject({ castingMethod: "three-coins:web-crypto" });
   });
@@ -214,7 +214,11 @@ describe("HTTP worker", () => {
       dayBoundaryConventions: ["civil-midnight", "zi-hour-start"],
       algorithm: "noaa-gmd-fractional-year-v1",
     });
-    expect(capabilities.liuyaoCalendricalFeatures).toBe("not-yet-calculated");
+    expect(capabilities.liuyaoCalendricalFeatures).toEqual({
+      lucThu: "calculated-when-casting-time-supplied",
+      monthDayStrength: "not-yet-calculated",
+      voidBranches: "not-yet-calculated",
+    });
   });
 
   it("exposes both casting and manual Liuyao tools to connected clients", async () => {

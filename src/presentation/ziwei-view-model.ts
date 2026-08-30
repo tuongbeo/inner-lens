@@ -1,3 +1,6 @@
+import { translateValue, stemTranslations, branchTranslations, naYinTranslations } from "./ganzhi-translations.js";
+import type { DisplayValue } from "./ganzhi-translations.js";
+
 const palaceTranslations: Record<string, string> = {
   命宫: "Mệnh", 兄弟: "Huynh Đệ", 夫妻: "Phu Thê", 子女: "Tử Tức",
   财帛: "Tài Bạch", 疾厄: "Tật Ách", 迁移: "Thiên Di", 仆役: "Nô Bộc",
@@ -35,36 +38,14 @@ const changshengTranslations: Record<string, string> = {
   帝旺: "Đế Vượng", 衰: "Suy", 病: "Bệnh", 死: "Tử", 墓: "Mộ", 绝: "Tuyệt", 胎: "Thai", 养: "Dưỡng",
 };
 
-const stemTranslations: Record<string, string> = {
-  甲: "Giáp", 乙: "Ất", 丙: "Bính", 丁: "Đinh", 戊: "Mậu",
-  己: "Kỷ", 庚: "Canh", 辛: "Tân", 壬: "Nhâm", 癸: "Quý",
-};
-const branchTranslations: Record<string, string> = {
-  子: "Tý", 丑: "Sửu", 寅: "Dần", 卯: "Mão", 辰: "Thìn", 巳: "Tỵ",
-  午: "Ngọ", 未: "Mùi", 申: "Thân", 酉: "Dậu", 戌: "Tuất", 亥: "Hợi",
-};
 const fiveElementsClassTranslations: Record<string, string> = {
   水二局: "Thủy Nhị Cục", 木三局: "Mộc Tam Cục", 金四局: "Kim Tứ Cục",
   土五局: "Thổ Ngũ Cục", 火六局: "Hỏa Lục Cục",
 };
-const naYinTranslations: Record<string, string> = {
-  海中金: "Hải Trung Kim", 炉中火: "Lô Trung Hỏa", 大林木: "Đại Lâm Mộc", 路旁土: "Lộ Bàng Thổ",
-  剑锋金: "Kiếm Phong Kim", 山头火: "Sơn Đầu Hỏa", 涧下水: "Giản Hạ Thủy", 城头土: "Thành Đầu Thổ",
-  白蜡金: "Bạch Lạp Kim", 杨柳木: "Dương Liễu Mộc", 泉中水: "Tuyền Trung Thủy", 屋上土: "Ốc Thượng Thổ",
-  霹雳火: "Tích Lịch Hỏa", 松柏木: "Tùng Bách Mộc", 长流水: "Trường Lưu Thủy", 沙中金: "Sa Trung Kim",
-  山下火: "Sơn Hạ Hỏa", 平地木: "Bình Địa Mộc", 壁上土: "Bích Thượng Thổ", 金箔金: "Kim Bạc Kim",
-  覆灯火: "Phú Đăng Hỏa", 天河水: "Thiên Hà Thủy", 大驿土: "Đại Dịch Thổ", 钗钏金: "Thoa Xuyến Kim",
-  桑柘木: "Tang Đố Mộc", 大溪水: "Đại Khê Thủy", 沙中土: "Sa Trung Thổ", 天上火: "Thiên Thượng Hỏa",
-  石榴木: "Thạch Lựu Mộc", 大海水: "Đại Hải Thủy",
-};
 
 type UnknownRecord = Record<string, unknown>;
 
-export interface ZiweiDisplayValue {
-  source: string;
-  translated: string;
-  isTranslated: boolean;
-}
+export type ZiweiDisplayValue = DisplayValue;
 
 export interface ZiweiDisplayStar {
   name: ZiweiDisplayValue;
@@ -114,18 +95,14 @@ function string(value: unknown, label: string) {
   return value;
 }
 function optionalString(value: unknown) { return typeof value === "string" ? value : ""; }
-function translated(source: string, dictionary: Record<string, string>): ZiweiDisplayValue {
-  const value = dictionary[source];
-  return { source, translated: value ?? source, isTranslated: value !== undefined };
-}
 function star(value: unknown): ZiweiDisplayStar {
   const item = record(value, "star");
   const name = string(item.name, "star name");
   const brightness = optionalString(item.brightness);
   const mutagen = optionalString(item.mutagen);
   return {
-    name: translated(name, starTranslations), brightness: translated(brightness, brightnessTranslations),
-    ...(mutagen ? { mutagen: translated(mutagen, mutagenTranslations) } : {}),
+    name: translateValue(name, starTranslations), brightness: translateValue(brightness, brightnessTranslations),
+    ...(mutagen ? { mutagen: translateValue(mutagen, mutagenTranslations) } : {}),
     type: optionalString(item.type), scope: optionalString(item.scope),
   };
 }
@@ -170,7 +147,7 @@ export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
     const position = gridPositions[index] ?? gridPositions[order]!;
     return {
       index, position: { row: position[0], column: position[1] },
-      name: translated(string(item.name, "palace name"), palaceTranslations),
+      name: translateValue(string(item.name, "palace name"), palaceTranslations),
       earthlyBranch: branchTranslations[string(item.earthlyBranch, "earthly branch")] ?? string(item.earthlyBranch, "earthly branch"),
       heavenlyStem: stemTranslations[optionalString(item.heavenlyStem)] ?? optionalString(item.heavenlyStem),
       // The adapter's branch identities are authoritative; older iztro versions
@@ -178,7 +155,7 @@ export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
       isBodyPalace: item.isBodyPalace === true || item.earthlyBranch === bodyBranch,
       isSoulPalace: item.isSoulPalace === true || item.earthlyBranch === soulBranch,
       majorStars: stars("majorStars"), minorStars: stars("minorStars"), adjectiveStars: stars("adjectiveStars"),
-      changsheng12: translated(optionalString(item.changsheng12), changshengTranslations),
+      changsheng12: translateValue(optionalString(item.changsheng12), changshengTranslations),
       decadal: decadalOf(item.decadal),
       tieuHan: Array.isArray(item.ages) ? (item.ages as number[]) : [],
     };
@@ -204,7 +181,7 @@ export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
   const dateValues = { solar: string(dates.solar, "solar date"), lunar: string(dates.lunar, "lunar date"), chinese: string(dates.chinese, "Chinese date") };
   const yearlyMutagens = Array.isArray(raw.yearlyMutagens) ? raw.yearlyMutagens.map((value) => {
     const item = record(value, "yearly mutagen");
-    return { star: string(item.star, "mutagen star"), mutagen: translated(string(item.mutagen, "mutagen"), mutagenTranslations), palace: string(item.palace, "mutagen palace"), earthlyBranch: string(item.earthlyBranch, "mutagen branch") };
+    return { star: string(item.star, "mutagen star"), mutagen: translateValue(string(item.mutagen, "mutagen"), mutagenTranslations), palace: string(item.palace, "mutagen palace"), earthlyBranch: string(item.earthlyBranch, "mutagen branch") };
   }) : [];
   const summary = `${timeBasis}; ${boundary}`;
   const palaceText = palaces.map((palace) => {
