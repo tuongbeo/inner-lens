@@ -7,6 +7,13 @@ export const ziweiChartInputSchema = {
   rawProfile: z.record(z.unknown()).describe("The exact rawProfile from a Ziwei calculation in this current conversation."),
 };
 
+export const ziweiChartOutputSchema = {
+  format: z.literal("image/svg+xml"),
+  svg: z.string(),
+  plainText: z.string(),
+  viewModel: z.record(z.unknown()).describe("Ziwei presentation view model used to render the SVG."),
+};
+
 /** Render only the supplied validated result; this tool has no storage or external assets. */
 export function exportZiweiChart(input: { rawProfile: Record<string, unknown> }) {
   try {

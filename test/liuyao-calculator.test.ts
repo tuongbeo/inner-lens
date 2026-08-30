@@ -262,3 +262,55 @@ describe("calculateLiuyao overview", () => {
     });
   });
 });
+
+describe("calculateLiuyao inputConfidence", () => {
+  it("marks inputConfidence C for a structural-only cast with no casting time", async () => {
+    const result = await calculateLiuyao({
+      lines: [7, 7, 7, 7, 7, 7], question: "Một câu hỏi cụ thể.", confirmedQuestion: true,
+    });
+    expect(result.structuredContent).toMatchObject({ inputConfidence: "C" });
+  });
+
+  it("marks inputConfidence A for a cast with a fully resolved casting time away from any boundary", async () => {
+    const result = await calculateLiuyao({
+      lines: [7, 7, 7, 7, 7, 7], question: "Một câu hỏi cụ thể.", confirmedQuestion: true,
+      castAtLocal: "2026-06-15T10:00", timezone: "Asia/Ho_Chi_Minh",
+    });
+    expect(result.structuredContent).toMatchObject({ inputConfidence: "A" });
+  });
+
+  it("marks inputConfidence B for a cast with material boundary sensitivity", async () => {
+    const result = await calculateLiuyao({
+      lines: [6, 7, 8, 9, 8, 7], question: "Một câu hỏi cụ thể.", confirmedQuestion: true,
+      castAtLocal: "2026-11-03T23:45", timezone: "Asia/Ho_Chi_Minh", longitude: 105.8342,
+      timeBasis: "apparent-solar", dayBoundaryConvention: "zi-hour-start",
+    });
+    expect(result.structuredContent).toMatchObject({ inputConfidence: "B" });
+  });
+});
+
+describe("calculateLiuyao questionQualityWarnings", () => {
+  it("warns when no classification is supplied", async () => {
+    const result = await calculateLiuyao({
+      lines: [7, 7, 7, 7, 7, 7], question: "Một câu hỏi cụ thể.", confirmedQuestion: true,
+    });
+    expect(result.structuredContent).toMatchObject({ questionQualityWarnings: ["classification-not-supplied"] });
+  });
+
+  it("returns no warnings when a complete classification is supplied", async () => {
+    const result = await calculateLiuyao({
+      lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên nhận vị trí trưởng nhóm không?", confirmedQuestion: true,
+      classification: { domain: "công việc", object: "vị trí trưởng nhóm", desiredOutcome: "được phê duyệt", timeHorizon: "ba tháng tới" },
+    });
+    expect(result.structuredContent).toMatchObject({ questionQualityWarnings: [] });
+  });
+
+  it("accepts a partial classification and warns only for the missing dimensions", async () => {
+    const result = await calculateLiuyao({
+      lines: [7, 7, 7, 7, 7, 7], question: "Một câu hỏi cụ thể.", confirmedQuestion: true,
+      classification: { domain: "công việc", object: "vị trí trưởng nhóm" },
+    });
+    expect(result.isError).toBeUndefined();
+    expect(result.structuredContent).toMatchObject({ questionQualityWarnings: ["desired-outcome-missing", "time-horizon-missing"] });
+  });
+});

@@ -47,6 +47,19 @@ async function confirmedCastingArgs(id: number, args: Record<string, unknown>): 
 }
 
 describe("HTTP worker", () => {
+  it("serves the OpenAI Apps domain verification challenge as plaintext", async () => {
+    const response = await fetchWorker(new Request("https://inner-lens.test/.well-known/openai-apps-challenge"));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+    expect(await response.text()).toBe("8QeiMVV_w3-pdDJgSCFSVJYwdBPCtv33gFrXEMRB0sQ");
+  });
+
+  it("ignores query parameters on the OpenAI Apps challenge path", async () => {
+    const response = await fetchWorker(new Request("https://inner-lens.test/.well-known/openai-apps-challenge?test=1"));
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("8QeiMVV_w3-pdDJgSCFSVJYwdBPCtv33gFrXEMRB0sQ");
+  });
+
   it("serves health, preflight, and not-found responses", async () => {
     const health = await fetchWorker(new Request("https://inner-lens.test/health"));
     expect(health.status).toBe(200);
@@ -221,6 +234,15 @@ describe("HTTP worker", () => {
     });
   });
 
+  it("exposes domain taxonomy and method router in service capabilities", async () => {
+    const response = await callMcpTool(40, "get_service_capabilities", {});
+    const capabilities = JSON.parse(response.content[0].text);
+    expect(Array.isArray(capabilities.domainTaxonomy)).toBe(true);
+    expect(capabilities.domainTaxonomy.some((entry: { commonDomain: string }) => entry.commonDomain === "career_authority")).toBe(true);
+    expect(Array.isArray(capabilities.methodRouter)).toBe(true);
+    expect(capabilities.methodRouter.length).toBeGreaterThan(0);
+  });
+
   it("exposes both casting and manual Liuyao tools to connected clients", async () => {
     const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
       method: "POST",
@@ -335,5 +357,30 @@ describe("HTTP worker", () => {
     expect(result.isError).toBeUndefined();
     expect(result.structuredContent).toMatchObject({ format: "image/svg+xml" });
     expect(result.content[0].text.match(/data-palace-index=/g)).toHaveLength(12);
+  });
+
+  it("computes cross-method overlap from two confirmed profiles", async () => {
+    const bazi = await callMcpTool(41, "generate_personal_profile", await confirmedProfileArgs(41, {
+      system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Ho_Chi_Minh", gender: "M",
+    }));
+    const ziwei = await callMcpTool(42, "generate_personal_profile", await confirmedProfileArgs(42, {
+      system: "ziwei", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", gender: "M",
+    }));
+    const baziOverview = (bazi.structuredContent as { overview: unknown }).overview;
+    const ziweiOverview = (ziwei.structuredContent as { overview: unknown }).overview;
+
+    const result = await callMcpTool(43, "get_cross_method_overlap", {
+      inputs: [{ method: "bazi", overview: baziOverview }, { method: "ziwei", overview: ziweiOverview }],
+    });
+    expect(result.isError).toBeUndefined();
+    const { overlap } = JSON.parse(result.content[0].text) as { overlap: Array<{ commonDomain: string }> };
+    expect(overlap.map((entry) => entry.commonDomain)).toContain("career_authority");
+    expect(overlap.every((entry: Record<string, unknown>) => !("resultType" in entry))).toBe(true);
+  });
+
+  it("exposes get_cross_method_overlap in service capabilities' callableTools", async () => {
+    const response = await callMcpTool(44, "get_service_capabilities", {});
+    const capabilities = JSON.parse(response.content[0].text);
+    expect(capabilities.callableTools).toContain("get_cross_method_overlap");
   });
 });

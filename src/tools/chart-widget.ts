@@ -11,6 +11,13 @@ export const chartWidgetInputSchema = {
   chart: z.record(z.unknown()).describe("Structured chart data returned by an Inner Lens calculation tool."),
 };
 
+export const chartWidgetOutputSchema = {
+  format: z.literal("image/svg+xml"),
+  svg: z.string(),
+  truncated: z.boolean(),
+  plainText: z.string().optional(),
+};
+
 /** Export a portable, script-free SVG rather than retaining or hosting personal chart data. */
 export function exportChartWidget(input: { title: string; chart: Record<string, unknown> }) {
   if (isZiweiViewModel(input.chart)) {

@@ -2,7 +2,8 @@ import { z } from "zod";
 
 import type { InsightSystem } from "../core/contracts.js";
 import type { InsightService } from "../core/insight-service.js";
-import { interpretationPolicy } from "../policies/conversation-policy.js";
+import { interpretationPolicy, interpretationPolicySchema } from "../policies/conversation-policy.js";
+import { computeInputConfidenceGrade } from "../interpretation/input-confidence.js";
 import { createBaziInterpretationBrief } from "../interpretation/bazi-brief.js";
 import { createZiweiInterpretationBrief } from "../interpretation/ziwei-brief.js";
 import { createZiweiViewModel } from "../presentation/ziwei-view-model.js";
@@ -35,6 +36,18 @@ export const profileInputSchema = {
   confirmationToken: z.string().min(1).describe("Token returned by confirm_birth_details for this exact subject and field set. Call confirm_birth_details first, relay its summary to the user, and only pass the token here once the user agrees; never invent, reuse from a different subject, or guess one."),
 };
 
+export const profileOutputSchema = {
+  system: z.enum(["bazi", "ziwei"]),
+  rawProfile: z.record(z.unknown()).describe("Calculated Bazi or Ziwei chart data; exact shape depends on system."),
+  assumptions: z.array(z.string()),
+  interpretationPolicy: interpretationPolicySchema,
+  inputConfidence: z.enum(["A", "B", "C", "D"]).describe("Deterministic input-precision grade: A fully resolved, B boundary-sensitive, C reduced-precision signal (birthplace given but no longitude resolved), D reserved/unreachable today."),
+  // Presentation-layer fields are best-effort: a malformed calculator payload must not fail
+  // the primary profile result, so these are omitted rather than invalidating the response.
+  overview: z.record(z.unknown()).describe("Structured, evidence-linked interpretation brief.").optional(),
+  viewModel: z.record(z.unknown()).describe("Presentation view model used to render the chart widget; exact shape depends on system.").optional(),
+};
+
 export type ProfileInput = {
   system: Exclude<InsightSystem, "liuyao">;
   subjectName?: string;
@@ -59,6 +72,12 @@ function safeZiweiExtra<T>(build: () => T): T | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** BaziRawProfile.input is loosely typed (Record<string, unknown>); Ziwei's is strongly typed as BoundarySensitivity, but both carry the same shape at runtime. */
+function materialChangeOf(rawProfileInput: unknown): boolean {
+  const input = rawProfileInput as { boundarySensitivity?: { materialChange?: unknown } } | undefined;
+  return input?.boundarySensitivity?.materialChange === true;
 }
 
 export async function generateProfile(service: InsightService, input: ProfileInput) {
@@ -118,9 +137,14 @@ export async function generateProfile(service: InsightService, input: ProfileInp
         repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
       },
     });
+    const inputConfidence = computeInputConfidenceGrade({
+      reducedPrecisionSignal: Boolean(input.place) && input.longitude === undefined && timeBasis === "civil",
+      materialChange: materialChangeOf((result.rawProfile as { input?: unknown }).input),
+    });
     const enrichedResult = {
       ...result,
       interpretationPolicy: interpretationPolicy(input.system, input.subjectName),
+      inputConfidence,
       ...(input.system === "ziwei" ? {
         overview: safeZiweiExtra(() => createZiweiInterpretationBrief(result.rawProfile, input.subjectName)),
         // The widget shares its output template with generate_personal_profile, so it

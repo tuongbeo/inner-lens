@@ -1,4 +1,6 @@
-import type { InsightSystem } from "../core/contracts.js";
+import { z } from "zod";
+
+import { insightSystems, type InsightSystem } from "../core/contracts.js";
 
 export const SUBJECT_AND_CONTEXT_RULE = `
 SUBJECT AND CONTEXT ISOLATION (mandatory):
@@ -55,6 +57,24 @@ INTERPRETATION WORKFLOW:
 - Treat all interpretations as traditional reflective frameworks, not scientifically validated predictions and not a substitute for medical, legal, financial, or safety-critical advice.
 `;
 
+export const TEMPORAL_AND_SCENARIO_RULE = `
+TEMPORAL LAYERING AND SCENARIOS:
+- Never let an annual or short-term activation claim stand without first stating the natal-structure basis it modifies; state natal tendency, then long-cycle/annual/short-term activation as separate, explicitly labeled layers.
+- Frame the reading's central conclusion as three explicit branches — favorable, base, and adverse expression — each naming its trigger and the evidence it relies on, rather than a single predicted outcome. This is one scenario set per reading, not one per domain.
+`;
+
+export const RECOMMENDATION_CATEGORY_RULE = `
+RECOMMENDATION STRUCTURE:
+- Each of the three closing action points must be tagged with a distinct category: leverage (tận dụng lợi thế), protect (bảo vệ điểm yếu), prepare (chuẩn bị cho giai đoạn tới), avoid (tránh quyết định trong điều kiện nào), or verify (theo dõi tín hiệu thực tế nào). Never repeat the same category across the three actions.
+`;
+
+export const CROSS_METHOD_RULE = `
+CROSS-METHOD COMBINATION:
+- Before combining Bazi/Ziwei/Liuyao results for the same domain in one answer, call get_cross_method_overlap with the exact overview payloads already returned in this conversation. It only reports which common domains have evidence from more than one method — it does not classify them.
+- State your own explicit judgment for each overlapping domain — convergent, complementary, or conflicting — and cite which method contributed which evidence. Never blend conclusions from multiple methods silently, and never justify a conclusion by counting how many methods agree ("hai trên ba phương pháp", "đa số các phương pháp") — that is forbidden majority-voting language, not evidence.
+- Relay each method's schoolDeclaration when interpreting so the user knows which calculation convention is in effect.
+`;
+
 export const SERVER_INSTRUCTIONS = [
   "Inner Lens is a stateless, tool-only MCP service for deterministic Bazi, Ziwei, and Liuyao calculations. ChatGPT provides the interpretation.",
   SUBJECT_AND_CONTEXT_RULE,
@@ -62,6 +82,9 @@ export const SERVER_INSTRUCTIONS = [
   TIME_BASIS_AND_BOUNDARIES_RULE,
   LIUYAO_CLARIFICATION_RULE,
   INTERPRETATION_RULE,
+  TEMPORAL_AND_SCENARIO_RULE,
+  RECOMMENDATION_CATEGORY_RULE,
+  CROSS_METHOD_RULE,
 ].join("\n");
 
 export function interpretationPolicy(system: InsightSystem, subjectName?: string) {
@@ -76,3 +99,14 @@ export function interpretationPolicy(system: InsightSystem, subjectName?: string
     certainty: "reflective tendencies only; no guaranteed predictions",
   } as const;
 }
+
+export const interpretationPolicySchema = z.object({
+  subject: z.string(),
+  system: z.enum(insightSystems),
+  contextScope: z.string(),
+  allowedEvidence: z.array(z.string()),
+  forbiddenEvidence: z.array(z.string()),
+  firstResponse: z.string(),
+  claimStructure: z.string(),
+  certainty: z.string(),
+});

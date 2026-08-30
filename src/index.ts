@@ -27,6 +27,12 @@ export default {
   async fetch(request) {
     const url = new URL(request.url);
 
+    if (url.pathname === "/.well-known/openai-apps-challenge") {
+      return new Response("8QeiMVV_w3-pdDJgSCFSVJYwdBPCtv33gFrXEMRB0sQ", {
+        status: 200,
+        headers: { "content-type": "text/plain; charset=utf-8" },
+      });
+    }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
     if (url.pathname === "/health" && request.method === "GET") {
       return Response.json({ status: "ok", service: "inner-lens", persistence: "none" }, { headers: corsHeaders });

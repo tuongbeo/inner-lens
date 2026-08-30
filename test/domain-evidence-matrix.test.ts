@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+
+import { BaziCalculator } from "../src/calculators/bazi-calculator.js";
+import { LiuyaoCalculator } from "../src/calculators/liuyao-calculator.js";
+import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
+import { createBaziInterpretationBrief } from "../src/interpretation/bazi-brief.js";
+import {
+  BAZI_DOMAIN_EVIDENCE_MATRIX,
+  LIUYAO_DOMAIN_EVIDENCE_MATRIX,
+  ZIWEI_DOMAIN_EVIDENCE_MATRIX,
+  assertEvidenceKindsAreValid,
+} from "../src/interpretation/domain-evidence-matrix.js";
+import { createLiuyaoInterpretationBrief } from "../src/interpretation/liuyao-brief.js";
+import { createZiweiInterpretationBrief } from "../src/interpretation/ziwei-brief.js";
+
+describe("assertEvidenceKindsAreValid", () => {
+  it("finds no violations for the real Bazi brief", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    const brief = createBaziInterpretationBrief(result.rawProfile);
+    expect(assertEvidenceKindsAreValid(BAZI_DOMAIN_EVIDENCE_MATRIX, brief.sections)).toEqual([]);
+  });
+
+  it("finds no violations for the real Ziwei brief", async () => {
+    const result = await new ZiweiCalculator().calculate({
+      system: "ziwei",
+      birth: { birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", gender: "M", subjectName: "Nguyễn Văn A" },
+    });
+    const brief = createZiweiInterpretationBrief(result.rawProfile);
+    expect(assertEvidenceKindsAreValid(ZIWEI_DOMAIN_EVIDENCE_MATRIX, brief.sections)).toEqual([]);
+  });
+
+  it("finds no violations for the real Liuyao brief", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao",
+      liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "Một câu hỏi cụ thể." },
+    });
+    const brief = createLiuyaoInterpretationBrief(result.rawProfile);
+    expect(assertEvidenceKindsAreValid(LIUYAO_DOMAIN_EVIDENCE_MATRIX, brief.sections)).toEqual([]);
+  });
+
+  it("reports a violation when a section carries an evidence kind not declared for its domain", () => {
+    const matrix: Record<"only-kind-a", readonly string[]> = { "only-kind-a": ["kind-a"] };
+    const sections = [{ domain: "only-kind-a" as const, evidence: [{ kind: "kind-a" }, { kind: "kind-b" }] }];
+    expect(assertEvidenceKindsAreValid(matrix, sections)).toEqual(["only-kind-a:kind-b"]);
+  });
+});

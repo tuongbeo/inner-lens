@@ -34,6 +34,19 @@ describe("MCP tool publication", () => {
     }
   });
 
+  it("sets readOnlyHint, openWorldHint, and destructiveHint on every published tool", async () => {
+    const response = await mcpRequest("tools/list", {}, 207);
+    const tools = response.result.tools as Array<{ name: string; annotations?: Record<string, unknown> }>;
+
+    expect(tools.length).toBeGreaterThan(0);
+    for (const tool of tools) {
+      expect(tool.annotations, `${tool.name} is missing annotations`).toBeDefined();
+      expect(tool.annotations?.readOnlyHint, `${tool.name} is missing readOnlyHint`).toBe(true);
+      expect(tool.annotations?.openWorldHint, `${tool.name} is missing openWorldHint`).toBe(false);
+      expect(tool.annotations?.destructiveHint, `${tool.name} is missing destructiveHint`).toBe(false);
+    }
+  });
+
   it("advertises the dedicated Ziwei chart exporter as a portable export, not the automatic widget trigger", async () => {
     const response = await mcpRequest("tools/list", {}, 201);
     const exporter = response.result.tools.find((tool: { name: string }) => tool.name === "export_ziwei_chart");

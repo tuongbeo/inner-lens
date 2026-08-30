@@ -2,8 +2,10 @@ import { z } from "zod";
 
 import { LiuyaoCalculator } from "../calculators/liuyao-calculator.js";
 import type { LiuyaoLineValue } from "../core/contracts.js";
+import { computeInputConfidenceGrade } from "../interpretation/input-confidence.js";
 import { createLiuyaoInterpretationBrief } from "../interpretation/liuyao-brief.js";
-import { interpretationPolicy } from "../policies/conversation-policy.js";
+import { evaluateLiuyaoQuestionQuality, type LiuyaoQuestionClassification } from "../interpretation/liuyao-question-quality.js";
+import { interpretationPolicy, interpretationPolicySchema } from "../policies/conversation-policy.js";
 import { createLiuyaoViewModel } from "../presentation/liuyao-view-model.js";
 import { buildCastingConfirmationPayload, CONFIRMATION_TTL_MINUTES, validateConfirmationToken } from "../time/confirmation-token.js";
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
@@ -23,11 +25,21 @@ const lineValue = z.union([z.literal(6), z.literal(7), z.literal(8), z.literal(9
 // importer rejects the latter even when minItems/maxItems are both six.
 const sixLines = z.array(lineValue).length(6);
 
+const liuyaoQuestionClassificationSchema = z.object({
+  domain: z.string().trim().min(1).optional(),
+  object: z.string().trim().min(1).optional(),
+  desiredOutcome: z.string().trim().min(1).optional(),
+  counterparty: z.string().trim().min(1).optional(),
+  timeHorizon: z.string().trim().min(1).optional(),
+  decisionAlternatives: z.array(z.string().trim().min(1)).optional(),
+}).optional().describe("Optional structured breakdown of the question (IL-TIF question contract): domain, object, desired outcome, counterparty, time horizon, decision alternatives. Any or all fields may be omitted; the result will note what's missing in questionQualityWarnings rather than blocking the cast.");
+
 export const liuyaoInputSchema = {
   lines: sixLines.describe("Six coin-method line values, bottom line first: 6, 7, 8, or 9."),
   question: z.string().trim().min(1).max(500).describe("One concrete, confirmed reflection question for this chart."),
   subjectName: z.string().trim().min(1).max(120).optional().describe("Name of the question subject as stated in this conversation; omit when no name was supplied."),
   confirmedQuestion: z.boolean().describe("Required confirmation flag. Send true once the question, subject, situation, and relevant time horizon are clear; false is rejected."),
+  classification: liuyaoQuestionClassificationSchema,
   castAtLocal: localDateTimeField.optional(),
   timezone: timezoneField.optional(),
   longitude: longitudeField.optional(),
@@ -40,6 +52,7 @@ export const castLiuyaoInputSchema = {
   question: z.string().trim().min(1).max(500).describe("One concrete, confirmed reflection question for this randomized six-line cast."),
   subjectName: z.string().trim().min(1).max(120).optional().describe("Name of the question subject as stated in this conversation; omit when no name was supplied."),
   confirmedQuestion: z.boolean().describe("Required confirmation flag. Send true once the question, subject, situation, and relevant time horizon are clear; false is rejected."),
+  classification: liuyaoQuestionClassificationSchema,
   castAtLocal: localDateTimeField,
   timezone: timezoneField,
   longitude: longitudeField,
@@ -47,6 +60,24 @@ export const castLiuyaoInputSchema = {
   dayBoundaryConvention: dayBoundaryConventionField,
   repeatedTimeDisambiguation: repeatedTimeDisambiguationField,
   confirmationToken: z.string().min(1).describe("Token returned by confirm_casting_details for this exact casting time, timezone, and time basis. Call confirm_casting_details first, relay its summary to the user, and only pass the token here once the user agrees; never invent, reuse from a different cast, or guess one."),
+};
+
+const liuyaoStructuredContentSchema = {
+  system: z.literal("liuyao"),
+  rawProfile: z.record(z.unknown()).describe("Calculated Liuyao chart data: lines, primary/changed hexagrams, Na Jia, Six Relations, Six Spirits, Shi/Ying, and casting-time audit."),
+  assumptions: z.array(z.string()),
+  viewModel: z.record(z.unknown()).describe("Presentation view model used to render the chart widget."),
+  overview: z.record(z.unknown()).describe("Structured, evidence-linked interpretation brief."),
+  interpretationPolicy: interpretationPolicySchema,
+  inputConfidence: z.enum(["A", "B", "C", "D"]).describe("Deterministic input-precision grade: A fully resolved, B boundary-sensitive, C reduced-precision signal (no casting time supplied), D reserved/unreachable today."),
+  questionQualityWarnings: z.array(z.string()).describe("Non-blocking warnings about the optional question classification: which IL-TIF question-contract dimensions (domain/object/desiredOutcome/timeHorizon) are missing, or that no classification was supplied at all."),
+};
+
+export const liuyaoOutputSchema = liuyaoStructuredContentSchema;
+
+export const castLiuyaoOutputSchema = {
+  ...liuyaoStructuredContentSchema,
+  castingMethod: z.literal("three-coins:web-crypto"),
 };
 
 type RandomBytes = { getRandomValues(array: Uint8Array): Uint8Array };
@@ -60,6 +91,7 @@ type LiuyaoQuestionInput = {
   question: string;
   subjectName?: string;
   confirmedQuestion: boolean;
+  classification?: LiuyaoQuestionClassification;
 };
 
 type OptionalCastingTimeInput = {
@@ -157,11 +189,19 @@ export async function calculateLiuyao(input: ManualLiuyaoToolInput) {
         question: input.question, subjectName: input.subjectName, castingTime,
       },
     });
+    const castingTimeRaw = result.rawProfile.castingTime as { boundarySensitivity?: { materialChange?: unknown } } | null;
+    const inputConfidence = computeInputConfidenceGrade({
+      reducedPrecisionSignal: castingTimeRaw === null,
+      materialChange: castingTimeRaw?.boundarySensitivity?.materialChange === true,
+    });
+    const questionQualityWarnings = evaluateLiuyaoQuestionQuality(input.classification);
     const enrichedResult = {
       ...result,
       viewModel: createLiuyaoViewModel(result.rawProfile),
       overview: createLiuyaoInterpretationBrief(result.rawProfile, input.subjectName),
       interpretationPolicy: interpretationPolicy("liuyao", input.subjectName),
+      inputConfidence,
+      questionQualityWarnings,
     };
     return {
       content: [{ type: "text" as const, text: JSON.stringify(enrichedResult) }],

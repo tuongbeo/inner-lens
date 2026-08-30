@@ -26,4 +26,13 @@ describe("createZiweiInterpretationBrief", () => {
   it("fails closed rather than interpreting an incomplete chart", () => {
     expect(() => createZiweiInterpretationBrief({ palaces: [] })).toThrow("complete twelve-palace");
   });
+
+  it("declares which calculation convention is in effect", async () => {
+    const result = await new ZiweiCalculator().calculate({
+      system: "ziwei",
+      birth: { birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", gender: "M", subjectName: "Nguyễn Văn A" },
+    });
+    const brief = createZiweiInterpretationBrief(result.rawProfile);
+    expect(brief.schoolDeclaration).toContain("iztro");
+  });
 });

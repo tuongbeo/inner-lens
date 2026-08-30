@@ -81,4 +81,12 @@ describe("createLiuyaoInterpretationBrief", () => {
   it("fails closed rather than interpreting an incomplete chart", () => {
     expect(() => createLiuyaoInterpretationBrief({ lines: [] })).toThrow("six-line");
   });
+
+  it("declares which calculation convention is in effect", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Một câu hỏi." },
+    });
+    const brief = createLiuyaoInterpretationBrief(result.rawProfile);
+    expect(brief.schoolDeclaration).toContain("Kinh Phòng");
+  });
 });
