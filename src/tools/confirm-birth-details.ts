@@ -30,6 +30,11 @@ export const confirmBirthDetailsInputSchema = {
   repeatedTimeDisambiguation: repeatedTimeDisambiguationField,
 };
 
+export const confirmBirthDetailsOutputSchema = {
+  confirmationToken: z.string(),
+  resolvedFields: z.object({ timezone: z.string(), longitude: z.number().optional() }),
+};
+
 export type ConfirmBirthDetailsInput = {
   system: "bazi" | "ziwei";
   subjectName?: string;

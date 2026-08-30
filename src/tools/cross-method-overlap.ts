@@ -14,6 +14,17 @@ export const crossMethodOverlapInputSchema = {
   })).min(1).describe("The exact overview payloads already returned by generate_personal_profile/cast_liuyao/calculate_liuyao_chart for each method in this current conversation; never reconstruct them from memory."),
 };
 
+export const crossMethodOverlapOutputSchema = {
+  overlap: z.array(z.object({
+    commonDomain: z.string(),
+    contributingMethods: z.array(z.enum(["bazi", "ziwei", "liuyao"])),
+    evidenceRefs: z.array(z.object({
+      method: z.enum(["bazi", "ziwei", "liuyao"]),
+      evidenceIds: z.array(z.string()),
+    })),
+  })).describe("Common domains with structural evidence from more than one method. Never includes a resultType or any classification — only structural overlap."),
+};
+
 export async function getCrossMethodOverlap(input: { inputs: CrossMethodOverlapInput[] }) {
   try {
     const overlap = computeCrossMethodOverlap(input.inputs);

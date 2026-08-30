@@ -1,4 +1,6 @@
-import type { InsightSystem } from "../core/contracts.js";
+import { z } from "zod";
+
+import { insightSystems, type InsightSystem } from "../core/contracts.js";
 
 export const SUBJECT_AND_CONTEXT_RULE = `
 SUBJECT AND CONTEXT ISOLATION (mandatory):
@@ -97,3 +99,14 @@ export function interpretationPolicy(system: InsightSystem, subjectName?: string
     certainty: "reflective tendencies only; no guaranteed predictions",
   } as const;
 }
+
+export const interpretationPolicySchema = z.object({
+  subject: z.string(),
+  system: z.enum(insightSystems),
+  contextScope: z.string(),
+  allowedEvidence: z.array(z.string()),
+  forbiddenEvidence: z.array(z.string()),
+  firstResponse: z.string(),
+  claimStructure: z.string(),
+  certainty: z.string(),
+});
