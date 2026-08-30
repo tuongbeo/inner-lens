@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { astro } from "iztro";
+import { astro, data } from "iztro";
 import { parse } from "yaml";
 import { describe, expect, it, vi } from "vitest";
 
@@ -39,6 +39,50 @@ const EXPECTED_ADJECTIVE_STARS = [
   "天伤", "年解",
 ] as const;
 
+const EXPECTED_DEFAULT_ADJECTIVE_IDS = [
+  "ziwei.star.hong-luan", "ziwei.star.tian-xi", "ziwei.star.tian-yao", "ziwei.star.xian-chi",
+  "ziwei.star.jie-shen", "ziwei.star.san-tai", "ziwei.star.ba-zuo", "ziwei.star.en-guang",
+  "ziwei.star.tian-gui", "ziwei.star.long-chi", "ziwei.star.feng-ge", "ziwei.star.tian-cai",
+  "ziwei.star.tian-shou", "ziwei.star.tai-fu", "ziwei.star.feng-gao", "ziwei.star.tian-wu",
+  "ziwei.star.hua-gai", "ziwei.star.tian-guan", "ziwei.star.tian-fu-blessing", "ziwei.star.tian-chu",
+  "ziwei.star.tian-yue-moon", "ziwei.star.tian-de", "ziwei.star.yue-de", "ziwei.star.tian-kong",
+  "ziwei.star.xun-kong", "ziwei.star.jie-lu", "ziwei.star.kong-wang", "ziwei.star.gu-chen",
+  "ziwei.star.gua-su", "ziwei.star.fei-lian", "ziwei.star.po-sui", "ziwei.star.tian-xing",
+  "ziwei.star.yin-sha", "ziwei.star.tian-ku", "ziwei.star.tian-xu", "ziwei.star.tian-shi",
+  "ziwei.star.tian-shang", "ziwei.star.nian-jie",
+] as const;
+
+const EXPECTED_ZHONGZHOU_ADJECTIVE_IDS = [
+  "ziwei.star.hong-luan", "ziwei.star.tian-xi", "ziwei.star.tian-yao", "ziwei.star.xian-chi",
+  "ziwei.star.jie-shen", "ziwei.star.san-tai", "ziwei.star.ba-zuo", "ziwei.star.en-guang",
+  "ziwei.star.tian-gui", "ziwei.star.long-chi", "ziwei.star.feng-ge", "ziwei.star.tian-cai",
+  "ziwei.star.tian-shou", "ziwei.star.tai-fu", "ziwei.star.feng-gao", "ziwei.star.tian-wu",
+  "ziwei.star.hua-gai", "ziwei.star.tian-guan", "ziwei.star.tian-fu-blessing", "ziwei.star.tian-chu",
+  "ziwei.star.tian-yue-moon", "ziwei.star.tian-de", "ziwei.star.yue-de", "ziwei.star.tian-kong",
+  "ziwei.star.xun-kong", "ziwei.star.long-de", "ziwei.star.jie-kong", "ziwei.star.jie-sha",
+  "ziwei.star.da-hao", "ziwei.star.gu-chen", "ziwei.star.gua-su", "ziwei.star.fei-lian",
+  "ziwei.star.po-sui", "ziwei.star.tian-xing", "ziwei.star.yin-sha", "ziwei.star.tian-ku",
+  "ziwei.star.tian-xu", "ziwei.star.tian-shi", "ziwei.star.tian-shang", "ziwei.star.nian-jie",
+] as const;
+
+const EXPECTED_STAR_TYPES = [
+  "major", "soft", "tough", "adjective", "flower", "helper", "lucun", "tianma",
+] as const;
+
+const EXPECTED_SCOPES = ["origin", "decadal", "yearly", "monthly", "daily", "hourly"] as const;
+
+const FORBIDDEN_ENGLISH_STAR_GLOSSES = new Set([
+  "emperor", "advisor", "sun", "general", "fortunate", "judge", "empress", "moon", "wolf",
+  "advocator", "minister", "sage", "marshal", "rebel", "officer", "helper", "scholar", "artist",
+  "assistant", "aide", "money", "horse", "ideologue", "fickle", "impulsive", "spark", "driven",
+  "tangled", "murder", "utopian", "serious", "social", "considery", "gloomy", "cheerful",
+  "solemn", "lucky", "upset", "frail", "talented", "refined", "attractive", "alone", "lonely",
+  "instigated", "broken", "honorable", "awarded", "psychic", "sickly", "senior", "dignified",
+  "grateful", "noble", "gifted", "ageless", "interrupted", "fancied", "bottomless", "intercepted",
+  "peaceful", "wounded", "heaven", "gourmet", "wastrel", "virtuous", "blessed", "religious",
+  "passionate",
+]);
+
 const EXPECTED_SOURCE_HASHES = {
   "src/data/constants.ts": "e2411f73c7ea438b5186f2a3ef29fa54587ab78e25620b5a52b409ce9244043a",
   "src/data/stars.ts": "87d2fdbb4501db7b6aa054237cba4de38210e7b3dbd97e849ce1936c0f735b95",
@@ -67,6 +111,14 @@ const EXPECTED_SOURCE_HASHES = {
   "src/astro/FunctionalSurpalaces.ts": "37b84d0f2c895fcd53c9a795c17d83743160ac4c099888691e04167f0eb8f0da",
 } as const;
 
+const EXPECTED_TAG_SOURCE_HASHES = {
+  "src/data/types/general.ts": "db3015c93d9fc16fea8de2878a4402f5303e2c46f5b87ae6fdbf43ab64289191",
+} as const;
+
+const EXPECTED_NPM_FILE_HASHES = {
+  "lib/data/types/general.d.ts": "5b659191190c77b6a3ee980e38ea5b7c0b35628197c1bef30e27d39cb12f3fe6",
+} as const;
+
 const TEST_PROVENANCE: readonly SourceRef[] = [{
   sourceId: "iztro",
   locator: "npm:iztro@2.5.8 test fixture",
@@ -76,9 +128,19 @@ const TEST_PROVENANCE: readonly SourceRef[] = [{
 
 type Algorithm = "default" | "zhongzhou";
 
+const PINNED_MUTAGENS = Object.fromEntries(
+  Object.entries(data.heavenlyStems).map(([stem, record]) => [stem, [...record.mutagen]]),
+);
+
+const PINNED_BRIGHTNESS = Object.fromEntries(
+  Object.entries(data.STARS_INFO).map(([star, record]) => [star, [...record.brightness]]),
+);
+
 function configureIztro(algorithm: Algorithm): void {
   astro.config({
     algorithm,
+    mutagens: PINNED_MUTAGENS,
+    brightness: PINNED_BRIGHTNESS,
     yearDivide: "normal",
     horoscopeDivide: "normal",
     ageDivide: "normal",
@@ -86,7 +148,7 @@ function configureIztro(algorithm: Algorithm): void {
   });
 }
 
-function sourceChart(algorithm: Algorithm = "default") {
+function sourceChart(algorithm: Algorithm = "zhongzhou") {
   configureIztro(algorithm);
   return astro.bySolar("1991-09-01", 11, "male", true, "zh-CN");
 }
@@ -110,6 +172,23 @@ function allProfileDefinitionIds(profile: ZiweiProfile): string[] {
 
 function sorted(values: Iterable<string>): string[] {
   return [...values].sort((left, right) => left.localeCompare(right));
+}
+
+function declaredUnion(source: string, name: string): string[] {
+  const declaration = new RegExp(`export type ${name} = ([^;]+);`).exec(source)?.[1];
+  if (declaration === undefined) throw new Error(`Missing ${name} declaration`);
+  return [...declaration.matchAll(/'([^']+)'/g)].map((match) => match[1]!);
+}
+
+function replaceAdjectiveStar(
+  chart: ReturnType<typeof sourceChart>,
+  existingName: string,
+  replacementName: string,
+): void {
+  const star = chart.palaces.flatMap((palace) => palace.adjectiveStars)
+    .find(({ name }) => name === existingName);
+  if (star === undefined) throw new Error(`Missing fixture star ${existingName}`);
+  star.name = replacementName;
 }
 
 describe("Ziwei canonical adapter", () => {
@@ -182,7 +261,11 @@ describe("Ziwei canonical adapter", () => {
     expect(register.sources.find(({ sourceId }) => sourceId === "iztro")).toMatchObject({
       revision: "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
       reviewStatus: "source-checked",
+      locator: expect.stringContaining("src/data/types/general.ts"),
     });
+    expect(register.sources.find(({ sourceId }) => sourceId === "iztro")?.locator).toEqual(
+      expect.stringContaining("npm:iztro@2.5.8/lib/data/types/general.d.ts"),
+    );
   });
 
   it("verifies the exact npm source-map bytes used to compare tag 2.5.8", () => {
@@ -203,6 +286,100 @@ describe("Ziwei canonical adapter", () => {
     expect(ziweiStaticTables.sourceLock.verifiedSourceSha256).toEqual(EXPECTED_SOURCE_HASHES);
   });
 
+  it("locks the complete StarType and Scope declarations from tag source and npm types", () => {
+    const declarationPath = "node_modules/iztro/lib/data/types/general.d.ts";
+    const declaration = readFileSync(declarationPath, "utf8");
+    const declarationHash = createHash("sha256").update(declaration).digest("hex");
+
+    expect(declarationHash).toBe(EXPECTED_NPM_FILE_HASHES["lib/data/types/general.d.ts"]);
+    expect(declaredUnion(declaration, "StarType")).toEqual(EXPECTED_STAR_TYPES);
+    expect(declaredUnion(declaration, "Scope")).toEqual(EXPECTED_SCOPES);
+    expect(ziweiStaticTables.sourceLock.verifiedTagSourceSha256).toEqual(EXPECTED_TAG_SOURCE_HASHES);
+    expect(ziweiStaticTables.sourceLock.verifiedNpmFileSha256).toEqual(EXPECTED_NPM_FILE_HASHES);
+    expect(ziweiStaticTables.sourceLock.declaredUnions).toEqual({
+      starTypes: EXPECTED_STAR_TYPES,
+      scopes: EXPECTED_SCOPES,
+    });
+
+    const registry = parse(readFileSync("standards/registry/ziwei/stars.yaml", "utf8")) as {
+      definitions: Array<{
+        kind: string;
+        sources: Array<{ locator: string; note: string }>;
+      }>;
+    };
+    for (const definition of registry.definitions.filter(({ kind }) =>
+      kind === "star-type" || kind === "star-scope")) {
+      expect(definition.sources[0]?.locator).toContain("tag:2.5.8/src/data/types/general.ts");
+      expect(definition.sources[0]?.locator).toContain("npm:iztro@2.5.8/lib/data/types/general.d.ts");
+    }
+  });
+
+  it("uses neutral identity labels and only source-present aliases", () => {
+    for (const star of ziweiStaticTables.stars) {
+      expect(FORBIDDEN_ENGLISH_STAR_GLOSSES).not.toContain(star.labels.en.toLocaleLowerCase("en-US"));
+    }
+    expect(ziweiStaticTables.brightness.map(({ labels }) => labels.en)).toEqual([
+      "Miao", "Wang", "De", "Li", "Ping", "Bu", "Xian",
+    ]);
+    expect(ziweiStaticTables.transformations.map(({ labels }) => labels.en)).toEqual([
+      "Lu", "Quan", "Ke", "Ji",
+    ]);
+
+    const allRecords = [
+      ...ziweiStaticTables.palaces,
+      ...ziweiStaticTables.stars,
+      ...ziweiStaticTables.brightness,
+      ...ziweiStaticTables.transformations,
+      ...ziweiStaticTables.starTypes,
+      ...ziweiStaticTables.scopes,
+      ...ziweiStaticTables.palaceRelations,
+    ];
+    const aliases = allRecords.flatMap(({ aliases }) => Object.values(aliases).flat());
+    expect(sorted(aliases)).toEqual(["soul", "spirit", "surface"]);
+
+    const registryDefinitions = [
+      "standards/registry/ziwei/stars.yaml",
+      "standards/registry/ziwei/brightness.yaml",
+      "standards/registry/ziwei/transformations.yaml",
+    ].flatMap((path) => {
+      const document = parse(readFileSync(path, "utf8")) as {
+        definitions: Array<{ kind: string; labels: Record<string, string> }>;
+      };
+      return document.definitions;
+    });
+    for (const definition of registryDefinitions.filter(({ kind }) => kind === "star")) {
+      expect(FORBIDDEN_ENGLISH_STAR_GLOSSES).not.toContain(
+        definition.labels.en?.toLocaleLowerCase("en-US"),
+      );
+    }
+    for (const definition of registryDefinitions.filter(({ kind }) => kind === "brightness")) {
+      expect(definition.labels.en).not.toMatch(/^\[?[+-]?\d+\]?$/);
+    }
+  });
+
+  it("source-locks both adjective corpora and requires the exact unique Zhongzhou set", () => {
+    expect(ziweiStaticTables.adjectiveStarCorpora).toEqual({
+      default: EXPECTED_DEFAULT_ADJECTIVE_IDS,
+      zhongzhou: EXPECTED_ZHONGZHOU_ADJECTIVE_IDS,
+    });
+
+    expect(() => adaptZiweiProfile(sourceChart("default"), TEST_PROVENANCE)).toThrow(
+      "Ziwei chart must contain the exact unique Zhongzhou adjective-star set",
+    );
+
+    const mixed = sourceChart();
+    replaceAdjectiveStar(mixed, "龙德", "截路");
+    expect(() => adaptZiweiProfile(mixed, TEST_PROVENANCE)).toThrow(
+      "Ziwei chart must contain the exact unique Zhongzhou adjective-star set",
+    );
+
+    const duplicate = sourceChart();
+    replaceAdjectiveStar(duplicate, "龙德", "大耗");
+    expect(() => adaptZiweiProfile(duplicate, TEST_PROVENANCE)).toThrow(
+      "Ziwei chart must contain the exact unique Zhongzhou adjective-star set",
+    );
+  });
+
   it("covers every natal star label the pinned package emits across source categories", () => {
     const names = {
       major: new Set<string>(),
@@ -213,24 +390,33 @@ describe("Ziwei canonical adapter", () => {
     const scopes = new Set<string>();
     const brightness = new Set<string>();
     const transformations = new Set<string>();
+    const annualGanzhi = new Set<string>();
     let charts = 0;
 
     for (const algorithm of ["default", "zhongzhou"] as const) {
       configureIztro(algorithm);
       for (let offset = 0; offset < 60; offset += 1) {
         const year = 1984 + offset;
-        const month = (offset % 12) + 1;
-        const day = (offset % 28) + 1;
-        const date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const date = `${year}-08-15`;
         for (let timeIndex = 0; timeIndex <= 12; timeIndex += 1) {
           for (const gender of ["male", "female"] as const) {
             const chart = astro.bySolar(date, timeIndex, gender, true, "zh-CN");
             charts += 1;
+            annualGanzhi.add(chart.chineseDate.split(" ")[0]!);
             expect(chart.palaces.flatMap((palace) => palace.majorStars)).toHaveLength(14);
             expect(chart.palaces.flatMap((palace) => palace.minorStars)).toHaveLength(14);
-            expect(chart.palaces.flatMap((palace) => palace.adjectiveStars)).toHaveLength(
-              algorithm === "default" ? 38 : 40,
+            const adjectiveNames = chart.palaces.flatMap((palace) =>
+              palace.adjectiveStars.map(({ name }) => name));
+            expect(sorted(adjectiveNames)).toEqual(
+              sorted((algorithm === "default"
+                ? EXPECTED_DEFAULT_ADJECTIVE_IDS
+                : EXPECTED_ZHONGZHOU_ADJECTIVE_IDS).map((id) => {
+                const record = ziweiStaticTables.stars.find(({ id: recordId }) => recordId === id);
+                if (record === undefined) throw new Error(`Missing source-locked star ${id}`);
+                return record.labels["zh-Hans"]!;
+              })),
             );
+            expect(new Set(adjectiveNames)).toHaveLength(adjectiveNames.length);
 
             for (const palace of chart.palaces) {
               for (const [category, stars] of [
@@ -260,9 +446,10 @@ describe("Ziwei canonical adapter", () => {
         }
       }
     }
-    configureIztro("default");
+    configureIztro("zhongzhou");
 
     expect(charts).toBe(3_120);
+    expect(annualGanzhi).toHaveLength(60);
     expect(sorted(names.major)).toEqual(sorted(EXPECTED_MAJOR_STARS));
     expect(sorted(names.minor)).toEqual(sorted(EXPECTED_MINOR_STARS));
     expect(sorted(names.adjective)).toEqual(sorted(EXPECTED_ADJECTIVE_STARS));
@@ -283,8 +470,9 @@ describe("Ziwei canonical adapter", () => {
       algorithms: ["default", "zhongzhou"],
       startYear: 1984,
       years: 60,
-      monthsCovered: 12,
-      daysCovered: 28,
+      solarMonth: 8,
+      solarDay: 15,
+      uniqueAnnualGanzhi: 60,
       timeIndices: 13,
       genders: 2,
       charts: 3_120,
@@ -311,7 +499,7 @@ describe("Ziwei canonical adapter", () => {
           bodyPalaceBranch: "未",
           soulPalaceName: "命宫",
           bodyPalaceName: "夫妻",
-          soulMainStar: "文曲",
+          soulMainStar: "武曲",
           bodyMainStar: "天相",
           fiveElementsClass: "火六局",
         },
@@ -322,7 +510,10 @@ describe("Ziwei canonical adapter", () => {
     expect(new Set(result.palaces.map(({ palaceId }) => palaceId))).toHaveLength(12);
     expect(result.palaces.find(({ isLifePalace }) => isLifePalace)?.branchId).toBe("common.branch.you");
     expect(result.palaces.find(({ isBodyPalace }) => isBodyPalace)?.branchId).toBe("common.branch.wei");
-    expect(result.palaces.flatMap(({ stars }) => stars)).toHaveLength(66);
+    expect(result.palaces.flatMap(({ stars }) => stars)).toHaveLength(68);
+    expect(sorted(result.palaces.flatMap(({ stars }) => stars)
+      .filter(({ typeId }) => typeId.startsWith("ziwei.star-type.adjective-"))
+      .map(({ starId }) => starId))).toEqual(sorted(EXPECTED_ZHONGZHOU_ADJECTIVE_IDS));
     expect(result.palaces.flatMap(({ stars }) => stars).filter(({ transformationId }) =>
       transformationId !== null)).toHaveLength(4);
     expect(result.provenance).toEqual([
@@ -451,14 +642,23 @@ describe("Ziwei canonical adapter", () => {
     expect(profile.provenance[0]!.note).toBe("Adapter boundary test.");
   });
 
-  it("does not leak the package copyright clock or prior global algorithm configuration", async () => {
-    astro.config({ algorithm: "zhongzhou" });
+  it("reapplies complete pinned Zhongzhou defaults without leaking the package clock", async () => {
     vi.useFakeTimers();
     try {
       vi.setSystemTime(new Date("2001-01-01T00:00:00.000Z"));
       const first = await new ZiweiCalculator().calculate({
         system: "ziwei",
         birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
+      });
+
+      astro.config({
+        algorithm: "default",
+        dayDivide: "current",
+        yearDivide: "exact",
+        horoscopeDivide: "exact",
+        ageDivide: "birthday",
+        mutagens: { jiaHeavenly: ["taiyangMaj", "wuquMaj", "pojunMaj", "lianzhenMaj"] },
+        brightness: { ziweiMaj: Array.from({ length: 12 }, () => "xian") },
       });
       vi.setSystemTime(new Date("2099-12-31T23:59:59.000Z"));
       const second = await new ZiweiCalculator().calculate({
@@ -468,10 +668,13 @@ describe("Ziwei canonical adapter", () => {
 
       expect(second).toEqual(first);
       expect(first.display).not.toHaveProperty("copyright");
-      expect(first.display).toMatchObject({ identity: { soulMainStar: "文曲" } });
+      expect(first.display).toMatchObject({ identity: { soulMainStar: "武曲" } });
+      expect(first.assumptions).toContain(
+        "Ziwei facts use exact-pinned iztro 2.5.8 with the Zhongzhou natal calculation algorithm and complete source defaults.",
+      );
     } finally {
       vi.useRealTimers();
-      configureIztro("default");
+      configureIztro("zhongzhou");
     }
   });
 });

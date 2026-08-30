@@ -58,8 +58,8 @@ sources:
   - sourceId: iztro
     repository: https://github.com/SylarLong/iztro
     revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-    locator: tag:2.5.8@9d39f1743bf31c2b3c635c9b9556215d9c90ee2c/src/{astro/astro,data/{constants,stars,heavenlyStems},star/{majorStar,minorStar,adjectiveStar},i18n/locales/{zh-CN,zh-TW,vi-VN}}.ts; npm:iztro@2.5.8/dist/iztro.min.js.map; npm artifact has no gitHead metadata and verified source hashes are recorded in src/calculators/ziwei/static-tables.ts
+    locator: tag:2.5.8@9d39f1743bf31c2b3c635c9b9556215d9c90ee2c/src/{astro/astro,data/{constants,stars,heavenlyStems},star/{majorStar,minorStar,adjectiveStar},i18n/locales/{zh-CN,zh-TW,vi-VN}}.ts; tag:2.5.8/src/data/types/general.ts; npm:iztro@2.5.8/dist/iztro.min.js.map; npm:iztro@2.5.8/lib/data/types/general.d.ts; npm artifact has no gitHead metadata and verified source hashes are recorded in src/calculators/ziwei/static-tables.ts
     role: calculation-library
-    scope: exact-pinned Ziwei 2.5.8 natal chart structure, palace and star identities, transformations, brightness, types, and scopes
+    scope: exact-pinned Ziwei 2.5.8 Zhongzhou natal chart structure, palace and star identities, transformations, brightness, complete declared star types and scopes, and default/Zhongzhou adjective corpora
     upstreamStatus: maintained
     reviewStatus: source-checked

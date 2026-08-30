@@ -5,8 +5,21 @@ import type { SourceRef } from "../standards/types.js";
 import { adaptZiweiProfile } from "./ziwei/canonical-adapter.js";
 import type { ZiweiProfile } from "./ziwei/types.js";
 
+const EARLY_RAT_TIME_INDEX = data.TIME_RANGE.indexOf("00:00~01:00");
+const LATE_RAT_TIME_INDEX = data.TIME_RANGE.indexOf("23:00~00:00");
+
+if (
+  EARLY_RAT_TIME_INDEX !== 0
+  || LATE_RAT_TIME_INDEX !== 12
+  || data.CHINESE_TIME[EARLY_RAT_TIME_INDEX] !== "earlyRatHour"
+  || data.CHINESE_TIME[LATE_RAT_TIME_INDEX] !== "lateRatHour"
+) {
+  throw new Error("Pinned iztro early/late Rat time-index mapping changed.");
+}
+
 function hourToTimeIndex(hour: number): number {
-  if (hour >= 23 || hour < 1) return 0;
+  if (hour === 0) return EARLY_RAT_TIME_INDEX;
+  if (hour === 23) return LATE_RAT_TIME_INDEX;
   return Math.floor((hour + 1) / 2);
 }
 
@@ -56,15 +69,15 @@ function configurePinnedIztroDefaults(): void {
     horoscopeDivide: "normal",
     ageDivide: "normal",
     dayDivide: "forward",
-    algorithm: "default",
+    algorithm: "zhongzhou",
   });
 }
 
 const PROVENANCE: readonly SourceRef[] = [{
   sourceId: "iztro",
-  locator: "tag:2.5.8@9d39f1743bf31c2b3c635c9b9556215d9c90ee2c/src/{astro/astro,data/{constants,stars,heavenlyStems},star/{majorStar,minorStar,adjectiveStar},i18n/locales/{zh-CN,zh-TW,vi-VN}}.ts; npm:iztro@2.5.8/dist/iztro.min.js.map",
+  locator: "tag:2.5.8@9d39f1743bf31c2b3c635c9b9556215d9c90ee2c/src/{astro/astro,data/{constants,stars,heavenlyStems},star/{majorStar,minorStar,adjectiveStar},i18n/locales/{zh-CN,zh-TW,vi-VN}}.ts; tag:2.5.8/src/data/types/general.ts; npm:iztro@2.5.8/dist/iztro.min.js.map; npm:iztro@2.5.8/lib/data/types/general.d.ts",
   revision: "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
-  note: "The npm package has no gitHead metadata; relevant npm source-map contents were byte-verified against Git tag 2.5.8 and package integrity is source-locked.",
+  note: "The npm package has no gitHead metadata. Emitted npm source-map contents were byte-verified against Git tag 2.5.8; tag general.ts and the shipped npm declaration are separately hash-locked.",
 }];
 
 /**
@@ -111,4 +124,3 @@ export class ZiweiCalculator implements CalculatorPort {
     };
   }
 }
-

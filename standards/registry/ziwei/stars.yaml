@@ -6,7 +6,7 @@ definitions:
       zh-Hans: 紫微
       zh-Hant: 紫微
       vi: Tử Vi
-      en: Emperor
+      en: Zi Wei
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -17,7 +17,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-ji
     system: ziwei
     kind: star
@@ -25,7 +25,7 @@ definitions:
       zh-Hans: 天机
       zh-Hant: 天機
       vi: Thiên Cơ
-      en: Advisor
+      en: Tian Ji
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -36,7 +36,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tai-yang
     system: ziwei
     kind: star
@@ -44,7 +44,7 @@ definitions:
       zh-Hans: 太阳
       zh-Hant: 太陽
       vi: Thái Dương
-      en: Sun
+      en: Tai Yang
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -55,7 +55,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.wu-qu
     system: ziwei
     kind: star
@@ -63,7 +63,7 @@ definitions:
       zh-Hans: 武曲
       zh-Hant: 武曲
       vi: Vũ Khúc
-      en: General
+      en: Wu Qu
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -74,7 +74,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-tong
     system: ziwei
     kind: star
@@ -82,7 +82,7 @@ definitions:
       zh-Hans: 天同
       zh-Hant: 天同
       vi: Thiên Đồng
-      en: Fortunate
+      en: Tian Tong
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -93,7 +93,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.lian-zhen
     system: ziwei
     kind: star
@@ -101,7 +101,7 @@ definitions:
       zh-Hans: 廉贞
       zh-Hant: 廉貞
       vi: Liêm Trinh
-      en: Judge
+      en: Lian Zhen
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -112,7 +112,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-fu
     system: ziwei
     kind: star
@@ -120,7 +120,7 @@ definitions:
       zh-Hans: 天府
       zh-Hant: 天府
       vi: Thiên Phủ
-      en: Empress
+      en: Tian Fu
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -131,7 +131,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tai-yin
     system: ziwei
     kind: star
@@ -139,7 +139,7 @@ definitions:
       zh-Hans: 太阴
       zh-Hant: 太陰
       vi: Thái Âm
-      en: Moon
+      en: Tai Yin
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -150,7 +150,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tan-lang
     system: ziwei
     kind: star
@@ -158,7 +158,7 @@ definitions:
       zh-Hans: 贪狼
       zh-Hant: 貪狼
       vi: Tham Lang
-      en: Wolf
+      en: Tan Lang
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -169,7 +169,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.ju-men
     system: ziwei
     kind: star
@@ -177,7 +177,7 @@ definitions:
       zh-Hans: 巨门
       zh-Hant: 巨門
       vi: Cự Môn
-      en: Advocator
+      en: Ju Men
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -188,7 +188,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-xiang
     system: ziwei
     kind: star
@@ -196,7 +196,7 @@ definitions:
       zh-Hans: 天相
       zh-Hant: 天相
       vi: Thiên Tướng
-      en: Minister
+      en: Tian Xiang
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -207,7 +207,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-liang
     system: ziwei
     kind: star
@@ -215,7 +215,7 @@ definitions:
       zh-Hans: 天梁
       zh-Hant: 天梁
       vi: Thiên Lương
-      en: Sage
+      en: Tian Liang
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -226,7 +226,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.qi-sha
     system: ziwei
     kind: star
@@ -234,7 +234,7 @@ definitions:
       zh-Hans: 七杀
       zh-Hant: 七殺
       vi: Thất Sát
-      en: Marshal
+      en: Qi Sha
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -245,7 +245,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.po-jun
     system: ziwei
     kind: star
@@ -253,7 +253,7 @@ definitions:
       zh-Hans: 破军
       zh-Hant: 破軍
       vi: Phá Quân
-      en: Rebel
+      en: Po Jun
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -264,7 +264,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.zuo-fu
     system: ziwei
     kind: star
@@ -272,7 +272,7 @@ definitions:
       zh-Hans: 左辅
       zh-Hant: 左輔
       vi: Tả Phù
-      en: Officer
+      en: Zuo Fu
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -283,7 +283,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.you-bi
     system: ziwei
     kind: star
@@ -291,7 +291,7 @@ definitions:
       zh-Hans: 右弼
       zh-Hant: 右弼
       vi: Hữu Bật
-      en: Helper
+      en: You Bi
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -302,7 +302,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.wen-chang
     system: ziwei
     kind: star
@@ -310,7 +310,7 @@ definitions:
       zh-Hans: 文昌
       zh-Hant: 文昌
       vi: Văn Xương
-      en: Scholar
+      en: Wen Chang
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -321,7 +321,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.wen-qu
     system: ziwei
     kind: star
@@ -329,7 +329,7 @@ definitions:
       zh-Hans: 文曲
       zh-Hant: 文曲
       vi: Văn Khúc
-      en: Artist
+      en: Wen Qu
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -340,7 +340,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-kui
     system: ziwei
     kind: star
@@ -348,7 +348,7 @@ definitions:
       zh-Hans: 天魁
       zh-Hant: 天魁
       vi: Thiên Khôi
-      en: Assistant
+      en: Tian Kui
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -359,7 +359,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-yue
     system: ziwei
     kind: star
@@ -367,7 +367,7 @@ definitions:
       zh-Hans: 天钺
       zh-Hant: 天鉞
       vi: Thiên Việt
-      en: Aide
+      en: Tian Yue
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -378,7 +378,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.lu-cun
     system: ziwei
     kind: star
@@ -386,7 +386,7 @@ definitions:
       zh-Hans: 禄存
       zh-Hant: 祿存
       vi: Lộc Tồn
-      en: Money
+      en: Lu Cun
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -397,7 +397,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-ma
     system: ziwei
     kind: star
@@ -405,7 +405,7 @@ definitions:
       zh-Hans: 天马
       zh-Hant: 天馬
       vi: Thiên Mã
-      en: Horse
+      en: Tian Ma
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -416,7 +416,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.di-kong
     system: ziwei
     kind: star
@@ -424,7 +424,7 @@ definitions:
       zh-Hans: 地空
       zh-Hant: 地空
       vi: Địa Không
-      en: Ideologue
+      en: Di Kong
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -435,7 +435,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.di-jie
     system: ziwei
     kind: star
@@ -443,7 +443,7 @@ definitions:
       zh-Hans: 地劫
       zh-Hant: 地劫
       vi: Địa Kiếp
-      en: Fickle
+      en: Di Jie
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -454,7 +454,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.huo-xing
     system: ziwei
     kind: star
@@ -462,7 +462,7 @@ definitions:
       zh-Hans: 火星
       zh-Hant: 火星
       vi: Hỏa Tinh
-      en: Impulsive
+      en: Huo Xing
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -473,7 +473,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.ling-xing
     system: ziwei
     kind: star
@@ -481,7 +481,7 @@ definitions:
       zh-Hans: 铃星
       zh-Hant: 鈴星
       vi: Linh Tinh
-      en: Spark
+      en: Ling Xing
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -492,7 +492,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.qing-yang
     system: ziwei
     kind: star
@@ -500,7 +500,7 @@ definitions:
       zh-Hans: 擎羊
       zh-Hant: 擎羊
       vi: Kình Dương
-      en: Driven
+      en: Qing Yang
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -511,7 +511,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tuo-luo
     system: ziwei
     kind: star
@@ -519,7 +519,7 @@ definitions:
       zh-Hans: 陀罗
       zh-Hant: 陀羅
       vi: Đà La
-      en: Tangled
+      en: Tuo Luo
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -530,7 +530,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.hong-luan
     system: ziwei
     kind: star
@@ -538,7 +538,7 @@ definitions:
       zh-Hans: 红鸾
       zh-Hant: 紅鸞
       vi: Hồng Loan
-      en: Attractive
+      en: Hong Luan
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -549,7 +549,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-xi
     system: ziwei
     kind: star
@@ -557,7 +557,7 @@ definitions:
       zh-Hans: 天喜
       zh-Hant: 天喜
       vi: Thiên Hỷ
-      en: Cheerful
+      en: Tian Xi
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -568,7 +568,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-yao
     system: ziwei
     kind: star
@@ -576,7 +576,7 @@ definitions:
       zh-Hans: 天姚
       zh-Hant: 天姚
       vi: Thiên Diêu
-      en: Social
+      en: Tian Yao
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -587,7 +587,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.xian-chi
     system: ziwei
     kind: star
@@ -595,7 +595,7 @@ definitions:
       zh-Hans: 咸池
       zh-Hant: 咸池
       vi: Hàm Trì
-      en: Passionate
+      en: Xian Chi
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -606,7 +606,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.jie-shen
     system: ziwei
     kind: star
@@ -614,7 +614,7 @@ definitions:
       zh-Hans: 解神
       zh-Hant: 解神
       vi: Giải Thần
-      en: Considery
+      en: Jie Shen
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -625,7 +625,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.san-tai
     system: ziwei
     kind: star
@@ -633,7 +633,7 @@ definitions:
       zh-Hans: 三台
       zh-Hant: 三台
       vi: Tam Thai
-      en: Senior
+      en: San Tai
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -644,7 +644,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.ba-zuo
     system: ziwei
     kind: star
@@ -652,7 +652,7 @@ definitions:
       zh-Hans: 八座
       zh-Hant: 八座
       vi: Bát Tọa
-      en: Dignified
+      en: Ba Zuo
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -663,7 +663,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.en-guang
     system: ziwei
     kind: star
@@ -671,7 +671,7 @@ definitions:
       zh-Hans: 恩光
       zh-Hant: 恩光
       vi: Ân Quang
-      en: Grateful
+      en: En Guang
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -682,7 +682,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-gui
     system: ziwei
     kind: star
@@ -690,7 +690,7 @@ definitions:
       zh-Hans: 天贵
       zh-Hant: 天貴
       vi: Thiên Quý
-      en: Noble
+      en: Tian Gui
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -701,7 +701,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.long-chi
     system: ziwei
     kind: star
@@ -709,7 +709,7 @@ definitions:
       zh-Hans: 龙池
       zh-Hant: 龍池
       vi: Long Trì
-      en: Talented
+      en: Long Chi
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -720,7 +720,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.feng-ge
     system: ziwei
     kind: star
@@ -728,7 +728,7 @@ definitions:
       zh-Hans: 凤阁
       zh-Hant: 鳳閣
       vi: Phụng Các
-      en: Refined
+      en: Feng Ge
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -739,7 +739,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-cai
     system: ziwei
     kind: star
@@ -747,7 +747,7 @@ definitions:
       zh-Hans: 天才
       zh-Hant: 天才
       vi: Thiên Tài
-      en: Gifted
+      en: Tian Cai
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -758,7 +758,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-shou
     system: ziwei
     kind: star
@@ -766,7 +766,7 @@ definitions:
       zh-Hans: 天寿
       zh-Hant: 天壽
       vi: Thiên Thọ
-      en: Ageless
+      en: Tian Shou
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -777,7 +777,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tai-fu
     system: ziwei
     kind: star
@@ -785,7 +785,7 @@ definitions:
       zh-Hans: 台辅
       zh-Hant: 台輔
       vi: Đài Phụ
-      en: Honorable
+      en: Tai Fu
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -796,7 +796,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.feng-gao
     system: ziwei
     kind: star
@@ -804,7 +804,7 @@ definitions:
       zh-Hans: 封诰
       zh-Hant: 封誥
       vi: Phong Cáo
-      en: Awarded
+      en: Feng Gao
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -815,7 +815,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-wu
     system: ziwei
     kind: star
@@ -823,7 +823,7 @@ definitions:
       zh-Hans: 天巫
       zh-Hant: 天巫
       vi: Thiên Vu
-      en: Psychic
+      en: Tian Wu
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -834,7 +834,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.hua-gai
     system: ziwei
     kind: star
@@ -842,7 +842,7 @@ definitions:
       zh-Hans: 华盖
       zh-Hant: 華蓋
       vi: Hoa Cái
-      en: Religious
+      en: Hua Gai
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -853,7 +853,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-guan
     system: ziwei
     kind: star
@@ -861,7 +861,7 @@ definitions:
       zh-Hans: 天官
       zh-Hant: 天官
       vi: Thiên Quan
-      en: Solemn
+      en: Tian Guan
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -872,7 +872,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-fu-blessing
     system: ziwei
     kind: star
@@ -880,7 +880,7 @@ definitions:
       zh-Hans: 天福
       zh-Hant: 天福
       vi: Thiên Phúc
-      en: Lucky
+      en: Tian Fu (Adjective)
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -891,7 +891,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-chu
     system: ziwei
     kind: star
@@ -899,7 +899,7 @@ definitions:
       zh-Hans: 天厨
       zh-Hant: 天廚
       vi: Thiên Trù
-      en: Gourmet
+      en: Tian Chu
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -910,7 +910,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-yue-moon
     system: ziwei
     kind: star
@@ -918,7 +918,7 @@ definitions:
       zh-Hans: 天月
       zh-Hant: 天月
       vi: Thiên Nguyệt
-      en: Tian Yue (Moon)
+      en: Tian Yue (Adjective)
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -929,7 +929,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-de
     system: ziwei
     kind: star
@@ -937,7 +937,7 @@ definitions:
       zh-Hans: 天德
       zh-Hant: 天德
       vi: Thiên Đức
-      en: Blessed
+      en: Tian De
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -948,7 +948,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.yue-de
     system: ziwei
     kind: star
@@ -956,7 +956,7 @@ definitions:
       zh-Hans: 月德
       zh-Hant: 月德
       vi: Nguyệt Đức
-      en: Peaceful
+      en: Yue De
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -967,7 +967,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-kong
     system: ziwei
     kind: star
@@ -975,7 +975,7 @@ definitions:
       zh-Hans: 天空
       zh-Hant: 天空
       vi: Thiên Không
-      en: Utopian
+      en: Tian Kong
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -986,7 +986,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.xun-kong
     system: ziwei
     kind: star
@@ -994,7 +994,7 @@ definitions:
       zh-Hans: 旬空
       zh-Hant: 旬空
       vi: Tuần Không
-      en: Fancied
+      en: Xun Kong
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -1005,7 +1005,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.jie-lu
     system: ziwei
     kind: star
@@ -1013,7 +1013,7 @@ definitions:
       zh-Hans: 截路
       zh-Hant: 截路
       vi: Triệt Lộ
-      en: Intercepted
+      en: Jie Lu
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -1024,7 +1024,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.kong-wang
     system: ziwei
     kind: star
@@ -1043,7 +1043,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.long-de
     system: ziwei
     kind: star
@@ -1051,7 +1051,7 @@ definitions:
       zh-Hans: 龙德
       zh-Hant: 龍德
       vi: Long Đức
-      en: Virtuous
+      en: Long De
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -1062,7 +1062,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.jie-kong
     system: ziwei
     kind: star
@@ -1070,7 +1070,7 @@ definitions:
       zh-Hans: 截空
       zh-Hant: 截空
       vi: Triệt Không
-      en: Interrupted
+      en: Jie Kong
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -1081,7 +1081,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.jie-sha
     system: ziwei
     kind: star
@@ -1100,7 +1100,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.da-hao
     system: ziwei
     kind: star
@@ -1119,7 +1119,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.gu-chen
     system: ziwei
     kind: star
@@ -1138,7 +1138,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.gua-su
     system: ziwei
     kind: star
@@ -1157,7 +1157,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.fei-lian
     system: ziwei
     kind: star
@@ -1165,7 +1165,7 @@ definitions:
       zh-Hans: 蜚廉
       zh-Hant: 蜚廉
       vi: Phi Liêm
-      en: Instigated
+      en: Fei Lian
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -1176,7 +1176,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.po-sui
     system: ziwei
     kind: star
@@ -1184,7 +1184,7 @@ definitions:
       zh-Hans: 破碎
       zh-Hant: 破碎
       vi: Phá Toái
-      en: Broken
+      en: Po Sui
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -1195,7 +1195,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-xing
     system: ziwei
     kind: star
@@ -1203,7 +1203,7 @@ definitions:
       zh-Hans: 天刑
       zh-Hant: 天刑
       vi: Thiên Hình
-      en: Serious
+      en: Tian Xing
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -1214,7 +1214,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.yin-sha
     system: ziwei
     kind: star
@@ -1233,7 +1233,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-ku
     system: ziwei
     kind: star
@@ -1252,7 +1252,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-xu
     system: ziwei
     kind: star
@@ -1271,7 +1271,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-shi
     system: ziwei
     kind: star
@@ -1279,7 +1279,7 @@ definitions:
       zh-Hans: 天使
       zh-Hant: 天使
       vi: Thiên Sứ
-      en: Heaven
+      en: Tian Shi
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -1290,7 +1290,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.tian-shang
     system: ziwei
     kind: star
@@ -1309,7 +1309,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star.nian-jie
     system: ziwei
     kind: star
@@ -1317,7 +1317,7 @@ definitions:
       zh-Hans: 年解
       zh-Hant: 年解
       vi: Niên Giải
-      en: Considery (year)
+      en: Nian Jie
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -1328,7 +1328,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star-type.major
     system: ziwei
     kind: star-type
@@ -1341,14 +1341,13 @@ definitions:
       zh-Hans: []
       zh-Hant: []
       vi: []
-      en:
-        - major:major
+      en: []
     status: source-checked
     sources:
       - sourceId: iztro
-        locator: tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        locator: tag:2.5.8/src/data/types/general.ts#StarType; npm:iztro@2.5.8/lib/data/types/general.d.ts#StarType; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star-type.minor-soft
     system: ziwei
     kind: star-type
@@ -1361,14 +1360,13 @@ definitions:
       zh-Hans: []
       zh-Hant: []
       vi: []
-      en:
-        - minor:soft
+      en: []
     status: source-checked
     sources:
       - sourceId: iztro
-        locator: tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        locator: tag:2.5.8/src/data/types/general.ts#StarType; npm:iztro@2.5.8/lib/data/types/general.d.ts#StarType; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star-type.minor-tough
     system: ziwei
     kind: star-type
@@ -1381,14 +1379,13 @@ definitions:
       zh-Hans: []
       zh-Hant: []
       vi: []
-      en:
-        - minor:tough
+      en: []
     status: source-checked
     sources:
       - sourceId: iztro
-        locator: tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        locator: tag:2.5.8/src/data/types/general.ts#StarType; npm:iztro@2.5.8/lib/data/types/general.d.ts#StarType; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star-type.minor-lucun
     system: ziwei
     kind: star-type
@@ -1401,14 +1398,13 @@ definitions:
       zh-Hans: []
       zh-Hant: []
       vi: []
-      en:
-        - minor:lucun
+      en: []
     status: source-checked
     sources:
       - sourceId: iztro
-        locator: tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        locator: tag:2.5.8/src/data/types/general.ts#StarType; npm:iztro@2.5.8/lib/data/types/general.d.ts#StarType; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star-type.minor-tianma
     system: ziwei
     kind: star-type
@@ -1421,14 +1417,13 @@ definitions:
       zh-Hans: []
       zh-Hant: []
       vi: []
-      en:
-        - minor:tianma
+      en: []
     status: source-checked
     sources:
       - sourceId: iztro
-        locator: tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        locator: tag:2.5.8/src/data/types/general.ts#StarType; npm:iztro@2.5.8/lib/data/types/general.d.ts#StarType; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star-type.adjective-adjective
     system: ziwei
     kind: star-type
@@ -1441,14 +1436,13 @@ definitions:
       zh-Hans: []
       zh-Hant: []
       vi: []
-      en:
-        - adjective:adjective
+      en: []
     status: source-checked
     sources:
       - sourceId: iztro
-        locator: tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        locator: tag:2.5.8/src/data/types/general.ts#StarType; npm:iztro@2.5.8/lib/data/types/general.d.ts#StarType; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star-type.adjective-flower
     system: ziwei
     kind: star-type
@@ -1461,14 +1455,13 @@ definitions:
       zh-Hans: []
       zh-Hant: []
       vi: []
-      en:
-        - adjective:flower
+      en: []
     status: source-checked
     sources:
       - sourceId: iztro
-        locator: tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        locator: tag:2.5.8/src/data/types/general.ts#StarType; npm:iztro@2.5.8/lib/data/types/general.d.ts#StarType; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star-type.adjective-helper
     system: ziwei
     kind: star-type
@@ -1481,14 +1474,13 @@ definitions:
       zh-Hans: []
       zh-Hant: []
       vi: []
-      en:
-        - adjective:helper
+      en: []
     status: source-checked
     sources:
       - sourceId: iztro
-        locator: tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        locator: tag:2.5.8/src/data/types/general.ts#StarType; npm:iztro@2.5.8/lib/data/types/general.d.ts#StarType; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star-scope.natal
     system: ziwei
     kind: star-scope
@@ -1501,14 +1493,13 @@ definitions:
       zh-Hans: []
       zh-Hant: []
       vi: []
-      en:
-        - origin
+      en: []
     status: source-checked
     sources:
       - sourceId: iztro
-        locator: tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        locator: tag:2.5.8/src/data/types/general.ts#Scope; npm:iztro@2.5.8/lib/data/types/general.d.ts#Scope; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star-scope.decadal
     system: ziwei
     kind: star-scope
@@ -1521,14 +1512,13 @@ definitions:
       zh-Hans: []
       zh-Hant: []
       vi: []
-      en:
-        - decadal
+      en: []
     status: source-checked
     sources:
       - sourceId: iztro
-        locator: tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        locator: tag:2.5.8/src/data/types/general.ts#Scope; npm:iztro@2.5.8/lib/data/types/general.d.ts#Scope; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star-scope.yearly
     system: ziwei
     kind: star-scope
@@ -1541,14 +1531,13 @@ definitions:
       zh-Hans: []
       zh-Hant: []
       vi: []
-      en:
-        - yearly
+      en: []
     status: source-checked
     sources:
       - sourceId: iztro
-        locator: tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        locator: tag:2.5.8/src/data/types/general.ts#Scope; npm:iztro@2.5.8/lib/data/types/general.d.ts#Scope; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star-scope.monthly
     system: ziwei
     kind: star-scope
@@ -1561,14 +1550,13 @@ definitions:
       zh-Hans: []
       zh-Hant: []
       vi: []
-      en:
-        - monthly
+      en: []
     status: source-checked
     sources:
       - sourceId: iztro
-        locator: tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        locator: tag:2.5.8/src/data/types/general.ts#Scope; npm:iztro@2.5.8/lib/data/types/general.d.ts#Scope; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star-scope.daily
     system: ziwei
     kind: star-scope
@@ -1581,14 +1569,13 @@ definitions:
       zh-Hans: []
       zh-Hant: []
       vi: []
-      en:
-        - daily
+      en: []
     status: source-checked
     sources:
       - sourceId: iztro
-        locator: tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        locator: tag:2.5.8/src/data/types/general.ts#Scope; npm:iztro@2.5.8/lib/data/types/general.d.ts#Scope; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.star-scope.hourly
     system: ziwei
     kind: star-scope
@@ -1601,11 +1588,10 @@ definitions:
       zh-Hans: []
       zh-Hant: []
       vi: []
-      en:
-        - hourly
+      en: []
     status: source-checked
     sources:
       - sourceId: iztro
-        locator: tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts
+        locator: tag:2.5.8/src/data/types/general.ts#Scope; npm:iztro@2.5.8/lib/data/types/general.d.ts#Scope; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.

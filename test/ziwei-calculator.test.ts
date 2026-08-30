@@ -17,7 +17,7 @@ describe("ZiweiCalculator", () => {
         input: { timeIndex: 11 },
         identity: {
           soulPalaceBranch: "酉", bodyPalaceBranch: "未",
-          soulMainStar: "文曲", bodyMainStar: "天相", fiveElementsClass: "火六局",
+          soulMainStar: "武曲", bodyMainStar: "天相", fiveElementsClass: "火六局",
         },
       },
     });
@@ -27,16 +27,24 @@ describe("ZiweiCalculator", () => {
       transformationId !== null)).toHaveLength(4);
   });
 
-  it("uses the traditional hour boundaries", async () => {
+  it("uses pinned early/late Rat boundaries and forward day division", async () => {
     const calculator = new ZiweiCalculator();
-    const midnight = await calculator.calculate({
-      system: "ziwei", birth: { birthDate: "1991-09-01", birthTime: "23:00", gender: "M" },
-    });
-    const evening = await calculator.calculate({
-      system: "ziwei", birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
-    });
+    const cases = [
+      ["22:59", 11, "辛未 丙申 甲戌 乙亥"],
+      ["23:00", 12, "辛未 丙申 乙亥 丙子"],
+      ["00:00", 0, "辛未 丙申 甲戌 甲子"],
+      ["00:59", 0, "辛未 丙申 甲戌 甲子"],
+      ["01:00", 1, "辛未 丙申 甲戌 乙丑"],
+    ] as const;
 
-    expect(midnight.display).toMatchObject({ input: { timeIndex: 0 } });
-    expect(evening.display).toMatchObject({ input: { timeIndex: 11 } });
+    for (const [birthTime, timeIndex, chineseDate] of cases) {
+      const result = await calculator.calculate({
+        system: "ziwei", birth: { birthDate: "1991-09-01", birthTime, gender: "M" },
+      });
+      expect(result.display).toMatchObject({
+        input: { timeIndex },
+        dates: { chinese: chineseDate },
+      });
+    }
   });
 });

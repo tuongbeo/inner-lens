@@ -17,7 +17,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/astro/FunctionalSurpalaces.ts; OMDS chart-array modulo-12 relation contract
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.palace-relation.trine
     system: ziwei
     kind: palace-relation
@@ -36,4 +36,4 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/astro/FunctionalSurpalaces.ts; OMDS chart-array modulo-12 relation contract
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.

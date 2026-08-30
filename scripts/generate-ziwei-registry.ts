@@ -20,9 +20,9 @@ function locatorFor(record: ZiweiIdentityRecord): string {
     case "brightness":
       return "tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts";
     case "star-type":
-      return "tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts";
+      return "tag:2.5.8/src/data/types/general.ts#StarType; npm:iztro@2.5.8/lib/data/types/general.d.ts#StarType; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts";
     case "star-scope":
-      return "tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts";
+      return "tag:2.5.8/src/data/types/general.ts#Scope; npm:iztro@2.5.8/lib/data/types/general.d.ts#Scope; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts";
     case "palace-relation":
       return "tag:2.5.8/src/astro/FunctionalSurpalaces.ts; OMDS chart-array modulo-12 relation contract";
     default:
@@ -44,7 +44,7 @@ function definition(record: ZiweiIdentityRecord) {
       sourceId: "iztro",
       locator: locatorFor(record),
       revision: REVISION,
-      note: "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+      note: "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
     }],
   };
 }

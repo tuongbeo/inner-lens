@@ -291,10 +291,6 @@ function validateStarCorpus(rawPalaces: readonly RawPalace[]): void {
   if (categories.major.length !== 14 || categories.minor.length !== 14) {
     throw new Error("Ziwei chart must contain all 14 major and 14 minor natal stars");
   }
-  if (categories.adjective.length !== 38 && categories.adjective.length !== 40) {
-    throw new Error("Ziwei chart must contain a complete default or Zhongzhou adjective-star set");
-  }
-
   const expectedMajor = new Set(ziweiStaticTables.stars
     .filter(({ sourceCategory }) => sourceCategory === "major")
     .map(({ id }) => id));
@@ -305,6 +301,16 @@ function validateStarCorpus(rawPalaces: readonly RawPalace[]): void {
   const observedMinor = new Set(categories.minor.map(({ name }) => canonicalStar(name)));
   if (!sameSet(observedMajor, expectedMajor) || !sameSet(observedMinor, expectedMinor)) {
     throw new Error("Ziwei chart contains an incomplete or duplicate major/minor star set");
+  }
+
+  const expectedAdjective = new Set(ziweiStaticTables.adjectiveStarCorpora.zhongzhou);
+  const observedAdjective = categories.adjective.map(({ name }) => canonicalStar(name));
+  if (
+    observedAdjective.length !== ziweiStaticTables.adjectiveStarCorpora.zhongzhou.length
+    || new Set(observedAdjective).size !== observedAdjective.length
+    || !sameSet(new Set(observedAdjective), expectedAdjective)
+  ) {
+    throw new Error("Ziwei chart must contain the exact unique Zhongzhou adjective-star set");
   }
 }
 
@@ -401,7 +407,7 @@ export function adaptZiweiProfile(chartValue: unknown, provenanceValue: readonly
     bodyPalaceId: palaceIds[bodyPosition]!,
     palaces,
     assumptions: [
-      "Ziwei facts use exact-pinned iztro 2.5.8 with its default natal calculation algorithm and source defaults.",
+      "Ziwei facts use exact-pinned iztro 2.5.8 with the Zhongzhou natal calculation algorithm and complete source defaults.",
       "Ziwei uses the supplied civil birth-hour segment; true solar time adjustment is not applied.",
     ],
     provenance: cloneProvenance(provenanceValue),

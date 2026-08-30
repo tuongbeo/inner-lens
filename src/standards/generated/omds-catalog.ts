@@ -4673,7 +4673,7 @@ export const omdsCatalogData = {
       "id": "ziwei.brightness.bu",
       "kind": "brightness",
       "labels": {
-        "en": "-2",
+        "en": "Bu",
         "vi": "Bất",
         "zh-Hans": "不",
         "zh-Hant": "不"
@@ -4681,7 +4681,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -4699,7 +4699,7 @@ export const omdsCatalogData = {
       "id": "ziwei.brightness.de",
       "kind": "brightness",
       "labels": {
-        "en": "+1",
+        "en": "De",
         "vi": "Đắc",
         "zh-Hans": "得",
         "zh-Hant": "得"
@@ -4707,7 +4707,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -4725,7 +4725,7 @@ export const omdsCatalogData = {
       "id": "ziwei.brightness.li",
       "kind": "brightness",
       "labels": {
-        "en": "0",
+        "en": "Li",
         "vi": "Lợi",
         "zh-Hans": "利",
         "zh-Hant": "利"
@@ -4733,7 +4733,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -4751,7 +4751,7 @@ export const omdsCatalogData = {
       "id": "ziwei.brightness.miao",
       "kind": "brightness",
       "labels": {
-        "en": "+3",
+        "en": "Miao",
         "vi": "Miếu",
         "zh-Hans": "庙",
         "zh-Hant": "廟"
@@ -4759,7 +4759,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -4777,7 +4777,7 @@ export const omdsCatalogData = {
       "id": "ziwei.brightness.ping",
       "kind": "brightness",
       "labels": {
-        "en": "-1",
+        "en": "Ping",
         "vi": "Bình",
         "zh-Hans": "平",
         "zh-Hant": "平"
@@ -4785,7 +4785,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -4803,7 +4803,7 @@ export const omdsCatalogData = {
       "id": "ziwei.brightness.wang",
       "kind": "brightness",
       "labels": {
-        "en": "+2",
+        "en": "Wang",
         "vi": "Vượng",
         "zh-Hans": "旺",
         "zh-Hant": "旺"
@@ -4811,7 +4811,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -4829,7 +4829,7 @@ export const omdsCatalogData = {
       "id": "ziwei.brightness.xian",
       "kind": "brightness",
       "labels": {
-        "en": "-3",
+        "en": "Xian",
         "vi": "Hạn",
         "zh-Hans": "陷",
         "zh-Hant": "陷"
@@ -4837,7 +4837,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -4863,7 +4863,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/astro/FunctionalSurpalaces.ts; OMDS chart-array modulo-12 relation contract",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -4889,7 +4889,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/astro/FunctionalSurpalaces.ts; OMDS chart-array modulo-12 relation contract",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -4915,7 +4915,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -4941,7 +4941,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -4952,7 +4952,7 @@ export const omdsCatalogData = {
     {
       "aliases": {
         "en": [
-          "Spirit"
+          "spirit"
         ],
         "vi": [],
         "zh-Hans": [],
@@ -4969,7 +4969,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -4981,12 +4981,8 @@ export const omdsCatalogData = {
       "aliases": {
         "en": [],
         "vi": [],
-        "zh-Hans": [
-          "交友"
-        ],
-        "zh-Hant": [
-          "交友"
-        ]
+        "zh-Hans": [],
+        "zh-Hant": []
       },
       "id": "ziwei.palace.friends",
       "kind": "palace",
@@ -4999,7 +4995,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5025,7 +5021,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5035,10 +5031,10 @@ export const omdsCatalogData = {
     },
     {
       "aliases": {
-        "en": [],
-        "vi": [
-          "Mệnh Cung"
+        "en": [
+          "soul"
         ],
+        "vi": [],
         "zh-Hans": [],
         "zh-Hant": []
       },
@@ -5053,7 +5049,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5079,7 +5075,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5105,7 +5101,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5131,7 +5127,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5157,7 +5153,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5168,7 +5164,7 @@ export const omdsCatalogData = {
     {
       "aliases": {
         "en": [
-          "Surface"
+          "surface"
         ],
         "vi": [],
         "zh-Hans": [],
@@ -5185,7 +5181,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5211,7 +5207,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5221,9 +5217,7 @@ export const omdsCatalogData = {
     },
     {
       "aliases": {
-        "en": [
-          "daily"
-        ],
+        "en": [],
         "vi": [],
         "zh-Hans": [],
         "zh-Hant": []
@@ -5238,8 +5232,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; npm:iztro@2.5.8/lib/data/types/general.d.ts#Scope; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5249,9 +5243,7 @@ export const omdsCatalogData = {
     },
     {
       "aliases": {
-        "en": [
-          "decadal"
-        ],
+        "en": [],
         "vi": [],
         "zh-Hans": [],
         "zh-Hant": []
@@ -5266,8 +5258,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; npm:iztro@2.5.8/lib/data/types/general.d.ts#Scope; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5277,9 +5269,7 @@ export const omdsCatalogData = {
     },
     {
       "aliases": {
-        "en": [
-          "hourly"
-        ],
+        "en": [],
         "vi": [],
         "zh-Hans": [],
         "zh-Hant": []
@@ -5294,8 +5284,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; npm:iztro@2.5.8/lib/data/types/general.d.ts#Scope; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5305,9 +5295,7 @@ export const omdsCatalogData = {
     },
     {
       "aliases": {
-        "en": [
-          "monthly"
-        ],
+        "en": [],
         "vi": [],
         "zh-Hans": [],
         "zh-Hant": []
@@ -5322,8 +5310,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; npm:iztro@2.5.8/lib/data/types/general.d.ts#Scope; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5333,9 +5321,7 @@ export const omdsCatalogData = {
     },
     {
       "aliases": {
-        "en": [
-          "origin"
-        ],
+        "en": [],
         "vi": [],
         "zh-Hans": [],
         "zh-Hant": []
@@ -5350,8 +5336,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; npm:iztro@2.5.8/lib/data/types/general.d.ts#Scope; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5361,9 +5347,7 @@ export const omdsCatalogData = {
     },
     {
       "aliases": {
-        "en": [
-          "yearly"
-        ],
+        "en": [],
         "vi": [],
         "zh-Hans": [],
         "zh-Hant": []
@@ -5378,8 +5362,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; src/star/{majorStar,minorStar,adjectiveStar}.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "locator": "tag:2.5.8/src/data/types/general.ts#Scope; npm:iztro@2.5.8/lib/data/types/general.d.ts#Scope; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5389,9 +5373,7 @@ export const omdsCatalogData = {
     },
     {
       "aliases": {
-        "en": [
-          "adjective:adjective"
-        ],
+        "en": [],
         "vi": [],
         "zh-Hans": [],
         "zh-Hant": []
@@ -5406,8 +5388,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; npm:iztro@2.5.8/lib/data/types/general.d.ts#StarType; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5417,9 +5399,7 @@ export const omdsCatalogData = {
     },
     {
       "aliases": {
-        "en": [
-          "adjective:flower"
-        ],
+        "en": [],
         "vi": [],
         "zh-Hans": [],
         "zh-Hant": []
@@ -5434,8 +5414,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; npm:iztro@2.5.8/lib/data/types/general.d.ts#StarType; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5445,9 +5425,7 @@ export const omdsCatalogData = {
     },
     {
       "aliases": {
-        "en": [
-          "adjective:helper"
-        ],
+        "en": [],
         "vi": [],
         "zh-Hans": [],
         "zh-Hant": []
@@ -5462,8 +5440,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; npm:iztro@2.5.8/lib/data/types/general.d.ts#StarType; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5473,9 +5451,7 @@ export const omdsCatalogData = {
     },
     {
       "aliases": {
-        "en": [
-          "major:major"
-        ],
+        "en": [],
         "vi": [],
         "zh-Hans": [],
         "zh-Hant": []
@@ -5490,8 +5466,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; npm:iztro@2.5.8/lib/data/types/general.d.ts#StarType; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5501,9 +5477,7 @@ export const omdsCatalogData = {
     },
     {
       "aliases": {
-        "en": [
-          "minor:lucun"
-        ],
+        "en": [],
         "vi": [],
         "zh-Hans": [],
         "zh-Hant": []
@@ -5518,8 +5492,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; npm:iztro@2.5.8/lib/data/types/general.d.ts#StarType; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5529,9 +5503,7 @@ export const omdsCatalogData = {
     },
     {
       "aliases": {
-        "en": [
-          "minor:soft"
-        ],
+        "en": [],
         "vi": [],
         "zh-Hans": [],
         "zh-Hant": []
@@ -5546,8 +5518,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; npm:iztro@2.5.8/lib/data/types/general.d.ts#StarType; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5557,9 +5529,7 @@ export const omdsCatalogData = {
     },
     {
       "aliases": {
-        "en": [
-          "minor:tianma"
-        ],
+        "en": [],
         "vi": [],
         "zh-Hans": [],
         "zh-Hant": []
@@ -5574,8 +5544,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; npm:iztro@2.5.8/lib/data/types/general.d.ts#StarType; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5585,9 +5555,7 @@ export const omdsCatalogData = {
     },
     {
       "aliases": {
-        "en": [
-          "minor:tough"
-        ],
+        "en": [],
         "vi": [],
         "zh-Hans": [],
         "zh-Hant": []
@@ -5602,8 +5570,8 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; src/star/{majorStar,minorStar,adjectiveStar}.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "locator": "tag:2.5.8/src/data/types/general.ts#StarType; npm:iztro@2.5.8/lib/data/types/general.d.ts#StarType; tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5621,7 +5589,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.ba-zuo",
       "kind": "star",
       "labels": {
-        "en": "Dignified",
+        "en": "Ba Zuo",
         "vi": "Bát Tọa",
         "zh-Hans": "八座",
         "zh-Hant": "八座"
@@ -5629,7 +5597,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5655,7 +5623,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5673,7 +5641,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.di-jie",
       "kind": "star",
       "labels": {
-        "en": "Fickle",
+        "en": "Di Jie",
         "vi": "Địa Kiếp",
         "zh-Hans": "地劫",
         "zh-Hant": "地劫"
@@ -5681,7 +5649,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5699,7 +5667,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.di-kong",
       "kind": "star",
       "labels": {
-        "en": "Ideologue",
+        "en": "Di Kong",
         "vi": "Địa Không",
         "zh-Hans": "地空",
         "zh-Hant": "地空"
@@ -5707,7 +5675,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5725,7 +5693,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.en-guang",
       "kind": "star",
       "labels": {
-        "en": "Grateful",
+        "en": "En Guang",
         "vi": "Ân Quang",
         "zh-Hans": "恩光",
         "zh-Hant": "恩光"
@@ -5733,7 +5701,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5751,7 +5719,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.fei-lian",
       "kind": "star",
       "labels": {
-        "en": "Instigated",
+        "en": "Fei Lian",
         "vi": "Phi Liêm",
         "zh-Hans": "蜚廉",
         "zh-Hant": "蜚廉"
@@ -5759,7 +5727,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5777,7 +5745,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.feng-gao",
       "kind": "star",
       "labels": {
-        "en": "Awarded",
+        "en": "Feng Gao",
         "vi": "Phong Cáo",
         "zh-Hans": "封诰",
         "zh-Hant": "封誥"
@@ -5785,7 +5753,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5803,7 +5771,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.feng-ge",
       "kind": "star",
       "labels": {
-        "en": "Refined",
+        "en": "Feng Ge",
         "vi": "Phụng Các",
         "zh-Hans": "凤阁",
         "zh-Hant": "鳳閣"
@@ -5811,7 +5779,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5837,7 +5805,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5863,7 +5831,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5881,7 +5849,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.hong-luan",
       "kind": "star",
       "labels": {
-        "en": "Attractive",
+        "en": "Hong Luan",
         "vi": "Hồng Loan",
         "zh-Hans": "红鸾",
         "zh-Hant": "紅鸞"
@@ -5889,7 +5857,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5907,7 +5875,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.hua-gai",
       "kind": "star",
       "labels": {
-        "en": "Religious",
+        "en": "Hua Gai",
         "vi": "Hoa Cái",
         "zh-Hans": "华盖",
         "zh-Hant": "華蓋"
@@ -5915,7 +5883,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5933,7 +5901,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.huo-xing",
       "kind": "star",
       "labels": {
-        "en": "Impulsive",
+        "en": "Huo Xing",
         "vi": "Hỏa Tinh",
         "zh-Hans": "火星",
         "zh-Hant": "火星"
@@ -5941,7 +5909,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5959,7 +5927,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.jie-kong",
       "kind": "star",
       "labels": {
-        "en": "Interrupted",
+        "en": "Jie Kong",
         "vi": "Triệt Không",
         "zh-Hans": "截空",
         "zh-Hant": "截空"
@@ -5967,7 +5935,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -5985,7 +5953,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.jie-lu",
       "kind": "star",
       "labels": {
-        "en": "Intercepted",
+        "en": "Jie Lu",
         "vi": "Triệt Lộ",
         "zh-Hans": "截路",
         "zh-Hant": "截路"
@@ -5993,7 +5961,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6019,7 +5987,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6037,7 +6005,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.jie-shen",
       "kind": "star",
       "labels": {
-        "en": "Considery",
+        "en": "Jie Shen",
         "vi": "Giải Thần",
         "zh-Hans": "解神",
         "zh-Hant": "解神"
@@ -6045,7 +6013,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6063,7 +6031,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.ju-men",
       "kind": "star",
       "labels": {
-        "en": "Advocator",
+        "en": "Ju Men",
         "vi": "Cự Môn",
         "zh-Hans": "巨门",
         "zh-Hant": "巨門"
@@ -6071,7 +6039,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6097,7 +6065,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6115,7 +6083,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.lian-zhen",
       "kind": "star",
       "labels": {
-        "en": "Judge",
+        "en": "Lian Zhen",
         "vi": "Liêm Trinh",
         "zh-Hans": "廉贞",
         "zh-Hant": "廉貞"
@@ -6123,7 +6091,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6141,7 +6109,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.ling-xing",
       "kind": "star",
       "labels": {
-        "en": "Spark",
+        "en": "Ling Xing",
         "vi": "Linh Tinh",
         "zh-Hans": "铃星",
         "zh-Hant": "鈴星"
@@ -6149,7 +6117,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6167,7 +6135,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.long-chi",
       "kind": "star",
       "labels": {
-        "en": "Talented",
+        "en": "Long Chi",
         "vi": "Long Trì",
         "zh-Hans": "龙池",
         "zh-Hant": "龍池"
@@ -6175,7 +6143,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6193,7 +6161,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.long-de",
       "kind": "star",
       "labels": {
-        "en": "Virtuous",
+        "en": "Long De",
         "vi": "Long Đức",
         "zh-Hans": "龙德",
         "zh-Hant": "龍德"
@@ -6201,7 +6169,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6219,7 +6187,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.lu-cun",
       "kind": "star",
       "labels": {
-        "en": "Money",
+        "en": "Lu Cun",
         "vi": "Lộc Tồn",
         "zh-Hans": "禄存",
         "zh-Hant": "祿存"
@@ -6227,7 +6195,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6245,7 +6213,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.nian-jie",
       "kind": "star",
       "labels": {
-        "en": "Considery (year)",
+        "en": "Nian Jie",
         "vi": "Niên Giải",
         "zh-Hans": "年解",
         "zh-Hant": "年解"
@@ -6253,7 +6221,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6271,7 +6239,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.po-jun",
       "kind": "star",
       "labels": {
-        "en": "Rebel",
+        "en": "Po Jun",
         "vi": "Phá Quân",
         "zh-Hans": "破军",
         "zh-Hant": "破軍"
@@ -6279,7 +6247,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6297,7 +6265,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.po-sui",
       "kind": "star",
       "labels": {
-        "en": "Broken",
+        "en": "Po Sui",
         "vi": "Phá Toái",
         "zh-Hans": "破碎",
         "zh-Hant": "破碎"
@@ -6305,7 +6273,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6323,7 +6291,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.qi-sha",
       "kind": "star",
       "labels": {
-        "en": "Marshal",
+        "en": "Qi Sha",
         "vi": "Thất Sát",
         "zh-Hans": "七杀",
         "zh-Hant": "七殺"
@@ -6331,7 +6299,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6349,7 +6317,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.qing-yang",
       "kind": "star",
       "labels": {
-        "en": "Driven",
+        "en": "Qing Yang",
         "vi": "Kình Dương",
         "zh-Hans": "擎羊",
         "zh-Hant": "擎羊"
@@ -6357,7 +6325,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6375,7 +6343,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.san-tai",
       "kind": "star",
       "labels": {
-        "en": "Senior",
+        "en": "San Tai",
         "vi": "Tam Thai",
         "zh-Hans": "三台",
         "zh-Hant": "三台"
@@ -6383,7 +6351,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6401,7 +6369,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tai-fu",
       "kind": "star",
       "labels": {
-        "en": "Honorable",
+        "en": "Tai Fu",
         "vi": "Đài Phụ",
         "zh-Hans": "台辅",
         "zh-Hant": "台輔"
@@ -6409,7 +6377,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6427,7 +6395,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tai-yang",
       "kind": "star",
       "labels": {
-        "en": "Sun",
+        "en": "Tai Yang",
         "vi": "Thái Dương",
         "zh-Hans": "太阳",
         "zh-Hant": "太陽"
@@ -6435,7 +6403,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6453,7 +6421,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tai-yin",
       "kind": "star",
       "labels": {
-        "en": "Moon",
+        "en": "Tai Yin",
         "vi": "Thái Âm",
         "zh-Hans": "太阴",
         "zh-Hant": "太陰"
@@ -6461,7 +6429,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6479,7 +6447,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tan-lang",
       "kind": "star",
       "labels": {
-        "en": "Wolf",
+        "en": "Tan Lang",
         "vi": "Tham Lang",
         "zh-Hans": "贪狼",
         "zh-Hant": "貪狼"
@@ -6487,7 +6455,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6505,7 +6473,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-cai",
       "kind": "star",
       "labels": {
-        "en": "Gifted",
+        "en": "Tian Cai",
         "vi": "Thiên Tài",
         "zh-Hans": "天才",
         "zh-Hant": "天才"
@@ -6513,7 +6481,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6531,7 +6499,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-chu",
       "kind": "star",
       "labels": {
-        "en": "Gourmet",
+        "en": "Tian Chu",
         "vi": "Thiên Trù",
         "zh-Hans": "天厨",
         "zh-Hant": "天廚"
@@ -6539,7 +6507,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6557,7 +6525,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-de",
       "kind": "star",
       "labels": {
-        "en": "Blessed",
+        "en": "Tian De",
         "vi": "Thiên Đức",
         "zh-Hans": "天德",
         "zh-Hant": "天德"
@@ -6565,7 +6533,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6583,7 +6551,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-fu",
       "kind": "star",
       "labels": {
-        "en": "Empress",
+        "en": "Tian Fu",
         "vi": "Thiên Phủ",
         "zh-Hans": "天府",
         "zh-Hant": "天府"
@@ -6591,7 +6559,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6609,7 +6577,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-fu-blessing",
       "kind": "star",
       "labels": {
-        "en": "Lucky",
+        "en": "Tian Fu (Adjective)",
         "vi": "Thiên Phúc",
         "zh-Hans": "天福",
         "zh-Hant": "天福"
@@ -6617,7 +6585,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6635,7 +6603,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-guan",
       "kind": "star",
       "labels": {
-        "en": "Solemn",
+        "en": "Tian Guan",
         "vi": "Thiên Quan",
         "zh-Hans": "天官",
         "zh-Hant": "天官"
@@ -6643,7 +6611,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6661,7 +6629,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-gui",
       "kind": "star",
       "labels": {
-        "en": "Noble",
+        "en": "Tian Gui",
         "vi": "Thiên Quý",
         "zh-Hans": "天贵",
         "zh-Hant": "天貴"
@@ -6669,7 +6637,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6687,7 +6655,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-ji",
       "kind": "star",
       "labels": {
-        "en": "Advisor",
+        "en": "Tian Ji",
         "vi": "Thiên Cơ",
         "zh-Hans": "天机",
         "zh-Hant": "天機"
@@ -6695,7 +6663,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6713,7 +6681,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-kong",
       "kind": "star",
       "labels": {
-        "en": "Utopian",
+        "en": "Tian Kong",
         "vi": "Thiên Không",
         "zh-Hans": "天空",
         "zh-Hant": "天空"
@@ -6721,7 +6689,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6747,7 +6715,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6765,7 +6733,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-kui",
       "kind": "star",
       "labels": {
-        "en": "Assistant",
+        "en": "Tian Kui",
         "vi": "Thiên Khôi",
         "zh-Hans": "天魁",
         "zh-Hant": "天魁"
@@ -6773,7 +6741,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6791,7 +6759,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-liang",
       "kind": "star",
       "labels": {
-        "en": "Sage",
+        "en": "Tian Liang",
         "vi": "Thiên Lương",
         "zh-Hans": "天梁",
         "zh-Hant": "天梁"
@@ -6799,7 +6767,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6817,7 +6785,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-ma",
       "kind": "star",
       "labels": {
-        "en": "Horse",
+        "en": "Tian Ma",
         "vi": "Thiên Mã",
         "zh-Hans": "天马",
         "zh-Hant": "天馬"
@@ -6825,7 +6793,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6851,7 +6819,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6869,7 +6837,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-shi",
       "kind": "star",
       "labels": {
-        "en": "Heaven",
+        "en": "Tian Shi",
         "vi": "Thiên Sứ",
         "zh-Hans": "天使",
         "zh-Hant": "天使"
@@ -6877,7 +6845,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6895,7 +6863,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-shou",
       "kind": "star",
       "labels": {
-        "en": "Ageless",
+        "en": "Tian Shou",
         "vi": "Thiên Thọ",
         "zh-Hans": "天寿",
         "zh-Hant": "天壽"
@@ -6903,7 +6871,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6921,7 +6889,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-tong",
       "kind": "star",
       "labels": {
-        "en": "Fortunate",
+        "en": "Tian Tong",
         "vi": "Thiên Đồng",
         "zh-Hans": "天同",
         "zh-Hant": "天同"
@@ -6929,7 +6897,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6947,7 +6915,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-wu",
       "kind": "star",
       "labels": {
-        "en": "Psychic",
+        "en": "Tian Wu",
         "vi": "Thiên Vu",
         "zh-Hans": "天巫",
         "zh-Hant": "天巫"
@@ -6955,7 +6923,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6973,7 +6941,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-xi",
       "kind": "star",
       "labels": {
-        "en": "Cheerful",
+        "en": "Tian Xi",
         "vi": "Thiên Hỷ",
         "zh-Hans": "天喜",
         "zh-Hant": "天喜"
@@ -6981,7 +6949,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -6999,7 +6967,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-xiang",
       "kind": "star",
       "labels": {
-        "en": "Minister",
+        "en": "Tian Xiang",
         "vi": "Thiên Tướng",
         "zh-Hans": "天相",
         "zh-Hant": "天相"
@@ -7007,7 +6975,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7025,7 +6993,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-xing",
       "kind": "star",
       "labels": {
-        "en": "Serious",
+        "en": "Tian Xing",
         "vi": "Thiên Hình",
         "zh-Hans": "天刑",
         "zh-Hant": "天刑"
@@ -7033,7 +7001,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7059,7 +7027,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7077,7 +7045,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-yao",
       "kind": "star",
       "labels": {
-        "en": "Social",
+        "en": "Tian Yao",
         "vi": "Thiên Diêu",
         "zh-Hans": "天姚",
         "zh-Hant": "天姚"
@@ -7085,7 +7053,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7103,7 +7071,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-yue",
       "kind": "star",
       "labels": {
-        "en": "Aide",
+        "en": "Tian Yue",
         "vi": "Thiên Việt",
         "zh-Hans": "天钺",
         "zh-Hant": "天鉞"
@@ -7111,7 +7079,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7129,7 +7097,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tian-yue-moon",
       "kind": "star",
       "labels": {
-        "en": "Tian Yue (Moon)",
+        "en": "Tian Yue (Adjective)",
         "vi": "Thiên Nguyệt",
         "zh-Hans": "天月",
         "zh-Hant": "天月"
@@ -7137,7 +7105,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7155,7 +7123,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.tuo-luo",
       "kind": "star",
       "labels": {
-        "en": "Tangled",
+        "en": "Tuo Luo",
         "vi": "Đà La",
         "zh-Hans": "陀罗",
         "zh-Hant": "陀羅"
@@ -7163,7 +7131,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7181,7 +7149,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.wen-chang",
       "kind": "star",
       "labels": {
-        "en": "Scholar",
+        "en": "Wen Chang",
         "vi": "Văn Xương",
         "zh-Hans": "文昌",
         "zh-Hant": "文昌"
@@ -7189,7 +7157,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7207,7 +7175,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.wen-qu",
       "kind": "star",
       "labels": {
-        "en": "Artist",
+        "en": "Wen Qu",
         "vi": "Văn Khúc",
         "zh-Hans": "文曲",
         "zh-Hant": "文曲"
@@ -7215,7 +7183,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7233,7 +7201,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.wu-qu",
       "kind": "star",
       "labels": {
-        "en": "General",
+        "en": "Wu Qu",
         "vi": "Vũ Khúc",
         "zh-Hans": "武曲",
         "zh-Hant": "武曲"
@@ -7241,7 +7209,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7259,7 +7227,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.xian-chi",
       "kind": "star",
       "labels": {
-        "en": "Passionate",
+        "en": "Xian Chi",
         "vi": "Hàm Trì",
         "zh-Hans": "咸池",
         "zh-Hant": "咸池"
@@ -7267,7 +7235,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7285,7 +7253,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.xun-kong",
       "kind": "star",
       "labels": {
-        "en": "Fancied",
+        "en": "Xun Kong",
         "vi": "Tuần Không",
         "zh-Hans": "旬空",
         "zh-Hant": "旬空"
@@ -7293,7 +7261,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7319,7 +7287,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7337,7 +7305,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.you-bi",
       "kind": "star",
       "labels": {
-        "en": "Helper",
+        "en": "You Bi",
         "vi": "Hữu Bật",
         "zh-Hans": "右弼",
         "zh-Hant": "右弼"
@@ -7345,7 +7313,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7363,7 +7331,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.yue-de",
       "kind": "star",
       "labels": {
-        "en": "Peaceful",
+        "en": "Yue De",
         "vi": "Nguyệt Đức",
         "zh-Hans": "月德",
         "zh-Hant": "月德"
@@ -7371,7 +7339,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7389,7 +7357,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.zi-wei",
       "kind": "star",
       "labels": {
-        "en": "Emperor",
+        "en": "Zi Wei",
         "vi": "Tử Vi",
         "zh-Hans": "紫微",
         "zh-Hant": "紫微"
@@ -7397,7 +7365,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7415,7 +7383,7 @@ export const omdsCatalogData = {
       "id": "ziwei.star.zuo-fu",
       "kind": "star",
       "labels": {
-        "en": "Officer",
+        "en": "Zuo Fu",
         "vi": "Tả Phù",
         "zh-Hans": "左辅",
         "zh-Hant": "左輔"
@@ -7423,7 +7391,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/star/{majorStar,minorStar,adjectiveStar}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/star.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7441,7 +7409,7 @@ export const omdsCatalogData = {
       "id": "ziwei.transformation.ji",
       "kind": "transformation",
       "labels": {
-        "en": "D",
+        "en": "Ji",
         "vi": "Kỵ",
         "zh-Hans": "忌",
         "zh-Hant": "忌"
@@ -7449,7 +7417,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/{heavenlyStems,stars}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/mutagen.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7467,7 +7435,7 @@ export const omdsCatalogData = {
       "id": "ziwei.transformation.ke",
       "kind": "transformation",
       "labels": {
-        "en": "C",
+        "en": "Ke",
         "vi": "Khoa",
         "zh-Hans": "科",
         "zh-Hant": "科"
@@ -7475,7 +7443,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/{heavenlyStems,stars}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/mutagen.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7493,7 +7461,7 @@ export const omdsCatalogData = {
       "id": "ziwei.transformation.lu",
       "kind": "transformation",
       "labels": {
-        "en": "A",
+        "en": "Lu",
         "vi": "Lộc",
         "zh-Hans": "禄",
         "zh-Hant": "祿"
@@ -7501,7 +7469,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/{heavenlyStems,stars}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/mutagen.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }
@@ -7519,7 +7487,7 @@ export const omdsCatalogData = {
       "id": "ziwei.transformation.quan",
       "kind": "transformation",
       "labels": {
-        "en": "B",
+        "en": "Quan",
         "vi": "Quyền",
         "zh-Hans": "权",
         "zh-Hant": "權"
@@ -7527,7 +7495,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "tag:2.5.8/src/data/{heavenlyStems,stars}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/mutagen.ts",
-          "note": "Canonical identity and exact-package alias evidence only; no interpretation is imported.",
+          "note": "Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.",
           "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
           "sourceId": "iztro"
         }

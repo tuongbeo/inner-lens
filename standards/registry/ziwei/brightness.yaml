@@ -6,7 +6,7 @@ definitions:
       zh-Hans: 庙
       zh-Hant: 廟
       vi: Miếu
-      en: "+3"
+      en: Miao
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -17,7 +17,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.brightness.wang
     system: ziwei
     kind: brightness
@@ -25,7 +25,7 @@ definitions:
       zh-Hans: 旺
       zh-Hant: 旺
       vi: Vượng
-      en: "+2"
+      en: Wang
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -36,7 +36,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.brightness.de
     system: ziwei
     kind: brightness
@@ -44,7 +44,7 @@ definitions:
       zh-Hans: 得
       zh-Hant: 得
       vi: Đắc
-      en: "+1"
+      en: De
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -55,7 +55,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.brightness.li
     system: ziwei
     kind: brightness
@@ -63,7 +63,7 @@ definitions:
       zh-Hans: 利
       zh-Hant: 利
       vi: Lợi
-      en: "0"
+      en: Li
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -74,7 +74,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.brightness.ping
     system: ziwei
     kind: brightness
@@ -82,7 +82,7 @@ definitions:
       zh-Hans: 平
       zh-Hant: 平
       vi: Bình
-      en: "-1"
+      en: Ping
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -93,7 +93,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.brightness.bu
     system: ziwei
     kind: brightness
@@ -101,7 +101,7 @@ definitions:
       zh-Hans: 不
       zh-Hant: 不
       vi: Bất
-      en: "-2"
+      en: Bu
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -112,7 +112,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.brightness.xian
     system: ziwei
     kind: brightness
@@ -120,7 +120,7 @@ definitions:
       zh-Hans: 陷
       zh-Hant: 陷
       vi: Hạn
-      en: "-3"
+      en: Xian
     aliases:
       zh-Hans: []
       zh-Hant: []
@@ -131,4 +131,4 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/stars.ts#STARS_INFO; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/brightness.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.

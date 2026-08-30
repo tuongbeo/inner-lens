@@ -10,15 +10,15 @@ definitions:
     aliases:
       zh-Hans: []
       zh-Hant: []
-      vi:
-        - Mệnh Cung
-      en: []
+      vi: []
+      en:
+        - soul
     status: source-checked
     sources:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.palace.siblings
     system: ziwei
     kind: palace
@@ -37,7 +37,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.palace.spouse
     system: ziwei
     kind: palace
@@ -56,7 +56,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.palace.children
     system: ziwei
     kind: palace
@@ -75,7 +75,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.palace.wealth
     system: ziwei
     kind: palace
@@ -94,7 +94,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.palace.health
     system: ziwei
     kind: palace
@@ -113,7 +113,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.palace.travel
     system: ziwei
     kind: palace
@@ -127,13 +127,13 @@ definitions:
       zh-Hant: []
       vi: []
       en:
-        - Surface
+        - surface
     status: source-checked
     sources:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.palace.friends
     system: ziwei
     kind: palace
@@ -143,10 +143,8 @@ definitions:
       vi: Nô Bộc
       en: Friends
     aliases:
-      zh-Hans:
-        - 交友
-      zh-Hant:
-        - 交友
+      zh-Hans: []
+      zh-Hant: []
       vi: []
       en: []
     status: source-checked
@@ -154,7 +152,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.palace.career
     system: ziwei
     kind: palace
@@ -173,7 +171,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.palace.property
     system: ziwei
     kind: palace
@@ -192,7 +190,7 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.palace.fortune
     system: ziwei
     kind: palace
@@ -206,13 +204,13 @@ definitions:
       zh-Hant: []
       vi: []
       en:
-        - Spirit
+        - spirit
     status: source-checked
     sources:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
   - id: ziwei.palace.parents
     system: ziwei
     kind: palace
@@ -231,4 +229,4 @@ definitions:
       - sourceId: iztro
         locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
         revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
-        note: Canonical identity and exact-package alias evidence only; no interpretation is imported.
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
