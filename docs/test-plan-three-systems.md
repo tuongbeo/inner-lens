@@ -12,7 +12,11 @@ Verify that a client can complete each supported divination journey through the 
 | Ziwei | Confirmed birth details produce twelve palaces and five interpretation domains; the exact returned `rawProfile` exports to accessible SVG and text | Shared birth-confirmation rejection covers the profile entry point | All assertions pass |
 | Liuyao | Six manual lines retain bottom-to-top order and produce primary/changed charts | Unconfirmed question is rejected | All assertions pass |
 
-The pull request is ready only when `npm run check`, `npm run test:e2e`, and `git diff --check` pass. A real ChatGPT refresh remains a separate deployment acceptance check because it requires a reachable deployment and ChatGPT client.
+The pull request is ready only when the complete local gate below and
+`git diff --check` pass. A real ChatGPT selected-app invocation remains a
+separate deployment acceptance gate because it requires a reachable deployment
+and the ChatGPT client. A successful `tools/list` response alone does not pass
+that gate.
 
 ## Automated scenarios
 
@@ -24,19 +28,37 @@ The pull request is ready only when `npm run check`, `npm run test:e2e`, and `gi
 ## Commands
 
 ```sh
+npm ci
 npm run check
 npm run test:e2e
+npm run test:site:e2e
+npm run test:site:visual
+npm run test:lighthouse
 git diff --check
 ```
+
+`npm run test:e2e` is the real MCP transport suite for the Ziwei, Bazi, and
+Liuyao journeys listed above. The site browser, visual-regression, and
+Lighthouse commands are independent public-site gates. Lighthouse writes only
+ignored filesystem reports under `.lighthouseci/`; it does not upload them.
 
 ## Manual deployment acceptance
 
 After deploying the candidate commit to a non-production endpoint:
 
-1. Refresh the plugin/actions in ChatGPT and confirm `tools/list` imports without an invalid-schema error.
-2. Run one new chat per system and verify ChatGPT asks for missing confirmation rather than inventing details.
-3. For Ziwei, verify all twelve palaces are legible in both wide and narrow layouts and the text alternative is available.
-4. Start a separate chat and verify no name, birth data, question, chart, or interpretation from the prior chat appears.
-5. Record deployment URL, commit SHA, client/browser version, screenshots, and pass/fail evidence in the PR.
+1. On the exact unpromoted preview version, verify `/health`, then send MCP
+   `initialize` and `tools/list` requests without schema errors.
+2. In a new ChatGPT conversation with Inner Lens selected, invoke a real Bazi,
+   Ziwei, or Liuyao tool and confirm the response contains an actual tool result.
+   Prose without a tool result, or `tools/list` by itself, is a failure.
+3. Run one new chat per system and verify ChatGPT asks for missing confirmation
+   rather than inventing details.
+4. For Ziwei, verify all twelve palaces are legible in both wide and narrow
+   layouts and the text alternative is available.
+5. Start a separate chat and verify no name, birth data, question, chart, or
+   interpretation from the prior chat appears.
+6. Record the Cloudflare version, preview URL, commit SHA, client/browser
+   version, screenshots, real invocation evidence, and pass/fail result in
+   [site-release-checklist.md](site-release-checklist.md).
 
 These manual checks must not be reported as passed from the local automated suite.

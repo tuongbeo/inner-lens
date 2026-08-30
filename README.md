@@ -33,11 +33,19 @@ The MCP policy can guide the host but cannot change account-level ChatGPT Memory
 ## Local development
 
 ```bash
-npm install
+npm ci
 npm run dev
+npm run check
+npm run test:e2e
+npm run test:site:e2e
+npm run test:site:visual
+npm run test:lighthouse
+npm run deploy
 ```
 
-Run verification with `npm run check`.
+`npm run test:lighthouse` writes reports only to the ignored local
+`.lighthouseci/` directory. It does not upload reports to public storage. Use
+`npm run deploy` only for an authorized production release.
 
 ## Private-beta package
 
@@ -55,6 +63,9 @@ The repository root is the distributable plugin package. `.codex-plugin/plugin.j
 - [IANA Time Zone Database](https://www.iana.org/time-zones), [NOAA General Solar Position Calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF), and [NREL SPA](https://midcdmz.nrel.gov/spa/) sources for time normalization
 - [Connect to ChatGPT](docs/connect-chatgpt.md)
 - [Deploy with Cloudflare](docs/deploy-cloudflare.md)
+- [Site design system](docs/site-design-system.md)
+- [Site release checklist](docs/site-release-checklist.md)
+- [Three-system end-to-end test plan](docs/test-plan-three-systems.md)
 
 ## Ziwei quality flow
 
