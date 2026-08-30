@@ -35,3 +35,9 @@ Future tools may add richer, explicitly sourced context. They should never expos
 ## Product language
 
 Tools return information for self-reflection. They must never frame output as certain prediction, diagnosis, professional advice, or a guarantee about relationships, health, finances, or outcomes.
+
+## OMDS boundary
+
+OMDS standardizes calculated fact identities, provenance, school declarations, and reasoning procedure.
+It does not contain prewritten interpretations, embeddings, user cases, outcome labels, or probability scores.
+Calculators emit deterministic facts; Skills select method cards; ChatGPT reasons and writes the response.
