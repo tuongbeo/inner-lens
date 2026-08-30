@@ -1,5 +1,8 @@
 import type { CanonicalId } from "../standards/canonical-id.js";
 import type { SourceRef } from "../standards/types.js";
+import type { BaziProfile } from "../calculators/bazi/types.js";
+import type { LiuyaoReading } from "../calculators/liuyao/types.js";
+import type { ZiweiProfile } from "../calculators/ziwei/types.js";
 
 export const insightSystems = ["bazi", "ziwei", "liuyao"] as const;
 
@@ -40,6 +43,8 @@ export interface CalculationResult extends Record<string, unknown> {
   assumptions: string[];
   provenance?: SourceRef[];
 }
+
+export type CanonicalCalculationResult = BaziProfile | ZiweiProfile | LiuyaoReading;
 
 /**
  * The only boundary that migration code needs to implement. No persistence,
