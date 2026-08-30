@@ -8,11 +8,24 @@ export interface LiuyaoStaticNajiaAssignment {
   readonly elementId: CanonicalId;
 }
 
+export interface LiuyaoStaticTrigramDisplay {
+  readonly name: string;
+  readonly chinese: string;
+  readonly element: string;
+}
+
+export interface LiuyaoStaticHexagramDisplay {
+  readonly name: string;
+  readonly lowerTrigram: Readonly<LiuyaoStaticTrigramDisplay>;
+  readonly upperTrigram: Readonly<LiuyaoStaticTrigramDisplay>;
+}
+
 export interface LiuyaoStaticTables {
   readonly sourceId: "yigram-najia-rules";
   readonly revision: "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9";
   readonly auditStatus: "upstream-unaudited-draft";
   readonly provenance: readonly Readonly<SourceRef>[];
+  readonly displayByHexagramId: Readonly<Record<CanonicalId, Readonly<LiuyaoStaticHexagramDisplay>>>;
   readonly hexagrams: readonly Readonly<HexagramFact>[];
   readonly najiaByTrigram: Readonly<Record<string, readonly LiuyaoStaticNajiaAssignment[]>>;
 }
@@ -28,6 +41,840 @@ function deepFreeze<T>(value: T, seen: WeakSet<object> = new WeakSet()): T {
 
 const generatedLiuyaoStaticTables = {
   "auditStatus": "upstream-unaudited-draft",
+  "displayByHexagramId": {
+    "liuyao.hexagram.01": {
+      "lowerTrigram": {
+        "chinese": "乾",
+        "element": "Metal",
+        "name": "Qian"
+      },
+      "name": "Heaven",
+      "upperTrigram": {
+        "chinese": "乾",
+        "element": "Metal",
+        "name": "Qian"
+      }
+    },
+    "liuyao.hexagram.02": {
+      "lowerTrigram": {
+        "chinese": "坤",
+        "element": "Earth",
+        "name": "Kun"
+      },
+      "name": "Earth",
+      "upperTrigram": {
+        "chinese": "坤",
+        "element": "Earth",
+        "name": "Kun"
+      }
+    },
+    "liuyao.hexagram.03": {
+      "lowerTrigram": {
+        "chinese": "震",
+        "element": "Wood",
+        "name": "Zhen"
+      },
+      "name": "Sprouting",
+      "upperTrigram": {
+        "chinese": "坎",
+        "element": "Water",
+        "name": "Kan"
+      }
+    },
+    "liuyao.hexagram.04": {
+      "lowerTrigram": {
+        "chinese": "坎",
+        "element": "Water",
+        "name": "Kan"
+      },
+      "name": "Youthful Folly",
+      "upperTrigram": {
+        "chinese": "艮",
+        "element": "Earth",
+        "name": "Gen"
+      }
+    },
+    "liuyao.hexagram.05": {
+      "lowerTrigram": {
+        "chinese": "乾",
+        "element": "Metal",
+        "name": "Qian"
+      },
+      "name": "Waiting",
+      "upperTrigram": {
+        "chinese": "坎",
+        "element": "Water",
+        "name": "Kan"
+      }
+    },
+    "liuyao.hexagram.06": {
+      "lowerTrigram": {
+        "chinese": "坎",
+        "element": "Water",
+        "name": "Kan"
+      },
+      "name": "Conflict",
+      "upperTrigram": {
+        "chinese": "乾",
+        "element": "Metal",
+        "name": "Qian"
+      }
+    },
+    "liuyao.hexagram.07": {
+      "lowerTrigram": {
+        "chinese": "坎",
+        "element": "Water",
+        "name": "Kan"
+      },
+      "name": "Army",
+      "upperTrigram": {
+        "chinese": "坤",
+        "element": "Earth",
+        "name": "Kun"
+      }
+    },
+    "liuyao.hexagram.08": {
+      "lowerTrigram": {
+        "chinese": "坤",
+        "element": "Earth",
+        "name": "Kun"
+      },
+      "name": "Holding Together",
+      "upperTrigram": {
+        "chinese": "坎",
+        "element": "Water",
+        "name": "Kan"
+      }
+    },
+    "liuyao.hexagram.09": {
+      "lowerTrigram": {
+        "chinese": "乾",
+        "element": "Metal",
+        "name": "Qian"
+      },
+      "name": "Small Accumulation",
+      "upperTrigram": {
+        "chinese": "巽",
+        "element": "Wood",
+        "name": "Xun"
+      }
+    },
+    "liuyao.hexagram.10": {
+      "lowerTrigram": {
+        "chinese": "兌",
+        "element": "Metal",
+        "name": "Dui"
+      },
+      "name": "Treading",
+      "upperTrigram": {
+        "chinese": "乾",
+        "element": "Metal",
+        "name": "Qian"
+      }
+    },
+    "liuyao.hexagram.11": {
+      "lowerTrigram": {
+        "chinese": "乾",
+        "element": "Metal",
+        "name": "Qian"
+      },
+      "name": "Peace",
+      "upperTrigram": {
+        "chinese": "坤",
+        "element": "Earth",
+        "name": "Kun"
+      }
+    },
+    "liuyao.hexagram.12": {
+      "lowerTrigram": {
+        "chinese": "坤",
+        "element": "Earth",
+        "name": "Kun"
+      },
+      "name": "Standstill",
+      "upperTrigram": {
+        "chinese": "乾",
+        "element": "Metal",
+        "name": "Qian"
+      }
+    },
+    "liuyao.hexagram.13": {
+      "lowerTrigram": {
+        "chinese": "離",
+        "element": "Fire",
+        "name": "Li"
+      },
+      "name": "Fellowship",
+      "upperTrigram": {
+        "chinese": "乾",
+        "element": "Metal",
+        "name": "Qian"
+      }
+    },
+    "liuyao.hexagram.14": {
+      "lowerTrigram": {
+        "chinese": "乾",
+        "element": "Metal",
+        "name": "Qian"
+      },
+      "name": "Great Possession",
+      "upperTrigram": {
+        "chinese": "離",
+        "element": "Fire",
+        "name": "Li"
+      }
+    },
+    "liuyao.hexagram.15": {
+      "lowerTrigram": {
+        "chinese": "艮",
+        "element": "Earth",
+        "name": "Gen"
+      },
+      "name": "Modesty",
+      "upperTrigram": {
+        "chinese": "坤",
+        "element": "Earth",
+        "name": "Kun"
+      }
+    },
+    "liuyao.hexagram.16": {
+      "lowerTrigram": {
+        "chinese": "坤",
+        "element": "Earth",
+        "name": "Kun"
+      },
+      "name": "Enthusiasm",
+      "upperTrigram": {
+        "chinese": "震",
+        "element": "Wood",
+        "name": "Zhen"
+      }
+    },
+    "liuyao.hexagram.17": {
+      "lowerTrigram": {
+        "chinese": "震",
+        "element": "Wood",
+        "name": "Zhen"
+      },
+      "name": "Following",
+      "upperTrigram": {
+        "chinese": "兌",
+        "element": "Metal",
+        "name": "Dui"
+      }
+    },
+    "liuyao.hexagram.18": {
+      "lowerTrigram": {
+        "chinese": "巽",
+        "element": "Wood",
+        "name": "Xun"
+      },
+      "name": "Corruption",
+      "upperTrigram": {
+        "chinese": "艮",
+        "element": "Earth",
+        "name": "Gen"
+      }
+    },
+    "liuyao.hexagram.19": {
+      "lowerTrigram": {
+        "chinese": "兌",
+        "element": "Metal",
+        "name": "Dui"
+      },
+      "name": "Approach",
+      "upperTrigram": {
+        "chinese": "坤",
+        "element": "Earth",
+        "name": "Kun"
+      }
+    },
+    "liuyao.hexagram.20": {
+      "lowerTrigram": {
+        "chinese": "坤",
+        "element": "Earth",
+        "name": "Kun"
+      },
+      "name": "Contemplation",
+      "upperTrigram": {
+        "chinese": "巽",
+        "element": "Wood",
+        "name": "Xun"
+      }
+    },
+    "liuyao.hexagram.21": {
+      "lowerTrigram": {
+        "chinese": "震",
+        "element": "Wood",
+        "name": "Zhen"
+      },
+      "name": "Biting Through",
+      "upperTrigram": {
+        "chinese": "離",
+        "element": "Fire",
+        "name": "Li"
+      }
+    },
+    "liuyao.hexagram.22": {
+      "lowerTrigram": {
+        "chinese": "離",
+        "element": "Fire",
+        "name": "Li"
+      },
+      "name": "Grace",
+      "upperTrigram": {
+        "chinese": "艮",
+        "element": "Earth",
+        "name": "Gen"
+      }
+    },
+    "liuyao.hexagram.23": {
+      "lowerTrigram": {
+        "chinese": "坤",
+        "element": "Earth",
+        "name": "Kun"
+      },
+      "name": "Stripping Away",
+      "upperTrigram": {
+        "chinese": "艮",
+        "element": "Earth",
+        "name": "Gen"
+      }
+    },
+    "liuyao.hexagram.24": {
+      "lowerTrigram": {
+        "chinese": "震",
+        "element": "Wood",
+        "name": "Zhen"
+      },
+      "name": "Return",
+      "upperTrigram": {
+        "chinese": "坤",
+        "element": "Earth",
+        "name": "Kun"
+      }
+    },
+    "liuyao.hexagram.25": {
+      "lowerTrigram": {
+        "chinese": "震",
+        "element": "Wood",
+        "name": "Zhen"
+      },
+      "name": "No Embroiling",
+      "upperTrigram": {
+        "chinese": "乾",
+        "element": "Metal",
+        "name": "Qian"
+      }
+    },
+    "liuyao.hexagram.26": {
+      "lowerTrigram": {
+        "chinese": "乾",
+        "element": "Metal",
+        "name": "Qian"
+      },
+      "name": "Great Restraint",
+      "upperTrigram": {
+        "chinese": "艮",
+        "element": "Earth",
+        "name": "Gen"
+      }
+    },
+    "liuyao.hexagram.27": {
+      "lowerTrigram": {
+        "chinese": "震",
+        "element": "Wood",
+        "name": "Zhen"
+      },
+      "name": "Nourishment",
+      "upperTrigram": {
+        "chinese": "艮",
+        "element": "Earth",
+        "name": "Gen"
+      }
+    },
+    "liuyao.hexagram.28": {
+      "lowerTrigram": {
+        "chinese": "巽",
+        "element": "Wood",
+        "name": "Xun"
+      },
+      "name": "Great Exceeding",
+      "upperTrigram": {
+        "chinese": "兌",
+        "element": "Metal",
+        "name": "Dui"
+      }
+    },
+    "liuyao.hexagram.29": {
+      "lowerTrigram": {
+        "chinese": "坎",
+        "element": "Water",
+        "name": "Kan"
+      },
+      "name": "Abyss",
+      "upperTrigram": {
+        "chinese": "坎",
+        "element": "Water",
+        "name": "Kan"
+      }
+    },
+    "liuyao.hexagram.30": {
+      "lowerTrigram": {
+        "chinese": "離",
+        "element": "Fire",
+        "name": "Li"
+      },
+      "name": "Fire",
+      "upperTrigram": {
+        "chinese": "離",
+        "element": "Fire",
+        "name": "Li"
+      }
+    },
+    "liuyao.hexagram.31": {
+      "lowerTrigram": {
+        "chinese": "艮",
+        "element": "Earth",
+        "name": "Gen"
+      },
+      "name": "Mutual Influence",
+      "upperTrigram": {
+        "chinese": "兌",
+        "element": "Metal",
+        "name": "Dui"
+      }
+    },
+    "liuyao.hexagram.32": {
+      "lowerTrigram": {
+        "chinese": "巽",
+        "element": "Wood",
+        "name": "Xun"
+      },
+      "name": "Duration",
+      "upperTrigram": {
+        "chinese": "震",
+        "element": "Wood",
+        "name": "Zhen"
+      }
+    },
+    "liuyao.hexagram.33": {
+      "lowerTrigram": {
+        "chinese": "艮",
+        "element": "Earth",
+        "name": "Gen"
+      },
+      "name": "Retreat",
+      "upperTrigram": {
+        "chinese": "乾",
+        "element": "Metal",
+        "name": "Qian"
+      }
+    },
+    "liuyao.hexagram.34": {
+      "lowerTrigram": {
+        "chinese": "乾",
+        "element": "Metal",
+        "name": "Qian"
+      },
+      "name": "Great Power",
+      "upperTrigram": {
+        "chinese": "震",
+        "element": "Wood",
+        "name": "Zhen"
+      }
+    },
+    "liuyao.hexagram.35": {
+      "lowerTrigram": {
+        "chinese": "坤",
+        "element": "Earth",
+        "name": "Kun"
+      },
+      "name": "Progress",
+      "upperTrigram": {
+        "chinese": "離",
+        "element": "Fire",
+        "name": "Li"
+      }
+    },
+    "liuyao.hexagram.36": {
+      "lowerTrigram": {
+        "chinese": "離",
+        "element": "Fire",
+        "name": "Li"
+      },
+      "name": "Darkening Light",
+      "upperTrigram": {
+        "chinese": "坤",
+        "element": "Earth",
+        "name": "Kun"
+      }
+    },
+    "liuyao.hexagram.37": {
+      "lowerTrigram": {
+        "chinese": "離",
+        "element": "Fire",
+        "name": "Li"
+      },
+      "name": "Family",
+      "upperTrigram": {
+        "chinese": "巽",
+        "element": "Wood",
+        "name": "Xun"
+      }
+    },
+    "liuyao.hexagram.38": {
+      "lowerTrigram": {
+        "chinese": "兌",
+        "element": "Metal",
+        "name": "Dui"
+      },
+      "name": "Opposition",
+      "upperTrigram": {
+        "chinese": "離",
+        "element": "Fire",
+        "name": "Li"
+      }
+    },
+    "liuyao.hexagram.39": {
+      "lowerTrigram": {
+        "chinese": "艮",
+        "element": "Earth",
+        "name": "Gen"
+      },
+      "name": "Obstruction",
+      "upperTrigram": {
+        "chinese": "坎",
+        "element": "Water",
+        "name": "Kan"
+      }
+    },
+    "liuyao.hexagram.40": {
+      "lowerTrigram": {
+        "chinese": "坎",
+        "element": "Water",
+        "name": "Kan"
+      },
+      "name": "Deliverance",
+      "upperTrigram": {
+        "chinese": "震",
+        "element": "Wood",
+        "name": "Zhen"
+      }
+    },
+    "liuyao.hexagram.41": {
+      "lowerTrigram": {
+        "chinese": "兌",
+        "element": "Metal",
+        "name": "Dui"
+      },
+      "name": "Decrease",
+      "upperTrigram": {
+        "chinese": "艮",
+        "element": "Earth",
+        "name": "Gen"
+      }
+    },
+    "liuyao.hexagram.42": {
+      "lowerTrigram": {
+        "chinese": "震",
+        "element": "Wood",
+        "name": "Zhen"
+      },
+      "name": "Increase",
+      "upperTrigram": {
+        "chinese": "巽",
+        "element": "Wood",
+        "name": "Xun"
+      }
+    },
+    "liuyao.hexagram.43": {
+      "lowerTrigram": {
+        "chinese": "乾",
+        "element": "Metal",
+        "name": "Qian"
+      },
+      "name": "Breakthrough",
+      "upperTrigram": {
+        "chinese": "兌",
+        "element": "Metal",
+        "name": "Dui"
+      }
+    },
+    "liuyao.hexagram.44": {
+      "lowerTrigram": {
+        "chinese": "巽",
+        "element": "Wood",
+        "name": "Xun"
+      },
+      "name": "Encounter",
+      "upperTrigram": {
+        "chinese": "乾",
+        "element": "Metal",
+        "name": "Qian"
+      }
+    },
+    "liuyao.hexagram.45": {
+      "lowerTrigram": {
+        "chinese": "坤",
+        "element": "Earth",
+        "name": "Kun"
+      },
+      "name": "Gathering",
+      "upperTrigram": {
+        "chinese": "兌",
+        "element": "Metal",
+        "name": "Dui"
+      }
+    },
+    "liuyao.hexagram.46": {
+      "lowerTrigram": {
+        "chinese": "巽",
+        "element": "Wood",
+        "name": "Xun"
+      },
+      "name": "Pushing Upward",
+      "upperTrigram": {
+        "chinese": "坤",
+        "element": "Earth",
+        "name": "Kun"
+      }
+    },
+    "liuyao.hexagram.47": {
+      "lowerTrigram": {
+        "chinese": "坎",
+        "element": "Water",
+        "name": "Kan"
+      },
+      "name": "Oppression",
+      "upperTrigram": {
+        "chinese": "兌",
+        "element": "Metal",
+        "name": "Dui"
+      }
+    },
+    "liuyao.hexagram.48": {
+      "lowerTrigram": {
+        "chinese": "巽",
+        "element": "Wood",
+        "name": "Xun"
+      },
+      "name": "Well",
+      "upperTrigram": {
+        "chinese": "坎",
+        "element": "Water",
+        "name": "Kan"
+      }
+    },
+    "liuyao.hexagram.49": {
+      "lowerTrigram": {
+        "chinese": "離",
+        "element": "Fire",
+        "name": "Li"
+      },
+      "name": "Revolution",
+      "upperTrigram": {
+        "chinese": "兌",
+        "element": "Metal",
+        "name": "Dui"
+      }
+    },
+    "liuyao.hexagram.50": {
+      "lowerTrigram": {
+        "chinese": "巽",
+        "element": "Wood",
+        "name": "Xun"
+      },
+      "name": "Cauldron",
+      "upperTrigram": {
+        "chinese": "離",
+        "element": "Fire",
+        "name": "Li"
+      }
+    },
+    "liuyao.hexagram.51": {
+      "lowerTrigram": {
+        "chinese": "震",
+        "element": "Wood",
+        "name": "Zhen"
+      },
+      "name": "Thunder",
+      "upperTrigram": {
+        "chinese": "震",
+        "element": "Wood",
+        "name": "Zhen"
+      }
+    },
+    "liuyao.hexagram.52": {
+      "lowerTrigram": {
+        "chinese": "艮",
+        "element": "Earth",
+        "name": "Gen"
+      },
+      "name": "Mountain",
+      "upperTrigram": {
+        "chinese": "艮",
+        "element": "Earth",
+        "name": "Gen"
+      }
+    },
+    "liuyao.hexagram.53": {
+      "lowerTrigram": {
+        "chinese": "艮",
+        "element": "Earth",
+        "name": "Gen"
+      },
+      "name": "Gradual Progress",
+      "upperTrigram": {
+        "chinese": "巽",
+        "element": "Wood",
+        "name": "Xun"
+      }
+    },
+    "liuyao.hexagram.54": {
+      "lowerTrigram": {
+        "chinese": "兌",
+        "element": "Metal",
+        "name": "Dui"
+      },
+      "name": "Marrying Maiden",
+      "upperTrigram": {
+        "chinese": "震",
+        "element": "Wood",
+        "name": "Zhen"
+      }
+    },
+    "liuyao.hexagram.55": {
+      "lowerTrigram": {
+        "chinese": "離",
+        "element": "Fire",
+        "name": "Li"
+      },
+      "name": "Abundance",
+      "upperTrigram": {
+        "chinese": "震",
+        "element": "Wood",
+        "name": "Zhen"
+      }
+    },
+    "liuyao.hexagram.56": {
+      "lowerTrigram": {
+        "chinese": "艮",
+        "element": "Earth",
+        "name": "Gen"
+      },
+      "name": "Wanderer",
+      "upperTrigram": {
+        "chinese": "離",
+        "element": "Fire",
+        "name": "Li"
+      }
+    },
+    "liuyao.hexagram.57": {
+      "lowerTrigram": {
+        "chinese": "巽",
+        "element": "Wood",
+        "name": "Xun"
+      },
+      "name": "Wind",
+      "upperTrigram": {
+        "chinese": "巽",
+        "element": "Wood",
+        "name": "Xun"
+      }
+    },
+    "liuyao.hexagram.58": {
+      "lowerTrigram": {
+        "chinese": "兌",
+        "element": "Metal",
+        "name": "Dui"
+      },
+      "name": "Lake",
+      "upperTrigram": {
+        "chinese": "兌",
+        "element": "Metal",
+        "name": "Dui"
+      }
+    },
+    "liuyao.hexagram.59": {
+      "lowerTrigram": {
+        "chinese": "坎",
+        "element": "Water",
+        "name": "Kan"
+      },
+      "name": "Dispersion",
+      "upperTrigram": {
+        "chinese": "巽",
+        "element": "Wood",
+        "name": "Xun"
+      }
+    },
+    "liuyao.hexagram.60": {
+      "lowerTrigram": {
+        "chinese": "兌",
+        "element": "Metal",
+        "name": "Dui"
+      },
+      "name": "Limitation",
+      "upperTrigram": {
+        "chinese": "坎",
+        "element": "Water",
+        "name": "Kan"
+      }
+    },
+    "liuyao.hexagram.61": {
+      "lowerTrigram": {
+        "chinese": "兌",
+        "element": "Metal",
+        "name": "Dui"
+      },
+      "name": "Inner Truth",
+      "upperTrigram": {
+        "chinese": "巽",
+        "element": "Wood",
+        "name": "Xun"
+      }
+    },
+    "liuyao.hexagram.62": {
+      "lowerTrigram": {
+        "chinese": "艮",
+        "element": "Earth",
+        "name": "Gen"
+      },
+      "name": "Small Exceeding",
+      "upperTrigram": {
+        "chinese": "震",
+        "element": "Wood",
+        "name": "Zhen"
+      }
+    },
+    "liuyao.hexagram.63": {
+      "lowerTrigram": {
+        "chinese": "離",
+        "element": "Fire",
+        "name": "Li"
+      },
+      "name": "After Completion",
+      "upperTrigram": {
+        "chinese": "坎",
+        "element": "Water",
+        "name": "Kan"
+      }
+    },
+    "liuyao.hexagram.64": {
+      "lowerTrigram": {
+        "chinese": "坎",
+        "element": "Water",
+        "name": "Kan"
+      },
+      "name": "Before Completion",
+      "upperTrigram": {
+        "chinese": "離",
+        "element": "Fire",
+        "name": "Li"
+      }
+    }
+  },
   "hexagrams": [
     {
       "binary": "111111",
@@ -1071,7 +1918,7 @@ const generatedLiuyaoStaticTables = {
     },
     {
       "locator": "rules/palace-and-generation.md:KW 1-64; Generation index → shi / ying",
-      "note": "Pinned supplemental source for all King Wen identities, bottom-up binaries, palace/generation assignments, and Shi/Ying positions.",
+      "note": "Pinned supplemental source for all King Wen Chinese/English display identities, pure-trigram names, bottom-up binaries, palace/generation assignments, and Shi/Ying positions.",
       "revision": "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
       "sourceId": "yigram-najia-rules"
     }

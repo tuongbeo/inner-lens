@@ -146,6 +146,24 @@ describe("YiGram table importer", () => {
     });
   });
 
+  it("generates immutable calculator display labels from the pinned YiGram identities", () => {
+    expect(Object.keys(liuyaoStaticTables.displayByHexagramId)).toHaveLength(64);
+    expect(liuyaoStaticTables.displayByHexagramId["liuyao.hexagram.01"]).toEqual({
+      name: "Heaven",
+      lowerTrigram: { name: "Qian", chinese: "乾", element: "Metal" },
+      upperTrigram: { name: "Qian", chinese: "乾", element: "Metal" },
+    });
+    expect(liuyaoStaticTables.displayByHexagramId["liuyao.hexagram.64"]).toEqual({
+      name: "Before Completion",
+      lowerTrigram: { name: "Kan", chinese: "坎", element: "Water" },
+      upperTrigram: { name: "Li", chinese: "離", element: "Fire" },
+    });
+    expect(Object.isFrozen(liuyaoStaticTables.displayByHexagramId)).toBe(true);
+    expect(Object.isFrozen(
+      liuyaoStaticTables.displayByHexagramId["liuyao.hexagram.64"]?.lowerTrigram,
+    )).toBe(true);
+  });
+
   it("emits the complete canonical identity set and never fabricates missing stems", () => {
     const result = importYigramTables(source);
     const kinds = (kind: string) => result.definitions.filter((item) => item.kind === kind);
@@ -392,7 +410,7 @@ describe("YiGram table importer", () => {
       .join("\0");
 
     expect(createHash("sha256").update(bytes).digest("hex")).toBe(
-      "9f84ad98107f534b2d2a3900a60429bfefb5ff5dd674c8b93a274e5a98550f23",
+      "90682c2ab0b0208c3123f1db52de1118f7b7ba4630f8fd6716b41be9c0262158",
     );
   });
 

@@ -1,6 +1,5 @@
 import type { CalculationRequest, CalculatorPort, LiuyaoLineValue } from "../core/contracts.js";
-import { parseCanonicalId, type CanonicalId } from "../standards/canonical-id.js";
-import { omdsCatalog } from "../standards/catalog.js";
+import { parseCanonicalId } from "../standards/canonical-id.js";
 import type { SourceRef } from "../standards/types.js";
 import { assembleLines } from "./liuyao/assemble-lines.js";
 import { computeGanzhiContext, ganzhiSourceRefs } from "./liuyao/ganzhi.js";
@@ -34,39 +33,17 @@ const polaritySource: SourceRef = {
   note: "Pinned binary-line polarity mapping used for primary and changed line facts.",
 };
 
-const pureHexagramByTrigram = new Map<CanonicalId, Readonly<HexagramFact>>(
-  liuyaoStaticTables.hexagrams
-    .filter((hexagram) => hexagram.lowerTrigramId === hexagram.upperTrigramId)
-    .map((hexagram) => [hexagram.lowerTrigramId, hexagram] as const),
-);
-
-function trigramDisplay(trigramId: CanonicalId) {
-  const definition = omdsCatalog.getDefinition(trigramId);
-  const pureHexagram = pureHexagramByTrigram.get(trigramId);
-  if (!pureHexagram) throw new Error(`Missing generated pure-hexagram fact for ${trigramId}`);
-  const slug = trigramId.slice(trigramId.lastIndexOf(".") + 1);
-  const chinese = definition.labels["zh-Hant"] ?? definition.labels["zh-Hans"];
-  const element = omdsCatalog.getDefinition(pureHexagram.palaceElementId).labels.en;
-  if (!chinese || !element) throw new Error(`Missing display labels for ${trigramId}`);
-  return {
-    name: `${slug[0]!.toUpperCase()}${slug.slice(1)}`,
-    chinese,
-    element,
-  };
-}
-
 function hexagramDisplay(hexagram: HexagramFact): LiuyaoHexagramDisplay {
-  const definition = omdsCatalog.getDefinition(hexagram.id);
-  const name = definition.labels.en;
-  if (definition.kind !== "hexagram" || !name) {
-    throw new Error(`Missing OMDS hexagram display label for ${hexagram.id}`);
+  const labels = liuyaoStaticTables.displayByHexagramId[hexagram.id];
+  if (!labels) {
+    throw new Error(`Missing generated hexagram display label for ${hexagram.id}`);
   }
   return {
     kingWenNumber: hexagram.kingWenNumber,
-    name,
+    name: labels.name,
     binary: hexagram.binary,
-    lowerTrigram: trigramDisplay(hexagram.lowerTrigramId),
-    upperTrigram: trigramDisplay(hexagram.upperTrigramId),
+    lowerTrigram: { ...labels.lowerTrigram },
+    upperTrigram: { ...labels.upperTrigram },
   };
 }
 

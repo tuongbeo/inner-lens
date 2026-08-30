@@ -1296,6 +1296,41 @@ export function renderYigramArtifacts(data: OmdsLiuyaoStaticData): RenderedYigra
   data = validateImportedStaticData(data);
   const definitionsOfKind = (...kinds: string[]) =>
     data.definitions.filter((record) => kinds.includes(record.kind));
+  const definitionById = new Map(data.definitions.map((record) => [record.id, record] as const));
+  const pureHexagramByTrigram = new Map(
+    data.hexagrams
+      .filter((hexagram) => hexagram.lowerTrigramId === hexagram.upperTrigramId)
+      .map((hexagram) => [hexagram.lowerTrigramId, hexagram] as const),
+  );
+  const trigramDisplay = (trigramId: CanonicalId) => {
+    const definition = definitionById.get(trigramId);
+    const pureHexagram = pureHexagramByTrigram.get(trigramId);
+    const slug = trigramId.slice(trigramId.lastIndexOf(".") + 1);
+    const chinese = definition?.labels["zh-Hant"] ?? definition?.labels["zh-Hans"];
+    const elementSlug = pureHexagram?.palaceElementId.slice(
+      pureHexagram.palaceElementId.lastIndexOf(".") + 1,
+    );
+    if (definition?.kind !== "trigram" || !chinese || !elementSlug) {
+      throw new Error(`Missing pinned display identity for ${trigramId}`);
+    }
+    return {
+      name: `${slug[0]!.toUpperCase()}${slug.slice(1)}`,
+      chinese,
+      element: `${elementSlug[0]!.toUpperCase()}${elementSlug.slice(1)}`,
+    };
+  };
+  const displayByHexagramId = Object.fromEntries(data.hexagrams.map((hexagram) => {
+    const definition = definitionById.get(hexagram.id);
+    const name = definition?.labels.en;
+    if (definition?.kind !== "hexagram" || !name) {
+      throw new Error(`Missing pinned display identity for ${hexagram.id}`);
+    }
+    return [hexagram.id, {
+      name,
+      lowerTrigram: trigramDisplay(hexagram.lowerTrigramId),
+      upperTrigram: trigramDisplay(hexagram.upperTrigramId),
+    }] as const;
+  }));
   const runtimeData = {
     sourceId: data.sourceId,
     revision: data.revision,
@@ -1311,9 +1346,10 @@ export function renderYigramArtifacts(data: OmdsLiuyaoStaticData): RenderedYigra
       ),
       sourceRef(
         "rules/palace-and-generation.md:KW 1-64; Generation index → shi / ying",
-        "Pinned supplemental source for all King Wen identities, bottom-up binaries, palace/generation assignments, and Shi/Ying positions.",
+        "Pinned supplemental source for all King Wen Chinese/English display identities, pure-trigram names, bottom-up binaries, palace/generation assignments, and Shi/Ying positions.",
       ),
     ],
+    displayByHexagramId,
     hexagrams: data.hexagrams,
     najiaByTrigram: data.najiaByTrigram,
   };
@@ -1329,11 +1365,24 @@ export function renderYigramArtifacts(data: OmdsLiuyaoStaticData): RenderedYigra
     "  readonly elementId: CanonicalId;",
     "}",
     "",
+    "export interface LiuyaoStaticTrigramDisplay {",
+    "  readonly name: string;",
+    "  readonly chinese: string;",
+    "  readonly element: string;",
+    "}",
+    "",
+    "export interface LiuyaoStaticHexagramDisplay {",
+    "  readonly name: string;",
+    "  readonly lowerTrigram: Readonly<LiuyaoStaticTrigramDisplay>;",
+    "  readonly upperTrigram: Readonly<LiuyaoStaticTrigramDisplay>;",
+    "}",
+    "",
     "export interface LiuyaoStaticTables {",
     `  readonly sourceId: "${SOURCE_ID}";`,
     `  readonly revision: "${REVISION}";`,
     `  readonly auditStatus: "${AUDIT_STATUS}";`,
     "  readonly provenance: readonly Readonly<SourceRef>[];",
+    "  readonly displayByHexagramId: Readonly<Record<CanonicalId, Readonly<LiuyaoStaticHexagramDisplay>>>;",
     "  readonly hexagrams: readonly Readonly<HexagramFact>[];",
     "  readonly najiaByTrigram: Readonly<Record<string, readonly LiuyaoStaticNajiaAssignment[]>>;",
     "}",
