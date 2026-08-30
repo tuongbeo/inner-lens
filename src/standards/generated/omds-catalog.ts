@@ -2649,6 +2649,250 @@ export const omdsCatalogData = {
     {
       "aliases": {
         "en": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "liuyao.spirit.baihu",
+      "kind": "six-spirit",
+      "labels": {
+        "en": "Baihu",
+        "zh-Hans": "白虎",
+        "zh-Hant": "白虎"
+      },
+      "sources": [
+        {
+          "locator": "liuyao/hexagram.py:44 SHEN6[4]",
+          "note": "Canonicalized the fifth item in the pinned Six Spirits sequence; no interpretive nature is emitted.",
+          "revision": "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+          "sourceId": "yaomancy-liuyao-engine"
+        }
+      ],
+      "status": "source-checked",
+      "system": "liuyao"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "liuyao.spirit.gouchen",
+      "kind": "six-spirit",
+      "labels": {
+        "en": "Gouchen",
+        "zh-Hans": "勾陈",
+        "zh-Hant": "勾陳"
+      },
+      "sources": [
+        {
+          "locator": "liuyao/hexagram.py:44 SHEN6[2]",
+          "note": "Canonicalized the third item in the pinned Six Spirits sequence; no interpretive nature is emitted.",
+          "revision": "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+          "sourceId": "yaomancy-liuyao-engine"
+        }
+      ],
+      "status": "source-checked",
+      "system": "liuyao"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "liuyao.spirit.qinglong",
+      "kind": "six-spirit",
+      "labels": {
+        "en": "Qinglong",
+        "zh-Hans": "青龙",
+        "zh-Hant": "青龍"
+      },
+      "sources": [
+        {
+          "locator": "liuyao/hexagram.py:44 SHEN6[0]",
+          "note": "Canonicalized the first item in the pinned Six Spirits sequence; no interpretive nature is emitted.",
+          "revision": "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+          "sourceId": "yaomancy-liuyao-engine"
+        }
+      ],
+      "status": "source-checked",
+      "system": "liuyao"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "liuyao.spirit.tengshe",
+      "kind": "six-spirit",
+      "labels": {
+        "en": "Tengshe",
+        "zh-Hans": "螣蛇",
+        "zh-Hant": "螣蛇"
+      },
+      "sources": [
+        {
+          "locator": "liuyao/hexagram.py:44 SHEN6[3]",
+          "note": "Canonicalized the fourth item in the pinned Six Spirits sequence; no interpretive nature is emitted.",
+          "revision": "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+          "sourceId": "yaomancy-liuyao-engine"
+        }
+      ],
+      "status": "source-checked",
+      "system": "liuyao"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "liuyao.spirit.xuanwu",
+      "kind": "six-spirit",
+      "labels": {
+        "en": "Xuanwu",
+        "zh-Hans": "玄武",
+        "zh-Hant": "玄武"
+      },
+      "sources": [
+        {
+          "locator": "liuyao/hexagram.py:44 SHEN6[5]",
+          "note": "Canonicalized the sixth item in the pinned Six Spirits sequence; no interpretive nature is emitted.",
+          "revision": "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+          "sourceId": "yaomancy-liuyao-engine"
+        }
+      ],
+      "status": "source-checked",
+      "system": "liuyao"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "liuyao.spirit.zhuque",
+      "kind": "six-spirit",
+      "labels": {
+        "en": "Zhuque",
+        "zh-Hans": "朱雀",
+        "zh-Hant": "朱雀"
+      },
+      "sources": [
+        {
+          "locator": "liuyao/hexagram.py:44 SHEN6[1]",
+          "note": "Canonicalized the second item in the pinned Six Spirits sequence; no interpretive nature is emitted.",
+          "revision": "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+          "sourceId": "yaomancy-liuyao-engine"
+        }
+      ],
+      "status": "source-checked",
+      "system": "liuyao"
+    },
+    {
+      "aliases": {
+        "en": []
+      },
+      "id": "liuyao.state.day-clashed",
+      "kind": "line-state",
+      "labels": {
+        "en": "Day clashed"
+      },
+      "sources": [
+        {
+          "locator": "liuyao/analysis.py:36-38,153",
+          "note": "Canonical branch-clash fact only; dark movement or day break requires additional context and is not inferred.",
+          "revision": "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+          "sourceId": "yaomancy-liuyao-engine"
+        }
+      ],
+      "status": "source-checked",
+      "system": "liuyao"
+    },
+    {
+      "aliases": {
+        "en": []
+      },
+      "id": "liuyao.state.day-supported",
+      "kind": "line-state",
+      "labels": {
+        "en": "Day supported"
+      },
+      "sources": [
+        {
+          "locator": "liuyao/analysis.py:134-137,150",
+          "note": "Canonical marker for a day branch whose element generates or matches the line element; independent of all other markers.",
+          "revision": "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+          "sourceId": "yaomancy-liuyao-engine"
+        }
+      ],
+      "status": "source-checked",
+      "system": "liuyao"
+    },
+    {
+      "aliases": {
+        "en": []
+      },
+      "id": "liuyao.state.month-broken",
+      "kind": "line-state",
+      "labels": {
+        "en": "Month broken"
+      },
+      "sources": [
+        {
+          "locator": "liuyao/analysis.py:36-38,151",
+          "note": "Canonical marker for a line branch opposed by the month branch; no strength score or verdict is implied.",
+          "revision": "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+          "sourceId": "yaomancy-liuyao-engine"
+        }
+      ],
+      "status": "source-checked",
+      "system": "liuyao"
+    },
+    {
+      "aliases": {
+        "en": []
+      },
+      "id": "liuyao.state.month-supported",
+      "kind": "line-state",
+      "labels": {
+        "en": "Month supported"
+      },
+      "sources": [
+        {
+          "locator": "liuyao/analysis.py:23-33,132-150",
+          "note": "Canonical marker for a month branch whose element generates or matches the line element; independent of all other markers.",
+          "revision": "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+          "sourceId": "yaomancy-liuyao-engine"
+        }
+      ],
+      "status": "source-checked",
+      "system": "liuyao"
+    },
+    {
+      "aliases": {
+        "en": []
+      },
+      "id": "liuyao.state.void",
+      "kind": "line-state",
+      "labels": {
+        "en": "Xun Kong void"
+      },
+      "sources": [
+        {
+          "locator": "liuyao/calendar.py:77-84; liuyao/analysis.py:152",
+          "note": "Canonical membership marker when a line branch is one of the two void branches derived solely from the day pillar.",
+          "revision": "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+          "sourceId": "yaomancy-liuyao-engine"
+        }
+      ],
+      "status": "source-checked",
+      "system": "liuyao"
+    },
+    {
+      "aliases": {
+        "en": [],
         "zh-Hant": []
       },
       "id": "liuyao.trigram.dui",

@@ -30,7 +30,7 @@ function resolvesInOmds(id: CanonicalId): boolean {
 }
 
 describe("Liuyao contract", () => {
-  it("returns a versioned canonical fact envelope with honest Task 4 absences", async () => {
+  it("returns a versioned canonical fact envelope with explicit time facts", async () => {
     const response = await calculateLiuyao({
       lines: [7, 7, 7, 7, 7, 7],
       castAt: "2026-08-30T14:30:00+07:00",
@@ -47,14 +47,20 @@ describe("Liuyao contract", () => {
         responseLine: 3,
       },
       changed: null,
-      ganzhi: null,
+      ganzhi: {
+        year: { stemId: "common.stem.bing", branchId: "common.branch.wu" },
+        month: { stemId: "common.stem.bing", branchId: "common.branch.shen" },
+        day: { stemId: "common.stem.bing", branchId: "common.branch.zi" },
+        hour: { stemId: "common.stem.yi", branchId: "common.branch.wei" },
+        voidBranchIds: ["common.branch.shen", "common.branch.you"],
+      },
     });
     expect(response.structuredContent?.lines[0]).toMatchObject({
       position: 1,
       stemId: "common.stem.jia",
       branchId: "common.branch.zi",
-      spiritId: null,
-      stateIds: [],
+      spiritId: "liuyao.spirit.zhuque",
+      stateIds: ["liuyao.state.month-supported", "liuyao.state.day-supported"],
       hiddenLine: null,
       changed: null,
     });
@@ -69,7 +75,64 @@ describe("Liuyao contract", () => {
         revision: "53291663a4c733c4cbdfa174a8d3075475c07fd3",
         locator: "liuyao/hexagram.py:NAJIA",
       }),
+      expect.objectContaining({
+        sourceId: "yaomancy-liuyao-engine",
+        revision: "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+        locator: "liuyao/calendar.py:77-84,116-163",
+      }),
+      expect.objectContaining({
+        sourceId: "yaomancy-liuyao-engine",
+        locator: "liuyao/hexagram.py:44,113-115,168-185",
+      }),
+      expect.objectContaining({
+        sourceId: "yaomancy-liuyao-engine",
+        locator: "liuyao/hexagram.py:201-213",
+      }),
+      expect.objectContaining({
+        sourceId: "yaomancy-liuyao-engine",
+        locator: "liuyao/analysis.py:23-38,118-156,194-195",
+      }),
+      expect.objectContaining({
+        sourceId: "yigram-najia-rules",
+        locator: "rules/najia-branches.md:Earthly branch → element",
+      }),
     ]));
+  });
+
+  it("keeps all time-dependent facts absent without explicit casting time", async () => {
+    const response = await calculateLiuyao({ lines: [7, 7, 7, 7, 7, 7] });
+
+    expect(response.structuredContent?.ganzhi).toBeNull();
+    expect(response.structuredContent?.lines.every((line) => (
+      line.spiritId === null && line.stateIds.length === 0 && line.hiddenLine === null
+    ))).toBe(true);
+  });
+
+  it.each([
+    {
+      name: "an offset that disagrees with the zone at that instant",
+      castAt: "2026-07-15T12:00:00-05:00",
+      timezone: "America/New_York",
+    },
+    {
+      name: "a nonexistent DST wall time",
+      castAt: "2026-03-08T02:30:00-05:00",
+      timezone: "America/New_York",
+    },
+    {
+      name: "an invalid IANA timezone",
+      castAt: "2026-06-29T14:30:00+08:00",
+      timezone: "Mars/Olympus_Mons",
+    },
+  ])("rejects $name at the tool boundary", async ({ castAt, timezone }) => {
+    const response = await calculateLiuyao({
+      lines: [7, 7, 7, 7, 7, 7],
+      castAt,
+      timezone,
+    });
+
+    expect(response).toMatchObject({ isError: true });
+    expect(response).not.toHaveProperty("structuredContent");
   });
 
   it("echoes request fields only in typed context", async () => {
@@ -161,6 +224,8 @@ describe("Liuyao contract", () => {
     const response = await calculateLiuyao({
       lines: [6, 7, 8, 9, 8, 7],
       question: "What should I reflect on?",
+      castAt: "2026-06-29T14:30:00+08:00",
+      timezone: "Asia/Shanghai",
     });
     const ids = canonicalIdsIn(response.structuredContent);
 
@@ -170,6 +235,10 @@ describe("Liuyao contract", () => {
       parseCanonicalId("liuyao.hexagram.41"),
       parseCanonicalId("liuyao.polarity.yin"),
       parseCanonicalId("liuyao.polarity.yang"),
+      parseCanonicalId("liuyao.spirit.qinglong"),
+      parseCanonicalId("liuyao.spirit.xuanwu"),
+      parseCanonicalId("liuyao.state.month-supported"),
+      parseCanonicalId("liuyao.state.void"),
     ]));
     expect(ids.filter((id) => !resolvesInOmds(id))).toEqual([]);
   });

@@ -27,7 +27,61 @@ describe("LiuyaoCalculator", () => {
       ganzhi: null,
     });
     expect(result.lines).toHaveLength(6);
-    expect(result.lines.every((line) => line.spiritId === null)).toBe(true);
+    expect(result.lines.every((line) => (
+      line.spiritId === null && line.stateIds.length === 0 && line.hiddenLine === null
+    ))).toBe(true);
+  });
+
+  it("adds explicit Ganzhi, spirits, strength markers, and palace-base hidden lines", async () => {
+    const request = {
+      system: "liuyao" as const,
+      liuyao: {
+        lines: [8, 7, 7, 7, 7, 7] as const,
+        castAt: "2026-06-29T14:30:00+08:00",
+        timezone: "Asia/Shanghai",
+      },
+    };
+    const original = structuredClone(request);
+    const result = await new LiuyaoCalculator().calculate(request);
+
+    expect(result.ganzhi).toEqual({
+      year: { stemId: "common.stem.bing", branchId: "common.branch.wu" },
+      month: { stemId: "common.stem.jia", branchId: "common.branch.wu" },
+      day: { stemId: "common.stem.jia", branchId: "common.branch.xu" },
+      hour: { stemId: "common.stem.xin", branchId: "common.branch.wei" },
+      voidBranchIds: ["common.branch.shen", "common.branch.you"],
+    });
+    expect(result.lines.map((line) => line.spiritId)).toEqual([
+      "liuyao.spirit.qinglong",
+      "liuyao.spirit.zhuque",
+      "liuyao.spirit.gouchen",
+      "liuyao.spirit.tengshe",
+      "liuyao.spirit.baihu",
+      "liuyao.spirit.xuanwu",
+    ]);
+    expect(result.lines.map((line) => line.stateIds)).toEqual([
+      ["liuyao.state.month-supported", "liuyao.state.day-supported"],
+      [],
+      ["liuyao.state.day-supported", "liuyao.state.void"],
+      ["liuyao.state.month-supported"],
+      ["liuyao.state.day-supported", "liuyao.state.void"],
+      ["liuyao.state.month-supported", "liuyao.state.day-supported"],
+    ]);
+    expect(result.lines.map((line) => line.hiddenLine)).toEqual([
+      null,
+      {
+        sourcePosition: 2,
+        stemId: "common.stem.jia",
+        branchId: "common.branch.yin",
+        elementId: "common.element.wood",
+        relationId: "liuyao.relation.wealth",
+      },
+      null,
+      null,
+      null,
+      null,
+    ]);
+    expect(request).toEqual(original);
   });
 
   it("changes old yin and old yang while retaining bottom-to-top positions", async () => {

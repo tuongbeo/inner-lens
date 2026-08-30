@@ -3,9 +3,13 @@ import { parseCanonicalId, type CanonicalId } from "../standards/canonical-id.js
 import { omdsCatalog } from "../standards/catalog.js";
 import type { SourceRef } from "../standards/types.js";
 import { assembleLines } from "./liuyao/assemble-lines.js";
+import { computeGanzhiContext, ganzhiSourceRefs } from "./liuyao/ganzhi.js";
 import { liuyaoNajiaStemTables } from "./liuyao/generated/najia-stems.js";
 import { liuyaoStaticTables } from "./liuyao/generated/static-tables.js";
 import { deriveHexagrams } from "./liuyao/hexagrams.js";
+import { hiddenLineSourceRefs } from "./liuyao/hidden-lines.js";
+import { sixSpiritSourceRefs } from "./liuyao/six-spirits.js";
+import { strengthSourceRefs } from "./liuyao/strength.js";
 import type {
   GanzhiContext,
   HexagramFact,
@@ -83,13 +87,22 @@ function requestContext(request: Extract<CalculationRequest, { system: "liuyao" 
   return context;
 }
 
-function readingProvenance(): SourceRef[] {
-  return [
+function readingProvenance(hasGanzhi: boolean): SourceRef[] {
+  const sources: SourceRef[] = [
     ...liuyaoStaticTables.provenance.map((source) => ({ ...source })),
     ...liuyaoNajiaStemTables.provenance.map((source) => ({ ...source })),
     { ...relationSource },
     { ...polaritySource },
   ];
+  if (hasGanzhi) {
+    sources.push(
+      ...ganzhiSourceRefs.map((source) => ({ ...source })),
+      ...sixSpiritSourceRefs.map((source) => ({ ...source })),
+      ...hiddenLineSourceRefs.map((source) => ({ ...source })),
+      ...strengthSourceRefs.map((source) => ({ ...source })),
+    );
+  }
+  return sources;
 }
 
 function buildLiuyaoReading(input: {
@@ -118,13 +131,15 @@ function buildLiuyaoReading(input: {
     changed: input.changed,
     lines: input.lines,
     ganzhi: input.ganzhi,
-    provenance: readingProvenance(),
+    provenance: readingProvenance(input.ganzhi !== null),
     context: requestContext(input.request),
     display,
     assumptions: [
       "Lines are supplied and returned from bottom to top.",
       "Values use the three-coin convention: 6 old yin, 7 young yang, 8 young yin, and 9 old yang.",
-      "Ganzhi, Six Spirits, strength states, and hidden lines remain absent until explicit casting-time derivation is implemented.",
+      input.ganzhi
+        ? "Ganzhi, Six Spirits, independent strength states, and hidden lines use the explicit casting instant and timezone."
+        : "Ganzhi, Six Spirits, strength states, and hidden lines are absent because no explicit casting instant and timezone were supplied.",
       "The calculation is structural and does not provide a prediction or certainty claim.",
     ],
   };
@@ -141,8 +156,17 @@ export class LiuyaoCalculator implements CalculatorPort {
       throw new Error("Liuyao lines must contain exactly six values (6, 7, 8, or 9), bottom line first.");
     }
 
+    const { castAt, timezone } = request.liuyao;
+    const hasCastAt = castAt !== undefined;
+    const hasTimezone = timezone !== undefined;
+    if (hasCastAt !== hasTimezone) {
+      throw new Error("castAt and timezone must be supplied together.");
+    }
+
     const { primary, changed } = deriveHexagrams(values);
-    const ganzhi: GanzhiContext | null = null;
+    const ganzhi: GanzhiContext | null = hasCastAt && hasTimezone
+      ? computeGanzhiContext(castAt, timezone)
+      : null;
     const lines = assembleLines({ values, primary, changed, ganzhi });
     return buildLiuyaoReading({ request, primary, changed, lines, ganzhi });
   }
