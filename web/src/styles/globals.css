@@ -30,6 +30,7 @@
   --ring: #2563EB;
   --destructive: #B91C1C;
   --destructive-foreground: #FFFFFF;
+  --editorial-accent: var(--brand-teal);
   --radius: 0.75rem;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -63,6 +64,7 @@
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-editorial-accent: var(--editorial-accent);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -77,4 +79,12 @@
   p, li { text-wrap: pretty; }
   :focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+}
+
+@layer components {
+  .site-container { @apply mx-auto w-full max-w-[72rem] px-5 md:px-8 lg:px-12; }
+  .section-block { @apply py-16 md:py-24 lg:py-32; }
+  .reading-measure { @apply max-w-[68ch]; }
+  .display-heading { @apply font-display text-[clamp(2.75rem,7vw,5.5rem)] leading-[1.12] tracking-tight; }
+  .eyebrow { @apply text-xs font-semibold uppercase leading-6 tracking-[0.16em] text-accent; }
 }
