@@ -924,8 +924,8 @@ export interface OracleDifference {
 }
 
 export interface StoredOracleDispute extends OracleDifference {
-  resolutionRationale: string;
-  innerLensTest: string;
+  resolutionRationale: string | null;
+  innerLensTest: string | null;
 }
 
 const CHANGED_RELATION_RESOLUTION_RATIONALE =
@@ -1032,7 +1032,17 @@ export function validateDisputes(value: unknown): StoredOracleDispute[] {
     }
     const resolutionRationale = field(row, "resolutionRationale", label);
     const innerLensTest = field(row, "innerLensTest", label);
+    let normalizedResolutionRationale: string | null;
+    let normalizedInnerLensTest: string | null;
     if (resolutionStatus === "resolved") {
+      const resolvedRationale = stringValue(
+        resolutionRationale,
+        `${label}.resolutionRationale`,
+      );
+      const resolvedInnerLensTest = stringValue(
+        innerLensTest,
+        `${label}.innerLensTest`,
+      );
       const expectedYaomancy = RESOLVED_CHANGED_RELATION_OBSERVATIONS.get(caseId);
       const evidenceMatches = expectedYaomancy !== undefined
         && disputeField === "facts.changed.lines[0].relationId"
@@ -1040,13 +1050,23 @@ export function validateDisputes(value: unknown): StoredOracleDispute[] {
         && bopo === "liuyao.relation.parents"
         && yaomancy === expectedYaomancy
         && JSON.stringify(sourceNotes) === JSON.stringify(CHANGED_RELATION_SOURCE_NOTES)
-        && resolutionRationale === CHANGED_RELATION_RESOLUTION_RATIONALE
-        && innerLensTest === CHANGED_RELATION_INNER_LENS_TEST;
+        && resolvedRationale === CHANGED_RELATION_RESOLUTION_RATIONALE
+        && resolvedInnerLensTest === CHANGED_RELATION_INNER_LENS_TEST;
       if (!evidenceMatches) {
         throw new Error(
           `${label} resolved dispute requires source-backed rationale and an allowlisted Inner Lens behavior test`,
         );
       }
+      normalizedResolutionRationale = resolvedRationale;
+      normalizedInnerLensTest = resolvedInnerLensTest;
+    } else {
+      if (resolutionRationale !== null || innerLensTest !== null) {
+        throw new Error(
+          `${label} unresolved dispute requires explicit null resolutionRationale and innerLensTest fields`,
+        );
+      }
+      normalizedResolutionRationale = null;
+      normalizedInnerLensTest = null;
     }
     return {
       caseId,
@@ -1056,8 +1076,8 @@ export function validateDisputes(value: unknown): StoredOracleDispute[] {
       bopo,
       sourceNotes,
       resolutionStatus,
-      resolutionRationale: typeof resolutionRationale === "string" ? resolutionRationale : "",
-      innerLensTest: typeof innerLensTest === "string" ? innerLensTest : "",
+      resolutionRationale: normalizedResolutionRationale,
+      innerLensTest: normalizedInnerLensTest,
     };
   });
   const keys = disputes.map((dispute) => `${dispute.caseId}\u0000${dispute.field}`);
@@ -1448,6 +1468,21 @@ function assertNormalizedFactSemantics(
       }
       if (BRANCH_ELEMENT_BY_ID.get(line.branchId) !== line.elementId) {
         throw new Error(`${label}.elementId does not match its branch`);
+      }
+      const sourcePalaceElementId = sourceId === YAOMANCY_SOURCE_ID
+        ? expectedChanged.palaceElementId
+        : facts.primary.palaceElementId;
+      const expectedRelation = deriveRelation(
+        parseCanonicalId(sourcePalaceElementId),
+        parseCanonicalId(line.elementId),
+      );
+      if (line.relationId !== expectedRelation) {
+        const convention = sourceId === YAOMANCY_SOURCE_ID
+          ? "changed palace"
+          : "primary palace";
+        throw new Error(
+          `${label}.relationId does not match the source-specific ${convention} derivation`,
+        );
       }
     }
   }
@@ -1894,6 +1929,22 @@ function sameDisputeObservation(dispute: StoredOracleDispute, difference: Oracle
     && equalValue(dispute.bopo, difference.bopo);
 }
 
+function assertDisputesDerivedFromValidatedObservations(
+  disputes: readonly StoredOracleDispute[],
+  observations: readonly OracleDifference[],
+): void {
+  for (const observation of observations) {
+    if (!disputes.some((dispute) => sameDisputeObservation(dispute, observation))) {
+      throw new Error(`Unrecorded Liuyao oracle difference: ${observation.caseId}:${observation.field}`);
+    }
+  }
+  for (const dispute of disputes) {
+    if (!observations.some((observation) => sameDisputeObservation(dispute, observation))) {
+      throw new Error(`Stale or tampered Liuyao dispute: ${dispute.caseId}:${dispute.field}`);
+    }
+  }
+}
+
 function parseJsonFile(filename: string): unknown {
   try {
     return JSON.parse(readFileSync(filename, "utf8")) as unknown;
@@ -2059,16 +2110,7 @@ export async function checkOracleFixtures(rootDir: string): Promise<OracleCheckS
   const observations = (await Promise.all(cases.map((testCase) =>
     compareOracleCaseObservations(testCase, fixtureContainer)
   ))).flat();
-  for (const observation of observations) {
-    if (!disputes.some((dispute) => sameDisputeObservation(dispute, observation))) {
-      throw new Error(`Unrecorded Liuyao oracle difference: ${observation.caseId}:${observation.field}`);
-    }
-  }
-  for (const dispute of disputes) {
-    if (!observations.some((observation) => sameDisputeObservation(dispute, observation))) {
-      throw new Error(`Stale or tampered Liuyao dispute: ${dispute.caseId}:${dispute.field}`);
-    }
-  }
+  assertDisputesDerivedFromValidatedObservations(disputes, observations);
   assertDisputesResolved(disputes);
 
   return {

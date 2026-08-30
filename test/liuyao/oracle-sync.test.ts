@@ -513,6 +513,48 @@ describe("Liuyao committed-fact semantics", () => {
     await expect(compareOracleCase(testCase, { yaomancy, bopo: bopoFixture }, fakeDisputes))
       .rejects.toThrow(/canonical|relation/u);
   });
+
+  it("derives every changed relation from each pinned source before hashes or comparison", async () => {
+    type MutableFixture = {
+      fixtureHash: string;
+      entries: Array<{ caseId: string; factsHash: string; facts: any }>;
+    };
+    const yaomancy = structuredClone(yaomancyFixture) as unknown as MutableFixture;
+    const qianDisputeCases = [
+      "landmark-dispute-qian-moving-2",
+      "landmark-dispute-qian-moving-3",
+      "landmark-dispute-qian-moving-4",
+      "landmark-dispute-qian-moving-6",
+    ];
+    for (const caseId of qianDisputeCases) {
+      yaomancy.entries.find((entry) => entry.caseId === caseId)!
+        .facts.changed.lines[0].relationId = "liuyao.relation.parents";
+    }
+    rehashFixture(yaomancy);
+
+    expect(() => validateFixtureDocument(yaomancy, "yaomancy-liuyao-engine"))
+      .toThrow(/source-specific|changed.*relation|changed palace/u);
+
+    const calculate = vi.spyOn(LiuyaoCalculator.prototype, "calculate");
+    try {
+      const testCase = cases.find(({ caseId }) => caseId === qianDisputeCases[0])!;
+      await expect(compareOracleCase(
+        testCase,
+        { yaomancy, bopo: bopoFixture },
+        [],
+      )).rejects.toThrow(/source-specific|changed.*relation|changed palace/u);
+      expect(calculate).not.toHaveBeenCalled();
+    } finally {
+      calculate.mockRestore();
+    }
+
+    const bopo = structuredClone(bopoFixture) as unknown as MutableFixture;
+    bopo.entries.find(({ caseId }) => caseId === "landmark-moving-1")!
+      .facts.changed.lines[0].relationId = "liuyao.relation.parents";
+    rehashFixture(bopo);
+    expect(() => validateFixtureDocument(bopo, "bopo-najia"))
+      .toThrow(/source-specific|changed.*relation|primary palace/u);
+  });
 });
 
 describe("Liuyao dispute policy", () => {
@@ -529,15 +571,15 @@ describe("Liuyao dispute policy", () => {
         bopo: "git:9cf11916/najia/najia.py:_transform primary gong",
       },
       resolutionStatus: "unresolved",
-      resolutionRationale: "Pending source adjudication.",
-      innerLensTest: "test/liuyao/differential.test.ts:primary-palace resolution",
+      resolutionRationale: null,
+      innerLensTest: null,
     }];
     expect(() => assertDisputesResolved(validateDisputes(unresolved))).toThrow("unresolved");
 
     const unsupported = structuredClone(unresolved);
     unsupported[0]!.resolutionStatus = "resolved";
     unsupported[0]!.resolutionRationale = "";
-    expect(() => validateDisputes(unsupported)).toThrow("source-backed rationale");
+    expect(() => validateDisputes(unsupported)).toThrow(/non-empty|string|source-backed rationale/u);
   });
 
   it("requires the exact pinned-source evidence and allowlisted behavior contract", () => {
@@ -565,6 +607,108 @@ describe("Liuyao dispute policy", () => {
       }
     }
     expect(accepted).toEqual([]);
+  });
+
+  it("requires explicit null resolution fields for unresolved disputes without coercion", async () => {
+    const unresolved = structuredClone(disputes[0]!) as any;
+    unresolved.resolutionStatus = "unresolved";
+    unresolved.resolutionRationale = null;
+    unresolved.innerLensTest = null;
+
+    const validated = validateDisputes([unresolved]);
+    expect(validated[0]!.resolutionRationale).toBeNull();
+    expect(validated[0]!.innerLensTest).toBeNull();
+    expect(() => assertDisputesResolved(validated)).toThrow("unresolved");
+
+    let getterCalls = 0;
+    for (const status of ["resolved", "unresolved"] as const) {
+      const base = status === "resolved"
+        ? structuredClone(disputes[0]!) as any
+        : structuredClone(unresolved) as any;
+      const nonEnumerableField = structuredClone(base) as any;
+      Object.defineProperty(nonEnumerableField, "resolutionRationale", {
+        enumerable: false,
+        value: base.resolutionRationale,
+      });
+      expect(() => validateDisputes([nonEnumerableField])).toThrow("enumerable own data field");
+
+      const accessorField = structuredClone(base) as any;
+      Object.defineProperty(accessorField, "innerLensTest", {
+        enumerable: true,
+        get: () => {
+          getterCalls += 1;
+          return base.innerLensTest;
+        },
+      });
+      expect(() => validateDisputes([accessorField])).toThrow("accessor");
+    }
+    expect(getterCalls).toBe(0);
+
+    const accessorObject = {};
+    Object.defineProperty(accessorObject, "value", {
+      enumerable: true,
+      get: () => {
+        getterCalls += 1;
+        return "not-readable";
+      },
+    });
+    const nonEnumerableObject = {};
+    Object.defineProperty(nonEnumerableObject, "value", {
+      enumerable: false,
+      value: "hidden",
+    });
+    const dangerousObject = JSON.parse('{"__proto__":{"polluted":true}}');
+    const customPrototypeObject = Object.create({ inherited: true });
+    customPrototypeObject.value = "custom";
+    const nullPrototypeObject = Object.create(null);
+    nullPrototypeObject.value = "null-prototype";
+    const malformedValues: Array<[string, unknown]> = [
+      ["nonempty string", "not-allowed-for-unresolved"],
+      ["empty string", ""],
+      ["undefined", undefined],
+      ["number", 1],
+      ["boolean", false],
+      ["plain object", { value: "object" }],
+      ["array", ["array"]],
+      ["dangerous key", dangerousObject],
+      ["symbol", Symbol("resolution")],
+      ["custom prototype", customPrototypeObject],
+      ["null prototype", nullPrototypeObject],
+      ["non-enumerable nested field", nonEnumerableObject],
+      ["nested accessor", accessorObject],
+    ];
+    const accepted: string[] = [];
+    for (const fieldName of ["resolutionRationale", "innerLensTest"] as const) {
+      for (const [valueName, malformedValue] of malformedValues) {
+        const candidate = structuredClone(unresolved) as any;
+        candidate[fieldName] = malformedValue;
+        try {
+          validateDisputes([candidate]);
+          accepted.push(`${fieldName}:${valueName}`);
+        } catch {
+          // Expected: unresolved resolution metadata is exactly explicit null.
+        }
+      }
+      const missing = structuredClone(unresolved) as any;
+      delete missing[fieldName];
+      try {
+        validateDisputes([missing]);
+        accepted.push(`${fieldName}:missing`);
+      } catch {
+        // Expected: the schema requires an explicit enumerable own null field.
+      }
+    }
+    expect(accepted).toEqual([]);
+    expect(getterCalls).toBe(0);
+
+    const comparatorDispute = structuredClone(unresolved) as any;
+    comparatorDispute.resolutionRationale = accessorObject;
+    await expect(compareOracleCase(
+      cases[0],
+      { yaomancy: yaomancyFixture, bopo: bopoFixture },
+      [comparatorDispute],
+    )).rejects.toThrow(/resolutionRationale|explicit null/u);
+    expect(getterCalls).toBe(0);
   });
 });
 
