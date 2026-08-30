@@ -41,6 +41,34 @@ describe("confirmBirthDetails", () => {
     expect(text).toContain("Giờ dân sự");
   });
 
+  it("marks apparent-solar as the default and civil as the alternative when timeBasis is omitted and a longitude is available", () => {
+    const result = confirmBirthDetails({
+      system: "bazi", birthDate: "1991-02-01", birthTime: "19:45", place: "Hà Nội", gender: "M",
+    });
+    const text = result.content[0]!.text;
+    expect(text).toContain("đang dùng làm mặc định");
+    expect(text).toContain("Bạn có muốn đổi sang giờ dân sự thay vì giờ mặt trời thực không?");
+  });
+
+  it("marks civil as the explicit choice and apparent-solar as the alternative when timeBasis is explicitly civil", () => {
+    const result = confirmBirthDetails({
+      system: "bazi", birthDate: "1991-02-01", birthTime: "19:45", place: "Hà Nội", gender: "M",
+      timeBasis: "civil",
+    });
+    const text = result.content[0]!.text;
+    expect(text).toContain("theo lựa chọn của bạn");
+    expect(text).not.toContain("đang dùng làm mặc định");
+  });
+
+  it("asks only whether the details are correct when no longitude is available at all", () => {
+    const result = confirmBirthDetails({
+      system: "bazi", birthDate: "1990-01-01", birthTime: "08:00", timezone: "Asia/Ho_Chi_Minh", gender: "M",
+    });
+    const text = result.content[0]!.text;
+    expect(text).not.toContain("Giờ mặt trời thực");
+    expect(text.trim().endsWith("Thông tin trên đã đúng chưa?")).toBe(true);
+  });
+
   it("errors clearly when neither timezone nor a resolvable place is supplied", () => {
     const result = confirmBirthDetails({
       system: "bazi", birthDate: "1990-01-01", birthTime: "08:00", gender: "M",
