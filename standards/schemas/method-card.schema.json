@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inner.lens/omds/schemas/method-card.schema.json",
+  "$defs": {
+    "canonicalId": {
+      "type": "string",
+      "pattern": "^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$"
+    }
+  },
+  "type": "object",
+  "properties": {
+    "id": { "$ref": "#/$defs/canonicalId" },
+    "system": { "enum": ["bazi", "ziwei", "liuyao"] },
+    "schoolProfileId": { "$ref": "#/$defs/canonicalId" },
+    "version": { "const": 1 },
+    "topic": { "type": "string" },
+    "status": { "enum": ["core", "school-specific", "interpretive-extension", "experimental"] },
+    "requires": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/canonicalId" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "workflow": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "supportingIndicators": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/canonicalId" },
+      "uniqueItems": true
+    },
+    "counterIndicators": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/canonicalId" },
+      "uniqueItems": true
+    },
+    "prohibitedInferences": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "outputSections": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "https://inner.lens/omds/schemas/source-ref.schema.json" },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "id",
+    "system",
+    "schoolProfileId",
+    "version",
+    "topic",
+    "status",
+    "requires",
+    "workflow",
+    "supportingIndicators",
+    "counterIndicators",
+    "prohibitedInferences",
+    "outputSections",
+    "sources"
+  ],
+  "additionalProperties": false
+}
