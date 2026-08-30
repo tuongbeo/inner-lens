@@ -191,4 +191,26 @@ describe("generateProfile", () => {
       },
     });
   });
+
+  it("marks inputConfidence A for a fully resolved profile with no boundary sensitivity", async () => {
+    const payload: BirthConfirmationPayload = { ...basePayload, subjectName: "Nguyễn An" };
+    const result = await generateProfile(new InsightService(new BaziCalculator()), {
+      system: "bazi", birthDate: "1990-01-01", birthTime: "08:00", timezone: "Asia/Ho_Chi_Minh", gender: "M",
+      subjectName: "Nguyễn An", confirmationToken: tokenFor(payload),
+    });
+    expect(result.isError).toBeUndefined();
+    expect(result.structuredContent).toMatchObject({ inputConfidence: "A" });
+  });
+
+  it("marks inputConfidence C when a birthplace is supplied but no longitude resolves for it", async () => {
+    const payload: BirthConfirmationPayload = {
+      ...basePayload, subjectName: "Nguyễn An", place: "Một nơi không có trong bảng tra",
+    };
+    const result = await generateProfile(new InsightService(new BaziCalculator()), {
+      system: "bazi", birthDate: "1990-01-01", birthTime: "08:00", timezone: "Asia/Ho_Chi_Minh", gender: "M",
+      subjectName: "Nguyễn An", place: "Một nơi không có trong bảng tra", confirmationToken: tokenFor(payload),
+    });
+    expect(result.isError).toBeUndefined();
+    expect(result.structuredContent).toMatchObject({ inputConfidence: "C" });
+  });
 });

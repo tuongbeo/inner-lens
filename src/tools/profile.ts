@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { InsightSystem } from "../core/contracts.js";
 import type { InsightService } from "../core/insight-service.js";
 import { interpretationPolicy } from "../policies/conversation-policy.js";
+import { computeInputConfidenceGrade } from "../interpretation/input-confidence.js";
 import { createBaziInterpretationBrief } from "../interpretation/bazi-brief.js";
 import { createZiweiInterpretationBrief } from "../interpretation/ziwei-brief.js";
 import { createZiweiViewModel } from "../presentation/ziwei-view-model.js";
@@ -59,6 +60,12 @@ function safeZiweiExtra<T>(build: () => T): T | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** BaziRawProfile.input is loosely typed (Record<string, unknown>); Ziwei's is strongly typed as BoundarySensitivity, but both carry the same shape at runtime. */
+function materialChangeOf(rawProfileInput: unknown): boolean {
+  const input = rawProfileInput as { boundarySensitivity?: { materialChange?: unknown } } | undefined;
+  return input?.boundarySensitivity?.materialChange === true;
 }
 
 export async function generateProfile(service: InsightService, input: ProfileInput) {
@@ -118,9 +125,14 @@ export async function generateProfile(service: InsightService, input: ProfileInp
         repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
       },
     });
+    const inputConfidence = computeInputConfidenceGrade({
+      reducedPrecisionSignal: Boolean(input.place) && input.longitude === undefined && timeBasis === "civil",
+      materialChange: materialChangeOf((result.rawProfile as { input?: unknown }).input),
+    });
     const enrichedResult = {
       ...result,
       interpretationPolicy: interpretationPolicy(input.system, input.subjectName),
+      inputConfidence,
       ...(input.system === "ziwei" ? {
         overview: safeZiweiExtra(() => createZiweiInterpretationBrief(result.rawProfile, input.subjectName)),
         // The widget shares its output template with generate_personal_profile, so it
