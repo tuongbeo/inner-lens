@@ -72,14 +72,14 @@ describe("confirmBirthDetails", () => {
     expect(result.isError).toBeUndefined();
   });
 
-  it("regression: a first call's civil-bound token does not validate an apparent-solar calculation, but a second call made with timeBasis=apparent-solar (Finding 1's two-call pattern) does", () => {
+  it("regression: a first call's apparent-solar-bound token (the new default when a longitude is available) does not validate a civil calculation, but a second call made with timeBasis=\"civil\" (the user opts out of the default) does", () => {
     const baseArgs = {
       system: "bazi" as const, subjectName: "An", birthDate: "1991-02-01", birthTime: "19:45",
       place: "Hà Nội", gender: "M" as const,
     };
 
-    // First call: no explicit timeBasis, so Zod's real-transport default (and the tool's own
-    // fallback) binds the token to "civil" even though the summary recommends apparent-solar.
+    // First call: no explicit timeBasis, so the new default binds the token to apparent-solar
+    // because a longitude resolves from the place table.
     const firstCall = confirmBirthDetails(baseArgs);
     expect(firstCall.isError).toBeUndefined();
     const firstStructured = firstCall.structuredContent as {
@@ -89,25 +89,24 @@ describe("confirmBirthDetails", () => {
     const { timezone, longitude } = firstStructured.resolvedFields;
     expect(longitude).toBe(105.8542);
 
-    const apparentSolarCalculationPayload = buildBirthConfirmationPayload({
-      ...baseArgs, timezone, longitude, timeBasis: "apparent-solar",
+    const civilCalculationPayload = buildBirthConfirmationPayload({
+      ...baseArgs, timezone, longitude, timeBasis: "civil",
     });
 
-    const firstTokenAgainstApparentSolar = validateConfirmationToken(
-      firstStructured.confirmationToken, apparentSolarCalculationPayload, CONFIRMATION_TTL_MINUTES, Date.now(),
+    const firstTokenAgainstCivil = validateConfirmationToken(
+      firstStructured.confirmationToken, civilCalculationPayload, CONFIRMATION_TTL_MINUTES, Date.now(),
     );
-    expect(firstTokenAgainstApparentSolar).toEqual({ valid: false, reason: "mismatched:timeBasis" });
+    expect(firstTokenAgainstCivil).toEqual({ valid: false, reason: "mismatched:timeBasis" });
 
-    // Second call: the model now knows the user chose apparent-solar, and relays the same
-    // resolvedFields from the first call — this produces a token actually bound to apparent-solar.
-    const secondCall = confirmBirthDetails({ ...baseArgs, timezone, longitude, timeBasis: "apparent-solar" });
+    // Second call: the user prefers civil time, so the model calls confirm_birth_details again
+    // with timeBasis="civil" explicitly, relaying the same resolvedFields from the first call.
+    const secondCall = confirmBirthDetails({ ...baseArgs, timezone, longitude, timeBasis: "civil" });
     expect(secondCall.isError).toBeUndefined();
-    expect(secondCall.content[0]!.text).toContain("đã dùng giờ mặt trời thực theo lựa chọn của bạn");
     const secondStructured = secondCall.structuredContent as { confirmationToken: string };
 
-    const secondTokenAgainstApparentSolar = validateConfirmationToken(
-      secondStructured.confirmationToken, apparentSolarCalculationPayload, CONFIRMATION_TTL_MINUTES, Date.now(),
+    const secondTokenAgainstCivil = validateConfirmationToken(
+      secondStructured.confirmationToken, civilCalculationPayload, CONFIRMATION_TTL_MINUTES, Date.now(),
     );
-    expect(secondTokenAgainstApparentSolar).toEqual({ valid: true });
+    expect(secondTokenAgainstCivil).toEqual({ valid: true });
   });
 });
