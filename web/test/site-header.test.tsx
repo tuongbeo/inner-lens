@@ -64,6 +64,39 @@ describe("SiteHeader", () => {
     ).toHaveClass("min-h-11", "min-w-11");
   });
 
+  it("preserves the global focus indicator on the logo and mobile navigation links", async () => {
+    const user = userEvent.setup();
+    render(<SiteHeader locale="vi" pageKey="home" copy={VI_SITE_COPY} />);
+
+    expect(screen.getByRole("link", { name: "Inner Lens" })).not.toHaveClass(
+      "focus-visible:outline-none",
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: VI_SITE_COPY.menuLabel }),
+    );
+    const dialog = screen.getByRole("dialog");
+    for (const label of Object.values(VI_SITE_COPY.nav)) {
+      expect(within(dialog).getByRole("link", { name: label })).not.toHaveClass(
+        "focus-visible:outline-none",
+      );
+    }
+  });
+
+  it("keeps mobile navigation scrollable inside a height-constrained Sheet", async () => {
+    const user = userEvent.setup();
+    render(<SiteHeader locale="vi" pageKey="home" copy={VI_SITE_COPY} />);
+
+    await user.click(
+      screen.getByRole("button", { name: VI_SITE_COPY.menuLabel }),
+    );
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveClass("flex", "min-h-0", "flex-col");
+    expect(
+      within(dialog).getByRole("navigation", { name: "Inner Lens" }),
+    ).toHaveClass("min-h-0", "flex-1", "overflow-y-auto");
+  });
+
   it("opens and closes the localized mobile menu", async () => {
     const user = userEvent.setup();
     render(<SiteHeader locale="vi" pageKey="home" copy={VI_SITE_COPY} />);
@@ -144,6 +177,14 @@ describe("SiteFooter", () => {
     expect(
       within(footer).getByRole("link", { name: "Inner Lens" }),
     ).toHaveClass("min-h-11");
+  });
+
+  it("preserves the global focus indicator on the compact logo link", () => {
+    render(<SiteFooter locale="en" copy={EN_SITE_COPY} />);
+
+    expect(screen.getByRole("link", { name: "Inner Lens" })).not.toHaveClass(
+      "focus-visible:outline-none",
+    );
   });
 });
 

@@ -40,7 +40,7 @@ export function SiteHeader({ locale, pageKey, copy }: SiteHeaderProps) {
       <div className="site-container flex h-20 items-center justify-between gap-6">
         <a
           href={pathFor("home", locale)}
-          className="shrink-0 rounded-sm focus-visible:outline-none"
+          className="shrink-0 rounded-sm"
         >
           <img
             src="/brand/master/inner-lens-horizontal-no-tagline.svg"
@@ -83,9 +83,9 @@ export function SiteHeader({ locale, pageKey, copy }: SiteHeaderProps) {
           </SheetTrigger>
           <SheetContent
             side="right"
-            className="grid grid-rows-[auto_1fr] [&>button]:hidden"
+            className="flex min-h-0 flex-col [&>button]:hidden"
           >
-            <SheetHeader className="pr-12">
+            <SheetHeader className="shrink-0 pr-12">
               <SheetClose asChild>
                 <Button
                   variant="ghost"
@@ -101,13 +101,13 @@ export function SiteHeader({ locale, pageKey, copy }: SiteHeaderProps) {
             </SheetHeader>
             <nav
               aria-label="Inner Lens"
-              className="flex flex-col gap-2 px-1 pt-4"
+              className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-1 pt-4"
             >
               {items.map((item) => (
                 <SheetClose key={item.key} asChild>
                   <a
                     href={item.href}
-                    className="flex min-h-11 items-center rounded-md px-3 py-2 text-base font-medium transition-colors hover:bg-muted focus-visible:outline-none"
+                    className="flex min-h-11 items-center rounded-md px-3 py-2 text-base font-medium transition-colors hover:bg-muted"
                   >
                     {item.label}
                   </a>

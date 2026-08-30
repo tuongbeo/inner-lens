@@ -17,7 +17,7 @@ export function SiteFooter({ locale, copy }: SiteFooterProps) {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <a
             href={pathFor("home", locale)}
-            className="inline-flex min-h-11 w-fit items-center rounded-sm focus-visible:outline-none"
+            className="inline-flex min-h-11 w-fit items-center rounded-sm"
           >
             <img
               src="/brand/master/inner-lens-horizontal-no-tagline.svg"
