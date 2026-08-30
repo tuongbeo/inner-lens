@@ -12,6 +12,33 @@ export const compatibilityInputSchema = {
   secondBaziProfile: z.record(z.unknown()).describe("Exact second rawProfile returned by the Bazi personal-profile tool in this current conversation."),
 };
 
+const daYunStepSchema = z.object({
+  step: z.number(),
+  ganZhi: z.string(),
+  startAge: z.number(),
+  endAge: z.number(),
+  startYear: z.number(),
+  endYear: z.number(),
+});
+
+export const lifeCycleOutputSchema = {
+  requestedYear: z.number(),
+  annualPillar: z.string(),
+  activeDecade: daYunStepSchema.nullable(),
+  nextDecade: daYunStepSchema.nullable(),
+  calculationNotes: z.array(z.string()),
+};
+
+const branchRelationSchema = z.enum(["六合", "三合", "六冲", "三刑", "六害", "无"]);
+
+export const compatibilityOutputSchema = {
+  dayPillars: z.tuple([z.string(), z.string()]),
+  monthPillars: z.tuple([z.string(), z.string()]),
+  dayBranchRelation: branchRelationSchema,
+  monthBranchRelation: branchRelationSchema,
+  calculationNotes: z.array(z.string()),
+};
+
 export async function generateLifeCycleContext(input: { baziProfile: Record<string, unknown>; year: number }) {
   try {
     const result = getLifeCycleContext(input.baziProfile, input.year);

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { InsightSystem } from "../core/contracts.js";
 import type { InsightService } from "../core/insight-service.js";
-import { interpretationPolicy } from "../policies/conversation-policy.js";
+import { interpretationPolicy, interpretationPolicySchema } from "../policies/conversation-policy.js";
 import { createBaziInterpretationBrief } from "../interpretation/bazi-brief.js";
 import { createZiweiInterpretationBrief } from "../interpretation/ziwei-brief.js";
 import { createZiweiViewModel } from "../presentation/ziwei-view-model.js";
@@ -33,6 +33,17 @@ export const profileInputSchema = {
   dayBoundaryConvention: dayBoundaryConventionField,
   repeatedTimeDisambiguation: repeatedTimeDisambiguationField,
   confirmationToken: z.string().min(1).describe("Token returned by confirm_birth_details for this exact subject and field set. Call confirm_birth_details first, relay its summary to the user, and only pass the token here once the user agrees; never invent, reuse from a different subject, or guess one."),
+};
+
+export const profileOutputSchema = {
+  system: z.enum(["bazi", "ziwei"]),
+  rawProfile: z.record(z.unknown()).describe("Calculated Bazi or Ziwei chart data; exact shape depends on system."),
+  assumptions: z.array(z.string()),
+  interpretationPolicy: interpretationPolicySchema,
+  // Presentation-layer fields are best-effort: a malformed calculator payload must not fail
+  // the primary profile result, so these are omitted rather than invalidating the response.
+  overview: z.record(z.unknown()).describe("Structured, evidence-linked interpretation brief.").optional(),
+  viewModel: z.record(z.unknown()).describe("Presentation view model used to render the chart widget; exact shape depends on system.").optional(),
 };
 
 export type ProfileInput = {
