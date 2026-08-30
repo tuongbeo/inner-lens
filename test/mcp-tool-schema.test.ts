@@ -72,4 +72,12 @@ describe("MCP tool publication", () => {
     expect(confirmCasting).toBeDefined();
     expect(confirmCasting._meta?.["openai/outputTemplate"]).toBeUndefined();
   });
+
+  it("no longer advertises a Zod-level default for timeBasis, so real MCP transport can distinguish an omitted value from an explicit civil choice", async () => {
+    const response = await mcpRequest("tools/list", {}, 206);
+    const tools = response.result.tools as Array<{ name: string; inputSchema: any }>;
+    const profile = tools.find((tool) => tool.name === "generate_personal_profile")!;
+    expect(profile.inputSchema.properties.timeBasis).not.toHaveProperty("default");
+    expect(profile.inputSchema.properties.timeBasis.enum).toEqual(["civil", "local-mean-solar", "apparent-solar"]);
+  });
 });

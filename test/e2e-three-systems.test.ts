@@ -63,6 +63,9 @@ describe("three-system MCP journeys", () => {
     expect(Object.keys(profile.rawProfile.fourPillars)).toEqual(["year", "month", "day", "hour"]);
     expect(profile.overview.requiredDomains).toEqual(["character", "career", "wealth", "relationship", "wellbeing"]);
     expect(result.structuredContent).toEqual(profile);
+    // "Ho Chi Minh City" resolves a longitude, and no timeBasis was supplied, so this call now
+    // runs under the apparent-solar default (Decision 1 of the 2026-08-30 apparent-solar-default spec).
+    expect(profile.assumptions).toContain("Time basis apparent-solar was applied with civil-midnight.");
   });
 
   it("calculates Ziwei, then exports the exact returned profile as accessible SVG and text", async () => {
@@ -85,6 +88,8 @@ describe("three-system MCP journeys", () => {
     expect(profile.system).toBe("ziwei");
     expect(profile.rawProfile.palaces).toHaveLength(12);
     expect(profile.overview.requiredDomains).toHaveLength(5);
+    // Same default as above — "Ho Chi Minh City" resolves a longitude and no timeBasis was supplied.
+    expect(profile.assumptions).toContain("Time basis apparent-solar was applied with civil-midnight.");
 
     const chartResult = await callTool("export_ziwei_chart", { rawProfile: profile.rawProfile });
     expect(chartResult.isError).toBeUndefined();

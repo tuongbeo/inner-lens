@@ -58,7 +58,7 @@ export function buildBirthConfirmationPayload(input: BuildBirthConfirmationPaylo
     gender: input.gender,
     timezone: input.timezone,
     longitude: input.longitude,
-    timeBasis: input.timeBasis ?? "civil",
+    timeBasis: input.timeBasis ?? (input.longitude !== undefined ? "apparent-solar" : "civil"),
     dayBoundaryConvention: input.dayBoundaryConvention ?? "civil-midnight",
     repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
     place: input.place,

@@ -42,7 +42,7 @@ The implementation baseline is **code complete for the earlier stateless MCP pri
 ### Ziwei quality gates
 
 - [ ] Verify any native output-template/resource URI, MIME type, CSP/domain metadata, and fallback fields against accessible official OpenAI Apps SDK documentation; the 2026-08-29 environment returned HTTP 403, so native embedding remains pending.
-- [ ] In the real private-beta client, clarify ambiguous `01/02/1991`, re-confirm the complete civil-time summary, display all 12 cung, cover the five required domains, and provide exactly three evidence-linked actions plus the disclaimer.
+- [ ] In the real private-beta client, clarify ambiguous `01/02/1991`, re-confirm the complete apparent-solar-time summary (the default for this fixture, since Hà Nội resolves a longitude), display all 12 cung, cover the five required domains, and provide exactly three evidence-linked actions plus the disclaimer.
 - [ ] Inspect the portable SVG and text alternative at desktop and narrow widths with keyboard/screen-reader checks; absence of native component support must fall back without silent omission.
 - [ ] Complete the human rubric (at least 10/12 and no zero), confirm unsupported-fact and premature-call rates are zero, and attach results to the pull request.
 - [ ] Verify the reading uses only the exact current-conversation result in a Temporary Chat or with Memory disabled; stateless transport alone cannot prove host isolation.

@@ -64,8 +64,6 @@ function safeZiweiExtra<T>(build: () => T): T | undefined {
 export async function generateProfile(service: InsightService, input: ProfileInput) {
   const calendar = input.calendar ?? "gregorian";
   const isLeapMonth = input.isLeapMonth ?? false;
-  const timeBasis = input.timeBasis ?? "civil";
-  const dayBoundaryConvention = input.dayBoundaryConvention ?? "civil-midnight";
 
   const payload = buildBirthConfirmationPayload({
     system: input.system,
@@ -77,11 +75,13 @@ export async function generateProfile(service: InsightService, input: ProfileInp
     longitude: input.longitude,
     calendar,
     isLeapMonth,
-    timeBasis,
-    dayBoundaryConvention,
+    timeBasis: input.timeBasis,
+    dayBoundaryConvention: input.dayBoundaryConvention,
     repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
     place: input.place,
   });
+  const timeBasis = payload.timeBasis;
+  const dayBoundaryConvention = payload.dayBoundaryConvention;
   const validation = validateConfirmationToken(input.confirmationToken, payload, CONFIRMATION_TTL_MINUTES, Date.now());
   if (!validation.valid) {
     return {

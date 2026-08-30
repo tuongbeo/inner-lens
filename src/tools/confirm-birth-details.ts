@@ -105,30 +105,6 @@ export function confirmBirthDetails(input: ConfirmBirthDetailsInput) {
     return { content: [{ type: "text" as const, text: message }], isError: true };
   }
 
-  const lines: string[] = [
-    "Trước khi lập lá số, xác nhận lại với bạn:",
-    `- Họ tên: ${input.subjectName ?? "chưa có tên"}`,
-    `- Giới tính: ${input.gender === "M" ? "Nam" : "Nữ"}`,
-    `- Ngày giờ sinh: ${input.birthDate} ${input.birthTime} (${calendar === "lunar" ? `âm lịch${isLeapMonth ? ", tháng nhuận" : ""}` : "dương lịch"})`,
-    `- Nơi sinh: ${input.place ?? "chưa cung cấp"}`,
-    `- Múi giờ: ${resolvedTimezone}${placeNote ? " — " + placeNote : ""}`,
-    `- Giờ dân sự (civil): ${civilAudit.correctedLocalDateTime}`,
-  ];
-  if (apparentAudit) {
-    lines.push(
-      `- Giờ mặt trời thực (apparent-solar, kinh độ ${resolvedLongitude}°): ${apparentAudit.correctedLocalDateTime} — chính xác hơn theo vị trí mặt trời tại nơi sinh, vì giờ Tý/Sửu... trong Bát Tự/Tử Vi cổ điển vốn dựa trên giờ mặt trời địa phương.`,
-      apparentAudit.crossedCivilDate || apparentAudit.changedHourBranch
-        ? "⚠️ Hiệu chỉnh này đổi cả ngày hoặc canh giờ so với giờ dân sự — cần xác nhận rõ bạn muốn dùng giờ nào."
-        : "Sai lệch nhỏ, không đổi canh giờ, nhưng bạn vẫn có thể chọn giờ dân sự nếu muốn.",
-    );
-  }
-  const alreadyChoseApparentSolar = apparentAudit !== null && input.timeBasis === "apparent-solar";
-  lines.push(
-    alreadyChoseApparentSolar
-      ? "Thông tin trên đã đúng chưa? (đã dùng giờ mặt trời thực theo lựa chọn của bạn)"
-      : "Thông tin trên đã đúng chưa, và bạn muốn dùng giờ dân sự hay giờ mặt trời thực?",
-  );
-
   const payload = buildBirthConfirmationPayload({
     system: input.system,
     subjectName: input.subjectName,
@@ -144,6 +120,46 @@ export function confirmBirthDetails(input: ConfirmBirthDetailsInput) {
     repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
     place: input.place,
   });
+
+  const lines: string[] = [
+    "Trước khi lập lá số, xác nhận lại với bạn:",
+    `- Họ tên: ${input.subjectName ?? "chưa có tên"}`,
+    `- Giới tính: ${input.gender === "M" ? "Nam" : "Nữ"}`,
+    `- Ngày giờ sinh: ${input.birthDate} ${input.birthTime} (${calendar === "lunar" ? `âm lịch${isLeapMonth ? ", tháng nhuận" : ""}` : "dương lịch"})`,
+    `- Nơi sinh: ${input.place ?? "chưa cung cấp"}`,
+    `- Múi giờ: ${resolvedTimezone}${placeNote ? " — " + placeNote : ""}`,
+  ];
+
+  const effectiveBasis = payload.timeBasis;
+
+  if (apparentAudit && effectiveBasis === "apparent-solar") {
+    lines.push(
+      `- Giờ mặt trời thực (apparent-solar, kinh độ ${resolvedLongitude}°): ${apparentAudit.correctedLocalDateTime} — đang dùng làm mặc định vì đây là cách tính truyền thống chính xác hơn (giờ Tý/Sửu... trong Bát Tự/Tử Vi cổ điển vốn dựa trên giờ mặt trời địa phương).`,
+      `- Giờ dân sự (civil, nếu muốn dùng thay): ${civilAudit.correctedLocalDateTime}`,
+      apparentAudit.crossedCivilDate || apparentAudit.changedHourBranch
+        ? "⚠️ Hiệu chỉnh này đổi cả ngày hoặc canh giờ so với giờ dân sự — cho tôi biết nếu bạn muốn dùng giờ dân sự thay vì giờ mặt trời thực."
+        : "Sai lệch nhỏ, không đổi canh giờ, nhưng bạn vẫn có thể chọn giờ dân sự nếu muốn.",
+      "Thông tin trên đã đúng chưa? Bạn có muốn đổi sang giờ dân sự thay vì giờ mặt trời thực không?",
+    );
+  } else if (apparentAudit && effectiveBasis === "civil") {
+    lines.push(
+      `- Giờ dân sự (civil): ${civilAudit.correctedLocalDateTime} — theo lựa chọn của bạn.`,
+      `- Giờ mặt trời thực (apparent-solar, kinh độ ${resolvedLongitude}°, chính xác hơn theo truyền thống nếu muốn đổi): ${apparentAudit.correctedLocalDateTime}`,
+      "Thông tin trên đã đúng chưa?",
+    );
+  } else if (apparentAudit) {
+    lines.push(
+      `- Giờ dân sự (civil): ${civilAudit.correctedLocalDateTime}`,
+      `- Giờ mặt trời thực (apparent-solar, kinh độ ${resolvedLongitude}°): ${apparentAudit.correctedLocalDateTime}`,
+      `- Đã yêu cầu dùng ${effectiveBasis} — Inner Lens sẽ dùng đúng lựa chọn này khi lập lá số.`,
+      "Thông tin trên đã đúng chưa?",
+    );
+  } else {
+    lines.push(
+      `- Giờ dân sự (civil): ${civilAudit.correctedLocalDateTime}`,
+      "Thông tin trên đã đúng chưa?",
+    );
+  }
 
   return {
     content: [{ type: "text" as const, text: lines.join("\n") }],

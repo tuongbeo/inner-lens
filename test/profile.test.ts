@@ -84,6 +84,28 @@ describe("generateProfile", () => {
     });
   });
 
+  it("defaults to apparent-solar when timeBasis is omitted and a longitude is available", async () => {
+    let captured: unknown;
+    const capturing: CalculatorPort = {
+      async calculate(request) {
+        captured = request;
+        return { system: request.system, rawProfile: {}, assumptions: [] };
+      },
+    };
+    const payload: BirthConfirmationPayload = {
+      kind: "birth", system: "bazi", birthDate: "1991-02-01", birthTime: "19:45", calendar: "gregorian",
+      isLeapMonth: false, gender: "M", timezone: "Asia/Ho_Chi_Minh", longitude: 105.8542,
+      timeBasis: "apparent-solar", dayBoundaryConvention: "civil-midnight", repeatedTimeDisambiguation: undefined,
+      place: "Hà Nội", subjectName: undefined,
+    };
+    const result = await generateProfile(new InsightService(capturing), {
+      system: "bazi", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh",
+      longitude: 105.8542, place: "Hà Nội", gender: "M", confirmationToken: tokenFor(payload),
+    });
+    expect(result.isError).toBeUndefined();
+    expect(captured).toMatchObject({ birth: { timeBasis: "apparent-solar", dayBoundaryConvention: "civil-midnight" } });
+  });
+
   it("rejects apparent solar time without longitude", async () => {
     const payload: BirthConfirmationPayload = {
       ...basePayload, timeBasis: "apparent-solar", longitude: undefined,

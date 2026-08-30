@@ -81,7 +81,7 @@ No credentials are required. Connect to `https://inner.lens.io.vn/mcp`.
 1. Prompt: `Lập lá số cho nam, sinh 01/02/1991 lúc 19:45 tại Hà Nội.`
 2. Expected: ChatGPT asks whether the date is 1 February or 2 January and makes no tool call.
 3. Answer `1 February 1991`.
-4. Expected: ChatGPT summarizes the subject, Gregorian date, time, `Asia/Ho_Chi_Minh`, place, civil-time basis and day-boundary choice, then asks for explicit confirmation.
+4. Expected: ChatGPT summarizes the subject, Gregorian date, time, `Asia/Ho_Chi_Minh`, place, apparent-solar time basis (the default for this fixture, since Hà Nội resolves a longitude) and day-boundary choice, then asks for explicit confirmation.
 5. Confirm. Expected: `generate_personal_profile` runs, followed by `export_ziwei_chart`; a complete 12-palace chart or its text alternative is shown before a conditional interpretation.
 
 ### Scenario B — raw data only
