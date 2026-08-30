@@ -44,10 +44,14 @@ describe("three-system MCP journeys", () => {
       timezone: "Asia/Ho_Chi_Minh", place: "Ho Chi Minh City", gender: "M",
     });
     const confirmationToken = (confirmation.structuredContent as { confirmationToken: string }).confirmationToken;
+    // "Ho Chi Minh City" now resolves against the bundled place table, so confirm_birth_details'
+    // token is bound to the resolved longitude; the calculation call must relay it verbatim (per
+    // conversation-policy's resolvedFields-relay rule) for the token to validate.
+    const { longitude } = (confirmation.structuredContent as { resolvedFields: { longitude?: number } }).resolvedFields;
 
     const result = await callTool("generate_personal_profile", {
       system: "bazi", subjectName: "An", birthDate: "1991-02-01", birthTime: "19:45",
-      timezone: "Asia/Ho_Chi_Minh", place: "Ho Chi Minh City", gender: "M", confirmationToken,
+      timezone: "Asia/Ho_Chi_Minh", place: "Ho Chi Minh City", gender: "M", longitude, confirmationToken,
     });
     const profile = parseText(result);
 
@@ -66,10 +70,14 @@ describe("three-system MCP journeys", () => {
       timezone: "Asia/Ho_Chi_Minh", place: "Ho Chi Minh City", gender: "M",
     });
     const confirmationToken = (confirmation.structuredContent as { confirmationToken: string }).confirmationToken;
+    // "Ho Chi Minh City" now resolves against the bundled place table, so confirm_birth_details'
+    // token is bound to the resolved longitude; the calculation call must relay it verbatim (per
+    // conversation-policy's resolvedFields-relay rule) for the token to validate.
+    const { longitude } = (confirmation.structuredContent as { resolvedFields: { longitude?: number } }).resolvedFields;
 
     const calculation = await callTool("generate_personal_profile", {
       system: "ziwei", subjectName: "Bình", birthDate: "1991-02-01", birthTime: "19:45",
-      timezone: "Asia/Ho_Chi_Minh", place: "Ho Chi Minh City", gender: "M", confirmationToken,
+      timezone: "Asia/Ho_Chi_Minh", place: "Ho Chi Minh City", gender: "M", longitude, confirmationToken,
     });
     const profile = parseText(calculation);
 

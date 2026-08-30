@@ -74,17 +74,15 @@ export function createServer() {
     exportChartWidget,
   );
 
-  server.tool(
+  server.registerTool(
     "confirm_birth_details",
-    "Call this before the first generate_personal_profile call for a subject (and again if any birth detail changes). Pass the exact birth details as stated in the conversation; if timezone is omitted, place is resolved against a bundled Vietnam province/city table when possible. Returns a Vietnamese-language summary to relay to the user verbatim and a confirmationToken to pass into generate_personal_profile once the user agrees — never display, quote, or mention the token itself to the user.",
-    confirmBirthDetailsInputSchema,
+    { description: "Call this before the first generate_personal_profile call for a subject (and again if any birth detail changes). Pass the exact birth details as stated in the conversation; if timezone is omitted, place is resolved against a bundled Vietnam province/city table when possible. Returns a Vietnamese-language summary to relay to the user verbatim and a confirmationToken to pass into generate_personal_profile once the user agrees — never display, quote, or mention the token itself to the user.", inputSchema: confirmBirthDetailsInputSchema, annotations: { readOnlyHint: true } },
     confirmBirthDetails,
   );
 
-  server.tool(
+  server.registerTool(
     "confirm_casting_details",
-    "Call this before cast_liuyao whenever a casting time is being confirmed for the first time (or it changes). Pass the exact casting details as stated in the conversation; if timezone is omitted, place is resolved against a bundled Vietnam province/city table when possible. Returns a Vietnamese-language summary to relay to the user verbatim and a confirmationToken to pass into cast_liuyao once the user agrees — never display, quote, or mention the token itself to the user.",
-    confirmCastingDetailsInputSchema,
+    { description: "Call this before cast_liuyao whenever a casting time is being confirmed for the first time (or it changes). Pass the exact casting details as stated in the conversation; if timezone is omitted, place is resolved against a bundled Vietnam province/city table when possible. Returns a Vietnamese-language summary to relay to the user verbatim and a confirmationToken to pass into cast_liuyao once the user agrees — never display, quote, or mention the token itself to the user.", inputSchema: confirmCastingDetailsInputSchema, annotations: { readOnlyHint: true } },
     confirmCastingDetails,
   );
 

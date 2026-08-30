@@ -29,6 +29,64 @@ export interface CastingConfirmationPayload {
 
 export type ConfirmationPayload = BirthConfirmationPayload | CastingConfirmationPayload;
 
+export interface BuildBirthConfirmationPayloadInput {
+  system: "bazi" | "ziwei";
+  subjectName?: string;
+  birthDate: string;
+  birthTime: string;
+  gender: "M" | "F";
+  timezone: string;
+  longitude?: number;
+  calendar?: "gregorian" | "lunar";
+  isLeapMonth?: boolean;
+  timeBasis?: TimeBasis;
+  dayBoundaryConvention?: DayBoundaryConvention;
+  repeatedTimeDisambiguation?: RepeatedTimeDisambiguation;
+  place?: string;
+}
+
+/** Single source of truth for the birth-payload defaulting logic shared by confirm_birth_details and generate_personal_profile — keeps their tokens from silently drifting apart. */
+export function buildBirthConfirmationPayload(input: BuildBirthConfirmationPayloadInput): BirthConfirmationPayload {
+  return {
+    kind: "birth",
+    system: input.system,
+    subjectName: input.subjectName,
+    birthDate: input.birthDate,
+    birthTime: input.birthTime,
+    calendar: input.calendar ?? "gregorian",
+    isLeapMonth: input.isLeapMonth ?? false,
+    gender: input.gender,
+    timezone: input.timezone,
+    longitude: input.longitude,
+    timeBasis: input.timeBasis ?? "civil",
+    dayBoundaryConvention: input.dayBoundaryConvention ?? "civil-midnight",
+    repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
+    place: input.place,
+  };
+}
+
+export interface BuildCastingConfirmationPayloadInput {
+  castAtLocal: string;
+  timezone: string;
+  longitude?: number;
+  timeBasis?: TimeBasis;
+  dayBoundaryConvention?: DayBoundaryConvention;
+  repeatedTimeDisambiguation?: RepeatedTimeDisambiguation;
+}
+
+/** Single source of truth for the casting-payload defaulting logic shared by confirm_casting_details and cast_liuyao. */
+export function buildCastingConfirmationPayload(input: BuildCastingConfirmationPayloadInput): CastingConfirmationPayload {
+  return {
+    kind: "casting",
+    castAtLocal: input.castAtLocal,
+    timezone: input.timezone,
+    longitude: input.longitude,
+    timeBasis: input.timeBasis ?? "civil",
+    dayBoundaryConvention: input.dayBoundaryConvention ?? "civil-midnight",
+    repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
+  };
+}
+
 export const CONFIRMATION_TTL_MINUTES = 10;
 
 interface EncodedToken {
@@ -85,10 +143,13 @@ export function validateConfirmationToken(
   const decoded = decodeConfirmationToken(token);
   if (!decoded) return { valid: false, reason: "malformed" };
   if (now - decoded.issuedAt > ttlMinutes * 60_000) return { valid: false, reason: "expired" };
+  if (decoded.issuedAt > now) return { valid: false, reason: "malformed" };
 
   const decodedRecord = decoded.payload as unknown as Record<string, unknown>;
   const currentRecord = currentPayload as unknown as Record<string, unknown>;
   const allKeys = new Set([...Object.keys(decodedRecord), ...Object.keys(currentRecord)]);
+  // Every ConfirmationPayload field is a JSON primitive (string/number/boolean/undefined); a future
+  // nested-object field would always compare unequal here by reference, not by value.
   for (const key of allKeys) {
     if (decodedRecord[key] !== currentRecord[key]) {
       return { valid: false, reason: `mismatched:${key}` };

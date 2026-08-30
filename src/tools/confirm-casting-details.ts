@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
-import { encodeConfirmationToken, type CastingConfirmationPayload } from "../time/confirmation-token.js";
+import { buildCastingConfirmationPayload, encodeConfirmationToken } from "../time/confirmation-token.js";
 import { lookupVietnamPlace } from "../time/place-lookup.js";
 import { normalizeSolarTime, parseLocalDateTime } from "../time/solar-time-normalizer.js";
 import {
@@ -11,6 +11,7 @@ import {
   repeatedTimeDisambiguationField,
   timeBasisField,
   timezoneField,
+  validateSolarTimeSelection,
 } from "./time-input.js";
 
 export const confirmCastingDetailsInputSchema = {
@@ -57,6 +58,18 @@ export function confirmCastingDetails(input: ConfirmCastingDetailsInput) {
     };
   }
 
+  const solarTimeError = validateSolarTimeSelection({
+    timezone: resolvedTimezone, longitude: resolvedLongitude,
+    timeBasis: input.timeBasis, dayBoundaryConvention: input.dayBoundaryConvention,
+    repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
+  });
+  if (solarTimeError) {
+    return {
+      content: [{ type: "text" as const, text: `Chưa đủ kinh độ để dùng ${input.timeBasis ?? "giờ đã chọn"} — cần cung cấp kinh độ hoặc một địa điểm gieo quẻ nhận diện được để tự tính kinh độ.` }],
+      isError: true,
+    };
+  }
+
   let civilAudit;
   let apparentAudit;
   try {
@@ -70,7 +83,7 @@ export function confirmCastingDetails(input: ConfirmCastingDetailsInput) {
       repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Không thể chuẩn hoá thời điểm gieo quẻ.";
+    const message = error instanceof Error ? `Không thể chuẩn hoá thời điểm gieo quẻ: ${error.message}` : "Không thể chuẩn hoá thời điểm gieo quẻ.";
     return { content: [{ type: "text" as const, text: message }], isError: true };
   }
 
@@ -84,17 +97,19 @@ export function confirmCastingDetails(input: ConfirmCastingDetailsInput) {
   if (apparentAudit) {
     lines.push(`- Giờ mặt trời thực (apparent-solar, kinh độ ${resolvedLongitude}°): ${apparentAudit.correctedLocalDateTime}.`);
   }
-  lines.push("Lưu ý: đây chỉ là bản ghi thời gian gieo quẻ, không tính Nạp Giáp, Lục Thân, Lục Thú, hay Không Vong. Thông tin trên đã đúng chưa?");
+  const alreadyChoseApparentSolar = apparentAudit !== null && input.timeBasis === "apparent-solar";
+  lines.push(
+    `Lưu ý: đây chỉ là bản ghi thời gian gieo quẻ, không tính Nạp Giáp, Lục Thân, Lục Thú, hay Không Vong. Thông tin trên đã đúng chưa?${alreadyChoseApparentSolar ? " (đã dùng giờ mặt trời thực theo lựa chọn của bạn)" : ""}`,
+  );
 
-  const payload: CastingConfirmationPayload = {
-    kind: "casting",
+  const payload = buildCastingConfirmationPayload({
     castAtLocal: input.castAtLocal,
     timezone: resolvedTimezone,
     longitude: resolvedLongitude,
-    timeBasis: input.timeBasis ?? "civil",
-    dayBoundaryConvention: input.dayBoundaryConvention ?? "civil-midnight",
+    timeBasis: input.timeBasis,
+    dayBoundaryConvention: input.dayBoundaryConvention,
     repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
-  };
+  });
 
   return {
     content: [{ type: "text" as const, text: lines.join("\n") }],

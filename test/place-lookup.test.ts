@@ -28,12 +28,19 @@ describe("lookupVietnamPlace", () => {
     expect(result).toMatchObject({ canonicalName: "TP. Hồ Chí Minh" });
   });
 
+  it("resolves common English/abbreviated spellings of TP. Hồ Chí Minh", () => {
+    for (const variant of ["Ho Chi Minh City", "Thanh pho Ho Chi Minh", "TPHCM"]) {
+      expect(lookupVietnamPlace(variant)).toMatchObject({ canonicalName: "TP. Hồ Chí Minh" });
+    }
+  });
+
   it("returns null for an unresolvable place", () => {
     expect(lookupVietnamPlace("Atlantis")).toBeNull();
   });
 
   it("returns null (ambiguous) for a prefix shared by multiple provinces", () => {
-    // "Hà" alone is a genuine prefix of Hà Nội, Hà Nam, Hà Tĩnh, and Hà Giang.
+    // "Hà" alone is a genuine prefix shared by many provinces (Hà Nội, Hà Nam, Hà Tĩnh, Hà Giang, and
+    // others) — a true ambiguous tie, not a resolvable match.
     expect(lookupVietnamPlace("Hà")).toBeNull();
   });
 

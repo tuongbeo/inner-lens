@@ -3,7 +3,7 @@ import { z } from "zod";
 import { LiuyaoCalculator } from "../calculators/liuyao-calculator.js";
 import type { LiuyaoLineValue } from "../core/contracts.js";
 import { interpretationPolicy } from "../policies/conversation-policy.js";
-import { CONFIRMATION_TTL_MINUTES, validateConfirmationToken, type CastingConfirmationPayload } from "../time/confirmation-token.js";
+import { buildCastingConfirmationPayload, CONFIRMATION_TTL_MINUTES, validateConfirmationToken } from "../time/confirmation-token.js";
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
 import {
   dayBoundaryConventionField,
@@ -81,15 +81,14 @@ type RandomLiuyaoToolInput = LiuyaoQuestionInput & ConfirmedCastingTimeInput;
 
 /** Cast six lines with Web Crypto, then pass them through the same deterministic core as manual input. */
 export async function castLiuyaoWithRandom(input: RandomLiuyaoToolInput, random: RandomBytes) {
-  const payload: CastingConfirmationPayload = {
-    kind: "casting",
+  const payload = buildCastingConfirmationPayload({
     castAtLocal: input.castAtLocal,
     timezone: input.timezone,
     longitude: input.longitude,
-    timeBasis: input.timeBasis ?? "civil",
-    dayBoundaryConvention: input.dayBoundaryConvention ?? "civil-midnight",
+    timeBasis: input.timeBasis,
+    dayBoundaryConvention: input.dayBoundaryConvention,
     repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
-  };
+  });
   const validation = validateConfirmationToken(input.confirmationToken, payload, CONFIRMATION_TTL_MINUTES, Date.now());
   if (!validation.valid) {
     return {

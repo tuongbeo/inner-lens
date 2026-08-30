@@ -5,7 +5,7 @@ import type { InsightService } from "../core/insight-service.js";
 import { interpretationPolicy } from "../policies/conversation-policy.js";
 import { createZiweiInterpretationBrief } from "../interpretation/ziwei-brief.js";
 import { createZiweiViewModel } from "../presentation/ziwei-view-model.js";
-import { CONFIRMATION_TTL_MINUTES, validateConfirmationToken, type BirthConfirmationPayload } from "../time/confirmation-token.js";
+import { buildBirthConfirmationPayload, CONFIRMATION_TTL_MINUTES, validateConfirmationToken } from "../time/confirmation-token.js";
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
 import {
   dayBoundaryConventionField,
@@ -22,7 +22,7 @@ export const profileInputSchema = {
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Confirmed birth date in unambiguous YYYY-MM-DD form; validation uses the selected calendar."),
   birthTime: z.string().time().describe("Confirmed local birth time in 24-hour HH:MM format."),
   timezone: timezoneField,
-  place: z.string().trim().min(1).max(120).optional().describe("Birthplace, only when it materially affects the calculator."),
+  place: z.string().trim().min(1).max(120).optional().describe("Birthplace exactly as passed to confirm_birth_details; the confirmationToken will not validate if this differs from that call."),
   calendar: z.enum(["gregorian", "lunar"]).default("gregorian").describe("Calendar used for the supplied date."),
   isLeapMonth: z.boolean().default(false).describe("Set true only for a leap lunar month."),
   gender: z.enum(["M", "F"]).describe("Gender used by the traditional Bazi life-cycle convention."),
@@ -60,22 +60,26 @@ function safeZiweiExtra<T>(build: () => T): T | undefined {
 }
 
 export async function generateProfile(service: InsightService, input: ProfileInput) {
-  const payload: BirthConfirmationPayload = {
-    kind: "birth",
+  const calendar = input.calendar ?? "gregorian";
+  const isLeapMonth = input.isLeapMonth ?? false;
+  const timeBasis = input.timeBasis ?? "civil";
+  const dayBoundaryConvention = input.dayBoundaryConvention ?? "civil-midnight";
+
+  const payload = buildBirthConfirmationPayload({
     system: input.system,
     subjectName: input.subjectName,
     birthDate: input.birthDate,
     birthTime: input.birthTime,
-    calendar: input.calendar ?? "gregorian",
-    isLeapMonth: input.isLeapMonth ?? false,
     gender: input.gender,
     timezone: input.timezone,
     longitude: input.longitude,
-    timeBasis: input.timeBasis ?? "civil",
-    dayBoundaryConvention: input.dayBoundaryConvention ?? "civil-midnight",
+    calendar,
+    isLeapMonth,
+    timeBasis,
+    dayBoundaryConvention,
     repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
     place: input.place,
-  };
+  });
   const validation = validateConfirmationToken(input.confirmationToken, payload, CONFIRMATION_TTL_MINUTES, Date.now());
   if (!validation.valid) {
     return {
@@ -103,12 +107,12 @@ export async function generateProfile(service: InsightService, input: ProfileInp
         birthTime: input.birthTime,
         timezone: input.timezone,
         place: input.place,
-        calendar: input.calendar ?? "gregorian",
-        isLeapMonth: input.isLeapMonth ?? false,
+        calendar,
+        isLeapMonth,
         gender: input.gender,
         longitude: input.longitude,
-        timeBasis: input.timeBasis ?? "civil",
-        dayBoundaryConvention: input.dayBoundaryConvention ?? "civil-midnight",
+        timeBasis,
+        dayBoundaryConvention,
         repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
       },
     });

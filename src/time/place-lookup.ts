@@ -5,8 +5,7 @@ export function normalizePlaceName(input: string): string {
     .replace(/đ/g, "d")
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]+/g, "")
-    .trim();
+    .replace(/[^a-z0-9]+/g, "");
 }
 
 export interface VietnamPlace {
@@ -91,6 +90,9 @@ export const VIETNAM_PROVINCES: readonly VietnamPlace[] = [
 /** Colloquial names that are not spelling variants of their canonical entry (normalization alone cannot bridge them). */
 const ALIASES: Readonly<Record<string, string>> = {
   "saigon": "TP. Hồ Chí Minh",
+  "hochiminhcity": "TP. Hồ Chí Minh",
+  "thanhphohochiminh": "TP. Hồ Chí Minh",
+  "tphcm": "TP. Hồ Chí Minh",
 };
 
 export interface PlaceLookupResult extends VietnamPlace {

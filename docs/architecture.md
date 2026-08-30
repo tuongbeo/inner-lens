@@ -14,7 +14,7 @@ ChatGPT → clarification/confirmation → MCP tool → input validation → Ins
 
 `CalculatorPort` is the migration seam. Extracted calculation modules must depend only on their explicit input and return data; they must not import MCP, Express, storage, or user-session code.
 
-`src/time` is a request-independent time-normalization subsystem consumed inside each `CalculatorPort` implementation after tool validation and `InsightService` dispatch. It resolves IANA timezone/DST semantics, applies the selected civil, local-mean-solar, or apparent-solar basis, and records boundary sensitivity. It has no HTTP, storage, geocoding, or interpretation responsibility.
+`src/time` is a request-independent time-normalization subsystem consumed inside each `CalculatorPort` implementation after tool validation and `InsightService` dispatch. It resolves IANA timezone/DST semantics, applies the selected civil, local-mean-solar, or apparent-solar basis, and records boundary sensitivity. It has no HTTP, storage, live/network geocoding, or interpretation responsibility; it does include an offline, bundled Vietnam place-name lookup and the confirmation-token codec that gates birth/casting confirmation, both disclosed to and confirmable by the user rather than applied silently.
 
 ## Modules
 

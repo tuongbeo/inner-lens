@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
-import { encodeConfirmationToken, type BirthConfirmationPayload } from "../time/confirmation-token.js";
+import { buildBirthConfirmationPayload, encodeConfirmationToken } from "../time/confirmation-token.js";
 import { resolveBirthCivilDateTime } from "../time/birth-civil-time.js";
 import { lookupVietnamPlace } from "../time/place-lookup.js";
 import { normalizeSolarTime } from "../time/solar-time-normalizer.js";
@@ -11,6 +11,7 @@ import {
   repeatedTimeDisambiguationField,
   timeBasisField,
   timezoneField,
+  validateSolarTimeSelection,
 } from "./time-input.js";
 
 export const confirmBirthDetailsInputSchema = {
@@ -69,6 +70,18 @@ export function confirmBirthDetails(input: ConfirmBirthDetailsInput) {
     };
   }
 
+  const solarTimeError = validateSolarTimeSelection({
+    timezone: resolvedTimezone, longitude: resolvedLongitude,
+    timeBasis: input.timeBasis, dayBoundaryConvention: input.dayBoundaryConvention,
+    repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
+  });
+  if (solarTimeError) {
+    return {
+      content: [{ type: "text" as const, text: `Chưa đủ kinh độ để dùng ${input.timeBasis ?? "giờ đã chọn"} — cần cung cấp kinh độ hoặc một nơi sinh nhận diện được để tự tính kinh độ.` }],
+      isError: true,
+    };
+  }
+
   const calendar = input.calendar ?? "gregorian";
   const isLeapMonth = input.isLeapMonth ?? false;
 
@@ -88,7 +101,7 @@ export function confirmBirthDetails(input: ConfirmBirthDetailsInput) {
       repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Không thể chuẩn hoá thời gian sinh.";
+    const message = error instanceof Error ? `Không thể chuẩn hoá thời gian sinh: ${error.message}` : "Không thể chuẩn hoá thời gian sinh.";
     return { content: [{ type: "text" as const, text: message }], isError: true };
   }
 
@@ -109,24 +122,28 @@ export function confirmBirthDetails(input: ConfirmBirthDetailsInput) {
         : "Sai lệch nhỏ, không đổi canh giờ, nhưng bạn vẫn có thể chọn giờ dân sự nếu muốn.",
     );
   }
-  lines.push("Thông tin trên đã đúng chưa, và bạn muốn dùng giờ dân sự hay giờ mặt trời thực?");
+  const alreadyChoseApparentSolar = apparentAudit !== null && input.timeBasis === "apparent-solar";
+  lines.push(
+    alreadyChoseApparentSolar
+      ? "Thông tin trên đã đúng chưa? (đã dùng giờ mặt trời thực theo lựa chọn của bạn)"
+      : "Thông tin trên đã đúng chưa, và bạn muốn dùng giờ dân sự hay giờ mặt trời thực?",
+  );
 
-  const payload: BirthConfirmationPayload = {
-    kind: "birth",
+  const payload = buildBirthConfirmationPayload({
     system: input.system,
     subjectName: input.subjectName,
     birthDate: input.birthDate,
     birthTime: input.birthTime,
-    calendar,
-    isLeapMonth,
     gender: input.gender,
     timezone: resolvedTimezone,
     longitude: resolvedLongitude,
-    timeBasis: input.timeBasis ?? "civil",
-    dayBoundaryConvention: input.dayBoundaryConvention ?? "civil-midnight",
+    calendar,
+    isLeapMonth,
+    timeBasis: input.timeBasis,
+    dayBoundaryConvention: input.dayBoundaryConvention,
     repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
     place: input.place,
-  };
+  });
 
   return {
     content: [{ type: "text" as const, text: lines.join("\n") }],
