@@ -9,9 +9,12 @@ describe("BaziCalculator", () => {
       birth: { birthDate: "2000-08-01", birthTime: "16:54", gender: "M" },
     });
 
-    expect(result.rawProfile).toMatchObject({
+    expect(result.display).toMatchObject({
+      nonCanonical: true,
       fourPillars: { year: "庚辰", month: "癸未", day: "辛卯" },
     });
+    expect(result).not.toHaveProperty("rawProfile");
+    expect(result).toMatchObject({ schemaVersion: "omds.bazi-profile.v1" });
     expect(result.assumptions).toContain("True solar time was not applied because longitude and standardLongitude were not supplied.");
   });
 
@@ -24,6 +27,6 @@ describe("BaziCalculator", () => {
       },
     });
 
-    expect(result.rawProfile).toMatchObject({ input: { correctedDateTime: "2000-08-01 15:50" } });
+    expect(result.display).toMatchObject({ input: { correctedDateTime: "2000-08-01 15:50" } });
   });
 });

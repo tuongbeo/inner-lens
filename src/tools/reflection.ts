@@ -3,13 +3,13 @@ import { z } from "zod";
 import { getCompatibilityContext, getLifeCycleContext } from "../core/bazi-reflection.js";
 
 export const lifeCycleInputSchema = {
-  baziProfile: z.record(z.unknown()).describe("The rawProfile returned by generate_personal_profile with system=bazi."),
+  baziProfile: z.record(z.unknown()).describe("The display compatibility object returned by generate_personal_profile with system=bazi."),
   year: z.number().int().min(1900).max(2200).describe("Year to place in the Bazi life-cycle context."),
 };
 
 export const compatibilityInputSchema = {
-  firstBaziProfile: z.record(z.unknown()).describe("First rawProfile returned by the Bazi personal-profile tool."),
-  secondBaziProfile: z.record(z.unknown()).describe("Second rawProfile returned by the Bazi personal-profile tool."),
+  firstBaziProfile: z.record(z.unknown()).describe("First display compatibility object returned by the Bazi personal-profile tool."),
+  secondBaziProfile: z.record(z.unknown()).describe("Second display compatibility object returned by the Bazi personal-profile tool."),
 };
 
 export async function generateLifeCycleContext(input: { baziProfile: Record<string, unknown>; year: number }) {
@@ -29,4 +29,3 @@ export async function generateCompatibilityContext(input: { firstBaziProfile: Re
     return { content: [{ type: "text" as const, text: error instanceof Error ? error.message : "Unable to create compatibility context." }], isError: true };
   }
 }
-

@@ -9,6 +9,1603 @@ export const omdsCatalogData = {
         "zh-Hans": [],
         "zh-Hant": []
       },
+      "id": "bazi.hidden-stems.chen",
+      "kind": "hidden-stem-mapping",
+      "labels": {
+        "en": "Chen Hidden Stems",
+        "vi": "Tàng Can Thìn",
+        "zh-Hans": "辰藏干",
+        "zh-Hant": "辰藏干"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#地支藏干表:辰",
+          "note": "Mapping identity only; runtime order is main middle residual Qi.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.hidden-stems.chou",
+      "kind": "hidden-stem-mapping",
+      "labels": {
+        "en": "Chou Hidden Stems",
+        "vi": "Tàng Can Sửu",
+        "zh-Hans": "丑藏干",
+        "zh-Hant": "丑藏干"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#地支藏干表:丑",
+          "note": "Mapping identity only; runtime order is main middle residual Qi.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.hidden-stems.hai",
+      "kind": "hidden-stem-mapping",
+      "labels": {
+        "en": "Hai Hidden Stems",
+        "vi": "Tàng Can Hợi",
+        "zh-Hans": "亥藏干",
+        "zh-Hant": "亥藏干"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#地支藏干表:亥",
+          "note": "Mapping identity only; runtime order is main then middle Qi.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.hidden-stems.mao",
+      "kind": "hidden-stem-mapping",
+      "labels": {
+        "en": "Mao Hidden Stems",
+        "vi": "Tàng Can Mão",
+        "zh-Hans": "卯藏干",
+        "zh-Hant": "卯藏干"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#地支藏干表:卯",
+          "note": "Mapping identity only; the exhaustive immutable runtime table maps Mao to Yi.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.hidden-stems.shen",
+      "kind": "hidden-stem-mapping",
+      "labels": {
+        "en": "Shen Hidden Stems",
+        "vi": "Tàng Can Thân",
+        "zh-Hans": "申藏干",
+        "zh-Hant": "申藏干"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#地支藏干表:申",
+          "note": "Mapping identity only; runtime order is main middle residual Qi.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.hidden-stems.si",
+      "kind": "hidden-stem-mapping",
+      "labels": {
+        "en": "Si Hidden Stems",
+        "vi": "Tàng Can Tỵ",
+        "zh-Hans": "巳藏干",
+        "zh-Hant": "巳藏干"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#地支藏干表:巳",
+          "note": "Mapping identity only; runtime order is main middle residual Qi.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.hidden-stems.wei",
+      "kind": "hidden-stem-mapping",
+      "labels": {
+        "en": "Wei Hidden Stems",
+        "vi": "Tàng Can Mùi",
+        "zh-Hans": "未藏干",
+        "zh-Hant": "未藏干"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#地支藏干表:未",
+          "note": "Mapping identity only; runtime order is main middle residual Qi.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.hidden-stems.wu",
+      "kind": "hidden-stem-mapping",
+      "labels": {
+        "en": "Wu Hidden Stems",
+        "vi": "Tàng Can Ngọ",
+        "zh-Hans": "午藏干",
+        "zh-Hant": "午藏干"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#地支藏干表:午",
+          "note": "Mapping identity only; runtime order is main then middle Qi.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.hidden-stems.xu",
+      "kind": "hidden-stem-mapping",
+      "labels": {
+        "en": "Xu Hidden Stems",
+        "vi": "Tàng Can Tuất",
+        "zh-Hans": "戌藏干",
+        "zh-Hant": "戌藏干"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#地支藏干表:戌",
+          "note": "Mapping identity only; runtime order is main middle residual Qi.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.hidden-stems.yin",
+      "kind": "hidden-stem-mapping",
+      "labels": {
+        "en": "Yin Hidden Stems",
+        "vi": "Tàng Can Dần",
+        "zh-Hans": "寅藏干",
+        "zh-Hant": "寅藏干"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#地支藏干表:寅",
+          "note": "Mapping identity only; runtime order is main middle residual Qi.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.hidden-stems.you",
+      "kind": "hidden-stem-mapping",
+      "labels": {
+        "en": "You Hidden Stems",
+        "vi": "Tàng Can Dậu",
+        "zh-Hans": "酉藏干",
+        "zh-Hant": "酉藏干"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#地支藏干表:酉",
+          "note": "Mapping identity only; the exhaustive immutable runtime table maps You to Xin.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.hidden-stems.zi",
+      "kind": "hidden-stem-mapping",
+      "labels": {
+        "en": "Zi Hidden Stems",
+        "vi": "Tàng Can Tý",
+        "zh-Hans": "子藏干",
+        "zh-Hant": "子藏干"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#地支藏干表:子",
+          "note": "Mapping identity only; the exhaustive immutable runtime table maps Zi to Gui.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.city-wall-earth",
+      "kind": "nayin",
+      "labels": {
+        "en": "City Wall Earth",
+        "vi": "Thành Đầu Thổ",
+        "zh-Hans": "城头土",
+        "zh-Hant": "城頭土"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.courier-station-earth",
+      "kind": "nayin",
+      "labels": {
+        "en": "Courier Station Earth",
+        "vi": "Đại Dịch Thổ",
+        "zh-Hans": "大驿土",
+        "zh-Hant": "大驛土"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.flatland-wood",
+      "kind": "nayin",
+      "labels": {
+        "en": "Flatland Wood",
+        "vi": "Bình Địa Mộc",
+        "zh-Hans": "平地木",
+        "zh-Hant": "平地木"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.furnace-fire",
+      "kind": "nayin",
+      "labels": {
+        "en": "Furnace Fire",
+        "vi": "Lư Trung Hỏa",
+        "zh-Hans": "炉中火",
+        "zh-Hant": "爐中火"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [
+          "Kim Bạc Kim"
+        ],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.gold-foil-gold",
+      "kind": "nayin",
+      "labels": {
+        "en": "Gold Foil Gold",
+        "vi": "Kim Bạch Kim",
+        "zh-Hans": "金箔金",
+        "zh-Hant": "金箔金"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.great-forest-wood",
+      "kind": "nayin",
+      "labels": {
+        "en": "Great Forest Wood",
+        "vi": "Đại Lâm Mộc",
+        "zh-Hans": "大林木",
+        "zh-Hant": "大林木"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.great-stream-water",
+      "kind": "nayin",
+      "labels": {
+        "en": "Great Stream Water",
+        "vi": "Đại Khê Thủy",
+        "zh-Hans": "大溪水",
+        "zh-Hant": "大溪水"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.hairpin-bracelet-gold",
+      "kind": "nayin",
+      "labels": {
+        "en": "Hairpin Bracelet Gold",
+        "vi": "Thoa Xuyến Kim",
+        "zh-Hans": "钗钏金",
+        "zh-Hant": "釵釧金"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.heavenly-fire",
+      "kind": "nayin",
+      "labels": {
+        "en": "Heavenly Fire",
+        "vi": "Thiên Thượng Hỏa",
+        "zh-Hans": "天上火",
+        "zh-Hant": "天上火"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.heavenly-river-water",
+      "kind": "nayin",
+      "labels": {
+        "en": "Heavenly River Water",
+        "vi": "Thiên Hà Thủy",
+        "zh-Hans": "天河水",
+        "zh-Hant": "天河水"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.lamp-fire",
+      "kind": "nayin",
+      "labels": {
+        "en": "Lamp Fire",
+        "vi": "Phúc Đăng Hỏa",
+        "zh-Hans": "覆灯火",
+        "zh-Hant": "覆燈火"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.long-flowing-water",
+      "kind": "nayin",
+      "labels": {
+        "en": "Long Flowing Water",
+        "vi": "Trường Lưu Thủy",
+        "zh-Hans": "长流水",
+        "zh-Hant": "長流水"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.mountain-foot-fire",
+      "kind": "nayin",
+      "labels": {
+        "en": "Mountain Foot Fire",
+        "vi": "Sơn Hạ Hỏa",
+        "zh-Hans": "山下火",
+        "zh-Hant": "山下火"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.mountaintop-fire",
+      "kind": "nayin",
+      "labels": {
+        "en": "Mountaintop Fire",
+        "vi": "Sơn Đầu Hỏa",
+        "zh-Hans": "山头火",
+        "zh-Hant": "山頭火"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.mulberry-wood",
+      "kind": "nayin",
+      "labels": {
+        "en": "Mulberry Wood",
+        "vi": "Tang Đố Mộc",
+        "zh-Hans": "桑柘木",
+        "zh-Hant": "桑柘木"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.ocean-water",
+      "kind": "nayin",
+      "labels": {
+        "en": "Ocean Water",
+        "vi": "Đại Hải Thủy",
+        "zh-Hans": "大海水",
+        "zh-Hant": "大海水"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.pine-cypress-wood",
+      "kind": "nayin",
+      "labels": {
+        "en": "Pine Cypress Wood",
+        "vi": "Tùng Bách Mộc",
+        "zh-Hans": "松柏木",
+        "zh-Hant": "松柏木"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.pomegranate-wood",
+      "kind": "nayin",
+      "labels": {
+        "en": "Pomegranate Wood",
+        "vi": "Thạch Lựu Mộc",
+        "zh-Hans": "石榴木",
+        "zh-Hant": "石榴木"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.ravine-water",
+      "kind": "nayin",
+      "labels": {
+        "en": "Ravine Water",
+        "vi": "Giản Hạ Thủy",
+        "zh-Hans": "涧下水",
+        "zh-Hant": "澗下水"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.roadside-earth",
+      "kind": "nayin",
+      "labels": {
+        "en": "Roadside Earth",
+        "vi": "Lộ Bàng Thổ",
+        "zh-Hans": "路旁土",
+        "zh-Hant": "路旁土"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.rooftop-earth",
+      "kind": "nayin",
+      "labels": {
+        "en": "Rooftop Earth",
+        "vi": "Ốc Thượng Thổ",
+        "zh-Hans": "屋上土",
+        "zh-Hant": "屋上土"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.sand-earth",
+      "kind": "nayin",
+      "labels": {
+        "en": "Sand Earth",
+        "vi": "Sa Trung Thổ",
+        "zh-Hans": "沙中土",
+        "zh-Hant": "沙中土"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.sand-gold",
+      "kind": "nayin",
+      "labels": {
+        "en": "Sand Gold",
+        "vi": "Sa Trung Kim",
+        "zh-Hans": "沙中金",
+        "zh-Hant": "沙中金"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.sea-gold",
+      "kind": "nayin",
+      "labels": {
+        "en": "Sea Gold",
+        "vi": "Hải Trung Kim",
+        "zh-Hans": "海中金",
+        "zh-Hant": "海中金"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.spring-water",
+      "kind": "nayin",
+      "labels": {
+        "en": "Spring Water",
+        "vi": "Tuyền Trung Thủy",
+        "zh-Hans": "泉中水",
+        "zh-Hant": "泉中水"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.sword-edge-gold",
+      "kind": "nayin",
+      "labels": {
+        "en": "Sword Edge Gold",
+        "vi": "Kiếm Phong Kim",
+        "zh-Hans": "剑锋金",
+        "zh-Hant": "劍鋒金"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.thunderbolt-fire",
+      "kind": "nayin",
+      "labels": {
+        "en": "Thunderbolt Fire",
+        "vi": "Tích Lịch Hỏa",
+        "zh-Hans": "霹雳火",
+        "zh-Hant": "霹靂火"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.wall-earth",
+      "kind": "nayin",
+      "labels": {
+        "en": "Wall Earth",
+        "vi": "Bích Thượng Thổ",
+        "zh-Hans": "壁上土",
+        "zh-Hant": "壁上土"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.white-wax-gold",
+      "kind": "nayin",
+      "labels": {
+        "en": "White Wax Gold",
+        "vi": "Bạch Lạp Kim",
+        "zh-Hans": "白蜡金",
+        "zh-Hant": "白蠟金"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.nayin.willow-wood",
+      "kind": "nayin",
+      "labels": {
+        "en": "Willow Wood",
+        "vi": "Dương Liễu Mộc",
+        "zh-Hans": "杨柳木",
+        "zh-Hant": "楊柳木"
+      },
+      "sources": [
+        {
+          "locator": "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6",
+          "note": "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register.",
+          "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          "sourceId": "lunar-typescript-calendar"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [
+          "Trine"
+        ],
+        "vi": [],
+        "zh-Hans": [
+          "三合"
+        ],
+        "zh-Hant": [
+          "三合"
+        ]
+      },
+      "id": "bazi.relation.branch-trine",
+      "kind": "branch-relation",
+      "labels": {
+        "en": "Branch Trine",
+        "vi": "Tam Hợp Cục",
+        "zh-Hans": "三合局",
+        "zh-Hant": "三合局"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#三合局",
+          "note": "The adapter emits a trine only when all three source-listed branches occur; it does not promote half-combinations.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [
+          "冲"
+        ],
+        "zh-Hant": [
+          "沖"
+        ]
+      },
+      "id": "bazi.relation.clash",
+      "kind": "branch-relation",
+      "labels": {
+        "en": "Clash",
+        "vi": "Lục Xung",
+        "zh-Hans": "六冲",
+        "zh-Hant": "六沖"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#六冲",
+          "note": "Canonical identity for the six source-listed branch clash pairs.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [
+          "Combination"
+        ],
+        "vi": [],
+        "zh-Hans": [
+          "合"
+        ],
+        "zh-Hant": [
+          "合"
+        ]
+      },
+      "id": "bazi.relation.combination",
+      "kind": "branch-relation",
+      "labels": {
+        "en": "Branch Combination",
+        "vi": "Lục Hợp",
+        "zh-Hans": "六合",
+        "zh-Hant": "六合"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#六合",
+          "note": "Relation identity only; 午未 transformation remains null because the pinned source records an unresolved Fire-versus-Earth dispute.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [
+          "Break"
+        ],
+        "vi": [],
+        "zh-Hans": [
+          "相破"
+        ],
+        "zh-Hant": [
+          "相破"
+        ]
+      },
+      "id": "bazi.relation.destruction",
+      "kind": "branch-relation",
+      "labels": {
+        "en": "Destruction",
+        "vi": "Lục Phá",
+        "zh-Hans": "六破",
+        "zh-Hant": "六破"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#地支关系",
+          "note": "Required plan identity kept proposed because this pinned reference does not enumerate 六破; the runtime pair family is isolated and must receive separate source review before promotion.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "proposed",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [
+          "Piercing"
+        ],
+        "vi": [],
+        "zh-Hans": [
+          "相穿"
+        ],
+        "zh-Hant": [
+          "相穿"
+        ]
+      },
+      "id": "bazi.relation.harm",
+      "kind": "branch-relation",
+      "labels": {
+        "en": "Harm",
+        "vi": "Tương Hại",
+        "zh-Hans": "相害",
+        "zh-Hant": "相害"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#相害相穿",
+          "note": "Canonical identity for the six source-listed harm pairs.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [
+          "Three Punishments",
+          "Self Punishment"
+        ],
+        "vi": [],
+        "zh-Hans": [
+          "三刑",
+          "自刑"
+        ],
+        "zh-Hant": [
+          "三刑",
+          "自刑"
+        ]
+      },
+      "id": "bazi.relation.punishment",
+      "kind": "branch-relation",
+      "labels": {
+        "en": "Punishment",
+        "vi": "Tương Hình",
+        "zh-Hans": "相刑",
+        "zh-Hant": "相刑"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#相刑",
+          "note": "Covers the two triples, Zi-Mao pair, and four self-punishment patterns enumerated by the source.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [
+          "五合"
+        ],
+        "zh-Hant": [
+          "五合"
+        ]
+      },
+      "id": "bazi.relation.stem-combination",
+      "kind": "stem-relation",
+      "labels": {
+        "en": "Stem Combination",
+        "vi": "Thiên Can Ngũ Hợp",
+        "zh-Hans": "天干五合",
+        "zh-Hant": "天干五合"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#天干五合",
+          "note": "The adapter emits only the mechanical pair and associated element; it does not conclude that transformation conditions are satisfied.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.ten-god.direct-officer",
+      "kind": "ten-god",
+      "labels": {
+        "en": "Direct Officer",
+        "vi": "Chính Quan",
+        "zh-Hans": "正官",
+        "zh-Hant": "正官"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#十神定义及生克关系",
+          "note": "Canonical identity for controlling element with the opposite polarity.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [
+          "Direct Seal"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.ten-god.direct-resource",
+      "kind": "ten-god",
+      "labels": {
+        "en": "Direct Resource",
+        "vi": "Chính Ấn",
+        "zh-Hans": "正印",
+        "zh-Hant": "正印"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#十神定义及生克关系",
+          "note": "Canonical identity for generating element with the opposite polarity.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.ten-god.direct-wealth",
+      "kind": "ten-god",
+      "labels": {
+        "en": "Direct Wealth",
+        "vi": "Chính Tài",
+        "zh-Hans": "正财",
+        "zh-Hant": "正財"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#十神定义及生克关系",
+          "note": "Canonical identity for controlled element with the opposite polarity.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.ten-god.eating-god",
+      "kind": "ten-god",
+      "labels": {
+        "en": "Eating God",
+        "vi": "Thực Thần",
+        "zh-Hans": "食神",
+        "zh-Hant": "食神"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#十神定义及生克关系",
+          "note": "Canonical identity for output with the same polarity.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [
+          "Peer"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.ten-god.friend",
+      "kind": "ten-god",
+      "labels": {
+        "en": "Friend",
+        "vi": "Tỷ Kiên",
+        "zh-Hans": "比肩",
+        "zh-Hant": "比肩"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#十神定义及生克关系",
+          "note": "Canonical identity for the same-element and same-polarity Ten God.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.ten-god.hurting-officer",
+      "kind": "ten-god",
+      "labels": {
+        "en": "Hurting Officer",
+        "vi": "Thương Quan",
+        "zh-Hans": "伤官",
+        "zh-Hant": "傷官"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#十神定义及生克关系",
+          "note": "Canonical identity for output with the opposite polarity.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [
+          "Indirect Seal"
+        ],
+        "vi": [
+          "Kiêu Thần"
+        ],
+        "zh-Hans": [
+          "枭神"
+        ],
+        "zh-Hant": [
+          "梟神"
+        ]
+      },
+      "id": "bazi.ten-god.indirect-resource",
+      "kind": "ten-god",
+      "labels": {
+        "en": "Indirect Resource",
+        "vi": "Thiên Ấn",
+        "zh-Hans": "偏印",
+        "zh-Hant": "偏印"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#十神定义及生克关系",
+          "note": "Normalizes 偏印 and 枭神 to one identity without importing narrative claims.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.ten-god.indirect-wealth",
+      "kind": "ten-god",
+      "labels": {
+        "en": "Indirect Wealth",
+        "vi": "Thiên Tài",
+        "zh-Hans": "偏财",
+        "zh-Hant": "偏財"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#十神定义及生克关系",
+          "note": "Canonical identity for controlled element with the same polarity.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.ten-god.rob-wealth",
+      "kind": "ten-god",
+      "labels": {
+        "en": "Rob Wealth",
+        "vi": "Kiếp Tài",
+        "zh-Hans": "劫财",
+        "zh-Hant": "劫財"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#十神定义及生克关系",
+          "note": "Canonical identity for the same-element and opposite-polarity Ten God.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [
+          "Indirect Officer"
+        ],
+        "vi": [
+          "Thiên Quan"
+        ],
+        "zh-Hans": [
+          "偏官"
+        ],
+        "zh-Hant": [
+          "偏官"
+        ]
+      },
+      "id": "bazi.ten-god.seven-killings",
+      "kind": "ten-god",
+      "labels": {
+        "en": "Seven Killings",
+        "vi": "Thất Sát",
+        "zh-Hans": "七杀",
+        "zh-Hant": "七殺"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#十神定义及生克关系",
+          "note": "Normalizes the pinned source aliases 偏官 and 七杀 to one identity.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
       "id": "common.branch.chen",
       "kind": "earthly-branch",
       "labels": {

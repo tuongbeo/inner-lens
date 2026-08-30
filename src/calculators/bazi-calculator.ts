@@ -1,6 +1,9 @@
 import { Lunar, Solar } from "lunar-typescript";
 
-import type { CalculationRequest, CalculationResult, CalculatorPort } from "../core/contracts.js";
+import type { CalculationRequest, CalculatorPort } from "../core/contracts.js";
+import type { SourceRef } from "../standards/types.js";
+import { adaptBaziProfile } from "./bazi/canonical-adapter.js";
+import type { BaziProfile } from "./bazi/types.js";
 
 type DateTimeParts = { year: number; month: number; day: number; hour: number; minute: number };
 
@@ -44,7 +47,7 @@ function iso(datetime: DateTimeParts) {
  * upstream geocoder, D1 persistence, slugs, and rendering artifacts.
  */
 export class BaziCalculator implements CalculatorPort {
-  async calculate(request: CalculationRequest): Promise<CalculationResult> {
+  async calculate(request: CalculationRequest): Promise<BaziProfile> {
     if (request.system !== "bazi") throw new Error("Ziwei calculation is not migrated yet.");
 
     const date = parseBirthDate(request.birth.birthDate);
@@ -71,10 +74,33 @@ export class BaziCalculator implements CalculatorPort {
       endYear: entry.getEndYear(),
     }));
     const startSolar = yun.getStartSolar();
+    const assumptions = [
+      "Eight-character calculation uses lunar-typescript with sect=2, matching the migrated Tianji core.",
+      ...(request.birth.longitude === undefined || request.birth.standardLongitude === undefined
+        ? ["True solar time was not applied because longitude and standardLongitude were not supplied."]
+        : ["True solar time was adjusted from the supplied longitude and standardLongitude."]),
+    ];
+    const provenance: SourceRef[] = [
+      {
+        sourceId: "lunar-typescript-calendar",
+        locator: "npm:lunar-typescript@1.8.6; tag:0f3e95d15e31f1a7c7b93d624542649347328a20; npm-gitHead:a376ec2b8fd1b3069e24c92801bab8707fccd49d; dist/lib/EightChar.mjs,dist/lib/Yun.mjs,dist/lib/DaYun.mjs",
+        revision: "0f3e95d15e31f1a7c7b93d624542649347328a20",
+        note: "Exact-pinned calculation authority for the four pillars, Ten-God labels, hidden stems, Nayin labels, and luck-pillar dates; npm integrity is recorded in the source register.",
+      },
+      {
+        sourceId: "jinchenma94-bazi-skill",
+        locator: "references/wuxing-tables.md#天干五合,#地支关系,#十神定义及生克关系,#地支藏干表",
+        revision: "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+        note: "Source-locked deterministic identities and relation tables only; no narrative interpretation is imported.",
+      },
+    ];
 
-    return {
-      system: "bazi",
-      rawProfile: {
+    return adaptBaziProfile({
+      eightChar,
+      luckPillars: daYun,
+      assumptions,
+      display: {
+        nonCanonical: true,
         input: {
           localDateTime: iso(original),
           correctedDateTime: iso(corrected),
@@ -101,13 +127,6 @@ export class BaziCalculator implements CalculatorPort {
           daYun,
         },
       },
-      assumptions: [
-        "Eight-character calculation uses lunar-typescript with sect=2, matching the migrated Tianji core.",
-        ...(request.birth.longitude === undefined || request.birth.standardLongitude === undefined
-          ? ["True solar time was not applied because longitude and standardLongitude were not supplied."]
-          : ["True solar time was adjusted from the supplied longitude and standardLongitude."]),
-      ],
-    };
+    }, provenance);
   }
 }
-
