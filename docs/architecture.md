@@ -29,8 +29,10 @@ ChatGPT → clarification/confirmation → MCP tool → input validation → Ins
 
 ## MVP tools
 
-- `generate_personal_profile`: Bazi and Ziwei are active; confirmed birth details are required.
-- `cast_liuyao`: creates a new three-coin cast for one confirmed question.
+- `confirm_birth_details`: previews the resolved time basis (civil vs. apparent-solar) and, when a birthplace resolves against the bundled Vietnam province/city table, its coordinates; returns a confirmation summary plus a short-lived token.
+- `confirm_casting_details`: the same preview and token flow for a Liuyao casting time.
+- `generate_personal_profile`: Bazi and Ziwei are active; requires the exact `confirmationToken` from a matching `confirm_birth_details` call.
+- `cast_liuyao`: creates a new three-coin cast for one confirmed question; requires the exact `confirmationToken` from a matching `confirm_casting_details` call.
 - `calculate_liuyao_chart`: converts six supplied line values into primary and changed hexagrams.
 - `export_chart_widget`: renders supplied structured chart data as a script-free SVG.
 - `get_bazi_life_cycle_context`: returns active-decade and annual-pillar data from a Bazi raw profile.
