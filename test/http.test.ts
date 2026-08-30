@@ -47,6 +47,19 @@ async function confirmedCastingArgs(id: number, args: Record<string, unknown>): 
 }
 
 describe("HTTP worker", () => {
+  it("serves the OpenAI Apps domain verification challenge as plaintext", async () => {
+    const response = await fetchWorker(new Request("https://inner-lens.test/.well-known/openai-apps-challenge"));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+    expect(await response.text()).toBe("8QeiMVV_w3-pdDJgSCFSVJYwdBPCtv33gFrXEMRB0sQ");
+  });
+
+  it("ignores query parameters on the OpenAI Apps challenge path", async () => {
+    const response = await fetchWorker(new Request("https://inner-lens.test/.well-known/openai-apps-challenge?test=1"));
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("8QeiMVV_w3-pdDJgSCFSVJYwdBPCtv33gFrXEMRB0sQ");
+  });
+
   it("serves health, preflight, and not-found responses", async () => {
     const health = await fetchWorker(new Request("https://inner-lens.test/health"));
     expect(health.status).toBe(200);
