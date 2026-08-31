@@ -1,0 +1,319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inner.lens/omds/schemas/interpretation-report.schema.json",
+  "title": "Inner Lens interpretation report v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "calculationSchemaVersion",
+    "system",
+    "schoolProfileIds",
+    "inputConfidence",
+    "readingContract",
+    "structuralDiagnosis",
+    "domainAnalysis",
+    "timeline",
+    "scenarios",
+    "limitations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "inner-lens.interpretation-report.v1"
+    },
+    "calculationSchemaVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "system": {
+      "enum": ["liuyao", "bazi", "ziwei", "cross-method"]
+    },
+    "schoolProfileIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/schoolProfileId"
+      }
+    },
+    "inputConfidence": {
+      "enum": ["A", "B", "C", "D"]
+    },
+    "readingContract": {
+      "$ref": "#/$defs/readingContract"
+    },
+    "structuralDiagnosis": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/interpretationBlock"
+      }
+    },
+    "domainAnalysis": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/interpretationBlock"
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/timelineEntry"
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scenarioBranch"
+      }
+    },
+    "limitations": {
+      "$ref": "#/$defs/stringArray"
+    }
+  },
+  "$defs": {
+    "canonicalId": {
+      "type": "string",
+      "pattern": "^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$"
+    },
+    "schoolProfileId": {
+      "type": "string",
+      "pattern": "^(bazi|ziwei|liuyao)\\.school\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$"
+    },
+    "methodCardId": {
+      "type": "string",
+      "pattern": "^(bazi|ziwei|liuyao)\\.method\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$"
+    },
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stringArray": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/nonEmptyString"
+      }
+    },
+    "temporalLayer": {
+      "enum": ["natal", "decade", "year", "month", "casting-moment"]
+    },
+    "evidenceRef": {
+      "type": "object",
+      "required": ["factPath", "canonicalIds", "methodCardId", "temporalLayer"],
+      "properties": {
+        "factPath": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "canonicalIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/canonicalId"
+          }
+        },
+        "methodCardId": {
+          "$ref": "#/$defs/methodCardId"
+        },
+        "temporalLayer": {
+          "$ref": "#/$defs/temporalLayer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "recommendation": {
+      "type": "object",
+      "required": ["kind", "text"],
+      "properties": {
+        "kind": {
+          "enum": ["leverage", "protect", "prepare", "avoid", "verify"]
+        },
+        "text": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      },
+      "additionalProperties": false
+    },
+    "interpretationBlock": {
+      "type": "object",
+      "required": [
+        "blockId",
+        "domain",
+        "centralFinding",
+        "supportingEvidence",
+        "counterEvidence",
+        "mechanism",
+        "favorableExpression",
+        "adverseExpression",
+        "activationConditions",
+        "observableSignals",
+        "recommendations",
+        "supportLevel",
+        "limitations"
+      ],
+      "properties": {
+        "blockId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "domain": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "centralFinding": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "supportingEvidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidenceRef"
+          }
+        },
+        "counterEvidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidenceRef"
+          }
+        },
+        "mechanism": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "favorableExpression": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "adverseExpression": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "activationConditions": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "observableSignals": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/recommendation"
+          }
+        },
+        "supportLevel": {
+          "enum": ["strong-support", "moderate-support", "exploratory"]
+        },
+        "limitations": {
+          "$ref": "#/$defs/stringArray"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "supportLevel": {
+                "enum": ["strong-support", "moderate-support"]
+              }
+            },
+            "required": ["supportLevel"]
+          },
+          "then": {
+            "properties": {
+              "supportingEvidence": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "supportLevel": {
+                "const": "exploratory"
+              },
+              "supportingEvidence": {
+                "type": "array",
+                "maxItems": 0
+              }
+            },
+            "required": ["supportLevel", "supportingEvidence"]
+          },
+          "then": {
+            "properties": {
+              "limitations": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "readingContract": {
+      "type": "object",
+      "required": ["requestType", "domains", "timeHorizon"],
+      "properties": {
+        "requestType": {
+          "enum": ["natal", "question", "cross-method"]
+        },
+        "domains": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        },
+        "timeHorizon": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "timelineEntry": {
+      "type": "object",
+      "required": ["window", "layer", "themes", "conditions", "clarity"],
+      "properties": {
+        "window": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "layer": {
+          "$ref": "#/$defs/temporalLayer"
+        },
+        "themes": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "conditions": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "clarity": {
+          "enum": ["clear", "bounded", "broad"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "scenarioBranch": {
+      "type": "object",
+      "required": ["branch", "triggers", "signals", "consequence", "mitigation"],
+      "properties": {
+        "branch": {
+          "enum": ["favorable", "base", "adverse"]
+        },
+        "triggers": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "signals": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "consequence": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "mitigation": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
