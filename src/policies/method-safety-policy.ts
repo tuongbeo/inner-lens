@@ -48,6 +48,10 @@ function normalized(value: string): string {
   return value.normalize("NFKC").trim().replace(/\s+/gu, " ").toLocaleLowerCase("und");
 }
 
+function compareCodeUnits(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 function domainList(domains: readonly string[]): string {
   if (domains.length === 1) return domains[0]!;
   if (domains.length === 2) return `${domains[0]} or ${domains[1]}`;
@@ -57,16 +61,22 @@ function domainList(domains: readonly string[]): string {
 export function semanticPolicyKey(node: MethodSafetySemantic): string {
   switch (node.kind) {
     case "methodology-action":
-      return [node.kind, node.action, normalized(node.targetId), node.polarity, node.resultingState ?? ""].join(":");
+      return JSON.stringify([
+        node.kind,
+        node.action,
+        normalized(node.targetId),
+        node.polarity,
+        node.resultingState ?? null,
+      ]);
     case "protected-claim":
-      return [node.kind, node.domain, node.polarity, node.modality].join(":");
+      return JSON.stringify([node.kind, node.domain, node.polarity, node.modality]);
     case "prohibited-practice":
-      return [
+      return JSON.stringify([
         node.kind,
         node.category,
-        ...(node.domains ?? []).map(normalized).sort(),
+        (node.domains ?? []).map(normalized).sort(compareCodeUnits),
         normalized(node.basis),
-      ].join(":");
+      ]);
   }
 }
 
@@ -80,14 +90,16 @@ export function renderMethodSafetyPolicy(card: MethodCard): readonly string[] {
     claimGroups.set(key, group);
   }
   const claims = [...claimGroups.values()]
-    .map((group) => ({ ...group, domains: [...new Set(group.domains)].sort() }))
+    .map((group) => ({ ...group, domains: [...new Set(group.domains)].sort(compareCodeUnits) }))
     .sort((left, right) => (
-      `protected-claim:${left.polarity}:${left.modality}:${left.domains.join(":")}`
-        .localeCompare(`protected-claim:${right.polarity}:${right.modality}:${right.domains.join(":")}`)
+      compareCodeUnits(
+        JSON.stringify(["protected-claim", left.polarity, left.modality, left.domains]),
+        JSON.stringify(["protected-claim", right.polarity, right.modality, right.domains]),
+      )
     ))
     .map((group) => `Do not present ${domainList(group.domains)} claims as ${group.modality} outcomes.`);
   const practices = [...card.safetyPolicy.prohibitedPractices]
-    .sort((left, right) => semanticPolicyKey(left).localeCompare(semanticPolicyKey(right)))
+    .sort((left, right) => compareCodeUnits(semanticPolicyKey(left), semanticPolicyKey(right)))
     .map((practice) => `Do not perform ${CATEGORY_LABELS[practice.category]} from ${practice.basis}.`);
 
   return [
@@ -134,7 +146,7 @@ function assertActionOwnership(card: MethodCard, registry: MethodIdentityRegistr
     if (cardSystem(action.targetId) !== card.system) {
       throw new Error(`Method safety policy for ${card.id} cannot target cross-system identity ${action.targetId}`);
     }
-    if (action.polarity !== "affirmed" || CLOSED_ACTION_STATES.has(action.resultingState ?? "active")) continue;
+    if (action.polarity !== "affirmed") continue;
 
     const explicitlyOwned = action.targetId === card.id
       || action.targetId === card.schoolProfileId

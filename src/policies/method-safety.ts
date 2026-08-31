@@ -10,7 +10,7 @@ import {
   type MethodIdentityRegistry,
 } from "./method-safety-policy.js";
 
-export type { MethodIdentityRegistry } from "./method-safety-policy.js";
+export type { MethodIdentity, MethodIdentityRegistry } from "./method-safety-policy.js";
 
 function normalizeIdentityText(value: string): string {
   return value.normalize("NFKC").toLocaleLowerCase("und").replace(/\s+/gu, " ").trim();

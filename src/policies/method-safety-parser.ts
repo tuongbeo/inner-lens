@@ -1,4 +1,5 @@
 import type { MethodIdentity, MethodIdentityRegistry } from "./method-safety-policy.js";
+export type { MethodIdentity, MethodIdentityRegistry } from "./method-safety-policy.js";
 
 export interface TextSpan { start: number; end: number }
 
