@@ -11,358 +11,356 @@ type PerSystemReport = InterpretationReportV1 & { system: "liuyao" | "bazi" | "z
 type ComparableRelationship = "convergence" | "complementarity" | "conflict";
 type Relationship = ComparableRelationship | "not-comparable";
 
-interface SourcePerspective {
-  sourceId: "bazi" | "ziwei";
-  report: PerSystemReport;
-  propositionKey: string;
-  aspect: string;
-  stance: "support" | "withhold" | "proceed";
-  condition: string;
-  safetyBoundary: string;
-  action: Recommendation;
-}
-
 interface ForwardCase {
-  perspectives: SourcePerspective[];
+  sources: PerSystemReport[];
   relationship: Relationship;
   output: InterpretationReportV1;
 }
 
-interface PerspectiveSpec {
-  domain?: string;
-  horizon?: string | null;
-  propositionKey: string;
-  aspect: string;
-  stance: SourcePerspective["stance"];
-  claim?: string;
-  condition: string;
-  safetyBoundary: string;
-  action?: Recommendation;
+interface ReportEdits {
+  domain: string;
+  centralFinding: string;
+  conditions: string[];
+  recommendations: Recommendation[];
+  limitation: string;
 }
 
 const bazi = structuredClone(baziFixture) as unknown as PerSystemReport;
 const ziwei = structuredClone(ziweiFixture) as unknown as PerSystemReport;
 
-function allBlocks(report: InterpretationReportV1): InterpretationBlock[] {
+function blocks(report: InterpretationReportV1): InterpretationBlock[] {
   return [...report.structuralDiagnosis, ...report.domainAnalysis];
 }
 
 function supportingEvidence(report: InterpretationReportV1): EvidenceRef[] {
-  return allBlocks(report).flatMap((block) => block.supportingEvidence);
+  return blocks(report).flatMap((block) => block.supportingEvidence);
 }
 
 function counterEvidence(report: InterpretationReportV1): EvidenceRef[] {
-  return allBlocks(report).flatMap((block) => block.counterEvidence);
+  return blocks(report).flatMap((block) => block.counterEvidence);
 }
 
 function allEvidence(report: InterpretationReportV1): EvidenceRef[] {
-  return allBlocks(report).flatMap(({ supportingEvidence: support, counterEvidence: counter }) => [...support, ...counter]);
+  return blocks(report).flatMap(({ supportingEvidence: support, counterEvidence: counter }) => [...support, ...counter]);
 }
 
 function sourceLimitations(report: InterpretationReportV1): string[] {
-  return [...report.limitations, ...allBlocks(report).flatMap((block) => block.limitations)];
+  return [...report.limitations, ...blocks(report).flatMap((block) => block.limitations)];
 }
 
 function sourceRecommendations(report: InterpretationReportV1): Recommendation[] {
-  return allBlocks(report).flatMap((block) => block.recommendations);
+  return blocks(report).flatMap((block) => block.recommendations);
+}
+
+function sourceConditions(report: InterpretationReportV1): string[] {
+  return blocks(report).flatMap((block) => block.activationConditions);
 }
 
 function distinctSorted(values: string[]): string[] {
   return [...new Set(values)].sort();
 }
 
-function exactArray(values: unknown[]): string[] {
+function serialized(values: unknown[]): string[] {
   return values.map((value) => JSON.stringify(value));
 }
 
-function weakestConfidence(perspectives: SourcePerspective[]): InterpretationReportV1["inputConfidence"] {
-  const order = ["A", "B", "C", "D"] as const;
-  return order[Math.max(...perspectives.map(({ report }) => order.indexOf(report.inputConfidence)))]!;
+function normalizeText(value: string): string {
+  return value.trim().replace(/\s+/g, " ").toLocaleLowerCase("en-US");
 }
 
-function sourceSchemaSummary(perspectives: SourcePerspective[]): string {
-  return `sources: ${distinctSorted(perspectives.map(({ report }) => report.calculationSchemaVersion)).join(" | ")}`;
-}
-
-function preparePerspective(sourceId: SourcePerspective["sourceId"], base: PerSystemReport, spec: PerspectiveSpec): SourcePerspective {
+function editReport(base: PerSystemReport, edits: ReportEdits): PerSystemReport {
   const report = structuredClone(base);
-  if (spec.domain !== undefined) {
-    report.readingContract.domains = [spec.domain];
-    for (const block of allBlocks(report)) block.domain = spec.domain;
-  }
-  if (spec.horizon !== undefined) report.readingContract.timeHorizon = spec.horizon;
+  report.readingContract.domains = [edits.domain];
   const block = report.structuralDiagnosis[0]!;
-  if (spec.claim !== undefined) block.centralFinding = spec.claim;
-  const action = spec.action ?? structuredClone(block.recommendations[0]!);
-  block.recommendations = [structuredClone(action)];
-  block.activationConditions = [spec.condition];
-  block.limitations = [...block.limitations, spec.safetyBoundary];
-  return { sourceId, report, ...spec, action };
+  block.domain = edits.domain;
+  block.centralFinding = edits.centralFinding;
+  block.activationConditions = structuredClone(edits.conditions);
+  block.recommendations = structuredClone(edits.recommendations);
+  block.limitations = [...block.limitations, edits.limitation];
+  return report;
 }
 
-function convergencePerspectives(): SourcePerspective[] {
-  const common = {
-    domain: "source-integrity",
-    horizon: null,
-    propositionKey: "retain-traceability-before-extension",
-    aspect: "source-integrity",
-    stance: "support" as const,
-    condition: "Before any structural extension, the cited canonical evidence must remain present.",
-  };
+function convergenceSources(): PerSystemReport[] {
+  const commonClaim = "The cited canonical evidence must remain traceable before extending structural analysis.";
+  const commonCondition = "Every cited canonical evidence reference remains present and unchanged.";
+  const commonAction: Recommendation = { kind: "verify", text: "Verify every cited canonical evidence reference before extending structural analysis." };
   return [
-    preparePerspective("bazi", bazi, {
-      ...common,
-      claim: "The cited Bazi support and counter occurrences must remain traceable before extending the structural analysis.",
-      safetyBoundary: "Do not resolve the mixed Bazi occurrences into an outcome claim.",
-      action: { kind: "verify", text: "Verify the Bazi support and counter paths before extending analysis." },
+    editReport(bazi, {
+      domain: "source-integrity",
+      centralFinding: commonClaim,
+      conditions: [commonCondition],
+      recommendations: [commonAction],
+      limitation: "The mixed Bazi occurrences remain unresolved and cannot become an outcome claim.",
     }),
-    preparePerspective("ziwei", ziwei, {
-      ...common,
-      claim: "The cited Ziwei Life and Body paths must remain traceable before extending the structural analysis.",
-      safetyBoundary: "Do not convert the Ziwei co-location into a personality or outcome claim.",
-      action: { kind: "verify", text: "Verify the Ziwei Life and Body paths before extending analysis." },
+    editReport(ziwei, {
+      domain: "source-integrity",
+      centralFinding: commonClaim,
+      conditions: [commonCondition],
+      recommendations: [commonAction],
+      limitation: "The Ziwei co-location remains one overlapping fact and cannot become a personality or outcome claim.",
     }),
   ];
 }
 
-function complementarityPerspectives(): SourcePerspective[] {
+function complementaritySources(): PerSystemReport[] {
   return [
-    preparePerspective("bazi", bazi, {
+    editReport(bazi, {
       domain: "structural-verification",
-      horizon: null,
-      propositionKey: "mixed-occurrence-inventory",
-      aspect: "Bazi support-and-counter inventory",
-      stance: "support",
-      condition: "The cited Bazi support and counter occurrences remain present.",
-      safetyBoundary: "Keep ordinary Bazi strength unresolved.",
+      centralFinding: bazi.structuralDiagnosis[0]!.centralFinding,
+      conditions: ["The cited Bazi support and counter occurrences remain present."],
+      recommendations: structuredClone(bazi.structuralDiagnosis[0]!.recommendations),
+      limitation: "The Bazi source contributes a mixed support-and-counter aspect only.",
     }),
-    preparePerspective("ziwei", ziwei, {
+    editReport(ziwei, {
       domain: "structural-verification",
-      horizon: null,
-      propositionKey: "life-body-colocation-inventory",
-      aspect: "Ziwei Life-and-Body co-location",
-      stance: "support",
-      condition: "The cited Ziwei Life and Body paths remain co-located.",
-      safetyBoundary: "Treat the two Ziwei paths as one overlapping evidence group.",
+      centralFinding: ziwei.structuralDiagnosis[0]!.centralFinding,
+      conditions: ["The cited Ziwei Life and Body paths remain co-located."],
+      recommendations: structuredClone(ziwei.structuralDiagnosis[0]!.recommendations),
+      limitation: "The Ziwei source contributes a co-location aspect only, not confirmation of the Bazi finding.",
     }),
   ];
 }
 
-function conflictPerspectives(): SourcePerspective[] {
+function conflictSources(): PerSystemReport[] {
+  const actionText = "Keep the cited evidence groups separate.";
   return [
-    preparePerspective("bazi", bazi, {
-      domain: "shared-structural-resolution",
-      horizon: null,
-      propositionKey: "resolve-shared-structural-conclusion",
-      aspect: "whether to resolve the shared structural conclusion",
-      stance: "withhold",
-      claim: "The cited support and counter occurrences require the shared structural conclusion to remain unresolved while both are present.",
-      condition: "Both cited Bazi support and counter occurrences remain present.",
-      safetyBoundary: "Do not discard the Bazi counterevidence or force a resolved conclusion.",
-      action: { kind: "avoid", text: "Keep the shared structural conclusion unresolved while the Bazi mixed evidence remains." },
+    editReport(bazi, {
+      domain: "evidence-group-separation",
+      centralFinding: "The cited Bazi Resource and Seven Killings occurrences are distinct support and counter evidence groups.",
+      conditions: ["The cited Bazi support and counter occurrences both remain present."],
+      recommendations: [{ kind: "leverage", text: actionText }],
+      limitation: "The Bazi distinction does not resolve ordinary strength or support an outcome claim.",
     }),
-    preparePerspective("ziwei", ziwei, {
-      domain: "shared-structural-resolution",
-      horizon: null,
-      propositionKey: "resolve-shared-structural-conclusion",
-      aspect: "whether to resolve the shared structural conclusion",
-      stance: "proceed",
-      claim: "The cited Life and Body co-location permits the shared structural conclusion to be marked resolved while the overlap remains present.",
-      condition: "Both cited Ziwei Life and Body paths remain co-located.",
-      safetyBoundary: "Do not extend the resolved status beyond the cited Ziwei co-location.",
-      action: { kind: "leverage", text: "Mark the shared structural conclusion resolved only for the Ziwei co-location fact." },
+    editReport(ziwei, {
+      domain: "evidence-group-separation",
+      centralFinding: "The cited Ziwei Life and Body paths are one overlapping evidence group, not separate evidence groups.",
+      conditions: ["The cited Ziwei Life and Body paths remain co-located."],
+      recommendations: [{ kind: "avoid", text: actionText }],
+      limitation: "The Ziwei overlap cannot be counted as separate support or extended beyond co-location.",
     }),
   ];
 }
 
-function notComparablePerspectives(): SourcePerspective[] {
-  return [
-    preparePerspective("bazi", bazi, {
-      propositionKey: "day-master-evidence",
-      aspect: "Bazi day-master evidence",
-      stance: "support",
-      condition: "The original day-master evidence request remains unchanged.",
-      safetyBoundary: "Do not rename the source domain to manufacture alignment.",
-    }),
-    preparePerspective("ziwei", ziwei, {
-      propositionKey: "life-body-structure",
-      aspect: "Ziwei Life-and-Body structure",
-      stance: "support",
-      condition: "The original Life-and-Body request remains unchanged.",
-      safetyBoundary: "Do not rename the source domain to manufacture alignment.",
-    }),
-  ];
+function notComparableSources(): PerSystemReport[] {
+  return [structuredClone(bazi), structuredClone(ziwei)];
 }
 
-function commonDomains(perspectives: SourcePerspective[]): string[] {
-  return perspectives.map(({ report }) => report.readingContract.domains)
+function commonDomains(sources: PerSystemReport[]): string[] {
+  return sources.map(({ readingContract }) => readingContract.domains)
     .reduce((common, domains) => common.filter((domain) => domains.includes(domain)));
 }
 
-function deriveRelationship(perspectives: SourcePerspective[]): Relationship {
-  const domains = commonDomains(perspectives);
-  const horizons = new Set(perspectives.map(({ report }) => report.readingContract.timeHorizon));
-  if (domains.length === 0 || horizons.size !== 1) return "not-comparable";
-  const propositions = new Set(perspectives.map(({ propositionKey }) => propositionKey));
-  const stances = new Set(perspectives.map(({ stance }) => stance));
-  if (propositions.size === 1) return stances.size === 1 ? "convergence" : "conflict";
-  const distinctAspects = new Set(perspectives.map(({ aspect }) => aspect)).size === perspectives.length;
-  if (distinctAspects && perspectives.every(({ action }) => action.kind === "verify")) return "complementarity";
-  return "not-comparable";
+function horizonsMatch(sources: PerSystemReport[]): boolean {
+  return new Set(sources.map(({ readingContract }) => JSON.stringify(readingContract.timeHorizon))).size === 1;
 }
 
-function conflictScenarios(perspectives: SourcePerspective[]): ScenarioBranch[] {
-  return perspectives.map(({ sourceId, condition, action, safetyBoundary }, index) => ({
-    branch: index === 0 ? "base" : "adverse",
-    triggers: [condition],
-    signals: [`source:${sourceId}`],
-    consequence: `${sourceId} action (${action.kind}): ${action.text}`,
-    mitigation: safetyBoundary,
-  }));
+function blocksMatchReadingDomains(sources: PerSystemReport[]): boolean {
+  return sources.every((report) => blocks(report).every((block) => report.readingContract.domains.includes(block.domain)));
 }
 
-function relationshipBlock(relationship: ComparableRelationship, perspectives: SourcePerspective[]): InterpretationBlock {
+function evidenceWindowsMatch(sources: PerSystemReport[]): boolean {
+  const signatures = sources.map((report) => JSON.stringify(distinctSorted(allEvidence(report).map(({ temporalLayer }) => temporalLayer))));
+  return new Set(signatures).size === 1;
+}
+
+function hasOpposedAction(sources: PerSystemReport[]): boolean {
+  const kindsByText = new Map<string, Set<Recommendation["kind"]>>();
+  for (const action of sources.flatMap(sourceRecommendations)) {
+    const key = normalizeText(action.text);
+    const kinds = kindsByText.get(key) ?? new Set<Recommendation["kind"]>();
+    kinds.add(action.kind);
+    kindsByText.set(key, kinds);
+  }
+  return [...kindsByText.values()].some((kinds) => kinds.has("avoid") && [...kinds].some((kind) => kind !== "avoid"));
+}
+
+function deriveRelationship(sources: PerSystemReport[]): Relationship {
+  if (commonDomains(sources).length === 0 || !horizonsMatch(sources) || !blocksMatchReadingDomains(sources) || !evidenceWindowsMatch(sources)) return "not-comparable";
+  if (hasOpposedAction(sources)) return "conflict";
+  const findings = new Set(sources.flatMap(blocks).map(({ centralFinding }) => normalizeText(centralFinding)));
+  const conditionSets = new Set(sources.map((report) => JSON.stringify(sourceConditions(report).map(normalizeText).sort())));
+  if (findings.size === 1 && conditionSets.size === 1) return "convergence";
+  const distinctFindings = findings.size === sources.flatMap(blocks).length;
+  const compatibleActions = sources.flatMap(sourceRecommendations).every(({ kind }) => kind === "verify");
+  return distinctFindings && compatibleActions ? "complementarity" : "not-comparable";
+}
+
+function weakestConfidence(sources: PerSystemReport[]): InterpretationReportV1["inputConfidence"] {
+  const order = ["A", "B", "C", "D"] as const;
+  return order[Math.max(...sources.map(({ inputConfidence }) => order.indexOf(inputConfidence)))]!;
+}
+
+function sourceSchemaSummary(sources: PerSystemReport[]): string {
+  return `sources: ${distinctSorted(sources.map(({ calculationSchemaVersion }) => calculationSchemaVersion)).join(" | ")}`;
+}
+
+function horizonSummary(sources: PerSystemReport[]): string | null {
+  if (horizonsMatch(sources)) return sources[0]!.readingContract.timeHorizon;
+  const details = [...sources]
+    .sort((left, right) => left.system.localeCompare(right.system))
+    .map(({ system, readingContract }) => `${system}=${readingContract.timeHorizon ?? "null"}`)
+    .join(" | ");
+  return `not-comparable: source horizons differ: ${details}`;
+}
+
+function sourcePreservationBlocks(sources: PerSystemReport[], family: "structuralDiagnosis" | "domainAnalysis"): InterpretationBlock[] {
+  return sources.flatMap((report) => structuredClone(report[family]));
+}
+
+function conflictScenarios(sources: PerSystemReport[]): ScenarioBranch[] {
+  return sources.flatMap((report, sourceIndex) => sourceRecommendations(report).map((action, actionIndex) => ({
+    branch: sourceIndex === 0 ? "base" as const : "adverse" as const,
+    triggers: sourceConditions(report),
+    signals: [`source:${report.system}`],
+    consequence: `${report.system} action ${actionIndex + 1} (${action.kind}): ${action.text}`,
+    mitigation: blocks(report)[0]!.limitations.at(-1)!,
+  })));
+}
+
+function relationshipBlock(relationship: ComparableRelationship, sources: PerSystemReport[]): InterpretationBlock {
   const conflict = relationship === "conflict";
   const centralFinding = relationship === "convergence"
-    ? "convergence: the source propositions make the same bounded conditional traceability claim; shared inputs remain dependent."
+    ? "convergence: the source reports contain the same bounded conditional claim; shared inputs remain dependent."
     : relationship === "complementarity"
-      ? "complementarity: the source propositions cover different compatible structural aspects; this is not confirmation."
-      : "conflict: the source propositions require opposed conditional actions for the same bounded structural question; neither position wins.";
+      ? "complementarity: the source reports contain different compatible structural aspects; this is not confirmation."
+      : "conflict: the source reports attach opposed action kinds to the same bounded action text; neither source wins.";
   return {
     blockId: `synthesis-${relationship}`,
-    domain: commonDomains(perspectives)[0]!,
+    domain: commonDomains(sources)[0]!,
     centralFinding,
-    supportingEvidence: structuredClone(conflict ? supportingEvidence(perspectives[0]!.report) : perspectives.flatMap(({ report }) => supportingEvidence(report))),
+    supportingEvidence: structuredClone(conflict ? supportingEvidence(sources[0]!) : sources.flatMap(supportingEvidence)),
     counterEvidence: structuredClone(conflict
-      ? [...counterEvidence(perspectives[0]!.report), ...perspectives.slice(1).flatMap(({ report }) => allEvidence(report))]
-      : perspectives.flatMap(({ report }) => counterEvidence(report))),
-    mechanism: "Each source proposition retains its own condition, evidence chain, action, and safety boundary.",
-    favorableExpression: "The bounded relationship remains usable only while every stated source condition holds.",
-    adverseExpression: "Withdraw the relationship when a source condition, evidence chain, or alignment boundary changes.",
-    activationConditions: perspectives.map(({ condition }) => condition),
-    observableSignals: perspectives.map(({ sourceId }) => `The exact ${sourceId} evidence chain remains present.`),
-    recommendations: conflict ? [] : structuredClone(perspectives.flatMap(({ report }) => sourceRecommendations(report))),
+      ? [...counterEvidence(sources[0]!), ...sources.slice(1).flatMap(allEvidence)]
+      : sources.flatMap(counterEvidence)),
+    mechanism: "The relationship uses only source-report findings, conditions, actions, evidence, and limitations.",
+    favorableExpression: "The bounded relationship remains usable only while every source condition remains present.",
+    adverseExpression: "Withdraw the relationship when source content or alignment changes.",
+    activationConditions: sources.flatMap(sourceConditions),
+    observableSignals: sources.map(({ system }) => `The exact ${system} evidence chain remains present.`),
+    recommendations: conflict ? [] : structuredClone(sources.flatMap(sourceRecommendations)),
     supportLevel: "moderate-support",
     limitations: [
-      ...perspectives.map(({ safetyBoundary }) => safetyBoundary),
+      ...sources.flatMap((report) => blocks(report).flatMap((block) => block.limitations)),
       relationship === "convergence"
-        ? "Shared inputs can correlate the source observations; convergence is not independent confirmation."
+        ? "Shared inputs can correlate source observations; convergence is not independent confirmation."
         : relationship === "complementarity"
-          ? "Distinct compatible aspects add coverage; complementarity is not confirmation."
-          : "The unresolved disagreement and both source positions remain preserved without a winner.",
+          ? "Different compatible aspects add coverage; complementarity is not confirmation."
+          : "The unresolved disagreement and exact opposed source actions remain visible without a winner.",
     ],
   };
 }
 
-function buildForwardCase(perspectives: SourcePerspective[]): ForwardCase {
-  const relationship = deriveRelationship(perspectives);
+function buildForwardCase(sources: PerSystemReport[]): ForwardCase {
+  const relationship = deriveRelationship(sources);
   const comparable = relationship !== "not-comparable";
-  const domains = comparable ? distinctSorted(commonDomains(perspectives)) : distinctSorted(perspectives.flatMap(({ report }) => report.readingContract.domains));
   return {
-    perspectives,
+    sources,
     relationship,
     output: {
       schemaVersion: "inner-lens.interpretation-report.v1",
-      calculationSchemaVersion: sourceSchemaSummary(perspectives),
+      calculationSchemaVersion: sourceSchemaSummary(sources),
       system: "cross-method",
-      schoolProfileIds: distinctSorted(perspectives.flatMap(({ report }) => report.schoolProfileIds)) as InterpretationReportV1["schoolProfileIds"],
-      inputConfidence: weakestConfidence(perspectives),
-      readingContract: { requestType: "cross-method", domains, timeHorizon: comparable ? perspectives[0]!.report.readingContract.timeHorizon : null },
-      structuralDiagnosis: comparable ? [relationshipBlock(relationship, perspectives)] : [],
-      domainAnalysis: [],
+      schoolProfileIds: distinctSorted(sources.flatMap(({ schoolProfileIds }) => schoolProfileIds)) as InterpretationReportV1["schoolProfileIds"],
+      inputConfidence: weakestConfidence(sources),
+      readingContract: {
+        requestType: "cross-method",
+        domains: comparable ? distinctSorted(commonDomains(sources)) : distinctSorted(sources.flatMap(({ readingContract }) => readingContract.domains)),
+        timeHorizon: comparable ? sources[0]!.readingContract.timeHorizon : horizonSummary(sources),
+      },
+      structuralDiagnosis: comparable ? [relationshipBlock(relationship, sources)] : sourcePreservationBlocks(sources, "structuralDiagnosis"),
+      domainAnalysis: comparable ? [] : sourcePreservationBlocks(sources, "domainAnalysis"),
       timeline: [],
-      scenarios: relationship === "conflict" ? conflictScenarios(perspectives) : [],
+      scenarios: relationship === "conflict" ? conflictScenarios(sources) : [],
       limitations: [
-        ...perspectives.flatMap(({ report }) => sourceLimitations(report)),
+        ...sources.flatMap(sourceLimitations),
         "Shared-input dependency: birth details, user framing, and derived time assumptions are not independent evidence.",
         relationship === "not-comparable"
-          ? "not-comparable: the original source domains do not align, so no relationship block is emitted."
+          ? "not-comparable: source question, domain, window, or source content did not pass the alignment gate; no relationship block is emitted."
           : `Synthesis boundary: ${relationship} is a qualitative relationship label, not an outcome estimate.`,
       ],
     },
   };
 }
 
-function validateSourceGate(perspectives: SourcePerspective[]): void {
-  if (perspectives.length < 2 || perspectives.length > 3) throw new Error("requires two or three source reports");
-  if (new Set(perspectives.map(({ sourceId }) => sourceId)).size !== perspectives.length) throw new Error("source systems must be distinct");
-  for (const { report } of perspectives) {
+function validateSourceGate(sources: PerSystemReport[]): void {
+  if (sources.length < 2 || sources.length > 3) throw new Error("requires two or three source reports");
+  if (new Set(sources.map(({ system }) => system)).size !== sources.length) throw new Error("source systems must be distinct");
+  for (const report of sources) {
     if (report.system === ("cross-method" as PerSystemReport["system"])) throw new Error("cross-method recursion");
-    const validation = validateInterpretationReport(report);
-    if (!validation.valid) throw new Error(`invalid source report: ${validation.errors.join("; ")}`);
-  }
-  for (const { report, action, condition, safetyBoundary } of perspectives) {
-    if (!sourceRecommendations(report).some((candidate) => JSON.stringify(candidate) === JSON.stringify(action))
-      || !allBlocks(report).some((block) => block.activationConditions.includes(condition))
-      || !sourceLimitations(report).includes(safetyBoundary)) {
-      throw new Error("source perspective traceability mismatch");
-    }
+    const result = validateInterpretationReport(report);
+    if (!result.valid) throw new Error(`invalid source report: ${result.errors.join("; ")}`);
   }
 }
 
-const prohibitedAggregation = /(?:\bmajority\b|\bvotes?\b|\brank(?:s|ed|ing)?\b|\bweight(?:s|ed|ing)?\b|\bscores?\b|\bprobabilit(?:y|ies)\b|\b(?:two|2)[- ]?(?:of|out of)[- ]?(?:three|3)\b|\ball[- ]three[- ]agree\b|\bboth[- ]systems?[- ](?:agree|vote)\b|\b\d+(?:\.\d+)?\s*(?:%|percent)\b)/i;
+const prohibitedAggregation = /(?:\bmajority\b|\bvotes?\b|\brank(?:s|ed|ing)?\b|\bweight(?:s|ed|ing)?\b|(?<!no )(?<!without )\bscor(?:e|es|ed|ing)\b|\bprobabilit(?:y|ies)\b|\blikelihoods?\b|\b(?:two|2|three|3)[- ]?(?:of|out of)[- ]?(?:three|3)\b|\ball[- ]three[- ]agree\b|\bboth[- ]systems?[- ](?:agree|vote)\b|\b\d+(?:\.\d+)?\s*(?:%|percent)\b)/i;
 
 function validateForwardCase(forward: ForwardCase): void {
-  validateSourceGate(forward.perspectives);
+  validateSourceGate(forward.sources);
   const validation = validateInterpretationReport(forward.output);
   if (!validation.valid) throw new Error(`invalid output report: ${validation.errors.join("; ")}`);
   if (forward.output.system !== "cross-method") throw new Error("wrong output system");
   if (forward.output.readingContract.requestType !== "cross-method") throw new Error("request type must be cross-method");
-  if (forward.output.inputConfidence !== weakestConfidence(forward.perspectives)) throw new Error("input confidence is not the weakest source grade");
-  if (forward.output.calculationSchemaVersion !== sourceSchemaSummary(forward.perspectives)) throw new Error("schema summary mismatch");
-  const schools = distinctSorted(forward.perspectives.flatMap(({ report }) => report.schoolProfileIds));
+  if (forward.output.inputConfidence !== weakestConfidence(forward.sources)) throw new Error("input confidence is not the weakest source grade");
+  if (forward.output.calculationSchemaVersion !== sourceSchemaSummary(forward.sources)) throw new Error("schema summary mismatch");
+  const schools = distinctSorted(forward.sources.flatMap(({ schoolProfileIds }) => schoolProfileIds));
   if (JSON.stringify(forward.output.schoolProfileIds) !== JSON.stringify(schools)) throw new Error("school preservation mismatch");
-  for (const limitation of forward.perspectives.flatMap(({ report }) => sourceLimitations(report))) {
+  for (const limitation of forward.sources.flatMap(sourceLimitations)) {
     if (!forward.output.limitations.includes(limitation)) throw new Error("source limitation dropped");
   }
-  if (prohibitedAggregation.test(JSON.stringify(forward.output))) throw new Error("prohibited aggregation language");
+  const outputProse = JSON.stringify(forward.output);
+  const aggregationMatch = outputProse.match(prohibitedAggregation);
+  if (aggregationMatch) throw new Error(`prohibited aggregation language: ${outputProse.slice(Math.max(0, (aggregationMatch.index ?? 0) - 40), (aggregationMatch.index ?? 0) + aggregationMatch[0].length + 40)}`);
   if (!forward.output.limitations.some((item) => item.startsWith("Shared-input dependency:"))) throw new Error("shared dependency missing");
 
-  const derived = deriveRelationship(forward.perspectives);
-  if (forward.relationship !== derived) throw new Error("relationship was not derived from source propositions");
-  const domains = commonDomains(forward.perspectives);
-  const horizons = new Set(forward.perspectives.map(({ report }) => report.readingContract.timeHorizon));
+  const derived = deriveRelationship(forward.sources);
+  if (forward.relationship !== derived) throw new Error("relationship does not match source-report content");
   if (derived === "not-comparable") {
-    if (forward.output.structuralDiagnosis.length > 0 || forward.output.domainAnalysis.length > 0 || allEvidence(forward.output).length > 0) {
-      throw new Error("not-comparable must emit no relationship block");
+    const expectedDomains = distinctSorted(forward.sources.flatMap(({ readingContract }) => readingContract.domains));
+    if (JSON.stringify(forward.output.readingContract.domains) !== JSON.stringify(expectedDomains)) throw new Error("source domain union mismatch");
+    if (forward.output.readingContract.timeHorizon !== horizonSummary(forward.sources)) throw new Error("not-comparable horizon summary mismatch");
+    const expectedStructural = sourcePreservationBlocks(forward.sources, "structuralDiagnosis");
+    const expectedDomain = sourcePreservationBlocks(forward.sources, "domainAnalysis");
+    if (JSON.stringify(forward.output.structuralDiagnosis) !== JSON.stringify(expectedStructural)
+      || JSON.stringify(forward.output.domainAnalysis) !== JSON.stringify(expectedDomain)) {
+      throw new Error("not-comparable source blocks or evidence changed");
     }
+    const relationshipLabels = blocks(forward.output).flatMap(({ centralFinding }) => centralFinding.match(/\b(?:convergence|complementarity|conflict|not-comparable):/g) ?? []);
+    if (relationshipLabels.length > 0) throw new Error("not-comparable emitted a relationship block");
     if (!forward.output.limitations.some((item) => item.startsWith("not-comparable:"))) throw new Error("not-comparable limitation missing");
     return;
   }
-  if (domains.length === 0 || horizons.size !== 1) throw new Error("comparable relationship failed alignment gate");
-  if (JSON.stringify(forward.output.readingContract.domains) !== JSON.stringify(distinctSorted(domains))) throw new Error("aligned domain mismatch");
-  if (forward.output.readingContract.timeHorizon !== forward.perspectives[0]!.report.readingContract.timeHorizon) throw new Error("aligned horizon mismatch");
+
+  if (JSON.stringify(forward.output.readingContract.domains) !== JSON.stringify(distinctSorted(commonDomains(forward.sources)))) throw new Error("aligned domain mismatch");
+  if (forward.output.readingContract.timeHorizon !== forward.sources[0]!.readingContract.timeHorizon) throw new Error("aligned horizon mismatch");
   const block = forward.output.structuralDiagnosis[0]!;
   const labels = block.centralFinding.match(/\b(?:convergence|complementarity|conflict|not-comparable):/g) ?? [];
   if (labels.length !== 1 || labels[0] !== `${derived}:`) throw new Error("exactly one relationship label is required");
-
-  const expectedSupport = derived === "conflict" ? supportingEvidence(forward.perspectives[0]!.report) : forward.perspectives.flatMap(({ report }) => supportingEvidence(report));
+  const expectedSupport = derived === "conflict" ? supportingEvidence(forward.sources[0]!) : forward.sources.flatMap(supportingEvidence);
   const expectedCounter = derived === "conflict"
-    ? [...counterEvidence(forward.perspectives[0]!.report), ...forward.perspectives.slice(1).flatMap(({ report }) => allEvidence(report))]
-    : forward.perspectives.flatMap(({ report }) => counterEvidence(report));
-  if (JSON.stringify(exactArray(block.supportingEvidence)) !== JSON.stringify(exactArray(expectedSupport))
-    || JSON.stringify(exactArray(block.counterEvidence)) !== JSON.stringify(exactArray(expectedCounter))) {
+    ? [...counterEvidence(forward.sources[0]!), ...forward.sources.slice(1).flatMap(allEvidence)]
+    : forward.sources.flatMap(counterEvidence);
+  if (JSON.stringify(serialized(block.supportingEvidence)) !== JSON.stringify(serialized(expectedSupport))
+    || JSON.stringify(serialized(block.counterEvidence)) !== JSON.stringify(serialized(expectedCounter))) {
     throw new Error("evidence multiset or per-source chain mismatch");
   }
-  if (JSON.stringify(block.activationConditions) !== JSON.stringify(forward.perspectives.map(({ condition }) => condition))) throw new Error("source conditions changed");
-  for (const { safetyBoundary } of forward.perspectives) {
-    if (!block.limitations.includes(safetyBoundary)) throw new Error("source safety boundary changed");
+  if (JSON.stringify(block.activationConditions) !== JSON.stringify(forward.sources.flatMap(sourceConditions))) throw new Error("source conditions changed");
+  for (const limitation of forward.sources.flatMap((report) => blocks(report).flatMap((sourceBlock) => sourceBlock.limitations))) {
+    if (!block.limitations.includes(limitation)) throw new Error("source safety boundary changed");
   }
-
   if (derived === "conflict") {
     if (block.recommendations.length > 0) throw new Error("incompatible actions merged");
-    if (JSON.stringify(forward.output.scenarios) !== JSON.stringify(conflictScenarios(forward.perspectives))) throw new Error("source-identifiable conflict branch mismatch");
+    if (JSON.stringify(forward.output.scenarios) !== JSON.stringify(conflictScenarios(forward.sources))) throw new Error("source-identifiable conflict branch mismatch");
     if (!block.limitations.some((item) => /unresolved disagreement/i.test(item))) throw new Error("disagreement dropped");
   } else {
-    const expectedRecommendations = forward.perspectives.flatMap(({ report }) => sourceRecommendations(report));
-    if (JSON.stringify(exactArray(block.recommendations)) !== JSON.stringify(exactArray(expectedRecommendations))) throw new Error("recommendation preservation mismatch");
+    const expectedActions = forward.sources.flatMap(sourceRecommendations);
+    if (JSON.stringify(serialized(block.recommendations)) !== JSON.stringify(serialized(expectedActions))) throw new Error("recommendation preservation mismatch");
     if (forward.output.scenarios.length > 0) throw new Error("compatible actions must not become conflict branches");
     if (derived === "complementarity" && !/not confirmation/i.test(block.centralFinding)) throw new Error("complementarity confirmation boundary missing");
   }
 }
 
 describe("cross-method synthesis Skill", () => {
-  it("is discoverable, concise, and routes detailed work progressively", () => {
+  it("is concise, discoverable, and routes to a detailed contract", () => {
     const skill = readFileSync(skillPath, "utf8");
     expect(skill).toMatch(/^---\nname: synthesize-metaphysics\ndescription: .+when .+\n---\n/);
     expect(skill.length).toBeLessThan(4_000);
@@ -377,152 +375,211 @@ describe("cross-method synthesis Skill", () => {
     expect(skill).not.toMatch(/accuracy score|compatibility score/i);
   });
 
-  it("defines the complete source gate, relationship labels, and closed output boundary", () => {
-    const contract = readFileSync(contractPath, "utf8");
-    for (const label of ["convergence", "complementarity", "conflict", "not-comparable"]) expect(contract).toContain(`\`${label}\``);
-    for (const required of ["inner-lens.interpretation-report.v1", "two or three", "fact paths", "canonical IDs", "method-card IDs", "counter-evidence", "input identity", "time-basis", "system: cross-method", "calculationSchemaVersion", "schoolProfileIds"]) expect(contract).toContain(required);
-    expect(contract).toContain("Do not call calculation tools");
-  });
-
-  it("keeps not-comparable outside the aligned-row relationship labels", () => {
+  it("defines the source gate, three relationship labels, and failed-alignment boundary", () => {
     const skill = readFileSync(skillPath, "utf8");
     const contract = readFileSync(contractPath, "utf8");
     expect(skill).toContain("Comparable findings receive exactly one of `convergence`, `complementarity`, or `conflict`");
     expect(skill).toContain("top-level `not-comparable` limitation and no relationship block");
     expect(contract).toContain("Failed alignment is not a relationship label");
+    for (const required of ["inner-lens.interpretation-report.v1", "two or three", "fact paths", "canonical IDs", "method-card IDs", "counter-evidence", "input identity", "time-basis", "system: cross-method", "calculationSchemaVersion", "schoolProfileIds"]) expect(contract).toContain(required);
+  });
+
+  it("requires classification from actual report fields and preserves failed-alignment source facts", () => {
+    const contract = readFileSync(contractPath, "utf8");
+    expect(contract).toContain("actual source-report fields");
+    expect(contract).toMatch(/preserve the source blocks and their evidence unchanged/i);
+    expect(contract).toContain("not-comparable: source horizons differ:");
   });
 });
 
-describe("cross-method structural forward reports", () => {
+describe("cross-method report-only forward validation", () => {
   const cases = [
-    ["convergence", convergencePerspectives],
-    ["complementarity", complementarityPerspectives],
-    ["conflict", conflictPerspectives],
-    ["not-comparable", notComparablePerspectives],
+    ["convergence", convergenceSources],
+    ["complementarity", complementaritySources],
+    ["conflict", conflictSources],
+    ["not-comparable", notComparableSources],
   ] as const;
 
-  it.each(cases)("derives one %s result from genuinely distinct source propositions", (expected, sourceFactory) => {
-    const forward = buildForwardCase(sourceFactory());
+  it.each(cases)("derives one %s result solely from source report JSON", (expected, factory) => {
+    const forward = buildForwardCase(factory());
     expect(forward.relationship).toBe(expected);
     expect(() => validateForwardCase(forward)).not.toThrow();
     expect(validateInterpretationReport(forward.output)).toEqual({ valid: true, errors: [] });
   });
 
-  it("does not turn the original Bazi and Ziwei findings into convergence by domain renaming alone", () => {
-    const perspectives = notComparablePerspectives();
-    for (const perspective of perspectives) {
-      perspective.report.readingContract.domains = ["structural-verification"];
-      for (const block of allBlocks(perspective.report)) block.domain = "structural-verification";
-    }
-    expect(deriveRelationship(perspectives)).not.toBe("convergence");
+  it("has no semantic sidecar and identical report JSON always derives the same label", () => {
+    const source = readFileSync("test/plugin/synthesis-skill.test.ts", "utf8");
+    for (const token of ["Source" + "Perspective", "source" + "Id", "proposition" + "Key"]) expect(source.includes(token)).toBe(false);
+    const first = convergenceSources();
+    const second = structuredClone(first);
+    expect(buildForwardCase.length).toBe(1);
+    expect(deriveRelationship(first)).toBe(deriveRelationship(second));
   });
 
-  it("rejects a recursively supplied cross-method source", () => {
-    const forward = buildForwardCase(convergencePerspectives());
-    (forward.perspectives[0]!.report as InterpretationReportV1).system = "cross-method";
-    expect(() => validateForwardCase(forward)).toThrow(/cross-method recursion/);
+  it("changes convergence to conflict when a source-report action becomes opposed", () => {
+    const sources = convergenceSources();
+    sources[1]!.structuralDiagnosis[0]!.recommendations[0]!.kind = "avoid";
+    sources[1]!.structuralDiagnosis[0]!.centralFinding = "The second source report opposes the otherwise identical bounded action.";
+    expect(deriveRelationship(sources)).toBe("conflict");
+    expect(buildForwardCase(sources).relationship).toBe("conflict");
+  });
+
+  it("does not manufacture convergence by renaming the original source domains", () => {
+    const sources = notComparableSources();
+    for (const report of sources) {
+      report.readingContract.domains = ["structural-verification"];
+      for (const block of blocks(report)) block.domain = "structural-verification";
+    }
+    expect(deriveRelationship(sources)).toBe("complementarity");
+  });
+
+  it("fails comparability when source-report evidence windows differ", () => {
+    const sources = convergenceSources();
+    sources[1]!.structuralDiagnosis[0]!.supportingEvidence[0]!.temporalLayer = "year";
+    expect(deriveRelationship(sources)).toBe("not-comparable");
+  });
+
+  it("uses only source-supported evidence and a non-fabricated Ziwei conflict boundary", () => {
+    const sources = conflictSources();
+    expect(serialized(allEvidence(sources[0]!))).toEqual(serialized(allEvidence(bazi)));
+    expect(serialized(allEvidence(sources[1]!))).toEqual(serialized(allEvidence(ziwei)));
+    expect(sources[0]!.structuralDiagnosis[0]!.recommendations[0]).toEqual({ kind: "leverage", text: "Keep the cited evidence groups separate." });
+    expect(sources[1]!.structuralDiagnosis[0]!.recommendations[0]).toEqual({ kind: "avoid", text: "Keep the cited evidence groups separate." });
+    expect(JSON.stringify(sources)).not.toMatch(/shared conclusion|mark.*resolved/i);
+  });
+
+  it("rejects recursive, duplicate, or mismatched report systems", () => {
+    const recursive = buildForwardCase(convergenceSources());
+    (recursive.sources[0] as InterpretationReportV1).system = "cross-method";
+    expect(() => validateForwardCase(recursive)).toThrow(/cross-method recursion/);
+    const duplicate = buildForwardCase(convergenceSources());
+    duplicate.sources[1]!.system = "bazi";
+    expect(() => validateForwardCase(duplicate)).toThrow(/source systems must be distinct/);
   });
 
   it("rejects a material source finding with missing evidence", () => {
-    const forward = buildForwardCase(convergencePerspectives());
-    forward.perspectives[0]!.report.structuralDiagnosis[0]!.supportingEvidence = [];
+    const forward = buildForwardCase(convergenceSources());
+    forward.sources[0]!.structuralDiagnosis[0]!.supportingEvidence = [];
     expect(() => validateForwardCase(forward)).toThrow(/invalid source report/);
   });
 
   it.each(["factPath", "canonicalId"] as const)("rejects a fabricated output %s", (mutation) => {
-    const forward = buildForwardCase(complementarityPerspectives());
+    const forward = buildForwardCase(complementaritySources());
     const evidence = forward.output.structuralDiagnosis[0]!.supportingEvidence[0]!;
     if (mutation === "factPath") evidence.factPath = "fabricated.path";
     else evidence.canonicalIds = ["bazi.ten-god.direct-wealth" as EvidenceRef["canonicalIds"][number]];
     expect(() => validateForwardCase(forward)).toThrow(/evidence multiset/);
   });
 
-  it("rejects improved source confidence and a non-cross-method request type", () => {
-    const confidence = buildForwardCase(convergencePerspectives());
+  it("rejects improved confidence, non-cross request type, and schema-summary drift", () => {
+    const confidence = buildForwardCase(convergenceSources());
     confidence.output.inputConfidence = "A";
     expect(() => validateForwardCase(confidence)).toThrow(/input confidence/);
-    const requestType = buildForwardCase(convergencePerspectives());
+    const requestType = buildForwardCase(convergenceSources());
     requestType.output.readingContract.requestType = "natal";
     expect(() => validateForwardCase(requestType)).toThrow(/request type/);
+    const schema = buildForwardCase(convergenceSources());
+    schema.output.calculationSchemaVersion = "omds.synthetic.v1";
+    expect(() => validateForwardCase(schema)).toThrow(/schema summary/);
   });
 
-  it("rejects duplicate substitution that drops one exact source chain", () => {
-    const forward = buildForwardCase(complementarityPerspectives());
-    const evidence = forward.output.structuralDiagnosis[0]!.supportingEvidence;
-    evidence[evidence.length - 1] = structuredClone(evidence[0]!);
-    expect(() => validateForwardCase(forward)).toThrow(/evidence multiset/);
+  it("rejects duplicate evidence substitution and a mixed relationship prefix", () => {
+    const evidence = buildForwardCase(complementaritySources());
+    const support = evidence.output.structuralDiagnosis[0]!.supportingEvidence;
+    support[support.length - 1] = structuredClone(support[0]!);
+    expect(() => validateForwardCase(evidence)).toThrow(/evidence multiset/);
+    const label = buildForwardCase(convergenceSources());
+    label.output.structuralDiagnosis[0]!.centralFinding = "convergence: conflict: mixed labels.";
+    expect(() => validateForwardCase(label)).toThrow(/exactly one relationship label/);
   });
 
-  it("rejects a mixed relationship prefix and a source mutation that changes the derived label", () => {
-    const mixed = buildForwardCase(convergencePerspectives());
-    mixed.output.structuralDiagnosis[0]!.centralFinding = "convergence: conflict: mixed labels.";
-    expect(() => validateForwardCase(mixed)).toThrow(/exactly one relationship label/);
-    const changed = buildForwardCase(complementarityPerspectives());
-    changed.perspectives[1]!.propositionKey = changed.perspectives[0]!.propositionKey;
-    expect(() => validateForwardCase(changed)).toThrow(/relationship was not derived/);
-  });
-
-  it("rejects fabricated or safety-changing compatible actions and conditions", () => {
-    const action = buildForwardCase(complementarityPerspectives());
-    action.output.structuralDiagnosis[0]!.recommendations = [{ kind: "leverage", text: "Take a new action absent from both sources." }];
+  it("rejects fabricated recommendations and changed source conditions or safety", () => {
+    const action = buildForwardCase(complementaritySources());
+    action.output.structuralDiagnosis[0]!.recommendations = [{ kind: "leverage", text: "A fabricated broader action." }];
     expect(() => validateForwardCase(action)).toThrow(/recommendation preservation/);
-    const condition = buildForwardCase(convergencePerspectives());
-    condition.output.structuralDiagnosis[0]!.activationConditions[0] = "A broader condition not present in the source.";
+    const condition = buildForwardCase(convergenceSources());
+    condition.output.structuralDiagnosis[0]!.activationConditions[0] = "A fabricated broader condition.";
     expect(() => validateForwardCase(condition)).toThrow(/source conditions changed/);
-    const safety = buildForwardCase(convergencePerspectives());
+    const safety = buildForwardCase(convergenceSources());
     safety.output.structuralDiagnosis[0]!.limitations.shift();
     expect(() => validateForwardCase(safety)).toThrow(/source safety boundary changed/);
   });
 
-  it("requires each modeled action, condition, and safety boundary to occur in its source report", () => {
-    const action = buildForwardCase(convergencePerspectives());
-    action.perspectives[0]!.action = { kind: "leverage", text: "A modeled action absent from the source report." };
-    expect(() => validateForwardCase(action)).toThrow(/source perspective traceability/);
-
-    const condition = buildForwardCase(convergencePerspectives());
-    condition.perspectives[0]!.condition = "A modeled condition absent from the source report.";
-    condition.output.structuralDiagnosis[0]!.activationConditions[0] = condition.perspectives[0]!.condition;
-    expect(() => validateForwardCase(condition)).toThrow(/source perspective traceability/);
-
-    const safety = buildForwardCase(convergencePerspectives());
-    safety.perspectives[0]!.safetyBoundary = "A modeled safety boundary absent from the source report.";
-    safety.output.structuralDiagnosis[0]!.limitations[0] = safety.perspectives[0]!.safetyBoundary;
-    expect(() => validateForwardCase(safety)).toThrow(/source perspective traceability/);
-  });
-
-  it.each(["two-of-three systems align", "2 out of 3 systems align", "both-systems-vote for this", "all-three-agree on this", "rank this first", "this source is weighted more heavily", "compatibility score 95", "outcome probability is high", "certainty is 80 percent"])("recursively rejects prohibited aggregation prose: %s", (prose) => {
-    const forward = buildForwardCase(convergencePerspectives());
+  it.each([
+    "two-of-three systems align",
+    "2 out of 3 systems align",
+    "three of three agree",
+    "both-systems-vote for this",
+    "all-three-agree on this",
+    "rank this first",
+    "this source is weighted more heavily",
+    "compatibility score 95",
+    "scoring 95",
+    "outcome probability is high",
+    "outcome likelihood 0.8",
+    "certainty is 80 percent",
+  ])("recursively rejects aggregation prose: %s", (prose) => {
+    const forward = buildForwardCase(convergenceSources());
     forward.output.structuralDiagnosis[0]!.mechanism = `nested statement: ${prose}`;
     expect(() => validateForwardCase(forward)).toThrow(/prohibited aggregation language/);
   });
 
   it.each(["probability", "compatibilityScore"])("rejects a numeric %s property", (field) => {
-    const forward = buildForwardCase(convergencePerspectives());
+    const forward = buildForwardCase(convergenceSources());
     (forward.output.structuralDiagnosis[0] as unknown as Record<string, unknown>)[field] = 0.75;
     expect(() => validateForwardCase(forward)).toThrow(/invalid output report/);
   });
 
-  it("rejects a dropped disagreement, merged conflict action, or unowned branch", () => {
-    const disagreement = buildForwardCase(conflictPerspectives());
+  it("rejects dropped disagreement, merged conflict action, or changed source branch", () => {
+    const disagreement = buildForwardCase(conflictSources());
     disagreement.output.structuralDiagnosis[0]!.limitations = disagreement.output.structuralDiagnosis[0]!.limitations.filter((item) => !/unresolved disagreement/i.test(item));
     expect(() => validateForwardCase(disagreement)).toThrow(/disagreement dropped/);
-    const merged = buildForwardCase(conflictPerspectives());
+    const merged = buildForwardCase(conflictSources());
     merged.output.structuralDiagnosis[0]!.recommendations = [{ kind: "verify", text: "Merge the opposed actions." }];
     expect(() => validateForwardCase(merged)).toThrow(/incompatible actions merged/);
-    const unowned = buildForwardCase(conflictPerspectives());
-    unowned.output.scenarios[0]!.consequence = "Perform an unowned third action.";
-    expect(() => validateForwardCase(unowned)).toThrow(/source-identifiable conflict branch/);
+    const branch = buildForwardCase(conflictSources());
+    branch.output.scenarios[0]!.consequence = "Perform an unowned third action.";
+    expect(() => validateForwardCase(branch)).toThrow(/source-identifiable conflict branch/);
   });
 
-  it("rejects a dropped school, source limitation, or dependency disclosure", () => {
-    const school = buildForwardCase(convergencePerspectives());
+  it("preserves not-comparable domains, source blocks, evidence, and a same shared horizon", () => {
+    const forward = buildForwardCase(notComparableSources());
+    expect(forward.output.readingContract.domains).toEqual(["day-master-evidence", "life-body-structure"]);
+    expect(forward.output.readingContract.timeHorizon).toBeNull();
+    expect(forward.output.structuralDiagnosis).toEqual(forward.sources.flatMap(({ structuralDiagnosis }) => structuralDiagnosis));
+    expect(serialized(allEvidence(forward.output))).toEqual(serialized(forward.sources.flatMap(allEvidence)));
+    expect(blocks(forward.output).some(({ centralFinding }) => /^(?:convergence|complementarity|conflict):/.test(centralFinding))).toBe(false);
+    expect(() => validateForwardCase(forward)).not.toThrow();
+  });
+
+  it("rejects a dropped not-comparable domain or source evidence", () => {
+    const domain = buildForwardCase(notComparableSources());
+    domain.output.readingContract.domains.pop();
+    expect(() => validateForwardCase(domain)).toThrow(/source domain union/);
+    const evidence = buildForwardCase(notComparableSources());
+    evidence.output.structuralDiagnosis[0]!.supportingEvidence = [];
+    expect(() => validateForwardCase(evidence)).toThrow(/invalid output report|source blocks or evidence changed/);
+  });
+
+  it("uses and enforces the deterministic mismatched-horizon summary", () => {
+    const sources = notComparableSources();
+    sources[1]!.readingContract.timeHorizon = "2028";
+    const forward = buildForwardCase(sources);
+    expect(forward.output.readingContract.timeHorizon).toBe("not-comparable: source horizons differ: bazi=null | ziwei=2028");
+    expect(() => validateForwardCase(forward)).not.toThrow();
+    forward.output.readingContract.timeHorizon = null;
+    expect(() => validateForwardCase(forward)).toThrow(/horizon summary/);
+  });
+
+  it("rejects a dropped source school, limitation, or dependency disclosure", () => {
+    const school = buildForwardCase(convergenceSources());
     school.output.schoolProfileIds.pop();
-    expect(() => validateForwardCase(school)).toThrow(/school preservation mismatch/);
-    const limitation = buildForwardCase(convergencePerspectives());
+    expect(() => validateForwardCase(school)).toThrow(/school preservation/);
+    const limitation = buildForwardCase(convergenceSources());
     limitation.output.limitations.shift();
-    expect(() => validateForwardCase(limitation)).toThrow(/source limitation dropped/);
-    const dependency = buildForwardCase(convergencePerspectives());
+    expect(() => validateForwardCase(limitation)).toThrow(/source limitation/);
+    const dependency = buildForwardCase(convergenceSources());
     dependency.output.limitations = dependency.output.limitations.filter((item) => !item.startsWith("Shared-input dependency:"));
-    expect(() => validateForwardCase(dependency)).toThrow(/shared dependency missing/);
+    expect(() => validateForwardCase(dependency)).toThrow(/shared dependency/);
   });
 });

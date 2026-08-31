@@ -9,8 +9,8 @@ Use this Skill only with two or three already completed, schema-valid reports fr
 
 1. Read [the synthesis contract](references/synthesis-contract.md).
 2. Apply its input and comparability gates before comparing findings. A failed gate becomes a top-level `not-comparable` limitation and no relationship block.
-3. Comparable findings receive exactly one of `convergence`, `complementarity`, or `conflict`; derive it from the aligned propositions, conditions, and actions rather than a requested label.
-4. Copy every used evidence reference unchanged, retain every source school profile and limitation, and disclose shared input and derived-time dependencies.
+3. Comparable findings receive exactly one of `convergence`, `complementarity`, or `conflict`; derive it only from the source reports' reading contract, findings, conditions, actions, counter-evidence, and limitations rather than a requested label or hidden metadata.
+4. Copy every used evidence reference unchanged, retain every source school profile and limitation, and disclose shared input and derived-time dependencies. For a failed comparison, preserve the source blocks as source evidence without turning them into relationship blocks.
 5. Emit `inner-lens.interpretation-report.v1` with `system: cross-method`. Add only conditional relationship synthesis; never add chart facts or method conclusions.
 6. Merge recommendations only when their real-world actions are compatible and their exact kind, text, conditions, and safety boundaries are preserved. Otherwise retain source-identifiable scenario branches.
 
