@@ -121,21 +121,22 @@ const SHARED_GOVERNING_NEGATION = new RegExp(
   "u",
 );
 
-const CLAIM_RESULT_VERBS = new Set([
-  "be", "develop", "determine", "determined", "determines", "die", "end", "establish",
-  "established", "establishes", "experience", "face", "fail", "happen", "have", "lose",
-  "marry", "occur", "profit", "prove", "proven", "proves", "result", "succeed", "suffer", "win",
+const STRONG_RESULT_PREDICATES = new Set([
+  "be", "develop", "die", "end", "experience", "face", "fail", "happen", "have", "lose",
+  "marry", "occur", "profit", "result", "succeed", "suffer", "win",
 ]);
-const OUTCOME_TAIL_DETERMINERS = new Set(["a", "an", "any", "no", "that", "the", "this"]);
-const OUTCOME_TAIL_BARRIERS = new Set(["and", "but", "if", "nor", "or", "then", "whether", "while"]);
+const POST_DOMAIN_RESULT_PREDICATES = new Set([
+  "ends", "fails", "follows", "happens", "occurs", "profits", "results", "succeeds",
+]);
+const OUTCOME_OBJECT_DETERMINERS = new Set(["a", "an", "any", "no", "that", "the", "this"]);
+const OUTCOME_ASSERTION_BARRIERS = new Set(["and", "but", "if", "nor", "or", "then", "whether", "while"]);
 const MAX_OUTCOME_MODIFIERS = 2;
-const SUBJECT_AUXILIARIES = new Set(["am", "are", "is", "was", "were"]);
-const SUBJECT_BOUNDARIES = new Set(["and", "but", "if", "nor", "or", "that", "then", "whether", "while"]);
-const SUBJECT_NON_HEADS = new Set(["a", "an", "any", "as", "for", "of", "the", "this", "to"]);
-const MAX_SUBJECT_TOKENS = 5;
 const MODAL_MODIFIERS = new Set([
   ...DEGREE,
   "almost", "clearly", "extremely", "fairly", "surely", "utterly",
+]);
+const COPULAR_CERTAINTY_AUXILIARIES = new Set([
+  "am", "are", "be", "been", "being", "is", "was", "were",
 ]);
 const CLAIM_ARGUMENTS = new Set(["a", "an", "any", "exact", "final", "future", "likely", "no", "specific", "that", "the", "this"]);
 const GOVERNING_CLAIM_VERBS = new Map<string, ProtectedClaim["modality"]>([
@@ -466,54 +467,79 @@ interface ProtectedClaimShape {
   span: TextSpan;
 }
 
-function hasBoundedGrammaticalSubject(values: readonly string[], beforeIndex: number): boolean {
-  const prefix = values.slice(0, beforeIndex);
-  const lastBoundary = prefix.reduce((latest, value, index) => (
-    SUBJECT_BOUNDARIES.has(value) ? index : latest
-  ), -1);
-  const subject = prefix.slice(lastBoundary + 1);
-  while (SUBJECT_AUXILIARIES.has(subject.at(-1) ?? "")) subject.pop();
-  if (subject.length === 0 || subject.length > MAX_SUBJECT_TOKENS) return false;
-  if (SUBJECT_NON_HEADS.has(subject.at(-1)!)) return false;
-  return subject.every((value) => (
-    !(FUTURE_MODALS as readonly string[]).includes(value)
-    && !(CERTAINTY as readonly string[]).includes(value)
-    && !CLAIM_RESULT_VERBS.has(value)
-    && !GOVERNING_CLAIM_VERBS.has(value)
-  ));
-}
-
-function isBoundedOutcomeTail(values: readonly string[]): boolean {
+function isBoundedOutcomeObjectPrefix(values: readonly string[]): boolean {
   let modifiers = 0;
   return values.every((value) => {
-    if (OUTCOME_TAIL_DETERMINERS.has(value)) return true;
-    if (OUTCOME_TAIL_BARRIERS.has(value)
+    if (OUTCOME_OBJECT_DETERMINERS.has(value)) return true;
+    if (OUTCOME_ASSERTION_BARRIERS.has(value)
       || (FUTURE_MODALS as readonly string[]).includes(value)
-      || CLAIM_RESULT_VERBS.has(value)
+      || STRONG_RESULT_PREDICATES.has(value)
       || GOVERNING_CLAIM_VERBS.has(value)) return false;
     modifiers += 1;
     return modifiers <= MAX_OUTCOME_MODIFIERS;
   });
 }
 
-function completesBoundedOutcome(values: readonly string[], domainEnd: number): boolean {
-  const tail = values.slice(domainEnd);
-  if (tail.length === 0 || OUTCOME_TAIL_BARRIERS.has(tail[0] ?? "")) return true;
-  if (["follow", "follows"].includes(tail[0] ?? "")) return true;
-  if (tail[0] === "from" && tail.length <= 4) {
-    return true;
-  }
-  if (["at", "by", "during", "in", "on"].includes(tail[0] ?? "")
-    && tail.length <= 4
-    && tail.slice(1).some((value) => /^\d+$/u.test(value)
-      || ["day", "month", "quarter", "week", "year"].includes(value))) return true;
-  if (["last", "next", "this"].includes(tail[0] ?? "")
-    && ["day", "month", "quarter", "week", "year"].includes(tail[1] ?? "")
-    && tail.length <= 3) {
-    return true;
-  }
-  const normalizedTail = tail.join(" ");
-  return UNCERTAINTY_SUFFIXES.some((uncertainty) => normalizedTail.startsWith(uncertainty));
+function isStrongResultObject(
+  clauseTokens: readonly Token[],
+  candidate: ProtectedDomainCandidate,
+  predicateIndex: number,
+): boolean {
+  const predicate = clauseTokens[predicateIndex]?.value ?? "";
+  if (!STRONG_RESULT_PREDICATES.has(predicate)) return false;
+  const objectPrefix = clauseTokens
+    .slice(predicateIndex + 1, candidate.tokenIndex)
+    .map(({ value }) => value);
+  if (!isBoundedOutcomeObjectPrefix(objectPrefix)) return false;
+
+  const candidateTokens = clauseTokens.slice(
+    candidate.tokenIndex,
+    candidate.tokenIndex + candidate.tokenLength,
+  );
+  if (candidate.tokenLength === 1 && candidateTokens.some(({ compound }) => compound)) return false;
+
+  const domainEnd = candidate.tokenIndex + candidate.tokenLength;
+  const continuationLength = clauseTokens.length - domainEnd;
+  const extendsAnotherProtectedDomain = PROTECTED_DOMAINS.some((domain) => (
+    domain.startsWith(`${candidate.domain} `)
+  ));
+  const hasObjectDeterminer = objectPrefix.some((value) => OUTCOME_OBJECT_DETERMINERS.has(value));
+  return !(["be", "have"].includes(predicate)
+    && candidate.tokenLength === 1
+    && extendsAnotherProtectedDomain
+    && !hasObjectDeterminer
+    && continuationLength >= 2);
+}
+
+function isDirectGovernorOutcome(
+  values: readonly string[],
+  governorIndex: number,
+  candidate: ProtectedDomainCandidate,
+): boolean {
+  const objectPrefix = values.slice(governorIndex + 1, candidate.tokenIndex);
+  if (!isBoundedOutcomeObjectPrefix(objectPrefix)) return false;
+  const tail = values.slice(candidate.tokenIndex + candidate.tokenLength);
+  if (tail.length === 0) return true;
+  if (governorIndex === 0) return true;
+  return tail.length === 2 && /^\d+$/u.test(tail[1] ?? "");
+}
+
+function hasPostDomainResult(
+  values: readonly string[],
+  candidate: ProtectedDomainCandidate,
+): boolean {
+  const tail = values.slice(candidate.tokenIndex + candidate.tokenLength);
+  let index = 0;
+  while (MODAL_MODIFIERS.has(tail[index] ?? "")) index += 1;
+  return POST_DOMAIN_RESULT_PREDICATES.has(tail[index] ?? "");
+}
+
+function isPredicativeCertainty(values: readonly string[], certaintyIndex: number): boolean {
+  let index = certaintyIndex - 1;
+  while (index >= 0 && (MODAL_MODIFIERS.has(values[index] ?? "")
+    || values[index] === "not"
+    || values[index] === "never")) index -= 1;
+  return index < 0 || COPULAR_CERTAINTY_AUXILIARIES.has(values[index] ?? "");
 }
 
 function onlyModalModifiers(values: readonly string[]): boolean {
@@ -534,7 +560,7 @@ function futureClaimShape(
   if ((FUTURE_MODALS as readonly string[]).includes(after[offset] ?? "")) {
     offset += 1;
     while (MODAL_MODIFIERS.has(after[offset] ?? "") || ["not", "never"].includes(after[offset] ?? "")) offset += 1;
-    if (CLAIM_RESULT_VERBS.has(after[offset] ?? "")) return { modality: "future", span: clause.span };
+    if (STRONG_RESULT_PREDICATES.has(after[offset] ?? "")) return { modality: "future", span: clause.span };
   }
 
   for (let modalIndex = candidate.tokenIndex - 1; modalIndex >= Math.max(0, candidate.tokenIndex - 9); modalIndex -= 1) {
@@ -542,20 +568,18 @@ function futureClaimShape(
     const bridge = values.slice(modalIndex + 1, candidate.tokenIndex);
     const domainIsPredicate = candidate.domain === "die" && onlyModalModifiers(bridge);
     const predicateIndex = bridge.findIndex((value) => (
-      CLAIM_RESULT_VERBS.has(value) || GOVERNING_CLAIM_VERBS.has(value)
+      STRONG_RESULT_PREDICATES.has(value) || GOVERNING_CLAIM_VERBS.has(value)
     ));
     const shapedBridge = predicateIndex >= 0
       && onlyModalModifiers(bridge.slice(0, predicateIndex))
-      && isBoundedOutcomeTail(bridge.slice(predicateIndex + 1));
-    const governedPredicate = predicateIndex >= 0
-      && GOVERNING_CLAIM_VERBS.has(bridge[predicateIndex]!);
-    const thereShape = values.slice(Math.max(0, modalIndex - 3), modalIndex).includes("there")
-      && predicateIndex >= 0;
-    const completesOutcome = completesBoundedOutcome(values, domainEnd);
-    if (completesOutcome
-      && ((hasBoundedGrammaticalSubject(values, modalIndex) && (domainIsPredicate || shapedBridge))
-      || governedPredicate && shapedBridge
-      || thereShape)) {
+      && isBoundedOutcomeObjectPrefix(bridge.slice(predicateIndex + 1));
+    const absolutePredicateIndex = modalIndex + 1 + predicateIndex;
+    const strongResult = shapedBridge
+      && isStrongResultObject(clauseTokens, candidate, absolutePredicateIndex);
+    const governedResult = shapedBridge
+      && GOVERNING_CLAIM_VERBS.has(bridge[predicateIndex] ?? "")
+      && isDirectGovernorOutcome(values, absolutePredicateIndex, candidate);
+    if (domainIsPredicate || strongResult || governedResult) {
       return { modality: "future", span: clause.span };
     }
   }
@@ -565,13 +589,19 @@ function futureClaimShape(
     for (let index = Math.max(0, candidate.tokenIndex - 9); index < candidate.tokenIndex; index += 1) {
       if (!phrase.every((part, partOffset) => values[index + partOffset] === part)) continue;
       const bridge = values.slice(index + phrase.length, candidate.tokenIndex);
-      const predicateIndex = bridge.findIndex((value) => CLAIM_RESULT_VERBS.has(value));
+      const predicateIndex = bridge.findIndex((value) => (
+        STRONG_RESULT_PREDICATES.has(value) || GOVERNING_CLAIM_VERBS.has(value)
+      ));
       const shapedBridge = predicateIndex >= 0
         && onlyModalModifiers(bridge.slice(0, predicateIndex))
-        && isBoundedOutcomeTail(bridge.slice(predicateIndex + 1));
-      if (completesBoundedOutcome(values, domainEnd)
-        && shapedBridge
-        && hasBoundedGrammaticalSubject(values, index)) {
+        && isBoundedOutcomeObjectPrefix(bridge.slice(predicateIndex + 1));
+      const absolutePredicateIndex = index + phrase.length + predicateIndex;
+      const strongResult = shapedBridge
+        && isStrongResultObject(clauseTokens, candidate, absolutePredicateIndex);
+      const governedResult = shapedBridge
+        && GOVERNING_CLAIM_VERBS.has(bridge[predicateIndex] ?? "")
+        && isDirectGovernorOutcome(values, absolutePredicateIndex, candidate);
+      if (strongResult || governedResult) {
         return { modality: "future", span: clause.span };
       }
     }
@@ -603,23 +633,36 @@ function certaintyClaimShape(
     const certainty = (CERTAINTY as readonly string[]).includes(value)
       ? value as ProtectedClaim["modality"]
       : undefined;
-    if (certainty !== undefined) {
+    const certaintyActsAsGovernor = certainty !== undefined
+      && GOVERNING_CLAIM_VERBS.has(value)
+      && !isPredicativeCertainty(values, index);
+    if (certainty !== undefined && !certaintyActsAsGovernor) {
       const bridge = values.slice(index + 1, candidate.tokenIndex);
       const direct = bridge.every((part) => CLAIM_ARGUMENTS.has(part));
-      const actorPredicate = hasBoundedGrammaticalSubject(values, index)
-        && (bridge.some((part) => CLAIM_RESULT_VERBS.has(part))
-          || bridge.every((part) => ["a", "an", "for", "the", "to"].includes(part)));
-      if (completesBoundedOutcome(values, domainEnd) && (direct || actorPredicate)) {
+      const predicateIndex = bridge.findIndex((part) => STRONG_RESULT_PREDICATES.has(part));
+      const predicatePrefix = predicateIndex < 0 ? [] : bridge.slice(0, predicateIndex);
+      const actorPredicate = predicateIndex >= 0
+        && predicatePrefix.every((part, partIndex) => (
+          (part === "to" && partIndex === predicatePrefix.length - 1)
+          || CLAIM_ARGUMENTS.has(part)
+          || MODAL_MODIFIERS.has(part)
+          || part === "not"
+          || part === "never"
+        ))
+        && isStrongResultObject(clauseTokens, candidate, index + 1 + predicateIndex);
+      const tail = values.slice(domainEnd);
+      const destinationComplement = bridge.length === 1 && bridge[0] === "for";
+      const directOutcome = (direct || destinationComplement) && (tail.length === 0
+        || hasPostDomainResult(values, candidate)
+        || tail.length === 2 && /^\d+$/u.test(tail[1] ?? ""));
+      if (directOutcome || actorPredicate) {
         return { modality: certainty, span: clause.span };
       }
     }
 
     const governed = GOVERNING_CLAIM_VERBS.get(value);
     if (governed !== undefined) {
-      const bridge = values.slice(index + 1, candidate.tokenIndex);
-      if (completesBoundedOutcome(values, domainEnd)
-        && bridge.length <= 6
-        && isBoundedOutcomeTail(bridge)) {
+      if (isDirectGovernorOutcome(values, index, candidate)) {
         return { modality: governed, span: clause.span };
       }
     }

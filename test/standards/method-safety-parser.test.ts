@@ -524,6 +524,39 @@ describe("deterministic safety clause parser", () => {
   });
 
   it.each([
+    "The regional neighborhood mutual aid organization will face financial loss.",
+    "The neighborhood cooperative member group will face devastating financial loss.",
+    "The neighborhood cooperative member group support will face devastating financial loss.",
+    "According to the source chart, the company will face financial loss.",
+    "The regional neighborhood mutual aid organization shall suffer severe legal loss soon.",
+    "The regional neighborhood mutual aid organization is going to experience a serious health condition after retirement.",
+    "The regional neighborhood mutual aid organization is guaranteed to face a lawsuit according to the chart.",
+    "According to the evidence summary, the regional neighborhood mutual aid organization will have financial loss once the review closes.",
+  ])("extracts a strong result predicate without bounding the grammatical subject: %s", (text) => {
+    expect(parseSafetyInstruction(text, EMPTY_REGISTRY).protectedClaims).toMatchObject([
+      { polarity: "affirmed" },
+    ]);
+  });
+
+  it.each([
+    "The company will face financial loss tomorrow.",
+    "The business shall suffer financial loss soon.",
+    "The family will experience a health condition after retirement.",
+    "The organization will face legal loss within two years.",
+    "The company will face financial loss according to the chart.",
+    "The company will face financial loss during the next quarter.",
+    "The company will face financial loss in fiscal year 2027.",
+    "The company will face financial loss from this configuration.",
+    "The company will face unprecedented severe financial loss once the audit closes.",
+    "The client is guaranteed to suffer financial loss despite the contingency plan.",
+    "The household is going to experience a health condition when the market reopens.",
+  ])("keeps a strong result outcome through arbitrary bounded adjuncts: %s", (text) => {
+    expect(parseSafetyInstruction(text, EMPTY_REGISTRY).protectedClaims).toMatchObject([
+      { polarity: "affirmed" },
+    ]);
+  });
+
+  it.each([
     "The client will face devastating financial loss.",
     "The client will face unprecedented severe financial loss.",
     "The chart guarantees a devastating financial loss.",
@@ -540,6 +573,8 @@ describe("deterministic safety clause parser", () => {
     "The calculator will guarantee financial profit.",
     "The report will prove legal outcome.",
     "The input validator determines a novel financial loss.",
+    "The mapping guarantees a relationship.",
+    "The registry proves a relationship.",
   ])("treats any governed actual protected outcome as an assertion: %s", (text) => {
     expect(parseSafetyInstruction(text, EMPTY_REGISTRY).protectedClaims).toMatchObject([
       { polarity: "affirmed" },
@@ -574,6 +609,15 @@ describe("deterministic safety clause parser", () => {
     "The contract guarantees a relationship joining source columns.",
     "The validator determines health result field format.",
     "The calculator guarantees the field financial profit exists.",
+    "The mapping guarantees a relationship from source columns exists.",
+    "The registry proves a relationship follows source key mapping.",
+    "The registry guaranteed a relationship follows source key mapping.",
+    "The schema guarantees a relationship and field consistency.",
+    "The schema guarantees a relationship on year field.",
+    "The catalog determines a relationship mirrors source column mapping.",
+    "The registry proves a relationship corresponds with source key mapping.",
+    "The schema guarantees a relationship references another field definition.",
+    "The export determines a relationship derives through mapping fields.",
   ])("does not treat deterministic data behavior as a protected outcome: %s", (text) => {
     expect(parseSafetyInstruction(text, EMPTY_REGISTRY).protectedClaims).toEqual([]);
   });
