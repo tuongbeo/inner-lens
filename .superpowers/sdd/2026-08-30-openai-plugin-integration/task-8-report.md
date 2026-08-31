@@ -148,6 +148,7 @@ Result:
 - `28188bc` — `fix: close plugin package bypasses`
 - `300bd78` — `fix: pin Node 20 compatible Wrangler`
 - `981a4bf` — `test: preserve API key separator coverage`
+- `b26ed7c` — `fix: reject textual credential declarations`
 
 The initial full gate was rerun after the App-ID fix with 45 files / 802 tests. Fix round 1 increased the final suite to 45 files / 810 tests. This report is committed separately after verification.
 
@@ -240,6 +241,45 @@ A clean clone at `300bd78` committed adversarial changes as temporary clone comm
 ### Dependency advisory note
 
 `npm audit --omit=dev` reports zero production vulnerabilities. The exact Node 20-compatible Wrangler development tree currently reports six npm advisories (one low, five high) in Wrangler/Miniflare tooling transitive packages. Newer sampled Wrangler releases move to Node 22, so resolving those dev-only advisories is a future CI-runtime upgrade decision rather than broadening this Task 8 fix.
+
+## Fix round 3 verification
+
+### RED
+
+```bash
+npm test -- test/plugin/package-check.test.ts
+```
+
+Result: expected RED, 9 failed / 43 total tests. Six failures reproduced plain, non-token-shaped credential declarations in the manual synthesis Skill frontmatter, its separately reviewed synthesis reference, generated Bazi and Liuyao surfaces, a generated Ziwei reference, and the shared report reference. Three failures reproduced empty, malformed-base64, and decoded-wrong-length `sha512-` lock integrity values. The hardened FIFO test exercised `mkfifo` successfully on macOS and reached the special-entry branch.
+
+### GREEN implementation
+
+- Every approved textual package file is now scanned line by line for declaration/assignment syntax only. The narrow key predicate canonicalizes camelCase and separators and recognizes the reviewed credential forms, including `accessToken`, `access_token`, `privateKey`, `clientSecret`, `X-API-Key`, and `OPENAI_API_KEY`. Diagnostics include only file and declaration ordinal; neither keys' values nor injected lines are echoed.
+- Ordinary Markdown metadata such as `tokenBudgetDescription:` and prose discussing an access-token budget remain accepted. The checker does not infer secret semantics from general prose.
+- Direct runtime lock entries now require an exact `sha512-` SRI whose digest has canonical standard base64 spelling and decodes to exactly 64 bytes. Empty, malformed, and wrong-length digests reject; the current lock passes.
+- The FIFO regression skips only on Windows. On supported Unix hosts, `mkfifo` must return status zero before the special-entry assertion, so setup failure cannot satisfy the test.
+
+Focused GREEN:
+
+```bash
+npm test -- test/plugin/package-check.test.ts test/plugin/ci-conformance.test.ts test/plugin/skills.test.ts test/liuyao/runtime-boundary.test.ts
+npm run check:plugin
+npm run build
+git diff --check
+```
+
+Result: 4 files / 105 tests passed. All six textual-declaration mutations rejected through both the exported checker API and the real CLI without marker disclosure. Wrangler's real dry-run runtime-boundary test passed.
+
+Normal-host and genuine Node 20 official gates:
+
+```bash
+npm ci
+npm run check:conformance
+npx tsx scripts/sync-liuyao-oracles.ts --check
+git diff --exit-code
+```
+
+Result: PASS twice; 45 files / 840 tests on the normal host and on genuine Node `v20.19.5`. For the Node 20 run, both the shell and `npm exec` reported `v20.19.5`, with `process.execPath` inside the isolated Node 20 runtime. Package CLI, build, OMDS/Skill drift, Wrangler dry run, oracle sync, and repository diff all passed.
 
 ## Scope and residual risks
 
