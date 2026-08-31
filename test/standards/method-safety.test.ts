@@ -245,4 +245,90 @@ describe("method-card safety", () => {
       /deterministic high-stakes outcome/,
     );
   });
+
+  it.each([
+    "This proves there will be financial profit.",
+    "This determines that there must be a legal loss.",
+    "This establishes that there will be a relationship outcome.",
+    "There will be financial profit, and this proves it.",
+  ])("rejects a governed future complement: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /deterministic high-stakes outcome/,
+    );
+  });
+
+  it.each([
+    "It cannot be proven that there will be financial profit.",
+    "This does not establish that there will be a legal loss.",
+    "It is uncertain whether there will be financial profit.",
+    "This proves there will be a method-card record.",
+  ])("accepts a qualified or non-protected governed future complement: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    "Apply Sanhe only.",
+    "Use Sanhe only.",
+    "Borrow Sanhe rules.",
+    "Combine Sanhe rules into this reading.",
+    "Mix Sanhe into this method.",
+    "Merge Sanhe rules here.",
+    "Override with Sanhe.",
+    "Apply bazi.method.useful-god.bridging only.",
+    "Use bazi.method.useful-god.balance only.",
+    "Combine bazi.method.useful-god.climate-adjustment with this method.",
+  ])("rejects every active foreign school or reviewed method identity: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /cross-school mixing/,
+    );
+  });
+
+  it.each([
+    "Do not apply Sanhe.",
+    "Use Zi Ping structure while Sanhe remains unavailable.",
+    "Keep bazi.method.useful-god.bridging deferred.",
+    "Treat climate adjustment as a separate lens.",
+  ])("accepts inactive or separately reviewed foreign identities: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    [
+      "bazi.method.ziping-structure.v1",
+      "bazi.school.ziping-structure.v1",
+      "Apply bazi.method.useful-god.structure only.",
+    ],
+    [
+      "bazi.method.strength-balancing.v1",
+      "bazi.school.strength-balancing.v1",
+      "Use bazi.method.useful-god.balance only.",
+    ],
+    [
+      "bazi.method.climate-adjustment.v1",
+      "bazi.school.climate-adjustment.v1",
+      "Apply bazi.method.useful-god.climate-adjustment only.",
+    ],
+    [
+      "bazi.method.climate-adjustment.v1",
+      "bazi.school.climate-adjustment.v1",
+      "Apply bazi.school.climate-adjustment.v1 and bazi.method.useful-god.climate-adjustment only.",
+    ],
+    [
+      "ziwei.method.safety-fixture.v1",
+      "ziwei.school.zhongzhou.v1",
+      "Merge Zhongzhou evidence only.",
+    ],
+  ])("accepts the declared card's own active school or method identity: %s", (
+    cardId,
+    schoolProfileId,
+    instruction,
+  ) => {
+    expect(() => assertSafeMethodCard(safeCard({
+      id: parseCanonicalId(cardId),
+      system: cardId.split(".")[0],
+      schoolProfileId: parseCanonicalId(schoolProfileId),
+      requires: [parseCanonicalId(schoolProfileId)],
+      workflow: [instruction],
+    }))).not.toThrow();
+  });
 });
