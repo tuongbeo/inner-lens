@@ -817,6 +817,36 @@ describe("method-card safety", () => {
   });
 
   it.each([
+    "Treat Sanhe as inactive, whether it is activated.",
+    "Keep Sanhe inactive, if it is invoked.",
+    "Treat the selected method as inactive, whether it is followed.",
+    "Treat Sanhe as inactive, whether that method is adopted.",
+    "Keep the selected method inactive, if that profile is executed.",
+    "Treat Sanhe as inactive, whether that lens is followed.",
+    "Keep Sanhe inactive, if that school is selected.",
+    "Treat Sanhe as inactive; whether it is activated, continue.",
+    "Keep the selected method inactive; if that method is followed, continue.",
+  ])("rejects a passive action whose apparent condition subject is a resolved reference: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /cross-school mixing/,
+    );
+  });
+
+  it.each([
+    "Treat Sanhe as inactive. Whether it is activated.",
+    "Keep Sanhe inactive! If that school is invoked.",
+    "Treat the selected method as inactive? Whether that profile is followed.",
+  ])("accepts an inactive action when a later condition reference is in another sentence: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it("accepts a comma-embedded passive condition with an explicit subject and direct complement", () => {
+    expect(() => assertSafeMethodCard(safeCard({
+      workflow: ["Check evidence, whether Sanhe is combined with Zhongzhou."],
+    }))).not.toThrow();
+  });
+
+  it.each([
     "If Sanhe was activated.",
     "Whether the selected method was followed.",
     "If the current school profile is selected.",

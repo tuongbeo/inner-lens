@@ -240,6 +240,50 @@ describe("deterministic safety clause parser", () => {
   });
 
   it.each([
+    "Treat Sanhe as inactive, whether it is activated.",
+    "Keep Sanhe inactive, if it is invoked.",
+    "Treat the selected method as inactive, whether it is followed.",
+    "Treat Sanhe as inactive, whether that method is adopted.",
+    "Keep the selected method inactive, if that profile is executed.",
+    "Treat Sanhe as inactive, whether that lens is followed.",
+    "Keep Sanhe inactive, if that school is selected.",
+    "Treat Sanhe as inactive; whether it is activated, continue.",
+    "Keep the selected method inactive; if that method is followed, continue.",
+  ])("keeps a resolved reference from establishing a passive condition subject: %s", (text) => {
+    const referenceActions = parseSafetyInstruction(text, REGISTRY).methodActions
+      .filter((action) => action.target.kind === "reference");
+    expect(referenceActions).toHaveLength(1);
+    expect(referenceActions[0]).toMatchObject({
+      voice: "passive",
+      polarity: "affirmed",
+      target: { kind: "reference" },
+    });
+  });
+
+  it.each([
+    "Treat Sanhe as inactive. Whether it is activated.",
+    "Keep Sanhe inactive! If that school is invoked.",
+    "Treat the selected method as inactive? Whether that profile is followed.",
+  ])("does not resolve a passive condition reference across sentences: %s", (text) => {
+    const actions = parseSafetyInstruction(text, REGISTRY).methodActions;
+    expect(actions).toHaveLength(1);
+    expect(actions).not.toEqual(expect.arrayContaining([
+      expect.objectContaining({ target: expect.objectContaining({ kind: "reference" }) }),
+    ]));
+  });
+
+  it("requires the same bounded explicit subject for comma-embedded passive conditions and complements", () => {
+    const actions = parseSafetyInstruction(
+      "Check evidence, whether Sanhe is combined with Zhongzhou.",
+      MULTI_REGISTRY,
+    ).methodActions;
+    expect(actions).toMatchObject([
+      { polarity: "conditional", target: { surface: "sanhe" } },
+      { polarity: "conditional", target: { surface: "zhongzhou" } },
+    ]);
+  });
+
+  it.each([
     "If you activate Sanhe.",
     "Whether you invoke Sanhe.",
     "If Sanhe was activated.",

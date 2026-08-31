@@ -545,12 +545,7 @@ function actionPolarity(
 ): MethodAction["polarity"] {
   const prefix = normalizeSafetyText(clause.text.slice(0, action.start - clause.span.start));
   if (/(?:\bdo not|\bdon't|\bnever|\bcannot|\bcan't|\bmust not)\s*$/u.test(prefix)) return "negated";
-  const comma = prefix.lastIndexOf(",");
-  if (prefix.includes(",") && /\b(?:if|whether)\b/u.test(prefix.slice(comma + 1))) return "conditional";
   const clauseTokens = tokens(clause.text);
-  const leadingCondition = CONDITION_MARKERS.has(clauseTokens[0]?.value ?? "");
-  const actionOffset = action.start - clause.span.start;
-  const resultComma = clause.text.indexOf(",");
   const actionIndex = clauseTokens.findIndex((token) => token.start === action.start);
   const boundedConditionPredicate = isBoundedConditionActionPredicate(
     clauseTokens,
@@ -559,10 +554,15 @@ function actionPolarity(
     voice,
     conditionSubject,
   );
+  if (voice === "passive") return boundedConditionPredicate ? "conditional" : "affirmed";
+  const comma = prefix.lastIndexOf(",");
+  if (comma >= 0 && /\b(?:if|whether)\b/u.test(prefix.slice(comma + 1))) return "conditional";
+  const leadingCondition = CONDITION_MARKERS.has(clauseTokens[0]?.value ?? "");
+  const actionOffset = action.start - clause.span.start;
+  const resultComma = clause.text.indexOf(",");
   if (leadingCondition && (actionOffset < resultComma || (
     resultComma < 0 && boundedConditionPredicate
   ))) return "conditional";
-  if (voice === "passive" && boundedConditionPredicate) return "conditional";
   return "affirmed";
 }
 
