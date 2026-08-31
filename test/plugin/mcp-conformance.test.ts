@@ -68,13 +68,15 @@ async function listMcpTools(): Promise<{ response: Response; message: JsonRpcMes
 }
 
 async function callMcpTool(name: string, args: Record<string, unknown>) {
+  const id = `tools-call-${++requestId}`;
   const { response, messages } = await postMcp({
     jsonrpc: "2.0",
-    id: `tools-call-${++requestId}`,
+    id,
     method: "tools/call",
     params: { name, arguments: args },
   });
   expect(messages).toHaveLength(1);
+  expect(messages[0]).toMatchObject({ jsonrpc: "2.0", id });
   return { response, message: messages[0]! };
 }
 
@@ -178,5 +180,46 @@ describe("MCP transport conformance", () => {
     const second = successfulToolResult((await callMcpTool(name, args)).message);
     expect(second.structuredContent).toEqual(expected);
     expect(second.structuredContent).not.toBe(first.structuredContent);
+  });
+
+  it("preserves cast_liuyao batch IDs and suppresses cast_liuyao notifications", async () => {
+    const { response, messages } = await postMcp([
+      {
+        jsonrpc: "2.0",
+        id: "batch-cast-liuyao",
+        method: "tools/call",
+        params: { name: "cast_liuyao", arguments: { question: "What should I reflect on?" } },
+      },
+      {
+        jsonrpc: "2.0",
+        method: "tools/call",
+        params: { name: "cast_liuyao", arguments: { question: "Notification-only reflection" } },
+      },
+      {
+        jsonrpc: "2.0",
+        id: "batch-tools-list",
+        method: "tools/list",
+        params: {},
+      },
+    ]);
+
+    expect(response.status).toBe(200);
+    expect(messages).toHaveLength(2);
+    expect(messages.find(({ id }) => id === "batch-cast-liuyao")).toMatchObject({
+      jsonrpc: "2.0",
+      id: "batch-cast-liuyao",
+      result: {
+        structuredContent: {
+          system: "liuyao",
+          schemaVersion: "omds.liuyao-reading.v1",
+          metadata: { castingMethod: "three-coins:web-crypto" },
+        },
+      },
+    });
+    expect(messages.find(({ id }) => id === "batch-tools-list")).toMatchObject({
+      jsonrpc: "2.0",
+      id: "batch-tools-list",
+      result: { tools: expect.any(Array) },
+    });
   });
 });

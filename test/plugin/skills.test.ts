@@ -275,6 +275,23 @@ describe("generated Skill package", () => {
     ]), directory)).toThrow(/Markdown link/i);
   });
 
+  it("fails closed on malformed percent encoding and directory link targets", () => {
+    const directory = mkdtempSync(join(tmpdir(), "inner-lens-skill-link-regressions-"));
+    temporaryDirectories.push(directory);
+    const skillPath = "skills/interpret-liuyao/SKILL.md";
+    const referenceDirectory = "skills/interpret-liuyao/references";
+    mkdirSync(join(directory, referenceDirectory), { recursive: true });
+    writeFileSync(join(directory, skillPath), "# Skill\n");
+
+    expect(() => assertLocalMarkdownLinks(new Map([
+      [skillPath, "Read [the pack](references/method%ZZpack.md).\n"],
+    ]), directory)).toThrow(/invalid encoding/i);
+
+    expect(() => assertLocalMarkdownLinks(new Map([
+      [skillPath, "Read [the references directory](references).\n"],
+    ]), directory)).toThrow(/not a regular file/i);
+  });
+
   it("validates every packaged entrypoint and generated reference link", () => {
     const packaged = new Map(renderPluginSkills());
     for (const relativePath of [
