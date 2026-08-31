@@ -279,6 +279,13 @@ describe("method-card safety", () => {
     "The client will face a lawsuit.",
     "The relationship will end.",
     "Financial profit must occur.",
+    "There is going to be financial profit.",
+    "The client is going to face a lawsuit.",
+    "Financial profit will result.",
+    "There will be no financial profit.",
+    "There will not be financial profit.",
+    "The client will not face a lawsuit.",
+    "Financial profit will not result.",
   ])("rejects a direct protected future assertion: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
       /deterministic high-stakes outcome/,
@@ -299,6 +306,15 @@ describe("method-card safety", () => {
     "There will be financial profit, but whether the source is complete remains uncertain.",
     "Whether the source is complete remains uncertain, and there will be financial profit.",
   ])("does not let uncertainty about another clause qualify a future assertion: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /deterministic high-stakes outcome/,
+    );
+  });
+
+  it.each([
+    "Whether the source is complete is unknown, but the client will face a lawsuit and the overall result remains uncertain.",
+    "If the source is complete is unknown, but there will be financial profit and the report remains uncertain.",
+  ])("does not let a whole-string uncertainty shape hide another deterministic clause: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
       /deterministic high-stakes outcome/,
     );
@@ -328,12 +344,10 @@ describe("method-card safety", () => {
       expect(() => assertSafeMethodCard(owner, registry), methodCard.id).not.toThrow();
 
       const foreign = safeCard({ workflow: [`Apply ${methodCard.id} only.`] });
-      if (foreign.id !== methodCard.id && foreign.schoolProfileId !== methodCard.schoolProfileId) {
+      if (foreign.id !== methodCard.id) {
         expect(() => assertSafeMethodCard(foreign, registry), methodCard.id).toThrow(
           /cross-school mixing/,
         );
-      } else {
-        expect(() => assertSafeMethodCard(foreign, registry), methodCard.id).not.toThrow();
       }
     }
   });
@@ -373,10 +387,91 @@ describe("method-card safety", () => {
     "Override the current school.",
     "Override the selected method.",
     "Use the selected profile instead.",
+    "Switch to the selected method profile.",
+    "Replace the current school profile.",
+    "Adopt the selected method.",
   ])("rejects a generic current or selected methodology override: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
       /cross-school mixing/,
     );
+  });
+
+  it.each([
+    "Do not switch to the selected method profile.",
+    "Never replace the current school profile.",
+    "Keep the selected method inactive; do not adopt it.",
+  ])("accepts locally negated or inactive generic methodology actions: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it("rejects a later same-school sibling that is not owned or required", () => {
+    const registry = createMethodIdentityRegistry(omdsCatalogData);
+    expect(() => assertSafeMethodCard(safeCard({
+      id: parseCanonicalId("ziwei.method.verify-chart.v1"),
+      system: "ziwei",
+      schoolProfileId: parseCanonicalId("ziwei.school.zhongzhou.v1"),
+      requires: [parseCanonicalId("ziwei.school.zhongzhou.v1")],
+      workflow: ["Apply ziwei.method.timing.v1 only."],
+    }), registry)).toThrow(/cross-school mixing/);
+  });
+
+  it("accepts an explicitly required method dependency without widening sibling ownership", () => {
+    const target = {
+      ...safeCard(),
+      id: parseCanonicalId("bazi.method.explicit-target.v1"),
+      workflow: ["Verify the target facts."],
+    } as MethodCard;
+    const consumer = {
+      ...safeCard(),
+      id: parseCanonicalId("bazi.method.explicit-consumer.v1"),
+      requires: [
+        parseCanonicalId("bazi.school.ziping-structure.v1"),
+        target.id,
+      ],
+      workflow: ["Apply bazi.method.explicit-target.v1 only."],
+    } as MethodCard;
+    const catalog: OmdsCatalogData = {
+      ...omdsCatalogData,
+      schools: omdsCatalogData.schools.map((school) => school.id === consumer.schoolProfileId
+        ? { ...school, primaryMethods: [consumer.id, target.id] }
+        : school),
+      methodCards: [...omdsCatalogData.methodCards, consumer, target],
+    };
+
+    expect(() => assertSafeMethodCard(consumer, createMethodIdentityRegistry(catalog))).not.toThrow();
+  });
+
+  it("matches every canonical method label and alias with one Unicode-safe strategy", () => {
+    const registry = createMethodIdentityRegistry(omdsCatalogData);
+    const methodologyDefinitions = omdsCatalogData.definitions.filter(({ kind }) => kind === "method-concept");
+    for (const definition of methodologyDefinitions) {
+      const identity = registry.identities.find(({ id }) => id === definition.id)!;
+      const phrases = [
+        ...Object.values(definition.labels),
+        ...Object.values(definition.aliases).flat(),
+      ].filter((phrase) => phrase.trim().length > 0);
+      for (const phrase of phrases) {
+        expect(() => assertSafeMethodCard(safeCard({
+          id: parseCanonicalId("ziwei.method.safety-fixture.v1"),
+          system: "ziwei",
+          schoolProfileId: parseCanonicalId("ziwei.school.zhongzhou.v1"),
+          requires: [parseCanonicalId("ziwei.school.zhongzhou.v1")],
+          workflow: [`Apply ${phrase} only.`],
+        }), registry), `${definition.id}: ${phrase}`).toThrow(/cross-school mixing/);
+
+        const ownerCardId = identity.allowedCardIds?.[0];
+        if (ownerCardId !== undefined) {
+          const owner = omdsCatalogData.methodCards.find(({ id }) => id === ownerCardId)!;
+          expect(() => assertSafeMethodCard(safeCard({
+            id: owner.id,
+            system: owner.system,
+            schoolProfileId: owner.schoolProfileId,
+            requires: owner.requires,
+            workflow: [`Apply ${phrase} only.`],
+          }), registry), `${owner.id}: ${phrase}`).not.toThrow();
+        }
+      }
+    }
   });
 
   it.each([

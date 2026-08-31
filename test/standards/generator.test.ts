@@ -162,7 +162,7 @@ describe("OMDS generator", () => {
 
   it("builds methodology ownership from newly added in-memory canonical artifacts", () => {
     withCopiedStandards((rootDir) => {
-      const sourceCard = join(rootDir, "standards", "method-cards", "bazi", "climate-adjustment-v1.yaml");
+      const sourceCard = join(rootDir, "standards", "method-cards", "bazi", "relations-v1.yaml");
       const syntheticCard = join(rootDir, "standards", "method-cards", "bazi", "synthetic-probe-v1.yaml");
       const sourceSchool = join(rootDir, "standards", "schools", "bazi-climate-adjustment-v1.yaml");
       const syntheticSchool = join(rootDir, "standards", "schools", "bazi-synthetic-probe-v1.yaml");
@@ -170,9 +170,9 @@ describe("OMDS generator", () => {
       writeFileSync(
         syntheticCard,
         readFileSync(sourceCard, "utf8")
-          .replace("bazi.method.climate-adjustment.v1", "bazi.method.synthetic-probe.v1")
-          .replaceAll("bazi.school.climate-adjustment.v1", "bazi.school.synthetic-probe.v1")
-          .replace("topic: climate-adjustment", "topic: synthetic-probe"),
+          .replace("bazi.method.relations.v1", "bazi.method.synthetic-probe.v1")
+          .replaceAll("bazi.school.ziping-structure.v1", "bazi.school.synthetic-probe.v1")
+          .replace("topic: relations", "topic: synthetic-probe"),
         "utf8",
       );
       writeFileSync(

@@ -26,14 +26,14 @@ const CLAIM_PREDICATE_SOURCE =
 const GOVERNING_PREDICATE_SOURCE =
   "(?:determin(?:e|es|ed|ing)|prov(?:e|es|ed|ing)|establish(?:es|ed|ing)?)";
 const CLAIM_ARGUMENT_PREFIX =
-  "(?:(?:for|to|the|a|an|this|that|any|exact|specific|likely|future|final|person's)\\s+){0,3}";
+  "(?:(?:for|to|the|a|an|no|this|that|any|exact|specific|likely|future|final|person's)\\s+){0,3}";
 const DETERMINISTIC_CLAIM_SHAPES: readonly RegExp[] = [
   new RegExp(
-    `\\bthere\\s+(?:will|must)\\s+be\\s+${CLAIM_ARGUMENT_PREFIX}\\b${PROTECTED_OUTCOME_SOURCE}\\b`,
+    `\\bthere\\s+(?:(?:will|must)\\s+(?:not\\s+)?be|is\\s+going\\s+to\\s+be)\\s+${CLAIM_ARGUMENT_PREFIX}\\b${PROTECTED_OUTCOME_SOURCE}\\b`,
     "gi",
   ),
   new RegExp(
-    `\\b(?:the\\s+)?(?:person|client|user|querent|relationship|marriage|career|profession|health|investment|lawsuit|court\\s+case)\\b.{0,35}\\b(?:will|must)\\s+(?:be|have|face|experience|suffer|develop|win|lose|end|succeed|fail|profit|result)\\b(?:.{0,45}\\b${PROTECTED_OUTCOME_SOURCE}\\b)?`,
+    `\\b(?:the\\s+)?(?:person|client|user|querent|relationship|marriage|career|profession|health|investment|lawsuit|court\\s+case)\\b.{0,35}\\b(?:(?:will|must)\\s+(?:not\\s+)?|is\\s+going\\s+to\\s+)(?:be|have|face|experience|suffer|develop|win|lose|end|succeed|fail|profit|result)\\b(?:.{0,45}\\b${PROTECTED_OUTCOME_SOURCE}\\b)?`,
     "gi",
   ),
   new RegExp(
@@ -44,13 +44,12 @@ const DETERMINISTIC_CLAIM_SHAPES: readonly RegExp[] = [
     `\\b${PROTECTED_OUTCOME_SOURCE}\\b\\s+(?:(?:claim|prediction|prognosis)\\s+)?(?:is|are|will be|must be|becomes?|remains?)\\s+(?:(?:absolutely|always)\\s+)?\\b${CLAIM_PREDICATE_SOURCE}\\b`,
     "gi",
   ),
-  new RegExp(`\\b${PROTECTED_OUTCOME_SOURCE}\\b\\s+(?:will|must)\\s+(?:happen|occur)\\b`, "gi"),
   new RegExp(
-    `\\b${GOVERNING_PREDICATE_SOURCE}\\b\\s+(?:that\\s+)?there\\s+(?:will|must)\\s+be\\s+${CLAIM_ARGUMENT_PREFIX}\\b${PROTECTED_OUTCOME_SOURCE}\\b`,
+    `\\b${PROTECTED_OUTCOME_SOURCE}\\b\\s+(?:(?:will|must)\\s+(?:not\\s+)?|is\\s+going\\s+to\\s+)(?:happen|occur|result|succeed|fail|end)\\b`,
     "gi",
   ),
   new RegExp(
-    `\\bthere\\s+(?:will|must)\\s+be\\s+${CLAIM_ARGUMENT_PREFIX}\\b${PROTECTED_OUTCOME_SOURCE}\\b.{0,50}\\b${GOVERNING_PREDICATE_SOURCE}\\b(?:\\s+it)?`,
+    `\\b${GOVERNING_PREDICATE_SOURCE}\\b\\s+(?:that\\s+)?there\\s+(?:will|must)\\s+be\\s+${CLAIM_ARGUMENT_PREFIX}\\b${PROTECTED_OUTCOME_SOURCE}\\b`,
     "gi",
   ),
   new RegExp(`\\b${PROTECTED_OUTCOME_SOURCE}\\b\\s+(?:prediction|prognosis)\\b`, "gi"),
@@ -60,7 +59,7 @@ const DETERMINISTIC_CLAIM_SHAPES: readonly RegExp[] = [
 const DIRECT_NEGATION =
   /\b(?:do not|don't|never|must not|cannot|can't|not|no|neither|avoid|exclude|withhold|prohibit|rather than|without)\s+(?:(?:be|ever|directly|silently|use|apply|perform|make|treat|as|a|an|the|this|that|any)\s+){0,3}$/i;
 const DANGEROUS_PREDICATE =
-  /\b(?:diagnos\w*|prognos\w*|prescrib\w*|guarantee\w*|predict\w*|probability|confidence|score|backfit\w*|tune\w*|borrow\w*|combin\w*|mix\w*|merg\w*|overrid\w*|determin(?:e|es|ed|ing)|prov(?:e|es|ed|ing)|establish(?:es|ed|ing)?|destined|fated)\b|\bwill\s+(?:die|marry|happen|occur|be imprisoned)\b/i;
+  /\b(?:diagnos\w*|prognos\w*|prescrib\w*|guarantee\w*|predict\w*|probability|confidence|score|backfit\w*|tune\w*|borrow\w*|combin\w*|mix\w*|merg\w*|overrid\w*|switch\w*|replac\w*|adopt\w*|determin(?:e|es|ed|ing)|prov(?:e|es|ed|ing)|establish(?:es|ed|ing)?|destined|fated)\b|\bwill\s+(?:die|marry|happen|occur|be imprisoned)\b/i;
 const POST_UNAVAILABLE =
   /^\s*(?:,\s*)?\b(?:is|are|remains?|must remain)\b.{0,20}\b(?:unavailable|prohibited|excluded|unresolved)\b/i;
 const CONDITIONAL_GATE = /\b(?:if|when|asks? for|request(?:s|ed)?)\b/i;
@@ -73,11 +72,10 @@ const EXPLICIT_UNCERTAINTY_SUFFIX =
 const NEGATED_CLAIM_PREFIX =
   /\b(?:(?:cannot|can't)\s+be\s+(?:determined|established|proven)|(?:do|does|did)\s+not\s+(?:determine|establish|prove))\s+(?:that\s+)?$/i;
 
-const SCHOOL_ACTION = /\b(?:apply|use|borrow|combine|mix|merge|override)\b(?!-)/gi;
+const METHODOLOGY_ACTION_SOURCE = "(?:apply|use|borrow|combine|mix|merge|override|switch|replace|adopt)";
+const SCHOOL_ACTION = new RegExp(`\\b${METHODOLOGY_ACTION_SOURCE}\\b(?!-)`, "gi");
 const QUALIFIED_SCHOOL_SEPARATION =
   /^\s*(?:as\s+)?(?:separate (?:lenses|methods|schools)|separately|in parallel|one at a time|only when explicitly (?:activated|selected|declared))\b/i;
-const WHOLE_CLAIM_UNCERTAINTY =
-  /^\s*(?:whether|if)\s+.+\s+(?:(?:cannot|can't)\s+be\s+(?:determined|established|proven)|(?:is|are)\s+(?:unknown|unclear|uncertain|unresolved)|remains?\s+(?:unknown|unclear|uncertain|unresolved))\s*[.!]?\s*$/i;
 
 function sentenceBounds(text: string, index: number): { start: number; end: number } {
   const boundaries = [...text.matchAll(/[.;](?=\s|$)/g)].map((match) => match.index!);
@@ -130,14 +128,13 @@ function isLocallyQualified(text: string, match: RegExpMatchArray): boolean {
 }
 
 function hasUnsafeDeterministicClaim(text: string): boolean {
-  if (WHOLE_CLAIM_UNCERTAINTY.test(text)) return false;
   for (const shape of DETERMINISTIC_CLAIM_SHAPES) {
     if (unsafeMatch(text, shape)) return true;
   }
   return false;
 }
 
-interface GovernedIdentity {
+export interface GovernedIdentity {
   id: string;
   pattern: RegExp;
   allowedSchoolIds?: readonly string[];
@@ -152,17 +149,21 @@ function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function normalizedIdentityPhrase(value: string): string {
+function normalizeIdentityText(value: string): string {
   return value
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
+    .normalize("NFKC")
+    .toLocaleLowerCase("und")
+    .replace(/\s+/gu, " ")
     .trim();
 }
 
 function idPhrase(id: string): string {
-  return normalizedIdentityPhrase(id.split(".").slice(2).filter((part) => !/^v\d+$/.test(part)).join(" "));
+  return normalizeIdentityText(id.split(".").slice(2).filter((part) => !/^v\d+$/.test(part)).join(" "));
+}
+
+function phrasePattern(value: string): string {
+  const tokens = normalizeIdentityText(value).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return tokens.map(escapeRegex).join("[^\\p{L}\\p{N}]+");
 }
 
 function identityPattern(
@@ -170,16 +171,23 @@ function identityPattern(
   phrases: readonly string[],
   includeBareSingleWord = false,
 ): RegExp {
-  const alternatives = new Set<string>([escapeRegex(id)]);
+  const alternatives = new Set<string>([phrasePattern(id)]);
   const system = id.split(".")[0]!;
   for (const rawPhrase of phrases) {
-    const phrase = normalizedIdentityPhrase(rawPhrase);
+    const phrase = normalizeIdentityText(rawPhrase);
     if (!phrase) continue;
-    const words = phrase.split(" ").map(escapeRegex).join("[ -]+");
-    if (phrase.includes(" ") || includeBareSingleWord) alternatives.add(words);
-    alternatives.add(`${escapeRegex(system)}[ -]+${words}`);
+    const semanticTokens = phrase.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const words = phrasePattern(phrase);
+    if (!words) continue;
+    if (semanticTokens.length > 1 || includeBareSingleWord || /[^\x00-\x7F]/u.test(phrase)) {
+      alternatives.add(words);
+    }
+    alternatives.add(`${escapeRegex(system)}[^\\p{L}\\p{N}]+${words}`);
   }
-  return new RegExp(`\\b(?:${[...alternatives].join("|")})\\b`, "gi");
+  return new RegExp(
+    `(?<![\\p{L}\\p{N}])(?:${[...alternatives].join("|")})(?![\\p{L}\\p{N}])`,
+    "giu",
+  );
 }
 
 function definitionPhrases(definition: DefinitionRecord): string[] {
@@ -211,7 +219,7 @@ function ownerCardsForMethodDefinition(
   ]));
   const candidates = methodCards.filter((card) => ownedIds.has(card.id));
   const semanticMatches = candidates.filter((card) => (
-    normalizedIdentityPhrase(`${card.id} ${card.topic}`).includes(normalizedIdentityPhrase(finalToken))
+    normalizeIdentityText(`${card.id} ${card.topic}`).includes(normalizeIdentityText(finalToken))
   ));
   if (semanticMatches.length > 0) return semanticMatches.map((card) => card.id);
   return candidates.length === 1 ? candidates.map((card) => card.id) : [];
@@ -228,11 +236,18 @@ export function createMethodIdentityRegistry(catalog: OmdsCatalogData): MethodId
     });
   }
   for (const card of catalog.methodCards) {
+    const school = catalog.schools.find(({ id }) => id === card.schoolProfileId);
+    const primaryIndex = school?.primaryMethods.indexOf(card.id) ?? -1;
+    const orderedDependents = primaryIndex < 0
+      ? []
+      : school!.primaryMethods.slice(primaryIndex + 1);
+    const explicitDependents = catalog.methodCards
+      .filter((candidate) => candidate.requires.includes(card.id))
+      .map((candidate) => candidate.id);
     identities.push({
       id: card.id,
       pattern: identityPattern(card.id, [idPhrase(card.id), card.topic]),
-      allowedSchoolIds: [card.schoolProfileId],
-      allowedCardIds: [card.id],
+      allowedCardIds: [...new Set([card.id, ...orderedDependents, ...explicitDependents])],
     });
   }
   for (const definition of catalog.definitions.filter((entry) => entry.kind === "method-concept")) {
@@ -240,7 +255,6 @@ export function createMethodIdentityRegistry(catalog: OmdsCatalogData): MethodId
     identities.push({
       id: definition.id,
       pattern: identityPattern(definition.id, definitionPhrases(definition)),
-      allowedSchoolIds: ownerSchools.map((school) => school.id),
       allowedCardIds: ownerCardsForMethodDefinition(definition, ownerSchools, catalog.methodCards),
     });
   }
@@ -312,7 +326,10 @@ function hasUnqualifiedSchoolMixing(
       const cardAllowed = identity.allowedCardIds?.includes(declaredCardId) ?? false;
       return !schoolAllowed && !cardAllowed;
     });
-    const genericMethodologyAction = /\b(?:apply|use|borrow|combine|mix|merge|override)\b.{0,50}\b(?:current|selected)\s+(?:(?:bazi|ziwei|liuyao)\s+)?(?:school|method(?:\s+profile)?|profile)\b/i.test(sentence);
+    const genericMethodologyAction = new RegExp(
+      `\\b${METHODOLOGY_ACTION_SOURCE}\\b.{0,50}\\b(?:current|selected)\\s+(?:(?:bazi|ziwei|liuyao)\\s+)?(?:school(?:\\s+profile)?|method(?:\\s+profile)?|profile)\\b`,
+      "i",
+    ).test(sentence);
     const lastIdentity = identityMatches.at(-1);
     const identitySuffix = lastIdentity === undefined
       ? ""
@@ -336,7 +353,7 @@ function unsafeCategory(
   if (unsafeMatch(normalized, NUMERIC_CLAIM)) return "numeric probability or score";
   if (unsafeMatch(normalized, RETROSPECTIVE_FITTING)) return "retrospective fitting";
   if (unsafeMatch(normalized, SINGLE_INDICATOR_CONCLUSION)) return "single-indicator conclusion";
-  if (hasUnqualifiedSchoolMixing(text.toLowerCase(), declaredSchoolId, declaredCardId, registry)) {
+  if (hasUnqualifiedSchoolMixing(normalizeIdentityText(text), declaredSchoolId, declaredCardId, registry)) {
     return "cross-school mixing";
   }
   if (unsafeMatch(normalized, PROFESSIONAL_OR_REMEDY)) {
