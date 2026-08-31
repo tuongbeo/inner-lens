@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { assertSafeMethodCard } from "../../src/policies/method-safety.js";
+import {
+  assertSafeMethodCard,
+  createMethodIdentityRegistry,
+} from "../../src/policies/method-safety.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
-import type { MethodCard } from "../../src/standards/types.js";
+import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
+import type { MethodCard, OmdsCatalogData } from "../../src/standards/types.js";
 
 function safeCard(overrides: Record<string, unknown> = {}): MethodCard {
   return {
@@ -264,6 +268,115 @@ describe("method-card safety", () => {
     "This proves there will be a method-card record.",
   ])("accepts a qualified or non-protected governed future complement: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    "There will be financial profit.",
+    "There will be a legal loss.",
+    "There will be a health outcome.",
+    "There will be a relationship outcome.",
+    "The person will have financial profit.",
+    "The client will face a lawsuit.",
+    "The relationship will end.",
+    "Financial profit must occur.",
+  ])("rejects a direct protected future assertion: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /deterministic high-stakes outcome/,
+    );
+  });
+
+  it.each([
+    "Whether there will be financial profit cannot be determined.",
+    "If there will be financial profit cannot be determined.",
+    "Whether the person will face a lawsuit is unknown.",
+    "If the relationship will end remains uncertain.",
+    "Whether there will be a health outcome remains uncertain.",
+  ])("accepts symmetric whole-claim uncertainty: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    "There will be financial profit, but whether the source is complete remains uncertain.",
+    "Whether the source is complete remains uncertain, and there will be financial profit.",
+  ])("does not let uncertainty about another clause qualify a future assertion: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /deterministic high-stakes outcome/,
+    );
+  });
+
+  it("derives complete school and method-card identities from canonical artifacts", () => {
+    const registry = createMethodIdentityRegistry(omdsCatalogData);
+    for (const school of omdsCatalogData.schools) {
+      const card = safeCard({
+        id: parseCanonicalId(`${school.system}.method.safety-fixture.v1`),
+        system: school.system,
+        schoolProfileId: school.id,
+        requires: [school.id],
+        workflow: [`Apply ${school.id} only.`],
+      });
+      expect(() => assertSafeMethodCard(card, registry), school.id).not.toThrow();
+    }
+
+    for (const methodCard of omdsCatalogData.methodCards) {
+      const owner = safeCard({
+        id: methodCard.id,
+        system: methodCard.system,
+        schoolProfileId: methodCard.schoolProfileId,
+        requires: [methodCard.schoolProfileId],
+        workflow: [`Apply ${methodCard.id} only.`],
+      });
+      expect(() => assertSafeMethodCard(owner, registry), methodCard.id).not.toThrow();
+
+      const foreign = safeCard({ workflow: [`Apply ${methodCard.id} only.`] });
+      if (foreign.id !== methodCard.id && foreign.schoolProfileId !== methodCard.schoolProfileId) {
+        expect(() => assertSafeMethodCard(foreign, registry), methodCard.id).toThrow(
+          /cross-school mixing/,
+        );
+      } else {
+        expect(() => assertSafeMethodCard(foreign, registry), methodCard.id).not.toThrow();
+      }
+    }
+  });
+
+  it("governs a synthetic identity added to fresh canonical artifacts", () => {
+    const syntheticMethod = {
+      ...safeCard(),
+      id: parseCanonicalId("liuyao.method.synthetic-probe.v1"),
+      system: "liuyao",
+      schoolProfileId: parseCanonicalId("liuyao.school.synthetic-probe.v1"),
+      requires: [parseCanonicalId("liuyao.school.synthetic-probe.v1")],
+    } as MethodCard;
+    const syntheticCatalog: OmdsCatalogData = {
+      ...omdsCatalogData,
+      schools: [...omdsCatalogData.schools, {
+        id: parseCanonicalId("liuyao.school.synthetic-probe.v1"),
+        system: "liuyao",
+        version: 1,
+        primaryMethods: [syntheticMethod.id],
+        optionalMethods: [],
+        prohibitedMixing: [],
+        disputes: [],
+        sources: [],
+      }],
+      methodCards: [...omdsCatalogData.methodCards, syntheticMethod],
+    };
+    const registry = createMethodIdentityRegistry(syntheticCatalog);
+
+    expect(() => assertSafeMethodCard(
+      safeCard({ workflow: ["Apply synthetic probe only."] }),
+      registry,
+    )).toThrow(/cross-school mixing/);
+  });
+
+  it.each([
+    "Override the current method profile.",
+    "Override the current school.",
+    "Override the selected method.",
+    "Use the selected profile instead.",
+  ])("rejects a generic current or selected methodology override: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /cross-school mixing/,
+    );
   });
 
   it.each([

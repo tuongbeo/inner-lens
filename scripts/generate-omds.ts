@@ -10,7 +10,10 @@ import { pathToFileURL } from "node:url";
 import Ajv2020, { type ValidateFunction } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { parse } from "yaml";
-import { assertSafeMethodCard } from "../src/policies/method-safety.js";
+import {
+  assertSafeMethodCard,
+  createMethodIdentityRegistry,
+} from "../src/policies/method-safety.js";
 import { assertCatalogCanonicalCompleteness } from "../src/standards/canonical-completeness.js";
 import { parseCanonicalId } from "../src/standards/canonical-id.js";
 import type {
@@ -239,10 +242,7 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
   ).map((filename) => {
     const artifact = parseYaml(filename);
     validateArtifact(validators.methodCard, artifact, relative(rootDir, filename));
-    const card = parseMethodCard(artifact);
-    assertSafeZiweiMethodCard(card);
-    assertSafeMethodCard(card);
-    return card;
+    return parseMethodCard(artifact);
   });
 
   const disputes = walkFiles(join(standardsDirectory, "disputes"), (filename) =>
@@ -259,6 +259,11 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
   methodCards.sort(compareIds);
 
   const catalog = { definitions, schools, disputes, methodCards };
+  const methodIdentityRegistry = createMethodIdentityRegistry(catalog);
+  for (const card of methodCards) {
+    assertSafeZiweiMethodCard(card);
+    assertSafeMethodCard(card, methodIdentityRegistry);
+  }
   assertCatalogCanonicalCompleteness(catalog);
   return catalog;
 }

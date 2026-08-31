@@ -160,6 +160,43 @@ describe("OMDS generator", () => {
     });
   });
 
+  it("builds methodology ownership from newly added in-memory canonical artifacts", () => {
+    withCopiedStandards((rootDir) => {
+      const sourceCard = join(rootDir, "standards", "method-cards", "bazi", "climate-adjustment-v1.yaml");
+      const syntheticCard = join(rootDir, "standards", "method-cards", "bazi", "synthetic-probe-v1.yaml");
+      const sourceSchool = join(rootDir, "standards", "schools", "bazi-climate-adjustment-v1.yaml");
+      const syntheticSchool = join(rootDir, "standards", "schools", "bazi-synthetic-probe-v1.yaml");
+      const verifyCard = join(rootDir, "standards", "method-cards", "bazi", "verify-chart-v1.yaml");
+      writeFileSync(
+        syntheticCard,
+        readFileSync(sourceCard, "utf8")
+          .replace("bazi.method.climate-adjustment.v1", "bazi.method.synthetic-probe.v1")
+          .replaceAll("bazi.school.climate-adjustment.v1", "bazi.school.synthetic-probe.v1")
+          .replace("topic: climate-adjustment", "topic: synthetic-probe"),
+        "utf8",
+      );
+      writeFileSync(
+        syntheticSchool,
+        readFileSync(sourceSchool, "utf8")
+          .replaceAll("bazi.school.climate-adjustment.v1", "bazi.school.synthetic-probe.v1")
+          .replace("bazi.method.climate-adjustment.v1", "bazi.method.synthetic-probe.v1"),
+        "utf8",
+      );
+      writeFileSync(
+        verifyCard,
+        readFileSync(verifyCard, "utf8").replace(
+          '  - "First verify pillars and time basis:',
+          '  - "Apply synthetic probe only."\n  - "First verify pillars and time basis:',
+        ),
+        "utf8",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        /Unsafe method-card instruction in bazi\.method\.verify-chart\.v1 at workflow\[0\]: cross-school mixing/,
+      );
+    });
+  });
+
   it("runs canonical reference completeness before emitting the catalog", () => {
     withCopiedStandards((rootDir) => {
       const schoolFile = join(
