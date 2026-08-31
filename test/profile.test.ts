@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { InnerLensCalculator } from "../src/calculators/inner-lens-calculator.js";
 import type { CalculatorPort } from "../src/core/contracts.js";
 import { InsightService } from "../src/core/insight-service.js";
+import { parseCanonicalId } from "../src/standards/canonical-id.js";
 import { generateProfile } from "../src/tools/profile.js";
 
 const baziInput = {
@@ -96,6 +97,44 @@ describe("generateProfile", () => {
       content: [{ type: "text", text: "Calculator returned a non-canonical natal profile." }],
       isError: true,
     });
+  });
+
+  it("rejects cross-system and opt-in methodology schools as natal calculation conventions", async () => {
+    const inner = new InnerLensCalculator();
+    const cases = [
+      {
+        input: baziInput,
+        invalidSchoolIds: ["ziwei.school.zhongzhou.v1", "bazi.school.strength-balancing.v1"],
+      },
+      {
+        input: ziweiInput,
+        invalidSchoolIds: ["bazi.school.ziping-structure.v1", "ziwei.school.sanhe.v1"],
+      },
+    ] as const;
+
+    for (const testCase of cases) {
+      const request = {
+        system: testCase.input.system,
+        birth: {
+          birthDate: testCase.input.birthDate,
+          birthTime: testCase.input.birthTime,
+          timezone: testCase.input.timezone,
+          gender: testCase.input.gender,
+        },
+      };
+      const valid = await inner.calculate(request);
+      for (const invalidSchoolId of testCase.invalidSchoolIds) {
+        const calculator: CalculatorPort = {
+          async calculate() {
+            return { ...valid, schoolProfileId: parseCanonicalId(invalidSchoolId) };
+          },
+        };
+
+        await expect(new InsightService(calculator).getProfile(request)).rejects.toThrowError(
+          "Calculator returned a non-canonical natal profile.",
+        );
+      }
+    }
   });
 
   it("keeps labels display-only and excludes methodology payloads recursively", async () => {

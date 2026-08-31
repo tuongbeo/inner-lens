@@ -70,6 +70,7 @@ function isBaziProfile(result: CalculationResult): result is BaziProfile {
   const positions = ["year", "month", "day", "hour"];
   return result.system === "bazi"
     && result.schemaVersion === "omds.bazi-profile.v1"
+    && result.schoolProfileId === "bazi.school.ziping-structure.v1"
     && hasCanonicalNatalEnvelope(result)
     && Array.isArray(result.pillars)
     && result.pillars.length === positions.length
@@ -108,6 +109,7 @@ function isZiweiPalace(value: unknown): boolean {
 function isZiweiProfile(result: CalculationResult): result is ZiweiProfile {
   return result.system === "ziwei"
     && result.schemaVersion === "omds.ziwei-profile.v1"
+    && result.schoolProfileId === "ziwei.school.zhongzhou.v1"
     && hasCanonicalNatalEnvelope(result)
     && isCanonicalId(result.lifePalaceId)
     && isCanonicalId(result.bodyPalaceId)
