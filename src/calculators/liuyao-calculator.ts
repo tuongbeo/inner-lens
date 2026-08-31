@@ -1,15 +1,11 @@
 import type { CalculationRequest, CalculatorPort, LiuyaoLineValue } from "../core/contracts.js";
 import { parseCanonicalId } from "../standards/canonical-id.js";
-import type { SourceRef } from "../standards/types.js";
 import { assembleLines } from "./liuyao/assemble-lines.js";
-import { computeGanzhiContext, ganzhiSourceRefs } from "./liuyao/ganzhi.js";
-import { liuyaoNajiaStemTables } from "./liuyao/generated/najia-stems.js";
+import { computeGanzhiContext } from "./liuyao/ganzhi.js";
 import { liuyaoStaticTables } from "./liuyao/generated/static-tables.js";
 import { deriveHexagrams } from "./liuyao/hexagrams.js";
-import { hiddenLineSourceRefs } from "./liuyao/hidden-lines.js";
+import { liuyaoReadingProvenance } from "./liuyao/reading-provenance.js";
 import { validateLiuyaoReading } from "./liuyao/runtime-contract.js";
-import { sixSpiritSourceRefs } from "./liuyao/six-spirits.js";
-import { strengthSourceRefs } from "./liuyao/strength.js";
 import type {
   GanzhiContext,
   HexagramFact,
@@ -19,20 +15,6 @@ import type {
   LiuyaoRequestContext,
   LiuyaoTransitionalDisplay,
 } from "./liuyao/types.js";
-
-const relationSource: SourceRef = {
-  sourceId: "yigram-najia-rules",
-  revision: "0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9",
-  locator: "rules/six-relatives.md:Five-Element relation between line and palace",
-  note: "Pinned relation orientation and palace-element-by-line-element table.",
-};
-
-const polaritySource: SourceRef = {
-  sourceId: "yaomancy-liuyao-engine",
-  revision: "53291663a4c733c4cbdfa174a8d3075475c07fd3",
-  locator: "liuyao/hexagram.py:Yao.yin_yang; cast_chart",
-  note: "Pinned binary-line polarity mapping used for primary and changed line facts.",
-};
 
 function hexagramDisplay(hexagram: HexagramFact): LiuyaoHexagramDisplay {
   const labels = liuyaoStaticTables.displayByHexagramId[hexagram.id];
@@ -65,24 +47,6 @@ function requestContext(request: Extract<CalculationRequest, { system: "liuyao" 
   return context;
 }
 
-function readingProvenance(hasGanzhi: boolean): SourceRef[] {
-  const sources: SourceRef[] = [
-    ...liuyaoStaticTables.provenance.map((source) => ({ ...source })),
-    ...liuyaoNajiaStemTables.provenance.map((source) => ({ ...source })),
-    { ...relationSource },
-    { ...polaritySource },
-    ...hiddenLineSourceRefs.map((source) => ({ ...source })),
-  ];
-  if (hasGanzhi) {
-    sources.push(
-      ...ganzhiSourceRefs.map((source) => ({ ...source })),
-      ...sixSpiritSourceRefs.map((source) => ({ ...source })),
-      ...strengthSourceRefs.map((source) => ({ ...source })),
-    );
-  }
-  return sources;
-}
-
 function buildLiuyaoReading(input: {
   request: Extract<CalculationRequest, { system: "liuyao" }>;
   primary: HexagramFact;
@@ -109,7 +73,7 @@ function buildLiuyaoReading(input: {
     changed: input.changed,
     lines: input.lines,
     ganzhi: input.ganzhi,
-    provenance: readingProvenance(input.ganzhi !== null),
+    provenance: liuyaoReadingProvenance(input.ganzhi !== null),
     context: requestContext(input.request),
     display,
     assumptions: [

@@ -42,6 +42,13 @@ async function reading(timed = false): Promise<LiuyaoReading> {
   });
 }
 
+async function readingWithHiddenLine(): Promise<LiuyaoReading> {
+  return new LiuyaoCalculator().calculate({
+    system: "liuyao",
+    liuyao: { lines: [7, 8, 8, 8, 8, 8] },
+  });
+}
+
 function mutate<T>(value: T, change: (draft: T) => void): T {
   const draft = structuredClone(value);
   change(draft);
@@ -84,6 +91,125 @@ describe("Liuyao runtime result contracts", () => {
       ["mutated void branch", mutate(valid, (draft) => { draft.ganzhi!.voidBranchIds[0] = "common.branch.zi" as typeof draft.ganzhi.voidBranchIds[0]; })],
       ["mutated spirit", mutate(valid, (draft) => { draft.lines[0]!.spiritId = "liuyao.spirit.qinglong" as typeof draft.lines[0]["spiritId"]; })],
       ["mutated strength states", mutate(valid, (draft) => { draft.lines[0]!.stateIds = []; })],
+    ];
+
+    for (const [label, candidate] of cases) {
+      expect(() => validateLiuyaoReading(candidate), label).toThrow();
+    }
+  });
+
+  it("rejects wrong-but-domain-valid primary Najia and Six Relative facts", async () => {
+    const valid = await reading();
+    const cases: Array<[string, LiuyaoReading]> = [
+      ["primary stem", mutate(valid, (draft) => {
+        draft.lines[0]!.stemId = "common.stem.yi" as typeof draft.lines[0]["stemId"];
+      })],
+      ["primary branch", mutate(valid, (draft) => {
+        draft.lines[0]!.branchId = "common.branch.chou" as typeof draft.lines[0]["branchId"];
+      })],
+      ["primary element", mutate(valid, (draft) => {
+        draft.lines[0]!.elementId = "common.element.earth" as typeof draft.lines[0]["elementId"];
+      })],
+      ["primary relation", mutate(valid, (draft) => {
+        draft.lines[0]!.relationId = "liuyao.relation.parents" as typeof draft.lines[0]["relationId"];
+      })],
+    ];
+
+    for (const [label, candidate] of cases) {
+      expect(() => validateLiuyaoReading(candidate), label).toThrow();
+    }
+  });
+
+  it("rejects wrong-but-domain-valid moving-line changed facts", async () => {
+    const valid = await reading();
+    expect(valid.lines[0]!.changed).not.toBeNull();
+    const cases: Array<[string, LiuyaoReading]> = [
+      ["changed polarity", mutate(valid, (draft) => {
+        draft.lines[0]!.changed!.polarityId = "liuyao.polarity.yin" as typeof draft.lines[0]["changed"]["polarityId"];
+      })],
+      ["changed stem", mutate(valid, (draft) => {
+        draft.lines[0]!.changed!.stemId = "common.stem.jia" as typeof draft.lines[0]["changed"]["stemId"];
+      })],
+      ["changed branch", mutate(valid, (draft) => {
+        draft.lines[0]!.changed!.branchId = "common.branch.chou" as typeof draft.lines[0]["changed"]["branchId"];
+      })],
+      ["changed element", mutate(valid, (draft) => {
+        draft.lines[0]!.changed!.elementId = "common.element.metal" as typeof draft.lines[0]["changed"]["elementId"];
+      })],
+      ["changed relation", mutate(valid, (draft) => {
+        draft.lines[0]!.changed!.relationId = "liuyao.relation.parents" as typeof draft.lines[0]["changed"]["relationId"];
+      })],
+    ];
+
+    for (const [label, candidate] of cases) {
+      expect(() => validateLiuyaoReading(candidate), label).toThrow();
+    }
+  });
+
+  it("rejects wrong-but-domain-valid hidden-line placement and content", async () => {
+    const valid = await readingWithHiddenLine();
+    expect(valid.lines[1]!.hiddenLine).toEqual({
+      sourcePosition: 2,
+      stemId: "common.stem.yi",
+      branchId: "common.branch.si",
+      elementId: "common.element.fire",
+      relationId: "liuyao.relation.parents",
+    });
+    const cases: Array<[string, LiuyaoReading]> = [
+      ["missing hidden line", mutate(valid, (draft) => { draft.lines[1]!.hiddenLine = null; })],
+      ["hidden line on wrong visible position", mutate(valid, (draft) => {
+        draft.lines[0]!.hiddenLine = structuredClone(draft.lines[1]!.hiddenLine);
+        draft.lines[1]!.hiddenLine = null;
+      })],
+      ["hidden source position", mutate(valid, (draft) => { draft.lines[1]!.hiddenLine!.sourcePosition = 3; })],
+      ["hidden stem", mutate(valid, (draft) => {
+        draft.lines[1]!.hiddenLine!.stemId = "common.stem.jia" as typeof draft.lines[1]["hiddenLine"]["stemId"];
+      })],
+      ["hidden branch", mutate(valid, (draft) => {
+        draft.lines[1]!.hiddenLine!.branchId = "common.branch.chou" as typeof draft.lines[1]["hiddenLine"]["branchId"];
+      })],
+      ["hidden element", mutate(valid, (draft) => {
+        draft.lines[1]!.hiddenLine!.elementId = "common.element.earth" as typeof draft.lines[1]["hiddenLine"]["elementId"];
+      })],
+      ["hidden relation", mutate(valid, (draft) => {
+        draft.lines[1]!.hiddenLine!.relationId = "liuyao.relation.siblings" as typeof draft.lines[1]["hiddenLine"]["relationId"];
+      })],
+    ];
+
+    for (const [label, candidate] of cases) {
+      expect(() => validateLiuyaoReading(candidate), label).toThrow();
+    }
+  });
+
+  it("requires the exact deduplicated provenance set for timeless and timed readings", async () => {
+    const timeless = await reading();
+    const timed = await reading(true);
+    const lunarSource = timed.provenance.find(({ sourceId }) => sourceId === "lunar-typescript-calendar");
+    expect(lunarSource).toBeDefined();
+    expect(timeless.provenance.some(({ sourceId }) => sourceId === "lunar-typescript-calendar")).toBe(false);
+
+    const cases: Array<[string, LiuyaoReading]> = [
+      ["missing source", mutate(timeless, (draft) => { draft.provenance.pop(); })],
+      ["extra source", mutate(timeless, (draft) => {
+        draft.provenance.push({
+          sourceId: "invented-liuyao-source",
+          revision: "valid-looking-revision",
+          locator: "valid-looking-locator",
+          note: "Valid-looking but unpinned source evidence.",
+        });
+      })],
+      ["duplicate source", mutate(timeless, (draft) => {
+        draft.provenance.push(structuredClone(draft.provenance[0]!));
+      })],
+      ["wrong revision", mutate(timeless, (draft) => { draft.provenance[0]!.revision = "deadbeef"; })],
+      ["wrong locator", mutate(timeless, (draft) => { draft.provenance[0]!.locator = "tables-other.json"; })],
+      ["wrong note", mutate(timeless, (draft) => { draft.provenance[0]!.note = "Different non-empty note."; })],
+      ["timed source on timeless reading", mutate(timeless, (draft) => {
+        draft.provenance.push(structuredClone(lunarSource!));
+      })],
+      ["timeless source set on timed reading", mutate(timed, (draft) => {
+        draft.provenance = structuredClone(timeless.provenance);
+      })],
     ];
 
     for (const [label, candidate] of cases) {

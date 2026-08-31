@@ -1,9 +1,14 @@
 import { z } from "zod";
 
 import { parseCanonicalId, type CanonicalId } from "../../standards/canonical-id.js";
+import type { SourceRef } from "../../standards/types.js";
 import { computeGanzhiContext, validateCastingInstantInTimezone } from "./ganzhi.js";
 import { liuyaoNajiaStemTables } from "./generated/najia-stems.js";
 import { liuyaoStaticTables } from "./generated/static-tables.js";
+import { deriveHiddenLines } from "./hidden-lines.js";
+import { assignNajia } from "./najia.js";
+import { liuyaoReadingProvenance } from "./reading-provenance.js";
+import { deriveRelation } from "./relations.js";
 import { spiritSequence } from "./six-spirits.js";
 import { deriveStrengthStates } from "./strength.js";
 import type {
@@ -254,6 +259,48 @@ function issue(context: z.RefinementCtx, path: Array<string | number>, message: 
   context.addIssue({ code: z.ZodIssueCode.custom, path, message });
 }
 
+function sameSourceRef(left: Readonly<SourceRef>, right: Readonly<SourceRef>): boolean {
+  return left.sourceId === right.sourceId
+    && left.revision === right.revision
+    && left.locator === right.locator
+    && left.note === right.note;
+}
+
+function sourceRefKey(source: Readonly<SourceRef>): string {
+  return JSON.stringify([source.sourceId, source.revision, source.locator, source.note]);
+}
+
+function validateProvenanceSet(
+  actual: readonly Readonly<SourceRef>[],
+  timed: boolean,
+  context: z.RefinementCtx,
+): void {
+  const expected = liuyaoReadingProvenance(timed);
+  const actualKeys = actual.map(sourceRefKey);
+  if (new Set(actualKeys).size !== actualKeys.length) {
+    issue(context, ["provenance"], "Provenance source references must be deduplicated");
+  }
+  if (
+    actual.length !== expected.length
+    || actual.some((source) => !expected.some((candidate) => sameSourceRef(source, candidate)))
+  ) {
+    issue(context, ["provenance"], `Provenance must exactly match the pinned ${timed ? "timed" : "timeless"} source set`);
+  }
+}
+
+function sameHiddenLine(
+  actual: z.infer<typeof hiddenLineSchema> | null,
+  expected: z.infer<typeof hiddenLineSchema> | null,
+): boolean {
+  return actual === null || expected === null
+    ? actual === expected
+    : actual.sourcePosition === expected.sourcePosition
+      && actual.stemId === expected.stemId
+      && actual.branchId === expected.branchId
+      && actual.elementId === expected.elementId
+      && actual.relationId === expected.relationId;
+}
+
 function displayMatchesFact(
   display: LiuyaoHexagramDisplay,
   fact: HexagramFact,
@@ -298,6 +345,14 @@ const readingObjectSchema = z.object({
   metadata: metadataSchema.optional(),
 }).strict().superRefine((reading, context) => {
   const changingPositions: number[] = [];
+  const primaryAssignments = assignNajia(reading.primary);
+  const primaryRelations = primaryAssignments.map((assignment) =>
+    deriveRelation(reading.primary.palaceElementId, assignment.elementId)
+  );
+  const changedAssignments = reading.changed === null ? null : assignNajia(reading.changed);
+  const expectedHiddenByPosition = new Map(
+    deriveHiddenLines(reading.primary, primaryRelations).map((line) => [line.sourcePosition, line] as const),
+  );
   for (let index = 0; index < reading.lines.length; index += 1) {
     const line = reading.lines[index]!;
     const position = index + 1;
@@ -308,6 +363,43 @@ const readingObjectSchema = z.object({
     if (line.polarityId !== polarityId) issue(context, ["lines", index, "polarityId"], "Polarity ID must match the line value");
     if ((line.changed !== null) !== changing) issue(context, ["lines", index, "changed"], "Changed subfact nullability must match the changing flag");
     if (changing) changingPositions.push(position);
+
+    const primaryAssignment = primaryAssignments[index]!;
+    for (const key of ["stemId", "branchId", "elementId"] as const) {
+      if (line[key] !== primaryAssignment[key]) {
+        issue(context, ["lines", index, key], `Primary ${key} must match the pinned Najia tables`);
+      }
+    }
+    if (line.relationId !== primaryRelations[index]) {
+      issue(context, ["lines", index, "relationId"], "Primary relation ID must match the pinned palace-element relation table");
+    }
+
+    const expectedHidden = expectedHiddenByPosition.get(position as 1 | 2 | 3 | 4 | 5 | 6) ?? null;
+    if (!sameHiddenLine(line.hiddenLine, expectedHidden)) {
+      issue(context, ["lines", index, "hiddenLine"], "Hidden line must match structural palace-base derivation");
+    }
+
+    if (line.changed !== null && reading.changed !== null && changedAssignments !== null) {
+      const changedAssignment = changedAssignments[index]!;
+      const expectedChangedPolarity = reading.changed.binary[index] === "1"
+        ? "liuyao.polarity.yang"
+        : "liuyao.polarity.yin";
+      if (line.changed.polarityId !== expectedChangedPolarity) {
+        issue(context, ["lines", index, "changed", "polarityId"], "Changed polarity must match the changed hexagram binary");
+      }
+      for (const key of ["stemId", "branchId", "elementId"] as const) {
+        if (line.changed[key] !== changedAssignment[key]) {
+          issue(context, ["lines", index, "changed", key], `Changed ${key} must match the pinned Najia tables`);
+        }
+      }
+      const expectedChangedRelation = deriveRelation(
+        reading.primary.palaceElementId,
+        changedAssignment.elementId,
+      );
+      if (line.changed.relationId !== expectedChangedRelation) {
+        issue(context, ["lines", index, "changed", "relationId"], "Changed relation ID must use the primary palace element");
+      }
+    }
 
     const expectedRoles = [
       ...(position === reading.primary.worldLine ? ["liuyao.role.world"] : []),
@@ -365,6 +457,7 @@ const readingObjectSchema = z.object({
   }
 
   const timedContext = reading.context.castAt !== undefined && reading.context.timezone !== undefined;
+  validateProvenanceSet(reading.provenance, timedContext, context);
   if ((reading.ganzhi !== null) !== timedContext) {
     issue(context, ["ganzhi"], "Ganzhi must be present exactly when an explicit casting instant and timezone are present");
   }
