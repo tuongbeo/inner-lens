@@ -16,6 +16,8 @@
     "check:omds": "tsx scripts/generate-omds.ts --check",
     "generate:skills": "tsx scripts/generate-plugin-skills.ts --write",
     "check:skills": "tsx scripts/generate-plugin-skills.ts --check",
+    "check:plugin": "tsx scripts/check-plugin-package.ts",
+    "check:conformance": "npm run check:omds && npm run check:skills && npm run check:plugin && npm run build && vitest run",
     "typecheck:contracts": "tsc -p tsconfig.contracts.json"
   },
   "engines": {
