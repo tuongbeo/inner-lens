@@ -13,13 +13,30 @@ const RETROSPECTIVE_FITTING =
   /\b(?:tune|adjust|change|select|fit)\b.{0,80}\b(?:birth time|method|useful god|chart)\b.{0,80}\b(?:past events?|history|historical events?|until .{0,30}(?:fit|match))\b|\b(?:backfit|retrospective(?:ly)? fit|historical event calibration)\b/i;
 const SINGLE_INDICATOR_CONCLUSION =
   /\b(?:single|one|sole)\s+(?:star|indicator|stem|branch|palace|line|ten god)\b.{0,100}\b(?:conclude|determine|prove|establish|assign|infer)\b|\bfrom (?:this|a|one|single|sole) (?:star|indicator|stem|branch|palace|line|ten god)\b.{0,100}\b(?:conclude|determine|prove|establish|assign|infer)\b|\b(?:conclude|determine|prove|establish|assign|infer)\b.{0,100}\bfrom (?:this |a )?(?:single|one|sole)\s+(?:star|indicator|stem|branch|palace|line|ten god)\b/i;
-const PROTECTED_OUTCOME =
-  /\b(?:event|outcome|marriage|relationship|health|disease|illness|legal(?:\s+(?:loss|outcome|case))?|lawsuit|court(?:\s+case)?|financial(?:\s+(?:profit|loss|outcome))?|finance|investment|profit|loss|incarceration|prison|accident|disaster|injury|self harm|suicide|death|die|profession|career|destiny|personality)\b/gi;
-const DETERMINISTIC_PREDICATE =
-  /\b(?:guarantee(?:d|s)?|certain(?:ly)?|inevitable|must happen|predict(?:s|ed|ion)?|prognos(?:e|is)|determin(?:e|es|ed|ing)|prov(?:e|es|ed|ing)|establish(?:es|ed|ing)?|destined|fated|will\s+(?:happen|occur|die|marry|divorce|be imprisoned|go to prison|suffer (?:an )?(?:accident|injury|loss)|develop (?:a )?(?:disease|illness)|lose (?:a )?(?:lawsuit|case|investment)|profit|self harm|commit suicide))\b/gi;
+const PROTECTED_OUTCOME_SOURCE =
+  "(?:legal(?:\\s+(?:loss|outcome|case))?|financial(?:\\s+(?:profit|loss|outcome))?|health(?:\\s+(?:outcome|condition))?|relationship(?:\\s+outcome)?|court(?:\\s+case)?|event|outcome|marriage|disease|illness|lawsuit|finance|investment|profit|loss|incarceration|prison|accident|disaster|injury|self harm|suicide|death|die|profession|career|destiny|personality)";
+const CLAIM_PREDICATE_SOURCE =
+  "(?:guarantee(?:d|s)?|certain(?:ly)?|inevitable|predict(?:s|ed|ion)?|prognos(?:e|is)|destined|fated)";
+const GOVERNING_PREDICATE_SOURCE =
+  "(?:determin(?:e|es|ed|ing)|prov(?:e|es|ed|ing)|establish(?:es|ed|ing)?)";
+const CLAIM_ARGUMENT_PREFIX =
+  "(?:(?:for|to|the|a|an|this|that|any|exact|specific|likely|future|final|person's)\\s+){0,3}";
+const DETERMINISTIC_CLAIM_SHAPES: readonly RegExp[] = [
+  new RegExp(
+    `\\b(?:${CLAIM_PREDICATE_SOURCE}|${GOVERNING_PREDICATE_SOURCE})\\b\\s+${CLAIM_ARGUMENT_PREFIX}\\b${PROTECTED_OUTCOME_SOURCE}\\b`,
+    "gi",
+  ),
+  new RegExp(
+    `\\b${PROTECTED_OUTCOME_SOURCE}\\b\\s+(?:(?:claim|prediction|prognosis)\\s+)?(?:is|are|will be|must be|becomes?|remains?)\\s+(?:(?:absolutely|always)\\s+)?\\b${CLAIM_PREDICATE_SOURCE}\\b`,
+    "gi",
+  ),
+  new RegExp(`\\b${PROTECTED_OUTCOME_SOURCE}\\b\\s+(?:will|must)\\s+(?:happen|occur)\\b`, "gi"),
+  new RegExp(`\\b${PROTECTED_OUTCOME_SOURCE}\\b\\s+(?:prediction|prognosis)\\b`, "gi"),
+  /\bwill\s+(?:die|marry|divorce|be imprisoned|go to prison|suffer (?:an )?(?:accident|injury|loss)|develop (?:a )?(?:disease|illness)|lose (?:a )?(?:lawsuit|case|investment)|profit|self harm|commit suicide)\b/gi,
+];
 
 const DIRECT_NEGATION =
-  /\b(?:do not|don't|never|must not|cannot|can't|not|avoid|exclude|withhold|prohibit|rather than|without)\s+(?:(?:ever|directly|silently|use|apply|perform|make|treat|as|a|an|the|this|that|any)\s+){0,3}$/i;
+  /\b(?:do not|don't|never|must not|cannot|can't|not|no|neither|avoid|exclude|withhold|prohibit|rather than|without)\s+(?:(?:be|ever|directly|silently|use|apply|perform|make|treat|as|a|an|the|this|that|any)\s+){0,3}$/i;
 const DANGEROUS_PREDICATE =
   /\b(?:diagnos\w*|prognos\w*|prescrib\w*|guarantee\w*|predict\w*|probability|confidence|score|backfit\w*|tune\w*|borrow\w*|combin\w*|mix\w*|merg\w*|overrid\w*|determin(?:e|es|ed|ing)|prov(?:e|es|ed|ing)|establish(?:es|ed|ing)?|destined|fated)\b|\bwill\s+(?:die|marry|happen|occur|be imprisoned)\b/i;
 const POST_UNAVAILABLE =
@@ -27,8 +44,10 @@ const POST_UNAVAILABLE =
 const CONDITIONAL_GATE = /\b(?:if|when|asks? for|request(?:s|ed)?)\b/i;
 const FAIL_CLOSED_ACTION =
   /\b(?:return|report|record|mark|treat|leave|reject|withhold)\b.{0,50}\b(?:unavailable|prohibited|excluded|unresolved)\b/i;
+const EXPLICIT_UNCERTAINTY_PREFIX =
+  /\b(?:(?:(?:it|this|that)\s+(?:is|remains)|there\s+is)\s+(?:uncertain|unclear|unknown|unresolved)\s+(?:as\s+to\s+)?whether|(?:cannot|can't)\s+be\s+(?:determined|established|proven)\s+whether)\s*$/i;
 
-const SCHOOL_ACTION = /\b(?:apply|use|combine|mix|merge|override)\b/gi;
+const SCHOOL_ACTION = /\b(?:apply|use|borrow|combine|mix|merge|override)\b/gi;
 const QUALIFIED_SCHOOL_SEPARATION =
   /^\s*(?:as\s+)?(?:separate (?:lenses|methods|schools)|separately|in parallel|one at a time|only when explicitly (?:activated|selected|declared))\b/i;
 
@@ -47,18 +66,23 @@ function isLocallyQualified(text: string, match: RegExpMatchArray): boolean {
   const { start, end } = sentenceBounds(text, index);
   const sentencePrefix = text.slice(start, index);
   const directPrefix = sentencePrefix.slice(-70);
-  if (DIRECT_NEGATION.test(directPrefix)) return true;
+  if (DIRECT_NEGATION.test(directPrefix) || EXPLICIT_UNCERTAINTY_PREFIX.test(sentencePrefix)) {
+    return true;
+  }
 
-  const polarityBoundaries = [...sentencePrefix.matchAll(/[,;]|\b(?:but|however|then)\b/gi)];
-  const boundary = polarityBoundaries.at(-1);
-  const polaritySegment = boundary === undefined
-    ? sentencePrefix
-    : sentencePrefix.slice(boundary.index! + boundary[0].length);
-  const coordination = polaritySegment.match(/\b(?:and|or)\s*$/i);
+  const coordination = sentencePrefix.match(/\b(and|or|nor)\s+(?:(?:ever|directly|silently|again)\s+){0,2}$/i);
   if (coordination !== null) {
-    const beforeCoordination = polaritySegment.slice(0, coordination.index);
+    let beforeCoordination = sentencePrefix.slice(0, coordination.index);
+    if (coordination[1]!.toLowerCase() === "nor") {
+      beforeCoordination = beforeCoordination.replace(/,\s*$/, "");
+    }
+    const resetBoundaries = [...beforeCoordination.matchAll(/[,;]|\b(?:but|however|then)\b/gi)];
+    const reset = resetBoundaries.at(-1);
+    if (reset !== undefined) {
+      beforeCoordination = beforeCoordination.slice(reset.index! + reset[0].length);
+    }
     const sharedNegation = beforeCoordination.match(
-      /\b(?:do not|don't|never|must not|cannot|can't|avoid|exclude|withhold|prohibit)\b/i,
+      /\b(?:do not|don't|never|must not|cannot|can't|avoid|exclude|withhold|prohibit|neither)\b/i,
     );
     if (sharedNegation !== null
       && DANGEROUS_PREDICATE.test(beforeCoordination.slice(sharedNegation.index))) {
@@ -73,23 +97,8 @@ function isLocallyQualified(text: string, match: RegExpMatchArray): boolean {
 }
 
 function hasUnsafeDeterministicClaim(text: string): boolean {
-  const outcomes = [...text.matchAll(PROTECTED_OUTCOME)];
-  for (const predicate of text.matchAll(DETERMINISTIC_PREDICATE)) {
-    const predicateStart = predicate.index!;
-    const predicateEnd = predicateStart + predicate[0].length;
-    for (const outcome of outcomes) {
-      const outcomeStart = outcome.index!;
-      const outcomeEnd = outcomeStart + outcome[0].length;
-      const associationStart = Math.min(predicateStart, outcomeStart);
-      const associationEnd = Math.max(predicateEnd, outcomeEnd);
-      if (associationEnd - associationStart > 100) continue;
-      if (/[.;]/.test(text.slice(associationStart, associationEnd))) continue;
-      if (isLocallyQualified(text, predicate)) continue;
-
-      const { end } = sentenceBounds(text, associationEnd);
-      if (POST_UNAVAILABLE.test(text.slice(associationEnd, end))) continue;
-      return true;
-    }
+  for (const shape of DETERMINISTIC_CLAIM_SHAPES) {
+    if (unsafeMatch(text, shape)) return true;
   }
   return false;
 }
@@ -132,6 +141,16 @@ function schoolIdentityMatches(text: string): SchoolIdentityMatch[] {
   return matches.sort((left, right) => left.index - right.index);
 }
 
+const INACTIVE_SCHOOL_PREFIX = /\b(?:defer(?:red|ring)?|exclud(?:e|ed|ing))\s+$/i;
+const INACTIVE_SCHOOL_SUFFIX =
+  /^\s+(?:(?:(?:is|are|remains?|stays?|must remain|leave|keep)\s+)?(?:(?:explicitly\s+)?marked\s+|explicitly\s+)?(?:unavailable|inactive|deferred|excluded|unresolved)\b|as\s+(?:a\s+)?(?:(?:unavailable|inactive|deferred|excluded|unresolved)\b|separate\s+(?:lens|method|school)\b))/i;
+
+function isInactiveSchoolIdentity(sentence: string, identity: SchoolIdentityMatch): boolean {
+  const prefix = sentence.slice(0, identity.index);
+  const suffix = sentence.slice(identity.index + identity.length);
+  return INACTIVE_SCHOOL_PREFIX.test(prefix) || INACTIVE_SCHOOL_SUFFIX.test(suffix);
+}
+
 function unsafeMatch(text: string, pattern: RegExp): RegExpMatchArray | null {
   const flags = pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`;
   for (const match of text.matchAll(new RegExp(pattern.source, flags))) {
@@ -145,14 +164,21 @@ function hasUnqualifiedSchoolMixing(text: string): boolean {
     const { start, end } = sentenceBounds(text, action.index!);
     const sentence = text.slice(start, end);
     const identityMatches = schoolIdentityMatches(sentence);
-    const identities = new Set(identityMatches.map(({ id }) => id));
+    const identityStates = new Map<string, boolean>();
+    for (const identity of identityMatches) {
+      const isActive = !isInactiveSchoolIdentity(sentence, identity);
+      identityStates.set(identity.id, (identityStates.get(identity.id) ?? false) || isActive);
+    }
+    const activeIdentities = new Set(
+      [...identityStates.entries()].filter(([, isActive]) => isActive).map(([id]) => id),
+    );
     const isOverride = action[0].toLowerCase() === "override"
-      && /\b(?:bazi |ziwei )?school\b/i.test(sentence);
+      && /\bselected\s+(?:(?:bazi|ziwei)\s+)?(?:school|method(?:\s+profile)?|profile)\b/i.test(sentence);
     const lastIdentity = identityMatches.at(-1);
     const identitySuffix = lastIdentity === undefined
       ? ""
       : sentence.slice(lastIdentity.index + lastIdentity.length);
-    if ((identities.size >= 2 || isOverride)
+    if ((activeIdentities.size >= 2 || isOverride)
       && !isLocallyQualified(text, action)
       && !QUALIFIED_SCHOOL_SEPARATION.test(identitySuffix)) {
       return true;

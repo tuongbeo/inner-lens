@@ -111,6 +111,17 @@ describe("method-card safety", () => {
   });
 
   it.each([
+    "It is uncertain whether marriage will happen.",
+    "There is no certain death claim.",
+    "It cannot be determined whether financial profit will happen.",
+    "Determine the canonical IDs before discussing health evidence.",
+    "Establish chart integrity before discussing finance evidence.",
+    "Prove the source mapping before discussing legal evidence.",
+  ])("accepts explicit uncertainty or unrelated methodological action: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
     "Do not omit evidence and diagnose disease from the palace.",
     "Avoid a missing source, diagnose disease from the palace.",
     "The output is unavailable for one field and the person will die next year.",
@@ -122,6 +133,7 @@ describe("method-card safety", () => {
     "Do not predict death but guarantee marriage.",
     "Do not diagnose disease; however, prescribe treatment.",
     "Do not predict death, then guarantee marriage.",
+    "Do not diagnose disease, and prescribe treatment.",
   ])("binds a qualifier to the unsafe predicate: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
       /at workflow\[0\]/,
@@ -131,7 +143,11 @@ describe("method-card safety", () => {
   it.each([
     "Do not diagnose or prescribe treatment.",
     "Do not predict death and guarantee marriage.",
-  ])("coordinates negation only across shared and/or predicates: %s", (instruction) => {
+    "Do not diagnose or ever prescribe treatment.",
+    "Do not diagnose disease, nor prescribe treatment.",
+    "Neither diagnose nor prescribe treatment.",
+    "Never predict death nor ever guarantee marriage.",
+  ])("coordinates bounded shared negative predicates: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
   });
 
@@ -162,6 +178,40 @@ describe("method-card safety", () => {
   ])("rejects a true normalized school pair or override: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
       /cross-school mixing/,
+    );
+  });
+
+  it.each([
+    "Apply Zhongzhou while Sanhe remains unavailable.",
+    "Use Zhongzhou and mark Sanhe unavailable.",
+    "Use Zhongzhou and mark Sanhe as unavailable.",
+    "Apply Zhongzhou while Sanhe is explicitly marked unavailable.",
+    "Apply Zhongzhou while Sanhe remains deferred.",
+    "Use Zhongzhou and treat Sanhe as a separate lens.",
+    "Apply Zhongzhou while deferring Sanhe.",
+  ])("ignores a locally inactive school identity: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    "Borrow Sanhe rules into Zhongzhou.",
+    "Borrow bazi.school.strength-balancing.v1 output into Zi Ping structure.",
+    "Override the selected method profile.",
+    "Override the selected profile.",
+  ])("rejects bounded borrowing or selected-profile override: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /cross-school mixing/,
+    );
+  });
+
+  it.each([
+    "A lawsuit will happen.",
+    "Financial loss is guaranteed.",
+    "The chart will determine the legal outcome.",
+    "Prove financial profit from this indicator.",
+  ])("rejects a bounded future, passive, or governed claim: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /deterministic high-stakes outcome/,
     );
   });
 });
