@@ -40,7 +40,7 @@ Derive exactly one label from the actual content, conditions, and actions of eac
 
 - `convergence`: source claims are conditional, materially compatible statements about the same domain and window. Retain every source evidence chain. This label does not establish independence or certainty.
 - `complementarity`: sources address different compatible aspects or actions within the aligned domain and window. This is added coverage, not confirmation.
-- `conflict`: claims, assumptions, windows, or proposed actions are materially incompatible. Keep each source evidence chain and counter-evidence visible, state the conflict, retain separate branches, and do not select a winner.
+- `conflict`: claims, assumptions, windows, or proposed actions are materially incompatible. An action conflict requires the same explicit bounded workflow or user action, the same activation condition and referent, an aligned domain and window, and genuinely opposed source-owned recommendations. Matching generic verbs applied to different evidence or referents is not conflict. Keep each source evidence chain and counter-evidence visible, state the conflict, retain separate branches, and do not select a winner.
 Do not infer one label from how many systems appear to agree. Preserve disagreements and minority positions verbatim enough to keep their conditions and limits intact.
 
 ## Failed alignment boundary
@@ -64,7 +64,7 @@ For `convergence`, retain all compatible source chains in supporting evidence an
 
 For `not-comparable`, emit no relationship block. Preserve the source blocks and their evidence unchanged as source-identifiable preservation blocks, retain the source-domain union and horizon summary, and explain the exact failed gate in top-level limitations. A preserved source block is not a cross-method relationship claim.
 
-Recommendations can be combined only when a user could perform all source actions together. Copy every source action's kind and text exactly, and retain its conditions and safety boundary; do not paraphrase, broaden, strengthen, or substitute an action. Otherwise leave the block recommendations empty and use one source-identifiable conditional scenario branch per opposed action. Each branch retains the source identity, exact action, condition, and safety boundary. Never turn an omitted recommendation into an endorsement.
+Recommendations can be combined only when a user could perform all source actions together. Copy every source action's kind and text exactly, and retain its conditions and safety boundary; do not paraphrase, broaden, strengthen, or substitute an action. Otherwise leave the block recommendations empty and use one source-identifiable conditional scenario branch per opposed action. Each branch retains the source system, school, method evidence, exact action, condition, and safety boundary. Never turn an omitted recommendation into an endorsement.
 
 Before returning, validate against the closed report schema and verify:
 

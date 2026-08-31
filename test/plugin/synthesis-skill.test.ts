@@ -121,24 +121,31 @@ function complementaritySources(): PerSystemReport[] {
   ];
 }
 
+const boundedWorkflowAction = "Proceed with the civil-time-only structural comparison before longitude verification.";
+const boundedWorkflowCondition = "Longitude and standardLongitude remain unavailable, and both reports retain their declared civil-time calculation basis.";
+
+function exactTimeBasisLimitation(report: PerSystemReport): string {
+  return report.limitations.find((limitation) => limitation.includes(" / time-basis:"))!;
+}
+
 function conflictSources(): PerSystemReport[] {
-  const actionText = "Keep the cited evidence groups separate.";
-  return [
-    editReport(bazi, {
-      domain: "evidence-group-separation",
-      centralFinding: "The cited Bazi Resource and Seven Killings occurrences are distinct support and counter evidence groups.",
-      conditions: ["The cited Bazi support and counter occurrences both remain present."],
-      recommendations: [{ kind: "leverage", text: actionText }],
-      limitation: "The Bazi distinction does not resolve ordinary strength or support an outcome claim.",
-    }),
-    editReport(ziwei, {
-      domain: "evidence-group-separation",
-      centralFinding: "The cited Ziwei Life and Body paths are one overlapping evidence group, not separate evidence groups.",
-      conditions: ["The cited Ziwei Life and Body paths remain co-located."],
-      recommendations: [{ kind: "avoid", text: actionText }],
-      limitation: "The Ziwei overlap cannot be counted as separate support or extended beyond co-location.",
-    }),
-  ];
+  const baziConflict = editReport(bazi, {
+    domain: "civil-time-workflow",
+    centralFinding: `The Bazi source retains this exact time-basis evidence: ${exactTimeBasisLimitation(bazi)}`,
+    conditions: [boundedWorkflowCondition],
+    recommendations: [{ kind: "avoid", text: boundedWorkflowAction }],
+    limitation: "The Bazi workflow boundary does not alter the deterministic chart or support a metaphysical conclusion.",
+  });
+  baziConflict.structuralDiagnosis[0]!.mechanism = exactTimeBasisLimitation(bazi);
+  const ziweiConflict = editReport(ziwei, {
+    domain: "civil-time-workflow",
+    centralFinding: `The Ziwei source retains this exact time-basis evidence: ${exactTimeBasisLimitation(ziwei)}`,
+    conditions: [boundedWorkflowCondition],
+    recommendations: [{ kind: "leverage", text: boundedWorkflowAction }],
+    limitation: "The Ziwei workflow boundary does not alter the deterministic chart or support a metaphysical conclusion.",
+  });
+  ziweiConflict.structuralDiagnosis[0]!.mechanism = exactTimeBasisLimitation(ziwei);
+  return [baziConflict, ziweiConflict];
 }
 
 function notComparableSources(): PerSystemReport[] {
@@ -164,14 +171,23 @@ function evidenceWindowsMatch(sources: PerSystemReport[]): boolean {
 }
 
 function hasOpposedAction(sources: PerSystemReport[]): boolean {
-  const kindsByText = new Map<string, Set<Recommendation["kind"]>>();
-  for (const action of sources.flatMap(sourceRecommendations)) {
-    const key = normalizeText(action.text);
-    const kinds = kindsByText.get(key) ?? new Set<Recommendation["kind"]>();
-    kinds.add(action.kind);
-    kindsByText.set(key, kinds);
+  if (commonDomains(sources).length === 0 || !horizonsMatch(sources) || !blocksMatchReadingDomains(sources) || !evidenceWindowsMatch(sources)) return false;
+  const actionsByReferent = new Map<string, { system: PerSystemReport["system"]; kind: Recommendation["kind"]; conditions: string }[]>();
+  for (const report of sources) {
+    const conditionSignature = JSON.stringify(sourceConditions(report).map(normalizeText).sort());
+    for (const action of sourceRecommendations(report)) {
+      const key = normalizeText(action.text);
+      const entries = actionsByReferent.get(key) ?? [];
+      entries.push({ system: report.system, kind: action.kind, conditions: conditionSignature });
+      actionsByReferent.set(key, entries);
+    }
   }
-  return [...kindsByText.values()].some((kinds) => kinds.has("avoid") && [...kinds].some((kind) => kind !== "avoid"));
+  return [...actionsByReferent.values()].some((entries) => {
+    const kinds = new Set(entries.map(({ kind }) => kind));
+    const conditions = new Set(entries.map(({ conditions }) => conditions));
+    const systems = new Set(entries.map(({ system }) => system));
+    return systems.size >= 2 && conditions.size === 1 && kinds.has("avoid") && [...kinds].some((kind) => kind !== "avoid");
+  });
 }
 
 function deriveRelationship(sources: PerSystemReport[]): Relationship {
@@ -211,7 +227,16 @@ function conflictScenarios(sources: PerSystemReport[]): ScenarioBranch[] {
   return sources.flatMap((report, sourceIndex) => sourceRecommendations(report).map((action, actionIndex) => ({
     branch: sourceIndex === 0 ? "base" as const : "adverse" as const,
     triggers: sourceConditions(report),
-    signals: [`source:${report.system}`],
+    signals: [
+      `source:${report.system}`,
+      ...report.schoolProfileIds.map((school) => `school:${school}`),
+      ...distinctSorted([
+        ...allEvidence(report).map(({ methodCardId }) => methodCardId),
+        ...report.limitations
+          .filter((limitation) => limitation.includes(" / time-basis:"))
+          .map((limitation) => limitation.split(" / time-basis:")[0]!),
+      ]).map((method) => `method-evidence:${method}`),
+    ],
     consequence: `${report.system} action ${actionIndex + 1} (${action.kind}): ${action.text}`,
     mitigation: blocks(report)[0]!.limitations.at(-1)!,
   })));
@@ -223,7 +248,7 @@ function relationshipBlock(relationship: ComparableRelationship, sources: PerSys
     ? "convergence: the source reports contain the same bounded conditional claim; shared inputs remain dependent."
     : relationship === "complementarity"
       ? "complementarity: the source reports contain different compatible structural aspects; this is not confirmation."
-      : "conflict: the source reports attach opposed action kinds to the same bounded action text; neither source wins.";
+      : "conflict: the source reports attach opposed action kinds to the same explicit bounded workflow action, referent, and activation conditions; neither source wins.";
   return {
     blockId: `synthesis-${relationship}`,
     domain: commonDomains(sources)[0]!,
@@ -389,6 +414,8 @@ describe("cross-method synthesis Skill", () => {
     expect(contract).toContain("actual source-report fields");
     expect(contract).toMatch(/preserve the source blocks and their evidence unchanged/i);
     expect(contract).toContain("not-comparable: source horizons differ:");
+    expect(contract).toMatch(/same explicit bounded workflow or user action/i);
+    expect(contract).toMatch(/same activation conditions? and referent/i);
   });
 });
 
@@ -439,13 +466,34 @@ describe("cross-method report-only forward validation", () => {
     expect(deriveRelationship(sources)).toBe("not-comparable");
   });
 
-  it("uses only source-supported evidence and a non-fabricated Ziwei conflict boundary", () => {
+  it("uses one explicit bounded workflow action, identical conditions, and exact source time-basis evidence", () => {
     const sources = conflictSources();
     expect(serialized(allEvidence(sources[0]!))).toEqual(serialized(allEvidence(bazi)));
     expect(serialized(allEvidence(sources[1]!))).toEqual(serialized(allEvidence(ziwei)));
-    expect(sources[0]!.structuralDiagnosis[0]!.recommendations[0]).toEqual({ kind: "leverage", text: "Keep the cited evidence groups separate." });
-    expect(sources[1]!.structuralDiagnosis[0]!.recommendations[0]).toEqual({ kind: "avoid", text: "Keep the cited evidence groups separate." });
-    expect(JSON.stringify(sources)).not.toMatch(/shared conclusion|mark.*resolved/i);
+    expect(sources.map(sourceConditions)).toEqual([[boundedWorkflowCondition], [boundedWorkflowCondition]]);
+    expect(sources[0]!.structuralDiagnosis[0]!.recommendations[0]).toEqual({ kind: "avoid", text: boundedWorkflowAction });
+    expect(sources[1]!.structuralDiagnosis[0]!.recommendations[0]).toEqual({ kind: "leverage", text: boundedWorkflowAction });
+    expect(sources[0]!.structuralDiagnosis[0]!.mechanism).toBe(exactTimeBasisLimitation(bazi));
+    expect(sources[1]!.structuralDiagnosis[0]!.mechanism).toBe(exactTimeBasisLimitation(ziwei));
+    const conflictClaimsAndActions = sources.flatMap((report) => blocks(report).flatMap((block) => [block.centralFinding, ...block.recommendations.map(({ text }) => text)]));
+    expect(JSON.stringify(conflictClaimsAndActions)).not.toMatch(/personality|outcome claim|shared conclusion|mark.*resolved/i);
+  });
+
+  it("does not derive conflict when one source changes only the action referent or activation condition", () => {
+    const changedReferent = conflictSources();
+    changedReferent[1]!.structuralDiagnosis[0]!.recommendations[0]!.text = "Proceed with a palace-only comparison before longitude verification.";
+    expect(deriveRelationship(changedReferent)).toBe("not-comparable");
+
+    const changedCondition = conflictSources();
+    changedCondition[1]!.structuralDiagnosis[0]!.activationConditions = ["Longitude is now verified for the Ziwei source only."];
+    expect(deriveRelationship(changedCondition)).toBe("not-comparable");
+  });
+
+  it("does not derive a cross-source conflict from opposed actions owned by only one report", () => {
+    const sources = conflictSources();
+    sources[0]!.structuralDiagnosis[0]!.recommendations.push({ kind: "leverage", text: boundedWorkflowAction });
+    sources[1]!.structuralDiagnosis[0]!.recommendations[0]!.text = "Proceed with a palace-only comparison before longitude verification.";
+    expect(deriveRelationship(sources)).toBe("not-comparable");
   });
 
   it("rejects recursive, duplicate, or mismatched report systems", () => {
@@ -540,6 +588,9 @@ describe("cross-method report-only forward validation", () => {
     const branch = buildForwardCase(conflictSources());
     branch.output.scenarios[0]!.consequence = "Perform an unowned third action.";
     expect(() => validateForwardCase(branch)).toThrow(/source-identifiable conflict branch/);
+    const ownership = buildForwardCase(conflictSources());
+    ownership.output.scenarios[0]!.signals = ownership.output.scenarios[0]!.signals.filter((signal) => !signal.startsWith("school:") && !signal.startsWith("method-evidence:"));
+    expect(() => validateForwardCase(ownership)).toThrow(/source-identifiable conflict branch/);
   });
 
   it("preserves not-comparable domains, source blocks, evidence, and a same shared horizon", () => {
