@@ -174,18 +174,22 @@ describe("Liuyao interpretation-free boundary", () => {
     expect(getter).not.toHaveBeenCalled();
   });
 
-  it("allows exact trusted leaves while the runtime contract rejects nested provenance and aliases", async () => {
+  it("allows the trusted question leaf while the runtime contract pins every provenance leaf", async () => {
     const reading = await new LiuyaoCalculator().calculate({
       system: "liuyao",
       liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Will this guarantee a favorable outcome?" },
     });
-    reading.provenance[0]!.locator = "rules/example.md:prediction terminology";
-    reading.provenance[0]!.note = "The source note records a verdict term without emitting a verdict field.";
-    expectFactOnlyBoundary(reading, "exact context.question and SourceRef string leaves");
+    expectFactOnlyBoundary(reading, "exact context.question leaf");
+
+    const mutatedProvenanceLeaf = structuredClone(reading);
+    mutatedProvenanceLeaf.provenance[0]!.locator = "rules/example.md:prediction terminology";
+    mutatedProvenanceLeaf.provenance[0]!.note = "The source note records a verdict term without emitting a verdict field.";
+    expect(semanticViolations(mutatedProvenanceLeaf)).toEqual([]);
+    expect(() => validateLiuyaoReading(mutatedProvenanceLeaf)).toThrow(/provenance/i);
 
     expect(semanticViolations({ content: [{ type: "text", text: "This guarantees a favorable outcome." }] })).not.toEqual([]);
 
-    const nestedNote = structuredClone(reading);
+    const nestedNote = structuredClone(mutatedProvenanceLeaf);
     (nestedNote.provenance[0] as unknown as { note: unknown }).note = { result: "You will win. Take the job." };
     expect(() => validateLiuyaoReading(nestedNote)).toThrow();
 
