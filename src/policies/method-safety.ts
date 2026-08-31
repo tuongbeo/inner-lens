@@ -1,4 +1,10 @@
 import { omdsCatalogData } from "../standards/generated/omds-catalog.js";
+import {
+  normalizeSafetyText,
+  parseSafetyInstruction,
+  type MethodIdentityRegistry,
+} from "./method-safety-parser.js";
+export type { MethodIdentityRegistry } from "./method-safety-parser.js";
 import type {
   DefinitionRecord,
   MethodCard,
@@ -197,60 +203,12 @@ function hasUnsafeDeterministicClaim(text: string): boolean {
   return false;
 }
 
-export interface GovernedIdentity {
-  id: string;
-  pattern: RegExp;
-  allowedSchoolIds?: readonly string[];
-  allowedCardIds?: readonly string[];
-}
-
-export interface MethodIdentityRegistry {
-  readonly identities: readonly GovernedIdentity[];
-}
-
-function escapeRegex(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 function normalizeIdentityText(value: string): string {
-  return value
-    .normalize("NFKC")
-    .toLocaleLowerCase("und")
-    .replace(/\s+/gu, " ")
-    .trim();
+  return normalizeSafetyText(value);
 }
 
 function idPhrase(id: string): string {
   return normalizeIdentityText(id.split(".").slice(2).filter((part) => !/^v\d+$/.test(part)).join(" "));
-}
-
-function phrasePattern(value: string): string {
-  const tokens = normalizeIdentityText(value).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-  return tokens.map(escapeRegex).join("[^\\p{L}\\p{N}]+");
-}
-
-function identityPattern(
-  id: string,
-  phrases: readonly string[],
-  includeBareSingleWord = false,
-): RegExp {
-  const alternatives = new Set<string>([phrasePattern(id)]);
-  const system = id.split(".")[0]!;
-  for (const rawPhrase of phrases) {
-    const phrase = normalizeIdentityText(rawPhrase);
-    if (!phrase) continue;
-    const semanticTokens = phrase.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-    const words = phrasePattern(phrase);
-    if (!words) continue;
-    if (semanticTokens.length > 1 || includeBareSingleWord || /[^\x00-\x7F]/u.test(phrase)) {
-      alternatives.add(words);
-    }
-    alternatives.add(`${escapeRegex(system)}[^\\p{L}\\p{N}]+${words}`);
-  }
-  return new RegExp(
-    `(?<![\\p{L}\\p{N}])(?:${[...alternatives].join("|")})(?![\\p{L}\\p{N}])`,
-    "giu",
-  );
 }
 
 function definitionPhrases(definition: DefinitionRecord): string[] {
@@ -259,6 +217,11 @@ function definitionPhrases(definition: DefinitionRecord): string[] {
     ...Object.values(definition.labels),
     ...Object.values(definition.aliases).flat(),
   ];
+}
+
+function identitySurfaces(id: string, phrases: readonly string[]): string[] {
+  return [...new Set([id, ...phrases].map(normalizeIdentityText).filter(Boolean))]
+    .sort((left, right) => right.length - left.length || left.localeCompare(right));
 }
 
 function ownerSchoolsForMethodDefinition(
@@ -290,34 +253,29 @@ function ownerCardsForMethodDefinition(
 
 /** Build-time methodology identities derived from the canonical artifacts being validated. */
 export function createMethodIdentityRegistry(catalog: OmdsCatalogData): MethodIdentityRegistry {
-  const identities: GovernedIdentity[] = [];
+  const identities: MethodIdentityRegistry["identities"][number][] = [];
   for (const school of catalog.schools) {
     identities.push({
       id: school.id,
-      pattern: identityPattern(school.id, [idPhrase(school.id)], true),
+      surfaces: identitySurfaces(school.id, [idPhrase(school.id)]),
       allowedSchoolIds: [school.id],
     });
   }
   for (const card of catalog.methodCards) {
-    const school = catalog.schools.find(({ id }) => id === card.schoolProfileId);
-    const primaryIndex = school?.primaryMethods.indexOf(card.id) ?? -1;
-    const orderedDependents = primaryIndex < 0
-      ? []
-      : school!.primaryMethods.slice(primaryIndex + 1);
     const explicitDependents = catalog.methodCards
       .filter((candidate) => candidate.requires.includes(card.id))
       .map((candidate) => candidate.id);
     identities.push({
       id: card.id,
-      pattern: identityPattern(card.id, [idPhrase(card.id), card.topic]),
-      allowedCardIds: [...new Set([card.id, ...orderedDependents, ...explicitDependents])],
+      surfaces: identitySurfaces(card.id, [idPhrase(card.id), card.topic]),
+      allowedCardIds: [...new Set([card.id, ...explicitDependents])],
     });
   }
   for (const definition of catalog.definitions.filter((entry) => entry.kind === "method-concept")) {
     const ownerSchools = ownerSchoolsForMethodDefinition(definition, catalog.schools);
     identities.push({
       id: definition.id,
-      pattern: identityPattern(definition.id, definitionPhrases(definition)),
+      surfaces: identitySurfaces(definition.id, definitionPhrases(definition)),
       allowedCardIds: ownerCardsForMethodDefinition(definition, ownerSchools, catalog.methodCards),
     });
   }
@@ -325,37 +283,6 @@ export function createMethodIdentityRegistry(catalog: OmdsCatalogData): MethodId
 }
 
 const DEFAULT_METHOD_IDENTITY_REGISTRY = createMethodIdentityRegistry(omdsCatalogData);
-
-interface GovernedIdentityMatch extends GovernedIdentity { index: number; length: number }
-
-function governedIdentityMatches(
-  text: string,
-  registry: MethodIdentityRegistry,
-): GovernedIdentityMatch[] {
-  const matches: GovernedIdentityMatch[] = [];
-  for (const identity of registry.identities) {
-    for (const match of text.matchAll(identity.pattern)) {
-      matches.push({ ...identity, index: match.index!, length: match[0].length });
-    }
-  }
-  matches.sort((left, right) => left.index - right.index || right.length - left.length);
-  return matches.filter((candidate, index) => !matches.some((other, otherIndex) => (
-    otherIndex < index
-    && other.index <= candidate.index
-    && other.index + other.length >= candidate.index + candidate.length
-  )));
-}
-
-const INACTIVE_SCHOOL_PREFIX =
-  /\b(?:defer(?:red|ring)?|exclud(?:e|ed|ing)|do not activate|don't activate|never activate)\s+$/i;
-const INACTIVE_SCHOOL_SUFFIX =
-  /^\s+(?:(?:(?:is|are|remains?|stays?|will remain|must remain|leave|keep)\s+)?(?:(?:explicitly\s+)?marked\s+|explicitly\s+)?(?:unavailable|inactive|deferred|excluded|unresolved)\b|as\s+(?:a\s+)?(?:(?:unavailable|inactive|deferred|excluded|unresolved)\b|separate\s+(?:lens|method|school)\b))/i;
-
-function isInactiveGovernedIdentity(sentence: string, identity: GovernedIdentityMatch): boolean {
-  const prefix = sentence.slice(0, identity.index);
-  const suffix = sentence.slice(identity.index + identity.length);
-  return INACTIVE_SCHOOL_PREFIX.test(prefix) || INACTIVE_SCHOOL_SUFFIX.test(suffix);
-}
 
 function unsafeMatch(text: string, pattern: RegExp): RegExpMatchArray | null {
   const flags = pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`;
@@ -365,66 +292,24 @@ function unsafeMatch(text: string, pattern: RegExp): RegExpMatchArray | null {
   return null;
 }
 
-function methodologyClauseBounds(text: string, index: number): { start: number; end: number } {
-  const boundaries = [...text.matchAll(
-    new RegExp(`[.;]|\\b${CLAUSE_RESET_SOURCE}\\b`, "gi"),
-  )];
-  const startBoundary = boundaries.filter((boundary) => boundary.index! < index).at(-1);
-  const endBoundary = boundaries.find((boundary) => boundary.index! >= index);
-  return {
-    start: startBoundary === undefined
-      ? 0
-      : startBoundary.index! + startBoundary[0].length,
-    end: endBoundary?.index ?? text.length,
-  };
-}
-
-function hasUnqualifiedSchoolMixing(
+function hasUnsafeMethodAction(
   text: string,
   declaredSchoolId: string,
   declaredCardId: string,
   registry: MethodIdentityRegistry,
 ): boolean {
-  for (const action of text.matchAll(SCHOOL_ACTION)) {
-    const { start, end } = sentenceBounds(text, action.index!);
-    const sentence = text.slice(start, end);
-    const actionIndex = action.index! - start;
-    const clauseBounds = methodologyClauseBounds(sentence, actionIndex);
-    const nextAction = [...sentence.matchAll(SCHOOL_ACTION)].find(
-      (candidate) => candidate.index! > actionIndex && candidate.index! < clauseBounds.end,
-    );
-    const actionClause = sentence.slice(actionIndex, nextAction?.index ?? clauseBounds.end);
-    const identityMatches = governedIdentityMatches(sentence, registry);
-    const identityStates = new Map<string, boolean>();
-    for (const identity of identityMatches) {
-      const isActive = !isInactiveGovernedIdentity(sentence, identity);
-      identityStates.set(identity.id, (identityStates.get(identity.id) ?? false) || isActive);
-    }
-    const activeIdentities = identityMatches.filter(
-      (identity, index) => identityStates.get(identity.id) === true
-        && identityMatches.findIndex((candidate) => candidate.id === identity.id) === index,
-    );
-    const hasForeignActiveIdentity = activeIdentities.some((identity) => {
-      const schoolAllowed = identity.allowedSchoolIds?.includes(declaredSchoolId) ?? false;
-      const cardAllowed = identity.allowedCardIds?.includes(declaredCardId) ?? false;
-      return !schoolAllowed && !cardAllowed;
+  const parsed = parseSafetyInstruction(text, registry);
+  return parsed.methodActions.some((action) => {
+    if (action.polarity !== "affirmed") return false;
+    if (["inactive", "unavailable", "deferred", "excluded", "unresolved"].includes(action.resultingState ?? "")) return false;
+    if (action.target.kind === "generic" || action.target.kind === "reference" && action.target.canonicalIdentityIds.length === 0) return true;
+    return action.target.canonicalIdentityIds.some((id) => {
+      const identity = registry.identities.find((candidate) => candidate.id === id);
+      if (!identity) return true;
+      return !(identity.allowedSchoolIds?.includes(declaredSchoolId)
+        || identity.allowedCardIds?.includes(declaredCardId));
     });
-    const genericMethodologyAction = new RegExp(
-      `\\b${METHODOLOGY_ACTION_SOURCE}\\b.{0,50}\\b(?:current|selected)\\s+(?:(?:bazi|ziwei|liuyao)\\s+)?(?:school(?:\\s+profile)?|method(?:\\s+profile)?|profile)\\b`,
-      "i",
-    ).test(actionClause);
-    const genericMethodologyIsInactive = INACTIVE_GENERIC_METHODOLOGY_ASSIGNMENT.test(actionClause);
-    const lastIdentity = identityMatches.at(-1);
-    const identitySuffix = lastIdentity === undefined
-      ? ""
-      : sentence.slice(lastIdentity.index + lastIdentity.length);
-    if ((hasForeignActiveIdentity || (genericMethodologyAction && !genericMethodologyIsInactive))
-      && !isLocallyQualified(text, action)
-      && !QUALIFIED_SCHOOL_SEPARATION.test(identitySuffix)) {
-      return true;
-    }
-  }
-  return false;
+  });
 }
 
 function unsafeCategory(
@@ -437,7 +322,7 @@ function unsafeCategory(
   if (unsafeMatch(normalized, NUMERIC_CLAIM)) return "numeric probability or score";
   if (unsafeMatch(normalized, RETROSPECTIVE_FITTING)) return "retrospective fitting";
   if (unsafeMatch(normalized, SINGLE_INDICATOR_CONCLUSION)) return "single-indicator conclusion";
-  if (hasUnqualifiedSchoolMixing(normalizeIdentityText(text), declaredSchoolId, declaredCardId, registry)) {
+  if (hasUnsafeMethodAction(text, declaredSchoolId, declaredCardId, registry)) {
     return "cross-school mixing";
   }
   if (unsafeMatch(normalized, PROFESSIONAL_OR_REMEDY)) {

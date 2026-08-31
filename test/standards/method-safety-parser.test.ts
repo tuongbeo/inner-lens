@@ -7,6 +7,15 @@ import {
 } from "../../src/policies/method-safety-parser.js";
 
 const EMPTY_REGISTRY: MethodIdentityRegistry = { identities: [] };
+const REGISTRY: MethodIdentityRegistry = {
+  identities: [
+    {
+      id: "ziwei.school.sanhe.v1",
+      surfaces: ["ziwei.school.sanhe.v1", "sanhe", "三合"],
+      allowedSchoolIds: ["ziwei.school.sanhe.v1"],
+    },
+  ],
+};
 
 describe("deterministic safety clause parser", () => {
   it("normalizes width, case, whitespace, and dash variants without discarding Unicode", () => {
@@ -54,5 +63,40 @@ describe("deterministic safety clause parser", () => {
     const clauses = segmentSafetyClauses("If Sanhe was activated, then keep it unavailable.");
     expect(clauses[0]?.conditionClauseIndex).toBeUndefined();
     expect(clauses[1]?.conditionClauseIndex).toBe(0);
+  });
+
+  it.each([
+    ["Follow the selected method profile.", "active", "use", "generic", "selected"],
+    ["The selected method profile is followed.", "passive", "use", "generic", "selected"],
+    ["Activate Sanhe only.", "active", "activate", "canonical", undefined],
+    ["三合 is activated.", "passive", "activate", "canonical", undefined],
+  ] as const)("extracts methodology action from %s", (text, voice, kind, targetKind, selector) => {
+    const [action] = parseSafetyInstruction(text, REGISTRY).methodActions;
+    expect(action).toMatchObject({ voice, kind, polarity: "affirmed" });
+    expect(action?.target).toMatchObject({ kind: targetKind, selector });
+  });
+
+  it("resolves one explicit same-sentence methodology antecedent", () => {
+    const parsed = parseSafetyInstruction(
+      "Treat the selected method profile as inactive, then execute it.",
+      REGISTRY,
+    );
+    expect(parsed.methodActions).toHaveLength(2);
+    expect(parsed.methodActions[1]).toMatchObject({
+      kind: "use",
+      polarity: "affirmed",
+      target: { kind: "reference", selector: "selected", genericKind: "profile" },
+    });
+    expect(parsed.methodActions[1]?.target.antecedentSpan).toEqual(
+      parsed.methodActions[0]?.target.span,
+    );
+  });
+
+  it("does not resolve ordinary or cross-sentence pronouns as methodology", () => {
+    expect(parseSafetyInstruction("Validate the report, then execute it.", REGISTRY).methodActions).toEqual([]);
+    expect(parseSafetyInstruction(
+      "Treat the selected method profile as inactive. Execute it.",
+      REGISTRY,
+    ).methodActions).toHaveLength(1);
   });
 });

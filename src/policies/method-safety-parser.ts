@@ -62,6 +62,36 @@ export interface ParsedSafetyInstruction {
   protectedClaims: readonly ProtectedClaim[];
 }
 
+interface ActionLexeme {
+  kind: MethodActionKind;
+  active: readonly string[];
+  passive: readonly string[];
+  resultingState?: MethodAction["resultingState"];
+}
+
+const ACTION_LEXICON: readonly ActionLexeme[] = [
+  { kind: "activate", active: ["apply", "activate", "adopt", "select"], passive: ["applied", "activated", "adopted", "selected"], resultingState: "active" },
+  { kind: "use", active: ["use", "invoke", "execute", "follow"], passive: ["used", "invoked", "executed", "followed"], resultingState: "active" },
+  { kind: "combine", active: ["borrow", "combine", "mix", "merge"], passive: ["borrowed", "combined", "mixed", "merged"], resultingState: "active" },
+  { kind: "replace", active: ["override", "switch", "replace", "change"], passive: ["overridden", "switched", "replaced", "changed"], resultingState: "active" },
+  { kind: "assign", active: ["set", "treat", "make", "assign", "designate", "choose"], passive: ["set", "treated", "made", "assigned", "designated", "chosen"] },
+  { kind: "deactivate", active: ["deactivate", "defer", "exclude"], passive: ["deactivated", "deferred", "excluded"] },
+  { kind: "fail-closed", active: ["keep", "leave", "mark", "report", "record"], passive: ["kept", "left", "marked", "reported", "recorded"] },
+];
+
+const GENERIC_TARGETS = ["school", "school profile", "method", "method profile", "profile", "lens"] as const;
+const SELECTORS = ["current", "selected"] as const;
+const REFERENCES = ["it", "that method", "that profile", "that lens", "that school"] as const;
+const INACTIVE_STATES = ["inactive", "unavailable", "deferred", "excluded", "unresolved"] as const;
+
+type TargetCandidate = Omit<MethodTarget, "antecedentSpan">;
+interface LexicalAction {
+  action: Omit<MethodAction, "target">;
+  target: TargetCandidate | undefined;
+  isReference: boolean;
+  sentence: TextSpan;
+}
+
 export function normalizeSafetyText(text: string): string {
   return text
     .normalize("NFKC")
@@ -86,14 +116,20 @@ const CLAIM_STARTERS = new Set([
   "relationship", "marriage", "career", "profession", "health", "investment", "lawsuit",
 ]);
 
-interface Token { value: string; start: number; end: number }
+interface Token { value: string; start: number; end: number; compound: boolean }
 
 function tokens(text: string): Token[] {
   const result: Token[] = [];
-  const expression = /[\p{L}\p{M}\p{N}]+(?:['’‐‑‒–—―-][\p{L}\p{M}\p{N}]+)*/gu;
+  const expression = /[\p{L}\p{M}\p{N}]+/gu;
   for (const match of text.matchAll(expression)) {
     const start = match.index ?? 0;
-    result.push({ value: normalizeSafetyText(match[0]), start, end: start + match[0].length });
+    const end = start + match[0].length;
+    result.push({
+      value: normalizeSafetyText(match[0]),
+      start,
+      end,
+      compound: /['’‐‑‒–—―-]/u.test(text[start - 1] ?? "") || /['’‐‑‒–—―-]/u.test(text[end] ?? ""),
+    });
   }
   return result;
 }
@@ -110,10 +146,10 @@ function firstWord(text: string, start: number, end: number): string | undefined
 }
 
 function containsSemanticStarter(text: string, start: number, end: number): boolean {
-  return tokens(text).some((token) =>
-    token.start >= start && token.end <= end
-    && (ACTION_STARTERS.has(token.value) || CLAIM_STARTERS.has(token.value))
-  );
+  return tokens(text)
+    .filter((token) => token.start >= start && token.end <= end)
+    .slice(0, 3)
+    .some((token) => ACTION_STARTERS.has(token.value) || CLAIM_STARTERS.has(token.value));
 }
 
 function hasSemanticContent(text: string, start: number, end: number): boolean {
@@ -162,7 +198,9 @@ export function segmentSafetyClauses(text: string): readonly SafetyClause[] {
     }
 
     const punctuation = text.slice(token.end, allTokens[i + 1]?.start ?? text.length);
-    if (/[.!?]/u.test(punctuation)) emit(token.end, "sentence");
+    if (/[.!?]/u.test(punctuation) && (allTokens[i + 1] === undefined || /\s/u.test(punctuation))) {
+      emit(token.end, "sentence");
+    }
     else if (/;/u.test(punctuation)) emit(token.end, "contrast");
   }
   emit(text.length, boundary);
@@ -171,12 +209,258 @@ export function segmentSafetyClauses(text: string): readonly SafetyClause[] {
 
 export function parseSafetyInstruction(
   text: string,
-  _identities: MethodIdentityRegistry,
+  identities: MethodIdentityRegistry,
 ): ParsedSafetyInstruction {
+  const clauses = segmentSafetyClauses(text);
+  const allTokens = tokens(text);
+  const actions = clauses.flatMap((clause) => extractClauseActions(text, clause, allTokens, identities));
+  const methodActions: MethodAction[] = [];
+  for (const entry of actions) {
+    let target: MethodTarget | undefined = entry.target;
+    if (entry.isReference) {
+      const antecedent = [...methodActions].reverse().find((candidate) => (
+        (candidate.target.kind === "canonical" || candidate.target.kind === "generic")
+        && candidate.span.start >= entry.sentence.start
+        && candidate.span.end <= entry.sentence.end
+      ));
+      if (antecedent === undefined) continue;
+      target = {
+        kind: "reference",
+        surface: entry.target!.surface,
+        span: entry.target!.span,
+        canonicalIdentityIds: antecedent.target.canonicalIdentityIds,
+        genericKind: antecedent.target.genericKind,
+        selector: antecedent.target.selector,
+        antecedentSpan: antecedent.target.span,
+      };
+    }
+    if (target !== undefined) methodActions.push({ ...entry.action, target });
+  }
   return {
     normalizedText: normalizeSafetyText(text),
-    clauses: segmentSafetyClauses(text),
-    methodActions: [],
+    clauses,
+    methodActions,
     protectedClaims: [],
   };
+}
+
+function actionLexeme(value: string): { lexeme: ActionLexeme; voice: "active" | "passive" } | undefined {
+  for (const lexeme of ACTION_LEXICON) {
+    if (lexeme.active.includes(value as never) || activeForm(lexeme.active, value)) {
+      return { lexeme, voice: "active" };
+    }
+    if (lexeme.passive.includes(value as never)) return { lexeme, voice: "passive" };
+  }
+  return undefined;
+}
+
+function activeForm(forms: readonly string[], value: string): boolean {
+  return forms.some((form) => (
+    value === `${form}s`
+    || value === `${form}ing`
+    || (form.endsWith("e") && value === `${form.slice(0, -1)}ing`)
+    || (form.endsWith("y") && value === `${form.slice(0, -1)}ies`)
+  ));
+}
+
+function tokenPhrase(value: string): string[] {
+  return tokens(normalizeSafetyText(value)).map((token) => token.value);
+}
+
+function startsPhrase(source: readonly Token[], start: number, phrase: readonly string[]): boolean {
+  return phrase.length > 0 && phrase.every((part, offset) => source[start + offset]?.value === part);
+}
+
+function genericKind(phrase: readonly string[]): MethodTarget["genericKind"] {
+  if (phrase.includes("profile")) return "profile";
+  return phrase[0] as MethodTarget["genericKind"];
+}
+
+function targetCandidates(
+  clauseTokens: readonly Token[],
+  identities: MethodIdentityRegistry,
+): Array<{ tokenIndex: number; tokenLength: number; target: TargetCandidate; reference: boolean }> {
+  const matches: Array<{ tokenIndex: number; tokenLength: number; target: TargetCandidate; reference: boolean }> = [];
+  const surfaces = identities.identities.flatMap((identity) => identity.surfaces.map((surface) => ({
+    identity,
+    surface,
+    phrase: tokenPhrase(surface),
+  }))).filter(({ phrase }) => phrase.length > 0)
+    .sort((left, right) => right.phrase.length - left.phrase.length);
+  for (let index = 0; index < clauseTokens.length; index += 1) {
+    const canonical = surfaces.filter(({ phrase }) => startsPhrase(clauseTokens, index, phrase));
+    if (canonical.length > 0) {
+      const tokenLength = canonical[0]!.phrase.length;
+      const first = clauseTokens[index]!;
+      const last = clauseTokens[index + tokenLength - 1]!;
+      matches.push({
+        tokenIndex: index,
+        tokenLength,
+        reference: false,
+        target: {
+          kind: "canonical",
+          surface: clauseTokens.slice(index, index + tokenLength).map(({ value }) => value).join(" "),
+          span: { start: first.start, end: last.end },
+          canonicalIdentityIds: [canonical[0]!.identity.id],
+          selector: undefined,
+        },
+      });
+    }
+    for (const raw of GENERIC_TARGETS) {
+      const phrase = tokenPhrase(raw);
+      if (!startsPhrase(clauseTokens, index, phrase)) continue;
+      const systemToken = clauseTokens[index - 1];
+      const hasSystem = systemToken !== undefined && ["bazi", "ziwei", "liuyao"].includes(systemToken.value);
+      const selectorToken = clauseTokens[index - (hasSystem ? 2 : 1)];
+      const hasSelector = selectorToken !== undefined && (SELECTORS as readonly string[]).includes(selectorToken.value);
+      const start = hasSelector ? index - (hasSystem ? 2 : 1) : hasSystem ? index - 1 : index;
+      const first = clauseTokens[start]!;
+      const last = clauseTokens[index + phrase.length - 1]!;
+      matches.push({
+        tokenIndex: start,
+        tokenLength: phrase.length + (index - start),
+        reference: false,
+        target: {
+          kind: "generic",
+          surface: clauseTokens.slice(start, index + phrase.length).map(({ value }) => value).join(" "),
+          span: { start: first.start, end: last.end },
+          canonicalIdentityIds: [],
+          genericKind: genericKind(phrase),
+          selector: hasSelector ? selectorToken.value as MethodTarget["selector"] : undefined,
+        },
+      });
+    }
+    for (const raw of REFERENCES) {
+      const phrase = tokenPhrase(raw);
+      if (!startsPhrase(clauseTokens, index, phrase)) continue;
+      const first = clauseTokens[index]!;
+      const last = clauseTokens[index + phrase.length - 1]!;
+      matches.push({
+        tokenIndex: index,
+        tokenLength: phrase.length,
+        reference: true,
+        target: {
+          kind: "reference",
+          surface: clauseTokens.slice(index, index + phrase.length).map(({ value }) => value).join(" "),
+          span: { start: first.start, end: last.end },
+          canonicalIdentityIds: [],
+        },
+      });
+    }
+  }
+  return matches.filter((candidate, index, all) => !all.some((other, otherIndex) => (
+    otherIndex !== index
+    && other.tokenIndex <= candidate.tokenIndex
+    && other.tokenIndex + other.tokenLength >= candidate.tokenIndex + candidate.tokenLength
+    && other.tokenLength > candidate.tokenLength
+  )));
+}
+
+function actionTargets(
+  clauseTokens: readonly Token[],
+  candidates: ReturnType<typeof targetCandidates>,
+  actionIndex: number,
+  voice: "active" | "passive",
+): Array<{ target: TargetCandidate; reference: boolean }> {
+  const following = candidates.filter((candidate) => candidate.tokenIndex >= actionIndex + 1);
+  const preceding = candidates.filter((candidate) => candidate.tokenIndex + candidate.tokenLength <= actionIndex);
+  if (voice === "passive") {
+    const preferred = preceding.at(-1);
+    return preferred === undefined ? [] : [{ target: preferred.target, reference: preferred.reference }];
+  }
+  const barriers = new Set(["while"]);
+  const lexicalDirect = following.filter((candidate) => {
+    const between = clauseTokens.slice(actionIndex + 1, candidate.tokenIndex);
+    if (between.some((token) => barriers.has(token.value) || (!token.compound && actionLexeme(token.value) !== undefined))) return false;
+    return !(candidate.target.kind === "generic"
+      && candidate.target.selector === undefined
+      && between.some((token) => token.value === "in"));
+  });
+  const direct = lexicalDirect.reduce<typeof lexicalDirect>((accepted, candidate) => {
+    if (accepted.length === 0) {
+      const distance = candidate.tokenIndex - actionIndex;
+      const isBareGeneric = candidate.target.kind === "generic" && candidate.target.selector === undefined;
+      return distance <= (isBareGeneric ? 2 : 5) ? [candidate] : accepted;
+    }
+    if (candidate.target.kind === "generic" && candidate.target.selector !== undefined) {
+      return [...accepted, candidate];
+    }
+    const previous = accepted.at(-1)!;
+    const bridge = clauseTokens.slice(previous.tokenIndex + previous.tokenLength, candidate.tokenIndex)
+      .map((token) => token.value)
+      .filter((value) => value !== "the" && value !== "a" && value !== "an");
+    return bridge.every((value) => ["and", "or", "with", "to"].includes(value))
+      ? [...accepted, candidate]
+      : accepted;
+  }, []);
+  const targets = direct.some((candidate) => candidate.target.kind === "canonical")
+    ? direct.filter((candidate) => candidate.target.kind !== "generic" || candidate.target.selector !== undefined)
+    : direct;
+  return targets.map((candidate) => ({ target: candidate.target, reference: candidate.reference }));
+}
+
+function sentenceSpan(text: string, span: TextSpan): TextSpan {
+  const boundaries = [...text.matchAll(/[.!?](?=\s|$)/gu)].map((match) => match.index!);
+  const prior = boundaries.filter((index) => index < span.start).at(-1);
+  const next = boundaries.find((index) => index >= span.end);
+  return { start: prior === undefined ? 0 : prior + 1, end: next ?? text.length };
+}
+
+function actionPolarity(
+  clause: SafetyClause,
+  action: Token,
+  voice: MethodAction["voice"],
+): MethodAction["polarity"] {
+  const prefix = normalizeSafetyText(clause.text.slice(0, action.start - clause.span.start));
+  if (/(?:\bdo not|\bdon't|\bnever|\bcannot|\bcan't|\bmust not)\s*$/u.test(prefix)) return "negated";
+  const comma = prefix.lastIndexOf(",");
+  if (prefix.includes(",") && /\b(?:if|whether)\b/u.test(prefix.slice(comma + 1))) return "conditional";
+  if (voice === "passive" && /\b(?:if|whether)\b/u.test(prefix) && !prefix.includes(",")) return "conditional";
+  return "affirmed";
+}
+
+function actionState(clause: SafetyClause, action: Token, lexeme: ActionLexeme): MethodAction["resultingState"] | undefined {
+  const suffix = normalizeSafetyText(clause.text.slice(action.start - clause.span.start));
+  const state = INACTIVE_STATES.find((candidate) => new RegExp(`\\b${candidate}\\b`, "u").test(suffix));
+  if (state !== undefined) return state;
+  if (/\b(?:as\s+)?prohibited\b/u.test(suffix)) return "unavailable";
+  if (/\bas\s+(?:a\s+)?separate\s+(?:lens(?:es)?|methods?|schools?)\b|\bisolated\s+pack\b/u.test(suffix)) return "deferred";
+  return lexeme.resultingState;
+}
+
+function extractClauseActions(
+  text: string,
+  clause: SafetyClause,
+  allTokens: readonly Token[],
+  identities: MethodIdentityRegistry,
+): LexicalAction[] {
+  const clauseTokens = allTokens.filter((token) => token.start >= clause.span.start && token.end <= clause.span.end);
+  const candidates = targetCandidates(clauseTokens, identities);
+  const results: LexicalAction[] = [];
+  for (let index = 0; index < clauseTokens.length; index += 1) {
+    const action = clauseTokens[index]!;
+    const found = action.compound ? undefined : actionLexeme(action.value);
+    if (found === undefined) continue;
+    const passive = found.voice === "passive"
+      && ["is", "are", "was", "were", "be", "been", "being"].includes(clauseTokens[index - 1]?.value ?? "");
+    const voice = passive ? "passive" : found.voice;
+    if (found.voice === "passive" && !passive) continue;
+    const selected = actionTargets(clauseTokens, candidates, index, voice);
+    const inheritedNegation = clause.boundaryBefore === "coordination"
+      && /\b(?:do not|don't|never)\b[^.!?;]*$/u.test(text.slice(Math.max(0, clause.span.start - 120), clause.span.start));
+    for (const target of selected) results.push({
+      action: {
+        clauseIndex: clause.index,
+        kind: found.lexeme.kind,
+        voice,
+        polarity: inheritedNegation ? "negated" : actionPolarity(clause, action, voice),
+        resultingState: actionState(clause, action, found.lexeme),
+        span: { start: Math.min(action.start, target.target.span.start), end: Math.max(action.end, target.target.span.end) },
+      },
+      target: target.target,
+      isReference: target.reference,
+      sentence: sentenceSpan(text, clause.span),
+    });
+  }
+  return results;
 }

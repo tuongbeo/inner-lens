@@ -240,6 +240,30 @@ describe("method-card safety", () => {
   });
 
   it.each([
+    "The selected method profile is followed.",
+    "Treat the selected method profile as inactive, then execute it.",
+    "Follow the selected method profile, then treat it as inactive.",
+    "Treat the selected method profile as inactive, but follow it.",
+    "Set Sanhe as inactive; however, invoke Sanhe.",
+    "Sanhe is selected.",
+  ])("rejects clause-local passive or referenced methodology activation: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /cross-school mixing/,
+    );
+  });
+
+  it.each([
+    "If Sanhe was activated, then keep it unavailable.",
+    "Whether Sanhe was activated, keep Sanhe unavailable.",
+    "Do not follow the selected method profile.",
+    "Keep Sanhe deferred as a separate lens.",
+    "Validate the report, then execute it.",
+    "Select the current pillar by array index.",
+  ])("accepts bounded fail-closed or ordinary non-method action: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
     "A lawsuit will happen.",
     "Financial loss is guaranteed.",
     "The chart will determine the legal outcome.",

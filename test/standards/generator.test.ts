@@ -186,7 +186,7 @@ describe("OMDS generator", () => {
         verifyCard,
         readFileSync(verifyCard, "utf8").replace(
           '  - "First verify pillars and time basis:',
-          '  - "Apply synthetic probe only."\n  - "First verify pillars and time basis:',
+          '  - "Synthetic probe is followed."\n  - "Treat synthetic probe as inactive, then execute it."\n  - "First verify pillars and time basis:',
         ),
         "utf8",
       );
