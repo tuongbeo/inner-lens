@@ -183,14 +183,17 @@ describe("plugin package", () => {
     );
   });
 
-  it("rejects a special file through the special-entry branch when FIFOs are supported", async () => {
-    const directory = createPackageFixture();
-    const fifoPath = join(directory, "skills/interpret-bazi/references/release.pipe");
-    const mkfifo = spawnSync("mkfifo", [fifoPath], { encoding: "utf8" });
-    if (mkfifo.status !== 0) return;
+  it.skipIf(process.platform === "win32")(
+    "rejects a special file through the special-entry branch on supported Unix platforms",
+    async () => {
+      const directory = createPackageFixture();
+      const fifoPath = join(directory, "skills/interpret-bazi/references/release.pipe");
+      const mkfifo = spawnSync("mkfifo", [fifoPath], { encoding: "utf8" });
+      expect(mkfifo.status, `${mkfifo.stdout}\n${mkfifo.stderr}`).toBe(0);
 
-    expectCategory(await checkPluginPackage(directory), "contains unapproved special entry");
-  });
+      expectCategory(await checkPluginPackage(directory), "contains unapproved special entry");
+    },
+  );
 
   it("rejects token-shaped content in approved non-Markdown package metadata", async () => {
     const directory = createPackageFixture();
@@ -320,6 +323,23 @@ describe("plugin package", () => {
     expectCategory(await checkPluginPackage(resolutionSubstitution), "registry resolution for approved runtime dependency");
   });
 
+  it.each([
+    ["empty", "sha512-"],
+    ["malformed", "sha512-%%%not-base64%%%"],
+    ["wrong-length", "sha512-YQ=="],
+  ])("rejects a %s direct-lock SHA-512 integrity digest", async (_label, integrity) => {
+    const directory = createPackageFixture();
+    const lockPath = join(directory, "package-lock.json");
+    const packageLock = readJson(lockPath);
+    packageLock.packages["node_modules/zod"].integrity = integrity;
+    writeJson(lockPath, packageLock);
+
+    expectCategory(
+      await checkPluginPackage(directory),
+      "registry resolution for approved runtime dependency",
+    );
+  });
+
   it.each(["accessToken", "access_token", "privateKey", "private-key", "X-API-Key"])(
     "rejects canonical credential field %s with a plain value",
     async (field) => {
@@ -342,6 +362,48 @@ describe("plugin package", () => {
 
     const errors = await checkPluginPackage(directory);
     expect(errors.some((error) => /credential or secret field/i.test(error)), errors.join("\n")).toBe(false);
+  });
+
+  it.each([
+    ["manual synthesis Skill frontmatter", "skills/synthesize-metaphysics/SKILL.md", "accessToken: plain-markdown-review-credential", true],
+    ["manual synthesis reference", "skills/synthesize-metaphysics/references/synthesis-contract.md", "clientSecret: plain-synthesis-review-credential", false],
+    ["generated Bazi Skill", "skills/interpret-bazi/SKILL.md", "access_token=plain-bazi-review-credential", false],
+    ["generated Ziwei reference", "skills/interpret-ziwei/references/method-pack.md", "privateKey: plain-ziwei-review-credential", false],
+    ["shared report reference", "references/report-contract.md", "X-API-Key: plain-report-review-credential", false],
+    ["generated Liuyao reference", "skills/interpret-liuyao/references/method-pack.md", "OPENAI_API_KEY=plain-liuyao-review-credential", false],
+  ])("rejects and redacts a credential declaration in the %s", async (_label, relativePath, declaration, inFrontmatter) => {
+    const directory = createPackageFixture();
+    const markdownPath = join(directory, relativePath);
+    const original = readFileSync(markdownPath, "utf8");
+    writeFileSync(
+      markdownPath,
+      inFrontmatter
+        ? original.replace("---\n", `---\n${declaration}\n`)
+        : `${original}\n${declaration}\n`,
+    );
+
+    const errors = await checkPluginPackage(directory);
+    expectCategory(errors, `credential or secret declaration in ${relativePath}`);
+    expect(errors.join("\n")).not.toContain(declaration);
+
+    const cli = spawnSync(
+      resolve(root, "node_modules/.bin/tsx"),
+      [resolve(root, "scripts/check-plugin-package.ts")],
+      { cwd: directory, encoding: "utf8" },
+    );
+    expect(cli.status).not.toBe(0);
+    expect(`${cli.stdout}${cli.stderr}`).not.toContain(declaration);
+  });
+
+  it("allows ordinary Markdown metadata and prose that are not credential declarations", async () => {
+    const directory = createPackageFixture();
+    const synthesisPath = join(directory, "skills/synthesize-metaphysics/SKILL.md");
+    writeFileSync(
+      synthesisPath,
+      `${readFileSync(synthesisPath, "utf8")}\ntokenBudgetDescription: No language-model budget is used.\nThe access token budget is discussed only as ordinary prose.\n`,
+    );
+
+    expect(await checkPluginPackage(directory)).toEqual([]);
   });
 
   it("requires confined regular manifests and the exact MCP object", async () => {

@@ -94,8 +94,10 @@ const CREDENTIAL_KEYS = new Set([
   "clientsecret",
   "accesstoken",
   "privatekey",
+  "openaiapikey",
 ]);
 const SECRET_VALUE = /(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bsk-(?:proj-)?[A-Za-z0-9_-]{16,}\b|\bgithub_pat_[A-Za-z0-9_]{16,}\b|\bgh[pousr]_[A-Za-z0-9]{20,}\b|\bxox[baprs]-[A-Za-z0-9-]{16,}\b|\bAKIA[A-Z0-9]{16}\b|\bBearer\s+[A-Za-z0-9._~+/=-]{8,})/i;
+const CREDENTIAL_DECLARATION = /^[\t ]*(?:>[\t ]*)?(?:[-*+][\t ]+)?([A-Za-z][A-Za-z0-9_.-]*)[\t ]*(?::|=)[\t ]*\S/;
 
 function isRecord(value: unknown): value is JsonObject {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -330,16 +332,18 @@ function validateSkills(
   }
 }
 
+function isCredentialKey(key: string): boolean {
+  const canonicalKey = key
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+  return CREDENTIAL_KEYS.has(canonicalKey);
+}
+
 function findCredentialField(value: unknown): boolean {
   if (Array.isArray(value)) return value.some(findCredentialField);
   if (!isRecord(value)) return false;
-  return Object.entries(value).some(([key, item]) => {
-    const canonicalKey = key
-      .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, "");
-    return CREDENTIAL_KEYS.has(canonicalKey) || findCredentialField(item);
-  });
+  return Object.entries(value).some(([key, item]) => isCredentialKey(key) || findCredentialField(item));
 }
 
 function validateNoSecrets(
@@ -353,10 +357,26 @@ function validateNoSecrets(
     }
   }
   for (const [relativePath, content] of contents) {
+    let declarationOrdinal = 0;
+    for (const line of content.split(/\r?\n/)) {
+      const declaration = CREDENTIAL_DECLARATION.exec(line);
+      if (declaration?.[1] !== undefined && isCredentialKey(declaration[1])) {
+        declarationOrdinal += 1;
+        errors.push(`Plugin package must not contain a credential or secret declaration in ${relativePath} at declaration #${declarationOrdinal}`);
+      }
+    }
     if (SECRET_VALUE.test(content)) {
       errors.push(`Plugin package must not contain credential or secret content in ${relativePath}`);
     }
   }
+}
+
+function isCanonicalSha512Integrity(value: unknown): boolean {
+  if (typeof value !== "string" || !value.startsWith("sha512-")) return false;
+  const digest = value.slice("sha512-".length);
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(digest)) return false;
+  const decoded = Buffer.from(digest, "base64");
+  return decoded.length === 64 && decoded.toString("base64") === digest;
 }
 
 function validateRuntimeDependencies(
@@ -424,8 +444,7 @@ function validateRuntimeDependencies(
     const expectedResolution = `https://registry.npmjs.org/${name}/-/${archiveName}-${locked.version}.tgz`;
     if (
       locked.resolved !== expectedResolution
-      || typeof locked.integrity !== "string"
-      || !locked.integrity.startsWith("sha512-")
+      || !isCanonicalSha512Integrity(locked.integrity)
       || locked.link === true
     ) {
       errors.push("package-lock must contain a registry resolution for approved runtime dependency");
