@@ -1,0 +1,71 @@
+# Cross-method synthesis contract
+
+This procedure compares completed reports; it does not calculate, repair, or reinterpret their underlying systems. Do not call calculation tools. Accept exactly two or three source reports.
+
+## Source-report gate
+
+Every source must:
+
+- declare `inner-lens.interpretation-report.v1`;
+- have `system` equal to `liuyao`, `bazi`, or `ziwei`, with no duplicate system and no recursively supplied cross-method report;
+- be valid under the shared closed report schema;
+- preserve its calculation schema version, declared school profiles, reading contract, and A-D input confidence;
+- retain traceable fact paths, canonical IDs, method-card IDs, temporal layers, counter-evidence, and limitations for every material finding;
+- refer to the same input identity when identity is relevant, with any civil-time, apparent-solar-time, calendar-conversion, casting-time, or timezone difference explicitly resolved.
+
+Reject the source set rather than silently filling missing fields, recasting, recalculating, translating one school's facts into another school's IDs, or supplying remembered meanings.
+
+## Comparability gate
+
+Build an alignment table before synthesis. A row contains the source report, question or request type, domain, time horizon and temporal layer, input identity and time-basis assumptions, finding, evidence chain, counter-evidence, recommendation, and limitations.
+
+Compare only rows that answer the same bounded question and share a domain and compatible time window. A null horizon does not match a bounded future horizon merely because both reports are natal. A casting-moment claim does not become a natal or annual claim. Mark a row `not-comparable` when:
+
+- questions, request types, domains, horizons, or temporal layers are materially different;
+- input identity or time-basis assumptions conflict or remain unresolved;
+- a material finding lacks traceable evidence or its school/method provenance;
+- comparison would require a new chart fact, method conclusion, or unstated bridge between traditions.
+
+Do not compare by word similarity alone. `not-comparable` is a completed boundary result, not missing work to be guessed.
+
+## Dependency disclosure
+
+Different traditions are not statistical trials. Record shared birth data, civil or solar time assumptions, timezone, calendar conversion, casting context, user framing, and derived temporal inputs as dependency links. Shared inputs can cause correlated observations. A two-of-three agreement has no special epistemic weight.
+
+Do not assign votes, rankings, weights, numeric confidence, outcome likelihoods, or composite estimates. Qualitative `supportLevel` describes the bounded traceability of the synthesis block, not real-world certainty.
+
+## Relationship labels
+
+Choose exactly one label for each aligned row:
+
+- `convergence`: source claims are conditional, materially compatible statements about the same domain and window. Retain every source evidence chain. This label does not establish independence or certainty.
+- `complementarity`: sources address different compatible aspects or actions within the aligned domain and window. This is added coverage, not confirmation.
+- `conflict`: claims, assumptions, windows, or proposed actions are materially incompatible. Keep each source evidence chain and counter-evidence visible, state the conflict, retain separate branches, and do not select a winner.
+- `not-comparable`: the question, domain, window, input basis, or evidence is insufficiently aligned. Do not force a relationship claim.
+
+Do not infer one label from how many systems appear to agree. Preserve disagreements and minority positions verbatim enough to keep their conditions and limits intact.
+
+## Build the cross-method report
+
+Produce the shared report schema with these rules:
+
+- Set `schemaVersion` to `inner-lens.interpretation-report.v1` and `system: cross-method`.
+- Set `calculationSchemaVersion` to `sources: ` followed by the distinct source calculation schema versions in lexical order, joined with ` | `. This is a textual provenance summary, not a new calculator schema.
+- Set `schoolProfileIds` to the de-duplicated lexical union of every source school profile ID. Never mint a synthetic cross-method school or method ID.
+- Set `inputConfidence` to the weakest source grade in the order A, B, C, D; do not improve it during synthesis.
+- Set `readingContract.requestType` to `cross-method`. For comparable rows, include only common aligned domains and use the shared exact time horizon, or null only when all aligned sources use null. When the entire request is `not-comparable`, retain the distinct source domains in lexical order; if horizons differ, use a deterministic `not-comparable: source horizons differ` summary so the rejected boundary remains visible without pretending that a shared window exists.
+- Preserve every source limitation as a report limitation, tagged with its source system if needed for identity. Add explicit dependency and comparability limitations.
+
+For each comparable row, put the relationship label at the start of `centralFinding`, such as `convergence:`. Describe only the relationship between source claims and their conditions. Copy every used source `evidenceRef` unchanged into `supportingEvidence` or `counterEvidence`; do not change its fact path, canonical IDs, method-card ID, or temporal layer. A cross-method block cannot introduce a chart fact, canonical ID, method-card ID, school, meaning, or conclusion absent from its sources.
+
+For `convergence`, retain all compatible source chains in supporting evidence and disclose dependency overlap in limitations. For `complementarity`, retain each aspect's chain and say explicitly that the label is not confirmation. For `conflict`, retain the opposed chain in counter-evidence, describe both conditional positions, add the unresolved disagreement to limitations, and keep incompatible actions in separate scenario branches. For `not-comparable`, emit no relationship block for the rejected row; explain the exact failed gate in top-level limitations.
+
+Recommendations can be combined only when a user could perform all source actions together without changing their meaning, conditions, or safety boundary. Otherwise leave the block recommendations empty and use separate, conditional scenario branches. Never turn an omitted recommendation into an endorsement.
+
+Before returning, validate against the closed report schema and verify:
+
+1. every output school is from a source report and every source school is retained;
+2. every output evidence reference exactly occurs in a source report;
+3. every material source disagreement and limitation remains visible;
+4. each compared row has one relationship label and passed the alignment gate;
+5. no recursion, majority count, invented identifier, score-like number, probability, ranking, weighting, or merged incompatible action appears.
