@@ -21,6 +21,44 @@ describe("interpretation report schema", () => {
     expect(validateInterpretationReport(validLiuyao)).toEqual({ valid: true, errors: [] });
   });
 
+  it("accepts the ordinary parsed JSON representation", () => {
+    const parsed = JSON.parse(JSON.stringify(validLiuyao));
+    expect(validateInterpretationReport(parsed)).toEqual({ valid: true, errors: [] });
+  });
+
+  it("does not let an inherited report satisfy root requirements", () => {
+    const inherited = Object.create(validLiuyao);
+    const result = validateInterpretationReport(inherited);
+    expect(result.valid).toBe(false);
+    expect(result.errors.join(" ")).toContain("required");
+  });
+
+  it.each([
+    ["reading contract", (report: Record<string, unknown>) => {
+      report.readingContract = Object.create(report.readingContract as object);
+    }],
+    ["interpretation block", (report: Record<string, unknown>) => {
+      const block = (report.structuralDiagnosis as Array<Record<string, unknown>>)[0]!;
+      report.structuralDiagnosis = [Object.create(block)];
+    }],
+    ["evidence reference", (report: Record<string, unknown>) => {
+      const block = (report.structuralDiagnosis as Array<Record<string, unknown>>)[0]!;
+      const evidence = (block.supportingEvidence as Array<Record<string, unknown>>)[0]!;
+      block.supportingEvidence = [Object.create(evidence)];
+    }],
+  ])("does not let inherited %s properties satisfy nested requirements", (_name, mutate) => {
+    const report = copyValid();
+    mutate(report);
+    const result = validateInterpretationReport(report);
+    expect(result.valid).toBe(false);
+    expect(result.errors.join(" ")).toContain("required");
+  });
+
+  it("accepts complete own JSON fields on an object with a harmless prototype", () => {
+    const report = Object.assign(Object.create({ ignoredPrototypeNote: "not JSON data" }), copyValid());
+    expect(validateInterpretationReport(report)).toEqual({ valid: true, errors: [] });
+  });
+
   it("rejects recursive event probability without unrelated fixture failures", () => {
     const result = validateInterpretationReport(invalidProbability);
     expect(result.valid).toBe(false);

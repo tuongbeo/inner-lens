@@ -2,7 +2,7 @@ import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";
 import reportSchema from "../../standards/schemas/interpretation-report.schema.json" with { type: "json" };
 import type { ValidationResult } from "./types.js";
 
-const ajv = new Ajv2020({ allErrors: true, strict: true });
+const ajv = new Ajv2020({ allErrors: true, ownProperties: true, strict: true });
 const validate = ajv.compile(reportSchema);
 const forbiddenProperties = new Set([
   "probability",
