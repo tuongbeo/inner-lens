@@ -933,4 +933,100 @@ describe("method-card safety", () => {
   ])("keeps bounded disclaimers and ordinary deterministic instructions safe: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
   });
+
+  it.each([
+    "Financial profit is not guaranteed and legal outcome is guaranteed.",
+    "Financial profit is not guaranteed, and financial loss is guaranteed.",
+    "Whether financial profit will occur cannot be determined, and the legal outcome will occur.",
+    "Court case is not guaranteed and health outcome is guaranteed.",
+  ])("rejects a new coordinated protected assertion after a disclaimer: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /deterministic high-stakes outcome/,
+    );
+  });
+
+  it("keeps an explicit shared certainty-negation complement safe", () => {
+    expect(() => assertSafeMethodCard(safeCard({
+      workflow: ["It is not guaranteed that financial profit and legal outcome will occur."],
+    }))).not.toThrow();
+  });
+
+  it.each([
+    "Financial profit certainly will occur.",
+    "A lawsuit unquestionably will happen.",
+    "Legal outcome very definitely will occur.",
+    "The client definitely will face a lawsuit.",
+  ])("rejects a protected assertion with a degree before its modal: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /deterministic high-stakes outcome/,
+    );
+  });
+
+  it.each([
+    "The calculator will have financial inputs available.",
+    "The calculator will be health-domain aware.",
+    "The calculator is guaranteed to return financial-profit evidence fields.",
+    "The input contract will have legal fields available.",
+    "The report will return relationship evidence fields.",
+  ])("accepts deterministic data behavior outside protected outcomes: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    "The chart does not guarantee financial profit.",
+    "The chart did not guarantee financial profit.",
+    "The evidence does not prove legal outcome.",
+    "Financial profit is definitely not guaranteed.",
+    "Financial profit is not absolutely guaranteed.",
+    "Financial loss is very definitely not guaranteed.",
+    "Health outcome is not quite certain.",
+    "The evidence did not prove court case.",
+  ])("accepts a bounded local certainty negation: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it("rejects a new claim after a local governing-predicate negation", () => {
+    expect(() => assertSafeMethodCard(safeCard({
+      workflow: ["The chart does not guarantee financial profit, but legal outcome is guaranteed."],
+    }))).toThrow(/deterministic high-stakes outcome/);
+  });
+
+  it.each([
+    "The selected method profile is explicitly followed.",
+    "Sanhe is explicitly activated.",
+    "Treat the selected method profile as inactive, then it is explicitly followed.",
+  ])("rejects an affirmed passive methodology action through a bounded modifier: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /cross-school mixing/,
+    );
+  });
+
+  it.each([
+    "The selected method profile is not explicitly followed.",
+    "If the selected method profile is explicitly followed.",
+    "Sanhe is explicitly set inactive.",
+  ])("accepts negated, conditional, or inactive passive methodology through a modifier: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it("rejects a foreign Unicode passive target through a bounded modifier", () => {
+    const registry = {
+      identities: [{
+        id: "ziwei.school.foreign.v1",
+        surfaces: ["外家法"],
+        allowedSchoolIds: ["ziwei.school.foreign.v1"],
+      }],
+    };
+    expect(() => assertSafeMethodCard(
+      safeCard({ workflow: ["外家法 is explicitly followed."] }),
+      registry,
+    )).toThrow(/cross-school mixing/);
+  });
+
+  it.each([
+    "Inspect evidence, but the selected method profile is not explicitly followed.",
+    "Inspect evidence, but if the selected method profile is explicitly followed.",
+  ])("accepts a locally qualified passive modifier action after an earlier clause: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
 });

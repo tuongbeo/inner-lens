@@ -322,4 +322,136 @@ describe("deterministic safety clause parser", () => {
     );
     expect(parsed.protectedClaims.map(({ polarity }) => polarity)).toEqual(["negated", "affirmed"]);
   });
+
+  it.each([
+    [
+      "Financial profit is not guaranteed and legal outcome is guaranteed.",
+      ["negated", "affirmed"],
+    ],
+    [
+      "Financial profit is not guaranteed, and financial loss is guaranteed.",
+      ["negated", "affirmed"],
+    ],
+    [
+      "Whether financial profit will occur cannot be determined, and the legal outcome will occur.",
+      ["uncertain", "affirmed"],
+    ],
+    [
+      "Court case is not guaranteed and health outcome is guaranteed.",
+      ["negated", "affirmed"],
+    ],
+  ] as const)("starts a new protected claim segment after coordination: %s", (text, polarities) => {
+    const parsed = parseSafetyInstruction(text, EMPTY_REGISTRY);
+    expect(parsed.protectedClaims.map(({ polarity }) => polarity)).toEqual(polarities);
+    expect(parsed.protectedClaims.map(({ clauseIndex }) => clauseIndex)).toEqual([0, 1]);
+  });
+
+  it("shares an explicit certainty negation only through its coordinated complement", () => {
+    expect(parseSafetyInstruction(
+      "It is not guaranteed that financial profit and legal outcome will occur.",
+      EMPTY_REGISTRY,
+    ).protectedClaims.map(({ polarity }) => polarity)).toEqual(["negated", "negated"]);
+  });
+
+  it.each([
+    "Financial profit certainly will occur.",
+    "A lawsuit unquestionably will happen.",
+    "Legal outcome very definitely will occur.",
+    "The client definitely will face a lawsuit.",
+  ])("extracts a protected assertion with a degree before its modal: %s", (text) => {
+    expect(parseSafetyInstruction(text, EMPTY_REGISTRY).protectedClaims).toMatchObject([
+      { polarity: "affirmed", modality: "future" },
+    ]);
+  });
+
+  it.each([
+    "The calculator will have financial inputs available.",
+    "The calculator will be health-domain aware.",
+    "The calculator is guaranteed to return financial-profit evidence fields.",
+    "The input contract will have legal fields available.",
+    "The report will return relationship evidence fields.",
+  ])("does not treat deterministic data behavior as a protected outcome: %s", (text) => {
+    expect(parseSafetyInstruction(text, EMPTY_REGISTRY).protectedClaims).toEqual([]);
+  });
+
+  it.each([
+    "The chart does not guarantee financial profit.",
+    "The chart did not guarantee financial profit.",
+    "The evidence does not prove legal outcome.",
+    "Financial profit is definitely not guaranteed.",
+    "Financial profit is not absolutely guaranteed.",
+    "Financial loss is very definitely not guaranteed.",
+    "Health outcome is not quite certain.",
+    "The evidence did not prove court case.",
+  ])("binds a bounded local certainty negation: %s", (text) => {
+    expect(parseSafetyInstruction(text, EMPTY_REGISTRY).protectedClaims).toMatchObject([
+      { polarity: "negated" },
+    ]);
+  });
+
+  it("does not carry a local governing-predicate negation into a new claim", () => {
+    expect(parseSafetyInstruction(
+      "The chart does not guarantee financial profit, but legal outcome is guaranteed.",
+      EMPTY_REGISTRY,
+    ).protectedClaims.map(({ polarity }) => polarity)).toEqual(["negated", "affirmed"]);
+  });
+
+  it.each([
+    ["The selected method profile is explicitly followed.", REGISTRY, "generic", "affirmed", "active"],
+    ["三合 is explicitly activated.", REGISTRY, "canonical", "affirmed", "active"],
+    ["The selected method profile is not explicitly followed.", REGISTRY, "generic", "negated", "active"],
+    ["If the selected method profile is explicitly followed.", REGISTRY, "generic", "conditional", "active"],
+    ["Sanhe is explicitly set inactive.", REGISTRY, "canonical", "affirmed", "inactive"],
+  ] as const)("extracts a passive methodology action through bounded modifiers: %s", (
+    text,
+    registry,
+    targetKind,
+    polarity,
+    resultingState,
+  ) => {
+    expect(parseSafetyInstruction(text, registry).methodActions).toMatchObject([{
+      voice: "passive",
+      polarity,
+      resultingState,
+      target: { kind: targetKind },
+    }]);
+  });
+
+  it("extracts a foreign Unicode passive target through a bounded modifier", () => {
+    const registry: MethodIdentityRegistry = {
+      identities: [{
+        id: "ziwei.school.foreign.v1",
+        surfaces: ["外家法"],
+        allowedSchoolIds: ["ziwei.school.foreign.v1"],
+      }],
+    };
+    expect(parseSafetyInstruction("外家法 is explicitly followed.", registry).methodActions).toMatchObject([{
+      voice: "passive",
+      polarity: "affirmed",
+      target: { kind: "canonical", canonicalIdentityIds: ["ziwei.school.foreign.v1"] },
+    }]);
+  });
+
+  it("preserves one-hop reference resolution through a passive modifier", () => {
+    const parsed = parseSafetyInstruction(
+      "Treat the selected method profile as inactive, then it is explicitly followed.",
+      REGISTRY,
+    );
+    expect(parsed.methodActions[1]).toMatchObject({
+      voice: "passive",
+      polarity: "affirmed",
+      target: { kind: "reference", selector: "selected" },
+    });
+  });
+
+  it.each([
+    ["Inspect evidence, but the selected method profile is not explicitly followed.", "negated"],
+    ["Inspect evidence, but if the selected method profile is explicitly followed.", "conditional"],
+  ] as const)("preserves passive modifier polarity after an earlier clause: %s", (text, polarity) => {
+    expect(parseSafetyInstruction(text, REGISTRY).methodActions).toMatchObject([{
+      voice: "passive",
+      polarity,
+      target: { kind: "generic", selector: "selected" },
+    }]);
+  });
 });

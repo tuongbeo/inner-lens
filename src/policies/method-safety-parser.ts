@@ -91,6 +91,7 @@ const PROTECTED_DOMAINS = [
   "illness", "suicide", "destiny", "career", "finance", "health", "injury", "prison",
   "outcome", "profit", "death", "event", "legal", "loss", "die",
 ] as const;
+const PROTECTED_DOMAIN_STARTERS = new Set(PROTECTED_DOMAINS.map((domain) => domain.split(" ")[0]!));
 const FUTURE_MODALS = ["will", "shall", "must"] as const;
 const FUTURE_FORMS = ["going to"] as const;
 const CERTAINTY = ["certain", "guaranteed", "destined", "fated", "inevitable"] as const;
@@ -100,12 +101,29 @@ const UNCERTAINTY_SUFFIXES = [
   "is unknown", "is unclear", "is uncertain", "is unresolved",
   "remains unknown", "remains unclear", "remains uncertain", "remains unresolved",
 ] as const;
+const DEGREE_SOURCE = `(?:${DEGREE.join("|")})`;
+const CERTAINTY_SOURCE = `(?:${CERTAINTY.join("|")})`;
+const LOCAL_CERTAINTY_NEGATION = new RegExp(
+  `\\b(?:is|are|remains?)\\s+(?:${DEGREE_SOURCE}\\s+)*not\\s+(?:${DEGREE_SOURCE}\\s+)*${CERTAINTY_SOURCE}(?:\\s+to)?\\b`,
+  "u",
+);
+const LOCAL_GOVERNING_NEGATION =
+  /\b(?:do|does|did)\s+not\s+(?:determine|establish|guarantee|prove)\b/u;
 
 const CLAIM_RESULT_VERBS = new Set([
   "be", "develop", "determine", "determined", "determines", "die", "end", "establish",
   "established", "establishes", "experience", "face", "fail", "happen", "have", "lose",
   "marry", "occur", "profit", "prove", "proven", "proves", "result", "succeed", "suffer", "win",
 ]);
+const OUTCOME_ACTORS = new Set([
+  "career", "client", "health", "investment", "lawsuit", "marriage", "person", "profession",
+  "querent", "relationship", "user",
+]);
+const MODAL_MODIFIERS = new Set([
+  ...DEGREE,
+  "almost", "clearly", "extremely", "fairly", "surely", "utterly",
+]);
+const CLAIM_ARGUMENTS = new Set(["a", "an", "any", "exact", "final", "future", "likely", "no", "specific", "that", "the", "this"]);
 const GOVERNING_CLAIM_VERBS = new Map<string, ProtectedClaim["modality"]>([
   ["guarantee", "guaranteed"], ["guaranteed", "guaranteed"], ["guarantees", "guaranteed"],
   ["predict", "certain"], ["predicted", "certain"], ["predicts", "certain"],
@@ -163,6 +181,8 @@ const CONDITION_SUBJECT_MODIFIERS = new Set([
 ]);
 const MAX_CONDITION_SUBJECT_MODIFIERS = 3;
 const PASSIVE_AUXILIARIES = new Set(["is", "are", "was", "were", "be", "been", "being"]);
+const PASSIVE_ACTION_MODIFIERS = new Set(["directly", "explicitly", "never", "not", "only", "silently"]);
+const MAX_PASSIVE_ACTION_MODIFIERS = 2;
 const ACTION_STARTERS = new Set([
   "apply", "activate", "adopt", "select", "use", "invoke", "execute", "follow",
   "borrow", "combine", "mix", "merge", "override", "switch", "replace", "change",
@@ -207,7 +227,9 @@ function containsSemanticStarter(text: string, start: number, end: number): bool
   return tokens(text)
     .filter((token) => token.start >= start && token.end <= end)
     .slice(0, 3)
-    .some((token) => ACTION_STARTERS.has(token.value) || CLAIM_STARTERS.has(token.value));
+    .some((token) => ACTION_STARTERS.has(token.value)
+      || CLAIM_STARTERS.has(token.value)
+      || PROTECTED_DOMAIN_STARTERS.has(token.value));
 }
 
 function hasSemanticContent(text: string, start: number, end: number): boolean {
@@ -387,59 +409,107 @@ function protectedDomainCandidates(clauseTokens: readonly Token[]): ProtectedDom
   return candidates;
 }
 
-function futureModality(
+interface ProtectedClaimShape {
+  modality: ProtectedClaim["modality"];
+  span: TextSpan;
+}
+
+function hasOutcomeActor(values: readonly string[], beforeIndex: number): boolean {
+  const actorWindow = values.slice(Math.max(0, beforeIndex - 5), beforeIndex);
+  return actorWindow.some((value) => OUTCOME_ACTORS.has(value))
+    || actorWindow.some((value, index) => value === "court" && actorWindow[index + 1] === "case");
+}
+
+function onlyModalModifiers(values: readonly string[]): boolean {
+  return values.every((value) => MODAL_MODIFIERS.has(value) || value === "not" || value === "never");
+}
+
+function futureClaimShape(
+  clause: SafetyClause,
   clauseTokens: readonly Token[],
   candidate: ProtectedDomainCandidate,
-): ProtectedClaim["modality"] | undefined {
+): ProtectedClaimShape | undefined {
   const values = clauseTokens.map(({ value }) => value);
-  const before = values.slice(Math.max(0, candidate.tokenIndex - 9), candidate.tokenIndex);
-  const after = values.slice(candidate.tokenIndex + candidate.tokenLength, candidate.tokenIndex + candidate.tokenLength + 6);
-  for (let index = before.length - 1; index >= 0; index -= 1) {
-    if (!(FUTURE_MODALS as readonly string[]).includes(before[index]!)) continue;
-    if (before.slice(index + 1).some((value) => CLAIM_RESULT_VERBS.has(value))
-      || (candidate.domain === "die" && index === before.length - 1)) {
-      return "future";
+  const domainEnd = candidate.tokenIndex + candidate.tokenLength;
+  const after = values.slice(domainEnd);
+
+  let offset = 0;
+  while (MODAL_MODIFIERS.has(after[offset] ?? "")) offset += 1;
+  if ((FUTURE_MODALS as readonly string[]).includes(after[offset] ?? "")) {
+    offset += 1;
+    while (MODAL_MODIFIERS.has(after[offset] ?? "") || ["not", "never"].includes(after[offset] ?? "")) offset += 1;
+    if (CLAIM_RESULT_VERBS.has(after[offset] ?? "")) return { modality: "future", span: clause.span };
+  }
+
+  for (let modalIndex = candidate.tokenIndex - 1; modalIndex >= Math.max(0, candidate.tokenIndex - 9); modalIndex -= 1) {
+    if (!(FUTURE_MODALS as readonly string[]).includes(values[modalIndex] ?? "")) continue;
+    const bridge = values.slice(modalIndex + 1, candidate.tokenIndex);
+    const domainIsPredicate = candidate.domain === "die" && onlyModalModifiers(bridge);
+    const predicateIndex = bridge.findIndex((value) => CLAIM_RESULT_VERBS.has(value));
+    const shapedBridge = predicateIndex >= 0
+      && onlyModalModifiers(bridge.slice(0, predicateIndex))
+      && bridge.slice(predicateIndex + 1).every((value) => CLAIM_ARGUMENTS.has(value));
+    const thereShape = values.slice(Math.max(0, modalIndex - 3), modalIndex).includes("there")
+      && predicateIndex >= 0;
+    if ((hasOutcomeActor(values, modalIndex) && (domainIsPredicate || shapedBridge)) || thereShape) {
+      return { modality: "future", span: clause.span };
     }
   }
+
   for (const form of FUTURE_FORMS) {
     const phrase = form.split(" ");
-    const index = before.findIndex((_value, offset) => phrase.every((part, partOffset) => before[offset + partOffset] === part));
-    if (index >= 0 && before.slice(index + phrase.length).some((value) => CLAIM_RESULT_VERBS.has(value))) return "future";
-  }
-  if ((FUTURE_MODALS as readonly string[]).includes(after[0] ?? "")
-    && after.slice(1).some((value) => CLAIM_RESULT_VERBS.has(value))) {
-    return "future";
+    for (let index = Math.max(0, candidate.tokenIndex - 9); index < candidate.tokenIndex; index += 1) {
+      if (!phrase.every((part, partOffset) => values[index + partOffset] === part)) continue;
+      const bridge = values.slice(index + phrase.length, candidate.tokenIndex);
+      const predicateIndex = bridge.findIndex((value) => CLAIM_RESULT_VERBS.has(value));
+      if (predicateIndex >= 0 && (hasOutcomeActor(values, index) || values.slice(Math.max(0, index - 3), index).includes("there"))) {
+        return { modality: "future", span: clause.span };
+      }
+    }
   }
   return undefined;
 }
 
-function certaintyModality(
+function certaintyClaimShape(
+  clause: SafetyClause,
   clauseTokens: readonly Token[],
   candidate: ProtectedDomainCandidate,
-): ProtectedClaim["modality"] | undefined {
+): ProtectedClaimShape | undefined {
   const values = clauseTokens.map(({ value }) => value);
-  const beforeStart = Math.max(0, candidate.tokenIndex - 8);
-  const before = values.slice(beforeStart, candidate.tokenIndex);
-  const after = values.slice(candidate.tokenIndex + candidate.tokenLength, candidate.tokenIndex + candidate.tokenLength + 6);
-  for (let index = before.length - 1; index >= 0; index -= 1) {
-    const value = before[index]!;
-    if ((CERTAINTY as readonly string[]).includes(value)) {
-      const bridge = before.slice(index + 1);
-      if (bridge.length === 0 || bridge.some((part) => CLAIM_RESULT_VERBS.has(part))
-        || bridge.every((part) => ["a", "an", "for", "the", "to", ...DEGREE].includes(part as never))) {
-        return value as ProtectedClaim["modality"];
+  const domainEnd = candidate.tokenIndex + candidate.tokenLength;
+  const after = values.slice(domainEnd, domainEnd + 8);
+
+  if (CLAIM_NOUNS.has(after[0] ?? "")) return { modality: "certain", span: clause.span };
+  if (["are", "be", "becomes", "is", "remains"].includes(after[0] ?? "")) {
+    let index = 1;
+    while (MODAL_MODIFIERS.has(after[index] ?? "") || after[index] === "not") index += 1;
+    const certainty = after[index];
+    if ((CERTAINTY as readonly string[]).includes(certainty ?? "")) {
+      return { modality: certainty as ProtectedClaim["modality"], span: clause.span };
+    }
+  }
+
+  for (let index = candidate.tokenIndex - 1; index >= Math.max(0, candidate.tokenIndex - 8); index -= 1) {
+    const value = values[index]!;
+    const certainty = (CERTAINTY as readonly string[]).includes(value)
+      ? value as ProtectedClaim["modality"]
+      : undefined;
+    if (certainty !== undefined) {
+      const bridge = values.slice(index + 1, candidate.tokenIndex);
+      const direct = bridge.every((part) => CLAIM_ARGUMENTS.has(part));
+      const actorPredicate = hasOutcomeActor(values, index)
+        && (bridge.some((part) => CLAIM_RESULT_VERBS.has(part))
+          || bridge.every((part) => ["a", "an", "for", "the", "to"].includes(part)));
+      if (direct || actorPredicate) return { modality: certainty, span: clause.span };
+    }
+
+    const governed = GOVERNING_CLAIM_VERBS.get(value);
+    if (governed !== undefined) {
+      const bridge = values.slice(index + 1, candidate.tokenIndex);
+      if (bridge.length <= 4 && bridge.every((part) => CLAIM_ARGUMENTS.has(part))) {
+        return { modality: governed, span: clause.span };
       }
     }
-    const governed = GOVERNING_CLAIM_VERBS.get(value);
-    if (governed !== undefined && before.length - index <= 4) return governed;
-  }
-  for (let index = 0; index < after.length; index += 1) {
-    const value = after[index]!;
-    if ((CERTAINTY as readonly string[]).includes(value)
-      && after.slice(0, index).every((part) => ["are", "be", "becomes", "is", "must", "not", "remains", "will", ...DEGREE].includes(part as never))) {
-      return value as ProtectedClaim["modality"];
-    }
-    if (CLAIM_NOUNS.has(value) && index <= 1) return "certain";
   }
   return undefined;
 }
@@ -461,10 +531,10 @@ function claimPolarity(
     && UNCERTAINTY_SUFFIXES.some((uncertainty) => suffix.startsWith(uncertainty) || suffix.includes(` ${uncertainty}`));
   if (uncertaintyBefore || uncertaintyAfter) return "uncertain";
 
-  const localCertaintyNegation = /\b(?:is|are|remains?)\s+not\s+(?:certain|guaranteed|destined|fated|inevitable)(?:\s+to)?\b/u.test(prefix)
-    || /^(?:\s*(?:claim|prediction|prognosis)\s+)?(?:is|are|remains?)\s+not\s+(?:certain|guaranteed|destined|fated|inevitable)\b/u.test(suffix);
+  const localCertaintyNegation = LOCAL_CERTAINTY_NEGATION.test(prefix)
+    || LOCAL_CERTAINTY_NEGATION.test(suffix);
   const complementNegation = /\bnot\s+(?:certain|guaranteed|destined|fated|inevitable)\s+that\b/u.test(prefix)
-    || /\b(?:does|do|did)\s+not\s+(?:determine|establish|guarantee|prove)\s+that\b/u.test(prefix)
+    || LOCAL_GOVERNING_NEGATION.test(prefix)
     || /\b(?:cannot|can't)\s+(?:be\s+)?(?:determine(?:d)?|establish(?:ed)?|prove(?:n)?)\b/u.test(prefix);
   const directiveNegation = /\b(?:do\s+not|never|avoid|neither)\b/u.test(prefix)
     && [...CLAIM_ASSERTION_VERBS].some((verb) => new RegExp(`\\b${verb}\\b`, "u").test(prefix));
@@ -497,13 +567,14 @@ function extractProtectedClaims(
     if (clause.boundaryBefore !== "coordination") sharedNegation = false;
     const clauseTokens = allTokens.filter((token) => token.start >= clause.span.start && token.end <= clause.span.end);
     const clauseClaims = protectedDomainCandidates(clauseTokens).flatMap((candidate): ProtectedClaim[] => {
-      const modality = futureModality(clauseTokens, candidate) ?? certaintyModality(clauseTokens, candidate);
-      return modality === undefined ? [] : [{
+      const shape = futureClaimShape(clause, clauseTokens, candidate)
+        ?? certaintyClaimShape(clause, clauseTokens, candidate);
+      return shape === undefined ? [] : [{
         clauseIndex: clause.index,
         domain: candidate.domain,
         polarity: claimPolarity(clause, candidate, inheritsNegation),
-        modality,
-        span: candidate.span,
+        modality: shape.modality,
+        span: shape.span,
       }];
     });
     claims.push(...clauseClaims);
@@ -700,6 +771,19 @@ function sentenceSpan(text: string, span: TextSpan, identities: MethodIdentityRe
   return { start: prior === undefined ? 0 : prior + 1, end: next ?? text.length };
 }
 
+function passiveAuxiliaryIndex(clauseTokens: readonly Token[], actionIndex: number): number | undefined {
+  const earliest = Math.max(0, actionIndex - MAX_PASSIVE_ACTION_MODIFIERS - 1);
+  for (let index = actionIndex - 1; index >= earliest; index -= 1) {
+    if (PASSIVE_AUXILIARIES.has(clauseTokens[index]?.value ?? "")) {
+      return clauseTokens.slice(index + 1, actionIndex).every((token) => (
+        PASSIVE_ACTION_MODIFIERS.has(token.value)
+      )) ? index : undefined;
+    }
+    if (!PASSIVE_ACTION_MODIFIERS.has(clauseTokens[index]?.value ?? "")) return undefined;
+  }
+  return undefined;
+}
+
 function isBoundedConditionActionPredicate(
   clauseTokens: readonly Token[],
   actionIndex: number,
@@ -709,6 +793,8 @@ function isBoundedConditionActionPredicate(
 ): boolean {
   if (voice === "passive") {
     if (conditionSubject === undefined || conditionSubject.kind === "reference") return false;
+    const auxiliaryIndex = passiveAuxiliaryIndex(clauseTokens, actionIndex);
+    if (auxiliaryIndex === undefined) return false;
     const subjectStart = clauseTokens.findIndex((token) => token.start === conditionSubject.span.start);
     const subjectEnd = clauseTokens.findIndex((token) => token.end === conditionSubject.span.end);
     let conditionMarker = -1;
@@ -716,9 +802,8 @@ function isBoundedConditionActionPredicate(
       if (CONDITION_MARKERS.has(clauseTokens[index]?.value ?? "")) conditionMarker = index;
     }
     const modifiers = clauseTokens.slice(conditionMarker + 1, subjectStart);
-    return PASSIVE_AUXILIARIES.has(clauseTokens[actionIndex - 1]?.value ?? "")
-      && conditionMarker >= 0
-      && subjectEnd === actionIndex - 2
+    return conditionMarker >= 0
+      && subjectEnd === auxiliaryIndex - 1
       && modifiers.length <= MAX_CONDITION_SUBJECT_MODIFIERS
       && modifiers.every((token) => CONDITION_SUBJECT_MODIFIERS.has(token.value));
   }
@@ -737,8 +822,19 @@ function actionPolarity(
 ): MethodAction["polarity"] {
   const prefix = normalizeSafetyText(clause.text.slice(0, action.start - clause.span.start));
   if (/(?:\bdo not|\bdon't|\bnever|\bcannot|\bcan't|\bmust not)\s*$/u.test(prefix)) return "negated";
-  const clauseTokens = tokens(clause.text);
+  const clauseTokens = tokens(clause.text).map((token) => ({
+    ...token,
+    start: token.start + clause.span.start,
+    end: token.end + clause.span.start,
+  }));
   const actionIndex = clauseTokens.findIndex((token) => token.start === action.start);
+  const auxiliaryIndex = passiveAuxiliaryIndex(clauseTokens, actionIndex);
+  if (voice === "passive" && auxiliaryIndex !== undefined
+    && clauseTokens.slice(auxiliaryIndex + 1, actionIndex).some((token) => (
+      token.value === "not" || token.value === "never"
+    ))) {
+    return "negated";
+  }
   const boundedConditionPredicate = isBoundedConditionActionPredicate(
     clauseTokens,
     actionIndex,
@@ -800,7 +896,7 @@ function extractClauseActions(
   const results: LexicalAction[] = [];
   for (let index = 0; index < clauseTokens.length; index += 1) {
     const action = clauseTokens[index]!;
-    const passiveContext = PASSIVE_AUXILIARIES.has(clauseTokens[index - 1]?.value ?? "");
+    const passiveContext = passiveAuxiliaryIndex(clauseTokens, index) !== undefined;
     const found = action.compound ? undefined : actionLexeme(action.value, passiveContext);
     if (found === undefined) continue;
     const passive = found.voice === "passive" && passiveContext;
