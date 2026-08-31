@@ -9,6 +9,8 @@ This document records the repository evidence for the [private beta plugin desig
 
 The repository contains a **single stateless Worker and a code-complete deterministic Liuyao pilot**, alongside the existing Bazi and Ziwei profile generation and two Bazi reflection contexts. It is **not yet a complete Plugin or Skills release and is not proven launch ready**: plans 3 and 4, live Cloudflare deployment, remote ChatGPT invocation, edge controls, and end-to-end checks remain outstanding.
 
+Method-card safety is author-declared through strict typed OMDS policy and rendered deterministically into Skills. Inner Lens does not parse user text or method-card English with an LLM or statistical classifier. Workflow guidance is reviewed content but is not the semantic authority for safety ownership.
+
 | Area | Status | Repository evidence | Remaining acceptance work |
 | --- | --- | --- | --- |
 | Stateless MCP transport | Complete in code | One Cloudflare Worker serves the tools; `POST /mcp` uses a new server and sessionless transport per request, and `GET /health` reports no persistence. Parsed malformed Liuyao calls reuse the exported tool request schemas and return the strict validated error result through normal transport response handling; valid/other requests, notifications, headers, and mixed batches retain SDK semantics. There are no calculator or methodology microservices. | Exercise both endpoints against a deployed Worker. |

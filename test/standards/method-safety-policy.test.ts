@@ -1,4 +1,4 @@
-import { describe, expect, expectTypeOf, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
   assertSafeMethodCard,
@@ -11,10 +11,6 @@ import {
 } from "../../src/policies/method-safety-policy.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import type { MethodCard } from "../../src/standards/types.js";
-import type {
-  MethodIdentity as ParserMethodIdentity,
-  MethodIdentityRegistry as ParserMethodIdentityRegistry,
-} from "../../src/policies/method-safety-parser.js";
 
 const registry: MethodIdentityRegistry = {
   identities: [
@@ -249,8 +245,4 @@ describe("typed method safety policy", () => {
     }
   });
 
-  it("preserves stable and transitional MethodIdentity type exports", () => {
-    expectTypeOf<MethodIdentity>().toEqualTypeOf<ParserMethodIdentity>();
-    expectTypeOf<MethodIdentityRegistry>().toEqualTypeOf<ParserMethodIdentityRegistry>();
-  });
 });

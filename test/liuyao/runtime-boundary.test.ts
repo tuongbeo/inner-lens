@@ -11,13 +11,26 @@ const forbiddenRuntimeContent = [
   { name: "method-card ID", pattern: /liuyao\.method\./i },
   { name: "methodCards token", pattern: /\bmethodCards\b/i },
   { name: "workflow token", pattern: /\bworkflow\b/i },
+  { name: "safety parser module", pattern: /\bmethod-safety-parser\b/ },
   { name: "safety parser function", pattern: /\bparseSafetyInstruction\b/ },
+  { name: "safety parser parsed instruction", pattern: /\bParsedSafetyInstruction\b/ },
   { name: "safety parser action kind", pattern: /\bMethodActionKind\b/ },
+  { name: "safety parser outcome actors", pattern: /\bOUTCOME_ACTORS\b/ },
+  { name: "safety parser claim arguments", pattern: /\bCLAIM_ARGUMENTS\b/ },
   { name: "Johnson methodology source", pattern: /johnson-liuyao-divination/i },
   {
     name: "methodology source path",
     pattern: /(?:standards[\\/](?:method-cards|references)|vendor[\\/]liuyao[\\/]johnson-liuyao-divination|references[\\/](?:0[1-9]|1[01])-)/i,
   },
+] as const;
+
+const deletedParserSymbols = [
+  "method-safety-parser",
+  "parseSafetyInstruction",
+  "ParsedSafetyInstruction",
+  "MethodActionKind",
+  "OUTCOME_ACTORS",
+  "CLAIM_ARGUMENTS",
 ] as const;
 
 export interface RuntimeContentViolation {
@@ -132,6 +145,26 @@ function expectMethodologyFreeSourceGraph(entrypoint: string) {
   expect(runtimeContentViolations(reachableContent)).toEqual([]);
 }
 
+function trackedProductionSourceFiles(): Record<string, string> {
+  const result = spawnSync("git", ["ls-files", "src"], { cwd: projectRoot, encoding: "utf8" });
+  if (result.status !== 0) throw new Error(result.stderr);
+
+  return Object.fromEntries(result.stdout.split("\n").filter(Boolean).map((filename) => [
+    filename,
+    readFileSync(join(projectRoot, filename), "utf8"),
+  ]));
+}
+
+function deletedParserSymbolViolations(files: Readonly<Record<string, string>>): RuntimeContentViolation[] {
+  return Object.entries(files).flatMap(([filename, source]) => (
+    deletedParserSymbols.flatMap((symbol) => (
+      filename.includes(symbol) || source.includes(symbol)
+        ? [{ filename, guard: `deleted parser symbol ${symbol}`, match: symbol }]
+        : []
+    ))
+  ));
+}
+
 describe("Liuyao runtime methodology boundary", () => {
   it.each([
     ["bare methodCards property", "const value = { methodCards: [] };"],
@@ -140,8 +173,12 @@ describe("Liuyao runtime methodology boundary", () => {
     ["minified workflow property", "let a={workflow:[]};"],
     ["method-card ID", "const id='prefix:liuyao.method.timing.v1';"],
     ["Johnson path", "const path='vendor/liuyao/johnson-liuyao-divination/x';"],
+    ["safety parser module", "const module='method-safety-parser';"],
     ["safety parser function", "const fn='parseSafetyInstruction';"],
+    ["safety parser parsed instruction", "const type='ParsedSafetyInstruction';"],
     ["safety parser action kind", "const kind='MethodActionKind';"],
+    ["safety parser outcome actors", "const actors='OUTCOME_ACTORS';"],
+    ["safety parser claim arguments", "const argumentsList='CLAIM_ARGUMENTS';"],
   ])("rejects synthetic bundle content with %s", (_name, source) => {
     expect(runtimeContentViolations({ "index.js": source })).not.toEqual([]);
   });
@@ -164,6 +201,10 @@ describe("Liuyao runtime methodology boundary", () => {
     ]) {
       expectMethodologyFreeSourceGraph(entrypoint);
     }
+  });
+
+  it("keeps the tracked production source graph free of deleted parser symbols", () => {
+    expect(deletedParserSymbolViolations(trackedProductionSourceFiles())).toEqual([]);
   });
 
   it("keeps the dry-run Worker bundle free of method-card IDs, workflows, and Johnson source paths", () => {

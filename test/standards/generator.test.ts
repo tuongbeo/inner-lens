@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { generateCatalog, renderCatalogModule } from "../../scripts/generate-omds.js";
 import { renderPluginSkills } from "../../scripts/generate-plugin-skills.js";
@@ -18,7 +18,47 @@ function withCopiedStandards(run: (rootDir: string) => void): void {
   }
 }
 
+const deletedParserSymbols = [
+  "method-safety-parser",
+  "parseSafetyInstruction",
+  "ParsedSafetyInstruction",
+  "MethodActionKind",
+  "OUTCOME_ACTORS",
+  "CLAIM_ARGUMENTS",
+] as const;
+
+function safetyDecisionSourceFiles(rootDir: string, directories: readonly string[]): Record<string, string> {
+  const files: Record<string, string> = {};
+  const pending = directories.map((directory) => join(rootDir, directory));
+
+  while (pending.length > 0) {
+    const current = pending.pop()!;
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const filename = join(current, entry.name);
+      if (entry.isDirectory()) {
+        pending.push(filename);
+      } else if (entry.isFile()) {
+        files[relative(rootDir, filename)] = readFileSync(filename, "utf8");
+      }
+    }
+  }
+  return files;
+}
+
+function deletedParserSymbolViolations(files: Readonly<Record<string, string>>): string[] {
+  return Object.entries(files).flatMap(([filename, source]) => (
+    deletedParserSymbols.filter((symbol) => filename.includes(symbol) || source.includes(symbol))
+      .map((symbol) => `${filename}: ${symbol}`)
+  ));
+}
+
 describe("OMDS generator", () => {
+  it("keeps safety decisions in source and generated Skills free of deleted parser symbols", () => {
+    const files = safetyDecisionSourceFiles(process.cwd(), ["src", "scripts", "skills"]);
+
+    expect(deletedParserSymbolViolations(files)).toEqual([]);
+  });
+
   it("loads valid artifacts in canonical ID order", async () => {
     const catalog = await generateCatalog(process.cwd());
     const ids = catalog.definitions.map((entry) => entry.id);

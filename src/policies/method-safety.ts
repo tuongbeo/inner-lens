@@ -93,7 +93,9 @@ export function createMethodIdentityRegistry(catalog: OmdsCatalogInput): MethodI
 
 const DEFAULT_METHOD_IDENTITY_REGISTRY = createMethodIdentityRegistry(omdsCatalogData);
 
-/** Build-time validation of typed method safety policy; never applied to workflow prose. */
+/**
+ * Build-time facade whose sole safety authority is the typed policy; workflow prose is never classified.
+ */
 export function assertSafeMethodCard(
   card: MethodCard,
   registry: MethodIdentityRegistry = DEFAULT_METHOD_IDENTITY_REGISTRY,
