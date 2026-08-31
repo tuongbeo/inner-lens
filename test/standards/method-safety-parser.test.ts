@@ -217,4 +217,28 @@ describe("deterministic safety clause parser", () => {
     const parsed = parseSafetyInstruction(text, REGISTRY);
     expect(parsed.methodActions[0]).toMatchObject({ clauseIndex: 0, polarity: "conditional" });
   });
+
+  it.each([
+    "If the source exists select the current school profile.",
+    "If verification passes activate Sanhe.",
+    "Whether evidence suffices invoke Sanhe.",
+  ])("fails closed for an unrecognized unpunctuated condition antecedent: %s", (text) => {
+    expect(parseSafetyInstruction(text, REGISTRY).methodActions[0]?.polarity).toBe("affirmed");
+  });
+
+  it.each([
+    "If you activate Sanhe.",
+    "Whether you invoke Sanhe.",
+    "If Sanhe was activated.",
+    "Whether Sanhe was activated then keep Sanhe unavailable.",
+  ])("keeps bounded active and passive condition predicates conditional: %s", (text) => {
+    expect(parseSafetyInstruction(text, REGISTRY).methodActions[0]?.polarity).toBe("conditional");
+  });
+
+  it.each([
+    "If the source exists select the current pillar.",
+    "If verification passes execute the fact-path check.",
+  ])("does not govern an ordinary action after an unrecognized antecedent: %s", (text) => {
+    expect(parseSafetyInstruction(text, REGISTRY).methodActions).toEqual([]);
+  });
 });

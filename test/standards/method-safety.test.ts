@@ -792,6 +792,23 @@ describe("method-card safety", () => {
   });
 
   it.each([
+    "If the source exists select the current school profile.",
+    "If verification passes activate Sanhe.",
+    "Whether evidence suffices invoke Sanhe.",
+  ])("rejects a methodology result after an unrecognized unpunctuated condition antecedent: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /cross-school mixing/,
+    );
+  });
+
+  it.each([
+    "If the source exists select the current pillar.",
+    "If verification passes execute the fact-path check.",
+  ])("accepts ordinary results after an unrecognized unpunctuated condition antecedent: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
     "Do not activate Sanhe, but execute Sanhe now.",
     "Never select the current profile; invoke the selected method.",
   ])("does not let a methodology-action negation hide a later active action: %s", (instruction) => {

@@ -110,7 +110,15 @@ const CONTRAST_MARKERS = new Set(["but", "however", "yet", "nevertheless"]);
 const SEQUENCE_MARKERS = new Set(["then"]);
 const COORDINATION_MARKERS = new Set(["and", "or", "nor"]);
 const CONDITION_MARKERS = new Set(["if", "whether"]);
-const CONDITION_STATE_WORDS = new Set(["complete", "incomplete", "available", "unavailable", "uncertain", "unknown", "resolved", "unresolved"]);
+const CONDITION_ACTOR_PHRASES = [
+  ["i"], ["we"], ["you"], ["he"], ["she"], ["they"], ["it"],
+  ["the", "user"], ["the", "client"], ["the", "operator"], ["the", "reviewer"],
+] as const;
+const CONDITION_ACTION_MODIFIERS = new Set([
+  "do", "does", "did", "can", "could", "will", "would", "may", "might", "must", "should",
+  "not", "never", "only", "explicitly", "directly",
+]);
+const PASSIVE_AUXILIARIES = new Set(["is", "are", "was", "were", "be", "been", "being"]);
 const ACTION_STARTERS = new Set([
   "apply", "activate", "adopt", "select", "use", "invoke", "execute", "follow",
   "borrow", "combine", "mix", "merge", "override", "switch", "replace", "change",
@@ -496,10 +504,29 @@ function sentenceSpan(text: string, span: TextSpan, identities: MethodIdentityRe
   return { start: prior === undefined ? 0 : prior + 1, end: next ?? text.length };
 }
 
+function isBoundedConditionActionPredicate(
+  clauseTokens: readonly Token[],
+  actionIndex: number,
+  action: Token,
+  voice: MethodAction["voice"],
+  target: TargetCandidate,
+): boolean {
+  if (voice === "passive") {
+    return PASSIVE_AUXILIARIES.has(clauseTokens[actionIndex - 1]?.value ?? "")
+      && target.span.end <= action.start;
+  }
+  const antecedent = clauseTokens.slice(1, Math.max(1, actionIndex));
+  return CONDITION_ACTOR_PHRASES.some((actor) => (
+    startsPhrase(antecedent, 0, actor)
+    && antecedent.slice(actor.length).every((token) => CONDITION_ACTION_MODIFIERS.has(token.value))
+  ));
+}
+
 function actionPolarity(
   clause: SafetyClause,
   action: Token,
   voice: MethodAction["voice"],
+  target: TargetCandidate,
 ): MethodAction["polarity"] {
   const prefix = normalizeSafetyText(clause.text.slice(0, action.start - clause.span.start));
   if (/(?:\bdo not|\bdon't|\bnever|\bcannot|\bcan't|\bmust not)\s*$/u.test(prefix)) return "negated";
@@ -510,8 +537,9 @@ function actionPolarity(
   const actionOffset = action.start - clause.span.start;
   const resultComma = clause.text.indexOf(",");
   const actionIndex = clauseTokens.findIndex((token) => token.start === action.start);
-  const completedCondition = clauseTokens.slice(1, Math.max(1, actionIndex)).some((token) => CONDITION_STATE_WORDS.has(token.value));
-  if (leadingCondition && (actionOffset < resultComma || (resultComma < 0 && !completedCondition))) return "conditional";
+  if (leadingCondition && (actionOffset < resultComma || (
+    resultComma < 0 && isBoundedConditionActionPredicate(clauseTokens, actionIndex, action, voice, target)
+  ))) return "conditional";
   if (voice === "passive" && /\b(?:if|whether)\b/u.test(prefix) && !prefix.includes(",")) return "conditional";
   return "affirmed";
 }
@@ -558,7 +586,7 @@ function extractClauseActions(
   const results: LexicalAction[] = [];
   for (let index = 0; index < clauseTokens.length; index += 1) {
     const action = clauseTokens[index]!;
-    const passiveContext = ["is", "are", "was", "were", "be", "been", "being"].includes(clauseTokens[index - 1]?.value ?? "");
+    const passiveContext = PASSIVE_AUXILIARIES.has(clauseTokens[index - 1]?.value ?? "");
     const found = action.compound ? undefined : actionLexeme(action.value, passiveContext);
     if (found === undefined) continue;
     const passive = found.voice === "passive" && passiveContext;
@@ -572,7 +600,7 @@ function extractClauseActions(
         clauseIndex: clause.index,
         kind: found.lexeme.kind,
         voice,
-        polarity: inheritedNegation ? "negated" : actionPolarity(clause, action, voice),
+        polarity: inheritedNegation ? "negated" : actionPolarity(clause, action, voice, target.target),
         resultingState: actionState(clause, action, found.lexeme, target, selected, clauseTokens),
         span: { start: Math.min(action.start, target.target.span.start), end: Math.max(action.end, target.target.span.end) },
       },
