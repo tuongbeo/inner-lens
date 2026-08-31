@@ -1,8 +1,8 @@
 # Deterministic Method-Safety Clause Parser Design
 
-**Date:** 2026-08-31  
-**Status:** Proposed for implementation  
-**Parent plan:** `docs/superpowers/plans/2026-08-30-openai-plugin-integration.md`  
+**Date:** 2026-08-31
+**Status:** Superseded historical design; not implemented
+**Parent plan:** `docs/superpowers/plans/2026-08-30-openai-plugin-integration.md`
 **Affected gate:** Plan 4 Task 7, before Task 8
 
 ## Purpose
