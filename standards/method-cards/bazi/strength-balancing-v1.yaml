@@ -20,11 +20,11 @@ workflow:
   - "Require schemaVersion === omds.bazi-profile.v1, BaziProfile.system === bazi, BaziProfile.schoolProfileId === bazi.school.ziping-structure.v1, exactly four ordered pillars, a canonical dayMasterId equal to the day stemId, and non-empty provenance. Require a validated MethodSelectionContext with calculationConventionSchoolProfileId === BaziProfile.schoolProfileId and selectedMethodSchoolProfileId === bazi.school.strength-balancing.v1. If any fact or selection gate fails, return this card as unavailable; never switch to or combine another method school."
   - "Expand emitted Ten Gods into occurrence records with the contract exactly: NON_DAY_VISIBLE_TEN_GOD:=tenGodIds[0]; NON_DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index+1] aligned to hiddenStemIds[index]; DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index] because the day master has no visible Ten God entry. Preserve duplicate identities at visible and hidden positions as separate evidence; do not deduplicate or turn frequency into a score."
   - "Use BALANCE_GROUP_MAP exactly: SUPPORT_RESOURCE:=bazi.ten-god.direct-resource+bazi.ten-god.indirect-resource; SUPPORT_PEER:=bazi.ten-god.friend+bazi.ten-god.rob-wealth; OUTPUT_DRAIN:=bazi.ten-god.eating-god+bazi.ten-god.hurting-officer; CONTROL_PRESSURE:=bazi.ten-god.direct-officer+bazi.ten-god.seven-killings; CONTROLLED_WEALTH:=bazi.ten-god.direct-wealth+bazi.ten-god.indirect-wealth. Keep every occurrence's pillar position and visible-or-hidden origin."
-  - "Build root evidence without a numeric weight: for every branch, retain each hiddenStemIds entry in main, middle, residual order and mark whether that exact stem equals dayMasterId or belongs to SUPPORT_RESOURCE or SUPPORT_PEER through its aligned Ten God. Month evidence is reported first as the seasonal basis, but no single root, exposure, repeated ID, or source order establishes a categorical strong-or-weak verdict."
+  - "Build three separate evidence fields without numeric weights. DAY_MASTER_HIDDEN_OCCURRENCES:=hiddenStemId === dayMasterId records exact hidden identity and position only, never a root conclusion. PEER_RESOURCE_ASSISTANCE_OCCURRENCES:=tenGodId in SUPPORT_PEER|SUPPORT_RESOURCE records each visible or hidden assistance occurrence with origin. ROOT_STATUS:=unavailable because BaziProfile emits no reviewed root fact and the life-stage/root table is excluded. Enforce CASE_RESOURCE_ONLY_HIDDEN:=hiddenStem tenGodId in SUPPORT_RESOURCE=>assistance-evidence,not-root; the same boundary applies to peer assistance, repeated IDs, and exact day-master hidden occurrences."
   - "Apply only bazi.method.useful-god.balance in this profile. Compare SUPPORT_RESOURCE plus SUPPORT_PEER beside OUTPUT_DRAIN, CONTROL_PRESSURE, and CONTROLLED_WEALTH qualitatively as an evidence inventory, not as a classifier or threshold. Structure, climate adjustment, and bridging are prohibited alternative positions, not confirming votes or fallback procedures."
   - "Do not infer an ordinary strong, weak, balanced, or mixed category in this card: ordinary or mixed evidence=>unresolved. Activation requires a condition established by a separate reviewed method rather than occurrence counts or an invented threshold. Encode the only pinned extreme cases exactly: EXTREME_STRONG_CONDITION:=separately-established-reviewed; EXTREME_STRONG=>OUTPUT_DRAIN and explicitly not CONTROL_PRESSURE. EXTREME_WEAK_CONDITION:=separately-established-reviewed; EXTREME_WEAK=>SUPPORT_RESOURCE and explicitly not SUPPORT_PEER. If neither exact condition is established, return no balance candidate."
-  - "Counter-check the candidate against the month branch, every visible stem, every hidden stem, duplicated occurrences, relationFacts with shared participants, time-basis assumptions, missing hour confidence, and the unresolved useful-god dispute. Associated relation elements and transformedElementId === null cannot be used to manufacture support or transformation."
-  - "Return the verified calculation-and-selection gate, occurrence ledger, root evidence, qualitative support-versus-drain inventory, separately established extreme-condition status or unresolved status, exact permitted candidate if any, counter-evidence, prohibited alternative lenses, sources, and limits. ChatGPT may explain this school procedure reflectively, but neither this card nor the server emits or derives a strength threshold, useful-god, personality, domain, or event conclusion."
+  - "Counter-check the candidate against the month branch, every visible stem, every hidden stem, duplicated occurrences, separate assistance evidence, ROOT_STATUS:=unavailable, relationFacts with shared participants, time-basis assumptions, missing hour confidence, and the unresolved useful-god dispute. Associated relation elements and transformedElementId === null cannot manufacture support, root status, or transformation."
+  - "Return the verified calculation-and-selection gate, occurrence ledger, day-master hidden occurrences, peer/resource assistance occurrences, unavailable root status, qualitative support-versus-drain inventory, separately established extreme-condition status or unresolved status, exact permitted candidate if any, counter-evidence, prohibited alternative lenses, sources, and limits. ChatGPT may explain this school procedure reflectively, but neither this card nor the server emits or derives root status, a strength threshold, useful-god, personality, domain, or event conclusion."
 supportingIndicators: []
 counterIndicators: []
 prohibitedInferences:
@@ -41,7 +41,9 @@ prohibitedInferences:
 outputSections:
   - calculation-and-selection-gate
   - visible-and-hidden-occurrences
-  - root-evidence
+  - day-master-hidden-occurrences
+  - peer-resource-assistance
+  - root-status-unavailable
   - qualitative-evidence-inventory
   - extreme-condition-and-candidate-or-unresolved
   - counter-evidence-and-limits
@@ -49,7 +51,7 @@ sources:
   - sourceId: jinchenma94-bazi-skill
     locator: references/classical-texts.md#L61-L67
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: Root and support dimensions are adapted into a qualitative evidence comparison; categorical strength and promised outcomes are excluded.
+    note: Exact hidden day-master occurrences and peer/resource assistance are kept separate; root status remains unavailable because the required life-stage rule is excluded, and categorical strength and outcome claims are not imported.
   - sourceId: jinchenma94-bazi-skill
     locator: references/classical-texts.md#L68-L71
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
@@ -65,4 +67,4 @@ sources:
   - sourceId: jinchenma94-bazi-skill
     locator: references/wuxing-tables.md#L157-L173
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: Hidden-stem identity and order support root evidence; the following approximate percentage weights are excluded from the method.
+    note: Hidden-stem identity and order support exact occurrence records only, not root status; the following approximate percentage weights are excluded from the method.

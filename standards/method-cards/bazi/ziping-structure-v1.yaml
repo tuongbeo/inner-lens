@@ -22,14 +22,16 @@ requires:
   - bazi.ten-god.indirect-resource
   - bazi.ten-god.direct-resource
 workflow:
-  - "Consume the verified month pillar and build MONTH_HIDDEN_CANDIDATES := month.hiddenStemIds.map((stemId, index) => ({ stemId, qiOrder: index, tenGodId: month.tenGodIds[index + 1], exposedAt: pillars whose stemId equals stemId })). The month is non-day, so enforce NON_DAY_VISIBLE_TEN_GOD:=tenGodIds[0] and NON_DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index+1]; elsewhere enforce DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index]. Preserve duplicate Ten God identities as separate occurrences and make the card unavailable on any length or alignment conflict."
-  - "To determine a structure candidate set, map every ordered month-hidden candidate, not only main Qi, with ORDINARY_STRUCTURE_MAP exactly: bazi.ten-god.direct-officer=>direct-officer-structure-candidate, bazi.ten-god.seven-killings=>seven-killings-structure-candidate, bazi.ten-god.direct-wealth=>direct-wealth-structure-candidate, bazi.ten-god.indirect-wealth=>indirect-wealth-structure-candidate, bazi.ten-god.direct-resource=>direct-resource-structure-candidate, bazi.ten-god.indirect-resource=>indirect-resource-structure-candidate, bazi.ten-god.eating-god=>eating-god-structure-candidate, bazi.ten-god.hurting-officer=>hurting-officer-structure-candidate. Friend or rob-wealth makes only that ordinary candidate unavailable."
-  - "Preserve qiOrder as source order and exposure as evidence, never as an unsupported winner rule. In the case main Qi unexposed + secondary Qi exposed, retain both ordered candidates with their exposure states and mark precedence unresolved. With multiple exposed candidates, retain all simultaneous candidates and mark precedence unresolved; do not promote exposure, main-Qi position, repetition, or convenience into a source rule."
-  - "Inspect supporting and counter-patterns for every retained candidate by linking only aligned Ten God occurrences and emitted relationFacts. A pattern is a conditional evidence group, not a rank, success label, favorable label, or life outcome; missing prerequisites, conflicting identities, simultaneous candidates, and contradictory groups remain visible."
+  - "Consume the verified month pillar and build MONTH_HIDDEN_INVENTORY := month.hiddenStemIds.map((stemId, index) => ({ stemId, qiOrder: index, tenGodId: month.tenGodIds[index + 1], exposedAt: non-day pillars whose stemId equals stemId and whose NON_DAY_VISIBLE_TEN_GOD:=tenGodIds[0] equals tenGodId })). The month is non-day, so enforce NON_DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index+1]; elsewhere enforce DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index]. Preserve duplicate Ten God occurrences and every ordered hidden item, and make the card unavailable on a length or alignment conflict."
+  - "To determine a structure candidate set, first compute ELIGIBLE_ORDINARY_CANDIDATES:=MONTH_HIDDEN_INVENTORY.filter(exposedAt.length > 0), then map only eligible items with ORDINARY_STRUCTURE_MAP exactly: bazi.ten-god.direct-officer=>direct-officer-structure-candidate, bazi.ten-god.seven-killings=>seven-killings-structure-candidate, bazi.ten-god.direct-wealth=>direct-wealth-structure-candidate, bazi.ten-god.indirect-wealth=>indirect-wealth-structure-candidate, bazi.ten-god.direct-resource=>direct-resource-structure-candidate, bazi.ten-god.indirect-resource=>indirect-resource-structure-candidate, bazi.ten-god.eating-god=>eating-god-structure-candidate, bazi.ten-god.hurting-officer=>hurting-officer-structure-candidate. Friend or rob-wealth is inventory evidence but has no ordinary candidate in this map."
+  - "Apply exposure outcomes exactly: ZERO_EXPOSURES=>ordinary-structure-unavailable; ONE_EXPOSURE=>retain-that-candidate; MULTIPLE_EXPOSURES=>retain-all-eligible-candidates+precedence-unresolved; UNEXPOSED_HIDDEN_STEM=>inventory-only-not-ordinary-candidate. Preserve qiOrder for inventory and candidates, but never promote main-Qi order, repetition, or convenience into a winner rule."
+  - "Enforce the exposure boundary with these executable cases: CASE_ZERO_EXPOSED:=month-hidden[bazi.ten-god.direct-officer,bazi.ten-god.direct-wealth]+visible[]=>ordinary-structure-unavailable; CASE_MAIN_UNEXPOSED_SECONDARY_EXPOSED:=month-hidden[main:bazi.ten-god.direct-officer,secondary:bazi.ten-god.direct-wealth]+visible[bazi.ten-god.direct-wealth]=>retain-secondary-direct-wealth-only; CASE_MULTIPLE_EXPOSED:=month-hidden[main:bazi.ten-god.direct-officer,secondary:bazi.ten-god.direct-wealth]+visible[bazi.ten-god.direct-officer,bazi.ten-god.direct-wealth]=>retain-both-in-qiOrder+precedence-unresolved. These cases preserve all inventory entries but never turn an unexposed entry into an ordinary candidate."
+  - "Use STRUCTURE_CONDITION_MAP exactly for each retained candidate: bazi.ten-god.direct-officer=>support:unavailable,counter:bazi.ten-god.hurting-officer; bazi.ten-god.seven-killings=>support:bazi.ten-god.eating-god|bazi.ten-god.direct-resource|bazi.ten-god.indirect-resource,counter:unavailable; bazi.ten-god.direct-wealth|bazi.ten-god.indirect-wealth=>support:unavailable,counter:bazi.ten-god.friend|bazi.ten-god.rob-wealth; bazi.ten-god.direct-resource=>support:unavailable,counter:unavailable; bazi.ten-god.indirect-resource=>support:unavailable,counter:bazi.ten-god.eating-god; bazi.ten-god.eating-god=>support:unavailable,counter:bazi.ten-god.indirect-resource; bazi.ten-god.hurting-officer=>support:unavailable,counter:bazi.ten-god.direct-officer. Unlisted support or counter conditions are unavailable and must not be supplied from memory."
+  - "Evaluate the mapped support and counter IDs against every exact emitted visible and hidden Ten God occurrence, preserving pillar position, visibility, duplicates, and simultaneous supporting and countering occurrences. Record present or absent evidence only; do not infer force, cancellation, rank, success, favorable status, adversity, personality, or outcome from a mapped condition."
   - "Keep bazi.method.useful-god.structure as this profile's only active lens. Record bazi.method.useful-god.balance=>prohibited-in-this-profile, bazi.method.useful-god.climate-adjustment=>prohibited-in-this-profile, and bazi.method.useful-god.bridging=>prohibited-and-no-selectable-school-profile. They remain parallel proposed dispute positions, never supporting votes, fallback rules, or implicit defaults."
   - "At the required phase inspect climate adjustment and bridging as separate lenses by reporting status only, not executing either lens: climate adjustment is inactive here and executable only through bazi.school.climate-adjustment.v1; bridging is unresolved, non-selectable, and has no school or card. Do not derive their candidates, import their mappings, or let the calling Skill override prohibitedMixing."
-  - "Counter-check each candidate against all month hidden stems, exact exposure positions, aligned visible and hidden occurrences, relationFacts, missing time-basis facts, and bazi.dispute.useful-god-concepts. The pinned source gives no precedence rule among simultaneous exposed candidates, so a winner remains unavailable unless a future reviewed source adds an explicit rule."
-  - "Return the ordered candidate ledger, month-command derivation, exposure evidence, supporting and counter-patterns, inactive/prohibited/unavailable lens statuses, missing prerequisites, and unresolved precedence and dispute positions. Do not emit a server-calculated structure, balance, climate, bridging, useful-god, personality, domain, or event conclusion."
+  - "Counter-check each retained candidate against the full month-hidden inventory, exact visible exposure occurrences, the candidate-specific STRUCTURE_CONDITION_MAP, relationFacts, missing time-basis facts, and bazi.dispute.useful-god-concepts. The pinned source gives no precedence rule among multiple eligible exposed candidates, so a winner remains unavailable unless a future reviewed source adds an explicit rule."
+  - "Return the ordered month-hidden inventory, eligible ordinary candidates or unavailable status, exact exposure evidence, mapped support and counter occurrences or unavailable fields, inactive/prohibited/unavailable lens statuses, missing prerequisites, and unresolved precedence and dispute positions. Do not emit a server-calculated structure, balance, climate, bridging, useful-god, personality, domain, or event conclusion."
 supportingIndicators: []
 counterIndicators: []
 prohibitedInferences:
@@ -44,17 +46,17 @@ prohibitedInferences:
   - historical event calibration of structure or useful-god choice
   - retrospective chart tuning or backfitting to known past events
 outputSections:
-  - ordered-month-hidden-candidates
-  - structure-candidates
-  - exposure-and-precedence-status
-  - supporting-and-counter-patterns
+  - ordered-month-hidden-inventory
+  - eligible-ordinary-candidates-or-unavailable
+  - exposure-eligibility-and-precedence
+  - mapped-support-and-counter-occurrences
   - inactive-and-prohibited-useful-god-lenses
   - unresolved-disputes-and-limits
 sources:
   - sourceId: jinchenma94-bazi-skill
     locator: references/classical-texts.md#L39-L45
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: The source names month-hidden Ten God exposure as structure evidence; every hidden candidate and exposure state is retained, while personality, rank, outcome, and unsupported precedence claims are excluded.
+    note: All month-hidden stems remain inventory evidence, but only an exact Ten God visibly exposed in a non-day heavenly stem is eligible; the listed candidate-specific support and counter conditions are retained without personality, rank, valence, or outcome claims.
   - sourceId: jinchenma94-bazi-skill
     locator: references/classical-texts.md#L130-L149
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
@@ -64,6 +66,6 @@ sources:
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
     note: Ordinary and special structure category names are retained only to bound candidate availability, without source outcome claims.
   - sourceId: jinchenma94-bazi-skill
-    locator: references/classical-texts.md#L89-L95
+    locator: references/classical-texts.md#L89-L93
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: Four useful-god approaches are kept as separate unresolved positions; prohibited alternatives are status-only in this profile.
+    note: The source separately lists balance, climate adjustment, and bridging; structure is separately sourced at references/classical-texts.md#L130-L149, while following tendency remains unavailable with no selectable school or executable card.

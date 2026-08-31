@@ -18,7 +18,7 @@ definitions:
     status: proposed
     sources:
       - sourceId: jinchenma94-bazi-skill
-        locator: references/classical-texts.md#L89-L95
+        locator: references/classical-texts.md#L89-L93
         revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
         note: Strength balancing is retained as one separately activated useful-god position, never as a universal rule.
   - id: bazi.method.useful-god.climate-adjustment

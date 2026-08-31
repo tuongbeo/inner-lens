@@ -1,11 +1,11 @@
 import type { InsightSystem } from "../core/contracts.js";
-import type { CanonicalId } from "./canonical-id.js";
+import { parseCanonicalId, type CanonicalId } from "./canonical-id.js";
 import { omdsCatalogData } from "./generated/omds-catalog.js";
 import type {
   DefinitionRecord,
   MethodCard,
   MethodologyDispute,
-  MethodSelectionContext,
+  MethodSelectionRequest,
   OmdsCatalogData,
   SchoolProfile,
   SelectedMethodPack,
@@ -19,9 +19,28 @@ export interface OmdsCatalog {
   listMethodCards(filter: {
     system: InsightSystem;
     schoolProfileId: CanonicalId;
+    selectedOptionalMethodIds?: readonly CanonicalId[];
   }): readonly MethodCard[];
-  selectMethodPack(context: MethodSelectionContext): SelectedMethodPack;
+  selectMethodPack(request: MethodSelectionRequest): SelectedMethodPack;
 }
+
+const CALCULATION_CONVENTIONS = {
+  bazi: {
+    schemaVersion: "omds.bazi-profile.v1",
+    schoolProfileId: parseCanonicalId("bazi.school.ziping-structure.v1"),
+  },
+  ziwei: {
+    schemaVersion: "omds.ziwei-profile.v1",
+    schoolProfileId: parseCanonicalId("ziwei.school.zhongzhou.v1"),
+  },
+  liuyao: {
+    schemaVersion: "omds.liuyao-reading.v1",
+    schoolProfileId: parseCanonicalId("liuyao.school.jingfang-zengshan.v1"),
+  },
+} as const satisfies Record<
+  InsightSystem,
+  { schemaVersion: string; schoolProfileId: CanonicalId }
+>;
 
 function requireRecord<T>(index: ReadonlyMap<CanonicalId, T>, id: CanonicalId, kind: string): T {
   const record = index.get(id);
@@ -94,38 +113,62 @@ export function createOmdsCatalog(data: OmdsCatalogData = omdsCatalogData): Omds
   const listMethodCards = ({
     system,
     schoolProfileId,
+    selectedOptionalMethodIds = [],
   }: {
     system: InsightSystem;
     schoolProfileId: CanonicalId;
+    selectedOptionalMethodIds?: readonly CanonicalId[];
   }): readonly MethodCard[] => {
     const school = schools.get(schoolProfileId);
     if (school === undefined || school.system !== system) return Object.freeze([]);
 
-    const orderedCards = school.primaryMethods.map((methodId) => {
+    const declaredMethodIds = [...school.primaryMethods, ...school.optionalMethods];
+    if (new Set(declaredMethodIds).size !== declaredMethodIds.length) {
+      throw new Error(`Duplicate OMDS method declaration for ${schoolProfileId}`);
+    }
+
+    const resolveCard = (methodId: CanonicalId, role: "primary" | "optional"): MethodCard => {
       const methodCard = methodCards.get(methodId);
       if (methodCard === undefined) {
-        throw new Error(`Unknown OMDS primary method card ${methodId} for ${schoolProfileId}`);
+        throw new Error(`Unknown OMDS ${role} method card ${methodId} for ${schoolProfileId}`);
       }
       if (methodCard.system !== system || methodCard.schoolProfileId !== schoolProfileId) {
         throw new Error(
-          `OMDS primary method card ${methodId} does not belong to ${schoolProfileId}`,
+          `OMDS ${role} method card ${methodId} does not belong to ${schoolProfileId}`,
         );
       }
       return methodCard;
-    });
+    };
+    const primaryCards = school.primaryMethods.map((methodId) =>
+      resolveCard(methodId, "primary"));
+    const optionalCards = school.optionalMethods.map((methodId) =>
+      resolveCard(methodId, "optional"));
     const matchingCards = [...methodCards.values()].filter(
       (methodCard) =>
         methodCard.system === system && methodCard.schoolProfileId === schoolProfileId,
     );
-    const orderedIds = new Set(orderedCards.map(({ id }) => id));
+    const declaredIdSet = new Set(declaredMethodIds);
     if (
-      matchingCards.length !== orderedCards.length ||
-      matchingCards.some(({ id }) => !orderedIds.has(id))
+      matchingCards.length !== declaredMethodIds.length ||
+      matchingCards.some(({ id }) => !declaredIdSet.has(id))
     ) {
       throw new Error(`Inconsistent OMDS method-card order for ${schoolProfileId}`);
     }
 
-    return Object.freeze(orderedCards);
+    const selectedOptionalIdSet = new Set<CanonicalId>();
+    for (const methodId of selectedOptionalMethodIds) {
+      if (selectedOptionalIdSet.has(methodId)) {
+        throw new Error(`Duplicate selected optional method ${methodId}`);
+      }
+      if (!school.optionalMethods.includes(methodId)) {
+        throw new Error(`Selected OMDS method ${methodId} is not optional for ${schoolProfileId}`);
+      }
+      selectedOptionalIdSet.add(methodId);
+    }
+    const selectedOptionalCards = optionalCards.filter(({ id }) =>
+      selectedOptionalIdSet.has(id));
+
+    return Object.freeze([...primaryCards, ...selectedOptionalCards]);
   };
 
   const catalog: OmdsCatalog = {
@@ -134,32 +177,59 @@ export function createOmdsCatalog(data: OmdsCatalogData = omdsCatalogData): Omds
     getMethodCard: (id) => requireRecord(methodCards, id, "method card"),
     getDispute: (id) => requireRecord(disputes, id, "methodology dispute"),
     listMethodCards,
-    selectMethodPack: (context) => {
+    selectMethodPack: ({
+      calculationResult,
+      selectedMethodSchoolProfileId,
+      selectedOptionalMethodIds = [],
+    }) => {
+      const convention = CALCULATION_CONVENTIONS[calculationResult.system];
+      if (calculationResult.schemaVersion !== convention.schemaVersion) {
+        throw new Error(
+          `Unsupported OMDS calculation result schema: ${calculationResult.schemaVersion}`,
+        );
+      }
+      if (calculationResult.schoolProfileId !== convention.schoolProfileId) {
+        throw new Error(
+          `Calculation result school profile ${calculationResult.schoolProfileId} does not match ${calculationResult.schemaVersion}`,
+        );
+      }
+
       const calculationConventionSchool = requireRecord(
         schools,
-        context.calculationConventionSchoolProfileId,
+        calculationResult.schoolProfileId,
         "school profile",
       );
-      if (calculationConventionSchool.system !== context.system) {
+      if (calculationConventionSchool.system !== calculationResult.system) {
         throw new Error("Calculation convention school profile system mismatch");
       }
 
       const selectedSchool = requireRecord(
         schools,
-        context.selectedMethodSchoolProfileId,
+        selectedMethodSchoolProfileId,
         "school profile",
       );
-      if (selectedSchool.system !== context.system) {
+      if (selectedSchool.system !== calculationResult.system) {
         throw new Error("Selected method school profile system mismatch");
       }
 
+      const selectedCards = listMethodCards({
+        system: calculationResult.system,
+        schoolProfileId: selectedMethodSchoolProfileId,
+        selectedOptionalMethodIds,
+      });
+      const normalizedOptionalMethodIds = selectedCards
+        .slice(selectedSchool.primaryMethods.length)
+        .map(({ id }) => id);
+
       return deepFreeze({
-        context: { ...context },
+        context: {
+          system: calculationResult.system,
+          calculationConventionSchoolProfileId: calculationResult.schoolProfileId,
+          selectedMethodSchoolProfileId,
+          selectedOptionalMethodIds: normalizedOptionalMethodIds,
+        },
         schoolProfile: selectedSchool,
-        methodCards: listMethodCards({
-          system: context.system,
-          schoolProfileId: context.selectedMethodSchoolProfileId,
-        }),
+        methodCards: selectedCards,
       });
     },
   };

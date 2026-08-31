@@ -64,10 +64,23 @@ export interface MethodologyDispute {
   positions: MethodologyDisputePosition[];
 }
 
+export interface MethodSelectionCalculationResult {
+  system: InsightSystem;
+  schemaVersion: string;
+  schoolProfileId: CanonicalId;
+}
+
+export interface MethodSelectionRequest {
+  calculationResult: MethodSelectionCalculationResult;
+  selectedMethodSchoolProfileId: CanonicalId;
+  selectedOptionalMethodIds?: readonly CanonicalId[];
+}
+
 export interface MethodSelectionContext {
   system: InsightSystem;
   calculationConventionSchoolProfileId: CanonicalId;
   selectedMethodSchoolProfileId: CanonicalId;
+  selectedOptionalMethodIds: readonly CanonicalId[];
 }
 
 export interface SelectedMethodPack {

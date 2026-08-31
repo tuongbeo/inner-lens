@@ -333,7 +333,7 @@ export const omdsCatalogData = {
       },
       "sources": [
         {
-          "locator": "references/classical-texts.md#L89-L95",
+          "locator": "references/classical-texts.md#L89-L93",
           "note": "Strength balancing is retained as one separately activated useful-god position, never as a universal rule.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
@@ -8031,7 +8031,7 @@ export const omdsCatalogData = {
         },
         {
           "locator": "references/classical-texts.md#L61-L67",
-          "note": "Month command, roots, and assistance become counter-checked evidence dimensions rather than categorical strength truth.",
+          "note": "Month command and assistance remain counter-checked evidence dimensions, while root status is unavailable without the excluded life-stage rule and cannot become categorical strength truth.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
         },
@@ -8055,7 +8055,7 @@ export const omdsCatalogData = {
         "Derive Ten God identity only from dayMasterId versus a candidate stem using element direction and polarity: same element same polarity=>bazi.ten-god.friend; same element opposite polarity=>bazi.ten-god.rob-wealth; candidate generates day master same|opposite=>bazi.ten-god.indirect-resource|bazi.ten-god.direct-resource; day master generates candidate same|opposite=>bazi.ten-god.eating-god|bazi.ten-god.hurting-officer; candidate controls day master same|opposite=>bazi.ten-god.seven-killings|bazi.ten-god.direct-officer; day master controls candidate same|opposite=>bazi.ten-god.indirect-wealth|bazi.ten-god.direct-wealth. Cross-check derived identities against emitted tenGodIds and record conflicts.",
         "Then identify day-master support, control, output, and drain by grouping emitted evidence exactly: SUPPORT_RESOURCE:=bazi.ten-god.direct-resource+bazi.ten-god.indirect-resource; SUPPORT_PEER:=bazi.ten-god.friend+bazi.ten-god.rob-wealth; OUTPUT_DRAIN:=bazi.ten-god.eating-god+bazi.ten-god.hurting-officer; CONTROL_PRESSURE:=bazi.ten-god.direct-officer+bazi.ten-god.seven-killings; CONTROLLED_WEALTH:=bazi.ten-god.direct-wealth+bazi.ten-god.indirect-wealth. Expand occurrences with NON_DAY_VISIBLE_TEN_GOD:=tenGodIds[0], NON_DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index+1], and DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index]; preserve duplicate IDs at different positions and never count or score force.",
         "Compare the month-command element, day-master element, exposed stems, and hidden stems qualitatively. Record supporting, controlling, output, and controlled candidates side by side; repeated occurrence is evidence to inspect, not a numeric magnitude and not a categorical strong-or-weak conclusion.",
-        "Counter-check every provisional pattern against missing hour or time-basis data, conflicting generated Ten Gods, roots outside the month branch, and relationFacts that join or oppose participants. Keep mixed evidence unresolved and hand the evidence matrix to the structure card without naming a useful god."
+        "Counter-check every provisional pattern against missing hour or time-basis data, conflicting generated Ten Gods, exact day-master hidden-stem occurrences outside the month branch, and relationFacts that join or oppose participants. Set ROOT_STATUS:=unavailable because BaziProfile has no reviewed root fact and the excluded life-stage table cannot be reconstructed from hidden-stem identity. Keep mixed evidence unresolved and hand the evidence matrix to the structure card without naming a useful god."
       ]
     },
     {
@@ -8064,7 +8064,9 @@ export const omdsCatalogData = {
       "outputSections": [
         "calculation-and-selection-gate",
         "visible-and-hidden-occurrences",
-        "root-evidence",
+        "day-master-hidden-occurrences",
+        "peer-resource-assistance",
+        "root-status-unavailable",
         "qualitative-evidence-inventory",
         "extreme-condition-and-candidate-or-unresolved",
         "counter-evidence-and-limits"
@@ -8098,7 +8100,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "references/classical-texts.md#L61-L67",
-          "note": "Root and support dimensions are adapted into a qualitative evidence comparison; categorical strength and promised outcomes are excluded.",
+          "note": "Exact hidden day-master occurrences and peer/resource assistance are kept separate; root status remains unavailable because the required life-stage rule is excluded, and categorical strength and outcome claims are not imported.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
         },
@@ -8122,7 +8124,7 @@ export const omdsCatalogData = {
         },
         {
           "locator": "references/wuxing-tables.md#L157-L173",
-          "note": "Hidden-stem identity and order support root evidence; the following approximate percentage weights are excluded from the method.",
+          "note": "Hidden-stem identity and order support exact occurrence records only, not root status; the following approximate percentage weights are excluded from the method.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
         }
@@ -8136,11 +8138,11 @@ export const omdsCatalogData = {
         "Require schemaVersion === omds.bazi-profile.v1, BaziProfile.system === bazi, BaziProfile.schoolProfileId === bazi.school.ziping-structure.v1, exactly four ordered pillars, a canonical dayMasterId equal to the day stemId, and non-empty provenance. Require a validated MethodSelectionContext with calculationConventionSchoolProfileId === BaziProfile.schoolProfileId and selectedMethodSchoolProfileId === bazi.school.strength-balancing.v1. If any fact or selection gate fails, return this card as unavailable; never switch to or combine another method school.",
         "Expand emitted Ten Gods into occurrence records with the contract exactly: NON_DAY_VISIBLE_TEN_GOD:=tenGodIds[0]; NON_DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index+1] aligned to hiddenStemIds[index]; DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index] because the day master has no visible Ten God entry. Preserve duplicate identities at visible and hidden positions as separate evidence; do not deduplicate or turn frequency into a score.",
         "Use BALANCE_GROUP_MAP exactly: SUPPORT_RESOURCE:=bazi.ten-god.direct-resource+bazi.ten-god.indirect-resource; SUPPORT_PEER:=bazi.ten-god.friend+bazi.ten-god.rob-wealth; OUTPUT_DRAIN:=bazi.ten-god.eating-god+bazi.ten-god.hurting-officer; CONTROL_PRESSURE:=bazi.ten-god.direct-officer+bazi.ten-god.seven-killings; CONTROLLED_WEALTH:=bazi.ten-god.direct-wealth+bazi.ten-god.indirect-wealth. Keep every occurrence's pillar position and visible-or-hidden origin.",
-        "Build root evidence without a numeric weight: for every branch, retain each hiddenStemIds entry in main, middle, residual order and mark whether that exact stem equals dayMasterId or belongs to SUPPORT_RESOURCE or SUPPORT_PEER through its aligned Ten God. Month evidence is reported first as the seasonal basis, but no single root, exposure, repeated ID, or source order establishes a categorical strong-or-weak verdict.",
+        "Build three separate evidence fields without numeric weights. DAY_MASTER_HIDDEN_OCCURRENCES:=hiddenStemId === dayMasterId records exact hidden identity and position only, never a root conclusion. PEER_RESOURCE_ASSISTANCE_OCCURRENCES:=tenGodId in SUPPORT_PEER|SUPPORT_RESOURCE records each visible or hidden assistance occurrence with origin. ROOT_STATUS:=unavailable because BaziProfile emits no reviewed root fact and the life-stage/root table is excluded. Enforce CASE_RESOURCE_ONLY_HIDDEN:=hiddenStem tenGodId in SUPPORT_RESOURCE=>assistance-evidence,not-root; the same boundary applies to peer assistance, repeated IDs, and exact day-master hidden occurrences.",
         "Apply only bazi.method.useful-god.balance in this profile. Compare SUPPORT_RESOURCE plus SUPPORT_PEER beside OUTPUT_DRAIN, CONTROL_PRESSURE, and CONTROLLED_WEALTH qualitatively as an evidence inventory, not as a classifier or threshold. Structure, climate adjustment, and bridging are prohibited alternative positions, not confirming votes or fallback procedures.",
         "Do not infer an ordinary strong, weak, balanced, or mixed category in this card: ordinary or mixed evidence=>unresolved. Activation requires a condition established by a separate reviewed method rather than occurrence counts or an invented threshold. Encode the only pinned extreme cases exactly: EXTREME_STRONG_CONDITION:=separately-established-reviewed; EXTREME_STRONG=>OUTPUT_DRAIN and explicitly not CONTROL_PRESSURE. EXTREME_WEAK_CONDITION:=separately-established-reviewed; EXTREME_WEAK=>SUPPORT_RESOURCE and explicitly not SUPPORT_PEER. If neither exact condition is established, return no balance candidate.",
-        "Counter-check the candidate against the month branch, every visible stem, every hidden stem, duplicated occurrences, relationFacts with shared participants, time-basis assumptions, missing hour confidence, and the unresolved useful-god dispute. Associated relation elements and transformedElementId === null cannot be used to manufacture support or transformation.",
-        "Return the verified calculation-and-selection gate, occurrence ledger, root evidence, qualitative support-versus-drain inventory, separately established extreme-condition status or unresolved status, exact permitted candidate if any, counter-evidence, prohibited alternative lenses, sources, and limits. ChatGPT may explain this school procedure reflectively, but neither this card nor the server emits or derives a strength threshold, useful-god, personality, domain, or event conclusion."
+        "Counter-check the candidate against the month branch, every visible stem, every hidden stem, duplicated occurrences, separate assistance evidence, ROOT_STATUS:=unavailable, relationFacts with shared participants, time-basis assumptions, missing hour confidence, and the unresolved useful-god dispute. Associated relation elements and transformedElementId === null cannot manufacture support, root status, or transformation.",
+        "Return the verified calculation-and-selection gate, occurrence ledger, day-master hidden occurrences, peer/resource assistance occurrences, unavailable root status, qualitative support-versus-drain inventory, separately established extreme-condition status or unresolved status, exact permitted candidate if any, counter-evidence, prohibited alternative lenses, sources, and limits. ChatGPT may explain this school procedure reflectively, but neither this card nor the server emits or derives root status, a strength threshold, useful-god, personality, domain, or event conclusion."
       ]
     },
     {
@@ -8171,6 +8173,7 @@ export const omdsCatalogData = {
         "bazi.school.ziping-structure.v1",
         "common.element.wood",
         "common.element.fire",
+        "common.element.earth",
         "common.element.metal",
         "common.element.water",
         "common.stem.jia",
@@ -8211,8 +8214,20 @@ export const omdsCatalogData = {
           "sourceId": "jinchenma94-bazi-skill"
         },
         {
-          "locator": "references/dayun-rules.md#L95-L100",
-          "note": "Disputed split-decade handling is not adopted; relation review is conditional and carries explicit limitations.",
+          "locator": "references/dayun-rules.md#L95-L98",
+          "note": "Disputed split-decade handling remains a separate unresolved position and is not adopted by this timing card.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/dayun-rules.md#L99-L99",
+          "note": "Luck-to-natal heavenly-stem combination and control plus branch combination and clash become occurrence-aware candidate lookups without favorable, adverse, or event labels.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/wuxing-tables.md#L14-L33",
+          "note": "Exact canonical stem-to-element identities supply the mechanical operands for the heavenly-stem control lookup without adding direction, season, personality, or outcome meanings.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
         },
@@ -8251,6 +8266,12 @@ export const omdsCatalogData = {
           "note": "Exact harm pairs support occurrence-aware lookup; destruction is omitted and therefore cannot be a source-backed activation.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/wuxing-tables.md#L128-L133",
+          "note": "The exact five-element control cycle supplies directional controller and controlled roles without favorable, adverse, causal, or event labels.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
         }
       ],
       "status": "school-specific",
@@ -8262,13 +8283,14 @@ export const omdsCatalogData = {
         "Require a user-supplied target date or target year and the conditional natal/domain synthesis. Select exactly one BaziProfile.luckPillars record whose startYear <= target year <= endYear; overlapping matches are a data conflict and no match makes luck-pillar analysis unavailable.",
         "First apply the selected luck pillar before year activation. Construct occurrence records with stable source identities OCCURRENCE_KEYS:=natal:year|natal:month|natal:day|natal:hour|luck:<step>|year:<target>; populate the four natal records and selected luck:<step> now, preserving equal stem or branch IDs at different sources rather than deduplicating them. Inventory step, stemId, branchId, startYear, and endYear without favorable or adverse labels.",
         "Use SOURCE_BACKED_PAIR_LOOKUP exactly: COMBINE_BRANCHES:=common.branch.zi+common.branch.chou|common.branch.yin+common.branch.hai|common.branch.mao+common.branch.xu|common.branch.chen+common.branch.you|common.branch.si+common.branch.shen|common.branch.wu+common.branch.wei; CLASH_BRANCHES:=common.branch.zi+common.branch.wu|common.branch.chou+common.branch.wei|common.branch.yin+common.branch.shen|common.branch.mao+common.branch.you|common.branch.chen+common.branch.xu|common.branch.si+common.branch.hai; COMBINE_STEMS:=common.stem.jia+common.stem.ji|common.stem.yi+common.stem.geng|common.stem.bing+common.stem.xin|common.stem.ding+common.stem.ren|common.stem.wu+common.stem.gui. A candidate requires matching IDs on two distinct occurrence records.",
+        "Use HEAVENLY_STEM_CONTROL_LOOKUP from canonical identities exactly. TIMING_STEM_ELEMENT_MAP:=common.stem.jia|common.stem.yi=>common.element.wood, common.stem.bing|common.stem.ding=>common.element.fire, common.stem.wu|common.stem.ji=>common.element.earth, common.stem.geng|common.stem.xin=>common.element.metal, common.stem.ren|common.stem.gui=>common.element.water. TIMING_CONTROL_CYCLE:=common.element.wood->common.element.earth|common.element.earth->common.element.water|common.element.water->common.element.fire|common.element.fire->common.element.metal|common.element.metal->common.element.wood. For every two distinct stem occurrence records, emit one directional controller and controlled participant only when their mapped elements match the cycle; preserve every competing match and attach no favorable or adverse label, event meaning, or transformation.",
         "Use SOURCE_BACKED_MULTI_BRANCH_LOOKUP exactly: PUNISHMENT_TRIPLES:=common.branch.yin+common.branch.si+common.branch.shen|common.branch.chou+common.branch.xu+common.branch.wei; PUNISHMENT_PAIR:=common.branch.zi+common.branch.mao; SELF_PUNISHMENTS:=common.branch.chen+common.branch.chen|common.branch.wu+common.branch.wu|common.branch.you+common.branch.you|common.branch.hai+common.branch.hai; HARMS:=common.branch.zi+common.branch.wei|common.branch.chou+common.branch.wu|common.branch.yin+common.branch.si|common.branch.mao+common.branch.chen|common.branch.shen+common.branch.hai|common.branch.you+common.branch.xu; COMPLETE_TRINES:=common.branch.shen+common.branch.zi+common.branch.chen|common.branch.hai+common.branch.mao+common.branch.wei|common.branch.yin+common.branch.wu+common.branch.xu|common.branch.si+common.branch.you+common.branch.chou; COMPLETE_TRINE_ASSOCIATED_ELEMENTS:=common.branch.shen+common.branch.zi+common.branch.chen=>common.element.water|common.branch.hai+common.branch.mao+common.branch.wei=>common.element.wood|common.branch.yin+common.branch.wu+common.branch.xu=>common.element.fire|common.branch.si+common.branch.you+common.branch.chou=>common.element.metal. Associated elements are metadata only.",
         "Match triple punishments and complete trines only when all three branch IDs occur on three distinct occurrence records. Match a self-punishment only from two distinct occurrence records carrying the same listed branch; if a branch occurs three or more times, enumerate every combination of two sources. For every family retain every competing match, including candidates that share one or more occurrence records; never collapse natal, luck, and year sources into a set of branch names.",
         "Run every lookup over the natal-plus-luck records, but emit only LUCK_CANDIDATE_SCOPE:=occurrenceKeys includes luck:<step> and at least one natal:*. Preserve the exact family plus sorted occurrence-key set as the candidate identity, exclude pre-existing all-natal matches from the luck layer, and snapshot every matched identity as PRE_YEAR_MATCH_KEY_SETS before annual evidence is appended.",
-        "Verify luck scoping against these executable examples: CASE_LUCK_PAIR_POSITIVE:=natal:year=zi+luck:<step>=chou=>include; CASE_LUCK_PAIR_NEGATIVE:=natal:year=zi+natal:month=chou+luck:<step>=mao=>exclude-old-natal-pair; CASE_LUCK_SELF_POSITIVE:=natal:year=chen+luck:<step>=chen=>include; CASE_LUCK_SELF_NEGATIVE:=natal:year=chen+natal:month=chen+luck:<step>=mao=>exclude-old-natal-self; CASE_LUCK_TRIPLE_POSITIVE:=natal:year=yin+natal:month=si+luck:<step>=shen=>include; CASE_LUCK_TRINE_POSITIVE:=natal:year=shen+natal:month=zi+luck:<step>=chen=>include. These cases specify source distinctness and layer membership, not an outcome.",
+        "Verify luck scoping against these executable examples: CASE_LUCK_PAIR_POSITIVE:=natal:year=zi+luck:<step>=chou=>include; CASE_LUCK_PAIR_NEGATIVE:=natal:year=zi+natal:month=chou+luck:<step>=mao=>exclude-old-natal-pair; CASE_LUCK_SELF_POSITIVE:=natal:year=chen+luck:<step>=chen=>include; CASE_LUCK_SELF_NEGATIVE:=natal:year=chen+natal:month=chen+luck:<step>=mao=>exclude-old-natal-self; CASE_LUCK_TRIPLE_POSITIVE:=natal:year=yin+natal:month=si+luck:<step>=shen=>include; CASE_LUCK_TRINE_POSITIVE:=natal:year=shen+natal:month=zi+luck:<step>=chen=>include; CASE_LUCK_STEM_CONTROL_POSITIVE:=natal:year=common.stem.jia+luck:<step>=common.stem.wu=>include(controller=natal:year,controlled=luck:<step>); CASE_LUCK_STEM_CONTROL_UNRELATED_NEGATIVE:=natal:year=common.stem.jia+luck:<step>=common.stem.yi=>exclude-no-control. These cases specify source distinctness and layer membership, not an outcome.",
         "annual stemId and branchId are not emitted by BaziProfile. Require a separate deterministic calendar fact carrying the exact target date, time basis, annual stemId, annual branchId, and provenance; if it is absent, ambiguous around the applicable solar-term boundary, or supplied only as a display label, mark year activation unavailable and do not calculate it from memory.",
         "When valid annual facts are supplied, append exactly one year:<target> occurrence only after completing the natal-plus-luck matrix, then rerun every source-backed lookup over natal, luck, and year records. Emit only YEAR_CANDIDATE_SCOPE:=occurrenceKeys includes year:<target> and at least one natal:*|luck:<step>. Compare family plus sorted occurrence-key identity against PRE_YEAR_MATCH_KEY_SETS; do not reclassify or duplicate an old occurrence-key set. Retain participant IDs, exact source keys, relation family, and every new competing match. Associated elements remain metadata and transformedElementId === null remains unconfirmed.",
-        "Verify year scoping against these executable examples: CASE_YEAR_TRIPLE_POSITIVE:=natal:year=yin+luck:<step>=si+year:<target>=shen=>include; CASE_YEAR_TRINE_POSITIVE:=natal:year=shen+luck:<step>=zi+year:<target>=chen=>include; CASE_YEAR_PAIR_POSITIVE:=luck:<step>=zi+year:<target>=chou=>include; CASE_YEAR_SELF_POSITIVE:=natal:year=chen+year:<target>=chen=>include; CASE_YEAR_UNRELATED_NEGATIVE:=natal:year=zi+luck:<step>=chou+year:<target>=mao=>exclude-old-natal-luck-pair. The annual occurrence must participate in every emitted year candidate.",
+        "Verify year scoping against these executable examples: CASE_YEAR_TRIPLE_POSITIVE:=natal:year=yin+luck:<step>=si+year:<target>=shen=>include; CASE_YEAR_TRINE_POSITIVE:=natal:year=shen+luck:<step>=zi+year:<target>=chen=>include; CASE_YEAR_PAIR_POSITIVE:=luck:<step>=zi+year:<target>=chou=>include; CASE_YEAR_SELF_POSITIVE:=natal:year=chen+year:<target>=chen=>include; CASE_YEAR_UNRELATED_NEGATIVE:=natal:year=zi+luck:<step>=chou+year:<target>=mao=>exclude-old-natal-luck-pair; CASE_YEAR_STEM_CONTROL_POSITIVE:=luck:<step>=common.stem.geng+year:<target>=common.stem.jia=>include(controller=luck:<step>,controlled=year:<target>); CASE_YEAR_STEM_CONTROL_UNRELATED_NEGATIVE:=natal:year=common.stem.jia+luck:<step>=common.stem.yi+year:<target>=common.stem.ren=>exclude-no-year-control. The annual occurrence must participate in every emitted year candidate.",
         "Keep destruction outside activation lookup: destruction is proposed and unsourced by Jinchenma, so never construct natal-to-luck, natal-to-year, or luck-to-year destruction from this card. Existing natal bazi.relation.destruction facts may be displayed only under proposed-source-gap evidence with their calculator provenance and cannot support a source-checked timing conclusion.",
         "Counter-check each timing candidate against unresolved natal structure, the useful-god dispute, missing domain context, coexisting relation candidates, occurrence multiplicity, and source-boundary assumptions. The sequence identifies evidence layers; it does not turn a relation into an event, date promise, causal claim, or transformation.",
         "Do not use historical event calibration, retrospective chart tuning, or user confirmation of past events to select a structure, useful god, luck pillar, annual fact, or relation. New biographical information may be recorded as user context but never as training or backfitting evidence.",
@@ -8366,10 +8388,10 @@ export const omdsCatalogData = {
       "counterIndicators": [],
       "id": "bazi.method.ziping-structure.v1",
       "outputSections": [
-        "ordered-month-hidden-candidates",
-        "structure-candidates",
-        "exposure-and-precedence-status",
-        "supporting-and-counter-patterns",
+        "ordered-month-hidden-inventory",
+        "eligible-ordinary-candidates-or-unavailable",
+        "exposure-eligibility-and-precedence",
+        "mapped-support-and-counter-occurrences",
         "inactive-and-prohibited-useful-god-lenses",
         "unresolved-disputes-and-limits"
       ],
@@ -8407,7 +8429,7 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "references/classical-texts.md#L39-L45",
-          "note": "The source names month-hidden Ten God exposure as structure evidence; every hidden candidate and exposure state is retained, while personality, rank, outcome, and unsupported precedence claims are excluded.",
+          "note": "All month-hidden stems remain inventory evidence, but only an exact Ten God visibly exposed in a non-day heavenly stem is eligible; the listed candidate-specific support and counter conditions are retained without personality, rank, valence, or outcome claims.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
         },
@@ -8424,8 +8446,8 @@ export const omdsCatalogData = {
           "sourceId": "jinchenma94-bazi-skill"
         },
         {
-          "locator": "references/classical-texts.md#L89-L95",
-          "note": "Four useful-god approaches are kept as separate unresolved positions; prohibited alternatives are status-only in this profile.",
+          "locator": "references/classical-texts.md#L89-L93",
+          "note": "The source separately lists balance, climate adjustment, and bridging; structure is separately sourced at references/classical-texts.md#L130-L149, while following tendency remains unavailable with no selectable school or executable card.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
         }
@@ -8436,14 +8458,16 @@ export const omdsCatalogData = {
       "topic": "ziping-structure",
       "version": 1,
       "workflow": [
-        "Consume the verified month pillar and build MONTH_HIDDEN_CANDIDATES := month.hiddenStemIds.map((stemId, index) => ({ stemId, qiOrder: index, tenGodId: month.tenGodIds[index + 1], exposedAt: pillars whose stemId equals stemId })). The month is non-day, so enforce NON_DAY_VISIBLE_TEN_GOD:=tenGodIds[0] and NON_DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index+1]; elsewhere enforce DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index]. Preserve duplicate Ten God identities as separate occurrences and make the card unavailable on any length or alignment conflict.",
-        "To determine a structure candidate set, map every ordered month-hidden candidate, not only main Qi, with ORDINARY_STRUCTURE_MAP exactly: bazi.ten-god.direct-officer=>direct-officer-structure-candidate, bazi.ten-god.seven-killings=>seven-killings-structure-candidate, bazi.ten-god.direct-wealth=>direct-wealth-structure-candidate, bazi.ten-god.indirect-wealth=>indirect-wealth-structure-candidate, bazi.ten-god.direct-resource=>direct-resource-structure-candidate, bazi.ten-god.indirect-resource=>indirect-resource-structure-candidate, bazi.ten-god.eating-god=>eating-god-structure-candidate, bazi.ten-god.hurting-officer=>hurting-officer-structure-candidate. Friend or rob-wealth makes only that ordinary candidate unavailable.",
-        "Preserve qiOrder as source order and exposure as evidence, never as an unsupported winner rule. In the case main Qi unexposed + secondary Qi exposed, retain both ordered candidates with their exposure states and mark precedence unresolved. With multiple exposed candidates, retain all simultaneous candidates and mark precedence unresolved; do not promote exposure, main-Qi position, repetition, or convenience into a source rule.",
-        "Inspect supporting and counter-patterns for every retained candidate by linking only aligned Ten God occurrences and emitted relationFacts. A pattern is a conditional evidence group, not a rank, success label, favorable label, or life outcome; missing prerequisites, conflicting identities, simultaneous candidates, and contradictory groups remain visible.",
+        "Consume the verified month pillar and build MONTH_HIDDEN_INVENTORY := month.hiddenStemIds.map((stemId, index) => ({ stemId, qiOrder: index, tenGodId: month.tenGodIds[index + 1], exposedAt: non-day pillars whose stemId equals stemId and whose NON_DAY_VISIBLE_TEN_GOD:=tenGodIds[0] equals tenGodId })). The month is non-day, so enforce NON_DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index+1]; elsewhere enforce DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index]. Preserve duplicate Ten God occurrences and every ordered hidden item, and make the card unavailable on a length or alignment conflict.",
+        "To determine a structure candidate set, first compute ELIGIBLE_ORDINARY_CANDIDATES:=MONTH_HIDDEN_INVENTORY.filter(exposedAt.length > 0), then map only eligible items with ORDINARY_STRUCTURE_MAP exactly: bazi.ten-god.direct-officer=>direct-officer-structure-candidate, bazi.ten-god.seven-killings=>seven-killings-structure-candidate, bazi.ten-god.direct-wealth=>direct-wealth-structure-candidate, bazi.ten-god.indirect-wealth=>indirect-wealth-structure-candidate, bazi.ten-god.direct-resource=>direct-resource-structure-candidate, bazi.ten-god.indirect-resource=>indirect-resource-structure-candidate, bazi.ten-god.eating-god=>eating-god-structure-candidate, bazi.ten-god.hurting-officer=>hurting-officer-structure-candidate. Friend or rob-wealth is inventory evidence but has no ordinary candidate in this map.",
+        "Apply exposure outcomes exactly: ZERO_EXPOSURES=>ordinary-structure-unavailable; ONE_EXPOSURE=>retain-that-candidate; MULTIPLE_EXPOSURES=>retain-all-eligible-candidates+precedence-unresolved; UNEXPOSED_HIDDEN_STEM=>inventory-only-not-ordinary-candidate. Preserve qiOrder for inventory and candidates, but never promote main-Qi order, repetition, or convenience into a winner rule.",
+        "Enforce the exposure boundary with these executable cases: CASE_ZERO_EXPOSED:=month-hidden[bazi.ten-god.direct-officer,bazi.ten-god.direct-wealth]+visible[]=>ordinary-structure-unavailable; CASE_MAIN_UNEXPOSED_SECONDARY_EXPOSED:=month-hidden[main:bazi.ten-god.direct-officer,secondary:bazi.ten-god.direct-wealth]+visible[bazi.ten-god.direct-wealth]=>retain-secondary-direct-wealth-only; CASE_MULTIPLE_EXPOSED:=month-hidden[main:bazi.ten-god.direct-officer,secondary:bazi.ten-god.direct-wealth]+visible[bazi.ten-god.direct-officer,bazi.ten-god.direct-wealth]=>retain-both-in-qiOrder+precedence-unresolved. These cases preserve all inventory entries but never turn an unexposed entry into an ordinary candidate.",
+        "Use STRUCTURE_CONDITION_MAP exactly for each retained candidate: bazi.ten-god.direct-officer=>support:unavailable,counter:bazi.ten-god.hurting-officer; bazi.ten-god.seven-killings=>support:bazi.ten-god.eating-god|bazi.ten-god.direct-resource|bazi.ten-god.indirect-resource,counter:unavailable; bazi.ten-god.direct-wealth|bazi.ten-god.indirect-wealth=>support:unavailable,counter:bazi.ten-god.friend|bazi.ten-god.rob-wealth; bazi.ten-god.direct-resource=>support:unavailable,counter:unavailable; bazi.ten-god.indirect-resource=>support:unavailable,counter:bazi.ten-god.eating-god; bazi.ten-god.eating-god=>support:unavailable,counter:bazi.ten-god.indirect-resource; bazi.ten-god.hurting-officer=>support:unavailable,counter:bazi.ten-god.direct-officer. Unlisted support or counter conditions are unavailable and must not be supplied from memory.",
+        "Evaluate the mapped support and counter IDs against every exact emitted visible and hidden Ten God occurrence, preserving pillar position, visibility, duplicates, and simultaneous supporting and countering occurrences. Record present or absent evidence only; do not infer force, cancellation, rank, success, favorable status, adversity, personality, or outcome from a mapped condition.",
         "Keep bazi.method.useful-god.structure as this profile's only active lens. Record bazi.method.useful-god.balance=>prohibited-in-this-profile, bazi.method.useful-god.climate-adjustment=>prohibited-in-this-profile, and bazi.method.useful-god.bridging=>prohibited-and-no-selectable-school-profile. They remain parallel proposed dispute positions, never supporting votes, fallback rules, or implicit defaults.",
         "At the required phase inspect climate adjustment and bridging as separate lenses by reporting status only, not executing either lens: climate adjustment is inactive here and executable only through bazi.school.climate-adjustment.v1; bridging is unresolved, non-selectable, and has no school or card. Do not derive their candidates, import their mappings, or let the calling Skill override prohibitedMixing.",
-        "Counter-check each candidate against all month hidden stems, exact exposure positions, aligned visible and hidden occurrences, relationFacts, missing time-basis facts, and bazi.dispute.useful-god-concepts. The pinned source gives no precedence rule among simultaneous exposed candidates, so a winner remains unavailable unless a future reviewed source adds an explicit rule.",
-        "Return the ordered candidate ledger, month-command derivation, exposure evidence, supporting and counter-patterns, inactive/prohibited/unavailable lens statuses, missing prerequisites, and unresolved precedence and dispute positions. Do not emit a server-calculated structure, balance, climate, bridging, useful-god, personality, domain, or event conclusion."
+        "Counter-check each retained candidate against the full month-hidden inventory, exact visible exposure occurrences, the candidate-specific STRUCTURE_CONDITION_MAP, relationFacts, missing time-basis facts, and bazi.dispute.useful-god-concepts. The pinned source gives no precedence rule among multiple eligible exposed candidates, so a winner remains unavailable unless a future reviewed source adds an explicit rule.",
+        "Return the ordered month-hidden inventory, eligible ordinary candidates or unavailable status, exact exposure evidence, mapped support and counter occurrences or unavailable fields, inactive/prohibited/unavailable lens statuses, missing prerequisites, and unresolved precedence and dispute positions. Do not emit a server-calculated structure, balance, climate, bridging, useful-god, personality, domain, or event conclusion."
       ]
     },
     {
@@ -9256,7 +9280,7 @@ export const omdsCatalogData = {
           "sourceId": "jinchenma94-bazi-skill"
         },
         {
-          "locator": "references/classical-texts.md#L89-L95",
+          "locator": "references/classical-texts.md#L89-L93",
           "note": "Climate adjustment remains an opt-in proposed position in the unresolved useful-god dispute.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
@@ -9286,12 +9310,12 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "references/classical-texts.md#L61-L67",
-          "note": "Support, roots, and assistance are retained as qualitative evidence dimensions without numeric weights, categorical thresholds, or destiny conclusions.",
+          "note": "Support and assistance remain qualitative evidence dimensions without numeric weights or categorical thresholds; root status is unavailable because no reviewed emitted fact establishes it.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
         },
         {
-          "locator": "references/classical-texts.md#L89-L95",
+          "locator": "references/classical-texts.md#L89-L93",
           "note": "Strength balancing remains an opt-in proposed position in the unresolved useful-god dispute.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"

@@ -124,6 +124,48 @@ describe("OMDS runtime catalog", () => {
     }).map(({ id }) => id)).toEqual([secondId, data.methodCards[0]!.id]);
   });
 
+  it("activates only declared optional methods after primaries in profile order", () => {
+    const data = makeCustomData();
+    const primaryId = data.methodCards[0]!.id;
+    const optionalFirstId = parseCanonicalId("liuyao.method.optional-first.v1");
+    const optionalSecondId = parseCanonicalId("liuyao.method.optional-second.v1");
+    data.schools[0]!.optionalMethods = [optionalFirstId, optionalSecondId];
+    data.methodCards.push(
+      { ...data.methodCards[0]!, id: optionalSecondId, topic: "optional-second" },
+      { ...data.methodCards[0]!, id: optionalFirstId, topic: "optional-first" },
+    );
+    const catalog = createOmdsCatalog(data);
+
+    expect(catalog.listMethodCards({
+      system: "liuyao",
+      schoolProfileId: data.schools[0]!.id,
+    }).map(({ id }) => id)).toEqual([primaryId]);
+    const selected = catalog.listMethodCards({
+      system: "liuyao",
+      schoolProfileId: data.schools[0]!.id,
+      selectedOptionalMethodIds: [optionalSecondId, optionalFirstId],
+    });
+    expect(selected.map(({ id }) => id)).toEqual([
+      primaryId,
+      optionalFirstId,
+      optionalSecondId,
+    ]);
+    expect(Object.isFrozen(selected)).toBe(true);
+
+    expect(() => catalog.listMethodCards({
+      system: "liuyao",
+      schoolProfileId: data.schools[0]!.id,
+      selectedOptionalMethodIds: [parseCanonicalId("liuyao.method.not-optional.v1")],
+    })).toThrow(
+      "Selected OMDS method liuyao.method.not-optional.v1 is not optional for liuyao.school.custom.v1",
+    );
+    expect(() => catalog.listMethodCards({
+      system: "liuyao",
+      schoolProfileId: data.schools[0]!.id,
+      selectedOptionalMethodIds: [optionalFirstId, optionalFirstId],
+    })).toThrow("Duplicate selected optional method liuyao.method.optional-first.v1");
+  });
+
   it("fails closed when a selected school's method-card set and order are inconsistent", () => {
     const missing = makeCustomData();
     missing.schools[0]!.primaryMethods = [parseCanonicalId("liuyao.method.missing.v1")];
@@ -131,6 +173,15 @@ describe("OMDS runtime catalog", () => {
       system: "liuyao",
       schoolProfileId: missing.schools[0]!.id,
     })).toThrow("Unknown OMDS primary method card liuyao.method.missing.v1");
+
+    const missingOptional = makeCustomData();
+    missingOptional.schools[0]!.optionalMethods = [
+      parseCanonicalId("liuyao.method.missing-optional.v1"),
+    ];
+    expect(() => createOmdsCatalog(missingOptional).listMethodCards({
+      system: "liuyao",
+      schoolProfileId: missingOptional.schools[0]!.id,
+    })).toThrow("Unknown OMDS optional method card liuyao.method.missing-optional.v1");
 
     const extra = makeCustomData();
     extra.methodCards.push({

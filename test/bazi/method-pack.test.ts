@@ -132,11 +132,12 @@ describe("Bazi school-aware method packs", () => {
 
   it("keeps opt-in source claims and prerequisites exact", () => {
     const strength = omdsCatalog.getSchoolProfile(STRENGTH_SCHOOL_ID);
-    const rootsSource = strength.sources.find(
+    const assistanceSource = strength.sources.find(
       ({ locator }) => locator === "references/classical-texts.md#L61-L67",
     );
-    expect(rootsSource).toBeDefined();
-    expect(rootsSource!.note).not.toMatch(/flow/i);
+    expect(assistanceSource).toBeDefined();
+    expect(assistanceSource!.note).not.toMatch(/flow/i);
+    expect(assistanceSource!.note).toMatch(/root status.*unavailable/i);
 
     const climate = card("bazi.method.climate-adjustment.v1");
     expect(climate.requires).toEqual(expect.arrayContaining([
@@ -163,14 +164,14 @@ describe("Bazi school-aware method packs", () => {
     ] as const;
     for (const [selectedMethodSchoolProfileId, expectedIds] of expectedPacks) {
       const selected = omdsCatalog.selectMethodPack({
-        system: "bazi",
-        calculationConventionSchoolProfileId: result.schoolProfileId,
+        calculationResult: result,
         selectedMethodSchoolProfileId,
       });
       expect(selected.context).toEqual({
         system: "bazi",
         calculationConventionSchoolProfileId: ZIPING_SCHOOL_ID,
         selectedMethodSchoolProfileId,
+        selectedOptionalMethodIds: [],
       });
       expect(selected.schoolProfile.id).toBe(selectedMethodSchoolProfileId);
       expect(selected.methodCards.map(({ id }) => id)).toEqual(expectedIds);
@@ -187,8 +188,7 @@ describe("Bazi school-aware method packs", () => {
     const defaultIds = new Set(DEFAULT_METHOD_IDS);
     for (const selectedMethodSchoolProfileId of [STRENGTH_SCHOOL_ID, CLIMATE_SCHOOL_ID]) {
       const selected = omdsCatalog.selectMethodPack({
-        system: "bazi",
-        calculationConventionSchoolProfileId: result.schoolProfileId,
+        calculationResult: result,
         selectedMethodSchoolProfileId,
       });
       expect(selected.methodCards.some(({ id }) => defaultIds.has(
@@ -197,10 +197,16 @@ describe("Bazi school-aware method packs", () => {
     }
 
     expect(() => omdsCatalog.selectMethodPack({
-      system: "bazi",
-      calculationConventionSchoolProfileId: result.schoolProfileId,
+      calculationResult: result,
       selectedMethodSchoolProfileId: parseCanonicalId("liuyao.school.jingfang-zengshan.v1"),
     })).toThrow("Selected method school profile system mismatch");
+
+    expect(() => omdsCatalog.selectMethodPack({
+      calculationResult: { ...result, schoolProfileId: STRENGTH_SCHOOL_ID },
+      selectedMethodSchoolProfileId: CLIMATE_SCHOOL_ID,
+    })).toThrow(
+      "Calculation result school profile bazi.school.strength-balancing.v1 does not match omds.bazi-profile.v1",
+    );
   });
 
   it("preserves the exact default workflow across the six card boundaries", () => {
@@ -281,11 +287,8 @@ describe("Bazi school-aware method packs", () => {
     for (const token of [
       "bazi.ten-god.direct-officer=>direct-officer-structure-candidate",
       "bazi.ten-god.hurting-officer=>hurting-officer-structure-candidate",
-      "MONTH_HIDDEN_CANDIDATES := month.hiddenStemIds.map",
+      "MONTH_HIDDEN_INVENTORY := month.hiddenStemIds.map",
       "month.tenGodIds[index + 1]",
-      "main Qi unexposed + secondary Qi exposed",
-      "multiple exposed candidates",
-      "precedence unresolved",
       "bazi.method.useful-god.climate-adjustment=>prohibited-in-this-profile",
       "bazi.method.useful-god.bridging=>prohibited-and-no-selectable-school-profile",
     ]) expect(structure, `missing structure mapping ${token}`).toContain(token);
@@ -353,6 +356,23 @@ describe("Bazi school-aware method packs", () => {
     }
   });
 
+  it("requires active luck and year occurrences in heavenly-stem control matches", () => {
+    const timing = card("bazi.method.timing.v1");
+    const workflow = timing.workflow.join(" ");
+
+    expect(timing.requires).toContain("common.element.earth");
+    for (const token of [
+      "HEAVENLY_STEM_CONTROL_LOOKUP",
+      "TIMING_STEM_ELEMENT_MAP:=common.stem.jia|common.stem.yi=>common.element.wood",
+      "TIMING_CONTROL_CYCLE:=common.element.wood->common.element.earth",
+      "no favorable or adverse label",
+      "CASE_LUCK_STEM_CONTROL_POSITIVE:=natal:year=common.stem.jia+luck:<step>=common.stem.wu=>include(controller=natal:year,controlled=luck:<step>)",
+      "CASE_LUCK_STEM_CONTROL_UNRELATED_NEGATIVE:=natal:year=common.stem.jia+luck:<step>=common.stem.yi=>exclude-no-control",
+      "CASE_YEAR_STEM_CONTROL_POSITIVE:=luck:<step>=common.stem.geng+year:<target>=common.stem.jia=>include(controller=luck:<step>,controlled=year:<target>)",
+      "CASE_YEAR_STEM_CONTROL_UNRELATED_NEGATIVE:=natal:year=common.stem.jia+luck:<step>=common.stem.yi+year:<target>=common.stem.ren=>exclude-no-year-control",
+    ]) expect(workflow, `missing heavenly-stem control rule ${token}`).toContain(token);
+  });
+
   it("ships substantive standalone workflows for both opt-in useful-god profiles", () => {
     const strength = card("bazi.method.strength-balancing.v1");
     expect(strength.schoolProfileId).toBe(STRENGTH_SCHOOL_ID);
@@ -364,7 +384,6 @@ describe("Bazi school-aware method packs", () => {
       "OUTPUT_DRAIN",
       "CONTROL_PRESSURE",
       "CONTROLLED_WEALTH",
-      "root evidence",
       "qualitative",
       "unresolved",
       "selectedMethodSchoolProfileId === bazi.school.strength-balancing.v1",
@@ -399,6 +418,54 @@ describe("Bazi school-aware method packs", () => {
     expect(climateWorkflow).not.toContain(
       "BaziProfile.schoolProfileId === bazi.school.climate-adjustment.v1",
     );
+  });
+
+  it("requires visible exposure for ordinary structures and maps every sourced condition", () => {
+    const structure = card("bazi.method.ziping-structure.v1");
+    const workflow = structure.workflow.join(" ");
+
+    for (const token of [
+      "ELIGIBLE_ORDINARY_CANDIDATES:=MONTH_HIDDEN_INVENTORY.filter(exposedAt.length > 0)",
+      "ZERO_EXPOSURES=>ordinary-structure-unavailable",
+      "ONE_EXPOSURE=>retain-that-candidate",
+      "MULTIPLE_EXPOSURES=>retain-all-eligible-candidates+precedence-unresolved",
+      "UNEXPOSED_HIDDEN_STEM=>inventory-only-not-ordinary-candidate",
+      "CASE_ZERO_EXPOSED:=month-hidden[bazi.ten-god.direct-officer,bazi.ten-god.direct-wealth]+visible[]=>ordinary-structure-unavailable",
+      "CASE_MAIN_UNEXPOSED_SECONDARY_EXPOSED:=month-hidden[main:bazi.ten-god.direct-officer,secondary:bazi.ten-god.direct-wealth]+visible[bazi.ten-god.direct-wealth]=>retain-secondary-direct-wealth-only",
+      "CASE_MULTIPLE_EXPOSED:=month-hidden[main:bazi.ten-god.direct-officer,secondary:bazi.ten-god.direct-wealth]+visible[bazi.ten-god.direct-officer,bazi.ten-god.direct-wealth]=>retain-both-in-qiOrder+precedence-unresolved",
+      "STRUCTURE_CONDITION_MAP",
+      "bazi.ten-god.direct-officer=>support:unavailable,counter:bazi.ten-god.hurting-officer",
+      "bazi.ten-god.seven-killings=>support:bazi.ten-god.eating-god|bazi.ten-god.direct-resource|bazi.ten-god.indirect-resource,counter:unavailable",
+      "bazi.ten-god.direct-wealth|bazi.ten-god.indirect-wealth=>support:unavailable,counter:bazi.ten-god.friend|bazi.ten-god.rob-wealth",
+      "bazi.ten-god.direct-resource=>support:unavailable,counter:unavailable",
+      "bazi.ten-god.indirect-resource=>support:unavailable,counter:bazi.ten-god.eating-god",
+      "bazi.ten-god.eating-god=>support:unavailable,counter:bazi.ten-god.indirect-resource",
+      "bazi.ten-god.hurting-officer=>support:unavailable,counter:bazi.ten-god.direct-officer",
+    ]) expect(workflow, `missing source-backed structure rule ${token}`).toContain(token);
+  });
+
+  it("separates hidden occurrences and assistance from unavailable root status", () => {
+    const strength = card("bazi.method.strength-balancing.v1");
+    const workflow = strength.workflow.join(" ");
+
+    for (const token of [
+      "DAY_MASTER_HIDDEN_OCCURRENCES:=hiddenStemId === dayMasterId",
+      "PEER_RESOURCE_ASSISTANCE_OCCURRENCES:=tenGodId in SUPPORT_PEER|SUPPORT_RESOURCE",
+      "ROOT_STATUS:=unavailable",
+      "CASE_RESOURCE_ONLY_HIDDEN:=hiddenStem tenGodId in SUPPORT_RESOURCE=>assistance-evidence,not-root",
+      "BaziProfile emits no reviewed root fact",
+      "life-stage/root table is excluded",
+    ]) expect(workflow, `missing root/assistance boundary ${token}`).toContain(token);
+    expect(workflow).not.toContain("Build root evidence");
+    expect(strength.outputSections).toEqual(expect.arrayContaining([
+      "day-master-hidden-occurrences",
+      "peer-resource-assistance",
+      "root-status-unavailable",
+    ]));
+
+    const seasonal = card("bazi.method.seasonal-strength.v1").workflow.join(" ");
+    expect(seasonal).toContain("ROOT_STATUS:=unavailable");
+    expect(seasonal).not.toContain("roots outside the month branch");
   });
 
   it("defines and preserves visible and hidden Ten God occurrences, including duplicates", () => {
@@ -448,7 +515,12 @@ describe("Bazi school-aware method packs", () => {
     const claims = [
       {
         cardId: "bazi.method.ziping-structure.v1",
-        claim: "MONTH_HIDDEN_CANDIDATES",
+        claim: "ELIGIBLE_ORDINARY_CANDIDATES",
+        locator: "references/classical-texts.md#L39-L45",
+      },
+      {
+        cardId: "bazi.method.ziping-structure.v1",
+        claim: "STRUCTURE_CONDITION_MAP",
         locator: "references/classical-texts.md#L39-L45",
       },
       {
@@ -460,6 +532,11 @@ describe("Bazi school-aware method packs", () => {
         cardId: "bazi.method.timing.v1",
         claim: "LUCK_CANDIDATE_SCOPE",
         locator: "references/dayun-rules.md#L86-L94",
+      },
+      {
+        cardId: "bazi.method.timing.v1",
+        claim: "HEAVENLY_STEM_CONTROL_LOOKUP",
+        locator: "references/dayun-rules.md#L99-L99",
       },
       {
         cardId: "bazi.method.domain-analysis.v1",
@@ -505,6 +582,44 @@ describe("Bazi school-aware method packs", () => {
         status: "proposed",
       });
     }
+  });
+
+  it("attributes the plan-defined useful-god dispute without replacing following tendency", () => {
+    const structure = card("bazi.method.ziping-structure.v1");
+    const alternativesSource = structure.sources.find(
+      ({ locator }) => locator === "references/classical-texts.md#L89-L93",
+    );
+    expect(alternativesSource).toBeDefined();
+    expect(alternativesSource!.note).toMatch(/balance.*climate.*bridging/i);
+    expect(alternativesSource!.note).toMatch(/structure.*separately sourced.*L130-L149/i);
+    expect(alternativesSource!.note).toMatch(/following tendency.*unavailable/i);
+
+    const methodSources = [
+      ...[ZIPING_SCHOOL_ID, STRENGTH_SCHOOL_ID, CLIMATE_SCHOOL_ID]
+        .flatMap((id) => omdsCatalog.getSchoolProfile(id).sources),
+      ...USEFUL_GOD_METHOD_IDS
+        .flatMap((id) => omdsCatalog.getDefinition(parseCanonicalId(id)).sources),
+      ...METHOD_IDS.flatMap((id) => card(id).sources),
+    ];
+    expect(methodSources.map(({ locator }) => locator)).not.toContain(
+      "references/classical-texts.md#L89-L95",
+    );
+
+    const rows = normalizationRows(
+      readFileSync("standards/references/bazi/jinchenma94-normalization.md", "utf8"),
+    );
+    const rowsByLocator = new Map(rows.map((row) => [row.locator, row] as const));
+    expect(rowsByLocator.get("references/classical-texts.md#L89-L93")).toMatchObject({
+      decision: "separate-school",
+      target: expect.stringContaining("bazi.method.ziping-structure.v1"),
+      reason: expect.stringMatching(/balance.*climate.*bridging/i),
+    });
+    expect(rowsByLocator.get("references/classical-texts.md#L94-L94")).toMatchObject({
+      decision: "separate-school",
+      target: "unavailable-following-tendency-method",
+    });
+    expect(rowsByLocator.get("references/classical-texts.md#L130-L149")!.target.split(/,\s*/))
+      .toContain("bazi.method.useful-god.structure");
   });
 
   it("resolves every school method dispute and card reference introduced by the pack", () => {
