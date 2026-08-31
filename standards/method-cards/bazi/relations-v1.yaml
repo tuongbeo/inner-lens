@@ -14,11 +14,12 @@ requires:
   - bazi.relation.stem-combination
   - bazi.relation.branch-trine
 workflow:
-  - "After the structure candidate, inspect combinations, clashes, punishments, harm, and destruction by iterating BaziProfile.relationFacts exactly once; also retain bazi.relation.stem-combination and bazi.relation.branch-trine as distinct relation kinds rather than folding them into a generic interaction."
+  - "After the structure candidate, inspect combinations, clashes, punishments, harm, and destruction by iterating BaziProfile.relationFacts exactly once, while also retaining stem combinations and complete trines. Only the first four plus stem combinations and trines are source-backed here; partition bazi.relation.destruction into a proposed source-gap channel before synthesis."
   - "Use RELATION_KIND_MAP exactly: bazi.relation.combination=>branch-pair, bazi.relation.clash=>branch-opposition, bazi.relation.punishment=>branch-punishment, bazi.relation.harm=>branch-harm, bazi.relation.destruction=>branch-destruction, bazi.relation.stem-combination=>stem-pair, bazi.relation.branch-trine=>complete-branch-trine. Do not infer half-trines or un-emitted meetings."
+  - "Set DESTRUCTION_STATUS:=proposed for every bazi.relation.destruction fact: this family is absent from the pinned Jinchenma source, cannot support a source-checked conclusion, cannot activate a timing or transformation rule, and must be carried only to the proposed-source-gap-relations output with its calculator provenance. Do not infer a missing pair or promote the static-table proposal through repetition."
   - "For each fact, require participantIds length to match pillarPositions length, verify that every participant ID occurs at the paired pillar position, and preserve multiple facts even when they share participants. A failed check is an integrity conflict, not permission to reconstruct a relation."
   - "Treat transformedElementId === null as unconfirmed transformation. A source-listed associated element is metadata only; do not replace null from the source's traditional association, from a label, or from a preferred school. If a future profile emits non-null, still require its documented transformation conditions before using it."
-  - "Build a participant matrix by pillar position and record coexisting relation kinds. Counter-check a combination or trine against clashes, punishments, harm, destruction, missing participants, and unresolved time basis; no single relation automatically cancels another and no relation is inherently favorable or adverse."
+  - "Build a participant matrix by pillar position and record coexisting relation kinds. Counter-check a source-backed combination or trine against source-backed clashes, punishments, harm, missing participants, and unresolved time basis; list proposed destruction beside but outside that source-checked counter-check. No single relation automatically cancels another and no relation is inherently favorable or adverse."
   - "Carry the prior structure candidate beside the relation matrix, but do not let a relation rename the structure or useful-god lens. Note whether relation evidence supports, complicates, or is irrelevant to a specific procedural condition, always citing participant IDs and positions."
   - "Then synthesize the natal structure as a conditional evidence summary containing the month command, day-master evidence groups, structure candidate, exposures, relation matrix, counter-patterns, and unresolved conditions. Synthesis is performed by the Skill, not emitted as a calculator fact."
   - "Output every relation fact and counter-check before handing the conditional natal summary to domain analysis; withhold personality, family, profession, health, legal, financial, or event conclusions from relation names alone."
@@ -40,13 +41,34 @@ outputSections:
   - participant-integrity
   - transformation-status
   - coexisting-relations
+  - proposed-source-gap-relations
   - relation-counterchecks
   - conditional-natal-synthesis
 sources:
   - sourceId: jinchenma94-bazi-skill
-    locator: references/wuxing-tables.md#L53-L99
+    locator: references/wuxing-tables.md#L53-L64
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: Exact relation sets and transformation conditions are retained; half-combination force and favorable-adverse meanings are excluded.
+    note: Exact stem-combination pairs are retained, while associated elements remain metadata and transformation requires unavailable conditions.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L65-L68
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Exact branch clashes are retained as source-backed facts without inherent valence or event meanings.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L69-L76
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Complete trine members are retained while half-trine force and automatic transformation claims are excluded.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L86-L88
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Exact branch combinations are retained, disputed associated elements remain metadata, and transformation stays unconfirmed.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L89-L94
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Exact triple, pair, and self-punishment families are retained without importing their adverse traditional labels.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L95-L99
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Exact harm pairs are retained; destruction's absence from the complete inspected relation section remains an explicit source gap.
   - sourceId: jinchenma94-bazi-skill
     locator: references/classical-texts.md#L35-L51
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9

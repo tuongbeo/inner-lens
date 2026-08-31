@@ -80,12 +80,36 @@ export function createOmdsCatalog(data: OmdsCatalogData = omdsCatalogData): Omds
     getDefinition: (id) => requireRecord(definitions, id, "definition"),
     getSchoolProfile: (id) => requireRecord(schools, id, "school profile"),
     getMethodCard: (id) => requireRecord(methodCards, id, "method card"),
-    listMethodCards: ({ system, schoolProfileId }) =>
-      Object.freeze(
-        [...methodCards.values()].filter(
-          (record) => record.system === system && record.schoolProfileId === schoolProfileId,
-        ),
-      ),
+    listMethodCards: ({ system, schoolProfileId }) => {
+      const school = schools.get(schoolProfileId);
+      if (school === undefined || school.system !== system) return Object.freeze([]);
+
+      const orderedCards = school.primaryMethods.map((methodId) => {
+        const methodCard = methodCards.get(methodId);
+        if (methodCard === undefined) {
+          throw new Error(`Unknown OMDS primary method card ${methodId} for ${schoolProfileId}`);
+        }
+        if (methodCard.system !== system || methodCard.schoolProfileId !== schoolProfileId) {
+          throw new Error(
+            `OMDS primary method card ${methodId} does not belong to ${schoolProfileId}`,
+          );
+        }
+        return methodCard;
+      });
+      const matchingCards = [...methodCards.values()].filter(
+        (methodCard) =>
+          methodCard.system === system && methodCard.schoolProfileId === schoolProfileId,
+      );
+      const orderedIds = new Set(orderedCards.map(({ id }) => id));
+      if (
+        matchingCards.length !== orderedCards.length ||
+        matchingCards.some(({ id }) => !orderedIds.has(id))
+      ) {
+        throw new Error(`Inconsistent OMDS method-card order for ${schoolProfileId}`);
+      }
+
+      return Object.freeze(orderedCards);
+    },
   };
 
   return Object.freeze(catalog);

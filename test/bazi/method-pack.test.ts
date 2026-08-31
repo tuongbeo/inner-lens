@@ -12,7 +12,7 @@ const ZIPING_SCHOOL_ID = parseCanonicalId("bazi.school.ziping-structure.v1");
 const STRENGTH_SCHOOL_ID = parseCanonicalId("bazi.school.strength-balancing.v1");
 const CLIMATE_SCHOOL_ID = parseCanonicalId("bazi.school.climate-adjustment.v1");
 const DISPUTE_ID = parseCanonicalId("bazi.dispute.useful-god-concepts");
-const METHOD_IDS = [
+const DEFAULT_METHOD_IDS = [
   "bazi.method.verify-chart.v1",
   "bazi.method.seasonal-strength.v1",
   "bazi.method.ziping-structure.v1",
@@ -20,6 +20,11 @@ const METHOD_IDS = [
   "bazi.method.domain-analysis.v1",
   "bazi.method.timing.v1",
 ] as const;
+const OPT_IN_METHOD_IDS = [
+  "bazi.method.strength-balancing.v1",
+  "bazi.method.climate-adjustment.v1",
+] as const;
+const METHOD_IDS = [...DEFAULT_METHOD_IDS, ...OPT_IN_METHOD_IDS] as const;
 const USEFUL_GOD_METHOD_IDS = [
   "bazi.method.useful-god.structure",
   "bazi.method.useful-god.balance",
@@ -41,72 +46,6 @@ const SOURCE_HASHES = {
   "references/shichen-table.md": "bcddb4c87d179d52ea15740c75edcfa2f99f89aef23bc5068fc88c87b4068768",
   "references/wuxing-tables.md": "167982bb7fd5ddc0f3dcfafe6ec377c92fa2d4bd90153b72c89d65888a7d419f",
 } as const;
-const EXPECTED_INSPECTED_SECTIONS = [
-  "SKILL.md#L1-L19",
-  "SKILL.md#L20-L34",
-  "SKILL.md#L35-L38",
-  "SKILL.md#L39-L44",
-  "SKILL.md#L45-L55",
-  "SKILL.md#L56-L64",
-  "SKILL.md#L65-L74",
-  "SKILL.md#L75-L85",
-  "SKILL.md#L86-L93",
-  "SKILL.md#L94-L101",
-  "SKILL.md#L102-L108",
-  "SKILL.md#L109-L130",
-  "SKILL.md#L131-L142",
-  "SKILL.md#L143-L158",
-  "SKILL.md#L159-L169",
-  "SKILL.md#L170-L173",
-  "SKILL.md#L174-L178",
-  "SKILL.md#L179-L183",
-  "SKILL.md#L184-L189",
-  "SKILL.md#L190-L194",
-  "SKILL.md#L195-L199",
-  "SKILL.md#L200-L204",
-  "SKILL.md#L205-L209",
-  "SKILL.md#L210-L219",
-  "SKILL.md#L220-L230",
-  "SKILL.md#L231-L245",
-  "SKILL.md#L246-L252",
-  "references/classical-texts.md#L1-L2",
-  "references/classical-texts.md#L3-L15",
-  "references/classical-texts.md#L16-L34",
-  "references/classical-texts.md#L35-L51",
-  "references/classical-texts.md#L52-L74",
-  "references/classical-texts.md#L75-L97",
-  "references/classical-texts.md#L98-L116",
-  "references/classical-texts.md#L117-L129",
-  "references/classical-texts.md#L130-L151",
-  "references/classical-texts.md#L152-L162",
-  "references/classical-texts.md#L163-L175",
-  "references/dayun-rules.md#L1-L2",
-  "references/dayun-rules.md#L3-L8",
-  "references/dayun-rules.md#L9-L19",
-  "references/dayun-rules.md#L20-L39",
-  "references/dayun-rules.md#L40-L63",
-  "references/dayun-rules.md#L64-L79",
-  "references/dayun-rules.md#L80-L85",
-  "references/dayun-rules.md#L86-L94",
-  "references/dayun-rules.md#L95-L100",
-  "references/shensha-table.md#L1-L8",
-  "references/shensha-table.md#L9-L102",
-  "references/shensha-table.md#L103-L175",
-  "references/shichen-table.md#L1-L2",
-  "references/shichen-table.md#L3-L19",
-  "references/shichen-table.md#L20-L30",
-  "references/shichen-table.md#L31-L48",
-  "references/shichen-table.md#L49-L63",
-  "references/wuxing-tables.md#L1-L2",
-  "references/wuxing-tables.md#L3-L13",
-  "references/wuxing-tables.md#L14-L33",
-  "references/wuxing-tables.md#L34-L52",
-  "references/wuxing-tables.md#L53-L64",
-  "references/wuxing-tables.md#L65-L99",
-  "references/wuxing-tables.md#L100-L133",
-  "references/wuxing-tables.md#L134-L156",
-  "references/wuxing-tables.md#L157-L174",
-] as const;
 
 function resolvesInCatalog(value: string): boolean {
   const id = parseCanonicalId(value);
@@ -143,36 +82,58 @@ function normalizationRows(markdown: string): Array<{
   });
 }
 
+function parseLineLocator(locator: string): {
+  relativePath: keyof typeof SOURCE_HASHES;
+  start: number;
+  end: number;
+} {
+  const match = /^(SKILL\.md|references\/[a-z-]+\.md)#L([1-9]\d*)-L([1-9]\d*)$/.exec(locator);
+  if (match === null) throw new Error(`Invalid line locator ${locator}`);
+  const relativePath = match[1] as keyof typeof SOURCE_HASHES;
+  if (!Object.hasOwn(SOURCE_HASHES, relativePath)) {
+    throw new Error(`Unknown vendored source path ${relativePath}`);
+  }
+  return { relativePath, start: Number(match[2]), end: Number(match[3]) };
+}
+
 function card(id: (typeof METHOD_IDS)[number]) {
   return omdsCatalog.getMethodCard(parseCanonicalId(id));
 }
 
 describe("Bazi school-aware method packs", () => {
-  it("keeps useful-god concepts school-specific and ships exactly six Zi Ping cards", () => {
+  it("keeps exactly six default cards and gives both opt-in profiles one executable card", () => {
     const ziping = omdsCatalog.getSchoolProfile(ZIPING_SCHOOL_ID);
     expect(ziping.prohibitedMixing).toEqual([
       "bazi.method.useful-god.balance",
       "bazi.method.useful-god.climate-adjustment",
       "bazi.method.useful-god.bridging",
     ]);
-    expect(omdsCatalog.listMethodCards({ system: "bazi", schoolProfileId: ziping.id }))
-      .toHaveLength(6);
+    expect(ziping.primaryMethods).toEqual(DEFAULT_METHOD_IDS);
+    expect(omdsCatalog.listMethodCards({ system: "bazi", schoolProfileId: ziping.id })
+      .map(({ id }) => id)).toEqual(DEFAULT_METHOD_IDS);
 
-    expect(omdsCatalog.getSchoolProfile(STRENGTH_SCHOOL_ID)).toMatchObject({
-      primaryMethods: ["bazi.method.useful-god.balance"],
+    const strength = omdsCatalog.getSchoolProfile(STRENGTH_SCHOOL_ID);
+    expect(strength).toMatchObject({
+      primaryMethods: ["bazi.method.strength-balancing.v1"],
       optionalMethods: [],
     });
-    expect(omdsCatalog.getSchoolProfile(CLIMATE_SCHOOL_ID)).toMatchObject({
-      primaryMethods: ["bazi.method.useful-god.climate-adjustment"],
+    expect(omdsCatalog.listMethodCards({ system: "bazi", schoolProfileId: strength.id })
+      .map(({ id }) => id)).toEqual(["bazi.method.strength-balancing.v1"]);
+
+    const climate = omdsCatalog.getSchoolProfile(CLIMATE_SCHOOL_ID);
+    expect(climate).toMatchObject({
+      primaryMethods: ["bazi.method.climate-adjustment.v1"],
       optionalMethods: [],
     });
+    expect(omdsCatalog.listMethodCards({ system: "bazi", schoolProfileId: climate.id })
+      .map(({ id }) => id)).toEqual(["bazi.method.climate-adjustment.v1"]);
   });
 
   it("preserves the exact default workflow across the six card boundaries", () => {
     const ziping = omdsCatalog.getSchoolProfile(ZIPING_SCHOOL_ID);
-    expect(ziping.primaryMethods).toEqual(METHOD_IDS);
+    expect(ziping.primaryMethods).toEqual(DEFAULT_METHOD_IDS);
 
-    const workflow = METHOD_IDS.flatMap((id) => {
+    const workflow = DEFAULT_METHOD_IDS.flatMap((id) => {
       const methodCard = card(id);
       expect(methodCard.schoolProfileId).toBe(ZIPING_SCHOOL_ID);
       return methodCard.workflow;
@@ -246,9 +207,16 @@ describe("Bazi school-aware method packs", () => {
     for (const token of [
       "bazi.ten-god.direct-officer=>direct-officer-structure-candidate",
       "bazi.ten-god.hurting-officer=>hurting-officer-structure-candidate",
-      "common.element.metal->common.element.wood=>common.element.water",
-      "common.element.fire->common.element.metal=>common.element.earth",
+      "MONTH_HIDDEN_CANDIDATES := month.hiddenStemIds.map",
+      "month.tenGodIds[index + 1]",
+      "main Qi unexposed + secondary Qi exposed",
+      "multiple exposed candidates",
+      "precedence unresolved",
+      "bazi.method.useful-god.climate-adjustment=>prohibited-in-this-profile",
+      "bazi.method.useful-god.bridging=>prohibited-and-no-selectable-school-profile",
     ]) expect(structure, `missing structure mapping ${token}`).toContain(token);
+    expect(structure).not.toContain("BRIDGING_MAP");
+    expect(structure).not.toMatch(/activate(?:d|s)? (?:the )?(?:climate|bridging) lens/i);
 
     const relations = card("bazi.method.relations.v1").workflow.join(" ");
     expect(relations).toContain("transformedElementId === null");
@@ -262,11 +230,82 @@ describe("Bazi school-aware method packs", () => {
       "bazi.relation.stem-combination",
       "bazi.relation.branch-trine",
     ]) expect(relations).toContain(id);
+    for (const token of [
+      "DESTRUCTION_STATUS:=proposed",
+      "absent from the pinned Jinchenma source",
+      "cannot support a source-checked conclusion",
+      "proposed-source-gap-relations",
+    ]) expect(relations, `missing destruction boundary ${token}`).toContain(token);
 
     const timing = card("bazi.method.timing.v1").workflow.join(" ");
     expect(timing).toContain("BaziProfile.luckPillars");
     expect(timing).toContain("annual stemId and branchId are not emitted by BaziProfile");
     expect(timing).toContain("mark year activation unavailable");
+    for (const token of [
+      "PUNISHMENT_TRIPLES:=common.branch.yin+common.branch.si+common.branch.shen|common.branch.chou+common.branch.xu+common.branch.wei",
+      "PUNISHMENT_PAIR:=common.branch.zi+common.branch.mao",
+      "SELF_PUNISHMENTS:=common.branch.chen+common.branch.chen|common.branch.wu+common.branch.wu|common.branch.you+common.branch.you|common.branch.hai+common.branch.hai",
+      "HARMS:=common.branch.zi+common.branch.wei|common.branch.chou+common.branch.wu|common.branch.yin+common.branch.si|common.branch.mao+common.branch.chen|common.branch.shen+common.branch.hai|common.branch.you+common.branch.xu",
+      "COMPLETE_TRINES:=common.branch.shen+common.branch.zi+common.branch.chen|common.branch.hai+common.branch.mao+common.branch.wei|common.branch.yin+common.branch.wu+common.branch.xu|common.branch.si+common.branch.you+common.branch.chou",
+      "COMPLETE_TRINE_ASSOCIATED_ELEMENTS:=common.branch.shen+common.branch.zi+common.branch.chen=>common.element.water|common.branch.hai+common.branch.mao+common.branch.wei=>common.element.wood|common.branch.yin+common.branch.wu+common.branch.xu=>common.element.fire|common.branch.si+common.branch.you+common.branch.chou=>common.element.metal",
+      "natal:year",
+      "luck:<step>",
+      "year:<target>",
+      "two distinct occurrence records",
+      "enumerate every combination",
+      "retain every competing match",
+      "destruction is proposed and unsourced by Jinchenma",
+    ]) expect(timing, `missing timing rule ${token}`).toContain(token);
+  });
+
+  it("ships substantive standalone workflows for both opt-in useful-god profiles", () => {
+    const strength = card("bazi.method.strength-balancing.v1");
+    expect(strength.schoolProfileId).toBe(STRENGTH_SCHOOL_ID);
+    const strengthWorkflow = strength.workflow.join(" ");
+    for (const token of [
+      "bazi.method.useful-god.balance",
+      "SUPPORT_RESOURCE",
+      "SUPPORT_PEER",
+      "OUTPUT_DRAIN",
+      "CONTROL_PRESSURE",
+      "CONTROLLED_WEALTH",
+      "root evidence",
+      "qualitative",
+      "unresolved",
+    ]) expect(strengthWorkflow, `missing strength rule ${token}`).toContain(token);
+
+    const climate = card("bazi.method.climate-adjustment.v1");
+    expect(climate.schoolProfileId).toBe(CLIMATE_SCHOOL_ID);
+    const climateWorkflow = climate.workflow.join(" ");
+    for (const token of [
+      "bazi.method.useful-god.climate-adjustment",
+      "summer fire strong=>inspect common.element.water",
+      "winter water strong=>inspect common.element.fire",
+      "common.stem.jia+common.branch.yin=>common.stem.bing then common.stem.gui",
+      "common.stem.jia+common.branch.you=>common.stem.ding then common.stem.bing",
+      "common.stem.geng+common.branch.zi=>common.stem.bing then common.stem.jia then common.stem.ding",
+      "mapping unavailable",
+      "do not extrapolate",
+      "unresolved",
+    ]) expect(climateWorkflow, `missing climate rule ${token}`).toContain(token);
+  });
+
+  it("defines and preserves visible and hidden Ten God occurrences, including duplicates", () => {
+    for (const id of [
+      "bazi.method.verify-chart.v1",
+      "bazi.method.seasonal-strength.v1",
+      "bazi.method.ziping-structure.v1",
+      "bazi.method.domain-analysis.v1",
+      "bazi.method.strength-balancing.v1",
+    ] as const) {
+      const workflow = card(id).workflow.join(" ");
+      for (const token of [
+        "NON_DAY_VISIBLE_TEN_GOD:=tenGodIds[0]",
+        "NON_DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index+1]",
+        "DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index]",
+      ]) expect(workflow, `${id} missing occurrence convention ${token}`).toContain(token);
+      expect(workflow, `${id} does not preserve duplicate occurrences`).toMatch(/preserve duplicate/i);
+    }
   });
 
   it("records four parallel proposed useful-god positions with no winner or implicit default", () => {
@@ -307,9 +346,18 @@ describe("Bazi school-aware method packs", () => {
     for (const id of [...METHOD_IDS, ...USEFUL_GOD_METHOD_IDS, DISPUTE_ID]) {
       expect(resolvesInCatalog(id), `unresolved pack identity ${id}`).toBe(true);
     }
+    for (const id of METHOD_IDS) {
+      const workflowIds = card(id).workflow.join(" ").match(
+        /\b(?:common|bazi|ziwei|liuyao)\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+\b/g,
+      ) ?? [];
+      for (const workflowId of new Set(workflowIds)) {
+        expect(resolvesInCatalog(workflowId), `${id} uses unresolved workflow ID ${workflowId}`)
+          .toBe(true);
+      }
+    }
   });
 
-  it("hash-locks every inspected Jinchenma file and normalizes every top-level section once", () => {
+  it("hash-locks every inspected Jinchenma file and covers every vendored line exactly once", () => {
     for (const [relativePath, expectedHash] of Object.entries(SOURCE_HASHES)) {
       const bytes = readFileSync(join(VENDOR_ROOT, relativePath));
       expect(createHash("sha256").update(bytes).digest("hex"), relativePath).toBe(expectedHash);
@@ -318,7 +366,6 @@ describe("Bazi school-aware method packs", () => {
     const rows = normalizationRows(
       readFileSync("standards/references/bazi/jinchenma94-normalization.md", "utf8"),
     );
-    expect(rows.map(({ locator }) => locator)).toEqual(EXPECTED_INSPECTED_SECTIONS);
     expect(new Set(rows.map(({ locator }) => locator)).size).toBe(rows.length);
     for (const row of rows) {
       expect([
@@ -329,6 +376,53 @@ describe("Bazi school-aware method packs", () => {
       ]).toContain(row.decision);
       expect(row.reason.length, row.locator).toBeGreaterThan(50);
       expect(row.target.length, row.locator).toBeGreaterThan(0);
+    }
+
+    for (const relativePath of Object.keys(SOURCE_HASHES) as Array<keyof typeof SOURCE_HASHES>) {
+      const lineCount = readFileSync(join(VENDOR_ROOT, relativePath), "utf8")
+        .trimEnd().split(/\r?\n/).length;
+      const ranges = rows
+        .map((row) => ({ row, ...parseLineLocator(row.locator) }))
+        .filter((range) => range.relativePath === relativePath)
+        .sort((left, right) => left.start - right.start);
+      expect(ranges.length, `no normalization rows for ${relativePath}`).toBeGreaterThan(0);
+      expect(ranges[0]!.start, `${relativePath} must start at line 1`).toBe(1);
+      for (let index = 1; index < ranges.length; index += 1) {
+        expect(ranges[index]!.start, `${relativePath} gap or overlap near ${ranges[index]!.row.locator}`)
+          .toBe(ranges[index - 1]!.end + 1);
+      }
+      expect(ranges.at(-1)!.end, `${relativePath} must end at its last line`).toBe(lineCount);
+    }
+  });
+
+  it("maps every production card citation to a compatible normalization decision and consumer", () => {
+    const rows = normalizationRows(
+      readFileSync("standards/references/bazi/jinchenma94-normalization.md", "utf8"),
+    );
+    const rowsByLocator = new Map(rows.map((row) => [row.locator, row] as const));
+
+    for (const id of METHOD_IDS) {
+      for (const source of card(id).sources) {
+        if (source.sourceId !== "jinchenma94-bazi-skill") continue;
+        const row = rowsByLocator.get(source.locator);
+        expect(row, `${id} source has no exact normalization row: ${source.locator}`).toBeDefined();
+        if (row!.decision === "exclude-safety") {
+          expect(source.note, `${id} uses excluded evidence as a positive procedure`).toMatch(
+            /exclude|prohibit|not used|quarantin/i,
+          );
+        } else if (row!.decision === "separate-school") {
+          expect(source.note, `${id} uses separate-school evidence as a positive procedure`).toMatch(
+            /separate|disput|status|not adopted|provenance|unresolved/i,
+          );
+          expect(row!.target.split(/,\s*/), `${source.locator} omits status consumer ${id}`)
+            .toContain(id);
+        } else {
+          expect(["adopt-mechanical", "adapt-procedure"], `${id} cites ${row!.decision}`)
+            .toContain(row!.decision);
+          expect(row!.target.split(/,\s*/), `${source.locator} omits consuming card ${id}`)
+            .toContain(id);
+        }
+      }
     }
   });
 

@@ -49,7 +49,7 @@ workflow:
   - "Use BRANCH_ELEMENT_MAP exactly: common.branch.zi=>common.element.water, common.branch.chou=>common.element.earth, common.branch.yin=>common.element.wood, common.branch.mao=>common.element.wood, common.branch.chen=>common.element.earth, common.branch.si=>common.element.fire, common.branch.wu=>common.element.fire, common.branch.wei=>common.element.earth, common.branch.shen=>common.element.metal, common.branch.you=>common.element.metal, common.branch.xu=>common.element.earth, common.branch.hai=>common.element.water. Preserve hiddenStemIds order as main, middle, residual Qi and do not attach numeric weights."
   - "Use GENERATION_CYCLE exactly: common.element.wood->common.element.fire, common.element.fire->common.element.earth, common.element.earth->common.element.metal, common.element.metal->common.element.water, common.element.water->common.element.wood. Use CONTROL_CYCLE exactly: common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood."
   - "Derive Ten God identity only from dayMasterId versus a candidate stem using element direction and polarity: same element same polarity=>bazi.ten-god.friend; same element opposite polarity=>bazi.ten-god.rob-wealth; candidate generates day master same|opposite=>bazi.ten-god.indirect-resource|bazi.ten-god.direct-resource; day master generates candidate same|opposite=>bazi.ten-god.eating-god|bazi.ten-god.hurting-officer; candidate controls day master same|opposite=>bazi.ten-god.seven-killings|bazi.ten-god.direct-officer; day master controls candidate same|opposite=>bazi.ten-god.indirect-wealth|bazi.ten-god.direct-wealth. Cross-check derived identities against emitted tenGodIds and record conflicts."
-  - "Then identify day-master support, control, output, and drain by grouping emitted evidence exactly: SUPPORT_RESOURCE:=bazi.ten-god.direct-resource+bazi.ten-god.indirect-resource; SUPPORT_PEER:=bazi.ten-god.friend+bazi.ten-god.rob-wealth; OUTPUT_DRAIN:=bazi.ten-god.eating-god+bazi.ten-god.hurting-officer; CONTROL_PRESSURE:=bazi.ten-god.direct-officer+bazi.ten-god.seven-killings; CONTROLLED_WEALTH:=bazi.ten-god.direct-wealth+bazi.ten-god.indirect-wealth. Inventory pillar position and visible-versus-hidden origin without counting or scoring force."
+  - "Then identify day-master support, control, output, and drain by grouping emitted evidence exactly: SUPPORT_RESOURCE:=bazi.ten-god.direct-resource+bazi.ten-god.indirect-resource; SUPPORT_PEER:=bazi.ten-god.friend+bazi.ten-god.rob-wealth; OUTPUT_DRAIN:=bazi.ten-god.eating-god+bazi.ten-god.hurting-officer; CONTROL_PRESSURE:=bazi.ten-god.direct-officer+bazi.ten-god.seven-killings; CONTROLLED_WEALTH:=bazi.ten-god.direct-wealth+bazi.ten-god.indirect-wealth. Expand occurrences with NON_DAY_VISIBLE_TEN_GOD:=tenGodIds[0], NON_DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index+1], and DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index]; preserve duplicate IDs at different positions and never count or score force."
   - "Compare the month-command element, day-master element, exposed stems, and hidden stems qualitatively. Record supporting, controlling, output, and controlled candidates side by side; repeated occurrence is evidence to inspect, not a numeric magnitude and not a categorical strong-or-weak conclusion."
   - "Counter-check every provisional pattern against missing hour or time-basis data, conflicting generated Ten Gods, roots outside the month branch, and relationFacts that join or oppose participants. Keep mixed evidence unresolved and hand the evidence matrix to the structure card without naming a useful god."
 supportingIndicators: []
@@ -74,18 +74,30 @@ outputSections:
   - unresolved-strength-evidence
 sources:
   - sourceId: jinchenma94-bazi-skill
-    locator: references/wuxing-tables.md#L14-L52
+    locator: references/wuxing-tables.md#L14-L33
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: Exact stem and branch identities are adapted into explicit element and polarity lookup maps without interpretive attributes.
+    note: Exact stem element and polarity identities are retained in an explicit lookup map without interpretive attributes.
   - sourceId: jinchenma94-bazi-skill
-    locator: references/wuxing-tables.md#L100-L133
+    locator: references/wuxing-tables.md#L34-L52
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: Ten God derivation and five-element cycles are retained mechanically; asserted personality and social-role meanings are excluded.
+    note: Exact branch element identities are retained in an explicit lookup map without zodiac, direction, or personality interpretation.
   - sourceId: jinchenma94-bazi-skill
-    locator: references/wuxing-tables.md#L157-L174
+    locator: references/wuxing-tables.md#L100-L112
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: Hidden-stem order is retained, while the source's approximate percentage weights are excluded from qualitative evaluation.
+    note: Ten God derivation is retained mechanically; asserted personality and social-role meanings are excluded.
   - sourceId: jinchenma94-bazi-skill
-    locator: references/classical-texts.md#L61-L71
+    locator: references/wuxing-tables.md#L128-L133
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: Month command, roots, assistance, and flow become counter-checked evidence dimensions rather than categorical strength truth.
+    note: Five-element generation and control cycles are retained mechanically without symbolic or outcome interpretation.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L157-L173
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Hidden-stem identities and order are retained; the excluded following line's approximate weights never enter qualitative evaluation.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L61-L67
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Month command, roots, and assistance become counter-checked evidence dimensions rather than categorical strength truth.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L68-L71
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Flow and obstruction language is adapted into qualitative element-cycle evidence without prescribing a bridging result.

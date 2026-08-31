@@ -242,6 +242,39 @@ describe("Bazi canonical adapter", () => {
     });
   });
 
+  it("preserves the visible-versus-hidden Ten God index contract and duplicate identities", () => {
+    const eightChar = Solar.fromYmdHms(1984, 2, 5, 12, 0, 0).getLunar().getEightChar();
+    eightChar.setSect(2);
+    const profile = adaptBaziProfile(
+      { eightChar, luckPillars: [], assumptions: [], display: {} },
+      TEST_PROVENANCE,
+    );
+
+    const month = profile.pillars[1];
+    expect(month.position).toBe("month");
+    expect(month.hiddenStemIds).toEqual([
+      "common.stem.jia",
+      "common.stem.bing",
+      "common.stem.wu",
+    ]);
+    expect(month.tenGodIds).toEqual([
+      "bazi.ten-god.direct-resource",
+      "bazi.ten-god.direct-officer",
+      "bazi.ten-god.direct-resource",
+      "bazi.ten-god.rob-wealth",
+    ]);
+    expect(month.tenGodIds[0]).toBe("bazi.ten-god.direct-resource");
+    expect(month.tenGodIds[2]).toBe(month.tenGodIds[0]);
+    expect(month.tenGodIds.slice(1)).toHaveLength(month.hiddenStemIds.length);
+
+    const day = profile.pillars[2];
+    expect(day.position).toBe("day");
+    expect(day.tenGodIds).toHaveLength(day.hiddenStemIds.length);
+    for (const nonDay of [profile.pillars[0], profile.pillars[1], profile.pillars[3]]) {
+      expect(nonDay.tenGodIds).toHaveLength(nonDay.hiddenStemIds.length + 1);
+    }
+  });
+
   it("preserves the 2000-08-01 chart while returning a complete canonical profile", async () => {
     const result = await new BaziCalculator().calculate({
       system: "bazi",

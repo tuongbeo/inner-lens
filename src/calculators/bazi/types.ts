@@ -7,6 +7,12 @@ export interface BaziPillarFact {
   stemId: CanonicalId;
   branchId: CanonicalId;
   hiddenStemIds: CanonicalId[];
+  /**
+   * Occurrence-aligned Ten Gods. For a non-day pillar, index 0 is the visible-stem
+   * Ten God and index i + 1 aligns with hiddenStemIds[i]. The day pillar has no
+   * visible day-master entry, so index i aligns directly with hiddenStemIds[i].
+   * Equal IDs at visible and hidden positions are separate occurrences and remain duplicated.
+   */
   tenGodIds: CanonicalId[];
   nayinId: CanonicalId;
 }

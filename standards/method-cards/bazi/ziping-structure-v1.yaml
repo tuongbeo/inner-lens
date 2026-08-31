@@ -22,14 +22,14 @@ requires:
   - bazi.ten-god.indirect-resource
   - bazi.ten-god.direct-resource
 workflow:
-  - "Consume the verified month-command and Ten God evidence matrix, then determine a structure candidate from MONTH_MAIN_QI_STEM only after its Ten God identity has been derived and cross-checked; missing or conflicting identity makes structure unresolved."
-  - "Use ORDINARY_STRUCTURE_MAP exactly: bazi.ten-god.direct-officer=>direct-officer-structure-candidate, bazi.ten-god.seven-killings=>seven-killings-structure-candidate, bazi.ten-god.direct-wealth=>direct-wealth-structure-candidate, bazi.ten-god.indirect-wealth=>indirect-wealth-structure-candidate, bazi.ten-god.direct-resource=>direct-resource-structure-candidate, bazi.ten-god.indirect-resource=>indirect-resource-structure-candidate, bazi.ten-god.eating-god=>eating-god-structure-candidate, bazi.ten-god.hurting-officer=>hurting-officer-structure-candidate. If main Qi derives bazi.ten-god.friend or bazi.ten-god.rob-wealth, record ordinary structure unavailable and do not invent a special structure."
-  - "Test exposure without changing the chart: MAIN_QI_EXPOSED means MONTH_MAIN_QI_STEM exactly equals a pillar stemId; record all matching pillar positions. Also inventory other month hidden stems and their exact exposures, preserving simultaneous candidates instead of choosing the most convenient one."
-  - "Inspect supporting and counter-patterns by linking only explicit Ten God identities and relationFacts to the candidate. A pattern is a conditional evidence group, not a rank, success label, favorable label, or life outcome; missing conditions and contradictory groups remain visible."
-  - "Keep bazi.method.useful-god.structure as this profile's active lens, while bazi.method.useful-god.balance, bazi.method.useful-god.climate-adjustment, and bazi.method.useful-god.bridging remain parallel proposed positions in bazi.dispute.useful-god-concepts. Never count agreement among lenses as proof and never silently activate an opt-in position."
-  - "Next inspect climate adjustment and bridging as separate lenses only when their method IDs are explicitly activated by the calling Skill. For climate adjustment, the pinned summary lacks a complete day-stem-by-month table, so inspect season and present elements but mark a proposed element unavailable rather than extrapolating three examples."
-  - "For an explicitly activated bridging lens, use BRIDGING_MAP exactly: common.element.wood->common.element.earth=>common.element.fire, common.element.earth->common.element.water=>common.element.metal, common.element.water->common.element.fire=>common.element.wood, common.element.fire->common.element.metal=>common.element.earth, common.element.metal->common.element.wood=>common.element.water. Require both controlling participants in canonical facts; the intermediary is a candidate, not a confirmed useful god."
-  - "Return the structure candidate, month-command derivation, exposure evidence, supporting and counter-patterns, separately activated lens results, missing prerequisites, and unresolved disputes. Do not emit a server-calculated structure, balance, climate, bridging, or useful-god conclusion."
+  - "Consume the verified month pillar and build MONTH_HIDDEN_CANDIDATES := month.hiddenStemIds.map((stemId, index) => ({ stemId, qiOrder: index, tenGodId: month.tenGodIds[index + 1], exposedAt: pillars whose stemId equals stemId })). The month is non-day, so enforce NON_DAY_VISIBLE_TEN_GOD:=tenGodIds[0] and NON_DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index+1]; elsewhere enforce DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index]. Preserve duplicate Ten God identities as separate occurrences and make the card unavailable on any length or alignment conflict."
+  - "To determine a structure candidate set, map every ordered month-hidden candidate, not only main Qi, with ORDINARY_STRUCTURE_MAP exactly: bazi.ten-god.direct-officer=>direct-officer-structure-candidate, bazi.ten-god.seven-killings=>seven-killings-structure-candidate, bazi.ten-god.direct-wealth=>direct-wealth-structure-candidate, bazi.ten-god.indirect-wealth=>indirect-wealth-structure-candidate, bazi.ten-god.direct-resource=>direct-resource-structure-candidate, bazi.ten-god.indirect-resource=>indirect-resource-structure-candidate, bazi.ten-god.eating-god=>eating-god-structure-candidate, bazi.ten-god.hurting-officer=>hurting-officer-structure-candidate. Friend or rob-wealth makes only that ordinary candidate unavailable."
+  - "Preserve qiOrder as source order and exposure as evidence, never as an unsupported winner rule. In the case main Qi unexposed + secondary Qi exposed, retain both ordered candidates with their exposure states and mark precedence unresolved. With multiple exposed candidates, retain all simultaneous candidates and mark precedence unresolved; do not promote exposure, main-Qi position, repetition, or convenience into a source rule."
+  - "Inspect supporting and counter-patterns for every retained candidate by linking only aligned Ten God occurrences and emitted relationFacts. A pattern is a conditional evidence group, not a rank, success label, favorable label, or life outcome; missing prerequisites, conflicting identities, simultaneous candidates, and contradictory groups remain visible."
+  - "Keep bazi.method.useful-god.structure as this profile's only active lens. Record bazi.method.useful-god.balance=>prohibited-in-this-profile, bazi.method.useful-god.climate-adjustment=>prohibited-in-this-profile, and bazi.method.useful-god.bridging=>prohibited-and-no-selectable-school-profile. They remain parallel proposed dispute positions, never supporting votes, fallback rules, or implicit defaults."
+  - "At the required phase inspect climate adjustment and bridging as separate lenses by reporting status only, not executing either lens: climate adjustment is inactive here and executable only through bazi.school.climate-adjustment.v1; bridging is unresolved, non-selectable, and has no school or card. Do not derive their candidates, import their mappings, or let the calling Skill override prohibitedMixing."
+  - "Counter-check each candidate against all month hidden stems, exact exposure positions, aligned visible and hidden occurrences, relationFacts, missing time-basis facts, and bazi.dispute.useful-god-concepts. The pinned source gives no precedence rule among simultaneous exposed candidates, so a winner remains unavailable unless a future reviewed source adds an explicit rule."
+  - "Return the ordered candidate ledger, month-command derivation, exposure evidence, supporting and counter-patterns, inactive/prohibited/unavailable lens statuses, missing prerequisites, and unresolved precedence and dispute positions. Do not emit a server-calculated structure, balance, climate, bridging, useful-god, personality, domain, or event conclusion."
 supportingIndicators: []
 counterIndicators: []
 prohibitedInferences:
@@ -44,11 +44,11 @@ prohibitedInferences:
   - historical event calibration of structure or useful-god choice
   - retrospective chart tuning or backfitting to known past events
 outputSections:
-  - month-main-qi
-  - structure-candidate
-  - exposure-test
+  - ordered-month-hidden-candidates
+  - structure-candidates
+  - exposure-and-precedence-status
   - supporting-and-counter-patterns
-  - separate-useful-god-lenses
+  - inactive-and-prohibited-useful-god-lenses
   - unresolved-disputes-and-limits
 sources:
   - sourceId: jinchenma94-bazi-skill
@@ -56,14 +56,10 @@ sources:
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
     note: Zi Ping structure and assistant-pattern vocabulary is retained as conditional evidence; status rank and life outcomes are excluded.
   - sourceId: jinchenma94-bazi-skill
-    locator: references/classical-texts.md#L85-L95
+    locator: references/classical-texts.md#L85-L88
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: Ordinary structure categories and four useful-god approaches are separated rather than merged into one field.
+    note: Ordinary and special structure category names are retained only to bound candidate availability, without source outcome claims.
   - sourceId: jinchenma94-bazi-skill
-    locator: references/classical-texts.md#L16-L31
+    locator: references/classical-texts.md#L89-L95
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: Climate examples remain an opt-in question set; incomplete mappings, medicinal metaphors, and promised outcomes are excluded.
-  - sourceId: jinchenma94-bazi-skill
-    locator: references/classical-texts.md#L68-L71
-    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: Bridging is adapted through the explicit generation cycle and never treated as an automatically effective element.
+    note: Four useful-god approaches are kept as separate unresolved positions; prohibited alternatives are status-only in this profile.

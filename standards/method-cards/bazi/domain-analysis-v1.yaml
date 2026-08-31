@@ -19,7 +19,7 @@ requires:
 workflow:
   - "Require an explicit user question or named domain, then map only the requested domain; if it is absent, ambiguous, medical, legal-merits, investment-selection, or another professional-advice request, record the boundary and ask for a safe reflective scope rather than choosing one."
   - "Use DOMAIN_FACT_MAP exactly as a retrieval index, never as a meaning dictionary: work-or-role=>bazi.ten-god.direct-officer+bazi.ten-god.seven-killings+bazi.ten-god.direct-resource+bazi.ten-god.indirect-resource+bazi.ten-god.eating-god+bazi.ten-god.hurting-officer; resources-or-budget=>bazi.ten-god.direct-wealth+bazi.ten-god.indirect-wealth+bazi.ten-god.friend+bazi.ten-god.rob-wealth+bazi.ten-god.eating-god+bazi.ten-god.hurting-officer; learning-or-craft=>bazi.ten-god.direct-resource+bazi.ten-god.indirect-resource+bazi.ten-god.eating-god+bazi.ten-god.hurting-officer; collaboration-or-relationship=>bazi.ten-god.friend+bazi.ten-god.rob-wealth+bazi.ten-god.direct-officer+bazi.ten-god.seven-killings+bazi.ten-god.direct-wealth+bazi.ten-god.indirect-wealth."
-  - "Retrieve only emitted Ten God occurrences that match the selected domain group, retaining pillar position and visible-versus-hidden origin. The group limits what evidence is reviewed; it does not assign a person, gender role, profession, character trait, or predicted event."
+  - "Retrieve only emitted Ten God occurrences that match the selected domain group. Expand them with NON_DAY_VISIBLE_TEN_GOD:=tenGodIds[0], NON_DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index+1], and DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index]; preserve duplicate IDs as separate visible and hidden occurrences with pillar positions. The group limits evidence retrieval and does not assign a person, gender role, profession, character trait, or predicted event."
   - "Connect retrieved facts to the conditional natal synthesis only through cited structure conditions and relation participants. Record whether each condition is supported, countered, conflicted, or unavailable; do not convert frequency into importance or select a conclusion by majority."
   - "Inspect counter-evidence from every other emitted Ten God group, relevant relationFact, missing time-basis detail, unresolved useful-god dispute, and absent user context. A single Ten God, stem, branch, pillar, or relation can never support a major domain statement by itself."
   - "Form reflective observations as evidence-bounded questions about the user's stated context, distinguishing canonical fact, school procedure, inference, and user-provided information. Do not turn traditional kinship, gender, status, wealth, or personality labels into assertions about a real person."
@@ -47,14 +47,14 @@ outputSections:
   - safety-boundary-and-reflection
 sources:
   - sourceId: jinchenma94-bazi-skill
-    locator: SKILL.md#L170-L230
+    locator: references/wuxing-tables.md#L100-L112
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: The broad analysis categories are narrowed to user-requested reflective domains; prediction, advice, and historical calibration are excluded.
+    note: Ten God identity derivation supports fact retrieval groups, while the card never imports personality, kinship, status, or outcome meanings.
   - sourceId: jinchenma94-bazi-skill
-    locator: references/classical-texts.md#L75-L97
+    locator: SKILL.md#L179-L183
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: The Ten God analysis prompt is narrowed to source-attributed evidence retrieval; kinship, personality, importance rankings, and outcome claims are excluded.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L75-L84
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
     note: Ten God and kinship vocabularies become retrieval hints only; gender roles, personality claims, and life outcomes are excluded.
-  - sourceId: jinchenma94-bazi-skill
-    locator: references/classical-texts.md#L98-L116
-    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: Pillar and timing associations are treated as contextual prompts, not fixed age bands or event predictions.

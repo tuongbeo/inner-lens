@@ -8,7 +8,7 @@ requires:
   - bazi.school.ziping-structure.v1
 workflow:
   - "First verify pillars and time basis: require schemaVersion === omds.bazi-profile.v1, system === bazi, schoolProfileId === bazi.school.ziping-structure.v1, and exactly four pillars ordered year, month, day, hour; stop the pack as unavailable when any envelope condition fails."
-  - "For every pillar require a canonical stemId, branchId, non-empty hiddenStemIds, tenGodIds consistent with the emitted array, and a nayinId; do not reconstruct a missing value from display labels, a remembered calendar, or upstream prose."
+  - "For every pillar require a canonical stemId, branchId, non-empty hiddenStemIds, occurrence-aligned tenGodIds, and a nayinId. Enforce NON_DAY_VISIBLE_TEN_GOD:=tenGodIds[0], NON_DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index+1] aligned to hiddenStemIds[index], and DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index] because the day master has no visible Ten God entry. Preserve duplicate identities as separate visible and hidden occurrences; do not reconstruct or deduplicate values from labels or prose."
   - "Cross-check dayMasterId === pillars[2].stemId and pillars[2].position === day; treat any mismatch as a chart-integrity conflict and do not repair it by choosing a preferred result."
   - "Read assumptions before analysis and report whether true-solar correction was applied. Treat display.input.localDateTime and display.input.correctedDateTime as non-canonical audit metadata only; never let display text replace canonical pillar IDs."
   - "Inspect the birth time, timezone, longitude, standardLongitude, calendar, and correction statements that are actually present. If a boundary or time-basis choice is missing, record that limitation; do not invent a location, daylight-saving rule, early-Rat/late-Rat rule, or alternate pillar set."
@@ -37,11 +37,27 @@ outputSections:
   - conflicts-and-limits
 sources:
   - sourceId: jinchenma94-bazi-skill
-    locator: SKILL.md#L131-L169
+    locator: SKILL.md#L131-L142
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: Source insistence on a deterministic chart before analysis is retained; its Python implementation is not imported.
+    note: Source insistence on deterministic calculation before analysis is adapted to the canonical calculator boundary; its Python implementation is not imported.
   - sourceId: jinchenma94-bazi-skill
-    locator: SKILL.md#L231-L245
+    locator: SKILL.md#L143-L154
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Source input fields become envelope and missing-input checks; implementation-specific CLI details are not adopted.
+  - sourceId: jinchenma94-bazi-skill
+    locator: SKILL.md#L156-L158
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Minimum date-input and runtime prerequisites become availability checks without importing the upstream executable.
+  - sourceId: jinchenma94-bazi-skill
+    locator: SKILL.md#L159-L164
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Calculator output precedence and time-boundary warnings become integrity checks without alternate chart reconstruction.
+  - sourceId: jinchenma94-bazi-skill
+    locator: SKILL.md#L166-L169
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Canonical facts retain precedence over methodology references, and the separator closes the inspected calculation phase.
+  - sourceId: jinchenma94-bazi-skill
+    locator: SKILL.md#L231-L240
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
     note: Boundary cases become explicit missing-input and time-basis limitations rather than alternate charts or inferred corrections.
   - sourceId: jinchenma94-bazi-skill

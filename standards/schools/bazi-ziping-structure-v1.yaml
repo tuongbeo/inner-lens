@@ -23,6 +23,6 @@ sources:
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
     note: Zi Ping structure vocabulary is adapted into evidence procedures; rank, success, and adversity assertions are excluded.
   - sourceId: jinchenma94-bazi-skill
-    locator: SKILL.md#L170-L230
+    locator: SKILL.md#L170-L173
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: The source analysis order is normalized into the six primary method cards; historical-event calibration and outcome prediction are excluded.
+    note: The source's separate analysis phase is retained as provenance for the six-card workflow; unsafe downstream procedures are independently excluded.

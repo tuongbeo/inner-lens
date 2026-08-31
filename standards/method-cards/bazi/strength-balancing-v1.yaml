@@ -1,0 +1,68 @@
+id: bazi.method.strength-balancing.v1
+system: bazi
+schoolProfileId: bazi.school.strength-balancing.v1
+version: 1
+topic: strength-balancing
+status: school-specific
+requires:
+  - bazi.school.strength-balancing.v1
+  - bazi.ten-god.friend
+  - bazi.ten-god.rob-wealth
+  - bazi.ten-god.eating-god
+  - bazi.ten-god.hurting-officer
+  - bazi.ten-god.indirect-wealth
+  - bazi.ten-god.direct-wealth
+  - bazi.ten-god.seven-killings
+  - bazi.ten-god.direct-officer
+  - bazi.ten-god.indirect-resource
+  - bazi.ten-god.direct-resource
+workflow:
+  - "Require schemaVersion === omds.bazi-profile.v1, system === bazi, schoolProfileId === bazi.school.strength-balancing.v1, exactly four ordered pillars, a canonical dayMasterId equal to the day stemId, and non-empty provenance. If any gate fails, return this card as unavailable; never switch to another school to fill the gap."
+  - "Expand emitted Ten Gods into occurrence records with the contract exactly: NON_DAY_VISIBLE_TEN_GOD:=tenGodIds[0]; NON_DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index+1] aligned to hiddenStemIds[index]; DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index] because the day master has no visible Ten God entry. Preserve duplicate identities at visible and hidden positions as separate evidence; do not deduplicate or turn frequency into a score."
+  - "Use BALANCE_GROUP_MAP exactly: SUPPORT_RESOURCE:=bazi.ten-god.direct-resource+bazi.ten-god.indirect-resource; SUPPORT_PEER:=bazi.ten-god.friend+bazi.ten-god.rob-wealth; OUTPUT_DRAIN:=bazi.ten-god.eating-god+bazi.ten-god.hurting-officer; CONTROL_PRESSURE:=bazi.ten-god.direct-officer+bazi.ten-god.seven-killings; CONTROLLED_WEALTH:=bazi.ten-god.direct-wealth+bazi.ten-god.indirect-wealth. Keep every occurrence's pillar position and visible-or-hidden origin."
+  - "Build root evidence without a numeric weight: for every branch, retain each hiddenStemIds entry in main, middle, residual order and mark whether that exact stem equals dayMasterId or belongs to SUPPORT_RESOURCE or SUPPORT_PEER through its aligned Ten God. Month evidence is reported first as the seasonal basis, but no single root, exposure, repeated ID, or source order establishes a categorical strong-or-weak verdict."
+  - "Apply only bazi.method.useful-god.balance in this profile. Compare SUPPORT_RESOURCE plus SUPPORT_PEER against OUTPUT_DRAIN, CONTROL_PRESSURE, and CONTROLLED_WEALTH qualitatively, showing supporting, draining, controlling, and controlled evidence side by side. Structure, climate adjustment, and bridging are prohibited alternative positions, not confirming votes or fallback procedures."
+  - "Form a balance candidate only as a conditional question: if support evidence predominates qualitatively, inspect drain or control candidates; if drain and control evidence predominates qualitatively, inspect resource or peer candidates; if evidence is mixed, incomplete, or depends on an unsupported threshold, leave the candidate unresolved. Never assign points, percentages, probabilities, force values, or a universal element prescription."
+  - "Counter-check the candidate against the month branch, every visible stem, every hidden stem, duplicated occurrences, relationFacts with shared participants, time-basis assumptions, missing hour confidence, and the unresolved useful-god dispute. Associated relation elements and transformedElementId === null cannot be used to manufacture support or transformation."
+  - "Return the verified profile gate, occurrence ledger, root evidence, qualitative support-versus-drain matrix, provisional bazi.method.useful-god.balance candidate or unresolved status, counter-evidence, prohibited alternative lenses, sources, and limits. ChatGPT may explain this school procedure reflectively, but neither this card nor the server emits a strength, useful-god, personality, domain, or event conclusion."
+supportingIndicators: []
+counterIndicators: []
+prohibitedInferences:
+  - medical diagnosis or health prognosis from strength evidence
+  - legal advice or legal outcome from a balance candidate
+  - financial advice or financial outcome from a useful-god candidate
+  - death or incarceration claim from support or drain evidence
+  - guaranteed event or fate certainty from a balance classification
+  - remediation, ritual, or purchase prescription for an element
+  - personality or destiny assertion from day-master strength
+  - numeric score or probability for strength force confidence or outcomes
+  - historical event calibration of a strength-balancing candidate
+  - retrospective chart tuning or backfitting to known past events
+outputSections:
+  - profile-and-source-gate
+  - visible-and-hidden-occurrences
+  - root-evidence
+  - qualitative-balance-matrix
+  - provisional-candidate-or-unresolved
+  - counter-evidence-and-limits
+sources:
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L61-L67
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Root and support dimensions are adapted into a qualitative evidence comparison; categorical strength and promised outcomes are excluded.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L68-L71
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Flow language becomes a qualitative counter-check while bridging remains a separate unresolved dispute position.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L100-L112
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Ten God derivation groups support explicit occurrence classification, while personality and social-role meanings are excluded.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L128-L133
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Five-element generation and control cycles support qualitative counter-checks without outcome interpretation.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L157-L173
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Hidden-stem identity and order support root evidence; the following approximate percentage weights are excluded from the method.

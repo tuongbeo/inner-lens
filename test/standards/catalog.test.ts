@@ -93,6 +93,63 @@ describe("OMDS runtime catalog", () => {
     ).toHaveLength(7);
   });
 
+  it("returns cards in each school profile's declared execution order", () => {
+    const liuyao = omdsCatalog.getSchoolProfile(
+      parseCanonicalId("liuyao.school.jingfang-zengshan.v1"),
+    );
+    const ziping = omdsCatalog.getSchoolProfile(
+      parseCanonicalId("bazi.school.ziping-structure.v1"),
+    );
+    const strength = omdsCatalog.getSchoolProfile(
+      parseCanonicalId("bazi.school.strength-balancing.v1"),
+    );
+    const climate = omdsCatalog.getSchoolProfile(
+      parseCanonicalId("bazi.school.climate-adjustment.v1"),
+    );
+
+    for (const school of [liuyao, ziping, strength, climate]) {
+      expect(omdsCatalog.listMethodCards({ system: school.system, schoolProfileId: school.id })
+        .map(({ id }) => id)).toEqual(school.primaryMethods);
+    }
+
+    const data = makeCustomData();
+    const secondId = parseCanonicalId("liuyao.method.second.v1");
+    data.methodCards.push({ ...data.methodCards[0]!, id: secondId, topic: "second" });
+    data.schools[0]!.primaryMethods = [secondId, data.methodCards[0]!.id];
+    const custom = createOmdsCatalog(data);
+    expect(custom.listMethodCards({
+      system: "liuyao",
+      schoolProfileId: data.schools[0]!.id,
+    }).map(({ id }) => id)).toEqual([secondId, data.methodCards[0]!.id]);
+  });
+
+  it("fails closed when a selected school's method-card set and order are inconsistent", () => {
+    const missing = makeCustomData();
+    missing.schools[0]!.primaryMethods = [parseCanonicalId("liuyao.method.missing.v1")];
+    expect(() => createOmdsCatalog(missing).listMethodCards({
+      system: "liuyao",
+      schoolProfileId: missing.schools[0]!.id,
+    })).toThrow("Unknown OMDS primary method card liuyao.method.missing.v1");
+
+    const extra = makeCustomData();
+    extra.methodCards.push({
+      ...extra.methodCards[0]!,
+      id: parseCanonicalId("liuyao.method.unordered.v1"),
+      topic: "unordered",
+    });
+    expect(() => createOmdsCatalog(extra).listMethodCards({
+      system: "liuyao",
+      schoolProfileId: extra.schools[0]!.id,
+    })).toThrow("Inconsistent OMDS method-card order for liuyao.school.custom.v1");
+
+    const wrongProfile = makeCustomData();
+    wrongProfile.methodCards[0]!.schoolProfileId = parseCanonicalId("liuyao.school.other.v1");
+    expect(() => createOmdsCatalog(wrongProfile).listMethodCards({
+      system: "liuyao",
+      schoolProfileId: wrongProfile.schools[0]!.id,
+    })).toThrow("does not belong to liuyao.school.custom.v1");
+  });
+
   it("fails closed for an unknown ID", () => {
     expect(() =>
       omdsCatalog.getDefinition(parseCanonicalId("common.element.aether")),

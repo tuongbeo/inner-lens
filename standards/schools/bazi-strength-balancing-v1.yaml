@@ -2,7 +2,7 @@ id: bazi.school.strength-balancing.v1
 system: bazi
 version: 1
 primaryMethods:
-  - bazi.method.useful-god.balance
+  - bazi.method.strength-balancing.v1
 optionalMethods: []
 prohibitedMixing:
   - bazi.method.useful-god.structure
@@ -14,7 +14,7 @@ disputes:
     unresolved: true
 sources:
   - sourceId: jinchenma94-bazi-skill
-    locator: references/classical-texts.md#L61-L71
+    locator: references/classical-texts.md#L61-L67
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
     note: Support, roots, assistance, and flow are retained as qualitative evidence dimensions without numeric weights or destiny conclusions.
   - sourceId: jinchenma94-bazi-skill

@@ -29,7 +29,7 @@ definitions:
     status: proposed
     sources:
       - sourceId: jinchenma94-bazi-skill
-        locator: references/classical-texts.md#L16-L31
+        locator: references/classical-texts.md#L16-L24
         revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
         note: Seasonal climate questions are retained as a separate lens; categorical prescriptions and promised outcomes are excluded.
   - id: bazi.method.useful-god.bridging

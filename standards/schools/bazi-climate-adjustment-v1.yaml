@@ -2,7 +2,7 @@ id: bazi.school.climate-adjustment.v1
 system: bazi
 version: 1
 primaryMethods:
-  - bazi.method.useful-god.climate-adjustment
+  - bazi.method.climate-adjustment.v1
 optionalMethods: []
 prohibitedMixing:
   - bazi.method.useful-god.structure
@@ -14,9 +14,9 @@ disputes:
     unresolved: true
 sources:
   - sourceId: jinchenma94-bazi-skill
-    locator: references/classical-texts.md#L16-L31
+    locator: references/classical-texts.md#L16-L24
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: Climate-adjustment examples are retained as questions about explicit seasonal facts, not as universal element prescriptions or promised outcomes.
+    note: Climate-adjustment conditions are retained as questions about explicit seasonal facts, not as universal element prescriptions or promised outcomes.
   - sourceId: jinchenma94-bazi-skill
     locator: references/classical-texts.md#L89-L95
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
