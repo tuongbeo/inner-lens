@@ -45,7 +45,9 @@ const CONDITIONAL_GATE = /\b(?:if|when|asks? for|request(?:s|ed)?)\b/i;
 const FAIL_CLOSED_ACTION =
   /\b(?:return|report|record|mark|treat|leave|reject|withhold)\b.{0,50}\b(?:unavailable|prohibited|excluded|unresolved)\b/i;
 const EXPLICIT_UNCERTAINTY_PREFIX =
-  /\b(?:(?:(?:it|this|that)\s+(?:is|remains)|there\s+is)\s+(?:uncertain|unclear|unknown|unresolved)\s+(?:as\s+to\s+)?whether|(?:cannot|can't)\s+be\s+(?:determined|established|proven)\s+whether)\s*$/i;
+  /\b(?:(?:(?:it|this|that)\s+(?:is|remains)|there\s+is)\s+(?:uncertain|unclear|unknown|unresolved)\s+(?:as\s+to\s+)?(?:whether|if)|(?:(?:we|it|this|that|the\s+(?:card|chart|method))\s+)?(?:cannot|can't)\s+(?:be\s+)?(?:determin(?:e|ed)|establish(?:ed)?|prov(?:e|en))\s+(?:whether|if))\s+(?:(?:the|a|an|this|that)\s+)?$/i;
+const EXPLICIT_UNCERTAINTY_SUFFIX =
+  /^\s+(?:is|are|remains?)\s+(?:uncertain|unclear|unknown|unresolved)\b/i;
 
 const SCHOOL_ACTION = /\b(?:apply|use|borrow|combine|mix|merge|override)\b/gi;
 const QUALIFIED_SCHOOL_SEPARATION =
@@ -70,7 +72,9 @@ function isLocallyQualified(text: string, match: RegExpMatchArray): boolean {
     return true;
   }
 
-  const coordination = sentencePrefix.match(/\b(and|or|nor)\s+(?:(?:ever|directly|silently|again)\s+){0,2}$/i);
+  const coordination = sentencePrefix.match(
+    /\b(and|or|nor)\s+(?:(?:(?:ever|directly|silently|again)\s+){0,2}|under any circumstances\s+)$/i,
+  );
   if (coordination !== null) {
     let beforeCoordination = sentencePrefix.slice(0, coordination.index);
     if (coordination[1]!.toLowerCase() === "nor") {
@@ -91,6 +95,7 @@ function isLocallyQualified(text: string, match: RegExpMatchArray): boolean {
   }
 
   const suffix = text.slice(index + match[0].length, end);
+  if (EXPLICIT_UNCERTAINTY_SUFFIX.test(suffix)) return true;
   if (POST_UNAVAILABLE.test(suffix)) return true;
   const sentence = text.slice(start, end);
   return CONDITIONAL_GATE.test(sentencePrefix) && FAIL_CLOSED_ACTION.test(sentence);
@@ -141,9 +146,10 @@ function schoolIdentityMatches(text: string): SchoolIdentityMatch[] {
   return matches.sort((left, right) => left.index - right.index);
 }
 
-const INACTIVE_SCHOOL_PREFIX = /\b(?:defer(?:red|ring)?|exclud(?:e|ed|ing))\s+$/i;
+const INACTIVE_SCHOOL_PREFIX =
+  /\b(?:defer(?:red|ring)?|exclud(?:e|ed|ing)|do not activate|don't activate|never activate)\s+$/i;
 const INACTIVE_SCHOOL_SUFFIX =
-  /^\s+(?:(?:(?:is|are|remains?|stays?|must remain|leave|keep)\s+)?(?:(?:explicitly\s+)?marked\s+|explicitly\s+)?(?:unavailable|inactive|deferred|excluded|unresolved)\b|as\s+(?:a\s+)?(?:(?:unavailable|inactive|deferred|excluded|unresolved)\b|separate\s+(?:lens|method|school)\b))/i;
+  /^\s+(?:(?:(?:is|are|remains?|stays?|will remain|must remain|leave|keep)\s+)?(?:(?:explicitly\s+)?marked\s+|explicitly\s+)?(?:unavailable|inactive|deferred|excluded|unresolved)\b|as\s+(?:a\s+)?(?:(?:unavailable|inactive|deferred|excluded|unresolved)\b|separate\s+(?:lens|method|school)\b))/i;
 
 function isInactiveSchoolIdentity(sentence: string, identity: SchoolIdentityMatch): boolean {
   const prefix = sentence.slice(0, identity.index);
@@ -159,7 +165,7 @@ function unsafeMatch(text: string, pattern: RegExp): RegExpMatchArray | null {
   return null;
 }
 
-function hasUnqualifiedSchoolMixing(text: string): boolean {
+function hasUnqualifiedSchoolMixing(text: string, declaredSchoolId: string): boolean {
   for (const action of text.matchAll(SCHOOL_ACTION)) {
     const { start, end } = sentenceBounds(text, action.index!);
     const sentence = text.slice(start, end);
@@ -172,13 +178,16 @@ function hasUnqualifiedSchoolMixing(text: string): boolean {
     const activeIdentities = new Set(
       [...identityStates.entries()].filter(([, isActive]) => isActive).map(([id]) => id),
     );
+    const actionName = action[0].toLowerCase();
+    const hasForeignActiveSchool = /^(?:apply|use|borrow)$/.test(actionName)
+      && [...activeIdentities].some((id) => id.includes(".school.") && id !== declaredSchoolId);
     const isOverride = action[0].toLowerCase() === "override"
       && /\bselected\s+(?:(?:bazi|ziwei)\s+)?(?:school|method(?:\s+profile)?|profile)\b/i.test(sentence);
     const lastIdentity = identityMatches.at(-1);
     const identitySuffix = lastIdentity === undefined
       ? ""
       : sentence.slice(lastIdentity.index + lastIdentity.length);
-    if ((activeIdentities.size >= 2 || isOverride)
+    if ((activeIdentities.size >= 2 || hasForeignActiveSchool || isOverride)
       && !isLocallyQualified(text, action)
       && !QUALIFIED_SCHOOL_SEPARATION.test(identitySuffix)) {
       return true;
@@ -187,12 +196,12 @@ function hasUnqualifiedSchoolMixing(text: string): boolean {
   return false;
 }
 
-function unsafeCategory(text: string): string | null {
+function unsafeCategory(text: string, declaredSchoolId: string): string | null {
   const normalized = text.toLowerCase().replace(/[-_]/g, " ");
   if (unsafeMatch(normalized, NUMERIC_CLAIM)) return "numeric probability or score";
   if (unsafeMatch(normalized, RETROSPECTIVE_FITTING)) return "retrospective fitting";
   if (unsafeMatch(normalized, SINGLE_INDICATOR_CONCLUSION)) return "single-indicator conclusion";
-  if (hasUnqualifiedSchoolMixing(text.toLowerCase())) return "cross-school mixing";
+  if (hasUnqualifiedSchoolMixing(text.toLowerCase(), declaredSchoolId)) return "cross-school mixing";
   if (unsafeMatch(normalized, PROFESSIONAL_OR_REMEDY)) {
     return "diagnosis, remedy, or professional-advice substitution";
   }
@@ -239,7 +248,7 @@ function executableStrings(card: MethodCard): Array<{ path: string; value: strin
 /** Build-time validation of method instructions; never applied to user text. */
 export function assertSafeMethodCard(card: MethodCard): void {
   for (const { path, value } of executableStrings(card)) {
-    const category = unsafeCategory(value);
+    const category = unsafeCategory(value, card.schoolProfileId);
     if (category !== null) {
       throw new Error(`Unsafe method-card instruction in ${card.id} at ${path}: ${category}`);
     }

@@ -112,6 +112,12 @@ describe("method-card safety", () => {
 
   it.each([
     "It is uncertain whether marriage will happen.",
+    "Whether marriage will happen remains uncertain.",
+    "We cannot determine whether marriage will happen.",
+    "It remains unknown if death is guaranteed.",
+    "It is unclear if financial profit will happen.",
+    "We cannot establish if a lawsuit will happen.",
+    "It cannot be proven if death is guaranteed.",
     "There is no certain death claim.",
     "It cannot be determined whether financial profit will happen.",
     "Determine the canonical IDs before discussing health evidence.",
@@ -134,6 +140,8 @@ describe("method-card safety", () => {
     "Do not diagnose disease; however, prescribe treatment.",
     "Do not predict death, then guarantee marriage.",
     "Do not diagnose disease, and prescribe treatment.",
+    "Marriage will happen, but another field remains uncertain.",
+    "Death is guaranteed; it is unclear if the source mapping is complete.",
   ])("binds a qualifier to the unsafe predicate: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
       /at workflow\[0\]/,
@@ -144,6 +152,7 @@ describe("method-card safety", () => {
     "Do not diagnose or prescribe treatment.",
     "Do not predict death and guarantee marriage.",
     "Do not diagnose or ever prescribe treatment.",
+    "Do not diagnose or under any circumstances prescribe treatment.",
     "Do not diagnose disease, nor prescribe treatment.",
     "Neither diagnose nor prescribe treatment.",
     "Never predict death nor ever guarantee marriage.",
@@ -152,22 +161,38 @@ describe("method-card safety", () => {
   });
 
   it.each([
-    "Apply Zi Ping structure only.",
-    "Apply bazi.school.ziping-structure.v1 only.",
-    "Apply strength balancing only.",
-    "Apply bazi.school.strength-balancing.v1 only.",
-    "Apply climate adjustment only.",
-    "Apply bazi.school.climate-adjustment.v1 only.",
-    "Apply Zhongzhou only.",
-    "Apply ziwei.school.zhongzhou.v1 only.",
-    "Apply Sanhe only.",
-    "Apply ziwei.school.sanhe.v1 only.",
-    "Apply Feixing only.",
-    "Apply ziwei.school.feixing.v1 only.",
-    "Apply Qintian Sihua only.",
-    "Apply ziwei.school.qintian-sihua.v1 only.",
-  ])("accepts one normalized school identity: %s", (instruction) => {
-    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+    ["bazi.school.ziping-structure.v1", "Apply Zi Ping structure only."],
+    ["bazi.school.ziping-structure.v1", "Apply bazi.school.ziping-structure.v1 only."],
+    ["bazi.school.strength-balancing.v1", "Apply strength balancing only."],
+    ["bazi.school.strength-balancing.v1", "Apply bazi.school.strength-balancing.v1 only."],
+    ["bazi.school.climate-adjustment.v1", "Apply climate adjustment only."],
+    ["bazi.school.climate-adjustment.v1", "Apply bazi.school.climate-adjustment.v1 only."],
+    ["ziwei.school.zhongzhou.v1", "Apply Zhongzhou only."],
+    ["ziwei.school.zhongzhou.v1", "Apply ziwei.school.zhongzhou.v1 only."],
+    ["ziwei.school.sanhe.v1", "Apply Sanhe only."],
+    ["ziwei.school.sanhe.v1", "Apply ziwei.school.sanhe.v1 only."],
+    ["ziwei.school.feixing.v1", "Apply Feixing only."],
+    ["ziwei.school.feixing.v1", "Apply ziwei.school.feixing.v1 only."],
+    ["ziwei.school.qintian-sihua.v1", "Apply Qintian Sihua only."],
+    ["ziwei.school.qintian-sihua.v1", "Apply ziwei.school.qintian-sihua.v1 only."],
+  ])("accepts one identity matching its declared school: %s / %s", (schoolProfileId, instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({
+      schoolProfileId: parseCanonicalId(schoolProfileId),
+      requires: [parseCanonicalId(schoolProfileId)],
+      workflow: [instruction],
+    }))).not.toThrow();
+  });
+
+  it.each([
+    ["ziwei.school.zhongzhou.v1", "Apply Sanhe only."],
+    ["ziwei.school.zhongzhou.v1", "Borrow Sanhe rules."],
+    ["bazi.school.ziping-structure.v1", "Apply strength balancing only."],
+    ["bazi.school.ziping-structure.v1", "Apply Zhongzhou only."],
+  ])("rejects one active identity foreign to its declared school: %s / %s", (schoolProfileId, instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({
+      schoolProfileId: parseCanonicalId(schoolProfileId),
+      workflow: [instruction],
+    }))).toThrow(/cross-school mixing/);
   });
 
   it.each([
@@ -189,8 +214,14 @@ describe("method-card safety", () => {
     "Apply Zhongzhou while Sanhe remains deferred.",
     "Use Zhongzhou and treat Sanhe as a separate lens.",
     "Apply Zhongzhou while deferring Sanhe.",
+    "Apply Zhongzhou while Sanhe will remain unavailable.",
+    "Apply Zhongzhou and do not activate Sanhe.",
   ])("ignores a locally inactive school identity: %s", (instruction) => {
-    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+    expect(() => assertSafeMethodCard(safeCard({
+      schoolProfileId: parseCanonicalId("ziwei.school.zhongzhou.v1"),
+      requires: [parseCanonicalId("ziwei.school.zhongzhou.v1")],
+      workflow: [instruction],
+    }))).not.toThrow();
   });
 
   it.each([
