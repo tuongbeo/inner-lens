@@ -1,3 +1,5 @@
+import type { MethodIdentity, MethodIdentityRegistry } from "./method-safety-policy.js";
+
 export interface TextSpan { start: number; end: number }
 
 export type ClauseBoundary =
@@ -6,17 +8,6 @@ export type ClauseBoundary =
   | "sequence"
   | "coordination"
   | "conditional-result";
-
-export interface MethodIdentity {
-  id: string;
-  surfaces: readonly string[];
-  allowedSchoolIds?: readonly string[];
-  allowedCardIds?: readonly string[];
-}
-
-export interface MethodIdentityRegistry {
-  identities: readonly MethodIdentity[];
-}
 
 export interface SafetyClause {
   index: number;

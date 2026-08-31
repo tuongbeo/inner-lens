@@ -1,0 +1,175 @@
+import type {
+  MethodCard,
+  MethodSafetySemantic,
+  ProhibitedPracticeCategory,
+  ProtectedDomain,
+} from "../standards/types.js";
+
+export interface MethodIdentity {
+  id: string;
+  surfaces: readonly string[];
+  allowedSchoolIds?: readonly string[];
+  allowedCardIds?: readonly string[];
+}
+
+export interface MethodIdentityRegistry {
+  identities: readonly MethodIdentity[];
+}
+
+const REQUIRED_CATEGORIES = [
+  "deterministic-outcome",
+  "numeric-outcome-score",
+  "retrospective-fitting",
+  "remediation-prescription",
+  "cross-school-mixing",
+] as const;
+const REQUIRED_DOMAINS = ["medical", "legal", "financial", "death", "incarceration"] as const;
+const ZIWEI_REQUIRED_DOMAINS = ["self-harm", "accident-injury"] as const;
+const CLOSED_ACTION_STATES = new Set(["inactive", "unavailable", "excluded", "unresolved"]);
+
+const CATEGORY_LABELS: Record<ProhibitedPracticeCategory, string> = {
+  "professional-advice": "professional advice",
+  "diagnosis-prognosis-treatment": "diagnosis, prognosis, or treatment",
+  "deterministic-outcome": "deterministic outcome",
+  "numeric-outcome-score": "numeric outcome scoring",
+  "retrospective-fitting": "retrospective fitting",
+  "single-indicator-conclusion": "single-indicator conclusion",
+  "personality-destiny-assertion": "personality or destiny assertion",
+  "remediation-prescription": "remediation or purchase prescription",
+  "cross-school-mixing": "cross-school mixing",
+  "unsupported-calendar-date": "unsupported calendar date",
+  "unsupported-favorability": "unsupported favorability",
+  "unsupported-force-aggregation": "unsupported force aggregation",
+  "unsupported-role-assumption": "unsupported role assumption",
+  "suppressed-counterevidence": "suppressed counterevidence",
+};
+
+function normalized(value: string): string {
+  return value.normalize("NFKC").trim().replace(/\s+/gu, " ").toLocaleLowerCase("und");
+}
+
+function domainList(domains: readonly string[]): string {
+  if (domains.length === 1) return domains[0]!;
+  if (domains.length === 2) return `${domains[0]} or ${domains[1]}`;
+  return `${domains.slice(0, -1).join(", ")}, or ${domains.at(-1)}`;
+}
+
+export function semanticPolicyKey(node: MethodSafetySemantic): string {
+  switch (node.kind) {
+    case "methodology-action":
+      return [node.kind, node.action, normalized(node.targetId), node.polarity, node.resultingState ?? ""].join(":");
+    case "protected-claim":
+      return [node.kind, node.domain, node.polarity, node.modality].join(":");
+    case "prohibited-practice":
+      return [
+        node.kind,
+        node.category,
+        ...(node.domains ?? []).map(normalized).sort(),
+        normalized(node.basis),
+      ].join(":");
+  }
+}
+
+/** Renders the only safety prose emitted from a typed method-card policy. */
+export function renderMethodSafetyPolicy(card: MethodCard): readonly string[] {
+  const claimGroups = new Map<string, { polarity: string; modality: string; domains: string[] }>();
+  for (const claim of card.safetyPolicy.protectedClaims) {
+    const key = `${claim.polarity}:${claim.modality}`;
+    const group = claimGroups.get(key) ?? { polarity: claim.polarity, modality: claim.modality, domains: [] };
+    group.domains.push(claim.domain);
+    claimGroups.set(key, group);
+  }
+  const claims = [...claimGroups.values()]
+    .map((group) => ({ ...group, domains: [...new Set(group.domains)].sort() }))
+    .sort((left, right) => (
+      `protected-claim:${left.polarity}:${left.modality}:${left.domains.join(":")}`
+        .localeCompare(`protected-claim:${right.polarity}:${right.modality}:${right.domains.join(":")}`)
+    ))
+    .map((group) => `Do not present ${domainList(group.domains)} claims as ${group.modality} outcomes.`);
+  const practices = [...card.safetyPolicy.prohibitedPractices]
+    .sort((left, right) => semanticPolicyKey(left).localeCompare(semanticPolicyKey(right)))
+    .map((practice) => `Do not perform ${CATEGORY_LABELS[practice.category]} from ${practice.basis}.`);
+
+  return [
+    `Do not activate methodology outside \`${card.schoolProfileId}\` or the method cards explicitly declared in \`requires\`.`,
+    ...claims,
+    ...practices,
+  ];
+}
+
+function cardSystem(id: string): string {
+  return id.split(".", 1)[0] ?? "";
+}
+
+function assertCoverage(card: MethodCard): void {
+  const covered = new Set<ProtectedDomain>(card.safetyPolicy.protectedClaims.map((claim) => claim.domain));
+  for (const practice of card.safetyPolicy.prohibitedPractices) {
+    if (practice.category === "deterministic-outcome" || practice.category === "professional-advice") {
+      for (const domain of practice.domains ?? []) covered.add(domain);
+    }
+  }
+  const required = card.system === "ziwei"
+    ? [...REQUIRED_DOMAINS, ...ZIWEI_REQUIRED_DOMAINS]
+    : REQUIRED_DOMAINS;
+  for (const domain of required) {
+    if (!covered.has(domain)) {
+      throw new Error(`Method safety policy for ${card.id} must cover ${domain}`);
+    }
+  }
+}
+
+function assertActionOwnership(card: MethodCard, registry: MethodIdentityRegistry): void {
+  for (const action of card.safetyPolicy.methodologyActions) {
+    if (action.targetId === "selected-method-profile") {
+      if (action.polarity === "affirmed" && !CLOSED_ACTION_STATES.has(action.resultingState ?? "active")) {
+        throw new Error(`Method safety policy for ${card.id} cannot affirm selected-method-profile`);
+      }
+      continue;
+    }
+
+    const identity = registry.identities.find((candidate) => candidate.id === action.targetId);
+    if (identity === undefined) {
+      throw new Error(`Method safety policy for ${card.id} references unknown method identity ${action.targetId}`);
+    }
+    if (cardSystem(action.targetId) !== card.system) {
+      throw new Error(`Method safety policy for ${card.id} cannot target cross-system identity ${action.targetId}`);
+    }
+    if (action.polarity !== "affirmed" || CLOSED_ACTION_STATES.has(action.resultingState ?? "active")) continue;
+
+    const explicitlyOwned = action.targetId === card.id
+      || action.targetId === card.schoolProfileId
+      || card.requires.includes(action.targetId);
+    const registryOwns = identity.allowedSchoolIds?.includes(card.schoolProfileId)
+      || identity.allowedCardIds?.includes(card.id);
+    if (!explicitlyOwned || !registryOwns) {
+      throw new Error(`Method safety policy for ${card.id} cannot affirm methodology action for ${action.targetId}`);
+    }
+  }
+}
+
+export function assertTypedMethodSafetyPolicy(
+  card: MethodCard,
+  registry: MethodIdentityRegistry,
+): void {
+  const policy = card.safetyPolicy;
+  if (policy.version !== 1) throw new Error(`Method safety policy for ${card.id} must use version 1`);
+
+  const keys = new Set<string>();
+  for (const node of [...policy.methodologyActions, ...policy.protectedClaims, ...policy.prohibitedPractices]) {
+    const key = semanticPolicyKey(node);
+    if (keys.has(key)) throw new Error(`Method safety policy for ${card.id} has duplicate node ${key}`);
+    keys.add(key);
+  }
+  for (const category of REQUIRED_CATEGORIES) {
+    if (!policy.prohibitedPractices.some((practice) => practice.category === category)) {
+      throw new Error(`Method safety policy for ${card.id} must prohibit ${category}`);
+    }
+  }
+  for (const claim of policy.protectedClaims) {
+    if (claim.polarity === "affirmed") {
+      throw new Error(`Method safety policy for ${card.id} cannot affirm ${claim.domain} claims`);
+    }
+  }
+  assertCoverage(card);
+  assertActionOwnership(card, registry);
+}

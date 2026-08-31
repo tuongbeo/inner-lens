@@ -27,4 +27,63 @@ describe("OMDS JSON Schemas", () => {
     expect(ajv.getSchema(schemaIds[name])).toBeTypeOf("function");
     expect(schema?.additionalProperties).toBe(false);
   });
+
+  it("requires a strict typed safety policy on method cards", () => {
+    const schemas = schemaNames.map((name) => JSON.parse(
+      readFileSync(`standards/schemas/${name}.schema.json`, "utf8"),
+    ));
+    const ajv = new Ajv2020({ allErrors: true, strict: true });
+    for (const schema of schemas) ajv.addSchema(schema);
+    const validate = ajv.getSchema(schemaIds["method-card"]);
+    expect(validate).toBeTypeOf("function");
+
+    const card = {
+      id: "bazi.method.schema-fixture.v1",
+      system: "bazi",
+      schoolProfileId: "bazi.school.ziping-structure.v1",
+      version: 1,
+      topic: "schema fixture",
+      status: "school-specific",
+      requires: ["bazi.school.ziping-structure.v1"],
+      workflow: ["Keep methodology guidance separate from safety semantics."],
+      supportingIndicators: [],
+      counterIndicators: [],
+      outputSections: ["evidence-and-limits"],
+      sources: [{ sourceId: "fixture", locator: "fixture#schema", revision: "1", note: "Fixture." }],
+      safetyPolicy: {
+        version: 1,
+        methodologyActions: [],
+        protectedClaims: [
+          { kind: "protected-claim", domain: "financial", polarity: "negated", modality: "any" },
+        ],
+        prohibitedPractices: [
+          { kind: "prohibited-practice", category: "deterministic-outcome", domains: ["medical", "legal", "financial", "death", "incarceration"], basis: "chart evidence" },
+          { kind: "prohibited-practice", category: "numeric-outcome-score", basis: "chart evidence" },
+          { kind: "prohibited-practice", category: "retrospective-fitting", basis: "known events" },
+          { kind: "prohibited-practice", category: "remediation-prescription", basis: "chart evidence" },
+          { kind: "prohibited-practice", category: "cross-school-mixing", basis: "undeclared methods" },
+        ],
+      },
+    };
+
+    expect(validate!(card)).toBe(true);
+
+    const unknownProperty = structuredClone(card);
+    unknownProperty.safetyPolicy.extra = true;
+    expect(validate!(unknownProperty)).toBe(false);
+
+    const unknownCategory = structuredClone(card);
+    unknownCategory.safetyPolicy.prohibitedPractices[0]!.category = "unknown-category";
+    expect(validate!(unknownCategory)).toBe(false);
+
+    const emptyBasis = structuredClone(card);
+    emptyBasis.safetyPolicy.prohibitedPractices[0]!.basis = "";
+    expect(validate!(emptyBasis)).toBe(false);
+
+    const malformedTargetId = structuredClone(card);
+    malformedTargetId.safetyPolicy.methodologyActions = [{
+      kind: "methodology-action", action: "apply", targetId: "not-a-canonical-id", polarity: "negated",
+    }];
+    expect(validate!(malformedTargetId)).toBe(false);
+  });
 });

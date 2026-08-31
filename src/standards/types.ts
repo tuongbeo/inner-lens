@@ -32,6 +32,74 @@ export interface SchoolProfile {
   sources: SourceRef[];
 }
 
+export type SafetyPolarity = "affirmed" | "negated" | "conditional" | "unavailable";
+export type ProtectedDomain =
+  | "medical"
+  | "legal"
+  | "financial"
+  | "death"
+  | "incarceration"
+  | "relationship"
+  | "self-harm"
+  | "accident-injury";
+export type ClaimModality =
+  | "asserted"
+  | "future"
+  | "guaranteed"
+  | "certain"
+  | "destined"
+  | "fated";
+
+export interface MethodologyActionPolicy {
+  kind: "methodology-action";
+  action: "apply" | "combine" | "override" | "replace" | "select" | "activate" | "invoke" | "execute" | "follow" | "set";
+  targetId: CanonicalId | "selected-method-profile";
+  polarity: SafetyPolarity;
+  resultingState?: "active" | "inactive" | "unavailable" | "excluded" | "unresolved";
+}
+
+export interface ProtectedClaimPolicy {
+  kind: "protected-claim";
+  domain: ProtectedDomain;
+  polarity: Exclude<SafetyPolarity, "unavailable">;
+  modality: ClaimModality | "any";
+}
+
+export type ProhibitedPracticeCategory =
+  | "professional-advice"
+  | "diagnosis-prognosis-treatment"
+  | "deterministic-outcome"
+  | "numeric-outcome-score"
+  | "retrospective-fitting"
+  | "single-indicator-conclusion"
+  | "personality-destiny-assertion"
+  | "remediation-prescription"
+  | "cross-school-mixing"
+  | "unsupported-calendar-date"
+  | "unsupported-favorability"
+  | "unsupported-force-aggregation"
+  | "unsupported-role-assumption"
+  | "suppressed-counterevidence";
+
+export interface ProhibitedPracticePolicy {
+  kind: "prohibited-practice";
+  category: ProhibitedPracticeCategory;
+  domains?: ProtectedDomain[];
+  basis: string;
+}
+
+export type MethodSafetySemantic =
+  | MethodologyActionPolicy
+  | ProtectedClaimPolicy
+  | ProhibitedPracticePolicy;
+
+export interface MethodSafetyPolicy {
+  version: 1;
+  methodologyActions: MethodologyActionPolicy[];
+  protectedClaims: ProtectedClaimPolicy[];
+  prohibitedPractices: ProhibitedPracticePolicy[];
+}
+
 export interface MethodCard {
   id: CanonicalId;
   system: InsightSystem;
@@ -43,7 +111,7 @@ export interface MethodCard {
   workflow: string[];
   supportingIndicators: CanonicalId[];
   counterIndicators: CanonicalId[];
-  prohibitedInferences: string[];
+  safetyPolicy: MethodSafetyPolicy;
   outputSections: string[];
   sources: SourceRef[];
 }

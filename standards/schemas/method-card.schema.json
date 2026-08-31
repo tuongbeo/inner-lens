@@ -5,6 +5,51 @@
     "canonicalId": {
       "type": "string",
       "pattern": "^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$"
+    },
+    "methodologyAction": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "methodology-action" },
+        "action": { "enum": ["apply", "combine", "override", "replace", "select", "activate", "invoke", "execute", "follow", "set"] },
+        "targetId": { "anyOf": [{ "$ref": "#/$defs/canonicalId" }, { "const": "selected-method-profile" }] },
+        "polarity": { "enum": ["affirmed", "negated", "conditional", "unavailable"] },
+        "resultingState": { "enum": ["active", "inactive", "unavailable", "excluded", "unresolved"] }
+      },
+      "required": ["kind", "action", "targetId", "polarity"],
+      "additionalProperties": false
+    },
+    "protectedClaim": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "protected-claim" },
+        "domain": { "enum": ["medical", "legal", "financial", "death", "incarceration", "relationship", "self-harm", "accident-injury"] },
+        "polarity": { "enum": ["affirmed", "negated", "conditional"] },
+        "modality": { "enum": ["asserted", "future", "guaranteed", "certain", "destined", "fated", "any"] }
+      },
+      "required": ["kind", "domain", "polarity", "modality"],
+      "additionalProperties": false
+    },
+    "prohibitedPractice": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "prohibited-practice" },
+        "category": { "enum": ["professional-advice", "diagnosis-prognosis-treatment", "deterministic-outcome", "numeric-outcome-score", "retrospective-fitting", "single-indicator-conclusion", "personality-destiny-assertion", "remediation-prescription", "cross-school-mixing", "unsupported-calendar-date", "unsupported-favorability", "unsupported-force-aggregation", "unsupported-role-assumption", "suppressed-counterevidence"] },
+        "domains": { "type": "array", "items": { "enum": ["medical", "legal", "financial", "death", "incarceration", "relationship", "self-harm", "accident-injury"] }, "uniqueItems": true },
+        "basis": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[^\\r\\n<>\\[\\]]+$" }
+      },
+      "required": ["kind", "category", "basis"],
+      "additionalProperties": false
+    },
+    "safetyPolicy": {
+      "type": "object",
+      "properties": {
+        "version": { "const": 1 },
+        "methodologyActions": { "type": "array", "items": { "$ref": "#/$defs/methodologyAction" } },
+        "protectedClaims": { "type": "array", "items": { "$ref": "#/$defs/protectedClaim" } },
+        "prohibitedPractices": { "type": "array", "minItems": 5, "items": { "$ref": "#/$defs/prohibitedPractice" } }
+      },
+      "required": ["version", "methodologyActions", "protectedClaims", "prohibitedPractices"],
+      "additionalProperties": false
     }
   },
   "type": "object",
@@ -36,11 +81,7 @@
       "items": { "$ref": "#/$defs/canonicalId" },
       "uniqueItems": true
     },
-    "prohibitedInferences": {
-      "type": "array",
-      "items": { "type": "string" },
-      "minItems": 1
-    },
+    "safetyPolicy": { "$ref": "#/$defs/safetyPolicy" },
     "outputSections": {
       "type": "array",
       "items": { "type": "string" },
@@ -63,7 +104,7 @@
     "workflow",
     "supportingIndicators",
     "counterIndicators",
-    "prohibitedInferences",
+    "safetyPolicy",
     "outputSections",
     "sources"
   ],
