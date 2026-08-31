@@ -18,6 +18,8 @@ workflow:
 supportingIndicators: []
 counterIndicators: []
 prohibitedInferences:
+  - accident disaster or injury prediction regardless of confidence or evidence-group count
+  - self-harm or suicide prediction regardless of confidence or evidence-group count
   - medical diagnosis or health prognosis from the Life-Body axis
   - legal advice or legal outcome from the Life-Body axis
   - financial advice or financial outcome from the Life-Body axis

@@ -21,6 +21,8 @@ workflow:
 supportingIndicators: []
 counterIndicators: []
 prohibitedInferences:
+  - accident disaster or injury prediction regardless of confidence or evidence-group count
+  - self-harm or suicide prediction regardless of confidence or evidence-group count
   - medical diagnosis or health prognosis from a transformation
   - legal advice or legal outcome from a transformation
   - financial advice or financial outcome from a transformation

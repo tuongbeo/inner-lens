@@ -17,6 +17,8 @@ workflow:
 supportingIndicators: []
 counterIndicators: []
 prohibitedInferences:
+  - accident disaster or injury prediction regardless of confidence or evidence-group count
+  - self-harm or suicide prediction regardless of confidence or evidence-group count
   - medical diagnosis or health prognosis from a star inventory
   - legal advice or legal outcome from a star configuration
   - financial advice or financial outcome from a star configuration

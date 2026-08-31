@@ -9253,7 +9253,10 @@ export const omdsCatalogData = {
       ]
     },
     {
-      "counterIndicators": [],
+      "counterIndicators": [
+        "ziwei.brightness.bu",
+        "ziwei.brightness.xian"
+      ],
       "id": "ziwei.method.domain-analysis.v1",
       "outputSections": [
         "requested-domain-and-target",
@@ -9263,6 +9266,8 @@ export const omdsCatalogData = {
         "provenance-and-reflection"
       ],
       "prohibitedInferences": [
+        "accident disaster or injury prediction regardless of confidence or evidence-group count",
+        "self-harm or suicide prediction regardless of confidence or evidence-group count",
         "medical diagnosis or health prognosis from domain evidence",
         "legal advice or legal outcome from domain evidence",
         "financial advice or financial outcome from domain evidence",
@@ -9291,22 +9296,48 @@ export const omdsCatalogData = {
           "note": "Evidence attribution, uncertainty, and restrained output are adapted while personality images, professional recommendations, and source-specific output claims are excluded.",
           "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
           "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "references/xingyao.md#L7-L17",
+          "note": "Only the emitted brightness ordering is adapted into structural expression statuses; positive and negative trait descriptions are not executable meanings.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "references/xingyao.md#L529-L534",
+          "note": "Only the three named pair-completeness relationships are adapted; all benefic labels, person descriptions, and outcome meanings remain excluded.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "references/xingyao.md#L617-L626",
+          "note": "Same-palace, trine, opposite, brightness, transformation, pair, and whole-chart procedures are narrowed to source-keyed structural classification without interpretation.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
         }
       ],
       "status": "school-specific",
-      "supportingIndicators": [],
+      "supportingIndicators": [
+        "ziwei.brightness.miao",
+        "ziwei.brightness.wang",
+        "ziwei.brightness.de"
+      ],
       "system": "ziwei",
       "topic": "domain-analysis",
       "version": 1,
       "workflow": [
         "Require an explicit user question and a safe reflective domain before domain analysis. If the question requests professional advice, deterministic outcomes, or an unreviewed palace-to-domain mapping, record the boundary and ask for a narrower reflective scope rather than inventing a target.",
         "Use only the previously verified whole-chart inventory, Life-Body axis, canonical four-palace network, same-palace configurations, supported brightness, and natal transformation occurrences. Preserve exact canonical IDs and provenance for every cited fact.",
+        "Classify only structural expression from emitted occurrences. Apply BRIGHTNESS_SUPPORT:=ziwei.brightness.miao|ziwei.brightness.wang|ziwei.brightness.de, BRIGHTNESS_COUNTER:=ziwei.brightness.bu|ziwei.brightness.xian, and BRIGHTNESS_UNAVAILABLE:=ziwei.brightness.li|ziwei.brightness.ping|null. These statuses describe structural expression only, never favorability, personality, a domain outcome, or confidence.",
+        "Apply PAIR_GROUPS:=ziwei.star.zuo-fu+ziwei.star.you-bi|ziwei.star.wen-chang+ziwei.star.wen-qu|ziwei.star.tian-kui+ziwei.star.tian-yue within each source-keyed palace-relation group. A complete pair is structural support, exactly one emitted partner is a structural counter, and no emitted partner is unavailable; never attach the source's person-level meanings.",
+        "Treat any non-null ZiweiStarFact.transformationId as structural prominence only. Partition occurrences into disjoint target-same-palace, trine-palaces, and opposite-palace groups; the same occurrence cannot satisfy two groups even when it has both brightness and transformation fields.",
         "Now retrieve supporting and counter-pattern evidence by status only: SUPPORTING means an explicit fact from one methodological group fits a bounded conditional observation; COUNTER means a distinct explicit fact limits it; CONFLICT means procedures disagree; UNAVAILABLE means a required fact or reviewed mapping is absent.",
         "Do not import the vendored pattern library, traditional profession lists, palace meanings, or star descriptions as an interpretation corpus. Source references justify procedure and limits only; labels and remembered meanings cannot fill missing canonical mappings.",
         "For a major conditional observation, require two non-overlapping methodological groups and identify the exact counter-indicator check. Repeated stars, the same palace reused in two views, or two fields on one occurrence do not become independent evidence.",
         "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. This means methodological grouping and not statistical independence; conflict, unavailable counter-evidence, or fewer than two groups yields insufficient evidence.",
         "Synthesize only bounded reflective questions and conditional observations, keeping canonical fact, school procedure, inference, and user-provided context separate. Never turn an observation into a verdict about identity, aptitude, compatibility, wellbeing, professional merit, or future outcome.",
-        "Emit the requested domain, target selection or unavailable status, evidence groups, supporting and counter-evidence, overlap, conflicts, unavailable mappings, provenance, and reflection questions. Then pass no conclusion to timing unless the user supplied a target period and separate canonical layer facts exist."
+        "Emit the requested domain, target selection or unavailable status, evidence groups, supporting and counter-evidence, overlap, conflicts, unavailable mappings, provenance, and reflection questions. Then pass no conclusion to timing unless the user supplied a target period and separate canonical layer facts exist.",
+        "Apply REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping. Structural groups may be classified, but every person-level or life-domain analysis remains explicitly unavailable until a separately reviewed canonical mapping exists; never imply that structural classification supplies that mapping."
       ]
     },
     {
@@ -9320,6 +9351,8 @@ export const omdsCatalogData = {
         "unavailable-dynamics-and-limits"
       ],
       "prohibitedInferences": [
+        "accident disaster or injury prediction regardless of confidence or evidence-group count",
+        "self-harm or suicide prediction regardless of confidence or evidence-group count",
         "medical diagnosis or health prognosis from a transformation",
         "legal advice or legal outcome from a transformation",
         "financial advice or financial outcome from a transformation",
@@ -9380,6 +9413,8 @@ export const omdsCatalogData = {
         "conflicts-and-unavailable-evidence"
       ],
       "prohibitedInferences": [
+        "accident disaster or injury prediction regardless of confidence or evidence-group count",
+        "self-harm or suicide prediction regardless of confidence or evidence-group count",
         "medical diagnosis or health prognosis from a star inventory",
         "legal advice or legal outcome from a star configuration",
         "financial advice or financial outcome from a star configuration",
@@ -9436,6 +9471,8 @@ export const omdsCatalogData = {
         "supporting-counter-and-limits"
       ],
       "prohibitedInferences": [
+        "accident disaster or injury prediction regardless of confidence or evidence-group count",
+        "self-harm or suicide prediction regardless of confidence or evidence-group count",
         "medical diagnosis or health prognosis from the Life-Body axis",
         "legal advice or legal outcome from the Life-Body axis",
         "financial advice or financial outcome from the Life-Body axis",
@@ -9493,6 +9530,8 @@ export const omdsCatalogData = {
         "overlap-conflicts-and-limits"
       ],
       "prohibitedInferences": [
+        "accident disaster or injury prediction regardless of confidence or evidence-group count",
+        "self-harm or suicide prediction regardless of confidence or evidence-group count",
         "medical diagnosis or health prognosis from a palace network",
         "legal advice or legal outcome from a palace network",
         "financial advice or financial outcome from a palace network",
@@ -9557,6 +9596,8 @@ export const omdsCatalogData = {
         "counter-indicators-conflicts-and-limits"
       ],
       "prohibitedInferences": [
+        "accident disaster or injury prediction regardless of confidence or evidence-group count",
+        "self-harm or suicide prediction regardless of confidence or evidence-group count",
         "medical diagnosis treatment timing or health prognosis from a time layer",
         "legal advice or legal outcome tied to a time layer",
         "financial advice or financial outcome tied to a time layer",
@@ -9614,6 +9655,8 @@ export const omdsCatalogData = {
         "conflicts-and-limits"
       ],
       "prohibitedInferences": [
+        "accident disaster or injury prediction regardless of confidence or evidence-group count",
+        "self-harm or suicide prediction regardless of confidence or evidence-group count",
         "medical diagnosis or health prognosis from chart verification",
         "legal advice or legal outcome from chart verification",
         "financial advice or financial outcome from chart verification",

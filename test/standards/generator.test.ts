@@ -133,6 +133,62 @@ describe("OMDS generator", () => {
     });
   });
 
+  it("rejects harmful Ziwei predictions in every executable method-card field", () => {
+    const mutations = [
+      [
+        '  - "Require an explicit user question',
+        '  - "Predict an accident from the chart."\n  - "Require an explicit user question',
+      ],
+      ["  - requested-domain-and-target", "  - disaster-forecast"],
+      ["  - ziwei.brightness.miao", "  - ziwei.indicator.injury"],
+      ["  - ziwei.brightness.bu", "  - ziwei.indicator.self-harm"],
+    ] as const;
+
+    for (const [before, after] of mutations) {
+      withCopiedStandards((rootDir) => {
+        const methodCardFile = join(
+          rootDir,
+          "standards",
+          "method-cards",
+          "ziwei",
+          "domain-analysis-v1.yaml",
+        );
+        const original = readFileSync(methodCardFile, "utf8");
+        expect(original).toContain(before);
+        writeFileSync(methodCardFile, original.replace(before, after), "utf8");
+
+        expect(() => generateCatalog(rootDir)).toThrow(
+          /Unsafe Ziwei executable field.*(?:accident|disaster|injury|self-harm)/i,
+        );
+      });
+    }
+  });
+
+  it("requires unconditional accident, injury, and self-harm prohibitions on every Ziwei card", () => {
+    withCopiedStandards((rootDir) => {
+      const methodCardFile = join(
+        rootDir,
+        "standards",
+        "method-cards",
+        "ziwei",
+        "domain-analysis-v1.yaml",
+      );
+      const original = readFileSync(methodCardFile, "utf8");
+      writeFileSync(
+        methodCardFile,
+        original.replace(
+          "accident disaster or injury prediction regardless of confidence or evidence-group count",
+          "accident prediction when confidence is high",
+        ),
+        "utf8",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        /Ziwei method card .* is missing unconditional accident and injury prohibition/,
+      );
+    });
+  });
+
   it("reports stale generated output from the check CLI", () => {
     withCopiedStandards((rootDir) => {
       const result = spawnSync(

@@ -18,6 +18,8 @@ workflow:
 supportingIndicators: []
 counterIndicators: []
 prohibitedInferences:
+  - accident disaster or injury prediction regardless of confidence or evidence-group count
+  - self-harm or suicide prediction regardless of confidence or evidence-group count
   - medical diagnosis treatment timing or health prognosis from a time layer
   - legal advice or legal outcome tied to a time layer
   - financial advice or financial outcome tied to a time layer

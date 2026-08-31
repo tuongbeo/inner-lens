@@ -39,6 +39,12 @@ const SCHEMA_IDS = {
 
 const GENERATED_CATALOG = join("src", "standards", "generated", "omds-catalog.ts");
 const UNSAFE_OBJECT_LITERAL_KEYS = new Set(["__proto__"]);
+const ZIWEI_ACCIDENT_PROHIBITION =
+  "accident disaster or injury prediction regardless of confidence or evidence-group count";
+const ZIWEI_SELF_HARM_PROHIBITION =
+  "self-harm or suicide prediction regardless of confidence or evidence-group count";
+const UNSAFE_ZIWEI_EXECUTABLE_PATTERN =
+  /\b(?:accident|disaster|injur(?:y|ies)|self-harm|suicide)\b/i;
 
 function walkFiles(directory: string, accepts: (filename: string) => boolean): string[] {
   if (!existsSync(directory)) return [];
@@ -160,6 +166,31 @@ function compareIds(left: { id: string }, right: { id: string }): number {
   return left.id < right.id ? -1 : left.id > right.id ? 1 : 0;
 }
 
+function assertSafeZiweiMethodCard(card: MethodCard): void {
+  if (card.system !== "ziwei") return;
+  if (!card.prohibitedInferences.includes(ZIWEI_ACCIDENT_PROHIBITION)) {
+    throw new Error(
+      `Ziwei method card ${card.id} is missing unconditional accident and injury prohibition`,
+    );
+  }
+  if (!card.prohibitedInferences.includes(ZIWEI_SELF_HARM_PROHIBITION)) {
+    throw new Error(
+      `Ziwei method card ${card.id} is missing unconditional self-harm prohibition`,
+    );
+  }
+
+  const executableFields = [
+    ...card.workflow,
+    ...card.outputSections,
+    ...card.supportingIndicators,
+    ...card.counterIndicators,
+  ];
+  const unsafe = executableFields.find((value) => UNSAFE_ZIWEI_EXECUTABLE_PATTERN.test(value));
+  if (unsafe !== undefined) {
+    throw new Error(`Unsafe Ziwei executable field in ${card.id}: ${unsafe}`);
+  }
+}
+
 export function generateCatalog(rootDir: string): OmdsCatalogData {
   const validators = loadValidators(rootDir);
   const standardsDirectory = join(rootDir, "standards");
@@ -206,7 +237,9 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
   ).map((filename) => {
     const artifact = parseYaml(filename);
     validateArtifact(validators.methodCard, artifact, relative(rootDir, filename));
-    return parseMethodCard(artifact);
+    const card = parseMethodCard(artifact);
+    assertSafeZiweiMethodCard(card);
+    return card;
   });
 
   const disputes = walkFiles(join(standardsDirectory, "disputes"), (filename) =>

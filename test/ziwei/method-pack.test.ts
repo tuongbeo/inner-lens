@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import { omdsCatalog } from "../../src/standards/catalog.js";
+import { classifyZiweiStructuralEvidence } from "../../src/standards/ziwei-structural-evidence.js";
 
 const REVISION = "a842dd65dabdc4ce42ec9688b88ae876858a9977";
 const ZHONGZHOU_SCHOOL_ID = parseCanonicalId("ziwei.school.zhongzhou.v1");
@@ -195,6 +196,104 @@ describe("Ziwei Zhongzhou method pack", () => {
     }
   });
 
+  it("classifies source-traceable structural groups on an actual ZiweiProfile", async () => {
+    const profile = await new ZiweiCalculator().calculate({
+      system: "ziwei",
+      birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
+    });
+
+    const result = classifyZiweiStructuralEvidence(profile, profile.lifePalaceId);
+
+    expect(result.status).toBe("classified");
+    expect(result.networkPalaceIds).toEqual([
+      parseCanonicalId("ziwei.palace.life"),
+      parseCanonicalId("ziwei.palace.travel"),
+      parseCanonicalId("ziwei.palace.career"),
+      parseCanonicalId("ziwei.palace.wealth"),
+    ]);
+    expect(result.groups.map(({ groupId }) => groupId)).toEqual([
+      "target-same-palace",
+      "trine-palaces",
+      "opposite-palace",
+    ]);
+    expect(result.groups.every(({ counterCheckPerformed }) => counterCheckPerformed)).toBe(true);
+    expect(result.supportingGroupIds).toEqual([
+      "target-same-palace",
+      "trine-palaces",
+      "opposite-palace",
+    ]);
+    expect(result.majorStructuralObservationAvailable).toBe(true);
+    expect(result.groups.flatMap(({ supporting }) => supporting)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          palaceId: parseCanonicalId("ziwei.palace.life"),
+          starId: parseCanonicalId("ziwei.star.ling-xing"),
+          factIds: [parseCanonicalId("ziwei.brightness.de")],
+        }),
+        expect.objectContaining({
+          palaceId: parseCanonicalId("ziwei.palace.travel"),
+          starId: parseCanonicalId("ziwei.star.ju-men"),
+          factIds: [
+            parseCanonicalId("ziwei.brightness.miao"),
+            parseCanonicalId("ziwei.transformation.lu"),
+          ],
+        }),
+      ]),
+    );
+    expect(result.groups.flatMap(({ counter }) => counter)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          palaceId: parseCanonicalId("ziwei.palace.career"),
+          starId: parseCanonicalId("ziwei.star.tai-yang"),
+          factIds: [parseCanonicalId("ziwei.brightness.bu")],
+        }),
+        expect.objectContaining({
+          palaceId: parseCanonicalId("ziwei.palace.wealth"),
+          starId: parseCanonicalId("ziwei.star.tian-liang"),
+          factIds: [parseCanonicalId("ziwei.brightness.xian")],
+        }),
+        expect.objectContaining({
+          starId: parseCanonicalId("ziwei.star.wen-qu"),
+          ruleIds: ["paired-star-incomplete:wen-chang+wen-qu"],
+        }),
+      ]),
+    );
+    expect(result.requestedAnalysis).toEqual({
+      status: "unavailable",
+      reason: "no-reviewed-canonical-domain-mapping",
+    });
+  });
+
+  it("fails closed when the canonical palace network cannot be resolved", async () => {
+    const profile = await new ZiweiCalculator().calculate({
+      system: "ziwei",
+      birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
+    });
+    const lifePalace = profile.palaces.find(({ palaceId }) => palaceId === profile.lifePalaceId)!;
+    const malformed = {
+      ...profile,
+      palaces: profile.palaces.map((palace) =>
+        palace.palaceId === profile.lifePalaceId
+          ? { ...palace, trinePalaceIds: [lifePalace.palaceId, lifePalace.palaceId] as const }
+          : palace,
+      ),
+    };
+
+    expect(classifyZiweiStructuralEvidence(malformed, malformed.lifePalaceId)).toEqual({
+      status: "unavailable",
+      reason: "invalid-four-palace-network",
+      networkPalaceIds: [],
+      groups: [],
+      supportingGroupIds: [],
+      counterCheckPerformed: false,
+      majorStructuralObservationAvailable: false,
+      requestedAnalysis: {
+        status: "unavailable",
+        reason: "no-reviewed-canonical-domain-mapping",
+      },
+    });
+  });
+
   it("uses only emitted ZiweiProfile facts and fails closed on missing time layers", () => {
     const verify = card("ziwei.method.verify-chart.v1").workflow.join(" ");
     expect(verify).toContain("schemaVersion === omds.ziwei-profile.v1");
@@ -254,9 +353,19 @@ describe("Ziwei Zhongzhou method pack", () => {
     );
     expect(rows.find(({ locator }) => locator === "references/zhengyan.md#L1-L416"))
       .toMatchObject({ decision: "exclude-safety", target: "quarantined-not-runtime" });
+    expect(rows.find(({ locator }) => locator === "references/shichen.md#L33-L36"))
+      .toMatchObject({ decision: "exclude-safety", target: "quarantined-retrospective-fitting" });
+    expect(rows.find(({ locator }) => locator === "references/shichen.md#L98-L98"))
+      .toMatchObject({ decision: "exclude-safety", target: "quarantined-retrospective-fitting" });
 
     for (const id of METHOD_IDS) {
       const methodCard = card(id);
+      expect(methodCard.prohibitedInferences, id).toContain(
+        "accident disaster or injury prediction regardless of confidence or evidence-group count",
+      );
+      expect(methodCard.prohibitedInferences, id).toContain(
+        "self-harm or suicide prediction regardless of confidence or evidence-group count",
+      );
       expect(methodCard.sources.some(({ locator }) => locator.startsWith("references/zhengyan.md")), id)
         .toBe(false);
       const executableFields = [
@@ -266,9 +375,30 @@ describe("Ziwei Zhongzhou method pack", () => {
         ...methodCard.counterIndicators,
       ].join(" ");
       expect(executableFields, id).not.toMatch(
-        /cancer|disease diagnosis|accident prediction|imprisonment|death prediction|guaranteed event|retrospective fitting|numeric probability/i,
+        /cancer|disease diagnosis|accident|disaster|injur(?:y|ies)|self-harm|suicide|imprisonment|death prediction|guaranteed event|retrospective fitting|numeric probability/i,
       );
     }
+  });
+
+  it("publishes an executable structural mapping and an explicit unavailable domain mapping", () => {
+    const domain = card("ziwei.method.domain-analysis.v1");
+    expect(domain.supportingIndicators).toEqual([
+      parseCanonicalId("ziwei.brightness.miao"),
+      parseCanonicalId("ziwei.brightness.wang"),
+      parseCanonicalId("ziwei.brightness.de"),
+    ]);
+    expect(domain.counterIndicators).toEqual([
+      parseCanonicalId("ziwei.brightness.bu"),
+      parseCanonicalId("ziwei.brightness.xian"),
+    ]);
+    const workflow = domain.workflow.join(" ");
+    for (const rule of [
+      "BRIGHTNESS_SUPPORT:=ziwei.brightness.miao|ziwei.brightness.wang|ziwei.brightness.de",
+      "BRIGHTNESS_COUNTER:=ziwei.brightness.bu|ziwei.brightness.xian",
+      "BRIGHTNESS_UNAVAILABLE:=ziwei.brightness.li|ziwei.brightness.ping|null",
+      "PAIR_GROUPS:=ziwei.star.zuo-fu+ziwei.star.you-bi|ziwei.star.wen-chang+ziwei.star.wen-qu|ziwei.star.tian-kui+ziwei.star.tian-yue",
+      "REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping",
+    ]) expect(workflow, `missing executable evidence rule ${rule}`).toContain(rule);
   });
 
   it("hash-locks every inspected Linden file and covers every vendored line exactly once", () => {
