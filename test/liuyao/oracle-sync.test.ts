@@ -11,12 +11,14 @@ import { LiuyaoCalculator } from "../../src/calculators/liuyao-calculator.js";
 import {
   buildExpectedCases,
   assertDisputesResolved,
+  checkCalendarBoundaryResolution,
   checkOracleFixtures,
   compareOracleCase,
   normalizeBopo,
   normalizeYaomancy,
   stableJson,
   validateCaseCorpus,
+  validateCalendarBoundaryResolution,
   validateDisputes,
   validateFixtureDocument,
 } from "../../scripts/sync-liuyao-oracles.js";
@@ -712,6 +714,54 @@ describe("Liuyao dispute policy", () => {
   });
 });
 
+describe("Liuyao calendar-boundary dispute policy", () => {
+  const calendarBoundaryRecord = JSON.parse(readFileSync(
+    "standards/vendor/liuyao/calendar-boundary-dispute.json",
+    "utf8",
+  ));
+
+  it("accepts only the pinned resolved product normalization", () => {
+    expect(validateCalendarBoundaryResolution(calendarBoundaryRecord)).toEqual(calendarBoundaryRecord);
+
+    const mutations: Array<[string, (record: any) => void]> = [
+      ["unresolved status", (record) => { record.resolution.resolutionStatus = "unresolved"; }],
+      ["malformed status", (record) => { record.resolution.resolutionStatus = false; }],
+      ["regressed product boundary", (record) => {
+        record.resolution.authority.boundary = "2026-02-04T04:01:51+08:00";
+      }],
+      ["wrong authority revision", (record) => { record.resolution.authority.revision = "deadbeef"; }],
+      ["lost upstream variance", (record) => { delete record.resolution.upstreamVariance; }],
+      ["universal-truth overclaim", (record) => {
+        record.resolution.normalizationStatement = "This is the universal classical Li Chun truth.";
+      }],
+      ["missing exact boundary case", (record) => { record.conformanceCases.pop(); }],
+      ["regressed Yaomancy-second expectation", (record) => {
+        record.conformanceCases[1].expected = structuredClone(record.conformanceCases[4].expected);
+      }],
+      ["wrong lunar source locator", (record) => { record.observations[1].locator = "src/lib/Lunar.ts:1"; }],
+    ];
+    const accepted: string[] = [];
+    for (const [name, mutate] of mutations) {
+      const candidate = structuredClone(calendarBoundaryRecord);
+      mutate(candidate);
+      try {
+        validateCalendarBoundaryResolution(candidate);
+        accepted.push(name);
+      } catch {
+        // Expected: the product resolution is an exact pinned allowlist.
+      }
+    }
+    expect(accepted).toEqual([]);
+  });
+
+  it("loads the resolved record and executes every exact second-level case", () => {
+    expect(checkCalendarBoundaryResolution(process.cwd())).toEqual({
+      caseCount: 6,
+      disputeCount: 1,
+    });
+  });
+});
+
 describe("Liuyao JSON trust boundary", () => {
   it("rejects non-enumerable expected record fields and array indices at every public boundary", async () => {
     const accepted: string[] = [];
@@ -908,7 +958,7 @@ describe("offline Liuyao oracle check", () => {
         caseCount: 90,
         staticCaseCount: 64,
         landmarkCaseCount: 26,
-        disputeCount: 4,
+        disputeCount: 5,
       });
     } finally {
       process.env.PATH = originalPath;

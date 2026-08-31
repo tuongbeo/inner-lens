@@ -1,29 +1,131 @@
 {
-  "recordVersion": 1,
-  "topic": "2026 Li Chun exact solar-term boundary divergence",
-  "referenceTimezone": "Asia/Shanghai",
-  "observations": [
+  "conformanceCases": [
     {
-      "sourceId": "yaomancy-liuyao-engine",
-      "revision": "53291663a4c733c4cbdfa174a8d3075475c07fd3",
-      "locator": "tests/test_calendar_tz.py:3-5,19-21",
-      "boundary": "2026-02-04T04:01:51+08:00"
+      "caseId": "yaomancy-minus-one-second",
+      "castAt": "2026-02-04T04:01:50+08:00",
+      "expected": {
+        "month": {
+          "branchId": "common.branch.chou",
+          "stemId": "common.stem.ji"
+        },
+        "year": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.yi"
+        }
+      },
+      "timezone": "Asia/Shanghai"
     },
     {
-      "sourceId": "lunar-typescript-calendar",
-      "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
-      "locator": "tag 0f3e95d15e31f1a7c7b93d624542649347328a20 and npm gitHead a376ec2b8fd1b3069e24c92801bab8707fccd49d: src/lib/LunarYear.ts:51-80; src/lib/Lunar.ts:119-125,142-190,193-260; src/lib/ShouXingUtil.ts:588-639",
-      "package": {
-        "name": "lunar-typescript",
-        "version": "1.8.6",
-        "gitHead": "a376ec2b8fd1b3069e24c92801bab8707fccd49d",
-        "integrity": "sha512-5Eo4T/cnuXfrgO4k5LCpOGHIUOuz5hCF/IfNv0T29WY2shR36Hiz+ecN9WjnUuxUKhql9gbOkPaQoqLFKtPRNA=="
+      "caseId": "yaomancy-observed-boundary",
+      "castAt": "2026-02-04T04:01:51+08:00",
+      "expected": {
+        "month": {
+          "branchId": "common.branch.chou",
+          "stemId": "common.stem.ji"
+        },
+        "year": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.yi"
+        }
       },
-      "boundary": "2026-02-04T04:02:08+08:00"
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "caseId": "yaomancy-plus-one-second",
+      "castAt": "2026-02-04T04:01:52+08:00",
+      "expected": {
+        "month": {
+          "branchId": "common.branch.chou",
+          "stemId": "common.stem.ji"
+        },
+        "year": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.yi"
+        }
+      },
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "caseId": "lunar-typescript-minus-one-second",
+      "castAt": "2026-02-04T04:02:07+08:00",
+      "expected": {
+        "month": {
+          "branchId": "common.branch.chou",
+          "stemId": "common.stem.ji"
+        },
+        "year": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.yi"
+        }
+      },
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "caseId": "lunar-typescript-product-boundary",
+      "castAt": "2026-02-04T04:02:08+08:00",
+      "expected": {
+        "month": {
+          "branchId": "common.branch.yin",
+          "stemId": "common.stem.geng"
+        },
+        "year": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "caseId": "lunar-typescript-plus-one-second",
+      "castAt": "2026-02-04T04:02:09+08:00",
+      "expected": {
+        "month": {
+          "branchId": "common.branch.yin",
+          "stemId": "common.stem.geng"
+        },
+        "year": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "timezone": "Asia/Shanghai"
     }
   ],
-  "runtimeBoundaryAuthority": {
-    "sourceId": "lunar-typescript-calendar",
-    "statement": "Inner Lens follows the pinned lunar-typescript engine consistently; selecting a runtime authority does not resolve or rank the recorded observations."
-  }
+  "observations": [
+    {
+      "boundary": "2026-02-04T04:01:51+08:00",
+      "locator": "tests/test_calendar_tz.py:3-5,19-21",
+      "revision": "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+      "sourceId": "yaomancy-liuyao-engine"
+    },
+    {
+      "boundary": "2026-02-04T04:02:08+08:00",
+      "locator": "tag 0f3e95d15e31f1a7c7b93d624542649347328a20 and npm gitHead a376ec2b8fd1b3069e24c92801bab8707fccd49d: src/lib/LunarYear.ts:51-80; src/lib/Lunar.ts:119-125,142-190,193-260; src/lib/ShouXingUtil.ts:588-639",
+      "package": {
+        "gitHead": "a376ec2b8fd1b3069e24c92801bab8707fccd49d",
+        "integrity": "sha512-5Eo4T/cnuXfrgO4k5LCpOGHIUOuz5hCF/IfNv0T29WY2shR36Hiz+ecN9WjnUuxUKhql9gbOkPaQoqLFKtPRNA==",
+        "name": "lunar-typescript",
+        "version": "1.8.6"
+      },
+      "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+      "sourceId": "lunar-typescript-calendar"
+    }
+  ],
+  "recordVersion": 2,
+  "referenceTimezone": "Asia/Shanghai",
+  "resolution": {
+    "authority": {
+      "boundary": "2026-02-04T04:02:08+08:00",
+      "revision": "0f3e95d15e31f1a7c7b93d624542649347328a20",
+      "sourceId": "lunar-typescript-calendar"
+    },
+    "normalizationStatement": "For deterministic Inner Lens product conformance, the pinned lunar-typescript boundary at 2026-02-04T04:02:08+08:00 is authoritative. This is a deterministic product normalization, not a claim of universal or classical truth.",
+    "resolutionStatus": "resolved",
+    "upstreamVariance": {
+      "boundary": "2026-02-04T04:01:51+08:00",
+      "sourceId": "yaomancy-liuyao-engine",
+      "statement": "The pinned Yaomancy second-level observation is retained as an upstream variance and does not set the Inner Lens product boundary."
+    }
+  },
+  "topic": "2026 Li Chun exact solar-term boundary divergence"
 }

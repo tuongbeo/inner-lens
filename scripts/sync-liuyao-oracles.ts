@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { parse as parseYaml } from "yaml";
 
 import { LiuyaoCalculator } from "../src/calculators/liuyao-calculator.js";
+import { computeGanzhiContext } from "../src/calculators/liuyao/ganzhi.js";
 import { liuyaoStaticTables } from "../src/calculators/liuyao/generated/static-tables.js";
 import { deriveRelation } from "../src/calculators/liuyao/relations.js";
 import { spiritSequence } from "../src/calculators/liuyao/six-spirits.js";
@@ -29,6 +30,94 @@ export const ORACLE_PROVENANCE = Object.freeze({
     generatedAt: "2023-05-07T08:29:08.000Z",
   }),
 });
+
+const BEFORE_2026_LI_CHUN = Object.freeze({
+  month: Object.freeze({ branchId: "common.branch.chou", stemId: "common.stem.ji" }),
+  year: Object.freeze({ branchId: "common.branch.si", stemId: "common.stem.yi" }),
+});
+const AFTER_2026_LI_CHUN = Object.freeze({
+  month: Object.freeze({ branchId: "common.branch.yin", stemId: "common.stem.geng" }),
+  year: Object.freeze({ branchId: "common.branch.wu", stemId: "common.stem.bing" }),
+});
+const CALENDAR_BOUNDARY_RESOLUTION = Object.freeze({
+  conformanceCases: Object.freeze([
+    Object.freeze({
+      caseId: "yaomancy-minus-one-second",
+      castAt: "2026-02-04T04:01:50+08:00",
+      expected: BEFORE_2026_LI_CHUN,
+      timezone: "Asia/Shanghai",
+    }),
+    Object.freeze({
+      caseId: "yaomancy-observed-boundary",
+      castAt: "2026-02-04T04:01:51+08:00",
+      expected: BEFORE_2026_LI_CHUN,
+      timezone: "Asia/Shanghai",
+    }),
+    Object.freeze({
+      caseId: "yaomancy-plus-one-second",
+      castAt: "2026-02-04T04:01:52+08:00",
+      expected: BEFORE_2026_LI_CHUN,
+      timezone: "Asia/Shanghai",
+    }),
+    Object.freeze({
+      caseId: "lunar-typescript-minus-one-second",
+      castAt: "2026-02-04T04:02:07+08:00",
+      expected: BEFORE_2026_LI_CHUN,
+      timezone: "Asia/Shanghai",
+    }),
+    Object.freeze({
+      caseId: "lunar-typescript-product-boundary",
+      castAt: "2026-02-04T04:02:08+08:00",
+      expected: AFTER_2026_LI_CHUN,
+      timezone: "Asia/Shanghai",
+    }),
+    Object.freeze({
+      caseId: "lunar-typescript-plus-one-second",
+      castAt: "2026-02-04T04:02:09+08:00",
+      expected: AFTER_2026_LI_CHUN,
+      timezone: "Asia/Shanghai",
+    }),
+  ]),
+  observations: Object.freeze([
+    Object.freeze({
+      boundary: "2026-02-04T04:01:51+08:00",
+      locator: "tests/test_calendar_tz.py:3-5,19-21",
+      revision: "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+      sourceId: "yaomancy-liuyao-engine",
+    }),
+    Object.freeze({
+      boundary: "2026-02-04T04:02:08+08:00",
+      locator: "tag 0f3e95d15e31f1a7c7b93d624542649347328a20 and npm gitHead a376ec2b8fd1b3069e24c92801bab8707fccd49d: src/lib/LunarYear.ts:51-80; src/lib/Lunar.ts:119-125,142-190,193-260; src/lib/ShouXingUtil.ts:588-639",
+      package: Object.freeze({
+        gitHead: "a376ec2b8fd1b3069e24c92801bab8707fccd49d",
+        integrity: "sha512-5Eo4T/cnuXfrgO4k5LCpOGHIUOuz5hCF/IfNv0T29WY2shR36Hiz+ecN9WjnUuxUKhql9gbOkPaQoqLFKtPRNA==",
+        name: "lunar-typescript",
+        version: "1.8.6",
+      }),
+      revision: "0f3e95d15e31f1a7c7b93d624542649347328a20",
+      sourceId: "lunar-typescript-calendar",
+    }),
+  ]),
+  recordVersion: 2,
+  referenceTimezone: "Asia/Shanghai",
+  resolution: Object.freeze({
+    authority: Object.freeze({
+      boundary: "2026-02-04T04:02:08+08:00",
+      revision: "0f3e95d15e31f1a7c7b93d624542649347328a20",
+      sourceId: "lunar-typescript-calendar",
+    }),
+    normalizationStatement: "For deterministic Inner Lens product conformance, the pinned lunar-typescript boundary at 2026-02-04T04:02:08+08:00 is authoritative. This is a deterministic product normalization, not a claim of universal or classical truth.",
+    resolutionStatus: "resolved",
+    upstreamVariance: Object.freeze({
+      boundary: "2026-02-04T04:01:51+08:00",
+      sourceId: "yaomancy-liuyao-engine",
+      statement: "The pinned Yaomancy second-level observation is retained as an upstream variance and does not set the Inner Lens product boundary.",
+    }),
+  }),
+  topic: "2026 Li Chun exact solar-term boundary divergence",
+});
+
+export type CalendarBoundaryResolution = typeof CALENDAR_BOUNDARY_RESOLUTION;
 
 export const ORACLE_DEPENDENCY_PINS = Object.freeze([
   "sxtwl==2.0.7",
@@ -974,6 +1063,41 @@ function strictJsonValue(value: unknown, label: string): unknown {
     return result;
   }
   throw new Error(`${label} is not a JSON value`);
+}
+
+/** Validate the sole source-backed Li Chun product normalization and its exact cases. */
+export function validateCalendarBoundaryResolution(value: unknown): CalendarBoundaryResolution {
+  const normalized = strictJsonValue(value, "calendarBoundaryResolution");
+  if (stableJson(normalized) !== stableJson(CALENDAR_BOUNDARY_RESOLUTION)) {
+    throw new Error(
+      "Calendar boundary resolution must be the exact resolved lunar-typescript product normalization with the retained Yaomancy upstream variance",
+    );
+  }
+  return JSON.parse(JSON.stringify(normalized)) as CalendarBoundaryResolution;
+}
+
+export interface CalendarBoundaryCheckSummary {
+  caseCount: number;
+  disputeCount: 1;
+}
+
+/** Load the promoted calendar dispute and execute every pinned second-level product case. */
+export function checkCalendarBoundaryResolution(rootDir: string): CalendarBoundaryCheckSummary {
+  const filename = join(
+    resolve(rootDir),
+    "standards/vendor/liuyao/calendar-boundary-dispute.json",
+  );
+  const record = validateCalendarBoundaryResolution(parseJsonFile(filename));
+  assertStableFile(filename, record);
+
+  for (const testCase of record.conformanceCases) {
+    const context = computeGanzhiContext(testCase.castAt, testCase.timezone);
+    const actual = { month: context.month, year: context.year };
+    if (stableJson(actual) !== stableJson(testCase.expected)) {
+      throw new Error(`Calendar boundary conformance regressed at ${testCase.caseId}`);
+    }
+  }
+  return { caseCount: record.conformanceCases.length, disputeCount: 1 };
 }
 
 export function validateDisputes(value: unknown): StoredOracleDispute[] {
@@ -2088,6 +2212,7 @@ export interface OracleCheckSummary {
 export async function checkOracleFixtures(rootDir: string): Promise<OracleCheckSummary> {
   const root = resolve(rootDir);
   validateRegisteredOracleSources(root);
+  const calendarBoundary = checkCalendarBoundaryResolution(root);
   const casesFile = join(root, "conformance/liuyao/cases.json");
   const caseValue = parseJsonFile(casesFile);
   const cases = validateCaseCorpus(caseValue);
@@ -2117,7 +2242,7 @@ export async function checkOracleFixtures(rootDir: string): Promise<OracleCheckS
     caseCount: cases.length,
     staticCaseCount: cases.filter((testCase) => testCase.kind === "static").length,
     landmarkCaseCount: cases.filter((testCase) => testCase.kind === "landmark").length,
-    disputeCount: disputes.length,
+    disputeCount: disputes.length + calendarBoundary.disputeCount,
   };
 }
 

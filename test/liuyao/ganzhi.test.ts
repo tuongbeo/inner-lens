@@ -80,6 +80,7 @@ describe("Liuyao Ganzhi context", () => {
 
   it.each([
     ["one second before the Yaomancy reference", "2026-02-04T04:01:50+08:00", "Asia/Shanghai", BEFORE_LI_CHUN],
+    ["at the Yaomancy upstream variance", "2026-02-04T04:01:51+08:00", "Asia/Shanghai", BEFORE_LI_CHUN],
     ["one second after the Yaomancy reference", "2026-02-04T04:01:52+08:00", "Asia/Shanghai", BEFORE_LI_CHUN],
     ["one second before the lunar-typescript boundary", "2026-02-04T04:02:07+08:00", "Asia/Shanghai", BEFORE_LI_CHUN],
     ["at the lunar-typescript boundary", "2026-02-04T04:02:08+08:00", "Asia/Shanghai", AFTER_LI_CHUN],
@@ -93,13 +94,13 @@ describe("Liuyao Ganzhi context", () => {
     expect({ year: context.year, month: context.month }).toEqual(expected);
   });
 
-  it("registers the 2026 Li Chun boundary disagreement without adjudicating it", () => {
+  it("records the 2026 Li Chun product normalization and retained upstream variance", () => {
     const record = JSON.parse(readFileSync(
       "standards/vendor/liuyao/calendar-boundary-dispute.json",
       "utf8",
     ));
     expect(record).toEqual({
-      recordVersion: 1,
+      recordVersion: 2,
       topic: "2026 Li Chun exact solar-term boundary divergence",
       referenceTimezone: "Asia/Shanghai",
       observations: [
@@ -122,10 +123,28 @@ describe("Liuyao Ganzhi context", () => {
           boundary: "2026-02-04T04:02:08+08:00",
         },
       ],
-      runtimeBoundaryAuthority: {
-        sourceId: "lunar-typescript-calendar",
-        statement: "Inner Lens follows the pinned lunar-typescript engine consistently; selecting a runtime authority does not resolve or rank the recorded observations.",
+      resolution: {
+        resolutionStatus: "resolved",
+        authority: {
+          sourceId: "lunar-typescript-calendar",
+          revision: "0f3e95d15e31f1a7c7b93d624542649347328a20",
+          boundary: "2026-02-04T04:02:08+08:00",
+        },
+        upstreamVariance: {
+          sourceId: "yaomancy-liuyao-engine",
+          boundary: "2026-02-04T04:01:51+08:00",
+          statement: "The pinned Yaomancy second-level observation is retained as an upstream variance and does not set the Inner Lens product boundary.",
+        },
+        normalizationStatement: "For deterministic Inner Lens product conformance, the pinned lunar-typescript boundary at 2026-02-04T04:02:08+08:00 is authoritative. This is a deterministic product normalization, not a claim of universal or classical truth.",
       },
+      conformanceCases: [
+        { caseId: "yaomancy-minus-one-second", castAt: "2026-02-04T04:01:50+08:00", timezone: "Asia/Shanghai", expected: BEFORE_LI_CHUN },
+        { caseId: "yaomancy-observed-boundary", castAt: "2026-02-04T04:01:51+08:00", timezone: "Asia/Shanghai", expected: BEFORE_LI_CHUN },
+        { caseId: "yaomancy-plus-one-second", castAt: "2026-02-04T04:01:52+08:00", timezone: "Asia/Shanghai", expected: BEFORE_LI_CHUN },
+        { caseId: "lunar-typescript-minus-one-second", castAt: "2026-02-04T04:02:07+08:00", timezone: "Asia/Shanghai", expected: BEFORE_LI_CHUN },
+        { caseId: "lunar-typescript-product-boundary", castAt: "2026-02-04T04:02:08+08:00", timezone: "Asia/Shanghai", expected: AFTER_LI_CHUN },
+        { caseId: "lunar-typescript-plus-one-second", castAt: "2026-02-04T04:02:09+08:00", timezone: "Asia/Shanghai", expected: AFTER_LI_CHUN },
+      ],
     });
   });
 
