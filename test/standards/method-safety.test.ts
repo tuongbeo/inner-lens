@@ -5,6 +5,7 @@ import {
   createMethodIdentityRegistry,
 } from "../../src/policies/method-safety.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
+import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
 import type {
   MethodCard,
   OmdsCatalogInput,
@@ -24,6 +25,7 @@ const protectedDomains = ["medical", "legal", "financial", "death", "incarcerati
 function safetyPolicy() {
   return {
     version: 1 as const,
+    requiredCategories: [...requiredProhibitedCategories],
     methodologyActions: [],
     protectedClaims: protectedDomains.map((domain) => ({
       kind: "protected-claim" as const,
@@ -40,6 +42,23 @@ function safetyPolicy() {
     ],
   };
 }
+
+const realCategoryCases = [
+  ["professional-advice", "bazi.method.climate-adjustment.v1"],
+  ["diagnosis-prognosis-treatment", "bazi.method.climate-adjustment.v1"],
+  ["deterministic-outcome", "bazi.method.climate-adjustment.v1"],
+  ["numeric-outcome-score", "bazi.method.climate-adjustment.v1"],
+  ["retrospective-fitting", "bazi.method.climate-adjustment.v1"],
+  ["single-indicator-conclusion", "ziwei.method.domain-analysis.v1"],
+  ["personality-destiny-assertion", "bazi.method.climate-adjustment.v1"],
+  ["remediation-prescription", "bazi.method.climate-adjustment.v1"],
+  ["cross-school-mixing", "bazi.method.climate-adjustment.v1"],
+  ["unsupported-calendar-date", "liuyao.method.timing.v1"],
+  ["unsupported-favorability", "liuyao.method.combinations.v1"],
+  ["unsupported-force-aggregation", "liuyao.method.combinations.v1"],
+  ["unsupported-role-assumption", "liuyao.method.use-spirit-selection.v1"],
+  ["suppressed-counterevidence", "liuyao.method.moving-line-effects.v1"],
+] as const satisfies readonly [ProhibitedPracticeCategory, string][];
 
 function card(overrides: Partial<MethodCard> = {}): MethodCard {
   return {
@@ -72,9 +91,47 @@ describe("method-card typed safety boundary", () => {
       unsafeCard.safetyPolicy.prohibitedPractices = unsafeCard.safetyPolicy.prohibitedPractices
         .filter((practice) => practice.category !== category);
 
-      expect(() => assertSafeMethodCard(unsafeCard)).toThrow(`must prohibit ${category}`);
+      expect(() => assertSafeMethodCard(unsafeCard)).toThrow(
+        "requiredCategories must exactly match prohibitedPractices categories",
+      );
     },
   );
+
+  it.each(realCategoryCases)(
+    "rejects removing %s from its real typed policy through the public facade",
+    (category, id) => {
+      const catalog = structuredClone(omdsCatalogData);
+      const target = catalog.methodCards.find((candidate) => candidate.id === id);
+      expect(target, `missing real method card ${id}`).toBeDefined();
+      expect(target!.safetyPolicy.prohibitedPractices.some((practice) => practice.category === category)).toBe(true);
+      target!.safetyPolicy.prohibitedPractices = target!.safetyPolicy.prohibitedPractices
+        .filter((practice) => practice.category !== category);
+
+      expect(() => assertSafeMethodCard(target!, createMethodIdentityRegistry(catalog))).toThrow(
+        "requiredCategories must exactly match prohibitedPractices categories",
+      );
+    },
+  );
+
+  it.each([
+    ["removes a declared category", (value: MethodCard) => {
+      value.safetyPolicy.requiredCategories = value.safetyPolicy.requiredCategories
+        .filter((category) => category !== "numeric-outcome-score");
+    }],
+    ["duplicates a declared category", (value: MethodCard) => {
+      value.safetyPolicy.requiredCategories.push("numeric-outcome-score");
+    }],
+    ["adds an unmatched declared category", (value: MethodCard) => {
+      value.safetyPolicy.requiredCategories.push("professional-advice");
+    }],
+  ] as const)("rejects a typed policy that %s", (_name, mutate) => {
+    const unsafeCard = structuredClone(card());
+    mutate(unsafeCard);
+
+    expect(() => assertSafeMethodCard(unsafeCard)).toThrow(
+      "requiredCategories must exactly match prohibitedPractices categories",
+    );
+  });
 
   it.each(protectedDomains)(
     "rejects an affirmed %s claim but accepts its typed negated and conditional controls",

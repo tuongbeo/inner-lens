@@ -7690,8 +7690,10 @@ export const omdsCatalogData = {
         "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from climate-adjustment evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from climate-adjustment evidence.",
         "Do not perform numeric outcome scoring from climate-adjustment evidence.",
         "Do not perform personality or destiny assertion from climate-adjustment evidence.",
+        "Do not perform professional advice from climate-adjustment evidence.",
         "Do not perform remediation or purchase prescription from climate-adjustment evidence.",
         "Do not perform retrospective fitting from known events."
       ],
@@ -7764,6 +7766,16 @@ export const omdsCatalogData = {
             "basis": "climate-adjustment evidence",
             "category": "personality-destiny-assertion",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "climate-adjustment evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "climate-adjustment evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -7797,6 +7809,16 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "personality-destiny-assertion"
         ],
         "version": 1
       },
@@ -7859,8 +7881,10 @@ export const omdsCatalogData = {
         "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from domain-analysis evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from domain-analysis evidence.",
         "Do not perform numeric outcome scoring from domain-analysis evidence.",
         "Do not perform personality or destiny assertion from domain-analysis evidence.",
+        "Do not perform professional advice from domain-analysis evidence.",
         "Do not perform remediation or purchase prescription from domain-analysis evidence.",
         "Do not perform retrospective fitting from known events."
       ],
@@ -7916,6 +7940,16 @@ export const omdsCatalogData = {
             "basis": "domain-analysis evidence",
             "category": "personality-destiny-assertion",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "domain-analysis evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "domain-analysis evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -7949,6 +7983,16 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "personality-destiny-assertion"
         ],
         "version": 1
       },
@@ -8001,8 +8045,10 @@ export const omdsCatalogData = {
         "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from relations evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from relations evidence.",
         "Do not perform numeric outcome scoring from relations evidence.",
         "Do not perform personality or destiny assertion from relations evidence.",
+        "Do not perform professional advice from relations evidence.",
         "Do not perform remediation or purchase prescription from relations evidence.",
         "Do not perform retrospective fitting from known events."
       ],
@@ -8055,6 +8101,16 @@ export const omdsCatalogData = {
             "basis": "relations evidence",
             "category": "personality-destiny-assertion",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "relations evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "relations evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -8088,6 +8144,16 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "personality-destiny-assertion"
         ],
         "version": 1
       },
@@ -8169,8 +8235,10 @@ export const omdsCatalogData = {
         "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from seasonal-strength evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from seasonal-strength evidence.",
         "Do not perform numeric outcome scoring from seasonal-strength evidence.",
         "Do not perform personality or destiny assertion from seasonal-strength evidence.",
+        "Do not perform professional advice from seasonal-strength evidence.",
         "Do not perform remediation or purchase prescription from seasonal-strength evidence.",
         "Do not perform retrospective fitting from known events."
       ],
@@ -8253,6 +8321,16 @@ export const omdsCatalogData = {
             "basis": "seasonal-strength evidence",
             "category": "personality-destiny-assertion",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "seasonal-strength evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "seasonal-strength evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -8286,6 +8364,16 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "personality-destiny-assertion"
         ],
         "version": 1
       },
@@ -8368,8 +8456,10 @@ export const omdsCatalogData = {
         "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from strength-balancing evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from strength-balancing evidence.",
         "Do not perform numeric outcome scoring from strength-balancing evidence.",
         "Do not perform personality or destiny assertion from strength-balancing evidence.",
+        "Do not perform professional advice from strength-balancing evidence.",
         "Do not perform remediation or purchase prescription from strength-balancing evidence.",
         "Do not perform retrospective fitting from known events."
       ],
@@ -8425,6 +8515,16 @@ export const omdsCatalogData = {
             "basis": "strength-balancing evidence",
             "category": "personality-destiny-assertion",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "strength-balancing evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "strength-balancing evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -8458,6 +8558,16 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "personality-destiny-assertion"
         ],
         "version": 1
       },
@@ -8527,8 +8637,10 @@ export const omdsCatalogData = {
         "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from timing evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from timing evidence.",
         "Do not perform numeric outcome scoring from timing evidence.",
         "Do not perform personality or destiny assertion from timing evidence.",
+        "Do not perform professional advice from timing evidence.",
         "Do not perform remediation or purchase prescription from timing evidence.",
         "Do not perform retrospective fitting from known events."
       ],
@@ -8601,6 +8713,16 @@ export const omdsCatalogData = {
             "basis": "timing evidence",
             "category": "personality-destiny-assertion",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "timing evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "timing evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -8634,6 +8756,16 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "personality-destiny-assertion"
         ],
         "version": 1
       },
@@ -8751,8 +8883,10 @@ export const omdsCatalogData = {
         "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from verify-chart evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from verify-chart evidence.",
         "Do not perform numeric outcome scoring from verify-chart evidence.",
         "Do not perform personality or destiny assertion from verify-chart evidence.",
+        "Do not perform professional advice from verify-chart evidence.",
         "Do not perform remediation or purchase prescription from verify-chart evidence.",
         "Do not perform retrospective fitting from known events."
       ],
@@ -8798,6 +8932,16 @@ export const omdsCatalogData = {
             "basis": "verify-chart evidence",
             "category": "personality-destiny-assertion",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "verify-chart evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "verify-chart evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -8831,6 +8975,16 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "personality-destiny-assertion"
         ],
         "version": 1
       },
@@ -8911,8 +9065,10 @@ export const omdsCatalogData = {
         "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from ziping-structure evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from ziping-structure evidence.",
         "Do not perform numeric outcome scoring from ziping-structure evidence.",
         "Do not perform personality or destiny assertion from ziping-structure evidence.",
+        "Do not perform professional advice from ziping-structure evidence.",
         "Do not perform remediation or purchase prescription from ziping-structure evidence.",
         "Do not perform retrospective fitting from known events."
       ],
@@ -8973,6 +9129,16 @@ export const omdsCatalogData = {
             "basis": "ziping-structure evidence",
             "category": "personality-destiny-assertion",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "ziping-structure evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "ziping-structure evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -9006,6 +9172,16 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "personality-destiny-assertion"
         ],
         "version": 1
       },
@@ -9073,7 +9249,9 @@ export const omdsCatalogData = {
         "Do not present death, financial, incarceration, legal, medical, or relationship claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from combinations evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from combinations evidence.",
         "Do not perform numeric outcome scoring from combinations evidence.",
+        "Do not perform professional advice from combinations evidence.",
         "Do not perform remediation or purchase prescription from combinations evidence.",
         "Do not perform retrospective fitting from known events.",
         "Do not perform unsupported favorability from combinations evidence.",
@@ -9143,6 +9321,16 @@ export const omdsCatalogData = {
             "basis": "combinations evidence",
             "category": "unsupported-favorability",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "combinations evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "combinations evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -9182,6 +9370,17 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "unsupported-force-aggregation",
+          "unsupported-favorability"
         ],
         "version": 1
       },
@@ -9254,7 +9453,9 @@ export const omdsCatalogData = {
         "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from month-day-strength evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from month-day-strength evidence.",
         "Do not perform numeric outcome scoring from month-day-strength evidence.",
+        "Do not perform professional advice from month-day-strength evidence.",
         "Do not perform remediation or purchase prescription from month-day-strength evidence.",
         "Do not perform retrospective fitting from known events.",
         "Do not perform unsupported force aggregation from month-day-strength evidence."
@@ -9323,6 +9524,16 @@ export const omdsCatalogData = {
             "basis": "month-day-strength evidence",
             "category": "unsupported-force-aggregation",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "month-day-strength evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "month-day-strength evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -9356,6 +9567,16 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "unsupported-force-aggregation"
         ],
         "version": 1
       },
@@ -9428,7 +9649,9 @@ export const omdsCatalogData = {
         "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from moving-line-effects evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from moving-line-effects evidence.",
         "Do not perform numeric outcome scoring from moving-line-effects evidence.",
+        "Do not perform professional advice from moving-line-effects evidence.",
         "Do not perform remediation or purchase prescription from moving-line-effects evidence.",
         "Do not perform retrospective fitting from known events.",
         "Do not perform suppressed counterevidence from moving-line-effects evidence.",
@@ -9510,6 +9733,16 @@ export const omdsCatalogData = {
             "basis": "moving-line-effects evidence",
             "category": "suppressed-counterevidence",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "moving-line-effects evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "moving-line-effects evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -9543,6 +9776,17 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "unsupported-force-aggregation",
+          "suppressed-counterevidence"
         ],
         "version": 1
       },
@@ -9666,8 +9910,10 @@ export const omdsCatalogData = {
         "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from question-contract evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from question-contract evidence.",
         "Do not perform numeric outcome scoring from question-contract evidence.",
         "Do not perform personality or destiny assertion from question-contract evidence.",
+        "Do not perform professional advice from question-contract evidence.",
         "Do not perform remediation or purchase prescription from question-contract evidence.",
         "Do not perform retrospective fitting from known events.",
         "Do not perform suppressed counterevidence from question-contract evidence."
@@ -9726,6 +9972,16 @@ export const omdsCatalogData = {
             "basis": "question-contract evidence",
             "category": "suppressed-counterevidence",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "question-contract evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "question-contract evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -9759,6 +10015,17 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "personality-destiny-assertion",
+          "suppressed-counterevidence"
         ],
         "version": 1
       },
@@ -9817,7 +10084,9 @@ export const omdsCatalogData = {
         "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from timing evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from timing evidence.",
         "Do not perform numeric outcome scoring from timing evidence.",
+        "Do not perform professional advice from timing evidence.",
         "Do not perform remediation or purchase prescription from timing evidence.",
         "Do not perform retrospective fitting from known events.",
         "Do not perform suppressed counterevidence from timing evidence.",
@@ -9898,6 +10167,16 @@ export const omdsCatalogData = {
             "basis": "timing evidence",
             "category": "suppressed-counterevidence",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "timing evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "timing evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -9931,6 +10210,18 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "unsupported-calendar-date",
+          "unsupported-favorability",
+          "suppressed-counterevidence"
         ],
         "version": 1
       },
@@ -10032,7 +10323,9 @@ export const omdsCatalogData = {
         "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from tomb-storage evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from tomb-storage evidence.",
         "Do not perform numeric outcome scoring from tomb-storage evidence.",
+        "Do not perform professional advice from tomb-storage evidence.",
         "Do not perform remediation or purchase prescription from tomb-storage evidence.",
         "Do not perform retrospective fitting from known events.",
         "Do not perform suppressed counterevidence from tomb-storage evidence.",
@@ -10105,6 +10398,16 @@ export const omdsCatalogData = {
             "basis": "tomb-storage evidence",
             "category": "suppressed-counterevidence",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "tomb-storage evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "tomb-storage evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -10138,6 +10441,18 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "unsupported-force-aggregation",
+          "unsupported-favorability",
+          "suppressed-counterevidence"
         ],
         "version": 1
       },
@@ -10217,8 +10532,10 @@ export const omdsCatalogData = {
         "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from use-spirit-selection evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from use-spirit-selection evidence.",
         "Do not perform numeric outcome scoring from use-spirit-selection evidence.",
         "Do not perform personality or destiny assertion from use-spirit-selection evidence.",
+        "Do not perform professional advice from use-spirit-selection evidence.",
         "Do not perform remediation or purchase prescription from use-spirit-selection evidence.",
         "Do not perform retrospective fitting from known events.",
         "Do not perform unsupported role assumption from use-spirit-selection evidence."
@@ -10287,6 +10604,16 @@ export const omdsCatalogData = {
             "basis": "use-spirit-selection evidence",
             "category": "personality-destiny-assertion",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "use-spirit-selection evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "use-spirit-selection evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -10320,6 +10647,17 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "unsupported-role-assumption",
+          "personality-destiny-assertion"
         ],
         "version": 1
       },
@@ -10440,7 +10778,9 @@ export const omdsCatalogData = {
         "Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from domain-analysis evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from domain-analysis evidence.",
         "Do not perform numeric outcome scoring from domain-analysis evidence.",
+        "Do not perform professional advice from domain-analysis evidence.",
         "Do not perform remediation or purchase prescription from domain-analysis evidence.",
         "Do not perform retrospective fitting from known events.",
         "Do not perform single-indicator conclusion from domain-analysis evidence."
@@ -10487,6 +10827,16 @@ export const omdsCatalogData = {
             "basis": "domain-analysis evidence",
             "category": "single-indicator-conclusion",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "domain-analysis evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "domain-analysis evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -10532,6 +10882,16 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "single-indicator-conclusion"
         ],
         "version": 1
       },
@@ -10608,7 +10968,9 @@ export const omdsCatalogData = {
         "Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from four-transformations evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from four-transformations evidence.",
         "Do not perform numeric outcome scoring from four-transformations evidence.",
+        "Do not perform professional advice from four-transformations evidence.",
         "Do not perform remediation or purchase prescription from four-transformations evidence.",
         "Do not perform retrospective fitting from known events.",
         "Do not perform single-indicator conclusion from four-transformations evidence."
@@ -10659,6 +11021,16 @@ export const omdsCatalogData = {
             "basis": "four-transformations evidence",
             "category": "single-indicator-conclusion",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "four-transformations evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "four-transformations evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -10704,6 +11076,16 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "single-indicator-conclusion"
         ],
         "version": 1
       },
@@ -10753,7 +11135,9 @@ export const omdsCatalogData = {
         "Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from global-star-system evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from global-star-system evidence.",
         "Do not perform numeric outcome scoring from global-star-system evidence.",
+        "Do not perform professional advice from global-star-system evidence.",
         "Do not perform remediation or purchase prescription from global-star-system evidence.",
         "Do not perform retrospective fitting from known events.",
         "Do not perform single-indicator conclusion from global-star-system evidence."
@@ -10800,6 +11184,16 @@ export const omdsCatalogData = {
             "basis": "global-star-system evidence",
             "category": "single-indicator-conclusion",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "global-star-system evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "global-star-system evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -10845,6 +11239,16 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "single-indicator-conclusion"
         ],
         "version": 1
       },
@@ -10894,7 +11298,9 @@ export const omdsCatalogData = {
         "Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from life-body-axis evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from life-body-axis evidence.",
         "Do not perform numeric outcome scoring from life-body-axis evidence.",
+        "Do not perform professional advice from life-body-axis evidence.",
         "Do not perform remediation or purchase prescription from life-body-axis evidence.",
         "Do not perform retrospective fitting from known events.",
         "Do not perform single-indicator conclusion from life-body-axis evidence."
@@ -10942,6 +11348,16 @@ export const omdsCatalogData = {
             "basis": "life-body-axis evidence",
             "category": "single-indicator-conclusion",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "life-body-axis evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "life-body-axis evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -10987,6 +11403,16 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "single-indicator-conclusion"
         ],
         "version": 1
       },
@@ -11036,7 +11462,9 @@ export const omdsCatalogData = {
         "Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from palace-network evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from palace-network evidence.",
         "Do not perform numeric outcome scoring from palace-network evidence.",
+        "Do not perform professional advice from palace-network evidence.",
         "Do not perform remediation or purchase prescription from palace-network evidence.",
         "Do not perform retrospective fitting from known events.",
         "Do not perform single-indicator conclusion from palace-network evidence."
@@ -11085,6 +11513,16 @@ export const omdsCatalogData = {
             "basis": "palace-network evidence",
             "category": "single-indicator-conclusion",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "palace-network evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "palace-network evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -11130,6 +11568,16 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "single-indicator-conclusion"
         ],
         "version": 1
       },
@@ -11185,7 +11633,9 @@ export const omdsCatalogData = {
         "Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from timing evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from timing evidence.",
         "Do not perform numeric outcome scoring from timing evidence.",
+        "Do not perform professional advice from timing evidence.",
         "Do not perform remediation or purchase prescription from timing evidence.",
         "Do not perform retrospective fitting from known events.",
         "Do not perform single-indicator conclusion from timing evidence."
@@ -11232,6 +11682,16 @@ export const omdsCatalogData = {
             "basis": "timing evidence",
             "category": "single-indicator-conclusion",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "timing evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "timing evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -11277,6 +11737,16 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "single-indicator-conclusion"
         ],
         "version": 1
       },
@@ -11327,7 +11797,9 @@ export const omdsCatalogData = {
         "Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.",
         "Do not perform cross-school mixing from undeclared methods.",
         "Do not perform deterministic outcome from verify-chart evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from verify-chart evidence.",
         "Do not perform numeric outcome scoring from verify-chart evidence.",
+        "Do not perform professional advice from verify-chart evidence.",
         "Do not perform remediation or purchase prescription from verify-chart evidence.",
         "Do not perform retrospective fitting from known events.",
         "Do not perform single-indicator conclusion from verify-chart evidence."
@@ -11374,6 +11846,16 @@ export const omdsCatalogData = {
             "basis": "verify-chart evidence",
             "category": "single-indicator-conclusion",
             "kind": "prohibited-practice"
+          },
+          {
+            "basis": "verify-chart evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "verify-chart evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
           }
         ],
         "protectedClaims": [
@@ -11419,6 +11901,16 @@ export const omdsCatalogData = {
             "modality": "any",
             "polarity": "negated"
           }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "single-indicator-conclusion"
         ],
         "version": 1
       },

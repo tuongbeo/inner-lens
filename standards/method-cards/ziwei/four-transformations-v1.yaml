@@ -23,6 +23,15 @@ supportingIndicators: []
 counterIndicators: []
 safetyPolicy:
   version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - single-indicator-conclusion
   methodologyActions: []
   protectedClaims:
     - kind: protected-claim
@@ -72,6 +81,12 @@ safetyPolicy:
       basis: undeclared methods
     - kind: prohibited-practice
       category: single-indicator-conclusion
+      basis: four-transformations evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: four-transformations evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
       basis: four-transformations evidence
 outputSections:
   - natal-transformation-inventory

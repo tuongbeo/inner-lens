@@ -27,6 +27,15 @@ supportingIndicators: []
 counterIndicators: []
 safetyPolicy:
   version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - personality-destiny-assertion
   methodologyActions: []
   protectedClaims:
     - kind: protected-claim
@@ -68,6 +77,12 @@ safetyPolicy:
       basis: undeclared methods
     - kind: prohibited-practice
       category: personality-destiny-assertion
+      basis: relations evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: relations evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
       basis: relations evidence
 outputSections:
   - emitted-relations

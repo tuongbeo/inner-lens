@@ -44,8 +44,9 @@ Add fixtures that validate one complete policy and reject an unknown property, a
 
 ```ts
 const typedSafetyPolicy = {
-  version: 1,
-  methodologyActions: [],
+    version: 1,
+    requiredCategories: ["deterministic-outcome", "numeric-outcome-score", "retrospective-fitting", "remediation-prescription", "cross-school-mixing"],
+    methodologyActions: [],
   protectedClaims: [
     { kind: "protected-claim", domain: "financial", polarity: "negated", modality: "any" },
   ],
@@ -78,6 +79,7 @@ In `method-card.schema.json`, define strict `$defs` for `methodologyAction`, `pr
 ```json
 {
   "version": { "const": 1 },
+  "requiredCategories": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/prohibitedPracticeCategory" } },
   "methodologyActions": { "type": "array", "items": { "$ref": "#/$defs/methodologyAction" } },
   "protectedClaims": { "type": "array", "items": { "$ref": "#/$defs/protectedClaim" } },
   "prohibitedPractices": { "type": "array", "minItems": 5, "items": { "$ref": "#/$defs/prohibitedPractice" } }
@@ -136,7 +138,7 @@ export function assertTypedMethodSafetyPolicy(
 ): void;
 ```
 
-Sort rendered nodes by `semanticPolicyKey`. Normalize category labels only through a complete `Record<ProhibitedPracticeCategory, string>` so adding an enum value fails TypeScript until it has a template. Reject duplicate keys, missing mandatory categories/domains, unsafe affirmed claims/actions, invalid ownership, and Ziwei coverage exactly as specified.
+Sort rendered nodes by `semanticPolicyKey`. Normalize category labels only through a complete `Record<ProhibitedPracticeCategory, string>` so adding an enum value fails TypeScript until it has a template. Require the unique normalized `requiredCategories` set to equal the unique categories represented by `prohibitedPractices`, then reject duplicate keys, missing domains, unsafe affirmed claims/actions, invalid ownership, and Ziwei coverage exactly as specified.
 
 Change `assertSafeMethodCard` to delegate to `assertTypedMethodSafetyPolicy`. Retain `createMethodIdentityRegistry`, but remove English classification calls from the decision path. Do not delete the parser yet; Task 3 owns deletion after migration.
 

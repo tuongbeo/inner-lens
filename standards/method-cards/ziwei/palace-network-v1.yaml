@@ -21,6 +21,15 @@ supportingIndicators: []
 counterIndicators: []
 safetyPolicy:
   version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - single-indicator-conclusion
   methodologyActions: []
   protectedClaims:
     - kind: protected-claim
@@ -70,6 +79,12 @@ safetyPolicy:
       basis: undeclared methods
     - kind: prohibited-practice
       category: single-indicator-conclusion
+      basis: palace-network evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: palace-network evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
       basis: palace-network evidence
 outputSections:
   - target-selection

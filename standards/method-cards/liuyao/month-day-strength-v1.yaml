@@ -48,6 +48,15 @@ counterIndicators:
   - liuyao.state.void
 safetyPolicy:
   version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - unsupported-force-aggregation
   methodologyActions: []
   protectedClaims:
     - kind: protected-claim
@@ -89,6 +98,12 @@ safetyPolicy:
       basis: undeclared methods
     - kind: prohibited-practice
       category: unsupported-force-aggregation
+      basis: month-day-strength evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: month-day-strength evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
       basis: month-day-strength evidence
 outputSections:
   - focus-line-facts

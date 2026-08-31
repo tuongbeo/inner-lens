@@ -29,6 +29,15 @@ counterIndicators:
   - ziwei.brightness.xian
 safetyPolicy:
   version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - single-indicator-conclusion
   methodologyActions: []
   protectedClaims:
     - kind: protected-claim
@@ -78,6 +87,12 @@ safetyPolicy:
       basis: undeclared methods
     - kind: prohibited-practice
       category: single-indicator-conclusion
+      basis: domain-analysis evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: domain-analysis evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
       basis: domain-analysis evidence
 outputSections:
   - requested-domain-and-target

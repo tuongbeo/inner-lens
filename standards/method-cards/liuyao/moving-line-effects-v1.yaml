@@ -63,6 +63,16 @@ counterIndicators:
   - liuyao.state.void
 safetyPolicy:
   version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - unsupported-force-aggregation
+    - suppressed-counterevidence
   methodologyActions: []
   protectedClaims:
     - kind: protected-claim
@@ -107,6 +117,12 @@ safetyPolicy:
       basis: moving-line-effects evidence
     - kind: prohibited-practice
       category: suppressed-counterevidence
+      basis: moving-line-effects evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: moving-line-effects evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
       basis: moving-line-effects evidence
 outputSections:
   - static-day-clash-candidates

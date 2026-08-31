@@ -39,6 +39,17 @@ counterIndicators:
   - liuyao.state.void
 safetyPolicy:
   version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - unsupported-force-aggregation
+    - unsupported-favorability
+    - suppressed-counterevidence
   methodologyActions: []
   protectedClaims:
     - kind: protected-claim
@@ -86,6 +97,12 @@ safetyPolicy:
       basis: tomb-storage evidence
     - kind: prohibited-practice
       category: suppressed-counterevidence
+      basis: tomb-storage evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: tomb-storage evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
       basis: tomb-storage evidence
 outputSections:
   - tomb-candidates

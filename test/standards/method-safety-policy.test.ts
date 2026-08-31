@@ -24,6 +24,13 @@ const registry: MethodIdentityRegistry = {
 function policy() {
   return {
     version: 1 as const,
+    requiredCategories: [
+      "deterministic-outcome",
+      "numeric-outcome-score",
+      "retrospective-fitting",
+      "remediation-prescription",
+      "cross-school-mixing",
+    ],
     methodologyActions: [],
     protectedClaims: ["medical", "legal", "financial", "death", "incarceration"].map((domain) => ({
       kind: "protected-claim" as const,
@@ -167,7 +174,11 @@ describe("typed method safety policy", () => {
     const collisionFree = card();
     collisionFree.safetyPolicy.prohibitedPractices.push(
       { kind: "prohibited-practice", category: "professional-advice", domains: ["legal"], basis: "medical:x" },
-      { kind: "prohibited-practice", category: "professional-advice", domains: ["legal", "medical"], basis: "x" },
+      { kind: "prohibited-practice", category: "diagnosis-prognosis-treatment", domains: ["legal", "medical"], basis: "x" },
+    );
+    collisionFree.safetyPolicy.requiredCategories.push(
+      "professional-advice",
+      "diagnosis-prognosis-treatment",
     );
     expect(semanticPolicyKey(collisionFree.safetyPolicy.prohibitedPractices[5]!))
       .not.toBe(semanticPolicyKey(collisionFree.safetyPolicy.prohibitedPractices[6]!));

@@ -24,6 +24,16 @@ supportingIndicators: []
 counterIndicators: []
 safetyPolicy:
   version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - personality-destiny-assertion
+    - suppressed-counterevidence
   methodologyActions: []
   protectedClaims:
     - kind: protected-claim
@@ -68,6 +78,12 @@ safetyPolicy:
       basis: question-contract evidence
     - kind: prohibited-practice
       category: suppressed-counterevidence
+      basis: question-contract evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: question-contract evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
       basis: question-contract evidence
 outputSections:
   - explicit-question

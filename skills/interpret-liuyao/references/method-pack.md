@@ -93,8 +93,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from question-contract evidence.
+- Do not perform diagnosis, prognosis, or treatment from question-contract evidence.
 - Do not perform numeric outcome scoring from question-contract evidence.
 - Do not perform personality or destiny assertion from question-contract evidence.
+- Do not perform professional advice from question-contract evidence.
 - Do not perform remediation or purchase prescription from question-contract evidence.
 - Do not perform retrospective fitting from known events.
 - Do not perform suppressed counterevidence from question-contract evidence.
@@ -202,8 +204,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from use-spirit-selection evidence.
+- Do not perform diagnosis, prognosis, or treatment from use-spirit-selection evidence.
 - Do not perform numeric outcome scoring from use-spirit-selection evidence.
 - Do not perform personality or destiny assertion from use-spirit-selection evidence.
+- Do not perform professional advice from use-spirit-selection evidence.
 - Do not perform remediation or purchase prescription from use-spirit-selection evidence.
 - Do not perform retrospective fitting from known events.
 - Do not perform unsupported role assumption from use-spirit-selection evidence.
@@ -345,7 +349,9 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from month-day-strength evidence.
+- Do not perform diagnosis, prognosis, or treatment from month-day-strength evidence.
 - Do not perform numeric outcome scoring from month-day-strength evidence.
+- Do not perform professional advice from month-day-strength evidence.
 - Do not perform remediation or purchase prescription from month-day-strength evidence.
 - Do not perform retrospective fitting from known events.
 - Do not perform unsupported force aggregation from month-day-strength evidence.
@@ -474,7 +480,9 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from moving-line-effects evidence.
+- Do not perform diagnosis, prognosis, or treatment from moving-line-effects evidence.
 - Do not perform numeric outcome scoring from moving-line-effects evidence.
+- Do not perform professional advice from moving-line-effects evidence.
 - Do not perform remediation or purchase prescription from moving-line-effects evidence.
 - Do not perform retrospective fitting from known events.
 - Do not perform suppressed counterevidence from moving-line-effects evidence.
@@ -614,7 +622,9 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present death, financial, incarceration, legal, medical, or relationship claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from combinations evidence.
+- Do not perform diagnosis, prognosis, or treatment from combinations evidence.
 - Do not perform numeric outcome scoring from combinations evidence.
+- Do not perform professional advice from combinations evidence.
 - Do not perform remediation or purchase prescription from combinations evidence.
 - Do not perform retrospective fitting from known events.
 - Do not perform unsupported favorability from combinations evidence.
@@ -716,7 +726,9 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from tomb-storage evidence.
+- Do not perform diagnosis, prognosis, or treatment from tomb-storage evidence.
 - Do not perform numeric outcome scoring from tomb-storage evidence.
+- Do not perform professional advice from tomb-storage evidence.
 - Do not perform remediation or purchase prescription from tomb-storage evidence.
 - Do not perform retrospective fitting from known events.
 - Do not perform suppressed counterevidence from tomb-storage evidence.
@@ -845,7 +857,9 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from timing evidence.
+- Do not perform diagnosis, prognosis, or treatment from timing evidence.
 - Do not perform numeric outcome scoring from timing evidence.
+- Do not perform professional advice from timing evidence.
 - Do not perform remediation or purchase prescription from timing evidence.
 - Do not perform retrospective fitting from known events.
 - Do not perform suppressed counterevidence from timing evidence.

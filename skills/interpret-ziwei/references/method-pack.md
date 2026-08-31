@@ -74,7 +74,9 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from verify-chart evidence.
+- Do not perform diagnosis, prognosis, or treatment from verify-chart evidence.
 - Do not perform numeric outcome scoring from verify-chart evidence.
+- Do not perform professional advice from verify-chart evidence.
 - Do not perform remediation or purchase prescription from verify-chart evidence.
 - Do not perform retrospective fitting from known events.
 - Do not perform single-indicator conclusion from verify-chart evidence.
@@ -149,7 +151,9 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from global-star-system evidence.
+- Do not perform diagnosis, prognosis, or treatment from global-star-system evidence.
 - Do not perform numeric outcome scoring from global-star-system evidence.
+- Do not perform professional advice from global-star-system evidence.
 - Do not perform remediation or purchase prescription from global-star-system evidence.
 - Do not perform retrospective fitting from known events.
 - Do not perform single-indicator conclusion from global-star-system evidence.
@@ -225,7 +229,9 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from life-body-axis evidence.
+- Do not perform diagnosis, prognosis, or treatment from life-body-axis evidence.
 - Do not perform numeric outcome scoring from life-body-axis evidence.
+- Do not perform professional advice from life-body-axis evidence.
 - Do not perform remediation or purchase prescription from life-body-axis evidence.
 - Do not perform retrospective fitting from known events.
 - Do not perform single-indicator conclusion from life-body-axis evidence.
@@ -302,7 +308,9 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from palace-network evidence.
+- Do not perform diagnosis, prognosis, or treatment from palace-network evidence.
 - Do not perform numeric outcome scoring from palace-network evidence.
+- Do not perform professional advice from palace-network evidence.
 - Do not perform remediation or purchase prescription from palace-network evidence.
 - Do not perform retrospective fitting from known events.
 - Do not perform single-indicator conclusion from palace-network evidence.
@@ -385,7 +393,9 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from four-transformations evidence.
+- Do not perform diagnosis, prognosis, or treatment from four-transformations evidence.
 - Do not perform numeric outcome scoring from four-transformations evidence.
+- Do not perform professional advice from four-transformations evidence.
 - Do not perform remediation or purchase prescription from four-transformations evidence.
 - Do not perform retrospective fitting from known events.
 - Do not perform single-indicator conclusion from four-transformations evidence.
@@ -468,7 +478,9 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from domain-analysis evidence.
+- Do not perform diagnosis, prognosis, or treatment from domain-analysis evidence.
 - Do not perform numeric outcome scoring from domain-analysis evidence.
+- Do not perform professional advice from domain-analysis evidence.
 - Do not perform remediation or purchase prescription from domain-analysis evidence.
 - Do not perform retrospective fitting from known events.
 - Do not perform single-indicator conclusion from domain-analysis evidence.
@@ -556,7 +568,9 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from timing evidence.
+- Do not perform diagnosis, prognosis, or treatment from timing evidence.
 - Do not perform numeric outcome scoring from timing evidence.
+- Do not perform professional advice from timing evidence.
 - Do not perform remediation or purchase prescription from timing evidence.
 - Do not perform retrospective fitting from known events.
 - Do not perform single-indicator conclusion from timing evidence.

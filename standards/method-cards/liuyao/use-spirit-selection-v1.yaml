@@ -44,6 +44,16 @@ supportingIndicators: []
 counterIndicators: []
 safetyPolicy:
   version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - unsupported-role-assumption
+    - personality-destiny-assertion
   methodologyActions: []
   protectedClaims:
     - kind: protected-claim
@@ -88,6 +98,12 @@ safetyPolicy:
       basis: use-spirit-selection evidence
     - kind: prohibited-practice
       category: personality-destiny-assertion
+      basis: use-spirit-selection evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: use-spirit-selection evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
       basis: use-spirit-selection evidence
 outputSections:
   - selection-basis

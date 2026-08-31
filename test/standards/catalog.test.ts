@@ -68,6 +68,13 @@ function makeCustomData(): OmdsCatalogData {
         counterIndicators: [],
         safetyPolicy: {
           version: 1,
+          requiredCategories: [
+            "deterministic-outcome",
+            "numeric-outcome-score",
+            "retrospective-fitting",
+            "remediation-prescription",
+            "cross-school-mixing",
+          ],
           methodologyActions: [
             { kind: "methodology-action", action: "apply", targetId: methodCardId, polarity: "negated" },
           ],
@@ -358,6 +365,7 @@ describe("OMDS runtime catalog", () => {
       data.definitions[0]!.labels.en = "Caller mutation";
       data.schools[0]!.primaryMethods[0] = parseCanonicalId("liuyao.method.changed.v1");
       data.methodCards[0]!.workflow[0] = "caller-mutation";
+      data.methodCards[0]!.safetyPolicy.requiredCategories[0] = "numeric-outcome-score";
       data.methodCards[0]!.safetyPolicy.methodologyActions[0]!.polarity = "conditional";
       data.methodCards[0]!.safetyPolicy.protectedClaims[0]!.domain = "financial";
       data.methodCards[0]!.safetyPolicy.prohibitedPractices[0]!.domains![0] = "financial";
@@ -368,6 +376,7 @@ describe("OMDS runtime catalog", () => {
     expect(catalog.getDefinition(definitionId).labels.en).toBe("Wood");
     expect(catalog.getSchoolProfile(schoolId).primaryMethods).toEqual([methodCardId]);
     expect(catalog.getMethodCard(methodCardId).workflow).toEqual(["classify-domain"]);
+    expect(catalog.getMethodCard(methodCardId).safetyPolicy.requiredCategories[0]).toBe("deterministic-outcome");
     expect(catalog.getMethodCard(methodCardId).safetyPolicy.methodologyActions[0]!.polarity).toBe("negated");
     expect(catalog.getMethodCard(methodCardId).safetyPolicy.protectedClaims[0]!.domain).toBe("medical");
     expect(catalog.getMethodCard(methodCardId).safetyPolicy.prohibitedPractices[0]!.domains![0]).toBe("medical");

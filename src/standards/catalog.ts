@@ -92,6 +92,7 @@ function cloneOmdsCatalogData(data: OmdsCatalogData): OmdsCatalogData {
       counterIndicators: [...record.counterIndicators],
       safetyPolicy: {
         ...record.safetyPolicy,
+        requiredCategories: [...record.safetyPolicy.requiredCategories],
         methodologyActions: record.safetyPolicy.methodologyActions.map((action) => ({ ...action })),
         protectedClaims: record.safetyPolicy.protectedClaims.map((claim) => ({ ...claim })),
         prohibitedPractices: record.safetyPolicy.prohibitedPractices.map((practice) => ({

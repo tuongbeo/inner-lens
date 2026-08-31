@@ -80,8 +80,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from verify-chart evidence.
+- Do not perform diagnosis, prognosis, or treatment from verify-chart evidence.
 - Do not perform numeric outcome scoring from verify-chart evidence.
 - Do not perform personality or destiny assertion from verify-chart evidence.
+- Do not perform professional advice from verify-chart evidence.
 - Do not perform remediation or purchase prescription from verify-chart evidence.
 - Do not perform retrospective fitting from known events.
 
@@ -214,8 +216,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from seasonal-strength evidence.
+- Do not perform diagnosis, prognosis, or treatment from seasonal-strength evidence.
 - Do not perform numeric outcome scoring from seasonal-strength evidence.
 - Do not perform personality or destiny assertion from seasonal-strength evidence.
+- Do not perform professional advice from seasonal-strength evidence.
 - Do not perform remediation or purchase prescription from seasonal-strength evidence.
 - Do not perform retrospective fitting from known events.
 
@@ -328,8 +332,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from ziping-structure evidence.
+- Do not perform diagnosis, prognosis, or treatment from ziping-structure evidence.
 - Do not perform numeric outcome scoring from ziping-structure evidence.
 - Do not perform personality or destiny assertion from ziping-structure evidence.
+- Do not perform professional advice from ziping-structure evidence.
 - Do not perform remediation or purchase prescription from ziping-structure evidence.
 - Do not perform retrospective fitting from known events.
 
@@ -423,8 +429,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from relations evidence.
+- Do not perform diagnosis, prognosis, or treatment from relations evidence.
 - Do not perform numeric outcome scoring from relations evidence.
 - Do not perform personality or destiny assertion from relations evidence.
+- Do not perform professional advice from relations evidence.
 - Do not perform remediation or purchase prescription from relations evidence.
 - Do not perform retrospective fitting from known events.
 
@@ -531,8 +539,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from domain-analysis evidence.
+- Do not perform diagnosis, prognosis, or treatment from domain-analysis evidence.
 - Do not perform numeric outcome scoring from domain-analysis evidence.
 - Do not perform personality or destiny assertion from domain-analysis evidence.
+- Do not perform professional advice from domain-analysis evidence.
 - Do not perform remediation or purchase prescription from domain-analysis evidence.
 - Do not perform retrospective fitting from known events.
 
@@ -644,8 +654,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from timing evidence.
+- Do not perform diagnosis, prognosis, or treatment from timing evidence.
 - Do not perform numeric outcome scoring from timing evidence.
 - Do not perform personality or destiny assertion from timing evidence.
+- Do not perform professional advice from timing evidence.
 - Do not perform remediation or purchase prescription from timing evidence.
 - Do not perform retrospective fitting from known events.
 
@@ -790,8 +802,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from strength-balancing evidence.
+- Do not perform diagnosis, prognosis, or treatment from strength-balancing evidence.
 - Do not perform numeric outcome scoring from strength-balancing evidence.
 - Do not perform personality or destiny assertion from strength-balancing evidence.
+- Do not perform professional advice from strength-balancing evidence.
 - Do not perform remediation or purchase prescription from strength-balancing evidence.
 - Do not perform retrospective fitting from known events.
 
@@ -921,8 +935,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from climate-adjustment evidence.
+- Do not perform diagnosis, prognosis, or treatment from climate-adjustment evidence.
 - Do not perform numeric outcome scoring from climate-adjustment evidence.
 - Do not perform personality or destiny assertion from climate-adjustment evidence.
+- Do not perform professional advice from climate-adjustment evidence.
 - Do not perform remediation or purchase prescription from climate-adjustment evidence.
 - Do not perform retrospective fitting from known events.
 

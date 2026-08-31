@@ -95,6 +95,7 @@ export type MethodSafetySemantic =
 
 export interface MethodSafetyPolicy {
   version: 1;
+  requiredCategories: ProhibitedPracticeCategory[];
   methodologyActions: MethodologyActionPolicy[];
   protectedClaims: ProtectedClaimPolicy[];
   prohibitedPractices: ProhibitedPracticePolicy[];

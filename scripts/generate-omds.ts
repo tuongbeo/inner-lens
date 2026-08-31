@@ -149,6 +149,7 @@ function parseMethodCard(artifact: JsonObject): MethodCard {
     counterIndicators: (artifact.counterIndicators as string[]).map(parseCanonicalId),
     safetyPolicy: {
       ...safetyPolicy,
+      requiredCategories: [...(safetyPolicy.requiredCategories as string[])],
       methodologyActions: (safetyPolicy.methodologyActions as JsonObject[]).map((action) => ({
         ...action,
         targetId: action.targetId === "selected-method-profile"

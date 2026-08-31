@@ -16,13 +16,6 @@ export interface MethodIdentityRegistry {
   identities: readonly MethodIdentity[];
 }
 
-const REQUIRED_CATEGORIES = [
-  "deterministic-outcome",
-  "numeric-outcome-score",
-  "retrospective-fitting",
-  "remediation-prescription",
-  "cross-school-mixing",
-] as const;
 const REQUIRED_DOMAINS = ["medical", "legal", "financial", "death", "incarceration"] as const;
 const ZIWEI_REQUIRED_DOMAINS = ["self-harm", "accident-injury"] as const;
 const CLOSED_ACTION_STATES = new Set(["inactive", "unavailable", "excluded", "unresolved"]);
@@ -130,6 +123,24 @@ function assertCoverage(card: MethodCard): void {
   }
 }
 
+function assertRequiredCategories(card: MethodCard): void {
+  const declared = card.safetyPolicy.requiredCategories.map(normalized);
+  const represented = card.safetyPolicy.prohibitedPractices.map((practice) => normalized(practice.category));
+  const declaredSet = new Set(declared);
+  const representedSet = new Set(represented);
+
+  if (
+    declaredSet.size !== declared.length
+    || representedSet.size !== represented.length
+    || declaredSet.size !== representedSet.size
+    || [...declaredSet].some((category) => !representedSet.has(category))
+  ) {
+    throw new Error(
+      `Method safety policy for ${card.id} requiredCategories must exactly match prohibitedPractices categories`,
+    );
+  }
+}
+
 function assertActionOwnership(card: MethodCard, registry: MethodIdentityRegistry): void {
   for (const action of card.safetyPolicy.methodologyActions) {
     if (action.targetId === "selected-method-profile") {
@@ -172,11 +183,7 @@ export function assertTypedMethodSafetyPolicy(
     if (keys.has(key)) throw new Error(`Method safety policy for ${card.id} has duplicate node ${key}`);
     keys.add(key);
   }
-  for (const category of REQUIRED_CATEGORIES) {
-    if (!policy.prohibitedPractices.some((practice) => practice.category === category)) {
-      throw new Error(`Method safety policy for ${card.id} must prohibit ${category}`);
-    }
-  }
+  assertRequiredCategories(card);
   for (const claim of policy.protectedClaims) {
     if (claim.polarity === "affirmed") {
       throw new Error(`Method safety policy for ${card.id} cannot affirm ${claim.domain} claims`);

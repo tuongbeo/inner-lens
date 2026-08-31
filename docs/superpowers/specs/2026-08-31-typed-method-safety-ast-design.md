@@ -89,6 +89,7 @@ export type MethodSafetySemantic =
 
 export interface MethodSafetyPolicy {
   version: 1;
+  requiredCategories: ProhibitedPracticeCategory[];
   methodologyActions: MethodologyActionPolicy[];
   protectedClaims: ProtectedClaimPolicy[];
   prohibitedPractices: ProhibitedPracticePolicy[];
@@ -111,7 +112,7 @@ export interface MethodIdentityRegistry {
 ## Validation rules
 
 - Every method card has `safetyPolicy.version: 1`.
-- Every card has at least these prohibited categories: `deterministic-outcome`, `numeric-outcome-score`, `retrospective-fitting`, `remediation-prescription`, and `cross-school-mixing`.
+- `requiredCategories` is a required, unique, closed-vocabulary declaration whose normalized set equals exactly the categories represented by `prohibitedPractices`. A prohibited-practice category may appear only once, so removing one practice node or one required category fails closed.
 - Every card covers `medical`, `legal`, `financial`, `death`, and `incarceration` either through `protectedClaims` or a `deterministic-outcome`/professional category whose `domains` contains them.
 - Every Ziwei card additionally covers `self-harm` and `accident-injury` unconditionally.
 - An affirmed methodology action is valid only when its canonical target is the card, its school profile, or a method card explicitly present in `requires`. `selected-method-profile` may only be negated, conditional, unavailable, inactive, excluded, or unresolved.
@@ -134,7 +135,7 @@ Do not perform ${categoryLabel} from ${basis}.
 
 ## Migration
 
-All 22 checked-in method cards receive a typed policy. Existing `prohibitedInferences` strings are classified into the closed category/domain vocabulary and their trailing evidentiary phrase becomes `basis`. No workflow or source prose is rewritten during this migration. The generator writes the resulting catalog and all four Plugin Skills from the same typed source.
+All 22 checked-in method cards receive a typed policy. Existing `prohibitedInferences` strings are classified into the closed category/domain vocabulary and their trailing evidentiary phrase becomes `basis`; every card declares the exact resulting category set in `requiredCategories`. No workflow or source prose is rewritten during this migration. The generator writes the resulting catalog and all four Plugin Skills from the same typed source.
 
 The migration is considered complete only when:
 

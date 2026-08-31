@@ -52,6 +52,13 @@ describe("OMDS JSON Schemas", () => {
       sources: [{ sourceId: "fixture", locator: "fixture#schema", revision: "1", note: "Fixture." }],
       safetyPolicy: {
         version: 1,
+        requiredCategories: [
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+        ],
         methodologyActions: [],
         protectedClaims: [
           { kind: "protected-claim", domain: "financial", polarity: "negated", modality: "any" },
@@ -67,6 +74,18 @@ describe("OMDS JSON Schemas", () => {
     };
 
     expect(validate!(card)).toBe(true);
+
+    const duplicateRequiredCategory = structuredClone(card);
+    duplicateRequiredCategory.safetyPolicy.requiredCategories.push("numeric-outcome-score");
+    expect(validate!(duplicateRequiredCategory)).toBe(false);
+
+    const missingRequiredCategories = structuredClone(card);
+    delete missingRequiredCategories.safetyPolicy.requiredCategories;
+    expect(validate!(missingRequiredCategories)).toBe(false);
+
+    const unknownRequiredCategory = structuredClone(card);
+    unknownRequiredCategory.safetyPolicy.requiredCategories[0] = "unknown-category";
+    expect(validate!(unknownRequiredCategory)).toBe(false);
 
     const generatedOnlyProse = {
       ...structuredClone(card),

@@ -45,6 +45,16 @@ counterIndicators:
   - liuyao.state.void
 safetyPolicy:
   version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - unsupported-force-aggregation
+    - unsupported-favorability
   methodologyActions: []
   protectedClaims:
     - kind: protected-claim
@@ -93,6 +103,12 @@ safetyPolicy:
       basis: combinations evidence
     - kind: prohibited-practice
       category: unsupported-favorability
+      basis: combinations evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: combinations evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
       basis: combinations evidence
 outputSections:
   - branch-inventory

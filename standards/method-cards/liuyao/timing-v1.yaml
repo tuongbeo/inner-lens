@@ -55,6 +55,17 @@ counterIndicators:
   - liuyao.state.void
 safetyPolicy:
   version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - unsupported-calendar-date
+    - unsupported-favorability
+    - suppressed-counterevidence
   methodologyActions: []
   protectedClaims:
     - kind: protected-claim
@@ -102,6 +113,12 @@ safetyPolicy:
       basis: timing evidence
     - kind: prohibited-practice
       category: suppressed-counterevidence
+      basis: timing evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: timing evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
       basis: timing evidence
 outputSections:
   - time-horizon
