@@ -1,21 +1,22 @@
 # Connect Inner Lens to ChatGPT
 
-## Development connection
+## Release package
 
-1. Start the server with `npm run dev`.
-2. Confirm `http://localhost:8787/health` returns a healthy response.
-3. In ChatGPT Developer mode, register an MCP connection pointing to the public HTTPS URL of the deployed `/mcp` endpoint.
+The committed release manifest exposes one read-only MCP server at `https://inner.lens.io.vn/mcp`. It contains no credentials, request headers, user identity, storage permission, or deployment-specific ChatGPT connection ID.
 
-`localhost` is included in `.mcp.json` for local plugin development only. ChatGPT cannot reach a local-only URL remotely; production requires a public HTTPS deployment.
+The package includes four packaged Skills. ChatGPT selects an interpretation Skill by system and school. The MCP server provides deterministic facts only; the selected Skill supplies the substantive method workflow, and ChatGPT performs the traceable reflective reasoning. Inner Lens does not guarantee outcomes or replace professional advice.
 
-## Plugin package
+The repository package is portable, but repository validation does not prove a deployment or ChatGPT acceptance. After deployment and connection, release acceptance still requires a real tool invocation from a new chat with the Inner Lens app selected. Record that selected-app/new-chat result separately from local conformance evidence.
 
-The repository now contains the required plugin manifest at `.codex-plugin/plugin.json` and a local MCP configuration at `.mcp.json`.
+## Local-development override
 
-After registering the server in ChatGPT Developer mode, create an `.app.json` mapping that uses the generated `plugin_asdk_app...` connection ID, then reference it in the manifest's `apps` field. That ID is intentionally not committed because it is created per ChatGPT connection.
+For local development, start the Worker with `npm run dev` and configure the consuming development client to override the MCP URL with `http://localhost:8787/mcp`. Do not edit or commit this override to `.mcp.json`; the committed release manifest must continue to use the production HTTPS endpoint.
 
-## Production constraints
+ChatGPT cannot reach a local-only URL remotely. A local client may also verify `http://localhost:8787/health`, but that health response is not a substitute for the real selected-app/new-chat invocation.
 
-- Keep `/mcp` public over HTTPS; do not use a database or user-specific state for this MVP.
-- Set CORS and rate limits at the deployment edge before opening access beyond development.
-- Do not add credentials unless a later product requirement needs user-specific protected data.
+## Operating boundaries
+
+- The Worker is stateless and stores no chart, report, account, or conversation history.
+- The public read-only endpoint requires no credentials.
+- The MCP server calculates facts; it does not run a server-side LLM or an interpretation corpus.
+- Production edge configuration, deployment, connection registration, and ChatGPT review remain external release gates.

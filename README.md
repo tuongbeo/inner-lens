@@ -10,7 +10,7 @@ Inner Lens is a stateless MCP server for self-discovery conversations. It helps 
 - Interpretation-free Liuyao line conversion with primary and changed hexagrams
 - Portable, script-free SVG chart widget export
 - Bazi life-cycle and compatibility context tools for reflective conversations
-- Plugin manifest and local MCP configuration for ChatGPT/Codex development
+- Plugin manifest with a production MCP endpoint and packaged interpretation Skills
 - No database, accounts, history, analytics, admin console, or OpenAI API dependency
 - Calculator migration seam ready for deterministic code from `mcp-tianji`
 
@@ -29,7 +29,7 @@ Run verification with `npm run check`.
 
 ## Private-beta package
 
-The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to the local `.mcp.json` development connection and `.app.json` private-beta app mapping. Replace the beta app ID with the environment-generated ID when promoting the package. Before release, set the production MCP URL in the consuming environment, run `npm ci && npm run check`, deploy the Worker, and smoke-test `/health` and every advertised tool. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
+The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to the packaged Skills, the production endpoint in `.mcp.json`, and the portable app mapping in `.app.json`. Local development overrides the endpoint only in the consuming client. Before release, run `npm ci && npm run check`, deploy the Worker, smoke-test `/health` and every advertised tool, then complete a real invocation from a new ChatGPT chat with the app selected. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
 
 ## Documents
 

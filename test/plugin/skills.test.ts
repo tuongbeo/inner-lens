@@ -211,7 +211,7 @@ describe("generated Skill package", () => {
       required: string[];
       $defs: Record<string, { required?: string[] }>;
     };
-    const report = generated.get("skills/shared/references/report-contract.md")!;
+    const report = generated.get("references/report-contract.md")!;
     for (const field of schema.required) expect(report).toContain(`\`${field}\``);
     for (const definition of ["readingContract", "interpretationBlock", "evidenceRef", "recommendation", "timelineEntry", "scenarioBranch"]) {
       for (const field of schema.$defs[definition].required ?? []) expect(report).toContain(`\`${field}\``);
@@ -222,7 +222,7 @@ describe("generated Skill package", () => {
   it("changes deterministic report documentation when any schema constraint or property set drifts", () => {
     const schemaPath = join(root, "standards/schemas/interpretation-report.schema.json");
     const original = JSON.parse(readFileSync(schemaPath, "utf8")) as Record<string, any>;
-    const originalReference = renderPluginSkills().get("skills/shared/references/report-contract.md");
+    const originalReference = renderPluginSkills().get("references/report-contract.md");
     const mutations: Array<(schema: Record<string, any>) => void> = [
       (schema) => { schema.properties.system.enum = ["liuyao"]; },
       (schema) => { schema.properties.inputConfidence.enum = ["A", "B"]; },
@@ -260,7 +260,7 @@ describe("generated Skill package", () => {
       const schema = structuredClone(original);
       mutate(schema);
       writeFileSync(target, `${JSON.stringify(schema, null, 2)}\n`);
-      const render = () => renderPluginSkills(omdsCatalogData, directory).get("skills/shared/references/report-contract.md");
+      const render = () => renderPluginSkills(omdsCatalogData, directory).get("references/report-contract.md");
       try {
         expect(render()).not.toBe(originalReference);
       } catch (error) {
@@ -270,7 +270,7 @@ describe("generated Skill package", () => {
   });
 
   it("renders recursive schema paths for refs, patterns, alternatives, and newly allowed nested fields", () => {
-    const baseline = renderPluginSkills().get("skills/shared/references/report-contract.md")!;
+    const baseline = renderPluginSkills().get("references/report-contract.md")!;
     expect(baseline).toContain("#/$defs/canonicalId");
     expect(baseline).toContain("pattern");
     expect(baseline).toContain("#/$defs/readingContract/properties/timeHorizon/anyOf");
@@ -284,7 +284,7 @@ describe("generated Skill package", () => {
     schema.properties.calculationSchemaVersion.minLength = 2;
     schema.$defs.readingContract.properties.unexpectedOptional = { type: "string", minLength: 3 };
     writeFileSync(target, `${JSON.stringify(schema, null, 2)}\n`);
-    const changed = renderPluginSkills(omdsCatalogData, directory).get("skills/shared/references/report-contract.md")!;
+    const changed = renderPluginSkills(omdsCatalogData, directory).get("references/report-contract.md")!;
     expect(changed).toContain("unexpectedOptional");
     expect(changed).toContain("#/$defs/readingContract/properties/unexpectedOptional");
     expect(changed).toContain('"minLength":2');

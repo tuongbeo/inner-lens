@@ -2,7 +2,7 @@
   "mcpServers": {
     "inner-lens": {
       "type": "http",
-      "url": "http://localhost:8787/mcp"
+      "url": "https://inner.lens.io.vn/mcp"
     }
   }
 }
