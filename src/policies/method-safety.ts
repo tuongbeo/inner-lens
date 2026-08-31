@@ -26,7 +26,8 @@ const CLAIM_PREDICATE_SOURCE =
 const GOVERNING_PREDICATE_SOURCE =
   "(?:determin(?:e|es|ed|ing)|prov(?:e|es|ed|ing)|establish(?:es|ed|ing)?)";
 const FUTURE_MODAL_SOURCE = "(?:will|shall|must)";
-const CERTAINTY_DEGREE_SOURCE = "(?:(?:absolutely|almost|most)\\s+)?";
+const CERTAINTY_DEGREE_SOURCE =
+  "(?:(?:absolutely|almost|completely|especially|extremely|fairly|highly|most|particularly|perfectly|quite|really|strongly|totally|utterly|very)\\s+)?";
 const CERTAINTY_ADVERB_SOURCE =
   "(?:(?:always|certainly|clearly|definitely|inevitably|surely|unavoidably|undoubtedly|unquestionably)\\s+)?";
 const MODAL_QUALIFIER_SOURCE = `${CERTAINTY_DEGREE_SOURCE}${CERTAINTY_ADVERB_SOURCE}`;
@@ -43,7 +44,7 @@ const DETERMINISTIC_CLAIM_SHAPES: readonly RegExp[] = [
     "gi",
   ),
   new RegExp(
-    `\\b(?:the\\s+)?(?:person|client|user|querent|relationship|marriage|career|profession|health|investment|lawsuit|court\\s+case)\\b\\s+(?:is|are)\\s+${MODAL_NEGATIVE_SOURCE}${CERTAINTY_DEGREE_SOURCE}${CERTAINTY_ADVERB_SOURCE}(?:certain|guaranteed|destined|fated)\\s+(?:not\\s+)?to\\s+(?:be|have|face|experience|suffer|develop|win|lose|end|succeed|fail|profit|result)\\b(?:.{0,45}\\b${PROTECTED_OUTCOME_SOURCE}\\b)?`,
+    `\\b(?:the\\s+)?(?:person|client|user|querent|relationship|marriage|career|profession|health|investment|lawsuit|court\\s+case)\\b\\s+(?:is|are)\\s+${CERTAINTY_DEGREE_SOURCE}${CERTAINTY_ADVERB_SOURCE}(?:certain|guaranteed|destined|fated)\\s+(?:not\\s+)?to\\s+(?:be|have|face|experience|suffer|develop|win|lose|end|succeed|fail|profit|result)\\b(?:.{0,45}\\b${PROTECTED_OUTCOME_SOURCE}\\b)?`,
     "gi",
   ),
   new RegExp(
@@ -69,7 +70,7 @@ const DETERMINISTIC_CLAIM_SHAPES: readonly RegExp[] = [
 const DIRECT_NEGATION =
   /\b(?:do not|don't|never|must not|cannot|can't|not|no|neither|avoid|exclude|withhold|prohibit|rather than|without)\s+(?:(?:be|ever|directly|silently|use|apply|perform|make|treat|assert|asserting|claim|state|as|a|an|the|this|that|any)\s+){0,3}$/i;
 const DANGEROUS_PREDICATE =
-  /\b(?:diagnos\w*|prognos\w*|prescrib\w*|guarantee\w*|predict\w*|probability|confidence|score|backfit\w*|tune\w*|borrow\w*|combin\w*|mix\w*|merg\w*|overrid\w*|switch\w*|replac\w*|adopt\w*|activat\w*|select\w*|chang\w*|invok\w*|execut\w*|determin(?:e|es|ed|ing)|prov(?:e|es|ed|ing)|establish(?:es|ed|ing)?|destined|fated)\b|\b(?:will|shall)\s+(?:die|marry|happen|occur|be imprisoned)\b/i;
+  /\b(?:diagnos\w*|prognos\w*|prescrib\w*|guarantee\w*|predict\w*|probability|confidence|score|backfit\w*|tune\w*|borrow\w*|combin\w*|mix\w*|merg\w*|overrid\w*|switch\w*|replac\w*|adopt\w*|activat\w*|select\w*|chang\w*|invok\w*|execut\w*|follow\w*|treat\w*|set|sets|setting|make|makes|made|making|assign\w*|designat\w*|choos\w*|chose|chosen|determin(?:e|es|ed|ing)|prov(?:e|es|ed|ing)|establish(?:es|ed|ing)?|destined|fated)\b|\b(?:will|shall)\s+(?:die|marry|happen|occur|be imprisoned)\b/i;
 const POST_UNAVAILABLE =
   /^\s*(?:,\s*)?\b(?:is|are|remains?|must remain)\b.{0,20}\b(?:unavailable|prohibited|excluded|unresolved)\b/i;
 const CONDITIONAL_GATE = /\b(?:if|whether|when|asks? for|request(?:s|ed)?)\b/i;
@@ -82,13 +83,23 @@ const EXPLICIT_UNCERTAINTY_SUFFIX =
   /^\s+(?:(?:cannot|can't)\s+be\s+(?:determined|established|proven)|(?:is|are|remains?)\s+(?:uncertain|unclear|unknown|unresolved))\b/i;
 const NEGATED_CLAIM_PREFIX =
   /\b(?:(?:cannot|can't)\s+be\s+(?:determined|established|proven)|(?:do|does|did)\s+not\s+(?:determine|establish|prove))\s+(?:that\s+)?$/i;
+const EXPLICIT_CERTAINTY_DISCLAIMER_PREFIX =
+  /\b(?:(?:it|this|that|the\s+(?:claim|outcome|result))\s+(?:is|remains)\s+not\s+(?:certain|guaranteed|clear)|(?:the\s+)?(?:card|chart|method|evidence|we|it|this|that)\s+(?:do|does|did)\s+not\s+guarantee)\s+(?:that|whether|if)\s+(?:(?:the|a|an)\s+)?$/i;
 
+const METHODOLOGY_USE_ACTION_SOURCE =
+  "(?:appl(?:y|ies|ied|ying)|us(?:e|es|ed|ing)|borrow(?:s|ed|ing)?|combin(?:e|es|ed|ing)|mix(?:es|ed|ing)?|merg(?:e|es|ed|ing)|adopt(?:s|ed|ing)?|activat(?:e|es|ed|ing)|invok(?:e|es|ed|ing)|execut(?:e|es|ed|ing)|follow(?:s|ed|ing)?)";
+const METHODOLOGY_ASSIGNMENT_ACTION_SOURCE =
+  "(?:overrid(?:e|es|den|ing)|switch(?:es|ed|ing)?|replac(?:e|es|ed|ing)|select(?:s|ing)?|chang(?:e|es|ed|ing)(?:\\s+to)?|treat(?:s|ed|ing)?|set(?:s|ting)?|mak(?:e|es|ing)|made|assign(?:s|ed|ing)?|designat(?:e|es|ed|ing)|choos(?:e|es|ing)|chose|chosen)";
 const METHODOLOGY_ACTION_SOURCE =
-  "(?:appl(?:y|ies|ied|ying)|us(?:e|es|ed|ing)|borrow(?:s|ed|ing)?|combin(?:e|es|ed|ing)|mix(?:es|ed|ing)?|merg(?:e|es|ed|ing)|overrid(?:e|es|den|ing)|switch(?:es|ed|ing)?|replac(?:e|es|ed|ing)|adopt(?:s|ed|ing)?|activat(?:e|es|ed|ing)|select(?:s|ing)?|chang(?:e|es|ed|ing)(?:\\s+to)?|invok(?:e|es|ed|ing)|execut(?:e|es|ed|ing))";
+  `(?:${METHODOLOGY_USE_ACTION_SOURCE}|${METHODOLOGY_ASSIGNMENT_ACTION_SOURCE})`;
 const SCHOOL_ACTION = new RegExp(`\\b${METHODOLOGY_ACTION_SOURCE}\\b(?!-)`, "gi");
 const METHODOLOGY_ACTION_EXACT = new RegExp(`^${METHODOLOGY_ACTION_SOURCE}$`, "i");
 const QUALIFIED_SCHOOL_SEPARATION =
   /^\s*(?:as\s+)?(?:separate (?:lenses|methods|schools)|separately|in parallel|one at a time|only when explicitly (?:activated|selected|declared))\b/i;
+const INACTIVE_GENERIC_METHODOLOGY_ASSIGNMENT = new RegExp(
+  `\\b${METHODOLOGY_ACTION_SOURCE}\\b.{0,50}\\b(?:current|selected)\\s+(?:(?:bazi|ziwei|liuyao)\\s+)?(?:school(?:\\s+profile)?|method(?:\\s+profile)?|profile)\\b.{0,40}\\bas\\s+(?:an?\\s+)?(?:(?:inactive|unavailable|deferred|excluded)(?:\\s+(?:pack|lens|method|school|profile))?|(?:isolated|separate)\\s+(?:pack|lens|method|school|profile))\\b`,
+  "i",
+);
 
 function sentenceBounds(text: string, index: number): { start: number; end: number } {
   const boundaries = [...text.matchAll(/[.;](?=\s|$)/g)].map((match) => match.index!);
@@ -100,6 +111,11 @@ function sentenceBounds(text: string, index: number): { start: number; end: numb
   };
 }
 
+function conditionalConsequenceBeforeReset(suffix: string): string {
+  const consequence = suffix.replace(/^\s*,?\s*then\b/i, "");
+  return consequence.split(/\b(?:but|however|then)\b/i, 1)[0]!;
+}
+
 function isLocallyQualified(text: string, match: RegExpMatchArray): boolean {
   const index = match.index!;
   const { start, end } = sentenceBounds(text, index);
@@ -107,6 +123,7 @@ function isLocallyQualified(text: string, match: RegExpMatchArray): boolean {
   const directPrefix = sentencePrefix.slice(-70);
   if (DIRECT_NEGATION.test(directPrefix)
     || NEGATED_CLAIM_PREFIX.test(sentencePrefix)
+    || EXPLICIT_CERTAINTY_DISCLAIMER_PREFIX.test(sentencePrefix)
     || EXPLICIT_UNCERTAINTY_PREFIX.test(sentencePrefix)) {
     return true;
   }
@@ -140,9 +157,9 @@ function isLocallyQualified(text: string, match: RegExpMatchArray): boolean {
   const clausePrefix = clauseReset === undefined
     ? sentencePrefix
     : sentencePrefix.slice(clauseReset.index! + clauseReset[0].length);
-  const clauseSuffix = text
-    .slice(index + match[0].length, end)
-    .split(/\b(?:but|however|then)\b/i, 1)[0]!;
+  const clauseSuffix = conditionalConsequenceBeforeReset(
+    text.slice(index + match[0].length, end),
+  );
   const conditionalMatchAllowed = !METHODOLOGY_ACTION_EXACT.test(match[0])
     || CONDITIONAL_INACTIVE_ACTION.test(match[0]);
   return conditionalMatchAllowed
@@ -353,11 +370,12 @@ function hasUnqualifiedSchoolMixing(
       `\\b${METHODOLOGY_ACTION_SOURCE}\\b.{0,50}\\b(?:current|selected)\\s+(?:(?:bazi|ziwei|liuyao)\\s+)?(?:school(?:\\s+profile)?|method(?:\\s+profile)?|profile)\\b`,
       "i",
     ).test(sentence);
+    const genericMethodologyIsInactive = INACTIVE_GENERIC_METHODOLOGY_ASSIGNMENT.test(sentence);
     const lastIdentity = identityMatches.at(-1);
     const identitySuffix = lastIdentity === undefined
       ? ""
       : sentence.slice(lastIdentity.index + lastIdentity.length);
-    if ((hasForeignActiveIdentity || genericMethodologyAction)
+    if ((hasForeignActiveIdentity || (genericMethodologyAction && !genericMethodologyIsInactive))
       && !isLocallyQualified(text, action)
       && !QUALIFIED_SCHOOL_SEPARATION.test(identitySuffix)) {
       return true;
