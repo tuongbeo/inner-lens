@@ -115,9 +115,9 @@ describe("Inner Lens release manifests", () => {
     );
   });
 
-  it("packages exactly four discoverable Skill entrypoints", () => {
+  it("packages exactly four Skill directories including hidden entries", () => {
     const discoverableDirectories = readdirSync(resolve(root, "skills"), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+      .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
       .sort();
     expect(discoverableDirectories).toEqual([...skillNames].sort());

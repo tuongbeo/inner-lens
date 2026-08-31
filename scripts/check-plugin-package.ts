@@ -1,5 +1,4 @@
 import {
-  existsSync,
   lstatSync,
   readFileSync,
   readdirSync,
@@ -7,6 +6,7 @@ import {
 } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 import { parse } from "yaml";
 
@@ -23,51 +23,74 @@ const EXPECTED_SKILLS = [
 ] as const;
 
 const REQUIRED_PLUGIN_FIELDS = [
-  "name",
-  "version",
-  "description",
-  "repository",
   "author",
-  "keywords",
-  "skills",
-  "mcpServers",
+  "description",
   "interface",
+  "keywords",
+  "mcpServers",
+  "name",
+  "repository",
+  "skills",
+  "version",
 ] as const;
 
-const FORBIDDEN_RUNTIME_PACKAGES = new Set([
-  "@neondatabase/serverless",
-  "@pinecone-database/pinecone",
-  "@prisma/client",
-  "@qdrant/js-client-rest",
-  "@supabase/supabase-js",
-  "@upstash/redis",
-  "better-sqlite3",
-  "chromadb",
-  "drizzle-orm",
-  "ioredis",
-  "knex",
-  "milvus-sdk-node",
-  "mongodb",
-  "mongoose",
-  "mysql",
-  "mysql2",
-  "openai",
-  "pg",
-  "postgres",
-  "prisma",
-  "redis",
-  "sequelize",
-  "sqlite3",
-  "weaviate-ts-client",
+const APPROVED_RUNTIME_DEPENDENCIES = new Set([
+  "@modelcontextprotocol/sdk",
+  "iztro",
+  "lunar-typescript",
+  "zod",
 ]);
 
-const FORBIDDEN_RUNTIME_PACKAGE_FRAGMENT = /(?:^|[-_/])(openai|pinecone|chroma(?:db)?|qdrant|weaviate|milvus|pgvector|vector[-_]?db)(?:$|[-_/])/i;
-const CREDENTIAL_KEY = /^(?:authorization|api[-_]?key|secret|password|token|credential|client[-_]?secret)$/i;
-const SECRET_VALUE = /(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bsk-(?:proj-)?[A-Za-z0-9_-]{16,}\b|\bBearer\s+[A-Za-z0-9._~+/=-]{8,})/i;
-const REGISTERED_APP_ID = /^(?:asdk_app_|connector_|templated_apps_)[A-Za-z0-9_-]+$/;
+const APPROVED_PACKAGE_DIRECTORIES = new Set([
+  ".codex-plugin",
+  "references",
+  "skills",
+  "skills/interpret-bazi",
+  "skills/interpret-bazi/references",
+  "skills/interpret-liuyao",
+  "skills/interpret-liuyao/references",
+  "skills/interpret-ziwei",
+  "skills/interpret-ziwei/references",
+  "skills/synthesize-metaphysics",
+  "skills/synthesize-metaphysics/references",
+]);
+
+const APPROVED_PACKAGE_FILES = new Set([
+  ".codex-plugin/plugin.json",
+  ".mcp.json",
+  "package-lock.json",
+  "package.json",
+  "references/report-contract.md",
+  "skills/interpret-bazi/SKILL.md",
+  "skills/interpret-bazi/references/method-pack.md",
+  "skills/interpret-liuyao/SKILL.md",
+  "skills/interpret-liuyao/references/method-pack.md",
+  "skills/interpret-ziwei/SKILL.md",
+  "skills/interpret-ziwei/references/method-pack.md",
+  "skills/synthesize-metaphysics/SKILL.md",
+  "skills/synthesize-metaphysics/references/synthesis-contract.md",
+]);
+
+const PACKAGE_DIRECTORY_ROOTS = [".codex-plugin", "skills", "references"] as const;
+const REQUIRED_ROOT_FILES = [".mcp.json", "package.json", "package-lock.json"] as const;
+const EXPECTED_MCP_MANIFEST = {
+  mcpServers: {
+    "inner-lens": {
+      type: "http",
+      url: "https://inner.lens.io.vn/mcp",
+    },
+  },
+};
+
+const CREDENTIAL_KEY = /(?:^|[-_])(?:authorization|api[-_]?key|secret|password|token|credential|client[-_]?secret)(?:$|[-_])/i;
+const SECRET_VALUE = /(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bsk-(?:proj-)?[A-Za-z0-9_-]{16,}\b|\bgithub_pat_[A-Za-z0-9_]{16,}\b|\bgh[pousr]_[A-Za-z0-9]{20,}\b|\bxox[baprs]-[A-Za-z0-9-]{16,}\b|\bAKIA[A-Z0-9]{16}\b|\bBearer\s+[A-Za-z0-9._~+/=-]{8,})/i;
 
 function isRecord(value: unknown): value is JsonObject {
   return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function normalizePath(path: string): string {
+  return sep === "/" ? path : path.split(sep).join("/");
 }
 
 function staysInside(rootDir: string, candidate: string): boolean {
@@ -76,14 +99,112 @@ function staysInside(rootDir: string, candidate: string): boolean {
     || (!pathFromRoot.startsWith(`..${sep}`) && pathFromRoot !== ".." && !isAbsolute(pathFromRoot));
 }
 
-function readJson(rootDir: string, relativePath: string, errors: string[]): JsonObject | undefined {
-  const absolutePath = join(rootDir, relativePath);
-  if (!existsSync(absolutePath)) {
-    errors.push(`${relativePath} is required`);
+function tryLstat(path: string): ReturnType<typeof lstatSync> | undefined {
+  try {
+    return lstatSync(path);
+  } catch {
     return undefined;
   }
+}
+
+function readConfinedRegularFile(
+  rootDir: string,
+  relativePath: string,
+  errors: string[],
+): string | undefined {
+  const absolutePath = resolve(rootDir, relativePath);
+  const status = tryLstat(absolutePath);
+  if (
+    !staysInside(rootDir, absolutePath)
+    || status === undefined
+    || status.isSymbolicLink()
+    || !status.isFile()
+  ) {
+    errors.push(`Required package file ${relativePath} must be a regular non-symlink file inside the package root`);
+    return undefined;
+  }
+  const realPath = realpathSync(absolutePath);
+  if (!staysInside(rootDir, realPath)) {
+    errors.push(`Required package file ${relativePath} must be a regular non-symlink file inside the package root`);
+    return undefined;
+  }
+  return readFileSync(realPath, "utf8");
+}
+
+function validatePackageSurface(rootDir: string, errors: string[]): Map<string, string> {
+  const contents = new Map<string, string>();
+
+  for (const root of PACKAGE_DIRECTORY_ROOTS) {
+    const absoluteRoot = resolve(rootDir, root);
+    const rootStatus = tryLstat(absoluteRoot);
+    if (
+      rootStatus === undefined
+      || rootStatus.isSymbolicLink()
+      || !rootStatus.isDirectory()
+      || !staysInside(rootDir, realpathSync(absoluteRoot))
+    ) {
+      errors.push(`Required package directory ${root} must be a regular non-symlink directory inside the package root`);
+      continue;
+    }
+
+    const pending = [root];
+    let entryOrdinal = 0;
+    while (pending.length > 0) {
+      const current = pending.pop()!;
+      const entries = readdirSync(resolve(rootDir, current), { withFileTypes: true })
+        .sort((left, right) => left.name.localeCompare(right.name));
+      for (const entry of entries) {
+        entryOrdinal += 1;
+        const relativePath = normalizePath(join(current, entry.name));
+        if (entry.isSymbolicLink()) {
+          errors.push(`Package surface ${root} contains symbolic link entry #${entryOrdinal}`);
+          continue;
+        }
+        if (entry.isDirectory()) {
+          if (!APPROVED_PACKAGE_DIRECTORIES.has(relativePath)) {
+            errors.push(`Package surface ${root} contains unapproved directory #${entryOrdinal}`);
+          }
+          pending.push(relativePath);
+          continue;
+        }
+        if (entry.isFile()) {
+          if (!APPROVED_PACKAGE_FILES.has(relativePath)) {
+            errors.push(`Package surface ${root} contains unapproved regular file #${entryOrdinal}`);
+            continue;
+          }
+          const content = readConfinedRegularFile(rootDir, relativePath, errors);
+          if (content !== undefined) contents.set(relativePath, content);
+          continue;
+        }
+        errors.push(`Package surface ${root} contains unapproved special entry #${entryOrdinal}`);
+      }
+    }
+  }
+
+  for (const relativePath of REQUIRED_ROOT_FILES) {
+    const content = readConfinedRegularFile(rootDir, relativePath, errors);
+    if (content !== undefined) contents.set(relativePath, content);
+  }
+
+  for (const relativePath of APPROVED_PACKAGE_FILES) {
+    if (!contents.has(relativePath)) errors.push(`Approved package file ${relativePath} is missing`);
+  }
+
+  if (tryLstat(resolve(rootDir, ".app.json")) !== undefined) {
+    errors.push("App surfaces are not approved for the current package");
+  }
+  return contents;
+}
+
+function parseJsonFile(
+  contents: ReadonlyMap<string, string>,
+  relativePath: string,
+  errors: string[],
+): JsonObject | undefined {
+  const content = contents.get(relativePath);
+  if (content === undefined) return undefined;
   try {
-    const value = JSON.parse(readFileSync(absolutePath, "utf8")) as unknown;
+    const value = JSON.parse(content) as unknown;
     if (!isRecord(value)) {
       errors.push(`${relativePath} must contain a JSON object`);
       return undefined;
@@ -95,91 +216,30 @@ function readJson(rootDir: string, relativePath: string, errors: string[]): Json
   }
 }
 
-function collectMarkdownFiles(
-  rootDir: string,
-  relativeDirectory: string,
-  errors: string[],
-): Map<string, string> {
-  const files = new Map<string, string>();
-  const pending = [relativeDirectory];
-  while (pending.length > 0) {
-    const current = pending.pop()!;
-    const absolute = join(rootDir, current);
-    if (!existsSync(absolute)) continue;
-    for (const entry of readdirSync(absolute, { withFileTypes: true })) {
-      const relativePath = join(current, entry.name);
-      const entryPath = join(rootDir, relativePath);
-      if (entry.isSymbolicLink()) {
-        errors.push(`Plugin package surface must not be a symbolic link: ${relativePath}`);
-      } else if (entry.isDirectory()) {
-        pending.push(relativePath);
-      } else if (entry.isFile() && entry.name.endsWith(".md")) {
-        files.set(relativePath, readFileSync(entryPath, "utf8"));
-      }
-    }
-  }
-  return files;
-}
-
 function validateRequiredPluginFields(plugin: JsonObject, errors: string[]): void {
-  for (const field of REQUIRED_PLUGIN_FIELDS) {
-    if (!(field in plugin)) errors.push(`.codex-plugin/plugin.json is missing required field ${field}`);
+  if (!isDeepStrictEqual(Object.keys(plugin).sort(), [...REQUIRED_PLUGIN_FIELDS])) {
+    errors.push(".codex-plugin/plugin.json must contain exactly the approved fields");
   }
   for (const field of ["name", "version", "description", "repository", "skills", "mcpServers"] as const) {
-    if (field in plugin && (typeof plugin[field] !== "string" || plugin[field].trim().length === 0)) {
+    if (typeof plugin[field] !== "string" || plugin[field].trim().length === 0) {
       errors.push(`.codex-plugin/plugin.json field ${field} must be a non-empty string`);
     }
   }
-  if ("author" in plugin && !isRecord(plugin.author)) {
-    errors.push(".codex-plugin/plugin.json field author must be an object");
-  }
-  if ("keywords" in plugin && (!Array.isArray(plugin.keywords) || !plugin.keywords.every((value) => typeof value === "string"))) {
+  if (!isRecord(plugin.author)) errors.push(".codex-plugin/plugin.json field author must be an object");
+  if (!Array.isArray(plugin.keywords) || !plugin.keywords.every((value) => typeof value === "string")) {
     errors.push(".codex-plugin/plugin.json field keywords must be a string array");
   }
-  if ("interface" in plugin && !isRecord(plugin.interface)) {
-    errors.push(".codex-plugin/plugin.json field interface must be an object");
-  }
+  if (!isRecord(plugin.interface)) errors.push(".codex-plugin/plugin.json field interface must be an object");
+  if ("apps" in plugin) errors.push("App surfaces are not approved for the current package");
 }
 
-function resolveManifestReference(
-  rootDir: string,
-  value: unknown,
-  expected: string,
-  field: string,
-  errors: string[],
-): void {
-  if (value !== expected) {
-    errors.push(`.codex-plugin/plugin.json field ${field} must reference ${expected}`);
-    return;
-  }
-  const absolute = resolve(rootDir, value);
-  if (!staysInside(rootDir, absolute) || !existsSync(absolute)) {
-    errors.push(`.codex-plugin/plugin.json field ${field} references a missing or escaping surface`);
-  }
+function validateManifestReference(value: unknown, expected: string, field: string, errors: string[]): void {
+  if (value !== expected) errors.push(`.codex-plugin/plugin.json field ${field} must reference ${expected}`);
 }
 
 function validateMcpManifest(mcp: JsonObject | undefined, errors: string[]): void {
-  if (mcp === undefined) return;
-  if (!isRecord(mcp.mcpServers) || Object.keys(mcp.mcpServers).length !== 1) {
-    errors.push(".mcp.json must declare exactly one production MCP server");
-    return;
-  }
-  const [server] = Object.values(mcp.mcpServers);
-  if (!isRecord(server) || server.type !== "http" || typeof server.url !== "string") {
-    errors.push(".mcp.json must declare one HTTP server with a production HTTPS MCP URL");
-    return;
-  }
-  try {
-    const url = new URL(server.url);
-    const localHostname = url.hostname === "localhost"
-      || url.hostname === "0.0.0.0"
-      || url.hostname === "::1"
-      || /^127(?:\.\d{1,3}){3}$/.test(url.hostname);
-    if (url.protocol !== "https:" || localHostname || url.username !== "" || url.password !== "") {
-      errors.push(".mcp.json must use a credential-free production HTTPS MCP URL");
-    }
-  } catch {
-    errors.push(".mcp.json must use a valid production HTTPS MCP URL");
+  if (mcp !== undefined && !isDeepStrictEqual(mcp, EXPECTED_MCP_MANIFEST)) {
+    errors.push(".mcp.json must equal the exact production MCP manifest and production HTTPS MCP URL without extra configuration");
   }
 }
 
@@ -204,30 +264,35 @@ function validateSkillFrontmatter(skillName: string, markdown: string, errors: s
   }
 }
 
-function validateSkills(rootDir: string, errors: string[]): void {
-  const skillsDirectory = join(rootDir, "skills");
-  if (!existsSync(skillsDirectory)) {
+function validateSkills(
+  rootDir: string,
+  contents: ReadonlyMap<string, string>,
+  errors: string[],
+): void {
+  const skillsDirectory = resolve(rootDir, "skills");
+  const status = tryLstat(skillsDirectory);
+  if (status === undefined || status.isSymbolicLink() || !status.isDirectory()) {
     errors.push("Plugin package must contain exactly four reviewed Skills");
     return;
   }
   const directories = readdirSync(skillsDirectory, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+    .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
-  if (JSON.stringify(directories) !== JSON.stringify([...EXPECTED_SKILLS])) {
+  if (!isDeepStrictEqual(directories, [...EXPECTED_SKILLS])) {
     errors.push(`Plugin package must contain exactly four reviewed Skills: ${EXPECTED_SKILLS.join(", ")}`);
   }
   for (const skillName of EXPECTED_SKILLS) {
-    const entrypoint = join(skillsDirectory, skillName, "SKILL.md");
-    if (!existsSync(entrypoint) || !lstatSync(entrypoint).isFile()) {
+    const relativePath = `skills/${skillName}/SKILL.md`;
+    const markdown = contents.get(relativePath);
+    if (markdown === undefined) {
       errors.push(`Skill frontmatter for ${skillName} is unavailable because SKILL.md is missing`);
-      continue;
+    } else {
+      validateSkillFrontmatter(skillName, markdown, errors);
     }
-    validateSkillFrontmatter(skillName, readFileSync(entrypoint, "utf8"), errors);
   }
 
-  const markdown = collectMarkdownFiles(rootDir, "skills", errors);
-  for (const [path, content] of collectMarkdownFiles(rootDir, "references", errors)) markdown.set(path, content);
+  const markdown = new Map([...contents].filter(([path]) => path.endsWith(".md")));
   try {
     assertLocalMarkdownLinks(markdown, rootDir);
   } catch (error) {
@@ -236,82 +301,40 @@ function validateSkills(rootDir: string, errors: string[]): void {
 
   try {
     const generated = renderPluginSkills(omdsCatalogData, rootDir);
-    const stale = [...generated].flatMap(([relativePath, content]) => {
-      const absolutePath = join(rootDir, relativePath);
-      return !existsSync(absolutePath) || readFileSync(absolutePath, "utf8") !== content ? [relativePath] : [];
-    });
+    const stale = [...generated].flatMap(([relativePath, expected]) =>
+      contents.get(relativePath) === expected ? [] : [relativePath]);
     if (stale.length > 0) errors.push(`Generated Plugin Skills are stale: ${stale.join(", ")}`);
   } catch (error) {
     errors.push(`Generated Plugin Skill validation failed: ${error instanceof Error ? error.message : "unknown error"}`);
   }
 }
 
-function findCredentialKey(value: unknown, path = "manifest"): string | undefined {
-  if (Array.isArray(value)) {
-    for (const [index, item] of value.entries()) {
-      const found = findCredentialKey(item, `${path}[${index}]`);
-      if (found !== undefined) return found;
-    }
-  } else if (isRecord(value)) {
-    for (const [key, item] of Object.entries(value)) {
-      if (CREDENTIAL_KEY.test(key)) return `${path}.${key}`;
-      const found = findCredentialKey(item, `${path}.${key}`);
-      if (found !== undefined) return found;
-    }
-  }
-  return undefined;
+function findCredentialField(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(findCredentialField);
+  if (!isRecord(value)) return false;
+  return Object.entries(value).some(([key, item]) => CREDENTIAL_KEY.test(key) || findCredentialField(item));
 }
 
 function validateNoSecrets(
-  manifests: ReadonlyArray<[string, JsonObject | undefined]>,
-  markdown: ReadonlyMap<string, string>,
+  parsedFiles: ReadonlyArray<[string, JsonObject | undefined]>,
+  contents: ReadonlyMap<string, string>,
   errors: string[],
 ): void {
-  for (const [name, manifest] of manifests) {
-    if (manifest === undefined) continue;
-    const credentialKey = findCredentialKey(manifest, name);
-    if (credentialKey !== undefined) errors.push(`Plugin package must not contain credential or secret field ${credentialKey}`);
-    if (SECRET_VALUE.test(JSON.stringify(manifest))) errors.push(`Plugin package must not contain a credential or secret value in ${name}`);
+  for (const [relativePath, value] of parsedFiles) {
+    if (value !== undefined && findCredentialField(value)) {
+      errors.push(`Plugin package must not contain a credential or secret field in ${relativePath}`);
+    }
   }
-  for (const [name, content] of markdown) {
-    if (SECRET_VALUE.test(content)) errors.push(`Plugin package must not contain a credential or secret value in ${name}`);
+  for (const [relativePath, content] of contents) {
+    if (SECRET_VALUE.test(content)) {
+      errors.push(`Plugin package must not contain credential or secret content in ${relativePath}`);
+    }
   }
-}
-
-function validateAppManifest(rootDir: string, plugin: JsonObject | undefined, errors: string[]): JsonObject | undefined {
-  const appPath = join(rootDir, ".app.json");
-  const appExists = existsSync(appPath);
-  if (plugin?.apps === undefined) {
-    if (appExists) errors.push(".app.json exists but is not referenced by .codex-plugin/plugin.json");
-    return appExists ? readJson(rootDir, ".app.json", errors) : undefined;
-  }
-  if (plugin.apps !== "./.app.json" || !appExists) {
-    errors.push(".app.json may be packaged only with a registered App or connector ID");
-    return undefined;
-  }
-  const app = readJson(rootDir, ".app.json", errors);
-  const apps = app?.apps;
-  const entries = isRecord(apps) ? Object.values(apps) : [];
-  if (
-    entries.length === 0
-    || !entries.every((entry) => isRecord(entry)
-      && typeof entry.id === "string"
-      && REGISTERED_APP_ID.test(entry.id))
-  ) {
-    errors.push(".app.json must contain a registered App or connector ID");
-  }
-  return app;
-}
-
-function isForbiddenRuntimeDependency(name: string): boolean {
-  const normalized = name.toLowerCase();
-  return FORBIDDEN_RUNTIME_PACKAGES.has(normalized)
-    || normalized.startsWith("@openai/")
-    || FORBIDDEN_RUNTIME_PACKAGE_FRAGMENT.test(normalized);
 }
 
 function validateRuntimeDependencies(packageJson: JsonObject | undefined, errors: string[]): void {
   if (packageJson === undefined) return;
+  const observed = new Set<string>();
   for (const field of ["dependencies", "optionalDependencies", "peerDependencies"] as const) {
     const dependencies = packageJson[field];
     if (dependencies === undefined) continue;
@@ -319,8 +342,29 @@ function validateRuntimeDependencies(packageJson: JsonObject | undefined, errors
       errors.push(`package.json field ${field} must be an object`);
       continue;
     }
-    for (const name of Object.keys(dependencies)) {
-      if (isForbiddenRuntimeDependency(name)) errors.push(`Forbidden runtime dependency in ${field}: ${name}`);
+    let ordinal = 0;
+    for (const [name, version] of Object.entries(dependencies)) {
+      ordinal += 1;
+      if (typeof version !== "string") errors.push(`package.json field ${field} entry #${ordinal} must use a string version`);
+      if (!APPROVED_RUNTIME_DEPENDENCIES.has(name)) {
+        errors.push(`Unreviewed runtime dependency in ${field} at entry #${ordinal}`);
+      }
+      if (observed.has(name)) errors.push(`Runtime dependency is duplicated across package fields at entry #${ordinal}`);
+      observed.add(name);
+    }
+  }
+  if (!isDeepStrictEqual([...observed].sort(), [...APPROVED_RUNTIME_DEPENDENCIES].sort())) {
+    errors.push("Runtime dependencies must be exactly the four approved current packages");
+  }
+
+  const devDependencies = packageJson.devDependencies;
+  if (!isRecord(devDependencies)) {
+    errors.push("package.json field devDependencies must be an object");
+  } else {
+    let ordinal = 0;
+    for (const version of Object.values(devDependencies)) {
+      ordinal += 1;
+      if (typeof version !== "string") errors.push(`package.json field devDependencies entry #${ordinal} must use a string version`);
     }
   }
 }
@@ -331,31 +375,32 @@ export async function checkPluginPackage(rootDirectory: string): Promise<string[
   try {
     rootDir = realpathSync(rootDirectory);
   } catch {
-    return [`Plugin package root does not exist: ${rootDirectory}`];
+    return ["Plugin package root does not exist"];
   }
 
-  const plugin = readJson(rootDir, ".codex-plugin/plugin.json", errors);
-  const mcp = readJson(rootDir, ".mcp.json", errors);
-  const packageJson = readJson(rootDir, "package.json", errors);
+  const contents = validatePackageSurface(rootDir, errors);
+  const plugin = parseJsonFile(contents, ".codex-plugin/plugin.json", errors);
+  const mcp = parseJsonFile(contents, ".mcp.json", errors);
+  const packageJson = parseJsonFile(contents, "package.json", errors);
+  const packageLock = parseJsonFile(contents, "package-lock.json", errors);
+
   if (plugin !== undefined) {
     validateRequiredPluginFields(plugin, errors);
-    resolveManifestReference(rootDir, plugin.skills, "./skills/", "skills", errors);
-    resolveManifestReference(rootDir, plugin.mcpServers, "./.mcp.json", "mcpServers", errors);
+    validateManifestReference(plugin.skills, "./skills/", "skills", errors);
+    validateManifestReference(plugin.mcpServers, "./.mcp.json", "mcpServers", errors);
     if (packageJson !== undefined && plugin.version !== packageJson.version) {
       errors.push(".codex-plugin/plugin.json version must match package.json version");
     }
   }
   validateMcpManifest(mcp, errors);
-  validateSkills(rootDir, errors);
+  validateSkills(rootDir, contents, errors);
   validateRuntimeDependencies(packageJson, errors);
-  const app = validateAppManifest(rootDir, plugin, errors);
-  const markdown = collectMarkdownFiles(rootDir, "skills", errors);
-  for (const [path, content] of collectMarkdownFiles(rootDir, "references", errors)) markdown.set(path, content);
   validateNoSecrets([
     [".codex-plugin/plugin.json", plugin],
     [".mcp.json", mcp],
-    [".app.json", app],
-  ], markdown, errors);
+    ["package.json", packageJson],
+    ["package-lock.json", packageLock],
+  ], contents, errors);
   return [...new Set(errors)].sort();
 }
 

@@ -292,6 +292,36 @@ describe("generated Skill package", () => {
     ]), directory)).toThrow(/not a regular file/i);
   });
 
+  it.each([
+    ["missing", "references/missing.md"],
+    ["escaping", "../../../outside.md"],
+  ])("rejects unsupported reference-style Markdown links with %s targets", (_label, target) => {
+    const directory = mkdtempSync(join(tmpdir(), "inner-lens-reference-style-links-"));
+    temporaryDirectories.push(directory);
+    const skillPath = "skills/interpret-liuyao/SKILL.md";
+    mkdirSync(dirname(join(directory, skillPath)), { recursive: true });
+    writeFileSync(join(directory, skillPath), "# Skill\n");
+
+    expect(() => assertLocalMarkdownLinks(new Map([
+      [skillPath, `Read [the pack][pack].\n\n[pack]: ${target}\n`],
+    ]), directory)).toThrow(/reference-style.*not supported/i);
+  });
+
+  it("redacts inline Markdown targets from diagnostics", () => {
+    const directory = mkdtempSync(join(tmpdir(), "inner-lens-redacted-links-"));
+    temporaryDirectories.push(directory);
+    const skillPath = "skills/interpret-liuyao/SKILL.md";
+    mkdirSync(dirname(join(directory, skillPath)), { recursive: true });
+    writeFileSync(join(directory, skillPath), "# Skill\n");
+    const marker = "sk-proj-BBBBBBBBBBBBBBBBBBBBBBBB";
+
+    expect(() => assertLocalMarkdownLinks(new Map([
+      [skillPath, `Read [unsafe](https://example.test/${marker}).\n`],
+    ]), directory)).toThrow(expect.objectContaining({
+      message: expect.not.stringContaining(marker),
+    }));
+  });
+
   it("validates every packaged entrypoint and generated reference link", () => {
     const packaged = new Map(renderPluginSkills());
     for (const relativePath of [

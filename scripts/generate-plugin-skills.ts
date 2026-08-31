@@ -21,6 +21,8 @@ export interface RenderedSkill {
 export type SkillRenderCatalog = OmdsCatalogData;
 
 const MARKDOWN_LINK = /\[[^\]\n]*\]\(\s*(?:<([^>\n]+)>|([^\s)\n]+))(?:\s+["'][^)\n]*["'])?\s*\)/g;
+const REFERENCE_STYLE_LINK = /!?\[[^\]\n]+\]\[[^\]\n]*\]/;
+const REFERENCE_STYLE_DEFINITION = /^[ \t]{0,3}\[[^\]\n]+\]:[ \t]+\S.*$/m;
 
 function staysInside(rootDir: string, candidate: string): boolean {
   const pathFromRoot = relative(rootDir, candidate);
@@ -41,32 +43,39 @@ export function assertLocalMarkdownLinks(files: ReadonlyMap<string, string>, roo
       throw new Error(`Markdown source is not a regular file inside the plugin archive: ${sourcePath}`);
     }
 
+    if (REFERENCE_STYLE_LINK.test(markdown) || REFERENCE_STYLE_DEFINITION.test(markdown)) {
+      throw new Error(`Reference-style Markdown links in ${sourcePath} are not supported`);
+    }
+    let linkOrdinal = 0;
     for (const match of markdown.matchAll(MARKDOWN_LINK)) {
+      linkOrdinal += 1;
       const rawTarget = match[1] ?? match[2] ?? "";
+      const targetFingerprint = createHash("sha256").update(rawTarget).digest("hex").slice(0, 12);
+      const targetLabel = `link #${linkOrdinal} target sha256:${targetFingerprint}`;
       if (
         rawTarget.length === 0
         || rawTarget.startsWith("#")
         || rawTarget.startsWith("/")
         || rawTarget.startsWith("~")
         || /^[A-Za-z][A-Za-z0-9+.-]*:/.test(rawTarget)
-      ) throw new Error(`Markdown link in ${sourcePath} must be a local plugin-relative file: ${rawTarget}`);
+      ) throw new Error(`Markdown ${targetLabel} in ${sourcePath} must be a local plugin-relative file`);
 
       let decodedTarget: string;
       try {
         decodedTarget = decodeURIComponent(rawTarget.split(/[?#]/, 1)[0]!);
       } catch {
-        throw new Error(`Markdown link in ${sourcePath} has invalid encoding: ${rawTarget}`);
+        throw new Error(`Markdown ${targetLabel} in ${sourcePath} has invalid encoding`);
       }
       if (decodedTarget.length === 0 || decodedTarget.includes("\0")) {
-        throw new Error(`Markdown link in ${sourcePath} has no local file target: ${rawTarget}`);
+        throw new Error(`Markdown ${targetLabel} in ${sourcePath} has no local file target`);
       }
       const targetAbsolute = resolve(dirname(sourceAbsolute), decodedTarget);
       if (!staysInside(archiveRoot, targetAbsolute) || !existsSync(targetAbsolute)) {
-        throw new Error(`Markdown link in ${sourcePath} is missing or escapes the plugin archive: ${rawTarget}`);
+        throw new Error(`Markdown ${targetLabel} in ${sourcePath} is missing or escapes the plugin archive`);
       }
       const targetReal = realpathSync(targetAbsolute);
       if (!staysInside(archiveRoot, targetReal) || !statSync(targetReal).isFile()) {
-        throw new Error(`Markdown link in ${sourcePath} is not a regular file inside the plugin archive: ${rawTarget}`);
+        throw new Error(`Markdown ${targetLabel} in ${sourcePath} is not a regular file inside the plugin archive`);
       }
     }
   }

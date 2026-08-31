@@ -4,10 +4,12 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -15,6 +17,7 @@ import { checkPluginPackage } from "../../scripts/check-plugin-package.js";
 
 const root = process.cwd();
 const temporaryDirectories: string[] = [];
+const secretMarker = "sk-proj-AAAAAAAAAAAAAAAAAAAAAAAA";
 
 afterEach(() => {
   for (const directory of temporaryDirectories.splice(0)) {
@@ -29,6 +32,7 @@ function createPackageFixture(): string {
     ".codex-plugin/plugin.json",
     ".mcp.json",
     "package.json",
+    "package-lock.json",
   ]) {
     mkdirSync(join(directory, relativePath, ".."), { recursive: true });
     cpSync(join(root, relativePath), join(directory, relativePath));
@@ -101,6 +105,30 @@ describe("plugin package", () => {
     expectError(await checkPluginPackage(invalidFrontmatter), /frontmatter.*interpret-bazi/i);
   });
 
+  it("rejects a hidden fifth Skill and secret-bearing non-Markdown content", async () => {
+    const directory = createPackageFixture();
+    const hiddenSkill = join(directory, "skills/.unreviewed");
+    mkdirSync(hiddenSkill, { recursive: true });
+    writeFileSync(join(hiddenSkill, "SKILL.md"), "---\nname: unreviewed\ndescription: hidden\n---\n");
+    writeFileSync(join(hiddenSkill, "release.env"), `OPENAI_API_KEY=${secretMarker}\n`);
+
+    const errors = await checkPluginPackage(directory);
+    expectError(errors, /exactly four|unapproved.*skills/i);
+    expect(errors.join("\n")).not.toContain(secretMarker);
+  });
+
+  it("rejects token-shaped content in approved non-Markdown package metadata", async () => {
+    const directory = createPackageFixture();
+    const packagePath = join(directory, "package.json");
+    const packageJson = readJson(packagePath);
+    packageJson.description = `leaked ${secretMarker}`;
+    writeJson(packagePath, packageJson);
+
+    const errors = await checkPluginPackage(directory);
+    expectError(errors, /credential|secret/i);
+    expect(errors.join("\n")).not.toContain(secretMarker);
+  });
+
   it("rejects broken local Skill links and generated-file drift", async () => {
     const brokenLink = createPackageFixture();
     const synthesisPath = join(brokenLink, "skills/synthesize-metaphysics/SKILL.md");
@@ -125,7 +153,7 @@ describe("plugin package", () => {
     const missingPlugin = readJson(missingPluginPath);
     missingPlugin.apps = "./.app.json";
     writeJson(missingPluginPath, missingPlugin);
-    expectError(await checkPluginPackage(missingApp), /\.app\.json.*registered.*ID/i);
+    expectError(await checkPluginPackage(missingApp), /App surfaces.*not approved/i);
 
     const invalidApp = createPackageFixture();
     const invalidPluginPath = join(invalidApp, ".codex-plugin/plugin.json");
@@ -138,26 +166,94 @@ describe("plugin package", () => {
         "missing-registration": { category: "Lifestyle" },
       },
     });
-    expectError(await checkPluginPackage(invalidApp), /\.app\.json.*registered.*ID/i);
+    expectError(await checkPluginPackage(invalidApp), /App surfaces.*not approved/i);
 
     const orphanApp = createPackageFixture();
     writeJson(join(orphanApp, ".app.json"), {
       apps: { "inner-lens": { id: "asdk_app_registered" } },
     });
-    expectError(await checkPluginPackage(orphanApp), /\.app\.json.*referenced/i);
+    expectError(await checkPluginPackage(orphanApp), /App surfaces.*not approved/i);
+
+    const fabricatedApp = createPackageFixture();
+    const fabricatedPluginPath = join(fabricatedApp, ".codex-plugin/plugin.json");
+    const fabricatedPlugin = readJson(fabricatedPluginPath);
+    fabricatedPlugin.apps = "./.app.json";
+    writeJson(fabricatedPluginPath, fabricatedPlugin);
+    writeJson(join(fabricatedApp, ".app.json"), {
+      apps: { "inner-lens": { id: "asdk_app_fabricated123" } },
+    });
+    expectError(await checkPluginPackage(fabricatedApp), /App surfaces.*not approved/i);
   });
 
   it.each([
-    "openai",
-    "@pinecone-database/pinecone",
-    "pg",
-  ])("rejects forbidden runtime dependency %s", async (dependency) => {
+    ["dependencies", "mariadb"],
+    ["optionalDependencies", "@lancedb/lancedb"],
+    ["peerDependencies", "unreviewed-runtime-client"],
+  ] as const)("rejects unreviewed runtime dependency %s.%s", async (field, dependency) => {
     const directory = createPackageFixture();
     const packagePath = join(directory, "package.json");
     const packageJson = readJson(packagePath);
-    packageJson.dependencies[dependency] = "1.0.0";
+    packageJson[field] ??= {};
+    packageJson[field][dependency] = "1.0.0";
     writeJson(packagePath, packageJson);
 
-    expectError(await checkPluginPackage(directory), new RegExp(`forbidden runtime dependency.*${dependency.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
+    expectError(await checkPluginPackage(directory), /unreviewed runtime dependency/i);
+  });
+
+  it("requires the exact current runtime dependencies and structural devDependencies", async () => {
+    const missingRuntime = createPackageFixture();
+    const runtimePath = join(missingRuntime, "package.json");
+    const runtimePackage = readJson(runtimePath);
+    delete runtimePackage.dependencies.zod;
+    writeJson(runtimePath, runtimePackage);
+    expectError(await checkPluginPackage(missingRuntime), /runtime dependencies.*exactly/i);
+
+    const malformedDev = createPackageFixture();
+    const devPath = join(malformedDev, "package.json");
+    const devPackage = readJson(devPath);
+    devPackage.devDependencies = [];
+    writeJson(devPath, devPackage);
+    expectError(await checkPluginPackage(malformedDev), /devDependencies.*object/i);
+  });
+
+  it("requires confined regular manifests and the exact MCP object", async () => {
+    const symlinked = createPackageFixture();
+    const outside = mkdtempSync(join(tmpdir(), "inner-lens-external-manifest-"));
+    temporaryDirectories.push(outside);
+    const outsideMcp = join(outside, ".mcp.json");
+    cpSync(join(root, ".mcp.json"), outsideMcp);
+    const symlinkPath = join(symlinked, ".mcp.json");
+    rmSync(symlinkPath);
+    symlinkSync(outsideMcp, symlinkPath);
+    expectError(await checkPluginPackage(symlinked), /\.mcp\.json.*regular non-symlink.*inside/i);
+
+    const credentialVariant = createPackageFixture();
+    const mcpPath = join(credentialVariant, ".mcp.json");
+    const mcp = readJson(mcpPath);
+    mcp.mcpServers["inner-lens"].url = "https://inner.lens.io.vn/mcp?api_key=plain-credential#release";
+    mcp.mcpServers["inner-lens"].headers = { "X-API-Key": "plain-credential" };
+    writeJson(mcpPath, mcp);
+    expectError(await checkPluginPackage(credentialVariant), /exact production MCP manifest/i);
+  });
+
+  it("redacts secret-shaped inline link targets from API and CLI diagnostics", async () => {
+    const directory = createPackageFixture();
+    const synthesisPath = join(directory, "skills/synthesize-metaphysics/SKILL.md");
+    writeFileSync(
+      synthesisPath,
+      `${readFileSync(synthesisPath, "utf8")}\n[unsafe](https://example.test/${secretMarker})\n`,
+    );
+
+    const errors = await checkPluginPackage(directory);
+    expectError(errors, /Markdown link/i);
+    expect(errors.join("\n")).not.toContain(secretMarker);
+
+    const cli = spawnSync(
+      resolve(root, "node_modules/.bin/tsx"),
+      [resolve(root, "scripts/check-plugin-package.ts")],
+      { cwd: directory, encoding: "utf8" },
+    );
+    expect(cli.status).not.toBe(0);
+    expect(`${cli.stdout}${cli.stderr}`).not.toContain(secretMarker);
   });
 });
