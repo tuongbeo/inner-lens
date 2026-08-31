@@ -149,6 +149,7 @@ Result:
 - `300bd78` — `fix: pin Node 20 compatible Wrangler`
 - `981a4bf` — `test: preserve API key separator coverage`
 - `b26ed7c` — `fix: reject textual credential declarations`
+- `924f697` — `fix: recognize quoted credential declarations`
 
 The initial full gate was rerun after the App-ID fix with 45 files / 802 tests. Fix round 1 increased the final suite to 45 files / 810 tests. This report is committed separately after verification.
 
@@ -280,6 +281,47 @@ git diff --exit-code
 ```
 
 Result: PASS twice; 45 files / 840 tests on the normal host and on genuine Node `v20.19.5`. For the Node 20 run, both the shell and `npm exec` reported `v20.19.5`, with `process.execPath` inside the isolated Node 20 runtime. Package CLI, build, OMDS/Skill drift, Wrangler dry run, oracle sync, and repository diff all passed.
+
+## Fix round 4 verification
+
+### RED
+
+```bash
+npm test -- test/plugin/package-check.test.ts
+```
+
+Result: expected RED, 8 failed / 52 total tests. The failures reproduced double- and single-quoted YAML keys, nested/list/inline YAML map keys, `export` and `env` assignments, and whitespace-separated export syntax in the approved manual synthesis Skill. The newly added missing-padding SRI mutation was already GREEN against the round-3 canonical decoder, permanently closing that coverage gap.
+
+### GREEN implementation
+
+- The line-oriented declaration grammar accepts bare, single-quoted, or double-quoted map keys after optional Markdown list/quote markers, while reusing the same narrow canonical credential-key predicate.
+- Shell-style assignments accept optional `export` or `env` prefixes and whitespace around the assignment operator.
+- Explicit inline YAML maps are scanned only after `{` or `,`; arbitrary prose remains outside the grammar. Nested and list mappings remain line-oriented declarations.
+- API and real CLI regressions cover the exact `"accessToken": plain` and `export OPENAI_API_KEY=plain` review cases plus adjacent quoted, nested, list, inline, `env`, and whitespace variants. Diagnostics contain neither the declaration nor its injected value.
+- Quoted and exported `tokenBudgetDescription` metadata and ordinary access-token prose remain accepted.
+- A valid 64-byte base64 digest with its required `==` padding removed now has a permanent rejection test alongside the empty, malformed, and wrong-length SRI cases.
+
+Focused GREEN:
+
+```bash
+npm test -- test/plugin/package-check.test.ts test/plugin/ci-conformance.test.ts test/plugin/skills.test.ts test/liuyao/runtime-boundary.test.ts
+npm run check:plugin
+npm run build
+git diff --check
+```
+
+Result: 4 files / 114 tests passed, including the real Wrangler dry-run boundary. The current package CLI and TypeScript build passed.
+
+Normal-host and genuine Node 20 official gates:
+
+```bash
+npm ci
+npm run check:conformance
+npx tsx scripts/sync-liuyao-oracles.ts --check
+git diff --exit-code
+```
+
+Result: PASS twice; 45 files / 849 tests on the normal host and on genuine Node `v20.19.5`. The Node 20 shell and npm subprocess both reported `v20.19.5` from the isolated runtime. Package CLI, build, Wrangler dry run, OMDS/Skill drift, oracle sync, and repository diff passed.
 
 ## Scope and residual risks
 
