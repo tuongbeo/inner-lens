@@ -110,6 +110,7 @@ const CONTRAST_MARKERS = new Set(["but", "however", "yet", "nevertheless"]);
 const SEQUENCE_MARKERS = new Set(["then"]);
 const COORDINATION_MARKERS = new Set(["and", "or", "nor"]);
 const CONDITION_MARKERS = new Set(["if", "whether"]);
+const CONDITION_STATE_WORDS = new Set(["complete", "incomplete", "available", "unavailable", "uncertain", "unknown", "resolved", "unresolved"]);
 const ACTION_STARTERS = new Set([
   "apply", "activate", "adopt", "select", "use", "invoke", "execute", "follow",
   "borrow", "combine", "mix", "merge", "override", "switch", "replace", "change",
@@ -163,6 +164,7 @@ function hasSemanticContent(text: string, start: number, end: number): boolean {
 
 const canonicalIdSets = new WeakMap<MethodIdentityRegistry, ReadonlySet<string>>();
 const canonicalSurfaceSets = new WeakMap<MethodIdentityRegistry, readonly CanonicalSurface[]>();
+const CANONICAL_ID_SHAPE = /(?:bazi|ziwei|liuyao)\.(?:[\p{L}\p{M}\p{N}-]+\.)*v\d+/giu;
 
 function canonicalIds(identities: MethodIdentityRegistry): ReadonlySet<string> {
   const cached = canonicalIdSets.get(identities);
@@ -172,28 +174,44 @@ function canonicalIds(identities: MethodIdentityRegistry): ReadonlySet<string> {
   return ids;
 }
 
-function isCanonicalIdPeriod(
-  text: string,
-  index: number,
-  identities: MethodIdentityRegistry | undefined,
-): boolean {
-  if (text[index] !== "." || identities === undefined) return false;
-  if (!/[\p{L}\p{M}\p{N}]/u.test(text[index - 1] ?? "") || !/[\p{L}\p{M}\p{N}]/u.test(text[index + 1] ?? "")) {
-    return false;
+function isCanonicalIdCharacter(value: string): boolean {
+  return /[\p{L}\p{M}\p{N}-]/u.test(value);
+}
+
+function canonicalIdSpans(text: string, identities?: MethodIdentityRegistry): readonly TextSpan[] {
+  const spans: TextSpan[] = [];
+  for (const match of text.matchAll(CANONICAL_ID_SHAPE)) {
+    const start = match.index ?? 0;
+    const end = start + match[0].length;
+    if (!isCanonicalIdCharacter(text[start - 1] ?? "") && !isCanonicalIdCharacter(text[end] ?? "")) {
+      spans.push({ start, end });
+    }
   }
-  let start = index;
-  let end = index + 1;
-  while (start > 0 && /[\p{L}\p{M}\p{N}.-]/u.test(text[start - 1] ?? "")) start -= 1;
-  while (end < text.length && /[\p{L}\p{M}\p{N}.-]/u.test(text[end] ?? "")) end += 1;
-  const surface = normalizeSafetyText(text.slice(start, end).replace(/\.+$/u, ""));
-  return canonicalIds(identities).has(surface);
+  if (identities !== undefined) {
+    const normalized = text.normalize("NFKC").toLocaleLowerCase("und");
+    for (const id of canonicalIds(identities)) {
+      let start = normalized.indexOf(id);
+      while (start >= 0) {
+        const end = start + id.length;
+        if (!isCanonicalIdCharacter(normalized[start - 1] ?? "") && !isCanonicalIdCharacter(normalized[end] ?? "")) {
+          spans.push({ start, end });
+        }
+        start = normalized.indexOf(id, start + id.length);
+      }
+    }
+  }
+  return spans.filter((span, index, all) => !all.some((other, otherIndex) => (
+    otherIndex < index && other.start === span.start && other.end === span.end
+  )));
 }
 
 function sentenceBoundaries(text: string, identities?: MethodIdentityRegistry): readonly number[] {
   const boundaries: number[] = [];
+  const idSpans = canonicalIdSpans(text, identities);
   for (let index = 0; index < text.length; index += 1) {
     const character = text[index];
-    if ((character === "." && !isCanonicalIdPeriod(text, index, identities)) || character === "!" || character === "?") {
+    const internalIdPeriod = character === "." && idSpans.some((span) => index > span.start && index < span.end);
+    if ((character === "." && !internalIdPeriod) || character === "!" || character === "?") {
       boundaries.push(index);
     }
   }
@@ -489,8 +507,11 @@ function actionPolarity(
   if (prefix.includes(",") && /\b(?:if|whether)\b/u.test(prefix.slice(comma + 1))) return "conditional";
   const clauseTokens = tokens(clause.text);
   const leadingCondition = CONDITION_MARKERS.has(clauseTokens[0]?.value ?? "");
-  const commaAfterAction = clause.text.indexOf(",", action.end - clause.span.start);
-  if (leadingCondition && commaAfterAction >= 0) return "conditional";
+  const actionOffset = action.start - clause.span.start;
+  const resultComma = clause.text.indexOf(",");
+  const actionIndex = clauseTokens.findIndex((token) => token.start === action.start);
+  const completedCondition = clauseTokens.slice(1, Math.max(1, actionIndex)).some((token) => CONDITION_STATE_WORDS.has(token.value));
+  if (leadingCondition && (actionOffset < resultComma || (resultComma < 0 && !completedCondition))) return "conditional";
   if (voice === "passive" && /\b(?:if|whether)\b/u.test(prefix) && !prefix.includes(",")) return "conditional";
   return "affirmed";
 }

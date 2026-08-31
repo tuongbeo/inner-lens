@@ -771,8 +771,24 @@ describe("method-card safety", () => {
     "Sanhe is set inactive.",
     "If you activate Sanhe, continue.",
     "Whether you invoke Sanhe, continue.",
+    "If you activate Sanhe then keep Sanhe unavailable.",
+    "Whether you invoke Sanhe then keep Sanhe unavailable.",
+    "If you activate Sanhe.",
   ])("accepts inactive and conditional foreign methodology forms: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    "Apply bazi.method.timing.v1.Execute it.",
+    "Apply bazi.method.timing.v1.Then continue.",
+  ])("rejects an unspaced canonical-ID sentence before a foreign action can be hidden: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({
+      id: parseCanonicalId("ziwei.method.safety-fixture.v1"),
+      system: "ziwei",
+      schoolProfileId: parseCanonicalId("ziwei.school.zhongzhou.v1"),
+      requires: [parseCanonicalId("ziwei.school.zhongzhou.v1")],
+      workflow: [instruction],
+    }))).toThrow(/cross-school mixing/);
   });
 
   it.each([

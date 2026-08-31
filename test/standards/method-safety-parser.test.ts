@@ -33,6 +33,13 @@ const AMBIGUOUS_REGISTRY: MethodIdentityRegistry = {
     { id: "ziwei.method.timing.v1", surfaces: ["timing"] },
   ],
 };
+const ID_REGISTRY: MethodIdentityRegistry = {
+  identities: [{
+    id: "bazi.method.timing.v1",
+    surfaces: ["bazi.method.timing.v1"],
+    allowedCardIds: ["bazi.method.timing.v1"],
+  }],
+};
 
 describe("deterministic safety clause parser", () => {
   it("normalizes width, case, whitespace, and dash variants without discarding Unicode", () => {
@@ -167,10 +174,47 @@ describe("deterministic safety clause parser", () => {
       .toMatchObject([{ target: { canonicalIdentityIds: ["bazi.method.timing.v1"] } }]);
   });
 
+  it("preserves canonical-ID spans before an unspaced sentence delimiter", () => {
+    for (const suffix of ["Execute it.", "Then continue."]) {
+      const text = `Apply bazi.method.timing.v1.${suffix}`;
+      const parsed = parseSafetyInstruction(text, ID_REGISTRY);
+      expect(parsed.clauses[0]).toMatchObject({
+        index: 0,
+        text: "Apply bazi.method.timing.v1",
+        span: { start: 0, end: "Apply bazi.method.timing.v1".length },
+      });
+      expect(parsed.methodActions[0]).toMatchObject({
+        target: {
+          canonicalIdentityIds: ["bazi.method.timing.v1"],
+          span: { start: "Apply ".length, end: "Apply bazi.method.timing.v1".length },
+        },
+      });
+      expect(parsed.methodActions.filter((action) => action.target.kind === "reference")).toHaveLength(0);
+    }
+  });
+
+  it("keeps canonical-ID-shaped text in one clause without a registry argument", () => {
+    const text = "Apply bazi.method.timing.v1 only.";
+    expect(segmentSafetyClauses(text)).toEqual([expect.objectContaining({
+      index: 0,
+      text: text.slice(0, -1),
+      span: { start: 0, end: text.length - 1 },
+    })]);
+  });
+
   it.each([
     "If you activate Sanhe, continue.",
     "Whether you invoke Sanhe, continue.",
   ])("marks active leading conditional predicates as conditional: %s", (text) => {
     expect(parseSafetyInstruction(text, REGISTRY).methodActions[0]?.polarity).toBe("conditional");
+  });
+
+  it.each([
+    "If you activate Sanhe then keep Sanhe unavailable.",
+    "Whether you invoke Sanhe then keep Sanhe unavailable.",
+    "If you activate Sanhe.",
+  ])("marks actions in a condition clause as conditional regardless of comma punctuation: %s", (text) => {
+    const parsed = parseSafetyInstruction(text, REGISTRY);
+    expect(parsed.methodActions[0]).toMatchObject({ clauseIndex: 0, polarity: "conditional" });
   });
 });
