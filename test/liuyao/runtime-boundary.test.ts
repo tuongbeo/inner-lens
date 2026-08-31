@@ -151,9 +151,15 @@ describe("Liuyao runtime methodology boundary", () => {
     ]);
   });
 
-  it("keeps both the calculator and actual Worker source graphs free of method-card modules", () => {
-    expectMethodologyFreeSourceGraph("src/calculators/liuyao-calculator.ts");
-    expectMethodologyFreeSourceGraph("src/index.ts");
+  it("keeps every calculator and the actual Worker source graph free of method packs and generated catalogs", () => {
+    for (const entrypoint of [
+      "src/calculators/liuyao-calculator.ts",
+      "src/calculators/bazi-calculator.ts",
+      "src/calculators/ziwei-calculator.ts",
+      "src/index.ts",
+    ]) {
+      expectMethodologyFreeSourceGraph(entrypoint);
+    }
   });
 
   it("keeps the dry-run Worker bundle free of method-card IDs, workflows, and Johnson source paths", () => {

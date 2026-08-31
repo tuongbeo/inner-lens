@@ -133,6 +133,57 @@ describe("OMDS generator", () => {
     });
   });
 
+  it("runs the cross-system method safety gate during generation", () => {
+    withCopiedStandards((rootDir) => {
+      const methodCardFile = join(
+        rootDir,
+        "standards",
+        "method-cards",
+        "bazi",
+        "verify-chart-v1.yaml",
+      );
+      const original = readFileSync(methodCardFile, "utf8");
+      const marker = '  - "First verify pillars and time basis:';
+      expect(original).toContain(marker);
+      writeFileSync(
+        methodCardFile,
+        original.replace(
+          marker,
+          '  - "This guarantees marriage in 2027."\n  - "First verify pillars and time basis:',
+        ),
+        "utf8",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        /Unsafe method-card instruction in bazi\.method\.verify-chart\.v1 at workflow\[0\]/,
+      );
+    });
+  });
+
+  it("runs canonical reference completeness before emitting the catalog", () => {
+    withCopiedStandards((rootDir) => {
+      const schoolFile = join(
+        rootDir,
+        "standards",
+        "schools",
+        "bazi-ziping-structure-v1.yaml",
+      );
+      const original = readFileSync(schoolFile, "utf8");
+      writeFileSync(
+        schoolFile,
+        original.replace(
+          "bazi.method.verify-chart.v1",
+          "bazi.method.missing-card.v1",
+        ),
+        "utf8",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        "Unresolved canonical ID: bazi.method.missing-card.v1",
+      );
+    });
+  });
+
   it("rejects harmful Ziwei predictions in every executable method-card field", () => {
     const mutations = [
       [

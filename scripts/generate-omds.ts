@@ -10,6 +10,8 @@ import { pathToFileURL } from "node:url";
 import Ajv2020, { type ValidateFunction } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { parse } from "yaml";
+import { assertSafeMethodCard } from "../src/policies/method-safety.js";
+import { assertCatalogCanonicalCompleteness } from "../src/standards/canonical-completeness.js";
 import { parseCanonicalId } from "../src/standards/canonical-id.js";
 import type {
   DefinitionRecord,
@@ -239,6 +241,7 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
     validateArtifact(validators.methodCard, artifact, relative(rootDir, filename));
     const card = parseMethodCard(artifact);
     assertSafeZiweiMethodCard(card);
+    assertSafeMethodCard(card);
     return card;
   });
 
@@ -304,7 +307,9 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
     }
   }
 
-  return { definitions, schools, disputes, methodCards };
+  const catalog = { definitions, schools, disputes, methodCards };
+  assertCatalogCanonicalCompleteness(catalog);
+  return catalog;
 }
 
 function recursivelySortKeys(value: unknown): unknown {
