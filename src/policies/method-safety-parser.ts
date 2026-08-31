@@ -118,6 +118,10 @@ const CONDITION_ACTION_MODIFIERS = new Set([
   "do", "does", "did", "can", "could", "will", "would", "may", "might", "must", "should",
   "not", "never", "only", "explicitly", "directly",
 ]);
+const CONDITION_SUBJECT_MODIFIERS = new Set([
+  "a", "an", "the", "current", "selected", "only", "explicitly", "directly",
+]);
+const MAX_CONDITION_SUBJECT_MODIFIERS = 3;
 const PASSIVE_AUXILIARIES = new Set(["is", "are", "was", "were", "be", "been", "being"]);
 const ACTION_STARTERS = new Set([
   "apply", "activate", "adopt", "select", "use", "invoke", "execute", "follow",
@@ -509,11 +513,22 @@ function isBoundedConditionActionPredicate(
   actionIndex: number,
   action: Token,
   voice: MethodAction["voice"],
-  target: TargetCandidate,
+  conditionSubject: TargetCandidate | undefined,
 ): boolean {
   if (voice === "passive") {
+    if (conditionSubject === undefined || conditionSubject.kind === "reference") return false;
+    const subjectStart = clauseTokens.findIndex((token) => token.start === conditionSubject.span.start);
+    const subjectEnd = clauseTokens.findIndex((token) => token.end === conditionSubject.span.end);
+    let conditionMarker = -1;
+    for (let index = 0; index < subjectStart; index += 1) {
+      if (CONDITION_MARKERS.has(clauseTokens[index]?.value ?? "")) conditionMarker = index;
+    }
+    const modifiers = clauseTokens.slice(conditionMarker + 1, subjectStart);
     return PASSIVE_AUXILIARIES.has(clauseTokens[actionIndex - 1]?.value ?? "")
-      && target.span.end <= action.start;
+      && conditionMarker >= 0
+      && subjectEnd === actionIndex - 2
+      && modifiers.length <= MAX_CONDITION_SUBJECT_MODIFIERS
+      && modifiers.every((token) => CONDITION_SUBJECT_MODIFIERS.has(token.value));
   }
   const antecedent = clauseTokens.slice(1, Math.max(1, actionIndex));
   return CONDITION_ACTOR_PHRASES.some((actor) => (
@@ -526,7 +541,7 @@ function actionPolarity(
   clause: SafetyClause,
   action: Token,
   voice: MethodAction["voice"],
-  target: TargetCandidate,
+  conditionSubject: TargetCandidate | undefined,
 ): MethodAction["polarity"] {
   const prefix = normalizeSafetyText(clause.text.slice(0, action.start - clause.span.start));
   if (/(?:\bdo not|\bdon't|\bnever|\bcannot|\bcan't|\bmust not)\s*$/u.test(prefix)) return "negated";
@@ -537,10 +552,17 @@ function actionPolarity(
   const actionOffset = action.start - clause.span.start;
   const resultComma = clause.text.indexOf(",");
   const actionIndex = clauseTokens.findIndex((token) => token.start === action.start);
+  const boundedConditionPredicate = isBoundedConditionActionPredicate(
+    clauseTokens,
+    actionIndex,
+    action,
+    voice,
+    conditionSubject,
+  );
   if (leadingCondition && (actionOffset < resultComma || (
-    resultComma < 0 && isBoundedConditionActionPredicate(clauseTokens, actionIndex, action, voice, target)
+    resultComma < 0 && boundedConditionPredicate
   ))) return "conditional";
-  if (voice === "passive" && /\b(?:if|whether)\b/u.test(prefix) && !prefix.includes(",")) return "conditional";
+  if (voice === "passive" && boundedConditionPredicate) return "conditional";
   return "affirmed";
 }
 
@@ -593,6 +615,9 @@ function extractClauseActions(
     const voice = passive ? "passive" : found.voice;
     if (found.voice === "passive" && !passive) continue;
     const selected = actionTargets(clauseTokens, candidates, index, voice);
+    const conditionSubject = voice === "passive"
+      ? selected.find((candidate) => candidate.tokenIndex + candidate.tokenLength <= index)?.target
+      : undefined;
     const inheritedNegation = clause.boundaryBefore === "coordination"
       && /\b(?:do not|don't|never)\b[^.!?;]*$/u.test(text.slice(Math.max(0, clause.span.start - 120), clause.span.start));
     for (const target of selected) results.push({
@@ -600,7 +625,7 @@ function extractClauseActions(
         clauseIndex: clause.index,
         kind: found.lexeme.kind,
         voice,
-        polarity: inheritedNegation ? "negated" : actionPolarity(clause, action, voice, target.target),
+        polarity: inheritedNegation ? "negated" : actionPolarity(clause, action, voice, conditionSubject),
         resultingState: actionState(clause, action, found.lexeme, target, selected, clauseTokens),
         span: { start: Math.min(action.start, target.target.span.start), end: Math.max(action.end, target.target.span.end) },
       },

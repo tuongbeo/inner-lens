@@ -227,9 +227,26 @@ describe("deterministic safety clause parser", () => {
   });
 
   it.each([
+    ["If the source exists Sanhe is activated.", REGISTRY],
+    ["If verification passes the selected method is followed.", REGISTRY],
+    ["Whether evidence suffices Sanhe is invoked.", REGISTRY],
+    ["If prerequisite clears Zhongzhou was adopted.", MULTI_REGISTRY],
+    ["Whether inputs align the current school profile is selected.", REGISTRY],
+    ["If evidence settles the explicitly selected method was executed.", REGISTRY],
+    ["If the source exists, Sanhe is activated.", REGISTRY],
+    ["If verification passes then the selected method is followed.", REGISTRY],
+  ] as const)("fails closed for a passive methodology result after another antecedent: %s", (text, registry) => {
+    expect(parseSafetyInstruction(text, registry).methodActions[0]?.polarity).toBe("affirmed");
+  });
+
+  it.each([
     "If you activate Sanhe.",
     "Whether you invoke Sanhe.",
     "If Sanhe was activated.",
+    "Whether the selected method was followed.",
+    "If the current school profile is selected.",
+    "Whether only Sanhe was invoked.",
+    "If the explicitly selected method was followed.",
     "Whether Sanhe was activated then keep Sanhe unavailable.",
   ])("keeps bounded active and passive condition predicates conditional: %s", (text) => {
     expect(parseSafetyInstruction(text, REGISTRY).methodActions[0]?.polarity).toBe("conditional");

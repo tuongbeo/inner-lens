@@ -802,6 +802,31 @@ describe("method-card safety", () => {
   });
 
   it.each([
+    "If the source exists Sanhe is activated.",
+    "If verification passes the selected method is followed.",
+    "Whether evidence suffices Sanhe is invoked.",
+    "If prerequisite clears Zhongzhou was adopted.",
+    "Whether inputs align the current school profile is selected.",
+    "If evidence settles the explicitly selected method was executed.",
+    "If the source exists, Sanhe is activated.",
+    "If verification passes then the selected method is followed.",
+  ])("rejects a passive methodology result after another antecedent: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /cross-school mixing/,
+    );
+  });
+
+  it.each([
+    "If Sanhe was activated.",
+    "Whether the selected method was followed.",
+    "If the current school profile is selected.",
+    "Whether only Sanhe was invoked.",
+    "If the explicitly selected method was followed.",
+  ])("accepts a bounded passive methodology condition predicate: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
     "If the source exists select the current pillar.",
     "If verification passes execute the fact-path check.",
   ])("accepts ordinary results after an unrecognized unpunctuated condition antecedent: %s", (instruction) => {
