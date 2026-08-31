@@ -133,7 +133,10 @@ describe("plugin package", () => {
     invalidPlugin.apps = "./.app.json";
     writeJson(invalidPluginPath, invalidPlugin);
     writeJson(join(invalidApp, ".app.json"), {
-      apps: { "inner-lens": { id: "inner-lens" } },
+      apps: {
+        "inner-lens": { id: "asdk_app_registered" },
+        "missing-registration": { category: "Lifestyle" },
+      },
     });
     expectError(await checkPluginPackage(invalidApp), /\.app\.json.*registered.*ID/i);
 

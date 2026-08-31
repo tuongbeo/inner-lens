@@ -291,10 +291,13 @@ function validateAppManifest(rootDir: string, plugin: JsonObject | undefined, er
   }
   const app = readJson(rootDir, ".app.json", errors);
   const apps = app?.apps;
-  const ids = isRecord(apps)
-    ? Object.values(apps).flatMap((entry) => isRecord(entry) && typeof entry.id === "string" ? [entry.id] : [])
-    : [];
-  if (ids.length === 0 || ids.some((id) => !REGISTERED_APP_ID.test(id))) {
+  const entries = isRecord(apps) ? Object.values(apps) : [];
+  if (
+    entries.length === 0
+    || !entries.every((entry) => isRecord(entry)
+      && typeof entry.id === "string"
+      && REGISTERED_APP_ID.test(entry.id))
+  ) {
     errors.push(".app.json must contain a registered App or connector ID");
   }
   return app;
