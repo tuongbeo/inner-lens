@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -19,6 +19,16 @@ import {
 
 const root = process.cwd();
 const temporaryDirectories: string[] = [];
+
+function createCompleteSkillFixture(): string {
+  const directory = mkdtempSync(join(tmpdir(), "inner-lens-skills-"));
+  temporaryDirectories.push(directory);
+  for (const relativePath of ["skills", "references", "standards/schemas"]) {
+    mkdirSync(join(directory, dirname(relativePath)), { recursive: true });
+    cpSync(join(root, relativePath), join(directory, relativePath), { recursive: true });
+  }
+  return directory;
+}
 
 afterEach(() => {
   for (const directory of temporaryDirectories.splice(0)) {
@@ -428,18 +438,20 @@ describe("generated Skill package", () => {
     const multiple = spawnSync(process.execPath, ["--import", "tsx", "scripts/generate-plugin-skills.ts", "--write", "--check"], { cwd: root, encoding: "utf8" });
     expect(multiple.status).not.toBe(0);
 
-    const directory = mkdtempSync(join(tmpdir(), "inner-lens-skills-"));
-    temporaryDirectories.push(directory);
-    const drifted = join(root, "skills/interpret-liuyao/SKILL.md");
+    const directory = createCompleteSkillFixture();
+    const tracked = join(root, "skills/interpret-liuyao/SKILL.md");
+    const trackedOriginal = readFileSync(tracked, "utf8");
+    const drifted = join(directory, "skills/interpret-liuyao/SKILL.md");
     const original = readFileSync(drifted, "utf8");
     writeFileSync(drifted, `${original}drift\n`);
-    try {
-      const check = spawnSync(process.execPath, ["--import", "tsx", "scripts/generate-plugin-skills.ts", "--check"], { cwd: root, encoding: "utf8" });
-      expect(check.status).not.toBe(0);
-      expect(readFileSync(drifted, "utf8")).toBe(`${original}drift\n`);
-    } finally {
-      writeFileSync(drifted, original);
-    }
+    const check = spawnSync(
+      join(root, "node_modules/.bin/tsx"),
+      [join(root, "scripts/generate-plugin-skills.ts"), "--check"],
+      { cwd: directory, encoding: "utf8" },
+    );
+    expect(check.status).not.toBe(0);
+    expect(readFileSync(drifted, "utf8")).toBe(`${original}drift\n`);
+    expect(readFileSync(tracked, "utf8")).toBe(trackedOriginal);
     execFileSync(process.execPath, ["--import", "tsx", "scripts/generate-plugin-skills.ts", "--check"], { cwd: root });
   });
 

@@ -34,12 +34,13 @@ const REQUIRED_PLUGIN_FIELDS = [
   "version",
 ] as const;
 
-const APPROVED_RUNTIME_DEPENDENCIES = new Set([
-  "@modelcontextprotocol/sdk",
-  "iztro",
-  "lunar-typescript",
-  "zod",
-]);
+const APPROVED_RUNTIME_DEPENDENCIES = {
+  "@modelcontextprotocol/sdk": "^1.0.0",
+  iztro: "2.5.8",
+  "lunar-typescript": "1.8.6",
+  zod: "^3.24.0",
+} as const;
+const APPROVED_RUNTIME_DEPENDENCY_NAMES = new Set(Object.keys(APPROVED_RUNTIME_DEPENDENCIES));
 
 const APPROVED_PACKAGE_DIRECTORIES = new Set([
   ".codex-plugin",
@@ -82,7 +83,17 @@ const EXPECTED_MCP_MANIFEST = {
   },
 };
 
-const CREDENTIAL_KEY = /(?:^|[-_])(?:authorization|api[-_]?key|secret|password|token|credential|client[-_]?secret)(?:$|[-_])/i;
+const CREDENTIAL_KEYS = new Set([
+  "authorization",
+  "apikey",
+  "secret",
+  "password",
+  "token",
+  "credential",
+  "clientsecret",
+  "accesstoken",
+  "privatekey",
+]);
 const SECRET_VALUE = /(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bsk-(?:proj-)?[A-Za-z0-9_-]{16,}\b|\bgithub_pat_[A-Za-z0-9_]{16,}\b|\bgh[pousr]_[A-Za-z0-9]{20,}\b|\bxox[baprs]-[A-Za-z0-9-]{16,}\b|\bAKIA[A-Z0-9]{16}\b|\bBearer\s+[A-Za-z0-9._~+/=-]{8,})/i;
 
 function isRecord(value: unknown): value is JsonObject {
@@ -161,6 +172,11 @@ function validatePackageSurface(rootDir: string, errors: string[]): Map<string, 
           continue;
         }
         if (entry.isDirectory()) {
+          if (entry.name.startsWith(".")) {
+            errors.push(`Package surface ${root} contains hidden directory #${entryOrdinal}`);
+            pending.push(relativePath);
+            continue;
+          }
           if (!APPROVED_PACKAGE_DIRECTORIES.has(relativePath)) {
             errors.push(`Package surface ${root} contains unapproved directory #${entryOrdinal}`);
           }
@@ -168,6 +184,10 @@ function validatePackageSurface(rootDir: string, errors: string[]): Map<string, 
           continue;
         }
         if (entry.isFile()) {
+          if (entry.name.startsWith(".")) {
+            errors.push(`Package surface ${root} contains hidden dot file #${entryOrdinal}`);
+            continue;
+          }
           if (!APPROVED_PACKAGE_FILES.has(relativePath)) {
             errors.push(`Package surface ${root} contains unapproved regular file #${entryOrdinal}`);
             continue;
@@ -312,7 +332,13 @@ function validateSkills(
 function findCredentialField(value: unknown): boolean {
   if (Array.isArray(value)) return value.some(findCredentialField);
   if (!isRecord(value)) return false;
-  return Object.entries(value).some(([key, item]) => CREDENTIAL_KEY.test(key) || findCredentialField(item));
+  return Object.entries(value).some(([key, item]) => {
+    const canonicalKey = key
+      .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+    return CREDENTIAL_KEYS.has(canonicalKey) || findCredentialField(item);
+  });
 }
 
 function validateNoSecrets(
@@ -332,7 +358,11 @@ function validateNoSecrets(
   }
 }
 
-function validateRuntimeDependencies(packageJson: JsonObject | undefined, errors: string[]): void {
+function validateRuntimeDependencies(
+  packageJson: JsonObject | undefined,
+  packageLock: JsonObject | undefined,
+  errors: string[],
+): void {
   if (packageJson === undefined) return;
   const observed = new Set<string>();
   for (const field of ["dependencies", "optionalDependencies", "peerDependencies"] as const) {
@@ -346,14 +376,19 @@ function validateRuntimeDependencies(packageJson: JsonObject | undefined, errors
     for (const [name, version] of Object.entries(dependencies)) {
       ordinal += 1;
       if (typeof version !== "string") errors.push(`package.json field ${field} entry #${ordinal} must use a string version`);
-      if (!APPROVED_RUNTIME_DEPENDENCIES.has(name)) {
+      if (!APPROVED_RUNTIME_DEPENDENCY_NAMES.has(name)) {
         errors.push(`Unreviewed runtime dependency in ${field} at entry #${ordinal}`);
+      } else if (version !== APPROVED_RUNTIME_DEPENDENCIES[name as keyof typeof APPROVED_RUNTIME_DEPENDENCIES]) {
+        errors.push(`Approved runtime dependency in ${field} at entry #${ordinal} must use its exact reviewed version specifier`);
       }
       if (observed.has(name)) errors.push(`Runtime dependency is duplicated across package fields at entry #${ordinal}`);
       observed.add(name);
     }
   }
-  if (!isDeepStrictEqual([...observed].sort(), [...APPROVED_RUNTIME_DEPENDENCIES].sort())) {
+  if (
+    !isDeepStrictEqual(packageJson.dependencies, APPROVED_RUNTIME_DEPENDENCIES)
+    || !isDeepStrictEqual([...observed].sort(), [...APPROVED_RUNTIME_DEPENDENCY_NAMES].sort())
+  ) {
     errors.push("Runtime dependencies must be exactly the four approved current packages");
   }
 
@@ -365,6 +400,34 @@ function validateRuntimeDependencies(packageJson: JsonObject | undefined, errors
     for (const version of Object.values(devDependencies)) {
       ordinal += 1;
       if (typeof version !== "string") errors.push(`package.json field devDependencies entry #${ordinal} must use a string version`);
+    }
+  }
+
+  if (packageLock === undefined) return;
+  const packages = packageLock.packages;
+  if (!isRecord(packages)) {
+    errors.push("package-lock packages must be an object");
+    return;
+  }
+  const lockRoot = packages[""];
+  if (!isRecord(lockRoot) || !isDeepStrictEqual(lockRoot.dependencies, APPROVED_RUNTIME_DEPENDENCIES)) {
+    errors.push("package-lock root runtime dependency map must equal the exact reviewed version specifiers");
+  }
+  for (const name of APPROVED_RUNTIME_DEPENDENCY_NAMES) {
+    const locked = packages[`node_modules/${name}`];
+    if (!isRecord(locked) || typeof locked.version !== "string" || typeof locked.resolved !== "string") {
+      errors.push("package-lock must contain a registry resolution for approved runtime dependency");
+      continue;
+    }
+    const archiveName = name.includes("/") ? name.slice(name.lastIndexOf("/") + 1) : name;
+    const expectedResolution = `https://registry.npmjs.org/${name}/-/${archiveName}-${locked.version}.tgz`;
+    if (
+      locked.resolved !== expectedResolution
+      || typeof locked.integrity !== "string"
+      || !locked.integrity.startsWith("sha512-")
+      || locked.link === true
+    ) {
+      errors.push("package-lock must contain a registry resolution for approved runtime dependency");
     }
   }
 }
@@ -394,7 +457,7 @@ export async function checkPluginPackage(rootDirectory: string): Promise<string[
   }
   validateMcpManifest(mcp, errors);
   validateSkills(rootDir, contents, errors);
-  validateRuntimeDependencies(packageJson, errors);
+  validateRuntimeDependencies(packageJson, packageLock, errors);
   validateNoSecrets([
     [".codex-plugin/plugin.json", plugin],
     [".mcp.json", mcp],

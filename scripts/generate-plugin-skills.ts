@@ -23,6 +23,7 @@ export type SkillRenderCatalog = OmdsCatalogData;
 const MARKDOWN_LINK = /\[[^\]\n]*\]\(\s*(?:<([^>\n]+)>|([^\s)\n]+))(?:\s+["'][^)\n]*["'])?\s*\)/g;
 const REFERENCE_STYLE_LINK = /!?\[[^\]\n]+\]\[[^\]\n]*\]/;
 const REFERENCE_STYLE_DEFINITION = /^[ \t]{0,3}\[[^\]\n]+\]:[ \t]+\S.*$/m;
+const COMMONMARK_AUTOLINK = /<(?:(?:[A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]*)|(?:[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+))>/g;
 
 function staysInside(rootDir: string, candidate: string): boolean {
   const pathFromRoot = relative(rootDir, candidate);
@@ -45,6 +46,11 @@ export function assertLocalMarkdownLinks(files: ReadonlyMap<string, string>, roo
 
     if (REFERENCE_STYLE_LINK.test(markdown) || REFERENCE_STYLE_DEFINITION.test(markdown)) {
       throw new Error(`Reference-style Markdown links in ${sourcePath} are not supported`);
+    }
+    let autolinkOrdinal = 0;
+    for (const _match of markdown.matchAll(COMMONMARK_AUTOLINK)) {
+      autolinkOrdinal += 1;
+      throw new Error(`CommonMark autolink #${autolinkOrdinal} in ${sourcePath} is not supported`);
     }
     let linkOrdinal = 0;
     for (const match of markdown.matchAll(MARKDOWN_LINK)) {

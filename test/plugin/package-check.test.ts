@@ -56,6 +56,10 @@ function expectError(errors: string[], pattern: RegExp): void {
   expect(errors.some((error) => pattern.test(error)), errors.join("\n")).toBe(true);
 }
 
+function expectCategory(errors: string[], category: string): void {
+  expect(errors.some((error) => error.includes(category)), errors.join("\n")).toBe(true);
+}
+
 describe("plugin package", () => {
   it("contains only referenced, valid release surfaces", async () => {
     expect(await checkPluginPackage(process.cwd())).toEqual([]);
@@ -105,16 +109,87 @@ describe("plugin package", () => {
     expectError(await checkPluginPackage(invalidFrontmatter), /frontmatter.*interpret-bazi/i);
   });
 
-  it("rejects a hidden fifth Skill and secret-bearing non-Markdown content", async () => {
+  it("rejects an exact-four inventory violation through the inventory branch", async () => {
     const directory = createPackageFixture();
-    const hiddenSkill = join(directory, "skills/.unreviewed");
-    mkdirSync(hiddenSkill, { recursive: true });
-    writeFileSync(join(hiddenSkill, "SKILL.md"), "---\nname: unreviewed\ndescription: hidden\n---\n");
-    writeFileSync(join(hiddenSkill, "release.env"), `OPENAI_API_KEY=${secretMarker}\n`);
+    cpSync(
+      join(directory, "skills/interpret-liuyao"),
+      join(directory, "skills/unreviewed-skill"),
+      { recursive: true },
+    );
 
     const errors = await checkPluginPackage(directory);
-    expectError(errors, /exactly four|unapproved.*skills/i);
+    expectCategory(errors, "Plugin package must contain exactly four reviewed Skills");
+  });
+
+  it("rejects an extra regular file within an approved Skill through the regular-file branch", async () => {
+    const directory = createPackageFixture();
+    writeFileSync(join(directory, "skills/interpret-bazi/extra.txt"), "unreviewed\n");
+
+    expectCategory(await checkPluginPackage(directory), "contains unapproved regular file");
+  });
+
+  it("rejects a hidden dot file through the hidden-file branch", async () => {
+    const directory = createPackageFixture();
+    writeFileSync(join(directory, "skills/interpret-bazi/.release.env"), `OPENAI_API_KEY=${secretMarker}\n`);
+
+    const errors = await checkPluginPackage(directory);
+    expectCategory(errors, "contains hidden dot file");
     expect(errors.join("\n")).not.toContain(secretMarker);
+  });
+
+  it("rejects a hidden directory through the hidden-directory branch", async () => {
+    const directory = createPackageFixture();
+    mkdirSync(join(directory, "skills/.unreviewed"));
+
+    expectCategory(await checkPluginPackage(directory), "contains hidden directory");
+  });
+
+  it("rejects a nested symlink through the symbolic-link branch", async () => {
+    const directory = createPackageFixture();
+    symlinkSync(
+      join(directory, "skills/interpret-bazi/SKILL.md"),
+      join(directory, "skills/interpret-bazi/references/linked.md"),
+    );
+
+    expectCategory(await checkPluginPackage(directory), "contains symbolic link entry");
+  });
+
+  it("rejects a symlinked package root directory through the package-root branch", async () => {
+    const directory = createPackageFixture();
+    const outside = mkdtempSync(join(tmpdir(), "inner-lens-external-skills-"));
+    temporaryDirectories.push(outside);
+    cpSync(join(directory, "skills"), join(outside, "skills"), { recursive: true });
+    rmSync(join(directory, "skills"), { recursive: true });
+    symlinkSync(join(outside, "skills"), join(directory, "skills"));
+
+    expectCategory(
+      await checkPluginPackage(directory),
+      "Required package directory skills must be a regular non-symlink directory inside the package root",
+    );
+  });
+
+  it("rejects a required manifest symlink through the manifest branch", async () => {
+    const directory = createPackageFixture();
+    const outside = mkdtempSync(join(tmpdir(), "inner-lens-external-manifest-"));
+    temporaryDirectories.push(outside);
+    const outsideMcp = join(outside, ".mcp.json");
+    cpSync(join(root, ".mcp.json"), outsideMcp);
+    rmSync(join(directory, ".mcp.json"));
+    symlinkSync(outsideMcp, join(directory, ".mcp.json"));
+
+    expectCategory(
+      await checkPluginPackage(directory),
+      "Required package file .mcp.json must be a regular non-symlink file inside the package root",
+    );
+  });
+
+  it("rejects a special file through the special-entry branch when FIFOs are supported", async () => {
+    const directory = createPackageFixture();
+    const fifoPath = join(directory, "skills/interpret-bazi/references/release.pipe");
+    const mkfifo = spawnSync("mkfifo", [fifoPath], { encoding: "utf8" });
+    if (mkfifo.status !== 0) return;
+
+    expectCategory(await checkPluginPackage(directory), "contains unapproved special entry");
   });
 
   it("rejects token-shaped content in approved non-Markdown package metadata", async () => {
@@ -216,6 +291,59 @@ describe("plugin package", () => {
     expectError(await checkPluginPackage(malformedDev), /devDependencies.*object/i);
   });
 
+  it.each([
+    ["npm alias", "npm:mariadb@3.4.5"],
+    ["local file", "file:../substituted-zod"],
+  ])("rejects an approved dependency name with a %s source substitution", async (_label, specifier) => {
+    const directory = createPackageFixture();
+    const packagePath = join(directory, "package.json");
+    const packageJson = readJson(packagePath);
+    packageJson.dependencies.zod = specifier;
+    writeJson(packagePath, packageJson);
+
+    expectCategory(await checkPluginPackage(directory), "must use its exact reviewed version specifier");
+  });
+
+  it("validates package-lock root specs and direct registry resolutions", async () => {
+    const rootSubstitution = createPackageFixture();
+    const rootLockPath = join(rootSubstitution, "package-lock.json");
+    const rootLock = readJson(rootLockPath);
+    rootLock.packages[""].dependencies.zod = "file:../substituted-zod";
+    writeJson(rootLockPath, rootLock);
+    expectCategory(await checkPluginPackage(rootSubstitution), "package-lock root runtime dependency map");
+
+    const resolutionSubstitution = createPackageFixture();
+    const resolutionLockPath = join(resolutionSubstitution, "package-lock.json");
+    const resolutionLock = readJson(resolutionLockPath);
+    resolutionLock.packages["node_modules/zod"].resolved = "file:../substituted-zod";
+    writeJson(resolutionLockPath, resolutionLock);
+    expectCategory(await checkPluginPackage(resolutionSubstitution), "registry resolution for approved runtime dependency");
+  });
+
+  it.each(["accessToken", "access_token", "privateKey", "private-key"])(
+    "rejects canonical credential field %s with a plain value",
+    async (field) => {
+      const directory = createPackageFixture();
+      const pluginPath = join(directory, ".codex-plugin/plugin.json");
+      const plugin = readJson(pluginPath);
+      plugin.interface[field] = "plain-release-value";
+      writeJson(pluginPath, plugin);
+
+      expectCategory(await checkPluginPackage(directory), "credential or secret field");
+    },
+  );
+
+  it("does not reject ordinary metadata whose key merely contains a credential word", async () => {
+    const directory = createPackageFixture();
+    const pluginPath = join(directory, ".codex-plugin/plugin.json");
+    const plugin = readJson(pluginPath);
+    plugin.interface.tokenBudgetDescription = "No language-model budget is used.";
+    writeJson(pluginPath, plugin);
+
+    const errors = await checkPluginPackage(directory);
+    expect(errors.some((error) => /credential or secret field/i.test(error)), errors.join("\n")).toBe(false);
+  });
+
   it("requires confined regular manifests and the exact MCP object", async () => {
     const symlinked = createPackageFixture();
     const outside = mkdtempSync(join(tmpdir(), "inner-lens-external-manifest-"));
@@ -246,6 +374,28 @@ describe("plugin package", () => {
 
     const errors = await checkPluginPackage(directory);
     expectError(errors, /Markdown link/i);
+    expect(errors.join("\n")).not.toContain(secretMarker);
+
+    const cli = spawnSync(
+      resolve(root, "node_modules/.bin/tsx"),
+      [resolve(root, "scripts/check-plugin-package.ts")],
+      { cwd: directory, encoding: "utf8" },
+    );
+    expect(cli.status).not.toBe(0);
+    expect(`${cli.stdout}${cli.stderr}`).not.toContain(secretMarker);
+  });
+
+  it.each([
+    ["URI autolink", `<https://example.test/${secretMarker}>`],
+    ["mailto autolink", `<mailto:${secretMarker}@example.test>`],
+    ["email autolink", `<${secretMarker}@example.test>`],
+  ])("rejects and redacts a CommonMark %s", async (_label, autolink) => {
+    const directory = createPackageFixture();
+    const synthesisPath = join(directory, "skills/synthesize-metaphysics/SKILL.md");
+    writeFileSync(synthesisPath, `${readFileSync(synthesisPath, "utf8")}\n${autolink}\n`);
+
+    const errors = await checkPluginPackage(directory);
+    expectCategory(errors, "CommonMark autolink #1");
     expect(errors.join("\n")).not.toContain(secretMarker);
 
     const cli = spawnSync(
