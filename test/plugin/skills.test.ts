@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -8,6 +8,7 @@ import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import {
   assertMethodReferenceFidelity,
+  assertLocalMarkdownLinks,
   outputObligationReportField,
   renderPackagedSystemSkill,
   renderPluginSkills,
@@ -200,6 +201,54 @@ describe("Skill method-pack boundaries", () => {
 });
 
 describe("generated Skill package", () => {
+  it("fails closed on missing, non-local, escaping, and symlink-escaping Markdown targets", () => {
+    const directory = mkdtempSync(join(tmpdir(), "inner-lens-skill-links-"));
+    temporaryDirectories.push(directory);
+    const skillPath = "skills/interpret-liuyao/SKILL.md";
+    const referencePath = "skills/interpret-liuyao/references/method-pack.md";
+    mkdirSync(dirname(join(directory, referencePath)), { recursive: true });
+    writeFileSync(join(directory, skillPath), "Read [the pack](references/method-pack.md).\n");
+    writeFileSync(join(directory, referencePath), "# Method pack\n");
+
+    expect(() => assertLocalMarkdownLinks(new Map([
+      [skillPath, "Read [the pack](references/method-pack.md).\n"],
+      [referencePath, "# Method pack\n"],
+    ]), directory)).not.toThrow();
+
+    for (const target of [
+      "references/missing.md",
+      "https://example.com/method.md",
+      "file:///tmp/method.md",
+      "/tmp/method.md",
+      "../../../outside.md",
+    ]) {
+      expect(() => assertLocalMarkdownLinks(new Map([
+        [skillPath, `Read [the pack](${target}).\n`],
+        [referencePath, "# Method pack\n"],
+      ]), directory)).toThrow(/Markdown link/i);
+    }
+
+    const outsideDirectory = mkdtempSync(join(tmpdir(), "inner-lens-outside-links-"));
+    temporaryDirectories.push(outsideDirectory);
+    const outside = join(outsideDirectory, "outside-method.md");
+    writeFileSync(outside, "outside\n");
+    const link = join(directory, "escaped-method.md");
+    symlinkSync(outside, link);
+    expect(() => assertLocalMarkdownLinks(new Map([
+      [skillPath, "Read [the pack](../../escaped-method.md).\n"],
+      [referencePath, "# Method pack\n"],
+    ]), directory)).toThrow(/Markdown link/i);
+  });
+
+  it("validates every packaged entrypoint and generated reference link", () => {
+    const packaged = new Map(renderPluginSkills());
+    for (const relativePath of [
+      "skills/synthesize-metaphysics/SKILL.md",
+      "skills/synthesize-metaphysics/references/synthesis-contract.md",
+    ]) packaged.set(relativePath, readFileSync(join(root, relativePath), "utf8"));
+    expect(() => assertLocalMarkdownLinks(packaged, root)).not.toThrow();
+  });
+
   it("matches checked-in bytes and the report schema without user-specific prose", () => {
     const generated = renderPluginSkills();
     for (const [path, content] of generated) {

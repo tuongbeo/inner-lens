@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
@@ -18,6 +18,58 @@ export interface RenderedSkill {
 }
 
 export type SkillRenderCatalog = OmdsCatalogData;
+
+const MARKDOWN_LINK = /\[[^\]\n]*\]\(\s*(?:<([^>\n]+)>|([^\s)\n]+))(?:\s+["'][^)\n]*["'])?\s*\)/g;
+
+function staysInside(rootDir: string, candidate: string): boolean {
+  const pathFromRoot = relative(rootDir, candidate);
+  return pathFromRoot === "" || (!pathFromRoot.startsWith(`..${sep}`) && pathFromRoot !== ".." && !isAbsolute(pathFromRoot));
+}
+
+/** Fail closed when packaged Markdown points outside the plugin or at a missing/non-file target. */
+export function assertLocalMarkdownLinks(files: ReadonlyMap<string, string>, rootDir = process.cwd()): void {
+  const archiveRoot = realpathSync(rootDir);
+  for (const [sourcePath, markdown] of files) {
+    if (isAbsolute(sourcePath)) throw new Error(`Markdown source path must be plugin-relative: ${sourcePath}`);
+    const sourceAbsolute = resolve(archiveRoot, sourcePath);
+    if (!staysInside(archiveRoot, sourceAbsolute) || !existsSync(sourceAbsolute)) {
+      throw new Error(`Markdown source is missing or escapes the plugin archive: ${sourcePath}`);
+    }
+    const sourceReal = realpathSync(sourceAbsolute);
+    if (!staysInside(archiveRoot, sourceReal) || !statSync(sourceReal).isFile()) {
+      throw new Error(`Markdown source is not a regular file inside the plugin archive: ${sourcePath}`);
+    }
+
+    for (const match of markdown.matchAll(MARKDOWN_LINK)) {
+      const rawTarget = match[1] ?? match[2] ?? "";
+      if (
+        rawTarget.length === 0
+        || rawTarget.startsWith("#")
+        || rawTarget.startsWith("/")
+        || rawTarget.startsWith("~")
+        || /^[A-Za-z][A-Za-z0-9+.-]*:/.test(rawTarget)
+      ) throw new Error(`Markdown link in ${sourcePath} must be a local plugin-relative file: ${rawTarget}`);
+
+      let decodedTarget: string;
+      try {
+        decodedTarget = decodeURIComponent(rawTarget.split(/[?#]/, 1)[0]!);
+      } catch {
+        throw new Error(`Markdown link in ${sourcePath} has invalid encoding: ${rawTarget}`);
+      }
+      if (decodedTarget.length === 0 || decodedTarget.includes("\0")) {
+        throw new Error(`Markdown link in ${sourcePath} has no local file target: ${rawTarget}`);
+      }
+      const targetAbsolute = resolve(dirname(sourceAbsolute), decodedTarget);
+      if (!staysInside(archiveRoot, targetAbsolute) || !existsSync(targetAbsolute)) {
+        throw new Error(`Markdown link in ${sourcePath} is missing or escapes the plugin archive: ${rawTarget}`);
+      }
+      const targetReal = realpathSync(targetAbsolute);
+      if (!staysInside(archiveRoot, targetReal) || !statSync(targetReal).isFile()) {
+        throw new Error(`Markdown link in ${sourcePath} is not a regular file inside the plugin archive: ${rawTarget}`);
+      }
+    }
+  }
+}
 
 interface SystemConfig {
   defaultProfileId: CanonicalId;
@@ -814,13 +866,24 @@ function runCli(args: string[]): void {
       mkdirSync(dirname(absolutePath), { recursive: true });
       writeFileSync(absolutePath, content);
     }
-    return;
+  } else {
+    const drift = [...outputs].filter(([relativePath, content]) => {
+      const absolutePath = join(rootDir, relativePath);
+      return !existsSync(absolutePath) || readFileSync(absolutePath, "utf8") !== content;
+    }).map(([relativePath]) => relativePath);
+    if (drift.length > 0) throw new Error(`Generated Plugin Skills are stale: ${drift.join(", ")}`);
   }
-  const drift = [...outputs].filter(([relativePath, content]) => {
+
+  const packagedMarkdown = new Map(outputs);
+  for (const relativePath of [
+    "skills/synthesize-metaphysics/SKILL.md",
+    "skills/synthesize-metaphysics/references/synthesis-contract.md",
+  ]) {
     const absolutePath = join(rootDir, relativePath);
-    return !existsSync(absolutePath) || readFileSync(absolutePath, "utf8") !== content;
-  }).map(([relativePath]) => relativePath);
-  if (drift.length > 0) throw new Error(`Generated Plugin Skills are stale: ${drift.join(", ")}`);
+    if (!existsSync(absolutePath)) throw new Error(`Packaged Skill Markdown is missing: ${relativePath}`);
+    packagedMarkdown.set(relativePath, readFileSync(absolutePath, "utf8"));
+  }
+  assertLocalMarkdownLinks(packagedMarkdown, rootDir);
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {

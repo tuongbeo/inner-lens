@@ -29,7 +29,7 @@ Run verification with `npm run check`.
 
 ## Private-beta package
 
-The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to the packaged Skills, the production endpoint in `.mcp.json`, and the portable app mapping in `.app.json`. Local development overrides the endpoint only in the consuming client. Before release, run `npm ci && npm run check`, deploy the Worker, smoke-test `/health` and every advertised tool, then complete a real invocation from a new ChatGPT chat with the app selected. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
+The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to the packaged Skills and the production endpoint in `.mcp.json`. It intentionally omits an App dependency until registration supplies a reviewed App or connector ID. Local development overrides the endpoint only in the consuming client. Before release, run `npm ci && npm run check`, deploy the Worker, smoke-test `/health` and every advertised tool, register and map the App, then complete a real invocation from a new ChatGPT chat with the App selected. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
 
 ## Documents
 

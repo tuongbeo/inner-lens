@@ -9,7 +9,6 @@
   "keywords": ["self-discovery", "reflection", "bazi", "ziwei", "liuyao"],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
-  "apps": "./.app.json",
   "interface": {
     "displayName": "Inner Lens",
     "shortDescription": "Deterministic facts for school-aware reflection.",
