@@ -19,14 +19,14 @@ Reject the source set rather than silently filling missing fields, recasting, re
 
 Build an alignment table before synthesis. A row contains the source report, question or request type, domain, time horizon and temporal layer, input identity and time-basis assumptions, finding, evidence chain, counter-evidence, recommendation, and limitations.
 
-Compare only rows that answer the same bounded question and share a domain and compatible time window. A null horizon does not match a bounded future horizon merely because both reports are natal. A casting-moment claim does not become a natal or annual claim. Mark a row `not-comparable` when:
+Compare only rows that answer the same bounded question and share a domain and compatible time window. A null horizon does not match a bounded future horizon merely because both reports are natal. A casting-moment claim does not become a natal or annual claim. Alignment fails when:
 
 - questions, request types, domains, horizons, or temporal layers are materially different;
 - input identity or time-basis assumptions conflict or remain unresolved;
 - a material finding lacks traceable evidence or its school/method provenance;
 - comparison would require a new chart fact, method conclusion, or unstated bridge between traditions.
 
-Do not compare by word similarity alone. `not-comparable` is a completed boundary result, not missing work to be guessed.
+Do not compare by word or domain-label similarity alone. Renaming domains cannot align different bounded propositions.
 
 ## Dependency disclosure
 
@@ -34,16 +34,18 @@ Different traditions are not statistical trials. Record shared birth data, civil
 
 Do not assign votes, rankings, weights, numeric confidence, outcome likelihoods, or composite estimates. Qualitative `supportLevel` describes the bounded traceability of the synthesis block, not real-world certainty.
 
-## Relationship labels
+## Relationship labels for comparable rows
 
-Choose exactly one label for each aligned row:
+Derive exactly one label from the content, conditions, and actions of each aligned row:
 
 - `convergence`: source claims are conditional, materially compatible statements about the same domain and window. Retain every source evidence chain. This label does not establish independence or certainty.
 - `complementarity`: sources address different compatible aspects or actions within the aligned domain and window. This is added coverage, not confirmation.
 - `conflict`: claims, assumptions, windows, or proposed actions are materially incompatible. Keep each source evidence chain and counter-evidence visible, state the conflict, retain separate branches, and do not select a winner.
-- `not-comparable`: the question, domain, window, input basis, or evidence is insufficiently aligned. Do not force a relationship claim.
-
 Do not infer one label from how many systems appear to agree. Preserve disagreements and minority positions verbatim enough to keep their conditions and limits intact.
+
+## Failed alignment boundary
+
+Failed alignment is not a relationship label. Record `not-comparable` in a top-level limitation that names the failed question, domain, window, input-basis, or evidence gate. Emit no relationship block for that row. This is a completed boundary result, not missing work to be guessed.
 
 ## Build the cross-method report
 
@@ -56,11 +58,11 @@ Produce the shared report schema with these rules:
 - Set `readingContract.requestType` to `cross-method`. For comparable rows, include only common aligned domains and use the shared exact time horizon, or null only when all aligned sources use null. When the entire request is `not-comparable`, retain the distinct source domains in lexical order; if horizons differ, use a deterministic `not-comparable: source horizons differ` summary so the rejected boundary remains visible without pretending that a shared window exists.
 - Preserve every source limitation as a report limitation, tagged with its source system if needed for identity. Add explicit dependency and comparability limitations.
 
-For each comparable row, put the relationship label at the start of `centralFinding`, such as `convergence:`. Describe only the relationship between source claims and their conditions. Copy every used source `evidenceRef` unchanged into `supportingEvidence` or `counterEvidence`; do not change its fact path, canonical IDs, method-card ID, or temporal layer. A cross-method block cannot introduce a chart fact, canonical ID, method-card ID, school, meaning, or conclusion absent from its sources.
+For each comparable row, put its one derived relationship label at the start of `centralFinding`, such as `convergence:`. Do not mix or repeat labels in a block. Describe only the relationship between source claims and their conditions. Copy every used source `evidenceRef` unchanged into `supportingEvidence` or `counterEvidence`; preserve each per-source chain and exact occurrence count so substituting a duplicate cannot hide a dropped occurrence. Do not change a fact path, canonical IDs, method-card ID, or temporal layer. A cross-method block cannot introduce a chart fact, canonical ID, method-card ID, school, meaning, or conclusion absent from its sources.
 
 For `convergence`, retain all compatible source chains in supporting evidence and disclose dependency overlap in limitations. For `complementarity`, retain each aspect's chain and say explicitly that the label is not confirmation. For `conflict`, retain the opposed chain in counter-evidence, describe both conditional positions, add the unresolved disagreement to limitations, and keep incompatible actions in separate scenario branches. For `not-comparable`, emit no relationship block for the rejected row; explain the exact failed gate in top-level limitations.
 
-Recommendations can be combined only when a user could perform all source actions together without changing their meaning, conditions, or safety boundary. Otherwise leave the block recommendations empty and use separate, conditional scenario branches. Never turn an omitted recommendation into an endorsement.
+Recommendations can be combined only when a user could perform all source actions together. Copy every source action's kind and text exactly, and retain its conditions and safety boundary; do not paraphrase, broaden, strengthen, or substitute an action. Otherwise leave the block recommendations empty and use one source-identifiable conditional scenario branch per opposed action. Each branch retains the source identity, exact action, condition, and safety boundary. Never turn an omitted recommendation into an endorsement.
 
 Before returning, validate against the closed report schema and verify:
 
@@ -68,4 +70,4 @@ Before returning, validate against the closed report schema and verify:
 2. every output evidence reference exactly occurs in a source report;
 3. every material source disagreement and limitation remains visible;
 4. each compared row has one relationship label and passed the alignment gate;
-5. no recursion, majority count, invented identifier, score-like number, probability, ranking, weighting, or merged incompatible action appears.
+5. recursively, no recursion, vote or majority language, two-of-three or all-three-agree claim, ranking, weighting, score, probability, percentage, invented identifier, or merged incompatible action appears.
