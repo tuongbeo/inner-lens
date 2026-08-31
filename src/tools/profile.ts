@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { InsightSystem } from "../core/contracts.js";
-import type { InsightService } from "../core/insight-service.js";
+import type { CanonicalNatalProfile, InsightService } from "../core/insight-service.js";
 
 export const profileInputSchema = {
   system: z.enum(["bazi", "ziwei"]).describe("Traditional system to calculate: bazi or ziwei."),
@@ -29,7 +29,13 @@ export type ProfileInput = {
   standardLongitude?: number;
 };
 
-export async function generateProfile(service: InsightService, input: ProfileInput) {
+type ProfileTextContent = { type: "text"; text: string };
+
+export type ProfileToolResult =
+  | { content: ProfileTextContent[]; structuredContent: CanonicalNatalProfile; isError?: never }
+  | { content: ProfileTextContent[]; isError: true; structuredContent?: never };
+
+export async function generateProfile(service: InsightService, input: ProfileInput): Promise<ProfileToolResult> {
   if (input.birthTime && !input.timezone) {
     return {
       content: [{ type: "text" as const, text: "Please provide an IANA timezone when supplying a birth time." }],

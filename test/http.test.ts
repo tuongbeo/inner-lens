@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import worker from "../src/index.js";
+import { InnerLensCalculator } from "../src/calculators/inner-lens-calculator.js";
 import { validateLiuyaoToolResult } from "../src/calculators/liuyao/runtime-contract.js";
+import { InsightService } from "../src/core/insight-service.js";
+import { generateProfile } from "../src/tools/profile.js";
 
 const fetchWorker = (request: Request) => worker.fetch(request, {} as never, {} as never);
 
@@ -78,6 +81,141 @@ describe("HTTP worker", () => {
     const body = await response.text();
     expect(body).toContain('"name":"inner-lens"');
     expect(body).toContain('"version":"0.2.1"');
+  });
+
+  it("serializes canonical natal profiles unchanged through the existing MCP tool", async () => {
+    const cases = [
+      {
+        id: "profile-bazi",
+        arguments: {
+          system: "bazi", birthDate: "2000-08-01", birthTime: "16:54",
+          timezone: "Asia/Ho_Chi_Minh", gender: "M",
+        },
+      },
+      {
+        id: "profile-ziwei",
+        arguments: {
+          system: "ziwei", birthDate: "1991-09-01", birthTime: "21:00",
+          timezone: "Asia/Ho_Chi_Minh", gender: "M",
+        },
+      },
+    ] as const;
+    const service = new InsightService(new InnerLensCalculator());
+
+    for (const testCase of cases) {
+      const direct = await generateProfile(service, testCase.arguments);
+      const response = await mcpPost({
+        jsonrpc: "2.0",
+        id: testCase.id,
+        method: "tools/call",
+        params: { name: "generate_personal_profile", arguments: testCase.arguments },
+      });
+      const [message] = await readMcpMessages(response);
+
+      expect(response.status).toBe(200);
+      expect(message).toEqual({
+        jsonrpc: "2.0",
+        id: testCase.id,
+        result: direct,
+      });
+      expect(message).toMatchObject({
+        result: {
+          structuredContent: {
+            system: testCase.arguments.system,
+            schemaVersion: testCase.arguments.system === "bazi"
+              ? "omds.bazi-profile.v1"
+              : "omds.ziwei-profile.v1",
+            display: { nonCanonical: true },
+          },
+        },
+      });
+      const output = JSON.stringify(message).toLowerCase();
+      for (const forbidden of ["methodcards", "omdscatalog", "schoolprocedures", "vendoredsource", "disputes"]) {
+        expect(output).not.toContain(forbidden);
+      }
+    }
+  });
+
+  it("keeps the personal-profile name and public input schema compatible", async () => {
+    const response = await mcpPost({ jsonrpc: "2.0", id: "profile-list", method: "tools/list", params: {} });
+    const [message] = await readMcpMessages(response);
+    const tools = (message.result as { tools: Array<Record<string, unknown>> }).tools;
+    const profile = tools.find((tool) => tool.name === "generate_personal_profile");
+
+    expect(tools.filter((tool) => tool.name === "generate_personal_profile")).toHaveLength(1);
+    expect(profile?.inputSchema).toEqual({
+      type: "object",
+      properties: {
+        system: {
+          type: "string", enum: ["bazi", "ziwei"],
+          description: "Traditional system to calculate: bazi or ziwei.",
+        },
+        birthDate: {
+          type: "string", format: "date",
+          description: "Birth date in ISO-8601 format: YYYY-MM-DD.",
+        },
+        birthTime: {
+          type: "string", format: "time",
+          description: "Local birth time in 24-hour HH:MM format, if known.",
+        },
+        timezone: {
+          type: "string",
+          description: "IANA timezone, for example Asia/Ho_Chi_Minh. Required when birthTime is supplied.",
+        },
+        place: {
+          type: "string", minLength: 1, maxLength: 120,
+          description: "Birthplace, only when it materially affects the calculator.",
+        },
+        calendar: {
+          type: "string", enum: ["gregorian", "lunar"], default: "gregorian",
+          description: "Calendar used for the supplied date.",
+        },
+        isLeapMonth: {
+          type: "boolean", default: false,
+          description: "Set true only for a leap lunar month.",
+        },
+        gender: {
+          type: "string", enum: ["M", "F"],
+          description: "Gender used by the traditional Bazi life-cycle convention.",
+        },
+        longitude: {
+          type: "number", minimum: -180, maximum: 180,
+          description: "Birthplace longitude for optional true-solar-time correction.",
+        },
+        standardLongitude: {
+          type: "number", minimum: -180, maximum: 180,
+          description: "Standard longitude of the birth timezone, for example 105 for UTC+7.",
+        },
+      },
+      required: ["system", "birthDate", "gender"],
+      additionalProperties: false,
+      $schema: "http://json-schema.org/draft-07/schema#",
+    });
+  });
+
+  it("preserves the missing-timezone error envelope through MCP", async () => {
+    const response = await mcpPost({
+      jsonrpc: "2.0",
+      id: "profile-missing-timezone",
+      method: "tools/call",
+      params: {
+        name: "generate_personal_profile",
+        arguments: {
+          system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", gender: "M",
+        },
+      },
+    });
+    const [message] = await readMcpMessages(response);
+
+    expect(response.status).toBe(200);
+    expect(message).toEqual({
+      jsonrpc: "2.0",
+      id: "profile-missing-timezone",
+      result: {
+        content: [{ type: "text", text: "Please provide an IANA timezone when supplying a birth time." }],
+        isError: true,
+      },
+    });
   });
 
   it("calls the Liuyao tool through the MCP transport", async () => {
