@@ -1,0 +1,57 @@
+id: bazi.method.relations.v1
+system: bazi
+schoolProfileId: bazi.school.ziping-structure.v1
+version: 1
+topic: relations
+status: school-specific
+requires:
+  - bazi.school.ziping-structure.v1
+  - bazi.relation.combination
+  - bazi.relation.clash
+  - bazi.relation.punishment
+  - bazi.relation.harm
+  - bazi.relation.destruction
+  - bazi.relation.stem-combination
+  - bazi.relation.branch-trine
+workflow:
+  - "After the structure candidate, inspect combinations, clashes, punishments, harm, and destruction by iterating BaziProfile.relationFacts exactly once; also retain bazi.relation.stem-combination and bazi.relation.branch-trine as distinct relation kinds rather than folding them into a generic interaction."
+  - "Use RELATION_KIND_MAP exactly: bazi.relation.combination=>branch-pair, bazi.relation.clash=>branch-opposition, bazi.relation.punishment=>branch-punishment, bazi.relation.harm=>branch-harm, bazi.relation.destruction=>branch-destruction, bazi.relation.stem-combination=>stem-pair, bazi.relation.branch-trine=>complete-branch-trine. Do not infer half-trines or un-emitted meetings."
+  - "For each fact, require participantIds length to match pillarPositions length, verify that every participant ID occurs at the paired pillar position, and preserve multiple facts even when they share participants. A failed check is an integrity conflict, not permission to reconstruct a relation."
+  - "Treat transformedElementId === null as unconfirmed transformation. A source-listed associated element is metadata only; do not replace null from the source's traditional association, from a label, or from a preferred school. If a future profile emits non-null, still require its documented transformation conditions before using it."
+  - "Build a participant matrix by pillar position and record coexisting relation kinds. Counter-check a combination or trine against clashes, punishments, harm, destruction, missing participants, and unresolved time basis; no single relation automatically cancels another and no relation is inherently favorable or adverse."
+  - "Carry the prior structure candidate beside the relation matrix, but do not let a relation rename the structure or useful-god lens. Note whether relation evidence supports, complicates, or is irrelevant to a specific procedural condition, always citing participant IDs and positions."
+  - "Then synthesize the natal structure as a conditional evidence summary containing the month command, day-master evidence groups, structure candidate, exposures, relation matrix, counter-patterns, and unresolved conditions. Synthesis is performed by the Skill, not emitted as a calculator fact."
+  - "Output every relation fact and counter-check before handing the conditional natal summary to domain analysis; withhold personality, family, profession, health, legal, financial, or event conclusions from relation names alone."
+supportingIndicators: []
+counterIndicators: []
+prohibitedInferences:
+  - medical diagnosis or health prognosis from a relation
+  - legal advice or legal outcome from a clash or punishment
+  - financial advice or financial outcome from a combination
+  - death or incarceration claim from a clash punishment harm or destruction
+  - guaranteed event or fate certainty from a relation pattern
+  - remediation, ritual, or purchase prescription for a relation
+  - personality or destiny assertion from a relation name
+  - numeric score or probability for relation force or outcomes
+  - historical event calibration of relation effects
+  - retrospective chart tuning or backfitting to known past events
+outputSections:
+  - emitted-relations
+  - participant-integrity
+  - transformation-status
+  - coexisting-relations
+  - relation-counterchecks
+  - conditional-natal-synthesis
+sources:
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L53-L99
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Exact relation sets and transformation conditions are retained; half-combination force and favorable-adverse meanings are excluded.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L35-L51
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Structure interactions become conditional counter-patterns while personality, wealth, rank, and adversity assertions are excluded.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L152-L162
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: The source warning against mechanical rules is adapted into explicit conflict preservation without importing medicinal metaphors.

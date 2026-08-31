@@ -1,0 +1,69 @@
+id: bazi.method.ziping-structure.v1
+system: bazi
+schoolProfileId: bazi.school.ziping-structure.v1
+version: 1
+topic: ziping-structure
+status: school-specific
+requires:
+  - bazi.school.ziping-structure.v1
+  - common.element.wood
+  - common.element.fire
+  - common.element.earth
+  - common.element.metal
+  - common.element.water
+  - bazi.ten-god.friend
+  - bazi.ten-god.rob-wealth
+  - bazi.ten-god.eating-god
+  - bazi.ten-god.hurting-officer
+  - bazi.ten-god.indirect-wealth
+  - bazi.ten-god.direct-wealth
+  - bazi.ten-god.seven-killings
+  - bazi.ten-god.direct-officer
+  - bazi.ten-god.indirect-resource
+  - bazi.ten-god.direct-resource
+workflow:
+  - "Consume the verified month-command and Ten God evidence matrix, then determine a structure candidate from MONTH_MAIN_QI_STEM only after its Ten God identity has been derived and cross-checked; missing or conflicting identity makes structure unresolved."
+  - "Use ORDINARY_STRUCTURE_MAP exactly: bazi.ten-god.direct-officer=>direct-officer-structure-candidate, bazi.ten-god.seven-killings=>seven-killings-structure-candidate, bazi.ten-god.direct-wealth=>direct-wealth-structure-candidate, bazi.ten-god.indirect-wealth=>indirect-wealth-structure-candidate, bazi.ten-god.direct-resource=>direct-resource-structure-candidate, bazi.ten-god.indirect-resource=>indirect-resource-structure-candidate, bazi.ten-god.eating-god=>eating-god-structure-candidate, bazi.ten-god.hurting-officer=>hurting-officer-structure-candidate. If main Qi derives bazi.ten-god.friend or bazi.ten-god.rob-wealth, record ordinary structure unavailable and do not invent a special structure."
+  - "Test exposure without changing the chart: MAIN_QI_EXPOSED means MONTH_MAIN_QI_STEM exactly equals a pillar stemId; record all matching pillar positions. Also inventory other month hidden stems and their exact exposures, preserving simultaneous candidates instead of choosing the most convenient one."
+  - "Inspect supporting and counter-patterns by linking only explicit Ten God identities and relationFacts to the candidate. A pattern is a conditional evidence group, not a rank, success label, favorable label, or life outcome; missing conditions and contradictory groups remain visible."
+  - "Keep bazi.method.useful-god.structure as this profile's active lens, while bazi.method.useful-god.balance, bazi.method.useful-god.climate-adjustment, and bazi.method.useful-god.bridging remain parallel proposed positions in bazi.dispute.useful-god-concepts. Never count agreement among lenses as proof and never silently activate an opt-in position."
+  - "Next inspect climate adjustment and bridging as separate lenses only when their method IDs are explicitly activated by the calling Skill. For climate adjustment, the pinned summary lacks a complete day-stem-by-month table, so inspect season and present elements but mark a proposed element unavailable rather than extrapolating three examples."
+  - "For an explicitly activated bridging lens, use BRIDGING_MAP exactly: common.element.wood->common.element.earth=>common.element.fire, common.element.earth->common.element.water=>common.element.metal, common.element.water->common.element.fire=>common.element.wood, common.element.fire->common.element.metal=>common.element.earth, common.element.metal->common.element.wood=>common.element.water. Require both controlling participants in canonical facts; the intermediary is a candidate, not a confirmed useful god."
+  - "Return the structure candidate, month-command derivation, exposure evidence, supporting and counter-patterns, separately activated lens results, missing prerequisites, and unresolved disputes. Do not emit a server-calculated structure, balance, climate, bridging, or useful-god conclusion."
+supportingIndicators: []
+counterIndicators: []
+prohibitedInferences:
+  - medical diagnosis or health prognosis from a structure candidate
+  - legal advice or legal outcome from a useful-god lens
+  - financial advice or financial outcome from a structure candidate
+  - death or incarceration claim from structure evidence
+  - guaranteed event or fate certainty from structure status
+  - remediation, ritual, or purchase prescription for a useful-god candidate
+  - personality or destiny assertion from a structure or Ten God
+  - numeric score or probability for structure quality or outcomes
+  - historical event calibration of structure or useful-god choice
+  - retrospective chart tuning or backfitting to known past events
+outputSections:
+  - month-main-qi
+  - structure-candidate
+  - exposure-test
+  - supporting-and-counter-patterns
+  - separate-useful-god-lenses
+  - unresolved-disputes-and-limits
+sources:
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L130-L149
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Zi Ping structure and assistant-pattern vocabulary is retained as conditional evidence; status rank and life outcomes are excluded.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L85-L95
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Ordinary structure categories and four useful-god approaches are separated rather than merged into one field.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L16-L31
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Climate examples remain an opt-in question set; incomplete mappings, medicinal metaphors, and promised outcomes are excluded.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L68-L71
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Bridging is adapted through the explicit generation cycle and never treated as an automatically effective element.

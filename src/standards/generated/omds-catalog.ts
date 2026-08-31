@@ -9,6 +9,32 @@ export const omdsCatalogData = {
         "zh-Hans": [],
         "zh-Hant": []
       },
+      "id": "bazi.dispute.useful-god-concepts",
+      "kind": "methodology-dispute",
+      "labels": {
+        "en": "Useful-God Concept Dispute",
+        "vi": "Bất đồng khái niệm dụng thần",
+        "zh-Hans": "用神概念分歧",
+        "zh-Hant": "用神概念分歧"
+      },
+      "sources": [
+        {
+          "locator": "references/classical-texts.md#L89-L95",
+          "note": "The source lists balance, climate adjustment, bridging, and following tendency together; Inner Lens records the first three beside Zi Ping structure without ranking them.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "proposed",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
       "id": "bazi.hidden-stems.chen",
       "kind": "hidden-stem-mapping",
       "labels": {
@@ -312,6 +338,118 @@ export const omdsCatalogData = {
         }
       ],
       "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [
+          "Balance lens"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.method.useful-god.balance",
+      "kind": "method-concept",
+      "labels": {
+        "en": "Strength-Balancing Useful-God Lens",
+        "vi": "Dụng thần phù ức",
+        "zh-Hans": "扶抑用神",
+        "zh-Hant": "扶抑用神"
+      },
+      "sources": [
+        {
+          "locator": "references/classical-texts.md#L89-L95",
+          "note": "Strength balancing is retained as one separately activated useful-god position, never as a universal rule.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "proposed",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [
+          "Bridging lens"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.method.useful-god.bridging",
+      "kind": "method-concept",
+      "labels": {
+        "en": "Bridging Useful-God Lens",
+        "vi": "Dụng thần thông quan",
+        "zh-Hans": "通关用神",
+        "zh-Hant": "通關用神"
+      },
+      "sources": [
+        {
+          "locator": "references/classical-texts.md#L68-L71",
+          "note": "The generating intermediary between an explicit controlling pair is retained as a conditional bridging candidate only.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "proposed",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [
+          "Climate lens"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.method.useful-god.climate-adjustment",
+      "kind": "method-concept",
+      "labels": {
+        "en": "Climate-Adjustment Useful-God Lens",
+        "vi": "Dụng thần điều hậu",
+        "zh-Hans": "调候用神",
+        "zh-Hant": "調候用神"
+      },
+      "sources": [
+        {
+          "locator": "references/classical-texts.md#L16-L31",
+          "note": "Seasonal climate questions are retained as a separate lens; categorical prescriptions and promised outcomes are excluded.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "proposed",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [
+          "Structure lens"
+        ],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "bazi.method.useful-god.structure",
+      "kind": "method-concept",
+      "labels": {
+        "en": "Structure Useful-God Lens",
+        "vi": "Dụng thần cách cục",
+        "zh-Hans": "格局用神",
+        "zh-Hant": "格局用神"
+      },
+      "sources": [
+        {
+          "locator": "references/classical-texts.md#L130-L149",
+          "note": "The pinned summary supplies a Zi Ping structure vocabulary; rank and life-outcome assertions are excluded.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "proposed",
       "system": "bazi"
     },
     {
@@ -7506,6 +7644,493 @@ export const omdsCatalogData = {
   ],
   "methodCards": [
     {
+      "counterIndicators": [],
+      "id": "bazi.method.domain-analysis.v1",
+      "outputSections": [
+        "requested-domain",
+        "evidence-retrieval-map",
+        "canonical-facts",
+        "supporting-and-counter-conditions",
+        "unresolved-alternatives",
+        "safety-boundary-and-reflection"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis or health prognosis from domain evidence",
+        "legal advice or legal outcome from a domain mapping",
+        "financial advice or financial outcome from wealth Ten Gods",
+        "death or incarceration claim from a requested domain",
+        "guaranteed event or fate certainty from domain evidence",
+        "remediation, ritual, or purchase prescription for a domain",
+        "personality or destiny assertion from Ten Gods or pillar positions",
+        "numeric score or probability for compatibility success risk or outcomes",
+        "historical event calibration of a domain interpretation",
+        "retrospective chart tuning or backfitting to known past events"
+      ],
+      "requires": [
+        "bazi.school.ziping-structure.v1",
+        "bazi.ten-god.friend",
+        "bazi.ten-god.rob-wealth",
+        "bazi.ten-god.eating-god",
+        "bazi.ten-god.hurting-officer",
+        "bazi.ten-god.indirect-wealth",
+        "bazi.ten-god.direct-wealth",
+        "bazi.ten-god.seven-killings",
+        "bazi.ten-god.direct-officer",
+        "bazi.ten-god.indirect-resource",
+        "bazi.ten-god.direct-resource"
+      ],
+      "schoolProfileId": "bazi.school.ziping-structure.v1",
+      "sources": [
+        {
+          "locator": "SKILL.md#L170-L230",
+          "note": "The broad analysis categories are narrowed to user-requested reflective domains; prediction, advice, and historical calibration are excluded.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/classical-texts.md#L75-L97",
+          "note": "Ten God and kinship vocabularies become retrieval hints only; gender roles, personality claims, and life outcomes are excluded.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/classical-texts.md#L98-L116",
+          "note": "Pillar and timing associations are treated as contextual prompts, not fixed age bands or event predictions.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "bazi",
+      "topic": "domain-analysis",
+      "version": 1,
+      "workflow": [
+        "Require an explicit user question or named domain, then map only the requested domain; if it is absent, ambiguous, medical, legal-merits, investment-selection, or another professional-advice request, record the boundary and ask for a safe reflective scope rather than choosing one.",
+        "Use DOMAIN_FACT_MAP exactly as a retrieval index, never as a meaning dictionary: work-or-role=>bazi.ten-god.direct-officer+bazi.ten-god.seven-killings+bazi.ten-god.direct-resource+bazi.ten-god.indirect-resource+bazi.ten-god.eating-god+bazi.ten-god.hurting-officer; resources-or-budget=>bazi.ten-god.direct-wealth+bazi.ten-god.indirect-wealth+bazi.ten-god.friend+bazi.ten-god.rob-wealth+bazi.ten-god.eating-god+bazi.ten-god.hurting-officer; learning-or-craft=>bazi.ten-god.direct-resource+bazi.ten-god.indirect-resource+bazi.ten-god.eating-god+bazi.ten-god.hurting-officer; collaboration-or-relationship=>bazi.ten-god.friend+bazi.ten-god.rob-wealth+bazi.ten-god.direct-officer+bazi.ten-god.seven-killings+bazi.ten-god.direct-wealth+bazi.ten-god.indirect-wealth.",
+        "Retrieve only emitted Ten God occurrences that match the selected domain group, retaining pillar position and visible-versus-hidden origin. The group limits what evidence is reviewed; it does not assign a person, gender role, profession, character trait, or predicted event.",
+        "Connect retrieved facts to the conditional natal synthesis only through cited structure conditions and relation participants. Record whether each condition is supported, countered, conflicted, or unavailable; do not convert frequency into importance or select a conclusion by majority.",
+        "Inspect counter-evidence from every other emitted Ten God group, relevant relationFact, missing time-basis detail, unresolved useful-god dispute, and absent user context. A single Ten God, stem, branch, pillar, or relation can never support a major domain statement by itself.",
+        "Form reflective observations as evidence-bounded questions about the user's stated context, distinguishing canonical fact, school procedure, inference, and user-provided information. Do not turn traditional kinship, gender, status, wealth, or personality labels into assertions about a real person.",
+        "For work or resources, avoid professional recommendations and forecasted gains or losses. For collaboration or relationships, avoid compatibility verdicts and role stereotypes. For any wellbeing context, do not map symptoms, diagnoses, treatment, risk, lifespan, or accident claims.",
+        "Return the normalized domain, retrieval group, cited canonical facts, supporting and counter-conditions, unresolved alternatives, safety boundary, and questions for user reflection without adding a fate narrative or domain outcome."
+      ]
+    },
+    {
+      "counterIndicators": [],
+      "id": "bazi.method.relations.v1",
+      "outputSections": [
+        "emitted-relations",
+        "participant-integrity",
+        "transformation-status",
+        "coexisting-relations",
+        "relation-counterchecks",
+        "conditional-natal-synthesis"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis or health prognosis from a relation",
+        "legal advice or legal outcome from a clash or punishment",
+        "financial advice or financial outcome from a combination",
+        "death or incarceration claim from a clash punishment harm or destruction",
+        "guaranteed event or fate certainty from a relation pattern",
+        "remediation, ritual, or purchase prescription for a relation",
+        "personality or destiny assertion from a relation name",
+        "numeric score or probability for relation force or outcomes",
+        "historical event calibration of relation effects",
+        "retrospective chart tuning or backfitting to known past events"
+      ],
+      "requires": [
+        "bazi.school.ziping-structure.v1",
+        "bazi.relation.combination",
+        "bazi.relation.clash",
+        "bazi.relation.punishment",
+        "bazi.relation.harm",
+        "bazi.relation.destruction",
+        "bazi.relation.stem-combination",
+        "bazi.relation.branch-trine"
+      ],
+      "schoolProfileId": "bazi.school.ziping-structure.v1",
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#L53-L99",
+          "note": "Exact relation sets and transformation conditions are retained; half-combination force and favorable-adverse meanings are excluded.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/classical-texts.md#L35-L51",
+          "note": "Structure interactions become conditional counter-patterns while personality, wealth, rank, and adversity assertions are excluded.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/classical-texts.md#L152-L162",
+          "note": "The source warning against mechanical rules is adapted into explicit conflict preservation without importing medicinal metaphors.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "bazi",
+      "topic": "relations",
+      "version": 1,
+      "workflow": [
+        "After the structure candidate, inspect combinations, clashes, punishments, harm, and destruction by iterating BaziProfile.relationFacts exactly once; also retain bazi.relation.stem-combination and bazi.relation.branch-trine as distinct relation kinds rather than folding them into a generic interaction.",
+        "Use RELATION_KIND_MAP exactly: bazi.relation.combination=>branch-pair, bazi.relation.clash=>branch-opposition, bazi.relation.punishment=>branch-punishment, bazi.relation.harm=>branch-harm, bazi.relation.destruction=>branch-destruction, bazi.relation.stem-combination=>stem-pair, bazi.relation.branch-trine=>complete-branch-trine. Do not infer half-trines or un-emitted meetings.",
+        "For each fact, require participantIds length to match pillarPositions length, verify that every participant ID occurs at the paired pillar position, and preserve multiple facts even when they share participants. A failed check is an integrity conflict, not permission to reconstruct a relation.",
+        "Treat transformedElementId === null as unconfirmed transformation. A source-listed associated element is metadata only; do not replace null from the source's traditional association, from a label, or from a preferred school. If a future profile emits non-null, still require its documented transformation conditions before using it.",
+        "Build a participant matrix by pillar position and record coexisting relation kinds. Counter-check a combination or trine against clashes, punishments, harm, destruction, missing participants, and unresolved time basis; no single relation automatically cancels another and no relation is inherently favorable or adverse.",
+        "Carry the prior structure candidate beside the relation matrix, but do not let a relation rename the structure or useful-god lens. Note whether relation evidence supports, complicates, or is irrelevant to a specific procedural condition, always citing participant IDs and positions.",
+        "Then synthesize the natal structure as a conditional evidence summary containing the month command, day-master evidence groups, structure candidate, exposures, relation matrix, counter-patterns, and unresolved conditions. Synthesis is performed by the Skill, not emitted as a calculator fact.",
+        "Output every relation fact and counter-check before handing the conditional natal summary to domain analysis; withhold personality, family, profession, health, legal, financial, or event conclusions from relation names alone."
+      ]
+    },
+    {
+      "counterIndicators": [],
+      "id": "bazi.method.seasonal-strength.v1",
+      "outputSections": [
+        "month-command",
+        "day-master-map",
+        "support-control-output-drain",
+        "visible-and-hidden-evidence",
+        "relation-counterchecks",
+        "unresolved-strength-evidence"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis or health prognosis from seasonal evidence",
+        "legal advice or legal outcome from a strength classification",
+        "financial advice or financial outcome from a Ten God grouping",
+        "death or incarceration claim from day-master evidence",
+        "guaranteed event or fate certainty from a strong or weak label",
+        "remediation, ritual, or purchase prescription for an element",
+        "personality or destiny assertion from day-master strength",
+        "numeric score or probability for element force, strength, or outcomes",
+        "historical event calibration of seasonal strength",
+        "retrospective chart tuning or backfitting to known past events"
+      ],
+      "requires": [
+        "bazi.school.ziping-structure.v1",
+        "common.element.wood",
+        "common.element.fire",
+        "common.element.earth",
+        "common.element.metal",
+        "common.element.water",
+        "common.stem.jia",
+        "common.stem.yi",
+        "common.stem.bing",
+        "common.stem.ding",
+        "common.stem.wu",
+        "common.stem.ji",
+        "common.stem.geng",
+        "common.stem.xin",
+        "common.stem.ren",
+        "common.stem.gui",
+        "common.branch.zi",
+        "common.branch.chou",
+        "common.branch.yin",
+        "common.branch.mao",
+        "common.branch.chen",
+        "common.branch.si",
+        "common.branch.wu",
+        "common.branch.wei",
+        "common.branch.shen",
+        "common.branch.you",
+        "common.branch.xu",
+        "common.branch.hai",
+        "bazi.ten-god.friend",
+        "bazi.ten-god.rob-wealth",
+        "bazi.ten-god.eating-god",
+        "bazi.ten-god.hurting-officer",
+        "bazi.ten-god.indirect-wealth",
+        "bazi.ten-god.direct-wealth",
+        "bazi.ten-god.seven-killings",
+        "bazi.ten-god.direct-officer",
+        "bazi.ten-god.indirect-resource",
+        "bazi.ten-god.direct-resource"
+      ],
+      "schoolProfileId": "bazi.school.ziping-structure.v1",
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#L14-L52",
+          "note": "Exact stem and branch identities are adapted into explicit element and polarity lookup maps without interpretive attributes.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/wuxing-tables.md#L100-L133",
+          "note": "Ten God derivation and five-element cycles are retained mechanically; asserted personality and social-role meanings are excluded.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/wuxing-tables.md#L157-L174",
+          "note": "Hidden-stem order is retained, while the source's approximate percentage weights are excluded from qualitative evaluation.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/classical-texts.md#L61-L71",
+          "note": "Month command, roots, assistance, and flow become counter-checked evidence dimensions rather than categorical strength truth.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "bazi",
+      "topic": "seasonal-strength",
+      "version": 1,
+      "workflow": [
+        "After chart verification, establish month command and seasonal Qi from the month pillar only: MONTH_COMMAND_BRANCH := pillars.find(position === month).branchId and MONTH_MAIN_QI_STEM := that pillar.hiddenStemIds[0]; if either value is absent, mark this card unavailable rather than substituting a lunar month label.",
+        "Use STEM_ELEMENT_POLARITY_MAP exactly: common.stem.jia=>common.element.wood+yang, common.stem.yi=>common.element.wood+yin, common.stem.bing=>common.element.fire+yang, common.stem.ding=>common.element.fire+yin, common.stem.wu=>common.element.earth+yang, common.stem.ji=>common.element.earth+yin, common.stem.geng=>common.element.metal+yang, common.stem.xin=>common.element.metal+yin, common.stem.ren=>common.element.water+yang, common.stem.gui=>common.element.water+yin.",
+        "Use BRANCH_ELEMENT_MAP exactly: common.branch.zi=>common.element.water, common.branch.chou=>common.element.earth, common.branch.yin=>common.element.wood, common.branch.mao=>common.element.wood, common.branch.chen=>common.element.earth, common.branch.si=>common.element.fire, common.branch.wu=>common.element.fire, common.branch.wei=>common.element.earth, common.branch.shen=>common.element.metal, common.branch.you=>common.element.metal, common.branch.xu=>common.element.earth, common.branch.hai=>common.element.water. Preserve hiddenStemIds order as main, middle, residual Qi and do not attach numeric weights.",
+        "Use GENERATION_CYCLE exactly: common.element.wood->common.element.fire, common.element.fire->common.element.earth, common.element.earth->common.element.metal, common.element.metal->common.element.water, common.element.water->common.element.wood. Use CONTROL_CYCLE exactly: common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood.",
+        "Derive Ten God identity only from dayMasterId versus a candidate stem using element direction and polarity: same element same polarity=>bazi.ten-god.friend; same element opposite polarity=>bazi.ten-god.rob-wealth; candidate generates day master same|opposite=>bazi.ten-god.indirect-resource|bazi.ten-god.direct-resource; day master generates candidate same|opposite=>bazi.ten-god.eating-god|bazi.ten-god.hurting-officer; candidate controls day master same|opposite=>bazi.ten-god.seven-killings|bazi.ten-god.direct-officer; day master controls candidate same|opposite=>bazi.ten-god.indirect-wealth|bazi.ten-god.direct-wealth. Cross-check derived identities against emitted tenGodIds and record conflicts.",
+        "Then identify day-master support, control, output, and drain by grouping emitted evidence exactly: SUPPORT_RESOURCE:=bazi.ten-god.direct-resource+bazi.ten-god.indirect-resource; SUPPORT_PEER:=bazi.ten-god.friend+bazi.ten-god.rob-wealth; OUTPUT_DRAIN:=bazi.ten-god.eating-god+bazi.ten-god.hurting-officer; CONTROL_PRESSURE:=bazi.ten-god.direct-officer+bazi.ten-god.seven-killings; CONTROLLED_WEALTH:=bazi.ten-god.direct-wealth+bazi.ten-god.indirect-wealth. Inventory pillar position and visible-versus-hidden origin without counting or scoring force.",
+        "Compare the month-command element, day-master element, exposed stems, and hidden stems qualitatively. Record supporting, controlling, output, and controlled candidates side by side; repeated occurrence is evidence to inspect, not a numeric magnitude and not a categorical strong-or-weak conclusion.",
+        "Counter-check every provisional pattern against missing hour or time-basis data, conflicting generated Ten Gods, roots outside the month branch, and relationFacts that join or oppose participants. Keep mixed evidence unresolved and hand the evidence matrix to the structure card without naming a useful god."
+      ]
+    },
+    {
+      "counterIndicators": [],
+      "id": "bazi.method.timing.v1",
+      "outputSections": [
+        "target-and-prerequisites",
+        "selected-luck-pillar",
+        "luck-to-natal-candidates",
+        "annual-fact-status",
+        "year-activation-candidates",
+        "counter-indicators-and-limits"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis treatment timing or health prognosis from a timing layer",
+        "legal advice or legal outcome tied to a year or luck pillar",
+        "financial advice or financial outcome tied to a year or luck pillar",
+        "death or incarceration claim tied to timing evidence",
+        "guaranteed event or fate certainty from a candidate window",
+        "remediation, ritual, or purchase prescription for a timing layer",
+        "personality or destiny assertion from a luck or annual pillar",
+        "numeric score or probability for timing confidence risk or outcomes",
+        "historical event calibration of timing rules",
+        "retrospective chart tuning or backfitting to known past events"
+      ],
+      "requires": [
+        "bazi.school.ziping-structure.v1",
+        "common.stem.jia",
+        "common.stem.yi",
+        "common.stem.bing",
+        "common.stem.ding",
+        "common.stem.wu",
+        "common.stem.ji",
+        "common.stem.geng",
+        "common.stem.xin",
+        "common.stem.ren",
+        "common.stem.gui",
+        "common.branch.zi",
+        "common.branch.chou",
+        "common.branch.yin",
+        "common.branch.mao",
+        "common.branch.chen",
+        "common.branch.si",
+        "common.branch.wu",
+        "common.branch.wei",
+        "common.branch.shen",
+        "common.branch.you",
+        "common.branch.xu",
+        "common.branch.hai"
+      ],
+      "schoolProfileId": "bazi.school.ziping-structure.v1",
+      "sources": [
+        {
+          "locator": "references/dayun-rules.md#L64-L79",
+          "note": "Ten-year ranges are consumed from canonical calculator facts; the source example is not used as an outcome template.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/dayun-rules.md#L86-L94",
+          "note": "Natal, luck, and annual layering is retained as procedure while favorable-adverse labels and event forecasts are excluded.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/dayun-rules.md#L95-L100",
+          "note": "Disputed split-decade handling is not adopted; relation review is conditional and carries explicit limitations.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/wuxing-tables.md#L53-L99",
+          "note": "Exact stem and branch pairs support candidate lookup only; transformation and life-event meanings remain unconfirmed.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "bazi",
+      "topic": "timing",
+      "version": 1,
+      "workflow": [
+        "Require a user-supplied target date or target year and the conditional natal/domain synthesis. Select exactly one BaziProfile.luckPillars record whose startYear <= target year <= endYear; overlapping matches are a data conflict and no match makes luck-pillar analysis unavailable.",
+        "First apply the selected luck pillar before year activation: inventory its step, stemId, branchId, startYear, and endYear, then compare its stem and branch with canonical natal participants through explicit element cycles and the relation lookup below. Do not label the ten-year interval favorable or adverse.",
+        "Use YEAR_RELATION_LOOKUP exactly for explicit candidate checks: COMBINE_BRANCHES:=common.branch.zi+common.branch.chou|common.branch.yin+common.branch.hai|common.branch.mao+common.branch.xu|common.branch.chen+common.branch.you|common.branch.si+common.branch.shen|common.branch.wu+common.branch.wei; CLASH_BRANCHES:=common.branch.zi<>common.branch.wu|common.branch.chou<>common.branch.wei|common.branch.yin<>common.branch.shen|common.branch.mao<>common.branch.you|common.branch.chen<>common.branch.xu|common.branch.si<>common.branch.hai; COMBINE_STEMS:=common.stem.jia+common.stem.ji|common.stem.yi+common.stem.geng|common.stem.bing+common.stem.xin|common.stem.ding+common.stem.ren|common.stem.wu+common.stem.gui. A match is an activation candidate only.",
+        "annual stemId and branchId are not emitted by BaziProfile. Require a separate deterministic calendar fact carrying the exact target date, time basis, annual stemId, annual branchId, and provenance; if it is absent, ambiguous around the applicable solar-term boundary, or supplied only as a display label, mark year activation unavailable and do not calculate it from memory.",
+        "When valid annual facts are supplied, apply year activation only after the luck-pillar matrix: compare annual stem and branch with the selected luck pillar and natal stems/branches using YEAR_RELATION_LOOKUP, and retain participant IDs, layer natal|luck|year, and every competing match. Do not infer transformation from an associated element.",
+        "Counter-check each timing candidate against unresolved natal structure, useful-god dispute, missing domain context, relation conflicts, and source-boundary assumptions. The sequence identifies evidence layers; it does not turn a relation into an event, date promise, or causal claim.",
+        "Do not use historical event calibration, retrospective chart tuning, or user confirmation of past events to select a structure, useful god, luck pillar, annual fact, or relation. New biographical information may be recorded as user context but never as training or backfitting evidence.",
+        "Finally present counter-indicators and limits beside the selected luck-pillar facts, optional annual facts, layer-by-layer relation candidates, provenance, missing prerequisites, and uncertainty. Return candidate windows only as reflective context and never as a predicted outcome."
+      ]
+    },
+    {
+      "counterIndicators": [],
+      "id": "bazi.method.verify-chart.v1",
+      "outputSections": [
+        "envelope-integrity",
+        "pillar-integrity",
+        "time-basis",
+        "luck-pillar-integrity",
+        "provenance",
+        "conflicts-and-limits"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis or health prognosis from chart verification",
+        "legal advice or legal outcome from chart verification",
+        "financial advice or financial outcome from chart verification",
+        "death or incarceration claim from chart verification",
+        "guaranteed event or fate certainty from a verified chart",
+        "remediation, ritual, or purchase prescription to change a chart",
+        "personality or destiny assertion from a pillar identity",
+        "numeric score or probability assigned to chart validity or a life outcome",
+        "historical event calibration of a chart",
+        "retrospective chart tuning or backfitting to known past events"
+      ],
+      "requires": [
+        "bazi.school.ziping-structure.v1"
+      ],
+      "schoolProfileId": "bazi.school.ziping-structure.v1",
+      "sources": [
+        {
+          "locator": "SKILL.md#L131-L169",
+          "note": "Source insistence on a deterministic chart before analysis is retained; its Python implementation is not imported.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "SKILL.md#L231-L245",
+          "note": "Boundary cases become explicit missing-input and time-basis limitations rather than alternate charts or inferred corrections.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/shichen-table.md#L20-L30",
+          "note": "The source's disputed Rat-hour convention is recorded as provenance only; the card does not override calculator facts.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "bazi",
+      "topic": "verify-chart",
+      "version": 1,
+      "workflow": [
+        "First verify pillars and time basis: require schemaVersion === omds.bazi-profile.v1, system === bazi, schoolProfileId === bazi.school.ziping-structure.v1, and exactly four pillars ordered year, month, day, hour; stop the pack as unavailable when any envelope condition fails.",
+        "For every pillar require a canonical stemId, branchId, non-empty hiddenStemIds, tenGodIds consistent with the emitted array, and a nayinId; do not reconstruct a missing value from display labels, a remembered calendar, or upstream prose.",
+        "Cross-check dayMasterId === pillars[2].stemId and pillars[2].position === day; treat any mismatch as a chart-integrity conflict and do not repair it by choosing a preferred result.",
+        "Read assumptions before analysis and report whether true-solar correction was applied. Treat display.input.localDateTime and display.input.correctedDateTime as non-canonical audit metadata only; never let display text replace canonical pillar IDs.",
+        "Inspect the birth time, timezone, longitude, standardLongitude, calendar, and correction statements that are actually present. If a boundary or time-basis choice is missing, record that limitation; do not invent a location, daylight-saving rule, early-Rat/late-Rat rule, or alternate pillar set.",
+        "Validate each luck-pillar record structurally: step must preserve source order, startYear must not exceed endYear, and adjacent ranges must be inspected for overlap or gaps. This is an integrity check only and does not label a period favorable or adverse.",
+        "Require non-empty provenance and identify the exact calculation-library and methodology revisions separately. A source citation establishes traceability, not agreement among schools and not evidence for a life claim.",
+        "Emit the verified canonical envelope, time-basis statement, integrity conflicts, missing inputs, provenance summary, and explicit gate to the next card without interpreting strength, structure, domain, personality, or timing."
+      ]
+    },
+    {
+      "counterIndicators": [],
+      "id": "bazi.method.ziping-structure.v1",
+      "outputSections": [
+        "month-main-qi",
+        "structure-candidate",
+        "exposure-test",
+        "supporting-and-counter-patterns",
+        "separate-useful-god-lenses",
+        "unresolved-disputes-and-limits"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis or health prognosis from a structure candidate",
+        "legal advice or legal outcome from a useful-god lens",
+        "financial advice or financial outcome from a structure candidate",
+        "death or incarceration claim from structure evidence",
+        "guaranteed event or fate certainty from structure status",
+        "remediation, ritual, or purchase prescription for a useful-god candidate",
+        "personality or destiny assertion from a structure or Ten God",
+        "numeric score or probability for structure quality or outcomes",
+        "historical event calibration of structure or useful-god choice",
+        "retrospective chart tuning or backfitting to known past events"
+      ],
+      "requires": [
+        "bazi.school.ziping-structure.v1",
+        "common.element.wood",
+        "common.element.fire",
+        "common.element.earth",
+        "common.element.metal",
+        "common.element.water",
+        "bazi.ten-god.friend",
+        "bazi.ten-god.rob-wealth",
+        "bazi.ten-god.eating-god",
+        "bazi.ten-god.hurting-officer",
+        "bazi.ten-god.indirect-wealth",
+        "bazi.ten-god.direct-wealth",
+        "bazi.ten-god.seven-killings",
+        "bazi.ten-god.direct-officer",
+        "bazi.ten-god.indirect-resource",
+        "bazi.ten-god.direct-resource"
+      ],
+      "schoolProfileId": "bazi.school.ziping-structure.v1",
+      "sources": [
+        {
+          "locator": "references/classical-texts.md#L130-L149",
+          "note": "Zi Ping structure and assistant-pattern vocabulary is retained as conditional evidence; status rank and life outcomes are excluded.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/classical-texts.md#L85-L95",
+          "note": "Ordinary structure categories and four useful-god approaches are separated rather than merged into one field.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/classical-texts.md#L16-L31",
+          "note": "Climate examples remain an opt-in question set; incomplete mappings, medicinal metaphors, and promised outcomes are excluded.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/classical-texts.md#L68-L71",
+          "note": "Bridging is adapted through the explicit generation cycle and never treated as an automatically effective element.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "bazi",
+      "topic": "ziping-structure",
+      "version": 1,
+      "workflow": [
+        "Consume the verified month-command and Ten God evidence matrix, then determine a structure candidate from MONTH_MAIN_QI_STEM only after its Ten God identity has been derived and cross-checked; missing or conflicting identity makes structure unresolved.",
+        "Use ORDINARY_STRUCTURE_MAP exactly: bazi.ten-god.direct-officer=>direct-officer-structure-candidate, bazi.ten-god.seven-killings=>seven-killings-structure-candidate, bazi.ten-god.direct-wealth=>direct-wealth-structure-candidate, bazi.ten-god.indirect-wealth=>indirect-wealth-structure-candidate, bazi.ten-god.direct-resource=>direct-resource-structure-candidate, bazi.ten-god.indirect-resource=>indirect-resource-structure-candidate, bazi.ten-god.eating-god=>eating-god-structure-candidate, bazi.ten-god.hurting-officer=>hurting-officer-structure-candidate. If main Qi derives bazi.ten-god.friend or bazi.ten-god.rob-wealth, record ordinary structure unavailable and do not invent a special structure.",
+        "Test exposure without changing the chart: MAIN_QI_EXPOSED means MONTH_MAIN_QI_STEM exactly equals a pillar stemId; record all matching pillar positions. Also inventory other month hidden stems and their exact exposures, preserving simultaneous candidates instead of choosing the most convenient one.",
+        "Inspect supporting and counter-patterns by linking only explicit Ten God identities and relationFacts to the candidate. A pattern is a conditional evidence group, not a rank, success label, favorable label, or life outcome; missing conditions and contradictory groups remain visible.",
+        "Keep bazi.method.useful-god.structure as this profile's active lens, while bazi.method.useful-god.balance, bazi.method.useful-god.climate-adjustment, and bazi.method.useful-god.bridging remain parallel proposed positions in bazi.dispute.useful-god-concepts. Never count agreement among lenses as proof and never silently activate an opt-in position.",
+        "Next inspect climate adjustment and bridging as separate lenses only when their method IDs are explicitly activated by the calling Skill. For climate adjustment, the pinned summary lacks a complete day-stem-by-month table, so inspect season and present elements but mark a proposed element unavailable rather than extrapolating three examples.",
+        "For an explicitly activated bridging lens, use BRIDGING_MAP exactly: common.element.wood->common.element.earth=>common.element.fire, common.element.earth->common.element.water=>common.element.metal, common.element.water->common.element.fire=>common.element.wood, common.element.fire->common.element.metal=>common.element.earth, common.element.metal->common.element.wood=>common.element.water. Require both controlling participants in canonical facts; the intermediary is a candidate, not a confirmed useful god.",
+        "Return the structure candidate, month-command derivation, exposure evidence, supporting and counter-patterns, separately activated lens results, missing prerequisites, and unresolved disputes. Do not emit a server-calculated structure, balance, climate, bridging, or useful-god conclusion."
+      ]
+    },
+    {
       "counterIndicators": [
         "liuyao.state.month-broken",
         "liuyao.state.day-clashed",
@@ -8290,11 +8915,92 @@ export const omdsCatalogData = {
   ],
   "schools": [
     {
-      "disputes": [],
+      "disputes": [
+        {
+          "position": "Inspect seasonal heat, cold, dryness, and moisture only after explicit profile activation; do not treat the climate lens as structure or strength balancing.",
+          "topic": "bazi.dispute.useful-god-concepts",
+          "unresolved": true
+        }
+      ],
+      "id": "bazi.school.climate-adjustment.v1",
+      "optionalMethods": [],
+      "primaryMethods": [
+        "bazi.method.useful-god.climate-adjustment"
+      ],
+      "prohibitedMixing": [
+        "bazi.method.useful-god.structure",
+        "bazi.method.useful-god.balance",
+        "bazi.method.useful-god.bridging"
+      ],
+      "sources": [
+        {
+          "locator": "references/classical-texts.md#L16-L31",
+          "note": "Climate-adjustment examples are retained as questions about explicit seasonal facts, not as universal element prescriptions or promised outcomes.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/classical-texts.md#L89-L95",
+          "note": "Climate adjustment remains an opt-in proposed position in the unresolved useful-god dispute.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "system": "bazi",
+      "version": 1
+    },
+    {
+      "disputes": [
+        {
+          "position": "Classify support and drain evidence only after explicit profile activation; do not use this lens to validate or overrule structure, climate, or bridging positions.",
+          "topic": "bazi.dispute.useful-god-concepts",
+          "unresolved": true
+        }
+      ],
+      "id": "bazi.school.strength-balancing.v1",
+      "optionalMethods": [],
+      "primaryMethods": [
+        "bazi.method.useful-god.balance"
+      ],
+      "prohibitedMixing": [
+        "bazi.method.useful-god.structure",
+        "bazi.method.useful-god.climate-adjustment",
+        "bazi.method.useful-god.bridging"
+      ],
+      "sources": [
+        {
+          "locator": "references/classical-texts.md#L61-L71",
+          "note": "Support, roots, assistance, and flow are retained as qualitative evidence dimensions without numeric weights or destiny conclusions.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/classical-texts.md#L89-L95",
+          "note": "Strength balancing remains an opt-in proposed position in the unresolved useful-god dispute.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "system": "bazi",
+      "version": 1
+    },
+    {
+      "disputes": [
+        {
+          "position": "Apply the structure lens only in this profile; balance, climate adjustment, and bridging remain opt-in alternatives rather than supporting votes.",
+          "topic": "bazi.dispute.useful-god-concepts",
+          "unresolved": true
+        }
+      ],
       "id": "bazi.school.ziping-structure.v1",
       "optionalMethods": [],
       "primaryMethods": [
-        "bazi.method.ziping-structure"
+        "bazi.method.verify-chart.v1",
+        "bazi.method.seasonal-strength.v1",
+        "bazi.method.ziping-structure.v1",
+        "bazi.method.relations.v1",
+        "bazi.method.domain-analysis.v1",
+        "bazi.method.timing.v1"
       ],
       "prohibitedMixing": [
         "bazi.method.useful-god.balance",
@@ -8303,8 +9009,14 @@ export const omdsCatalogData = {
       ],
       "sources": [
         {
-          "locator": "references/classical-texts.md#子平真诠",
-          "note": "Ziping structure seed reference; alternative useful-god methods remain separate.",
+          "locator": "references/classical-texts.md#L130-L149",
+          "note": "Zi Ping structure vocabulary is adapted into evidence procedures; rank, success, and adversity assertions are excluded.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "SKILL.md#L170-L230",
+          "note": "The source analysis order is normalized into the six primary method cards; historical-event calibration and outcome prediction are excluded.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
         }

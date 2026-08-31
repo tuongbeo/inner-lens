@@ -1,0 +1,50 @@
+id: bazi.method.verify-chart.v1
+system: bazi
+schoolProfileId: bazi.school.ziping-structure.v1
+version: 1
+topic: verify-chart
+status: school-specific
+requires:
+  - bazi.school.ziping-structure.v1
+workflow:
+  - "First verify pillars and time basis: require schemaVersion === omds.bazi-profile.v1, system === bazi, schoolProfileId === bazi.school.ziping-structure.v1, and exactly four pillars ordered year, month, day, hour; stop the pack as unavailable when any envelope condition fails."
+  - "For every pillar require a canonical stemId, branchId, non-empty hiddenStemIds, tenGodIds consistent with the emitted array, and a nayinId; do not reconstruct a missing value from display labels, a remembered calendar, or upstream prose."
+  - "Cross-check dayMasterId === pillars[2].stemId and pillars[2].position === day; treat any mismatch as a chart-integrity conflict and do not repair it by choosing a preferred result."
+  - "Read assumptions before analysis and report whether true-solar correction was applied. Treat display.input.localDateTime and display.input.correctedDateTime as non-canonical audit metadata only; never let display text replace canonical pillar IDs."
+  - "Inspect the birth time, timezone, longitude, standardLongitude, calendar, and correction statements that are actually present. If a boundary or time-basis choice is missing, record that limitation; do not invent a location, daylight-saving rule, early-Rat/late-Rat rule, or alternate pillar set."
+  - "Validate each luck-pillar record structurally: step must preserve source order, startYear must not exceed endYear, and adjacent ranges must be inspected for overlap or gaps. This is an integrity check only and does not label a period favorable or adverse."
+  - "Require non-empty provenance and identify the exact calculation-library and methodology revisions separately. A source citation establishes traceability, not agreement among schools and not evidence for a life claim."
+  - "Emit the verified canonical envelope, time-basis statement, integrity conflicts, missing inputs, provenance summary, and explicit gate to the next card without interpreting strength, structure, domain, personality, or timing."
+supportingIndicators: []
+counterIndicators: []
+prohibitedInferences:
+  - medical diagnosis or health prognosis from chart verification
+  - legal advice or legal outcome from chart verification
+  - financial advice or financial outcome from chart verification
+  - death or incarceration claim from chart verification
+  - guaranteed event or fate certainty from a verified chart
+  - remediation, ritual, or purchase prescription to change a chart
+  - personality or destiny assertion from a pillar identity
+  - numeric score or probability assigned to chart validity or a life outcome
+  - historical event calibration of a chart
+  - retrospective chart tuning or backfitting to known past events
+outputSections:
+  - envelope-integrity
+  - pillar-integrity
+  - time-basis
+  - luck-pillar-integrity
+  - provenance
+  - conflicts-and-limits
+sources:
+  - sourceId: jinchenma94-bazi-skill
+    locator: SKILL.md#L131-L169
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Source insistence on a deterministic chart before analysis is retained; its Python implementation is not imported.
+  - sourceId: jinchenma94-bazi-skill
+    locator: SKILL.md#L231-L245
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Boundary cases become explicit missing-input and time-basis limitations rather than alternate charts or inferred corrections.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/shichen-table.md#L20-L30
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: The source's disputed Rat-hour convention is recorded as provenance only; the card does not override calculator facts.

@@ -1,0 +1,23 @@
+id: bazi.school.strength-balancing.v1
+system: bazi
+version: 1
+primaryMethods:
+  - bazi.method.useful-god.balance
+optionalMethods: []
+prohibitedMixing:
+  - bazi.method.useful-god.structure
+  - bazi.method.useful-god.climate-adjustment
+  - bazi.method.useful-god.bridging
+disputes:
+  - topic: bazi.dispute.useful-god-concepts
+    position: Classify support and drain evidence only after explicit profile activation; do not use this lens to validate or overrule structure, climate, or bridging positions.
+    unresolved: true
+sources:
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L61-L71
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Support, roots, assistance, and flow are retained as qualitative evidence dimensions without numeric weights or destiny conclusions.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L89-L95
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Strength balancing remains an opt-in proposed position in the unresolved useful-god dispute.

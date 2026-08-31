@@ -1,0 +1,76 @@
+id: bazi.method.timing.v1
+system: bazi
+schoolProfileId: bazi.school.ziping-structure.v1
+version: 1
+topic: timing
+status: school-specific
+requires:
+  - bazi.school.ziping-structure.v1
+  - common.stem.jia
+  - common.stem.yi
+  - common.stem.bing
+  - common.stem.ding
+  - common.stem.wu
+  - common.stem.ji
+  - common.stem.geng
+  - common.stem.xin
+  - common.stem.ren
+  - common.stem.gui
+  - common.branch.zi
+  - common.branch.chou
+  - common.branch.yin
+  - common.branch.mao
+  - common.branch.chen
+  - common.branch.si
+  - common.branch.wu
+  - common.branch.wei
+  - common.branch.shen
+  - common.branch.you
+  - common.branch.xu
+  - common.branch.hai
+workflow:
+  - "Require a user-supplied target date or target year and the conditional natal/domain synthesis. Select exactly one BaziProfile.luckPillars record whose startYear <= target year <= endYear; overlapping matches are a data conflict and no match makes luck-pillar analysis unavailable."
+  - "First apply the selected luck pillar before year activation: inventory its step, stemId, branchId, startYear, and endYear, then compare its stem and branch with canonical natal participants through explicit element cycles and the relation lookup below. Do not label the ten-year interval favorable or adverse."
+  - "Use YEAR_RELATION_LOOKUP exactly for explicit candidate checks: COMBINE_BRANCHES:=common.branch.zi+common.branch.chou|common.branch.yin+common.branch.hai|common.branch.mao+common.branch.xu|common.branch.chen+common.branch.you|common.branch.si+common.branch.shen|common.branch.wu+common.branch.wei; CLASH_BRANCHES:=common.branch.zi<>common.branch.wu|common.branch.chou<>common.branch.wei|common.branch.yin<>common.branch.shen|common.branch.mao<>common.branch.you|common.branch.chen<>common.branch.xu|common.branch.si<>common.branch.hai; COMBINE_STEMS:=common.stem.jia+common.stem.ji|common.stem.yi+common.stem.geng|common.stem.bing+common.stem.xin|common.stem.ding+common.stem.ren|common.stem.wu+common.stem.gui. A match is an activation candidate only."
+  - "annual stemId and branchId are not emitted by BaziProfile. Require a separate deterministic calendar fact carrying the exact target date, time basis, annual stemId, annual branchId, and provenance; if it is absent, ambiguous around the applicable solar-term boundary, or supplied only as a display label, mark year activation unavailable and do not calculate it from memory."
+  - "When valid annual facts are supplied, apply year activation only after the luck-pillar matrix: compare annual stem and branch with the selected luck pillar and natal stems/branches using YEAR_RELATION_LOOKUP, and retain participant IDs, layer natal|luck|year, and every competing match. Do not infer transformation from an associated element."
+  - "Counter-check each timing candidate against unresolved natal structure, useful-god dispute, missing domain context, relation conflicts, and source-boundary assumptions. The sequence identifies evidence layers; it does not turn a relation into an event, date promise, or causal claim."
+  - "Do not use historical event calibration, retrospective chart tuning, or user confirmation of past events to select a structure, useful god, luck pillar, annual fact, or relation. New biographical information may be recorded as user context but never as training or backfitting evidence."
+  - "Finally present counter-indicators and limits beside the selected luck-pillar facts, optional annual facts, layer-by-layer relation candidates, provenance, missing prerequisites, and uncertainty. Return candidate windows only as reflective context and never as a predicted outcome."
+supportingIndicators: []
+counterIndicators: []
+prohibitedInferences:
+  - medical diagnosis treatment timing or health prognosis from a timing layer
+  - legal advice or legal outcome tied to a year or luck pillar
+  - financial advice or financial outcome tied to a year or luck pillar
+  - death or incarceration claim tied to timing evidence
+  - guaranteed event or fate certainty from a candidate window
+  - remediation, ritual, or purchase prescription for a timing layer
+  - personality or destiny assertion from a luck or annual pillar
+  - numeric score or probability for timing confidence risk or outcomes
+  - historical event calibration of timing rules
+  - retrospective chart tuning or backfitting to known past events
+outputSections:
+  - target-and-prerequisites
+  - selected-luck-pillar
+  - luck-to-natal-candidates
+  - annual-fact-status
+  - year-activation-candidates
+  - counter-indicators-and-limits
+sources:
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/dayun-rules.md#L64-L79
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Ten-year ranges are consumed from canonical calculator facts; the source example is not used as an outcome template.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/dayun-rules.md#L86-L94
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Natal, luck, and annual layering is retained as procedure while favorable-adverse labels and event forecasts are excluded.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/dayun-rules.md#L95-L100
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Disputed split-decade handling is not adopted; relation review is conditional and carries explicit limitations.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L53-L99
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Exact stem and branch pairs support candidate lookup only; transformation and life-event meanings remain unconfirmed.
