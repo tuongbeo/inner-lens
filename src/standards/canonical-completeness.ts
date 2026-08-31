@@ -1,8 +1,20 @@
+import type { CanonicalCalculationResult, InsightSystem } from "../core/contracts.js";
 import { isCanonicalId, type CanonicalId } from "./canonical-id.js";
-import type { OmdsCatalogData } from "./types.js";
+import type {
+  DefinitionRecord, MethodCard, MethodologyDispute, OmdsCatalogData, SchoolProfile,
+} from "./types.js";
 
 function assertTraversableObject(value: object, path: string): void {
   if (Array.isArray(value)) {
+    if (Object.getOwnPropertySymbols(value).length > 0) {
+      throw new Error(`Cannot collect canonical IDs from symbol-keyed array at ${path}`);
+    }
+    for (const key of Object.getOwnPropertyNames(value)) {
+      if (key === "length") continue;
+      if (!/^(?:0|[1-9]\d*)$/.test(key) || Number(key) >= value.length) {
+        throw new Error(`Cannot collect canonical IDs from non-index array property at ${path}.${key}`);
+      }
+    }
     for (let index = 0; index < value.length; index += 1) {
       if (!Object.prototype.hasOwnProperty.call(value, index)) {
         throw new Error(`Cannot collect canonical IDs from sparse array at ${path}`);
@@ -10,7 +22,6 @@ function assertTraversableObject(value: object, path: string): void {
     }
     return;
   }
-
   const prototype = Object.getPrototypeOf(value);
   if (prototype !== Object.prototype && prototype !== null) {
     throw new Error(`Cannot collect canonical IDs from non-plain object at ${path}`);
@@ -25,20 +36,13 @@ export function collectCanonicalIds(value: unknown): CanonicalId[] {
   const collected: CanonicalId[] = [];
   const seenIds = new Set<CanonicalId>();
   const active = new WeakSet<object>();
-
   const visit = (current: unknown, path: string): void => {
     if (isCanonicalId(current)) {
-      if (!seenIds.has(current)) {
-        seenIds.add(current);
-        collected.push(current);
-      }
+      if (!seenIds.has(current)) { seenIds.add(current); collected.push(current); }
       return;
     }
     if (typeof current !== "object" || current === null) return;
-    if (active.has(current)) {
-      throw new Error(`Cannot collect canonical IDs from cycle at ${path}`);
-    }
-
+    if (active.has(current)) throw new Error(`Cannot collect canonical IDs from cycle at ${path}`);
     assertTraversableObject(current, path);
     active.add(current);
     try {
@@ -53,37 +57,173 @@ export function collectCanonicalIds(value: unknown): CanonicalId[] {
         }
         visit(descriptor.value, Array.isArray(current) ? `${path}[${key}]` : `${path}.${key}`);
       }
-    } finally {
-      active.delete(current);
-    }
+    } finally { active.delete(current); }
   };
-
   visit(value, "$input");
   return collected;
 }
 
-function firstClassIds(data: OmdsCatalogData): CanonicalId[] {
-  return [
-    ...data.definitions.map(({ id }) => id),
-    ...data.schools.map(({ id }) => id),
-    ...data.disputes.map(({ id }) => id),
-    ...data.methodCards.map(({ id }) => id),
-  ];
+interface CatalogIndexes {
+  definitions: Map<CanonicalId, DefinitionRecord>;
+  schools: Map<CanonicalId, SchoolProfile>;
+  disputes: Map<CanonicalId, MethodologyDispute>;
+  methodCards: Map<CanonicalId, MethodCard>;
+  all: Set<CanonicalId>;
 }
 
-export function assertCanonicalIdsResolve(value: unknown, data: OmdsCatalogData): void {
-  const known = new Set(firstClassIds(data));
-  for (const id of collectCanonicalIds(value)) {
-    if (!known.has(id)) throw new Error(`Unresolved canonical ID: ${id}`);
+function catalogIndexes(data: OmdsCatalogData): CatalogIndexes {
+  const indexes: CatalogIndexes = {
+    definitions: new Map(), schools: new Map(), disputes: new Map(), methodCards: new Map(), all: new Set(),
+  };
+  const groups: Array<[readonly { id: CanonicalId }[], Map<CanonicalId, unknown>]> = [
+    [data.definitions, indexes.definitions], [data.schools, indexes.schools],
+    [data.disputes, indexes.disputes], [data.methodCards, indexes.methodCards],
+  ];
+  for (const [records, index] of groups) {
+    for (const record of records) {
+      if (indexes.all.has(record.id)) throw new Error(`Duplicate canonical ID: ${record.id}`);
+      indexes.all.add(record.id);
+      index.set(record.id, record);
+    }
   }
+  return indexes;
+}
+
+function sameSystem(recordSystem: InsightSystem | "common", system: InsightSystem): boolean {
+  return recordSystem === system || recordSystem === "common";
+}
+
+function unresolved(indexes: CatalogIndexes, id: CanonicalId): never {
+  if (!indexes.all.has(id)) throw new Error(`Unresolved canonical ID: ${id}`);
+  throw new Error(`Canonical ID has the wrong artifact type: ${id}`);
+}
+
+/** Validate one real canonical calculator envelope against typed first-class OMDS records. */
+export function assertCanonicalIdsResolve(
+  value: CanonicalCalculationResult,
+  data: OmdsCatalogData,
+): void {
+  const indexes = catalogIndexes(data);
+  const school = indexes.schools.get(value.schoolProfileId);
+  if (!school) {
+    if (!indexes.all.has(value.schoolProfileId)) unresolved(indexes, value.schoolProfileId);
+    throw new Error(
+      `Canonical result schoolProfileId ${value.schoolProfileId} must resolve to a same-system school`,
+    );
+  }
+  if (school.system !== value.system) {
+    throw new Error(
+      `Canonical result schoolProfileId ${value.schoolProfileId} must resolve to a same-system school`,
+    );
+  }
+  for (const id of collectCanonicalIds(value)) {
+    if (id === value.schoolProfileId) continue;
+    const definition = indexes.definitions.get(id);
+    if (!definition) {
+      if (!indexes.all.has(id)) unresolved(indexes, id);
+      throw new Error(`Canonical result fact ${id} must resolve to a same-system or common definition`);
+    }
+    if (!sameSystem(definition.system, value.system)) {
+      throw new Error(`Canonical result fact ${id} must resolve to a same-system or common definition`);
+    }
+  }
+}
+
+function requireSameSystemSchool(
+  indexes: CatalogIndexes, id: CanonicalId, system: InsightSystem, message: string,
+): SchoolProfile {
+  const school = indexes.schools.get(id);
+  if (!school) { if (!indexes.all.has(id)) unresolved(indexes, id); throw new Error(message); }
+  if (school.system !== system) throw new Error(message);
+  return school;
+}
+
+function requireDefinition(
+  indexes: CatalogIndexes, id: CanonicalId, system: InsightSystem, message: string,
+): DefinitionRecord {
+  const definition = indexes.definitions.get(id);
+  if (!definition) { if (!indexes.all.has(id)) unresolved(indexes, id); throw new Error(message); }
+  if (!sameSystem(definition.system, system)) throw new Error(message);
+  return definition;
 }
 
 export function assertCatalogCanonicalCompleteness(data: OmdsCatalogData): void {
-  const ids = firstClassIds(data);
-  const seen = new Set<CanonicalId>();
-  for (const id of ids) {
-    if (seen.has(id)) throw new Error(`Duplicate canonical ID: ${id}`);
-    seen.add(id);
+  const indexes = catalogIndexes(data);
+  for (const school of data.schools) {
+    for (const [role, ids] of [["primary", school.primaryMethods], ["optional", school.optionalMethods]] as const) {
+      for (const id of ids) {
+        const card = indexes.methodCards.get(id);
+        if (!card) {
+          if (!indexes.all.has(id)) unresolved(indexes, id);
+          throw new Error(`OMDS ${role} method card ${id} must belong to ${school.id}`);
+        }
+        if (card.system !== school.system || card.schoolProfileId !== school.id) {
+          throw new Error(`OMDS ${role} method card ${id} must belong to ${school.id}`);
+        }
+      }
+    }
+    for (const id of school.prohibitedMixing) {
+      if (indexes.schools.has(id)) {
+        requireSameSystemSchool(indexes, id, school.system, `OMDS prohibited school ${id} must match ${school.id}`);
+        continue;
+      }
+      const definition = requireDefinition(
+        indexes, id, school.system,
+        `OMDS prohibited method concept ${id} must match ${school.id}`,
+      );
+      if (definition.kind !== "method-concept") {
+        throw new Error(`OMDS prohibited method concept ${id} must match ${school.id}`);
+      }
+    }
+    for (const reference of school.disputes) {
+      const dispute = indexes.disputes.get(reference.topic);
+      if (!dispute) {
+        if (!indexes.all.has(reference.topic)) unresolved(indexes, reference.topic);
+        throw new Error(`OMDS dispute topic ${reference.topic} must resolve to a same-system dispute`);
+      }
+      if (dispute.system !== school.system) {
+        throw new Error(`OMDS dispute topic ${reference.topic} must resolve to a same-system dispute`);
+      }
+    }
   }
-  assertCanonicalIdsResolve(data, data);
+
+  for (const card of data.methodCards) {
+    requireSameSystemSchool(
+      indexes, card.schoolProfileId, card.system,
+      `OMDS method card ${card.id} schoolProfileId ${card.schoolProfileId} must resolve to a same-system school`,
+    );
+    for (const id of card.requires) {
+      if (indexes.schools.has(id)) {
+        requireSameSystemSchool(indexes, id, card.system, `OMDS method requirement ${id} must match ${card.id}`);
+      } else {
+        requireDefinition(indexes, id, card.system, `OMDS method requirement ${id} must be a same-system or common definition or school`);
+      }
+    }
+    for (const id of [...card.supportingIndicators, ...card.counterIndicators]) {
+      requireDefinition(indexes, id, card.system, `OMDS indicator ${id} must be a same-system or common definition`);
+    }
+  }
+
+  for (const dispute of data.disputes) {
+    const positionIds = dispute.positions.map(({ methodId }) => methodId);
+    if (new Set(positionIds).size !== positionIds.length) {
+      throw new Error(`Duplicate methodology position in ${dispute.id}`);
+    }
+    for (const position of dispute.positions) {
+      const definition = indexes.definitions.get(position.methodId);
+      if (!definition) {
+        if (!indexes.all.has(position.methodId)) unresolved(indexes, position.methodId);
+        throw new Error(`OMDS dispute method concept ${position.methodId} must be a same-system method-concept definition`);
+      }
+      if (definition.system !== dispute.system || definition.kind !== "method-concept") {
+        throw new Error(`OMDS dispute method concept ${position.methodId} must be a same-system method-concept definition`);
+      }
+      if (position.schoolProfileId !== undefined) {
+        requireSameSystemSchool(
+          indexes, position.schoolProfileId, dispute.system,
+          `OMDS dispute position school ${position.schoolProfileId} must resolve to a same-system school`,
+        );
+      }
+    }
+  }
 }

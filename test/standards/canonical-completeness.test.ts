@@ -8,6 +8,7 @@ import {
   assertCatalogCanonicalCompleteness,
   collectCanonicalIds,
 } from "../../src/standards/canonical-completeness.js";
+import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
 import type { OmdsCatalogData } from "../../src/standards/types.js";
 
@@ -43,6 +44,34 @@ describe("canonical ID collection", () => {
     sparse[1] = "common.element.wood";
     expect(() => collectCanonicalIds(sparse)).toThrow("sparse array");
     expect(() => collectCanonicalIds(new Date(0))).toThrow("non-plain object");
+  });
+
+  it("rejects array extras, symbols, accessors, and indexed cycles", () => {
+    const extra = ["common.element.wood"] as unknown[] & { extra?: string };
+    extra.extra = "bazi.ten-god.friend";
+    expect(() => collectCanonicalIds(extra)).toThrow("non-index array property");
+
+    const selfExtra = [] as unknown[] & { self?: unknown };
+    selfExtra.self = selfExtra;
+    expect(() => collectCanonicalIds(selfExtra)).toThrow("non-index array property");
+
+    const symbolArray = ["common.element.wood"];
+    Object.defineProperty(symbolArray, Symbol("hidden"), {
+      enumerable: true,
+      value: "bazi.ten-god.friend",
+    });
+    expect(() => collectCanonicalIds(symbolArray)).toThrow("symbol-keyed array");
+
+    const accessorArray = ["common.element.wood"];
+    Object.defineProperty(accessorArray, 0, {
+      enumerable: true,
+      get: () => "common.element.fire",
+    });
+    expect(() => collectCanonicalIds(accessorArray)).toThrow("accessor");
+
+    const indexedCycle: unknown[] = [];
+    indexedCycle.push(indexedCycle);
+    expect(() => collectCanonicalIds(indexedCycle)).toThrow("cycle");
   });
 });
 
@@ -114,6 +143,66 @@ describe("cross-system canonical completeness", () => {
     duplicate.definitions.push(structuredClone(duplicate.definitions[0]!));
     expect(() => assertCatalogCanonicalCompleteness(duplicate)).toThrow(
       `Duplicate canonical ID: ${duplicate.definitions[0]!.id}`,
+    );
+
+    const duplicatePosition = cloneCatalog();
+    duplicatePosition.disputes[0]!.positions.push(
+      structuredClone(duplicatePosition.disputes[0]!.positions[0]!),
+    );
+    expect(() => assertCatalogCanonicalCompleteness(duplicatePosition)).toThrow(
+      `Duplicate methodology position in ${duplicatePosition.disputes[0]!.id}`,
+    );
+  });
+
+  it("rejects wrong artifact types and systems in catalog relations", () => {
+    const primaryDefinition = cloneCatalog();
+    primaryDefinition.schools[0]!.primaryMethods[0] = primaryDefinition.definitions[0]!.id;
+    expect(() => assertCatalogCanonicalCompleteness(primaryDefinition)).toThrow(
+      /primary method card .* must belong to/,
+    );
+
+    const wrongCardSchool = cloneCatalog();
+    const baziCard = structuredClone(wrongCardSchool.methodCards.find(({ system }) => system === "bazi")!);
+    baziCard.id = parseCanonicalId("bazi.method.review-wrong-school.v1");
+    baziCard.schoolProfileId = wrongCardSchool.schools.find(({ system }) => system === "ziwei")!.id;
+    wrongCardSchool.methodCards.push(baziCard);
+    expect(() => assertCatalogCanonicalCompleteness(wrongCardSchool)).toThrow(
+      /method card .* schoolProfileId .* same-system school/,
+    );
+
+    const wrongDisputeMethodKind = cloneCatalog();
+    wrongDisputeMethodKind.disputes[0]!.positions[0]!.methodId =
+      wrongDisputeMethodKind.definitions.find(({ kind }) => kind === "ten-god")!.id;
+    expect(() => assertCatalogCanonicalCompleteness(wrongDisputeMethodKind)).toThrow(
+      /method concept .* same-system method-concept definition/,
+    );
+
+    const wrongDisputeSchoolSystem = cloneCatalog();
+    wrongDisputeSchoolSystem.disputes[0]!.positions[0]!.schoolProfileId =
+      wrongDisputeSchoolSystem.schools.find(({ system }) => system === "ziwei")!.id;
+    expect(() => assertCatalogCanonicalCompleteness(wrongDisputeSchoolSystem)).toThrow(
+      /position school .* same-system school/,
+    );
+  });
+
+  it("rejects wrong artifact types and systems in real result fields", async () => {
+    const bazi = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { birthDate: "2000-08-01", birthTime: "16:54", gender: "M" },
+    });
+
+    const wrongSchool = structuredClone(bazi);
+    wrongSchool.schoolProfileId = omdsCatalogData.definitions[0]!.id;
+    expect(() => assertCanonicalIdsResolve(wrongSchool, omdsCatalogData)).toThrow(
+      /result schoolProfileId .* same-system school/,
+    );
+
+    const wrongSystemFact = structuredClone(bazi);
+    wrongSystemFact.dayMasterId = omdsCatalogData.definitions.find(
+      ({ system }) => system === "ziwei",
+    )!.id;
+    expect(() => assertCanonicalIdsResolve(wrongSystemFact, omdsCatalogData)).toThrow(
+      /result fact .* same-system or common definition/,
     );
   });
 });

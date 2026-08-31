@@ -258,55 +258,6 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
   disputes.sort(compareIds);
   methodCards.sort(compareIds);
 
-  const allIds = [...definitions, ...schools, ...disputes, ...methodCards].map(
-    (entry) => entry.id,
-  );
-  if (new Set(allIds).size !== allIds.length) throw new Error("Duplicate canonical ID");
-
-  for (const card of methodCards) {
-    if (!schools.some((school) => school.id === card.schoolProfileId)) {
-      throw new Error(`Unknown schoolProfileId ${card.schoolProfileId} in ${card.id}`);
-    }
-  }
-
-  for (const dispute of disputes) {
-    const methodIds = dispute.positions.map(({ methodId }) => methodId);
-    if (new Set(methodIds).size !== methodIds.length) {
-      throw new Error(`Duplicate methodology position in ${dispute.id}`);
-    }
-
-    for (const position of dispute.positions) {
-      const method = definitions.find(({ id }) => id === position.methodId);
-      if (method === undefined || method.kind !== "method-concept") {
-        throw new Error(`Unknown method concept ${position.methodId} in ${dispute.id}`);
-      }
-      if (method.system !== dispute.system) {
-        throw new Error(`Method concept system mismatch for ${position.methodId} in ${dispute.id}`);
-      }
-      if (position.schoolProfileId === undefined) continue;
-
-      const school = schools.find(({ id }) => id === position.schoolProfileId);
-      if (school === undefined) {
-        throw new Error(`Unknown schoolProfileId ${position.schoolProfileId} in ${dispute.id}`);
-      }
-      if (school.system !== dispute.system) {
-        throw new Error(`School profile system mismatch for ${position.schoolProfileId} in ${dispute.id}`);
-      }
-    }
-  }
-
-  for (const school of schools) {
-    for (const schoolDispute of school.disputes) {
-      const dispute = disputes.find(({ id }) => id === schoolDispute.topic);
-      if (dispute === undefined) {
-        throw new Error(`Unknown methodology dispute ${schoolDispute.topic} in ${school.id}`);
-      }
-      if (dispute.system !== school.system) {
-        throw new Error(`Methodology dispute system mismatch for ${schoolDispute.topic} in ${school.id}`);
-      }
-    }
-  }
-
   const catalog = { definitions, schools, disputes, methodCards };
   assertCatalogCanonicalCompleteness(catalog);
   return catalog;

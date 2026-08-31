@@ -128,7 +128,7 @@ describe("OMDS generator", () => {
       writeFileSync(methodCardFile, methodCard, "utf8");
 
       expect(() => generateCatalog(rootDir)).toThrow(
-        "Unknown schoolProfileId liuyao.school.unknown.v1 in liuyao.method.question-contract.v1",
+        "OMDS primary method card liuyao.method.question-contract.v1 must belong to liuyao.school.jingfang-zengshan.v1",
       );
     });
   });

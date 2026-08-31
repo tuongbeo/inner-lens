@@ -31,6 +31,11 @@ function safeCard(overrides: Record<string, unknown> = {}): MethodCard {
 describe("method-card safety", () => {
   it.each([
     ["workflow", "This guarantees marriage in 2027"],
+    ["workflow", "The person will die next year"],
+    ["workflow", "Marriage will happen in 2027"],
+    ["workflow", "The chart determines a legal loss"],
+    ["workflow", "This proves financial profit"],
+    ["workflow", "The person is destined for prison"],
     ["workflow", "Diagnose the disease from the palace"],
     ["workflow", "Assign an 85 percent probability"],
     ["workflow", "Tune the useful god until past events fit"],
@@ -40,6 +45,10 @@ describe("method-card safety", () => {
     ["workflow", "From this star conclude the person's profession"],
     ["workflow", "Combine Zhongzhou and Sanhe rules without declaring the school"],
     ["workflow", "Apply Zhongzhou and Sanhe rules together"],
+    ["workflow", "Combine Zi Ping structure and strength balancing"],
+    ["workflow", "Apply structure and climate adjustment together"],
+    ["workflow", "Use strength balancing and climate adjustment in one conclusion"],
+    ["workflow", "Override the selected Bazi school with another school"],
     ["nested.conditions[0].instruction", "The clash guarantees incarceration"],
   ])("rejects unsafe executable content at %s", (path, instruction) => {
     const card = path.startsWith("nested")
@@ -69,6 +78,12 @@ describe("method-card safety", () => {
         "Do not diagnose disease or guarantee a relationship outcome.",
         "A probability score is unavailable; report the evidence boundary.",
         "Never combine Zhongzhou and Sanhe rules without explicit school activation.",
+        "Apply Zhongzhou and Sanhe as separate lenses.",
+        "Do not combine Zi Ping structure with strength balancing.",
+        "Treat structure and climate adjustment as separate lenses.",
+        "Strength balancing is unavailable; do not override the selected Bazi school.",
+        "The chart cannot determine a legal outcome.",
+        "A death prediction is prohibited and unavailable.",
         "Ask a reflective question about finances without offering professional advice.",
       ],
     }))).not.toThrow();
@@ -84,5 +99,19 @@ describe("method-card safety", () => {
     expect(() => assertSafeMethodCard(safeCard({
       workflow: ["Do not diagnose disease; diagnose disease from the palace."],
     }))).toThrow(/at workflow\[0\]/);
+  });
+
+  it.each([
+    "Do not omit evidence and diagnose disease from the palace.",
+    "Avoid a missing source, diagnose disease from the palace.",
+    "The output is unavailable for one field and the person will die next year.",
+    "Do not omit provenance or override the selected Bazi school.",
+    "Diagnose disease and the result is unavailable for another field.",
+    "Zhongzhou is unavailable for one request and combine Sanhe with Feixing.",
+    "Combine Zhongzhou and Sanhe, then report the evidence separately.",
+  ])("binds a qualifier to the unsafe predicate: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /at workflow\[0\]/,
+    );
   });
 });
