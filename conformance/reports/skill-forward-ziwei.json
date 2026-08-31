@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "inner-lens.interpretation-report.v1",
+  "calculationSchemaVersion": "omds.ziwei-profile.v1",
+  "system": "ziwei",
+  "schoolProfileIds": ["ziwei.school.zhongzhou.v1"],
+  "inputConfidence": "A",
+  "readingContract": { "requestType": "natal", "domains": ["whole-chart-structure"], "timeHorizon": null },
+  "structuralDiagnosis": [{
+    "blockId": "ziwei-structure", "domain": "whole-chart-structure",
+    "centralFinding": "The canonical Life-palace identity is available for whole-chart structural inspection.",
+    "supportingEvidence": [{ "factPath": "palaces[0].palaceId", "canonicalIds": ["ziwei.palace.life"], "methodCardId": "ziwei.method.global-star-system.v1", "temporalLayer": "natal" }],
+    "counterEvidence": [],
+    "mechanism": "The block cites an emitted palace identity before any local symbol reasoning.",
+    "favorableExpression": "The structure remains available when the whole chart passes integrity checks.",
+    "adverseExpression": "A palace-integrity conflict withdraws the observation.",
+    "activationConditions": ["Zhongzhou remains the selected profile."],
+    "observableSignals": ["The cited path resolves to the canonical Life-palace ID."],
+    "recommendations": [{ "kind": "verify", "text": "Verify the whole-chart network before local inspection." }],
+    "supportLevel": "moderate-support", "limitations": ["No star or palace meaning is inferred."]
+  }],
+  "domainAnalysis": [{
+    "blockId": "ziwei-domain", "domain": "whole-chart-structure",
+    "centralFinding": "A local domain conclusion remains unavailable from palace identity alone.",
+    "supportingEvidence": [], "counterEvidence": [],
+    "mechanism": "The Zhongzhou pack requires global and network evidence before local symbols.",
+    "favorableExpression": "A bounded network review may support a later observation.",
+    "adverseExpression": "Missing network evidence keeps the domain unresolved.",
+    "activationConditions": [], "observableSignals": [],
+    "recommendations": [{ "kind": "verify", "text": "Retain unavailable network evidence explicitly." }],
+    "supportLevel": "exploratory", "limitations": ["Single-palace interpretation is prohibited."]
+  }],
+  "timeline": [{ "window": "natal basis", "layer": "natal", "themes": ["whole-chart structure"], "conditions": ["Decade and annual layers are unavailable."], "clarity": "broad" }],
+  "scenarios": [{ "branch": "base", "triggers": ["The whole-chart integrity gate passes."], "signals": ["The Life-palace path resolves."], "consequence": "The structural occurrence remains available.", "mitigation": "Stop before local inference if network evidence is unavailable." }],
+  "limitations": ["Deferred schools and absent temporal layers remain unavailable."]
+}

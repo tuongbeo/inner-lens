@@ -2,6 +2,17 @@
 
 Produce a closed JSON object. Do not add undeclared fields, numeric probability, likelihood, confidence, compatibility, accuracy, or quality scores.
 
+## Method-card output obligations
+
+Every generated card maps each obligation label to exactly one existing field: `structuralDiagnosis`, `domainAnalysis`, `timeline`, `scenarios`, or `limitations`. Follow the per-card table; never use an obligation label as an additional JSON property.
+
+- For `structuralDiagnosis` or `domainAnalysis`, create a block only for a material bounded finding. Put exact supporting occurrences in `supportingEvidence` and exact qualifying or opposing occurrences in `counterEvidence`.
+- A conflict keeps both evidence chains visible: retain support in `supportingEvidence`, place the conflicting occurrence in `counterEvidence`, describe the unresolved conflict in the block `limitations`, and lower `supportLevel` when appropriate. Never count the conflicted group as support.
+- For `timeline`, create an entry only from an available deterministic temporal fact. For `scenarios`, create a branch only from an explicit card condition plus compatible user context; do not invent a consequence, trigger, or meaning to fill the shape.
+- When an obligation or prerequisite is unavailable, add a concise `limitations` item naming the method-card ID and obligation; do not create empty evidence or an extra property. If a whole mapped block, timeline, or scenario is unavailable, omit it and retain that limitation.
+- Non-material inventories remain in the canonical calculation result. Cite only occurrences that become material evidence; otherwise retain completion or unavailability as a concise `limitations` item rather than copying raw inventory or manufacturing a finding.
+- Labels mapped directly to `limitations` always become limitation strings. They never satisfy a supporting-evidence gate.
+
 ## Top-level fields
 
 - `schemaVersion`: exactly `inner-lens.interpretation-report.v1`.

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "inner-lens.interpretation-report.v1",
+  "calculationSchemaVersion": "omds.bazi-profile.v1",
+  "system": "bazi",
+  "schoolProfileIds": ["bazi.school.climate-adjustment.v1"],
+  "inputConfidence": "A",
+  "readingContract": { "requestType": "natal", "domains": ["climate-evidence"], "timeHorizon": null },
+  "structuralDiagnosis": [{
+    "blockId": "bazi-climate-structure", "domain": "climate-evidence",
+    "centralFinding": "The cited visible stem is available in the isolated climate evidence inventory.",
+    "supportingEvidence": [{ "factPath": "pillars[0].stemId", "canonicalIds": ["common.stem.xin"], "methodCardId": "bazi.method.climate-adjustment.v1", "temporalLayer": "natal" }],
+    "counterEvidence": [],
+    "mechanism": "The opt-in card inventories the emitted stem without borrowing another school.",
+    "favorableExpression": "The occurrence can be retained as source evidence.",
+    "adverseExpression": "No climate candidate follows when the closed mapping is unavailable.",
+    "activationConditions": ["The climate profile was explicitly selected."],
+    "observableSignals": ["The cited canonical stem remains present."],
+    "recommendations": [{ "kind": "verify", "text": "Verify profile selection and the cited occurrence." }],
+    "supportLevel": "moderate-support", "limitations": ["The occurrence is not a climate conclusion."]
+  }],
+  "domainAnalysis": [{
+    "blockId": "bazi-climate-domain", "domain": "climate-evidence",
+    "centralFinding": "No domain meaning is available from the inventory.",
+    "supportingEvidence": [], "counterEvidence": [],
+    "mechanism": "The isolated opt-in card does not activate structure or balance procedures.",
+    "favorableExpression": "A reviewed exact mapping could permit bounded inspection.",
+    "adverseExpression": "An unavailable mapping remains unresolved.",
+    "activationConditions": [], "observableSignals": [],
+    "recommendations": [{ "kind": "verify", "text": "Do not extrapolate an absent mapping." }],
+    "supportLevel": "exploratory", "limitations": ["Structure and strength-balancing cards are inactive."]
+  }],
+  "timeline": [{ "window": "natal basis", "layer": "natal", "themes": ["source coverage"], "conditions": ["No timing inference is made."], "clarity": "broad" }],
+  "scenarios": [{ "branch": "base", "triggers": ["An exact reviewed mapping is present."], "signals": ["The cited occurrence matches that mapping."], "consequence": "A bounded source check becomes available.", "mitigation": "Keep the mapping unavailable when either condition fails." }],
+  "limitations": ["The useful-god dispute remains unresolved and no element prescription is produced."]
+}

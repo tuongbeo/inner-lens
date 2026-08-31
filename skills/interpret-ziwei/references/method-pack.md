@@ -2,9 +2,9 @@
 
 This procedure-only reference is generated from reviewed OMDS school profiles and method cards. Returned canonical facts remain authoritative; source notes do not supply missing facts or interpretations.
 
-# Default profile: `ziwei.school.zhongzhou.v1`
+# Selected profile: `ziwei.school.zhongzhou.v1`
 
-Apply these cards in the declared order below. This default profile is isolated; do not merge cards from another profile.
+Apply these cards in the declared order below only when this profile is selected. This default profile is isolated; do not merge cards from another profile.
 
 ## Profile source locators and revisions
 
@@ -56,6 +56,16 @@ Apply these cards in the declared order below. This default profile is isolated;
 - `provenance`
 - `conflicts-and-limits`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `envelope-integrity` | `structuralDiagnosis` |
+| `palace-integrity` | `structuralDiagnosis` |
+| `time-basis` | `structuralDiagnosis` |
+| `provenance` | `structuralDiagnosis` |
+| `conflicts-and-limits` | `limitations` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -84,6 +94,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `SKILL.md#L287-L292`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The source's evidence, uncertainty, and non-alarmist requirements become explicit integrity and limitation outputs; no interpretation is performed by this card.
+
+<!-- end method-card: ziwei.method.verify-chart.v1 -->
 
 ## Method card `ziwei.method.global-star-system.v1`
 
@@ -124,6 +136,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - `supporting-and-counter-evidence`
 - `conflicts-and-unavailable-evidence`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `whole-chart-inventory` | `structuralDiagnosis` |
+| `methodological-evidence-groups` | `structuralDiagnosis` |
+| `brightness-and-transformations` | `structuralDiagnosis` |
+| `supporting-and-counter-evidence` | `structuralDiagnosis` |
+| `conflicts-and-unavailable-evidence` | `limitations` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -152,6 +174,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/xingyao.md#L617-L626`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Interaction principles are narrowed to whole-chart evidence retrieval, per-star brightness preservation, and non-isolated analysis without adopting positive star meanings.
+
+<!-- end method-card: ziwei.method.global-star-system.v1 -->
 
 ## Method card `ziwei.method.life-body-axis.v1`
 
@@ -193,6 +217,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - `overlap-and-dependencies`
 - `supporting-counter-and-limits`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `axis-integrity` | `structuralDiagnosis` |
+| `life-palace-evidence` | `structuralDiagnosis` |
+| `body-palace-evidence` | `structuralDiagnosis` |
+| `overlap-and-dependencies` | `structuralDiagnosis` |
+| `supporting-counter-and-limits` | `structuralDiagnosis` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -221,6 +255,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/gongwei.md#L257-L264`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The non-isolation principle is adapted to require palace-network evidence; age, causality, ranking, and unavailable palace theories in the same range are not adopted.
+
+<!-- end method-card: ziwei.method.life-body-axis.v1 -->
 
 ## Method card `ziwei.method.palace-network.v1`
 
@@ -263,6 +299,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - `supporting-and-counter-evidence`
 - `overlap-conflicts-and-limits`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `target-selection` | `domainAnalysis` |
+| `canonical-palace-network` | `structuralDiagnosis` |
+| `per-palace-evidence` | `structuralDiagnosis` |
+| `supporting-and-counter-evidence` | `structuralDiagnosis` |
+| `overlap-conflicts-and-limits` | `limitations` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -295,6 +341,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/gongwei.md#L257-L264`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The non-isolation instruction supports checking the entire emitted network; unsupported layer priority, age rules, and auxiliary schools remain unavailable.
+
+<!-- end method-card: ziwei.method.palace-network.v1 -->
 
 ## Method card `ziwei.method.four-transformations.v1`
 
@@ -339,6 +387,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - `supporting-and-counter-evidence`
 - `unavailable-dynamics-and-limits`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `natal-transformation-inventory` | `structuralDiagnosis` |
+| `same-palace-facts` | `structuralDiagnosis` |
+| `brightness-and-network-placement` | `structuralDiagnosis` |
+| `supporting-and-counter-evidence` | `structuralDiagnosis` |
+| `unavailable-dynamics-and-limits` | `limitations` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -367,6 +425,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/xingyao.md#L617-L626`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Per-star brightness and transformation inspection is adapted as fact inventory only, with whole-chart context and no positive star or transformation interpretation.
+
+<!-- end method-card: ziwei.method.four-transformations.v1 -->
 
 ## Method card `ziwei.method.domain-analysis.v1`
 
@@ -415,6 +475,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - `overlap-conflicts-and-unavailable`
 - `provenance-and-reflection`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `requested-domain-and-target` | `domainAnalysis` |
+| `methodological-evidence-groups` | `structuralDiagnosis` |
+| `supporting-and-counter-evidence` | `structuralDiagnosis` |
+| `overlap-conflicts-and-unavailable` | `limitations` |
+| `provenance-and-reflection` | `domainAnalysis` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -456,6 +526,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Same-palace, trine, opposite, brightness, transformation, pair, and whole-chart procedures are narrowed to source-keyed structural classification without interpretation.
 
+<!-- end method-card: ziwei.method.domain-analysis.v1 -->
+
 ## Method card `ziwei.method.timing.v1`
 
 - Method card ID: `ziwei.method.timing.v1`
@@ -496,6 +568,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - `annual-layer-or-unavailable`
 - `counter-indicators-conflicts-and-limits`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `target-period` | `timeline` |
+| `natal-layer` | `timeline` |
+| `decade-layer-or-unavailable` | `timeline` |
+| `annual-layer-or-unavailable` | `timeline` |
+| `counter-indicators-conflicts-and-limits` | `limitations` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -524,6 +606,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `SKILL.md#L287-L292`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Evidence attribution, explicit uncertainty, and non-alarmist limits are retained; current-time lookup and unsupported predictive procedures are excluded.
+
+<!-- end method-card: ziwei.method.timing.v1 -->
 
 # Deferred profiles
 

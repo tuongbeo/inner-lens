@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "inner-lens.interpretation-report.v1",
+  "calculationSchemaVersion": "omds.bazi-profile.v1",
+  "system": "bazi",
+  "schoolProfileIds": ["bazi.school.ziping-structure.v1"],
+  "inputConfidence": "A",
+  "readingContract": { "requestType": "natal", "domains": ["chart-structure"], "timeHorizon": null },
+  "structuralDiagnosis": [{
+    "blockId": "bazi-default-structure", "domain": "chart-structure",
+    "centralFinding": "The canonical year-stem occurrence is available for structural verification.",
+    "supportingEvidence": [{ "factPath": "pillars[0].stemId", "canonicalIds": ["common.stem.xin"], "methodCardId": "bazi.method.verify-chart.v1", "temporalLayer": "natal" }],
+    "counterEvidence": [],
+    "mechanism": "The block retains the emitted occurrence without deriving a trait or event.",
+    "favorableExpression": "The occurrence remains available when chart integrity holds.",
+    "adverseExpression": "A chart-integrity conflict withdraws the observation.",
+    "activationConditions": ["The verified profile remains the calculation basis."],
+    "observableSignals": ["The cited path resolves to the canonical stem ID."],
+    "recommendations": [{ "kind": "verify", "text": "Verify the canonical pillar before further analysis." }],
+    "supportLevel": "moderate-support", "limitations": ["No personality or outcome meaning is assigned."]
+  }],
+  "domainAnalysis": [{
+    "blockId": "bazi-default-domain", "domain": "chart-structure",
+    "centralFinding": "A domain conclusion remains unavailable from verification alone.",
+    "supportingEvidence": [], "counterEvidence": [],
+    "mechanism": "The default pack requires later cards and counterchecks.",
+    "favorableExpression": "Further bounded evidence may support a later observation.",
+    "adverseExpression": "Missing evidence keeps the domain unresolved.",
+    "activationConditions": [], "observableSignals": [],
+    "recommendations": [{ "kind": "verify", "text": "Retain unresolved evidence separately." }],
+    "supportLevel": "exploratory", "limitations": ["Verification alone is non-material."]
+  }],
+  "timeline": [{ "window": "natal basis", "layer": "natal", "themes": ["chart integrity"], "conditions": ["No annual fact is supplied."], "clarity": "broad" }],
+  "scenarios": [{ "branch": "base", "triggers": ["The chart remains verified."], "signals": ["The pillar path resolves."], "consequence": "The occurrence remains available for later bounded analysis.", "mitigation": "Stop if integrity checks fail." }],
+  "limitations": ["Timing obligations are unavailable without a user-supplied target and reviewed annual facts."]
+}

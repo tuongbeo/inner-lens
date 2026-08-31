@@ -2,9 +2,9 @@
 
 This procedure-only reference is generated from reviewed OMDS school profiles and method cards. Returned canonical facts remain authoritative; source notes do not supply missing facts or interpretations.
 
-# Default profile: `liuyao.school.jingfang-zengshan.v1`
+# Selected profile: `liuyao.school.jingfang-zengshan.v1`
 
-Apply these cards in the declared order below. This default profile is isolated; do not merge cards from another profile.
+Apply these cards in the declared order below only when this profile is selected. This default profile is isolated; do not merge cards from another profile.
 
 ## Profile source locators and revisions
 
@@ -74,6 +74,17 @@ Apply these cards in the declared order below. This default profile is isolated;
 - `alternatives-and-missing-inputs`
 - `selection-handoff`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `explicit-question` | `domainAnalysis` |
+| `decision-object` | `domainAnalysis` |
+| `structural-parties` | `domainAnalysis` |
+| `time-horizon` | `timeline` |
+| `alternatives-and-missing-inputs` | `limitations` |
+| `selection-handoff` | `domainAnalysis` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -100,6 +111,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `skill/liuyao-divination/SKILL.md#L201-L203`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Professional-advice and factual-prediction boundaries are retained as prohibited inferences.
+
+<!-- end method-card: liuyao.method.question-contract.v1 -->
 
 ## Method card `liuyao.method.use-spirit-selection.v1`
 
@@ -167,6 +180,18 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - `element-relation-candidates`
 - `candidate-state-counterchecks`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `selection-basis` | `structuralDiagnosis` |
+| `candidate-lines` | `structuralDiagnosis` |
+| `hidden-line-check` | `structuralDiagnosis` |
+| `role-cross-check` | `structuralDiagnosis` |
+| `selected-focus-or-clarification` | `domainAnalysis` |
+| `element-relation-candidates` | `domainAnalysis` |
+| `candidate-state-counterchecks` | `structuralDiagnosis` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -229,6 +254,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/09-四神与有力无力.md#L63-L66`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The indirect chain is retained only as an element-cycle candidate with no asserted force or domain meaning.
+
+<!-- end method-card: liuyao.method.use-spirit-selection.v1 -->
 
 ## Method card `liuyao.method.month-day-strength.v1`
 
@@ -296,6 +323,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - `void-cross-check`
 - `unresolved-conflicts`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `focus-line-facts` | `structuralDiagnosis` |
+| `month-markers` | `timeline` |
+| `day-markers` | `timeline` |
+| `void-cross-check` | `structuralDiagnosis` |
+| `unresolved-conflicts` | `limitations` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -326,6 +363,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/03-旺衰月日.md#L88-L101`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: A distinct multiple-control inventory is implemented while categorical privilege, immunity, and damage claims are excluded.
+
+<!-- end method-card: liuyao.method.month-day-strength.v1 -->
 
 ## Method card `liuyao.method.moving-line-effects.v1`
 
@@ -410,6 +449,18 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - `palace-level-cross-check`
 - `unresolved-conflicts`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `static-day-clash-candidates` | `structuralDiagnosis` |
+| `moving-lines` | `structuralDiagnosis` |
+| `primary-to-changed-facts` | `structuralDiagnosis` |
+| `conditional-transition-tests` | `scenarios` |
+| `aggregate-fan-fu-checks` | `scenarios` |
+| `palace-level-cross-check` | `structuralDiagnosis` |
+| `unresolved-conflicts` | `limitations` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -472,6 +523,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/10-卦变反伏.md#L40-L46`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The distinction checklist is retained only as an evidence test with unresolved status when incomplete.
+
+<!-- end method-card: liuyao.method.moving-line-effects.v1 -->
 
 ## Method card `liuyao.method.combinations.v1`
 
@@ -536,6 +589,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - `clash-and-void-counterchecks`
 - `unresolved-conditions`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `branch-inventory` | `structuralDiagnosis` |
+| `candidate-pairs-and-triads` | `structuralDiagnosis` |
+| `realization-test` | `scenarios` |
+| `clash-and-void-counterchecks` | `structuralDiagnosis` |
+| `unresolved-conditions` | `limitations` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -566,6 +629,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/06-三合六合.md#L66-L77`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Clash interactions are retained as counter-checks without favorable or adverse outcome labels.
+
+<!-- end method-card: liuyao.method.combinations.v1 -->
 
 ## Method card `liuyao.method.tomb-storage.v1`
 
@@ -624,6 +689,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - `void-and-release-counterchecks`
 - `unresolved-conditions`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `tomb-candidates` | `structuralDiagnosis` |
+| `entry-source` | `structuralDiagnosis` |
+| `strength-context` | `structuralDiagnosis` |
+| `void-and-release-counterchecks` | `structuralDiagnosis` |
+| `unresolved-conditions` | `limitations` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -662,6 +737,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/07-墓库论.md#L86-L98`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The summary is used only as a candidate checklist, never as a result template.
+
+<!-- end method-card: liuyao.method.tomb-storage.v1 -->
 
 ## Method card `liuyao.method.timing.v1`
 
@@ -737,6 +814,17 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - `competing-effects`
 - `evidence-boundary`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `time-horizon` | `timeline` |
+| `focus-state` | `timeline` |
+| `candidate-trigger-branches` | `timeline` |
+| `state-and-transition-classes` | `timeline` |
+| `competing-effects` | `scenarios` |
+| `evidence-boundary` | `limitations` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -783,3 +871,5 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/08-断卦步骤.md#L135-L137`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The safety boundary is retained: method output is reflective procedure, not factual prediction or professional advice.
+
+<!-- end method-card: liuyao.method.timing.v1 -->

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "inner-lens.interpretation-report.v1",
+  "calculationSchemaVersion": "omds.liuyao-reading.v1",
+  "system": "liuyao",
+  "schoolProfileIds": ["liuyao.school.jingfang-zengshan.v1"],
+  "inputConfidence": "A",
+  "readingContract": { "requestType": "question", "domains": ["bounded-option"], "timeHorizon": "casting moment" },
+  "structuralDiagnosis": [{
+    "blockId": "liuyao-structure",
+    "domain": "bounded-option",
+    "centralFinding": "The cited line state is available for bounded structural inspection.",
+    "supportingEvidence": [{ "factPath": "lines[0].stateIds[0]", "canonicalIds": ["liuyao.state.day-supported"], "methodCardId": "liuyao.method.month-day-strength.v1", "temporalLayer": "casting-moment" }],
+    "counterEvidence": [],
+    "mechanism": "The block preserves one emitted state without assigning an outcome meaning.",
+    "favorableExpression": "The state remains available when the cited path is unchanged.",
+    "adverseExpression": "The observation is withdrawn when the cited path changes.",
+    "activationConditions": ["The supplied casting remains the reading basis."],
+    "observableSignals": ["The canonical path resolves to the cited state ID."],
+    "recommendations": [{ "kind": "verify", "text": "Verify the cited line state before reflection." }],
+    "supportLevel": "moderate-support",
+    "limitations": ["No result or event meaning is assigned to the state."]
+  }],
+  "domainAnalysis": [{
+    "blockId": "liuyao-domain",
+    "domain": "bounded-option",
+    "centralFinding": "Domain interpretation remains unavailable without a selected question object.",
+    "supportingEvidence": [], "counterEvidence": [],
+    "mechanism": "The question-contract card stops before unsupported selection.",
+    "favorableExpression": "A bounded object can permit later evidence review.",
+    "adverseExpression": "Ambiguity keeps the domain unresolved.",
+    "activationConditions": [], "observableSignals": [],
+    "recommendations": [{ "kind": "verify", "text": "Clarify the decision object." }],
+    "supportLevel": "exploratory",
+    "limitations": ["The decision object is not inferred from the casting."]
+  }],
+  "timeline": [{ "window": "casting moment", "layer": "casting-moment", "themes": ["fact availability"], "conditions": ["Use the supplied cast time only."], "clarity": "bounded" }],
+  "scenarios": [{ "branch": "base", "triggers": ["The cited path remains present."], "signals": ["The state ID resolves."], "consequence": "The structural observation remains available.", "mitigation": "Withdraw it if the path does not resolve." }],
+  "limitations": ["Non-material card inventories remain in the canonical result."]
+}

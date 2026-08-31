@@ -2,9 +2,9 @@
 
 This procedure-only reference is generated from reviewed OMDS school profiles and method cards. Returned canonical facts remain authoritative; source notes do not supply missing facts or interpretations.
 
-# Default profile: `bazi.school.ziping-structure.v1`
+# Selected profile: `bazi.school.ziping-structure.v1`
 
-Apply these cards in the declared order below. This default profile is isolated; do not merge cards from another profile.
+Apply these cards in the declared order below only when this profile is selected. This default profile is isolated; do not merge cards from another profile.
 
 ## Profile source locators and revisions
 
@@ -57,6 +57,17 @@ Apply these cards in the declared order below. This default profile is isolated;
 - `provenance`
 - `conflicts-and-limits`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `envelope-integrity` | `structuralDiagnosis` |
+| `pillar-integrity` | `structuralDiagnosis` |
+| `time-basis` | `structuralDiagnosis` |
+| `luck-pillar-integrity` | `structuralDiagnosis` |
+| `provenance` | `structuralDiagnosis` |
+| `conflicts-and-limits` | `limitations` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -102,6 +113,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/shichen-table.md#L20-L30`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: The source's disputed Rat-hour convention is recorded as provenance only; the card does not override calculator facts.
+
+<!-- end method-card: bazi.method.verify-chart.v1 -->
 
 ## Method card `bazi.method.seasonal-strength.v1`
 
@@ -180,6 +193,17 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - `relation-counterchecks`
 - `unresolved-strength-evidence`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `month-command` | `structuralDiagnosis` |
+| `day-master-map` | `structuralDiagnosis` |
+| `support-control-output-drain` | `structuralDiagnosis` |
+| `visible-and-hidden-evidence` | `structuralDiagnosis` |
+| `relation-counterchecks` | `structuralDiagnosis` |
+| `unresolved-strength-evidence` | `limitations` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -225,6 +249,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/classical-texts.md#L68-L71`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Flow and obstruction language is adapted into qualitative element-cycle evidence without prescribing a bridging result.
+
+<!-- end method-card: bazi.method.seasonal-strength.v1 -->
 
 ## Method card `bazi.method.ziping-structure.v1`
 
@@ -283,6 +309,17 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - `inactive-and-prohibited-useful-god-lenses`
 - `unresolved-disputes-and-limits`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `ordered-month-hidden-inventory` | `structuralDiagnosis` |
+| `eligible-ordinary-candidates-or-unavailable` | `structuralDiagnosis` |
+| `exposure-eligibility-and-precedence` | `structuralDiagnosis` |
+| `mapped-support-and-counter-occurrences` | `structuralDiagnosis` |
+| `inactive-and-prohibited-useful-god-lenses` | `limitations` |
+| `unresolved-disputes-and-limits` | `limitations` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -316,6 +353,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/classical-texts.md#L89-L93`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: The source separately lists balance, climate adjustment, and bridging; structure is separately sourced at references/classical-texts.md#L130-L149, while following tendency remains unavailable with no selectable school or executable card.
+
+<!-- end method-card: bazi.method.ziping-structure.v1 -->
 
 ## Method card `bazi.method.relations.v1`
 
@@ -366,6 +405,18 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - `relation-counterchecks`
 - `conditional-natal-synthesis`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `emitted-relations` | `structuralDiagnosis` |
+| `participant-integrity` | `structuralDiagnosis` |
+| `transformation-status` | `structuralDiagnosis` |
+| `coexisting-relations` | `structuralDiagnosis` |
+| `proposed-source-gap-relations` | `limitations` |
+| `relation-counterchecks` | `structuralDiagnosis` |
+| `conditional-natal-synthesis` | `scenarios` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -411,6 +462,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/classical-texts.md#L152-L162`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: The source warning against mechanical rules is adapted into explicit conflict preservation without importing medicinal metaphors.
+
+<!-- end method-card: bazi.method.relations.v1 -->
 
 ## Method card `bazi.method.domain-analysis.v1`
 
@@ -463,6 +516,17 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - `unresolved-alternatives`
 - `safety-boundary-and-reflection`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `requested-domain` | `domainAnalysis` |
+| `exhaustive-canonical-evidence` | `structuralDiagnosis` |
+| `structural-links-or-unavailable` | `structuralDiagnosis` |
+| `supporting-and-counter-conditions` | `domainAnalysis` |
+| `unresolved-alternatives` | `limitations` |
+| `safety-boundary-and-reflection` | `domainAnalysis` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -488,6 +552,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `SKILL.md#L179-L183`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: The instruction to list pillar Ten Gods is narrowed to exhaustive source-attributed facts; source importance rankings, kinship assertions, personality meanings, and outcomes are excluded.
+
+<!-- end method-card: bazi.method.domain-analysis.v1 -->
 
 ## Method card `bazi.method.timing.v1`
 
@@ -564,6 +630,18 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - `proposed-source-gap-evidence`
 - `counter-indicators-and-limits`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `target-and-prerequisites` | `timeline` |
+| `selected-luck-pillar` | `timeline` |
+| `luck-to-natal-candidates` | `timeline` |
+| `annual-fact-status` | `timeline` |
+| `year-activation-candidates` | `timeline` |
+| `proposed-source-gap-evidence` | `limitations` |
+| `counter-indicators-and-limits` | `limitations` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -630,9 +708,11 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: The exact five-element control cycle supplies directional controller and controlled roles without favorable, adverse, causal, or event labels.
 
-# Isolated opt-in profile: `bazi.school.strength-balancing.v1`
+<!-- end method-card: bazi.method.timing.v1 -->
 
-Apply these cards in the declared order below. This opt-in profile is isolated; do not merge cards from another profile.
+# Separately selectable opt-in profile: `bazi.school.strength-balancing.v1`
+
+Apply these cards in the declared order below only when this profile is selected. This opt-in profile is isolated; do not merge cards from another profile.
 
 ## Profile source locators and revisions
 
@@ -697,6 +777,19 @@ Apply these cards in the declared order below. This opt-in profile is isolated; 
 - `extreme-condition-and-candidate-or-unresolved`
 - `counter-evidence-and-limits`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `calculation-and-selection-gate` | `structuralDiagnosis` |
+| `visible-and-hidden-occurrences` | `structuralDiagnosis` |
+| `day-master-hidden-occurrences` | `structuralDiagnosis` |
+| `peer-resource-assistance` | `structuralDiagnosis` |
+| `root-status-unavailable` | `limitations` |
+| `qualitative-evidence-inventory` | `structuralDiagnosis` |
+| `extreme-condition-and-candidate-or-unresolved` | `structuralDiagnosis` |
+| `counter-evidence-and-limits` | `limitations` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -735,9 +828,11 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Hidden-stem identity and order support exact occurrence records only, not root status; the following approximate percentage weights are excluded from the method.
 
-# Isolated opt-in profile: `bazi.school.climate-adjustment.v1`
+<!-- end method-card: bazi.method.strength-balancing.v1 -->
 
-Apply these cards in the declared order below. This opt-in profile is isolated; do not merge cards from another profile.
+# Separately selectable opt-in profile: `bazi.school.climate-adjustment.v1`
+
+Apply these cards in the declared order below only when this profile is selected. This opt-in profile is isolated; do not merge cards from another profile.
 
 ## Profile source locators and revisions
 
@@ -817,6 +912,17 @@ Apply these cards in the declared order below. This opt-in profile is isolated; 
 - `unresolved-dispute`
 - `counter-evidence-and-limits`
 
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `profile-and-source-gate` | `structuralDiagnosis` |
+| `month-season-and-element-inventory` | `structuralDiagnosis` |
+| `matched-source-rule-or-unavailable` | `structuralDiagnosis` |
+| `candidate-occurrence-evidence` | `structuralDiagnosis` |
+| `unresolved-dispute` | `limitations` |
+| `counter-evidence-and-limits` | `limitations` |
+
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
 ### Prohibited inferences
@@ -850,3 +956,5 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/classical-texts.md#L25-L31`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Three examples become closed exact lookup cases; promised outcomes, medicinal metaphors, and a fabricated complete table are excluded.
+
+<!-- end method-card: bazi.method.climate-adjustment.v1 -->

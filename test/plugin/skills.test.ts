@@ -1,12 +1,14 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import {
+  assertMethodReferenceFidelity,
+  outputObligationReportField,
   renderPluginSkills,
   renderSystemSkill,
   type SkillRenderCatalog,
@@ -92,11 +94,44 @@ describe.each(systems)("interpret-$system Skill", ({ system, profileId, schemaVe
 });
 
 describe("Skill method-pack boundaries", () => {
+  it("renders every executable selected profile unambiguously and meaningfully differently", () => {
+    for (const { system, profileId } of systems) {
+      const rendered = renderSystemSkill(system, profileId);
+      expect(rendered.skillMarkdown).toContain(`Selected method school: \`${profileId}\``);
+      expect(rendered.referenceMarkdown).toContain(`# Selected profile: \`${profileId}\``);
+    }
+
+    const defaultBazi = renderSystemSkill("bazi", parseCanonicalId("bazi.school.ziping-structure.v1"));
+    for (const optInId of ["bazi.school.strength-balancing.v1", "bazi.school.climate-adjustment.v1"]) {
+      const optIn = renderSystemSkill("bazi", parseCanonicalId(optInId));
+      expect(optIn.skillMarkdown).toContain(`Selected method school: \`${optInId}\``);
+      expect(optIn.skillMarkdown).not.toBe(defaultBazi.skillMarkdown);
+      expect(optIn.referenceMarkdown).not.toBe(defaultBazi.referenceMarkdown);
+    }
+  });
+
+  it("renders optional methods in declared order but leaves them inactive", () => {
+    const catalog = cloneCatalog();
+    const profile = catalog.schools.find(({ id }) => id === "bazi.school.ziping-structure.v1")!;
+    const template = catalog.methodCards.find(({ id }) => id === "bazi.method.domain-analysis.v1")!;
+    const firstId = parseCanonicalId("bazi.method.optional-a.v1");
+    const secondId = parseCanonicalId("bazi.method.optional-b.v1");
+    profile.optionalMethods = [firstId, secondId];
+    catalog.methodCards.push(
+      { ...structuredClone(template), id: firstId },
+      { ...structuredClone(template), id: secondId },
+    );
+    const markdown = renderPluginSkills(catalog).get("skills/interpret-bazi/references/method-pack.md")!;
+    expect(markdown).toContain("Inactive optional methods");
+    expect(markdown.indexOf(`## Method card \`${firstId}\``)).toBeLessThan(markdown.indexOf(`## Method card \`${secondId}\``));
+    expect(markdown).toContain("explicit reading-contract selection");
+  });
+
   it("isolates Bazi opt-in profiles and marks Ziwei deferred profiles unavailable", () => {
     const bazi = renderSystemSkill("bazi", parseCanonicalId("bazi.school.ziping-structure.v1"));
     expect(bazi.skillMarkdown).toContain("must not silently activate");
-    expect(bazi.referenceMarkdown).toContain("# Default profile");
-    expect(bazi.referenceMarkdown).toContain("# Isolated opt-in profile");
+    expect(bazi.referenceMarkdown).toContain("# Selected profile");
+    expect(bazi.referenceMarkdown).toContain("# Separately selectable opt-in profile");
     expect(bazi.referenceMarkdown).toContain("bazi.school.strength-balancing.v1");
     expect(bazi.referenceMarkdown).toContain("bazi.school.climate-adjustment.v1");
 
@@ -116,11 +151,36 @@ describe("Skill method-pack boundaries", () => {
       (catalog) => { catalog.methodCards.find(({ id }) => id === "ziwei.method.verify-chart.v1")!.prohibitedInferences = []; },
       (catalog) => { catalog.methodCards.find(({ id }) => id === "bazi.method.verify-chart.v1")!.sources = []; },
       (catalog) => { catalog.methodCards.find(({ id }) => id === "liuyao.method.question-contract.v1")!.workflow.push("Your career will definitely happen."); },
+      (catalog) => { catalog.methodCards.find(({ id }) => id === "liuyao.method.question-contract.v1")!.outputSections.push("unreviewed-output-label"); },
     ];
     for (const mutate of cases) {
       const catalog = cloneCatalog();
       mutate(catalog);
       expect(() => renderPluginSkills(catalog)).toThrow();
+    }
+  });
+
+  it("parses every generated card section and detects one omitted interior workflow condition", () => {
+    for (const { system, profileId } of systems) {
+      const rendered = renderSystemSkill(system, profileId);
+      expect(() => assertMethodReferenceFidelity(system, rendered.referenceMarkdown, omdsCatalogData)).not.toThrow();
+    }
+    const rendered = renderSystemSkill("bazi", parseCanonicalId("bazi.school.ziping-structure.v1"));
+    const missingInteriorStep = rendered.referenceMarkdown.replace(/\n2\. [^\n]+/, "");
+    expect(missingInteriorStep).not.toBe(rendered.referenceMarkdown);
+    expect(() => assertMethodReferenceFidelity("bazi", missingInteriorStep, omdsCatalogData)).toThrow(/fidelity/i);
+  });
+
+  it("maps every current output obligation and rejects unknown labels", () => {
+    const labels = new Set(omdsCatalogData.methodCards.flatMap(({ outputSections }) => outputSections));
+    for (const label of labels) {
+      expect(["structuralDiagnosis", "domainAnalysis", "timeline", "scenarios", "limitations"]).toContain(outputObligationReportField(label));
+    }
+    expect(() => outputObligationReportField("unreviewed-output-label")).toThrow(/unknown output obligation/i);
+    for (const { system, profileId } of systems) {
+      const reference = renderSystemSkill(system, profileId).referenceMarkdown;
+      expect(reference).toContain("### Report mapping");
+      expect(reference).not.toMatch(/^\| `[^`]+` \| `(?!structuralDiagnosis|domainAnalysis|timeline|scenarios|limitations`)/m);
     }
   });
 });
@@ -143,6 +203,46 @@ describe("generated Skill package", () => {
       for (const field of schema.$defs[definition].required ?? []) expect(report).toContain(`\`${field}\``);
     }
     expect(report).not.toMatch(/example|prediction|ground truth|accuracy score/i);
+  });
+
+  it("fails closed when any documented report enum, conditional, closure, cardinality, or uniqueness rule drifts", () => {
+    const schemaPath = join(root, "standards/schemas/interpretation-report.schema.json");
+    const original = JSON.parse(readFileSync(schemaPath, "utf8")) as Record<string, any>;
+    const mutations: Array<(schema: Record<string, any>) => void> = [
+      (schema) => { schema.properties.system.enum = ["liuyao"]; },
+      (schema) => { schema.properties.inputConfidence.enum = ["A", "B"]; },
+      (schema) => { schema.$defs.temporalLayer.enum = ["natal"]; },
+      (schema) => { schema.$defs.readingContract.properties.requestType.enum = ["natal"]; },
+      (schema) => { schema.$defs.interpretationBlock.properties.supportLevel.enum = ["exploratory"]; },
+      (schema) => { schema.$defs.recommendation.properties.kind.enum = ["verify"]; },
+      (schema) => { schema.$defs.timelineEntry.properties.clarity.enum = ["bounded"]; },
+      (schema) => { schema.$defs.scenarioBranch.properties.branch.enum = ["base"]; },
+      (schema) => { schema.$defs.interpretationBlock.allOf[0].then.properties.supportingEvidence.minItems = 0; },
+      (schema) => { schema.$defs.interpretationBlock.allOf[1].then.properties.limitations.minItems = 0; },
+      (schema) => { schema.additionalProperties = true; },
+      (schema) => { schema.$defs.readingContract.additionalProperties = true; },
+      (schema) => { schema.$defs.interpretationBlock.additionalProperties = true; },
+      (schema) => { schema.$defs.evidenceRef.additionalProperties = true; },
+      (schema) => { schema.$defs.recommendation.additionalProperties = true; },
+      (schema) => { schema.$defs.timelineEntry.additionalProperties = true; },
+      (schema) => { schema.$defs.scenarioBranch.additionalProperties = true; },
+      (schema) => { schema.properties.schoolProfileIds.minItems = 0; },
+      (schema) => { schema.properties.schoolProfileIds.uniqueItems = false; },
+      (schema) => { schema.$defs.evidenceRef.properties.canonicalIds.minItems = 0; },
+      (schema) => { schema.$defs.readingContract.properties.domains.minItems = 0; },
+      (schema) => { schema.$defs.readingContract.properties.domains.uniqueItems = false; },
+      (schema) => { schema.$defs.nonEmptyString.minLength = 0; },
+    ];
+    for (const mutate of mutations) {
+      const directory = mkdtempSync(join(tmpdir(), "inner-lens-report-schema-"));
+      temporaryDirectories.push(directory);
+      const target = join(directory, "standards/schemas/interpretation-report.schema.json");
+      mkdirSync(dirname(target), { recursive: true });
+      const schema = structuredClone(original);
+      mutate(schema);
+      writeFileSync(target, `${JSON.stringify(schema, null, 2)}\n`);
+      expect(() => renderPluginSkills(omdsCatalogData, directory)).toThrow(/report/i);
+    }
   });
 
   it("rejects unknown or multiple CLI modes and --check detects byte drift without rewriting", () => {
