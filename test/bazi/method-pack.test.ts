@@ -434,7 +434,7 @@ describe("Bazi school-aware method packs", () => {
       "CASE_MAIN_UNEXPOSED_SECONDARY_EXPOSED:=month-hidden[main:bazi.ten-god.direct-officer,secondary:bazi.ten-god.direct-wealth]+visible[bazi.ten-god.direct-wealth]=>retain-secondary-direct-wealth-only",
       "CASE_MULTIPLE_EXPOSED:=month-hidden[main:bazi.ten-god.direct-officer,secondary:bazi.ten-god.direct-wealth]+visible[bazi.ten-god.direct-officer,bazi.ten-god.direct-wealth]=>retain-both-in-qiOrder+precedence-unresolved",
       "STRUCTURE_CONDITION_MAP",
-      "bazi.ten-god.direct-officer=>support:unavailable,counter:bazi.ten-god.hurting-officer",
+      "bazi.ten-god.direct-officer=>support:bazi.ten-god.direct-resource|bazi.ten-god.indirect-resource,counter:bazi.ten-god.hurting-officer",
       "bazi.ten-god.seven-killings=>support:bazi.ten-god.eating-god|bazi.ten-god.direct-resource|bazi.ten-god.indirect-resource,counter:unavailable",
       "bazi.ten-god.direct-wealth|bazi.ten-god.indirect-wealth=>support:unavailable,counter:bazi.ten-god.friend|bazi.ten-god.rob-wealth",
       "bazi.ten-god.direct-resource=>support:unavailable,counter:unavailable",
@@ -522,6 +522,11 @@ describe("Bazi school-aware method packs", () => {
         cardId: "bazi.method.ziping-structure.v1",
         claim: "STRUCTURE_CONDITION_MAP",
         locator: "references/classical-texts.md#L39-L45",
+      },
+      {
+        cardId: "bazi.method.ziping-structure.v1",
+        claim: "DIRECT_OFFICER_ASSISTANT_PATTERN",
+        locator: "references/classical-texts.md#L130-L149",
       },
       {
         cardId: "bazi.method.strength-balancing.v1",
