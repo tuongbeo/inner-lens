@@ -41,8 +41,8 @@
     ],
     "obligationSummary": {
       "reached": 6,
-      "represented": 0,
-      "omitted": 6
+      "represented": 1,
+      "omitted": 5
     },
     "obligationDispositions": [
       {
@@ -85,10 +85,8 @@
         "methodCardId": "liuyao.method.question-contract.v1",
         "obligation": "alternatives-and-missing-inputs",
         "mappedFamily": "limitations",
-        "outcome": "omitted",
-        "reportLocation": "limitations[4]",
-        "reason": "liuyao.method.question-contract.v1 / alternatives-and-missing-inputs: the missing decision object and time horizon prevent bounded alternatives.",
-        "omissionKind": "unavailable"
+        "outcome": "represented",
+        "reportLocation": "limitations[4]"
       },
       {
         "methodCardId": "liuyao.method.question-contract.v1",
@@ -138,8 +136,8 @@
     ],
     "obligationSummary": {
       "reached": 38,
-      "represented": 3,
-      "omitted": 35
+      "represented": 10,
+      "omitted": 28
     },
     "obligationDispositions": [
       {
@@ -195,10 +193,8 @@
         "methodCardId": "bazi.method.verify-chart.v1",
         "obligation": "conflicts-and-limits",
         "mappedFamily": "limitations",
-        "outcome": "omitted",
-        "reportLocation": "limitations[5]",
-        "reason": "bazi.method.verify-chart.v1 / conflicts-and-limits: corrected time-basis verification remains unavailable because the required longitude context is absent.",
-        "omissionKind": "unavailable"
+        "outcome": "represented",
+        "reportLocation": "limitations[5]"
       },
       {
         "methodCardId": "bazi.method.seasonal-strength.v1",
@@ -296,19 +292,15 @@
         "methodCardId": "bazi.method.ziping-structure.v1",
         "obligation": "inactive-and-prohibited-useful-god-lenses",
         "mappedFamily": "limitations",
-        "outcome": "omitted",
-        "reportLocation": "limitations[14]",
-        "reason": "bazi.method.ziping-structure.v1 / inactive-and-prohibited-useful-god-lenses: useful-god, climate, and bridging lenses remain inactive under the selected Zi Ping profile.",
-        "omissionKind": "unavailable"
+        "outcome": "represented",
+        "reportLocation": "limitations[14]"
       },
       {
         "methodCardId": "bazi.method.ziping-structure.v1",
         "obligation": "unresolved-disputes-and-limits",
         "mappedFamily": "limitations",
-        "outcome": "omitted",
-        "reportLocation": "limitations[15]",
-        "reason": "bazi.method.ziping-structure.v1 / unresolved-disputes-and-limits: ordinary structure remains unresolved rather than inferred from incomplete evidence.",
-        "omissionKind": "unavailable"
+        "outcome": "represented",
+        "reportLocation": "limitations[15]"
       },
       {
         "methodCardId": "bazi.method.relations.v1",
@@ -350,10 +342,8 @@
         "methodCardId": "bazi.method.relations.v1",
         "obligation": "proposed-source-gap-relations",
         "mappedFamily": "limitations",
-        "outcome": "omitted",
-        "reportLocation": "limitations[20]",
-        "reason": "bazi.method.relations.v1 / proposed-source-gap-relations: no relation absent from the canonical result is proposed or imported.",
-        "omissionKind": "unavailable"
+        "outcome": "represented",
+        "reportLocation": "limitations[20]"
       },
       {
         "methodCardId": "bazi.method.relations.v1",
@@ -413,10 +403,8 @@
         "methodCardId": "bazi.method.domain-analysis.v1",
         "obligation": "unresolved-alternatives",
         "mappedFamily": "limitations",
-        "outcome": "omitted",
-        "reportLocation": "limitations[27]",
-        "reason": "bazi.method.domain-analysis.v1 / unresolved-alternatives: alternative domain conclusions remain unresolved because no additional source-backed link is available.",
-        "omissionKind": "unavailable"
+        "outcome": "represented",
+        "reportLocation": "limitations[27]"
       },
       {
         "methodCardId": "bazi.method.domain-analysis.v1",
@@ -476,19 +464,15 @@
         "methodCardId": "bazi.method.timing.v1",
         "obligation": "proposed-source-gap-evidence",
         "mappedFamily": "limitations",
-        "outcome": "omitted",
-        "reportLocation": "limitations[34]",
-        "reason": "bazi.method.timing.v1 / proposed-source-gap-evidence: no annual or source-gap timing fact is invented.",
-        "omissionKind": "unavailable"
+        "outcome": "represented",
+        "reportLocation": "limitations[34]"
       },
       {
         "methodCardId": "bazi.method.timing.v1",
         "obligation": "counter-indicators-and-limits",
         "mappedFamily": "limitations",
-        "outcome": "omitted",
-        "reportLocation": "limitations[35]",
-        "reason": "bazi.method.timing.v1 / counter-indicators-and-limits: timing remains unavailable because the request has no target period.",
-        "omissionKind": "unavailable"
+        "outcome": "represented",
+        "reportLocation": "limitations[35]"
       }
     ]
   },
@@ -612,8 +596,8 @@
     ],
     "obligationSummary": {
       "reached": 35,
-      "represented": 5,
-      "omitted": 30
+      "represented": 11,
+      "omitted": 24
     },
     "obligationDispositions": [
       {
@@ -660,10 +644,8 @@
         "methodCardId": "ziwei.method.verify-chart.v1",
         "obligation": "conflicts-and-limits",
         "mappedFamily": "limitations",
-        "outcome": "omitted",
-        "reportLocation": "limitations[4]",
-        "reason": "ziwei.method.verify-chart.v1 / conflicts-and-limits: corrected true-solar time-basis verification remains unavailable.",
-        "omissionKind": "unavailable"
+        "outcome": "represented",
+        "reportLocation": "limitations[4]"
       },
       {
         "methodCardId": "ziwei.method.global-star-system.v1",
@@ -705,10 +687,8 @@
         "methodCardId": "ziwei.method.global-star-system.v1",
         "obligation": "conflicts-and-unavailable-evidence",
         "mappedFamily": "limitations",
-        "outcome": "omitted",
-        "reportLocation": "limitations[9]",
-        "reason": "ziwei.method.global-star-system.v1 / conflicts-and-unavailable-evidence: normalized local meanings are unavailable, so the global inventory is not interpreted.",
-        "omissionKind": "unavailable"
+        "outcome": "represented",
+        "reportLocation": "limitations[9]"
       },
       {
         "methodCardId": "ziwei.method.life-body-axis.v1",
@@ -803,10 +783,8 @@
         "methodCardId": "ziwei.method.palace-network.v1",
         "obligation": "overlap-conflicts-and-limits",
         "mappedFamily": "limitations",
-        "outcome": "omitted",
-        "reportLocation": "limitations[14]",
-        "reason": "ziwei.method.palace-network.v1 / overlap-conflicts-and-limits: network analysis is unavailable without a selected target palace.",
-        "omissionKind": "unavailable"
+        "outcome": "represented",
+        "reportLocation": "limitations[14]"
       },
       {
         "methodCardId": "ziwei.method.four-transformations.v1",
@@ -848,10 +826,8 @@
         "methodCardId": "ziwei.method.four-transformations.v1",
         "obligation": "unavailable-dynamics-and-limits",
         "mappedFamily": "limitations",
-        "outcome": "omitted",
-        "reportLocation": "limitations[19]",
-        "reason": "ziwei.method.four-transformations.v1 / unavailable-dynamics-and-limits: decade and annual transformation dynamics are absent from the natal result.",
-        "omissionKind": "unavailable"
+        "outcome": "represented",
+        "reportLocation": "limitations[19]"
       },
       {
         "methodCardId": "ziwei.method.domain-analysis.v1",
@@ -884,10 +860,8 @@
         "methodCardId": "ziwei.method.domain-analysis.v1",
         "obligation": "overlap-conflicts-and-unavailable",
         "mappedFamily": "limitations",
-        "outcome": "omitted",
-        "reportLocation": "limitations[23]",
-        "reason": "ziwei.method.domain-analysis.v1 / overlap-conflicts-and-unavailable: additional domain evidence is unavailable and overlapping paths are not double-counted.",
-        "omissionKind": "unavailable"
+        "outcome": "represented",
+        "reportLocation": "limitations[23]"
       },
       {
         "methodCardId": "ziwei.method.domain-analysis.v1",
@@ -938,10 +912,8 @@
         "methodCardId": "ziwei.method.timing.v1",
         "obligation": "counter-indicators-conflicts-and-limits",
         "mappedFamily": "limitations",
-        "outcome": "omitted",
-        "reportLocation": "limitations[29]",
-        "reason": "ziwei.method.timing.v1 / counter-indicators-conflicts-and-limits: timing remains unavailable without a target period or temporal-layer facts.",
-        "omissionKind": "unavailable"
+        "outcome": "represented",
+        "reportLocation": "limitations[29]"
       }
     ]
   }

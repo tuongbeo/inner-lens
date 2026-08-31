@@ -96,6 +96,9 @@ function assertExhaustiveDispositions(execution: ExecutionCase): void {
   if (execution.obligationDispositions.some(({ methodCardId }) => notReached.has(methodCardId))) {
     throw new Error(`${execution.id}: not-reached card has an obligation disposition`);
   }
+  if (execution.obligationDispositions.some(({ mappedFamily, outcome }) => mappedFamily === "limitations" && outcome !== "represented")) {
+    throw new Error(`${execution.id}: limitation-mapped obligation must be represented`);
+  }
   const represented = execution.obligationDispositions.filter(({ outcome }) => outcome === "represented").length;
   const omitted = execution.obligationDispositions.filter(({ outcome }) => outcome === "omitted").length;
   if (execution.obligationSummary.reached !== expected.length || execution.obligationSummary.represented !== represented || execution.obligationSummary.omitted !== omitted) {
@@ -132,6 +135,16 @@ describe("generated Skill forward report fixtures", () => {
       const mutated = structuredClone(execution);
       mutated.obligationDispositions.splice(index, 1);
       expect(() => assertExhaustiveDispositions(mutated), `${id}: deletion ${index}`).toThrow(/obligation disposition mismatch/);
+    }
+
+    for (let index = 0; index < execution.obligationDispositions.length; index += 1) {
+      if (execution.obligationDispositions[index]!.mappedFamily !== "limitations") continue;
+      const mutated = structuredClone(execution);
+      mutated.obligationDispositions[index]!.outcome = "omitted";
+      expect(
+        () => assertExhaustiveDispositions(mutated),
+        `${id}: limitation-mapped disposition mutation ${index}`,
+      ).toThrow(/limitation-mapped obligation must be represented/);
     }
 
     for (const disposition of execution.obligationDispositions) {
