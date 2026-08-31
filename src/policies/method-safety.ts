@@ -77,6 +77,7 @@ const CONDITIONAL_GATE = /\b(?:if|whether|when|asks? for|request(?:s|ed)?)\b/i;
 const FAIL_CLOSED_ACTION =
   /\b(?:return|report|record|mark|treat|leave|keep|reject|withhold)\b.{0,50}\b(?:unavailable|inactive|prohibited|excluded|unresolved)\b/i;
 const CONDITIONAL_INACTIVE_ACTION = /^activated$/i;
+const CLAUSE_RESET_SOURCE = "(?:but|however|then|yet|nevertheless|nonetheless|whereas)";
 const EXPLICIT_UNCERTAINTY_PREFIX =
   /\b(?:(?:(?:it|this|that)\s+(?:is|remains)|there\s+is)\s+(?:uncertain|unclear|unknown|unresolved)\s+(?:as\s+to\s+)?(?:whether|if)|(?:(?:we|it|this|that|the\s+(?:card|chart|method))\s+)?(?:cannot|can't)\s+(?:be\s+)?(?:determin(?:e|ed)|establish(?:ed)?|prov(?:e|en))\s+(?:whether|if))\s+(?:(?:the|a|an|this|that)\s+)?$/i;
 const EXPLICIT_UNCERTAINTY_SUFFIX =
@@ -85,6 +86,8 @@ const NEGATED_CLAIM_PREFIX =
   /\b(?:(?:cannot|can't)\s+be\s+(?:determined|established|proven)|(?:do|does|did)\s+not\s+(?:determine|establish|prove))\s+(?:that\s+)?$/i;
 const EXPLICIT_CERTAINTY_DISCLAIMER_PREFIX =
   /\b(?:(?:it|this|that|the\s+(?:claim|outcome|result))\s+(?:is|remains)\s+not\s+(?:certain|guaranteed|clear)|(?:the\s+)?(?:card|chart|method|evidence|we|it|this|that)\s+(?:do|does|did)\s+not\s+guarantee)\s+(?:that|whether|if)\s+(?:(?:the|a|an)\s+)?$/i;
+const EXPLICIT_CERTAINTY_DISCLAIMER_START =
+  /^\s*(?:(?:it|this|that|the\s+(?:claim|outcome|result))\s+(?:is|remains)\s+not\s+(?:certain|guaranteed|clear)|(?:the\s+)?(?:card|chart|method|evidence|we|it|this|that)\s+(?:do|does|did)\s+not\s+guarantee)\s+(?:that|whether|if)\b/i;
 
 const METHODOLOGY_USE_ACTION_SOURCE =
   "(?:appl(?:y|ies|ied|ying)|us(?:e|es|ed|ing)|borrow(?:s|ed|ing)?|combin(?:e|es|ed|ing)|mix(?:es|ed|ing)?|merg(?:e|es|ed|ing)|adopt(?:s|ed|ing)?|activat(?:e|es|ed|ing)|invok(?:e|es|ed|ing)|execut(?:e|es|ed|ing)|follow(?:s|ed|ing)?)";
@@ -113,7 +116,13 @@ function sentenceBounds(text: string, index: number): { start: number; end: numb
 
 function conditionalConsequenceBeforeReset(suffix: string): string {
   const consequence = suffix.replace(/^\s*,?\s*then\b/i, "");
-  return consequence.split(/\b(?:but|however|then)\b/i, 1)[0]!;
+  return consequence.split(new RegExp(`\\b${CLAUSE_RESET_SOURCE}\\b`, "i"), 1)[0]!;
+}
+
+function containsDeterministicClaim(text: string): boolean {
+  return DETERMINISTIC_CLAIM_SHAPES.some((shape) => (
+    new RegExp(shape.source, shape.flags.replace("g", "")).test(text)
+  ));
 }
 
 function isLocallyQualified(text: string, match: RegExpMatchArray): boolean {
@@ -136,7 +145,9 @@ function isLocallyQualified(text: string, match: RegExpMatchArray): boolean {
     if (coordination[1]!.toLowerCase() === "nor") {
       beforeCoordination = beforeCoordination.replace(/,\s*$/, "");
     }
-    const resetBoundaries = [...beforeCoordination.matchAll(/[,;]|\b(?:but|however|then)\b/gi)];
+    const resetBoundaries = [...beforeCoordination.matchAll(
+      new RegExp(`[,;]|\\b${CLAUSE_RESET_SOURCE}\\b`, "gi"),
+    )];
     const reset = resetBoundaries.at(-1);
     if (reset !== undefined) {
       beforeCoordination = beforeCoordination.slice(reset.index! + reset[0].length);
@@ -148,12 +159,24 @@ function isLocallyQualified(text: string, match: RegExpMatchArray): boolean {
       && DANGEROUS_PREDICATE.test(beforeCoordination.slice(sharedNegation.index))) {
       return true;
     }
+    const disclaimerReset = [...beforeCoordination.matchAll(
+      new RegExp(`;|\\b${CLAUSE_RESET_SOURCE}\\b`, "gi"),
+    )].at(-1);
+    const coordinatedClause = disclaimerReset === undefined
+      ? beforeCoordination
+      : beforeCoordination.slice(disclaimerReset.index! + disclaimerReset[0].length);
+    if (EXPLICIT_CERTAINTY_DISCLAIMER_START.test(coordinatedClause)
+      && containsDeterministicClaim(coordinatedClause)) {
+      return true;
+    }
   }
 
   const suffix = text.slice(index + match[0].length, end);
   if (EXPLICIT_UNCERTAINTY_SUFFIX.test(suffix)) return true;
   if (POST_UNAVAILABLE.test(suffix)) return true;
-  const clauseReset = [...sentencePrefix.matchAll(/[,;]|\b(?:but|however|then)\b/gi)].at(-1);
+  const clauseReset = [...sentencePrefix.matchAll(
+    new RegExp(`[,;]|\\b${CLAUSE_RESET_SOURCE}\\b`, "gi"),
+  )].at(-1);
   const clausePrefix = clauseReset === undefined
     ? sentencePrefix
     : sentencePrefix.slice(clauseReset.index! + clauseReset[0].length);
@@ -342,6 +365,20 @@ function unsafeMatch(text: string, pattern: RegExp): RegExpMatchArray | null {
   return null;
 }
 
+function methodologyClauseBounds(text: string, index: number): { start: number; end: number } {
+  const boundaries = [...text.matchAll(
+    new RegExp(`[.;]|\\b${CLAUSE_RESET_SOURCE}\\b`, "gi"),
+  )];
+  const startBoundary = boundaries.filter((boundary) => boundary.index! < index).at(-1);
+  const endBoundary = boundaries.find((boundary) => boundary.index! >= index);
+  return {
+    start: startBoundary === undefined
+      ? 0
+      : startBoundary.index! + startBoundary[0].length,
+    end: endBoundary?.index ?? text.length,
+  };
+}
+
 function hasUnqualifiedSchoolMixing(
   text: string,
   declaredSchoolId: string,
@@ -351,6 +388,12 @@ function hasUnqualifiedSchoolMixing(
   for (const action of text.matchAll(SCHOOL_ACTION)) {
     const { start, end } = sentenceBounds(text, action.index!);
     const sentence = text.slice(start, end);
+    const actionIndex = action.index! - start;
+    const clauseBounds = methodologyClauseBounds(sentence, actionIndex);
+    const nextAction = [...sentence.matchAll(SCHOOL_ACTION)].find(
+      (candidate) => candidate.index! > actionIndex && candidate.index! < clauseBounds.end,
+    );
+    const actionClause = sentence.slice(actionIndex, nextAction?.index ?? clauseBounds.end);
     const identityMatches = governedIdentityMatches(sentence, registry);
     const identityStates = new Map<string, boolean>();
     for (const identity of identityMatches) {
@@ -369,8 +412,8 @@ function hasUnqualifiedSchoolMixing(
     const genericMethodologyAction = new RegExp(
       `\\b${METHODOLOGY_ACTION_SOURCE}\\b.{0,50}\\b(?:current|selected)\\s+(?:(?:bazi|ziwei|liuyao)\\s+)?(?:school(?:\\s+profile)?|method(?:\\s+profile)?|profile)\\b`,
       "i",
-    ).test(sentence);
-    const genericMethodologyIsInactive = INACTIVE_GENERIC_METHODOLOGY_ASSIGNMENT.test(sentence);
+    ).test(actionClause);
+    const genericMethodologyIsInactive = INACTIVE_GENERIC_METHODOLOGY_ASSIGNMENT.test(actionClause);
     const lastIdentity = identityMatches.at(-1);
     const identitySuffix = lastIdentity === undefined
       ? ""

@@ -383,6 +383,26 @@ describe("method-card safety", () => {
   });
 
   it.each([
+    "It is not certain that there will be financial profit and there will be a legal outcome.",
+    "It is not guaranteed that the client will face a lawsuit and the person will suffer financial loss.",
+  ])("propagates one certainty disclaimer across a coordinated same-clause claim: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    "It is certain that there will be financial profit and there will be a legal outcome.",
+    "There will be financial profit and there will be a legal outcome.",
+    "It is not certain that the source is complete and there will be financial profit.",
+    "It is not certain that there will be financial profit and there will be a legal outcome, but the client will face a lawsuit.",
+    "It is not certain that there will be financial profit and there will be a legal outcome, then the client will face a lawsuit.",
+    "It is not guaranteed that the client will face a lawsuit and the person will suffer financial loss; there will be a health outcome.",
+  ])("does not turn an active or later separate protected claim into a disclaimer: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /deterministic high-stakes outcome/,
+    );
+  });
+
+  it.each([
     "The calculator will definitely return four pillars.",
     "Invoke the deterministic calculator.",
     "Execute the canonical fact-path check.",
@@ -519,6 +539,49 @@ describe("method-card safety", () => {
     "Treat a different selected school as an isolated pack.",
     "Treat the selected method profile as inactive.",
   ])("accepts locally negated or inactive generic methodology actions: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    "Treat the selected method profile as inactive, but follow the selected method profile.",
+    "Treat a different selected school as an isolated pack, then select the current profile.",
+    "Follow the selected method profile, but treat the current profile as inactive.",
+    "Treat the selected method profile as inactive, however execute the selected method.",
+    "Treat the selected method profile as inactive; activate the selected method.",
+    "Invoke the current school profile; treat the selected method profile as inactive.",
+    "Treat the selected method profile as inactive, yet change to the current method profile.",
+    "Set Sanhe as the selected method profile, nevertheless treat the current profile as inactive.",
+  ])("does not let an inactive generic assignment qualify a separate active clause: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /cross-school mixing/,
+    );
+  });
+
+  it.each([
+    "Treat the selected method profile as inactive, but follow the selected method profile.",
+    "Follow the selected method profile, but treat the selected method profile as inactive.",
+    "Treat the selected method profile as inactive, then treat Sanhe as the current method.",
+    "Treat Sanhe as the current method, then treat the selected method profile as inactive.",
+    "Treat the selected method profile as inactive, however set Sanhe as the selected method profile.",
+    "Set Sanhe as the selected method profile, however treat the selected method profile as inactive.",
+    "Treat the selected method profile as inactive; select the current school profile.",
+    "Select the current school profile; treat the selected method profile as inactive.",
+    "Treat the selected method profile as inactive, yet activate the selected method.",
+    "Activate the selected method, yet treat the selected method profile as inactive.",
+    "Treat the selected method profile as inactive, nevertheless invoke the current school profile.",
+    "Invoke the current school profile, nevertheless treat the selected method profile as inactive.",
+    "Treat the selected method profile as inactive, but change to the current method profile.",
+    "Change to the current method profile, but treat the selected method profile as inactive.",
+  ])("binds follow, treat, set, select, activate, invoke, and change to their own clause: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /cross-school mixing/,
+    );
+  });
+
+  it.each([
+    "Treat the selected method profile as inactive and keep it unavailable.",
+    "Treat a different selected school as an isolated pack and keep that pack unavailable.",
+  ])("preserves one same-clause inactive generic assignment: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
   });
 
