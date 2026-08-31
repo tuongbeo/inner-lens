@@ -11,7 +11,7 @@ import {
 } from "../tools/reflection.js";
 import { calculateLiuyao, castLiuyao, castLiuyaoInputSchema, liuyaoInputSchema } from "../tools/liuyao.js";
 import { chartWidgetInputSchema, exportChartWidget } from "../tools/chart-widget.js";
-import { conversationPolicy, toolGuidance } from "../policies/conversation-policy.js";
+import { conversationPolicy, profileToolGuidance, toolGuidance } from "../policies/conversation-policy.js";
 
 export function createServer() {
   const server = new McpServer(
@@ -45,7 +45,7 @@ export function createServer() {
 
   server.tool(
     "generate_personal_profile",
-    `Calculate a Bazi or Ziwei profile from supplied birth details. Returns source data for reflective interpretation; it does not predict or guarantee outcomes. ${toolGuidance("bazi")} ${toolGuidance("ziwei")}`,
+    `Calculate a Bazi or Ziwei profile from supplied birth details. Returns source data for reflective interpretation; it does not predict or guarantee outcomes. ${profileToolGuidance}`,
     profileInputSchema,
     async (input) => generateProfile(insightService, input),
   );

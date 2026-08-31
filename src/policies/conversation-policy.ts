@@ -11,6 +11,11 @@ export const conversationPolicy =
 
 export type GuidedSystem = "liuyao" | "bazi" | "ziwei";
 
+export const profileToolGuidance =
+  "Route by request only: request.system=bazi -> interpret-bazi; request.system=ziwei -> interpret-ziwei. " +
+  "Use structuredContent only; declare the selected school; cite fact paths and method-card IDs; " +
+  `preserve counter-evidence; follow ${reportContractHint}.`;
+
 export function toolGuidance(system: GuidedSystem): string {
   switch (system) {
     case "liuyao":

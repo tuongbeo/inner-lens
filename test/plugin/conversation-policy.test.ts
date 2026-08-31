@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import worker from "../../src/index.js";
 import {
   conversationPolicy,
+  profileToolGuidance,
   reportContractHint,
   toolGuidance,
 } from "../../src/policies/conversation-policy.js";
@@ -79,6 +80,7 @@ describe("MCP conversation policy", () => {
   it("contains no substantive method vocabulary or embedded canonical method data", () => {
     const allGuidance = [
       conversationPolicy,
+      profileToolGuidance,
       toolGuidance("liuyao"),
       toolGuidance("bazi"),
       toolGuidance("ziwei"),
@@ -106,6 +108,22 @@ describe("MCP conversation policy", () => {
       expect(first).toContain(reportContractHint);
     }
     expect(() => toolGuidance("qimen" as never)).toThrow("Unsupported Inner Lens system: qimen");
+  });
+
+  it("routes the mixed profile once by request system and states shared obligations once", () => {
+    expect(profileToolGuidance.length).toBeLessThan(500);
+    expect(profileToolGuidance).toContain("request.system=bazi -> interpret-bazi");
+    expect(profileToolGuidance).toContain("request.system=ziwei -> interpret-ziwei");
+    for (const sharedClause of [
+      "structuredContent",
+      "selected school",
+      "fact paths",
+      "method-card IDs",
+      "counter-evidence",
+      reportContractHint,
+    ]) {
+      expect(profileToolGuidance.split(sharedClause)).toHaveLength(2);
+    }
   });
 });
 
@@ -135,7 +153,7 @@ describe("MCP policy wiring", () => {
       calculate_liuyao_chart: `${baseDescriptions.calculate_liuyao_chart} ${toolGuidance("liuyao")}`,
       export_chart_widget: baseDescriptions.export_chart_widget,
       generate_personal_profile:
-        `${baseDescriptions.generate_personal_profile} ${toolGuidance("bazi")} ${toolGuidance("ziwei")}`,
+        `${baseDescriptions.generate_personal_profile} ${profileToolGuidance}`,
       get_bazi_life_cycle_context:
         `${baseDescriptions.get_bazi_life_cycle_context} ${toolGuidance("bazi")}`,
       get_bazi_compatibility_context:
