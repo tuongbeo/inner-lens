@@ -59,6 +59,84 @@ describe("interpretation report schema", () => {
     expect(validateInterpretationReport(report)).toEqual({ valid: true, errors: [] });
   });
 
+  it("does not invoke an inherited root accessor for a missing required field", () => {
+    const report = copyValid();
+    delete report.schemaVersion;
+    let invoked = false;
+    const prototype = {};
+    Object.defineProperty(prototype, "schemaVersion", {
+      get() {
+        invoked = true;
+        throw new Error("inherited root getter must not run");
+      },
+    });
+    Object.setPrototypeOf(report, prototype);
+    const result = validateInterpretationReport(report);
+    expect(invoked).toBe(false);
+    expect(result.valid).toBe(false);
+    expect(result.errors.join(" ")).toContain("/schemaVersion [required]");
+  });
+
+  it.each([
+    ["reading contract", (report: Record<string, unknown>, markInvoked: () => void) => {
+      const contract = report.readingContract as Record<string, unknown>;
+      delete contract.domains;
+      const prototype = {};
+      Object.defineProperty(prototype, "domains", {
+        get() {
+          markInvoked();
+          throw new Error("inherited domains getter must not run");
+        },
+      });
+      Object.setPrototypeOf(contract, prototype);
+    }, "/readingContract/domains [required]"],
+    ["evidence reference", (report: Record<string, unknown>, markInvoked: () => void) => {
+      const block = (report.structuralDiagnosis as Array<Record<string, unknown>>)[0]!;
+      const evidence = (block.supportingEvidence as Array<Record<string, unknown>>)[0]!;
+      delete evidence.factPath;
+      const prototype = {};
+      Object.defineProperty(prototype, "factPath", {
+        get() {
+          markInvoked();
+          throw new Error("inherited factPath getter must not run");
+        },
+      });
+      Object.setPrototypeOf(evidence, prototype);
+    }, "/structuralDiagnosis/0/supportingEvidence/0/factPath [required]"],
+  ])("does not invoke an inherited %s accessor", (_name, mutate, expectedError) => {
+    const report = copyValid();
+    let invoked = false;
+    mutate(report, () => { invoked = true; });
+    const result = validateInterpretationReport(report);
+    expect(invoked).toBe(false);
+    expect(result.valid).toBe(false);
+    expect(result.errors.join(" ")).toContain(expectedError);
+  });
+
+  it.each([
+    ["root", (report: Record<string, unknown>, onGet: () => void) => new Proxy(report, {
+      get() {
+        onGet();
+        throw new Error("root proxy get trap must not run");
+      },
+    })],
+    ["nested reading contract", (report: Record<string, unknown>, onGet: () => void) => {
+      report.readingContract = new Proxy(report.readingContract as object, {
+        get() {
+          onGet();
+          throw new Error("nested proxy get trap must not run");
+        },
+      });
+      return report;
+    }],
+  ])("validates a %s Proxy from own descriptors without invoking get", (_name, wrap) => {
+    const report = copyValid();
+    let invoked = false;
+    const wrapped = wrap(report, () => { invoked = true; });
+    expect(validateInterpretationReport(wrapped)).toEqual({ valid: true, errors: [] });
+    expect(invoked).toBe(false);
+  });
+
   it("rejects recursive event probability without unrelated fixture failures", () => {
     const result = validateInterpretationReport(invalidProbability);
     expect(result.valid).toBe(false);

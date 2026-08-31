@@ -27,13 +27,55 @@ function isArrayIndex(property: string): boolean {
 }
 
 type TraversalFrame =
-  | { phase: "enter"; value: unknown; path: string }
+  | {
+    phase: "enter";
+    value: unknown;
+    path: string;
+    parent: SnapshotContainer | null;
+    key: string | number | null;
+  }
   | { phase: "exit"; value: object };
 
-function preflightErrors(value: unknown): string[] {
+type SnapshotContainer = unknown[] | Record<string, unknown>;
+
+interface SnapshotResult {
+  snapshot: unknown;
+  errors: string[];
+}
+
+function assignSnapshot(
+  parent: SnapshotContainer | null,
+  key: string | number | null,
+  value: unknown,
+  setRoot: (value: unknown) => void,
+): void {
+  if (parent === null) {
+    setRoot(value);
+  } else if (Array.isArray(parent)) {
+    parent[key as number] = value;
+  } else {
+    Object.defineProperty(parent, key as string, {
+      configurable: true,
+      enumerable: true,
+      value,
+      writable: true,
+    });
+  }
+}
+
+function snapshotReportInput(value: unknown): SnapshotResult {
   const errors: string[] = [];
   const activeAncestors = new WeakSet<object>();
-  const pending: TraversalFrame[] = [{ phase: "enter", value, path: "" }];
+  const snapshots = new WeakMap<object, SnapshotContainer>();
+  let snapshot: unknown;
+  const setRoot = (value: unknown) => { snapshot = value; };
+  const pending: TraversalFrame[] = [{
+    phase: "enter",
+    value,
+    path: "",
+    parent: null,
+    key: null,
+  }];
 
   while (pending.length > 0) {
     const current = pending.pop()!;
@@ -41,18 +83,46 @@ function preflightErrors(value: unknown): string[] {
       activeAncestors.delete(current.value);
       continue;
     }
-    if (typeof current.value !== "object" || current.value === null) continue;
-    if (activeAncestors.has(current.value)) {
-      errors.push(`${current.path || "/"} [cyclic-input] cyclic objects are not valid JSON`);
+    if (current.value === null || typeof current.value === "string" || typeof current.value === "boolean") {
+      assignSnapshot(current.parent, current.key, current.value, setRoot);
       continue;
     }
+    if (typeof current.value === "number") {
+      if (!Number.isFinite(current.value)) {
+        errors.push(`${current.path || "/"} [non-json-value] numbers must be finite JSON values`);
+        assignSnapshot(current.parent, current.key, null, setRoot);
+      } else {
+        assignSnapshot(current.parent, current.key, current.value, setRoot);
+      }
+      continue;
+    }
+    if (typeof current.value !== "object") {
+      errors.push(`${current.path || "/"} [non-json-value] value is not representable in JSON`);
+      assignSnapshot(current.parent, current.key, null, setRoot);
+      continue;
+    }
+    if (activeAncestors.has(current.value)) {
+      errors.push(`${current.path || "/"} [cyclic-input] cyclic objects are not valid JSON`);
+      assignSnapshot(current.parent, current.key, null, setRoot);
+      continue;
+    }
+    const sharedSnapshot = snapshots.get(current.value);
+    if (sharedSnapshot) {
+      assignSnapshot(current.parent, current.key, sharedSnapshot, setRoot);
+      continue;
+    }
+
+    const array = Array.isArray(current.value);
+    const currentSnapshot: SnapshotContainer = array ? [] : Object.create(null) as Record<string, unknown>;
+    snapshots.set(current.value, currentSnapshot);
+    assignSnapshot(current.parent, current.key, currentSnapshot, setRoot);
     activeAncestors.add(current.value);
     pending.push({ phase: "exit", value: current.value });
 
     const keys = Reflect.ownKeys(current.value);
-    const children: Array<{ value: unknown; path: string }> = [];
+    const children: Array<{ value: unknown; path: string; key: string | number }> = [];
 
-    if (Array.isArray(current.value)) {
+    if (array) {
       const lengthDescriptor = Object.getOwnPropertyDescriptor(current.value, "length");
       const length = lengthDescriptor && "value" in lengthDescriptor && typeof lengthDescriptor.value === "number"
         ? lengthDescriptor.value
@@ -80,7 +150,7 @@ function preflightErrors(value: unknown): string[] {
           errors.push(`${path} [non-enumerable-property] non-enumerable fields are not valid JSON`);
           continue;
         }
-        children.push({ value: descriptor.value, path });
+        children.push({ value: descriptor.value, path, key: Number(key) });
       }
 
       if (length < 0 || indexKeys.length !== length) {
@@ -102,19 +172,45 @@ function preflightErrors(value: unknown): string[] {
           errors.push(`${path} [non-enumerable-property] non-enumerable fields are not valid JSON`);
           continue;
         }
-        const nested = descriptor.value;
-        if (forbiddenProperties.has(key)) {
-          errors.push(`${path} [forbidden-property] numeric outcome scoring fields are not allowed`);
-        } else if (typeof nested === "number" && numericConfidenceOrLikelihood.test(key)) {
-          errors.push(`${path} [numeric-confidence-or-likelihood] confidence and likelihood fields must not be numeric`);
-        }
-        children.push({ value: nested, path });
+        children.push({ value: descriptor.value, path, key });
       }
     }
 
     for (let index = children.length - 1; index >= 0; index -= 1) {
       const child = children[index]!;
-      pending.push({ phase: "enter", value: child.value, path: child.path });
+      pending.push({
+        phase: "enter",
+        value: child.value,
+        path: child.path,
+        parent: currentSnapshot,
+        key: child.key,
+      });
+    }
+  }
+
+  return { snapshot, errors: errors.sort() };
+}
+
+function forbiddenFieldErrors(value: unknown): string[] {
+  const errors: string[] = [];
+  const seen = new WeakSet<object>();
+  const pending: Array<{ value: unknown; path: string }> = [{ value, path: "" }];
+
+  while (pending.length > 0) {
+    const current = pending.pop()!;
+    if (typeof current.value !== "object" || current.value === null || seen.has(current.value)) continue;
+    seen.add(current.value);
+
+    const entries = Object.entries(current.value);
+    for (let index = entries.length - 1; index >= 0; index -= 1) {
+      const [key, nested] = entries[index]!;
+      const path = childPath(current.path, key);
+      if (forbiddenProperties.has(key)) {
+        errors.push(`${path} [forbidden-property] numeric outcome scoring fields are not allowed`);
+      } else if (typeof nested === "number" && numericConfidenceOrLikelihood.test(key)) {
+        errors.push(`${path} [numeric-confidence-or-likelihood] confidence and likelihood fields must not be numeric`);
+      }
+      pending.push({ value: nested, path });
     }
   }
 
@@ -141,10 +237,12 @@ function schemaErrors(errors: ErrorObject[] | null | undefined): string[] {
 
 export function validateInterpretationReport(value: unknown): ValidationResult {
   try {
-    const preflight = preflightErrors(value);
-    if (preflight.length > 0) return { valid: false, errors: preflight };
+    const prepared = snapshotReportInput(value);
+    if (prepared.errors.length > 0) return { valid: false, errors: prepared.errors };
+    const forbidden = forbiddenFieldErrors(prepared.snapshot);
+    if (forbidden.length > 0) return { valid: false, errors: forbidden };
 
-    const valid = validate(value);
+    const valid = validate(prepared.snapshot);
     return valid
       ? { valid: true, errors: [] }
       : { valid: false, errors: schemaErrors(validate.errors) };
