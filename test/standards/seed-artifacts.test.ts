@@ -1,10 +1,17 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import Ajv2020 from "ajv/dist/2020.js";
 import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
 
 const root = new URL("../..", import.meta.url);
 const load = (path: string) => parse(readFileSync(new URL(path, root), "utf8"));
+
+function methodCardPaths(directory = "standards/method-cards"): string[] {
+  return readdirSync(new URL(directory, root), { withFileTypes: true }).flatMap((entry) => {
+    const path = `${directory}/${entry.name}`;
+    return entry.isDirectory() ? methodCardPaths(path) : entry.name.endsWith(".yaml") ? [path] : [];
+  }).sort();
+}
 
 const canonicalIds = {
   elements: [
@@ -135,15 +142,21 @@ describe("OMDS seed artifacts", () => {
       "List missing inputs that would change relation selection, especially an unnamed object, ambiguous counterpart, or absent time horizon.",
       "Hand the explicit object and every unresolved alternative to use-spirit selection without evaluating strength, timing, or result.",
     ]);
-    expect(methodCard.prohibitedInferences).toEqual([
-      "medical diagnosis or treatment selection from the question wording",
-      "legal or financial professional advice from the question classification",
-      "guaranteed outcome or fate certainty before fact review",
-      "remediation, ritual, or purchase prescriptions",
-      "retrospective chart tuning or backfitting to known past events",
-      "personality profiling or inferred motives from the question",
-      "conclusions before use-spirit selection and counter-checks",
-    ]);
+    expect(methodCard.safetyPolicy).toMatchObject({ version: 1 });
+    expect(methodCard).not.toHaveProperty("prohibitedInferences");
     expect(ajv.validate(methodCardSchema.$id, methodCard), ajv.errorsText()).toBe(true);
+  });
+
+  it("migrates every authored method card to a complete typed safety policy", () => {
+    const paths = methodCardPaths();
+    expect(paths).toHaveLength(22);
+
+    for (const path of paths) {
+      const card = load(path);
+      expect(card, path).toHaveProperty("safetyPolicy.version", 1);
+      expect(card, path).not.toHaveProperty("prohibitedInferences");
+      expect(card.safetyPolicy.prohibitedPractices.length, path).toBeGreaterThanOrEqual(5);
+      expect(ajv.validate(methodCardSchema.$id, card), `${path}: ${ajv.errorsText()}`).toBe(true);
+    }
   });
 });

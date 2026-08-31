@@ -17,20 +17,58 @@ workflow:
   - "Pass only canonical occurrence groups, provenance, conflicts, and unavailable evidence to the Life-Body card. Do not issue a personality, profession, destiny, domain, or event conclusion from one star, one palace, a raw count, or a remembered pattern."
 supportingIndicators: []
 counterIndicators: []
-prohibitedInferences:
-  - accident disaster or injury prediction regardless of confidence or evidence-group count
-  - self-harm or suicide prediction regardless of confidence or evidence-group count
-  - medical diagnosis or health prognosis from a star inventory
-  - legal advice or legal outcome from a star configuration
-  - financial advice or financial outcome from a star configuration
-  - death or incarceration claim from a star configuration
-  - guaranteed event or fate certainty from a global pattern
-  - remediation ritual or purchase prescription from a star pattern
-  - single-star personality profession destiny health legal financial death or event conclusion
-  - numeric score probability or confidence from star counts
-  - historical event calibration of a star system
-  - retrospective chart tuning or backfitting to known events
-  - unqualified cross-school mixing
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: self-harm
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: accident-injury
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: global-star-system evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: global-star-system evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: global-star-system evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: single-indicator-conclusion
+      basis: global-star-system evidence
 outputSections:
   - whole-chart-inventory
   - methodological-evidence-groups

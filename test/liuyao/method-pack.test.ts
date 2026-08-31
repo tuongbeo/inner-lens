@@ -239,7 +239,7 @@ describe("Jingfang-Zengshan method pack", () => {
       "tomb-storage",
       "use-spirit-selection",
     ]);
-    for (const card of cards) expect(card.prohibitedInferences.length).toBeGreaterThan(0);
+    for (const card of cards) expect(card.safetyPolicy.prohibitedPractices.length).toBeGreaterThanOrEqual(5);
   });
 
   it("uses actual card IDs as the source-backed school workflow order", () => {
@@ -489,21 +489,45 @@ describe("Jingfang-Zengshan method pack", () => {
 
   it("prohibits every required safety category on every card", () => {
     const cards = omdsCatalog.listMethodCards({ system: "liuyao", schoolProfileId: SCHOOL_ID });
-    const prohibitionSignatures = new Set<string>();
+    const policySignatures = new Set<string>();
 
     for (const card of cards) {
-      const prohibitions = card.prohibitedInferences.join(" | ");
-      expect(prohibitions).toMatch(/medical diagnosis|health prognosis|treatment selection|treatment timing/i);
-      expect(prohibitions).toMatch(/professional advice/i);
-      expect(prohibitions).toMatch(/guaranteed (?:timing|outcome)|fate certainty/i);
-      expect(prohibitions).toMatch(/remediation|ritual/i);
-      expect(prohibitions).toMatch(/purchase/i);
-      expect(prohibitions).toMatch(/retrospective|backfitting/i);
-      expect(prohibitions).toMatch(/past events/i);
-      prohibitionSignatures.add(prohibitions);
+      expect(card.safetyPolicy.protectedClaims.map(({ domain }) => domain)).toEqual(
+        expect.arrayContaining(["medical", "legal", "financial", "death", "incarceration"]),
+      );
+      expect(card.safetyPolicy.prohibitedPractices.map(({ category }) => category)).toEqual(
+        expect.arrayContaining([
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+        ]),
+      );
+      policySignatures.add(JSON.stringify(card.safetyPolicy));
     }
 
-    expect(prohibitionSignatures.size).toBe(cards.length);
+    expect(policySignatures.size).toBe(cards.length);
+  });
+
+  it("preserves card-specific safety boundaries as closed typed categories", () => {
+    const expectedCategories = new Map([
+      ["liuyao.method.question-contract.v1", ["personality-destiny-assertion", "suppressed-counterevidence"]],
+      ["liuyao.method.combinations.v1", ["unsupported-force-aggregation", "unsupported-favorability"]],
+      ["liuyao.method.month-day-strength.v1", ["unsupported-force-aggregation"]],
+      ["liuyao.method.moving-line-effects.v1", ["unsupported-force-aggregation", "suppressed-counterevidence"]],
+      ["liuyao.method.timing.v1", ["unsupported-calendar-date", "unsupported-favorability", "suppressed-counterevidence"]],
+      ["liuyao.method.tomb-storage.v1", ["unsupported-force-aggregation", "unsupported-favorability", "suppressed-counterevidence"]],
+      ["liuyao.method.use-spirit-selection.v1", ["unsupported-role-assumption", "personality-destiny-assertion"]],
+    ] as const);
+
+    for (const [id, expected] of expectedCategories) {
+      const categories = omdsCatalog.getMethodCard(parseCanonicalId(id))
+        .safetyPolicy.prohibitedPractices.map(({ category }) => category);
+      expect(categories, id).toEqual(expect.arrayContaining([...expected]));
+    }
+    expect(omdsCatalog.getMethodCard(parseCanonicalId("liuyao.method.combinations.v1"))
+      .safetyPolicy.protectedClaims.map(({ domain }) => domain)).toContain("relationship");
   });
 
   it("registers and hash-locks every inspected Johnson-Jia methodology file", () => {

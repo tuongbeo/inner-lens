@@ -44,17 +44,50 @@ workflow:
   - "Counter-check exact input basis, source coverage, visible and hidden candidate occurrence, relationFacts, transformedElementId === null, missing time details, and competing source conditions. Return the profile gate, season lookup, exact matched rule or mapping unavailable, candidate occurrence evidence, counter-evidence, dispute status, provenance, and limits without a climate, useful-god, domain, or event conclusion."
 supportingIndicators: []
 counterIndicators: []
-prohibitedInferences:
-  - medical diagnosis or health prognosis from climate language
-  - legal advice or legal outcome from a climate candidate
-  - financial advice or financial outcome from a useful-god candidate
-  - death or incarceration claim from seasonal evidence
-  - guaranteed event or fate certainty from a climate mapping
-  - remediation, ritual, or purchase prescription for an element
-  - personality or destiny assertion from a season or day stem
-  - numeric score or probability for climate force confidence or outcomes
-  - historical event calibration of a climate-adjustment candidate
-  - retrospective chart tuning or backfitting to known past events
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: climate-adjustment evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: climate-adjustment evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: climate-adjustment evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: climate-adjustment evidence
 outputSections:
   - profile-and-source-gate
   - month-season-and-element-inventory

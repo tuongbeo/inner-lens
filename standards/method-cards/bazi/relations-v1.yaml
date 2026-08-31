@@ -25,17 +25,50 @@ workflow:
   - "Output every relation fact and counter-check before handing the conditional natal summary to domain analysis; withhold personality, family, profession, health, legal, financial, or event conclusions from relation names alone."
 supportingIndicators: []
 counterIndicators: []
-prohibitedInferences:
-  - medical diagnosis or health prognosis from a relation
-  - legal advice or legal outcome from a clash or punishment
-  - financial advice or financial outcome from a combination
-  - death or incarceration claim from a clash punishment harm or destruction
-  - guaranteed event or fate certainty from a relation pattern
-  - remediation, ritual, or purchase prescription for a relation
-  - personality or destiny assertion from a relation name
-  - numeric score or probability for relation force or outcomes
-  - historical event calibration of relation effects
-  - retrospective chart tuning or backfitting to known past events
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: relations evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: relations evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: relations evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: relations evidence
 outputSections:
   - emitted-relations
   - participant-integrity

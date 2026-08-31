@@ -28,17 +28,50 @@ workflow:
   - "Return the normalized user question, exhaustive canonical evidence, cited structural links or unavailable status, supporting and counter-conditions, unresolved alternatives, safety boundary, and questions for user reflection without adding a fate narrative or domain outcome."
 supportingIndicators: []
 counterIndicators: []
-prohibitedInferences:
-  - medical diagnosis or health prognosis from domain evidence
-  - legal advice or legal outcome from a domain mapping
-  - financial advice or financial outcome from wealth Ten Gods
-  - death or incarceration claim from a requested domain
-  - guaranteed event or fate certainty from domain evidence
-  - remediation, ritual, or purchase prescription for a domain
-  - personality or destiny assertion from Ten Gods or pillar positions
-  - numeric score or probability for compatibility success risk or outcomes
-  - historical event calibration of a domain interpretation
-  - retrospective chart tuning or backfitting to known past events
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: domain-analysis evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: domain-analysis evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: domain-analysis evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: domain-analysis evidence
 outputSections:
   - requested-domain
   - exhaustive-canonical-evidence

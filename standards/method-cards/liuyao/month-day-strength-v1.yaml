@@ -46,14 +46,50 @@ counterIndicators:
   - liuyao.state.month-broken
   - liuyao.state.day-clashed
   - liuyao.state.void
-prohibitedInferences:
-  - medical diagnosis or health prognosis from a strength marker
-  - legal or financial professional advice from month-day states
-  - guaranteed outcome or fate certainty from aggregate strength
-  - remediation, ritual, or purchase prescriptions for adverse states
-  - retrospective chart tuning or backfitting to known past events
-  - overall strength scores not emitted by LiuyaoReading
-  - treating line position or Six Spirit as proof of force
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: month-day-strength evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: month-day-strength evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: month-day-strength evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: unsupported-force-aggregation
+      basis: month-day-strength evidence
 outputSections:
   - focus-line-facts
   - month-markers

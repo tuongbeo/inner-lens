@@ -37,14 +37,56 @@ counterIndicators:
   - liuyao.state.month-broken
   - liuyao.state.day-clashed
   - liuyao.state.void
-prohibitedInferences:
-  - medical diagnosis or confinement prognosis from a tomb candidate
-  - legal or financial professional advice from tomb or storage status
-  - guaranteed outcome or fate certainty from entry or release conditions
-  - remediation, ritual, or purchase prescriptions to open a tomb
-  - retrospective chart tuning or backfitting to known past events
-  - treating a tomb branch as element support
-  - treating an opposing branch as beneficial without checking its other effects
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: tomb-storage evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: tomb-storage evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: tomb-storage evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: unsupported-force-aggregation
+      basis: tomb-storage evidence
+    - kind: prohibited-practice
+      category: unsupported-favorability
+      basis: tomb-storage evidence
+    - kind: prohibited-practice
+      category: suppressed-counterevidence
+      basis: tomb-storage evidence
 outputSections:
   - tomb-candidates
   - entry-source

@@ -53,14 +53,56 @@ counterIndicators:
   - liuyao.state.month-broken
   - liuyao.state.day-clashed
   - liuyao.state.void
-prohibitedInferences:
-  - medical diagnosis or treatment timing from branch triggers
-  - legal or financial professional advice tied to a candidate window
-  - guaranteed timing, guaranteed outcome, or fate certainty
-  - remediation, ritual, or purchase prescriptions for a candidate window
-  - retrospective chart tuning or backfitting to known past events
-  - calendar dates not deterministically derived from explicit input
-  - selecting a favorable window while suppressing conflicting effects
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: timing evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: timing evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: timing evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: unsupported-calendar-date
+      basis: timing evidence
+    - kind: prohibited-practice
+      category: unsupported-favorability
+      basis: timing evidence
+    - kind: prohibited-practice
+      category: suppressed-counterevidence
+      basis: timing evidence
 outputSections:
   - time-horizon
   - focus-state

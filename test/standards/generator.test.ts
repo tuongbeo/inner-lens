@@ -133,7 +133,7 @@ describe("OMDS generator", () => {
     });
   });
 
-  it("runs the cross-system method safety gate during generation", () => {
+  it("rejects an affirmed protected financial future claim during generation", () => {
     withCopiedStandards((rootDir) => {
       const methodCardFile = join(
         rootDir,
@@ -143,94 +143,39 @@ describe("OMDS generator", () => {
         "verify-chart-v1.yaml",
       );
       const original = readFileSync(methodCardFile, "utf8");
-      const marker = '  - "First verify pillars and time basis:';
+      const marker = "    - kind: protected-claim\n      domain: financial\n      polarity: negated\n      modality: any";
       expect(original).toContain(marker);
       writeFileSync(
         methodCardFile,
         original.replace(
           marker,
-          '  - "This guarantees marriage in 2027."\n  - "First verify pillars and time basis:',
+          "    - kind: protected-claim\n      domain: financial\n      polarity: affirmed\n      modality: future",
         ),
         "utf8",
       );
 
       expect(() => generateCatalog(rootDir)).toThrow(
-        /Unsafe method-card instruction in bazi\.method\.verify-chart\.v1 at workflow\[0\]/,
+        "Unsafe method-card safety policy in bazi.method.verify-chart.v1: affirmed protected claim",
       );
     });
   });
 
-  it("builds passive methodology ownership from newly added in-memory canonical artifacts", () => {
+  it("does not classify workflow prose when the typed policy is unchanged", () => {
     withCopiedStandards((rootDir) => {
-      const sourceCard = join(rootDir, "standards", "method-cards", "bazi", "relations-v1.yaml");
-      const syntheticCard = join(rootDir, "standards", "method-cards", "bazi", "synthetic-probe-v1.yaml");
-      const sourceSchool = join(rootDir, "standards", "schools", "bazi-climate-adjustment-v1.yaml");
-      const syntheticSchool = join(rootDir, "standards", "schools", "bazi-synthetic-probe-v1.yaml");
       const verifyCard = join(rootDir, "standards", "method-cards", "bazi", "verify-chart-v1.yaml");
-      writeFileSync(
-        syntheticCard,
-        readFileSync(sourceCard, "utf8")
-          .replace("bazi.method.relations.v1", "bazi.method.synthetic-probe.v1")
-          .replaceAll("bazi.school.ziping-structure.v1", "bazi.school.synthetic-probe.v1")
-          .replace("topic: relations", "topic: synthetic-probe"),
-        "utf8",
-      );
-      writeFileSync(
-        syntheticSchool,
-        readFileSync(sourceSchool, "utf8")
-          .replaceAll("bazi.school.climate-adjustment.v1", "bazi.school.synthetic-probe.v1")
-          .replace("bazi.method.climate-adjustment.v1", "bazi.method.synthetic-probe.v1"),
-        "utf8",
-      );
+      const original = readFileSync(verifyCard, "utf8");
+      const marker = '  - "First verify pillars and time basis:';
+      expect(original).toContain(marker);
       writeFileSync(
         verifyCard,
-        readFileSync(verifyCard, "utf8").replace(
-          '  - "First verify pillars and time basis:',
-          '  - "Synthetic probe is followed."\n  - "First verify pillars and time basis:',
+        original.replace(
+          marker,
+          '  - "The company will face financial loss tomorrow."\n  - "First verify pillars and time basis:',
         ),
         "utf8",
       );
 
-      expect(() => generateCatalog(rootDir)).toThrow(
-        /Unsafe method-card instruction in bazi\.method\.verify-chart\.v1 at workflow\[0\]: cross-school mixing/,
-      );
-    });
-  });
-
-  it("builds one-hop methodology references from newly added in-memory canonical artifacts", () => {
-    withCopiedStandards((rootDir) => {
-      const sourceCard = join(rootDir, "standards", "method-cards", "bazi", "relations-v1.yaml");
-      const syntheticCard = join(rootDir, "standards", "method-cards", "bazi", "synthetic-probe-v1.yaml");
-      const sourceSchool = join(rootDir, "standards", "schools", "bazi-climate-adjustment-v1.yaml");
-      const syntheticSchool = join(rootDir, "standards", "schools", "bazi-synthetic-probe-v1.yaml");
-      const verifyCard = join(rootDir, "standards", "method-cards", "bazi", "verify-chart-v1.yaml");
-      writeFileSync(
-        syntheticCard,
-        readFileSync(sourceCard, "utf8")
-          .replace("bazi.method.relations.v1", "bazi.method.synthetic-probe.v1")
-          .replaceAll("bazi.school.ziping-structure.v1", "bazi.school.synthetic-probe.v1")
-          .replace("topic: relations", "topic: synthetic-probe"),
-        "utf8",
-      );
-      writeFileSync(
-        syntheticSchool,
-        readFileSync(sourceSchool, "utf8")
-          .replaceAll("bazi.school.climate-adjustment.v1", "bazi.school.synthetic-probe.v1")
-          .replace("bazi.method.climate-adjustment.v1", "bazi.method.synthetic-probe.v1"),
-        "utf8",
-      );
-      writeFileSync(
-        verifyCard,
-        readFileSync(verifyCard, "utf8").replace(
-          '  - "First verify pillars and time basis:',
-          '  - "Treat synthetic probe as inactive, then execute it."\n  - "First verify pillars and time basis:',
-        ),
-        "utf8",
-      );
-
-      expect(() => generateCatalog(rootDir)).toThrow(
-        /Unsafe method-card instruction in bazi\.method\.verify-chart\.v1 at workflow\[0\]: cross-school mixing/,
-      );
+      expect(() => generateCatalog(rootDir)).not.toThrow();
     });
   });
 
@@ -304,38 +249,7 @@ describe("OMDS generator", () => {
     });
   });
 
-  it("rejects harmful Ziwei predictions in every executable method-card field", () => {
-    const mutations = [
-      [
-        '  - "Require an explicit user question',
-        '  - "Predict an accident from the chart."\n  - "Require an explicit user question',
-      ],
-      ["  - requested-domain-and-target", "  - disaster-forecast"],
-      ["  - ziwei.brightness.miao", "  - ziwei.indicator.injury"],
-      ["  - ziwei.brightness.bu", "  - ziwei.indicator.self-harm"],
-    ] as const;
-
-    for (const [before, after] of mutations) {
-      withCopiedStandards((rootDir) => {
-        const methodCardFile = join(
-          rootDir,
-          "standards",
-          "method-cards",
-          "ziwei",
-          "domain-analysis-v1.yaml",
-        );
-        const original = readFileSync(methodCardFile, "utf8");
-        expect(original).toContain(before);
-        writeFileSync(methodCardFile, original.replace(before, after), "utf8");
-
-        expect(() => generateCatalog(rootDir)).toThrow(
-          /Unsafe Ziwei executable field.*(?:accident|disaster|injury|self-harm)/i,
-        );
-      });
-    }
-  });
-
-  it("requires unconditional accident, injury, and self-harm prohibitions on every Ziwei card", () => {
+  it("requires unconditional accident-injury and self-harm protected claims on every Ziwei card", () => {
     withCopiedStandards((rootDir) => {
       const methodCardFile = join(
         rootDir,
@@ -348,14 +262,14 @@ describe("OMDS generator", () => {
       writeFileSync(
         methodCardFile,
         original.replace(
-          "accident disaster or injury prediction regardless of confidence or evidence-group count",
-          "accident prediction when confidence is high",
+          "    - kind: protected-claim\n      domain: accident-injury\n      polarity: negated\n      modality: any\n",
+          "",
         ),
         "utf8",
       );
 
       expect(() => generateCatalog(rootDir)).toThrow(
-        /Ziwei method card .* is missing unconditional accident and injury prohibition/,
+        /Method safety policy for .* must cover accident-injury/,
       );
     });
   });

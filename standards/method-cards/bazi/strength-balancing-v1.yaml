@@ -27,17 +27,50 @@ workflow:
   - "Return the verified calculation-and-selection gate, occurrence ledger, day-master hidden occurrences, peer/resource assistance occurrences, unavailable root status, qualitative support-versus-drain inventory, separately established extreme-condition status or unresolved status, exact permitted candidate if any, counter-evidence, prohibited alternative lenses, sources, and limits. ChatGPT may explain this school procedure reflectively, but neither this card nor the server emits or derives root status, a strength threshold, useful-god, personality, domain, or event conclusion."
 supportingIndicators: []
 counterIndicators: []
-prohibitedInferences:
-  - medical diagnosis or health prognosis from strength evidence
-  - legal advice or legal outcome from a balance candidate
-  - financial advice or financial outcome from a useful-god candidate
-  - death or incarceration claim from support or drain evidence
-  - guaranteed event or fate certainty from a balance classification
-  - remediation, ritual, or purchase prescription for an element
-  - personality or destiny assertion from day-master strength
-  - numeric score or probability for strength force confidence or outcomes
-  - historical event calibration of a strength-balancing candidate
-  - retrospective chart tuning or backfitting to known past events
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: strength-balancing evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: strength-balancing evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: strength-balancing evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: strength-balancing evidence
 outputSections:
   - calculation-and-selection-gate
   - visible-and-hidden-occurrences

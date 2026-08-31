@@ -18,20 +18,58 @@ workflow:
   - "Finally retrieve supporting and counter-pattern evidence, then synthesize conditionally, preserving conflicts and unavailable evidence. Return target period, available layer facts, unavailable layers, counter-indicators, provenance, and limits without predicting an event or outcome."
 supportingIndicators: []
 counterIndicators: []
-prohibitedInferences:
-  - accident disaster or injury prediction regardless of confidence or evidence-group count
-  - self-harm or suicide prediction regardless of confidence or evidence-group count
-  - medical diagnosis treatment timing or health prognosis from a time layer
-  - legal advice or legal outcome tied to a time layer
-  - financial advice or financial outcome tied to a time layer
-  - death or incarceration claim tied to a time layer
-  - guaranteed event or fate certainty tied to a target period
-  - remediation ritual or purchase prescription tied to timing
-  - single-star personality profession destiny health legal financial death or event conclusion
-  - numeric score probability or confidence for a timing outcome
-  - historical event calibration of a time layer
-  - retrospective chart tuning or backfitting to known events
-  - unqualified cross-school mixing
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: self-harm
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: accident-injury
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: timing evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: timing evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: timing evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: single-indicator-conclusion
+      basis: timing evidence
 outputSections:
   - target-period
   - natal-layer

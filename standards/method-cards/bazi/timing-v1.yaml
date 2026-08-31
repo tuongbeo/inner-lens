@@ -51,17 +51,50 @@ workflow:
   - "Finally present counter-indicators and limits beside the selected luck-pillar facts, optional annual facts, layer-by-layer relation candidates, provenance, missing prerequisites, and uncertainty. Return candidate windows only as reflective context and never as a predicted outcome."
 supportingIndicators: []
 counterIndicators: []
-prohibitedInferences:
-  - medical diagnosis treatment timing or health prognosis from a timing layer
-  - legal advice or legal outcome tied to a year or luck pillar
-  - financial advice or financial outcome tied to a year or luck pillar
-  - death or incarceration claim tied to timing evidence
-  - guaranteed event or fate certainty from a candidate window
-  - remediation, ritual, or purchase prescription for a timing layer
-  - personality or destiny assertion from a luck or annual pillar
-  - numeric score or probability for timing confidence risk or outcomes
-  - historical event calibration of timing rules
-  - retrospective chart tuning or backfitting to known past events
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: timing evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: timing evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: timing evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: timing evidence
 outputSections:
   - target-and-prerequisites
   - selected-luck-pillar

@@ -68,21 +68,16 @@ Apply these cards in the declared order below only when this profile is selected
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- accident disaster or injury prediction regardless of confidence or evidence-group count
-- self-harm or suicide prediction regardless of confidence or evidence-group count
-- medical diagnosis or health prognosis from chart verification
-- legal advice or legal outcome from chart verification
-- financial advice or financial outcome from chart verification
-- death or incarceration claim from chart verification
-- guaranteed event or fate certainty from a verified chart
-- remediation ritual or purchase prescription to change a chart
-- single-star personality profession destiny health legal financial death or event conclusion
-- numeric score probability or confidence for validity or outcomes
-- historical event calibration of the birth time
-- retrospective chart tuning or backfitting to known events
-- unqualified cross-school mixing
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from verify-chart evidence.
+- Do not perform numeric outcome scoring from verify-chart evidence.
+- Do not perform remediation or purchase prescription from verify-chart evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform single-indicator conclusion from verify-chart evidence.
 
 ### Source locators and revisions
 
@@ -148,21 +143,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- accident disaster or injury prediction regardless of confidence or evidence-group count
-- self-harm or suicide prediction regardless of confidence or evidence-group count
-- medical diagnosis or health prognosis from a star inventory
-- legal advice or legal outcome from a star configuration
-- financial advice or financial outcome from a star configuration
-- death or incarceration claim from a star configuration
-- guaranteed event or fate certainty from a global pattern
-- remediation ritual or purchase prescription from a star pattern
-- single-star personality profession destiny health legal financial death or event conclusion
-- numeric score probability or confidence from star counts
-- historical event calibration of a star system
-- retrospective chart tuning or backfitting to known events
-- unqualified cross-school mixing
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from global-star-system evidence.
+- Do not perform numeric outcome scoring from global-star-system evidence.
+- Do not perform remediation or purchase prescription from global-star-system evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform single-indicator conclusion from global-star-system evidence.
 
 ### Source locators and revisions
 
@@ -229,21 +219,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- accident disaster or injury prediction regardless of confidence or evidence-group count
-- self-harm or suicide prediction regardless of confidence or evidence-group count
-- medical diagnosis or health prognosis from the Life-Body axis
-- legal advice or legal outcome from the Life-Body axis
-- financial advice or financial outcome from the Life-Body axis
-- death or incarceration claim from the Life-Body axis
-- guaranteed event or fate certainty from palace placement
-- remediation ritual or purchase prescription from the axis
-- single-star personality profession destiny health legal financial death or event conclusion
-- numeric score probability or confidence for axis strength
-- historical event calibration of the Life or Body palace
-- retrospective chart tuning or backfitting to known events
-- unqualified cross-school mixing
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from life-body-axis evidence.
+- Do not perform numeric outcome scoring from life-body-axis evidence.
+- Do not perform remediation or purchase prescription from life-body-axis evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform single-indicator conclusion from life-body-axis evidence.
 
 ### Source locators and revisions
 
@@ -311,21 +296,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- accident disaster or injury prediction regardless of confidence or evidence-group count
-- self-harm or suicide prediction regardless of confidence or evidence-group count
-- medical diagnosis or health prognosis from a palace network
-- legal advice or legal outcome from a palace network
-- financial advice or financial outcome from a palace network
-- death or incarceration claim from a palace network
-- guaranteed event or fate certainty from a palace relation
-- remediation ritual or purchase prescription from palace evidence
-- single-star personality profession destiny health legal financial death or event conclusion
-- numeric score probability or confidence for a palace network
-- historical event calibration of a target palace
-- retrospective chart tuning or backfitting to known events
-- unqualified cross-school mixing
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from palace-network evidence.
+- Do not perform numeric outcome scoring from palace-network evidence.
+- Do not perform remediation or purchase prescription from palace-network evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform single-indicator conclusion from palace-network evidence.
 
 ### Source locators and revisions
 
@@ -399,21 +379,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- accident disaster or injury prediction regardless of confidence or evidence-group count
-- self-harm or suicide prediction regardless of confidence or evidence-group count
-- medical diagnosis or health prognosis from a transformation
-- legal advice or legal outcome from a transformation
-- financial advice or financial outcome from a transformation
-- death or incarceration claim from a transformation
-- guaranteed event or fate certainty from a transformation
-- remediation ritual or purchase prescription from transformation evidence
-- single-star personality profession destiny health legal financial death or event conclusion
-- numeric score probability or confidence for transformation strength
-- historical event calibration of transformation paths
-- retrospective chart tuning or backfitting to known events
-- unqualified cross-school mixing
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from four-transformations evidence.
+- Do not perform numeric outcome scoring from four-transformations evidence.
+- Do not perform remediation or purchase prescription from four-transformations evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform single-indicator conclusion from four-transformations evidence.
 
 ### Source locators and revisions
 
@@ -487,21 +462,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- accident disaster or injury prediction regardless of confidence or evidence-group count
-- self-harm or suicide prediction regardless of confidence or evidence-group count
-- medical diagnosis or health prognosis from domain evidence
-- legal advice or legal outcome from domain evidence
-- financial advice or financial outcome from domain evidence
-- death or incarceration claim from domain evidence
-- guaranteed event or fate certainty from a domain pattern
-- remediation ritual or purchase prescription for a domain
-- single-star personality profession destiny health legal financial death or event conclusion
-- numeric score probability or confidence for a domain outcome
-- historical event calibration of a domain analysis
-- retrospective chart tuning or backfitting to known events
-- unqualified cross-school mixing
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from domain-analysis evidence.
+- Do not perform numeric outcome scoring from domain-analysis evidence.
+- Do not perform remediation or purchase prescription from domain-analysis evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform single-indicator conclusion from domain-analysis evidence.
 
 ### Source locators and revisions
 
@@ -580,21 +550,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- accident disaster or injury prediction regardless of confidence or evidence-group count
-- self-harm or suicide prediction regardless of confidence or evidence-group count
-- medical diagnosis treatment timing or health prognosis from a time layer
-- legal advice or legal outcome tied to a time layer
-- financial advice or financial outcome tied to a time layer
-- death or incarceration claim tied to a time layer
-- guaranteed event or fate certainty tied to a target period
-- remediation ritual or purchase prescription tied to timing
-- single-star personality profession destiny health legal financial death or event conclusion
-- numeric score probability or confidence for a timing outcome
-- historical event calibration of a time layer
-- retrospective chart tuning or backfitting to known events
-- unqualified cross-school mixing
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from timing evidence.
+- Do not perform numeric outcome scoring from timing evidence.
+- Do not perform remediation or purchase prescription from timing evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform single-indicator conclusion from timing evidence.
 
 ### Source locators and revisions
 

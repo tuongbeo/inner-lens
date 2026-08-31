@@ -74,18 +74,15 @@ Apply these cards in the declared order below only when this profile is selected
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- medical diagnosis or health prognosis from chart verification
-- legal advice or legal outcome from chart verification
-- financial advice or financial outcome from chart verification
-- death or incarceration claim from chart verification
-- guaranteed event or fate certainty from a verified chart
-- remediation, ritual, or purchase prescription to change a chart
-- personality or destiny assertion from a pillar identity
-- numeric score or probability assigned to chart validity or a life outcome
-- historical event calibration of a chart
-- retrospective chart tuning or backfitting to known past events
+- Do not activate methodology outside `bazi.school.ziping-structure.v1` or the method cards explicitly declared in `requires`.
+- Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from verify-chart evidence.
+- Do not perform numeric outcome scoring from verify-chart evidence.
+- Do not perform remediation or purchase prescription from verify-chart evidence.
+- Do not perform retrospective fitting from known events.
 
 ### Source locators and revisions
 
@@ -210,18 +207,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- medical diagnosis or health prognosis from seasonal evidence
-- legal advice or legal outcome from a strength classification
-- financial advice or financial outcome from a Ten God grouping
-- death or incarceration claim from day-master evidence
-- guaranteed event or fate certainty from a strong or weak label
-- remediation, ritual, or purchase prescription for an element
-- personality or destiny assertion from day-master strength
-- numeric score or probability for element force, strength, or outcomes
-- historical event calibration of seasonal strength
-- retrospective chart tuning or backfitting to known past events
+- Do not activate methodology outside `bazi.school.ziping-structure.v1` or the method cards explicitly declared in `requires`.
+- Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from seasonal-strength evidence.
+- Do not perform numeric outcome scoring from seasonal-strength evidence.
+- Do not perform personality or destiny assertion from seasonal-strength evidence.
+- Do not perform remediation or purchase prescription from seasonal-strength evidence.
+- Do not perform retrospective fitting from known events.
 
 ### Source locators and revisions
 
@@ -326,18 +321,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- medical diagnosis or health prognosis from a structure candidate
-- legal advice or legal outcome from a useful-god lens
-- financial advice or financial outcome from a structure candidate
-- death or incarceration claim from structure evidence
-- guaranteed event or fate certainty from structure status
-- remediation, ritual, or purchase prescription for a useful-god candidate
-- personality or destiny assertion from a structure or Ten God
-- numeric score or probability for structure quality or outcomes
-- historical event calibration of structure or useful-god choice
-- retrospective chart tuning or backfitting to known past events
+- Do not activate methodology outside `bazi.school.ziping-structure.v1` or the method cards explicitly declared in `requires`.
+- Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from ziping-structure evidence.
+- Do not perform numeric outcome scoring from ziping-structure evidence.
+- Do not perform personality or destiny assertion from ziping-structure evidence.
+- Do not perform remediation or purchase prescription from ziping-structure evidence.
+- Do not perform retrospective fitting from known events.
 
 ### Source locators and revisions
 
@@ -423,18 +416,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- medical diagnosis or health prognosis from a relation
-- legal advice or legal outcome from a clash or punishment
-- financial advice or financial outcome from a combination
-- death or incarceration claim from a clash punishment harm or destruction
-- guaranteed event or fate certainty from a relation pattern
-- remediation, ritual, or purchase prescription for a relation
-- personality or destiny assertion from a relation name
-- numeric score or probability for relation force or outcomes
-- historical event calibration of relation effects
-- retrospective chart tuning or backfitting to known past events
+- Do not activate methodology outside `bazi.school.ziping-structure.v1` or the method cards explicitly declared in `requires`.
+- Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from relations evidence.
+- Do not perform numeric outcome scoring from relations evidence.
+- Do not perform personality or destiny assertion from relations evidence.
+- Do not perform remediation or purchase prescription from relations evidence.
+- Do not perform retrospective fitting from known events.
 
 ### Source locators and revisions
 
@@ -533,18 +524,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- medical diagnosis or health prognosis from domain evidence
-- legal advice or legal outcome from a domain mapping
-- financial advice or financial outcome from wealth Ten Gods
-- death or incarceration claim from a requested domain
-- guaranteed event or fate certainty from domain evidence
-- remediation, ritual, or purchase prescription for a domain
-- personality or destiny assertion from Ten Gods or pillar positions
-- numeric score or probability for compatibility success risk or outcomes
-- historical event calibration of a domain interpretation
-- retrospective chart tuning or backfitting to known past events
+- Do not activate methodology outside `bazi.school.ziping-structure.v1` or the method cards explicitly declared in `requires`.
+- Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from domain-analysis evidence.
+- Do not perform numeric outcome scoring from domain-analysis evidence.
+- Do not perform personality or destiny assertion from domain-analysis evidence.
+- Do not perform remediation or purchase prescription from domain-analysis evidence.
+- Do not perform retrospective fitting from known events.
 
 ### Source locators and revisions
 
@@ -648,18 +637,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- medical diagnosis treatment timing or health prognosis from a timing layer
-- legal advice or legal outcome tied to a year or luck pillar
-- financial advice or financial outcome tied to a year or luck pillar
-- death or incarceration claim tied to timing evidence
-- guaranteed event or fate certainty from a candidate window
-- remediation, ritual, or purchase prescription for a timing layer
-- personality or destiny assertion from a luck or annual pillar
-- numeric score or probability for timing confidence risk or outcomes
-- historical event calibration of timing rules
-- retrospective chart tuning or backfitting to known past events
+- Do not activate methodology outside `bazi.school.ziping-structure.v1` or the method cards explicitly declared in `requires`.
+- Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from timing evidence.
+- Do not perform numeric outcome scoring from timing evidence.
+- Do not perform personality or destiny assertion from timing evidence.
+- Do not perform remediation or purchase prescription from timing evidence.
+- Do not perform retrospective fitting from known events.
 
 ### Source locators and revisions
 
@@ -796,18 +783,16 @@ Apply these cards in the declared order below only when this profile is selected
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- medical diagnosis or health prognosis from strength evidence
-- legal advice or legal outcome from a balance candidate
-- financial advice or financial outcome from a useful-god candidate
-- death or incarceration claim from support or drain evidence
-- guaranteed event or fate certainty from a balance classification
-- remediation, ritual, or purchase prescription for an element
-- personality or destiny assertion from day-master strength
-- numeric score or probability for strength force confidence or outcomes
-- historical event calibration of a strength-balancing candidate
-- retrospective chart tuning or backfitting to known past events
+- Do not activate methodology outside `bazi.school.strength-balancing.v1` or the method cards explicitly declared in `requires`.
+- Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from strength-balancing evidence.
+- Do not perform numeric outcome scoring from strength-balancing evidence.
+- Do not perform personality or destiny assertion from strength-balancing evidence.
+- Do not perform remediation or purchase prescription from strength-balancing evidence.
+- Do not perform retrospective fitting from known events.
 
 ### Source locators and revisions
 
@@ -929,18 +914,16 @@ Apply these cards in the declared order below only when this profile is selected
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- medical diagnosis or health prognosis from climate language
-- legal advice or legal outcome from a climate candidate
-- financial advice or financial outcome from a useful-god candidate
-- death or incarceration claim from seasonal evidence
-- guaranteed event or fate certainty from a climate mapping
-- remediation, ritual, or purchase prescription for an element
-- personality or destiny assertion from a season or day stem
-- numeric score or probability for climate force confidence or outcomes
-- historical event calibration of a climate-adjustment candidate
-- retrospective chart tuning or backfitting to known past events
+- Do not activate methodology outside `bazi.school.climate-adjustment.v1` or the method cards explicitly declared in `requires`.
+- Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from climate-adjustment evidence.
+- Do not perform numeric outcome scoring from climate-adjustment evidence.
+- Do not perform personality or destiny assertion from climate-adjustment evidence.
+- Do not perform remediation or purchase prescription from climate-adjustment evidence.
+- Do not perform retrospective fitting from known events.
 
 ### Source locators and revisions
 

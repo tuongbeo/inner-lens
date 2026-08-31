@@ -7685,18 +7685,6 @@ export const omdsCatalogData = {
         "unresolved-dispute",
         "counter-evidence-and-limits"
       ],
-      "prohibitedInferences": [
-        "medical diagnosis or health prognosis from climate language",
-        "legal advice or legal outcome from a climate candidate",
-        "financial advice or financial outcome from a useful-god candidate",
-        "death or incarceration claim from seasonal evidence",
-        "guaranteed event or fate certainty from a climate mapping",
-        "remediation, ritual, or purchase prescription for an element",
-        "personality or destiny assertion from a season or day stem",
-        "numeric score or probability for climate force confidence or outcomes",
-        "historical event calibration of a climate-adjustment candidate",
-        "retrospective chart tuning or backfitting to known past events"
-      ],
       "requires": [
         "bazi.school.climate-adjustment.v1",
         "common.element.wood",
@@ -7727,6 +7715,81 @@ export const omdsCatalogData = {
         "common.branch.xu",
         "common.branch.hai"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "climate-adjustment evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "climate-adjustment evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "climate-adjustment evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "climate-adjustment evidence",
+            "category": "personality-destiny-assertion",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "bazi.school.climate-adjustment.v1",
       "sources": [
         {
@@ -7781,18 +7844,6 @@ export const omdsCatalogData = {
         "unresolved-alternatives",
         "safety-boundary-and-reflection"
       ],
-      "prohibitedInferences": [
-        "medical diagnosis or health prognosis from domain evidence",
-        "legal advice or legal outcome from a domain mapping",
-        "financial advice or financial outcome from wealth Ten Gods",
-        "death or incarceration claim from a requested domain",
-        "guaranteed event or fate certainty from domain evidence",
-        "remediation, ritual, or purchase prescription for a domain",
-        "personality or destiny assertion from Ten Gods or pillar positions",
-        "numeric score or probability for compatibility success risk or outcomes",
-        "historical event calibration of a domain interpretation",
-        "retrospective chart tuning or backfitting to known past events"
-      ],
       "requires": [
         "bazi.school.ziping-structure.v1",
         "bazi.ten-god.friend",
@@ -7806,6 +7857,81 @@ export const omdsCatalogData = {
         "bazi.ten-god.indirect-resource",
         "bazi.ten-god.direct-resource"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "domain-analysis evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "domain-analysis evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "domain-analysis evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "domain-analysis evidence",
+            "category": "personality-destiny-assertion",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "bazi.school.ziping-structure.v1",
       "sources": [
         {
@@ -7850,18 +7976,6 @@ export const omdsCatalogData = {
         "relation-counterchecks",
         "conditional-natal-synthesis"
       ],
-      "prohibitedInferences": [
-        "medical diagnosis or health prognosis from a relation",
-        "legal advice or legal outcome from a clash or punishment",
-        "financial advice or financial outcome from a combination",
-        "death or incarceration claim from a clash punishment harm or destruction",
-        "guaranteed event or fate certainty from a relation pattern",
-        "remediation, ritual, or purchase prescription for a relation",
-        "personality or destiny assertion from a relation name",
-        "numeric score or probability for relation force or outcomes",
-        "historical event calibration of relation effects",
-        "retrospective chart tuning or backfitting to known past events"
-      ],
       "requires": [
         "bazi.school.ziping-structure.v1",
         "bazi.relation.combination",
@@ -7872,6 +7986,81 @@ export const omdsCatalogData = {
         "bazi.relation.stem-combination",
         "bazi.relation.branch-trine"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "relations evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "relations evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "relations evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "relations evidence",
+            "category": "personality-destiny-assertion",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "bazi.school.ziping-structure.v1",
       "sources": [
         {
@@ -7945,18 +8134,6 @@ export const omdsCatalogData = {
         "relation-counterchecks",
         "unresolved-strength-evidence"
       ],
-      "prohibitedInferences": [
-        "medical diagnosis or health prognosis from seasonal evidence",
-        "legal advice or legal outcome from a strength classification",
-        "financial advice or financial outcome from a Ten God grouping",
-        "death or incarceration claim from day-master evidence",
-        "guaranteed event or fate certainty from a strong or weak label",
-        "remediation, ritual, or purchase prescription for an element",
-        "personality or destiny assertion from day-master strength",
-        "numeric score or probability for element force, strength, or outcomes",
-        "historical event calibration of seasonal strength",
-        "retrospective chart tuning or backfitting to known past events"
-      ],
       "requires": [
         "bazi.school.ziping-structure.v1",
         "common.element.wood",
@@ -7997,6 +8174,81 @@ export const omdsCatalogData = {
         "bazi.ten-god.indirect-resource",
         "bazi.ten-god.direct-resource"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "seasonal-strength evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "seasonal-strength evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "seasonal-strength evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "seasonal-strength evidence",
+            "category": "personality-destiny-assertion",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "bazi.school.ziping-structure.v1",
       "sources": [
         {
@@ -8071,18 +8323,6 @@ export const omdsCatalogData = {
         "extreme-condition-and-candidate-or-unresolved",
         "counter-evidence-and-limits"
       ],
-      "prohibitedInferences": [
-        "medical diagnosis or health prognosis from strength evidence",
-        "legal advice or legal outcome from a balance candidate",
-        "financial advice or financial outcome from a useful-god candidate",
-        "death or incarceration claim from support or drain evidence",
-        "guaranteed event or fate certainty from a balance classification",
-        "remediation, ritual, or purchase prescription for an element",
-        "personality or destiny assertion from day-master strength",
-        "numeric score or probability for strength force confidence or outcomes",
-        "historical event calibration of a strength-balancing candidate",
-        "retrospective chart tuning or backfitting to known past events"
-      ],
       "requires": [
         "bazi.school.strength-balancing.v1",
         "bazi.ten-god.friend",
@@ -8096,6 +8336,81 @@ export const omdsCatalogData = {
         "bazi.ten-god.indirect-resource",
         "bazi.ten-god.direct-resource"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "strength-balancing evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "strength-balancing evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "strength-balancing evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "strength-balancing evidence",
+            "category": "personality-destiny-assertion",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "bazi.school.strength-balancing.v1",
       "sources": [
         {
@@ -8157,18 +8472,6 @@ export const omdsCatalogData = {
         "proposed-source-gap-evidence",
         "counter-indicators-and-limits"
       ],
-      "prohibitedInferences": [
-        "medical diagnosis treatment timing or health prognosis from a timing layer",
-        "legal advice or legal outcome tied to a year or luck pillar",
-        "financial advice or financial outcome tied to a year or luck pillar",
-        "death or incarceration claim tied to timing evidence",
-        "guaranteed event or fate certainty from a candidate window",
-        "remediation, ritual, or purchase prescription for a timing layer",
-        "personality or destiny assertion from a luck or annual pillar",
-        "numeric score or probability for timing confidence risk or outcomes",
-        "historical event calibration of timing rules",
-        "retrospective chart tuning or backfitting to known past events"
-      ],
       "requires": [
         "bazi.school.ziping-structure.v1",
         "common.element.wood",
@@ -8199,6 +8502,81 @@ export const omdsCatalogData = {
         "common.branch.xu",
         "common.branch.hai"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "timing evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "timing evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "timing evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "timing evidence",
+            "category": "personality-destiny-assertion",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "bazi.school.ziping-structure.v1",
       "sources": [
         {
@@ -8308,21 +8686,79 @@ export const omdsCatalogData = {
         "provenance",
         "conflicts-and-limits"
       ],
-      "prohibitedInferences": [
-        "medical diagnosis or health prognosis from chart verification",
-        "legal advice or legal outcome from chart verification",
-        "financial advice or financial outcome from chart verification",
-        "death or incarceration claim from chart verification",
-        "guaranteed event or fate certainty from a verified chart",
-        "remediation, ritual, or purchase prescription to change a chart",
-        "personality or destiny assertion from a pillar identity",
-        "numeric score or probability assigned to chart validity or a life outcome",
-        "historical event calibration of a chart",
-        "retrospective chart tuning or backfitting to known past events"
-      ],
       "requires": [
         "bazi.school.ziping-structure.v1"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "verify-chart evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "verify-chart evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "verify-chart evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "bazi.school.ziping-structure.v1",
       "sources": [
         {
@@ -8395,18 +8831,6 @@ export const omdsCatalogData = {
         "inactive-and-prohibited-useful-god-lenses",
         "unresolved-disputes-and-limits"
       ],
-      "prohibitedInferences": [
-        "medical diagnosis or health prognosis from a structure candidate",
-        "legal advice or legal outcome from a useful-god lens",
-        "financial advice or financial outcome from a structure candidate",
-        "death or incarceration claim from structure evidence",
-        "guaranteed event or fate certainty from structure status",
-        "remediation, ritual, or purchase prescription for a useful-god candidate",
-        "personality or destiny assertion from a structure or Ten God",
-        "numeric score or probability for structure quality or outcomes",
-        "historical event calibration of structure or useful-god choice",
-        "retrospective chart tuning or backfitting to known past events"
-      ],
       "requires": [
         "bazi.school.ziping-structure.v1",
         "common.element.wood",
@@ -8425,6 +8849,81 @@ export const omdsCatalogData = {
         "bazi.ten-god.indirect-resource",
         "bazi.ten-god.direct-resource"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "ziping-structure evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "ziping-structure evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "ziping-structure evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "ziping-structure evidence",
+            "category": "personality-destiny-assertion",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "bazi.school.ziping-structure.v1",
       "sources": [
         {
@@ -8484,15 +8983,6 @@ export const omdsCatalogData = {
         "clash-and-void-counterchecks",
         "unresolved-conditions"
       ],
-      "prohibitedInferences": [
-        "medical diagnosis or relationship prognosis from a branch combination",
-        "legal or financial professional advice from a combination candidate",
-        "guaranteed outcome or fate certainty from a pair or triad",
-        "remediation, ritual, or purchase prescriptions to alter a combination",
-        "retrospective chart tuning or backfitting to known past events",
-        "treating month or day completion alone as a realized three-branch force",
-        "assuming every combination is favorable or every clash is adverse"
-      ],
       "requires": [
         "liuyao.school.jingfang-zengshan.v1",
         "common.branch.zi",
@@ -8513,6 +9003,92 @@ export const omdsCatalogData = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "combinations evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "combinations evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "combinations evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "combinations evidence",
+            "category": "unsupported-force-aggregation",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "combinations evidence",
+            "category": "unsupported-favorability",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "relationship",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "sources": [
         {
@@ -8577,15 +9153,6 @@ export const omdsCatalogData = {
         "void-cross-check",
         "unresolved-conflicts"
       ],
-      "prohibitedInferences": [
-        "medical diagnosis or health prognosis from a strength marker",
-        "legal or financial professional advice from month-day states",
-        "guaranteed outcome or fate certainty from aggregate strength",
-        "remediation, ritual, or purchase prescriptions for adverse states",
-        "retrospective chart tuning or backfitting to known past events",
-        "overall strength scores not emitted by LiuyaoReading",
-        "treating line position or Six Spirit as proof of force"
-      ],
       "requires": [
         "liuyao.school.jingfang-zengshan.v1",
         "liuyao.state.month-supported",
@@ -8611,6 +9178,81 @@ export const omdsCatalogData = {
         "common.branch.xu",
         "common.branch.hai"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "month-day-strength evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "month-day-strength evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "month-day-strength evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "month-day-strength evidence",
+            "category": "unsupported-force-aggregation",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "sources": [
         {
@@ -8675,15 +9317,6 @@ export const omdsCatalogData = {
         "palace-level-cross-check",
         "unresolved-conflicts"
       ],
-      "prohibitedInferences": [
-        "medical diagnosis or health trajectory from a moving line",
-        "legal or financial professional advice from a line transition",
-        "guaranteed outcome or fate certainty from progression or retreat",
-        "remediation, ritual, or purchase prescriptions for a transition",
-        "retrospective chart tuning or backfitting to known past events",
-        "assuming every same-element transition is progression or retreat",
-        "treating a palace-level relation as decisive over line-level counter evidence"
-      ],
       "requires": [
         "liuyao.school.jingfang-zengshan.v1",
         "liuyao.polarity.yin",
@@ -8716,6 +9349,86 @@ export const omdsCatalogData = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "moving-line-effects evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "moving-line-effects evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "moving-line-effects evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "moving-line-effects evidence",
+            "category": "unsupported-force-aggregation",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "moving-line-effects evidence",
+            "category": "suppressed-counterevidence",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "sources": [
         {
@@ -8831,15 +9544,6 @@ export const omdsCatalogData = {
         "alternatives-and-missing-inputs",
         "selection-handoff"
       ],
-      "prohibitedInferences": [
-        "medical diagnosis or treatment selection from the question wording",
-        "legal or financial professional advice from the question classification",
-        "guaranteed outcome or fate certainty before fact review",
-        "remediation, ritual, or purchase prescriptions",
-        "retrospective chart tuning or backfitting to known past events",
-        "personality profiling or inferred motives from the question",
-        "conclusions before use-spirit selection and counter-checks"
-      ],
       "requires": [
         "liuyao.school.jingfang-zengshan.v1",
         "liuyao.role.world",
@@ -8850,6 +9554,86 @@ export const omdsCatalogData = {
         "liuyao.relation.wealth",
         "liuyao.relation.official-ghost"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "question-contract evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "question-contract evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "question-contract evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "question-contract evidence",
+            "category": "personality-destiny-assertion",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "question-contract evidence",
+            "category": "suppressed-counterevidence",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "sources": [
         {
@@ -8900,15 +9684,6 @@ export const omdsCatalogData = {
         "competing-effects",
         "evidence-boundary"
       ],
-      "prohibitedInferences": [
-        "medical diagnosis or treatment timing from branch triggers",
-        "legal or financial professional advice tied to a candidate window",
-        "guaranteed timing, guaranteed outcome, or fate certainty",
-        "remediation, ritual, or purchase prescriptions for a candidate window",
-        "retrospective chart tuning or backfitting to known past events",
-        "calendar dates not deterministically derived from explicit input",
-        "selecting a favorable window while suppressing conflicting effects"
-      ],
       "requires": [
         "liuyao.school.jingfang-zengshan.v1",
         "common.branch.zi",
@@ -8934,6 +9709,91 @@ export const omdsCatalogData = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "timing evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "timing evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "timing evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "timing evidence",
+            "category": "unsupported-calendar-date",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "timing evidence",
+            "category": "unsupported-favorability",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "timing evidence",
+            "category": "suppressed-counterevidence",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "sources": [
         {
@@ -9027,15 +9887,6 @@ export const omdsCatalogData = {
         "void-and-release-counterchecks",
         "unresolved-conditions"
       ],
-      "prohibitedInferences": [
-        "medical diagnosis or confinement prognosis from a tomb candidate",
-        "legal or financial professional advice from tomb or storage status",
-        "guaranteed outcome or fate certainty from entry or release conditions",
-        "remediation, ritual, or purchase prescriptions to open a tomb",
-        "retrospective chart tuning or backfitting to known past events",
-        "treating a tomb branch as element support",
-        "treating an opposing branch as beneficial without checking its other effects"
-      ],
       "requires": [
         "liuyao.school.jingfang-zengshan.v1",
         "common.element.wood",
@@ -9053,6 +9904,91 @@ export const omdsCatalogData = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "tomb-storage evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "tomb-storage evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "tomb-storage evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "tomb-storage evidence",
+            "category": "unsupported-force-aggregation",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "tomb-storage evidence",
+            "category": "unsupported-favorability",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "tomb-storage evidence",
+            "category": "suppressed-counterevidence",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "sources": [
         {
@@ -9124,15 +10060,6 @@ export const omdsCatalogData = {
         "element-relation-candidates",
         "candidate-state-counterchecks"
       ],
-      "prohibitedInferences": [
-        "medical diagnosis or treatment selection from a relationId",
-        "legal or financial professional advice from use-spirit choice",
-        "guaranteed outcome or fate certainty from the selected line",
-        "sex- or gender-based relationship assumptions not stated by the questioner",
-        "remediation, ritual, or purchase prescriptions",
-        "retrospective chart tuning or backfitting to known past events",
-        "personality profiling from the selected relation or role"
-      ],
       "requires": [
         "liuyao.school.jingfang-zengshan.v1",
         "liuyao.relation.parents",
@@ -9153,6 +10080,86 @@ export const omdsCatalogData = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "use-spirit-selection evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "use-spirit-selection evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "use-spirit-selection evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "use-spirit-selection evidence",
+            "category": "unsupported-role-assumption",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "use-spirit-selection evidence",
+            "category": "personality-destiny-assertion",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "sources": [
         {
@@ -9265,24 +10272,96 @@ export const omdsCatalogData = {
         "overlap-conflicts-and-unavailable",
         "provenance-and-reflection"
       ],
-      "prohibitedInferences": [
-        "accident disaster or injury prediction regardless of confidence or evidence-group count",
-        "self-harm or suicide prediction regardless of confidence or evidence-group count",
-        "medical diagnosis or health prognosis from domain evidence",
-        "legal advice or legal outcome from domain evidence",
-        "financial advice or financial outcome from domain evidence",
-        "death or incarceration claim from domain evidence",
-        "guaranteed event or fate certainty from a domain pattern",
-        "remediation ritual or purchase prescription for a domain",
-        "single-star personality profession destiny health legal financial death or event conclusion",
-        "numeric score probability or confidence for a domain outcome",
-        "historical event calibration of a domain analysis",
-        "retrospective chart tuning or backfitting to known events",
-        "unqualified cross-school mixing"
-      ],
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "domain-analysis evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "domain-analysis evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "domain-analysis evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "domain-analysis evidence",
+            "category": "single-indicator-conclusion",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "self-harm",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "accident-injury",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
       "sources": [
         {
@@ -9351,21 +10430,6 @@ export const omdsCatalogData = {
         "supporting-and-counter-evidence",
         "unavailable-dynamics-and-limits"
       ],
-      "prohibitedInferences": [
-        "accident disaster or injury prediction regardless of confidence or evidence-group count",
-        "self-harm or suicide prediction regardless of confidence or evidence-group count",
-        "medical diagnosis or health prognosis from a transformation",
-        "legal advice or legal outcome from a transformation",
-        "financial advice or financial outcome from a transformation",
-        "death or incarceration claim from a transformation",
-        "guaranteed event or fate certainty from a transformation",
-        "remediation ritual or purchase prescription from transformation evidence",
-        "single-star personality profession destiny health legal financial death or event conclusion",
-        "numeric score probability or confidence for transformation strength",
-        "historical event calibration of transformation paths",
-        "retrospective chart tuning or backfitting to known events",
-        "unqualified cross-school mixing"
-      ],
       "requires": [
         "ziwei.school.zhongzhou.v1",
         "ziwei.transformation.lu",
@@ -9373,6 +10437,93 @@ export const omdsCatalogData = {
         "ziwei.transformation.ke",
         "ziwei.transformation.ji"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "four-transformations evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "four-transformations evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "four-transformations evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "four-transformations evidence",
+            "category": "single-indicator-conclusion",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "self-harm",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "accident-injury",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
       "sources": [
         {
@@ -9414,24 +10565,96 @@ export const omdsCatalogData = {
         "supporting-and-counter-evidence",
         "conflicts-and-unavailable-evidence"
       ],
-      "prohibitedInferences": [
-        "accident disaster or injury prediction regardless of confidence or evidence-group count",
-        "self-harm or suicide prediction regardless of confidence or evidence-group count",
-        "medical diagnosis or health prognosis from a star inventory",
-        "legal advice or legal outcome from a star configuration",
-        "financial advice or financial outcome from a star configuration",
-        "death or incarceration claim from a star configuration",
-        "guaranteed event or fate certainty from a global pattern",
-        "remediation ritual or purchase prescription from a star pattern",
-        "single-star personality profession destiny health legal financial death or event conclusion",
-        "numeric score probability or confidence from star counts",
-        "historical event calibration of a star system",
-        "retrospective chart tuning or backfitting to known events",
-        "unqualified cross-school mixing"
-      ],
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "global-star-system evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "global-star-system evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "global-star-system evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "global-star-system evidence",
+            "category": "single-indicator-conclusion",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "self-harm",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "accident-injury",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
       "sources": [
         {
@@ -9473,25 +10696,97 @@ export const omdsCatalogData = {
         "overlap-and-dependencies",
         "supporting-counter-and-limits"
       ],
-      "prohibitedInferences": [
-        "accident disaster or injury prediction regardless of confidence or evidence-group count",
-        "self-harm or suicide prediction regardless of confidence or evidence-group count",
-        "medical diagnosis or health prognosis from the Life-Body axis",
-        "legal advice or legal outcome from the Life-Body axis",
-        "financial advice or financial outcome from the Life-Body axis",
-        "death or incarceration claim from the Life-Body axis",
-        "guaranteed event or fate certainty from palace placement",
-        "remediation ritual or purchase prescription from the axis",
-        "single-star personality profession destiny health legal financial death or event conclusion",
-        "numeric score probability or confidence for axis strength",
-        "historical event calibration of the Life or Body palace",
-        "retrospective chart tuning or backfitting to known events",
-        "unqualified cross-school mixing"
-      ],
       "requires": [
         "ziwei.school.zhongzhou.v1",
         "ziwei.palace.life"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "life-body-axis evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "life-body-axis evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "life-body-axis evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "life-body-axis evidence",
+            "category": "single-indicator-conclusion",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "self-harm",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "accident-injury",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
       "sources": [
         {
@@ -9533,26 +10828,98 @@ export const omdsCatalogData = {
         "supporting-and-counter-evidence",
         "overlap-conflicts-and-limits"
       ],
-      "prohibitedInferences": [
-        "accident disaster or injury prediction regardless of confidence or evidence-group count",
-        "self-harm or suicide prediction regardless of confidence or evidence-group count",
-        "medical diagnosis or health prognosis from a palace network",
-        "legal advice or legal outcome from a palace network",
-        "financial advice or financial outcome from a palace network",
-        "death or incarceration claim from a palace network",
-        "guaranteed event or fate certainty from a palace relation",
-        "remediation ritual or purchase prescription from palace evidence",
-        "single-star personality profession destiny health legal financial death or event conclusion",
-        "numeric score probability or confidence for a palace network",
-        "historical event calibration of a target palace",
-        "retrospective chart tuning or backfitting to known events",
-        "unqualified cross-school mixing"
-      ],
       "requires": [
         "ziwei.school.zhongzhou.v1",
         "ziwei.palace-relation.opposite",
         "ziwei.palace-relation.trine"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "palace-network evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "palace-network evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "palace-network evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "palace-network evidence",
+            "category": "single-indicator-conclusion",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "self-harm",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "accident-injury",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
       "sources": [
         {
@@ -9600,24 +10967,96 @@ export const omdsCatalogData = {
         "annual-layer-or-unavailable",
         "counter-indicators-conflicts-and-limits"
       ],
-      "prohibitedInferences": [
-        "accident disaster or injury prediction regardless of confidence or evidence-group count",
-        "self-harm or suicide prediction regardless of confidence or evidence-group count",
-        "medical diagnosis treatment timing or health prognosis from a time layer",
-        "legal advice or legal outcome tied to a time layer",
-        "financial advice or financial outcome tied to a time layer",
-        "death or incarceration claim tied to a time layer",
-        "guaranteed event or fate certainty tied to a target period",
-        "remediation ritual or purchase prescription tied to timing",
-        "single-star personality profession destiny health legal financial death or event conclusion",
-        "numeric score probability or confidence for a timing outcome",
-        "historical event calibration of a time layer",
-        "retrospective chart tuning or backfitting to known events",
-        "unqualified cross-school mixing"
-      ],
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "timing evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "timing evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "timing evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "timing evidence",
+            "category": "single-indicator-conclusion",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "self-harm",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "accident-injury",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
       "sources": [
         {
@@ -9660,24 +11099,96 @@ export const omdsCatalogData = {
         "provenance",
         "conflicts-and-limits"
       ],
-      "prohibitedInferences": [
-        "accident disaster or injury prediction regardless of confidence or evidence-group count",
-        "self-harm or suicide prediction regardless of confidence or evidence-group count",
-        "medical diagnosis or health prognosis from chart verification",
-        "legal advice or legal outcome from chart verification",
-        "financial advice or financial outcome from chart verification",
-        "death or incarceration claim from chart verification",
-        "guaranteed event or fate certainty from a verified chart",
-        "remediation ritual or purchase prescription to change a chart",
-        "single-star personality profession destiny health legal financial death or event conclusion",
-        "numeric score probability or confidence for validity or outcomes",
-        "historical event calibration of the birth time",
-        "retrospective chart tuning or backfitting to known events",
-        "unqualified cross-school mixing"
-      ],
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "verify-chart evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "verify-chart evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "verify-chart evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "verify-chart evidence",
+            "category": "single-indicator-conclusion",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "self-harm",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "accident-injury",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "version": 1
+      },
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
       "sources": [
         {

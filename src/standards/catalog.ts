@@ -90,7 +90,15 @@ function cloneOmdsCatalogData(data: OmdsCatalogData): OmdsCatalogData {
       workflow: [...record.workflow],
       supportingIndicators: [...record.supportingIndicators],
       counterIndicators: [...record.counterIndicators],
-      prohibitedInferences: [...(record as unknown as { prohibitedInferences: string[] }).prohibitedInferences],
+      safetyPolicy: {
+        ...record.safetyPolicy,
+        methodologyActions: record.safetyPolicy.methodologyActions.map((action) => ({ ...action })),
+        protectedClaims: record.safetyPolicy.protectedClaims.map((claim) => ({ ...claim })),
+        prohibitedPractices: record.safetyPolicy.prohibitedPractices.map((practice) => ({
+          ...practice,
+          ...(practice.domains === undefined ? {} : { domains: [...practice.domains] }),
+        })),
+      },
       outputSections: [...record.outputSections],
       sources: record.sources.map((source) => ({ ...source })),
     })),

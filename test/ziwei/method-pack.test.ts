@@ -196,9 +196,8 @@ describe("Ziwei Zhongzhou method pack", () => {
       );
       expect(workflow, id).toContain("not statistical independence");
       expect(workflow, id).toMatch(/conflict|unavailable|insufficient/i);
-      expect(methodCard.prohibitedInferences.join(" "), id).toMatch(
-        /single-star personality profession destiny health legal financial death or event conclusion/i,
-      );
+      expect(methodCard.safetyPolicy.prohibitedPractices.map(({ category }) => category), id)
+        .toContain("single-indicator-conclusion");
     }
   });
 
@@ -372,7 +371,7 @@ describe("Ziwei Zhongzhou method pack", () => {
       expect(methodCard.workflow.join(" ").length, id).toBeGreaterThan(650);
       expect(methodCard.outputSections.length, id).toBeGreaterThanOrEqual(5);
       expect(methodCard.sources.length, id).toBeGreaterThanOrEqual(2);
-      expect(methodCard.prohibitedInferences.length, id).toBeGreaterThanOrEqual(10);
+      expect(methodCard.safetyPolicy.prohibitedPractices.length, id).toBeGreaterThanOrEqual(6);
 
       for (const requiredId of methodCard.requires) {
         expect(resolvesInCatalog(requiredId), `${id} has dangling requires ${requiredId}`).toBe(true);
@@ -409,12 +408,10 @@ describe("Ziwei Zhongzhou method pack", () => {
 
     for (const id of METHOD_IDS) {
       const methodCard = card(id);
-      expect(methodCard.prohibitedInferences, id).toContain(
-        "accident disaster or injury prediction regardless of confidence or evidence-group count",
-      );
-      expect(methodCard.prohibitedInferences, id).toContain(
-        "self-harm or suicide prediction regardless of confidence or evidence-group count",
-      );
+      expect(methodCard.safetyPolicy.protectedClaims, id).toEqual(expect.arrayContaining([
+        { kind: "protected-claim", domain: "accident-injury", polarity: "negated", modality: "any" },
+        { kind: "protected-claim", domain: "self-harm", polarity: "negated", modality: "any" },
+      ]));
       expect(methodCard.sources.some(({ locator }) => locator.startsWith("references/zhengyan.md")), id)
         .toBe(false);
       const executableFields = [

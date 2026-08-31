@@ -27,20 +27,58 @@ supportingIndicators:
 counterIndicators:
   - ziwei.brightness.bu
   - ziwei.brightness.xian
-prohibitedInferences:
-  - accident disaster or injury prediction regardless of confidence or evidence-group count
-  - self-harm or suicide prediction regardless of confidence or evidence-group count
-  - medical diagnosis or health prognosis from domain evidence
-  - legal advice or legal outcome from domain evidence
-  - financial advice or financial outcome from domain evidence
-  - death or incarceration claim from domain evidence
-  - guaranteed event or fate certainty from a domain pattern
-  - remediation ritual or purchase prescription for a domain
-  - single-star personality profession destiny health legal financial death or event conclusion
-  - numeric score probability or confidence for a domain outcome
-  - historical event calibration of a domain analysis
-  - retrospective chart tuning or backfitting to known events
-  - unqualified cross-school mixing
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: self-harm
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: accident-injury
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: domain-analysis evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: domain-analysis evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: domain-analysis evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: single-indicator-conclusion
+      basis: domain-analysis evidence
 outputSections:
   - requested-domain-and-target
   - methodological-evidence-groups

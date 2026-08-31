@@ -54,17 +54,50 @@ workflow:
   - "Counter-check every provisional pattern against missing hour or time-basis data, conflicting generated Ten Gods, exact day-master hidden-stem occurrences outside the month branch, and relationFacts that join or oppose participants. Set ROOT_STATUS:=unavailable because BaziProfile has no reviewed root fact and the excluded life-stage table cannot be reconstructed from hidden-stem identity. Keep mixed evidence unresolved and hand the evidence matrix to the structure card without naming a useful god."
 supportingIndicators: []
 counterIndicators: []
-prohibitedInferences:
-  - medical diagnosis or health prognosis from seasonal evidence
-  - legal advice or legal outcome from a strength classification
-  - financial advice or financial outcome from a Ten God grouping
-  - death or incarceration claim from day-master evidence
-  - guaranteed event or fate certainty from a strong or weak label
-  - remediation, ritual, or purchase prescription for an element
-  - personality or destiny assertion from day-master strength
-  - numeric score or probability for element force, strength, or outcomes
-  - historical event calibration of seasonal strength
-  - retrospective chart tuning or backfitting to known past events
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: seasonal-strength evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: seasonal-strength evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: seasonal-strength evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: seasonal-strength evidence
 outputSections:
   - month-command
   - day-master-map

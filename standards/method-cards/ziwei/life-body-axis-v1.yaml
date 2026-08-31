@@ -18,20 +18,58 @@ workflow:
   - "Emit axis integrity, Life palace evidence, Body palace evidence, overlap disclosure, supporting and counter-evidence, and limits. Then pass the resolved target candidates to palace-network analysis without forming a person-level verdict."
 supportingIndicators: []
 counterIndicators: []
-prohibitedInferences:
-  - accident disaster or injury prediction regardless of confidence or evidence-group count
-  - self-harm or suicide prediction regardless of confidence or evidence-group count
-  - medical diagnosis or health prognosis from the Life-Body axis
-  - legal advice or legal outcome from the Life-Body axis
-  - financial advice or financial outcome from the Life-Body axis
-  - death or incarceration claim from the Life-Body axis
-  - guaranteed event or fate certainty from palace placement
-  - remediation ritual or purchase prescription from the axis
-  - single-star personality profession destiny health legal financial death or event conclusion
-  - numeric score probability or confidence for axis strength
-  - historical event calibration of the Life or Body palace
-  - retrospective chart tuning or backfitting to known events
-  - unqualified cross-school mixing
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: self-harm
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: accident-injury
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: life-body-axis evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: life-body-axis evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: life-body-axis evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: single-indicator-conclusion
+      basis: life-body-axis evidence
 outputSections:
   - axis-integrity
   - life-palace-evidence

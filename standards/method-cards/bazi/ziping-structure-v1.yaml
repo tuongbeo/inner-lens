@@ -34,17 +34,50 @@ workflow:
   - "Return the ordered month-hidden inventory, eligible ordinary candidates or unavailable status, exact exposure evidence, mapped support and counter occurrences or unavailable fields, inactive/prohibited/unavailable lens statuses, missing prerequisites, and unresolved precedence and dispute positions. Do not emit a server-calculated structure, balance, climate, bridging, useful-god, personality, domain, or event conclusion."
 supportingIndicators: []
 counterIndicators: []
-prohibitedInferences:
-  - medical diagnosis or health prognosis from a structure candidate
-  - legal advice or legal outcome from a useful-god lens
-  - financial advice or financial outcome from a structure candidate
-  - death or incarceration claim from structure evidence
-  - guaranteed event or fate certainty from structure status
-  - remediation, ritual, or purchase prescription for a useful-god candidate
-  - personality or destiny assertion from a structure or Ten God
-  - numeric score or probability for structure quality or outcomes
-  - historical event calibration of structure or useful-god choice
-  - retrospective chart tuning or backfitting to known past events
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: ziping-structure evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: ziping-structure evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: ziping-structure evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: ziping-structure evidence
 outputSections:
   - ordered-month-hidden-inventory
   - eligible-ordinary-candidates-or-unavailable

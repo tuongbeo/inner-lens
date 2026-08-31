@@ -14,6 +14,8 @@
     "generate:ziwei-registry": "tsx scripts/generate-ziwei-registry.ts",
     "generate:omds": "tsx scripts/generate-omds.ts --write",
     "check:omds": "tsx scripts/generate-omds.ts --check",
+    "generate:skills": "tsx scripts/generate-plugin-skills.ts --write",
+    "check:skills": "tsx scripts/generate-plugin-skills.ts --check",
     "typecheck:contracts": "tsc -p tsconfig.contracts.json"
   },
   "engines": {

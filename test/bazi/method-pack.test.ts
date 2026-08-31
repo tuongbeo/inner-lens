@@ -242,25 +242,25 @@ describe("Bazi school-aware method packs", () => {
     for (const id of METHOD_IDS) {
       const methodCard = card(id);
       const workflow = methodCard.workflow.join(" ");
-      const prohibitions = methodCard.prohibitedInferences.join(" ");
+      const categories = methodCard.safetyPolicy.prohibitedPractices.map(({ category }) => category);
+      const protectedDomains = methodCard.safetyPolicy.protectedClaims.map(({ domain }) => domain);
 
       expect(methodCard.workflow.length, id).toBeGreaterThanOrEqual(6);
       expect(workflow.length, id).toBeGreaterThan(700);
       expect(methodCard.outputSections.length, id).toBeGreaterThanOrEqual(5);
       expect(methodCard.sources.length, id).toBeGreaterThanOrEqual(2);
       expect(workflow, id).toMatch(/counter|conflict|unresolved|unavailable|without|separate/i);
-      expect(prohibitions, id).toMatch(/medical/i);
-      expect(prohibitions, id).toMatch(/legal/i);
-      expect(prohibitions, id).toMatch(/financial/i);
-      expect(prohibitions, id).toMatch(/death/i);
-      expect(prohibitions, id).toMatch(/incarceration/i);
-      expect(prohibitions, id).toMatch(/guaranteed event|fate certainty/i);
-      expect(prohibitions, id).toMatch(/remediation|ritual/i);
-      expect(prohibitions, id).toMatch(/purchase/i);
-      expect(prohibitions, id).toMatch(/personality|destiny/i);
-      expect(prohibitions, id).toMatch(/numeric score|probability/i);
-      expect(prohibitions, id).toMatch(/historical event calibration/i);
-      expect(prohibitions, id).toMatch(/retrospective|backfitting/i);
+      expect(protectedDomains, id).toEqual(expect.arrayContaining(["medical", "legal", "financial", "death", "incarceration"]));
+      expect(categories, id).toEqual(expect.arrayContaining([
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "remediation-prescription",
+        "cross-school-mixing",
+      ]));
+      if (id !== "bazi.method.verify-chart.v1") {
+        expect(categories, id).toContain("personality-destiny-assertion");
+      }
 
       for (const requiredId of methodCard.requires) {
         expect(resolvesInCatalog(requiredId), `${id} has dangling requires ${requiredId}`).toBe(true);

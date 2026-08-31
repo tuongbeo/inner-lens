@@ -68,7 +68,8 @@ describe.each(systems)("interpret-$system Skill", ({ system, profileId, schemaVe
     expect(rendered.skillMarkdown).toContain("inner-lens.interpretation-report.v1");
     expect(rendered.referenceMarkdown.match(/^## Method card `[^`]+`$/gm)).toHaveLength(cards + (system === "bazi" ? 2 : 0));
     expect(rendered.referenceMarkdown).toContain("### Counter-indicators");
-    expect(rendered.referenceMarkdown).toContain("### Prohibited inferences");
+    expect(rendered.referenceMarkdown).toContain("### Safety policy");
+    expect(rendered.referenceMarkdown).not.toContain("### Prohibited inferences");
     expect(rendered.referenceMarkdown).toContain("### Source locators and revisions");
   });
 
@@ -85,13 +86,23 @@ describe.each(systems)("interpret-$system Skill", ({ system, profileId, schemaVe
       for (const step of card.workflow) expect(rendered.referenceMarkdown).toContain(step);
       for (const indicator of card.supportingIndicators) expect(rendered.referenceMarkdown).toContain(`- \`${indicator}\``);
       for (const indicator of card.counterIndicators) expect(rendered.referenceMarkdown).toContain(`- \`${indicator}\``);
-      for (const prohibition of card.prohibitedInferences) expect(rendered.referenceMarkdown).toContain(prohibition);
+      expect(rendered.referenceMarkdown).toContain(
+        `Do not activate methodology outside \`${card.schoolProfileId}\` or the method cards explicitly declared in \`requires\`.`,
+      );
       for (const output of card.outputSections) expect(rendered.referenceMarkdown).toContain(`- \`${output}\``);
       for (const source of card.sources) {
         expect(rendered.referenceMarkdown).toContain(source.locator);
         expect(rendered.referenceMarkdown).toContain(source.revision);
       }
     }
+  });
+
+  it("renders exactly one canonical safety section for every rendered method card", () => {
+    const rendered = renderSystemSkill(system, profileId);
+    const methodCards = rendered.referenceMarkdown.match(/^## Method card `[^`]+`$/gm) ?? [];
+    const safetySections = rendered.referenceMarkdown.match(/^### Safety policy$/gm) ?? [];
+    expect(safetySections).toHaveLength(methodCards.length);
+    expect(rendered.referenceMarkdown).not.toContain("### Prohibited inferences");
   });
 });
 
@@ -163,7 +174,7 @@ describe("Skill method-pack boundaries", () => {
       (catalog) => { catalog.schools.find(({ id }) => id === "liuyao.school.jingfang-zengshan.v1")!.primaryMethods.reverse(); },
       (catalog) => { catalog.schools.find(({ id }) => id === "bazi.school.ziping-structure.v1")!.primaryMethods.push(parseCanonicalId("bazi.method.strength-balancing.v1")); },
       (catalog) => { catalog.schools.find(({ id }) => id === "ziwei.school.zhongzhou.v1")!.primaryMethods.push(parseCanonicalId("ziwei.method.missing.v1")); },
-      (catalog) => { catalog.methodCards.find(({ id }) => id === "ziwei.method.verify-chart.v1")!.prohibitedInferences = []; },
+      (catalog) => { catalog.methodCards.find(({ id }) => id === "ziwei.method.verify-chart.v1")!.safetyPolicy.prohibitedPractices = []; },
       (catalog) => { catalog.methodCards.find(({ id }) => id === "bazi.method.verify-chart.v1")!.sources = []; },
       (catalog) => { catalog.methodCards.find(({ id }) => id === "liuyao.method.question-contract.v1")!.workflow.push("Your career will definitely happen."); },
       (catalog) => { catalog.methodCards.find(({ id }) => id === "liuyao.method.question-contract.v1")!.outputSections.push("unreviewed-output-label"); },

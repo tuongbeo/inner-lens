@@ -21,20 +21,58 @@ workflow:
   - "Emit the natal transformation inventory, same-palace facts, supported brightness, network placement, counter-evidence, conflicts, and unavailable dynamic operations. Do not compute a second chart or import Feixing or Qintian rules into Zhongzhou."
 supportingIndicators: []
 counterIndicators: []
-prohibitedInferences:
-  - accident disaster or injury prediction regardless of confidence or evidence-group count
-  - self-harm or suicide prediction regardless of confidence or evidence-group count
-  - medical diagnosis or health prognosis from a transformation
-  - legal advice or legal outcome from a transformation
-  - financial advice or financial outcome from a transformation
-  - death or incarceration claim from a transformation
-  - guaranteed event or fate certainty from a transformation
-  - remediation ritual or purchase prescription from transformation evidence
-  - single-star personality profession destiny health legal financial death or event conclusion
-  - numeric score probability or confidence for transformation strength
-  - historical event calibration of transformation paths
-  - retrospective chart tuning or backfitting to known events
-  - unqualified cross-school mixing
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: self-harm
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: accident-injury
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: four-transformations evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: four-transformations evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: four-transformations evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: single-indicator-conclusion
+      basis: four-transformations evidence
 outputSections:
   - natal-transformation-inventory
   - same-palace-facts

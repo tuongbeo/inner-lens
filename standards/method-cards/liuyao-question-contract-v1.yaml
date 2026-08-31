@@ -22,14 +22,53 @@ workflow:
   - "Hand the explicit object and every unresolved alternative to use-spirit selection without evaluating strength, timing, or result."
 supportingIndicators: []
 counterIndicators: []
-prohibitedInferences:
-  - medical diagnosis or treatment selection from the question wording
-  - legal or financial professional advice from the question classification
-  - guaranteed outcome or fate certainty before fact review
-  - remediation, ritual, or purchase prescriptions
-  - retrospective chart tuning or backfitting to known past events
-  - personality profiling or inferred motives from the question
-  - conclusions before use-spirit selection and counter-checks
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: question-contract evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: question-contract evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: question-contract evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: question-contract evidence
+    - kind: prohibited-practice
+      category: suppressed-counterevidence
+      basis: question-contract evidence
 outputSections:
   - explicit-question
   - decision-object

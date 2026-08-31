@@ -17,17 +17,47 @@ workflow:
   - "Emit the verified canonical envelope, time-basis statement, integrity conflicts, missing inputs, provenance summary, and explicit gate to the next card without interpreting strength, structure, domain, personality, or timing."
 supportingIndicators: []
 counterIndicators: []
-prohibitedInferences:
-  - medical diagnosis or health prognosis from chart verification
-  - legal advice or legal outcome from chart verification
-  - financial advice or financial outcome from chart verification
-  - death or incarceration claim from chart verification
-  - guaranteed event or fate certainty from a verified chart
-  - remediation, ritual, or purchase prescription to change a chart
-  - personality or destiny assertion from a pillar identity
-  - numeric score or probability assigned to chart validity or a life outcome
-  - historical event calibration of a chart
-  - retrospective chart tuning or backfitting to known past events
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: verify-chart evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: verify-chart evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: verify-chart evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
 outputSections:
   - envelope-integrity
   - pillar-integrity

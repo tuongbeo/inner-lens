@@ -42,14 +42,53 @@ workflow:
   - "Return the focus basis, visible and hidden candidates, structural role cross-check, element-relation candidates, emitted counterchecks, and unresolved inputs without a narrative conclusion."
 supportingIndicators: []
 counterIndicators: []
-prohibitedInferences:
-  - medical diagnosis or treatment selection from a relationId
-  - legal or financial professional advice from use-spirit choice
-  - guaranteed outcome or fate certainty from the selected line
-  - sex- or gender-based relationship assumptions not stated by the questioner
-  - remediation, ritual, or purchase prescriptions
-  - retrospective chart tuning or backfitting to known past events
-  - personality profiling from the selected relation or role
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: use-spirit-selection evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: use-spirit-selection evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: use-spirit-selection evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: unsupported-role-assumption
+      basis: use-spirit-selection evidence
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: use-spirit-selection evidence
 outputSections:
   - selection-basis
   - candidate-lines

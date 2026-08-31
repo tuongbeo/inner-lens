@@ -43,14 +43,57 @@ counterIndicators:
   - liuyao.state.month-broken
   - liuyao.state.day-clashed
   - liuyao.state.void
-prohibitedInferences:
-  - medical diagnosis or relationship prognosis from a branch combination
-  - legal or financial professional advice from a combination candidate
-  - guaranteed outcome or fate certainty from a pair or triad
-  - remediation, ritual, or purchase prescriptions to alter a combination
-  - retrospective chart tuning or backfitting to known past events
-  - treating month or day completion alone as a realized three-branch force
-  - assuming every combination is favorable or every clash is adverse
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: relationship
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: combinations evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: combinations evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: combinations evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: unsupported-force-aggregation
+      basis: combinations evidence
+    - kind: prohibited-practice
+      category: unsupported-favorability
+      basis: combinations evidence
 outputSections:
   - branch-inventory
   - candidate-pairs-and-triads

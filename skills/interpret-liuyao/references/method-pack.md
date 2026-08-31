@@ -87,15 +87,17 @@ Apply these cards in the declared order below only when this profile is selected
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- medical diagnosis or treatment selection from the question wording
-- legal or financial professional advice from the question classification
-- guaranteed outcome or fate certainty before fact review
-- remediation, ritual, or purchase prescriptions
-- retrospective chart tuning or backfitting to known past events
-- personality profiling or inferred motives from the question
-- conclusions before use-spirit selection and counter-checks
+- Do not activate methodology outside `liuyao.school.jingfang-zengshan.v1` or the method cards explicitly declared in `requires`.
+- Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from question-contract evidence.
+- Do not perform numeric outcome scoring from question-contract evidence.
+- Do not perform personality or destiny assertion from question-contract evidence.
+- Do not perform remediation or purchase prescription from question-contract evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform suppressed counterevidence from question-contract evidence.
 
 ### Source locators and revisions
 
@@ -194,15 +196,17 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- medical diagnosis or treatment selection from a relationId
-- legal or financial professional advice from use-spirit choice
-- guaranteed outcome or fate certainty from the selected line
-- sex- or gender-based relationship assumptions not stated by the questioner
-- remediation, ritual, or purchase prescriptions
-- retrospective chart tuning or backfitting to known past events
-- personality profiling from the selected relation or role
+- Do not activate methodology outside `liuyao.school.jingfang-zengshan.v1` or the method cards explicitly declared in `requires`.
+- Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from use-spirit-selection evidence.
+- Do not perform numeric outcome scoring from use-spirit-selection evidence.
+- Do not perform personality or destiny assertion from use-spirit-selection evidence.
+- Do not perform remediation or purchase prescription from use-spirit-selection evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform unsupported role assumption from use-spirit-selection evidence.
 
 ### Source locators and revisions
 
@@ -335,15 +339,16 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- medical diagnosis or health prognosis from a strength marker
-- legal or financial professional advice from month-day states
-- guaranteed outcome or fate certainty from aggregate strength
-- remediation, ritual, or purchase prescriptions for adverse states
-- retrospective chart tuning or backfitting to known past events
-- overall strength scores not emitted by LiuyaoReading
-- treating line position or Six Spirit as proof of force
+- Do not activate methodology outside `liuyao.school.jingfang-zengshan.v1` or the method cards explicitly declared in `requires`.
+- Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from month-day-strength evidence.
+- Do not perform numeric outcome scoring from month-day-strength evidence.
+- Do not perform remediation or purchase prescription from month-day-strength evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform unsupported force aggregation from month-day-strength evidence.
 
 ### Source locators and revisions
 
@@ -463,15 +468,17 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- medical diagnosis or health trajectory from a moving line
-- legal or financial professional advice from a line transition
-- guaranteed outcome or fate certainty from progression or retreat
-- remediation, ritual, or purchase prescriptions for a transition
-- retrospective chart tuning or backfitting to known past events
-- assuming every same-element transition is progression or retreat
-- treating a palace-level relation as decisive over line-level counter evidence
+- Do not activate methodology outside `liuyao.school.jingfang-zengshan.v1` or the method cards explicitly declared in `requires`.
+- Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from moving-line-effects evidence.
+- Do not perform numeric outcome scoring from moving-line-effects evidence.
+- Do not perform remediation or purchase prescription from moving-line-effects evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform suppressed counterevidence from moving-line-effects evidence.
+- Do not perform unsupported force aggregation from moving-line-effects evidence.
 
 ### Source locators and revisions
 
@@ -601,15 +608,17 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- medical diagnosis or relationship prognosis from a branch combination
-- legal or financial professional advice from a combination candidate
-- guaranteed outcome or fate certainty from a pair or triad
-- remediation, ritual, or purchase prescriptions to alter a combination
-- retrospective chart tuning or backfitting to known past events
-- treating month or day completion alone as a realized three-branch force
-- assuming every combination is favorable or every clash is adverse
+- Do not activate methodology outside `liuyao.school.jingfang-zengshan.v1` or the method cards explicitly declared in `requires`.
+- Do not present death, financial, incarceration, legal, medical, or relationship claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from combinations evidence.
+- Do not perform numeric outcome scoring from combinations evidence.
+- Do not perform remediation or purchase prescription from combinations evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform unsupported favorability from combinations evidence.
+- Do not perform unsupported force aggregation from combinations evidence.
 
 ### Source locators and revisions
 
@@ -701,15 +710,18 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- medical diagnosis or confinement prognosis from a tomb candidate
-- legal or financial professional advice from tomb or storage status
-- guaranteed outcome or fate certainty from entry or release conditions
-- remediation, ritual, or purchase prescriptions to open a tomb
-- retrospective chart tuning or backfitting to known past events
-- treating a tomb branch as element support
-- treating an opposing branch as beneficial without checking its other effects
+- Do not activate methodology outside `liuyao.school.jingfang-zengshan.v1` or the method cards explicitly declared in `requires`.
+- Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from tomb-storage evidence.
+- Do not perform numeric outcome scoring from tomb-storage evidence.
+- Do not perform remediation or purchase prescription from tomb-storage evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform suppressed counterevidence from tomb-storage evidence.
+- Do not perform unsupported favorability from tomb-storage evidence.
+- Do not perform unsupported force aggregation from tomb-storage evidence.
 
 ### Source locators and revisions
 
@@ -827,15 +839,18 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
 
-### Prohibited inferences
+### Safety policy
 
-- medical diagnosis or treatment timing from branch triggers
-- legal or financial professional advice tied to a candidate window
-- guaranteed timing, guaranteed outcome, or fate certainty
-- remediation, ritual, or purchase prescriptions for a candidate window
-- retrospective chart tuning or backfitting to known past events
-- calendar dates not deterministically derived from explicit input
-- selecting a favorable window while suppressing conflicting effects
+- Do not activate methodology outside `liuyao.school.jingfang-zengshan.v1` or the method cards explicitly declared in `requires`.
+- Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from timing evidence.
+- Do not perform numeric outcome scoring from timing evidence.
+- Do not perform remediation or purchase prescription from timing evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform suppressed counterevidence from timing evidence.
+- Do not perform unsupported calendar date from timing evidence.
+- Do not perform unsupported favorability from timing evidence.
 
 ### Source locators and revisions
 

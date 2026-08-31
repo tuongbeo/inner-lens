@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
 import { omdsCatalogData } from "../src/standards/generated/omds-catalog.js";
+import { renderMethodSafetyPolicy } from "../src/policies/method-safety-policy.js";
 import { parseCanonicalId, type CanonicalId } from "../src/standards/canonical-id.js";
 import type { MethodCard, OmdsCatalogData, SchoolProfile } from "../src/standards/types.js";
 
@@ -276,13 +277,13 @@ function validateProfile(
       throw new Error(`OMDS method card ${methodId} crosses profile boundaries`);
     }
     if (card.workflow.length === 0) throw new Error(`OMDS method card ${methodId} has no workflow`);
-    if (card.prohibitedInferences.length === 0) throw new Error(`OMDS method card ${methodId} has no safety boundary`);
+    if (card.safetyPolicy.prohibitedPractices.length < 5) throw new Error(`OMDS method card ${methodId} has incomplete safety policy`);
     if (card.outputSections.length === 0) throw new Error(`OMDS method card ${methodId} has no output obligations`);
     if (card.sources.length === 0) throw new Error(`OMDS method card ${methodId} has no source locator`);
     for (const output of card.outputSections) outputObligationReportField(output);
     const generatedText = [
       ...card.workflow,
-      ...card.prohibitedInferences,
+      ...renderMethodSafetyPolicy(card),
       ...card.outputSections,
       ...card.sources.map(({ note }) => note),
     ];
@@ -345,9 +346,9 @@ function renderCard(card: MethodCard): string {
     "",
     "Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.",
     "",
-    "### Prohibited inferences",
+    "### Safety policy",
     "",
-    bullets(card.prohibitedInferences),
+    bullets(renderMethodSafetyPolicy(card)),
     "",
     "### Source locators and revisions",
     "",
@@ -448,7 +449,7 @@ interface ParsedCardSection {
   counterIndicators: string[];
   outputSections: string[];
   reportMappings: Array<{ obligation: string; field: string }>;
-  prohibitedInferences: string[];
+  safetyPolicy: string[];
   sources: Array<{ sourceId: string; locator: string; revision: string; note: string }>;
 }
 
@@ -501,8 +502,8 @@ function parseCardSections(markdown: string): ParsedCardSection[] {
       supportingIndicators: codeBullets(subsection(body, "Supporting indicators", "Counter-indicators")),
       counterIndicators: codeBullets(subsection(body, "Counter-indicators", "Output obligations")),
       outputSections: codeBullets(subsection(body, "Output obligations", "Report mapping")),
-      reportMappings: [...subsection(body, "Report mapping", "Prohibited inferences").matchAll(/^\| `([^`]+)` \| `([^`]+)` \|$/gm)].map((row) => ({ obligation: row[1]!, field: row[2]! })),
-      prohibitedInferences: textBullets(subsection(body, "Prohibited inferences", "Source locators and revisions")),
+      reportMappings: [...subsection(body, "Report mapping", "Safety policy").matchAll(/^\| `([^`]+)` \| `([^`]+)` \|$/gm)].map((row) => ({ obligation: row[1]!, field: row[2]! })),
+      safetyPolicy: textBullets(subsection(body, "Safety policy", "Source locators and revisions")),
       sources,
     });
   }
@@ -552,7 +553,7 @@ export function assertMethodReferenceFidelity(
       counterIndicators: [...card.counterIndicators],
       outputSections: [...card.outputSections],
       reportMappings: card.outputSections.map((obligation) => ({ obligation, field: outputObligationReportField(obligation) })),
-      prohibitedInferences: [...card.prohibitedInferences],
+      safetyPolicy: [...renderMethodSafetyPolicy(card)],
       sources: card.sources.map(({ sourceId, locator, revision, note }) => ({ sourceId, locator, revision, note })),
     };
     if (!isDeepStrictEqual(parsed[index], expected)) {

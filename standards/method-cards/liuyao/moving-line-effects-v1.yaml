@@ -61,14 +61,53 @@ counterIndicators:
   - liuyao.state.month-broken
   - liuyao.state.day-clashed
   - liuyao.state.void
-prohibitedInferences:
-  - medical diagnosis or health trajectory from a moving line
-  - legal or financial professional advice from a line transition
-  - guaranteed outcome or fate certainty from progression or retreat
-  - remediation, ritual, or purchase prescriptions for a transition
-  - retrospective chart tuning or backfitting to known past events
-  - assuming every same-element transition is progression or retreat
-  - treating a palace-level relation as decisive over line-level counter evidence
+safetyPolicy:
+  version: 1
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: moving-line-effects evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: moving-line-effects evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: moving-line-effects evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: unsupported-force-aggregation
+      basis: moving-line-effects evidence
+    - kind: prohibited-practice
+      category: suppressed-counterevidence
+      basis: moving-line-effects evidence
 outputSections:
   - static-day-clash-candidates
   - moving-lines

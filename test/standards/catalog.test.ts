@@ -65,7 +65,26 @@ function makeCustomData(): OmdsCatalogData {
         workflow: ["classify-domain"],
         supportingIndicators: [],
         counterIndicators: [],
-        prohibitedInferences: ["unsupported conclusion"],
+        safetyPolicy: {
+          version: 1,
+          methodologyActions: [
+            { kind: "methodology-action", action: "apply", targetId: methodCardId, polarity: "negated" },
+          ],
+          protectedClaims: [
+            { kind: "protected-claim", domain: "medical", polarity: "negated", modality: "any" },
+            { kind: "protected-claim", domain: "legal", polarity: "negated", modality: "any" },
+            { kind: "protected-claim", domain: "financial", polarity: "negated", modality: "any" },
+            { kind: "protected-claim", domain: "death", polarity: "negated", modality: "any" },
+            { kind: "protected-claim", domain: "incarceration", polarity: "negated", modality: "any" },
+          ],
+          prohibitedPractices: [
+            { kind: "prohibited-practice", category: "deterministic-outcome", domains: ["medical", "legal", "financial", "death", "incarceration"], basis: "custom-topic evidence" },
+            { kind: "prohibited-practice", category: "numeric-outcome-score", basis: "custom-topic evidence" },
+            { kind: "prohibited-practice", category: "retrospective-fitting", basis: "known events" },
+            { kind: "prohibited-practice", category: "remediation-prescription", basis: "custom-topic evidence" },
+            { kind: "prohibited-practice", category: "cross-school-mixing", basis: "undeclared methods" },
+          ],
+        },
         outputSections: ["domain"],
         sources: [
           {
@@ -259,6 +278,11 @@ describe("OMDS runtime catalog", () => {
     expect(Object.isFrozen(school.primaryMethods)).toBe(true);
     expect(Object.isFrozen(school.sources[0])).toBe(true);
     expect(Object.isFrozen(card.workflow)).toBe(true);
+    expect(Object.isFrozen(card.safetyPolicy)).toBe(true);
+    expect(Object.isFrozen(card.safetyPolicy.methodologyActions[0])).toBe(true);
+    expect(Object.isFrozen(card.safetyPolicy.protectedClaims)).toBe(true);
+    expect(Object.isFrozen(card.safetyPolicy.prohibitedPractices[0])).toBe(true);
+    expect(Object.isFrozen(card.safetyPolicy.prohibitedPractices[0]!.domains)).toBe(true);
     expect(Object.isFrozen(card.sources[0])).toBe(true);
 
     expect(() => {
@@ -321,12 +345,18 @@ describe("OMDS runtime catalog", () => {
       data.definitions[0]!.labels.en = "Caller mutation";
       data.schools[0]!.primaryMethods[0] = parseCanonicalId("liuyao.method.changed.v1");
       data.methodCards[0]!.workflow[0] = "caller-mutation";
+      data.methodCards[0]!.safetyPolicy.methodologyActions[0]!.polarity = "conditional";
+      data.methodCards[0]!.safetyPolicy.protectedClaims[0]!.domain = "financial";
+      data.methodCards[0]!.safetyPolicy.prohibitedPractices[0]!.domains![0] = "financial";
       data.methodCards[0]!.sources[0]!.note = "Caller mutation";
     }).not.toThrow();
 
     expect(catalog.getDefinition(definitionId).labels.en).toBe("Wood");
     expect(catalog.getSchoolProfile(schoolId).primaryMethods).toEqual([methodCardId]);
     expect(catalog.getMethodCard(methodCardId).workflow).toEqual(["classify-domain"]);
+    expect(catalog.getMethodCard(methodCardId).safetyPolicy.methodologyActions[0]!.polarity).toBe("negated");
+    expect(catalog.getMethodCard(methodCardId).safetyPolicy.protectedClaims[0]!.domain).toBe("medical");
+    expect(catalog.getMethodCard(methodCardId).safetyPolicy.prohibitedPractices[0]!.domains![0]).toBe("medical");
     expect(catalog.getMethodCard(methodCardId).sources[0]!.note).toBe("Custom method source.");
   });
 
