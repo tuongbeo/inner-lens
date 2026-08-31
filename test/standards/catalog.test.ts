@@ -33,6 +33,7 @@ function makeCustomData(): OmdsCatalogData {
         id: schoolProfileId,
         system: "liuyao",
         version: 1,
+        selectionRole: "default",
         primaryMethods: [methodCardId],
         optionalMethods: [],
         prohibitedMixing: [],

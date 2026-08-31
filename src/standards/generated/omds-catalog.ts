@@ -11972,6 +11972,7 @@ export const omdsCatalogData = {
         "bazi.method.useful-god.balance",
         "bazi.method.useful-god.bridging"
       ],
+      "selectionRole": "opt-in",
       "sources": [
         {
           "locator": "references/classical-texts.md#L16-L24",
@@ -12007,6 +12008,7 @@ export const omdsCatalogData = {
         "bazi.method.useful-god.climate-adjustment",
         "bazi.method.useful-god.bridging"
       ],
+      "selectionRole": "opt-in",
       "sources": [
         {
           "locator": "references/classical-texts.md#L61-L67",
@@ -12047,6 +12049,7 @@ export const omdsCatalogData = {
         "bazi.method.useful-god.climate-adjustment",
         "bazi.method.useful-god.bridging"
       ],
+      "selectionRole": "default",
       "sources": [
         {
           "locator": "references/classical-texts.md#L130-L149",
@@ -12078,6 +12081,7 @@ export const omdsCatalogData = {
         "liuyao.method.timing.v1"
       ],
       "prohibitedMixing": [],
+      "selectionRole": "default",
       "sources": [
         {
           "locator": "rules/palace-and-generation.md#palace-generation-and-shiying-positions",
@@ -12123,6 +12127,7 @@ export const omdsCatalogData = {
         "ziwei.school.sanhe.v1",
         "ziwei.school.qintian-sihua.v1"
       ],
+      "selectionRole": "deferred",
       "sources": [
         {
           "locator": "SKILL.md#L50-L73",
@@ -12144,6 +12149,7 @@ export const omdsCatalogData = {
         "ziwei.school.sanhe.v1",
         "ziwei.school.feixing.v1"
       ],
+      "selectionRole": "deferred",
       "sources": [
         {
           "locator": "SKILL.md#L50-L73",
@@ -12165,6 +12171,7 @@ export const omdsCatalogData = {
         "ziwei.school.feixing.v1",
         "ziwei.school.qintian-sihua.v1"
       ],
+      "selectionRole": "deferred",
       "sources": [
         {
           "locator": "SKILL.md#L50-L73",
@@ -12194,6 +12201,7 @@ export const omdsCatalogData = {
         "ziwei.school.feixing.v1",
         "ziwei.school.qintian-sihua.v1"
       ],
+      "selectionRole": "default",
       "sources": [
         {
           "locator": "README.md#L69-L78",

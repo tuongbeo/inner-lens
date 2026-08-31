@@ -10,7 +10,7 @@ import { classifyZiweiStructuralEvidence } from "../../src/standards/ziwei-struc
 
 const REVISION = "a842dd65dabdc4ce42ec9688b88ae876858a9977";
 const ZHONGZHOU_SCHOOL_ID = parseCanonicalId("ziwei.school.zhongzhou.v1");
-const OPT_IN_SCHOOL_IDS = [
+const DEFERRED_SCHOOL_IDS = [
   parseCanonicalId("ziwei.school.sanhe.v1"),
   parseCanonicalId("ziwei.school.feixing.v1"),
   parseCanonicalId("ziwei.school.qintian-sihua.v1"),
@@ -140,9 +140,9 @@ describe("Ziwei Zhongzhou method pack", () => {
 
   it("keeps Sanhe, Feixing, and Qintian isolated and explicitly deferred", () => {
     const zhongzhou = omdsCatalog.getSchoolProfile(ZHONGZHOU_SCHOOL_ID);
-    expect(zhongzhou.prohibitedMixing).toEqual(OPT_IN_SCHOOL_IDS);
+    expect(zhongzhou.prohibitedMixing).toEqual(DEFERRED_SCHOOL_IDS);
 
-    for (const schoolId of OPT_IN_SCHOOL_IDS) {
+    for (const schoolId of DEFERRED_SCHOOL_IDS) {
       const school = omdsCatalog.getSchoolProfile(schoolId);
       expect(school.primaryMethods, schoolId).toEqual([]);
       expect(school.optionalMethods, schoolId).toEqual([]);
@@ -150,6 +150,17 @@ describe("Ziwei Zhongzhou method pack", () => {
       expect(school.sources.some(({ note }) => /deferred|unavailable/i.test(note)), schoolId).toBe(true);
       expect(omdsCatalog.listMethodCards({ system: "ziwei", schoolProfileId: schoolId })).toEqual([]);
     }
+  });
+
+  it.each(DEFERRED_SCHOOL_IDS)("fails closed when selecting deferred profile %s", (schoolId) => {
+    expect(() => omdsCatalog.selectMethodPack({
+      calculationResult: {
+        system: "ziwei",
+        schemaVersion: "omds.ziwei-profile.v1",
+        schoolProfileId: ZHONGZHOU_SCHOOL_ID,
+      },
+      selectedMethodSchoolProfileId: schoolId,
+    })).toThrow(`Deferred OMDS school profile cannot be selected: ${schoolId}`);
   });
 
   it("enforces global-before-local and the exact palace-network composition", () => {
@@ -384,7 +395,7 @@ describe("Ziwei Zhongzhou method pack", () => {
       }
     }
 
-    for (const schoolId of [ZHONGZHOU_SCHOOL_ID, ...OPT_IN_SCHOOL_IDS]) {
+    for (const schoolId of [ZHONGZHOU_SCHOOL_ID, ...DEFERRED_SCHOOL_IDS]) {
       const school = omdsCatalog.getSchoolProfile(schoolId);
       for (const id of [
         ...school.primaryMethods,

@@ -65,6 +65,24 @@ for (const schema of [sourceRefSchema, definitionSchema, schoolProfileSchema, me
 }
 
 describe("OMDS seed artifacts", () => {
+  it("declares the exact selection role for every current school profile", () => {
+    const expectedRoles = new Map([
+      ["standards/schools/bazi-climate-adjustment-v1.yaml", "opt-in"],
+      ["standards/schools/bazi-strength-balancing-v1.yaml", "opt-in"],
+      ["standards/schools/bazi-ziping-structure-v1.yaml", "default"],
+      ["standards/schools/liuyao-jingfang-zengshan-v1.yaml", "default"],
+      ["standards/schools/ziwei-feixing-v1.yaml", "deferred"],
+      ["standards/schools/ziwei-qintian-sihua-v1.yaml", "deferred"],
+      ["standards/schools/ziwei-sanhe-v1.yaml", "deferred"],
+      ["standards/schools/ziwei-zhongzhou-v1.yaml", "default"],
+    ]);
+
+    for (const [path, selectionRole] of expectedRoles) {
+      const profile = load(path);
+      expect(profile.selectionRole, path).toBe(selectionRole);
+    }
+  });
+
   it("defines the exact common cycles with complete localized source-checked definitions", () => {
     const artifacts = [
       ["standards/registry/common/five-elements.yaml", canonicalIds.elements],

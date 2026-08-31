@@ -423,6 +423,76 @@ describe("OMDS generator", () => {
     });
   });
 
+  it("requires exactly one default school selection role per system", () => {
+    for (const mutation of [
+      {
+        from: "selectionRole: opt-in",
+        to: "selectionRole: default",
+        expected: "OMDS system bazi must declare exactly one default school selection role; found 2",
+        file: "bazi-strength-balancing-v1.yaml",
+      },
+      {
+        from: "selectionRole: default",
+        to: "selectionRole: opt-in",
+        expected: "OMDS system bazi must declare exactly one default school selection role; found 0",
+        file: "bazi-ziping-structure-v1.yaml",
+      },
+    ]) {
+      withCopiedStandards((rootDir) => {
+        const schoolFile = join(rootDir, "standards", "schools", mutation.file);
+        const original = readFileSync(schoolFile, "utf8");
+        expect(original).toContain(mutation.from);
+        writeFileSync(schoolFile, original.replace(mutation.from, mutation.to), "utf8");
+
+        expect(() => generateCatalog(rootDir)).toThrow(mutation.expected);
+      });
+    }
+  });
+
+  it("rejects methods declared by a deferred school profile", () => {
+    withCopiedStandards((rootDir) => {
+      const schoolFile = join(
+        rootDir,
+        "standards",
+        "schools",
+        "bazi-strength-balancing-v1.yaml",
+      );
+      const original = readFileSync(schoolFile, "utf8");
+      writeFileSync(
+        schoolFile,
+        original.replace("selectionRole: opt-in", "selectionRole: deferred"),
+        "utf8",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        "Deferred OMDS school bazi.school.strength-balancing.v1 cannot declare primary or optional methods",
+      );
+    });
+  });
+
+  it("rejects an executable method card owned by a deferred school profile", () => {
+    withCopiedStandards((rootDir) => {
+      const schoolFile = join(
+        rootDir,
+        "standards",
+        "schools",
+        "bazi-strength-balancing-v1.yaml",
+      );
+      const original = readFileSync(schoolFile, "utf8");
+      writeFileSync(
+        schoolFile,
+        original
+          .replace("selectionRole: opt-in", "selectionRole: deferred")
+          .replace("primaryMethods:\n  - bazi.method.strength-balancing.v1", "primaryMethods: []"),
+        "utf8",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        "Deferred OMDS school bazi.school.strength-balancing.v1 cannot own method cards",
+      );
+    });
+  });
+
   it("rejects a method card that requires another same-system school", () => {
     withCopiedStandards((rootDir) => {
       const methodCardFile = join(

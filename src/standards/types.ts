@@ -3,6 +3,7 @@ import type { CanonicalId } from "./canonical-id.js";
 
 export type ReviewStatus = "proposed" | "source-checked" | "cross-validated" | "deprecated";
 export type RuleStatus = "core" | "school-specific" | "interpretive-extension" | "experimental";
+export type SchoolSelectionRole = "default" | "opt-in" | "deferred";
 
 export interface SourceRef {
   sourceId: string;
@@ -25,6 +26,7 @@ export interface SchoolProfile {
   id: CanonicalId;
   system: InsightSystem;
   version: 1;
+  selectionRole: SchoolSelectionRole;
   primaryMethods: CanonicalId[];
   optionalMethods: CanonicalId[];
   prohibitedMixing: CanonicalId[];

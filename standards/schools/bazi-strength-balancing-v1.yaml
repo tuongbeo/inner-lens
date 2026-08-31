@@ -1,6 +1,7 @@
 id: bazi.school.strength-balancing.v1
 system: bazi
 version: 1
+selectionRole: opt-in
 primaryMethods:
   - bazi.method.strength-balancing.v1
 optionalMethods: []

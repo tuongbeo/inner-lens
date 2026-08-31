@@ -181,6 +181,30 @@ describe("Skill method-pack boundaries", () => {
     expect(ziwei.skillMarkdown).toContain("global system and palace network before local symbols");
   });
 
+  it("derives default and opt-in Skill selection from the catalog school roles", () => {
+    const catalog = cloneCatalog();
+    catalog.schools.find(({ id }) => id === "bazi.school.ziping-structure.v1")!
+      .selectionRole = "opt-in";
+    catalog.schools.find(({ id }) => id === "bazi.school.strength-balancing.v1")!
+      .selectionRole = "default";
+
+    const outputs = renderPluginSkills(catalog);
+    const entrypoint = outputs.get("skills/interpret-bazi/SKILL.md")!;
+    const reference = outputs.get("skills/interpret-bazi/references/method-pack.md")!;
+    expect(entrypoint).toContain(
+      "When no supported override is explicit, select `bazi.school.strength-balancing.v1`",
+    );
+    expect(entrypoint).toContain(
+      "`bazi.school.ziping-structure.v1` or `bazi.school.climate-adjustment.v1`",
+    );
+    expect(reference).toContain(
+      "# Default profile when no explicit override: `bazi.school.strength-balancing.v1`",
+    );
+    expect(reference).toContain(
+      "# Explicit override profile: `bazi.school.ziping-structure.v1`",
+    );
+  });
+
   it("fails closed on omitted conditions, reordered methods, merged opt-ins, dangling cards, and missing safety/source data", () => {
     const cases: Array<(catalog: SkillRenderCatalog) => void> = [
       (catalog) => { catalog.methodCards.find(({ id }) => id === "liuyao.method.timing.v1")!.workflow = []; },

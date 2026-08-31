@@ -1,6 +1,7 @@
 id: ziwei.school.zhongzhou.v1
 system: ziwei
 version: 1
+selectionRole: default
 primaryMethods:
   - ziwei.method.verify-chart.v1
   - ziwei.method.global-star-system.v1

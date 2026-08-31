@@ -88,11 +88,9 @@ export function assertLocalMarkdownLinks(files: ReadonlyMap<string, string>, roo
 }
 
 interface SystemConfig {
-  defaultProfileId: CanonicalId;
   calculationSchemaVersion: string;
   expectedProfiles: ReadonlyArray<{
     id: CanonicalId;
-    role: "default" | "opt-in" | "deferred";
     methodIds: readonly CanonicalId[];
   }>;
 }
@@ -100,11 +98,9 @@ interface SystemConfig {
 const id = parseCanonicalId;
 const SYSTEM_CONFIG: Record<System, SystemConfig> = {
   liuyao: {
-    defaultProfileId: id("liuyao.school.jingfang-zengshan.v1"),
     calculationSchemaVersion: "omds.liuyao-reading.v1",
     expectedProfiles: [{
       id: id("liuyao.school.jingfang-zengshan.v1"),
-      role: "default",
       methodIds: [
         id("liuyao.method.question-contract.v1"),
         id("liuyao.method.use-spirit-selection.v1"),
@@ -117,12 +113,10 @@ const SYSTEM_CONFIG: Record<System, SystemConfig> = {
     }],
   },
   bazi: {
-    defaultProfileId: id("bazi.school.ziping-structure.v1"),
     calculationSchemaVersion: "omds.bazi-profile.v1",
     expectedProfiles: [
       {
         id: id("bazi.school.ziping-structure.v1"),
-        role: "default",
         methodIds: [
           id("bazi.method.verify-chart.v1"),
           id("bazi.method.seasonal-strength.v1"),
@@ -134,23 +128,19 @@ const SYSTEM_CONFIG: Record<System, SystemConfig> = {
       },
       {
         id: id("bazi.school.strength-balancing.v1"),
-        role: "opt-in",
         methodIds: [id("bazi.method.strength-balancing.v1")],
       },
       {
         id: id("bazi.school.climate-adjustment.v1"),
-        role: "opt-in",
         methodIds: [id("bazi.method.climate-adjustment.v1")],
       },
     ],
   },
   ziwei: {
-    defaultProfileId: id("ziwei.school.zhongzhou.v1"),
     calculationSchemaVersion: "omds.ziwei-profile.v1",
     expectedProfiles: [
       {
         id: id("ziwei.school.zhongzhou.v1"),
-        role: "default",
         methodIds: [
           id("ziwei.method.verify-chart.v1"),
           id("ziwei.method.global-star-system.v1"),
@@ -161,9 +151,9 @@ const SYSTEM_CONFIG: Record<System, SystemConfig> = {
           id("ziwei.method.timing.v1"),
         ],
       },
-      { id: id("ziwei.school.sanhe.v1"), role: "deferred", methodIds: [] },
-      { id: id("ziwei.school.feixing.v1"), role: "deferred", methodIds: [] },
-      { id: id("ziwei.school.qintian-sihua.v1"), role: "deferred", methodIds: [] },
+      { id: id("ziwei.school.sanhe.v1"), methodIds: [] },
+      { id: id("ziwei.school.feixing.v1"), methodIds: [] },
+      { id: id("ziwei.school.qintian-sihua.v1"), methodIds: [] },
     ],
   },
 };
@@ -255,6 +245,18 @@ function requiredProfile(catalog: SkillRenderCatalog, profileId: CanonicalId): S
   return matches[0];
 }
 
+function expectedProfilesWithRole(catalog: SkillRenderCatalog, system: System, role: SchoolProfile["selectionRole"]): SystemConfig["expectedProfiles"] {
+  return SYSTEM_CONFIG[system].expectedProfiles.filter((expected) => requiredProfile(catalog, expected.id).selectionRole === role);
+}
+
+function defaultProfile(catalog: SkillRenderCatalog, system: System): SystemConfig["expectedProfiles"][number] {
+  const defaults = expectedProfilesWithRole(catalog, system, "default");
+  if (defaults.length !== 1) {
+    throw new Error(`Expected exactly one default ${system} school profile; found ${defaults.length}`);
+  }
+  return defaults[0]!;
+}
+
 function requiredCard(catalog: SkillRenderCatalog, cardId: CanonicalId): GeneratedMethodCard {
   const matches = catalog.methodCards.filter(({ id: candidate }) => candidate === cardId);
   if (matches.length !== 1) throw new Error(`Expected one OMDS method card ${cardId}`);
@@ -288,7 +290,15 @@ function validateProfile(
   }
   if (profile.sources.length === 0) throw new Error(`Missing OMDS profile source for ${profile.id}`);
   for (const source of profile.sources) assertSource(source, profile.id);
-  if (expected.role === "deferred") return profile;
+  if (profile.selectionRole === "deferred") {
+    if (profile.primaryMethods.length > 0 || profile.optionalMethods.length > 0) {
+      throw new Error(`Deferred OMDS school ${profile.id} cannot declare executable methods`);
+    }
+    if (catalog.methodCards.some(({ schoolProfileId }) => schoolProfileId === profile.id)) {
+      throw new Error(`Deferred OMDS school ${profile.id} cannot own method cards`);
+    }
+    return profile;
+  }
 
   for (const methodId of [...profile.primaryMethods, ...profile.optionalMethods]) {
     const card = requiredCard(catalog, methodId);
@@ -379,7 +389,7 @@ function renderProfileSection(
   return [
     `# ${heading}: \`${profile.id}\``,
     "",
-    `Apply these cards in the declared order below only when this profile is selected. This ${expected.role} profile is isolated; do not merge cards from another profile.`,
+    `Apply these cards in the declared order below only when this profile is selected. This ${profile.selectionRole} profile is isolated; do not merge cards from another profile.`,
     "",
     "## Profile source locators and revisions",
     "",
@@ -398,11 +408,12 @@ function renderProfileSection(
 
 function renderMethodReference(system: System, selectedProfileId: CanonicalId, catalog: SkillRenderCatalog): string {
   const config = SYSTEM_CONFIG[system];
-  const executable = config.expectedProfiles.filter(({ role }) => role !== "deferred");
+  const executable = config.expectedProfiles.filter((expected) =>
+    requiredProfile(catalog, expected.id).selectionRole !== "deferred");
   const selected = executable.find(({ id: profileId }) => profileId === selectedProfileId);
   if (selected === undefined) throw new Error(`Unsupported executable ${system} school profile ${selectedProfileId}`);
   const orderedExecutable = [selected, ...executable.filter(({ id: profileId }) => profileId !== selectedProfileId)];
-  const deferred = config.expectedProfiles.filter(({ role }) => role === "deferred");
+  const deferred = expectedProfilesWithRole(catalog, system, "deferred");
   return [
     `# ${system.toUpperCase()} method pack`,
     "",
@@ -413,7 +424,7 @@ function renderMethodReference(system: System, selectedProfileId: CanonicalId, c
       profile,
       profile.id === selectedProfileId
         ? "Selected profile"
-        : profile.role === "default"
+        : requiredProfile(catalog, profile.id).selectionRole === "default"
           ? "Separately selectable default profile"
           : "Separately selectable opt-in profile",
     )),
@@ -430,7 +441,8 @@ function renderMethodReference(system: System, selectedProfileId: CanonicalId, c
 
 function renderPackagedBaziReference(catalog: SkillRenderCatalog): string {
   const config = SYSTEM_CONFIG.bazi;
-  const executable = config.expectedProfiles.filter(({ role }) => role !== "deferred");
+  const executable = config.expectedProfiles.filter((expected) =>
+    requiredProfile(catalog, expected.id).selectionRole !== "deferred");
   return [
     "# BAZI method pack",
     "",
@@ -443,7 +455,9 @@ function renderPackagedBaziReference(catalog: SkillRenderCatalog): string {
     ...executable.map((profile) => renderProfileSection(
       catalog,
       profile,
-      profile.role === "default" ? "Default profile when no explicit override" : "Explicit override profile",
+      requiredProfile(catalog, profile.id).selectionRole === "default"
+        ? "Default profile when no explicit override"
+        : "Explicit override profile",
     )),
   ].join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";
 }
@@ -528,7 +542,8 @@ export function assertMethodReferenceFidelity(
 ): void {
   const selectedMatch = markdown.match(/^# Selected profile: `([^`]+)`$/m);
   const config = SYSTEM_CONFIG[system];
-  const executable = config.expectedProfiles.filter(({ role }) => role !== "deferred");
+  const executable = config.expectedProfiles.filter((expected) =>
+    requiredProfile(catalog, expected.id).selectionRole !== "deferred");
   const runtimeSelectable = markdown.includes("# Runtime-selectable profiles");
   let orderedProfiles: typeof executable;
   if (runtimeSelectable) {
@@ -591,9 +606,14 @@ function toolInstruction(system: System): string {
   return `Call \`generate_personal_profile\` with \`system: "${system}"\` and the confirmed birth details.`;
 }
 
-function renderEntrypoint(system: System, selectedProfileId: CanonicalId): string {
+function renderEntrypoint(
+  system: System,
+  selectedProfileId: CanonicalId,
+  catalog: SkillRenderCatalog,
+): string {
   const config = SYSTEM_CONFIG[system];
-  const supportedOverrides = config.expectedProfiles.filter(({ role }) => role === "opt-in").map(({ id }) => id);
+  const defaultProfileId = defaultProfile(catalog, system).id;
+  const supportedOverrides = expectedProfilesWithRole(catalog, system, "opt-in").map(({ id }) => id);
   const overrideText = supportedOverrides.length === 0
     ? "No alternate executable school is available."
     : `An override is supported only when the user explicitly selects one of: ${supportedOverrides.map((profileId) => `\`${profileId}\``).join(", ")}.`;
@@ -610,7 +630,7 @@ function renderEntrypoint(system: System, selectedProfileId: CanonicalId): strin
     "1. Confirm the reading contract, requested domains and time horizon, input integrity, assumptions, and missing details. Stop or mark unavailable when a missing input could change the canonical calculation.",
     `2. ${toolInstruction(system)}`,
     `3. Require the returned \`system\` to be \`${system}\` and \`schemaVersion\` to be exactly \`${config.calculationSchemaVersion}\`. Treat a mismatch as unavailable; do not repair or recalculate it.`,
-    `4. Use \`${selectedProfileId}\` as the selected method school for this rendered package. The system default is \`${config.defaultProfileId}\`. ${overrideText} A profile selection changes the method pack only, never the returned calculation facts.`,
+    `4. Use \`${selectedProfileId}\` as the selected method school for this rendered package. The system default is \`${defaultProfileId}\`. ${overrideText} A profile selection changes the method pack only, never the returned calculation facts.`,
     "5. Read [the generated method pack](references/method-pack.md) before reasoning. Apply the selected profile's primary cards in declared order. Optional cards remain inactive unless the reading contract explicitly selects them; then append only those selected cards in the profile's declared optional order.",
     "6. Use only fact paths and canonical IDs present in the returned result. Never import a source narrative, remembered meaning, or unstated fact.",
     "7. For each card, retain supporting evidence, counter-evidence, conflicts, unavailable prerequisites, output obligations, and limitations. Do not count repeated or overlapping facts as independent support.",
@@ -622,7 +642,10 @@ function renderEntrypoint(system: System, selectedProfileId: CanonicalId): strin
   ].join("\n");
 }
 
-function renderPackagedBaziEntrypoint(): string {
+function renderPackagedBaziEntrypoint(catalog: SkillRenderCatalog): string {
+  const defaultProfileId = defaultProfile(catalog, "bazi").id;
+  const supportedOverrides = expectedProfilesWithRole(catalog, "bazi", "opt-in").map(({ id }) => id);
+  const overrideIds = supportedOverrides.map((profileId) => `\`${profileId}\``).join(" or ");
   return [
     "---",
     "name: interpret-bazi",
@@ -634,7 +657,7 @@ function renderPackagedBaziEntrypoint(): string {
     "1. Confirm the reading contract, requested domains and time horizon, input integrity, assumptions, and missing details. Stop or mark unavailable when a missing input could change the canonical calculation.",
     "2. Call `generate_personal_profile` with `system: \"bazi\"` and the confirmed birth details.",
     "3. Require the returned `system` to be `bazi` and `schemaVersion` to be exactly `omds.bazi-profile.v1`. Treat a mismatch as unavailable; do not repair or recalculate it.",
-    "4. Resolve method selection from the reading contract before loading cards. When no supported override is explicit, select `bazi.school.ziping-structure.v1`. When `bazi.school.strength-balancing.v1` or `bazi.school.climate-adjustment.v1` is explicit, select exactly that profile for this turn. Reject any other override as unavailable. Selection changes only the method pack, never returned calculation facts, and profiles never mix.",
+    `4. Resolve method selection from the reading contract before loading cards. When no supported override is explicit, select \`${defaultProfileId}\`. When ${overrideIds} is explicit, select exactly that profile for this turn. Reject any other override as unavailable. Selection changes only the method pack, never returned calculation facts, and profiles never mix.`,
     "5. Read [the generated method pack](references/method-pack.md) before reasoning. Execute only the selected profile section. Apply its primary cards in declared order. Optional cards remain inactive unless the reading contract explicitly selects them; then append only those selected cards in declared optional order.",
     "6. Use only fact paths and canonical IDs present in the returned result. Never import a source narrative, remembered meaning, or unstated fact.",
     "7. For each executed card, retain supporting evidence, counter-evidence, conflicts, unavailable prerequisites, mapped output obligations, and limitations. Do not count repeated or overlapping facts as independent support.",
@@ -817,29 +840,33 @@ export function renderSystemSkill(
   schoolProfileId: CanonicalId,
 ): RenderedSkill {
   const config = SYSTEM_CONFIG[system];
-  if (!config.expectedProfiles.some(({ id: profileId, role }) => profileId === schoolProfileId && role !== "deferred")) {
+  validateCatalogForSkills(omdsCatalogData);
+  const expected = config.expectedProfiles.find(({ id: profileId }) =>
+    profileId === schoolProfileId);
+  if (
+    expected === undefined
+    || requiredProfile(omdsCatalogData, expected.id).selectionRole === "deferred"
+  ) {
     throw new Error(`Unsupported executable ${system} school profile ${schoolProfileId}`);
   }
-  validateCatalogForSkills(omdsCatalogData);
   const referenceMarkdown = renderMethodReference(system, schoolProfileId, omdsCatalogData);
   assertMethodReferenceFidelity(system, referenceMarkdown, omdsCatalogData);
   return {
     skillPath: `skills/interpret-${system}/SKILL.md`,
-    skillMarkdown: renderEntrypoint(system, schoolProfileId),
+    skillMarkdown: renderEntrypoint(system, schoolProfileId, omdsCatalogData),
     referencePath: `skills/interpret-${system}/references/method-pack.md`,
     referenceMarkdown,
   };
 }
 
 export function renderPackagedSystemSkill(system: System): RenderedSkill {
-  const config = SYSTEM_CONFIG[system];
   validateCatalogForSkills(omdsCatalogData);
-  if (system !== "bazi") return renderSystemSkill(system, config.defaultProfileId);
+  if (system !== "bazi") return renderSystemSkill(system, defaultProfile(omdsCatalogData, system).id);
   const referenceMarkdown = renderPackagedBaziReference(omdsCatalogData);
   assertMethodReferenceFidelity("bazi", referenceMarkdown, omdsCatalogData);
   return {
     skillPath: "skills/interpret-bazi/SKILL.md",
-    skillMarkdown: renderPackagedBaziEntrypoint(),
+    skillMarkdown: renderPackagedBaziEntrypoint(omdsCatalogData),
     referencePath: "skills/interpret-bazi/references/method-pack.md",
     referenceMarkdown,
   };
@@ -852,14 +879,16 @@ export function renderPluginSkills(
   validateCatalogForSkills(catalog);
   const outputs = new Map<string, string>();
   for (const system of ["liuyao", "bazi", "ziwei"] as const) {
-    const config = SYSTEM_CONFIG[system];
+    const defaultProfileId = defaultProfile(catalog, system).id;
     const referenceMarkdown = system === "bazi"
       ? renderPackagedBaziReference(catalog)
-      : renderMethodReference(system, config.defaultProfileId, catalog);
+      : renderMethodReference(system, defaultProfileId, catalog);
     assertMethodReferenceFidelity(system, referenceMarkdown, catalog);
     outputs.set(
       `skills/interpret-${system}/SKILL.md`,
-      system === "bazi" ? renderPackagedBaziEntrypoint() : renderEntrypoint(system, config.defaultProfileId),
+      system === "bazi"
+        ? renderPackagedBaziEntrypoint(catalog)
+        : renderEntrypoint(system, defaultProfileId, catalog),
     );
     outputs.set(`skills/interpret-${system}/references/method-pack.md`, referenceMarkdown);
   }

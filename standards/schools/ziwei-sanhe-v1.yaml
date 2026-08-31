@@ -1,6 +1,7 @@
 id: ziwei.school.sanhe.v1
 system: ziwei
 version: 1
+selectionRole: deferred
 primaryMethods: []
 optionalMethods: []
 prohibitedMixing:

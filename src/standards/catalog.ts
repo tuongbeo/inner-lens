@@ -221,6 +221,11 @@ export function createOmdsCatalog(data: OmdsCatalogData = omdsCatalogData): Omds
       if (selectedSchool.system !== calculationResult.system) {
         throw new Error("Selected method school profile system mismatch");
       }
+      if (selectedSchool.selectionRole === "deferred") {
+        throw new Error(
+          `Deferred OMDS school profile cannot be selected: ${selectedMethodSchoolProfileId}`,
+        );
+      }
 
       const selectedCards = listMethodCards({
         system: calculationResult.system,

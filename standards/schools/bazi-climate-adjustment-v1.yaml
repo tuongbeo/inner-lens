@@ -1,6 +1,7 @@
 id: bazi.school.climate-adjustment.v1
 system: bazi
 version: 1
+selectionRole: opt-in
 primaryMethods:
   - bazi.method.climate-adjustment.v1
 optionalMethods: []

@@ -1,6 +1,7 @@
 id: bazi.school.ziping-structure.v1
 system: bazi
 version: 1
+selectionRole: default
 primaryMethods:
   - bazi.method.verify-chart.v1
   - bazi.method.seasonal-strength.v1

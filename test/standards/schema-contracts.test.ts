@@ -126,4 +126,34 @@ describe("OMDS JSON Schemas", () => {
     }];
     expect(validate!(malformedTargetId)).toBe(false);
   });
+
+  it("requires a closed school selection role", () => {
+    const schemas = schemaNames.map((name) => JSON.parse(
+      readFileSync(`standards/schemas/${name}.schema.json`, "utf8"),
+    ));
+    const ajv = new Ajv2020({ allErrors: true, strict: true });
+    for (const schema of schemas) ajv.addSchema(schema);
+    const validate = ajv.getSchema(schemaIds["school-profile"]);
+    expect(validate).toBeTypeOf("function");
+
+    const school = {
+      id: "bazi.school.schema-fixture.v1",
+      system: "bazi",
+      version: 1,
+      selectionRole: "opt-in",
+      primaryMethods: [],
+      optionalMethods: [],
+      prohibitedMixing: [],
+      disputes: [],
+      sources: [{ sourceId: "fixture", locator: "fixture#school", revision: "1", note: "Fixture." }],
+    };
+
+    expect(validate!(school)).toBe(true);
+    for (const invalidRole of [undefined, "default-school", "optional", "unavailable"]) {
+      const invalid = structuredClone(school) as Record<string, unknown>;
+      if (invalidRole === undefined) delete invalid.selectionRole;
+      else invalid.selectionRole = invalidRole;
+      expect(validate!(invalid), String(invalidRole)).toBe(false);
+    }
+  });
 });

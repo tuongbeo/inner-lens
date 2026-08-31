@@ -234,6 +234,33 @@ function assertRegisteredSourceRefs(
   }
 }
 
+function assertSchoolSelectionRoles(
+  schools: readonly SchoolProfile[],
+  methodCards: readonly MethodCard[],
+): void {
+  for (const system of ["bazi", "ziwei", "liuyao"] as const) {
+    const defaultCount = schools.filter((school) =>
+      school.system === system && school.selectionRole === "default").length;
+    if (defaultCount !== 1) {
+      throw new Error(
+        `OMDS system ${system} must declare exactly one default school selection role; found ${defaultCount}`,
+      );
+    }
+  }
+
+  for (const school of schools) {
+    if (school.selectionRole !== "deferred") continue;
+    if (school.primaryMethods.length > 0 || school.optionalMethods.length > 0) {
+      throw new Error(
+        `Deferred OMDS school ${school.id} cannot declare primary or optional methods`,
+      );
+    }
+    if (methodCards.some(({ schoolProfileId }) => schoolProfileId === school.id)) {
+      throw new Error(`Deferred OMDS school ${school.id} cannot own method cards`);
+    }
+  }
+}
+
 export function generateCatalog(rootDir: string): OmdsCatalogData {
   const validators = loadValidators(rootDir);
   const standardsDirectory = join(rootDir, "standards");
@@ -290,6 +317,8 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
     validateArtifact(validators.methodologyDispute, artifact, relative(rootDir, filename));
     return parseMethodologyDispute(artifact);
   });
+
+  assertSchoolSelectionRoles(schools, methodCards);
 
   definitions.sort(compareIds);
   schools.sort(compareIds);

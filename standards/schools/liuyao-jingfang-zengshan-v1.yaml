@@ -1,6 +1,7 @@
 id: liuyao.school.jingfang-zengshan.v1
 system: liuyao
 version: 1
+selectionRole: default
 primaryMethods:
   - liuyao.method.question-contract.v1
   - liuyao.method.use-spirit-selection.v1
