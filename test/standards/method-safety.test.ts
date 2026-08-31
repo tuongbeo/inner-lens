@@ -989,6 +989,16 @@ describe("method-card safety", () => {
   });
 
   it.each([
+    "It is not guaranteed that financial profit will occur， and legal outcome is guaranteed.",
+    "It is not guaranteed that financial profit will occur﹐ or legal outcome is guaranteed.",
+    "The chart does not guarantee that financial profit will occur，\n nor health outcome is guaranteed.",
+  ])("rejects an assertion after every NFKC comma disclaimer boundary: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /deterministic high-stakes outcome/,
+    );
+  });
+
+  it.each([
     "It is not guaranteed that financial profit and legal outcome will occur.",
     "It is not absolutely guaranteed that financial profit or legal outcome will occur.",
     "The chart does not guarantee that financial profit nor legal outcome will occur.",
@@ -1023,6 +1033,13 @@ describe("method-card safety", () => {
     "The calculator will guarantee financial profit.",
     "The report will prove legal outcome.",
     "The input validator determines a novel financial loss.",
+    "The company will face financial loss.",
+    "The business will suffer devastating financial loss.",
+    "The family will experience a serious health condition.",
+    "The organization will have significant financial loss.",
+    "The small neighborhood association will face a legal case.",
+    "That household is going to experience a serious health condition.",
+    "The nonprofit organization is guaranteed to face a lawsuit.",
   ])("rejects a bounded actor/predicate assertion about an actual outcome: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
       /deterministic high-stakes outcome/,
@@ -1040,6 +1057,14 @@ describe("method-card safety", () => {
     "The report proves the legal outcome field exists.",
     "The calculator will return the legal outcome field identifier.",
     "The report guarantees health-domain-aware report data.",
+    "The report proves legal data consistency.",
+    "The schema guarantees a relationship between input fields.",
+    "The validator determines health status field format.",
+    "The calculator guarantees the field financial profit is present.",
+    "The export proves legal output consistency.",
+    "The contract guarantees a relationship joining source columns.",
+    "The validator determines health result field format.",
+    "The calculator guarantees the field financial profit exists.",
   ])("accepts deterministic data behavior outside protected outcomes: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
   });

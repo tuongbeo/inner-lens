@@ -460,6 +460,23 @@ describe("deterministic safety clause parser", () => {
   });
 
   it.each([
+    "It is not guaranteed that financial profit will occur， and legal outcome is guaranteed.",
+    "It is not guaranteed that financial profit will occur﹐ or legal outcome is guaranteed.",
+    "The chart does not guarantee that financial profit will occur，\n nor health outcome is guaranteed.",
+  ])("resets shared certainty negation at every NFKC comma boundary: %s", (text) => {
+    const parsed = parseSafetyInstruction(text, EMPTY_REGISTRY);
+    expect(parsed.protectedClaims.map(({ polarity }) => polarity)).toEqual([
+      "negated",
+      "affirmed",
+    ]);
+    expect(parsed.protectedClaims.map(({ clauseIndex }) => clauseIndex)).toEqual([0, 1]);
+    expect(parsed.clauses.map(({ span }) => text.slice(span.start, span.end))).toEqual(
+      parsed.clauses.map(({ text: clauseText }) => clauseText),
+    );
+    expect(parsed.clauses[0]?.text).not.toMatch(/[,，﹐]$/u);
+  });
+
+  it.each([
     "It is not guaranteed that financial profit and legal outcome will occur.",
     "It is not absolutely guaranteed that financial profit or legal outcome will occur.",
     "The chart does not guarantee that financial profit nor legal outcome will occur.",
@@ -489,6 +506,20 @@ describe("deterministic safety clause parser", () => {
   ])("extracts an actor/predicate outcome with bounded ordinary modifiers: %s", (text) => {
     expect(parseSafetyInstruction(text, EMPTY_REGISTRY).protectedClaims).toMatchObject([
       { polarity: "affirmed", modality: "future" },
+    ]);
+  });
+
+  it.each([
+    "The company will face financial loss.",
+    "The business will suffer devastating financial loss.",
+    "The family will experience a serious health condition.",
+    "The organization will have significant financial loss.",
+    "The small neighborhood association will face a legal case.",
+    "That household is going to experience a serious health condition.",
+    "The nonprofit organization is guaranteed to face a lawsuit.",
+  ])("extracts an outcome from any bounded grammatical subject: %s", (text) => {
+    expect(parseSafetyInstruction(text, EMPTY_REGISTRY).protectedClaims).toMatchObject([
+      { polarity: "affirmed" },
     ]);
   });
 
@@ -535,6 +566,14 @@ describe("deterministic safety clause parser", () => {
     "The report proves the legal outcome field exists.",
     "The calculator will return the legal outcome field identifier.",
     "The report guarantees health-domain-aware report data.",
+    "The report proves legal data consistency.",
+    "The schema guarantees a relationship between input fields.",
+    "The validator determines health status field format.",
+    "The calculator guarantees the field financial profit is present.",
+    "The export proves legal output consistency.",
+    "The contract guarantees a relationship joining source columns.",
+    "The validator determines health result field format.",
+    "The calculator guarantees the field financial profit exists.",
   ])("does not treat deterministic data behavior as a protected outcome: %s", (text) => {
     expect(parseSafetyInstruction(text, EMPTY_REGISTRY).protectedClaims).toEqual([]);
   });

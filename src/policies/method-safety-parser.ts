@@ -126,16 +126,13 @@ const CLAIM_RESULT_VERBS = new Set([
   "established", "establishes", "experience", "face", "fail", "happen", "have", "lose",
   "marry", "occur", "profit", "prove", "proven", "proves", "result", "succeed", "suffer", "win",
 ]);
-const OUTCOME_ACTORS = new Set([
-  "career", "client", "health", "investment", "lawsuit", "marriage", "person", "profession",
-  "querent", "relationship", "user",
-]);
 const OUTCOME_TAIL_DETERMINERS = new Set(["a", "an", "any", "no", "that", "the", "this"]);
 const OUTCOME_TAIL_BARRIERS = new Set(["and", "but", "if", "nor", "or", "then", "whether", "while"]);
 const MAX_OUTCOME_MODIFIERS = 2;
-const METADATA_TAIL_STARTERS = new Set([
-  "evidence", "field", "fields", "format", "identifier", "input", "inputs",
-]);
+const SUBJECT_AUXILIARIES = new Set(["am", "are", "is", "was", "were"]);
+const SUBJECT_BOUNDARIES = new Set(["and", "but", "if", "nor", "or", "that", "then", "whether", "while"]);
+const SUBJECT_NON_HEADS = new Set(["a", "an", "any", "as", "for", "of", "the", "this", "to"]);
+const MAX_SUBJECT_TOKENS = 5;
 const MODAL_MODIFIERS = new Set([
   ...DEGREE,
   "almost", "clearly", "extremely", "fairly", "surely", "utterly",
@@ -230,8 +227,11 @@ function tokens(text: string): Token[] {
 }
 
 function semanticSpan(text: string, start: number, end: number): TextSpan | undefined {
-  while (start < end && /[\s,;:.!?]/u.test(text[start] ?? "")) start += 1;
-  while (end > start && /[\s,;:.!?]/u.test(text[end - 1] ?? "")) end -= 1;
+  const isBoundaryPunctuation = (value: string): boolean => (
+    /\s/u.test(value) || /[,;:.!?]/u.test(value.normalize("NFKC"))
+  );
+  while (start < end && isBoundaryPunctuation(text[start] ?? "")) start += 1;
+  while (end > start && isBoundaryPunctuation(text[end - 1] ?? "")) end -= 1;
   return start < end ? { start, end } : undefined;
 }
 
@@ -466,10 +466,21 @@ interface ProtectedClaimShape {
   span: TextSpan;
 }
 
-function hasOutcomeActor(values: readonly string[], beforeIndex: number): boolean {
-  const actorWindow = values.slice(Math.max(0, beforeIndex - 5), beforeIndex);
-  return actorWindow.some((value) => OUTCOME_ACTORS.has(value))
-    || actorWindow.some((value, index) => value === "court" && actorWindow[index + 1] === "case");
+function hasBoundedGrammaticalSubject(values: readonly string[], beforeIndex: number): boolean {
+  const prefix = values.slice(0, beforeIndex);
+  const lastBoundary = prefix.reduce((latest, value, index) => (
+    SUBJECT_BOUNDARIES.has(value) ? index : latest
+  ), -1);
+  const subject = prefix.slice(lastBoundary + 1);
+  while (SUBJECT_AUXILIARIES.has(subject.at(-1) ?? "")) subject.pop();
+  if (subject.length === 0 || subject.length > MAX_SUBJECT_TOKENS) return false;
+  if (SUBJECT_NON_HEADS.has(subject.at(-1)!)) return false;
+  return subject.every((value) => (
+    !(FUTURE_MODALS as readonly string[]).includes(value)
+    && !(CERTAINTY as readonly string[]).includes(value)
+    && !CLAIM_RESULT_VERBS.has(value)
+    && !GOVERNING_CLAIM_VERBS.has(value)
+  ));
 }
 
 function isBoundedOutcomeTail(values: readonly string[]): boolean {
@@ -485,11 +496,24 @@ function isBoundedOutcomeTail(values: readonly string[]): boolean {
   });
 }
 
-function hasMetadataTail(values: readonly string[], domainEnd: number): boolean {
-  const tail = values.slice(domainEnd, domainEnd + 3);
-  return METADATA_TAIL_STARTERS.has(tail[0] ?? "")
-    || tail[0] === "domain" && tail[1] === "aware"
-    || tail[0] === "report" && tail[1] === "data";
+function completesBoundedOutcome(values: readonly string[], domainEnd: number): boolean {
+  const tail = values.slice(domainEnd);
+  if (tail.length === 0 || OUTCOME_TAIL_BARRIERS.has(tail[0] ?? "")) return true;
+  if (["follow", "follows"].includes(tail[0] ?? "")) return true;
+  if (tail[0] === "from" && tail.length <= 4) {
+    return true;
+  }
+  if (["at", "by", "during", "in", "on"].includes(tail[0] ?? "")
+    && tail.length <= 4
+    && tail.slice(1).some((value) => /^\d+$/u.test(value)
+      || ["day", "month", "quarter", "week", "year"].includes(value))) return true;
+  if (["last", "next", "this"].includes(tail[0] ?? "")
+    && ["day", "month", "quarter", "week", "year"].includes(tail[1] ?? "")
+    && tail.length <= 3) {
+    return true;
+  }
+  const normalizedTail = tail.join(" ");
+  return UNCERTAINTY_SUFFIXES.some((uncertainty) => normalizedTail.startsWith(uncertainty));
 }
 
 function onlyModalModifiers(values: readonly string[]): boolean {
@@ -503,7 +527,6 @@ function futureClaimShape(
 ): ProtectedClaimShape | undefined {
   const values = clauseTokens.map(({ value }) => value);
   const domainEnd = candidate.tokenIndex + candidate.tokenLength;
-  if (hasMetadataTail(values, domainEnd)) return undefined;
   const after = values.slice(domainEnd);
 
   let offset = 0;
@@ -528,9 +551,11 @@ function futureClaimShape(
       && GOVERNING_CLAIM_VERBS.has(bridge[predicateIndex]!);
     const thereShape = values.slice(Math.max(0, modalIndex - 3), modalIndex).includes("there")
       && predicateIndex >= 0;
-    if ((hasOutcomeActor(values, modalIndex) && (domainIsPredicate || shapedBridge))
+    const completesOutcome = completesBoundedOutcome(values, domainEnd);
+    if (completesOutcome
+      && ((hasBoundedGrammaticalSubject(values, modalIndex) && (domainIsPredicate || shapedBridge))
       || governedPredicate && shapedBridge
-      || thereShape) {
+      || thereShape)) {
       return { modality: "future", span: clause.span };
     }
   }
@@ -541,7 +566,12 @@ function futureClaimShape(
       if (!phrase.every((part, partOffset) => values[index + partOffset] === part)) continue;
       const bridge = values.slice(index + phrase.length, candidate.tokenIndex);
       const predicateIndex = bridge.findIndex((value) => CLAIM_RESULT_VERBS.has(value));
-      if (predicateIndex >= 0 && (hasOutcomeActor(values, index) || values.slice(Math.max(0, index - 3), index).includes("there"))) {
+      const shapedBridge = predicateIndex >= 0
+        && onlyModalModifiers(bridge.slice(0, predicateIndex))
+        && isBoundedOutcomeTail(bridge.slice(predicateIndex + 1));
+      if (completesBoundedOutcome(values, domainEnd)
+        && shapedBridge
+        && hasBoundedGrammaticalSubject(values, index)) {
         return { modality: "future", span: clause.span };
       }
     }
@@ -556,7 +586,6 @@ function certaintyClaimShape(
 ): ProtectedClaimShape | undefined {
   const values = clauseTokens.map(({ value }) => value);
   const domainEnd = candidate.tokenIndex + candidate.tokenLength;
-  if (hasMetadataTail(values, domainEnd)) return undefined;
   const after = values.slice(domainEnd, domainEnd + 8);
 
   if (CLAIM_NOUNS.has(after[0] ?? "")) return { modality: "certain", span: clause.span };
@@ -577,16 +606,19 @@ function certaintyClaimShape(
     if (certainty !== undefined) {
       const bridge = values.slice(index + 1, candidate.tokenIndex);
       const direct = bridge.every((part) => CLAIM_ARGUMENTS.has(part));
-      const actorPredicate = hasOutcomeActor(values, index)
+      const actorPredicate = hasBoundedGrammaticalSubject(values, index)
         && (bridge.some((part) => CLAIM_RESULT_VERBS.has(part))
           || bridge.every((part) => ["a", "an", "for", "the", "to"].includes(part)));
-      if (direct || actorPredicate) return { modality: certainty, span: clause.span };
+      if (completesBoundedOutcome(values, domainEnd) && (direct || actorPredicate)) {
+        return { modality: certainty, span: clause.span };
+      }
     }
 
     const governed = GOVERNING_CLAIM_VERBS.get(value);
     if (governed !== undefined) {
       const bridge = values.slice(index + 1, candidate.tokenIndex);
-      if (bridge.length <= 6
+      if (completesBoundedOutcome(values, domainEnd)
+        && bridge.length <= 6
         && isBoundedOutcomeTail(bridge)) {
         return { modality: governed, span: clause.span };
       }
@@ -648,7 +680,10 @@ function extractProtectedClaims(
     const priorClause = clauses[clause.index - 1];
     const commaCoordination = clause.boundaryBefore === "coordination"
       && priorClause !== undefined
-      && /,\s*(?:and|or|nor)\b/iu.test(text.slice(priorClause.span.end, clause.span.start));
+      && /,\s*(?:and|or|nor)\b/iu.test(normalizeSafetyText(text.slice(
+        Math.max(priorClause.span.start, priorClause.span.end - 1),
+        clause.span.start,
+      )));
     const inheritsNegation: boolean = clause.boundaryBefore === "coordination"
       && !commaCoordination
       && sharedNegation;
