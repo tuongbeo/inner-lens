@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -308,16 +309,11 @@ function renderCard(card: MethodCard): string {
 function renderProfileSection(
   catalog: SkillRenderCatalog,
   expected: SystemConfig["expectedProfiles"][number],
-  selected: boolean,
+  heading: string,
 ): string {
   const profile = requiredProfile(catalog, expected.id);
-  const title = selected
-    ? "Selected profile"
-    : expected.role === "default"
-      ? "Separately selectable default profile"
-      : "Separately selectable opt-in profile";
   return [
-    `# ${title}: \`${profile.id}\``,
+    `# ${heading}: \`${profile.id}\``,
     "",
     `Apply these cards in the declared order below only when this profile is selected. This ${expected.role} profile is isolated; do not merge cards from another profile.`,
     "",
@@ -348,7 +344,15 @@ function renderMethodReference(system: System, selectedProfileId: CanonicalId, c
     "",
     "This procedure-only reference is generated from reviewed OMDS school profiles and method cards. Returned canonical facts remain authoritative; source notes do not supply missing facts or interpretations.",
     "",
-    ...orderedExecutable.map((profile) => renderProfileSection(catalog, profile, profile.id === selectedProfileId)),
+    ...orderedExecutable.map((profile) => renderProfileSection(
+      catalog,
+      profile,
+      profile.id === selectedProfileId
+        ? "Selected profile"
+        : profile.role === "default"
+          ? "Separately selectable default profile"
+          : "Separately selectable opt-in profile",
+    )),
     ...(deferred.length === 0 ? [] : [
       "# Deferred profiles",
       "",
@@ -357,6 +361,26 @@ function renderMethodReference(system: System, selectedProfileId: CanonicalId, c
       ...deferred.map(({ id: profileId }) => `- \`${profileId}\`: unavailable`),
       "",
     ]),
+  ].join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";
+}
+
+function renderPackagedBaziReference(catalog: SkillRenderCatalog): string {
+  const config = SYSTEM_CONFIG.bazi;
+  const executable = config.expectedProfiles.filter(({ role }) => role !== "deferred");
+  return [
+    "# BAZI method pack",
+    "",
+    "This procedure-only reference is generated from reviewed OMDS school profiles and method cards. Returned canonical facts remain authoritative; source notes do not supply missing facts or interpretations.",
+    "",
+    "# Runtime-selectable profiles",
+    "",
+    "Select exactly one section from the reading contract. Zi Ping is the default only when no supported override is explicit. An explicit strength-balancing or climate-adjustment override selects only that isolated section for the turn.",
+    "",
+    ...executable.map((profile) => renderProfileSection(
+      catalog,
+      profile,
+      profile.role === "default" ? "Default profile when no explicit override" : "Explicit override profile",
+    )),
   ].join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";
 }
 
@@ -439,13 +463,21 @@ export function assertMethodReferenceFidelity(
   catalog: SkillRenderCatalog = omdsCatalogData,
 ): void {
   const selectedMatch = markdown.match(/^# Selected profile: `([^`]+)`$/m);
-  if (selectedMatch?.[1] === undefined) throw new Error("Generated method reference fidelity failure: selected profile");
-  const selectedProfileId = selectedMatch[1];
   const config = SYSTEM_CONFIG[system];
   const executable = config.expectedProfiles.filter(({ role }) => role !== "deferred");
-  const selected = executable.find(({ id: profileId }) => profileId === selectedProfileId);
-  if (selected === undefined) throw new Error("Generated method reference fidelity failure: unsupported selected profile");
-  const orderedProfiles = [selected, ...executable.filter(({ id: profileId }) => profileId !== selected.id)];
+  const runtimeSelectable = markdown.includes("# Runtime-selectable profiles");
+  let orderedProfiles: typeof executable;
+  if (runtimeSelectable) {
+    if (system !== "bazi" || selectedMatch !== null) {
+      throw new Error("Generated method reference fidelity failure: runtime profile selection");
+    }
+    orderedProfiles = executable;
+  } else {
+    if (selectedMatch?.[1] === undefined) throw new Error("Generated method reference fidelity failure: selected profile");
+    const selected = executable.find(({ id: profileId }) => profileId === selectedMatch[1]);
+    if (selected === undefined) throw new Error("Generated method reference fidelity failure: unsupported selected profile");
+    orderedProfiles = [selected, ...executable.filter(({ id: profileId }) => profileId !== selected.id)];
+  }
   const expectedCards = orderedProfiles.flatMap(({ id: profileId }) => {
     const profile = requiredProfile(catalog, profileId);
     return [...profile.primaryMethods, ...profile.optionalMethods].map((cardId) => requiredCard(catalog, cardId));
@@ -525,68 +557,82 @@ function renderEntrypoint(system: System, selectedProfileId: CanonicalId): strin
   ].join("\n");
 }
 
-type JsonSchema = {
-  required: string[];
-  properties: Record<string, any>;
-  additionalProperties: boolean;
-  $defs: Record<string, any>;
-};
-
-function requireSchemaEqual(actual: unknown, expected: unknown, label: string): void {
-  if (!isDeepStrictEqual(actual, expected)) throw new Error(`Interpretation report schema drift: ${label}`);
+function renderPackagedBaziEntrypoint(): string {
+  return [
+    "---",
+    "name: interpret-bazi",
+    `description: ${SKILL_DESCRIPTIONS.bazi}`,
+    "---",
+    "",
+    "# Interpret BAZI",
+    "",
+    "1. Confirm the reading contract, requested domains and time horizon, input integrity, assumptions, and missing details. Stop or mark unavailable when a missing input could change the canonical calculation.",
+    "2. Call `generate_personal_profile` with `system: \"bazi\"` and the confirmed birth details.",
+    "3. Require the returned `system` to be `bazi` and `schemaVersion` to be exactly `omds.bazi-profile.v1`. Treat a mismatch as unavailable; do not repair or recalculate it.",
+    "4. Resolve method selection from the reading contract before loading cards. When no supported override is explicit, select `bazi.school.ziping-structure.v1`. When `bazi.school.strength-balancing.v1` or `bazi.school.climate-adjustment.v1` is explicit, select exactly that profile for this turn. Reject any other override as unavailable. Selection changes only the method pack, never returned calculation facts, and profiles never mix.",
+    "5. Read [the generated method pack](references/method-pack.md) before reasoning. Execute only the selected profile section. Apply its primary cards in declared order. Optional cards remain inactive unless the reading contract explicitly selects them; then append only those selected cards in declared optional order.",
+    "6. Use only fact paths and canonical IDs present in the returned result. Never import a source narrative, remembered meaning, or unstated fact.",
+    "7. For each executed card, retain supporting evidence, counter-evidence, conflicts, unavailable prerequisites, mapped output obligations, and limitations. Do not count repeated or overlapping facts as independent support.",
+    "8. Produce `inner-lens.interpretation-report.v1` and follow [the shared report contract](../shared/references/report-contract.md). Every material finding must cite returned fact paths, canonical IDs, the selected method-card ID, and its temporal layer.",
+    "9. Keep recommendations reflective and conditional. Disclose input uncertainty, unavailable evidence, school boundaries, symbolic timing limits, and prohibited professional or guaranteed-outcome inferences.",
+    "",
+    "Keep structure, strength balancing, climate adjustment, and bridging as separate unresolved positions. The selected profile cannot silently activate another lens; bridging has no executable pack and remains unavailable.",
+    "",
+  ].join("\n");
 }
 
-function loadAndValidateReportSchema(rootDir: string): JsonSchema {
-  const schema = JSON.parse(readFileSync(join(rootDir, "standards/schemas/interpretation-report.schema.json"), "utf8")) as JsonSchema;
-  const expectedTopLevel = ["schemaVersion", "calculationSchemaVersion", "system", "schoolProfileIds", "inputConfidence", "readingContract", "structuralDiagnosis", "domainAnalysis", "timeline", "scenarios", "limitations"];
-  requireSchemaEqual(schema.required, expectedTopLevel, "top-level required fields");
-  requireSchemaEqual(Object.keys(schema.properties), expectedTopLevel, "top-level properties");
-  requireSchemaEqual(schema.additionalProperties, false, "top-level closed object");
-  requireSchemaEqual(schema.properties.schemaVersion?.const, "inner-lens.interpretation-report.v1", "schemaVersion const");
-  requireSchemaEqual(schema.properties.system?.enum, ["liuyao", "bazi", "ziwei", "cross-method"], "system enum");
-  requireSchemaEqual(schema.properties.inputConfidence?.enum, ["A", "B", "C", "D"], "inputConfidence enum");
-  requireSchemaEqual(
-    { minItems: schema.properties.schoolProfileIds?.minItems, uniqueItems: schema.properties.schoolProfileIds?.uniqueItems },
-    { minItems: 1, uniqueItems: true },
-    "schoolProfileIds cardinality and uniqueness",
-  );
-  requireSchemaEqual(schema.$defs.nonEmptyString?.minLength, 1, "non-empty strings");
-  requireSchemaEqual(schema.$defs.temporalLayer?.enum, ["natal", "decade", "year", "month", "casting-moment"], "temporalLayer enum");
+type JsonSchema = Record<string, unknown>;
 
-  const objectContracts = {
-    readingContract: ["requestType", "domains", "timeHorizon"],
-    interpretationBlock: ["blockId", "domain", "centralFinding", "supportingEvidence", "counterEvidence", "mechanism", "favorableExpression", "adverseExpression", "activationConditions", "observableSignals", "recommendations", "supportLevel", "limitations"],
-    evidenceRef: ["factPath", "canonicalIds", "methodCardId", "temporalLayer"],
-    recommendation: ["kind", "text"],
-    timelineEntry: ["window", "layer", "themes", "conditions", "clarity"],
-    scenarioBranch: ["branch", "triggers", "signals", "consequence", "mitigation"],
-  } as const;
-  for (const [name, required] of Object.entries(objectContracts)) {
-    requireSchemaEqual(schema.$defs[name]?.required, required, `${name} required fields`);
-    requireSchemaEqual(schema.$defs[name]?.additionalProperties, false, `${name} closed object`);
+function loadReportSchema(rootDir: string): JsonSchema {
+  const value = JSON.parse(readFileSync(join(rootDir, "standards/schemas/interpretation-report.schema.json"), "utf8")) as unknown;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error("Interpretation report schema must be an object");
   }
-  requireSchemaEqual(schema.$defs.readingContract?.properties?.requestType?.enum, ["natal", "question", "cross-method"], "requestType enum");
-  requireSchemaEqual(
-    { minItems: schema.$defs.readingContract?.properties?.domains?.minItems, uniqueItems: schema.$defs.readingContract?.properties?.domains?.uniqueItems },
-    { minItems: 1, uniqueItems: true },
-    "reading domains cardinality and uniqueness",
-  );
-  requireSchemaEqual(schema.$defs.interpretationBlock?.properties?.supportLevel?.enum, ["strong-support", "moderate-support", "exploratory"], "supportLevel enum");
-  requireSchemaEqual(schema.$defs.recommendation?.properties?.kind?.enum, ["leverage", "protect", "prepare", "avoid", "verify"], "recommendation kind enum");
-  requireSchemaEqual(schema.$defs.timelineEntry?.properties?.clarity?.enum, ["clear", "bounded", "broad"], "timeline clarity enum");
-  requireSchemaEqual(schema.$defs.scenarioBranch?.properties?.branch?.enum, ["favorable", "base", "adverse"], "scenario branch enum");
-  requireSchemaEqual(schema.$defs.evidenceRef?.properties?.canonicalIds?.minItems, 1, "evidence canonicalIds cardinality");
-  requireSchemaEqual(schema.$defs.interpretationBlock?.allOf, [
-    {
-      if: { properties: { supportLevel: { enum: ["strong-support", "moderate-support"] } }, required: ["supportLevel"] },
-      then: { properties: { supportingEvidence: { type: "array", minItems: 1 } } },
-    },
-    {
-      if: { properties: { supportLevel: { const: "exploratory" } }, required: ["supportLevel"] },
-      then: { properties: { limitations: { type: "array", minItems: 1 } } },
-    },
-  ], "interpretation-block conditionals");
-  return schema;
+  return value as JsonSchema;
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (typeof value !== "object" || value === null) return JSON.stringify(value);
+  return `{${Object.entries(value as Record<string, unknown>)
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([key, child]) => `${JSON.stringify(key)}:${stableJson(child)}`).join(",")}}`;
+}
+
+function schemaConstraintIndex(schema: JsonSchema): string {
+  const rows: Array<{ path: string; constraints: Record<string, unknown> }> = [];
+  const visit = (value: unknown, path: string): void => {
+    if (typeof value !== "object" || value === null) return;
+    if (Array.isArray(value)) {
+      const objectChildren = value.filter((child) => typeof child === "object" && child !== null);
+      if (objectChildren.length > 0) {
+        rows.push({ path, constraints: { branchCount: value.length } });
+        value.forEach((child, index) => visit(child, `${path}/${index}`));
+      }
+      return;
+    }
+    const record = value as Record<string, unknown>;
+    const constraints: Record<string, unknown> = {};
+    for (const [key, child] of Object.entries(record).sort(([left], [right]) => left.localeCompare(right))) {
+      if (typeof child !== "object" || child === null) constraints[key] = child;
+      else if (Array.isArray(child) && child.every((item) => typeof item !== "object" || item === null)) constraints[key] = child;
+      else if (key === "properties" || key === "$defs") constraints[key] = Object.keys(child as Record<string, unknown>).sort();
+      else if (Array.isArray(child)) constraints[`${key}Count`] = child.length;
+      else constraints[key] = "child-schema";
+    }
+    rows.push({ path, constraints });
+    for (const [key, child] of Object.entries(record).sort(([left], [right]) => left.localeCompare(right))) {
+      if (typeof child !== "object" || child === null) continue;
+      if (Array.isArray(child) && child.every((item) => typeof item !== "object" || item === null)) continue;
+      if (key === "properties" || key === "$defs") {
+        for (const [childKey, childSchema] of Object.entries(child as Record<string, unknown>).sort(([left], [right]) => left.localeCompare(right))) {
+          visit(childSchema, `${path}/${key}/${childKey}`);
+        }
+      } else visit(child, `${path}/${key}`);
+    }
+  };
+  visit(schema, "#");
+  return rows.map(({ path, constraints }) => `- \`${path}\`: \`${JSON.stringify(constraints)}\``).join("\n");
 }
 
 function sameStrings(actual: readonly string[], expected: readonly string[]): boolean {
@@ -594,10 +640,13 @@ function sameStrings(actual: readonly string[], expected: readonly string[]): bo
 }
 
 function renderReportReference(rootDir: string): string {
-  loadAndValidateReportSchema(rootDir);
+  const schema = loadReportSchema(rootDir);
+  const canonicalSchema = stableJson(schema);
+  const digest = createHash("sha256").update(canonicalSchema).digest("hex");
+  const constraints = schemaConstraintIndex(schema);
   return `# Inner Lens interpretation report v1
 
-Produce a closed JSON object. Do not add undeclared fields, numeric probability, likelihood, confidence, compatibility, accuracy, or quality scores.
+Build the report from the checked-in schema constraint index below. Obey every path's type, reference, pattern, enum, alternatives, required fields, additional-property rule, cardinality, uniqueness, and conditional. Do not add numeric outcome confidence, probability, likelihood, compatibility, accuracy, or quality scores.
 
 ## Method-card output obligations
 
@@ -612,66 +661,73 @@ Every generated card maps each obligation label to exactly one existing field: \
 
 ## Top-level fields
 
-- \`schemaVersion\`: exactly \`inner-lens.interpretation-report.v1\`.
-- \`calculationSchemaVersion\`: the non-empty schema version from the canonical calculation result.
-- \`system\`: \`liuyao\`, \`bazi\`, \`ziwei\`, or \`cross-method\`.
-- \`schoolProfileIds\`: one or more unique canonical school-profile IDs actually used.
-- \`inputConfidence\`: qualitative input integrity grade \`A\`, \`B\`, \`C\`, or \`D\`.
-- \`readingContract\`: the confirmed request boundary described below.
-- \`structuralDiagnosis\`: zero or more closed interpretation blocks about structure.
-- \`domainAnalysis\`: zero or more closed interpretation blocks about requested domains.
-- \`timeline\`: zero or more closed time-window entries; include only available deterministic temporal layers.
-- \`scenarios\`: zero or more closed conditional branches.
-- \`limitations\`: strings describing report-wide evidence, input, method, and scope limits.
+- \`schemaVersion\`: report contract identifier.
+- \`calculationSchemaVersion\`: schema version copied from the canonical calculation result.
+- \`system\`: method system represented by this report.
+- \`schoolProfileIds\`: method-school profiles actually used.
+- \`inputConfidence\`: qualitative integrity grade for supplied inputs.
+- \`readingContract\`: confirmed request boundary.
+- \`structuralDiagnosis\`: bounded material structural blocks.
+- \`domainAnalysis\`: bounded material blocks for requested domains.
+- \`timeline\`: available deterministic temporal context only.
+- \`scenarios\`: card-supported conditional branches only.
+- \`limitations\`: report-wide evidence, input, method, and scope limits.
 
 ## \`readingContract\`
 
-- \`requestType\`: \`natal\`, \`question\`, or \`cross-method\`.
-- \`domains\`: one or more unique, non-empty requested domain labels.
-- \`timeHorizon\`: a non-empty requested horizon or \`null\`.
+- \`requestType\`: kind of confirmed reading request.
+- \`domains\`: confirmed requested domain labels.
+- \`timeHorizon\`: confirmed requested horizon when supplied.
 
 ## Interpretation block
 
-- \`blockId\`: non-empty report-local identifier.
-- \`domain\`: non-empty bounded domain label.
-- \`centralFinding\`: non-empty conditional finding.
+- \`blockId\`: report-local identifier.
+- \`domain\`: bounded domain label.
+- \`centralFinding\`: conditional finding.
 - \`supportingEvidence\`: evidence references supporting the finding.
 - \`counterEvidence\`: evidence references that qualify or oppose it.
-- \`mechanism\`: non-empty explanation constrained to selected cards and returned facts.
-- \`favorableExpression\` and \`adverseExpression\`: non-empty conditional expressions, not guaranteed outcomes.
-- \`activationConditions\`: non-empty strings naming conditions under which the finding applies.
-- \`observableSignals\`: non-empty strings the user can verify in lived context.
-- \`recommendations\`: closed recommendation objects.
-- \`supportLevel\`: \`strong-support\`, \`moderate-support\`, or \`exploratory\`; this is qualitative methodological support, not statistical confidence.
-- \`limitations\`: strings naming block-specific limits. An exploratory block requires at least one limitation. Strong or moderate support requires at least one supporting evidence reference.
+- \`mechanism\`: explanation constrained to selected cards and returned facts.
+- \`favorableExpression\` and \`adverseExpression\`: conditional expressions, not guaranteed outcomes.
+- \`activationConditions\`: conditions under which the finding applies.
+- \`observableSignals\`: signals the user can verify in lived context.
+- \`recommendations\`: reflective actions allowed by the schema.
+- \`supportLevel\`: qualitative methodological support, not statistical confidence.
+- \`limitations\`: block-specific limits.
 
 ## \`evidenceRef\`
 
-- \`factPath\`: non-empty path into the returned canonical calculation result.
-- \`canonicalIds\`: one or more canonical IDs present at that path or directly used by the selected card.
+- \`factPath\`: path into the returned canonical calculation result.
+- \`canonicalIds\`: canonical IDs present at that path or directly used by the selected card.
 - \`methodCardId\`: canonical ID of the card applying the evidence.
-- \`temporalLayer\`: \`natal\`, \`decade\`, \`year\`, \`month\`, or \`casting-moment\`.
+- \`temporalLayer\`: temporal layer of the cited fact.
 
 ## \`recommendation\`
 
-- \`kind\`: \`leverage\`, \`protect\`, \`prepare\`, \`avoid\`, or \`verify\`.
-- \`text\`: non-empty reflective, conditional action text.
+- \`kind\`: recommendation category.
+- \`text\`: reflective, conditional action text.
 
 ## \`timelineEntry\`
 
-- \`window\`: non-empty bounded time label.
-- \`layer\`: one supported temporal layer.
-- \`themes\`: strings naming bounded themes.
-- \`conditions\`: strings naming activation and counter-conditions.
-- \`clarity\`: \`clear\`, \`bounded\`, or \`broad\`.
+- \`window\`: bounded time label.
+- \`layer\`: supported temporal layer.
+- \`themes\`: bounded themes.
+- \`conditions\`: activation and counter-conditions.
+- \`clarity\`: temporal precision category.
 
 ## \`scenarioBranch\`
 
-- \`branch\`: \`favorable\`, \`base\`, or \`adverse\`.
-- \`triggers\`: strings naming branch conditions.
-- \`signals\`: strings naming observable indicators.
-- \`consequence\`: non-empty conditional consequence.
-- \`mitigation\`: non-empty practical response.
+- \`branch\`: conditional branch category.
+- \`triggers\`: branch conditions.
+- \`signals\`: observable indicators.
+- \`consequence\`: conditional consequence.
+- \`mitigation\`: practical response.
+
+## Generated schema constraint index
+
+- Canonical schema SHA-256: \`${digest}\`
+- Paths are JSON-Schema pointers. Each row is generated recursively from the checked-in schema; property and definition lists are exact.
+
+${constraints}
 `;
 }
 
@@ -710,6 +766,20 @@ export function renderSystemSkill(
   };
 }
 
+export function renderPackagedSystemSkill(system: System): RenderedSkill {
+  const config = SYSTEM_CONFIG[system];
+  validateCatalogForSkills(omdsCatalogData);
+  if (system !== "bazi") return renderSystemSkill(system, config.defaultProfileId);
+  const referenceMarkdown = renderPackagedBaziReference(omdsCatalogData);
+  assertMethodReferenceFidelity("bazi", referenceMarkdown, omdsCatalogData);
+  return {
+    skillPath: "skills/interpret-bazi/SKILL.md",
+    skillMarkdown: renderPackagedBaziEntrypoint(),
+    referencePath: "skills/interpret-bazi/references/method-pack.md",
+    referenceMarkdown,
+  };
+}
+
 export function renderPluginSkills(
   catalog: SkillRenderCatalog = omdsCatalogData,
   rootDir = process.cwd(),
@@ -718,9 +788,14 @@ export function renderPluginSkills(
   const outputs = new Map<string, string>();
   for (const system of ["liuyao", "bazi", "ziwei"] as const) {
     const config = SYSTEM_CONFIG[system];
-    const referenceMarkdown = renderMethodReference(system, config.defaultProfileId, catalog);
+    const referenceMarkdown = system === "bazi"
+      ? renderPackagedBaziReference(catalog)
+      : renderMethodReference(system, config.defaultProfileId, catalog);
     assertMethodReferenceFidelity(system, referenceMarkdown, catalog);
-    outputs.set(`skills/interpret-${system}/SKILL.md`, renderEntrypoint(system, config.defaultProfileId));
+    outputs.set(
+      `skills/interpret-${system}/SKILL.md`,
+      system === "bazi" ? renderPackagedBaziEntrypoint() : renderEntrypoint(system, config.defaultProfileId),
+    );
     outputs.set(`skills/interpret-${system}/references/method-pack.md`, referenceMarkdown);
   }
   outputs.set("skills/shared/references/report-contract.md", renderReportReference(rootDir));

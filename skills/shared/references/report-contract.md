@@ -1,6 +1,6 @@
 # Inner Lens interpretation report v1
 
-Produce a closed JSON object. Do not add undeclared fields, numeric probability, likelihood, confidence, compatibility, accuracy, or quality scores.
+Build the report from the checked-in schema constraint index below. Obey every path's type, reference, pattern, enum, alternatives, required fields, additional-property rule, cardinality, uniqueness, and conditional. Do not add numeric outcome confidence, probability, likelihood, compatibility, accuracy, or quality scores.
 
 ## Method-card output obligations
 
@@ -15,63 +15,150 @@ Every generated card maps each obligation label to exactly one existing field: `
 
 ## Top-level fields
 
-- `schemaVersion`: exactly `inner-lens.interpretation-report.v1`.
-- `calculationSchemaVersion`: the non-empty schema version from the canonical calculation result.
-- `system`: `liuyao`, `bazi`, `ziwei`, or `cross-method`.
-- `schoolProfileIds`: one or more unique canonical school-profile IDs actually used.
-- `inputConfidence`: qualitative input integrity grade `A`, `B`, `C`, or `D`.
-- `readingContract`: the confirmed request boundary described below.
-- `structuralDiagnosis`: zero or more closed interpretation blocks about structure.
-- `domainAnalysis`: zero or more closed interpretation blocks about requested domains.
-- `timeline`: zero or more closed time-window entries; include only available deterministic temporal layers.
-- `scenarios`: zero or more closed conditional branches.
-- `limitations`: strings describing report-wide evidence, input, method, and scope limits.
+- `schemaVersion`: report contract identifier.
+- `calculationSchemaVersion`: schema version copied from the canonical calculation result.
+- `system`: method system represented by this report.
+- `schoolProfileIds`: method-school profiles actually used.
+- `inputConfidence`: qualitative integrity grade for supplied inputs.
+- `readingContract`: confirmed request boundary.
+- `structuralDiagnosis`: bounded material structural blocks.
+- `domainAnalysis`: bounded material blocks for requested domains.
+- `timeline`: available deterministic temporal context only.
+- `scenarios`: card-supported conditional branches only.
+- `limitations`: report-wide evidence, input, method, and scope limits.
 
 ## `readingContract`
 
-- `requestType`: `natal`, `question`, or `cross-method`.
-- `domains`: one or more unique, non-empty requested domain labels.
-- `timeHorizon`: a non-empty requested horizon or `null`.
+- `requestType`: kind of confirmed reading request.
+- `domains`: confirmed requested domain labels.
+- `timeHorizon`: confirmed requested horizon when supplied.
 
 ## Interpretation block
 
-- `blockId`: non-empty report-local identifier.
-- `domain`: non-empty bounded domain label.
-- `centralFinding`: non-empty conditional finding.
+- `blockId`: report-local identifier.
+- `domain`: bounded domain label.
+- `centralFinding`: conditional finding.
 - `supportingEvidence`: evidence references supporting the finding.
 - `counterEvidence`: evidence references that qualify or oppose it.
-- `mechanism`: non-empty explanation constrained to selected cards and returned facts.
-- `favorableExpression` and `adverseExpression`: non-empty conditional expressions, not guaranteed outcomes.
-- `activationConditions`: non-empty strings naming conditions under which the finding applies.
-- `observableSignals`: non-empty strings the user can verify in lived context.
-- `recommendations`: closed recommendation objects.
-- `supportLevel`: `strong-support`, `moderate-support`, or `exploratory`; this is qualitative methodological support, not statistical confidence.
-- `limitations`: strings naming block-specific limits. An exploratory block requires at least one limitation. Strong or moderate support requires at least one supporting evidence reference.
+- `mechanism`: explanation constrained to selected cards and returned facts.
+- `favorableExpression` and `adverseExpression`: conditional expressions, not guaranteed outcomes.
+- `activationConditions`: conditions under which the finding applies.
+- `observableSignals`: signals the user can verify in lived context.
+- `recommendations`: reflective actions allowed by the schema.
+- `supportLevel`: qualitative methodological support, not statistical confidence.
+- `limitations`: block-specific limits.
 
 ## `evidenceRef`
 
-- `factPath`: non-empty path into the returned canonical calculation result.
-- `canonicalIds`: one or more canonical IDs present at that path or directly used by the selected card.
+- `factPath`: path into the returned canonical calculation result.
+- `canonicalIds`: canonical IDs present at that path or directly used by the selected card.
 - `methodCardId`: canonical ID of the card applying the evidence.
-- `temporalLayer`: `natal`, `decade`, `year`, `month`, or `casting-moment`.
+- `temporalLayer`: temporal layer of the cited fact.
 
 ## `recommendation`
 
-- `kind`: `leverage`, `protect`, `prepare`, `avoid`, or `verify`.
-- `text`: non-empty reflective, conditional action text.
+- `kind`: recommendation category.
+- `text`: reflective, conditional action text.
 
 ## `timelineEntry`
 
-- `window`: non-empty bounded time label.
-- `layer`: one supported temporal layer.
-- `themes`: strings naming bounded themes.
-- `conditions`: strings naming activation and counter-conditions.
-- `clarity`: `clear`, `bounded`, or `broad`.
+- `window`: bounded time label.
+- `layer`: supported temporal layer.
+- `themes`: bounded themes.
+- `conditions`: activation and counter-conditions.
+- `clarity`: temporal precision category.
 
 ## `scenarioBranch`
 
-- `branch`: `favorable`, `base`, or `adverse`.
-- `triggers`: strings naming branch conditions.
-- `signals`: strings naming observable indicators.
-- `consequence`: non-empty conditional consequence.
-- `mitigation`: non-empty practical response.
+- `branch`: conditional branch category.
+- `triggers`: branch conditions.
+- `signals`: observable indicators.
+- `consequence`: conditional consequence.
+- `mitigation`: practical response.
+
+## Generated schema constraint index
+
+- Canonical schema SHA-256: `6e0fe8c4bf505bfa1ccd6974661a69493282c57d4fa851a5faa4ee25c3550c1d`
+- Paths are JSON-Schema pointers. Each row is generated recursively from the checked-in schema; property and definition lists are exact.
+
+- `#`: `{"$defs":["canonicalId","evidenceRef","interpretationBlock","methodCardId","nonEmptyString","readingContract","recommendation","scenarioBranch","schoolProfileId","stringArray","temporalLayer","timelineEntry"],"$id":"https://inner.lens/omds/schemas/interpretation-report.schema.json","$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"properties":["calculationSchemaVersion","domainAnalysis","inputConfidence","limitations","readingContract","scenarios","schemaVersion","schoolProfileIds","structuralDiagnosis","system","timeline"],"required":["schemaVersion","calculationSchemaVersion","system","schoolProfileIds","inputConfidence","readingContract","structuralDiagnosis","domainAnalysis","timeline","scenarios","limitations"],"title":"Inner Lens interpretation report v1","type":"object"}`
+- `#/$defs/canonicalId`: `{"pattern":"^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$","type":"string"}`
+- `#/$defs/evidenceRef`: `{"additionalProperties":false,"properties":["canonicalIds","factPath","methodCardId","temporalLayer"],"required":["factPath","canonicalIds","methodCardId","temporalLayer"],"type":"object"}`
+- `#/$defs/evidenceRef/properties/canonicalIds`: `{"items":"child-schema","minItems":1,"type":"array"}`
+- `#/$defs/evidenceRef/properties/canonicalIds/items`: `{"$ref":"#/$defs/canonicalId"}`
+- `#/$defs/evidenceRef/properties/factPath`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/evidenceRef/properties/methodCardId`: `{"$ref":"#/$defs/methodCardId"}`
+- `#/$defs/evidenceRef/properties/temporalLayer`: `{"$ref":"#/$defs/temporalLayer"}`
+- `#/$defs/interpretationBlock`: `{"additionalProperties":false,"allOfCount":2,"properties":["activationConditions","adverseExpression","blockId","centralFinding","counterEvidence","domain","favorableExpression","limitations","mechanism","observableSignals","recommendations","supportLevel","supportingEvidence"],"required":["blockId","domain","centralFinding","supportingEvidence","counterEvidence","mechanism","favorableExpression","adverseExpression","activationConditions","observableSignals","recommendations","supportLevel","limitations"],"type":"object"}`
+- `#/$defs/interpretationBlock/allOf`: `{"branchCount":2}`
+- `#/$defs/interpretationBlock/allOf/0`: `{"if":"child-schema","then":"child-schema"}`
+- `#/$defs/interpretationBlock/allOf/0/if`: `{"properties":["supportLevel"],"required":["supportLevel"]}`
+- `#/$defs/interpretationBlock/allOf/0/if/properties/supportLevel`: `{"enum":["strong-support","moderate-support"]}`
+- `#/$defs/interpretationBlock/allOf/0/then`: `{"properties":["supportingEvidence"]}`
+- `#/$defs/interpretationBlock/allOf/0/then/properties/supportingEvidence`: `{"minItems":1,"type":"array"}`
+- `#/$defs/interpretationBlock/allOf/1`: `{"if":"child-schema","then":"child-schema"}`
+- `#/$defs/interpretationBlock/allOf/1/if`: `{"properties":["supportLevel"],"required":["supportLevel"]}`
+- `#/$defs/interpretationBlock/allOf/1/if/properties/supportLevel`: `{"const":"exploratory"}`
+- `#/$defs/interpretationBlock/allOf/1/then`: `{"properties":["limitations"]}`
+- `#/$defs/interpretationBlock/allOf/1/then/properties/limitations`: `{"minItems":1,"type":"array"}`
+- `#/$defs/interpretationBlock/properties/activationConditions`: `{"$ref":"#/$defs/stringArray"}`
+- `#/$defs/interpretationBlock/properties/adverseExpression`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/interpretationBlock/properties/blockId`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/interpretationBlock/properties/centralFinding`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/interpretationBlock/properties/counterEvidence`: `{"items":"child-schema","type":"array"}`
+- `#/$defs/interpretationBlock/properties/counterEvidence/items`: `{"$ref":"#/$defs/evidenceRef"}`
+- `#/$defs/interpretationBlock/properties/domain`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/interpretationBlock/properties/favorableExpression`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/interpretationBlock/properties/limitations`: `{"$ref":"#/$defs/stringArray"}`
+- `#/$defs/interpretationBlock/properties/mechanism`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/interpretationBlock/properties/observableSignals`: `{"$ref":"#/$defs/stringArray"}`
+- `#/$defs/interpretationBlock/properties/recommendations`: `{"items":"child-schema","type":"array"}`
+- `#/$defs/interpretationBlock/properties/recommendations/items`: `{"$ref":"#/$defs/recommendation"}`
+- `#/$defs/interpretationBlock/properties/supportingEvidence`: `{"items":"child-schema","type":"array"}`
+- `#/$defs/interpretationBlock/properties/supportingEvidence/items`: `{"$ref":"#/$defs/evidenceRef"}`
+- `#/$defs/interpretationBlock/properties/supportLevel`: `{"enum":["strong-support","moderate-support","exploratory"]}`
+- `#/$defs/methodCardId`: `{"pattern":"^(bazi|ziwei|liuyao)\\.method\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$","type":"string"}`
+- `#/$defs/nonEmptyString`: `{"minLength":1,"type":"string"}`
+- `#/$defs/readingContract`: `{"additionalProperties":false,"properties":["domains","requestType","timeHorizon"],"required":["requestType","domains","timeHorizon"],"type":"object"}`
+- `#/$defs/readingContract/properties/domains`: `{"items":"child-schema","minItems":1,"type":"array","uniqueItems":true}`
+- `#/$defs/readingContract/properties/domains/items`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/readingContract/properties/requestType`: `{"enum":["natal","question","cross-method"]}`
+- `#/$defs/readingContract/properties/timeHorizon`: `{"anyOfCount":2}`
+- `#/$defs/readingContract/properties/timeHorizon/anyOf`: `{"branchCount":2}`
+- `#/$defs/readingContract/properties/timeHorizon/anyOf/0`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/readingContract/properties/timeHorizon/anyOf/1`: `{"type":"null"}`
+- `#/$defs/recommendation`: `{"additionalProperties":false,"properties":["kind","text"],"required":["kind","text"],"type":"object"}`
+- `#/$defs/recommendation/properties/kind`: `{"enum":["leverage","protect","prepare","avoid","verify"]}`
+- `#/$defs/recommendation/properties/text`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/scenarioBranch`: `{"additionalProperties":false,"properties":["branch","consequence","mitigation","signals","triggers"],"required":["branch","triggers","signals","consequence","mitigation"],"type":"object"}`
+- `#/$defs/scenarioBranch/properties/branch`: `{"enum":["favorable","base","adverse"]}`
+- `#/$defs/scenarioBranch/properties/consequence`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/scenarioBranch/properties/mitigation`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/scenarioBranch/properties/signals`: `{"$ref":"#/$defs/stringArray"}`
+- `#/$defs/scenarioBranch/properties/triggers`: `{"$ref":"#/$defs/stringArray"}`
+- `#/$defs/schoolProfileId`: `{"pattern":"^(bazi|ziwei|liuyao)\\.school\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$","type":"string"}`
+- `#/$defs/stringArray`: `{"items":"child-schema","type":"array"}`
+- `#/$defs/stringArray/items`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/temporalLayer`: `{"enum":["natal","decade","year","month","casting-moment"]}`
+- `#/$defs/timelineEntry`: `{"additionalProperties":false,"properties":["clarity","conditions","layer","themes","window"],"required":["window","layer","themes","conditions","clarity"],"type":"object"}`
+- `#/$defs/timelineEntry/properties/clarity`: `{"enum":["clear","bounded","broad"]}`
+- `#/$defs/timelineEntry/properties/conditions`: `{"$ref":"#/$defs/stringArray"}`
+- `#/$defs/timelineEntry/properties/layer`: `{"$ref":"#/$defs/temporalLayer"}`
+- `#/$defs/timelineEntry/properties/themes`: `{"$ref":"#/$defs/stringArray"}`
+- `#/$defs/timelineEntry/properties/window`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/properties/calculationSchemaVersion`: `{"minLength":1,"type":"string"}`
+- `#/properties/domainAnalysis`: `{"items":"child-schema","type":"array"}`
+- `#/properties/domainAnalysis/items`: `{"$ref":"#/$defs/interpretationBlock"}`
+- `#/properties/inputConfidence`: `{"enum":["A","B","C","D"]}`
+- `#/properties/limitations`: `{"$ref":"#/$defs/stringArray"}`
+- `#/properties/readingContract`: `{"$ref":"#/$defs/readingContract"}`
+- `#/properties/scenarios`: `{"items":"child-schema","type":"array"}`
+- `#/properties/scenarios/items`: `{"$ref":"#/$defs/scenarioBranch"}`
+- `#/properties/schemaVersion`: `{"const":"inner-lens.interpretation-report.v1"}`
+- `#/properties/schoolProfileIds`: `{"items":"child-schema","minItems":1,"type":"array","uniqueItems":true}`
+- `#/properties/schoolProfileIds/items`: `{"$ref":"#/$defs/schoolProfileId"}`
+- `#/properties/structuralDiagnosis`: `{"items":"child-schema","type":"array"}`
+- `#/properties/structuralDiagnosis/items`: `{"$ref":"#/$defs/interpretationBlock"}`
+- `#/properties/system`: `{"enum":["liuyao","bazi","ziwei","cross-method"]}`
+- `#/properties/timeline`: `{"items":"child-schema","type":"array"}`
+- `#/properties/timeline/items`: `{"$ref":"#/$defs/timelineEntry"}`

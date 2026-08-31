@@ -4,32 +4,30 @@
   "system": "bazi",
   "schoolProfileIds": ["bazi.school.climate-adjustment.v1"],
   "inputConfidence": "A",
-  "readingContract": { "requestType": "natal", "domains": ["climate-evidence"], "timeHorizon": null },
+  "readingContract": { "requestType": "natal", "domains": ["climate-source-coverage"], "timeHorizon": null },
   "structuralDiagnosis": [{
-    "blockId": "bazi-climate-structure", "domain": "climate-evidence",
-    "centralFinding": "The cited visible stem is available in the isolated climate evidence inventory.",
-    "supportingEvidence": [{ "factPath": "pillars[0].stemId", "canonicalIds": ["common.stem.xin"], "methodCardId": "bazi.method.climate-adjustment.v1", "temporalLayer": "natal" }],
+    "blockId": "bazi-climate-source-coverage",
+    "domain": "climate-source-coverage",
+    "centralFinding": "The emitted Jia day master and Shen month branch have no exact case in the card's closed source-backed example map.",
+    "supportingEvidence": [
+      { "factPath": "dayMasterId", "canonicalIds": ["common.stem.jia"], "methodCardId": "bazi.method.climate-adjustment.v1", "temporalLayer": "natal" },
+      { "factPath": "pillars[1].branchId", "canonicalIds": ["common.branch.shen"], "methodCardId": "bazi.method.climate-adjustment.v1", "temporalLayer": "natal" }
+    ],
     "counterEvidence": [],
-    "mechanism": "The opt-in card inventories the emitted stem without borrowing another school.",
-    "favorableExpression": "The occurrence can be retained as source evidence.",
-    "adverseExpression": "No climate candidate follows when the closed mapping is unavailable.",
-    "activationConditions": ["The climate profile was explicitly selected."],
-    "observableSignals": ["The cited canonical stem remains present."],
-    "recommendations": [{ "kind": "verify", "text": "Verify profile selection and the cited occurrence." }],
-    "supportLevel": "moderate-support", "limitations": ["The occurrence is not a climate conclusion."]
+    "mechanism": "The isolated climate card compares the exact emitted pair with its closed source map and stops at mapping unavailable.",
+    "favorableExpression": "The exact source-coverage status can be retained without extrapolation.",
+    "adverseExpression": "No climate candidate is available for this unmatched pair.",
+    "activationConditions": ["The climate-adjustment profile is explicitly selected for this turn."],
+    "observableSignals": ["The cited day-master and month-branch paths resolve to the stated canonical IDs."],
+    "recommendations": [{ "kind": "verify", "text": "Keep the mapping unavailable and do not borrow another profile." }],
+    "supportLevel": "moderate-support",
+    "limitations": ["This is source-coverage status, not a climate, element, domain, or outcome meaning."]
   }],
-  "domainAnalysis": [{
-    "blockId": "bazi-climate-domain", "domain": "climate-evidence",
-    "centralFinding": "No domain meaning is available from the inventory.",
-    "supportingEvidence": [], "counterEvidence": [],
-    "mechanism": "The isolated opt-in card does not activate structure or balance procedures.",
-    "favorableExpression": "A reviewed exact mapping could permit bounded inspection.",
-    "adverseExpression": "An unavailable mapping remains unresolved.",
-    "activationConditions": [], "observableSignals": [],
-    "recommendations": [{ "kind": "verify", "text": "Do not extrapolate an absent mapping." }],
-    "supportLevel": "exploratory", "limitations": ["Structure and strength-balancing cards are inactive."]
-  }],
-  "timeline": [{ "window": "natal basis", "layer": "natal", "themes": ["source coverage"], "conditions": ["No timing inference is made."], "clarity": "broad" }],
-  "scenarios": [{ "branch": "base", "triggers": ["An exact reviewed mapping is present."], "signals": ["The cited occurrence matches that mapping."], "consequence": "A bounded source check becomes available.", "mitigation": "Keep the mapping unavailable when either condition fails." }],
-  "limitations": ["The useful-god dispute remains unresolved and no element prescription is produced."]
+  "domainAnalysis": [],
+  "timeline": [],
+  "scenarios": [],
+  "limitations": [
+    "bazi.method.climate-adjustment.v1 / unresolved-dispute: structure, balance, climate, and bridging remain separate positions.",
+    "bazi.method.climate-adjustment.v1 / counter-evidence-and-limits: the exact mapping is unavailable and no other school is activated."
+  ]
 }

@@ -4,32 +4,31 @@
   "system": "bazi",
   "schoolProfileIds": ["bazi.school.ziping-structure.v1"],
   "inputConfidence": "A",
-  "readingContract": { "requestType": "natal", "domains": ["chart-structure"], "timeHorizon": null },
+  "readingContract": { "requestType": "natal", "domains": ["day-master-evidence"], "timeHorizon": null },
   "structuralDiagnosis": [{
-    "blockId": "bazi-default-structure", "domain": "chart-structure",
-    "centralFinding": "The canonical year-stem occurrence is available for structural verification.",
-    "supportingEvidence": [{ "factPath": "pillars[0].stemId", "canonicalIds": ["common.stem.xin"], "methodCardId": "bazi.method.verify-chart.v1", "temporalLayer": "natal" }],
-    "counterEvidence": [],
-    "mechanism": "The block retains the emitted occurrence without deriving a trait or event.",
-    "favorableExpression": "The occurrence remains available when chart integrity holds.",
-    "adverseExpression": "A chart-integrity conflict withdraws the observation.",
-    "activationConditions": ["The verified profile remains the calculation basis."],
-    "observableSignals": ["The cited path resolves to the canonical stem ID."],
-    "recommendations": [{ "kind": "verify", "text": "Verify the canonical pillar before further analysis." }],
-    "supportLevel": "moderate-support", "limitations": ["No personality or outcome meaning is assigned."]
+    "blockId": "bazi-seasonal-evidence",
+    "domain": "day-master-evidence",
+    "centralFinding": "The emitted occurrence ledger contains both a Resource support occurrence and a Seven Killings control-pressure occurrence, so the evidence remains mixed.",
+    "supportingEvidence": [{ "factPath": "pillars[1].tenGodIds[2]", "canonicalIds": ["bazi.ten-god.indirect-resource"], "methodCardId": "bazi.method.seasonal-strength.v1", "temporalLayer": "natal" }],
+    "counterEvidence": [{ "factPath": "pillars[1].tenGodIds[1]", "canonicalIds": ["bazi.ten-god.seven-killings"], "methodCardId": "bazi.method.seasonal-strength.v1", "temporalLayer": "natal" }],
+    "mechanism": "The seasonal-strength card classifies the two emitted Ten God occurrences into its support-resource and control-pressure groups without scoring force.",
+    "favorableExpression": "The Resource occurrence remains visible as one support-side fact.",
+    "adverseExpression": "The control-pressure occurrence remains visible as counter-evidence to any one-sided classification.",
+    "activationConditions": ["The verified month-pillar occurrence alignment remains unchanged."],
+    "observableSignals": ["Both cited Ten God paths resolve to their canonical IDs."],
+    "recommendations": [{ "kind": "verify", "text": "Retain both occurrences and leave ordinary strength unresolved." }],
+    "supportLevel": "moderate-support",
+    "limitations": ["The two occurrences do not establish a strong, weak, useful-god, personality, or outcome conclusion."]
   }],
-  "domainAnalysis": [{
-    "blockId": "bazi-default-domain", "domain": "chart-structure",
-    "centralFinding": "A domain conclusion remains unavailable from verification alone.",
-    "supportingEvidence": [], "counterEvidence": [],
-    "mechanism": "The default pack requires later cards and counterchecks.",
-    "favorableExpression": "Further bounded evidence may support a later observation.",
-    "adverseExpression": "Missing evidence keeps the domain unresolved.",
-    "activationConditions": [], "observableSignals": [],
-    "recommendations": [{ "kind": "verify", "text": "Retain unresolved evidence separately." }],
-    "supportLevel": "exploratory", "limitations": ["Verification alone is non-material."]
-  }],
-  "timeline": [{ "window": "natal basis", "layer": "natal", "themes": ["chart integrity"], "conditions": ["No annual fact is supplied."], "clarity": "broad" }],
-  "scenarios": [{ "branch": "base", "triggers": ["The chart remains verified."], "signals": ["The pillar path resolves."], "consequence": "The occurrence remains available for later bounded analysis.", "mitigation": "Stop if integrity checks fail." }],
-  "limitations": ["Timing obligations are unavailable without a user-supplied target and reviewed annual facts."]
+  "domainAnalysis": [],
+  "timeline": [],
+  "scenarios": [],
+  "limitations": [
+    "bazi.method.verify-chart.v1 / envelope-integrity: verification completed as non-material inventory.",
+    "bazi.method.seasonal-strength.v1 / unresolved-strength-evidence: support and control evidence coexist.",
+    "bazi.method.ziping-structure.v1 / eligible-ordinary-candidates-or-unavailable: no structure conclusion is carried into this bounded report.",
+    "bazi.method.relations.v1 / emitted-relations: relation inventory remains non-material canonical data.",
+    "bazi.method.domain-analysis.v1 / requested-domain: no additional material domain block is supported.",
+    "bazi.method.timing.v1 / target-and-prerequisites: timing is unavailable because no target period was requested."
+  ]
 }

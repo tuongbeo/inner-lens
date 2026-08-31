@@ -1,0 +1,88 @@
+[
+  {
+    "id": "liuyao-question-stop",
+    "selectedProfileId": "liuyao.school.jingfang-zengshan.v1",
+    "transitions": [
+      { "methodCardId": "liuyao.method.question-contract.v1", "status": "stopped", "reason": "The question names no source-mappable decision object, so selection-handoff is unavailable." },
+      { "methodCardId": "liuyao.method.use-spirit-selection.v1", "status": "not-reached", "reason": "Question-contract stop." },
+      { "methodCardId": "liuyao.method.month-day-strength.v1", "status": "not-reached", "reason": "Question-contract stop." },
+      { "methodCardId": "liuyao.method.moving-line-effects.v1", "status": "not-reached", "reason": "Question-contract stop." },
+      { "methodCardId": "liuyao.method.combinations.v1", "status": "not-reached", "reason": "Question-contract stop." },
+      { "methodCardId": "liuyao.method.tomb-storage.v1", "status": "not-reached", "reason": "Question-contract stop." },
+      { "methodCardId": "liuyao.method.timing.v1", "status": "not-reached", "reason": "Question-contract stop." }
+    ],
+    "familyJustifications": {
+      "limitations": [
+        { "methodCardId": "liuyao.method.question-contract.v1", "obligation": "alternatives-and-missing-inputs", "disposition": "unavailable" },
+        { "methodCardId": "liuyao.method.question-contract.v1", "obligation": "selection-handoff", "disposition": "unavailable" }
+      ]
+    }
+  },
+  {
+    "id": "bazi-default-support-counter",
+    "selectedProfileId": "bazi.school.ziping-structure.v1",
+    "transitions": [
+      { "methodCardId": "bazi.method.verify-chart.v1", "status": "applied-no-material", "reason": "Envelope verified; raw integrity inventory remains non-material." },
+      { "methodCardId": "bazi.method.seasonal-strength.v1", "status": "applied", "reason": "Exact emitted Resource and Seven Killings occurrences supply a support/counter pair." },
+      { "methodCardId": "bazi.method.ziping-structure.v1", "status": "applied-no-material", "reason": "No structure conclusion is carried into the bounded report." },
+      { "methodCardId": "bazi.method.relations.v1", "status": "applied-no-material", "reason": "Emitted relations remain non-material inventory." },
+      { "methodCardId": "bazi.method.domain-analysis.v1", "status": "applied-no-material", "reason": "No additional material domain block is supported." },
+      { "methodCardId": "bazi.method.timing.v1", "status": "unavailable", "reason": "No target period was requested." }
+    ],
+    "familyJustifications": {
+      "structuralDiagnosis": [
+        { "methodCardId": "bazi.method.seasonal-strength.v1", "obligation": "support-control-output-drain", "disposition": "material" }
+      ],
+      "limitations": [
+        { "methodCardId": "bazi.method.verify-chart.v1", "obligation": "envelope-integrity", "disposition": "non-material" },
+        { "methodCardId": "bazi.method.seasonal-strength.v1", "obligation": "unresolved-strength-evidence", "disposition": "unavailable" },
+        { "methodCardId": "bazi.method.ziping-structure.v1", "obligation": "eligible-ordinary-candidates-or-unavailable", "disposition": "non-material" },
+        { "methodCardId": "bazi.method.relations.v1", "obligation": "emitted-relations", "disposition": "non-material" },
+        { "methodCardId": "bazi.method.domain-analysis.v1", "obligation": "requested-domain", "disposition": "non-material" },
+        { "methodCardId": "bazi.method.timing.v1", "obligation": "target-and-prerequisites", "disposition": "unavailable" }
+      ]
+    }
+  },
+  {
+    "id": "bazi-climate-unavailable",
+    "selectedProfileId": "bazi.school.climate-adjustment.v1",
+    "transitions": [
+      { "methodCardId": "bazi.method.climate-adjustment.v1", "status": "applied", "reason": "Exact Jia day-master and Shen month-branch facts establish that the closed source map has no matching case." }
+    ],
+    "familyJustifications": {
+      "structuralDiagnosis": [
+        { "methodCardId": "bazi.method.climate-adjustment.v1", "obligation": "matched-source-rule-or-unavailable", "disposition": "material" }
+      ],
+      "limitations": [
+        { "methodCardId": "bazi.method.climate-adjustment.v1", "obligation": "unresolved-dispute", "disposition": "unavailable" },
+        { "methodCardId": "bazi.method.climate-adjustment.v1", "obligation": "counter-evidence-and-limits", "disposition": "unavailable" }
+      ]
+    }
+  },
+  {
+    "id": "ziwei-structural-only",
+    "selectedProfileId": "ziwei.school.zhongzhou.v1",
+    "transitions": [
+      { "methodCardId": "ziwei.method.verify-chart.v1", "status": "applied-no-material", "reason": "Envelope verified; integrity inventory remains non-material." },
+      { "methodCardId": "ziwei.method.global-star-system.v1", "status": "applied-no-material", "reason": "Whole-chart inventory has no normalized local meanings." },
+      { "methodCardId": "ziwei.method.life-body-axis.v1", "status": "applied", "reason": "Life and Body IDs resolve to the same canonical palace and are retained as one overlapping fact." },
+      { "methodCardId": "ziwei.method.palace-network.v1", "status": "unavailable", "reason": "No specific target palace was requested." },
+      { "methodCardId": "ziwei.method.four-transformations.v1", "status": "applied-no-material", "reason": "Natal transformation inventory remains non-material without a target." },
+      { "methodCardId": "ziwei.method.domain-analysis.v1", "status": "unavailable", "reason": "No material requested-domain target is available." },
+      { "methodCardId": "ziwei.method.timing.v1", "status": "unavailable", "reason": "No target period was requested." }
+    ],
+    "familyJustifications": {
+      "structuralDiagnosis": [
+        { "methodCardId": "ziwei.method.life-body-axis.v1", "obligation": "overlap-and-dependencies", "disposition": "material" }
+      ],
+      "limitations": [
+        { "methodCardId": "ziwei.method.verify-chart.v1", "obligation": "envelope-integrity", "disposition": "non-material" },
+        { "methodCardId": "ziwei.method.global-star-system.v1", "obligation": "whole-chart-inventory", "disposition": "non-material" },
+        { "methodCardId": "ziwei.method.palace-network.v1", "obligation": "target-selection", "disposition": "unavailable" },
+        { "methodCardId": "ziwei.method.four-transformations.v1", "obligation": "natal-transformation-inventory", "disposition": "non-material" },
+        { "methodCardId": "ziwei.method.domain-analysis.v1", "obligation": "requested-domain-and-target", "disposition": "unavailable" },
+        { "methodCardId": "ziwei.method.timing.v1", "obligation": "target-period", "disposition": "unavailable" }
+      ]
+    }
+  }
+]

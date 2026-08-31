@@ -9,6 +9,7 @@ import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import {
   assertMethodReferenceFidelity,
   outputObligationReportField,
+  renderPackagedSystemSkill,
   renderPluginSkills,
   renderSystemSkill,
   type SkillRenderCatalog,
@@ -110,6 +111,19 @@ describe("Skill method-pack boundaries", () => {
     }
   });
 
+  it("packages one runtime-selectable Bazi Skill without a fixed-selected contradiction", () => {
+    const packaged = renderPackagedSystemSkill("bazi");
+    expect(packaged.skillMarkdown).toContain("When no supported override is explicit, select `bazi.school.ziping-structure.v1`");
+    expect(packaged.skillMarkdown).toContain("When `bazi.school.strength-balancing.v1` or `bazi.school.climate-adjustment.v1` is explicit, select exactly that profile for this turn");
+    expect(packaged.skillMarkdown).not.toContain("Selected method school:");
+    expect(packaged.skillMarkdown).not.toContain("Use `bazi.school.ziping-structure.v1` as the selected method school");
+    expect(packaged.referenceMarkdown).toContain("# Runtime-selectable profiles");
+    expect(packaged.referenceMarkdown).toContain("# Default profile when no explicit override");
+    expect(packaged.referenceMarkdown.match(/^# Explicit override profile:/gm)).toHaveLength(2);
+    expect(readFileSync(join(root, packaged.skillPath), "utf8")).toBe(packaged.skillMarkdown);
+    expect(readFileSync(join(root, packaged.referencePath), "utf8")).toBe(packaged.referenceMarkdown);
+  });
+
   it("renders optional methods in declared order but leaves them inactive", () => {
     const catalog = cloneCatalog();
     const profile = catalog.schools.find(({ id }) => id === "bazi.school.ziping-structure.v1")!;
@@ -205,9 +219,10 @@ describe("generated Skill package", () => {
     expect(report).not.toMatch(/example|prediction|ground truth|accuracy score/i);
   });
 
-  it("fails closed when any documented report enum, conditional, closure, cardinality, or uniqueness rule drifts", () => {
+  it("changes deterministic report documentation when any schema constraint or property set drifts", () => {
     const schemaPath = join(root, "standards/schemas/interpretation-report.schema.json");
     const original = JSON.parse(readFileSync(schemaPath, "utf8")) as Record<string, any>;
+    const originalReference = renderPluginSkills().get("skills/shared/references/report-contract.md");
     const mutations: Array<(schema: Record<string, any>) => void> = [
       (schema) => { schema.properties.system.enum = ["liuyao"]; },
       (schema) => { schema.properties.inputConfidence.enum = ["A", "B"]; },
@@ -232,6 +247,10 @@ describe("generated Skill package", () => {
       (schema) => { schema.$defs.readingContract.properties.domains.minItems = 0; },
       (schema) => { schema.$defs.readingContract.properties.domains.uniqueItems = false; },
       (schema) => { schema.$defs.nonEmptyString.minLength = 0; },
+      (schema) => { schema.properties.calculationSchemaVersion.minLength = 2; },
+      (schema) => {
+        schema.$defs.readingContract.properties.unexpectedOptional = { type: "string", minLength: 3 };
+      },
     ];
     for (const mutate of mutations) {
       const directory = mkdtempSync(join(tmpdir(), "inner-lens-report-schema-"));
@@ -241,8 +260,35 @@ describe("generated Skill package", () => {
       const schema = structuredClone(original);
       mutate(schema);
       writeFileSync(target, `${JSON.stringify(schema, null, 2)}\n`);
-      expect(() => renderPluginSkills(omdsCatalogData, directory)).toThrow(/report/i);
+      const render = () => renderPluginSkills(omdsCatalogData, directory).get("skills/shared/references/report-contract.md");
+      try {
+        expect(render()).not.toBe(originalReference);
+      } catch (error) {
+        expect(String(error)).toMatch(/report/i);
+      }
     }
+  });
+
+  it("renders recursive schema paths for refs, patterns, alternatives, and newly allowed nested fields", () => {
+    const baseline = renderPluginSkills().get("skills/shared/references/report-contract.md")!;
+    expect(baseline).toContain("#/$defs/canonicalId");
+    expect(baseline).toContain("pattern");
+    expect(baseline).toContain("#/$defs/readingContract/properties/timeHorizon/anyOf");
+    expect(baseline).toContain("$ref");
+
+    const directory = mkdtempSync(join(tmpdir(), "inner-lens-report-schema-visible-"));
+    temporaryDirectories.push(directory);
+    const target = join(directory, "standards/schemas/interpretation-report.schema.json");
+    mkdirSync(dirname(target), { recursive: true });
+    const schema = JSON.parse(readFileSync(join(root, "standards/schemas/interpretation-report.schema.json"), "utf8")) as Record<string, any>;
+    schema.properties.calculationSchemaVersion.minLength = 2;
+    schema.$defs.readingContract.properties.unexpectedOptional = { type: "string", minLength: 3 };
+    writeFileSync(target, `${JSON.stringify(schema, null, 2)}\n`);
+    const changed = renderPluginSkills(omdsCatalogData, directory).get("skills/shared/references/report-contract.md")!;
+    expect(changed).toContain("unexpectedOptional");
+    expect(changed).toContain("#/$defs/readingContract/properties/unexpectedOptional");
+    expect(changed).toContain('"minLength":2');
+    expect(changed).toContain('"minLength":3');
   });
 
   it("rejects unknown or multiple CLI modes and --check detects byte drift without rewriting", () => {

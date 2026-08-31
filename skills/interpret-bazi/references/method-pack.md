@@ -2,7 +2,11 @@
 
 This procedure-only reference is generated from reviewed OMDS school profiles and method cards. Returned canonical facts remain authoritative; source notes do not supply missing facts or interpretations.
 
-# Selected profile: `bazi.school.ziping-structure.v1`
+# Runtime-selectable profiles
+
+Select exactly one section from the reading contract. Zi Ping is the default only when no supported override is explicit. An explicit strength-balancing or climate-adjustment override selects only that isolated section for the turn.
+
+# Default profile when no explicit override: `bazi.school.ziping-structure.v1`
 
 Apply these cards in the declared order below only when this profile is selected. This default profile is isolated; do not merge cards from another profile.
 
@@ -710,7 +714,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 <!-- end method-card: bazi.method.timing.v1 -->
 
-# Separately selectable opt-in profile: `bazi.school.strength-balancing.v1`
+# Explicit override profile: `bazi.school.strength-balancing.v1`
 
 Apply these cards in the declared order below only when this profile is selected. This opt-in profile is isolated; do not merge cards from another profile.
 
@@ -830,7 +834,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 <!-- end method-card: bazi.method.strength-balancing.v1 -->
 
-# Separately selectable opt-in profile: `bazi.school.climate-adjustment.v1`
+# Explicit override profile: `bazi.school.climate-adjustment.v1`
 
 Apply these cards in the declared order below only when this profile is selected. This opt-in profile is isolated; do not merge cards from another profile.
 
