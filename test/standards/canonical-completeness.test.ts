@@ -185,6 +185,36 @@ describe("cross-system canonical completeness", () => {
     );
   });
 
+  it("requires every method card to have exactly one reciprocal school declaration", () => {
+    const orphan = cloneCatalog();
+    const orphanCard = orphan.methodCards.find(({ system }) => system === "bazi")!;
+    const owner = orphan.schools.find(({ id }) => id === orphanCard.schoolProfileId)!;
+    owner.primaryMethods = owner.primaryMethods.filter((id) => id !== orphanCard.id);
+    owner.optionalMethods = owner.optionalMethods.filter((id) => id !== orphanCard.id);
+    expect(() => assertCatalogCanonicalCompleteness(orphan)).toThrow(
+      `OMDS method card ${orphanCard.id} must appear exactly once in ${owner.id}`,
+    );
+
+    const duplicate = cloneCatalog();
+    const duplicateCard = duplicate.methodCards.find(({ system }) => system === "bazi")!;
+    const duplicateOwner = duplicate.schools.find(({ id }) => id === duplicateCard.schoolProfileId)!;
+    duplicateOwner.optionalMethods.push(duplicateCard.id);
+    expect(() => assertCatalogCanonicalCompleteness(duplicate)).toThrow(
+      `OMDS method card ${duplicateCard.id} must appear exactly once in ${duplicateOwner.id}`,
+    );
+  });
+
+  it("requires school prerequisites to equal the card's exact school", () => {
+    const catalog = cloneCatalog();
+    const card = catalog.methodCards.find(({ schoolProfileId }) =>
+      schoolProfileId === "bazi.school.ziping-structure.v1")!;
+    card.requires = [parseCanonicalId("bazi.school.climate-adjustment.v1")];
+
+    expect(() => assertCatalogCanonicalCompleteness(catalog)).toThrow(
+      `OMDS school requirement bazi.school.climate-adjustment.v1 must equal ${card.schoolProfileId} for ${card.id}`,
+    );
+  });
+
   it("rejects wrong artifact types and systems in real result fields", async () => {
     const bazi = await new BaziCalculator().calculate({
       system: "bazi",

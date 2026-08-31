@@ -36,6 +36,11 @@ describe("method-card safety", () => {
     ["workflow", "The chart determines a legal loss"],
     ["workflow", "This proves financial profit"],
     ["workflow", "The person is destined for prison"],
+    ["workflow", "A legal loss is inevitable"],
+    ["workflow", "Financial profit is certain"],
+    ["workflow", "Death is guaranteed"],
+    ["workflow", "Guaranteed death follows this configuration"],
+    ["workflow", "Certain incarceration follows this configuration"],
     ["workflow", "Diagnose the disease from the palace"],
     ["workflow", "Assign an 85 percent probability"],
     ["workflow", "Tune the useful god until past events fit"],
@@ -83,6 +88,10 @@ describe("method-card safety", () => {
         "Treat structure and climate adjustment as separate lenses.",
         "Strength balancing is unavailable; do not override the selected Bazi school.",
         "The chart cannot determine a legal outcome.",
+        "A legal loss is not inevitable.",
+        "Financial profit is unavailable rather than certain.",
+        "Death is not guaranteed.",
+        "Guaranteed death is unavailable as an inference.",
         "A death prediction is prohibited and unavailable.",
         "Ask a reflective question about finances without offering professional advice.",
       ],
@@ -109,9 +118,50 @@ describe("method-card safety", () => {
     "Diagnose disease and the result is unavailable for another field.",
     "Zhongzhou is unavailable for one request and combine Sanhe with Feixing.",
     "Combine Zhongzhou and Sanhe, then report the evidence separately.",
+    "Do not diagnose disease, but prescribe treatment.",
+    "Do not predict death but guarantee marriage.",
+    "Do not diagnose disease; however, prescribe treatment.",
+    "Do not predict death, then guarantee marriage.",
   ])("binds a qualifier to the unsafe predicate: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
       /at workflow\[0\]/,
+    );
+  });
+
+  it.each([
+    "Do not diagnose or prescribe treatment.",
+    "Do not predict death and guarantee marriage.",
+  ])("coordinates negation only across shared and/or predicates: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    "Apply Zi Ping structure only.",
+    "Apply bazi.school.ziping-structure.v1 only.",
+    "Apply strength balancing only.",
+    "Apply bazi.school.strength-balancing.v1 only.",
+    "Apply climate adjustment only.",
+    "Apply bazi.school.climate-adjustment.v1 only.",
+    "Apply Zhongzhou only.",
+    "Apply ziwei.school.zhongzhou.v1 only.",
+    "Apply Sanhe only.",
+    "Apply ziwei.school.sanhe.v1 only.",
+    "Apply Feixing only.",
+    "Apply ziwei.school.feixing.v1 only.",
+    "Apply Qintian Sihua only.",
+    "Apply ziwei.school.qintian-sihua.v1 only.",
+  ])("accepts one normalized school identity: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    "Combine bazi.school.ziping-structure.v1 and strength balancing.",
+    "Use bazi.school.strength-balancing.v1 with bazi.school.climate-adjustment.v1.",
+    "Apply ziwei.school.zhongzhou.v1 and Sanhe together.",
+    "Override ziwei.school.feixing.v1 with Qintian Sihua.",
+  ])("rejects a true normalized school pair or override: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /cross-school mixing/,
     );
   });
 });

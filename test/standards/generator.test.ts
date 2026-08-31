@@ -184,6 +184,52 @@ describe("OMDS generator", () => {
     });
   });
 
+  it("rejects a method card omitted from its school's method declarations", () => {
+    withCopiedStandards((rootDir) => {
+      const schoolFile = join(
+        rootDir,
+        "standards",
+        "schools",
+        "bazi-ziping-structure-v1.yaml",
+      );
+      const original = readFileSync(schoolFile, "utf8");
+      writeFileSync(
+        schoolFile,
+        original.replace("  - bazi.method.verify-chart.v1\n", ""),
+        "utf8",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        "OMDS method card bazi.method.verify-chart.v1 must appear exactly once in bazi.school.ziping-structure.v1",
+      );
+    });
+  });
+
+  it("rejects a method card that requires another same-system school", () => {
+    withCopiedStandards((rootDir) => {
+      const methodCardFile = join(
+        rootDir,
+        "standards",
+        "method-cards",
+        "bazi",
+        "verify-chart-v1.yaml",
+      );
+      const original = readFileSync(methodCardFile, "utf8");
+      writeFileSync(
+        methodCardFile,
+        original.replace(
+          "requires:\n  - bazi.school.ziping-structure.v1",
+          "requires:\n  - bazi.school.climate-adjustment.v1",
+        ),
+        "utf8",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        "OMDS school requirement bazi.school.climate-adjustment.v1 must equal bazi.school.ziping-structure.v1 for bazi.method.verify-chart.v1",
+      );
+    });
+  });
+
   it("rejects harmful Ziwei predictions in every executable method-card field", () => {
     const mutations = [
       [

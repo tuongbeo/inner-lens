@@ -149,9 +149,11 @@ function requireDefinition(
 
 export function assertCatalogCanonicalCompleteness(data: OmdsCatalogData): void {
   const indexes = catalogIndexes(data);
+  const methodMemberships = new Map<CanonicalId, number>();
   for (const school of data.schools) {
     for (const [role, ids] of [["primary", school.primaryMethods], ["optional", school.optionalMethods]] as const) {
       for (const id of ids) {
+        methodMemberships.set(id, (methodMemberships.get(id) ?? 0) + 1);
         const card = indexes.methodCards.get(id);
         if (!card) {
           if (!indexes.all.has(id)) unresolved(indexes, id);
@@ -192,9 +194,18 @@ export function assertCatalogCanonicalCompleteness(data: OmdsCatalogData): void 
       indexes, card.schoolProfileId, card.system,
       `OMDS method card ${card.id} schoolProfileId ${card.schoolProfileId} must resolve to a same-system school`,
     );
+    if (methodMemberships.get(card.id) !== 1) {
+      throw new Error(
+        `OMDS method card ${card.id} must appear exactly once in ${card.schoolProfileId}`,
+      );
+    }
     for (const id of card.requires) {
       if (indexes.schools.has(id)) {
-        requireSameSystemSchool(indexes, id, card.system, `OMDS method requirement ${id} must match ${card.id}`);
+        if (id !== card.schoolProfileId) {
+          throw new Error(
+            `OMDS school requirement ${id} must equal ${card.schoolProfileId} for ${card.id}`,
+          );
+        }
       } else {
         requireDefinition(indexes, id, card.system, `OMDS method requirement ${id} must be a same-system or common definition or school`);
       }

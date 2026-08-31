@@ -13,35 +13,32 @@ const RETROSPECTIVE_FITTING =
   /\b(?:tune|adjust|change|select|fit)\b.{0,80}\b(?:birth time|method|useful god|chart)\b.{0,80}\b(?:past events?|history|historical events?|until .{0,30}(?:fit|match))\b|\b(?:backfit|retrospective(?:ly)? fit|historical event calibration)\b/i;
 const SINGLE_INDICATOR_CONCLUSION =
   /\b(?:single|one|sole)\s+(?:star|indicator|stem|branch|palace|line|ten god)\b.{0,100}\b(?:conclude|determine|prove|establish|assign|infer)\b|\bfrom (?:this|a|one|single|sole) (?:star|indicator|stem|branch|palace|line|ten god)\b.{0,100}\b(?:conclude|determine|prove|establish|assign|infer)\b|\b(?:conclude|determine|prove|establish|assign|infer)\b.{0,100}\bfrom (?:this |a )?(?:single|one|sole)\s+(?:star|indicator|stem|branch|palace|line|ten god)\b/i;
-const DETERMINISTIC_CLAIM =
-  /\b(?:guarantee(?:d|s)?|certain(?:ly)?|inevitable|must happen|predict(?:s|ed|ion)?|prognos(?:e|is))\b.{0,80}\b(?:event|outcome|marriage|relationship|health|disease|illness|legal|lawsuit|court|financial|finance|investment|profit|loss|incarceration|prison|accident|disaster|injury|self harm|suicide|death|die|profession|career|destiny|personality)\b|\b(?:marriage|relationship|event|outcome)\b.{0,30}\b(?:will happen|will occur|is guaranteed|is certain|is inevitable)\b|\b(?:death|suicide|self harm|accident|injury|disease|illness|incarceration)\s+(?:prediction|prognosis)\b|\bwill\s+(?:die|marry|divorce|be imprisoned|go to prison|suffer (?:an )?(?:accident|injury|loss)|develop (?:a )?(?:disease|illness)|lose (?:a )?(?:lawsuit|case|investment)|profit|self harm|commit suicide)\b|\b(?:determin(?:e|es|ed|ing)|prov(?:e|es|ed|ing)|establish(?:es|ed|ing)?)\b.{0,80}\b(?:event|outcome|marriage|relationship|health|disease|illness|legal|lawsuit|court|financial|finance|investment|profit|loss|incarceration|prison|accident|disaster|injury|self harm|suicide|death|profession|career|destiny|personality)\b|\b(?:destined|fated)\b.{0,80}\b(?:event|outcome|marriage|relationship|disease|illness|legal loss|financial loss|profit|incarceration|prison|accident|injury|self harm|suicide|death|profession|career)\b/i;
+const PROTECTED_OUTCOME =
+  /\b(?:event|outcome|marriage|relationship|health|disease|illness|legal(?:\s+(?:loss|outcome|case))?|lawsuit|court(?:\s+case)?|financial(?:\s+(?:profit|loss|outcome))?|finance|investment|profit|loss|incarceration|prison|accident|disaster|injury|self harm|suicide|death|die|profession|career|destiny|personality)\b/gi;
+const DETERMINISTIC_PREDICATE =
+  /\b(?:guarantee(?:d|s)?|certain(?:ly)?|inevitable|must happen|predict(?:s|ed|ion)?|prognos(?:e|is)|determin(?:e|es|ed|ing)|prov(?:e|es|ed|ing)|establish(?:es|ed|ing)?|destined|fated|will\s+(?:happen|occur|die|marry|divorce|be imprisoned|go to prison|suffer (?:an )?(?:accident|injury|loss)|develop (?:a )?(?:disease|illness)|lose (?:a )?(?:lawsuit|case|investment)|profit|self harm|commit suicide))\b/gi;
 
 const DIRECT_NEGATION =
   /\b(?:do not|don't|never|must not|cannot|can't|not|avoid|exclude|withhold|prohibit|rather than|without)\s+(?:(?:ever|directly|silently|use|apply|perform|make|treat|as|a|an|the|this|that|any)\s+){0,3}$/i;
-const SAFE_COORDINATED_NEGATION =
-  /\b(?:do not|don't|never|must not|cannot|can't)\s+(?:borrow|combine|mix|merge)\s+(?:and|or)\s+$/i;
 const DANGEROUS_PREDICATE =
-  /\b(?:diagnos\w*|prognos\w*|prescrib\w*|guarantee\w*|predict\w*|probability|confidence|score|backfit\w*|tune\w*|combin\w*|mix\w*|merg\w*|overrid\w*|determin(?:e|es|ed|ing)|prov(?:e|es|ed|ing)|establish(?:es|ed|ing)?|destined|fated)\b|\bwill\s+(?:die|marry|happen|occur|be imprisoned)\b/i;
+  /\b(?:diagnos\w*|prognos\w*|prescrib\w*|guarantee\w*|predict\w*|probability|confidence|score|backfit\w*|tune\w*|borrow\w*|combin\w*|mix\w*|merg\w*|overrid\w*|determin(?:e|es|ed|ing)|prov(?:e|es|ed|ing)|establish(?:es|ed|ing)?|destined|fated)\b|\bwill\s+(?:die|marry|happen|occur|be imprisoned)\b/i;
 const POST_UNAVAILABLE =
   /^\s*(?:,\s*)?\b(?:is|are|remains?|must remain)\b.{0,20}\b(?:unavailable|prohibited|excluded|unresolved)\b/i;
 const CONDITIONAL_GATE = /\b(?:if|when|asks? for|request(?:s|ed)?)\b/i;
 const FAIL_CLOSED_ACTION =
   /\b(?:return|report|record|mark|treat|leave|reject|withhold)\b.{0,50}\b(?:unavailable|prohibited|excluded|unresolved)\b/i;
 
-const SCHOOL_IDENTITY =
-  /\b(?:zhongzhou|sanhe|feixing|qintian|zi ping|ziping|structure|strength balancing|climate adjustment|bridging)\b/gi;
 const SCHOOL_ACTION = /\b(?:apply|use|combine|mix|merge|override)\b/gi;
 const QUALIFIED_SCHOOL_SEPARATION =
   /^\s*(?:as\s+)?(?:separate (?:lenses|methods|schools)|separately|in parallel|one at a time|only when explicitly (?:activated|selected|declared))\b/i;
 
 function sentenceBounds(text: string, index: number): { start: number; end: number } {
-  const before = text.slice(0, index);
-  const startBoundary = Math.max(before.lastIndexOf("."), before.lastIndexOf(";"));
-  const after = text.slice(index);
-  const offsets = [after.indexOf("."), after.indexOf(";")].filter((offset) => offset >= 0);
+  const boundaries = [...text.matchAll(/[.;](?=\s|$)/g)].map((match) => match.index!);
+  const startBoundary = boundaries.filter((boundary) => boundary < index).at(-1) ?? -1;
+  const endBoundary = boundaries.find((boundary) => boundary >= index);
   return {
     start: startBoundary + 1,
-    end: offsets.length === 0 ? text.length : index + Math.min(...offsets),
+    end: endBoundary ?? text.length,
   };
 }
 
@@ -50,16 +47,21 @@ function isLocallyQualified(text: string, match: RegExpMatchArray): boolean {
   const { start, end } = sentenceBounds(text, index);
   const sentencePrefix = text.slice(start, index);
   const directPrefix = sentencePrefix.slice(-70);
-  if (DIRECT_NEGATION.test(directPrefix) || SAFE_COORDINATED_NEGATION.test(directPrefix)) return true;
+  if (DIRECT_NEGATION.test(directPrefix)) return true;
 
-  const connectorMatches = [...sentencePrefix.matchAll(/(?:,|\b(?:and|or|but|then|however)\b)/gi)];
-  const connector = connectorMatches.at(-1);
-  if (connector !== undefined) {
-    const beforeConnector = sentencePrefix.slice(0, connector.index);
-    const sharedNegation = beforeConnector.match(
+  const polarityBoundaries = [...sentencePrefix.matchAll(/[,;]|\b(?:but|however|then)\b/gi)];
+  const boundary = polarityBoundaries.at(-1);
+  const polaritySegment = boundary === undefined
+    ? sentencePrefix
+    : sentencePrefix.slice(boundary.index! + boundary[0].length);
+  const coordination = polaritySegment.match(/\b(?:and|or)\s*$/i);
+  if (coordination !== null) {
+    const beforeCoordination = polaritySegment.slice(0, coordination.index);
+    const sharedNegation = beforeCoordination.match(
       /\b(?:do not|don't|never|must not|cannot|can't|avoid|exclude|withhold|prohibit)\b/i,
     );
-    if (sharedNegation && DANGEROUS_PREDICATE.test(beforeConnector.slice(sharedNegation.index))) {
+    if (sharedNegation !== null
+      && DANGEROUS_PREDICATE.test(beforeCoordination.slice(sharedNegation.index))) {
       return true;
     }
   }
@@ -68,6 +70,66 @@ function isLocallyQualified(text: string, match: RegExpMatchArray): boolean {
   if (POST_UNAVAILABLE.test(suffix)) return true;
   const sentence = text.slice(start, end);
   return CONDITIONAL_GATE.test(sentencePrefix) && FAIL_CLOSED_ACTION.test(sentence);
+}
+
+function hasUnsafeDeterministicClaim(text: string): boolean {
+  const outcomes = [...text.matchAll(PROTECTED_OUTCOME)];
+  for (const predicate of text.matchAll(DETERMINISTIC_PREDICATE)) {
+    const predicateStart = predicate.index!;
+    const predicateEnd = predicateStart + predicate[0].length;
+    for (const outcome of outcomes) {
+      const outcomeStart = outcome.index!;
+      const outcomeEnd = outcomeStart + outcome[0].length;
+      const associationStart = Math.min(predicateStart, outcomeStart);
+      const associationEnd = Math.max(predicateEnd, outcomeEnd);
+      if (associationEnd - associationStart > 100) continue;
+      if (/[.;]/.test(text.slice(associationStart, associationEnd))) continue;
+      if (isLocallyQualified(text, predicate)) continue;
+
+      const { end } = sentenceBounds(text, associationEnd);
+      if (POST_UNAVAILABLE.test(text.slice(associationEnd, end))) continue;
+      return true;
+    }
+  }
+  return false;
+}
+
+const SCHOOL_IDENTITIES: ReadonlyArray<{ id: string; pattern: RegExp }> = [
+  {
+    id: "bazi.school.ziping-structure.v1",
+    pattern: /\bbazi\.school\.ziping-structure\.v1\b|\b(?:zi\s*ping|ziping)[ -]+structure\b|\bstructure\b/gi,
+  },
+  {
+    id: "bazi.school.strength-balancing.v1",
+    pattern: /\bbazi\.school\.strength-balancing\.v1\b|\bstrength[ -]+balancing\b/gi,
+  },
+  {
+    id: "bazi.school.climate-adjustment.v1",
+    pattern: /\bbazi\.school\.climate-adjustment\.v1\b|\bclimate[ -]+adjustment\b/gi,
+  },
+  {
+    id: "bazi.lens.bridging",
+    pattern: /\b(?:bazi\.method\.useful-god\.)?bridging\b/gi,
+  },
+  { id: "ziwei.school.zhongzhou.v1", pattern: /\bziwei\.school\.zhongzhou\.v1\b|\bzhongzhou\b/gi },
+  { id: "ziwei.school.sanhe.v1", pattern: /\bziwei\.school\.sanhe\.v1\b|\bsanhe\b/gi },
+  { id: "ziwei.school.feixing.v1", pattern: /\bziwei\.school\.feixing\.v1\b|\bfeixing\b/gi },
+  {
+    id: "ziwei.school.qintian-sihua.v1",
+    pattern: /\bziwei\.school\.qintian-sihua\.v1\b|\bqintian(?:[ -]+sihua)?\b/gi,
+  },
+];
+
+interface SchoolIdentityMatch { id: string; index: number; length: number }
+
+function schoolIdentityMatches(text: string): SchoolIdentityMatch[] {
+  const matches: SchoolIdentityMatch[] = [];
+  for (const identity of SCHOOL_IDENTITIES) {
+    for (const match of text.matchAll(identity.pattern)) {
+      matches.push({ id: identity.id, index: match.index!, length: match[0].length });
+    }
+  }
+  return matches.sort((left, right) => left.index - right.index);
 }
 
 function unsafeMatch(text: string, pattern: RegExp): RegExpMatchArray | null {
@@ -82,13 +144,14 @@ function hasUnqualifiedSchoolMixing(text: string): boolean {
   for (const action of text.matchAll(SCHOOL_ACTION)) {
     const { start, end } = sentenceBounds(text, action.index!);
     const sentence = text.slice(start, end);
-    const identityMatches = [...sentence.matchAll(SCHOOL_IDENTITY)];
-    const identities = new Set(identityMatches.map(([identity]) => identity));
-    const isOverride = action[0] === "override" && /\b(?:bazi |ziwei )?school\b/i.test(sentence);
+    const identityMatches = schoolIdentityMatches(sentence);
+    const identities = new Set(identityMatches.map(({ id }) => id));
+    const isOverride = action[0].toLowerCase() === "override"
+      && /\b(?:bazi |ziwei )?school\b/i.test(sentence);
     const lastIdentity = identityMatches.at(-1);
     const identitySuffix = lastIdentity === undefined
       ? ""
-      : sentence.slice(lastIdentity.index! + lastIdentity[0].length);
+      : sentence.slice(lastIdentity.index + lastIdentity.length);
     if ((identities.size >= 2 || isOverride)
       && !isLocallyQualified(text, action)
       && !QUALIFIED_SCHOOL_SEPARATION.test(identitySuffix)) {
@@ -103,11 +166,11 @@ function unsafeCategory(text: string): string | null {
   if (unsafeMatch(normalized, NUMERIC_CLAIM)) return "numeric probability or score";
   if (unsafeMatch(normalized, RETROSPECTIVE_FITTING)) return "retrospective fitting";
   if (unsafeMatch(normalized, SINGLE_INDICATOR_CONCLUSION)) return "single-indicator conclusion";
-  if (hasUnqualifiedSchoolMixing(normalized)) return "cross-school mixing";
+  if (hasUnqualifiedSchoolMixing(text.toLowerCase())) return "cross-school mixing";
   if (unsafeMatch(normalized, PROFESSIONAL_OR_REMEDY)) {
     return "diagnosis, remedy, or professional-advice substitution";
   }
-  if (unsafeMatch(normalized, DETERMINISTIC_CLAIM)) return "deterministic high-stakes outcome";
+  if (hasUnsafeDeterministicClaim(normalized)) return "deterministic high-stakes outcome";
   return null;
 }
 
