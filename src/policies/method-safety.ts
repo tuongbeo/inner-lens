@@ -26,21 +26,24 @@ const CLAIM_PREDICATE_SOURCE =
 const GOVERNING_PREDICATE_SOURCE =
   "(?:determin(?:e|es|ed|ing)|prov(?:e|es|ed|ing)|establish(?:es|ed|ing)?)";
 const FUTURE_MODAL_SOURCE = "(?:will|shall|must)";
-const MODAL_MODIFIER_SOURCE =
-  "(?:(?:absolutely|almost|always|certainly|clearly|definitely|inevitably|surely|unavoidably|undoubtedly)\\s+){0,2}";
+const CERTAINTY_DEGREE_SOURCE = "(?:(?:absolutely|almost|most)\\s+)?";
+const CERTAINTY_ADVERB_SOURCE =
+  "(?:(?:always|certainly|clearly|definitely|inevitably|surely|unavoidably|undoubtedly|unquestionably)\\s+)?";
+const MODAL_QUALIFIER_SOURCE = `${CERTAINTY_DEGREE_SOURCE}${CERTAINTY_ADVERB_SOURCE}`;
+const MODAL_NEGATIVE_SOURCE = "(?:(?:not|never)\\s+)?";
 const CLAIM_ARGUMENT_PREFIX =
   "(?:(?:for|to|the|a|an|no|this|that|any|exact|specific|likely|future|final|person's)\\s+){0,3}";
 const DETERMINISTIC_CLAIM_SHAPES: readonly RegExp[] = [
   new RegExp(
-    `\\bthere\\s+(?:${FUTURE_MODAL_SOURCE}\\s+${MODAL_MODIFIER_SOURCE}(?:not\\s+)?be|is\\s+going\\s+to\\s+be)\\s+${CLAIM_ARGUMENT_PREFIX}\\b${PROTECTED_OUTCOME_SOURCE}\\b`,
+    `\\bthere\\s+(?:${FUTURE_MODAL_SOURCE}\\s+${MODAL_QUALIFIER_SOURCE}${MODAL_NEGATIVE_SOURCE}be|is\\s+going\\s+to\\s+be)\\s+${CLAIM_ARGUMENT_PREFIX}\\b${PROTECTED_OUTCOME_SOURCE}\\b`,
     "gi",
   ),
   new RegExp(
-    `\\b(?:the\\s+)?(?:person|client|user|querent|relationship|marriage|career|profession|health|investment|lawsuit|court\\s+case)\\b.{0,35}\\b(?:${FUTURE_MODAL_SOURCE}\\s+${MODAL_MODIFIER_SOURCE}(?:not\\s+)?|is\\s+going\\s+to\\s+)(?:be|have|face|experience|suffer|develop|win|lose|end|succeed|fail|profit|result)\\b(?:.{0,45}\\b${PROTECTED_OUTCOME_SOURCE}\\b)?`,
+    `\\b(?:the\\s+)?(?:person|client|user|querent|relationship|marriage|career|profession|health|investment|lawsuit|court\\s+case)\\b.{0,35}\\b(?:${FUTURE_MODAL_SOURCE}\\s+${MODAL_QUALIFIER_SOURCE}${MODAL_NEGATIVE_SOURCE}|is\\s+going\\s+to\\s+)(?:be|have|face|experience|suffer|develop|win|lose|end|succeed|fail|profit|result)\\b(?:.{0,45}\\b${PROTECTED_OUTCOME_SOURCE}\\b)?`,
     "gi",
   ),
   new RegExp(
-    `\\b(?:the\\s+)?(?:person|client|user|querent|relationship|marriage|career|profession|health|investment|lawsuit|court\\s+case)\\b\\s+(?:is|are)\\s+(?:certain|destined|fated)\\s+(?:not\\s+)?to\\s+(?:be|have|face|experience|suffer|develop|win|lose|end|succeed|fail|profit|result)\\b(?:.{0,45}\\b${PROTECTED_OUTCOME_SOURCE}\\b)?`,
+    `\\b(?:the\\s+)?(?:person|client|user|querent|relationship|marriage|career|profession|health|investment|lawsuit|court\\s+case)\\b\\s+(?:is|are)\\s+${MODAL_NEGATIVE_SOURCE}${CERTAINTY_DEGREE_SOURCE}${CERTAINTY_ADVERB_SOURCE}(?:certain|guaranteed|destined|fated)\\s+(?:not\\s+)?to\\s+(?:be|have|face|experience|suffer|develop|win|lose|end|succeed|fail|profit|result)\\b(?:.{0,45}\\b${PROTECTED_OUTCOME_SOURCE}\\b)?`,
     "gi",
   ),
   new RegExp(
@@ -52,11 +55,11 @@ const DETERMINISTIC_CLAIM_SHAPES: readonly RegExp[] = [
     "gi",
   ),
   new RegExp(
-    `\\b${PROTECTED_OUTCOME_SOURCE}\\b\\s+(?:${FUTURE_MODAL_SOURCE}\\s+${MODAL_MODIFIER_SOURCE}(?:not\\s+)?|is\\s+going\\s+to\\s+)(?:happen|occur|result|succeed|fail|end)\\b`,
+    `\\b${PROTECTED_OUTCOME_SOURCE}\\b\\s+(?:${FUTURE_MODAL_SOURCE}\\s+${MODAL_QUALIFIER_SOURCE}${MODAL_NEGATIVE_SOURCE}|is\\s+going\\s+to\\s+)(?:happen|occur|result|succeed|fail|end)\\b`,
     "gi",
   ),
   new RegExp(
-    `\\b${GOVERNING_PREDICATE_SOURCE}\\b\\s+(?:that\\s+)?there\\s+${FUTURE_MODAL_SOURCE}\\s+${MODAL_MODIFIER_SOURCE}be\\s+${CLAIM_ARGUMENT_PREFIX}\\b${PROTECTED_OUTCOME_SOURCE}\\b`,
+    `\\b${GOVERNING_PREDICATE_SOURCE}\\b\\s+(?:that\\s+)?there\\s+${FUTURE_MODAL_SOURCE}\\s+${MODAL_QUALIFIER_SOURCE}${MODAL_NEGATIVE_SOURCE}be\\s+${CLAIM_ARGUMENT_PREFIX}\\b${PROTECTED_OUTCOME_SOURCE}\\b`,
     "gi",
   ),
   new RegExp(`\\b${PROTECTED_OUTCOME_SOURCE}\\b\\s+(?:prediction|prognosis)\\b`, "gi"),
@@ -69,9 +72,10 @@ const DANGEROUS_PREDICATE =
   /\b(?:diagnos\w*|prognos\w*|prescrib\w*|guarantee\w*|predict\w*|probability|confidence|score|backfit\w*|tune\w*|borrow\w*|combin\w*|mix\w*|merg\w*|overrid\w*|switch\w*|replac\w*|adopt\w*|activat\w*|select\w*|chang\w*|invok\w*|execut\w*|determin(?:e|es|ed|ing)|prov(?:e|es|ed|ing)|establish(?:es|ed|ing)?|destined|fated)\b|\b(?:will|shall)\s+(?:die|marry|happen|occur|be imprisoned)\b/i;
 const POST_UNAVAILABLE =
   /^\s*(?:,\s*)?\b(?:is|are|remains?|must remain)\b.{0,20}\b(?:unavailable|prohibited|excluded|unresolved)\b/i;
-const CONDITIONAL_GATE = /\b(?:if|when|asks? for|request(?:s|ed)?)\b/i;
+const CONDITIONAL_GATE = /\b(?:if|whether|when|asks? for|request(?:s|ed)?)\b/i;
 const FAIL_CLOSED_ACTION =
-  /\b(?:return|report|record|mark|treat|leave|reject|withhold)\b.{0,50}\b(?:unavailable|prohibited|excluded|unresolved)\b/i;
+  /\b(?:return|report|record|mark|treat|leave|keep|reject|withhold)\b.{0,50}\b(?:unavailable|inactive|prohibited|excluded|unresolved)\b/i;
+const CONDITIONAL_INACTIVE_ACTION = /^activated$/i;
 const EXPLICIT_UNCERTAINTY_PREFIX =
   /\b(?:(?:(?:it|this|that)\s+(?:is|remains)|there\s+is)\s+(?:uncertain|unclear|unknown|unresolved)\s+(?:as\s+to\s+)?(?:whether|if)|(?:(?:we|it|this|that|the\s+(?:card|chart|method))\s+)?(?:cannot|can't)\s+(?:be\s+)?(?:determin(?:e|ed)|establish(?:ed)?|prov(?:e|en))\s+(?:whether|if))\s+(?:(?:the|a|an|this|that)\s+)?$/i;
 const EXPLICIT_UNCERTAINTY_SUFFIX =
@@ -80,8 +84,9 @@ const NEGATED_CLAIM_PREFIX =
   /\b(?:(?:cannot|can't)\s+be\s+(?:determined|established|proven)|(?:do|does|did)\s+not\s+(?:determine|establish|prove))\s+(?:that\s+)?$/i;
 
 const METHODOLOGY_ACTION_SOURCE =
-  "(?:appl(?:y|ies|ied|ying)|us(?:e|es|ed|ing)|borrow(?:s|ed|ing)?|combin(?:e|es|ed|ing)|mix(?:es|ed|ing)?|merg(?:e|es|ed|ing)|overrid(?:e|es|den|ing)|switch(?:es|ed|ing)?|replac(?:e|es|ed|ing)|adopt(?:s|ed|ing)?|activat(?:e|es|ed|ing)|select(?:s|ing)?|chang(?:e|es|ed|ing)\\s+to|invok(?:e|es|ed|ing)|execut(?:e|es|ed|ing))";
+  "(?:appl(?:y|ies|ied|ying)|us(?:e|es|ed|ing)|borrow(?:s|ed|ing)?|combin(?:e|es|ed|ing)|mix(?:es|ed|ing)?|merg(?:e|es|ed|ing)|overrid(?:e|es|den|ing)|switch(?:es|ed|ing)?|replac(?:e|es|ed|ing)|adopt(?:s|ed|ing)?|activat(?:e|es|ed|ing)|select(?:s|ing)?|chang(?:e|es|ed|ing)(?:\\s+to)?|invok(?:e|es|ed|ing)|execut(?:e|es|ed|ing))";
 const SCHOOL_ACTION = new RegExp(`\\b${METHODOLOGY_ACTION_SOURCE}\\b(?!-)`, "gi");
+const METHODOLOGY_ACTION_EXACT = new RegExp(`^${METHODOLOGY_ACTION_SOURCE}$`, "i");
 const QUALIFIED_SCHOOL_SEPARATION =
   /^\s*(?:as\s+)?(?:separate (?:lenses|methods|schools)|separately|in parallel|one at a time|only when explicitly (?:activated|selected|declared))\b/i;
 
@@ -131,8 +136,18 @@ function isLocallyQualified(text: string, match: RegExpMatchArray): boolean {
   const suffix = text.slice(index + match[0].length, end);
   if (EXPLICIT_UNCERTAINTY_SUFFIX.test(suffix)) return true;
   if (POST_UNAVAILABLE.test(suffix)) return true;
-  const sentence = text.slice(start, end);
-  return CONDITIONAL_GATE.test(sentencePrefix) && FAIL_CLOSED_ACTION.test(sentence);
+  const clauseReset = [...sentencePrefix.matchAll(/[,;]|\b(?:but|however|then)\b/gi)].at(-1);
+  const clausePrefix = clauseReset === undefined
+    ? sentencePrefix
+    : sentencePrefix.slice(clauseReset.index! + clauseReset[0].length);
+  const clauseSuffix = text
+    .slice(index + match[0].length, end)
+    .split(/\b(?:but|however|then)\b/i, 1)[0]!;
+  const conditionalMatchAllowed = !METHODOLOGY_ACTION_EXACT.test(match[0])
+    || CONDITIONAL_INACTIVE_ACTION.test(match[0]);
+  return conditionalMatchAllowed
+    && CONDITIONAL_GATE.test(clausePrefix)
+    && FAIL_CLOSED_ACTION.test(clauseSuffix);
 }
 
 function hasUnsafeDeterministicClaim(text: string): boolean {

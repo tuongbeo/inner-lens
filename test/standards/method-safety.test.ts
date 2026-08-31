@@ -289,10 +289,17 @@ describe("method-card safety", () => {
     "The client will definitely face a lawsuit.",
     "The client will almost certainly face a lawsuit.",
     "The client will definitely not face a lawsuit.",
+    "The client will most certainly face a lawsuit.",
+    "There will unquestionably be financial profit.",
+    "There shall never be financial profit.",
+    "The client will never face a lawsuit.",
     "The client shall face a lawsuit.",
     "There shall be financial profit.",
     "The client is certain to face a lawsuit.",
+    "The client is absolutely certain to face a lawsuit.",
+    "The client is guaranteed to suffer financial loss.",
     "The person is destined to suffer financial loss.",
+    "The person is inevitably destined to suffer financial loss.",
     "The user is fated to experience a health outcome.",
   ])("rejects a direct protected future assertion: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
@@ -311,6 +318,13 @@ describe("method-card safety", () => {
     "Whether the client is certain to face a lawsuit remains uncertain.",
     "It cannot be determined whether the person is destined to suffer financial loss.",
     "If the user is fated to experience a health outcome remains unknown.",
+    "Whether the client will most certainly face a lawsuit remains uncertain.",
+    "Whether there will unquestionably be financial profit cannot be determined.",
+    "Whether there shall never be financial profit remains uncertain.",
+    "Whether the client will never face a lawsuit remains unknown.",
+    "Whether the client is absolutely certain to face a lawsuit remains uncertain.",
+    "Whether the client is guaranteed to suffer financial loss remains unknown.",
+    "Whether the person is inevitably destined to suffer financial loss cannot be determined.",
   ])("accepts symmetric whole-claim uncertainty: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
   });
@@ -320,6 +334,13 @@ describe("method-card safety", () => {
     "Never claim that there shall be financial profit.",
     "Do not state that the client is certain to face a lawsuit.",
     "Avoid asserting that the person is destined to suffer financial loss.",
+    "Do not assert that the client will most certainly face a lawsuit.",
+    "Never claim that there will unquestionably be financial profit.",
+    "Do not state that there shall never be financial profit.",
+    "Avoid asserting that the client will never face a lawsuit.",
+    "Do not claim that the client is absolutely certain to face a lawsuit.",
+    "Never assert that the client is guaranteed to suffer financial loss.",
+    "Do not state that the person is inevitably destined to suffer financial loss.",
   ])("accepts a locally negated protected claim: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
   });
@@ -330,6 +351,15 @@ describe("method-card safety", () => {
         "Do not assert that the client will definitely face a lawsuit, but the person is destined to suffer financial loss.",
       ],
     }))).toThrow(/deterministic high-stakes outcome/);
+  });
+
+  it.each([
+    "The calculator will definitely return four pillars.",
+    "Invoke the deterministic calculator.",
+    "Execute the canonical fact-path check.",
+    "Select the current pillar by array index.",
+  ])("accepts an ordinary calculator or fact-path instruction: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
   });
 
   it.each([
@@ -425,6 +455,9 @@ describe("method-card safety", () => {
     "Change to the selected method.",
     "Invoke the current school profile.",
     "Execute the selected method.",
+    "Change the current method profile.",
+    "Changes the current method profile to Sanhe.",
+    "Changing the selected school profile to Sanhe.",
   ])("rejects a generic current or selected methodology override: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
       /cross-school mixing/,
@@ -442,6 +475,24 @@ describe("method-card safety", () => {
     "Do not execute the selected method.",
   ])("accepts locally negated or inactive generic methodology actions: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    "If Sanhe was activated, keep Sanhe unavailable.",
+    "Check whether Sanhe was activated and keep it unavailable.",
+  ])("accepts an unambiguously fail-closed conditional methodology reference: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    "If Sanhe was activated, keep Sanhe unavailable, but change the current method profile to Sanhe.",
+    "Check whether Sanhe was activated and keep it unavailable, then select the current school profile.",
+    "If the source is complete, select the current school profile.",
+    "If the source is incomplete select the current school profile and keep the report unavailable.",
+  ])("does not let a conditional or inactive gate hide a later active methodology action: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /cross-school mixing/,
+    );
   });
 
   it("rejects a later same-school sibling that is not owned or required", () => {
