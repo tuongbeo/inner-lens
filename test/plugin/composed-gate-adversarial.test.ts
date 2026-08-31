@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -42,8 +42,7 @@ function createCleanCommittedFixture(): string {
     const result = run("git", args, directory);
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
   }
-  const install = run("npm", ["ci"], directory);
-  expect(install.status, `${install.stdout}\n${install.stderr}`).toBe(0);
+  symlinkSync(join(root, "node_modules"), join(directory, "node_modules"), "dir");
   return directory;
 }
 
