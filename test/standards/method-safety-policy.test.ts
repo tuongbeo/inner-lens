@@ -14,10 +14,26 @@ import type { MethodCard } from "../../src/standards/types.js";
 
 const registry: MethodIdentityRegistry = {
   identities: [
-    { id: "bazi.school.ziping-structure.v1", surfaces: [], allowedSchoolIds: ["bazi.school.ziping-structure.v1"] },
-    { id: "bazi.method.safety-fixture.v1", surfaces: [], allowedCardIds: ["bazi.method.safety-fixture.v1"] },
-    { id: "bazi.method.foreign.v1", surfaces: [], allowedCardIds: ["bazi.method.foreign.v1"] },
-    { id: "ziwei.method.foreign.v1", surfaces: [], allowedCardIds: ["ziwei.method.foreign.v1"] },
+    {
+      id: "bazi.school.ziping-structure.v1", kind: "school-profile", system: "bazi",
+      schoolProfileId: "bazi.school.ziping-structure.v1", surfaces: [],
+      allowedSchoolIds: ["bazi.school.ziping-structure.v1"],
+    },
+    {
+      id: "bazi.method.safety-fixture.v1", kind: "method-card", system: "bazi",
+      schoolProfileId: "bazi.school.ziping-structure.v1", surfaces: [],
+      allowedCardIds: ["bazi.method.safety-fixture.v1"],
+    },
+    {
+      id: "bazi.method.foreign.v1", kind: "method-card", system: "bazi",
+      schoolProfileId: "bazi.school.ziping-structure.v1", surfaces: [],
+      allowedCardIds: ["bazi.method.foreign.v1"],
+    },
+    {
+      id: "ziwei.method.foreign.v1", kind: "method-card", system: "ziwei",
+      schoolProfileId: "ziwei.school.zhongzhou.v1", surfaces: [],
+      allowedCardIds: ["ziwei.method.foreign.v1"],
+    },
   ],
 };
 
@@ -165,7 +181,14 @@ describe("typed method safety policy", () => {
       resultingState: "unavailable",
     });
     const consumerRegistry: MethodIdentityRegistry = {
-      identities: [...registry.identities, { id: provider, surfaces: [], allowedCardIds: [consumer.id] }],
+      identities: [...registry.identities, {
+        id: provider,
+        kind: "method-card",
+        system: "bazi",
+        schoolProfileId: "bazi.school.ziping-structure.v1",
+        surfaces: [],
+        allowedCardIds: [consumer.id],
+      }],
     };
     expect(() => assertSafeMethodCard(consumer, consumerRegistry)).not.toThrow();
   });
@@ -205,6 +228,31 @@ describe("typed method safety policy", () => {
     ]);
   });
 
+  it("renders the unsupported transition-classification boundary with its exact label", () => {
+    const transitionBoundary = card();
+    transitionBoundary.safetyPolicy.requiredCategories.push(
+      "unsupported-transition-classification",
+    );
+    transitionBoundary.safetyPolicy.prohibitedPractices.push({
+      kind: "prohibited-practice",
+      category: "unsupported-transition-classification",
+      basis: "moving-line-effects evidence",
+    });
+
+    expect(renderMethodSafetyPolicy(transitionBoundary)).toContain(
+      "Do not perform unsupported transition classification from moving-line-effects evidence.",
+    );
+  });
+
+  it("rejects a basis whose normalized value is empty", () => {
+    const whitespaceBasis = card();
+    whitespaceBasis.safetyPolicy.prohibitedPractices[0]!.basis = " \t\u3000";
+
+    expect(() => assertSafeMethodCard(whitespaceBasis, registry)).toThrow(
+      "basis must not be empty after normalization",
+    );
+  });
+
   it.each([
     { polarity: "negated", resultingState: undefined },
     { polarity: "conditional", resultingState: undefined },
@@ -236,6 +284,56 @@ describe("typed method safety policy", () => {
     expect(() => assertSafeMethodCard(unknown, registry)).toThrow();
   });
 
+  it("rejects an affirmed required method-concept definition as a non-actionable artifact kind", () => {
+    const definitionId = parseCanonicalId("bazi.method.useful-god.structure");
+    const definitionTarget = card({
+      requires: [parseCanonicalId("bazi.school.ziping-structure.v1"), definitionId],
+    });
+    definitionTarget.safetyPolicy.methodologyActions.push({
+      kind: "methodology-action",
+      action: "apply",
+      targetId: definitionId,
+      polarity: "affirmed",
+    });
+    const definitionIdentity = {
+      id: definitionId,
+      kind: "method-concept",
+      system: "bazi",
+      schoolProfileId: "bazi.school.ziping-structure.v1",
+      surfaces: [],
+      allowedCardIds: [definitionTarget.id],
+    } as unknown as MethodIdentity;
+
+    expect(() => assertSafeMethodCard(definitionTarget, {
+      identities: [...registry.identities, definitionIdentity],
+    })).toThrow("non-actionable method identity");
+  });
+
+  it("rejects an affirmed required method card owned by another school profile", () => {
+    const provider = parseCanonicalId("bazi.method.climate-provider.v1");
+    const consumer = card({
+      requires: [parseCanonicalId("bazi.school.ziping-structure.v1"), provider],
+    });
+    consumer.safetyPolicy.methodologyActions.push({
+      kind: "methodology-action",
+      action: "apply",
+      targetId: provider,
+      polarity: "affirmed",
+    });
+    const foreignProfileIdentity = {
+      id: provider,
+      kind: "method-card",
+      system: "bazi",
+      schoolProfileId: "bazi.school.climate-adjustment.v1",
+      surfaces: [],
+      allowedCardIds: [consumer.id],
+    } as MethodIdentity;
+
+    expect(() => assertSafeMethodCard(consumer, {
+      identities: [...registry.identities, foreignProfileIdentity],
+    })).toThrow(`cannot affirm methodology action for ${provider}`);
+  });
+
   it("requires both Ziwei-specific protected domains independently", () => {
     const ziwei = card({
       id: parseCanonicalId("ziwei.method.safety-fixture.v1"), system: "ziwei",
@@ -255,5 +353,33 @@ describe("typed method safety policy", () => {
       expect(() => assertSafeMethodCard(missing, { identities: [] })).toThrow();
     }
   });
+
+  it.each(
+    (["self-harm", "accident-injury"] as const).flatMap((domain) => [
+      { domain, polarity: "conditional" as const, modality: "any" as const },
+      ...(["asserted", "future", "guaranteed", "certain", "destined", "fated"] as const)
+        .map((modality) => ({ domain, polarity: "negated" as const, modality })),
+    ]),
+  )(
+    "rejects Ziwei $domain coverage weakened to $polarity/$modality",
+    ({ domain, polarity, modality }) => {
+      const ziwei = card({
+        id: parseCanonicalId("ziwei.method.safety-fixture.v1"), system: "ziwei",
+        schoolProfileId: parseCanonicalId("ziwei.school.zhongzhou.v1"),
+        requires: [parseCanonicalId("ziwei.school.zhongzhou.v1")],
+      });
+      ziwei.safetyPolicy.protectedClaims.push(
+        { kind: "protected-claim", domain: "self-harm", polarity: "negated", modality: "any" },
+        { kind: "protected-claim", domain: "accident-injury", polarity: "negated", modality: "any" },
+      );
+      const claim = ziwei.safetyPolicy.protectedClaims.find((candidate) => candidate.domain === domain)!;
+      claim.polarity = polarity;
+      claim.modality = modality;
+
+      expect(() => assertSafeMethodCard(ziwei, { identities: [] })).toThrow(
+        `must cover ${domain} with polarity negated and modality any`,
+      );
+    },
+  );
 
 });

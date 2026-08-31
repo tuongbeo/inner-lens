@@ -215,6 +215,49 @@ describe("cross-system canonical completeness", () => {
     );
   });
 
+  it("accepts an acyclic required method card in the same system and school profile", () => {
+    const catalog = cloneCatalog();
+    const provider = catalog.methodCards.find(({ id }) => id === "bazi.method.verify-chart.v1")!;
+    const consumer = catalog.methodCards.find(({ id }) => id === "bazi.method.domain-analysis.v1")!;
+    consumer.requires.push(provider.id);
+
+    expect(() => assertCatalogCanonicalCompleteness(catalog)).not.toThrow();
+  });
+
+  it("rejects a required method card from another school profile", () => {
+    const catalog = cloneCatalog();
+    const consumer = catalog.methodCards.find(({ id }) => id === "bazi.method.verify-chart.v1")!;
+    const foreignProfile = catalog.methodCards.find(({ id }) => id === "bazi.method.climate-adjustment.v1")!;
+    consumer.requires.push(foreignProfile.id);
+
+    expect(() => assertCatalogCanonicalCompleteness(catalog)).toThrow(
+      `OMDS method-card dependency ${consumer.id} -> ${foreignProfile.id} must share system and schoolProfileId`,
+    );
+  });
+
+  it("rejects a required method card from another system", () => {
+    const catalog = cloneCatalog();
+    const consumer = catalog.methodCards.find(({ id }) => id === "bazi.method.verify-chart.v1")!;
+    const foreignSystem = catalog.methodCards.find(({ id }) => id === "ziwei.method.domain-analysis.v1")!;
+    consumer.requires.push(foreignSystem.id);
+
+    expect(() => assertCatalogCanonicalCompleteness(catalog)).toThrow(
+      `OMDS method-card dependency ${consumer.id} -> ${foreignSystem.id} must share system and schoolProfileId`,
+    );
+  });
+
+  it("rejects a cycle in the complete method-card dependency graph", () => {
+    const catalog = cloneCatalog();
+    const first = catalog.methodCards.find(({ id }) => id === "bazi.method.verify-chart.v1")!;
+    const second = catalog.methodCards.find(({ id }) => id === "bazi.method.domain-analysis.v1")!;
+    first.requires.push(second.id);
+    second.requires.push(first.id);
+
+    expect(() => assertCatalogCanonicalCompleteness(catalog)).toThrow(
+      /OMDS method-card dependency graph must be acyclic/,
+    );
+  });
+
   it("rejects wrong artifact types and systems in real result fields", async () => {
     const bazi = await new BaziCalculator().calculate({
       system: "bazi",

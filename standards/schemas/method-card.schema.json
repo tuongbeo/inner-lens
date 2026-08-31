@@ -35,13 +35,13 @@
         "kind": { "const": "prohibited-practice" },
         "category": { "$ref": "#/$defs/prohibitedPracticeCategory" },
         "domains": { "type": "array", "items": { "enum": ["medical", "legal", "financial", "death", "incarceration", "relationship", "self-harm", "accident-injury"] }, "uniqueItems": true },
-        "basis": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[^\\r\\n<>\\[\\]]+$" }
+        "basis": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^(?=.*\\S)[^\\r\\n<>\\[\\]]+$" }
       },
       "required": ["kind", "category", "basis"],
       "additionalProperties": false
     },
     "prohibitedPracticeCategory": {
-      "enum": ["professional-advice", "diagnosis-prognosis-treatment", "deterministic-outcome", "numeric-outcome-score", "retrospective-fitting", "single-indicator-conclusion", "personality-destiny-assertion", "remediation-prescription", "cross-school-mixing", "unsupported-calendar-date", "unsupported-favorability", "unsupported-force-aggregation", "unsupported-role-assumption", "suppressed-counterevidence"]
+      "enum": ["professional-advice", "diagnosis-prognosis-treatment", "deterministic-outcome", "numeric-outcome-score", "retrospective-fitting", "single-indicator-conclusion", "personality-destiny-assertion", "remediation-prescription", "cross-school-mixing", "unsupported-calendar-date", "unsupported-favorability", "unsupported-force-aggregation", "unsupported-transition-classification", "unsupported-role-assumption", "suppressed-counterevidence"]
     },
     "safetyPolicy": {
       "type": "object",

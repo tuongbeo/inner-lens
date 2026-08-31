@@ -86,7 +86,7 @@ In `method-card.schema.json`, define strict `$defs` for `methodologyAction`, `pr
 }
 ```
 
-`basis` uses `minLength: 1`, `maxLength: 160`, and `pattern: "^[^\\r\\n<>\\[\\]]+$"`.
+`basis` uses `minLength: 1`, `maxLength: 160`, and `pattern: "^(?=.*\\S)[^\\r\\n<>\\[\\]]+$"` so whitespace-only normalized bases fail schema validation.
 
 - [ ] **Step 4: Add failing typed-policy validator tests**
 
@@ -138,7 +138,7 @@ export function assertTypedMethodSafetyPolicy(
 ): void;
 ```
 
-Sort rendered nodes by `semanticPolicyKey`. Normalize category labels only through a complete `Record<ProhibitedPracticeCategory, string>` so adding an enum value fails TypeScript until it has a template. Require the unique normalized `requiredCategories` set to equal the unique categories represented by `prohibitedPractices`, then reject duplicate keys, missing domains, unsafe affirmed claims/actions, invalid ownership, and Ziwei coverage exactly as specified.
+Sort rendered nodes by `semanticPolicyKey`. Normalize category labels only through a complete `Record<ProhibitedPracticeCategory, string>` so adding an enum value fails TypeScript until it has a template. Require the unique normalized `requiredCategories` set to equal the unique categories represented by `prohibitedPractices`, then reject duplicate keys, normalized-empty bases, missing domains, unsafe affirmed claims/actions, invalid ownership, and Ziwei coverage exactly as specified. Actionable identities include school profiles and method cards only; same-system/same-profile method-card dependencies are accepted, definitions remain non-actionable prerequisites, cycles fail closed, and generation uses deterministic topological order with canonical-ID tie-breaking.
 
 Change `assertSafeMethodCard` to delegate to `assertTypedMethodSafetyPolicy`. Retain `createMethodIdentityRegistry`, but remove English classification calls from the decision path. Do not delete the parser yet; Task 3 owns deletion after migration.
 
@@ -262,7 +262,7 @@ safetyPolicy:
       basis: undeclared methods
 ```
 
-The example above is the exact policy for `topic: verify-chart`. For every other card, form every evidence `basis` by concatenating its exact YAML `topic`, one ASCII space, and `evidence`; keep the literal `known events` and `undeclared methods` bases shown above. For example, `topic: use-spirit-selection` produces `basis: use-spirit-selection evidence`. If an old card has multiple statements in the same category, one typed category node is sufficient because the category is authoritative and the common basis identifies the owning card. Preserve special policies by mapping them to the exact closed categories: Ziwei accident/injury and self-harm become negated `protectedClaims`; gender/relationship assumptions become `unsupported-role-assumption`; Liuyao force rules become `unsupported-force-aggregation`; favorable/adverse shortcuts become `unsupported-favorability`; counterevidence suppression becomes `suppressed-counterevidence`; calendar derivation becomes `unsupported-calendar-date`; personality statements become `personality-destiny-assertion`; single-star conclusions become `single-indicator-conclusion`.
+The example above is the exact policy for `topic: verify-chart`. For every other card, form every evidence `basis` by concatenating its exact YAML `topic`, one ASCII space, and `evidence`; keep the literal `known events` and `undeclared methods` bases shown above. For example, `topic: use-spirit-selection` produces `basis: use-spirit-selection evidence`. If an old card has multiple statements in the same category, one typed category node is sufficient because the category is authoritative and the common basis identifies the owning card. Preserve special policies by mapping them to the exact closed categories: Ziwei accident/injury and self-harm become negated `protectedClaims` with `modality: any`; gender/relationship assumptions become `unsupported-role-assumption`; Liuyao force rules become `unsupported-force-aggregation`; unsupported same-element progression/retreat classification becomes `unsupported-transition-classification`; favorable/adverse shortcuts become `unsupported-favorability`; counterevidence suppression becomes `suppressed-counterevidence`; calendar derivation becomes `unsupported-calendar-date`; personality statements become `personality-destiny-assertion`; single-star conclusions become `single-indicator-conclusion`.
 
 - [ ] **Step 4: Parse, clone, and render the typed policy**
 

@@ -487,6 +487,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not perform retrospective fitting from known events.
 - Do not perform suppressed counterevidence from moving-line-effects evidence.
 - Do not perform unsupported force aggregation from moving-line-effects evidence.
+- Do not perform unsupported transition classification from moving-line-effects evidence.
 
 ### Source locators and revisions
 

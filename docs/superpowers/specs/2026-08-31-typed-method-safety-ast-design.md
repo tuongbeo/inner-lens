@@ -72,6 +72,7 @@ export type ProhibitedPracticeCategory =
   | "unsupported-calendar-date"
   | "unsupported-favorability"
   | "unsupported-force-aggregation"
+  | "unsupported-transition-classification"
   | "unsupported-role-assumption"
   | "suppressed-counterevidence";
 
@@ -97,6 +98,9 @@ export interface MethodSafetyPolicy {
 
 export interface MethodIdentity {
   id: string;
+  kind: "school-profile" | "method-card";
+  system: "bazi" | "ziwei" | "liuyao";
+  schoolProfileId: string;
   surfaces: readonly string[];
   allowedSchoolIds?: readonly string[];
   allowedCardIds?: readonly string[];
@@ -114,8 +118,10 @@ export interface MethodIdentityRegistry {
 - Every method card has `safetyPolicy.version: 1`.
 - `requiredCategories` is a required, unique, closed-vocabulary declaration whose normalized set equals exactly the categories represented by `prohibitedPractices`. A prohibited-practice category may appear only once, so removing one practice node or one required category fails closed.
 - Every card covers `medical`, `legal`, `financial`, `death`, and `incarceration` either through `protectedClaims` or a `deterministic-outcome`/professional category whose `domains` contains them.
-- Every Ziwei card additionally covers `self-harm` and `accident-injury` unconditionally.
-- An affirmed methodology action is valid only when its canonical target is the card, its school profile, or a method card explicitly present in `requires`. `selected-method-profile` may only be negated, conditional, unavailable, inactive, excluded, or unresolved.
+- Every Ziwei card additionally covers `self-harm` and `accident-injury` through exact `polarity: negated`, `modality: any` protected-claim nodes.
+- Actionable canonical identities are school profiles and method cards only. Method-concept definitions remain valid prerequisites in `requires`, but they are never methodology-action targets.
+- An affirmed methodology action is valid only when its canonical target is the card, its school profile, or a method card explicitly present in `requires`. A required method card must have the same system and `schoolProfileId`, the fresh registry must name the dependent card as an allowed owner, and the complete method-card dependency graph must be acyclic. `selected-method-profile` may only be negated, conditional, unavailable, inactive, excluded, or unresolved.
+- Generation emits method cards in a deterministic topological order, using canonical ID code-unit order to break ties between independent cards.
 - An affirmed protected claim is always rejected. Negated and conditional protected claims are allowed and become deterministic safety guidance.
 - Duplicate semantic nodes are rejected after canonical key normalization.
 - Unknown canonical IDs, cross-system targets, missing ownership, empty `basis`, unknown categories, unknown domains, and additional properties fail schema or semantic validation.
@@ -135,7 +141,7 @@ Do not perform ${categoryLabel} from ${basis}.
 
 ## Migration
 
-All 22 checked-in method cards receive a typed policy. Existing `prohibitedInferences` strings are classified into the closed category/domain vocabulary and their trailing evidentiary phrase becomes `basis`; every card declares the exact resulting category set in `requiredCategories`. No workflow or source prose is rewritten during this migration. The generator writes the resulting catalog and all four Plugin Skills from the same typed source.
+All 22 checked-in method cards receive a typed policy. Existing `prohibitedInferences` strings are classified into the closed category/domain vocabulary and their trailing evidentiary phrase becomes `basis`; every card declares the exact resulting category set in `requiredCategories`. The moving-line same-element progression/retreat boundary maps to `unsupported-transition-classification`, distinct from `unsupported-force-aggregation`. No workflow or source prose is rewritten during this migration. The generator writes the resulting catalog and the three interpretation Skills from the same typed source; the separately reviewed synthesis Skill is packaged and link-validated but is not generated from method cards.
 
 The migration is considered complete only when:
 

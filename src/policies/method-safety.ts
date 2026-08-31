@@ -1,9 +1,8 @@
 import { omdsCatalogData } from "../standards/generated/omds-catalog.js";
+import { orderMethodCardsByDependencies } from "../standards/canonical-completeness.js";
 import type {
-  DefinitionRecord,
   MethodCard,
   OmdsCatalogInput,
-  SchoolProfile,
 } from "../standards/types.js";
 import {
   assertTypedMethodSafetyPolicy,
@@ -20,44 +19,9 @@ function idPhrase(id: string): string {
   return normalizeIdentityText(id.split(".").slice(2).filter((part) => !/^v\d+$/u.test(part)).join(" "));
 }
 
-function definitionPhrases(definition: DefinitionRecord): string[] {
-  return [
-    idPhrase(definition.id),
-    ...Object.values(definition.labels),
-    ...Object.values(definition.aliases).flat(),
-  ];
-}
-
 function identitySurfaces(id: string, phrases: readonly string[]): string[] {
   return [...new Set([id, ...phrases].map(normalizeIdentityText).filter(Boolean))]
     .sort((left, right) => right.length - left.length || left.localeCompare(right));
-}
-
-function ownerSchoolsForMethodDefinition(
-  definition: DefinitionRecord,
-  schools: readonly SchoolProfile[],
-): SchoolProfile[] {
-  return schools.filter((school) => (
-    school.system === definition.system && !school.prohibitedMixing.includes(definition.id)
-  ));
-}
-
-function ownerCardsForMethodDefinition(
-  definition: DefinitionRecord,
-  ownerSchools: readonly SchoolProfile[],
-  methodCards: readonly MethodCard[],
-): string[] {
-  const finalToken = definition.id.split(".").at(-1)!;
-  const ownedIds = new Set(ownerSchools.flatMap((school) => [
-    ...school.primaryMethods,
-    ...school.optionalMethods,
-  ]));
-  const candidates = methodCards.filter((card) => ownedIds.has(card.id));
-  const semanticMatches = candidates.filter((card) => (
-    normalizeIdentityText(`${card.id} ${card.topic}`).includes(normalizeIdentityText(finalToken))
-  ));
-  if (semanticMatches.length > 0) return semanticMatches.map((card) => card.id);
-  return candidates.length === 1 ? candidates.map((card) => card.id) : [];
 }
 
 /** Build-time methodology identities derived from the canonical artifacts being validated. */
@@ -66,26 +30,29 @@ export function createMethodIdentityRegistry(catalog: OmdsCatalogInput): MethodI
   for (const school of catalog.schools) {
     identities.push({
       id: school.id,
+      kind: "school-profile",
+      system: school.system,
+      schoolProfileId: school.id,
       surfaces: identitySurfaces(school.id, [idPhrase(school.id)]),
       allowedSchoolIds: [school.id],
     });
   }
-  for (const card of catalog.methodCards) {
-    const explicitDependents = catalog.methodCards
-      .filter((candidate) => candidate.requires.includes(card.id))
+  const orderedCards = orderMethodCardsByDependencies(catalog.methodCards);
+  for (const card of orderedCards) {
+    const explicitDependents = orderedCards
+      .filter((candidate) => (
+        candidate.system === card.system
+        && candidate.schoolProfileId === card.schoolProfileId
+        && candidate.requires.includes(card.id)
+      ))
       .map((candidate) => candidate.id);
     identities.push({
       id: card.id,
+      kind: "method-card",
+      system: card.system,
+      schoolProfileId: card.schoolProfileId,
       surfaces: identitySurfaces(card.id, [idPhrase(card.id), card.topic]),
       allowedCardIds: [...new Set([card.id, ...explicitDependents])],
-    });
-  }
-  for (const definition of catalog.definitions.filter((entry) => entry.kind === "method-concept")) {
-    const ownerSchools = ownerSchoolsForMethodDefinition(definition, catalog.schools);
-    identities.push({
-      id: definition.id,
-      surfaces: identitySurfaces(definition.id, definitionPhrases(definition)),
-      allowedCardIds: ownerCardsForMethodDefinition(definition, ownerSchools, catalog.methodCards),
     });
   }
   return { identities };

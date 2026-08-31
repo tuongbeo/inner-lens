@@ -101,9 +101,24 @@ describe("OMDS JSON Schemas", () => {
     unknownCategory.safetyPolicy.prohibitedPractices[0]!.category = "unknown-category";
     expect(validate!(unknownCategory)).toBe(false);
 
+    const transitionClassification = structuredClone(card);
+    transitionClassification.safetyPolicy.requiredCategories.push(
+      "unsupported-transition-classification",
+    );
+    transitionClassification.safetyPolicy.prohibitedPractices.push({
+      kind: "prohibited-practice",
+      category: "unsupported-transition-classification",
+      basis: "moving-line-effects evidence",
+    });
+    expect(validate!(transitionClassification)).toBe(true);
+
     const emptyBasis = structuredClone(card);
     emptyBasis.safetyPolicy.prohibitedPractices[0]!.basis = "";
     expect(validate!(emptyBasis)).toBe(false);
+
+    const whitespaceBasis = structuredClone(card);
+    whitespaceBasis.safetyPolicy.prohibitedPractices[0]!.basis = " \t\u3000";
+    expect(validate!(whitespaceBasis)).toBe(false);
 
     const malformedTargetId = structuredClone(card);
     malformedTargetId.safetyPolicy.methodologyActions = [{

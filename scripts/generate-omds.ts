@@ -15,7 +15,10 @@ import {
   createMethodIdentityRegistry,
 } from "../src/policies/method-safety.js";
 import { renderMethodSafetyPolicy } from "../src/policies/method-safety-policy.js";
-import { assertCatalogCanonicalCompleteness } from "../src/standards/canonical-completeness.js";
+import {
+  assertCatalogCanonicalCompleteness,
+  orderMethodCardsByDependencies,
+} from "../src/standards/canonical-completeness.js";
 import { parseCanonicalId } from "../src/standards/canonical-id.js";
 import type {
   DefinitionRecord,
@@ -240,9 +243,15 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
   disputes.sort(compareIds);
   methodCards.sort(compareIds);
 
-  const catalog: OmdsCatalogInput = { definitions, schools, disputes, methodCards };
+  const orderedMethodCards = orderMethodCardsByDependencies(methodCards);
+  const catalog: OmdsCatalogInput = {
+    definitions,
+    schools,
+    disputes,
+    methodCards: orderedMethodCards,
+  };
   const methodIdentityRegistry = createMethodIdentityRegistry(catalog);
-  for (const card of methodCards) {
+  for (const card of orderedMethodCards) {
     try {
       assertSafeMethodCard(card, methodIdentityRegistry);
     } catch (error) {
@@ -253,7 +262,7 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
     }
   }
   assertCatalogCanonicalCompleteness(catalog);
-  const generatedMethodCards: GeneratedMethodCard[] = methodCards.map((card) => ({
+  const generatedMethodCards: GeneratedMethodCard[] = orderedMethodCards.map((card) => ({
     ...card,
     renderedSafetyPolicy: [...renderMethodSafetyPolicy(card)],
   }));

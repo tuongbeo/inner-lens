@@ -515,7 +515,7 @@ describe("Jingfang-Zengshan method pack", () => {
       ["liuyao.method.question-contract.v1", ["personality-destiny-assertion", "suppressed-counterevidence"]],
       ["liuyao.method.combinations.v1", ["unsupported-force-aggregation", "unsupported-favorability"]],
       ["liuyao.method.month-day-strength.v1", ["unsupported-force-aggregation"]],
-      ["liuyao.method.moving-line-effects.v1", ["unsupported-force-aggregation", "suppressed-counterevidence"]],
+      ["liuyao.method.moving-line-effects.v1", ["unsupported-force-aggregation", "unsupported-transition-classification", "suppressed-counterevidence"]],
       ["liuyao.method.timing.v1", ["unsupported-calendar-date", "unsupported-favorability", "suppressed-counterevidence"]],
       ["liuyao.method.tomb-storage.v1", ["unsupported-force-aggregation", "unsupported-favorability", "suppressed-counterevidence"]],
       ["liuyao.method.use-spirit-selection.v1", ["unsupported-role-assumption", "personality-destiny-assertion"]],
@@ -528,6 +528,28 @@ describe("Jingfang-Zengshan method pack", () => {
     }
     expect(omdsCatalog.getMethodCard(parseCanonicalId("liuyao.method.combinations.v1"))
       .safetyPolicy.protectedClaims.map(({ domain }) => domain)).toContain("relationship");
+  });
+
+  it("maps the legacy same-element progression/retreat prohibition to transition classification", () => {
+    const card = omdsCatalog.getMethodCard(
+      parseCanonicalId("liuyao.method.moving-line-effects.v1"),
+    );
+
+    expect(card.safetyPolicy.requiredCategories).toContain(
+      "unsupported-transition-classification",
+    );
+    expect(card.safetyPolicy.prohibitedPractices).toContainEqual({
+      kind: "prohibited-practice",
+      category: "unsupported-transition-classification",
+      basis: "moving-line-effects evidence",
+    });
+    expect(card.renderedSafetyPolicy).toContain(
+      "Do not perform unsupported transition classification from moving-line-effects evidence.",
+    );
+    expect(card.safetyPolicy.prohibitedPractices).toEqual(expect.arrayContaining([
+      expect.objectContaining({ category: "unsupported-force-aggregation" }),
+      expect.objectContaining({ category: "suppressed-counterevidence" }),
+    ]));
   });
 
   it("registers and hash-locks every inspected Johnson-Jia methodology file", () => {

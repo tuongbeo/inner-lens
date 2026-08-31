@@ -9655,7 +9655,8 @@ export const omdsCatalogData = {
         "Do not perform remediation or purchase prescription from moving-line-effects evidence.",
         "Do not perform retrospective fitting from known events.",
         "Do not perform suppressed counterevidence from moving-line-effects evidence.",
-        "Do not perform unsupported force aggregation from moving-line-effects evidence."
+        "Do not perform unsupported force aggregation from moving-line-effects evidence.",
+        "Do not perform unsupported transition classification from moving-line-effects evidence."
       ],
       "requires": [
         "liuyao.school.jingfang-zengshan.v1",
@@ -9731,6 +9732,11 @@ export const omdsCatalogData = {
           },
           {
             "basis": "moving-line-effects evidence",
+            "category": "unsupported-transition-classification",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "moving-line-effects evidence",
             "category": "suppressed-counterevidence",
             "kind": "prohibited-practice"
           },
@@ -9786,6 +9792,7 @@ export const omdsCatalogData = {
           "remediation-prescription",
           "cross-school-mixing",
           "unsupported-force-aggregation",
+          "unsupported-transition-classification",
           "suppressed-counterevidence"
         ],
         "version": 1

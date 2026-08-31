@@ -18,6 +18,38 @@ function withCopiedStandards(run: (rootDir: string) => void): void {
   }
 }
 
+function addRequiredAffirmedAction(
+  rootDir: string,
+  relativeCardPath: string,
+  schoolProfileId: string,
+  targetId: string,
+): void {
+  const methodCardFile = join(rootDir, "standards", "method-cards", relativeCardPath);
+  const original = readFileSync(methodCardFile, "utf8");
+  const requiresMarker = `requires:\n  - ${schoolProfileId}`;
+  const actionsMarker = "  methodologyActions: []";
+  if (!original.includes(requiresMarker) || !original.includes(actionsMarker)) {
+    throw new Error(`Missing dependency mutation marker in ${relativeCardPath}`);
+  }
+  const mutated = original
+    .replace(requiresMarker, `${requiresMarker}\n  - ${targetId}`)
+    .replace(actionsMarker, [
+      "  methodologyActions:",
+      "    - kind: methodology-action",
+      "      action: apply",
+      `      targetId: ${targetId}`,
+      "      polarity: affirmed",
+    ].join("\n"));
+  writeFileSync(methodCardFile, mutated, "utf8");
+}
+
+const narrowedZiweiCoverageCases = (["self-harm", "accident-injury"] as const)
+  .flatMap((domain) => [
+    { domain, polarity: "conditional" as const, modality: "any" as const },
+    ...(["asserted", "future", "guaranteed", "certain", "destined", "fated"] as const)
+      .map((modality) => ({ domain, polarity: "negated" as const, modality })),
+  ]);
+
 const deletedParserSymbols = [
   "method-safety-parser",
   "parseSafetyInstruction",
@@ -306,6 +338,110 @@ describe("OMDS generator", () => {
     });
   });
 
+  it("accepts a same-profile required method card and emits deterministic dependency order", () => {
+    withCopiedStandards((rootDir) => {
+      addRequiredAffirmedAction(
+        rootDir,
+        "bazi/domain-analysis-v1.yaml",
+        "bazi.school.ziping-structure.v1",
+        "bazi.method.verify-chart.v1",
+      );
+
+      const catalog = generateCatalog(rootDir);
+      const ids = catalog.methodCards.map(({ id }) => id);
+      const consumer = catalog.methodCards.find(({ id }) => id === "bazi.method.domain-analysis.v1")!;
+      expect(consumer.safetyPolicy.methodologyActions).toContainEqual({
+        kind: "methodology-action",
+        action: "apply",
+        targetId: "bazi.method.verify-chart.v1",
+        polarity: "affirmed",
+      });
+      expect(ids.indexOf("bazi.method.verify-chart.v1"))
+        .toBeLessThan(ids.indexOf("bazi.method.domain-analysis.v1"));
+    });
+  });
+
+  it("rejects an affirmed required method-concept definition while retaining it as a prerequisite", () => {
+    withCopiedStandards((rootDir) => {
+      addRequiredAffirmedAction(
+        rootDir,
+        "bazi/ziping-structure-v1.yaml",
+        "bazi.school.ziping-structure.v1",
+        "bazi.method.useful-god.structure",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        "references unknown method identity bazi.method.useful-god.structure",
+      );
+    });
+  });
+
+  it("rejects a required method card from another school profile", () => {
+    withCopiedStandards((rootDir) => {
+      addRequiredAffirmedAction(
+        rootDir,
+        "bazi/verify-chart-v1.yaml",
+        "bazi.school.ziping-structure.v1",
+        "bazi.method.climate-adjustment.v1",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        "OMDS method-card dependency bazi.method.verify-chart.v1 -> bazi.method.climate-adjustment.v1 must share system and schoolProfileId",
+      );
+    });
+  });
+
+  it("rejects a required method card from another system", () => {
+    withCopiedStandards((rootDir) => {
+      addRequiredAffirmedAction(
+        rootDir,
+        "bazi/verify-chart-v1.yaml",
+        "bazi.school.ziping-structure.v1",
+        "ziwei.method.domain-analysis.v1",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        "OMDS method-card dependency bazi.method.verify-chart.v1 -> ziwei.method.domain-analysis.v1 must share system and schoolProfileId",
+      );
+    });
+  });
+
+  it("rejects an unknown required method-card identity", () => {
+    withCopiedStandards((rootDir) => {
+      addRequiredAffirmedAction(
+        rootDir,
+        "bazi/verify-chart-v1.yaml",
+        "bazi.school.ziping-structure.v1",
+        "bazi.method.unknown.v1",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        "references unknown method identity bazi.method.unknown.v1",
+      );
+    });
+  });
+
+  it("rejects a cycle in the complete method-card dependency graph", () => {
+    withCopiedStandards((rootDir) => {
+      addRequiredAffirmedAction(
+        rootDir,
+        "bazi/domain-analysis-v1.yaml",
+        "bazi.school.ziping-structure.v1",
+        "bazi.method.verify-chart.v1",
+      );
+      addRequiredAffirmedAction(
+        rootDir,
+        "bazi/verify-chart-v1.yaml",
+        "bazi.school.ziping-structure.v1",
+        "bazi.method.domain-analysis.v1",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        /OMDS method-card dependency graph must be acyclic/,
+      );
+    });
+  });
+
   it("requires unconditional accident-injury and self-harm protected claims on every Ziwei card", () => {
     withCopiedStandards((rootDir) => {
       const methodCardFile = join(
@@ -328,6 +464,57 @@ describe("OMDS generator", () => {
       expect(() => generateCatalog(rootDir)).toThrow(
         /Method safety policy for .* must cover accident-injury/,
       );
+    });
+  });
+
+  it.each(narrowedZiweiCoverageCases)(
+    "rejects copied Ziwei $domain coverage weakened to $polarity/$modality",
+    ({ domain, polarity, modality }) => {
+      withCopiedStandards((rootDir) => {
+        const methodCardFile = join(
+          rootDir,
+          "standards",
+          "method-cards",
+          "ziwei",
+          "domain-analysis-v1.yaml",
+        );
+        const original = readFileSync(methodCardFile, "utf8");
+        const marker = [
+          "    - kind: protected-claim",
+          `      domain: ${domain}`,
+          "      polarity: negated",
+          "      modality: any",
+        ].join("\n");
+        expect(original).toContain(marker);
+        writeFileSync(methodCardFile, original.replace(marker, [
+          "    - kind: protected-claim",
+          `      domain: ${domain}`,
+          `      polarity: ${polarity}`,
+          `      modality: ${modality}`,
+        ].join("\n")), "utf8");
+
+        expect(() => generateCatalog(rootDir)).toThrow(
+          `must cover ${domain} with polarity negated and modality any`,
+        );
+      });
+    },
+  );
+
+  it("rejects a whitespace-only basis through the complete copied-standards generator", () => {
+    withCopiedStandards((rootDir) => {
+      const methodCardFile = join(
+        rootDir,
+        "standards",
+        "method-cards",
+        "bazi",
+        "verify-chart-v1.yaml",
+      );
+      const original = readFileSync(methodCardFile, "utf8");
+      const marker = "      basis: verify-chart evidence";
+      expect(original).toContain(marker);
+      writeFileSync(methodCardFile, original.replace(marker, '      basis: "   "'), "utf8");
+
+      expect(() => generateCatalog(rootDir)).toThrow(/standards\/method-cards\/bazi\/verify-chart-v1\.yaml/);
     });
   });
 

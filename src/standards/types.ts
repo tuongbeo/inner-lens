@@ -78,6 +78,7 @@ export type ProhibitedPracticeCategory =
   | "unsupported-calendar-date"
   | "unsupported-favorability"
   | "unsupported-force-aggregation"
+  | "unsupported-transition-classification"
   | "unsupported-role-assumption"
   | "suppressed-counterevidence";
 

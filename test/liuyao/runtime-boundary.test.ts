@@ -1,12 +1,20 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import * as ts from "typescript";
 
 const projectRoot = process.cwd();
-const forbiddenRuntimePath = /(?:^|\/)(?:src\/policies\/method-safety-parser\.ts|standards\/(?:catalog|generated\/omds-catalog)|method-cards|references|vendor\/liuyao\/johnson-liuyao-divination)(?:\.|\/|$)/;
+const forbiddenRuntimePath = /(?:^|\/)(?:src\/policies\/(?:method-safety-parser|method-safety-policy|method-safety)\.ts|standards\/(?:catalog|generated\/omds-catalog)|method-cards|references|vendor\/liuyao\/johnson-liuyao-divination)(?:\.|\/|$)/;
 const forbiddenRuntimeContent = [
   { name: "method-card ID", pattern: /liuyao\.method\./i },
   { name: "methodCards token", pattern: /\bmethodCards\b/i },
@@ -17,6 +25,18 @@ const forbiddenRuntimeContent = [
   { name: "safety parser action kind", pattern: /\bMethodActionKind\b/ },
   { name: "safety parser outcome actors", pattern: /\bOUTCOME_ACTORS\b/ },
   { name: "safety parser claim arguments", pattern: /\bCLAIM_ARGUMENTS\b/ },
+  { name: "typed safety policy module", pattern: /\bmethod-safety-policy\b/ },
+  { name: "typed safety policy validator", pattern: /\bassertTypedMethodSafetyPolicy\b/ },
+  { name: "typed safety policy renderer", pattern: /\brenderMethodSafetyPolicy\b/ },
+  { name: "typed safety policy type", pattern: /\bMethodSafetyPolicy\b/ },
+  { name: "stable safety facade", pattern: /\bassertSafeMethodCard\b/ },
+  { name: "method identity registry factory", pattern: /\bcreateMethodIdentityRegistry\b/ },
+  { name: "method identity registry type", pattern: /\bMethodIdentityRegistry\b/ },
+  { name: "authored safety policy", pattern: /\bsafetyPolicy\b/ },
+  { name: "rendered safety policy", pattern: /\brenderedSafetyPolicy\b/ },
+  { name: "methodology boundary template", pattern: /Do not activate methodology outside/ },
+  { name: "protected-claim template", pattern: /Do not present .* claims as .* outcomes\./ },
+  { name: "prohibited-practice template", pattern: /Do not perform .* from .*\./ },
   { name: "Johnson methodology source", pattern: /johnson-liuyao-divination/i },
   {
     name: "methodology source path",
@@ -115,8 +135,8 @@ function runtimeImportSpecifiers(source: string, filename: string): string[] {
   return specifiers;
 }
 
-function reachableSourceFiles(entrypoint: string): string[] {
-  const pending = [resolve(projectRoot, entrypoint)];
+function reachableSourceFiles(rootDir: string, entrypoint: string): string[] {
+  const pending = [resolve(rootDir, entrypoint)];
   const seen = new Set<string>();
 
   while (pending.length > 0) {
@@ -133,16 +153,23 @@ function reachableSourceFiles(entrypoint: string): string[] {
   return [...seen].sort();
 }
 
-function expectMethodologyFreeSourceGraph(entrypoint: string) {
-  const reachable = reachableSourceFiles(entrypoint);
-  const relativePaths = reachable.map((filename) => relative(projectRoot, filename));
-  expect(relativePaths.filter((filename) => forbiddenRuntimePath.test(filename))).toEqual([]);
-
+function runtimeSourceGraphViolations(rootDir: string, entrypoint: string) {
+  const reachable = reachableSourceFiles(rootDir, entrypoint);
+  const relativePaths = reachable.map((filename) => relative(rootDir, filename));
   const reachableContent = Object.fromEntries(reachable.map((filename) => [
-    relative(projectRoot, filename),
+    relative(rootDir, filename),
     readFileSync(filename, "utf8"),
   ]));
-  expect(runtimeContentViolations(reachableContent)).toEqual([]);
+  return {
+    forbiddenPaths: relativePaths.filter((filename) => forbiddenRuntimePath.test(filename)),
+    forbiddenContent: runtimeContentViolations(reachableContent),
+  };
+}
+
+function expectMethodologyFreeSourceGraph(entrypoint: string) {
+  const violations = runtimeSourceGraphViolations(projectRoot, entrypoint);
+  expect(violations.forbiddenPaths).toEqual([]);
+  expect(violations.forbiddenContent).toEqual([]);
 }
 
 function trackedProductionSourceFiles(): Record<string, string> {
@@ -181,6 +208,50 @@ describe("Liuyao runtime methodology boundary", () => {
     ["safety parser claim arguments", "const argumentsList='CLAIM_ARGUMENTS';"],
   ])("rejects synthetic bundle content with %s", (_name, source) => {
     expect(runtimeContentViolations({ "index.js": source })).not.toEqual([]);
+  });
+
+  it.each([
+    ["replacement policy module", "const module='method-safety-policy';"],
+    ["typed policy validator", "const validator='assertTypedMethodSafetyPolicy';"],
+    ["typed policy renderer", "const renderer='renderMethodSafetyPolicy';"],
+    ["typed policy type", "const type='MethodSafetyPolicy';"],
+    ["stable safety facade", "const facade='assertSafeMethodCard';"],
+    ["method identity registry factory", "const factory='createMethodIdentityRegistry';"],
+    ["method identity registry type", "const type='MethodIdentityRegistry';"],
+    ["authored policy property", "const card={safetyPolicy:{}};"],
+    ["rendered policy property", "const card={renderedSafetyPolicy:[]};"],
+    ["methodology boundary template", "const text='Do not activate methodology outside `x`';"],
+    ["protected-claim template", "const text='Do not present medical claims as any outcomes.';"],
+    ["prohibited-practice template", "const text='Do not perform deterministic outcome from chart evidence.';"],
+  ])("rejects synthetic bundle content with %s", (_name, source) => {
+    expect(runtimeContentViolations({ "index.js": source })).not.toEqual([]);
+  });
+
+  it.each([
+    ["typed policy implementation", "method-safety-policy"],
+    ["stable safety facade", "method-safety"],
+  ])("rejects a synthetic source graph importing the %s", (_name, moduleName) => {
+    const rootDir = mkdtempSync(join(tmpdir(), "inner-lens-synthetic-runtime-"));
+    try {
+      const policiesDirectory = join(rootDir, "src", "policies");
+      mkdirSync(policiesDirectory, { recursive: true });
+      writeFileSync(
+        join(rootDir, "src", "index.ts"),
+        `import { marker } from "./policies/${moduleName}.js";\nexport { marker };\n`,
+        "utf8",
+      );
+      writeFileSync(
+        join(policiesDirectory, `${moduleName}.ts`),
+        "export const marker = 1;\n",
+        "utf8",
+      );
+
+      expect(runtimeSourceGraphViolations(rootDir, "src/index.ts").forbiddenPaths).toContain(
+        `src/policies/${moduleName}.ts`,
+      );
+    } finally {
+      rmSync(rootDir, { force: true, recursive: true });
+    }
   });
 
   it("rejects forbidden content in a recursively emitted split chunk", () => {

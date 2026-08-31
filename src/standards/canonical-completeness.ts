@@ -147,6 +147,70 @@ function requireDefinition(
   return definition;
 }
 
+function compareCanonicalIds(left: CanonicalId, right: CanonicalId): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
+/** Return a stable topological order while validating every method-card dependency edge. */
+export function orderMethodCardsByDependencies(
+  methodCards: readonly MethodCard[],
+): MethodCard[] {
+  const cardsById = new Map<CanonicalId, MethodCard>();
+  for (const card of methodCards) {
+    if (cardsById.has(card.id)) throw new Error(`Duplicate canonical ID: ${card.id}`);
+    cardsById.set(card.id, card);
+  }
+
+  const prerequisiteCounts = new Map<CanonicalId, number>();
+  const dependents = new Map<CanonicalId, CanonicalId[]>();
+  for (const card of methodCards) {
+    const cardDependencies = [...new Set(card.requires.filter((id) => cardsById.has(id)))];
+    prerequisiteCounts.set(card.id, cardDependencies.length);
+    for (const dependencyId of cardDependencies) {
+      const dependency = cardsById.get(dependencyId)!;
+      if (
+        dependency.system !== card.system
+        || dependency.schoolProfileId !== card.schoolProfileId
+      ) {
+        throw new Error(
+          `OMDS method-card dependency ${card.id} -> ${dependency.id} must share system and schoolProfileId`,
+        );
+      }
+      const dependencyDependents = dependents.get(dependency.id) ?? [];
+      dependencyDependents.push(card.id);
+      dependents.set(dependency.id, dependencyDependents);
+    }
+  }
+  for (const ids of dependents.values()) ids.sort(compareCanonicalIds);
+
+  const ready = [...cardsById.keys()]
+    .filter((id) => prerequisiteCounts.get(id) === 0)
+    .sort(compareCanonicalIds);
+  const ordered: MethodCard[] = [];
+  while (ready.length > 0) {
+    const id = ready.shift()!;
+    ordered.push(cardsById.get(id)!);
+    for (const dependentId of dependents.get(id) ?? []) {
+      const remaining = prerequisiteCounts.get(dependentId)! - 1;
+      prerequisiteCounts.set(dependentId, remaining);
+      if (remaining === 0) {
+        ready.push(dependentId);
+        ready.sort(compareCanonicalIds);
+      }
+    }
+  }
+
+  if (ordered.length !== methodCards.length) {
+    const cyclicIds = [...cardsById.keys()]
+      .filter((id) => (prerequisiteCounts.get(id) ?? 0) > 0)
+      .sort(compareCanonicalIds);
+    throw new Error(
+      `OMDS method-card dependency graph must be acyclic: ${cyclicIds.join(", ")}`,
+    );
+  }
+  return ordered;
+}
+
 export function assertCatalogCanonicalCompleteness(data: OmdsCatalogInput): void {
   const indexes = catalogIndexes(data);
   const methodMemberships = new Map<CanonicalId, number>();
@@ -206,6 +270,16 @@ export function assertCatalogCanonicalCompleteness(data: OmdsCatalogInput): void
             `OMDS school requirement ${id} must equal ${card.schoolProfileId} for ${card.id}`,
           );
         }
+      } else if (indexes.methodCards.has(id)) {
+        const dependency = indexes.methodCards.get(id)!;
+        if (
+          dependency.system !== card.system
+          || dependency.schoolProfileId !== card.schoolProfileId
+        ) {
+          throw new Error(
+            `OMDS method-card dependency ${card.id} -> ${dependency.id} must share system and schoolProfileId`,
+          );
+        }
       } else {
         requireDefinition(indexes, id, card.system, `OMDS method requirement ${id} must be a same-system or common definition or school`);
       }
@@ -214,6 +288,7 @@ export function assertCatalogCanonicalCompleteness(data: OmdsCatalogInput): void
       requireDefinition(indexes, id, card.system, `OMDS indicator ${id} must be a same-system or common definition`);
     }
   }
+  orderMethodCardsByDependencies(data.methodCards);
 
   for (const dispute of data.disputes) {
     const positionIds = dispute.positions.map(({ methodId }) => methodId);

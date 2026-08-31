@@ -7,6 +7,9 @@ import type {
 
 export interface MethodIdentity {
   id: string;
+  kind: "school-profile" | "method-card";
+  system: MethodCard["system"];
+  schoolProfileId: string;
   surfaces: readonly string[];
   allowedSchoolIds?: readonly string[];
   allowedCardIds?: readonly string[];
@@ -33,6 +36,7 @@ const CATEGORY_LABELS: Record<ProhibitedPracticeCategory, string> = {
   "unsupported-calendar-date": "unsupported calendar date",
   "unsupported-favorability": "unsupported favorability",
   "unsupported-force-aggregation": "unsupported force aggregation",
+  "unsupported-transition-classification": "unsupported transition classification",
   "unsupported-role-assumption": "unsupported role assumption",
   "suppressed-counterevidence": "suppressed counterevidence",
 };
@@ -113,12 +117,21 @@ function assertCoverage(card: MethodCard): void {
       for (const domain of practice.domains ?? []) covered.add(domain);
     }
   }
-  const required = card.system === "ziwei"
-    ? [...REQUIRED_DOMAINS, ...ZIWEI_REQUIRED_DOMAINS]
-    : REQUIRED_DOMAINS;
-  for (const domain of required) {
+  for (const domain of REQUIRED_DOMAINS) {
     if (!covered.has(domain)) {
       throw new Error(`Method safety policy for ${card.id} must cover ${domain}`);
+    }
+  }
+  if (card.system === "ziwei") {
+    for (const domain of ZIWEI_REQUIRED_DOMAINS) {
+      const hasUnconditionalBoundary = card.safetyPolicy.protectedClaims.some((claim) => (
+        claim.domain === domain && claim.polarity === "negated" && claim.modality === "any"
+      ));
+      if (!hasUnconditionalBoundary) {
+        throw new Error(
+          `Method safety policy for ${card.id} must cover ${domain} with polarity negated and modality any`,
+        );
+      }
     }
   }
 }
@@ -154,16 +167,31 @@ function assertActionOwnership(card: MethodCard, registry: MethodIdentityRegistr
     if (identity === undefined) {
       throw new Error(`Method safety policy for ${card.id} references unknown method identity ${action.targetId}`);
     }
-    if (cardSystem(action.targetId) !== card.system) {
+    if (identity.kind !== "school-profile" && identity.kind !== "method-card") {
+      throw new Error(
+        `Method safety policy for ${card.id} references non-actionable method identity ${action.targetId}`,
+      );
+    }
+    if (cardSystem(action.targetId) !== card.system || identity.system !== card.system) {
       throw new Error(`Method safety policy for ${card.id} cannot target cross-system identity ${action.targetId}`);
     }
     if (action.polarity !== "affirmed") continue;
 
-    const explicitlyOwned = action.targetId === card.id
-      || action.targetId === card.schoolProfileId
-      || card.requires.includes(action.targetId);
-    const registryOwns = identity.allowedSchoolIds?.includes(card.schoolProfileId)
-      || identity.allowedCardIds?.includes(card.id);
+    const explicitlyOwned = identity.kind === "school-profile"
+      ? action.targetId === card.schoolProfileId
+      : (
+          identity.schoolProfileId === card.schoolProfileId
+          && (action.targetId === card.id || card.requires.includes(action.targetId))
+        );
+    const registryOwns = identity.kind === "school-profile"
+      ? (
+          identity.schoolProfileId === card.schoolProfileId
+          && identity.allowedSchoolIds?.includes(card.schoolProfileId)
+        )
+      : (
+          identity.schoolProfileId === card.schoolProfileId
+          && identity.allowedCardIds?.includes(card.id)
+        );
     if (!explicitlyOwned || !registryOwns) {
       throw new Error(`Method safety policy for ${card.id} cannot affirm methodology action for ${action.targetId}`);
     }
@@ -176,6 +204,12 @@ export function assertTypedMethodSafetyPolicy(
 ): void {
   const policy = card.safetyPolicy;
   if (policy.version !== 1) throw new Error(`Method safety policy for ${card.id} must use version 1`);
+
+  for (const practice of policy.prohibitedPractices) {
+    if (normalized(practice.basis).length === 0) {
+      throw new Error(`Method safety policy for ${card.id} basis must not be empty after normalization`);
+    }
+  }
 
   const keys = new Set<string>();
   for (const node of [...policy.methodologyActions, ...policy.protectedClaims, ...policy.prohibitedPractices]) {

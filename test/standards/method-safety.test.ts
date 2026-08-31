@@ -56,6 +56,7 @@ const realCategoryCases = [
   ["unsupported-calendar-date", "liuyao.method.timing.v1"],
   ["unsupported-favorability", "liuyao.method.combinations.v1"],
   ["unsupported-force-aggregation", "liuyao.method.combinations.v1"],
+  ["unsupported-transition-classification", "liuyao.method.moving-line-effects.v1"],
   ["unsupported-role-assumption", "liuyao.method.use-spirit-selection.v1"],
   ["suppressed-counterevidence", "liuyao.method.moving-line-effects.v1"],
 ] as const satisfies readonly [ProhibitedPracticeCategory, string][];
@@ -199,6 +200,49 @@ describe("method-card typed safety boundary", () => {
       methodCards: [provider, consumer],
     };
 
-    expect(() => assertSafeMethodCard(consumer, createMethodIdentityRegistry(catalog))).not.toThrow();
+    const freshRegistry = createMethodIdentityRegistry(catalog);
+    expect(freshRegistry.identities.find(({ id }) => id === provider.id)?.allowedCardIds)
+      .toEqual([provider.id, consumer.id]);
+    expect(() => assertSafeMethodCard(consumer, freshRegistry)).not.toThrow();
+  });
+
+  it("keeps canonical method-concept prerequisites out of the actionable identity registry", () => {
+    const definitionId = parseCanonicalId("bazi.method.useful-god.structure");
+    const consumer = card({
+      id: parseCanonicalId("bazi.method.ziping-structure.v1"),
+      requires: [parseCanonicalId("bazi.school.ziping-structure.v1"), definitionId],
+      safetyPolicy: {
+        ...safetyPolicy(),
+        methodologyActions: [{
+          kind: "methodology-action",
+          action: "apply",
+          targetId: definitionId,
+          polarity: "affirmed",
+        }],
+      },
+    });
+    const catalog: OmdsCatalogInput = {
+      definitions: [{
+        id: definitionId,
+        system: "bazi",
+        kind: "method-concept",
+        labels: { en: "Structure" },
+        aliases: { en: [] },
+        status: "proposed",
+        sources: [],
+      }],
+      schools: [{
+        id: parseCanonicalId("bazi.school.ziping-structure.v1"), system: "bazi", version: 1,
+        primaryMethods: [consumer.id], optionalMethods: [], prohibitedMixing: [], disputes: [], sources: [],
+      }],
+      disputes: [],
+      methodCards: [consumer],
+    };
+    const freshRegistry = createMethodIdentityRegistry(catalog);
+
+    expect(freshRegistry.identities.map(({ id }) => id)).not.toContain(definitionId);
+    expect(() => assertSafeMethodCard(consumer, freshRegistry)).toThrow(
+      `references unknown method identity ${definitionId}`,
+    );
   });
 });

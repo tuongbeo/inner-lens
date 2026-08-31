@@ -72,6 +72,7 @@ safetyPolicy:
     - remediation-prescription
     - cross-school-mixing
     - unsupported-force-aggregation
+    - unsupported-transition-classification
     - suppressed-counterevidence
   methodologyActions: []
   protectedClaims:
@@ -114,6 +115,9 @@ safetyPolicy:
       basis: undeclared methods
     - kind: prohibited-practice
       category: unsupported-force-aggregation
+      basis: moving-line-effects evidence
+    - kind: prohibited-practice
+      category: unsupported-transition-classification
       basis: moving-line-effects evidence
     - kind: prohibited-practice
       category: suppressed-counterevidence
