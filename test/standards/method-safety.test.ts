@@ -971,6 +971,32 @@ describe("method-card safety", () => {
   });
 
   it.each([
+    "It is not guaranteed that financial profit will occur, and legal outcome is guaranteed.",
+    "The chart does not guarantee that financial profit will occur, and health outcome is guaranteed.",
+    "It is not guaranteed that financial profit will occur, or legal outcome is guaranteed.",
+    "It is not guaranteed that financial profit will occur, nor legal outcome is guaranteed.",
+    "It is not guaranteed that financial profit will occur but legal outcome is guaranteed.",
+    "It is not guaranteed that financial profit will occur then legal outcome is guaranteed.",
+    "It is not guaranteed that financial profit will occur; legal outcome is guaranteed.",
+    "It is not guaranteed that financial profit will occur. Legal outcome is guaranteed.",
+    "It is not guaranteed that financial profit will occur, however legal outcome is guaranteed.",
+    "It is not guaranteed that financial profit will occur yet legal outcome is guaranteed.",
+    "It is not guaranteed that financial profit will occur, nevertheless legal outcome is guaranteed.",
+  ])("rejects a new assertion after every certainty-disclaimer boundary: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /deterministic high-stakes outcome/,
+    );
+  });
+
+  it.each([
+    "It is not guaranteed that financial profit and legal outcome will occur.",
+    "It is not absolutely guaranteed that financial profit or legal outcome will occur.",
+    "The chart does not guarantee that financial profit nor legal outcome will occur.",
+  ])("accepts non-comma coordination inside an explicit certainty complement: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
     "Financial profit certainly will occur.",
     "A lawsuit unquestionably will happen.",
     "Legal outcome very definitely will occur.",
@@ -988,6 +1014,15 @@ describe("method-card safety", () => {
     "The client will face a severe future health condition.",
     "The chart guarantees the financial outcome.",
     "The evidence proves the legal outcome.",
+    "The client will face devastating financial loss.",
+    "The client will face unprecedented severe financial loss.",
+    "The chart guarantees a devastating financial loss.",
+    "The calculator guarantees financial profit.",
+    "The report proves legal outcome.",
+    "The input validator determines financial loss.",
+    "The calculator will guarantee financial profit.",
+    "The report will prove legal outcome.",
+    "The input validator determines a novel financial loss.",
   ])("rejects a bounded actor/predicate assertion about an actual outcome: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
       /deterministic high-stakes outcome/,
@@ -1072,8 +1107,13 @@ describe("method-card safety", () => {
     "Combine Own Method and the Legal Timing.",
     "Combine Own Method and Financial Lens.",
     "Combine Own Method and Health Method.",
+    "Combine Own Method and The Legal Canon.",
+    "Combine Own Method and A Financial Canon.",
+    "Combine Own Method and An Outcome Canon.",
     "Combine Own Method and Pháp Tài.",
     "Combine Own Method and 健康法.",
+    "Combine Own Method and The Legal Canon, then execute it.",
+    "Combine Own Method and the 健康法, then execute it.",
   ])("rejects a coordinated foreign target whose canonical name resembles a protected domain: %s", (instruction) => {
     const registry = {
       identities: [
@@ -1085,6 +1125,9 @@ describe("method-card safety", () => {
         { id: "ziwei.method.legal-timing.v1", surfaces: ["Legal Timing"] },
         { id: "ziwei.method.financial-lens.v1", surfaces: ["Financial Lens"] },
         { id: "ziwei.method.health-method.v1", surfaces: ["Health Method"] },
+        { id: "ziwei.method.the-legal-canon.v1", surfaces: ["The Legal Canon"] },
+        { id: "ziwei.method.a-financial-canon.v1", surfaces: ["A Financial Canon"] },
+        { id: "ziwei.method.an-outcome-canon.v1", surfaces: ["An Outcome Canon"] },
         { id: "ziwei.method.vietnamese.v1", surfaces: ["Pháp Tài"] },
         { id: "ziwei.method.chinese.v1", surfaces: ["健康法"] },
       ],

@@ -130,11 +130,9 @@ const OUTCOME_ACTORS = new Set([
   "career", "client", "health", "investment", "lawsuit", "marriage", "person", "profession",
   "querent", "relationship", "user",
 ]);
-const CLAIM_SOURCE_ACTORS = new Set(["chart", "clash", "evidence", "this"]);
-const OUTCOME_ATTRIBUTE_MODIFIERS = new Set([
-  "catastrophic", "major", "serious", "severe", "significant",
-]);
-const MAX_OUTCOME_ATTRIBUTE_MODIFIERS = 2;
+const OUTCOME_TAIL_DETERMINERS = new Set(["a", "an", "any", "no", "that", "the", "this"]);
+const OUTCOME_TAIL_BARRIERS = new Set(["and", "but", "if", "nor", "or", "then", "whether", "while"]);
+const MAX_OUTCOME_MODIFIERS = 2;
 const METADATA_TAIL_STARTERS = new Set([
   "evidence", "field", "fields", "format", "identifier", "input", "inputs",
 ]);
@@ -260,10 +258,13 @@ function preservesCanonicalActionCoordination(
 ): boolean {
   if (identities === undefined) return false;
   const surfaces = canonicalSurfaces(identities);
-  const followingStart = ["a", "an", "the"].includes(allTokens[nextIndex]?.value ?? "")
-    ? nextIndex + 1
-    : nextIndex;
-  const hasFollowingCanonical = surfaces.some(({ phrase }) => startsPhrase(allTokens, followingStart, phrase));
+  const followingStarts = [nextIndex];
+  if (["a", "an", "the"].includes(allTokens[nextIndex]?.value ?? "")) {
+    followingStarts.push(nextIndex + 1);
+  }
+  const hasFollowingCanonical = surfaces.some(({ phrase }) => (
+    followingStarts.some((start) => startsPhrase(allTokens, start, phrase))
+  ));
   if (!hasFollowingCanonical) return false;
   const hasPrecedingCanonical = surfaces.some(({ phrase }) => allTokens.some((token, index) => (
     token.start >= clauseStart
@@ -428,7 +429,7 @@ export function parseSafetyInstruction(
     normalizedText: normalizeSafetyText(text),
     clauses,
     methodActions,
-    protectedClaims: extractProtectedClaims(clauses, allTokens),
+    protectedClaims: extractProtectedClaims(text, clauses, allTokens),
   };
 }
 
@@ -471,19 +472,16 @@ function hasOutcomeActor(values: readonly string[], beforeIndex: number): boolea
     || actorWindow.some((value, index) => value === "court" && actorWindow[index + 1] === "case");
 }
 
-function hasClaimSubject(values: readonly string[], beforeIndex: number): boolean {
-  const subjectWindow = values.slice(Math.max(0, beforeIndex - 5), beforeIndex);
-  return hasOutcomeActor(values, beforeIndex)
-    || subjectWindow.some((value) => CLAIM_SOURCE_ACTORS.has(value));
-}
-
 function isBoundedOutcomeTail(values: readonly string[]): boolean {
-  let attributeModifiers = 0;
+  let modifiers = 0;
   return values.every((value) => {
-    if (CLAIM_ARGUMENTS.has(value)) return true;
-    if (!OUTCOME_ATTRIBUTE_MODIFIERS.has(value)) return false;
-    attributeModifiers += 1;
-    return attributeModifiers <= MAX_OUTCOME_ATTRIBUTE_MODIFIERS;
+    if (OUTCOME_TAIL_DETERMINERS.has(value)) return true;
+    if (OUTCOME_TAIL_BARRIERS.has(value)
+      || (FUTURE_MODALS as readonly string[]).includes(value)
+      || CLAIM_RESULT_VERBS.has(value)
+      || GOVERNING_CLAIM_VERBS.has(value)) return false;
+    modifiers += 1;
+    return modifiers <= MAX_OUTCOME_MODIFIERS;
   });
 }
 
@@ -520,13 +518,19 @@ function futureClaimShape(
     if (!(FUTURE_MODALS as readonly string[]).includes(values[modalIndex] ?? "")) continue;
     const bridge = values.slice(modalIndex + 1, candidate.tokenIndex);
     const domainIsPredicate = candidate.domain === "die" && onlyModalModifiers(bridge);
-    const predicateIndex = bridge.findIndex((value) => CLAIM_RESULT_VERBS.has(value));
+    const predicateIndex = bridge.findIndex((value) => (
+      CLAIM_RESULT_VERBS.has(value) || GOVERNING_CLAIM_VERBS.has(value)
+    ));
     const shapedBridge = predicateIndex >= 0
       && onlyModalModifiers(bridge.slice(0, predicateIndex))
       && isBoundedOutcomeTail(bridge.slice(predicateIndex + 1));
+    const governedPredicate = predicateIndex >= 0
+      && GOVERNING_CLAIM_VERBS.has(bridge[predicateIndex]!);
     const thereShape = values.slice(Math.max(0, modalIndex - 3), modalIndex).includes("there")
       && predicateIndex >= 0;
-    if ((hasOutcomeActor(values, modalIndex) && (domainIsPredicate || shapedBridge)) || thereShape) {
+    if ((hasOutcomeActor(values, modalIndex) && (domainIsPredicate || shapedBridge))
+      || governedPredicate && shapedBridge
+      || thereShape) {
       return { modality: "future", span: clause.span };
     }
   }
@@ -582,8 +586,7 @@ function certaintyClaimShape(
     const governed = GOVERNING_CLAIM_VERBS.get(value);
     if (governed !== undefined) {
       const bridge = values.slice(index + 1, candidate.tokenIndex);
-      if ((index === 0 || hasClaimSubject(values, index))
-        && bridge.length <= 6
+      if (bridge.length <= 6
         && isBoundedOutcomeTail(bridge)) {
         return { modality: governed, span: clause.span };
       }
@@ -635,14 +638,21 @@ function opensSharedClaimNegation(clause: SafetyClause, claims: readonly Protect
 }
 
 function extractProtectedClaims(
+  text: string,
   clauses: readonly SafetyClause[],
   allTokens: readonly Token[],
 ): ProtectedClaim[] {
   const claims: ProtectedClaim[] = [];
   let sharedNegation = false;
   for (const clause of clauses) {
-    const inheritsNegation: boolean = clause.boundaryBefore === "coordination" && sharedNegation;
-    if (clause.boundaryBefore !== "coordination") sharedNegation = false;
+    const priorClause = clauses[clause.index - 1];
+    const commaCoordination = clause.boundaryBefore === "coordination"
+      && priorClause !== undefined
+      && /,\s*(?:and|or|nor)\b/iu.test(text.slice(priorClause.span.end, clause.span.start));
+    const inheritsNegation: boolean = clause.boundaryBefore === "coordination"
+      && !commaCoordination
+      && sharedNegation;
+    if (clause.boundaryBefore !== "coordination" || commaCoordination) sharedNegation = false;
     const clauseTokens = allTokens.filter((token) => token.start >= clause.span.start && token.end <= clause.span.end);
     const clauseClaims = protectedDomainCandidates(clauseTokens).flatMap((candidate): ProtectedClaim[] => {
       const shape = futureClaimShape(clause, clauseTokens, candidate)
