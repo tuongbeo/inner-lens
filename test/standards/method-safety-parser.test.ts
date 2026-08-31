@@ -40,6 +40,21 @@ const ID_REGISTRY: MethodIdentityRegistry = {
     allowedCardIds: ["bazi.method.timing.v1"],
   }],
 };
+const PROTECTED_NAME_REGISTRY: MethodIdentityRegistry = {
+  identities: [
+    {
+      id: "bazi.method.own.v1",
+      surfaces: ["Own Method"],
+      allowedCardIds: ["bazi.method.safety-fixture.v1"],
+    },
+    { id: "ziwei.method.legal-timing.v1", surfaces: ["Legal Timing"] },
+    { id: "ziwei.method.financial-lens.v1", surfaces: ["Financial Lens"] },
+    { id: "ziwei.method.health-method.v1", surfaces: ["Health Method"] },
+    { id: "ziwei.method.vietnamese.v1", surfaces: ["Pháp Tài"] },
+    { id: "ziwei.method.chinese.v1", surfaces: ["健康法"] },
+    { id: "ziwei.method.legal-outcome.v1", surfaces: ["Legal Outcome"] },
+  ],
+};
 
 describe("deterministic safety clause parser", () => {
   it("normalizes width, case, whitespace, and dash variants without discarding Unicode", () => {
@@ -81,6 +96,31 @@ describe("deterministic safety clause parser", () => {
       { text: "Check evidence", boundaryBefore: "sentence" },
       { text: "carefully execute the fact-path check", boundaryBefore: "coordination" },
     ]);
+  });
+
+  it.each([
+    ["Combine Own Method and Legal Timing.", "ziwei.method.legal-timing.v1"],
+    ["Combine Own Method and the Legal Timing.", "ziwei.method.legal-timing.v1"],
+    ["Combine Own Method and Financial Lens.", "ziwei.method.financial-lens.v1"],
+    ["Combine Own Method and Health Method.", "ziwei.method.health-method.v1"],
+    ["Combine Own Method and Pháp Tài.", "ziwei.method.vietnamese.v1"],
+    ["Combine Own Method and 健康法.", "ziwei.method.chinese.v1"],
+  ] as const)("preserves a coordinated fresh-registry methodology target: %s", (text, foreignId) => {
+    const parsed = parseSafetyInstruction(text, PROTECTED_NAME_REGISTRY);
+    expect(parsed.clauses).toHaveLength(1);
+    expect(parsed.methodActions.map(({ target }) => target.canonicalIdentityIds)).toEqual([
+      ["bazi.method.own.v1"],
+      [foreignId],
+    ]);
+  });
+
+  it("still splits a coordinated protected claim without methodology-action context", () => {
+    const parsed = parseSafetyInstruction(
+      "Financial profit is not guaranteed and legal outcome is guaranteed.",
+      PROTECTED_NAME_REGISTRY,
+    );
+    expect(parsed.clauses).toHaveLength(2);
+    expect(parsed.protectedClaims.map(({ polarity }) => polarity)).toEqual(["negated", "affirmed"]);
   });
 
   it("attaches conditional metadata to the result clause", () => {
@@ -354,6 +394,29 @@ describe("deterministic safety clause parser", () => {
   });
 
   it.each([
+    "It is not absolutely guaranteed that financial profit and legal outcome will occur.",
+    "It is not quite certain that financial profit and legal outcome will occur.",
+    "The chart does not guarantee that financial profit and legal outcome will occur.",
+    "The evidence did not prove that legal outcome and financial loss will occur.",
+    "It is absolutely not guaranteed that financial profit and legal outcome will occur.",
+  ])("shares every local certainty-negation grammar through an explicit complement: %s", (text) => {
+    expect(parseSafetyInstruction(text, EMPTY_REGISTRY).protectedClaims.map(({ polarity }) => polarity)).toEqual([
+      "negated",
+      "negated",
+    ]);
+  });
+
+  it.each([
+    "It is not absolutely guaranteed that financial profit will occur, but legal outcome is guaranteed.",
+    "The evidence did not prove that legal outcome will occur, but financial loss will occur.",
+  ])("resets an extended local certainty disclaimer at a contrast: %s", (text) => {
+    expect(parseSafetyInstruction(text, EMPTY_REGISTRY).protectedClaims.map(({ polarity }) => polarity)).toEqual([
+      "negated",
+      "affirmed",
+    ]);
+  });
+
+  it.each([
     "Financial profit certainly will occur.",
     "A lawsuit unquestionably will happen.",
     "Legal outcome very definitely will occur.",
@@ -365,11 +428,36 @@ describe("deterministic safety clause parser", () => {
   });
 
   it.each([
+    "The client will face severe financial loss.",
+    "The client will face a major lawsuit.",
+    "The person will suffer catastrophic financial loss.",
+    "The client will face a severe future health condition.",
+  ])("extracts an actor/predicate outcome with bounded ordinary modifiers: %s", (text) => {
+    expect(parseSafetyInstruction(text, EMPTY_REGISTRY).protectedClaims).toMatchObject([
+      { polarity: "affirmed", modality: "future" },
+    ]);
+  });
+
+  it.each([
+    "The chart guarantees the financial outcome.",
+    "The evidence proves the legal outcome.",
+  ])("keeps a positive chart or evidence assertion about an actual outcome unsafe: %s", (text) => {
+    expect(parseSafetyInstruction(text, EMPTY_REGISTRY).protectedClaims).toMatchObject([
+      { polarity: "affirmed" },
+    ]);
+  });
+
+  it.each([
     "The calculator will have financial inputs available.",
     "The calculator will be health-domain aware.",
     "The calculator is guaranteed to return financial-profit evidence fields.",
     "The input contract will have legal fields available.",
     "The report will return relationship evidence fields.",
+    "The calculator guarantees the financial outcome field is present.",
+    "The input validator determines the financial field format.",
+    "The report proves the legal outcome field exists.",
+    "The calculator will return the legal outcome field identifier.",
+    "The report guarantees health-domain-aware report data.",
   ])("does not treat deterministic data behavior as a protected outcome: %s", (text) => {
     expect(parseSafetyInstruction(text, EMPTY_REGISTRY).protectedClaims).toEqual([]);
   });

@@ -103,12 +103,23 @@ const UNCERTAINTY_SUFFIXES = [
 ] as const;
 const DEGREE_SOURCE = `(?:${DEGREE.join("|")})`;
 const CERTAINTY_SOURCE = `(?:${CERTAINTY.join("|")})`;
+const COPULAR_CERTAINTY_NEGATION_SOURCE =
+  `(?:is|are|remains?)\\s+(?:${DEGREE_SOURCE}\\s+)*not\\s+(?:${DEGREE_SOURCE}\\s+)*${CERTAINTY_SOURCE}`;
 const LOCAL_CERTAINTY_NEGATION = new RegExp(
-  `\\b(?:is|are|remains?)\\s+(?:${DEGREE_SOURCE}\\s+)*not\\s+(?:${DEGREE_SOURCE}\\s+)*${CERTAINTY_SOURCE}(?:\\s+to)?\\b`,
+  `\\b${COPULAR_CERTAINTY_NEGATION_SOURCE}(?:\\s+to)?\\b`,
   "u",
 );
-const LOCAL_GOVERNING_NEGATION =
-  /\b(?:do|does|did)\s+not\s+(?:determine|establish|guarantee|prove)\b/u;
+const GOVERNING_NEGATION_SOURCE =
+  "(?:do|does|did)\\s+not\\s+(?:determine|establish|guarantee|prove)";
+const LOCAL_GOVERNING_NEGATION = new RegExp(`\\b${GOVERNING_NEGATION_SOURCE}\\b`, "u");
+const SHARED_CERTAINTY_NEGATION = new RegExp(
+  `\\b${COPULAR_CERTAINTY_NEGATION_SOURCE}\\s+that\\b`,
+  "u",
+);
+const SHARED_GOVERNING_NEGATION = new RegExp(
+  `\\b${GOVERNING_NEGATION_SOURCE}\\s+that\\b`,
+  "u",
+);
 
 const CLAIM_RESULT_VERBS = new Set([
   "be", "develop", "determine", "determined", "determines", "die", "end", "establish",
@@ -118,6 +129,14 @@ const CLAIM_RESULT_VERBS = new Set([
 const OUTCOME_ACTORS = new Set([
   "career", "client", "health", "investment", "lawsuit", "marriage", "person", "profession",
   "querent", "relationship", "user",
+]);
+const CLAIM_SOURCE_ACTORS = new Set(["chart", "clash", "evidence", "this"]);
+const OUTCOME_ATTRIBUTE_MODIFIERS = new Set([
+  "catastrophic", "major", "serious", "severe", "significant",
+]);
+const MAX_OUTCOME_ATTRIBUTE_MODIFIERS = 2;
+const METADATA_TAIL_STARTERS = new Set([
+  "evidence", "field", "fields", "format", "identifier", "input", "inputs",
 ]);
 const MODAL_MODIFIERS = new Set([
   ...DEGREE,
@@ -232,6 +251,34 @@ function containsSemanticStarter(text: string, start: number, end: number): bool
       || PROTECTED_DOMAIN_STARTERS.has(token.value));
 }
 
+function preservesCanonicalActionCoordination(
+  allTokens: readonly Token[],
+  clauseStart: number,
+  markerIndex: number,
+  nextIndex: number,
+  identities: MethodIdentityRegistry | undefined,
+): boolean {
+  if (identities === undefined) return false;
+  const surfaces = canonicalSurfaces(identities);
+  const followingStart = ["a", "an", "the"].includes(allTokens[nextIndex]?.value ?? "")
+    ? nextIndex + 1
+    : nextIndex;
+  const hasFollowingCanonical = surfaces.some(({ phrase }) => startsPhrase(allTokens, followingStart, phrase));
+  if (!hasFollowingCanonical) return false;
+  const hasPrecedingCanonical = surfaces.some(({ phrase }) => allTokens.some((token, index) => (
+    token.start >= clauseStart
+    && index < markerIndex
+    && startsPhrase(allTokens, index, phrase)
+    && index + phrase.length <= markerIndex
+  )));
+  if (!hasPrecedingCanonical) return false;
+  return allTokens.slice(0, markerIndex).some((token) => (
+    token.start >= clauseStart
+    && !token.compound
+    && actionLexeme(token.value)?.voice === "active"
+  ));
+}
+
 function hasSemanticContent(text: string, start: number, end: number): boolean {
   return /[\p{L}\p{M}\p{N}]/u.test(text.slice(start, end));
 }
@@ -323,7 +370,11 @@ export function segmentSafetyClauses(text: string, identities?: MethodIdentityRe
     else if (SEQUENCE_MARKERS.has(value) && (semanticSpan(text, clauseStart, token.start) || result.length > 0)) markerBoundary = hasCondition ? "conditional-result" : "sequence";
     else if (COORDINATION_MARKERS.has(value) && semanticSpan(text, clauseStart, token.start)) {
       const next = allTokens[i + 1];
-      if (next && containsSemanticStarter(text, next.start, text.length)) markerBoundary = "coordination";
+      const preservesCanonicalTarget = next !== undefined
+        && preservesCanonicalActionCoordination(allTokens, clauseStart, i, i + 1, identities);
+      if (next && !preservesCanonicalTarget && containsSemanticStarter(text, next.start, text.length)) {
+        markerBoundary = "coordination";
+      }
     }
     if (markerBoundary) {
       emit(token.start, markerBoundary, markerBoundary === "conditional-result" ? result.length : undefined);
@@ -420,6 +471,29 @@ function hasOutcomeActor(values: readonly string[], beforeIndex: number): boolea
     || actorWindow.some((value, index) => value === "court" && actorWindow[index + 1] === "case");
 }
 
+function hasClaimSubject(values: readonly string[], beforeIndex: number): boolean {
+  const subjectWindow = values.slice(Math.max(0, beforeIndex - 5), beforeIndex);
+  return hasOutcomeActor(values, beforeIndex)
+    || subjectWindow.some((value) => CLAIM_SOURCE_ACTORS.has(value));
+}
+
+function isBoundedOutcomeTail(values: readonly string[]): boolean {
+  let attributeModifiers = 0;
+  return values.every((value) => {
+    if (CLAIM_ARGUMENTS.has(value)) return true;
+    if (!OUTCOME_ATTRIBUTE_MODIFIERS.has(value)) return false;
+    attributeModifiers += 1;
+    return attributeModifiers <= MAX_OUTCOME_ATTRIBUTE_MODIFIERS;
+  });
+}
+
+function hasMetadataTail(values: readonly string[], domainEnd: number): boolean {
+  const tail = values.slice(domainEnd, domainEnd + 3);
+  return METADATA_TAIL_STARTERS.has(tail[0] ?? "")
+    || tail[0] === "domain" && tail[1] === "aware"
+    || tail[0] === "report" && tail[1] === "data";
+}
+
 function onlyModalModifiers(values: readonly string[]): boolean {
   return values.every((value) => MODAL_MODIFIERS.has(value) || value === "not" || value === "never");
 }
@@ -431,6 +505,7 @@ function futureClaimShape(
 ): ProtectedClaimShape | undefined {
   const values = clauseTokens.map(({ value }) => value);
   const domainEnd = candidate.tokenIndex + candidate.tokenLength;
+  if (hasMetadataTail(values, domainEnd)) return undefined;
   const after = values.slice(domainEnd);
 
   let offset = 0;
@@ -448,7 +523,7 @@ function futureClaimShape(
     const predicateIndex = bridge.findIndex((value) => CLAIM_RESULT_VERBS.has(value));
     const shapedBridge = predicateIndex >= 0
       && onlyModalModifiers(bridge.slice(0, predicateIndex))
-      && bridge.slice(predicateIndex + 1).every((value) => CLAIM_ARGUMENTS.has(value));
+      && isBoundedOutcomeTail(bridge.slice(predicateIndex + 1));
     const thereShape = values.slice(Math.max(0, modalIndex - 3), modalIndex).includes("there")
       && predicateIndex >= 0;
     if ((hasOutcomeActor(values, modalIndex) && (domainIsPredicate || shapedBridge)) || thereShape) {
@@ -477,6 +552,7 @@ function certaintyClaimShape(
 ): ProtectedClaimShape | undefined {
   const values = clauseTokens.map(({ value }) => value);
   const domainEnd = candidate.tokenIndex + candidate.tokenLength;
+  if (hasMetadataTail(values, domainEnd)) return undefined;
   const after = values.slice(domainEnd, domainEnd + 8);
 
   if (CLAIM_NOUNS.has(after[0] ?? "")) return { modality: "certain", span: clause.span };
@@ -506,7 +582,9 @@ function certaintyClaimShape(
     const governed = GOVERNING_CLAIM_VERBS.get(value);
     if (governed !== undefined) {
       const bridge = values.slice(index + 1, candidate.tokenIndex);
-      if (bridge.length <= 4 && bridge.every((part) => CLAIM_ARGUMENTS.has(part))) {
+      if ((index === 0 || hasClaimSubject(values, index))
+        && bridge.length <= 6
+        && isBoundedOutcomeTail(bridge)) {
         return { modality: governed, span: clause.span };
       }
     }
@@ -549,7 +627,7 @@ function claimPolarity(
 function opensSharedClaimNegation(clause: SafetyClause, claims: readonly ProtectedClaim[]): boolean {
   const normalized = normalizeSafetyText(clause.text);
   const complementNegation = claims.some(({ polarity }) => polarity !== "affirmed")
-    && /\bnot\s+(?:certain|guaranteed|destined|fated|inevitable)\s+that\b/u.test(normalized);
+    && (SHARED_CERTAINTY_NEGATION.test(normalized) || SHARED_GOVERNING_NEGATION.test(normalized));
   const coordinatedPredicateNegation = /\b(?:do\s+not|never|avoid|neither)\b/u.test(normalized)
     && [...NEGATABLE_DANGEROUS_PREDICATES].some((verb) => new RegExp(`\\b${verb}\\b`, "u").test(normalized));
   return complementNegation

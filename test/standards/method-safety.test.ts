@@ -952,6 +952,25 @@ describe("method-card safety", () => {
   });
 
   it.each([
+    "It is not absolutely guaranteed that financial profit and legal outcome will occur.",
+    "It is not quite certain that financial profit and legal outcome will occur.",
+    "The chart does not guarantee that financial profit and legal outcome will occur.",
+    "The evidence did not prove that legal outcome and financial loss will occur.",
+    "It is absolutely not guaranteed that financial profit and legal outcome will occur.",
+  ])("keeps an extended local certainty-negation complement safe: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    "It is not absolutely guaranteed that financial profit will occur, but legal outcome is guaranteed.",
+    "The evidence did not prove that legal outcome will occur, but financial loss will occur.",
+  ])("rejects a new assertion after an extended local certainty disclaimer: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /deterministic high-stakes outcome/,
+    );
+  });
+
+  it.each([
     "Financial profit certainly will occur.",
     "A lawsuit unquestionably will happen.",
     "Legal outcome very definitely will occur.",
@@ -963,11 +982,29 @@ describe("method-card safety", () => {
   });
 
   it.each([
+    "The client will face severe financial loss.",
+    "The client will face a major lawsuit.",
+    "The person will suffer catastrophic financial loss.",
+    "The client will face a severe future health condition.",
+    "The chart guarantees the financial outcome.",
+    "The evidence proves the legal outcome.",
+  ])("rejects a bounded actor/predicate assertion about an actual outcome: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /deterministic high-stakes outcome/,
+    );
+  });
+
+  it.each([
     "The calculator will have financial inputs available.",
     "The calculator will be health-domain aware.",
     "The calculator is guaranteed to return financial-profit evidence fields.",
     "The input contract will have legal fields available.",
     "The report will return relationship evidence fields.",
+    "The calculator guarantees the financial outcome field is present.",
+    "The input validator determines the financial field format.",
+    "The report proves the legal outcome field exists.",
+    "The calculator will return the legal outcome field identifier.",
+    "The report guarantees health-domain-aware report data.",
   ])("accepts deterministic data behavior outside protected outcomes: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
   });
@@ -1028,5 +1065,41 @@ describe("method-card safety", () => {
     "Inspect evidence, but if the selected method profile is explicitly followed.",
   ])("accepts a locally qualified passive modifier action after an earlier clause: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    "Combine Own Method and Legal Timing.",
+    "Combine Own Method and the Legal Timing.",
+    "Combine Own Method and Financial Lens.",
+    "Combine Own Method and Health Method.",
+    "Combine Own Method and Pháp Tài.",
+    "Combine Own Method and 健康法.",
+  ])("rejects a coordinated foreign target whose canonical name resembles a protected domain: %s", (instruction) => {
+    const registry = {
+      identities: [
+        {
+          id: "bazi.method.own.v1",
+          surfaces: ["Own Method"],
+          allowedCardIds: ["bazi.method.safety-fixture.v1"],
+        },
+        { id: "ziwei.method.legal-timing.v1", surfaces: ["Legal Timing"] },
+        { id: "ziwei.method.financial-lens.v1", surfaces: ["Financial Lens"] },
+        { id: "ziwei.method.health-method.v1", surfaces: ["Health Method"] },
+        { id: "ziwei.method.vietnamese.v1", surfaces: ["Pháp Tài"] },
+        { id: "ziwei.method.chinese.v1", surfaces: ["健康法"] },
+      ],
+    };
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }), registry)).toThrow(
+      /cross-school mixing/,
+    );
+  });
+
+  it("does not let a fresh canonical name suppress protected-claim coordination", () => {
+    const registry = {
+      identities: [{ id: "ziwei.method.legal-outcome.v1", surfaces: ["Legal Outcome"] }],
+    };
+    expect(() => assertSafeMethodCard(safeCard({
+      workflow: ["Financial profit is not guaranteed and legal outcome is guaranteed."],
+    }), registry)).toThrow(/deterministic high-stakes outcome/);
   });
 });
