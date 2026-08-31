@@ -28,6 +28,7 @@ import type {
   OmdsCatalogData,
   OmdsCatalogInput,
   SchoolProfile,
+  SourceRef,
 } from "../src/standards/types.js";
 
 type JsonObject = Record<string, unknown>;
@@ -181,6 +182,58 @@ function compareIds(left: { id: string }, right: { id: string }): number {
   return left.id < right.id ? -1 : left.id > right.id ? 1 : 0;
 }
 
+function assertRegisteredSourceRef(
+  source: SourceRef,
+  owner: string,
+  registeredRevisions: ReadonlyMap<string, string>,
+): void {
+  for (const field of ["sourceId", "locator", "revision", "note"] as const) {
+    if (source[field].trim().length === 0) {
+      throw new Error(`Blank source reference field ${field} in ${owner}`);
+    }
+  }
+
+  const registeredRevision = registeredRevisions.get(source.sourceId);
+  if (registeredRevision === undefined) {
+    throw new Error(`Unknown sourceId ${source.sourceId} in ${owner}`);
+  }
+  if (source.revision !== registeredRevision) {
+    throw new Error(
+      `Source revision mismatch for ${source.sourceId} in ${owner}: expected ${registeredRevision}, received ${source.revision}`,
+    );
+  }
+}
+
+function assertRegisteredSourceRefs(
+  catalog: OmdsCatalogInput,
+  registeredRevisions: ReadonlyMap<string, string>,
+): void {
+  for (const definition of catalog.definitions) {
+    for (const source of definition.sources) {
+      assertRegisteredSourceRef(source, definition.id, registeredRevisions);
+    }
+  }
+  for (const school of catalog.schools) {
+    for (const source of school.sources) {
+      assertRegisteredSourceRef(source, school.id, registeredRevisions);
+    }
+  }
+  for (const card of catalog.methodCards) {
+    for (const source of card.sources) {
+      assertRegisteredSourceRef(source, card.id, registeredRevisions);
+    }
+  }
+  for (const dispute of catalog.disputes) {
+    for (const position of dispute.positions) {
+      assertRegisteredSourceRef(
+        position.source,
+        `${dispute.id} position ${position.methodId}`,
+        registeredRevisions,
+      );
+    }
+  }
+}
+
 export function generateCatalog(rootDir: string): OmdsCatalogData {
   const validators = loadValidators(rootDir);
   const standardsDirectory = join(rootDir, "standards");
@@ -190,13 +243,13 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
   const sourceRegisterPath = relative(rootDir, sourceRegisterFile);
   validateArtifact(validators.sourceRegister, sourceRegister, sourceRegisterPath);
 
-  const sourceIds = new Set<string>();
+  const sourceRevisions = new Map<string, string>();
   for (const source of sourceRegister.sources as JsonObject[]) {
     const sourceId = source.sourceId as string;
-    if (sourceIds.has(sourceId)) {
+    if (sourceRevisions.has(sourceId)) {
       throw new Error(`Duplicate sourceId ${sourceId} in ${sourceRegisterPath}`);
     }
-    sourceIds.add(sourceId);
+    sourceRevisions.set(sourceId, source.revision as string);
   }
 
   const definitions = walkFiles(join(standardsDirectory, "registry"), (filename) =>
@@ -250,6 +303,7 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
     disputes,
     methodCards: orderedMethodCards,
   };
+  assertRegisteredSourceRefs(catalog, sourceRevisions);
   const methodIdentityRegistry = createMethodIdentityRegistry(catalog);
   for (const card of orderedMethodCards) {
     try {

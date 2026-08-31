@@ -102,6 +102,25 @@ describe("OMDS generator", () => {
     ]);
   });
 
+  it("accepts all 442 registered source references across every artifact kind", () => {
+    const catalog = generateCatalog(process.cwd());
+    const counts = {
+      definitions: catalog.definitions.flatMap(({ sources }) => sources).length,
+      schools: catalog.schools.flatMap(({ sources }) => sources).length,
+      methodCards: catalog.methodCards.flatMap(({ sources }) => sources).length,
+      disputePositions: catalog.disputes.flatMap(({ positions }) =>
+        positions.map(({ source }) => source)).length,
+    };
+
+    expect(counts).toEqual({
+      definitions: 307,
+      schools: 16,
+      methodCards: 115,
+      disputePositions: 4,
+    });
+    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(442);
+  });
+
   it("renders byte-stable TypeScript", async () => {
     const catalog = await generateCatalog(process.cwd());
 
@@ -146,6 +165,97 @@ describe("OMDS generator", () => {
 
       expect(() => generateCatalog(rootDir)).toThrow(
         "Duplicate sourceId yaomancy-liuyao-engine in standards/sources/source-register.yaml",
+      );
+    });
+  });
+
+  it("rejects an artifact source ID absent from the source register", () => {
+    withCopiedStandards((rootDir) => {
+      const registryFile = join(
+        rootDir,
+        "standards",
+        "registry",
+        "common",
+        "five-elements.yaml",
+      );
+      const original = readFileSync(registryFile, "utf8");
+      writeFileSync(
+        registryFile,
+        original.replace(
+          "sourceId: jinchenma94-bazi-skill",
+          "sourceId: unregistered-source",
+        ),
+        "utf8",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        "Unknown sourceId unregistered-source in common.element.wood",
+      );
+    });
+  });
+
+  it("rejects an artifact source revision that differs from the registered revision", () => {
+    withCopiedStandards((rootDir) => {
+      const schoolFile = join(
+        rootDir,
+        "standards",
+        "schools",
+        "bazi-ziping-structure-v1.yaml",
+      );
+      const original = readFileSync(schoolFile, "utf8");
+      writeFileSync(
+        schoolFile,
+        original.replace(
+          "revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "revision: deadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+        ),
+        "utf8",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        "Source revision mismatch for jinchenma94-bazi-skill in bazi.school.ziping-structure.v1: expected 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, received deadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
+      );
+    });
+  });
+
+  it.each([
+    {
+      field: "sourceId",
+      file: ["standards", "method-cards", "bazi", "verify-chart-v1.yaml"],
+      owner: "bazi.method.verify-chart.v1",
+      from: "sourceId: jinchenma94-bazi-skill",
+      to: 'sourceId: "   "',
+    },
+    {
+      field: "locator",
+      file: ["standards", "method-cards", "bazi", "verify-chart-v1.yaml"],
+      owner: "bazi.method.verify-chart.v1",
+      from: "locator: SKILL.md#L131-L142",
+      to: 'locator: "   "',
+    },
+    {
+      field: "revision",
+      file: ["standards", "disputes", "bazi-useful-god-concepts.yaml"],
+      owner: "bazi.dispute.useful-god-concepts position bazi.method.useful-god.structure",
+      from: "revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+      to: 'revision: "   "',
+    },
+    {
+      field: "note",
+      file: ["standards", "disputes", "bazi-useful-god-concepts.yaml"],
+      owner: "bazi.dispute.useful-god-concepts position bazi.method.useful-god.structure",
+      from: "note: Outcome and rank language is removed; only structure-check procedure remains.",
+      to: 'note: "   "',
+    },
+  ])("rejects a blank $field in an artifact source reference", ({ field, file, owner, from, to }) => {
+    withCopiedStandards((rootDir) => {
+      const artifactFile = join(rootDir, ...file);
+      const original = readFileSync(artifactFile, "utf8");
+      expect(original).toContain(from);
+      writeFileSync(artifactFile, original.replace(from, to), "utf8");
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        `Blank source reference field ${field} in ${owner}`,
       );
     });
   });
