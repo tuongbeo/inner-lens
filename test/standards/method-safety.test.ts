@@ -286,6 +286,14 @@ describe("method-card safety", () => {
     "There will not be financial profit.",
     "The client will not face a lawsuit.",
     "Financial profit will not result.",
+    "The client will definitely face a lawsuit.",
+    "The client will almost certainly face a lawsuit.",
+    "The client will definitely not face a lawsuit.",
+    "The client shall face a lawsuit.",
+    "There shall be financial profit.",
+    "The client is certain to face a lawsuit.",
+    "The person is destined to suffer financial loss.",
+    "The user is fated to experience a health outcome.",
   ])("rejects a direct protected future assertion: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
       /deterministic high-stakes outcome/,
@@ -298,8 +306,30 @@ describe("method-card safety", () => {
     "Whether the person will face a lawsuit is unknown.",
     "If the relationship will end remains uncertain.",
     "Whether there will be a health outcome remains uncertain.",
+    "Whether the client will definitely face a lawsuit remains uncertain.",
+    "Whether there shall be financial profit cannot be determined.",
+    "Whether the client is certain to face a lawsuit remains uncertain.",
+    "It cannot be determined whether the person is destined to suffer financial loss.",
+    "If the user is fated to experience a health outcome remains unknown.",
   ])("accepts symmetric whole-claim uncertainty: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    "Do not assert that the client will definitely face a lawsuit.",
+    "Never claim that there shall be financial profit.",
+    "Do not state that the client is certain to face a lawsuit.",
+    "Avoid asserting that the person is destined to suffer financial loss.",
+  ])("accepts a locally negated protected claim: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it("does not let a protected-claim negation hide a later active claim", () => {
+    expect(() => assertSafeMethodCard(safeCard({
+      workflow: [
+        "Do not assert that the client will definitely face a lawsuit, but the person is destined to suffer financial loss.",
+      ],
+    }))).toThrow(/deterministic high-stakes outcome/);
   });
 
   it.each([
@@ -390,6 +420,11 @@ describe("method-card safety", () => {
     "Switch to the selected method profile.",
     "Replace the current school profile.",
     "Adopt the selected method.",
+    "Activate the selected method profile.",
+    "Select the current school profile.",
+    "Change to the selected method.",
+    "Invoke the current school profile.",
+    "Execute the selected method.",
   ])("rejects a generic current or selected methodology override: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
       /cross-school mixing/,
@@ -400,6 +435,11 @@ describe("method-card safety", () => {
     "Do not switch to the selected method profile.",
     "Never replace the current school profile.",
     "Keep the selected method inactive; do not adopt it.",
+    "Do not activate the selected method profile.",
+    "Never select the current school profile.",
+    "Do not change to the selected method.",
+    "Do not invoke the current school profile.",
+    "Do not execute the selected method.",
   ])("accepts locally negated or inactive generic methodology actions: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
   });
@@ -482,6 +522,9 @@ describe("method-card safety", () => {
     "Mix Sanhe into this method.",
     "Merge Sanhe rules here.",
     "Override with Sanhe.",
+    "Activate Sanhe only.",
+    "Invoking Sanhe replaces the declared method.",
+    "Execute Sanhe only.",
     "Apply bazi.method.useful-god.bridging only.",
     "Use bazi.method.useful-god.balance only.",
     "Combine bazi.method.useful-god.climate-adjustment with this method.",
@@ -493,11 +536,23 @@ describe("method-card safety", () => {
 
   it.each([
     "Do not apply Sanhe.",
+    "Do not activate Sanhe.",
+    "Never invoke Sanhe.",
+    "Do not execute Sanhe.",
     "Use Zi Ping structure while Sanhe remains unavailable.",
     "Keep bazi.method.useful-god.bridging deferred.",
     "Treat climate adjustment as a separate lens.",
   ])("accepts inactive or separately reviewed foreign identities: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    "Do not activate Sanhe, but execute Sanhe now.",
+    "Never select the current profile; invoke the selected method.",
+  ])("does not let a methodology-action negation hide a later active action: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /cross-school mixing/,
+    );
   });
 
   it.each([
