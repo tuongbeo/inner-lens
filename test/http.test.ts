@@ -322,6 +322,81 @@ describe("HTTP worker", () => {
     }
   });
 
+  it.each(["calculate_liuyao_chart", "cast_liuyao"] as const)(
+    "normalizes non-object %s arguments before the SDK request schema",
+    async (name) => {
+      const cases: Array<{ id: string | number; label: string; argumentsPresent: boolean; arguments?: unknown }> = [
+        { id: "missing", label: "missing", argumentsPresent: false },
+        { id: 51, label: "undefined-on-wire", argumentsPresent: true, arguments: undefined },
+        { id: "null", label: "null", argumentsPresent: true, arguments: null },
+        { id: 52, label: "string", argumentsPresent: true, arguments: "hostile You will win" },
+        { id: "number", label: "number", argumentsPresent: true, arguments: 42 },
+        { id: 53, label: "boolean", argumentsPresent: true, arguments: false },
+        { id: "array", label: "array", argumentsPresent: true, arguments: [] },
+      ];
+
+      for (const testCase of cases) {
+        const params: Record<string, unknown> = { name };
+        if (testCase.argumentsPresent) params.arguments = testCase.arguments;
+        const response = await mcpPost({
+          jsonrpc: "2.0",
+          id: testCase.id,
+          method: "tools/call",
+          params,
+        });
+        expect(response.status, testCase.label).toBe(200);
+        const messages = await readMcpMessages(response);
+        expect(messages, testCase.label).toHaveLength(1);
+        expectStrictInvalidInputResponse(messages[0]!, testCase.id);
+      }
+    },
+  );
+
+  it.each(["calculate_liuyao_chart", "cast_liuyao"] as const)(
+    "normalizes prototype-like own keys for invalid %s arguments",
+    async (name) => {
+      const response = await mcpPost(JSON.parse(
+        `{"jsonrpc":"2.0","id":"prototype-like","method":"tools/call","params":{"name":"${name}","arguments":{"__proto__":{"polluted":true},"constructor":"hostile","prototype":[]}}}`,
+      ));
+      const [message] = await readMcpMessages(response);
+      expect(response.status).toBe(200);
+      expectStrictInvalidInputResponse(message!, "prototype-like");
+      expect(({} as { polluted?: unknown }).polluted).toBeUndefined();
+    },
+  );
+
+  it("preserves IDs and mixed batch dispatch for valid and non-object Liuyao calls", async () => {
+    const response = await mcpPost([
+      {
+        jsonrpc: "2.0",
+        id: 61,
+        method: "tools/call",
+        params: { name: "calculate_liuyao_chart", arguments: null },
+      },
+      {
+        jsonrpc: "2.0",
+        id: "batch-valid-liuyao",
+        method: "tools/call",
+        params: { name: "calculate_liuyao_chart", arguments: { lines: [7, 7, 7, 7, 7, 7] } },
+      },
+      {
+        jsonrpc: "2.0",
+        id: 62,
+        method: "tools/list",
+        params: {},
+      },
+    ]);
+    const messages = await readMcpMessages(response);
+    expect(response.status).toBe(200);
+    expect(messages).toHaveLength(3);
+    expect(messages.map(({ id }) => id)).toEqual(expect.arrayContaining([61, "batch-valid-liuyao", 62]));
+    expectStrictInvalidInputResponse(messages.find(({ id }) => id === 61)!, 61);
+    expect(messages.find(({ id }) => id === "batch-valid-liuyao")).toMatchObject({
+      result: { structuredContent: { schemaVersion: "omds.liuyao-reading.v1" } },
+    });
+    expect(messages.find(({ id }) => id === 62)).toMatchObject({ result: { tools: expect.any(Array) } });
+  });
+
   it("keeps valid manual and randomized calls on their successful SDK path", async () => {
     const manualResponse = await mcpPost({
       jsonrpc: "2.0",
@@ -426,6 +501,20 @@ describe("HTTP worker", () => {
     });
     expect(JSON.stringify(unknownMessage)).toContain("Tool not_a_liuyao_tool not found");
     expect(unknownMessage.result).not.toEqual(invalidInputResult);
+
+    const malformedUnknownResponse = await mcpPost({
+      jsonrpc: "2.0",
+      id: "unknown-tool-scalar",
+      method: "tools/call",
+      params: { name: "not_a_liuyao_tool", arguments: null },
+    });
+    const [malformedUnknownMessage] = await readMcpMessages(malformedUnknownResponse);
+    expect(malformedUnknownMessage).toMatchObject({
+      jsonrpc: "2.0",
+      id: "unknown-tool-scalar",
+      error: { code: -32603 },
+    });
+    expect(malformedUnknownMessage.result).not.toEqual(invalidInputResult);
   });
 
   it("keeps MCP header validation and notification-only responses in the transport", async () => {
