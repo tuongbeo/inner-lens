@@ -327,6 +327,7 @@ describe("plugin package", () => {
     ["empty", "sha512-"],
     ["malformed", "sha512-%%%not-base64%%%"],
     ["wrong-length", "sha512-YQ=="],
+    ["missing-padding", `sha512-${Buffer.alloc(64).toString("base64").replace(/==$/, "")}`],
   ])("rejects a %s direct-lock SHA-512 integrity digest", async (_label, integrity) => {
     const directory = createPackageFixture();
     const lockPath = join(directory, "package-lock.json");
@@ -395,12 +396,50 @@ describe("plugin package", () => {
     expect(`${cli.stdout}${cli.stderr}`).not.toContain(declaration);
   });
 
+  it.each([
+    ["double-quoted YAML key", `"accessToken": plain`, true],
+    ["single-quoted YAML key", `'privateKey': plain-single-quoted-marker`, true],
+    ["nested YAML map key", `metadata:\n  "clientSecret": plain-nested-yaml-marker`, true],
+    ["YAML list-map key", `metadata:\n  - 'X-API-Key': plain-list-yaml-marker`, true],
+    ["inline YAML map key", `metadata: { "accessToken": plain-inline-yaml-marker }`, true],
+    ["export assignment", `export OPENAI_API_KEY=plain`, false],
+    ["env assignment", `env OPENAI_API_KEY=plain-env-marker`, false],
+    ["spaced export assignment", `  export   OPENAI_API_KEY = plain-spaced-export-marker`, false],
+  ])("rejects and redacts the adjacent %s grammar", async (_label, declaration, inFrontmatter) => {
+    const directory = createPackageFixture();
+    const relativePath = "skills/synthesize-metaphysics/SKILL.md";
+    const markdownPath = join(directory, relativePath);
+    const original = readFileSync(markdownPath, "utf8");
+    writeFileSync(
+      markdownPath,
+      inFrontmatter
+        ? original.replace("---\n", `---\n${declaration}\n`)
+        : `${original}\n${declaration}\n`,
+    );
+
+    const errors = await checkPluginPackage(directory);
+    expectCategory(errors, `credential or secret declaration in ${relativePath}`);
+    expect(errors.join("\n")).not.toContain(declaration);
+    const injectedValue = declaration.match(/plain(?:-[a-z-]+)?/)?.[0];
+    expect(injectedValue).toBeDefined();
+    expect(errors.join("\n")).not.toContain(injectedValue);
+
+    const cli = spawnSync(
+      resolve(root, "node_modules/.bin/tsx"),
+      [resolve(root, "scripts/check-plugin-package.ts")],
+      { cwd: directory, encoding: "utf8" },
+    );
+    expect(cli.status).not.toBe(0);
+    expect(`${cli.stdout}${cli.stderr}`).not.toContain(declaration);
+    expect(`${cli.stdout}${cli.stderr}`).not.toContain(injectedValue);
+  });
+
   it("allows ordinary Markdown metadata and prose that are not credential declarations", async () => {
     const directory = createPackageFixture();
     const synthesisPath = join(directory, "skills/synthesize-metaphysics/SKILL.md");
     writeFileSync(
       synthesisPath,
-      `${readFileSync(synthesisPath, "utf8")}\ntokenBudgetDescription: No language-model budget is used.\nThe access token budget is discussed only as ordinary prose.\n`,
+      `${readFileSync(synthesisPath, "utf8")}\ntokenBudgetDescription: No language-model budget is used.\n"tokenBudgetDescription": Quoted benign metadata.\nexport tokenBudgetDescription=benign-metadata\nThe access token budget is discussed only as ordinary prose.\n`,
     );
 
     expect(await checkPluginPackage(directory)).toEqual([]);

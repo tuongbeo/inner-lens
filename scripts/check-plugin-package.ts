@@ -97,7 +97,8 @@ const CREDENTIAL_KEYS = new Set([
   "openaiapikey",
 ]);
 const SECRET_VALUE = /(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bsk-(?:proj-)?[A-Za-z0-9_-]{16,}\b|\bgithub_pat_[A-Za-z0-9_]{16,}\b|\bgh[pousr]_[A-Za-z0-9]{20,}\b|\bxox[baprs]-[A-Za-z0-9-]{16,}\b|\bAKIA[A-Z0-9]{16}\b|\bBearer\s+[A-Za-z0-9._~+/=-]{8,})/i;
-const CREDENTIAL_DECLARATION = /^[\t ]*(?:>[\t ]*)?(?:[-*+][\t ]+)?([A-Za-z][A-Za-z0-9_.-]*)[\t ]*(?::|=)[\t ]*\S/;
+const CREDENTIAL_DECLARATION = /^[\t ]*(?:>[\t ]*)?(?:[-*+][\t ]+)?(?:(?:export|env)[\t ]+)?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([A-Za-z][A-Za-z0-9_.-]*))[\t ]*(?::|=)[\t ]*\S/;
+const INLINE_MAP_DECLARATION = /[{,][\t ]*(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([A-Za-z][A-Za-z0-9_.-]*))[\t ]*:[\t ]*\S/g;
 
 function isRecord(value: unknown): value is JsonObject {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -340,6 +341,15 @@ function isCredentialKey(key: string): boolean {
   return CREDENTIAL_KEYS.has(canonicalKey);
 }
 
+function credentialDeclarationKeys(line: string): string[] {
+  const direct = CREDENTIAL_DECLARATION.exec(line);
+  const directKey = direct?.[1] ?? direct?.[2] ?? direct?.[3];
+  const inlineKeys = [...line.matchAll(INLINE_MAP_DECLARATION)]
+    .map((match) => match[1] ?? match[2] ?? match[3])
+    .filter((key): key is string => key !== undefined);
+  return directKey === undefined ? inlineKeys : [directKey, ...inlineKeys];
+}
+
 function findCredentialField(value: unknown): boolean {
   if (Array.isArray(value)) return value.some(findCredentialField);
   if (!isRecord(value)) return false;
@@ -359,10 +369,11 @@ function validateNoSecrets(
   for (const [relativePath, content] of contents) {
     let declarationOrdinal = 0;
     for (const line of content.split(/\r?\n/)) {
-      const declaration = CREDENTIAL_DECLARATION.exec(line);
-      if (declaration?.[1] !== undefined && isCredentialKey(declaration[1])) {
-        declarationOrdinal += 1;
-        errors.push(`Plugin package must not contain a credential or secret declaration in ${relativePath} at declaration #${declarationOrdinal}`);
+      for (const key of credentialDeclarationKeys(line)) {
+        if (isCredentialKey(key)) {
+          declarationOrdinal += 1;
+          errors.push(`Plugin package must not contain a credential or secret declaration in ${relativePath} at declaration #${declarationOrdinal}`);
+        }
       }
     }
     if (SECRET_VALUE.test(content)) {
