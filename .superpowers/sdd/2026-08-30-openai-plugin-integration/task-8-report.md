@@ -28,6 +28,8 @@ npm test -- test/plugin/package-check.test.ts
 
 Result: 1 file / 9 tests passed. The checker now validates JSON shapes and required fields, manifest references, one credential-free production HTTPS MCP URL, exactly four named Skills, frontmatter, all packaged local links, generated files, App IDs and references, secrets, and forbidden runtime dependencies. Its CLI prints all unique errors and exits nonzero.
 
+A final fail-closed review added a mixed `.app.json` fixture with one valid ID and one App entry lacking an ID. It failed against the first implementation, then passed after the checker was tightened to require every packaged App entry to contain a valid registered ID.
+
 ### CI contract
 
 RED:
@@ -109,8 +111,10 @@ Result:
 - `1d65728` — `feat: validate Inner Lens plugin package`
 - `f389349` — `ci: enforce Inner Lens plugin conformance`
 - `51ff417` — `docs: align beta status with Task 8 gate`
+- `557509c` — `docs: record Task 8 verification`
+- `6997792` — `fix: require IDs for every packaged App`
 
-This report is committed separately after the full gate.
+The full gate was rerun after the final App-ID fix with the same 45-file / 802-test result. This report is committed separately after verification.
 
 ## Scope and residual risks
 
