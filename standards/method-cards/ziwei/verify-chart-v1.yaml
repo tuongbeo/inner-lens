@@ -1,0 +1,45 @@
+id: ziwei.method.verify-chart.v1
+system: ziwei
+schoolProfileId: ziwei.school.zhongzhou.v1
+version: 1
+topic: verify-chart
+status: school-specific
+requires:
+  - ziwei.school.zhongzhou.v1
+workflow:
+  - "First verify deterministic chart and time basis: require schemaVersion === omds.ziwei-profile.v1, system === ziwei, schoolProfileId === ziwei.school.zhongzhou.v1, exactly twelve palaces, one life palace, one body palace, and non-empty provenance. Stop as unavailable rather than repairing a mismatch."
+  - "Require a validated method-selection context whose calculation convention and selected method school are both ziwei.school.zhongzhou.v1. Treat a different selected school as an isolated pack, never as permission to merge its rules into this workflow."
+  - "Verify every palace has canonical palaceId, stemId, branchId, oppositePalaceId, two trinePalaceIds, and a star array. Verify lifePalaceId and bodyPalaceId resolve to the flagged palaces; retain all conflicts instead of choosing a preferred value."
+  - "Inspect assumptions and provenance for the actual calendar, birth-time boundary, and calculation-library revision. The display metadata is non-canonical audit context only; do not reconstruct a chart, infer true-solar correction, or replace canonical facts from a display label."
+  - "Report missing timezone, place, longitude, minute precision, or correction evidence only as missing time-basis context when applicable. The deterministic calculator result remains authoritative for its declared convention, while unsupported alternate conventions remain unavailable."
+  - "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. Distinct groups mean separately retrieved chart structures and not statistical independence; verification alone satisfies no life claim, and insufficient or conflicting evidence must remain explicit."
+  - "Emit envelope integrity, palace integrity, time-basis evidence, provenance, conflicts, missing inputs, and the gate to global analysis. Do not infer a personality, profession, domain outcome, event, or temporal outcome from successful verification."
+supportingIndicators: []
+counterIndicators: []
+prohibitedInferences:
+  - medical diagnosis or health prognosis from chart verification
+  - legal advice or legal outcome from chart verification
+  - financial advice or financial outcome from chart verification
+  - death or incarceration claim from chart verification
+  - guaranteed event or fate certainty from a verified chart
+  - remediation ritual or purchase prescription to change a chart
+  - single-star personality profession destiny health legal financial death or event conclusion
+  - numeric score probability or confidence for validity or outcomes
+  - historical event calibration of the birth time
+  - retrospective chart tuning or backfitting to known events
+  - unqualified cross-school mixing
+outputSections:
+  - envelope-integrity
+  - palace-integrity
+  - time-basis
+  - provenance
+  - conflicts-and-limits
+sources:
+  - sourceId: linden-ziwei-doushu-skill
+    locator: SKILL.md#L83-L99
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Input collection and confirmation are adapted into fact-availability checks without importing the upstream MCP contract or performing alternate chart calculation.
+  - sourceId: linden-ziwei-doushu-skill
+    locator: SKILL.md#L287-L292
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: The source's evidence, uncertainty, and non-alarmist requirements become explicit integrity and limitation outputs; no interpretation is performed by this card.

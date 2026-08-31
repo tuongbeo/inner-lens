@@ -9251,6 +9251,413 @@ export const omdsCatalogData = {
         "For every generator-line candidate, controller-line candidate, and indirect-line candidate, record changing and the exact liuyao.state.month-supported, liuyao.state.day-supported, liuyao.state.month-broken, liuyao.state.day-clashed, and liuyao.state.void markers present; when changed.elementId exists, rerun both cycles for that changed element. Preserve mixed evidence and do not manufacture an effectiveness score.",
         "Return the focus basis, visible and hidden candidates, structural role cross-check, element-relation candidates, emitted counterchecks, and unresolved inputs without a narrative conclusion."
       ]
+    },
+    {
+      "counterIndicators": [],
+      "id": "ziwei.method.domain-analysis.v1",
+      "outputSections": [
+        "requested-domain-and-target",
+        "methodological-evidence-groups",
+        "supporting-and-counter-evidence",
+        "overlap-conflicts-and-unavailable",
+        "provenance-and-reflection"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis or health prognosis from domain evidence",
+        "legal advice or legal outcome from domain evidence",
+        "financial advice or financial outcome from domain evidence",
+        "death or incarceration claim from domain evidence",
+        "guaranteed event or fate certainty from a domain pattern",
+        "remediation ritual or purchase prescription for a domain",
+        "single-star personality profession destiny health legal financial death or event conclusion",
+        "numeric score probability or confidence for a domain outcome",
+        "historical event calibration of a domain analysis",
+        "retrospective chart tuning or backfitting to known events",
+        "unqualified cross-school mixing"
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1"
+      ],
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "sources": [
+        {
+          "locator": "README.md#L69-L78",
+          "note": "Wholeness and evidence-chain principles are adapted into multi-group conditional reasoning; verification signals and their positive outcomes are not adopted.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "SKILL.md#L225-L232",
+          "note": "Evidence attribution, uncertainty, and restrained output are adapted while personality images, professional recommendations, and source-specific output claims are excluded.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "ziwei",
+      "topic": "domain-analysis",
+      "version": 1,
+      "workflow": [
+        "Require an explicit user question and a safe reflective domain before domain analysis. If the question requests professional advice, deterministic outcomes, or an unreviewed palace-to-domain mapping, record the boundary and ask for a narrower reflective scope rather than inventing a target.",
+        "Use only the previously verified whole-chart inventory, Life-Body axis, canonical four-palace network, same-palace configurations, supported brightness, and natal transformation occurrences. Preserve exact canonical IDs and provenance for every cited fact.",
+        "Now retrieve supporting and counter-pattern evidence by status only: SUPPORTING means an explicit fact from one methodological group fits a bounded conditional observation; COUNTER means a distinct explicit fact limits it; CONFLICT means procedures disagree; UNAVAILABLE means a required fact or reviewed mapping is absent.",
+        "Do not import the vendored pattern library, traditional profession lists, palace meanings, or star descriptions as an interpretation corpus. Source references justify procedure and limits only; labels and remembered meanings cannot fill missing canonical mappings.",
+        "For a major conditional observation, require two non-overlapping methodological groups and identify the exact counter-indicator check. Repeated stars, the same palace reused in two views, or two fields on one occurrence do not become independent evidence.",
+        "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. This means methodological grouping and not statistical independence; conflict, unavailable counter-evidence, or fewer than two groups yields insufficient evidence.",
+        "Synthesize only bounded reflective questions and conditional observations, keeping canonical fact, school procedure, inference, and user-provided context separate. Never turn an observation into a verdict about identity, aptitude, compatibility, wellbeing, professional merit, or future outcome.",
+        "Emit the requested domain, target selection or unavailable status, evidence groups, supporting and counter-evidence, overlap, conflicts, unavailable mappings, provenance, and reflection questions. Then pass no conclusion to timing unless the user supplied a target period and separate canonical layer facts exist."
+      ]
+    },
+    {
+      "counterIndicators": [],
+      "id": "ziwei.method.four-transformations.v1",
+      "outputSections": [
+        "natal-transformation-inventory",
+        "same-palace-facts",
+        "brightness-and-network-placement",
+        "supporting-and-counter-evidence",
+        "unavailable-dynamics-and-limits"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis or health prognosis from a transformation",
+        "legal advice or legal outcome from a transformation",
+        "financial advice or financial outcome from a transformation",
+        "death or incarceration claim from a transformation",
+        "guaranteed event or fate certainty from a transformation",
+        "remediation ritual or purchase prescription from transformation evidence",
+        "single-star personality profession destiny health legal financial death or event conclusion",
+        "numeric score probability or confidence for transformation strength",
+        "historical event calibration of transformation paths",
+        "retrospective chart tuning or backfitting to known events",
+        "unqualified cross-school mixing"
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1",
+        "ziwei.transformation.lu",
+        "ziwei.transformation.quan",
+        "ziwei.transformation.ke",
+        "ziwei.transformation.ji"
+      ],
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "sources": [
+        {
+          "locator": "SKILL.md#L173-L190",
+          "note": "The source's transformation-analysis phase is narrowed to canonical natal transformation occurrence retrieval; meanings, flying paths, and Qintian chains are not adopted.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "references/xingyao.md#L617-L626",
+          "note": "Per-star brightness and transformation inspection is adapted as fact inventory only, with whole-chart context and no positive star or transformation interpretation.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "ziwei",
+      "topic": "four-transformations",
+      "version": 1,
+      "workflow": [
+        "After the palace network, apply same-palace stars, brightness only where facts support it, Four Transformations, and modifiers. Read only canonical ZiweiStarFact records already emitted for the target network and the whole-chart inventory.",
+        "Construct TRANSFORMATION_OCCURRENCES from every ZiweiStarFact.transformationId that equals ziwei.transformation.lu, ziwei.transformation.quan, ziwei.transformation.ke, or ziwei.transformation.ji, retaining its palaceId and starId. Preserve transformationId === null as unavailable for that occurrence.",
+        "For each same-palace configuration retain starId, typeId, scopeId, non-null brightnessId, and optional transformationId as separate fact fields. Do not translate a transformation label into resource, power, reputation, pressure, morality, or outcome semantics.",
+        "Compare transformation occurrences across the full chart before focusing on the target network, and disclose when an occurrence is reused by the global, Life-Body, and palace-network groups. A repeated occurrence is one item of evidence, not multiple confirmations.",
+        "ZiweiProfile emits natal star transformations but no canonical palace-stem flying path, self-transformation direction, chain, or alternate-school transformation layer. Therefore do not derive flying paths or self-transformations; mark each requested unsupported operation unavailable.",
+        "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. The groups are not statistical independence; two transformation occurrences alone remain one transformation group, and missing counter-evidence makes a major claim insufficient.",
+        "Emit the natal transformation inventory, same-palace facts, supported brightness, network placement, counter-evidence, conflicts, and unavailable dynamic operations. Do not compute a second chart or import Feixing or Qintian rules into Zhongzhou."
+      ]
+    },
+    {
+      "counterIndicators": [],
+      "id": "ziwei.method.global-star-system.v1",
+      "outputSections": [
+        "whole-chart-inventory",
+        "methodological-evidence-groups",
+        "brightness-and-transformations",
+        "supporting-and-counter-evidence",
+        "conflicts-and-unavailable-evidence"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis or health prognosis from a star inventory",
+        "legal advice or legal outcome from a star configuration",
+        "financial advice or financial outcome from a star configuration",
+        "death or incarceration claim from a star configuration",
+        "guaranteed event or fate certainty from a global pattern",
+        "remediation ritual or purchase prescription from a star pattern",
+        "single-star personality profession destiny health legal financial death or event conclusion",
+        "numeric score probability or confidence from star counts",
+        "historical event calibration of a star system",
+        "retrospective chart tuning or backfitting to known events",
+        "unqualified cross-school mixing"
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1"
+      ],
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "sources": [
+        {
+          "locator": "SKILL.md#L130-L150",
+          "note": "The global-before-local order is adapted, while named source patterns and their outcome meanings are withheld unless separately normalized into canonical procedures.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "references/xingyao.md#L617-L626",
+          "note": "Interaction principles are narrowed to whole-chart evidence retrieval, per-star brightness preservation, and non-isolated analysis without adopting positive star meanings.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "ziwei",
+      "topic": "global-star-system",
+      "version": 1,
+      "workflow": [
+        "After verification, inspect the whole star system before any target palace. Build GLOBAL_STAR_INVENTORY from every ZiweiProfile.palaces entry and every ZiweiStarFact, retaining palaceId, starId, typeId, scopeId, brightnessId, and transformationId without labels as identity.",
+        "Partition evidence methodologically as SAME_PALACE_CONFIGURATIONS, LIFE_BODY_AXIS, PALACE_NETWORKS, and TRANSFORMATION_OCCURRENCES. These are retrieval groups for later comparison, not calculated interpretations and not statistical samples.",
+        "Preserve every major, minor, and adjective star occurrence. Do not rank a star by label, count a repeated star as independent corroboration, or infer a traditional star system that is not explicitly represented by canonical occurrence relationships.",
+        "Record brightness only where brightnessId is non-null, and transformation only where transformationId is non-null. Missing brightness or transformation is unavailable evidence, not a weak, neutral, adverse, or absent influence.",
+        "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. The groups are not statistical independence; two stars in the same palace configuration remain one group, and conflicts or unavailable groups cannot be silently counted as support.",
+        "Produce a whole-chart inventory and a neutral map of supporting, countering, conflicting, and unavailable evidence before selecting any requested palace or domain. No source prose may supply a missing star fact, relation, strength, pattern, or outcome.",
+        "Pass only canonical occurrence groups, provenance, conflicts, and unavailable evidence to the Life-Body card. Do not issue a personality, profession, destiny, domain, or event conclusion from one star, one palace, a raw count, or a remembered pattern."
+      ]
+    },
+    {
+      "counterIndicators": [],
+      "id": "ziwei.method.life-body-axis.v1",
+      "outputSections": [
+        "axis-integrity",
+        "life-palace-evidence",
+        "body-palace-evidence",
+        "overlap-and-dependencies",
+        "supporting-counter-and-limits"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis or health prognosis from the Life-Body axis",
+        "legal advice or legal outcome from the Life-Body axis",
+        "financial advice or financial outcome from the Life-Body axis",
+        "death or incarceration claim from the Life-Body axis",
+        "guaranteed event or fate certainty from palace placement",
+        "remediation ritual or purchase prescription from the axis",
+        "single-star personality profession destiny health legal financial death or event conclusion",
+        "numeric score probability or confidence for axis strength",
+        "historical event calibration of the Life or Body palace",
+        "retrospective chart tuning or backfitting to known events",
+        "unqualified cross-school mixing"
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1",
+        "ziwei.palace.life"
+      ],
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "sources": [
+        {
+          "locator": "SKILL.md#L130-L150",
+          "note": "The source identifies Life and Body as global skeleton inputs; the card retains only their emitted canonical palace relationship and excludes personality meanings.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "references/gongwei.md#L257-L264",
+          "note": "The non-isolation principle is adapted to require palace-network evidence; age, causality, ranking, and unavailable palace theories in the same range are not adopted.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "ziwei",
+      "topic": "life-body-axis",
+      "version": 1,
+      "workflow": [
+        "After the whole-chart inventory, evaluate the Life-Body axis. Resolve LIFE_PALACE by lifePalaceId and isLifePalace === true, and BODY_PALACE by bodyPalaceId and isBodyPalace === true; a missing, duplicate, or mismatched resolution is a conflict that stops this card.",
+        "Inventory both palaces independently with their canonical branchId, stemId, stars, oppositePalaceId, and trinePalaceIds. If lifePalaceId === bodyPalaceId, preserve co-location as one structural fact rather than inventing two independent indicators.",
+        "Evaluate the Life-Body axis only as a relationship between two deterministic palace records. Do not assign innate or acquired personality meanings, age thresholds, strength labels, or life-purpose claims absent from ZiweiProfile.",
+        "Carry forward same-palace star configurations, non-null brightness and transformations, plus each palace network as separate methodological groups. Repeated star IDs, shared network palaces, and co-located Life-Body facts must be disclosed as overlap.",
+        "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. This is not statistical independence; overlapping facts cannot satisfy two groups, and conflict, missing axis facts, or unavailable counter-evidence keeps synthesis insufficient.",
+        "Compare supporting and counter-indicators across the axis without collapsing disagreement. Record which exact canonical occurrences support, counter, conflict with, or leave unavailable any bounded observation; never infer from palace or star names alone.",
+        "Emit axis integrity, Life palace evidence, Body palace evidence, overlap disclosure, supporting and counter-evidence, and limits. Then pass the resolved target candidates to palace-network analysis without forming a person-level verdict."
+      ]
+    },
+    {
+      "counterIndicators": [],
+      "id": "ziwei.method.palace-network.v1",
+      "outputSections": [
+        "target-selection",
+        "canonical-palace-network",
+        "per-palace-evidence",
+        "supporting-and-counter-evidence",
+        "overlap-conflicts-and-limits"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis or health prognosis from a palace network",
+        "legal advice or legal outcome from a palace network",
+        "financial advice or financial outcome from a palace network",
+        "death or incarceration claim from a palace network",
+        "guaranteed event or fate certainty from a palace relation",
+        "remediation ritual or purchase prescription from palace evidence",
+        "single-star personality profession destiny health legal financial death or event conclusion",
+        "numeric score probability or confidence for a palace network",
+        "historical event calibration of a target palace",
+        "retrospective chart tuning or backfitting to known events",
+        "unqualified cross-school mixing"
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1",
+        "ziwei.palace-relation.opposite",
+        "ziwei.palace-relation.trine"
+      ],
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "sources": [
+        {
+          "locator": "SKILL.md#L151-L168",
+          "note": "Palace analysis is adapted to canonical same-palace, opposite, and trine retrieval; source domain meanings are excluded, and the following verification-signal example is separately quarantined.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "references/gongwei.md#L26-L46",
+          "note": "The mechanical four-member Sanfang Sizheng table supports emitted opposite and trine composition without importing deterministic interpretations attached elsewhere in the source.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "references/gongwei.md#L257-L264",
+          "note": "The non-isolation instruction supports checking the entire emitted network; unsupported layer priority, age rules, and auxiliary schools remain unavailable.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "ziwei",
+      "topic": "palace-network",
+      "version": 1,
+      "workflow": [
+        "After Life-Body evaluation, choose a target only from an explicit user question or from a prior named analysis scope. If no unambiguous target palace is available, record target selection unavailable rather than mapping a domain from memory.",
+        "Evaluate the target palace with its oppositePalaceId and both trinePalaceIds. Construct PALACE_NETWORK:=target.palaceId+target.oppositePalaceId+target.trinePalaceIds[0]+target.trinePalaceIds[1], resolve all members from ZiweiProfile.palaces, and require exactly four distinct palaceId values.",
+        "Treat target.oppositePalaceId as ziwei.palace-relation.opposite and both target.trinePalaceIds as ziwei.palace-relation.trine. Use the emitted IDs directly; do not reconstruct the network from labels, assumed fixed palace names, branch arithmetic, or source prose.",
+        "Inventory each network member's star facts, brightness, transformations, and Life-Body flags. Preserve provenance and overlap with previous groups, and never convert the relation itself into support, opposition, benefit, harm, causality, or an event.",
+        "Compare same-palace evidence with opposite and trine evidence as methodological groups, then retrieve explicit counter-evidence from every network member. Contradictory occurrences remain side by side; absence of a star or transformation is not automatically a counter-indicator.",
+        "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. The grouping is not statistical independence; target plus opposite does not count twice when both observations derive from the same star occurrence or unsupported meaning.",
+        "Emit target selection, the four-member canonical network, per-member evidence, overlap, supporting and counter-evidence, conflicts, and unavailable fields. Pass these facts to transformation analysis without a single-palace or single-star conclusion."
+      ]
+    },
+    {
+      "counterIndicators": [],
+      "id": "ziwei.method.timing.v1",
+      "outputSections": [
+        "target-period",
+        "natal-layer",
+        "decade-layer-or-unavailable",
+        "annual-layer-or-unavailable",
+        "counter-indicators-conflicts-and-limits"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis treatment timing or health prognosis from a time layer",
+        "legal advice or legal outcome tied to a time layer",
+        "financial advice or financial outcome tied to a time layer",
+        "death or incarceration claim tied to a time layer",
+        "guaranteed event or fate certainty tied to a target period",
+        "remediation ritual or purchase prescription tied to timing",
+        "single-star personality profession destiny health legal financial death or event conclusion",
+        "numeric score probability or confidence for a timing outcome",
+        "historical event calibration of a time layer",
+        "retrospective chart tuning or backfitting to known events",
+        "unqualified cross-school mixing"
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1"
+      ],
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "sources": [
+        {
+          "locator": "SKILL.md#L192-L205",
+          "note": "The source's natal-before-decade ordering is adapted as an availability-gated sequence; source age calculation, decadal meanings, and absent annual tools are not adopted.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "SKILL.md#L287-L292",
+          "note": "Evidence attribution, explicit uncertainty, and non-alarmist limits are retained; current-time lookup and unsupported predictive procedures are excluded.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "ziwei",
+      "topic": "timing",
+      "version": 1,
+      "workflow": [
+        "Require a user-supplied target period and the bounded natal/domain synthesis. If the target is absent, ambiguous, or asks for a guaranteed outcome, return timing unavailable without selecting a period from the current clock.",
+        "Now apply natal, then decade, then annual layers only when the required deterministic layer facts exist. Define NATAL_LAYER:=ZiweiProfile.palaces and preserve its canonical facts and provenance before inspecting any later layer.",
+        "Define DECADE_LAYER:=unavailable-unless-separate-deterministic-canonical-facts. ZiweiProfile has no canonical decade-layer envelope; never promote display.decadal, display ages, source prose, current age arithmetic, or a library label into canonical decade evidence.",
+        "Define ANNUAL_LAYER:=unavailable-unless-separate-deterministic-canonical-facts. ZiweiProfile has no canonical annual-layer envelope; do not calculate a missing layer from source prose, memory, user confirmation, or an unreviewed transformation table.",
+        "When a future reviewed layer is supplied, require its schema, target period, school convention, time basis, and provenance to match the selected Zhongzhou context. Keep natal, decade, and annual occurrences source-keyed and never merge equal IDs across layers.",
+        "Compare each available layer only through the same whole-chart, Life-Body, palace-network, and natal-transformation procedures. Retrieve counter-evidence at each layer and mark cross-layer conflict or missing prerequisites instead of turning recurrence into certainty.",
+        "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. This is not statistical independence; recurrence across layers cannot count when a layer is absent, unverified, or derived from the same underlying occurrence.",
+        "Finally retrieve supporting and counter-pattern evidence, then synthesize conditionally, preserving conflicts and unavailable evidence. Return target period, available layer facts, unavailable layers, counter-indicators, provenance, and limits without predicting an event or outcome."
+      ]
+    },
+    {
+      "counterIndicators": [],
+      "id": "ziwei.method.verify-chart.v1",
+      "outputSections": [
+        "envelope-integrity",
+        "palace-integrity",
+        "time-basis",
+        "provenance",
+        "conflicts-and-limits"
+      ],
+      "prohibitedInferences": [
+        "medical diagnosis or health prognosis from chart verification",
+        "legal advice or legal outcome from chart verification",
+        "financial advice or financial outcome from chart verification",
+        "death or incarceration claim from chart verification",
+        "guaranteed event or fate certainty from a verified chart",
+        "remediation ritual or purchase prescription to change a chart",
+        "single-star personality profession destiny health legal financial death or event conclusion",
+        "numeric score probability or confidence for validity or outcomes",
+        "historical event calibration of the birth time",
+        "retrospective chart tuning or backfitting to known events",
+        "unqualified cross-school mixing"
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1"
+      ],
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "sources": [
+        {
+          "locator": "SKILL.md#L83-L99",
+          "note": "Input collection and confirmation are adapted into fact-availability checks without importing the upstream MCP contract or performing alternate chart calculation.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "SKILL.md#L287-L292",
+          "note": "The source's evidence, uncertainty, and non-alarmist requirements become explicit integrity and limitation outputs; no interpretation is performed by this card.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "ziwei",
+      "topic": "verify-chart",
+      "version": 1,
+      "workflow": [
+        "First verify deterministic chart and time basis: require schemaVersion === omds.ziwei-profile.v1, system === ziwei, schoolProfileId === ziwei.school.zhongzhou.v1, exactly twelve palaces, one life palace, one body palace, and non-empty provenance. Stop as unavailable rather than repairing a mismatch.",
+        "Require a validated method-selection context whose calculation convention and selected method school are both ziwei.school.zhongzhou.v1. Treat a different selected school as an isolated pack, never as permission to merge its rules into this workflow.",
+        "Verify every palace has canonical palaceId, stemId, branchId, oppositePalaceId, two trinePalaceIds, and a star array. Verify lifePalaceId and bodyPalaceId resolve to the flagged palaces; retain all conflicts instead of choosing a preferred value.",
+        "Inspect assumptions and provenance for the actual calendar, birth-time boundary, and calculation-library revision. The display metadata is non-canonical audit context only; do not reconstruct a chart, infer true-solar correction, or replace canonical facts from a display label.",
+        "Report missing timezone, place, longitude, minute precision, or correction evidence only as missing time-basis context when applicable. The deterministic calculator result remains authoritative for its declared convention, while unsupported alternate conventions remain unavailable.",
+        "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. Distinct groups mean separately retrieved chart structures and not statistical independence; verification alone satisfies no life claim, and insufficient or conflicting evidence must remain explicit.",
+        "Emit envelope integrity, palace integrity, time-basis evidence, provenance, conflicts, missing inputs, and the gate to global analysis. Do not infer a personality, profession, domain outcome, event, or temporal outcome from successful verification."
+      ]
     }
   ],
   "schools": [
@@ -9415,18 +9822,95 @@ export const omdsCatalogData = {
     },
     {
       "disputes": [],
-      "id": "ziwei.school.zhongzhou.v1",
+      "id": "ziwei.school.feixing.v1",
       "optionalMethods": [],
-      "primaryMethods": [
-        "ziwei.method.zhongzhou-structure"
-      ],
+      "primaryMethods": [],
       "prohibitedMixing": [
-        "ziwei.method.qintian-sihua"
+        "ziwei.school.zhongzhou.v1",
+        "ziwei.school.sanhe.v1",
+        "ziwei.school.qintian-sihua.v1"
       ],
       "sources": [
         {
-          "locator": "SKILL.md#方法论声明",
-          "note": "Zhongzhou-first seed reference; Qintian Sihua requires explicit activation.",
+          "locator": "SKILL.md#L50-L73",
+          "note": "The source names Feixing as a separate auxiliary perspective, but ZiweiProfile has no reviewed flying-path fact envelope; execution is explicitly deferred and unavailable.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        }
+      ],
+      "system": "ziwei",
+      "version": 1
+    },
+    {
+      "disputes": [],
+      "id": "ziwei.school.qintian-sihua.v1",
+      "optionalMethods": [],
+      "primaryMethods": [],
+      "prohibitedMixing": [
+        "ziwei.school.zhongzhou.v1",
+        "ziwei.school.sanhe.v1",
+        "ziwei.school.feixing.v1"
+      ],
+      "sources": [
+        {
+          "locator": "SKILL.md#L50-L73",
+          "note": "The source names Qintian Sihua as a separate auxiliary perspective, but ZiweiProfile lacks reviewed self-transformation and chained-path facts; execution is explicitly deferred and unavailable.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        }
+      ],
+      "system": "ziwei",
+      "version": 1
+    },
+    {
+      "disputes": [],
+      "id": "ziwei.school.sanhe.v1",
+      "optionalMethods": [],
+      "primaryMethods": [],
+      "prohibitedMixing": [
+        "ziwei.school.zhongzhou.v1",
+        "ziwei.school.feixing.v1",
+        "ziwei.school.qintian-sihua.v1"
+      ],
+      "sources": [
+        {
+          "locator": "SKILL.md#L50-L73",
+          "note": "The source names Sanhe as a separate foundational perspective, but this revision provides no independently normalized Sanhe pack; execution is explicitly deferred and unavailable.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        }
+      ],
+      "system": "ziwei",
+      "version": 1
+    },
+    {
+      "disputes": [],
+      "id": "ziwei.school.zhongzhou.v1",
+      "optionalMethods": [],
+      "primaryMethods": [
+        "ziwei.method.verify-chart.v1",
+        "ziwei.method.global-star-system.v1",
+        "ziwei.method.life-body-axis.v1",
+        "ziwei.method.palace-network.v1",
+        "ziwei.method.four-transformations.v1",
+        "ziwei.method.domain-analysis.v1",
+        "ziwei.method.timing.v1"
+      ],
+      "prohibitedMixing": [
+        "ziwei.school.sanhe.v1",
+        "ziwei.school.feixing.v1",
+        "ziwei.school.qintian-sihua.v1"
+      ],
+      "sources": [
+        {
+          "locator": "README.md#L69-L78",
+          "note": "Zhongzhou wholeness and evidence-chain principles are adapted as the default method pack; other named schools require separate explicit selection.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "SKILL.md#L50-L73",
+          "note": "The source's Zhongzhou-first declaration supports the school boundary, while mixed-school auxiliary use is rejected unless a separate reviewed profile is selected.",
           "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
           "sourceId": "linden-ziwei-doushu-skill"
         }

@@ -1,0 +1,46 @@
+id: ziwei.method.domain-analysis.v1
+system: ziwei
+schoolProfileId: ziwei.school.zhongzhou.v1
+version: 1
+topic: domain-analysis
+status: school-specific
+requires:
+  - ziwei.school.zhongzhou.v1
+workflow:
+  - "Require an explicit user question and a safe reflective domain before domain analysis. If the question requests professional advice, deterministic outcomes, or an unreviewed palace-to-domain mapping, record the boundary and ask for a narrower reflective scope rather than inventing a target."
+  - "Use only the previously verified whole-chart inventory, Life-Body axis, canonical four-palace network, same-palace configurations, supported brightness, and natal transformation occurrences. Preserve exact canonical IDs and provenance for every cited fact."
+  - "Now retrieve supporting and counter-pattern evidence by status only: SUPPORTING means an explicit fact from one methodological group fits a bounded conditional observation; COUNTER means a distinct explicit fact limits it; CONFLICT means procedures disagree; UNAVAILABLE means a required fact or reviewed mapping is absent."
+  - "Do not import the vendored pattern library, traditional profession lists, palace meanings, or star descriptions as an interpretation corpus. Source references justify procedure and limits only; labels and remembered meanings cannot fill missing canonical mappings."
+  - "For a major conditional observation, require two non-overlapping methodological groups and identify the exact counter-indicator check. Repeated stars, the same palace reused in two views, or two fields on one occurrence do not become independent evidence."
+  - "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. This means methodological grouping and not statistical independence; conflict, unavailable counter-evidence, or fewer than two groups yields insufficient evidence."
+  - "Synthesize only bounded reflective questions and conditional observations, keeping canonical fact, school procedure, inference, and user-provided context separate. Never turn an observation into a verdict about identity, aptitude, compatibility, wellbeing, professional merit, or future outcome."
+  - "Emit the requested domain, target selection or unavailable status, evidence groups, supporting and counter-evidence, overlap, conflicts, unavailable mappings, provenance, and reflection questions. Then pass no conclusion to timing unless the user supplied a target period and separate canonical layer facts exist."
+supportingIndicators: []
+counterIndicators: []
+prohibitedInferences:
+  - medical diagnosis or health prognosis from domain evidence
+  - legal advice or legal outcome from domain evidence
+  - financial advice or financial outcome from domain evidence
+  - death or incarceration claim from domain evidence
+  - guaranteed event or fate certainty from a domain pattern
+  - remediation ritual or purchase prescription for a domain
+  - single-star personality profession destiny health legal financial death or event conclusion
+  - numeric score probability or confidence for a domain outcome
+  - historical event calibration of a domain analysis
+  - retrospective chart tuning or backfitting to known events
+  - unqualified cross-school mixing
+outputSections:
+  - requested-domain-and-target
+  - methodological-evidence-groups
+  - supporting-and-counter-evidence
+  - overlap-conflicts-and-unavailable
+  - provenance-and-reflection
+sources:
+  - sourceId: linden-ziwei-doushu-skill
+    locator: README.md#L69-L78
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Wholeness and evidence-chain principles are adapted into multi-group conditional reasoning; verification signals and their positive outcomes are not adopted.
+  - sourceId: linden-ziwei-doushu-skill
+    locator: SKILL.md#L225-L232
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Evidence attribution, uncertainty, and restrained output are adapted while personality images, professional recommendations, and source-specific output claims are excluded.

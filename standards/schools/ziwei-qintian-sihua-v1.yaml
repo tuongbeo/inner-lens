@@ -1,0 +1,15 @@
+id: ziwei.school.qintian-sihua.v1
+system: ziwei
+version: 1
+primaryMethods: []
+optionalMethods: []
+prohibitedMixing:
+  - ziwei.school.zhongzhou.v1
+  - ziwei.school.sanhe.v1
+  - ziwei.school.feixing.v1
+disputes: []
+sources:
+  - sourceId: linden-ziwei-doushu-skill
+    locator: SKILL.md#L50-L73
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: The source names Qintian Sihua as a separate auxiliary perspective, but ZiweiProfile lacks reviewed self-transformation and chained-path facts; execution is explicitly deferred and unavailable.

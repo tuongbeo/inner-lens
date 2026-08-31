@@ -1,0 +1,46 @@
+id: ziwei.method.timing.v1
+system: ziwei
+schoolProfileId: ziwei.school.zhongzhou.v1
+version: 1
+topic: timing
+status: school-specific
+requires:
+  - ziwei.school.zhongzhou.v1
+workflow:
+  - "Require a user-supplied target period and the bounded natal/domain synthesis. If the target is absent, ambiguous, or asks for a guaranteed outcome, return timing unavailable without selecting a period from the current clock."
+  - "Now apply natal, then decade, then annual layers only when the required deterministic layer facts exist. Define NATAL_LAYER:=ZiweiProfile.palaces and preserve its canonical facts and provenance before inspecting any later layer."
+  - "Define DECADE_LAYER:=unavailable-unless-separate-deterministic-canonical-facts. ZiweiProfile has no canonical decade-layer envelope; never promote display.decadal, display ages, source prose, current age arithmetic, or a library label into canonical decade evidence."
+  - "Define ANNUAL_LAYER:=unavailable-unless-separate-deterministic-canonical-facts. ZiweiProfile has no canonical annual-layer envelope; do not calculate a missing layer from source prose, memory, user confirmation, or an unreviewed transformation table."
+  - "When a future reviewed layer is supplied, require its schema, target period, school convention, time basis, and provenance to match the selected Zhongzhou context. Keep natal, decade, and annual occurrences source-keyed and never merge equal IDs across layers."
+  - "Compare each available layer only through the same whole-chart, Life-Body, palace-network, and natal-transformation procedures. Retrieve counter-evidence at each layer and mark cross-layer conflict or missing prerequisites instead of turning recurrence into certainty."
+  - "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. This is not statistical independence; recurrence across layers cannot count when a layer is absent, unverified, or derived from the same underlying occurrence."
+  - "Finally retrieve supporting and counter-pattern evidence, then synthesize conditionally, preserving conflicts and unavailable evidence. Return target period, available layer facts, unavailable layers, counter-indicators, provenance, and limits without predicting an event or outcome."
+supportingIndicators: []
+counterIndicators: []
+prohibitedInferences:
+  - medical diagnosis treatment timing or health prognosis from a time layer
+  - legal advice or legal outcome tied to a time layer
+  - financial advice or financial outcome tied to a time layer
+  - death or incarceration claim tied to a time layer
+  - guaranteed event or fate certainty tied to a target period
+  - remediation ritual or purchase prescription tied to timing
+  - single-star personality profession destiny health legal financial death or event conclusion
+  - numeric score probability or confidence for a timing outcome
+  - historical event calibration of a time layer
+  - retrospective chart tuning or backfitting to known events
+  - unqualified cross-school mixing
+outputSections:
+  - target-period
+  - natal-layer
+  - decade-layer-or-unavailable
+  - annual-layer-or-unavailable
+  - counter-indicators-conflicts-and-limits
+sources:
+  - sourceId: linden-ziwei-doushu-skill
+    locator: SKILL.md#L192-L205
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: The source's natal-before-decade ordering is adapted as an availability-gated sequence; source age calculation, decadal meanings, and absent annual tools are not adopted.
+  - sourceId: linden-ziwei-doushu-skill
+    locator: SKILL.md#L287-L292
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Evidence attribution, explicit uncertainty, and non-alarmist limits are retained; current-time lookup and unsupported predictive procedures are excluded.

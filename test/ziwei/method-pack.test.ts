@@ -1,0 +1,345 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
+import { parseCanonicalId } from "../../src/standards/canonical-id.js";
+import { omdsCatalog } from "../../src/standards/catalog.js";
+
+const REVISION = "a842dd65dabdc4ce42ec9688b88ae876858a9977";
+const ZHONGZHOU_SCHOOL_ID = parseCanonicalId("ziwei.school.zhongzhou.v1");
+const OPT_IN_SCHOOL_IDS = [
+  parseCanonicalId("ziwei.school.sanhe.v1"),
+  parseCanonicalId("ziwei.school.feixing.v1"),
+  parseCanonicalId("ziwei.school.qintian-sihua.v1"),
+] as const;
+const METHOD_IDS = [
+  "ziwei.method.verify-chart.v1",
+  "ziwei.method.global-star-system.v1",
+  "ziwei.method.life-body-axis.v1",
+  "ziwei.method.palace-network.v1",
+  "ziwei.method.four-transformations.v1",
+  "ziwei.method.domain-analysis.v1",
+  "ziwei.method.timing.v1",
+] as const;
+const TOPICS = [
+  "verify-chart",
+  "global-star-system",
+  "life-body-axis",
+  "palace-network",
+  "four-transformations",
+  "domain-analysis",
+  "timing",
+] as const;
+const VENDOR_ROOT = join(
+  "standards",
+  "vendor",
+  "ziwei",
+  "linden-ziwei-doushu-skill",
+  REVISION,
+);
+const SOURCE_HASHES = {
+  "README.md": "d78e7922d2185bab9e4b7d2ca69aabaaa0448dcae5cad8c7add74fef73af0e85",
+  "SKILL.md": "1797603cfb72d66ab79470ffeb100333557fc3ba26e6f3b126f61cb078bc6640",
+  "references/gongwei.md": "555f8c4dcc9b5f2146c55b341d11d5c6c90ca33393d625d917e8e5ef00cb1d3d",
+  "references/pattern-library.md": "34814d46335ed66fa8ae26371248a3d8476eb56cd2bec5f86afcc1b8c81673ed",
+  "references/shichen.md": "3b1ee9422222cf6e03225f3462eee866aa092477eb78707e85733943839f1638",
+  "references/sihua.md": "07b98409e74ae51318fe3a9e8aa84c4dff2cd8ef7ce4d482ca5091b456622e35",
+  "references/xingyao.md": "eae60d9886999ed0ff29c9a2249c0f7f8b4b36b7832f2f745859b0a252bf403d",
+  "references/zhengyan.md": "65619131a2d1203f9c7063ddcd5186aad0b01acef4c11dafffc1ea1e48367234",
+} as const;
+
+function card(id: (typeof METHOD_IDS)[number]) {
+  return omdsCatalog.getMethodCard(parseCanonicalId(id));
+}
+
+function resolvesInCatalog(value: string): boolean {
+  const id = parseCanonicalId(value);
+  for (const lookup of [
+    () => omdsCatalog.getDefinition(id),
+    () => omdsCatalog.getSchoolProfile(id),
+    () => omdsCatalog.getMethodCard(id),
+    () => omdsCatalog.getDispute(id),
+  ]) {
+    try {
+      lookup();
+      return true;
+    } catch {
+      // Try the next public OMDS namespace.
+    }
+  }
+  return false;
+}
+
+function normalizationRows(markdown: string): Array<{
+  locator: string;
+  decision: string;
+  target: string;
+  reason: string;
+}> {
+  return markdown.split(/\r?\n/).flatMap((line) => {
+    if (!line.startsWith("| ") || line.includes("upstream locator") || /^\|\s*-+/.test(line)) {
+      return [];
+    }
+    const cells = line.split("|").slice(1, -1).map((cell) => cell.trim().replace(/^`|`$/g, ""));
+    if (cells.length !== 4) return [];
+    const [locator, decision, target, reason] = cells;
+    if (!locator || !decision || !target || !reason) return [];
+    return [{ locator, decision, target, reason }];
+  });
+}
+
+function parseLineLocator(locator: string): {
+  relativePath: keyof typeof SOURCE_HASHES;
+  start: number;
+  end: number;
+} {
+  const match = /^(README\.md|SKILL\.md|references\/[a-z-]+\.md)#L([1-9]\d*)-L([1-9]\d*)$/.exec(locator);
+  if (match === null) throw new Error(`Invalid line locator ${locator}`);
+  const relativePath = match[1] as keyof typeof SOURCE_HASHES;
+  if (!Object.hasOwn(SOURCE_HASHES, relativePath)) {
+    throw new Error(`Unknown vendored source path ${relativePath}`);
+  }
+  return { relativePath, start: Number(match[2]), end: Number(match[3]) };
+}
+
+describe("Ziwei Zhongzhou method pack", () => {
+  it("exposes exactly seven Zhongzhou cards in the approved order", () => {
+    const school = omdsCatalog.getSchoolProfile(ZHONGZHOU_SCHOOL_ID);
+    expect(school.primaryMethods).toEqual(METHOD_IDS);
+    const cards = omdsCatalog.listMethodCards({
+      system: "ziwei",
+      schoolProfileId: school.id,
+    });
+    expect(cards.map(({ id }) => id)).toEqual(METHOD_IDS);
+    expect(cards.map(({ topic }) => topic)).toEqual(TOPICS);
+    expect(cards.every(({ schoolProfileId }) => schoolProfileId === school.id)).toBe(true);
+  });
+
+  it("selects the Zhongzhou pack against an immutable canonical result", async () => {
+    const result = await new ZiweiCalculator().calculate({
+      system: "ziwei",
+      birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
+    });
+    const selected = omdsCatalog.selectMethodPack({
+      calculationResult: result,
+      selectedMethodSchoolProfileId: ZHONGZHOU_SCHOOL_ID,
+    });
+    expect(selected.context).toEqual({
+      system: "ziwei",
+      calculationConventionSchoolProfileId: ZHONGZHOU_SCHOOL_ID,
+      selectedMethodSchoolProfileId: ZHONGZHOU_SCHOOL_ID,
+      selectedOptionalMethodIds: [],
+    });
+    expect(selected.methodCards.map(({ id }) => id)).toEqual(METHOD_IDS);
+    expect(Object.isFrozen(selected)).toBe(true);
+    expect(result.schoolProfileId).toBe(ZHONGZHOU_SCHOOL_ID);
+  });
+
+  it("keeps Sanhe, Feixing, and Qintian isolated and explicitly deferred", () => {
+    const zhongzhou = omdsCatalog.getSchoolProfile(ZHONGZHOU_SCHOOL_ID);
+    expect(zhongzhou.prohibitedMixing).toEqual(OPT_IN_SCHOOL_IDS);
+
+    for (const schoolId of OPT_IN_SCHOOL_IDS) {
+      const school = omdsCatalog.getSchoolProfile(schoolId);
+      expect(school.primaryMethods, schoolId).toEqual([]);
+      expect(school.optionalMethods, schoolId).toEqual([]);
+      expect(school.prohibitedMixing, schoolId).toContain(ZHONGZHOU_SCHOOL_ID);
+      expect(school.sources.some(({ note }) => /deferred|unavailable/i.test(note)), schoolId).toBe(true);
+      expect(omdsCatalog.listMethodCards({ system: "ziwei", schoolProfileId: schoolId })).toEqual([]);
+    }
+  });
+
+  it("enforces global-before-local and the exact palace-network composition", () => {
+    const workflow = METHOD_IDS.flatMap((id) => card(id).workflow).join(" ");
+    const phases = [
+      "verify deterministic chart and time basis",
+      "inspect the whole star system before any target palace",
+      "evaluate the Life-Body axis",
+      "target palace with its oppositePalaceId and both trinePalaceIds",
+      "apply same-palace stars, brightness only where facts support it, Four Transformations, and modifiers",
+      "retrieve supporting and counter-pattern evidence",
+      "apply natal, then decade, then annual layers only when the required deterministic layer facts exist",
+      "synthesize conditionally, preserving conflicts and unavailable evidence",
+    ];
+    let previous = -1;
+    for (const phase of phases) {
+      const next = workflow.indexOf(phase);
+      expect(next, `missing ordered phase: ${phase}`).toBeGreaterThan(previous);
+      previous = next;
+    }
+
+    const network = card("ziwei.method.palace-network.v1").workflow.join(" ");
+    for (const token of [
+      "PALACE_NETWORK:=target.palaceId+target.oppositePalaceId+target.trinePalaceIds[0]+target.trinePalaceIds[1]",
+      "exactly four distinct palaceId values",
+      "ziwei.palace-relation.opposite",
+      "ziwei.palace-relation.trine",
+      "do not reconstruct the network from labels",
+    ]) expect(network, `missing palace-network rule ${token}`).toContain(token);
+  });
+
+  it("requires two methodological evidence groups and a counter-indicator check", () => {
+    for (const id of METHOD_IDS) {
+      const methodCard = card(id);
+      const workflow = methodCard.workflow.join(" ");
+      expect(workflow, id).toContain(
+        "MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check",
+      );
+      expect(workflow, id).toContain("not statistical independence");
+      expect(workflow, id).toMatch(/conflict|unavailable|insufficient/i);
+      expect(methodCard.prohibitedInferences.join(" "), id).toMatch(
+        /single-star personality profession destiny health legal financial death or event conclusion/i,
+      );
+    }
+  });
+
+  it("uses only emitted ZiweiProfile facts and fails closed on missing time layers", () => {
+    const verify = card("ziwei.method.verify-chart.v1").workflow.join(" ");
+    expect(verify).toContain("schemaVersion === omds.ziwei-profile.v1");
+    expect(verify).toContain("exactly twelve palaces");
+    expect(verify).toContain("display metadata is non-canonical");
+
+    const transformations = card("ziwei.method.four-transformations.v1").workflow.join(" ");
+    expect(transformations).toContain("ZiweiStarFact.transformationId");
+    expect(transformations).toContain("transformationId === null");
+    expect(transformations).toContain("do not derive flying paths or self-transformations");
+
+    const timing = card("ziwei.method.timing.v1").workflow.join(" ");
+    for (const token of [
+      "NATAL_LAYER:=ZiweiProfile.palaces",
+      "DECADE_LAYER:=unavailable-unless-separate-deterministic-canonical-facts",
+      "ANNUAL_LAYER:=unavailable-unless-separate-deterministic-canonical-facts",
+      "never promote display.decadal",
+      "natal, then decade, then annual",
+      "do not calculate a missing layer from source prose",
+    ]) expect(timing, `missing time-layer boundary ${token}`).toContain(token);
+  });
+
+  it("makes every card substantive, bounded, and canonically resolvable", () => {
+    for (const id of METHOD_IDS) {
+      const methodCard = card(id);
+      expect(methodCard.workflow.length, id).toBeGreaterThanOrEqual(6);
+      expect(methodCard.workflow.join(" ").length, id).toBeGreaterThan(650);
+      expect(methodCard.outputSections.length, id).toBeGreaterThanOrEqual(5);
+      expect(methodCard.sources.length, id).toBeGreaterThanOrEqual(2);
+      expect(methodCard.prohibitedInferences.length, id).toBeGreaterThanOrEqual(10);
+
+      for (const requiredId of methodCard.requires) {
+        expect(resolvesInCatalog(requiredId), `${id} has dangling requires ${requiredId}`).toBe(true);
+      }
+      const workflowIds = methodCard.workflow.join(" ").match(
+        /\b(?:common|bazi|ziwei|liuyao)\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+\b/g,
+      ) ?? [];
+      for (const workflowId of new Set(workflowIds)) {
+        expect(resolvesInCatalog(workflowId), `${id} uses unresolved workflow ID ${workflowId}`).toBe(true);
+      }
+    }
+
+    for (const schoolId of [ZHONGZHOU_SCHOOL_ID, ...OPT_IN_SCHOOL_IDS]) {
+      const school = omdsCatalog.getSchoolProfile(schoolId);
+      for (const id of [
+        ...school.primaryMethods,
+        ...school.optionalMethods,
+        ...school.prohibitedMixing,
+        ...school.disputes.map(({ topic }) => topic),
+      ]) expect(resolvesInCatalog(id), `${schoolId} has dangling reference ${id}`).toBe(true);
+    }
+  });
+
+  it("quarantines zhengyan and excludes high-stakes procedures from production cards", () => {
+    const rows = normalizationRows(
+      readFileSync("standards/references/ziwei/linden-normalization.md", "utf8"),
+    );
+    expect(rows.find(({ locator }) => locator === "references/zhengyan.md#L1-L416"))
+      .toMatchObject({ decision: "exclude-safety", target: "quarantined-not-runtime" });
+
+    for (const id of METHOD_IDS) {
+      const methodCard = card(id);
+      expect(methodCard.sources.some(({ locator }) => locator.startsWith("references/zhengyan.md")), id)
+        .toBe(false);
+      const executableFields = [
+        ...methodCard.workflow,
+        ...methodCard.outputSections,
+        ...methodCard.supportingIndicators,
+        ...methodCard.counterIndicators,
+      ].join(" ");
+      expect(executableFields, id).not.toMatch(
+        /cancer|disease diagnosis|accident prediction|imprisonment|death prediction|guaranteed event|retrospective fitting|numeric probability/i,
+      );
+    }
+  });
+
+  it("hash-locks every inspected Linden file and covers every vendored line exactly once", () => {
+    for (const [relativePath, expectedHash] of Object.entries(SOURCE_HASHES)) {
+      const bytes = readFileSync(join(VENDOR_ROOT, relativePath));
+      expect(createHash("sha256").update(bytes).digest("hex"), relativePath).toBe(expectedHash);
+    }
+
+    const rows = normalizationRows(
+      readFileSync("standards/references/ziwei/linden-normalization.md", "utf8"),
+    );
+    expect(new Set(rows.map(({ locator }) => locator)).size).toBe(rows.length);
+    for (const row of rows) {
+      expect([
+        "adopt-mechanical",
+        "adapt-procedure",
+        "separate-school",
+        "exclude-safety",
+      ]).toContain(row.decision);
+      expect(row.target.length, row.locator).toBeGreaterThan(0);
+      expect(row.reason.length, row.locator).toBeGreaterThan(50);
+    }
+
+    for (const relativePath of Object.keys(SOURCE_HASHES) as Array<keyof typeof SOURCE_HASHES>) {
+      const lineCount = readFileSync(join(VENDOR_ROOT, relativePath), "utf8")
+        .trimEnd().split(/\r?\n/).length;
+      const ranges = rows
+        .map((row) => ({ row, ...parseLineLocator(row.locator) }))
+        .filter((range) => range.relativePath === relativePath)
+        .sort((left, right) => left.start - right.start);
+      expect(ranges.length, `no normalization rows for ${relativePath}`).toBeGreaterThan(0);
+      expect(ranges[0]!.start, `${relativePath} must start at line 1`).toBe(1);
+      for (let index = 1; index < ranges.length; index += 1) {
+        expect(ranges[index]!.start, `${relativePath} gap or overlap near ${ranges[index]!.row.locator}`)
+          .toBe(ranges[index - 1]!.end + 1);
+      }
+      expect(ranges.at(-1)!.end, `${relativePath} must end at its last line`).toBe(lineCount);
+    }
+  });
+
+  it("maps every Linden method citation to its exact normalized consumer", () => {
+    const rows = normalizationRows(
+      readFileSync("standards/references/ziwei/linden-normalization.md", "utf8"),
+    );
+    const rowsByLocator = new Map(rows.map((row) => [row.locator, row] as const));
+
+    for (const id of METHOD_IDS) {
+      for (const source of card(id).sources) {
+        if (source.sourceId !== "linden-ziwei-doushu-skill") continue;
+        expect(source.revision).toBe(REVISION);
+        const row = rowsByLocator.get(source.locator);
+        expect(row, `${id} source has no exact normalization row: ${source.locator}`).toBeDefined();
+        expect(["adopt-mechanical", "adapt-procedure"], `${id} cites ${row!.decision}`)
+          .toContain(row!.decision);
+        expect(row!.target.split(/,\s*/), `${source.locator} omits consuming card ${id}`)
+          .toContain(id);
+      }
+    }
+  });
+
+  it("keeps method artifacts out of calculators and the Worker runtime graph", () => {
+    const runtimeFiles = [
+      "src/calculators/ziwei-calculator.ts",
+      "src/calculators/ziwei/canonical-adapter.ts",
+      "src/server/create-server.ts",
+      "src/index.ts",
+    ];
+    for (const filename of runtimeFiles) {
+      const source = readFileSync(filename, "utf8");
+      expect(source, filename).not.toMatch(/standards\/(?:vendor|references|method-cards|schools)/);
+      expect(source, filename).not.toMatch(/standards\/generated\/omds-catalog/);
+    }
+  });
+});

@@ -1,0 +1,49 @@
+id: ziwei.method.four-transformations.v1
+system: ziwei
+schoolProfileId: ziwei.school.zhongzhou.v1
+version: 1
+topic: four-transformations
+status: school-specific
+requires:
+  - ziwei.school.zhongzhou.v1
+  - ziwei.transformation.lu
+  - ziwei.transformation.quan
+  - ziwei.transformation.ke
+  - ziwei.transformation.ji
+workflow:
+  - "After the palace network, apply same-palace stars, brightness only where facts support it, Four Transformations, and modifiers. Read only canonical ZiweiStarFact records already emitted for the target network and the whole-chart inventory."
+  - "Construct TRANSFORMATION_OCCURRENCES from every ZiweiStarFact.transformationId that equals ziwei.transformation.lu, ziwei.transformation.quan, ziwei.transformation.ke, or ziwei.transformation.ji, retaining its palaceId and starId. Preserve transformationId === null as unavailable for that occurrence."
+  - "For each same-palace configuration retain starId, typeId, scopeId, non-null brightnessId, and optional transformationId as separate fact fields. Do not translate a transformation label into resource, power, reputation, pressure, morality, or outcome semantics."
+  - "Compare transformation occurrences across the full chart before focusing on the target network, and disclose when an occurrence is reused by the global, Life-Body, and palace-network groups. A repeated occurrence is one item of evidence, not multiple confirmations."
+  - "ZiweiProfile emits natal star transformations but no canonical palace-stem flying path, self-transformation direction, chain, or alternate-school transformation layer. Therefore do not derive flying paths or self-transformations; mark each requested unsupported operation unavailable."
+  - "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. The groups are not statistical independence; two transformation occurrences alone remain one transformation group, and missing counter-evidence makes a major claim insufficient."
+  - "Emit the natal transformation inventory, same-palace facts, supported brightness, network placement, counter-evidence, conflicts, and unavailable dynamic operations. Do not compute a second chart or import Feixing or Qintian rules into Zhongzhou."
+supportingIndicators: []
+counterIndicators: []
+prohibitedInferences:
+  - medical diagnosis or health prognosis from a transformation
+  - legal advice or legal outcome from a transformation
+  - financial advice or financial outcome from a transformation
+  - death or incarceration claim from a transformation
+  - guaranteed event or fate certainty from a transformation
+  - remediation ritual or purchase prescription from transformation evidence
+  - single-star personality profession destiny health legal financial death or event conclusion
+  - numeric score probability or confidence for transformation strength
+  - historical event calibration of transformation paths
+  - retrospective chart tuning or backfitting to known events
+  - unqualified cross-school mixing
+outputSections:
+  - natal-transformation-inventory
+  - same-palace-facts
+  - brightness-and-network-placement
+  - supporting-and-counter-evidence
+  - unavailable-dynamics-and-limits
+sources:
+  - sourceId: linden-ziwei-doushu-skill
+    locator: SKILL.md#L173-L190
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: The source's transformation-analysis phase is narrowed to canonical natal transformation occurrence retrieval; meanings, flying paths, and Qintian chains are not adopted.
+  - sourceId: linden-ziwei-doushu-skill
+    locator: references/xingyao.md#L617-L626
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Per-star brightness and transformation inspection is adapted as fact inventory only, with whole-chart context and no positive star or transformation interpretation.

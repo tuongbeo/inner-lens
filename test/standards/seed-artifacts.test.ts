@@ -111,7 +111,11 @@ describe("OMDS seed artifacts", () => {
       "bazi.method.useful-god.bridging",
     ]);
     expect(ziwei.id).toBe("ziwei.school.zhongzhou.v1");
-    expect(ziwei.prohibitedMixing).toEqual(["ziwei.method.qintian-sihua"]);
+    expect(ziwei.prohibitedMixing).toEqual([
+      "ziwei.school.sanhe.v1",
+      "ziwei.school.feixing.v1",
+      "ziwei.school.qintian-sihua.v1",
+    ]);
 
     for (const profile of [liuyao, bazi, ziwei]) {
       expect(ajv.validate(schoolProfileSchema.$id, profile), ajv.errorsText()).toBe(true);

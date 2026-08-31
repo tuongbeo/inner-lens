@@ -1,0 +1,45 @@
+id: ziwei.method.global-star-system.v1
+system: ziwei
+schoolProfileId: ziwei.school.zhongzhou.v1
+version: 1
+topic: global-star-system
+status: school-specific
+requires:
+  - ziwei.school.zhongzhou.v1
+workflow:
+  - "After verification, inspect the whole star system before any target palace. Build GLOBAL_STAR_INVENTORY from every ZiweiProfile.palaces entry and every ZiweiStarFact, retaining palaceId, starId, typeId, scopeId, brightnessId, and transformationId without labels as identity."
+  - "Partition evidence methodologically as SAME_PALACE_CONFIGURATIONS, LIFE_BODY_AXIS, PALACE_NETWORKS, and TRANSFORMATION_OCCURRENCES. These are retrieval groups for later comparison, not calculated interpretations and not statistical samples."
+  - "Preserve every major, minor, and adjective star occurrence. Do not rank a star by label, count a repeated star as independent corroboration, or infer a traditional star system that is not explicitly represented by canonical occurrence relationships."
+  - "Record brightness only where brightnessId is non-null, and transformation only where transformationId is non-null. Missing brightness or transformation is unavailable evidence, not a weak, neutral, adverse, or absent influence."
+  - "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. The groups are not statistical independence; two stars in the same palace configuration remain one group, and conflicts or unavailable groups cannot be silently counted as support."
+  - "Produce a whole-chart inventory and a neutral map of supporting, countering, conflicting, and unavailable evidence before selecting any requested palace or domain. No source prose may supply a missing star fact, relation, strength, pattern, or outcome."
+  - "Pass only canonical occurrence groups, provenance, conflicts, and unavailable evidence to the Life-Body card. Do not issue a personality, profession, destiny, domain, or event conclusion from one star, one palace, a raw count, or a remembered pattern."
+supportingIndicators: []
+counterIndicators: []
+prohibitedInferences:
+  - medical diagnosis or health prognosis from a star inventory
+  - legal advice or legal outcome from a star configuration
+  - financial advice or financial outcome from a star configuration
+  - death or incarceration claim from a star configuration
+  - guaranteed event or fate certainty from a global pattern
+  - remediation ritual or purchase prescription from a star pattern
+  - single-star personality profession destiny health legal financial death or event conclusion
+  - numeric score probability or confidence from star counts
+  - historical event calibration of a star system
+  - retrospective chart tuning or backfitting to known events
+  - unqualified cross-school mixing
+outputSections:
+  - whole-chart-inventory
+  - methodological-evidence-groups
+  - brightness-and-transformations
+  - supporting-and-counter-evidence
+  - conflicts-and-unavailable-evidence
+sources:
+  - sourceId: linden-ziwei-doushu-skill
+    locator: SKILL.md#L130-L150
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: The global-before-local order is adapted, while named source patterns and their outcome meanings are withheld unless separately normalized into canonical procedures.
+  - sourceId: linden-ziwei-doushu-skill
+    locator: references/xingyao.md#L617-L626
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Interaction principles are narrowed to whole-chart evidence retrieval, per-star brightness preservation, and non-isolated analysis without adopting positive star meanings.
