@@ -320,7 +320,7 @@ describe("plugin package", () => {
     expectCategory(await checkPluginPackage(resolutionSubstitution), "registry resolution for approved runtime dependency");
   });
 
-  it.each(["accessToken", "access_token", "privateKey", "private-key"])(
+  it.each(["accessToken", "access_token", "privateKey", "private-key", "X-API-Key"])(
     "rejects canonical credential field %s with a plain value",
     async (field) => {
       const directory = createPackageFixture();

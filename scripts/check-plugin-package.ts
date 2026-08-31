@@ -86,6 +86,7 @@ const EXPECTED_MCP_MANIFEST = {
 const CREDENTIAL_KEYS = new Set([
   "authorization",
   "apikey",
+  "xapikey",
   "secret",
   "password",
   "token",
