@@ -122,6 +122,16 @@ describe("interpretation report schema", () => {
     expect(result.errors.join(" ")).toContain("limitations");
   });
 
+  it("requires limitations when an exploratory block has supporting evidence", () => {
+    const report = copyValid();
+    const block = (report.structuralDiagnosis as Array<Record<string, unknown>>)[0]!;
+    block.supportLevel = "exploratory";
+    block.limitations = [];
+    const result = validateInterpretationReport(report);
+    expect(result.valid).toBe(false);
+    expect(result.errors.join(" ")).toContain("limitations");
+  });
+
   it.each([
     ["school ID", (report: Record<string, unknown>) => { report.schoolProfileIds = ["not-an-id"]; }],
     ["method ID", (report: Record<string, unknown>) => {
@@ -208,6 +218,113 @@ describe("interpretation report schema", () => {
     const before = structuredClone(report);
     validateInterpretationReport(report);
     expect(report).toEqual(before);
+  });
+
+  it("returns a stable error when a proxy throws during preflight", () => {
+    const hostile = new Proxy({}, {
+      ownKeys() {
+        throw new Error("proxy ownKeys trap");
+      },
+    });
+    expect(() => validateInterpretationReport(hostile)).not.toThrow();
+    expect(validateInterpretationReport(hostile)).toEqual({
+      valid: false,
+      errors: ["/ [validation-error] proxy ownKeys trap"],
+    });
+  });
+
+  it("does not throw when a proxy trap throws an unstringifiable Error proxy", () => {
+    const unstringifiable = new Proxy(new Error("hidden"), {
+      get(target, property, receiver) {
+        if (property === "message") {
+          return new Proxy({}, {
+            get() {
+              throw new Error("cannot stringify");
+            },
+          });
+        }
+        return Reflect.get(target, property, receiver);
+      },
+    });
+    const hostile = new Proxy({}, {
+      ownKeys() {
+        throw unstringifiable;
+      },
+    });
+    expect(() => validateInterpretationReport(hostile)).not.toThrow();
+    expect(validateInterpretationReport(hostile)).toEqual({
+      valid: false,
+      errors: ["/ [validation-error] validation failed"],
+    });
+  });
+
+  it("rejects an accessor without invoking its getter", () => {
+    const hostile = copyValid();
+    let invoked = false;
+    Object.defineProperty(hostile, "hiddenGetter", {
+      enumerable: true,
+      get() {
+        invoked = true;
+        throw new Error("getter must not run");
+      },
+    });
+    const result = validateInterpretationReport(hostile);
+    expect(invoked).toBe(false);
+    expect(result).toEqual({
+      valid: false,
+      errors: ["/hiddenGetter [accessor-property] accessors are not valid JSON fields"],
+    });
+  });
+
+  it("accepts shared acyclic evidence as JSON serialization would", () => {
+    const report = copyValid();
+    const block = (report.structuralDiagnosis as Array<Record<string, unknown>>)[0]!;
+    const evidence = (block.supportingEvidence as Array<Record<string, unknown>>)[0]!;
+    block.counterEvidence = [evidence];
+    expect(validateInterpretationReport(report)).toEqual({ valid: true, errors: [] });
+  });
+
+  it("rejects a true cycle with a stable path before AJV", () => {
+    const report = copyValid();
+    const scenario = (report.scenarios as Array<Record<string, unknown>>)[0]!;
+    scenario.signals = [report];
+    const first = validateInterpretationReport(report);
+    expect(first).toEqual({
+      valid: false,
+      errors: ["/scenarios/0/signals/0 [cyclic-input] cyclic objects are not valid JSON"],
+    });
+    expect(validateInterpretationReport(report)).toEqual(first);
+  });
+
+  it("rejects a huge sparse accessor array in work proportional to actual keys", () => {
+    const report = copyValid();
+    const sparse: unknown[] = [];
+    let invoked = false;
+    Object.defineProperty(sparse, "99999999", {
+      enumerable: true,
+      configurable: true,
+      get() {
+        invoked = true;
+        throw new Error("sparse accessor must not run");
+      },
+    });
+    report.timeline = sparse;
+    const result = validateInterpretationReport(report);
+    expect(invoked).toBe(false);
+    expect(result.valid).toBe(false);
+    expect(result.errors.join(" ")).toContain("sparse-array");
+    expect(result.errors.join(" ")).toContain("accessor-property");
+  });
+
+  it("rejects extra and symbol array fields outside the JSON data model", () => {
+    const report = copyValid();
+    const timeline = report.timeline as unknown[] & Record<string | symbol, unknown>;
+    timeline.extra = true;
+    timeline[Symbol("hidden")] = true;
+    const result = validateInterpretationReport(report);
+    expect(result.valid).toBe(false);
+    expect(result.errors.join(" ")).toContain("extra-array-property");
+    expect(result.errors.join(" ")).toContain("symbol-property");
   });
 
   it("keeps offline report validation out of Worker and calculator imports", () => {

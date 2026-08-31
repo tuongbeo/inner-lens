@@ -222,13 +222,9 @@
             "properties": {
               "supportLevel": {
                 "const": "exploratory"
-              },
-              "supportingEvidence": {
-                "type": "array",
-                "maxItems": 0
               }
             },
-            "required": ["supportLevel", "supportingEvidence"]
+            "required": ["supportLevel"]
           },
           "then": {
             "properties": {
