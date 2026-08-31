@@ -30,6 +30,34 @@ Result: 1 file / 9 tests passed. The checker now validates JSON shapes and requi
 
 A final fail-closed review added a mixed `.app.json` fixture with one valid ID and one App entry lacking an ID. It failed against the first implementation, then passed after the checker was tightened to require every packaged App entry to contain a valid registered ID.
 
+### Independent review fix round 1
+
+Independent review at `a1b6864` found 4 Important and 1 Minor issues. The fix round began with 12 expected adversarial failures across the package and Skill suites:
+
+- hidden fifth Skill plus secret-bearing non-Markdown content;
+- token-shaped content in approved package metadata;
+- `mariadb`, `@lancedb/lancedb`, and an unknown peer runtime client;
+- missing approved runtime dependencies and malformed `devDependencies`;
+- escaping `.mcp.json` symlink;
+- MCP query/header credentials and extra fields;
+- regex-shaped fabricated App registration;
+- missing and escaping reference-style links;
+- raw secret-shaped inline-link target echo through the API and real CLI.
+
+GREEN implementation:
+
+- bounds the release surface to the exact current directories and files, including dot-prefixed entries;
+- rejects every unapproved directory, regular file, special entry, and symlink with ordinal/category diagnostics;
+- requires regular, non-symlink, root-confined manifests and package metadata;
+- scans every approved package file, including `package.json` and `package-lock.json`, for credential fields and token-shaped values;
+- permits exactly `@modelcontextprotocol/sdk`, `iztro`, `lunar-typescript`, and `zod` across runtime dependency fields while structurally validating build-only `devDependencies`;
+- requires the exact one-server `.mcp.json` object and exact `https://inner.lens.io.vn/mcp` URL;
+- rejects `apps` and `.app.json` entirely until separately reviewed registration exists;
+- explicitly rejects reference-style Markdown links and fingerprints inline targets rather than echoing them;
+- corrects the stale Bazi/Ziwei transport-success TODO.
+
+Focused GREEN after the fix: 4 files / 50 tests passed, plus TypeScript build and the real package CLI. The Node 20 focused gate later passed 5 files / 59 tests.
+
 ### CI contract
 
 RED:
@@ -113,8 +141,48 @@ Result:
 - `51ff417` — `docs: align beta status with Task 8 gate`
 - `557509c` — `docs: record Task 8 verification`
 - `6997792` — `fix: require IDs for every packaged App`
+- `a1b6864` — `docs: finalize Task 8 evidence`
+- `04da821` — `fix: fail closed on plugin package surfaces`
+- `989c6c7` — `docs: correct personal profile test status`
 
-The full gate was rerun after the final App-ID fix with the same 45-file / 802-test result. This report is committed separately after verification.
+The initial full gate was rerun after the App-ID fix with 45 files / 802 tests. Fix round 1 increased the final suite to 45 files / 810 tests. This report is committed separately after verification.
+
+## Fix round 1 verification
+
+Official clean-tree gate:
+
+```bash
+npm ci
+npm run generate:omds
+npx tsx scripts/generate-plugin-skills.ts --write
+npm run check:conformance
+npx tsx scripts/sync-liuyao-oracles.ts --check
+git diff --check
+git diff --exit-code
+```
+
+Result: PASS; 191 packages installed, 0 vulnerabilities, 45 files / 810 tests passed, and package/build/generator/oracle/diff checks were clean.
+
+Node 20 focused gate:
+
+```bash
+npx --yes node@20 --version
+npx --yes node@20 ./node_modules/vitest/vitest.mjs run test/plugin/manifest.test.ts test/plugin/ci-conformance.test.ts test/plugin/package-check.test.ts test/plugin/skills.test.ts test/plugin/mcp-conformance.test.ts
+npx --yes node@20 --import tsx scripts/check-plugin-package.ts
+```
+
+Result: PASS on Node `v20.20.2`; 5 files / 59 tests and the checker CLI passed.
+
+Committed adversarial clean-clone gate:
+
+```bash
+git clone <reviewed-worktree> <temporary-clone>
+# Commit skills/.unreviewed/SKILL.md and token-bearing skills/.unreviewed/release.env.
+npm ci
+npm run check:conformance
+```
+
+Result: expected FAIL at `check:plugin`. It reported the hidden directory, two unapproved regular files, and the fifth Skill inventory using safe ordinal/category diagnostics; the token marker was not printed. The committed clone had no diff before or after the run and was moved to Trash afterward.
 
 ## Scope and residual risks
 
