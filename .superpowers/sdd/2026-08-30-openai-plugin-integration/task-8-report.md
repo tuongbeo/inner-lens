@@ -96,10 +96,11 @@ Focused GREEN: `test/plugin/skills.test.ts` passed 26 tests; `test/plugin/mcp-co
 - `test/plugin/skills.test.ts`
 - `test/plugin/mcp-conformance.test.ts`
 - `package.json`
+- `package-lock.json`
 - `docs/connect-chatgpt.md`
 - `docs/private-beta-implementation-status.md`
 
-`package-lock.json` did not change because no dependency was added or changed.
+Fix round 2 also updates `scripts/generate-plugin-skills.ts` so CommonMark autolinks are part of the local-link release boundary.
 
 ## Verification
 
@@ -144,6 +145,9 @@ Result:
 - `a1b6864` — `docs: finalize Task 8 evidence`
 - `04da821` — `fix: fail closed on plugin package surfaces`
 - `989c6c7` — `docs: correct personal profile test status`
+- `28188bc` — `fix: close plugin package bypasses`
+- `300bd78` — `fix: pin Node 20 compatible Wrangler`
+- `981a4bf` — `test: preserve API key separator coverage`
 
 The initial full gate was rerun after the App-ID fix with 45 files / 802 tests. Fix round 1 increased the final suite to 45 files / 810 tests. This report is committed separately after verification.
 
@@ -183,6 +187,59 @@ npm run check:conformance
 ```
 
 Result: expected FAIL at `check:plugin`. It reported the hidden directory, two unapproved regular files, and the fifth Skill inventory using safe ordinal/category diagnostics; the token marker was not printed. The committed clone had no diff before or after the run and was moved to Trash afterward.
+
+## Fix round 2 verification
+
+### RED
+
+The round began by adding isolated regressions before implementation:
+
+```bash
+npm test -- test/plugin/package-check.test.ts test/plugin/ci-conformance.test.ts test/plugin/skills.test.ts
+```
+
+Result: expected RED, 12 failed / 64 total tests. The failing branches were the Wrangler pin, hidden-file and hidden-directory categories, npm-alias and local-file substitutions, package-lock root/resolution provenance, camelCase and separator-normalized credentials, and URI/mailto/email CommonMark autolinks. The isolated Skill fixture test was already GREEN and did not write tracked/root Skill files. A separate preservation regression then demonstrated that `X-API-Key` was not yet recognized after canonicalization (1 focused expected failure).
+
+### GREEN implementation
+
+- `wrangler` is exact-pinned to `4.86.0`. Official npm package metadata declares `engines.node: >=20.3.0`; sampled `4.87.0` and later declare Node 22. Wrangler's peer requires `@cloudflare/workers-types ^4.20260426.1`, so that dev-only type package is exact-pinned to `4.20260426.1` as well.
+- Runtime dependency policy now requires the exact reviewed pairs `@modelcontextprotocol/sdk: ^1.0.0`, `iztro: 2.5.8`, `lunar-typescript: 1.8.6`, and `zod: ^3.24.0`. It also validates the lockfile root map and exact direct npm-registry tarball resolutions plus SHA-512 integrity, rejecting aliases, file/link/workspace/git/http substitutions without echoing their values.
+- Credential keys are canonicalized across camelCase and separators and compared against a narrow reviewed set. Plain-valued `accessToken`, `privateKey`, `clientSecret`, API-key spellings, and `X-API-Key` reject; ordinary metadata such as `tokenBudgetDescription` remains allowed.
+- URI, mailto, and email CommonMark autolinks reject with source plus ordinal/category only. Inline and autolink targets remain absent from API and CLI diagnostics.
+- Package-surface tests independently cover exact-four inventory, an extra regular file, a hidden dot file, a hidden directory, a nested symlink, a symlinked `skills` root, a required-manifest symlink, and a FIFO special entry on supported platforms. Each test asserts its own error category.
+- The generator CLI drift regression copies the complete `skills`, `references`, and `standards/schemas` fixture to a temporary directory, mutates only that fixture, confirms `--check` is read-only, and confirms the tracked root byte is unchanged.
+
+Focused GREEN after implementation:
+
+```bash
+npm test -- test/plugin/package-check.test.ts test/plugin/ci-conformance.test.ts test/plugin/skills.test.ts test/liuyao/runtime-boundary.test.ts
+npm run check:plugin
+npm run build
+git diff --check
+```
+
+Result: 4 files / 94 tests passed before the final `X-API-Key` preservation case; the final package suite passed 33 tests. Wrangler `4.86.0` completed the real dry-run Worker bundle test.
+
+### Official normal-host and genuine Node 20 gates
+
+The identical official sequence passed on the normal host and with a real Node 20 runtime first on `PATH`:
+
+```bash
+npm ci
+npm run check:conformance
+npx tsx scripts/sync-liuyao-oracles.ts --check
+git diff --exit-code
+```
+
+For the Node 20 run, both `node -p process.version` and `npm exec -- node -p process.version` reported `v20.19.5`; `process.execPath` pointed at the isolated Node 20 binary. Thus npm, Vitest, TypeScript, TSX, and Wrangler subprocesses inherited Node 20 rather than only being launched by a Node 20 parent. Both complete runs passed 45 test files; the pre-final preservation run passed 829 tests, and the final post-change rerun passed 830 tests. Package CLI, build, generated OMDS/Skill drift, oracle sync, Wrangler dry run, and repository diff were clean.
+
+### Committed clean-clone bypass attempt
+
+A clean clone at `300bd78` committed adversarial changes as temporary clone commit `b82aad261f070e937fc676681d522db20a64adc8`: an approved name using `npm:mariadb`, another using a local `file:` source, plain `accessToken` and `privateKey` fields, and a mailto autolink. `npm run check:plugin` exited 1 and reported only safe dependency ordinals/categories, the autolink ordinal, and the credential-file category. None of the dependency source strings, field values, or autolink target appeared in output. The adversarial commit and files remained outside the project branch.
+
+### Dependency advisory note
+
+`npm audit --omit=dev` reports zero production vulnerabilities. The exact Node 20-compatible Wrangler development tree currently reports six npm advisories (one low, five high) in Wrangler/Miniflare tooling transitive packages. Newer sampled Wrangler releases move to Node 22, so resolving those dev-only advisories is a future CI-runtime upgrade decision rather than broadening this Task 8 fix.
 
 ## Scope and residual risks
 
