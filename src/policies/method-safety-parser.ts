@@ -110,8 +110,10 @@ function firstWord(text: string, start: number, end: number): string | undefined
 }
 
 function containsSemanticStarter(text: string, start: number, end: number): boolean {
-  const word = firstWord(text, start, end);
-  return word !== undefined && (ACTION_STARTERS.has(word) || CLAIM_STARTERS.has(word));
+  return tokens(text).some((token) =>
+    token.start >= start && token.end <= end
+    && (ACTION_STARTERS.has(token.value) || CLAIM_STARTERS.has(token.value))
+  );
 }
 
 function hasSemanticContent(text: string, start: number, end: number): boolean {

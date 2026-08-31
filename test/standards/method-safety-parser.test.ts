@@ -41,4 +41,18 @@ describe("deterministic safety clause parser", () => {
       "keep it unavailable",
     ]);
   });
+
+  it("splits coordination when a starter occurs later in the remaining segment", () => {
+    const clauses = segmentSafetyClauses("Check evidence and carefully execute the fact-path check.");
+    expect(clauses.map(({ text, boundaryBefore }) => ({ text, boundaryBefore }))).toEqual([
+      { text: "Check evidence", boundaryBefore: "sentence" },
+      { text: "carefully execute the fact-path check", boundaryBefore: "coordination" },
+    ]);
+  });
+
+  it("attaches conditional metadata to the result clause", () => {
+    const clauses = segmentSafetyClauses("If Sanhe was activated, then keep it unavailable.");
+    expect(clauses[0]?.conditionClauseIndex).toBeUndefined();
+    expect(clauses[1]?.conditionClauseIndex).toBe(0);
+  });
 });
