@@ -92,7 +92,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The source's evidence, uncertainty, and non-alarmist requirements become explicit integrity and limitation outputs; no interpretation is performed by this card.
 
-<!-- end method-card: ziwei.method.verify-chart.v1 -->
+**End method card:** `ziwei.method.verify-chart.v1`
 
 ## Method card `ziwei.method.global-star-system.v1`
 
@@ -169,7 +169,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Interaction principles are narrowed to whole-chart evidence retrieval, per-star brightness preservation, and non-isolated analysis without adopting positive star meanings.
 
-<!-- end method-card: ziwei.method.global-star-system.v1 -->
+**End method card:** `ziwei.method.global-star-system.v1`
 
 ## Method card `ziwei.method.life-body-axis.v1`
 
@@ -247,7 +247,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The non-isolation principle is adapted to require palace-network evidence; age, causality, ranking, and unavailable palace theories in the same range are not adopted.
 
-<!-- end method-card: ziwei.method.life-body-axis.v1 -->
+**End method card:** `ziwei.method.life-body-axis.v1`
 
 ## Method card `ziwei.method.palace-network.v1`
 
@@ -330,7 +330,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The non-isolation instruction supports checking the entire emitted network; unsupported layer priority, age rules, and auxiliary schools remain unavailable.
 
-<!-- end method-card: ziwei.method.palace-network.v1 -->
+**End method card:** `ziwei.method.palace-network.v1`
 
 ## Method card `ziwei.method.four-transformations.v1`
 
@@ -411,7 +411,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Per-star brightness and transformation inspection is adapted as fact inventory only, with whole-chart context and no positive star or transformation interpretation.
 
-<!-- end method-card: ziwei.method.four-transformations.v1 -->
+**End method card:** `ziwei.method.four-transformations.v1`
 
 ## Method card `ziwei.method.domain-analysis.v1`
 
@@ -508,7 +508,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Same-palace, trine, opposite, brightness, transformation, pair, and whole-chart procedures are narrowed to source-keyed structural classification without interpretation.
 
-<!-- end method-card: ziwei.method.domain-analysis.v1 -->
+**End method card:** `ziwei.method.domain-analysis.v1`
 
 ## Method card `ziwei.method.timing.v1`
 
@@ -586,7 +586,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Evidence attribution, explicit uncertainty, and non-alarmist limits are retained; current-time lookup and unsupported predictive procedures are excluded.
 
-<!-- end method-card: ziwei.method.timing.v1 -->
+**End method card:** `ziwei.method.timing.v1`
 
 # Deferred profiles
 

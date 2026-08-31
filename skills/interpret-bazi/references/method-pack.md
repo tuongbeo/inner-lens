@@ -118,7 +118,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: The source's disputed Rat-hour convention is recorded as provenance only; the card does not override calculator facts.
 
-<!-- end method-card: bazi.method.verify-chart.v1 -->
+**End method card:** `bazi.method.verify-chart.v1`
 
 ## Method card `bazi.method.seasonal-strength.v1`
 
@@ -254,7 +254,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Flow and obstruction language is adapted into qualitative element-cycle evidence without prescribing a bridging result.
 
-<!-- end method-card: bazi.method.seasonal-strength.v1 -->
+**End method card:** `bazi.method.seasonal-strength.v1`
 
 ## Method card `bazi.method.ziping-structure.v1`
 
@@ -358,7 +358,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: The source separately lists balance, climate adjustment, and bridging; structure is separately sourced at references/classical-texts.md#L130-L149, while following tendency remains unavailable with no selectable school or executable card.
 
-<!-- end method-card: bazi.method.ziping-structure.v1 -->
+**End method card:** `bazi.method.ziping-structure.v1`
 
 ## Method card `bazi.method.relations.v1`
 
@@ -467,7 +467,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: The source warning against mechanical rules is adapted into explicit conflict preservation without importing medicinal metaphors.
 
-<!-- end method-card: bazi.method.relations.v1 -->
+**End method card:** `bazi.method.relations.v1`
 
 ## Method card `bazi.method.domain-analysis.v1`
 
@@ -557,7 +557,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: The instruction to list pillar Ten Gods is narrowed to exhaustive source-attributed facts; source importance rankings, kinship assertions, personality meanings, and outcomes are excluded.
 
-<!-- end method-card: bazi.method.domain-analysis.v1 -->
+**End method card:** `bazi.method.domain-analysis.v1`
 
 ## Method card `bazi.method.timing.v1`
 
@@ -600,17 +600,17 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 ### Workflow
 
-1. Require a user-supplied target date or target year and the conditional natal/domain synthesis. Select exactly one BaziProfile.luckPillars record whose startYear <= target year <= endYear; overlapping matches are a data conflict and no match makes luck-pillar analysis unavailable.
-2. First apply the selected luck pillar before year activation. Construct occurrence records with stable source identities OCCURRENCE_KEYS:=natal:year|natal:month|natal:day|natal:hour|luck:<step>|year:<target>; populate the four natal records and selected luck:<step> now, preserving equal stem or branch IDs at different sources rather than deduplicating them. Inventory step, stemId, branchId, startYear, and endYear without favorable or adverse labels.
+1. Require a user-supplied target date or target year and the conditional natal/domain synthesis. Select exactly one BaziProfile.luckPillars record whose startYear &lt;= target year &lt;= endYear; overlapping matches are a data conflict and no match makes luck-pillar analysis unavailable.
+2. First apply the selected luck pillar before year activation. Construct occurrence records with stable source identities OCCURRENCE_KEYS:=natal:year|natal:month|natal:day|natal:hour|luck:&lt;step>|year:&lt;target>; populate the four natal records and selected luck:&lt;step> now, preserving equal stem or branch IDs at different sources rather than deduplicating them. Inventory step, stemId, branchId, startYear, and endYear without favorable or adverse labels.
 3. Use SOURCE_BACKED_PAIR_LOOKUP exactly: COMBINE_BRANCHES:=common.branch.zi+common.branch.chou|common.branch.yin+common.branch.hai|common.branch.mao+common.branch.xu|common.branch.chen+common.branch.you|common.branch.si+common.branch.shen|common.branch.wu+common.branch.wei; CLASH_BRANCHES:=common.branch.zi+common.branch.wu|common.branch.chou+common.branch.wei|common.branch.yin+common.branch.shen|common.branch.mao+common.branch.you|common.branch.chen+common.branch.xu|common.branch.si+common.branch.hai; COMBINE_STEMS:=common.stem.jia+common.stem.ji|common.stem.yi+common.stem.geng|common.stem.bing+common.stem.xin|common.stem.ding+common.stem.ren|common.stem.wu+common.stem.gui. A candidate requires matching IDs on two distinct occurrence records.
 4. Use HEAVENLY_STEM_CONTROL_LOOKUP from canonical identities exactly. TIMING_STEM_ELEMENT_MAP:=common.stem.jia|common.stem.yi=>common.element.wood, common.stem.bing|common.stem.ding=>common.element.fire, common.stem.wu|common.stem.ji=>common.element.earth, common.stem.geng|common.stem.xin=>common.element.metal, common.stem.ren|common.stem.gui=>common.element.water. TIMING_CONTROL_CYCLE:=common.element.wood->common.element.earth|common.element.earth->common.element.water|common.element.water->common.element.fire|common.element.fire->common.element.metal|common.element.metal->common.element.wood. For every two distinct stem occurrence records, emit one directional controller and controlled participant only when their mapped elements match the cycle; preserve every competing match and attach no favorable or adverse label, event meaning, or transformation.
 5. Use SOURCE_BACKED_MULTI_BRANCH_LOOKUP exactly: PUNISHMENT_TRIPLES:=common.branch.yin+common.branch.si+common.branch.shen|common.branch.chou+common.branch.xu+common.branch.wei; PUNISHMENT_PAIR:=common.branch.zi+common.branch.mao; SELF_PUNISHMENTS:=common.branch.chen+common.branch.chen|common.branch.wu+common.branch.wu|common.branch.you+common.branch.you|common.branch.hai+common.branch.hai; HARMS:=common.branch.zi+common.branch.wei|common.branch.chou+common.branch.wu|common.branch.yin+common.branch.si|common.branch.mao+common.branch.chen|common.branch.shen+common.branch.hai|common.branch.you+common.branch.xu; COMPLETE_TRINES:=common.branch.shen+common.branch.zi+common.branch.chen|common.branch.hai+common.branch.mao+common.branch.wei|common.branch.yin+common.branch.wu+common.branch.xu|common.branch.si+common.branch.you+common.branch.chou; COMPLETE_TRINE_ASSOCIATED_ELEMENTS:=common.branch.shen+common.branch.zi+common.branch.chen=>common.element.water|common.branch.hai+common.branch.mao+common.branch.wei=>common.element.wood|common.branch.yin+common.branch.wu+common.branch.xu=>common.element.fire|common.branch.si+common.branch.you+common.branch.chou=>common.element.metal. Associated elements are metadata only.
 6. Match triple punishments and complete trines only when all three branch IDs occur on three distinct occurrence records. Match a self-punishment only from two distinct occurrence records carrying the same listed branch; if a branch occurs three or more times, enumerate every combination of two sources. For every family retain every competing match, including candidates that share one or more occurrence records; never collapse natal, luck, and year sources into a set of branch names.
-7. Run every lookup over the natal-plus-luck records, but emit only LUCK_CANDIDATE_SCOPE:=occurrenceKeys includes luck:<step> and at least one natal:*. Preserve the exact family plus sorted occurrence-key set as the candidate identity, exclude pre-existing all-natal matches from the luck layer, and snapshot every matched identity as PRE_YEAR_MATCH_KEY_SETS before annual evidence is appended.
-8. Verify luck scoping against these executable examples: CASE_LUCK_PAIR_POSITIVE:=natal:year=zi+luck:<step>=chou=>include; CASE_LUCK_PAIR_NEGATIVE:=natal:year=zi+natal:month=chou+luck:<step>=mao=>exclude-old-natal-pair; CASE_LUCK_SELF_POSITIVE:=natal:year=chen+luck:<step>=chen=>include; CASE_LUCK_SELF_NEGATIVE:=natal:year=chen+natal:month=chen+luck:<step>=mao=>exclude-old-natal-self; CASE_LUCK_TRIPLE_POSITIVE:=natal:year=yin+natal:month=si+luck:<step>=shen=>include; CASE_LUCK_TRINE_POSITIVE:=natal:year=shen+natal:month=zi+luck:<step>=chen=>include; CASE_LUCK_STEM_CONTROL_POSITIVE:=natal:year=common.stem.jia+luck:<step>=common.stem.wu=>include(controller=natal:year,controlled=luck:<step>); CASE_LUCK_STEM_CONTROL_UNRELATED_NEGATIVE:=natal:year=common.stem.jia+luck:<step>=common.stem.yi=>exclude-no-control. These cases specify source distinctness and layer membership, not an outcome.
+7. Run every lookup over the natal-plus-luck records, but emit only LUCK_CANDIDATE_SCOPE:=occurrenceKeys includes luck:&lt;step> and at least one natal:*. Preserve the exact family plus sorted occurrence-key set as the candidate identity, exclude pre-existing all-natal matches from the luck layer, and snapshot every matched identity as PRE_YEAR_MATCH_KEY_SETS before annual evidence is appended.
+8. Verify luck scoping against these executable examples: CASE_LUCK_PAIR_POSITIVE:=natal:year=zi+luck:&lt;step>=chou=>include; CASE_LUCK_PAIR_NEGATIVE:=natal:year=zi+natal:month=chou+luck:&lt;step>=mao=>exclude-old-natal-pair; CASE_LUCK_SELF_POSITIVE:=natal:year=chen+luck:&lt;step>=chen=>include; CASE_LUCK_SELF_NEGATIVE:=natal:year=chen+natal:month=chen+luck:&lt;step>=mao=>exclude-old-natal-self; CASE_LUCK_TRIPLE_POSITIVE:=natal:year=yin+natal:month=si+luck:&lt;step>=shen=>include; CASE_LUCK_TRINE_POSITIVE:=natal:year=shen+natal:month=zi+luck:&lt;step>=chen=>include; CASE_LUCK_STEM_CONTROL_POSITIVE:=natal:year=common.stem.jia+luck:&lt;step>=common.stem.wu=>include(controller=natal:year,controlled=luck:&lt;step>); CASE_LUCK_STEM_CONTROL_UNRELATED_NEGATIVE:=natal:year=common.stem.jia+luck:&lt;step>=common.stem.yi=>exclude-no-control. These cases specify source distinctness and layer membership, not an outcome.
 9. annual stemId and branchId are not emitted by BaziProfile. Require a separate deterministic calendar fact carrying the exact target date, time basis, annual stemId, annual branchId, and provenance; if it is absent, ambiguous around the applicable solar-term boundary, or supplied only as a display label, mark year activation unavailable and do not calculate it from memory.
-10. When valid annual facts are supplied, append exactly one year:<target> occurrence only after completing the natal-plus-luck matrix, then rerun every source-backed lookup over natal, luck, and year records. Emit only YEAR_CANDIDATE_SCOPE:=occurrenceKeys includes year:<target> and at least one natal:*|luck:<step>. Compare family plus sorted occurrence-key identity against PRE_YEAR_MATCH_KEY_SETS; do not reclassify or duplicate an old occurrence-key set. Retain participant IDs, exact source keys, relation family, and every new competing match. Associated elements remain metadata and transformedElementId === null remains unconfirmed.
-11. Verify year scoping against these executable examples: CASE_YEAR_TRIPLE_POSITIVE:=natal:year=yin+luck:<step>=si+year:<target>=shen=>include; CASE_YEAR_TRINE_POSITIVE:=natal:year=shen+luck:<step>=zi+year:<target>=chen=>include; CASE_YEAR_PAIR_POSITIVE:=luck:<step>=zi+year:<target>=chou=>include; CASE_YEAR_SELF_POSITIVE:=natal:year=chen+year:<target>=chen=>include; CASE_YEAR_UNRELATED_NEGATIVE:=natal:year=zi+luck:<step>=chou+year:<target>=mao=>exclude-old-natal-luck-pair; CASE_YEAR_STEM_CONTROL_POSITIVE:=luck:<step>=common.stem.geng+year:<target>=common.stem.jia=>include(controller=luck:<step>,controlled=year:<target>); CASE_YEAR_STEM_CONTROL_UNRELATED_NEGATIVE:=natal:year=common.stem.jia+luck:<step>=common.stem.yi+year:<target>=common.stem.ren=>exclude-no-year-control. The annual occurrence must participate in every emitted year candidate.
+10. When valid annual facts are supplied, append exactly one year:&lt;target> occurrence only after completing the natal-plus-luck matrix, then rerun every source-backed lookup over natal, luck, and year records. Emit only YEAR_CANDIDATE_SCOPE:=occurrenceKeys includes year:&lt;target> and at least one natal:*|luck:&lt;step>. Compare family plus sorted occurrence-key identity against PRE_YEAR_MATCH_KEY_SETS; do not reclassify or duplicate an old occurrence-key set. Retain participant IDs, exact source keys, relation family, and every new competing match. Associated elements remain metadata and transformedElementId === null remains unconfirmed.
+11. Verify year scoping against these executable examples: CASE_YEAR_TRIPLE_POSITIVE:=natal:year=yin+luck:&lt;step>=si+year:&lt;target>=shen=>include; CASE_YEAR_TRINE_POSITIVE:=natal:year=shen+luck:&lt;step>=zi+year:&lt;target>=chen=>include; CASE_YEAR_PAIR_POSITIVE:=luck:&lt;step>=zi+year:&lt;target>=chou=>include; CASE_YEAR_SELF_POSITIVE:=natal:year=chen+year:&lt;target>=chen=>include; CASE_YEAR_UNRELATED_NEGATIVE:=natal:year=zi+luck:&lt;step>=chou+year:&lt;target>=mao=>exclude-old-natal-luck-pair; CASE_YEAR_STEM_CONTROL_POSITIVE:=luck:&lt;step>=common.stem.geng+year:&lt;target>=common.stem.jia=>include(controller=luck:&lt;step>,controlled=year:&lt;target>); CASE_YEAR_STEM_CONTROL_UNRELATED_NEGATIVE:=natal:year=common.stem.jia+luck:&lt;step>=common.stem.yi+year:&lt;target>=common.stem.ren=>exclude-no-year-control. The annual occurrence must participate in every emitted year candidate.
 12. Keep destruction outside activation lookup: destruction is proposed and unsourced by Jinchenma, so never construct natal-to-luck, natal-to-year, or luck-to-year destruction from this card. Existing natal bazi.relation.destruction facts may be displayed only under proposed-source-gap evidence with their calculator provenance and cannot support a source-checked timing conclusion.
 13. Counter-check each timing candidate against unresolved natal structure, the useful-god dispute, missing domain context, coexisting relation candidates, occurrence multiplicity, and source-boundary assumptions. The sequence identifies evidence layers; it does not turn a relation into an event, date promise, causal claim, or transformation.
 14. Do not use historical event calibration, retrospective chart tuning, or user confirmation of past events to select a structure, useful god, luck pillar, annual fact, or relation. New biographical information may be recorded as user context but never as training or backfitting evidence.
@@ -712,7 +712,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: The exact five-element control cycle supplies directional controller and controlled roles without favorable, adverse, causal, or event labels.
 
-<!-- end method-card: bazi.method.timing.v1 -->
+**End method card:** `bazi.method.timing.v1`
 
 # Explicit override profile: `bazi.school.strength-balancing.v1`
 
@@ -832,7 +832,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Hidden-stem identity and order support exact occurrence records only, not root status; the following approximate percentage weights are excluded from the method.
 
-<!-- end method-card: bazi.method.strength-balancing.v1 -->
+**End method card:** `bazi.method.strength-balancing.v1`
 
 # Explicit override profile: `bazi.school.climate-adjustment.v1`
 
@@ -961,4 +961,4 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Three examples become closed exact lookup cases; promised outcomes, medicinal metaphors, and a fabricated complete table are excluded.
 
-<!-- end method-card: bazi.method.climate-adjustment.v1 -->
+**End method card:** `bazi.method.climate-adjustment.v1`

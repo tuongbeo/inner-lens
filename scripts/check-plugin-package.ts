@@ -97,8 +97,8 @@ const CREDENTIAL_KEYS = new Set([
   "openaiapikey",
 ]);
 const SECRET_VALUE = /(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bsk-(?:proj-)?[A-Za-z0-9_-]{16,}\b|\bgithub_pat_[A-Za-z0-9_]{16,}\b|\bgh[pousr]_[A-Za-z0-9]{20,}\b|\bxox[baprs]-[A-Za-z0-9-]{16,}\b|\bAKIA[A-Z0-9]{16}\b|\bBearer\s+[A-Za-z0-9._~+/=-]{8,})/i;
-const CREDENTIAL_DECLARATION = /^[\t ]*(?:>[\t ]*)?(?:[-*+][\t ]+)?(?:(?:export|env)[\t ]+)?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([A-Za-z][A-Za-z0-9_.-]*))[\t ]*(?::|=)[\t ]*\S/;
-const INLINE_MAP_DECLARATION = /[{,][\t ]*(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([A-Za-z][A-Za-z0-9_.-]*))[\t ]*:[\t ]*\S/g;
+const CREDENTIAL_DECLARATION = /^[\t ]*(?:>[\t ]*)?(?:[-*+][\t ]+)?(?:(?:export|env)[\t ]+)?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([A-Za-z][A-Za-z0-9_.-]*))[\t ]*(?::|=)/;
+const INLINE_MAP_DECLARATION = /[{,][\t ]*(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([A-Za-z][A-Za-z0-9_.-]*))[\t ]*:/g;
 
 function isRecord(value: unknown): value is JsonObject {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -367,6 +367,19 @@ function validateNoSecrets(
     }
   }
   for (const [relativePath, content] of contents) {
+    if (relativePath.endsWith(".md")) {
+      const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(content);
+      if (frontmatter !== null) {
+        try {
+          if (findCredentialField(parse(frontmatter[1]!) as unknown)) {
+            errors.push(`Plugin package must not contain a credential or secret field in ${relativePath} frontmatter`);
+          }
+        } catch {
+          // Frontmatter validity is reported by the Skill validator. Continue
+          // with declaration and token scans so malformed YAML cannot hide a key.
+        }
+      }
+    }
     let declarationOrdinal = 0;
     for (const line of content.split(/\r?\n/)) {
       for (const key of credentialDeclarationKeys(line)) {

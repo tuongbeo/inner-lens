@@ -18,6 +18,17 @@ import { checkPluginPackage } from "../../scripts/check-plugin-package.js";
 const root = process.cwd();
 const temporaryDirectories: string[] = [];
 const secretMarker = "sk-proj-AAAAAAAAAAAAAAAAAAAAAAAA";
+const approvedMarkdownPaths = [
+  "references/report-contract.md",
+  "skills/interpret-bazi/SKILL.md",
+  "skills/interpret-bazi/references/method-pack.md",
+  "skills/interpret-liuyao/SKILL.md",
+  "skills/interpret-liuyao/references/method-pack.md",
+  "skills/interpret-ziwei/SKILL.md",
+  "skills/interpret-ziwei/references/method-pack.md",
+  "skills/synthesize-metaphysics/SKILL.md",
+  "skills/synthesize-metaphysics/references/synthesis-contract.md",
+] as const;
 
 afterEach(() => {
   for (const directory of temporaryDirectories.splice(0)) {
@@ -434,6 +445,59 @@ describe("plugin package", () => {
     expect(`${cli.stdout}${cli.stderr}`).not.toContain(injectedValue);
   });
 
+  it.each([
+    ["block mapping", "accessToken:\n  value: package-wide-block-map-marker", "accessToken", true],
+    ["following-line sequence", "privateKey:\n  - package-wide-sequence-marker", "privateKey", true],
+    ["block scalar", "clientSecret: |\n  package-wide-block-scalar-marker", "clientSecret", true],
+    ["explicit null", "X-API-Key: null", "X-API-Key", true],
+    ["empty quoted key", "\"accessToken\":", "accessToken", true],
+    ["empty shell assignment", "OPENAI_API_KEY=", "OPENAI_API_KEY", false],
+  ] as const)("rejects and redacts a credential declaration with a %s value form", async (_label, declaration, credentialKey, inFrontmatter) => {
+    const directory = createPackageFixture();
+    const relativePath = "skills/synthesize-metaphysics/SKILL.md";
+    const markdownPath = join(directory, relativePath);
+    const original = readFileSync(markdownPath, "utf8");
+    writeFileSync(
+      markdownPath,
+      inFrontmatter
+        ? original.replace("---\n", `---\n${declaration}\n`)
+        : `${original}\n${declaration}\n`,
+    );
+
+    const errors = await checkPluginPackage(directory);
+    expectCategory(errors, `credential or secret`);
+    expect(errors.join("\n")).not.toContain(credentialKey);
+    expect(errors.join("\n")).not.toContain(declaration);
+    expect(errors.join("\n")).not.toContain("package-wide-");
+
+    const cli = spawnSync(
+      resolve(root, "node_modules/.bin/tsx"),
+      [resolve(root, "scripts/check-plugin-package.ts")],
+      { cwd: directory, encoding: "utf8" },
+    );
+    const output = `${cli.stdout}${cli.stderr}`;
+    expect(cli.status).not.toBe(0);
+    expect(output).not.toContain(credentialKey);
+    expect(output).not.toContain(declaration);
+    expect(output).not.toContain("package-wide-");
+  });
+
+  it("rejects following-line credential mappings in every approved Markdown surface", async () => {
+    for (const relativePath of approvedMarkdownPaths) {
+      const directory = createPackageFixture();
+      const markdownPath = join(directory, relativePath);
+      writeFileSync(
+        markdownPath,
+        `${readFileSync(markdownPath, "utf8")}\naccessToken:\n  value: every-surface-marker\n`,
+      );
+
+      const errors = await checkPluginPackage(directory);
+      expectCategory(errors, `credential or secret declaration in ${relativePath}`);
+      expect(errors.join("\n")).not.toContain("accessToken");
+      expect(errors.join("\n")).not.toContain("every-surface-marker");
+    }
+  });
+
   it("allows ordinary Markdown metadata and prose that are not credential declarations", async () => {
     const directory = createPackageFixture();
     const synthesisPath = join(directory, "skills/synthesize-metaphysics/SKILL.md");
@@ -497,6 +561,30 @@ describe("plugin package", () => {
 
     const errors = await checkPluginPackage(directory);
     expectCategory(errors, "CommonMark autolink #1");
+    expect(errors.join("\n")).not.toContain(secretMarker);
+
+    const cli = spawnSync(
+      resolve(root, "node_modules/.bin/tsx"),
+      [resolve(root, "scripts/check-plugin-package.ts")],
+      { cwd: directory, encoding: "utf8" },
+    );
+    expect(cli.status).not.toBe(0);
+    expect(`${cli.stdout}${cli.stderr}`).not.toContain(secretMarker);
+  });
+
+  it.each([
+    ["external href", `<a href="https://example.test/${secretMarker}">external</a>`],
+    ["escaping href", `<a href="../../../${secretMarker}.md">escape</a>`],
+    ["local href", `<a href="references/${secretMarker}.md">local</a>`],
+    ["external src", `<img src="https://example.test/${secretMarker}.png">`],
+  ])("forbids and redacts raw HTML with an %s", async (_label, html) => {
+    const directory = createPackageFixture();
+    const relativePath = "skills/synthesize-metaphysics/references/synthesis-contract.md";
+    const referencePath = join(directory, relativePath);
+    writeFileSync(referencePath, `${readFileSync(referencePath, "utf8")}\n${html}\n`);
+
+    const errors = await checkPluginPackage(directory);
+    expectCategory(errors, `Raw HTML #1 in ${relativePath}`);
     expect(errors.join("\n")).not.toContain(secretMarker);
 
     const cli = spawnSync(

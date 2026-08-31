@@ -94,7 +94,8 @@ describe.each(systems)("interpret-$system Skill", ({ system, profileId, schemaVe
       const card = omdsCatalogData.methodCards.find(({ id }) => id === cardId)!;
       expect(rendered.referenceMarkdown).toContain(`## Method card \`${card.id}\``);
       for (const requirement of card.requires) expect(rendered.referenceMarkdown).toContain(`- \`${requirement}\``);
-      for (const step of card.workflow) expect(rendered.referenceMarkdown).toContain(step);
+      const renderedWorkflowText = rendered.referenceMarkdown.replace(/&lt;/g, "<");
+      for (const step of card.workflow) expect(renderedWorkflowText).toContain(step);
       for (const indicator of card.supportingIndicators) expect(rendered.referenceMarkdown).toContain(`- \`${indicator}\``);
       for (const indicator of card.counterIndicators) expect(rendered.referenceMarkdown).toContain(`- \`${indicator}\``);
       expect(card.renderedSafetyPolicy).toEqual(renderMethodSafetyPolicy(card));
@@ -354,6 +355,31 @@ describe("generated Skill package", () => {
     ]), directory)).toThrow(expect.objectContaining({
       message: expect.not.stringContaining(marker),
     }));
+  });
+
+  it.each([
+    ["external href", `<a href="https://example.test/raw-html-marker">external</a>`],
+    ["escaping href", `<a href="../../../raw-html-marker.md">escape</a>`],
+    ["local href", `<a href="references/raw-html-marker.md">local</a>`],
+    ["external src", `<img src="https://example.test/raw-html-marker.png">`],
+    ["HTML comment", `<!-- raw-html-marker -->`],
+  ])("forbids raw HTML with an %s without disclosing attributes", (_label, html) => {
+    const directory = mkdtempSync(join(tmpdir(), "inner-lens-raw-html-"));
+    temporaryDirectories.push(directory);
+    const skillPath = "skills/interpret-liuyao/SKILL.md";
+    mkdirSync(dirname(join(directory, skillPath)), { recursive: true });
+    writeFileSync(join(directory, skillPath), html);
+
+    expect(() => assertLocalMarkdownLinks(new Map([
+      [skillPath, `${html}\n`],
+    ]), directory)).toThrow(expect.objectContaining({
+      message: expect.stringMatching(/Raw HTML #1.*not supported/i),
+    }));
+    try {
+      assertLocalMarkdownLinks(new Map([[skillPath, `${html}\n`]]), directory);
+    } catch (error) {
+      expect(String(error)).not.toContain("raw-html-marker");
+    }
   });
 
   it("validates every packaged entrypoint and generated reference link", () => {

@@ -24,6 +24,7 @@ const MARKDOWN_LINK = /\[[^\]\n]*\]\(\s*(?:<([^>\n]+)>|([^\s)\n]+))(?:\s+["'][^)
 const REFERENCE_STYLE_LINK = /!?\[[^\]\n]+\]\[[^\]\n]*\]/;
 const REFERENCE_STYLE_DEFINITION = /^[ \t]{0,3}\[[^\]\n]+\]:[ \t]+\S.*$/m;
 const COMMONMARK_AUTOLINK = /<(?:(?:[A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]*)|(?:[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+))>/g;
+const RAW_HTML = /<(?:!--[\s\S]*?--|!\[CDATA\[[\s\S]*?\]\]|![A-Za-z][^<>]*|\?[^<>]*\?|\/?[A-Za-z][A-Za-z0-9-]*(?:[ \t\r\n]+[^<>]*?)?\/?)>/g;
 
 function staysInside(rootDir: string, candidate: string): boolean {
   const pathFromRoot = relative(rootDir, candidate);
@@ -46,6 +47,11 @@ export function assertLocalMarkdownLinks(files: ReadonlyMap<string, string>, roo
 
     if (REFERENCE_STYLE_LINK.test(markdown) || REFERENCE_STYLE_DEFINITION.test(markdown)) {
       throw new Error(`Reference-style Markdown links in ${sourcePath} are not supported`);
+    }
+    let rawHtmlOrdinal = 0;
+    for (const _match of markdown.matchAll(RAW_HTML)) {
+      rawHtmlOrdinal += 1;
+      throw new Error(`Raw HTML #${rawHtmlOrdinal} in ${sourcePath} is not supported`);
     }
     let autolinkOrdinal = 0;
     for (const _match of markdown.matchAll(COMMONMARK_AUTOLINK)) {
@@ -329,6 +335,10 @@ function renderSources(sources: SchoolProfile["sources"] | GeneratedMethodCard["
   ].join("\n")).join("\n");
 }
 
+function escapeRawHtmlOpeners(value: string): string {
+  return value.replace(/</g, "&lt;");
+}
+
 function renderCard(card: GeneratedMethodCard): string {
   return [
     `## Method card \`${card.id}\``,
@@ -345,7 +355,7 @@ function renderCard(card: GeneratedMethodCard): string {
     "",
     "### Workflow",
     "",
-    card.workflow.map((step, index) => `${index + 1}. ${step}`).join("\n"),
+    card.workflow.map((step, index) => `${index + 1}. ${escapeRawHtmlOpeners(step)}`).join("\n"),
     "",
     "### Supporting indicators",
     "",
@@ -375,7 +385,7 @@ function renderCard(card: GeneratedMethodCard): string {
     "",
     renderSources(card.sources),
     "",
-    `<!-- end method-card: ${card.id} -->`,
+    `**End method card:** \`${card.id}\``,
     "",
   ].join("\n");
 }
@@ -500,7 +510,7 @@ function textBullets(body: string): string[] {
 
 function parseCardSections(markdown: string): ParsedCardSection[] {
   const cards: ParsedCardSection[] = [];
-  const pattern = /^## Method card `([^`]+)`\n\n([\s\S]*?)^<!-- end method-card: \1 -->$/gm;
+  const pattern = /^## Method card `([^`]+)`\n\n([\s\S]*?)^\*\*End method card:\*\* `\1`$/gm;
   for (const match of markdown.matchAll(pattern)) {
     const cardId = match[1];
     const body = match[2];
@@ -575,7 +585,7 @@ export function assertMethodReferenceFidelity(
       version: card.version,
       status: card.status,
       requires: [...card.requires],
-      workflow: [...card.workflow],
+      workflow: card.workflow.map(escapeRawHtmlOpeners),
       supportingIndicators: [...card.supportingIndicators],
       counterIndicators: [...card.counterIndicators],
       outputSections: [...card.outputSections],

@@ -116,7 +116,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Professional-advice and factual-prediction boundaries are retained as prohibited inferences.
 
-<!-- end method-card: liuyao.method.question-contract.v1 -->
+**End method card:** `liuyao.method.question-contract.v1`
 
 ## Method card `liuyao.method.use-spirit-selection.v1`
 
@@ -263,7 +263,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The indirect chain is retained only as an element-cycle candidate with no asserted force or domain meaning.
 
-<!-- end method-card: liuyao.method.use-spirit-selection.v1 -->
+**End method card:** `liuyao.method.use-spirit-selection.v1`
 
 ## Method card `liuyao.method.month-day-strength.v1`
 
@@ -375,7 +375,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: A distinct multiple-control inventory is implemented while categorical privilege, immunity, and damage claims are excluded.
 
-<!-- end method-card: liuyao.method.month-day-strength.v1 -->
+**End method card:** `liuyao.method.month-day-strength.v1`
 
 ## Method card `liuyao.method.moving-line-effects.v1`
 
@@ -433,7 +433,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 11. Use BRANCH_ELEMENT_MAP for emitted branches: common.branch.yin|common.branch.mao=>common.element.wood; common.branch.si|common.branch.wu=>common.element.fire; common.branch.chen|common.branch.xu|common.branch.chou|common.branch.wei=>common.element.earth; common.branch.shen|common.branch.you=>common.element.metal; common.branch.hai|common.branch.zi=>common.element.water.
 12. For each changed.branchId, derive liuyao.state.void only by ganzhi.voidBranchIds membership, derive month/day break or clash only by the opposition table below, and derive support only from same element or GENERATION_CYCLE; keep these changed-branch candidates separate from primary stateIds.
 13. Use TOMB_MAP for a changed-tomb candidate only: common.element.wood->tomb:common.branch.wei, common.element.fire->tomb:common.branch.xu, common.element.metal->tomb:common.branch.chou, common.element.water->tomb:common.branch.chen, common.element.earth->tomb:common.branch.chen; require changed.branchId to equal the primary element's mapped tomb and defer release checks to the tomb card.
-14. Use OPPOSITION_PAIRS exactly: common.branch.zi<>common.branch.wu, common.branch.chou<>common.branch.wei, common.branch.yin<>common.branch.shen, common.branch.mao<>common.branch.you, common.branch.chen<>common.branch.xu, common.branch.si<>common.branch.hai.
+14. Use OPPOSITION_PAIRS exactly: common.branch.zi&lt;>common.branch.wu, common.branch.chou&lt;>common.branch.wei, common.branch.yin&lt;>common.branch.shen, common.branch.mao&lt;>common.branch.you, common.branch.chen&lt;>common.branch.xu, common.branch.si&lt;>common.branch.hai.
 15. When at least one moving line exists and every changing line has a changed.branchId that is the exact opposition partner of its primary branchId, record FAN_YIN_CANDIDATE as the source's limited sufficient pattern; incomplete or nonmatching comparisons do not establish absence.
 16. For fu-yin, require comparable current and changed branches at all six positions; only when all six positions are present and each changed.branchId === primary branchId may the procedure record FU_YIN_CANDIDATE. Fewer than six complete pairs make this aggregate check unavailable.
 17. Keep FAN_YIN_CANDIDATE and FU_YIN_CANDIDATE separate from the primary-versus-changed palaceElementId comparison; apply the same element cycles to palace elements only as an auxiliary pattern and counter-check every aggregate candidate against focus-line transitions and mixed states.
@@ -540,7 +540,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The distinction checklist is retained only as an evidence test with unresolved status when incomplete.
 
-<!-- end method-card: liuyao.method.moving-line-effects.v1 -->
+**End method card:** `liuyao.method.moving-line-effects.v1`
 
 ## Method card `liuyao.method.combinations.v1`
 
@@ -581,7 +581,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 6. Record a realized triad candidate only with at least two unique ACTIVE_TRIAD_PARTICIPANT sources and an explicit middle-branch line carrying liuyao.state.month-supported or liuyao.state.day-supported. Zero or one active participant cannot satisfy the threshold, and a static day-clashed line carrying liuyao.state.month-broken or liuyao.state.void is not active; record the exact unmet condition.
 7. Use COMBINE_PAIRS exactly: common.branch.zi+common.branch.chou, common.branch.yin+common.branch.hai, common.branch.mao+common.branch.xu, common.branch.chen+common.branch.you, common.branch.si+common.branch.shen, common.branch.wu+common.branch.wei.
 8. For each exact pair, record whether each participant is static, changing, changed, month, or day context before retaining binding and activation as unresolved alternatives.
-9. Use OPPOSITION_PAIRS exactly: common.branch.zi<>common.branch.wu, common.branch.chou<>common.branch.wei, common.branch.yin<>common.branch.shen, common.branch.mao<>common.branch.you, common.branch.chen<>common.branch.xu, common.branch.si<>common.branch.hai.
+9. Use OPPOSITION_PAIRS exactly: common.branch.zi&lt;>common.branch.wu, common.branch.chou&lt;>common.branch.wei, common.branch.yin&lt;>common.branch.shen, common.branch.mao&lt;>common.branch.you, common.branch.chen&lt;>common.branch.xu, common.branch.si&lt;>common.branch.hai.
 10. Counter-check every pair or triad against exact opposing participants and against liuyao.state.month-broken, liuyao.state.day-clashed, and liuyao.state.void on participating lines; a single marker does not automatically cancel a candidate.
 11. Do not assign a resultant element force unless the realization conditions and supporting markers are explicit; preserve competing combination candidates.
 12. Output the branch evidence, classification test, counter-checks, and unresolved conditions as structured procedure results.
@@ -650,7 +650,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Clash interactions are retained as counter-checks without favorable or adverse outcome labels.
 
-<!-- end method-card: liuyao.method.combinations.v1 -->
+**End method card:** `liuyao.method.combinations.v1`
 
 ## Method card `liuyao.method.tomb-storage.v1`
 
@@ -763,7 +763,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The summary is used only as a candidate checklist, never as a result template.
 
-<!-- end method-card: liuyao.method.tomb-storage.v1 -->
+**End method card:** `liuyao.method.tomb-storage.v1`
 
 ## Method card `liuyao.method.timing.v1`
 
@@ -806,7 +806,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 3. Use BRANCH_ELEMENT_MAP exactly: common.branch.yin|common.branch.mao=>common.element.wood; common.branch.si|common.branch.wu=>common.element.fire; common.branch.chen|common.branch.xu|common.branch.chou|common.branch.wei=>common.element.earth; common.branch.shen|common.branch.you=>common.element.metal; common.branch.hai|common.branch.zi=>common.element.water.
 4. Use GENERATION_CYCLE exactly as common.element.wood->common.element.fire, common.element.fire->common.element.earth, common.element.earth->common.element.metal, common.element.metal->common.element.water, common.element.water->common.element.wood, and CONTROL_CYCLE exactly as common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood.
 5. Use COMBINE_PAIRS exactly: common.branch.zi+common.branch.chou, common.branch.yin+common.branch.hai, common.branch.mao+common.branch.xu, common.branch.chen+common.branch.you, common.branch.si+common.branch.shen, common.branch.wu+common.branch.wei.
-6. Use OPPOSITION_PAIRS exactly: common.branch.zi<>common.branch.wu, common.branch.chou<>common.branch.wei, common.branch.yin<>common.branch.shen, common.branch.mao<>common.branch.you, common.branch.chen<>common.branch.xu, common.branch.si<>common.branch.hai.
+6. Use OPPOSITION_PAIRS exactly: common.branch.zi&lt;>common.branch.wu, common.branch.chou&lt;>common.branch.wei, common.branch.yin&lt;>common.branch.shen, common.branch.mao&lt;>common.branch.you, common.branch.chen&lt;>common.branch.xu, common.branch.si&lt;>common.branch.hai.
 7. From explicit focus facts only, set STATIC_TRIGGER_CANDIDATES to the focus value branch plus its exact OPPOSITION_PAIRS partner when changing is false. For a changing line, set MOVING_TRIGGER_CANDIDATES to the focus value branch plus its COMBINE_PAIRS partner only when no progression or retreat transition matched; when either transition matched, do not also emit MOVING_TRIGGER_CANDIDATES and use only the source-specific map below.
 8. When liuyao.state.month-broken is present, set BROKEN_TRIGGER_CANDIDATES to the focus value branch plus its combine partner; when liuyao.state.void is present, set VOID_TRIGGER_CANDIDATES to the focus value branch plus its opposition partner. liuyao.state.day-clashed remains a countercheck rather than a separate deterministic window.
 9. Use TOMB_RELEASE_PAIRS exactly: tomb:common.branch.wei->release:common.branch.chou, tomb:common.branch.xu->release:common.branch.chen, tomb:common.branch.chou->release:common.branch.wei, tomb:common.branch.chen->release:common.branch.xu; retain only the mapped release branch from a prior tomb candidate. For a prior pair or triad, retain only its explicit missing participant or exact opposing branch.
@@ -902,4 +902,4 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The safety boundary is retained: method output is reflective procedure, not factual prediction or professional advice.
 
-<!-- end method-card: liuyao.method.timing.v1 -->
+**End method card:** `liuyao.method.timing.v1`
