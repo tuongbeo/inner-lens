@@ -3,7 +3,7 @@ import { parseCanonicalId, type CanonicalId } from "./canonical-id.js";
 import { omdsCatalogData } from "./generated/omds-catalog.js";
 import type {
   DefinitionRecord,
-  MethodCard,
+  GeneratedMethodCard,
   MethodologyDispute,
   MethodSelectionRequest,
   OmdsCatalogData,
@@ -14,13 +14,13 @@ import type {
 export interface OmdsCatalog {
   getDefinition(id: CanonicalId): DefinitionRecord;
   getSchoolProfile(id: CanonicalId): SchoolProfile;
-  getMethodCard(id: CanonicalId): MethodCard;
+  getMethodCard(id: CanonicalId): GeneratedMethodCard;
   getDispute(id: CanonicalId): MethodologyDispute;
   listMethodCards(filter: {
     system: InsightSystem;
     schoolProfileId: CanonicalId;
     selectedOptionalMethodIds?: readonly CanonicalId[];
-  }): readonly MethodCard[];
+  }): readonly GeneratedMethodCard[];
   selectMethodPack(request: MethodSelectionRequest): SelectedMethodPack;
 }
 
@@ -99,6 +99,7 @@ function cloneOmdsCatalogData(data: OmdsCatalogData): OmdsCatalogData {
           ...(practice.domains === undefined ? {} : { domains: [...practice.domains] }),
         })),
       },
+      renderedSafetyPolicy: [...record.renderedSafetyPolicy],
       outputSections: [...record.outputSections],
       sources: record.sources.map((source) => ({ ...source })),
     })),
@@ -126,7 +127,7 @@ export function createOmdsCatalog(data: OmdsCatalogData = omdsCatalogData): Omds
     system: InsightSystem;
     schoolProfileId: CanonicalId;
     selectedOptionalMethodIds?: readonly CanonicalId[];
-  }): readonly MethodCard[] => {
+  }): readonly GeneratedMethodCard[] => {
     const school = schools.get(schoolProfileId);
     if (school === undefined || school.system !== system) return Object.freeze([]);
 
@@ -135,7 +136,7 @@ export function createOmdsCatalog(data: OmdsCatalogData = omdsCatalogData): Omds
       throw new Error(`Duplicate OMDS method declaration for ${schoolProfileId}`);
     }
 
-    const resolveCard = (methodId: CanonicalId, role: "primary" | "optional"): MethodCard => {
+    const resolveCard = (methodId: CanonicalId, role: "primary" | "optional"): GeneratedMethodCard => {
       const methodCard = methodCards.get(methodId);
       if (methodCard === undefined) {
         throw new Error(`Unknown OMDS ${role} method card ${methodId} for ${schoolProfileId}`);

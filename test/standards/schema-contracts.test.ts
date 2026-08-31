@@ -68,6 +68,12 @@ describe("OMDS JSON Schemas", () => {
 
     expect(validate!(card)).toBe(true);
 
+    const generatedOnlyProse = {
+      ...structuredClone(card),
+      renderedSafetyPolicy: ["Generated-only sentence."],
+    };
+    expect(validate!(generatedOnlyProse)).toBe(false);
+
     const unknownProperty = structuredClone(card);
     unknownProperty.safetyPolicy.extra = true;
     expect(validate!(unknownProperty)).toBe(false);

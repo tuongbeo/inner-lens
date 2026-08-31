@@ -7,7 +7,7 @@ import { isDeepStrictEqual } from "node:util";
 import { omdsCatalogData } from "../src/standards/generated/omds-catalog.js";
 import { renderMethodSafetyPolicy } from "../src/policies/method-safety-policy.js";
 import { parseCanonicalId, type CanonicalId } from "../src/standards/canonical-id.js";
-import type { MethodCard, OmdsCatalogData, SchoolProfile } from "../src/standards/types.js";
+import type { GeneratedMethodCard, OmdsCatalogData, SchoolProfile } from "../src/standards/types.js";
 
 type System = "liuyao" | "bazi" | "ziwei";
 
@@ -159,8 +159,6 @@ const SKILL_DESCRIPTIONS: Record<System, string> = {
   ziwei: "Interpret a canonical Inner Lens Ziwei profile when a user requests a Zhongzhou, whole-chart, evidence-traceable reflection.",
 };
 
-const USER_READING_PROSE = /\b(?:you will|your career|you are destined|will definitely happen)\b/i;
-
 export type ReportOutputField =
   | "structuralDiagnosis"
   | "domainAnalysis"
@@ -242,15 +240,21 @@ function requiredProfile(catalog: SkillRenderCatalog, profileId: CanonicalId): S
   return matches[0];
 }
 
-function requiredCard(catalog: SkillRenderCatalog, cardId: CanonicalId): MethodCard {
+function requiredCard(catalog: SkillRenderCatalog, cardId: CanonicalId): GeneratedMethodCard {
   const matches = catalog.methodCards.filter(({ id: candidate }) => candidate === cardId);
   if (matches.length !== 1) throw new Error(`Expected one OMDS method card ${cardId}`);
   return matches[0];
 }
 
-function assertSource(source: MethodCard["sources"][number], owner: string): void {
+function assertSource(source: GeneratedMethodCard["sources"][number], owner: string): void {
   if (![source.sourceId, source.locator, source.revision, source.note].every((value) => value.trim().length > 0)) {
     throw new Error(`Incomplete OMDS source locator for ${owner}`);
+  }
+}
+
+function assertRenderedSafetyPolicyFidelity(card: GeneratedMethodCard): void {
+  if (!isDeepStrictEqual(card.renderedSafetyPolicy, renderMethodSafetyPolicy(card))) {
+    throw new Error(`OMDS method card ${card.id} has stale or tampered rendered safety policy`);
   }
 }
 
@@ -281,15 +285,7 @@ function validateProfile(
     if (card.outputSections.length === 0) throw new Error(`OMDS method card ${methodId} has no output obligations`);
     if (card.sources.length === 0) throw new Error(`OMDS method card ${methodId} has no source locator`);
     for (const output of card.outputSections) outputObligationReportField(output);
-    const generatedText = [
-      ...card.workflow,
-      ...renderMethodSafetyPolicy(card),
-      ...card.outputSections,
-      ...card.sources.map(({ note }) => note),
-    ];
-    if (generatedText.some((value) => USER_READING_PROSE.test(value))) {
-      throw new Error(`User-specific interpretation prose is not allowed in ${methodId}`);
-    }
+    assertRenderedSafetyPolicyFidelity(card);
     for (const source of card.sources) assertSource(source, card.id);
   }
   return profile;
@@ -299,7 +295,7 @@ function bullets(values: readonly string[], format: (value: string) => string = 
   return values.length === 0 ? "- None declared." : values.map((value) => `- ${format(value)}`).join("\n");
 }
 
-function renderSources(sources: SchoolProfile["sources"] | MethodCard["sources"]): string {
+function renderSources(sources: SchoolProfile["sources"] | GeneratedMethodCard["sources"]): string {
   return sources.map((source) => [
     `- Source \`${source.sourceId}\``,
     `  - Locator: \`${source.locator}\``,
@@ -308,7 +304,7 @@ function renderSources(sources: SchoolProfile["sources"] | MethodCard["sources"]
   ].join("\n")).join("\n");
 }
 
-function renderCard(card: MethodCard): string {
+function renderCard(card: GeneratedMethodCard): string {
   return [
     `## Method card \`${card.id}\``,
     "",
@@ -348,7 +344,7 @@ function renderCard(card: MethodCard): string {
     "",
     "### Safety policy",
     "",
-    bullets(renderMethodSafetyPolicy(card)),
+    bullets(card.renderedSafetyPolicy),
     "",
     "### Source locators and revisions",
     "",
@@ -541,6 +537,7 @@ export function assertMethodReferenceFidelity(
   }
   for (let index = 0; index < expectedCards.length; index += 1) {
     const card = expectedCards[index]!;
+    assertRenderedSafetyPolicyFidelity(card);
     const expected: ParsedCardSection = {
       id: card.id,
       schoolProfileId: card.schoolProfileId,
@@ -553,7 +550,7 @@ export function assertMethodReferenceFidelity(
       counterIndicators: [...card.counterIndicators],
       outputSections: [...card.outputSections],
       reportMappings: card.outputSections.map((obligation) => ({ obligation, field: outputObligationReportField(obligation) })),
-      safetyPolicy: [...renderMethodSafetyPolicy(card)],
+      safetyPolicy: [...card.renderedSafetyPolicy],
       sources: card.sources.map(({ sourceId, locator, revision, note }) => ({ sourceId, locator, revision, note })),
     };
     if (!isDeepStrictEqual(parsed[index], expected)) {

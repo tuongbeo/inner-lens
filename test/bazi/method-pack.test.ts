@@ -258,9 +258,7 @@ describe("Bazi school-aware method packs", () => {
         "remediation-prescription",
         "cross-school-mixing",
       ]));
-      if (id !== "bazi.method.verify-chart.v1") {
-        expect(categories, id).toContain("personality-destiny-assertion");
-      }
+      expect(categories, id).toContain("personality-destiny-assertion");
 
       for (const requiredId of methodCard.requires) {
         expect(resolvesInCatalog(requiredId), `${id} has dangling requires ${requiredId}`).toBe(true);

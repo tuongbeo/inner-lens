@@ -5,7 +5,7 @@ import {
   createMethodIdentityRegistry,
 } from "../../src/policies/method-safety.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
-import type { MethodCard, OmdsCatalogData } from "../../src/standards/types.js";
+import type { MethodCard, OmdsCatalogInput } from "../../src/standards/types.js";
 
 function safetyPolicy() {
   return {
@@ -66,7 +66,7 @@ describe("method-card typed safety boundary", () => {
         }],
       },
     });
-    const catalog: OmdsCatalogData = {
+    const catalog: OmdsCatalogInput = {
       definitions: [],
       schools: [{
         id: parseCanonicalId("bazi.school.ziping-structure.v1"), system: "bazi", version: 1,

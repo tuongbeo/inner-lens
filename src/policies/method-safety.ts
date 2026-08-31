@@ -2,7 +2,7 @@ import { omdsCatalogData } from "../standards/generated/omds-catalog.js";
 import type {
   DefinitionRecord,
   MethodCard,
-  OmdsCatalogData,
+  OmdsCatalogInput,
   SchoolProfile,
 } from "../standards/types.js";
 import {
@@ -61,7 +61,7 @@ function ownerCardsForMethodDefinition(
 }
 
 /** Build-time methodology identities derived from the canonical artifacts being validated. */
-export function createMethodIdentityRegistry(catalog: OmdsCatalogData): MethodIdentityRegistry {
+export function createMethodIdentityRegistry(catalog: OmdsCatalogInput): MethodIdentityRegistry {
   const identities: MethodIdentityRegistry["identities"][number][] = [];
   for (const school of catalog.schools) {
     identities.push({

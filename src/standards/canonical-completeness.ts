@@ -1,7 +1,7 @@
 import type { CanonicalCalculationResult, InsightSystem } from "../core/contracts.js";
 import { isCanonicalId, type CanonicalId } from "./canonical-id.js";
 import type {
-  DefinitionRecord, MethodCard, MethodologyDispute, OmdsCatalogData, SchoolProfile,
+  DefinitionRecord, MethodCard, MethodologyDispute, OmdsCatalogInput, SchoolProfile,
 } from "./types.js";
 
 function assertTraversableObject(value: object, path: string): void {
@@ -71,7 +71,7 @@ interface CatalogIndexes {
   all: Set<CanonicalId>;
 }
 
-function catalogIndexes(data: OmdsCatalogData): CatalogIndexes {
+function catalogIndexes(data: OmdsCatalogInput): CatalogIndexes {
   const indexes: CatalogIndexes = {
     definitions: new Map(), schools: new Map(), disputes: new Map(), methodCards: new Map(), all: new Set(),
   };
@@ -101,7 +101,7 @@ function unresolved(indexes: CatalogIndexes, id: CanonicalId): never {
 /** Validate one real canonical calculator envelope against typed first-class OMDS records. */
 export function assertCanonicalIdsResolve(
   value: CanonicalCalculationResult,
-  data: OmdsCatalogData,
+  data: OmdsCatalogInput,
 ): void {
   const indexes = catalogIndexes(data);
   const school = indexes.schools.get(value.schoolProfileId);
@@ -147,7 +147,7 @@ function requireDefinition(
   return definition;
 }
 
-export function assertCatalogCanonicalCompleteness(data: OmdsCatalogData): void {
+export function assertCatalogCanonicalCompleteness(data: OmdsCatalogInput): void {
   const indexes = catalogIndexes(data);
   const methodMemberships = new Map<CanonicalId, number>();
   for (const school of data.schools) {

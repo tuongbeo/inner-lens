@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { generateCatalog, renderCatalogModule } from "../../scripts/generate-omds.js";
+import { renderPluginSkills } from "../../scripts/generate-plugin-skills.js";
+import { renderMethodSafetyPolicy } from "../../src/policies/method-safety-policy.js";
 
 function withCopiedStandards(run: (rootDir: string) => void): void {
   const rootDir = mkdtempSync(join(tmpdir(), "inner-lens-omds-"));
@@ -32,6 +34,18 @@ describe("OMDS generator", () => {
     const catalog = await generateCatalog(process.cwd());
 
     expect(renderCatalogModule(catalog)).toBe(renderCatalogModule(catalog));
+  });
+
+  it("materializes exact deterministic safety guidance on every generated method card", () => {
+    const catalog = generateCatalog(process.cwd());
+
+    for (const card of catalog.methodCards) {
+      expect(card.renderedSafetyPolicy, card.id).toEqual(renderMethodSafetyPolicy(card));
+      expect(card.renderedSafetyPolicy[0], card.id).toBe(
+        `Do not activate methodology outside \`${card.schoolProfileId}\` or the method cards explicitly declared in \`requires\`.`,
+      );
+    }
+    expect(renderCatalogModule(catalog)).toContain('"renderedSafetyPolicy"');
   });
 
   it("rejects duplicate canonical IDs across artifacts", () => {
@@ -170,12 +184,15 @@ describe("OMDS generator", () => {
         verifyCard,
         original.replace(
           marker,
-          '  - "The company will face financial loss tomorrow."\n  - "First verify pillars and time basis:',
+          '  - "You will face financial loss tomorrow."\n  - "First verify pillars and time basis:',
         ),
         "utf8",
       );
 
-      expect(() => generateCatalog(rootDir)).not.toThrow();
+      const catalog = generateCatalog(rootDir);
+      const baziReference = renderPluginSkills(catalog, rootDir)
+        .get("skills/interpret-bazi/references/method-pack.md");
+      expect(baziReference).toContain("You will face financial loss tomorrow.");
     });
   });
 

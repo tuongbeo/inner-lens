@@ -81,6 +81,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Do not perform cross-school mixing from undeclared methods.
 - Do not perform deterministic outcome from verify-chart evidence.
 - Do not perform numeric outcome scoring from verify-chart evidence.
+- Do not perform personality or destiny assertion from verify-chart evidence.
 - Do not perform remediation or purchase prescription from verify-chart evidence.
 - Do not perform retrospective fitting from known events.
 

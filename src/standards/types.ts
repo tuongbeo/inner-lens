@@ -116,6 +116,11 @@ export interface MethodCard {
   sources: SourceRef[];
 }
 
+/** Generated catalog contract; rendered prose is derived and never authored in YAML. */
+export interface GeneratedMethodCard extends MethodCard {
+  renderedSafetyPolicy: string[];
+}
+
 export interface MethodologyDisputePosition {
   methodId: CanonicalId;
   schoolProfileId?: CanonicalId;
@@ -154,12 +159,19 @@ export interface MethodSelectionContext {
 export interface SelectedMethodPack {
   context: MethodSelectionContext;
   schoolProfile: SchoolProfile;
-  methodCards: readonly MethodCard[];
+  methodCards: readonly GeneratedMethodCard[];
+}
+
+export interface OmdsCatalogInput {
+  definitions: DefinitionRecord[];
+  schools: SchoolProfile[];
+  disputes: MethodologyDispute[];
+  methodCards: MethodCard[];
 }
 
 export interface OmdsCatalogData {
   definitions: DefinitionRecord[];
   schools: SchoolProfile[];
   disputes: MethodologyDispute[];
-  methodCards: MethodCard[];
+  methodCards: GeneratedMethodCard[];
 }

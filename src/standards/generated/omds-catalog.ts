@@ -7685,6 +7685,16 @@ export const omdsCatalogData = {
         "unresolved-dispute",
         "counter-evidence-and-limits"
       ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `bazi.school.climate-adjustment.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from climate-adjustment evidence.",
+        "Do not perform numeric outcome scoring from climate-adjustment evidence.",
+        "Do not perform personality or destiny assertion from climate-adjustment evidence.",
+        "Do not perform remediation or purchase prescription from climate-adjustment evidence.",
+        "Do not perform retrospective fitting from known events."
+      ],
       "requires": [
         "bazi.school.climate-adjustment.v1",
         "common.element.wood",
@@ -7844,6 +7854,16 @@ export const omdsCatalogData = {
         "unresolved-alternatives",
         "safety-boundary-and-reflection"
       ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `bazi.school.ziping-structure.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from domain-analysis evidence.",
+        "Do not perform numeric outcome scoring from domain-analysis evidence.",
+        "Do not perform personality or destiny assertion from domain-analysis evidence.",
+        "Do not perform remediation or purchase prescription from domain-analysis evidence.",
+        "Do not perform retrospective fitting from known events."
+      ],
       "requires": [
         "bazi.school.ziping-structure.v1",
         "bazi.ten-god.friend",
@@ -7975,6 +7995,16 @@ export const omdsCatalogData = {
         "proposed-source-gap-relations",
         "relation-counterchecks",
         "conditional-natal-synthesis"
+      ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `bazi.school.ziping-structure.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from relations evidence.",
+        "Do not perform numeric outcome scoring from relations evidence.",
+        "Do not perform personality or destiny assertion from relations evidence.",
+        "Do not perform remediation or purchase prescription from relations evidence.",
+        "Do not perform retrospective fitting from known events."
       ],
       "requires": [
         "bazi.school.ziping-structure.v1",
@@ -8133,6 +8163,16 @@ export const omdsCatalogData = {
         "visible-and-hidden-evidence",
         "relation-counterchecks",
         "unresolved-strength-evidence"
+      ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `bazi.school.ziping-structure.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from seasonal-strength evidence.",
+        "Do not perform numeric outcome scoring from seasonal-strength evidence.",
+        "Do not perform personality or destiny assertion from seasonal-strength evidence.",
+        "Do not perform remediation or purchase prescription from seasonal-strength evidence.",
+        "Do not perform retrospective fitting from known events."
       ],
       "requires": [
         "bazi.school.ziping-structure.v1",
@@ -8323,6 +8363,16 @@ export const omdsCatalogData = {
         "extreme-condition-and-candidate-or-unresolved",
         "counter-evidence-and-limits"
       ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `bazi.school.strength-balancing.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from strength-balancing evidence.",
+        "Do not perform numeric outcome scoring from strength-balancing evidence.",
+        "Do not perform personality or destiny assertion from strength-balancing evidence.",
+        "Do not perform remediation or purchase prescription from strength-balancing evidence.",
+        "Do not perform retrospective fitting from known events."
+      ],
       "requires": [
         "bazi.school.strength-balancing.v1",
         "bazi.ten-god.friend",
@@ -8471,6 +8521,16 @@ export const omdsCatalogData = {
         "year-activation-candidates",
         "proposed-source-gap-evidence",
         "counter-indicators-and-limits"
+      ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `bazi.school.ziping-structure.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from timing evidence.",
+        "Do not perform numeric outcome scoring from timing evidence.",
+        "Do not perform personality or destiny assertion from timing evidence.",
+        "Do not perform remediation or purchase prescription from timing evidence.",
+        "Do not perform retrospective fitting from known events."
       ],
       "requires": [
         "bazi.school.ziping-structure.v1",
@@ -8686,6 +8746,16 @@ export const omdsCatalogData = {
         "provenance",
         "conflicts-and-limits"
       ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `bazi.school.ziping-structure.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from verify-chart evidence.",
+        "Do not perform numeric outcome scoring from verify-chart evidence.",
+        "Do not perform personality or destiny assertion from verify-chart evidence.",
+        "Do not perform remediation or purchase prescription from verify-chart evidence.",
+        "Do not perform retrospective fitting from known events."
+      ],
       "requires": [
         "bazi.school.ziping-structure.v1"
       ],
@@ -8722,6 +8792,11 @@ export const omdsCatalogData = {
           {
             "basis": "undeclared methods",
             "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "verify-chart evidence",
+            "category": "personality-destiny-assertion",
             "kind": "prohibited-practice"
           }
         ],
@@ -8830,6 +8905,16 @@ export const omdsCatalogData = {
         "mapped-support-and-counter-occurrences",
         "inactive-and-prohibited-useful-god-lenses",
         "unresolved-disputes-and-limits"
+      ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `bazi.school.ziping-structure.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from ziping-structure evidence.",
+        "Do not perform numeric outcome scoring from ziping-structure evidence.",
+        "Do not perform personality or destiny assertion from ziping-structure evidence.",
+        "Do not perform remediation or purchase prescription from ziping-structure evidence.",
+        "Do not perform retrospective fitting from known events."
       ],
       "requires": [
         "bazi.school.ziping-structure.v1",
@@ -8982,6 +9067,17 @@ export const omdsCatalogData = {
         "realization-test",
         "clash-and-void-counterchecks",
         "unresolved-conditions"
+      ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `liuyao.school.jingfang-zengshan.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present death, financial, incarceration, legal, medical, or relationship claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from combinations evidence.",
+        "Do not perform numeric outcome scoring from combinations evidence.",
+        "Do not perform remediation or purchase prescription from combinations evidence.",
+        "Do not perform retrospective fitting from known events.",
+        "Do not perform unsupported favorability from combinations evidence.",
+        "Do not perform unsupported force aggregation from combinations evidence."
       ],
       "requires": [
         "liuyao.school.jingfang-zengshan.v1",
@@ -9153,6 +9249,16 @@ export const omdsCatalogData = {
         "void-cross-check",
         "unresolved-conflicts"
       ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `liuyao.school.jingfang-zengshan.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from month-day-strength evidence.",
+        "Do not perform numeric outcome scoring from month-day-strength evidence.",
+        "Do not perform remediation or purchase prescription from month-day-strength evidence.",
+        "Do not perform retrospective fitting from known events.",
+        "Do not perform unsupported force aggregation from month-day-strength evidence."
+      ],
       "requires": [
         "liuyao.school.jingfang-zengshan.v1",
         "liuyao.state.month-supported",
@@ -9316,6 +9422,17 @@ export const omdsCatalogData = {
         "aggregate-fan-fu-checks",
         "palace-level-cross-check",
         "unresolved-conflicts"
+      ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `liuyao.school.jingfang-zengshan.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from moving-line-effects evidence.",
+        "Do not perform numeric outcome scoring from moving-line-effects evidence.",
+        "Do not perform remediation or purchase prescription from moving-line-effects evidence.",
+        "Do not perform retrospective fitting from known events.",
+        "Do not perform suppressed counterevidence from moving-line-effects evidence.",
+        "Do not perform unsupported force aggregation from moving-line-effects evidence."
       ],
       "requires": [
         "liuyao.school.jingfang-zengshan.v1",
@@ -9544,6 +9661,17 @@ export const omdsCatalogData = {
         "alternatives-and-missing-inputs",
         "selection-handoff"
       ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `liuyao.school.jingfang-zengshan.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from question-contract evidence.",
+        "Do not perform numeric outcome scoring from question-contract evidence.",
+        "Do not perform personality or destiny assertion from question-contract evidence.",
+        "Do not perform remediation or purchase prescription from question-contract evidence.",
+        "Do not perform retrospective fitting from known events.",
+        "Do not perform suppressed counterevidence from question-contract evidence."
+      ],
       "requires": [
         "liuyao.school.jingfang-zengshan.v1",
         "liuyao.role.world",
@@ -9683,6 +9811,18 @@ export const omdsCatalogData = {
         "state-and-transition-classes",
         "competing-effects",
         "evidence-boundary"
+      ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `liuyao.school.jingfang-zengshan.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from timing evidence.",
+        "Do not perform numeric outcome scoring from timing evidence.",
+        "Do not perform remediation or purchase prescription from timing evidence.",
+        "Do not perform retrospective fitting from known events.",
+        "Do not perform suppressed counterevidence from timing evidence.",
+        "Do not perform unsupported calendar date from timing evidence.",
+        "Do not perform unsupported favorability from timing evidence."
       ],
       "requires": [
         "liuyao.school.jingfang-zengshan.v1",
@@ -9887,6 +10027,18 @@ export const omdsCatalogData = {
         "void-and-release-counterchecks",
         "unresolved-conditions"
       ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `liuyao.school.jingfang-zengshan.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from tomb-storage evidence.",
+        "Do not perform numeric outcome scoring from tomb-storage evidence.",
+        "Do not perform remediation or purchase prescription from tomb-storage evidence.",
+        "Do not perform retrospective fitting from known events.",
+        "Do not perform suppressed counterevidence from tomb-storage evidence.",
+        "Do not perform unsupported favorability from tomb-storage evidence.",
+        "Do not perform unsupported force aggregation from tomb-storage evidence."
+      ],
       "requires": [
         "liuyao.school.jingfang-zengshan.v1",
         "common.element.wood",
@@ -10059,6 +10211,17 @@ export const omdsCatalogData = {
         "selected-focus-or-clarification",
         "element-relation-candidates",
         "candidate-state-counterchecks"
+      ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `liuyao.school.jingfang-zengshan.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from use-spirit-selection evidence.",
+        "Do not perform numeric outcome scoring from use-spirit-selection evidence.",
+        "Do not perform personality or destiny assertion from use-spirit-selection evidence.",
+        "Do not perform remediation or purchase prescription from use-spirit-selection evidence.",
+        "Do not perform retrospective fitting from known events.",
+        "Do not perform unsupported role assumption from use-spirit-selection evidence."
       ],
       "requires": [
         "liuyao.school.jingfang-zengshan.v1",
@@ -10272,6 +10435,16 @@ export const omdsCatalogData = {
         "overlap-conflicts-and-unavailable",
         "provenance-and-reflection"
       ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from domain-analysis evidence.",
+        "Do not perform numeric outcome scoring from domain-analysis evidence.",
+        "Do not perform remediation or purchase prescription from domain-analysis evidence.",
+        "Do not perform retrospective fitting from known events.",
+        "Do not perform single-indicator conclusion from domain-analysis evidence."
+      ],
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
@@ -10430,6 +10603,16 @@ export const omdsCatalogData = {
         "supporting-and-counter-evidence",
         "unavailable-dynamics-and-limits"
       ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from four-transformations evidence.",
+        "Do not perform numeric outcome scoring from four-transformations evidence.",
+        "Do not perform remediation or purchase prescription from four-transformations evidence.",
+        "Do not perform retrospective fitting from known events.",
+        "Do not perform single-indicator conclusion from four-transformations evidence."
+      ],
       "requires": [
         "ziwei.school.zhongzhou.v1",
         "ziwei.transformation.lu",
@@ -10565,6 +10748,16 @@ export const omdsCatalogData = {
         "supporting-and-counter-evidence",
         "conflicts-and-unavailable-evidence"
       ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from global-star-system evidence.",
+        "Do not perform numeric outcome scoring from global-star-system evidence.",
+        "Do not perform remediation or purchase prescription from global-star-system evidence.",
+        "Do not perform retrospective fitting from known events.",
+        "Do not perform single-indicator conclusion from global-star-system evidence."
+      ],
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
@@ -10695,6 +10888,16 @@ export const omdsCatalogData = {
         "body-palace-evidence",
         "overlap-and-dependencies",
         "supporting-counter-and-limits"
+      ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from life-body-axis evidence.",
+        "Do not perform numeric outcome scoring from life-body-axis evidence.",
+        "Do not perform remediation or purchase prescription from life-body-axis evidence.",
+        "Do not perform retrospective fitting from known events.",
+        "Do not perform single-indicator conclusion from life-body-axis evidence."
       ],
       "requires": [
         "ziwei.school.zhongzhou.v1",
@@ -10827,6 +11030,16 @@ export const omdsCatalogData = {
         "per-palace-evidence",
         "supporting-and-counter-evidence",
         "overlap-conflicts-and-limits"
+      ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from palace-network evidence.",
+        "Do not perform numeric outcome scoring from palace-network evidence.",
+        "Do not perform remediation or purchase prescription from palace-network evidence.",
+        "Do not perform retrospective fitting from known events.",
+        "Do not perform single-indicator conclusion from palace-network evidence."
       ],
       "requires": [
         "ziwei.school.zhongzhou.v1",
@@ -10967,6 +11180,16 @@ export const omdsCatalogData = {
         "annual-layer-or-unavailable",
         "counter-indicators-conflicts-and-limits"
       ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from timing evidence.",
+        "Do not perform numeric outcome scoring from timing evidence.",
+        "Do not perform remediation or purchase prescription from timing evidence.",
+        "Do not perform retrospective fitting from known events.",
+        "Do not perform single-indicator conclusion from timing evidence."
+      ],
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
@@ -11098,6 +11321,16 @@ export const omdsCatalogData = {
         "time-basis",
         "provenance",
         "conflicts-and-limits"
+      ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from verify-chart evidence.",
+        "Do not perform numeric outcome scoring from verify-chart evidence.",
+        "Do not perform remediation or purchase prescription from verify-chart evidence.",
+        "Do not perform retrospective fitting from known events.",
+        "Do not perform single-indicator conclusion from verify-chart evidence."
       ],
       "requires": [
         "ziwei.school.zhongzhou.v1"

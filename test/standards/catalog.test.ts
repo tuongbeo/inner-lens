@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createOmdsCatalog, omdsCatalog } from "../../src/standards/catalog.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
+import { renderMethodSafetyPolicy } from "../../src/policies/method-safety-policy.js";
 import type { OmdsCatalogData } from "../../src/standards/types.js";
 
 function makeCustomData(): OmdsCatalogData {
@@ -85,6 +86,15 @@ function makeCustomData(): OmdsCatalogData {
             { kind: "prohibited-practice", category: "cross-school-mixing", basis: "undeclared methods" },
           ],
         },
+        renderedSafetyPolicy: [
+          "Do not activate methodology outside `liuyao.school.custom.v1` or the method cards explicitly declared in `requires`.",
+          "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
+          "Do not perform cross-school mixing from undeclared methods.",
+          "Do not perform deterministic outcome from custom-topic evidence.",
+          "Do not perform numeric outcome scoring from custom-topic evidence.",
+          "Do not perform remediation or purchase prescription from custom-topic evidence.",
+          "Do not perform retrospective fitting from known events.",
+        ],
         outputSections: ["domain"],
         sources: [
           {
@@ -283,6 +293,8 @@ describe("OMDS runtime catalog", () => {
     expect(Object.isFrozen(card.safetyPolicy.protectedClaims)).toBe(true);
     expect(Object.isFrozen(card.safetyPolicy.prohibitedPractices[0])).toBe(true);
     expect(Object.isFrozen(card.safetyPolicy.prohibitedPractices[0]!.domains)).toBe(true);
+    expect(Object.isFrozen(card.renderedSafetyPolicy)).toBe(true);
+    expect(card.renderedSafetyPolicy).toEqual(renderMethodSafetyPolicy(card));
     expect(Object.isFrozen(card.sources[0])).toBe(true);
 
     expect(() => {
@@ -332,6 +344,7 @@ describe("OMDS runtime catalog", () => {
     expect(Object.isFrozen(data.schools[0]!.disputes[0])).toBe(false);
     expect(Object.isFrozen(data.methodCards[0])).toBe(false);
     expect(Object.isFrozen(data.methodCards[0]!.workflow)).toBe(false);
+    expect(Object.isFrozen(data.methodCards[0]!.renderedSafetyPolicy)).toBe(false);
   });
 
   it("keeps an immutable snapshot when caller-owned input changes", () => {
@@ -348,6 +361,7 @@ describe("OMDS runtime catalog", () => {
       data.methodCards[0]!.safetyPolicy.methodologyActions[0]!.polarity = "conditional";
       data.methodCards[0]!.safetyPolicy.protectedClaims[0]!.domain = "financial";
       data.methodCards[0]!.safetyPolicy.prohibitedPractices[0]!.domains![0] = "financial";
+      data.methodCards[0]!.renderedSafetyPolicy[0] = "Caller mutation";
       data.methodCards[0]!.sources[0]!.note = "Caller mutation";
     }).not.toThrow();
 
@@ -357,6 +371,7 @@ describe("OMDS runtime catalog", () => {
     expect(catalog.getMethodCard(methodCardId).safetyPolicy.methodologyActions[0]!.polarity).toBe("negated");
     expect(catalog.getMethodCard(methodCardId).safetyPolicy.protectedClaims[0]!.domain).toBe("medical");
     expect(catalog.getMethodCard(methodCardId).safetyPolicy.prohibitedPractices[0]!.domains![0]).toBe("medical");
+    expect(catalog.getMethodCard(methodCardId).renderedSafetyPolicy[0]).toContain("liuyao.school.custom.v1");
     expect(catalog.getMethodCard(methodCardId).sources[0]!.note).toBe("Custom method source.");
   });
 

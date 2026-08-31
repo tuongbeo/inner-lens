@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
+import { renderMethodSafetyPolicy } from "../../src/policies/method-safety-policy.js";
 import {
   assertMethodReferenceFidelity,
   assertLocalMarkdownLinks,
@@ -86,6 +87,8 @@ describe.each(systems)("interpret-$system Skill", ({ system, profileId, schemaVe
       for (const step of card.workflow) expect(rendered.referenceMarkdown).toContain(step);
       for (const indicator of card.supportingIndicators) expect(rendered.referenceMarkdown).toContain(`- \`${indicator}\``);
       for (const indicator of card.counterIndicators) expect(rendered.referenceMarkdown).toContain(`- \`${indicator}\``);
+      expect(card.renderedSafetyPolicy).toEqual(renderMethodSafetyPolicy(card));
+      for (const sentence of card.renderedSafetyPolicy) expect(rendered.referenceMarkdown).toContain(sentence);
       expect(rendered.referenceMarkdown).toContain(
         `Do not activate methodology outside \`${card.schoolProfileId}\` or the method cards explicitly declared in \`requires\`.`,
       );
@@ -176,7 +179,7 @@ describe("Skill method-pack boundaries", () => {
       (catalog) => { catalog.schools.find(({ id }) => id === "ziwei.school.zhongzhou.v1")!.primaryMethods.push(parseCanonicalId("ziwei.method.missing.v1")); },
       (catalog) => { catalog.methodCards.find(({ id }) => id === "ziwei.method.verify-chart.v1")!.safetyPolicy.prohibitedPractices = []; },
       (catalog) => { catalog.methodCards.find(({ id }) => id === "bazi.method.verify-chart.v1")!.sources = []; },
-      (catalog) => { catalog.methodCards.find(({ id }) => id === "liuyao.method.question-contract.v1")!.workflow.push("Your career will definitely happen."); },
+      (catalog) => { catalog.methodCards.find(({ id }) => id === "liuyao.method.question-contract.v1")!.renderedSafetyPolicy[0] = "Invented safety wording."; },
       (catalog) => { catalog.methodCards.find(({ id }) => id === "liuyao.method.question-contract.v1")!.outputSections.push("unreviewed-output-label"); },
     ];
     for (const mutate of cases) {
@@ -184,6 +187,27 @@ describe("Skill method-pack boundaries", () => {
       mutate(catalog);
       expect(() => renderPluginSkills(catalog)).toThrow();
     }
+  });
+
+  it("does not classify workflow or source prose when typed policy and generated guidance are unchanged", () => {
+    const catalog = cloneCatalog();
+    const card = catalog.methodCards.find(({ id }) => id === "bazi.method.verify-chart.v1")!;
+    card.workflow.unshift("You will face financial loss tomorrow.");
+    card.sources[0]!.note = "You are destined for financial loss.";
+
+    const rendered = renderPluginSkills(catalog).get("skills/interpret-bazi/references/method-pack.md")!;
+    expect(rendered).toContain("You will face financial loss tomorrow.");
+    expect(rendered).toContain("You are destined for financial loss.");
+  });
+
+  it("rejects stale or tampered materialized safety guidance", () => {
+    const catalog = cloneCatalog();
+    catalog.methodCards.find(({ id }) => id === "bazi.method.verify-chart.v1")!
+      .renderedSafetyPolicy[0] = "Invented safety wording.";
+
+    expect(() => renderPluginSkills(catalog)).toThrow(
+      "OMDS method card bazi.method.verify-chart.v1 has stale or tampered rendered safety policy",
+    );
   });
 
   it("parses every generated card section and detects one omitted interior workflow condition", () => {

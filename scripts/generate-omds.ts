@@ -14,13 +14,16 @@ import {
   assertSafeMethodCard,
   createMethodIdentityRegistry,
 } from "../src/policies/method-safety.js";
+import { renderMethodSafetyPolicy } from "../src/policies/method-safety-policy.js";
 import { assertCatalogCanonicalCompleteness } from "../src/standards/canonical-completeness.js";
 import { parseCanonicalId } from "../src/standards/canonical-id.js";
 import type {
   DefinitionRecord,
+  GeneratedMethodCard,
   MethodCard,
   MethodologyDispute,
   OmdsCatalogData,
+  OmdsCatalogInput,
   SchoolProfile,
 } from "../src/standards/types.js";
 
@@ -236,7 +239,7 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
   disputes.sort(compareIds);
   methodCards.sort(compareIds);
 
-  const catalog = { definitions, schools, disputes, methodCards };
+  const catalog: OmdsCatalogInput = { definitions, schools, disputes, methodCards };
   const methodIdentityRegistry = createMethodIdentityRegistry(catalog);
   for (const card of methodCards) {
     try {
@@ -249,7 +252,11 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
     }
   }
   assertCatalogCanonicalCompleteness(catalog);
-  return catalog;
+  const generatedMethodCards: GeneratedMethodCard[] = methodCards.map((card) => ({
+    ...card,
+    renderedSafetyPolicy: [...renderMethodSafetyPolicy(card)],
+  }));
+  return { definitions, schools, disputes, methodCards: generatedMethodCards };
 }
 
 function recursivelySortKeys(value: unknown): unknown {

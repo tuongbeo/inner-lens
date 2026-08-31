@@ -58,6 +58,9 @@ safetyPolicy:
     - kind: prohibited-practice
       category: cross-school-mixing
       basis: undeclared methods
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: verify-chart evidence
 outputSections:
   - envelope-integrity
   - pillar-integrity
