@@ -29,7 +29,31 @@ Run verification with `npm run check`.
 
 ## Private-beta package
 
-The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to the packaged Skills and the production endpoint in `.mcp.json`. It intentionally omits an App dependency until registration supplies a reviewed App or connector ID. Local development overrides the endpoint only in the consuming client. Before release, run `npm ci && npm run check`, deploy the Worker, smoke-test `/health` and every advertised tool, register and map the App, then complete a real invocation from a new ChatGPT chat with the App selected. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
+The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to the packaged Skills and the production endpoint in `.mcp.json`. It intentionally omits an App dependency until registration supplies a reviewed App or connector ID. Local development overrides the endpoint only in the consuming client. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
+
+### Release verification
+
+From a clean checkout, use the same read-only sequence as CI:
+
+```bash
+npm ci
+npm run check:conformance
+npx tsx scripts/sync-liuyao-oracles.ts --check
+git diff --exit-code
+```
+
+An optional `git diff --check` can additionally lint whitespace, but it does not replace `git diff --exit-code`. After repository conformance passes, deploy the Worker, smoke-test `/health` and every advertised tool, register and map the App, then complete a real invocation from a new ChatGPT chat with the App selected.
+
+### Generated-artifact maintenance
+
+When reviewed OMDS or Skill inputs intentionally change, regenerate their checked-in outputs separately:
+
+```bash
+npm run generate:omds
+npm run generate:skills
+```
+
+Write-mode generation can change repository contents and therefore does not prove conformance. Review and commit the intended output, then run the read-only release sequence from a clean checkout.
 
 ## Documents
 

@@ -16,14 +16,25 @@ Run the complete local gate from a clean checkout:
 
 ```bash
 npm ci
-npm run generate:omds
-npx tsx scripts/generate-plugin-skills.ts --write
 npm run check:conformance
 npx tsx scripts/sync-liuyao-oracles.ts --check
-git diff --check
+git diff --exit-code
 ```
 
 `check:conformance` checks OMDS and generated-Skill drift, package manifests and links, the production MCP URL, the exact four-Skill inventory, forbidden dependencies and credentials, the TypeScript build, and the full test suite. CI repeats the read-only conformance and oracle checks and requires `git diff --exit-code`. Passing this automated gate proves repository conformance only.
+
+An optional `git diff --check` can additionally lint whitespace, but it does not replace the clean-diff gate above.
+
+## Generated-artifact maintenance
+
+When reviewed OMDS or Skill inputs intentionally change, update the checked-in generated files separately:
+
+```bash
+npm run generate:omds
+npm run generate:skills
+```
+
+These write-mode commands can self-heal generated drift, so running them does not prove repository conformance. Review and commit the intended output, then run the read-only automated repository gate from a clean checkout.
 
 ## External selected-App release gate
 
