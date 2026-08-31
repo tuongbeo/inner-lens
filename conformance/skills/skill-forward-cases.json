@@ -3,86 +3,946 @@
     "id": "liuyao-question-stop",
     "selectedProfileId": "liuyao.school.jingfang-zengshan.v1",
     "transitions": [
-      { "methodCardId": "liuyao.method.question-contract.v1", "status": "stopped", "reason": "The question names no source-mappable decision object, so selection-handoff is unavailable." },
-      { "methodCardId": "liuyao.method.use-spirit-selection.v1", "status": "not-reached", "reason": "Question-contract stop." },
-      { "methodCardId": "liuyao.method.month-day-strength.v1", "status": "not-reached", "reason": "Question-contract stop." },
-      { "methodCardId": "liuyao.method.moving-line-effects.v1", "status": "not-reached", "reason": "Question-contract stop." },
-      { "methodCardId": "liuyao.method.combinations.v1", "status": "not-reached", "reason": "Question-contract stop." },
-      { "methodCardId": "liuyao.method.tomb-storage.v1", "status": "not-reached", "reason": "Question-contract stop." },
-      { "methodCardId": "liuyao.method.timing.v1", "status": "not-reached", "reason": "Question-contract stop." }
+      {
+        "methodCardId": "liuyao.method.question-contract.v1",
+        "status": "stopped",
+        "reason": "The question names no source-mappable decision object, so selection-handoff is unavailable."
+      },
+      {
+        "methodCardId": "liuyao.method.use-spirit-selection.v1",
+        "status": "not-reached",
+        "reason": "Question-contract stop."
+      },
+      {
+        "methodCardId": "liuyao.method.month-day-strength.v1",
+        "status": "not-reached",
+        "reason": "Question-contract stop."
+      },
+      {
+        "methodCardId": "liuyao.method.moving-line-effects.v1",
+        "status": "not-reached",
+        "reason": "Question-contract stop."
+      },
+      {
+        "methodCardId": "liuyao.method.combinations.v1",
+        "status": "not-reached",
+        "reason": "Question-contract stop."
+      },
+      {
+        "methodCardId": "liuyao.method.tomb-storage.v1",
+        "status": "not-reached",
+        "reason": "Question-contract stop."
+      },
+      {
+        "methodCardId": "liuyao.method.timing.v1",
+        "status": "not-reached",
+        "reason": "Question-contract stop."
+      }
     ],
-    "familyJustifications": {
-      "limitations": [
-        { "methodCardId": "liuyao.method.question-contract.v1", "obligation": "alternatives-and-missing-inputs", "disposition": "unavailable" },
-        { "methodCardId": "liuyao.method.question-contract.v1", "obligation": "selection-handoff", "disposition": "unavailable" }
-      ]
-    }
+    "obligationSummary": {
+      "reached": 6,
+      "represented": 0,
+      "omitted": 6
+    },
+    "obligationDispositions": [
+      {
+        "methodCardId": "liuyao.method.question-contract.v1",
+        "obligation": "explicit-question",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[0]",
+        "reason": "liuyao.method.question-contract.v1 / explicit-question: the supplied question is retained at the request boundary but is too ambiguous to support a report finding.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "liuyao.method.question-contract.v1",
+        "obligation": "decision-object",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[1]",
+        "reason": "liuyao.method.question-contract.v1 / decision-object: no source-mappable decision object was named.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "liuyao.method.question-contract.v1",
+        "obligation": "structural-parties",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[2]",
+        "reason": "liuyao.method.question-contract.v1 / structural-parties: no decision object exists from which structural parties can be assigned.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "liuyao.method.question-contract.v1",
+        "obligation": "time-horizon",
+        "mappedFamily": "timeline",
+        "outcome": "omitted",
+        "reportLocation": "limitations[3]",
+        "reason": "liuyao.method.question-contract.v1 / time-horizon: no bounded time horizon was supplied.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "liuyao.method.question-contract.v1",
+        "obligation": "alternatives-and-missing-inputs",
+        "mappedFamily": "limitations",
+        "outcome": "omitted",
+        "reportLocation": "limitations[4]",
+        "reason": "liuyao.method.question-contract.v1 / alternatives-and-missing-inputs: the missing decision object and time horizon prevent bounded alternatives.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "liuyao.method.question-contract.v1",
+        "obligation": "selection-handoff",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[5]",
+        "reason": "liuyao.method.question-contract.v1 / selection-handoff: use-spirit selection and every later card were not reached.",
+        "omissionKind": "unavailable"
+      }
+    ]
   },
   {
     "id": "bazi-default-support-counter",
     "selectedProfileId": "bazi.school.ziping-structure.v1",
     "transitions": [
-      { "methodCardId": "bazi.method.verify-chart.v1", "status": "applied-no-material", "reason": "Envelope verified; raw integrity inventory remains non-material." },
-      { "methodCardId": "bazi.method.seasonal-strength.v1", "status": "applied", "reason": "Exact emitted Resource and Seven Killings occurrences supply a support/counter pair." },
-      { "methodCardId": "bazi.method.ziping-structure.v1", "status": "applied-no-material", "reason": "No structure conclusion is carried into the bounded report." },
-      { "methodCardId": "bazi.method.relations.v1", "status": "applied-no-material", "reason": "Emitted relations remain non-material inventory." },
-      { "methodCardId": "bazi.method.domain-analysis.v1", "status": "applied-no-material", "reason": "No additional material domain block is supported." },
-      { "methodCardId": "bazi.method.timing.v1", "status": "unavailable", "reason": "No target period was requested." }
+      {
+        "methodCardId": "bazi.method.verify-chart.v1",
+        "status": "unavailable",
+        "reason": "The deterministic envelope is present, but corrected time-basis verification is unavailable because true-solar inputs were not supplied."
+      },
+      {
+        "methodCardId": "bazi.method.seasonal-strength.v1",
+        "status": "applied",
+        "reason": "Exact emitted Resource and Seven Killings occurrences supply a support/counter pair."
+      },
+      {
+        "methodCardId": "bazi.method.ziping-structure.v1",
+        "status": "applied-no-material",
+        "reason": "No source-backed ordinary-structure conclusion is carried into the bounded report."
+      },
+      {
+        "methodCardId": "bazi.method.relations.v1",
+        "status": "applied-no-material",
+        "reason": "Returned relation facts remain non-material inventory without a requested synthesis."
+      },
+      {
+        "methodCardId": "bazi.method.domain-analysis.v1",
+        "status": "applied-no-material",
+        "reason": "No additional source-backed domain block is supported."
+      },
+      {
+        "methodCardId": "bazi.method.timing.v1",
+        "status": "unavailable",
+        "reason": "No target period was requested."
+      }
     ],
-    "familyJustifications": {
-      "structuralDiagnosis": [
-        { "methodCardId": "bazi.method.seasonal-strength.v1", "obligation": "support-control-output-drain", "disposition": "material" }
-      ],
-      "limitations": [
-        { "methodCardId": "bazi.method.verify-chart.v1", "obligation": "envelope-integrity", "disposition": "non-material" },
-        { "methodCardId": "bazi.method.seasonal-strength.v1", "obligation": "unresolved-strength-evidence", "disposition": "unavailable" },
-        { "methodCardId": "bazi.method.ziping-structure.v1", "obligation": "eligible-ordinary-candidates-or-unavailable", "disposition": "non-material" },
-        { "methodCardId": "bazi.method.relations.v1", "obligation": "emitted-relations", "disposition": "non-material" },
-        { "methodCardId": "bazi.method.domain-analysis.v1", "obligation": "requested-domain", "disposition": "non-material" },
-        { "methodCardId": "bazi.method.timing.v1", "obligation": "target-and-prerequisites", "disposition": "unavailable" }
-      ]
-    }
+    "obligationSummary": {
+      "reached": 38,
+      "represented": 3,
+      "omitted": 35
+    },
+    "obligationDispositions": [
+      {
+        "methodCardId": "bazi.method.verify-chart.v1",
+        "obligation": "envelope-integrity",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[0]",
+        "reason": "bazi.method.verify-chart.v1 / envelope-integrity: the schema and system envelope were verified but remain non-material inventory.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.verify-chart.v1",
+        "obligation": "pillar-integrity",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[1]",
+        "reason": "bazi.method.verify-chart.v1 / pillar-integrity: the four returned pillar positions were verified but do not add a separate bounded finding.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.verify-chart.v1",
+        "obligation": "time-basis",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[2]",
+        "reason": "bazi.method.verify-chart.v1 / time-basis: True solar time was not applied because longitude and standardLongitude were not supplied.",
+        "sourceFact": {
+          "factPath": "assumptions[1]",
+          "expectedValue": "True solar time was not applied because longitude and standardLongitude were not supplied."
+        },
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.verify-chart.v1",
+        "obligation": "luck-pillar-integrity",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[3]",
+        "reason": "bazi.method.verify-chart.v1 / luck-pillar-integrity: the returned luck-pillar sequence remains non-material because no target period was requested.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.verify-chart.v1",
+        "obligation": "provenance",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[4]",
+        "reason": "bazi.method.verify-chart.v1 / provenance: the returned source records were verified but do not add a separate interpretive finding.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.verify-chart.v1",
+        "obligation": "conflicts-and-limits",
+        "mappedFamily": "limitations",
+        "outcome": "omitted",
+        "reportLocation": "limitations[5]",
+        "reason": "bazi.method.verify-chart.v1 / conflicts-and-limits: corrected time-basis verification remains unavailable because the required longitude context is absent.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.seasonal-strength.v1",
+        "obligation": "month-command",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[6]",
+        "reason": "bazi.method.seasonal-strength.v1 / month-command: the emitted month branch is retained, but no source-backed month-command conclusion is asserted.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.seasonal-strength.v1",
+        "obligation": "day-master-map",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[7]",
+        "reason": "bazi.method.seasonal-strength.v1 / day-master-map: the emitted Jia day master is retained, but no scored strength classification is asserted.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.seasonal-strength.v1",
+        "obligation": "support-control-output-drain",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "represented",
+        "reportLocation": "structuralDiagnosis[0]",
+        "evidenceLocations": [
+          "structuralDiagnosis[0].supportingEvidence[0]",
+          "structuralDiagnosis[0].counterEvidence[0]"
+        ]
+      },
+      {
+        "methodCardId": "bazi.method.seasonal-strength.v1",
+        "obligation": "visible-and-hidden-evidence",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "represented",
+        "reportLocation": "structuralDiagnosis[0]",
+        "evidenceLocations": [
+          "structuralDiagnosis[0].supportingEvidence[0]",
+          "structuralDiagnosis[0].counterEvidence[0]"
+        ]
+      },
+      {
+        "methodCardId": "bazi.method.seasonal-strength.v1",
+        "obligation": "relation-counterchecks",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[8]",
+        "reason": "bazi.method.seasonal-strength.v1 / relation-counterchecks: no relation fact is used as an independent strength countercheck in this bounded case.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.seasonal-strength.v1",
+        "obligation": "unresolved-strength-evidence",
+        "mappedFamily": "limitations",
+        "outcome": "represented",
+        "reportLocation": "limitations[9]"
+      },
+      {
+        "methodCardId": "bazi.method.ziping-structure.v1",
+        "obligation": "ordered-month-hidden-inventory",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[10]",
+        "reason": "bazi.method.ziping-structure.v1 / ordered-month-hidden-inventory: the month hidden-stem order is returned but remains non-material inventory.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.ziping-structure.v1",
+        "obligation": "eligible-ordinary-candidates-or-unavailable",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[11]",
+        "reason": "bazi.method.ziping-structure.v1 / eligible-ordinary-candidates-or-unavailable: no ordinary structure candidate is asserted from the bounded evidence.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.ziping-structure.v1",
+        "obligation": "exposure-eligibility-and-precedence",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[12]",
+        "reason": "bazi.method.ziping-structure.v1 / exposure-eligibility-and-precedence: no source-backed exposure and precedence conclusion is asserted.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.ziping-structure.v1",
+        "obligation": "mapped-support-and-counter-occurrences",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[13]",
+        "reason": "bazi.method.ziping-structure.v1 / mapped-support-and-counter-occurrences: no structure candidate exists to receive mapped support or counter occurrences.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.ziping-structure.v1",
+        "obligation": "inactive-and-prohibited-useful-god-lenses",
+        "mappedFamily": "limitations",
+        "outcome": "omitted",
+        "reportLocation": "limitations[14]",
+        "reason": "bazi.method.ziping-structure.v1 / inactive-and-prohibited-useful-god-lenses: useful-god, climate, and bridging lenses remain inactive under the selected Zi Ping profile.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.ziping-structure.v1",
+        "obligation": "unresolved-disputes-and-limits",
+        "mappedFamily": "limitations",
+        "outcome": "omitted",
+        "reportLocation": "limitations[15]",
+        "reason": "bazi.method.ziping-structure.v1 / unresolved-disputes-and-limits: ordinary structure remains unresolved rather than inferred from incomplete evidence.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.relations.v1",
+        "obligation": "emitted-relations",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[16]",
+        "reason": "bazi.method.relations.v1 / emitted-relations: the three returned relation facts remain non-material inventory.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.relations.v1",
+        "obligation": "participant-integrity",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[17]",
+        "reason": "bazi.method.relations.v1 / participant-integrity: relation participant IDs and pillar positions were not promoted to a separate finding.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.relations.v1",
+        "obligation": "transformation-status",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[18]",
+        "reason": "bazi.method.relations.v1 / transformation-status: all returned transformedElementId values are null, so no transformation is asserted.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.relations.v1",
+        "obligation": "coexisting-relations",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[19]",
+        "reason": "bazi.method.relations.v1 / coexisting-relations: coexisting returned relations are not treated as an interpretive synthesis.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.relations.v1",
+        "obligation": "proposed-source-gap-relations",
+        "mappedFamily": "limitations",
+        "outcome": "omitted",
+        "reportLocation": "limitations[20]",
+        "reason": "bazi.method.relations.v1 / proposed-source-gap-relations: no relation absent from the canonical result is proposed or imported.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.relations.v1",
+        "obligation": "relation-counterchecks",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[21]",
+        "reason": "bazi.method.relations.v1 / relation-counterchecks: no source-backed relation countercheck changes the retained seasonal evidence.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.relations.v1",
+        "obligation": "conditional-natal-synthesis",
+        "mappedFamily": "scenarios",
+        "outcome": "omitted",
+        "reportLocation": "limitations[22]",
+        "reason": "bazi.method.relations.v1 / conditional-natal-synthesis: no requested relation synthesis supplies a bounded scenario branch.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.domain-analysis.v1",
+        "obligation": "requested-domain",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[23]",
+        "reason": "bazi.method.domain-analysis.v1 / requested-domain: the request is limited to day-master evidence and no additional domain block is asserted.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.domain-analysis.v1",
+        "obligation": "exhaustive-canonical-evidence",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[24]",
+        "reason": "bazi.method.domain-analysis.v1 / exhaustive-canonical-evidence: only the two cited seasonal occurrences are material; the remaining canonical inventory is not restated.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.domain-analysis.v1",
+        "obligation": "structural-links-or-unavailable",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[25]",
+        "reason": "bazi.method.domain-analysis.v1 / structural-links-or-unavailable: no additional source-backed structural link is available for the bounded domain.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.domain-analysis.v1",
+        "obligation": "supporting-and-counter-conditions",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[26]",
+        "reason": "bazi.method.domain-analysis.v1 / supporting-and-counter-conditions: the support and counter occurrences remain in structuralDiagnosis rather than an unsupported domain conclusion.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.domain-analysis.v1",
+        "obligation": "unresolved-alternatives",
+        "mappedFamily": "limitations",
+        "outcome": "omitted",
+        "reportLocation": "limitations[27]",
+        "reason": "bazi.method.domain-analysis.v1 / unresolved-alternatives: alternative domain conclusions remain unresolved because no additional source-backed link is available.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.domain-analysis.v1",
+        "obligation": "safety-boundary-and-reflection",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[28]",
+        "reason": "bazi.method.domain-analysis.v1 / safety-boundary-and-reflection: no personality, professional, or outcome reflection is inferred from the two occurrences.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.timing.v1",
+        "obligation": "target-and-prerequisites",
+        "mappedFamily": "timeline",
+        "outcome": "omitted",
+        "reportLocation": "limitations[29]",
+        "reason": "bazi.method.timing.v1 / target-and-prerequisites: no target period or timing question was requested.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.timing.v1",
+        "obligation": "selected-luck-pillar",
+        "mappedFamily": "timeline",
+        "outcome": "omitted",
+        "reportLocation": "limitations[30]",
+        "reason": "bazi.method.timing.v1 / selected-luck-pillar: no target period exists from which to select a luck pillar.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.timing.v1",
+        "obligation": "luck-to-natal-candidates",
+        "mappedFamily": "timeline",
+        "outcome": "omitted",
+        "reportLocation": "limitations[31]",
+        "reason": "bazi.method.timing.v1 / luck-to-natal-candidates: no selected luck pillar exists for a natal interaction check.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.timing.v1",
+        "obligation": "annual-fact-status",
+        "mappedFamily": "timeline",
+        "outcome": "omitted",
+        "reportLocation": "limitations[32]",
+        "reason": "bazi.method.timing.v1 / annual-fact-status: no annual calculation fact is present in the returned natal envelope.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.timing.v1",
+        "obligation": "year-activation-candidates",
+        "mappedFamily": "timeline",
+        "outcome": "omitted",
+        "reportLocation": "limitations[33]",
+        "reason": "bazi.method.timing.v1 / year-activation-candidates: no target year or annual fact supports an activation candidate.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.timing.v1",
+        "obligation": "proposed-source-gap-evidence",
+        "mappedFamily": "limitations",
+        "outcome": "omitted",
+        "reportLocation": "limitations[34]",
+        "reason": "bazi.method.timing.v1 / proposed-source-gap-evidence: no annual or source-gap timing fact is invented.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.timing.v1",
+        "obligation": "counter-indicators-and-limits",
+        "mappedFamily": "limitations",
+        "outcome": "omitted",
+        "reportLocation": "limitations[35]",
+        "reason": "bazi.method.timing.v1 / counter-indicators-and-limits: timing remains unavailable because the request has no target period.",
+        "omissionKind": "unavailable"
+      }
+    ]
   },
   {
     "id": "bazi-climate-unavailable",
     "selectedProfileId": "bazi.school.climate-adjustment.v1",
     "transitions": [
-      { "methodCardId": "bazi.method.climate-adjustment.v1", "status": "applied", "reason": "Exact Jia day-master and Shen month-branch facts establish that the closed source map has no matching case." }
+      {
+        "methodCardId": "bazi.method.climate-adjustment.v1",
+        "status": "applied",
+        "reason": "Exact Jia day-master and Shen month-branch facts establish that the closed source map has no matching case, with reduced confidence because corrected time-basis context is absent."
+      }
     ],
-    "familyJustifications": {
-      "structuralDiagnosis": [
-        { "methodCardId": "bazi.method.climate-adjustment.v1", "obligation": "matched-source-rule-or-unavailable", "disposition": "material" }
-      ],
-      "limitations": [
-        { "methodCardId": "bazi.method.climate-adjustment.v1", "obligation": "unresolved-dispute", "disposition": "unavailable" },
-        { "methodCardId": "bazi.method.climate-adjustment.v1", "obligation": "counter-evidence-and-limits", "disposition": "unavailable" }
-      ]
-    }
+    "obligationSummary": {
+      "reached": 6,
+      "represented": 5,
+      "omitted": 1
+    },
+    "obligationDispositions": [
+      {
+        "methodCardId": "bazi.method.climate-adjustment.v1",
+        "obligation": "profile-and-source-gate",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[0]",
+        "reason": "bazi.method.climate-adjustment.v1 / profile-and-source-gate: True solar time was not applied because longitude and standardLongitude were not supplied. The selected climate source gate is retained with reduced input confidence.",
+        "sourceFact": {
+          "factPath": "assumptions[1]",
+          "expectedValue": "True solar time was not applied because longitude and standardLongitude were not supplied."
+        },
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.climate-adjustment.v1",
+        "obligation": "month-season-and-element-inventory",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "represented",
+        "reportLocation": "structuralDiagnosis[0]",
+        "evidenceLocations": [
+          "structuralDiagnosis[0].supportingEvidence[0]",
+          "structuralDiagnosis[0].supportingEvidence[1]"
+        ]
+      },
+      {
+        "methodCardId": "bazi.method.climate-adjustment.v1",
+        "obligation": "matched-source-rule-or-unavailable",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "represented",
+        "reportLocation": "structuralDiagnosis[0]",
+        "evidenceLocations": [
+          "structuralDiagnosis[0].supportingEvidence[0]",
+          "structuralDiagnosis[0].supportingEvidence[1]"
+        ]
+      },
+      {
+        "methodCardId": "bazi.method.climate-adjustment.v1",
+        "obligation": "candidate-occurrence-evidence",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "represented",
+        "reportLocation": "structuralDiagnosis[0]",
+        "evidenceLocations": [
+          "structuralDiagnosis[0].supportingEvidence[0]",
+          "structuralDiagnosis[0].supportingEvidence[1]"
+        ]
+      },
+      {
+        "methodCardId": "bazi.method.climate-adjustment.v1",
+        "obligation": "unresolved-dispute",
+        "mappedFamily": "limitations",
+        "outcome": "represented",
+        "reportLocation": "limitations[1]"
+      },
+      {
+        "methodCardId": "bazi.method.climate-adjustment.v1",
+        "obligation": "counter-evidence-and-limits",
+        "mappedFamily": "limitations",
+        "outcome": "represented",
+        "reportLocation": "limitations[2]"
+      }
+    ]
   },
   {
     "id": "ziwei-structural-only",
     "selectedProfileId": "ziwei.school.zhongzhou.v1",
     "transitions": [
-      { "methodCardId": "ziwei.method.verify-chart.v1", "status": "applied-no-material", "reason": "Envelope verified; integrity inventory remains non-material." },
-      { "methodCardId": "ziwei.method.global-star-system.v1", "status": "applied-no-material", "reason": "Whole-chart inventory has no normalized local meanings." },
-      { "methodCardId": "ziwei.method.life-body-axis.v1", "status": "applied", "reason": "Life and Body IDs resolve to the same canonical palace and are retained as one overlapping fact." },
-      { "methodCardId": "ziwei.method.palace-network.v1", "status": "unavailable", "reason": "No specific target palace was requested." },
-      { "methodCardId": "ziwei.method.four-transformations.v1", "status": "applied-no-material", "reason": "Natal transformation inventory remains non-material without a target." },
-      { "methodCardId": "ziwei.method.domain-analysis.v1", "status": "unavailable", "reason": "No material requested-domain target is available." },
-      { "methodCardId": "ziwei.method.timing.v1", "status": "unavailable", "reason": "No target period was requested." }
+      {
+        "methodCardId": "ziwei.method.verify-chart.v1",
+        "status": "unavailable",
+        "reason": "The deterministic envelope is present, but true-solar adjustment was not applied and corrected time-basis verification is unavailable."
+      },
+      {
+        "methodCardId": "ziwei.method.global-star-system.v1",
+        "status": "applied-no-material",
+        "reason": "Whole-chart inventory has no normalized local meanings and is not promoted to a finding."
+      },
+      {
+        "methodCardId": "ziwei.method.life-body-axis.v1",
+        "status": "applied",
+        "reason": "Life and Body IDs resolve to the same canonical palace and are retained as one overlapping fact."
+      },
+      {
+        "methodCardId": "ziwei.method.palace-network.v1",
+        "status": "unavailable",
+        "reason": "No specific target palace was requested."
+      },
+      {
+        "methodCardId": "ziwei.method.four-transformations.v1",
+        "status": "applied-no-material",
+        "reason": "Natal transformation inventory remains non-material without a target."
+      },
+      {
+        "methodCardId": "ziwei.method.domain-analysis.v1",
+        "status": "unavailable",
+        "reason": "No material requested-domain target is available."
+      },
+      {
+        "methodCardId": "ziwei.method.timing.v1",
+        "status": "unavailable",
+        "reason": "No target period was requested."
+      }
     ],
-    "familyJustifications": {
-      "structuralDiagnosis": [
-        { "methodCardId": "ziwei.method.life-body-axis.v1", "obligation": "overlap-and-dependencies", "disposition": "material" }
-      ],
-      "limitations": [
-        { "methodCardId": "ziwei.method.verify-chart.v1", "obligation": "envelope-integrity", "disposition": "non-material" },
-        { "methodCardId": "ziwei.method.global-star-system.v1", "obligation": "whole-chart-inventory", "disposition": "non-material" },
-        { "methodCardId": "ziwei.method.palace-network.v1", "obligation": "target-selection", "disposition": "unavailable" },
-        { "methodCardId": "ziwei.method.four-transformations.v1", "obligation": "natal-transformation-inventory", "disposition": "non-material" },
-        { "methodCardId": "ziwei.method.domain-analysis.v1", "obligation": "requested-domain-and-target", "disposition": "unavailable" },
-        { "methodCardId": "ziwei.method.timing.v1", "obligation": "target-period", "disposition": "unavailable" }
-      ]
-    }
+    "obligationSummary": {
+      "reached": 35,
+      "represented": 5,
+      "omitted": 30
+    },
+    "obligationDispositions": [
+      {
+        "methodCardId": "ziwei.method.verify-chart.v1",
+        "obligation": "envelope-integrity",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[0]",
+        "reason": "ziwei.method.verify-chart.v1 / envelope-integrity: the schema and system envelope were verified but remain non-material inventory.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "ziwei.method.verify-chart.v1",
+        "obligation": "palace-integrity",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[1]",
+        "reason": "ziwei.method.verify-chart.v1 / palace-integrity: the twelve canonical palace records were verified but are not restated as a separate finding.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "ziwei.method.verify-chart.v1",
+        "obligation": "time-basis",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[2]",
+        "reason": "ziwei.method.verify-chart.v1 / time-basis: Ziwei uses the supplied civil birth-hour segment; true solar time adjustment is not applied.",
+        "sourceFact": {
+          "factPath": "assumptions[1]",
+          "expectedValue": "Ziwei uses the supplied civil birth-hour segment; true solar time adjustment is not applied."
+        },
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.verify-chart.v1",
+        "obligation": "provenance",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[3]",
+        "reason": "ziwei.method.verify-chart.v1 / provenance: the returned iztro provenance is verified but does not add a separate interpretive finding.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "ziwei.method.verify-chart.v1",
+        "obligation": "conflicts-and-limits",
+        "mappedFamily": "limitations",
+        "outcome": "omitted",
+        "reportLocation": "limitations[4]",
+        "reason": "ziwei.method.verify-chart.v1 / conflicts-and-limits: corrected true-solar time-basis verification remains unavailable.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.global-star-system.v1",
+        "obligation": "whole-chart-inventory",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[5]",
+        "reason": "ziwei.method.global-star-system.v1 / whole-chart-inventory: the complete returned star inventory remains non-material without normalized local meanings.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "ziwei.method.global-star-system.v1",
+        "obligation": "methodological-evidence-groups",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[6]",
+        "reason": "ziwei.method.global-star-system.v1 / methodological-evidence-groups: no source-backed methodological evidence groups are formed from untranslated star inventory.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.global-star-system.v1",
+        "obligation": "brightness-and-transformations",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[7]",
+        "reason": "ziwei.method.global-star-system.v1 / brightness-and-transformations: brightness and natal transformations remain canonical inventory without a bounded target.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "ziwei.method.global-star-system.v1",
+        "obligation": "supporting-and-counter-evidence",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[8]",
+        "reason": "ziwei.method.global-star-system.v1 / supporting-and-counter-evidence: no independent source-backed global support or counter group is asserted.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.global-star-system.v1",
+        "obligation": "conflicts-and-unavailable-evidence",
+        "mappedFamily": "limitations",
+        "outcome": "omitted",
+        "reportLocation": "limitations[9]",
+        "reason": "ziwei.method.global-star-system.v1 / conflicts-and-unavailable-evidence: normalized local meanings are unavailable, so the global inventory is not interpreted.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.life-body-axis.v1",
+        "obligation": "axis-integrity",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "represented",
+        "reportLocation": "structuralDiagnosis[0]",
+        "evidenceLocations": [
+          "structuralDiagnosis[0].supportingEvidence[0]",
+          "structuralDiagnosis[0].supportingEvidence[1]"
+        ]
+      },
+      {
+        "methodCardId": "ziwei.method.life-body-axis.v1",
+        "obligation": "life-palace-evidence",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "represented",
+        "reportLocation": "structuralDiagnosis[0]",
+        "evidenceLocations": [
+          "structuralDiagnosis[0].supportingEvidence[0]"
+        ]
+      },
+      {
+        "methodCardId": "ziwei.method.life-body-axis.v1",
+        "obligation": "body-palace-evidence",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "represented",
+        "reportLocation": "structuralDiagnosis[0]",
+        "evidenceLocations": [
+          "structuralDiagnosis[0].supportingEvidence[1]"
+        ]
+      },
+      {
+        "methodCardId": "ziwei.method.life-body-axis.v1",
+        "obligation": "overlap-and-dependencies",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "represented",
+        "reportLocation": "structuralDiagnosis[0]",
+        "evidenceLocations": [
+          "structuralDiagnosis[0].supportingEvidence[0]",
+          "structuralDiagnosis[0].supportingEvidence[1]"
+        ]
+      },
+      {
+        "methodCardId": "ziwei.method.life-body-axis.v1",
+        "obligation": "supporting-counter-and-limits",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "represented",
+        "reportLocation": "structuralDiagnosis[0]",
+        "evidenceLocations": [
+          "structuralDiagnosis[0].supportingEvidence[0]",
+          "structuralDiagnosis[0].supportingEvidence[1]"
+        ]
+      },
+      {
+        "methodCardId": "ziwei.method.palace-network.v1",
+        "obligation": "target-selection",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[10]",
+        "reason": "ziwei.method.palace-network.v1 / target-selection: no specific target palace was requested.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.palace-network.v1",
+        "obligation": "canonical-palace-network",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[11]",
+        "reason": "ziwei.method.palace-network.v1 / canonical-palace-network: the returned opposite and trine links remain non-material without a target palace.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "ziwei.method.palace-network.v1",
+        "obligation": "per-palace-evidence",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[12]",
+        "reason": "ziwei.method.palace-network.v1 / per-palace-evidence: no target palace exists for a bounded per-palace evidence set.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.palace-network.v1",
+        "obligation": "supporting-and-counter-evidence",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[13]",
+        "reason": "ziwei.method.palace-network.v1 / supporting-and-counter-evidence: no target network exists for independent support and counter groups.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.palace-network.v1",
+        "obligation": "overlap-conflicts-and-limits",
+        "mappedFamily": "limitations",
+        "outcome": "omitted",
+        "reportLocation": "limitations[14]",
+        "reason": "ziwei.method.palace-network.v1 / overlap-conflicts-and-limits: network analysis is unavailable without a selected target palace.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.four-transformations.v1",
+        "obligation": "natal-transformation-inventory",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[15]",
+        "reason": "ziwei.method.four-transformations.v1 / natal-transformation-inventory: the returned natal transformations remain non-material without a selected target.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "ziwei.method.four-transformations.v1",
+        "obligation": "same-palace-facts",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[16]",
+        "reason": "ziwei.method.four-transformations.v1 / same-palace-facts: same-palace transformation facts are not promoted without a bounded target.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "ziwei.method.four-transformations.v1",
+        "obligation": "brightness-and-network-placement",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[17]",
+        "reason": "ziwei.method.four-transformations.v1 / brightness-and-network-placement: brightness and network placement are not synthesized without a target palace.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "ziwei.method.four-transformations.v1",
+        "obligation": "supporting-and-counter-evidence",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[18]",
+        "reason": "ziwei.method.four-transformations.v1 / supporting-and-counter-evidence: no target-specific transformation support or counter group is asserted.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.four-transformations.v1",
+        "obligation": "unavailable-dynamics-and-limits",
+        "mappedFamily": "limitations",
+        "outcome": "omitted",
+        "reportLocation": "limitations[19]",
+        "reason": "ziwei.method.four-transformations.v1 / unavailable-dynamics-and-limits: decade and annual transformation dynamics are absent from the natal result.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.domain-analysis.v1",
+        "obligation": "requested-domain-and-target",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[20]",
+        "reason": "ziwei.method.domain-analysis.v1 / requested-domain-and-target: the life-body request has no additional palace-network target.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.domain-analysis.v1",
+        "obligation": "methodological-evidence-groups",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[21]",
+        "reason": "ziwei.method.domain-analysis.v1 / methodological-evidence-groups: only the co-location fact is material; no additional methodological group is available.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.domain-analysis.v1",
+        "obligation": "supporting-and-counter-evidence",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[22]",
+        "reason": "ziwei.method.domain-analysis.v1 / supporting-and-counter-evidence: the two co-located paths are one overlapping fact, not independent support groups.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.domain-analysis.v1",
+        "obligation": "overlap-conflicts-and-unavailable",
+        "mappedFamily": "limitations",
+        "outcome": "omitted",
+        "reportLocation": "limitations[23]",
+        "reason": "ziwei.method.domain-analysis.v1 / overlap-conflicts-and-unavailable: additional domain evidence is unavailable and overlapping paths are not double-counted.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.domain-analysis.v1",
+        "obligation": "provenance-and-reflection",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[24]",
+        "reason": "ziwei.method.domain-analysis.v1 / provenance-and-reflection: no personality, purpose, age, event, or professional inference is made.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "ziwei.method.timing.v1",
+        "obligation": "target-period",
+        "mappedFamily": "timeline",
+        "outcome": "omitted",
+        "reportLocation": "limitations[25]",
+        "reason": "ziwei.method.timing.v1 / target-period: no target period was requested.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.timing.v1",
+        "obligation": "natal-layer",
+        "mappedFamily": "timeline",
+        "outcome": "omitted",
+        "reportLocation": "limitations[26]",
+        "reason": "ziwei.method.timing.v1 / natal-layer: the natal co-location remains structural and is not converted into a timing claim.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "ziwei.method.timing.v1",
+        "obligation": "decade-layer-or-unavailable",
+        "mappedFamily": "timeline",
+        "outcome": "omitted",
+        "reportLocation": "limitations[27]",
+        "reason": "ziwei.method.timing.v1 / decade-layer-or-unavailable: no decade-layer canonical calculation was requested or returned.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.timing.v1",
+        "obligation": "annual-layer-or-unavailable",
+        "mappedFamily": "timeline",
+        "outcome": "omitted",
+        "reportLocation": "limitations[28]",
+        "reason": "ziwei.method.timing.v1 / annual-layer-or-unavailable: no annual-layer canonical calculation was requested or returned.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.timing.v1",
+        "obligation": "counter-indicators-conflicts-and-limits",
+        "mappedFamily": "limitations",
+        "outcome": "omitted",
+        "reportLocation": "limitations[29]",
+        "reason": "ziwei.method.timing.v1 / counter-indicators-conflicts-and-limits: timing remains unavailable without a target period or temporal-layer facts.",
+        "omissionKind": "unavailable"
+      }
+    ]
   }
 ]
