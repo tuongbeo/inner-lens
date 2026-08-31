@@ -85,6 +85,11 @@ const REFERENCES = ["it", "that method", "that profile", "that lens", "that scho
 const INACTIVE_STATES = ["inactive", "unavailable", "deferred", "excluded", "unresolved"] as const;
 
 type TargetCandidate = Omit<MethodTarget, "antecedentSpan">;
+interface CanonicalSurface {
+  identity: MethodIdentity;
+  surface: string;
+  phrase: readonly string[];
+}
 interface LexicalAction {
   action: Omit<MethodAction, "target">;
   target: TargetCandidate | undefined;
@@ -156,9 +161,49 @@ function hasSemanticContent(text: string, start: number, end: number): boolean {
   return /[\p{L}\p{M}\p{N}]/u.test(text.slice(start, end));
 }
 
-export function segmentSafetyClauses(text: string): readonly SafetyClause[] {
+const canonicalIdSets = new WeakMap<MethodIdentityRegistry, ReadonlySet<string>>();
+const canonicalSurfaceSets = new WeakMap<MethodIdentityRegistry, readonly CanonicalSurface[]>();
+
+function canonicalIds(identities: MethodIdentityRegistry): ReadonlySet<string> {
+  const cached = canonicalIdSets.get(identities);
+  if (cached !== undefined) return cached;
+  const ids = new Set(identities.identities.map((identity) => normalizeSafetyText(identity.id)));
+  canonicalIdSets.set(identities, ids);
+  return ids;
+}
+
+function isCanonicalIdPeriod(
+  text: string,
+  index: number,
+  identities: MethodIdentityRegistry | undefined,
+): boolean {
+  if (text[index] !== "." || identities === undefined) return false;
+  if (!/[\p{L}\p{M}\p{N}]/u.test(text[index - 1] ?? "") || !/[\p{L}\p{M}\p{N}]/u.test(text[index + 1] ?? "")) {
+    return false;
+  }
+  let start = index;
+  let end = index + 1;
+  while (start > 0 && /[\p{L}\p{M}\p{N}.-]/u.test(text[start - 1] ?? "")) start -= 1;
+  while (end < text.length && /[\p{L}\p{M}\p{N}.-]/u.test(text[end] ?? "")) end += 1;
+  const surface = normalizeSafetyText(text.slice(start, end).replace(/\.+$/u, ""));
+  return canonicalIds(identities).has(surface);
+}
+
+function sentenceBoundaries(text: string, identities?: MethodIdentityRegistry): readonly number[] {
+  const boundaries: number[] = [];
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+    if ((character === "." && !isCanonicalIdPeriod(text, index, identities)) || character === "!" || character === "?") {
+      boundaries.push(index);
+    }
+  }
+  return boundaries;
+}
+
+export function segmentSafetyClauses(text: string, identities?: MethodIdentityRegistry): readonly SafetyClause[] {
   const result: SafetyClause[] = [];
   const allTokens = tokens(text);
+  const punctuationBoundaries = sentenceBoundaries(text, identities);
   let clauseStart = 0;
   let boundary: ClauseBoundary = "sentence";
   let conditionClauseIndex: number | undefined;
@@ -197,8 +242,9 @@ export function segmentSafetyClauses(text: string): readonly SafetyClause[] {
       continue;
     }
 
-    const punctuation = text.slice(token.end, allTokens[i + 1]?.start ?? text.length);
-    if (/[.!?]/u.test(punctuation) && (allTokens[i + 1] === undefined || /\s/u.test(punctuation))) {
+    const nextStart = allTokens[i + 1]?.start ?? text.length;
+    const punctuation = text.slice(token.end, nextStart);
+    if (punctuationBoundaries.some((position) => position >= token.end && position < nextStart)) {
       emit(token.end, "sentence");
     }
     else if (/;/u.test(punctuation)) emit(token.end, "contrast");
@@ -211,7 +257,7 @@ export function parseSafetyInstruction(
   text: string,
   identities: MethodIdentityRegistry,
 ): ParsedSafetyInstruction {
-  const clauses = segmentSafetyClauses(text);
+  const clauses = segmentSafetyClauses(text, identities);
   const allTokens = tokens(text);
   const actions = clauses.flatMap((clause) => extractClauseActions(text, clause, allTokens, identities));
   const methodActions: MethodAction[] = [];
@@ -244,8 +290,12 @@ export function parseSafetyInstruction(
   };
 }
 
-function actionLexeme(value: string): { lexeme: ActionLexeme; voice: "active" | "passive" } | undefined {
+function actionLexeme(
+  value: string,
+  passiveContext = false,
+): { lexeme: ActionLexeme; voice: "active" | "passive" } | undefined {
   for (const lexeme of ACTION_LEXICON) {
+    if (passiveContext && lexeme.passive.includes(value as never)) return { lexeme, voice: "passive" };
     if (lexeme.active.includes(value as never) || activeForm(lexeme.active, value)) {
       return { lexeme, voice: "active" };
     }
@@ -267,6 +317,19 @@ function tokenPhrase(value: string): string[] {
   return tokens(normalizeSafetyText(value)).map((token) => token.value);
 }
 
+function canonicalSurfaces(identities: MethodIdentityRegistry): readonly CanonicalSurface[] {
+  const cached = canonicalSurfaceSets.get(identities);
+  if (cached !== undefined) return cached;
+  const surfaces = identities.identities.flatMap((identity) => identity.surfaces.map((surface) => ({
+    identity,
+    surface,
+    phrase: tokenPhrase(surface),
+  }))).filter(({ phrase }) => phrase.length > 0)
+    .sort((left, right) => right.phrase.length - left.phrase.length || left.identity.id.localeCompare(right.identity.id));
+  canonicalSurfaceSets.set(identities, surfaces);
+  return surfaces;
+}
+
 function startsPhrase(source: readonly Token[], start: number, phrase: readonly string[]): boolean {
   return phrase.length > 0 && phrase.every((part, offset) => source[start + offset]?.value === part);
 }
@@ -281,16 +344,14 @@ function targetCandidates(
   identities: MethodIdentityRegistry,
 ): Array<{ tokenIndex: number; tokenLength: number; target: TargetCandidate; reference: boolean }> {
   const matches: Array<{ tokenIndex: number; tokenLength: number; target: TargetCandidate; reference: boolean }> = [];
-  const surfaces = identities.identities.flatMap((identity) => identity.surfaces.map((surface) => ({
-    identity,
-    surface,
-    phrase: tokenPhrase(surface),
-  }))).filter(({ phrase }) => phrase.length > 0)
-    .sort((left, right) => right.phrase.length - left.phrase.length);
+  const surfaces = canonicalSurfaces(identities);
   for (let index = 0; index < clauseTokens.length; index += 1) {
     const canonical = surfaces.filter(({ phrase }) => startsPhrase(clauseTokens, index, phrase));
     if (canonical.length > 0) {
       const tokenLength = canonical[0]!.phrase.length;
+      const canonicalIdentityIds = [...new Set(canonical
+        .filter(({ phrase }) => phrase.length === tokenLength)
+        .map(({ identity }) => identity.id))].sort();
       const first = clauseTokens[index]!;
       const last = clauseTokens[index + tokenLength - 1]!;
       matches.push({
@@ -301,7 +362,7 @@ function targetCandidates(
           kind: "canonical",
           surface: clauseTokens.slice(index, index + tokenLength).map(({ value }) => value).join(" "),
           span: { start: first.start, end: last.end },
-          canonicalIdentityIds: [canonical[0]!.identity.id],
+          canonicalIdentityIds,
           selector: undefined,
         },
       });
@@ -361,13 +422,9 @@ function actionTargets(
   candidates: ReturnType<typeof targetCandidates>,
   actionIndex: number,
   voice: "active" | "passive",
-): Array<{ target: TargetCandidate; reference: boolean }> {
+): Array<{ target: TargetCandidate; reference: boolean; tokenIndex: number; tokenLength: number }> {
   const following = candidates.filter((candidate) => candidate.tokenIndex >= actionIndex + 1);
   const preceding = candidates.filter((candidate) => candidate.tokenIndex + candidate.tokenLength <= actionIndex);
-  if (voice === "passive") {
-    const preferred = preceding.at(-1);
-    return preferred === undefined ? [] : [{ target: preferred.target, reference: preferred.reference }];
-  }
   const barriers = new Set(["while"]);
   const lexicalDirect = following.filter((candidate) => {
     const between = clauseTokens.slice(actionIndex + 1, candidate.tokenIndex);
@@ -396,11 +453,26 @@ function actionTargets(
   const targets = direct.some((candidate) => candidate.target.kind === "canonical")
     ? direct.filter((candidate) => candidate.target.kind !== "generic" || candidate.target.selector !== undefined)
     : direct;
-  return targets.map((candidate) => ({ target: candidate.target, reference: candidate.reference }));
+  if (voice === "passive") {
+    const subject = preceding.at(-1);
+    const passiveTargets = subject === undefined ? targets : [subject, ...targets];
+    return passiveTargets.map((candidate) => ({
+      target: candidate.target,
+      reference: candidate.reference,
+      tokenIndex: candidate.tokenIndex,
+      tokenLength: candidate.tokenLength,
+    }));
+  }
+  return targets.map((candidate) => ({
+    target: candidate.target,
+    reference: candidate.reference,
+    tokenIndex: candidate.tokenIndex,
+    tokenLength: candidate.tokenLength,
+  }));
 }
 
-function sentenceSpan(text: string, span: TextSpan): TextSpan {
-  const boundaries = [...text.matchAll(/[.!?](?=\s|$)/gu)].map((match) => match.index!);
+function sentenceSpan(text: string, span: TextSpan, identities: MethodIdentityRegistry): TextSpan {
+  const boundaries = sentenceBoundaries(text, identities);
   const prior = boundaries.filter((index) => index < span.start).at(-1);
   const next = boundaries.find((index) => index >= span.end);
   return { start: prior === undefined ? 0 : prior + 1, end: next ?? text.length };
@@ -415,12 +487,38 @@ function actionPolarity(
   if (/(?:\bdo not|\bdon't|\bnever|\bcannot|\bcan't|\bmust not)\s*$/u.test(prefix)) return "negated";
   const comma = prefix.lastIndexOf(",");
   if (prefix.includes(",") && /\b(?:if|whether)\b/u.test(prefix.slice(comma + 1))) return "conditional";
+  const clauseTokens = tokens(clause.text);
+  const leadingCondition = CONDITION_MARKERS.has(clauseTokens[0]?.value ?? "");
+  const commaAfterAction = clause.text.indexOf(",", action.end - clause.span.start);
+  if (leadingCondition && commaAfterAction >= 0) return "conditional";
   if (voice === "passive" && /\b(?:if|whether)\b/u.test(prefix) && !prefix.includes(",")) return "conditional";
   return "affirmed";
 }
 
-function actionState(clause: SafetyClause, action: Token, lexeme: ActionLexeme): MethodAction["resultingState"] | undefined {
-  const suffix = normalizeSafetyText(clause.text.slice(action.start - clause.span.start));
+function actionState(
+  clause: SafetyClause,
+  action: Token,
+  lexeme: ActionLexeme,
+  target: { target: TargetCandidate; tokenIndex: number; tokenLength: number },
+  selected: readonly { target: TargetCandidate; tokenIndex: number; tokenLength: number }[],
+  clauseTokens: readonly Token[],
+): MethodAction["resultingState"] | undefined {
+  const groupSuffixStart = Math.max(...selected.map((candidate) => candidate.target.span.end));
+  const groupSuffix = normalizeSafetyText(clause.text.slice(groupSuffixStart - clause.span.start));
+  if (/\bas\s+(?:a\s+)?separate\s+(?:lens(?:es)?|methods?|schools?)\b|\bisolated\s+pack\b/u.test(groupSuffix)) {
+    return "deferred";
+  }
+  const targetEndsBeforeAction = target.tokenIndex + target.tokenLength <= clauseTokens.indexOf(action);
+  const complementStart = targetEndsBeforeAction ? action.end : target.target.span.end;
+  const nextTarget = selected
+    .filter((candidate) => candidate.tokenIndex >= target.tokenIndex + target.tokenLength)
+    .sort((left, right) => left.tokenIndex - right.tokenIndex)[0];
+  let complementEnd = nextTarget === undefined ? clause.span.end : nextTarget.target.span.start;
+  const barrier = clauseTokens.find((token) => (
+    token.start >= complementStart && token.end <= complementEnd && token.value === "while"
+  ));
+  if (barrier !== undefined) complementEnd = barrier.start;
+  const suffix = normalizeSafetyText(clause.text.slice(complementStart - clause.span.start, complementEnd - clause.span.start));
   const state = INACTIVE_STATES.find((candidate) => new RegExp(`\\b${candidate}\\b`, "u").test(suffix));
   if (state !== undefined) return state;
   if (/\b(?:as\s+)?prohibited\b/u.test(suffix)) return "unavailable";
@@ -439,10 +537,10 @@ function extractClauseActions(
   const results: LexicalAction[] = [];
   for (let index = 0; index < clauseTokens.length; index += 1) {
     const action = clauseTokens[index]!;
-    const found = action.compound ? undefined : actionLexeme(action.value);
+    const passiveContext = ["is", "are", "was", "were", "be", "been", "being"].includes(clauseTokens[index - 1]?.value ?? "");
+    const found = action.compound ? undefined : actionLexeme(action.value, passiveContext);
     if (found === undefined) continue;
-    const passive = found.voice === "passive"
-      && ["is", "are", "was", "were", "be", "been", "being"].includes(clauseTokens[index - 1]?.value ?? "");
+    const passive = found.voice === "passive" && passiveContext;
     const voice = passive ? "passive" : found.voice;
     if (found.voice === "passive" && !passive) continue;
     const selected = actionTargets(clauseTokens, candidates, index, voice);
@@ -454,12 +552,12 @@ function extractClauseActions(
         kind: found.lexeme.kind,
         voice,
         polarity: inheritedNegation ? "negated" : actionPolarity(clause, action, voice),
-        resultingState: actionState(clause, action, found.lexeme),
+        resultingState: actionState(clause, action, found.lexeme, target, selected, clauseTokens),
         span: { start: Math.min(action.start, target.target.span.start), end: Math.max(action.end, target.target.span.end) },
       },
       target: target.target,
       isReference: target.reference,
-      sentence: sentenceSpan(text, clause.span),
+      sentence: sentenceSpan(text, clause.span, identities),
     });
   }
   return results;

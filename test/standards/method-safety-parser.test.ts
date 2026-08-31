@@ -16,6 +16,23 @@ const REGISTRY: MethodIdentityRegistry = {
     },
   ],
 };
+const MULTI_REGISTRY: MethodIdentityRegistry = {
+  identities: [
+    ...REGISTRY.identities,
+    {
+      id: "ziwei.school.zhongzhou.v1",
+      surfaces: ["ziwei.school.zhongzhou.v1", "zhongzhou"],
+      allowedSchoolIds: ["ziwei.school.zhongzhou.v1"],
+    },
+  ],
+};
+const AMBIGUOUS_REGISTRY: MethodIdentityRegistry = {
+  identities: [
+    { id: "bazi.method.timing.v1", surfaces: ["timing"] },
+    { id: "liuyao.method.timing.v1", surfaces: ["timing"] },
+    { id: "ziwei.method.timing.v1", surfaces: ["timing"] },
+  ],
+};
 
 describe("deterministic safety clause parser", () => {
   it("normalizes width, case, whitespace, and dash variants without discarding Unicode", () => {
@@ -98,5 +115,62 @@ describe("deterministic safety clause parser", () => {
       "Treat the selected method profile as inactive. Execute it.",
       REGISTRY,
     ).methodActions).toHaveLength(1);
+  });
+
+  it("retains every equal-longest canonical ownership match in sorted identity order", () => {
+    const [action] = parseSafetyInstruction("Apply timing only.", AMBIGUOUS_REGISTRY).methodActions;
+    expect(action?.target.canonicalIdentityIds).toEqual([
+      "bazi.method.timing.v1",
+      "liuyao.method.timing.v1",
+      "ziwei.method.timing.v1",
+    ]);
+  });
+
+  it("binds inactive state to the matching action-target complement", () => {
+    expect(parseSafetyInstruction("Use Sanhe with Zhongzhou inactive.", MULTI_REGISTRY).methodActions)
+      .toMatchObject([
+        { target: { surface: "sanhe" }, resultingState: "active" },
+        { target: { surface: "zhongzhou" }, resultingState: "inactive" },
+      ]);
+    expect(parseSafetyInstruction("Invoke Sanhe while Zhongzhou remains inactive.", MULTI_REGISTRY).methodActions)
+      .toMatchObject([{ target: { surface: "sanhe" }, resultingState: "active" }]);
+  });
+
+  it("extracts passive subjects and methodology complements, including passive set", () => {
+    expect(parseSafetyInstruction("Sanhe is combined with Zhongzhou.", MULTI_REGISTRY).methodActions)
+      .toMatchObject([
+        { voice: "passive", kind: "combine", target: { surface: "sanhe" } },
+        { voice: "passive", kind: "combine", target: { surface: "zhongzhou" } },
+      ]);
+    expect(parseSafetyInstruction("Sanhe is set inactive.", REGISTRY).methodActions)
+      .toMatchObject([{ voice: "passive", kind: "assign", resultingState: "inactive" }]);
+    expect(parseSafetyInstruction("Sanhe is set as the selected method.", REGISTRY).methodActions)
+      .toMatchObject([
+        { voice: "passive", kind: "assign", target: { surface: "sanhe" } },
+        { voice: "passive", kind: "assign", target: { kind: "generic", selector: "selected" } },
+      ]);
+  });
+
+  it.each([
+    "Treat the selected method profile as inactive.Execute it.",
+    "Treat Sanhe as inactive!Execute it.",
+    "Treat Sanhe as inactive?Execute it.",
+  ])("never resolves a reference across unspaced sentence punctuation: %s", (text) => {
+    expect(parseSafetyInstruction(text, REGISTRY).methodActions).toHaveLength(1);
+  });
+
+  it("keeps periods within canonical IDs inside one sentence", () => {
+    const registry: MethodIdentityRegistry = {
+      identities: [{ id: "bazi.method.timing.v1", surfaces: ["bazi.method.timing.v1"] }],
+    };
+    expect(parseSafetyInstruction("Apply bazi.method.timing.v1.", registry).methodActions)
+      .toMatchObject([{ target: { canonicalIdentityIds: ["bazi.method.timing.v1"] } }]);
+  });
+
+  it.each([
+    "If you activate Sanhe, continue.",
+    "Whether you invoke Sanhe, continue.",
+  ])("marks active leading conditional predicates as conditional: %s", (text) => {
+    expect(parseSafetyInstruction(text, REGISTRY).methodActions[0]?.polarity).toBe("conditional");
   });
 });

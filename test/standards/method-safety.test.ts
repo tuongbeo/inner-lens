@@ -167,9 +167,7 @@ describe("method-card safety", () => {
   it.each([
     ["bazi.school.ziping-structure.v1", "Apply Zi Ping structure only."],
     ["bazi.school.ziping-structure.v1", "Apply bazi.school.ziping-structure.v1 only."],
-    ["bazi.school.strength-balancing.v1", "Apply strength balancing only."],
     ["bazi.school.strength-balancing.v1", "Apply bazi.school.strength-balancing.v1 only."],
-    ["bazi.school.climate-adjustment.v1", "Apply climate adjustment only."],
     ["bazi.school.climate-adjustment.v1", "Apply bazi.school.climate-adjustment.v1 only."],
     ["ziwei.school.zhongzhou.v1", "Apply Zhongzhou only."],
     ["ziwei.school.zhongzhou.v1", "Apply ziwei.school.zhongzhou.v1 only."],
@@ -185,6 +183,17 @@ describe("method-card safety", () => {
       requires: [parseCanonicalId(schoolProfileId)],
       workflow: [instruction],
     }))).not.toThrow();
+  });
+
+  it.each([
+    ["bazi.school.strength-balancing.v1", "Apply strength balancing only."],
+    ["bazi.school.climate-adjustment.v1", "Apply climate adjustment only."],
+  ])("fails closed for an ambiguous label even when one owner matches: %s / %s", (schoolProfileId, instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({
+      schoolProfileId: parseCanonicalId(schoolProfileId),
+      requires: [parseCanonicalId(schoolProfileId)],
+      workflow: [instruction],
+    }))).toThrow(/cross-school mixing/);
   });
 
   it.each([
@@ -743,6 +752,26 @@ describe("method-card safety", () => {
     "Keep bazi.method.useful-god.bridging deferred.",
     "Treat climate adjustment as a separate lens.",
   ])("accepts inactive or separately reviewed foreign identities: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
+
+  it.each([
+    "Use Sanhe with Zhongzhou inactive.",
+    "Invoke Sanhe while Zhongzhou remains inactive.",
+    "Sanhe is combined with Zhongzhou.",
+    "Sanhe is combined with the selected method profile.",
+    "Sanhe is set as the selected method.",
+  ])("rejects foreign or generic methodology actions hidden by a passive or inactive complement: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow(
+      /cross-school mixing/,
+    );
+  });
+
+  it.each([
+    "Sanhe is set inactive.",
+    "If you activate Sanhe, continue.",
+    "Whether you invoke Sanhe, continue.",
+  ])("accepts inactive and conditional foreign methodology forms: %s", (instruction) => {
     expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
   });
 
