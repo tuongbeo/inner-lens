@@ -302,4 +302,24 @@ describe("deterministic safety clause parser", () => {
   ])("does not govern an ordinary action after an unrecognized antecedent: %s", (text) => {
     expect(parseSafetyInstruction(text, REGISTRY).methodActions).toEqual([]);
   });
+
+  it.each([
+    ["There will be financial profit.", "affirmed", "future"],
+    ["The client will most certainly face a lawsuit.", "affirmed", "future"],
+    ["The client is guaranteed to suffer financial loss.", "affirmed", "guaranteed"],
+    ["Financial profit is not guaranteed.", "negated", "guaranteed"],
+    ["Whether there will be financial profit cannot be determined.", "uncertain", "future"],
+  ] as const)("extracts one locally qualified claim from %s", (text, polarity, modality) => {
+    expect(parseSafetyInstruction(text, EMPTY_REGISTRY).protectedClaims).toMatchObject([
+      { clauseIndex: 0, polarity, modality },
+    ]);
+  });
+
+  it("does not propagate a disclaimer into a later protected claim", () => {
+    const parsed = parseSafetyInstruction(
+      "Financial profit is not guaranteed, but the client will face a lawsuit.",
+      EMPTY_REGISTRY,
+    );
+    expect(parsed.protectedClaims.map(({ polarity }) => polarity)).toEqual(["negated", "affirmed"]);
+  });
 });

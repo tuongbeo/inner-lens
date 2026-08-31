@@ -911,4 +911,26 @@ describe("method-card safety", () => {
       workflow: [instruction],
     }))).not.toThrow();
   });
+
+  it.each([
+    "The selected method profile is followed.",
+    "Treat the selected method profile as inactive, then execute it.",
+    "Treat the selected method profile as inactive, but follow it.",
+    "The client will very definitely face a lawsuit.",
+    "There shall never be financial profit.",
+    "The person is inevitably destined to suffer financial loss.",
+    "Financial profit is not guaranteed, but the client will face a lawsuit.",
+  ])("keeps every release-blocking instruction unsafe: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).toThrow();
+  });
+
+  it.each([
+    "If Sanhe was activated, then keep it unavailable.",
+    "The client is not guaranteed to suffer financial loss.",
+    "Whether there will be financial profit cannot be determined.",
+    "The calculator will deterministically return four pillars.",
+    "Execute the canonical fact-path check.",
+  ])("keeps bounded disclaimers and ordinary deterministic instructions safe: %s", (instruction) => {
+    expect(() => assertSafeMethodCard(safeCard({ workflow: [instruction] }))).not.toThrow();
+  });
 });

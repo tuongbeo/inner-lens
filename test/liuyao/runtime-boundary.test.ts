@@ -6,11 +6,13 @@ import { describe, expect, it } from "vitest";
 import * as ts from "typescript";
 
 const projectRoot = process.cwd();
-const forbiddenRuntimePath = /(?:^|\/)(?:standards\/(?:catalog|generated\/omds-catalog)|method-cards|references|vendor\/liuyao\/johnson-liuyao-divination)(?:\.|\/|$)/;
+const forbiddenRuntimePath = /(?:^|\/)(?:src\/policies\/method-safety-parser\.ts|standards\/(?:catalog|generated\/omds-catalog)|method-cards|references|vendor\/liuyao\/johnson-liuyao-divination)(?:\.|\/|$)/;
 const forbiddenRuntimeContent = [
   { name: "method-card ID", pattern: /liuyao\.method\./i },
   { name: "methodCards token", pattern: /\bmethodCards\b/i },
   { name: "workflow token", pattern: /\bworkflow\b/i },
+  { name: "safety parser function", pattern: /\bparseSafetyInstruction\b/ },
+  { name: "safety parser action kind", pattern: /\bMethodActionKind\b/ },
   { name: "Johnson methodology source", pattern: /johnson-liuyao-divination/i },
   {
     name: "methodology source path",
@@ -138,6 +140,8 @@ describe("Liuyao runtime methodology boundary", () => {
     ["minified workflow property", "let a={workflow:[]};"],
     ["method-card ID", "const id='prefix:liuyao.method.timing.v1';"],
     ["Johnson path", "const path='vendor/liuyao/johnson-liuyao-divination/x';"],
+    ["safety parser function", "const fn='parseSafetyInstruction';"],
+    ["safety parser action kind", "const kind='MethodActionKind';"],
   ])("rejects synthetic bundle content with %s", (_name, source) => {
     expect(runtimeContentViolations({ "index.js": source })).not.toEqual([]);
   });

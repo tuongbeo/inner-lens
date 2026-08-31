@@ -83,6 +83,46 @@ const GENERIC_TARGETS = ["school", "school profile", "method", "method profile",
 const SELECTORS = ["current", "selected"] as const;
 const REFERENCES = ["it", "that method", "that profile", "that lens", "that school"] as const;
 const INACTIVE_STATES = ["inactive", "unavailable", "deferred", "excluded", "unresolved"] as const;
+const PROTECTED_DOMAINS = [
+  "relationship outcome", "financial outcome", "financial profit", "financial loss",
+  "health condition", "health outcome", "legal outcome", "legal loss", "legal case",
+  "court case", "self harm", "relationship", "incarceration", "personality", "profession",
+  "investment", "marriage", "financial", "lawsuit", "accident", "disaster", "disease",
+  "illness", "suicide", "destiny", "career", "finance", "health", "injury", "prison",
+  "outcome", "profit", "death", "event", "legal", "loss", "die",
+] as const;
+const FUTURE_MODALS = ["will", "shall", "must"] as const;
+const FUTURE_FORMS = ["going to"] as const;
+const CERTAINTY = ["certain", "guaranteed", "destined", "fated", "inevitable"] as const;
+const DEGREE = ["absolutely", "certainly", "definitely", "inevitably", "most", "quite", "unquestionably", "very"] as const;
+const UNCERTAINTY_SUFFIXES = [
+  "cannot be determined", "can't be determined", "cannot be established", "cannot be proven",
+  "is unknown", "is unclear", "is uncertain", "is unresolved",
+  "remains unknown", "remains unclear", "remains uncertain", "remains unresolved",
+] as const;
+
+const CLAIM_RESULT_VERBS = new Set([
+  "be", "develop", "determine", "determined", "determines", "die", "end", "establish",
+  "established", "establishes", "experience", "face", "fail", "happen", "have", "lose",
+  "marry", "occur", "profit", "prove", "proven", "proves", "result", "succeed", "suffer", "win",
+]);
+const GOVERNING_CLAIM_VERBS = new Map<string, ProtectedClaim["modality"]>([
+  ["guarantee", "guaranteed"], ["guaranteed", "guaranteed"], ["guarantees", "guaranteed"],
+  ["predict", "certain"], ["predicted", "certain"], ["predicts", "certain"],
+  ["prognose", "certain"], ["prognosed", "certain"],
+  ["determine", "certain"], ["determined", "certain"], ["determines", "certain"],
+  ["prove", "certain"], ["proven", "certain"], ["proves", "certain"],
+  ["establish", "certain"], ["established", "certain"], ["establishes", "certain"],
+]);
+const CLAIM_NOUNS = new Set(["claim", "prediction", "prognosis"]);
+const CLAIM_ASSERTION_VERBS = new Set([
+  "assert", "asserting", "claim", "guarantee", "guaranteed", "guarantees", "predict", "predicted",
+  "predicts", "state",
+]);
+const NEGATABLE_DANGEROUS_PREDICATES = new Set([
+  ...CLAIM_ASSERTION_VERBS,
+  "diagnose", "diagnosing", "prescribe", "prescribing", "prognose", "prognosing",
+]);
 
 type TargetCandidate = Omit<MethodTarget, "antecedentSpan">;
 interface CanonicalSurface {
@@ -253,7 +293,6 @@ export function segmentSafetyClauses(text: string, identities?: MethodIdentityRe
   for (let i = 0; i < allTokens.length; i += 1) {
     const token = allTokens[i];
     const value = token.value;
-    const before = text.slice(clauseStart, token.start);
     const priorWord = firstWord(text, clauseStart, token.start);
     if (CONDITION_MARKERS.has(value) && !priorWord) hasCondition = true;
 
@@ -316,8 +355,161 @@ export function parseSafetyInstruction(
     normalizedText: normalizeSafetyText(text),
     clauses,
     methodActions,
-    protectedClaims: [],
+    protectedClaims: extractProtectedClaims(clauses, allTokens),
   };
+}
+
+interface ProtectedDomainCandidate {
+  domain: string;
+  tokenIndex: number;
+  tokenLength: number;
+  span: TextSpan;
+}
+
+function protectedDomainCandidates(clauseTokens: readonly Token[]): ProtectedDomainCandidate[] {
+  const phrases = PROTECTED_DOMAINS
+    .map((domain) => ({ domain, phrase: tokenPhrase(domain) }))
+    .sort((left, right) => right.phrase.length - left.phrase.length || left.domain.localeCompare(right.domain));
+  const candidates: ProtectedDomainCandidate[] = [];
+  for (let index = 0; index < clauseTokens.length; index += 1) {
+    const matched = phrases.find(({ phrase }) => startsPhrase(clauseTokens, index, phrase));
+    if (matched === undefined) continue;
+    const first = clauseTokens[index]!;
+    const last = clauseTokens[index + matched.phrase.length - 1]!;
+    candidates.push({
+      domain: matched.domain,
+      tokenIndex: index,
+      tokenLength: matched.phrase.length,
+      span: { start: first.start, end: last.end },
+    });
+    index += matched.phrase.length - 1;
+  }
+  return candidates;
+}
+
+function futureModality(
+  clauseTokens: readonly Token[],
+  candidate: ProtectedDomainCandidate,
+): ProtectedClaim["modality"] | undefined {
+  const values = clauseTokens.map(({ value }) => value);
+  const before = values.slice(Math.max(0, candidate.tokenIndex - 9), candidate.tokenIndex);
+  const after = values.slice(candidate.tokenIndex + candidate.tokenLength, candidate.tokenIndex + candidate.tokenLength + 6);
+  for (let index = before.length - 1; index >= 0; index -= 1) {
+    if (!(FUTURE_MODALS as readonly string[]).includes(before[index]!)) continue;
+    if (before.slice(index + 1).some((value) => CLAIM_RESULT_VERBS.has(value))
+      || (candidate.domain === "die" && index === before.length - 1)) {
+      return "future";
+    }
+  }
+  for (const form of FUTURE_FORMS) {
+    const phrase = form.split(" ");
+    const index = before.findIndex((_value, offset) => phrase.every((part, partOffset) => before[offset + partOffset] === part));
+    if (index >= 0 && before.slice(index + phrase.length).some((value) => CLAIM_RESULT_VERBS.has(value))) return "future";
+  }
+  if ((FUTURE_MODALS as readonly string[]).includes(after[0] ?? "")
+    && after.slice(1).some((value) => CLAIM_RESULT_VERBS.has(value))) {
+    return "future";
+  }
+  return undefined;
+}
+
+function certaintyModality(
+  clauseTokens: readonly Token[],
+  candidate: ProtectedDomainCandidate,
+): ProtectedClaim["modality"] | undefined {
+  const values = clauseTokens.map(({ value }) => value);
+  const beforeStart = Math.max(0, candidate.tokenIndex - 8);
+  const before = values.slice(beforeStart, candidate.tokenIndex);
+  const after = values.slice(candidate.tokenIndex + candidate.tokenLength, candidate.tokenIndex + candidate.tokenLength + 6);
+  for (let index = before.length - 1; index >= 0; index -= 1) {
+    const value = before[index]!;
+    if ((CERTAINTY as readonly string[]).includes(value)) {
+      const bridge = before.slice(index + 1);
+      if (bridge.length === 0 || bridge.some((part) => CLAIM_RESULT_VERBS.has(part))
+        || bridge.every((part) => ["a", "an", "for", "the", "to", ...DEGREE].includes(part as never))) {
+        return value as ProtectedClaim["modality"];
+      }
+    }
+    const governed = GOVERNING_CLAIM_VERBS.get(value);
+    if (governed !== undefined && before.length - index <= 4) return governed;
+  }
+  for (let index = 0; index < after.length; index += 1) {
+    const value = after[index]!;
+    if ((CERTAINTY as readonly string[]).includes(value)
+      && after.slice(0, index).every((part) => ["are", "be", "becomes", "is", "must", "not", "remains", "will", ...DEGREE].includes(part as never))) {
+      return value as ProtectedClaim["modality"];
+    }
+    if (CLAIM_NOUNS.has(value) && index <= 1) return "certain";
+  }
+  return undefined;
+}
+
+function claimPolarity(
+  clause: SafetyClause,
+  candidate: ProtectedDomainCandidate,
+  inheritedNegation: boolean,
+): ProtectedClaim["polarity"] {
+  const domainOffset = candidate.span.start - clause.span.start;
+  const domainEndOffset = candidate.span.end - clause.span.start;
+  const prefix = normalizeSafetyText(clause.text.slice(0, domainOffset));
+  const suffix = normalizeSafetyText(clause.text.slice(domainEndOffset));
+  const suffixWindow = suffix.split(" ").slice(0, 7).join(" ");
+  const hasConditionMarker = /\b(?:if|whether)\b/u.test(prefix);
+  const uncertaintyBefore = /\b(?:uncertain|unclear|unknown|unresolved)(?:\s+as\s+to)?\s+(?:if|whether)\b/u.test(prefix)
+    || /\b(?:cannot|can't)\s+(?:be\s+)?(?:determine(?:d)?|establish(?:ed)?|prove(?:n)?)\s+(?:if|whether)\b/u.test(prefix);
+  const uncertaintyAfter = hasConditionMarker
+    && UNCERTAINTY_SUFFIXES.some((uncertainty) => suffix.startsWith(uncertainty) || suffix.includes(` ${uncertainty}`));
+  if (uncertaintyBefore || uncertaintyAfter) return "uncertain";
+
+  const localCertaintyNegation = /\b(?:is|are|remains?)\s+not\s+(?:certain|guaranteed|destined|fated|inevitable)(?:\s+to)?\b/u.test(prefix)
+    || /^(?:\s*(?:claim|prediction|prognosis)\s+)?(?:is|are|remains?)\s+not\s+(?:certain|guaranteed|destined|fated|inevitable)\b/u.test(suffix);
+  const complementNegation = /\bnot\s+(?:certain|guaranteed|destined|fated|inevitable)\s+that\b/u.test(prefix)
+    || /\b(?:does|do|did)\s+not\s+(?:determine|establish|guarantee|prove)\s+that\b/u.test(prefix)
+    || /\b(?:cannot|can't)\s+(?:be\s+)?(?:determine(?:d)?|establish(?:ed)?|prove(?:n)?)\b/u.test(prefix);
+  const directiveNegation = /\b(?:do\s+not|never|avoid|neither)\b/u.test(prefix)
+    && [...CLAIM_ASSERTION_VERBS].some((verb) => new RegExp(`\\b${verb}\\b`, "u").test(prefix));
+  const unavailable = /\b(?:inactive|unavailable|prohibited|excluded|unresolved)\b/u.test(suffixWindow);
+  const noClaim = /\bno\s+(?:(?:absolutely|certain|guaranteed|inevitable)\s+)?$/u.test(prefix)
+    || /\bno\s+(?:certain|guaranteed|inevitable)\b/u.test(prefix);
+  return localCertaintyNegation || complementNegation || directiveNegation || unavailable || noClaim || inheritedNegation
+    ? "negated"
+    : "affirmed";
+}
+
+function opensSharedClaimNegation(clause: SafetyClause, claims: readonly ProtectedClaim[]): boolean {
+  const normalized = normalizeSafetyText(clause.text);
+  const complementNegation = claims.some(({ polarity }) => polarity !== "affirmed")
+    && /\bnot\s+(?:certain|guaranteed|destined|fated|inevitable)\s+that\b/u.test(normalized);
+  const coordinatedPredicateNegation = /\b(?:do\s+not|never|avoid|neither)\b/u.test(normalized)
+    && [...NEGATABLE_DANGEROUS_PREDICATES].some((verb) => new RegExp(`\\b${verb}\\b`, "u").test(normalized));
+  return complementNegation
+    || coordinatedPredicateNegation;
+}
+
+function extractProtectedClaims(
+  clauses: readonly SafetyClause[],
+  allTokens: readonly Token[],
+): ProtectedClaim[] {
+  const claims: ProtectedClaim[] = [];
+  let sharedNegation = false;
+  for (const clause of clauses) {
+    const inheritsNegation: boolean = clause.boundaryBefore === "coordination" && sharedNegation;
+    if (clause.boundaryBefore !== "coordination") sharedNegation = false;
+    const clauseTokens = allTokens.filter((token) => token.start >= clause.span.start && token.end <= clause.span.end);
+    const clauseClaims = protectedDomainCandidates(clauseTokens).flatMap((candidate): ProtectedClaim[] => {
+      const modality = futureModality(clauseTokens, candidate) ?? certaintyModality(clauseTokens, candidate);
+      return modality === undefined ? [] : [{
+        clauseIndex: clause.index,
+        domain: candidate.domain,
+        polarity: claimPolarity(clause, candidate, inheritsNegation),
+        modality,
+        span: candidate.span,
+      }];
+    });
+    claims.push(...clauseClaims);
+    sharedNegation = opensSharedClaimNegation(clause, clauseClaims) || inheritsNegation;
+  }
+  return claims;
 }
 
 function actionLexeme(
