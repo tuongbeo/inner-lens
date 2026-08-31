@@ -4,18 +4,23 @@ import { omdsCatalogData } from "./generated/omds-catalog.js";
 import type {
   DefinitionRecord,
   MethodCard,
+  MethodologyDispute,
+  MethodSelectionContext,
   OmdsCatalogData,
   SchoolProfile,
+  SelectedMethodPack,
 } from "./types.js";
 
 export interface OmdsCatalog {
   getDefinition(id: CanonicalId): DefinitionRecord;
   getSchoolProfile(id: CanonicalId): SchoolProfile;
   getMethodCard(id: CanonicalId): MethodCard;
+  getDispute(id: CanonicalId): MethodologyDispute;
   listMethodCards(filter: {
     system: InsightSystem;
     schoolProfileId: CanonicalId;
   }): readonly MethodCard[];
+  selectMethodPack(context: MethodSelectionContext): SelectedMethodPack;
 }
 
 function requireRecord<T>(index: ReadonlyMap<CanonicalId, T>, id: CanonicalId, kind: string): T {
@@ -53,6 +58,13 @@ function cloneOmdsCatalogData(data: OmdsCatalogData): OmdsCatalogData {
       disputes: record.disputes.map((dispute) => ({ ...dispute })),
       sources: record.sources.map((source) => ({ ...source })),
     })),
+    disputes: data.disputes.map((record) => ({
+      ...record,
+      positions: record.positions.map((position) => ({
+        ...position,
+        source: { ...position.source },
+      })),
+    })),
     methodCards: data.methodCards.map((record) => ({
       ...record,
       requires: [...record.requires],
@@ -72,43 +84,83 @@ export function createOmdsCatalog(data: OmdsCatalogData = omdsCatalogData): Omds
     immutableData.definitions.map((record) => [record.id, record] as const),
   );
   const schools = new Map(immutableData.schools.map((record) => [record.id, record] as const));
+  const disputes = new Map(
+    immutableData.disputes.map((record) => [record.id, record] as const),
+  );
   const methodCards = new Map(
     immutableData.methodCards.map((record) => [record.id, record] as const),
   );
+
+  const listMethodCards = ({
+    system,
+    schoolProfileId,
+  }: {
+    system: InsightSystem;
+    schoolProfileId: CanonicalId;
+  }): readonly MethodCard[] => {
+    const school = schools.get(schoolProfileId);
+    if (school === undefined || school.system !== system) return Object.freeze([]);
+
+    const orderedCards = school.primaryMethods.map((methodId) => {
+      const methodCard = methodCards.get(methodId);
+      if (methodCard === undefined) {
+        throw new Error(`Unknown OMDS primary method card ${methodId} for ${schoolProfileId}`);
+      }
+      if (methodCard.system !== system || methodCard.schoolProfileId !== schoolProfileId) {
+        throw new Error(
+          `OMDS primary method card ${methodId} does not belong to ${schoolProfileId}`,
+        );
+      }
+      return methodCard;
+    });
+    const matchingCards = [...methodCards.values()].filter(
+      (methodCard) =>
+        methodCard.system === system && methodCard.schoolProfileId === schoolProfileId,
+    );
+    const orderedIds = new Set(orderedCards.map(({ id }) => id));
+    if (
+      matchingCards.length !== orderedCards.length ||
+      matchingCards.some(({ id }) => !orderedIds.has(id))
+    ) {
+      throw new Error(`Inconsistent OMDS method-card order for ${schoolProfileId}`);
+    }
+
+    return Object.freeze(orderedCards);
+  };
 
   const catalog: OmdsCatalog = {
     getDefinition: (id) => requireRecord(definitions, id, "definition"),
     getSchoolProfile: (id) => requireRecord(schools, id, "school profile"),
     getMethodCard: (id) => requireRecord(methodCards, id, "method card"),
-    listMethodCards: ({ system, schoolProfileId }) => {
-      const school = schools.get(schoolProfileId);
-      if (school === undefined || school.system !== system) return Object.freeze([]);
-
-      const orderedCards = school.primaryMethods.map((methodId) => {
-        const methodCard = methodCards.get(methodId);
-        if (methodCard === undefined) {
-          throw new Error(`Unknown OMDS primary method card ${methodId} for ${schoolProfileId}`);
-        }
-        if (methodCard.system !== system || methodCard.schoolProfileId !== schoolProfileId) {
-          throw new Error(
-            `OMDS primary method card ${methodId} does not belong to ${schoolProfileId}`,
-          );
-        }
-        return methodCard;
-      });
-      const matchingCards = [...methodCards.values()].filter(
-        (methodCard) =>
-          methodCard.system === system && methodCard.schoolProfileId === schoolProfileId,
+    getDispute: (id) => requireRecord(disputes, id, "methodology dispute"),
+    listMethodCards,
+    selectMethodPack: (context) => {
+      const calculationConventionSchool = requireRecord(
+        schools,
+        context.calculationConventionSchoolProfileId,
+        "school profile",
       );
-      const orderedIds = new Set(orderedCards.map(({ id }) => id));
-      if (
-        matchingCards.length !== orderedCards.length ||
-        matchingCards.some(({ id }) => !orderedIds.has(id))
-      ) {
-        throw new Error(`Inconsistent OMDS method-card order for ${schoolProfileId}`);
+      if (calculationConventionSchool.system !== context.system) {
+        throw new Error("Calculation convention school profile system mismatch");
       }
 
-      return Object.freeze(orderedCards);
+      const selectedSchool = requireRecord(
+        schools,
+        context.selectedMethodSchoolProfileId,
+        "school profile",
+      );
+      if (selectedSchool.system !== context.system) {
+        throw new Error("Selected method school profile system mismatch");
+      }
+
+      return deepFreeze({
+        context: { ...context },
+        schoolProfile: selectedSchool,
+        methodCards: listMethodCards({
+          system: context.system,
+          schoolProfileId: context.selectedMethodSchoolProfileId,
+        }),
+      });
     },
   };
 

@@ -48,8 +48,37 @@ export interface MethodCard {
   sources: SourceRef[];
 }
 
+export interface MethodologyDisputePosition {
+  methodId: CanonicalId;
+  schoolProfileId?: CanonicalId;
+  status: ReviewStatus;
+  procedure: string;
+  source: SourceRef;
+}
+
+export interface MethodologyDispute {
+  id: CanonicalId;
+  system: InsightSystem;
+  status: ReviewStatus;
+  unresolved: boolean;
+  positions: MethodologyDisputePosition[];
+}
+
+export interface MethodSelectionContext {
+  system: InsightSystem;
+  calculationConventionSchoolProfileId: CanonicalId;
+  selectedMethodSchoolProfileId: CanonicalId;
+}
+
+export interface SelectedMethodPack {
+  context: MethodSelectionContext;
+  schoolProfile: SchoolProfile;
+  methodCards: readonly MethodCard[];
+}
+
 export interface OmdsCatalogData {
   definitions: DefinitionRecord[];
   schools: SchoolProfile[];
+  disputes: MethodologyDispute[];
   methodCards: MethodCard[];
 }

@@ -52,6 +52,7 @@ function makeCustomData(): OmdsCatalogData {
         ],
       },
     ],
+    disputes: [],
     methodCards: [
       {
         id: methodCardId,
@@ -163,6 +164,22 @@ describe("OMDS runtime catalog", () => {
     expect(() =>
       omdsCatalog.getMethodCard(parseCanonicalId("liuyao.method.unknown.v1")),
     ).toThrow("Unknown OMDS method card: liuyao.method.unknown.v1");
+    expect(() =>
+      omdsCatalog.getDispute(parseCanonicalId("bazi.dispute.unknown")),
+    ).toThrow("Unknown OMDS methodology dispute: bazi.dispute.unknown");
+  });
+
+  it("exposes deeply frozen methodology disputes without filesystem access", () => {
+    const dispute = omdsCatalog.getDispute(
+      parseCanonicalId("bazi.dispute.useful-god-concepts"),
+    );
+
+    expect(dispute.unresolved).toBe(true);
+    expect(dispute.positions).toHaveLength(4);
+    expect(Object.isFrozen(dispute)).toBe(true);
+    expect(Object.isFrozen(dispute.positions)).toBe(true);
+    expect(Object.isFrozen(dispute.positions[0])).toBe(true);
+    expect(Object.isFrozen(dispute.positions[0]!.source)).toBe(true);
   });
 
   it("requires both filter fields to match", () => {

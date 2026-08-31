@@ -43,14 +43,3 @@ definitions:
         locator: references/classical-texts.md#L68-L71
         revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
         note: The generating intermediary between an explicit controlling pair is retained as a conditional bridging candidate only.
-  - id: bazi.dispute.useful-god-concepts
-    system: bazi
-    kind: methodology-dispute
-    labels: { zh-Hant: 用神概念分歧, zh-Hans: 用神概念分歧, vi: Bất đồng khái niệm dụng thần, en: Useful-God Concept Dispute }
-    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
-    status: proposed
-    sources:
-      - sourceId: jinchenma94-bazi-skill
-        locator: references/classical-texts.md#L89-L95
-        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-        note: The source lists balance, climate adjustment, bridging, and following tendency together; Inner Lens records the first three beside Zi Ping structure without ranking them.

@@ -14,6 +14,7 @@ import { parseCanonicalId } from "../src/standards/canonical-id.js";
 import type {
   DefinitionRecord,
   MethodCard,
+  MethodologyDispute,
   OmdsCatalogData,
   SchoolProfile,
 } from "../src/standards/types.js";
@@ -23,6 +24,7 @@ type JsonObject = Record<string, unknown>;
 interface Validators {
   definition: ValidateFunction;
   methodCard: ValidateFunction;
+  methodologyDispute: ValidateFunction;
   schoolProfile: ValidateFunction;
   sourceRegister: ValidateFunction;
 }
@@ -30,6 +32,7 @@ interface Validators {
 const SCHEMA_IDS = {
   definition: "https://inner.lens/omds/schemas/definition.schema.json",
   methodCard: "https://inner.lens/omds/schemas/method-card.schema.json",
+  methodologyDispute: "https://inner.lens/omds/schemas/methodology-dispute.schema.json",
   schoolProfile: "https://inner.lens/omds/schemas/school-profile.schema.json",
   sourceRegister: "https://inner.lens/omds/schemas/source-register.schema.json",
 } as const;
@@ -78,6 +81,7 @@ function loadValidators(rootDir: string): Validators {
   return {
     definition: getValidator(SCHEMA_IDS.definition),
     methodCard: getValidator(SCHEMA_IDS.methodCard),
+    methodologyDispute: getValidator(SCHEMA_IDS.methodologyDispute),
     schoolProfile: getValidator(SCHEMA_IDS.schoolProfile),
     sourceRegister: getValidator(SCHEMA_IDS.sourceRegister),
   };
@@ -138,6 +142,20 @@ function parseMethodCard(artifact: JsonObject): MethodCard {
   } as unknown as MethodCard;
 }
 
+function parseMethodologyDispute(artifact: JsonObject): MethodologyDispute {
+  return {
+    ...artifact,
+    id: parseCanonicalId(artifact.id as string),
+    positions: (artifact.positions as JsonObject[]).map((position) => ({
+      ...position,
+      methodId: parseCanonicalId(position.methodId as string),
+      ...(position.schoolProfileId === undefined
+        ? {}
+        : { schoolProfileId: parseCanonicalId(position.schoolProfileId as string) }),
+    })),
+  } as unknown as MethodologyDispute;
+}
+
 function compareIds(left: { id: string }, right: { id: string }): number {
   return left.id < right.id ? -1 : left.id > right.id ? 1 : 0;
 }
@@ -191,11 +209,22 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
     return parseMethodCard(artifact);
   });
 
+  const disputes = walkFiles(join(standardsDirectory, "disputes"), (filename) =>
+    filename.endsWith(".yaml"),
+  ).map((filename) => {
+    const artifact = parseYaml(filename);
+    validateArtifact(validators.methodologyDispute, artifact, relative(rootDir, filename));
+    return parseMethodologyDispute(artifact);
+  });
+
   definitions.sort(compareIds);
   schools.sort(compareIds);
+  disputes.sort(compareIds);
   methodCards.sort(compareIds);
 
-  const allIds = [...definitions, ...schools, ...methodCards].map((entry) => entry.id);
+  const allIds = [...definitions, ...schools, ...disputes, ...methodCards].map(
+    (entry) => entry.id,
+  );
   if (new Set(allIds).size !== allIds.length) throw new Error("Duplicate canonical ID");
 
   for (const card of methodCards) {
@@ -204,7 +233,45 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
     }
   }
 
-  return { definitions, schools, methodCards };
+  for (const dispute of disputes) {
+    const methodIds = dispute.positions.map(({ methodId }) => methodId);
+    if (new Set(methodIds).size !== methodIds.length) {
+      throw new Error(`Duplicate methodology position in ${dispute.id}`);
+    }
+
+    for (const position of dispute.positions) {
+      const method = definitions.find(({ id }) => id === position.methodId);
+      if (method === undefined || method.kind !== "method-concept") {
+        throw new Error(`Unknown method concept ${position.methodId} in ${dispute.id}`);
+      }
+      if (method.system !== dispute.system) {
+        throw new Error(`Method concept system mismatch for ${position.methodId} in ${dispute.id}`);
+      }
+      if (position.schoolProfileId === undefined) continue;
+
+      const school = schools.find(({ id }) => id === position.schoolProfileId);
+      if (school === undefined) {
+        throw new Error(`Unknown schoolProfileId ${position.schoolProfileId} in ${dispute.id}`);
+      }
+      if (school.system !== dispute.system) {
+        throw new Error(`School profile system mismatch for ${position.schoolProfileId} in ${dispute.id}`);
+      }
+    }
+  }
+
+  for (const school of schools) {
+    for (const schoolDispute of school.disputes) {
+      const dispute = disputes.find(({ id }) => id === schoolDispute.topic);
+      if (dispute === undefined) {
+        throw new Error(`Unknown methodology dispute ${schoolDispute.topic} in ${school.id}`);
+      }
+      if (dispute.system !== school.system) {
+        throw new Error(`Methodology dispute system mismatch for ${schoolDispute.topic} in ${school.id}`);
+      }
+    }
+  }
+
+  return { definitions, schools, disputes, methodCards };
 }
 
 function recursivelySortKeys(value: unknown): unknown {

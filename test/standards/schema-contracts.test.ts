@@ -2,7 +2,13 @@ import { readFileSync } from "node:fs";
 import Ajv2020 from "ajv/dist/2020.js";
 import { describe, expect, it } from "vitest";
 
-const schemaNames = ["source-ref", "definition", "school-profile", "method-card"] as const;
+const schemaNames = [
+  "source-ref",
+  "definition",
+  "school-profile",
+  "method-card",
+  "methodology-dispute",
+] as const;
 const schemaIds = Object.fromEntries(
   schemaNames.map((name) => [name, `https://inner.lens/omds/schemas/${name}.schema.json`]),
 ) as Record<(typeof schemaNames)[number], string>;

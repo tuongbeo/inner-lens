@@ -70,10 +70,6 @@ sources:
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
     note: Exact harm pairs are retained; destruction's absence from the complete inspected relation section remains an explicit source gap.
   - sourceId: jinchenma94-bazi-skill
-    locator: references/classical-texts.md#L35-L51
-    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: Structure interactions become conditional counter-patterns while personality, wealth, rank, and adversity assertions are excluded.
-  - sourceId: jinchenma94-bazi-skill
     locator: references/classical-texts.md#L152-L162
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
     note: The source warning against mechanical rules is adapted into explicit conflict preservation without importing medicinal metaphors.

@@ -16,7 +16,7 @@ sources:
   - sourceId: jinchenma94-bazi-skill
     locator: references/classical-texts.md#L61-L67
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-    note: Support, roots, assistance, and flow are retained as qualitative evidence dimensions without numeric weights or destiny conclusions.
+    note: Support, roots, and assistance are retained as qualitative evidence dimensions without numeric weights, categorical thresholds, or destiny conclusions.
   - sourceId: jinchenma94-bazi-skill
     locator: references/classical-texts.md#L89-L95
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9

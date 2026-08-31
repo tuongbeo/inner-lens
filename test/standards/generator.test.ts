@@ -23,6 +23,9 @@ describe("OMDS generator", () => {
 
     expect(ids).toEqual([...ids].sort());
     expect(catalog.schools.map((entry) => entry.id)).toContain("ziwei.school.zhongzhou.v1");
+    expect(catalog.disputes.map((entry) => entry.id)).toEqual([
+      "bazi.dispute.useful-god-concepts",
+    ]);
   });
 
   it("renders byte-stable TypeScript", async () => {

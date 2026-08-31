@@ -1,5 +1,6 @@
 id: bazi.dispute.useful-god-concepts
 system: bazi
+status: proposed
 unresolved: true
 positions:
   - methodId: bazi.method.useful-god.structure
@@ -14,12 +15,12 @@ positions:
   - methodId: bazi.method.useful-god.balance
     schoolProfileId: bazi.school.strength-balancing.v1
     status: proposed
-    procedure: Compare support, control, output, and drain evidence qualitatively after explicit opt-in activation; do not turn the comparison into a score.
+    procedure: Leave ordinary or mixed evidence unresolved; only after a separate reviewed condition establishes an extreme may strong use output/drain rather than control/pressure, or weak use resource/support rather than peer/support, without deriving a threshold here.
     source:
       sourceId: jinchenma94-bazi-skill
-      locator: references/classical-texts.md#L61-L67
+      locator: references/classical-texts.md#L68-L71
       revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-      note: Categorical strength and promised-outcome language is removed.
+      note: Only the explicit extreme-case distinctions are retained; no ordinary threshold, categorical destiny statement, or promised outcome is introduced.
   - methodId: bazi.method.useful-god.climate-adjustment
     schoolProfileId: bazi.school.climate-adjustment.v1
     status: proposed

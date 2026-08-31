@@ -52,6 +52,10 @@ outputSections:
   - unresolved-disputes-and-limits
 sources:
   - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L39-L45
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: The source names month-hidden Ten God exposure as structure evidence; every hidden candidate and exposure state is retained, while personality, rank, outcome, and unsupported precedence claims are excluded.
+  - sourceId: jinchenma94-bazi-skill
     locator: references/classical-texts.md#L130-L149
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
     note: Zi Ping structure and assistant-pattern vocabulary is retained as conditional evidence; status rank and life outcomes are excluded.
