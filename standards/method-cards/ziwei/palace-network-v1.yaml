@@ -15,6 +15,7 @@ workflow:
   - "Inventory each network member's star facts, brightness, transformations, and Life-Body flags. Preserve provenance and overlap with previous groups, and never convert the relation itself into support, opposition, benefit, harm, causality, or an event."
   - "Compare same-palace evidence with opposite and trine evidence as methodological groups, then retrieve explicit counter-evidence from every network member. Contradictory occurrences remain side by side; absence of a star or transformation is not automatically a counter-indicator."
   - "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. The grouping is not statistical independence; target plus opposite does not count twice when both observations derive from the same star occurrence or unsupported meaning."
+  - "Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. A target, trine, or opposite group with both statuses stays visible as conflict and does not qualify as support."
   - "Emit target selection, the four-member canonical network, per-member evidence, overlap, supporting and counter-evidence, conflicts, and unavailable fields. Pass these facts to transformation analysis without a single-palace or single-star conclusion."
 supportingIndicators: []
 counterIndicators: []

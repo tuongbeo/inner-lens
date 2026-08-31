@@ -188,6 +188,12 @@ describe("Ziwei Zhongzhou method pack", () => {
       expect(workflow, id).toContain(
         "MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check",
       );
+      expect(workflow, id).toContain(
+        "QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING",
+      );
+      expect(workflow, id).toContain(
+        "CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count",
+      );
       expect(workflow, id).toContain("not statistical independence");
       expect(workflow, id).toMatch(/conflict|unavailable|insufficient/i);
       expect(methodCard.prohibitedInferences.join(" "), id).toMatch(
@@ -217,12 +223,13 @@ describe("Ziwei Zhongzhou method pack", () => {
       "opposite-palace",
     ]);
     expect(result.groups.every(({ counterCheckPerformed }) => counterCheckPerformed)).toBe(true);
-    expect(result.supportingGroupIds).toEqual([
-      "target-same-palace",
-      "trine-palaces",
-      "opposite-palace",
+    expect(result.groups.map(({ status }) => status)).toEqual([
+      "supporting",
+      "conflict",
+      "conflict",
     ]);
-    expect(result.majorStructuralObservationAvailable).toBe(true);
+    expect(result.supportingGroupIds).toEqual(["target-same-palace"]);
+    expect(result.majorStructuralObservationAvailable).toBe(false);
     expect(result.groups.flatMap(({ supporting }) => supporting)).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -262,6 +269,48 @@ describe("Ziwei Zhongzhou method pack", () => {
       status: "unavailable",
       reason: "no-reviewed-canonical-domain-mapping",
     });
+  });
+
+  it("retains conflict evidence without allowing two conflict groups to open the gate", async () => {
+    const profile = await new ZiweiCalculator().calculate({
+      system: "ziwei",
+      birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
+    });
+    const conflictFixture = {
+      ...profile,
+      palaces: profile.palaces.map((palace) =>
+        palace.palaceId !== profile.lifePalaceId
+          ? palace
+          : {
+              ...palace,
+              stars: palace.stars.map((star) =>
+                star.starId !== parseCanonicalId("ziwei.star.ling-xing")
+                  ? star
+                  : {
+                      ...star,
+                      brightnessId: parseCanonicalId("ziwei.brightness.bu"),
+                      transformationId: parseCanonicalId("ziwei.transformation.lu"),
+                    },
+              ),
+            },
+      ),
+    };
+
+    const result = classifyZiweiStructuralEvidence(
+      conflictFixture,
+      conflictFixture.lifePalaceId,
+    );
+
+    expect(result.groups.map(({ status }) => status)).toEqual([
+      "conflict",
+      "conflict",
+      "conflict",
+    ]);
+    expect(result.groups.every(({ supporting }) => supporting.length > 0)).toBe(true);
+    expect(result.groups.every(({ counter }) => counter.length > 0)).toBe(true);
+    expect(result.groups.every(({ counterCheckPerformed }) => counterCheckPerformed)).toBe(true);
+    expect(result.supportingGroupIds).toEqual([]);
+    expect(result.majorStructuralObservationAvailable).toBe(false);
   });
 
   it("fails closed when the canonical palace network cannot be resolved", async () => {

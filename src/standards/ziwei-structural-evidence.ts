@@ -197,7 +197,7 @@ export function classifyZiweiStructuralEvidence(
     classifyGroup("opposite-palace", [oppositePalace]),
   ];
   const supportingGroupIds = groups
-    .filter(({ supporting }) => supporting.length > 0)
+    .filter(({ status }) => status === "supporting")
     .map(({ groupId }) => groupId);
 
   return {
