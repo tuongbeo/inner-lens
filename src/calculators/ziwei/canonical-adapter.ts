@@ -125,6 +125,52 @@ const SCOPE_IDS = new Map<string, CanonicalId>([
 ]);
 
 const STAR_RECORD_BY_ID = new Map(ziweiStaticTables.stars.map((record) => [record.id, record] as const));
+const STAR_ID_BY_SOURCE_KEY = new Map(ziweiStaticTables.stars.map((record) => [record.sourceKey, record.id] as const));
+const BRANCH_BRIGHTNESS_INDEX = new Map<CanonicalId, number>([
+  [BRANCH_IDS.get("寅")!, 0], [BRANCH_IDS.get("卯")!, 1], [BRANCH_IDS.get("辰")!, 2], [BRANCH_IDS.get("巳")!, 3],
+  [BRANCH_IDS.get("午")!, 4], [BRANCH_IDS.get("未")!, 5], [BRANCH_IDS.get("申")!, 6], [BRANCH_IDS.get("酉")!, 7],
+  [BRANCH_IDS.get("戌")!, 8], [BRANCH_IDS.get("亥")!, 9], [BRANCH_IDS.get("子")!, 10], [BRANCH_IDS.get("丑")!, 11],
+]);
+const ADAPTER_BRANCH_SEQUENCE = Object.freeze([...BRANCH_BRIGHTNESS_INDEX.keys()]);
+const PALACE_SEQUENCE_FROM_LIFE = Object.freeze([
+  "ziwei.palace.life", "ziwei.palace.parents", "ziwei.palace.fortune", "ziwei.palace.property",
+  "ziwei.palace.career", "ziwei.palace.friends", "ziwei.palace.travel", "ziwei.palace.health",
+  "ziwei.palace.wealth", "ziwei.palace.children", "ziwei.palace.spouse", "ziwei.palace.siblings",
+].map(parseCanonicalId));
+const SOURCE_BRIGHTNESS_BY_STAR_KEY = Object.freeze({
+  ziweiMaj: ["wang", "wang", "de", "wang", "miao", "miao", "wang", "wang", "de", "wang", "ping", "miao"],
+  tianjiMaj: ["de", "wang", "li", "ping", "miao", "xian", "de", "wang", "li", "ping", "miao", "xian"],
+  taiyangMaj: ["wang", "miao", "wang", "wang", "wang", "de", "de", "xian", "bu", "xian", "xian", "bu"],
+  wuquMaj: ["de", "li", "miao", "ping", "wang", "miao", "de", "li", "miao", "ping", "wang", "miao"],
+  tiantongMaj: ["li", "ping", "ping", "miao", "xian", "bu", "wang", "ping", "ping", "miao", "wang", "bu"],
+  lianzhenMaj: ["miao", "ping", "li", "xian", "ping", "li", "miao", "ping", "li", "xian", "ping", "li"],
+  tianfuMaj: ["miao", "de", "miao", "de", "wang", "miao", "de", "wang", "miao", "de", "miao", "miao"],
+  taiyinMaj: ["wang", "xian", "xian", "xian", "bu", "bu", "li", "bu", "wang", "miao", "miao", "miao"],
+  tanlangMaj: ["ping", "li", "miao", "xian", "wang", "miao", "ping", "li", "miao", "xian", "wang", "miao"],
+  jumenMaj: ["miao", "miao", "xian", "wang", "wang", "bu", "miao", "miao", "xian", "wang", "wang", "bu"],
+  tianxiangMaj: ["miao", "xian", "de", "de", "miao", "de", "miao", "xian", "de", "de", "miao", "miao"],
+  tianliangMaj: ["miao", "miao", "miao", "xian", "miao", "wang", "xian", "de", "miao", "xian", "miao", "wang"],
+  qishaMaj: ["miao", "wang", "miao", "ping", "wang", "miao", "miao", "miao", "miao", "ping", "wang", "miao"],
+  pojunMaj: ["de", "xian", "wang", "ping", "miao", "wang", "de", "xian", "wang", "ping", "miao", "wang"],
+  wenchangMin: ["xian", "li", "de", "miao", "xian", "li", "de", "miao", "xian", "li", "de", "miao"],
+  wenquMin: ["ping", "wang", "de", "miao", "xian", "wang", "de", "miao", "xian", "wang", "de", "miao"],
+  huoxingMin: ["miao", "li", "xian", "de", "miao", "li", "xian", "de", "miao", "li", "xian", "de"],
+  lingxingMin: ["miao", "li", "xian", "de", "miao", "li", "xian", "de", "miao", "li", "xian", "de"],
+  qingyangMin: ["", "xian", "miao", "", "xian", "miao", "", "xian", "miao", "", "xian", "miao"],
+  tuoluoMin: ["xian", "", "miao", "xian", "", "miao", "xian", "", "miao", "xian", "", "miao"],
+} as const);
+const NATAL_TRANSFORMATION_SOURCE_KEYS_BY_STEM = Object.freeze({
+  "common.stem.jia": ["lianzhenMaj", "pojunMaj", "wuquMaj", "taiyangMaj"],
+  "common.stem.yi": ["tianjiMaj", "tianliangMaj", "ziweiMaj", "taiyinMaj"],
+  "common.stem.bing": ["tiantongMaj", "tianjiMaj", "wenchangMin", "lianzhenMaj"],
+  "common.stem.ding": ["taiyinMaj", "tiantongMaj", "tianjiMaj", "jumenMaj"],
+  "common.stem.wu": ["tanlangMaj", "taiyinMaj", "youbiMin", "tianjiMaj"],
+  "common.stem.ji": ["wuquMaj", "tanlangMaj", "tianliangMaj", "wenquMin"],
+  "common.stem.geng": ["taiyangMaj", "wuquMaj", "taiyinMaj", "tiantongMaj"],
+  "common.stem.xin": ["jumenMaj", "taiyangMaj", "wenquMin", "wenchangMin"],
+  "common.stem.ren": ["tianliangMaj", "ziweiMaj", "zuofuMin", "wuquMaj"],
+  "common.stem.gui": ["pojunMaj", "jumenMaj", "taiyinMaj", "tanlangMaj"],
+} as const);
 
 function mappedId(mapping: ReadonlyMap<string, CanonicalId>, kind: string, label: string): CanonicalId {
   if (typeof label !== "string") throw new Error(`Unknown Ziwei ${kind} label: ${String(label)}`);
@@ -228,13 +274,13 @@ function assertRawStar(value: unknown, category: StarCategory, path: string): as
   canonicalStarType(category, type);
 }
 
-function adaptStar(raw: RawStar, category: StarCategory): ZiweiStarFact {
+function adaptStar(raw: RawStar, category: StarCategory, branchId: CanonicalId): ZiweiStarFact {
   const starId = canonicalStar(raw.name);
   const sourceRecord = STAR_RECORD_BY_ID.get(starId);
   if (sourceRecord === undefined || sourceRecord.sourceCategory !== category || sourceRecord.sourceType !== raw.type) {
     throw new Error(`Ziwei star source category mismatch: ${category}:${raw.type}:${raw.name}`);
   }
-  return {
+  const fact = {
     starId,
     typeId: canonicalStarType(category, raw.type),
     scopeId: canonicalScope(raw.scope),
@@ -245,19 +291,55 @@ function adaptStar(raw: RawStar, category: StarCategory): ZiweiStarFact {
       ? null
       : canonicalTransformation(raw.mutagen),
   };
+  if (!isCanonicalZiweiStarFact(fact, branchId)) throw new Error(`Ziwei star tuple source mismatch: ${raw.name}`);
+  return fact;
 }
 
 /** Validates the identity tuple emitted by the pinned Ziwei adapter tables. */
-export function isCanonicalZiweiStarFact(value: unknown): value is ZiweiStarFact {
+export function isCanonicalZiweiStarFact(value: unknown, branchId: CanonicalId): value is ZiweiStarFact {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
   const star = value as Partial<ZiweiStarFact>;
   const sourceRecord = star.starId === undefined ? undefined : STAR_RECORD_BY_ID.get(star.starId);
   if (sourceRecord === undefined || typeof star.typeId !== "string" || typeof star.scopeId !== "string") return false;
   if (star.typeId !== canonicalStarType(sourceRecord.sourceCategory, sourceRecord.sourceType)) return false;
-  if (!ziweiStaticTables.scopes.some(({ id }) => id === star.scopeId)) return false;
-  if (star.brightnessId !== null && !ziweiStaticTables.brightness.some(({ id }) => id === star.brightnessId)) return false;
+  if (star.scopeId !== canonicalScope("origin")) return false;
+  const branchIndex = BRANCH_BRIGHTNESS_INDEX.get(branchId);
+  if (branchIndex === undefined) return false;
+  const brightnessLabel = SOURCE_BRIGHTNESS_BY_STAR_KEY[sourceRecord.sourceKey as keyof typeof SOURCE_BRIGHTNESS_BY_STAR_KEY]?.[branchIndex];
+  const expectedBrightnessId = brightnessLabel === undefined || brightnessLabel === "" ? null : canonicalBrightness(brightnessLabel);
+  if (star.brightnessId !== expectedBrightnessId) return false;
   if (star.transformationId !== null && !ziweiStaticTables.transformations.some(({ id }) => id === star.transformationId)) return false;
   return true;
+}
+
+/** Exact natal palace topology emitted by the pinned iztro adapter. */
+export function assertCanonicalZiweiPalaceTopology(palaces: readonly Pick<ZiweiPalaceFact, "palaceId" | "branchId" | "isLifePalace">[]): void {
+  if (palaces.length !== 12 || new Set(palaces.map(({ branchId }) => branchId)).size !== 12) {
+    throw new Error("Ziwei palace.branch identities must be unique.");
+  }
+  if (palaces.some(({ branchId }, index) => branchId !== ADAPTER_BRANCH_SEQUENCE[index])) {
+    throw new Error("Ziwei palace.branch identities do not match the adapter-emitted palace/branch mapping.");
+  }
+  const lifeIndex = palaces.findIndex(({ isLifePalace }) => isLifePalace);
+  if (lifeIndex === -1 || PALACE_SEQUENCE_FROM_LIFE.some((palaceId, offset) => palaces[(lifeIndex + offset) % 12]?.palaceId !== palaceId)) {
+    throw new Error("Ziwei palace identities do not match the adapter-emitted palace/branch mapping.");
+  }
+}
+
+/** Validates exact scope, brightness, type, and the source-locked natal-transformation tuple. */
+export function assertCanonicalZiweiStarTuples(palaces: readonly Pick<ZiweiPalaceFact, "branchId" | "stars">[]): void {
+  if (palaces.some(({ branchId, stars }) => stars.some((star) => !isCanonicalZiweiStarFact(star, branchId)))) {
+    throw new Error("Ziwei star identity tuple does not match the calculator-owned adapter invariant.");
+  }
+  const transformed = palaces.flatMap(({ stars }) => stars.filter(({ transformationId }) => transformationId !== null));
+  const transformations = ziweiStaticTables.transformations.map(({ id }) => id);
+  const exactStemTuple = Object.values(NATAL_TRANSFORMATION_SOURCE_KEYS_BY_STEM).some((sourceKeys) => sourceKeys.every((sourceKey, index) => {
+    const starId = STAR_ID_BY_SOURCE_KEY.get(sourceKey);
+    return transformed.some((star) => star.starId === starId && star.transformationId === transformations[index]);
+  }));
+  if (transformed.length !== 4 || !exactStemTuple) {
+    throw new Error("Ziwei natal transformation tuple does not match the calculator-owned adapter invariant.");
+  }
 }
 
 function displayStar(raw: RawStar): Record<string, unknown> {
@@ -373,7 +455,6 @@ export function adaptZiweiProfile(chartValue: unknown, provenanceValue: readonly
   }
 
   validateStarCorpus(chart.palaces);
-  const transformedIds: CanonicalId[] = [];
   const palaces = chart.palaces.map((raw, index): ZiweiPalaceFact => {
     const stars: ZiweiStarFact[] = [];
     for (const [category, rawStars] of [
@@ -383,8 +464,7 @@ export function adaptZiweiProfile(chartValue: unknown, provenanceValue: readonly
     ] as const) {
       rawStars.forEach((rawStar, starIndex) => {
         assertRawStar(rawStar, category, `Ziwei ${category} star ${starIndex} at chart position ${index}`);
-        const fact = adaptStar(rawStar, category);
-        if (fact.transformationId !== null) transformedIds.push(fact.transformationId);
+        const fact = adaptStar(rawStar, category, branchIds[index]!);
         stars.push(fact);
       });
     }
@@ -400,10 +480,8 @@ export function adaptZiweiProfile(chartValue: unknown, provenanceValue: readonly
     };
   });
 
-  const expectedTransformations = new Set(ziweiStaticTables.transformations.map(({ id }) => id));
-  if (transformedIds.length !== 4 || !sameSet(new Set(transformedIds), expectedTransformations)) {
-    throw new Error("Ziwei chart must contain each of the four natal transformations exactly once");
-  }
+  assertCanonicalZiweiPalaceTopology(palaces);
+  assertCanonicalZiweiStarTuples(palaces);
 
   const lifePosition = lifePositions[0]!;
   const bodyPosition = bodyPositions[0]!;

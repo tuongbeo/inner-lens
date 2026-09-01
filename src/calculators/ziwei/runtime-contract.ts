@@ -1,5 +1,8 @@
 import type { ZiweiPalaceFact, ZiweiProfile } from "./types.js";
-import { isCanonicalZiweiStarFact } from "./canonical-adapter.js";
+import {
+  assertCanonicalZiweiPalaceTopology,
+  assertCanonicalZiweiStarTuples,
+} from "./canonical-adapter.js";
 import { ziweiStaticTables } from "./static-tables.js";
 import { assertJsonSafe } from "../../interpretation/runtime/json-path.js";
 
@@ -44,7 +47,7 @@ function validatePalace(value: unknown, index: number, palaceIds: readonly strin
     throw new Error("Invalid canonical Ziwei branch or stem.");
   }
   if (typeof palace.isBodyPalace !== "boolean" || typeof palace.isLifePalace !== "boolean") throw new Error("Ziwei palace flags must be boolean.");
-  if (!Array.isArray(palace.stars) || palace.stars.some((star) => !isCanonicalZiweiStarFact(star))) throw new Error("Invalid canonical Ziwei star identity tuple.");
+  if (!Array.isArray(palace.stars)) throw new Error("Ziwei palace stars must be an array.");
   if (palace.oppositePalaceId !== palaceIds[(index + 6) % 12]) throw new Error("Ziwei opposite-palace reference mismatch.");
   if (!Array.isArray(palace.trinePalaceIds) || palace.trinePalaceIds.length !== 2
     || palace.trinePalaceIds[0] !== palaceIds[(index + 4) % 12]
@@ -69,6 +72,8 @@ export function validateZiweiProfile(value: unknown): ZiweiProfile {
   const bodyPalaces = palaces.filter(({ isBodyPalace }) => isBodyPalace);
   if (lifePalaces.length !== 1 || profile.lifePalaceId !== lifePalaces[0]!.palaceId) throw new Error("Ziwei life palace header mismatch.");
   if (bodyPalaces.length !== 1 || profile.bodyPalaceId !== bodyPalaces[0]!.palaceId) throw new Error("Ziwei body palace header mismatch.");
+  assertCanonicalZiweiPalaceTopology(palaces);
+  assertCanonicalZiweiStarTuples(palaces);
   const stars = palaces.flatMap(({ stars }) => stars);
   const categories = new Map(ziweiStaticTables.stars.map(({ id, sourceCategory }) => [id, sourceCategory] as const));
   for (const category of ["major", "minor"] as const) {
@@ -79,9 +84,6 @@ export function validateZiweiProfile(value: unknown): ZiweiProfile {
   const expectedAdjective = new Set(ziweiStaticTables.adjectiveStarCorpora.zhongzhou);
   const observedAdjective = new Set(stars.filter((star) => categories.get(star.starId) === "adjective").map(({ starId }) => starId));
   if (!sameSet(observedAdjective, expectedAdjective)) throw new Error("Ziwei adjective star identities are incomplete or duplicated.");
-  const transformations = stars.flatMap(({ transformationId }) => transformationId === null ? [] : [transformationId]);
-  const expectedTransformations = new Set(ziweiStaticTables.transformations.map(({ id }) => id));
-  if (transformations.length !== 4 || !sameSet(new Set(transformations), expectedTransformations)) throw new Error("Ziwei transformations must be complete and unique.");
   if (!Array.isArray(profile.assumptions) || profile.assumptions.some((value) => typeof value !== "string")) throw new Error("Ziwei canonical profile requires assumptions.");
   validateProvenance(profile.provenance);
   const display = record(profile.display, "Ziwei display");

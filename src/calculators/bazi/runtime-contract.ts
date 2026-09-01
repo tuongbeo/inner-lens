@@ -1,7 +1,10 @@
 import type { BaziPillarFact, BaziProfile, BaziRelationFact } from "./types.js";
 import {
+  assertCanonicalBaziLuckPillars,
   baziCanonicalDomains,
+  canonicalNayinForStemBranch,
   deriveBaziRelations,
+  expectedBaziPillarTenGodIds,
 } from "./canonical-adapter.js";
 import { baziStaticTables } from "./static-tables.js";
 import { assertJsonSafe } from "../../interpretation/runtime/json-path.js";
@@ -50,6 +53,9 @@ function validatePillar(value: unknown, index: number): asserts value is BaziPil
   const expectedTenGodCount = hiddenStemIds.length + (index === 2 ? 0 : 1);
   if (tenGodIds.length !== expectedTenGodCount) throw new Error("Bazi hidden-stem/Ten-God cardinality mismatch.");
   if (typeof pillar.nayinId !== "string" || !NAYINS.has(pillar.nayinId)) throw new Error("Invalid canonical Nayin in Bazi pillar.");
+  if (pillar.nayinId !== canonicalNayinForStemBranch(pillar.stemId as BaziPillarFact["stemId"], pillar.branchId as BaziPillarFact["branchId"])) {
+    throw new Error("Bazi Nayin does not match the pinned stem/branch mapping.");
+  }
 }
 
 function relationKey(value: BaziRelationFact): string {
@@ -80,8 +86,12 @@ export function validateBaziProfile(value: unknown): BaziProfile {
   profile.pillars.forEach(validatePillar);
   const pillars = profile.pillars as BaziProfile["pillars"];
   if (profile.dayMasterId !== pillars[2].stemId) throw new Error("Bazi day master must equal the day-pillar stem.");
+  for (const pillar of pillars) {
+    const expectedTenGodIds = expectedBaziPillarTenGodIds(profile.dayMasterId as BaziPillarFact["stemId"], pillar.position, pillar.stemId, pillar.hiddenStemIds);
+    if (!same(pillar.tenGodIds, expectedTenGodIds)) throw new Error("Bazi Ten-God IDs must match the day-master/stem derivation.");
+  }
   if (!Array.isArray(profile.luckPillars) || profile.luckPillars.length === 0) throw new Error("Bazi canonical profile requires ordered luck pillars.");
-  profile.luckPillars.forEach((value, index) => {
+  const luckPillars: BaziProfile["luckPillars"] = profile.luckPillars.map((value, index) => {
     const luck = record(value, `Bazi luck pillar ${index}`);
     exactKeys(luck, new Set(["step", "stemId", "branchId", "startYear", "endYear"]), `luckPillars[${index}]`);
     if (typeof luck.step !== "number" || luck.step !== index + 1
@@ -93,7 +103,9 @@ export function validateBaziProfile(value: unknown): BaziProfile {
     if (typeof luck.stemId !== "string" || !STEMS.has(luck.stemId) || typeof luck.branchId !== "string" || !BRANCHES.has(luck.branchId)) {
       throw new Error("Bazi luck pillars contain an invalid canonical stem or branch.");
     }
+    return luck as BaziProfile["luckPillars"][number];
   });
+  assertCanonicalBaziLuckPillars(luckPillars);
   if (!Array.isArray(profile.relationFacts)) throw new Error("Bazi canonical profile requires relation facts.");
   const expectedRelations = deriveBaziRelations(pillars);
   if (profile.relationFacts.length !== expectedRelations.length
