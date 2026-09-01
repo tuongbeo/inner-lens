@@ -271,7 +271,7 @@ describe("HTTP worker", () => {
     const rpcResponse = JSON.parse((await response.text()).replace("event: message\ndata: ", ""));
     const tools = rpcResponse.result.tools as Array<{ name: string; description: string; inputSchema: any }>;
     expect(tools.map(({ name }) => name).sort()).toEqual(expectedTools);
-    expect(tools).toHaveLength(12);
+    expect(tools).toHaveLength(expectedTools.length);
 
     const byName = Object.fromEntries(tools.map((tool) => [tool.name, tool]));
     expect(byName.cast_liuyao.description).toContain("Call confirm_casting_details first");
@@ -427,6 +427,79 @@ describe("HTTP worker", () => {
     const response = await callMcpTool(45, "get_service_capabilities", {});
     const capabilities = JSON.parse(response.content[0].text);
     expect(capabilities.callableTools).toContain("prepare_interpretation");
+    expect(capabilities.callableTools).toContain("validate_interpretation_report");
+  });
+
+  it("validates and falls back through the registered MCP transport without widget metadata", async () => {
+    const calculation = await callMcpTool(69, "calculate_liuyao_chart", {
+      lines: [7, 8, 9, 7, 8, 6], question: "How should I approach this decision?", confirmedQuestion: true,
+    });
+    const canonicalResult = (calculation.structuredContent as Record<string, unknown>).canonicalResult;
+    const readingContract = {
+      requestType: "question", domains: ["question"], targetPeriod: null, language: "en",
+      schoolProfileId: "liuyao.school.jingfang-zengshan.v1",
+    };
+    const prepared = await callMcpTool(70, "prepare_interpretation", {
+      system: "liuyao", canonicalResult, readingContract,
+    });
+    const context = prepared.structuredContent as Record<string, any>;
+    const base = {
+      canonicalResult,
+      readingContract,
+      preparedContextDigest: context.calculationDigest,
+    };
+
+    const valid = await callMcpTool(71, "validate_interpretation_report", {
+      ...base, report: context.reportScaffold, attempt: 1,
+    });
+    expect(valid).toMatchObject({
+      structuredContent: { valid: true, nextAction: "render-validated", validatedReport: context.reportScaffold },
+    });
+    const repair = await callMcpTool(72, "validate_interpretation_report", {
+      ...base, report: { schemaVersion: "invalid" }, attempt: 1,
+    });
+    expect(repair).toMatchObject({
+      structuredContent: { valid: false, nextAction: "repair-once" },
+    });
+    expect(repair.structuredContent).not.toHaveProperty("fallback");
+    const fallback = await callMcpTool(73, "validate_interpretation_report", {
+      ...base, report: { schemaVersion: "invalid", candidateText: "MCP-CANDIDATE-MARKER" }, attempt: 2,
+    });
+    expect(fallback).toMatchObject({
+      structuredContent: {
+        valid: false,
+        nextAction: "render-facts-only",
+        fallback: { schemaVersion: "inner-lens.facts-only-report.v1", system: "liuyao" },
+      },
+    });
+    expect(JSON.stringify(fallback)).not.toContain("MCP-CANDIDATE-MARKER");
+  });
+
+  it("returns only the fixed validation envelope for malformed validation calls before SDK validation", async () => {
+    const marker = "validation-preflight-marker";
+    const cases = [
+      {
+        canonicalResult: {}, readingContract: {}, preparedContextDigest: marker,
+        report: {}, attempt: 1, unexpectedPersonName: marker,
+      },
+      {
+        canonicalResult: {}, readingContract: {}, preparedContextDigest: marker,
+        report: {}, attempt: 3,
+      },
+      {
+        canonicalResult: [marker], readingContract: {}, preparedContextDigest: marker,
+        report: {}, attempt: 2,
+      },
+    ];
+
+    for (const args of cases) {
+      const result = await callMcpTool(74, "validate_interpretation_report", args);
+      expect(result).toEqual({
+        isError: true,
+        content: [{ type: "text", text: "VALIDATION_UNAVAILABLE: Interpretation report validation is unavailable for this input." }],
+      });
+      expect(JSON.stringify(result)).not.toContain(marker);
+    }
   });
 
   it("feeds only public calculation canonicalResult projections into preparation through MCP", async () => {

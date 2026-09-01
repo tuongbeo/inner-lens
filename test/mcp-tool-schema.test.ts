@@ -70,6 +70,32 @@ describe("MCP tool publication", () => {
     expect(tool.description).toContain("Do not interpret before preparation");
   });
 
+  it("publishes validate_interpretation_report with the exact closed-world repair protocol", async () => {
+    const response = await mcpRequest("tools/list", {}, 209);
+    const tool = response.result.tools.find((candidate: { name: string }) => candidate.name === "validate_interpretation_report");
+
+    expect(tool).toMatchObject({
+      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
+    });
+    expect(tool._meta?.["openai/outputTemplate"]).toBeUndefined();
+    expect(tool.inputSchema.additionalProperties).toBe(false);
+    expect(Object.keys(tool.inputSchema.properties).sort()).toEqual([
+      "attempt", "canonicalResult", "preparedContextDigest", "readingContract", "report",
+    ]);
+    expect([...tool.inputSchema.required].sort()).toEqual([
+      "attempt", "canonicalResult", "preparedContextDigest", "readingContract", "report",
+    ]);
+    expect(tool.inputSchema.properties.canonicalResult).toMatchObject({ type: "object" });
+    expect(tool.inputSchema.properties.report).toMatchObject({ type: "object" });
+    expect(tool.inputSchema.properties.attempt).toEqual({ type: "number", enum: [1, 2] });
+    expect(tool.outputSchema.additionalProperties).toBe(false);
+    expect(Object.keys(tool.outputSchema.properties).sort()).toEqual([
+      "attempt", "calculationDigest", "errors", "fallback", "nextAction", "schemaVersion", "valid", "validatedReport",
+    ]);
+    expect(tool.description).toContain("one repair");
+    expect(tool.description).toContain("stateless");
+  });
+
   it("advertises the dedicated Ziwei chart exporter as a portable export, not the automatic widget trigger", async () => {
     const response = await mcpRequest("tools/list", {}, 201);
     const exporter = response.result.tools.find((tool: { name: string }) => tool.name === "export_ziwei_chart");

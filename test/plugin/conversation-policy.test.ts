@@ -40,6 +40,7 @@ const unchangedContractHashes = {
   get_cross_method_overlap: "a11bf35416b1a84ed161e92518802f17d1155dae6fbc1df70b5180a016acd3cf",
   get_service_capabilities: "6776b68da01c6178a80623aab803402065e8d055e494ba8c2d3927da0efa8761",
   prepare_interpretation: "2a59f58bb6e34633f3564fd0835989add8423aa97a69f30ec6283aab08016c62",
+  validate_interpretation_report: "f83b7f3bf7d1a14bfa58d992143bac7d66fcb1f1e8fa47783aa6f4da053a2e81",
 } as const;
 
 describe("MCP conversation policy", () => {

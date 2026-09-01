@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { InsightSystem } from "../../core/contracts.js";
 import {
+  type InterpretationReportV2,
   SUPPORTED_SCHOOL_PROFILE_IDS,
   type InterpretationReportScaffoldV2,
   type ReadingContractV2,
@@ -77,6 +78,73 @@ export interface InterpretationContextV1 {
   reportScaffold: InterpretationReportScaffoldV2;
   compatibility: CompatibilityManifestReferenceV1;
 }
+
+export interface FactsOnlyCanonicalFactV1 {
+  evidenceId: string;
+  factPath: string;
+  canonicalIds: CanonicalId[];
+  provenanceRef: string;
+}
+
+export interface FactsOnlyCanonicalFactGroupV1 {
+  temporalLayer: TemporalLayerV2;
+  facts: FactsOnlyCanonicalFactV1[];
+}
+
+export interface FactsOnlyReportV1 {
+  schemaVersion: "inner-lens.facts-only-report.v1";
+  subjectLabel: string;
+  system: "liuyao" | "bazi" | "ziwei";
+  calculationSchemaVersion: string;
+  calculationDigest: string;
+  schoolProfileId: CanonicalId;
+  timeBasis: "civil" | "local-mean-solar" | "apparent-solar" | null;
+  inputConfidence: "A" | "B" | "C" | "D";
+  canonicalFactGroups: FactsOnlyCanonicalFactGroupV1[];
+  validationLimitations: Array<"INTERPRETATION_REPORT_INVALID" | "TIME_BASIS_NOT_CANONICAL">;
+}
+
+export interface InterpretationValidationErrorV1 {
+  code: string;
+  path: string;
+  methodCardId?: CanonicalId;
+  claimRuleId?: CanonicalId;
+  message: string;
+}
+
+interface InterpretationValidationResultBaseV1 extends Record<string, unknown> {
+  schemaVersion: "omds.interpretation-validation.v1";
+  calculationDigest: string;
+}
+
+export interface ValidInterpretationValidationResultV1 extends InterpretationValidationResultBaseV1 {
+  valid: true;
+  attempt: 1 | 2;
+  errors: [];
+  validatedReport: InterpretationReportV2;
+  nextAction: "render-validated";
+}
+
+export interface RepairInterpretationValidationResultV1 extends InterpretationValidationResultBaseV1 {
+  valid: false;
+  attempt: 1;
+  errors: InterpretationValidationErrorV1[];
+  nextAction: "repair-once";
+}
+
+export interface FactsOnlyInterpretationValidationResultV1 extends InterpretationValidationResultBaseV1 {
+  valid: false;
+  attempt: 2;
+  errors: InterpretationValidationErrorV1[];
+  fallback: FactsOnlyReportV1;
+  nextAction: "render-facts-only";
+}
+
+/** Exactly one renderable payload is present: validated report or facts-only fallback. */
+export type InterpretationValidationResultV1 =
+  | ValidInterpretationValidationResultV1
+  | RepairInterpretationValidationResultV1
+  | FactsOnlyInterpretationValidationResultV1;
 
 const canonicalIdSchema = z.string().superRefine((value, context) => {
   try {

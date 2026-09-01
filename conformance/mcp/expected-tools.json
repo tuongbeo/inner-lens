@@ -10,5 +10,6 @@
   "get_bazi_life_cycle_context",
   "get_cross_method_overlap",
   "get_service_capabilities",
-  "prepare_interpretation"
+  "prepare_interpretation",
+  "validate_interpretation_report"
 ]

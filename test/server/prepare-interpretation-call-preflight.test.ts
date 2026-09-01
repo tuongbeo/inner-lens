@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { LiuyaoCalculator } from "../../src/calculators/liuyao-calculator.js";
+import { prepareInterpretation } from "../../src/interpretation/runtime/prepare-interpretation.js";
 import { installLiuyaoCallPreflight } from "../../src/server/liuyao-call-preflight.js";
 import { installPrepareInterpretationCallPreflight } from "../../src/server/prepare-interpretation-call-preflight.js";
 
@@ -74,6 +75,74 @@ describe("prepare_interpretation transport preflight", () => {
             language: "en",
             schoolProfileId: "liuyao.school.jingfang-zengshan.v1",
           },
+        },
+      },
+    };
+
+    transport.onmessage(request, undefined);
+
+    expect(send).not.toHaveBeenCalled();
+    expect(sdkDispatch).toHaveBeenCalledWith(request, undefined);
+  });
+
+  it("returns the fixed validation envelope before SDK validation can echo hostile fields", async () => {
+    const { sdkDispatch, send, transport } = transportFixture();
+    const marker = "validator-preflight-hostile-marker";
+    transport.onmessage({
+      jsonrpc: "2.0",
+      id: 74,
+      method: "tools/call",
+      params: {
+        name: "validate_interpretation_report",
+        arguments: {
+          canonicalResult: {},
+          readingContract: {},
+          preparedContextDigest: marker,
+          report: {},
+          attempt: 3,
+          unexpectedPersonName: marker,
+        },
+      },
+    }, undefined);
+
+    expect(sdkDispatch).not.toHaveBeenCalled();
+    expect(send).toHaveBeenCalledWith({
+      jsonrpc: "2.0",
+      id: 74,
+      result: {
+        isError: true,
+        content: [{ type: "text", text: "VALIDATION_UNAVAILABLE: Interpretation report validation is unavailable for this input." }],
+      },
+    });
+    expect(JSON.stringify(send.mock.calls)).not.toContain(marker);
+  });
+
+  it("passes a valid validation call unchanged through the composed preflights", async () => {
+    const { sdkDispatch, send, transport } = transportFixture();
+    const canonicalResult = await new LiuyaoCalculator().calculate({
+      system: "liuyao",
+      liuyao: { lines: [7, 8, 9, 7, 8, 6] },
+    });
+    const readingContract = {
+      requestType: "question" as const,
+      domains: ["question"],
+      targetPeriod: null,
+      language: "en" as const,
+      schoolProfileId: "liuyao.school.jingfang-zengshan.v1",
+    };
+    const context = await prepareInterpretation({ system: "liuyao", canonicalResult, readingContract });
+    const request = {
+      jsonrpc: "2.0",
+      id: 75,
+      method: "tools/call",
+      params: {
+        name: "validate_interpretation_report",
+        arguments: {
+          canonicalResult,
+          readingContract,
+          preparedContextDigest: context.calculationDigest,
+          report: context.reportScaffold,
+          attempt: 1,
         },
       },
     };

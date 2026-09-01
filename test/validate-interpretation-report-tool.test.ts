@@ -1,0 +1,313 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { BaziCalculator } from "../src/calculators/bazi-calculator.js";
+import { LiuyaoCalculator } from "../src/calculators/liuyao-calculator.js";
+import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
+import { prepareInterpretation } from "../src/interpretation/runtime/prepare-interpretation.js";
+import {
+  interpretationValidationResultSchema,
+  validateInterpretationReportTool,
+} from "../src/tools/validate-interpretation-report.js";
+
+function questionContract() {
+  return {
+    requestType: "question" as const,
+    domains: ["question"],
+    targetPeriod: null,
+    language: "en" as const,
+    schoolProfileId: "liuyao.school.jingfang-zengshan.v1",
+  };
+}
+
+async function invalidInput(attempt: 1 | 2) {
+  const canonicalResult = await new LiuyaoCalculator().calculate({
+    system: "liuyao",
+    liuyao: { lines: [7, 8, 9, 7, 8, 6] },
+  });
+  const readingContract = questionContract();
+  const context = await prepareInterpretation({ system: "liuyao", canonicalResult, readingContract });
+  return {
+    canonicalResult,
+    readingContract,
+    preparedContextDigest: context.calculationDigest,
+    report: { schemaVersion: "not-report-v2" },
+    attempt,
+  };
+}
+
+async function factsOnlyFixture(
+  system: "bazi" | "ziwei" | "liuyao",
+  attempt: 1 | 2 = 2,
+) {
+  const canonicalResult = system === "bazi"
+    ? await new BaziCalculator().calculate({
+      system,
+      birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
+    })
+    : system === "ziwei"
+      ? await new ZiweiCalculator().calculate({
+        system,
+        birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
+      })
+      : await new LiuyaoCalculator().calculate({ system, liuyao: { lines: [7, 8, 9, 7, 8, 6] } });
+  const readingContract = {
+    requestType: system === "liuyao" ? "question" as const : "natal" as const,
+    domains: [system === "liuyao" ? "question" : "career"],
+    targetPeriod: null,
+    language: "en" as const,
+    schoolProfileId: system === "bazi"
+      ? "bazi.school.ziping-structure.v1" as const
+      : system === "ziwei"
+        ? "ziwei.school.zhongzhou.v1" as const
+        : "liuyao.school.jingfang-zengshan.v1" as const,
+  };
+  const context = await prepareInterpretation({ system, canonicalResult, readingContract });
+  return {
+    context,
+    input: {
+      canonicalResult,
+      readingContract,
+      preparedContextDigest: context.calculationDigest,
+      report: { schemaVersion: "invalid-candidate", candidateText: "CANDIDATE-PROSE-MARKER" },
+      attempt,
+    },
+  };
+}
+
+describe("validate_interpretation_report tool", () => {
+  it.each([
+    ["bazi", "bazi.school.ziping-structure.v1", "career"],
+    ["ziwei", "ziwei.school.zhongzhou.v1", "career"],
+    ["liuyao", "liuyao.school.jingfang-zengshan.v1", "question"],
+  ] as const)("returns the exact validated %s report", async (system, schoolProfileId, domain) => {
+    const canonicalResult = system === "bazi"
+      ? await new BaziCalculator().calculate({
+        system,
+        birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
+      })
+      : system === "ziwei"
+        ? await new ZiweiCalculator().calculate({
+          system,
+          birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
+        })
+        : await new LiuyaoCalculator().calculate({ system, liuyao: { lines: [7, 8, 9, 7, 8, 6] } });
+    const readingContract = {
+      requestType: system === "liuyao" ? "question" as const : "natal" as const,
+      domains: [domain],
+      targetPeriod: null,
+      language: "en" as const,
+      schoolProfileId,
+    };
+    const context = await prepareInterpretation({ system, canonicalResult, readingContract });
+    const candidate = context.reportScaffold;
+
+    const result = await validateInterpretationReportTool({
+      canonicalResult,
+      readingContract,
+      preparedContextDigest: context.calculationDigest,
+      report: candidate,
+      attempt: 1,
+    });
+
+    expect(result).toMatchObject({
+      structuredContent: {
+        valid: true,
+        attempt: 1,
+        nextAction: "render-validated",
+        validatedReport: candidate,
+        errors: [],
+      },
+    });
+    expect(result.structuredContent).not.toHaveProperty("fallback");
+  });
+
+  it("returns repair errors but no widget report on attempt one", async () => {
+    const result = await validateInterpretationReportTool(await invalidInput(1));
+
+    expect(result).toMatchObject({
+      structuredContent: { valid: false, attempt: 1, nextAction: "repair-once" },
+    });
+    expect(result.structuredContent).not.toHaveProperty("fallback");
+    expect(result.structuredContent).not.toHaveProperty("validatedReport");
+  });
+
+  it("returns facts-only fallback on attempt two", async () => {
+    const result = await validateInterpretationReportTool(await invalidInput(2));
+
+    expect(result).toMatchObject({
+      structuredContent: { valid: false, attempt: 2, nextAction: "render-facts-only" },
+    });
+    expect(result.structuredContent.fallback.schemaVersion).toBe("inner-lens.facts-only-report.v1");
+    expect(result.structuredContent).not.toHaveProperty("validatedReport");
+  });
+
+  it.each(["bazi", "ziwei", "liuyao"] as const)(
+    "builds a deterministic %s fallback from available authoritative evidence only",
+    async (system) => {
+      const { context, input } = await factsOnlyFixture(system);
+
+      const [first, second] = await Promise.all([
+        validateInterpretationReportTool(input),
+        validateInterpretationReportTool(input),
+      ]);
+
+      expect(first).toEqual(second);
+      expect(first).toMatchObject({
+        structuredContent: {
+          calculationDigest: context.calculationDigest,
+          fallback: {
+            subjectLabel: "Subject",
+            system,
+            calculationSchemaVersion: context.calculationSchemaVersion,
+            calculationDigest: context.calculationDigest,
+            schoolProfileId: context.schoolProfile.id,
+            timeBasis: null,
+            inputConfidence: context.reportScaffold.inputConfidence,
+            validationLimitations: ["INTERPRETATION_REPORT_INVALID", "TIME_BASIS_NOT_CANONICAL"],
+          },
+        },
+      });
+      const fallback = first.structuredContent.fallback;
+      const actualFacts = fallback.canonicalFactGroups.flatMap(({ facts }) => facts);
+      const expectedFacts = context.evidenceIndex
+        .filter(({ availability }) => availability === "available")
+        .map(({ availability: _availability, temporalLayer: _temporalLayer, ...fact }) => fact);
+      expect(actualFacts).toEqual(expectedFacts);
+      const serialized = JSON.stringify(fallback);
+      expect(serialized).not.toContain("CANDIDATE-PROSE-MARKER");
+      for (const forbidden of ["interpretations", "recommendations", "scenarios", "timeline", "display", "viewModel", "methodPlan"]) {
+        expect(fallback).not.toHaveProperty(forbidden);
+      }
+    },
+  );
+
+  it("uses the recomputed digest for stale attempt-two input and never echoes candidate prose", async () => {
+    const { context, input } = await factsOnlyFixture("liuyao");
+    const result = await validateInterpretationReportTool({
+      ...input,
+      preparedContextDigest: "stale-digest-marker",
+    });
+
+    expect(result).toMatchObject({
+      structuredContent: {
+        valid: false,
+        attempt: 2,
+        calculationDigest: context.calculationDigest,
+        errors: expect.arrayContaining([expect.objectContaining({ code: "REPORT_DIGEST_MISMATCH" })]),
+        fallback: { calculationDigest: context.calculationDigest },
+      },
+    });
+    expect(JSON.stringify(result)).not.toContain("stale-digest-marker");
+    expect(JSON.stringify(result)).not.toContain("CANDIDATE-PROSE-MARKER");
+  });
+
+  it("falls back when a candidate cites a currently unavailable production method", async () => {
+    const { context, input } = await factsOnlyFixture("ziwei");
+    const source = context.evidenceIndex[0]!;
+    const candidate = structuredClone(context.reportScaffold) as any;
+    candidate.domainAnalysis = [{
+      claimId: "candidate-claim",
+      claimRuleId: "ziwei.claim.inactive.v1",
+      domain: "career",
+      centralFinding: "CANDIDATE-UNAVAILABLE-METHOD-MARKER",
+      supportingEvidence: [{
+        evidenceId: source.evidenceId,
+        factPath: source.factPath,
+        canonicalIds: source.canonicalIds,
+        methodCardId: context.methodPlan[0]!.methodCardId,
+        claimRuleId: "ziwei.claim.inactive.v1",
+        temporalLayer: source.temporalLayer,
+        provenanceRef: source.provenanceRef,
+      }],
+      counterEvidence: [],
+      mechanism: "candidate mechanism",
+      favorableExpression: "candidate favorable",
+      adverseExpression: "candidate adverse",
+      activationConditions: ["candidate condition"],
+      observableSignals: ["candidate signal"],
+      supportLevel: "strong-support",
+      limitations: ["candidate limitation"],
+    }];
+
+    const result = await validateInterpretationReportTool({ ...input, report: candidate });
+
+    expect(result).toMatchObject({
+      structuredContent: {
+        valid: false,
+        nextAction: "render-facts-only",
+        errors: expect.arrayContaining([expect.objectContaining({ code: "METHOD_CARD_UNAVAILABLE" })]),
+      },
+    });
+    expect(JSON.stringify(result)).not.toContain("CANDIDATE-UNAVAILABLE-METHOD-MARKER");
+  });
+
+  it("sorts attempt-one errors by path then code and returns no report payload", async () => {
+    const { input } = await factsOnlyFixture("liuyao", 1);
+    const result = await validateInterpretationReportTool({
+      ...input,
+      preparedContextDigest: "stale-attempt-one",
+    });
+
+    expect(result).toMatchObject({ structuredContent: { nextAction: "repair-once" } });
+    const errors = result.structuredContent.errors;
+    expect(errors).toEqual([...errors].sort((left, right) => (
+      left.path.localeCompare(right.path) || left.code.localeCompare(right.code)
+    )));
+    expect(result.structuredContent).not.toHaveProperty("fallback");
+    expect(result.structuredContent).not.toHaveProperty("validatedReport");
+  });
+
+  it("returns only the fixed safe envelope for malformed or hostile direct inputs", async () => {
+    const { input } = await factsOnlyFixture("liuyao");
+    const marker = "VALIDATION-DIRECT-HOSTILE-MARKER";
+    const getter = vi.fn(() => marker);
+    const accessorInput: Record<string, unknown> = { ...input };
+    Object.defineProperty(accessorInput, "report", { enumerable: true, get: getter });
+    const customPrototype = Object.setPrototypeOf({ ...input }, { inheritedMarker: marker });
+    const cyclic: Record<string, unknown> = { ...input };
+    cyclic.self = cyclic;
+    const enrichedCanonical = {
+      ...input,
+      canonicalResult: { ...input.canonicalResult, unexpectedPersonName: marker },
+    };
+    const incompatibleTarget = {
+      ...input,
+      readingContract: {
+        ...input.readingContract,
+        targetPeriod: { start: "2026", end: "2026", granularity: "annual" },
+      },
+    };
+    const cases = [
+      { ...input, unexpectedKey: marker },
+      { ...input, attempt: 3, report: { marker } },
+      { ...input, report: [marker] },
+      accessorInput,
+      customPrototype,
+      cyclic,
+      enrichedCanonical,
+      incompatibleTarget,
+    ];
+
+    for (const hostile of cases) {
+      const result = await validateInterpretationReportTool(hostile);
+      expect(result).toEqual({
+        isError: true,
+        content: [{ type: "text", text: "VALIDATION_UNAVAILABLE: Interpretation report validation is unavailable for this input." }],
+      });
+      expect(JSON.stringify(result)).not.toContain(marker);
+    }
+    expect(getter).not.toHaveBeenCalled();
+  });
+
+  it("rejects impossible both/neither render payload states", async () => {
+    const valid = await validateInterpretationReportTool(await invalidInput(2));
+    const fallbackResult = valid.structuredContent;
+
+    expect(interpretationValidationResultSchema.safeParse({
+      ...fallbackResult,
+      validatedReport: {},
+    }).success).toBe(false);
+    const { fallback: _fallback, ...neither } = fallbackResult;
+    expect(interpretationValidationResultSchema.safeParse(neither).success).toBe(false);
+  });
+});

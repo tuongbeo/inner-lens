@@ -4,10 +4,17 @@ import {
   parsePrepareInterpretationInput,
   preparationUnavailableToolResult,
 } from "../tools/prepare-interpretation.js";
+import {
+  parseValidateInterpretationReportInput,
+  validationUnavailableToolResult,
+} from "../tools/validate-interpretation-report.js";
+
+type InterpretationToolName = "prepare_interpretation" | "validate_interpretation_report";
 
 type PrepareCallCandidate = {
   jsonrpc: "2.0";
   id: string | number;
+  name: InterpretationToolName;
   arguments: unknown;
 };
 
@@ -84,9 +91,16 @@ function readPrepareCallCandidate(message: unknown): PrepareCallCandidate | null
 
   const name = ownDataValue(params.value, "name");
   const args = ownDataValue(params.value, "arguments");
-  if (name.kind !== "value" || name.value !== "prepare_interpretation" || args.kind === "accessor") return null;
+  if (name.kind !== "value"
+    || (name.value !== "prepare_interpretation" && name.value !== "validate_interpretation_report")
+    || args.kind === "accessor") return null;
   if (args.kind === "value" && !isPlainJsonData(args.value)) return null;
-  return { jsonrpc: "2.0", id: id.value, arguments: args.kind === "value" ? args.value : undefined };
+  return {
+    jsonrpc: "2.0",
+    id: id.value,
+    name: name.value,
+    arguments: args.kind === "value" ? args.value : undefined,
+  };
 }
 
 /**
@@ -105,13 +119,19 @@ export function installPrepareInterpretationCallPreflight(
     }
 
     try {
-      parsePrepareInterpretationInput(request.arguments);
+      if (request.name === "prepare_interpretation") {
+        parsePrepareInterpretationInput(request.arguments);
+      } else {
+        parseValidateInterpretationReportInput(request.arguments);
+      }
       sdkDispatch?.(message, extra);
     } catch {
       void transport.send({
         jsonrpc: request.jsonrpc,
         id: request.id,
-        result: preparationUnavailableToolResult(),
+        result: request.name === "prepare_interpretation"
+          ? preparationUnavailableToolResult()
+          : validationUnavailableToolResult(),
       }).catch((error: unknown) => {
         transport.onerror?.(error instanceof Error ? error : new Error(String(error)));
       });

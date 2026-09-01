@@ -34,6 +34,11 @@ import {
   prepareInterpretationOutputSchema,
   prepareInterpretationTool,
 } from "../tools/prepare-interpretation.js";
+import {
+  interpretationValidationOutputSchema,
+  validateInterpretationReportInputSchema,
+  validateInterpretationReportTool,
+} from "../tools/validate-interpretation-report.js";
 
 const capabilitiesOutputSchema = {
   available: z.array(z.string()),
@@ -188,6 +193,17 @@ export function createServer() {
   );
 
   server.registerTool(
+    "validate_interpretation_report",
+    {
+      description: "Validate one candidate report against a freshly recomputed authoritative Inner Lens context. A valid report is returned exactly for rendering; invalid attempt one returns static repair errors, and invalid attempt two returns deterministic canonical facts only. This Worker is stateless, so the matching future Inner Lens Skills must enforce one repair maximum and must not resend attempt one. No data is retained.",
+      inputSchema: validateInterpretationReportInputSchema,
+      outputSchema: interpretationValidationOutputSchema,
+      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
+    },
+    validateInterpretationReportTool,
+  );
+
+  server.registerTool(
     "get_service_capabilities",
     {
       description: "Return the currently available Inner Lens capabilities and MVP boundaries.",
@@ -197,7 +213,7 @@ export function createServer() {
     async () => {
       const capabilities = {
         available: ["personal_profile:bazi", "personal_profile:ziwei", "chart:liuyao", "life_cycle_context:bazi", "compatibility_context:bazi", "chart_widget:svg", "chart:ziwei-svg"],
-        callableTools: ["cast_liuyao", "calculate_liuyao_chart", "export_chart_widget", "export_ziwei_chart", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_cross_method_overlap", "prepare_interpretation", "get_service_capabilities", "confirm_birth_details", "confirm_casting_details"],
+        callableTools: ["cast_liuyao", "calculate_liuyao_chart", "export_chart_widget", "export_ziwei_chart", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_cross_method_overlap", "prepare_interpretation", "validate_interpretation_report", "get_service_capabilities", "confirm_birth_details", "confirm_casting_details"],
         planned: [],
         state: "bazi-ziwei-and-liuyao-calculation-active",
         persistence: "none",
