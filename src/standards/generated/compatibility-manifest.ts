@@ -11,6 +11,7 @@ export type UnavailableArtifactRecord<Impact extends ImpactOwner = ImpactOwner> 
 }>;
 export type CompatibilityArtifactRecord = ActiveArtifactRecord | UnavailableArtifactRecord;
 export const REPORT_SCHEMA_SHA256 = "sha256:405d2c4b71be11f8ef99e5c8098b42a8819e5b1b3e5f5ea483bba6e8d02883f0";
+export const ACTIVE_SCHOOL_PROFILE_IDS = ["liuyao.school.jingfang-zengshan.v1","bazi.school.ziping-structure.v1","bazi.school.strength-balancing.v1","bazi.school.climate-adjustment.v1","ziwei.school.zhongzhou.v1"] as const;
 
 export interface CompatibilityManifestV3 {
   readonly schemaVersion: "omds.compatibility-manifest.v3";

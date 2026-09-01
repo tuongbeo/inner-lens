@@ -23,6 +23,7 @@ import {
 import { buildEvidenceIndex } from "./evidence-index.js";
 import { assertJsonSafe } from "./json-path.js";
 import { buildReportScaffold } from "./report-scaffold.js";
+import { isActiveSchoolProfileForSystem } from "./school-profile-policy.js";
 
 export interface PrepareInterpretationInputV1 {
   system: InsightSystem;
@@ -72,17 +73,16 @@ function parseCanonicalResultForSystem(system: InsightSystem, canonicalResult: u
   return parsed;
 }
 
-function assertSchoolMatchesSystemAndCalculation(
+function assertSchoolMatchesSystemAndCalculationConvention(
   contract: ReadingContractV2,
   system: InsightSystem,
   canonical: CanonicalResultForSystem,
 ): void {
   const selectedSchool = contract.schoolProfileId;
-  const pinnedSchool = compatibilityManifest.schools[selectedSchool];
-  if (pinnedSchool === undefined || pinnedSchool.state !== "active" || pinnedSchool.impact !== system) {
+  if (!isActiveSchoolProfileForSystem(system, selectedSchool)) {
     throw new Error(`School profile ${selectedSchool} does not belong to ${system}.`);
   }
-  if (canonical.schoolProfileId !== selectedSchool) {
+  if (system !== "bazi" && canonical.schoolProfileId !== selectedSchool) {
     throw new Error(`School profile ${selectedSchool} does not match the canonical calculation profile.`);
   }
 }
@@ -149,19 +149,11 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
   const contract = parseReadingContract(input.readingContract);
   const targetCompatibilityIssue = systemTargetPeriodCompatibilityIssue(input.system, contract.targetPeriod);
   if (targetCompatibilityIssue !== null) throw new Error(targetCompatibilityIssue);
-  assertSchoolMatchesSystemAndCalculation(contract, input.system, canonical);
+  assertSchoolMatchesSystemAndCalculationConvention(contract, input.system, canonical);
   const evidenceIndex = buildEvidenceIndex(input.system, canonical);
   const methodPlan = resolveRuntimeMethodPlan(input.system, contract.schoolProfileId, evidenceIndex);
   const temporalAvailability = resolveTemporalAvailability(contract);
-  const digest = await calculationDigest({
-    canonical,
-    readingContract: contract,
-    schoolProfile: contract.schoolProfileId,
-    evidenceIndex,
-    methodPlan,
-    temporalAvailability,
-    compatibility: compatibilityManifest,
-  });
+  const digest = await calculationDigest(canonical);
   const context: InterpretationContextV1 = {
     schemaVersion: "omds.interpretation-context.v1",
     system: input.system,

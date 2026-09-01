@@ -2,6 +2,7 @@ import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
 
 import worker from "../src/index.js";
+import { runtimeValidationManifest } from "../src/standards/generated/runtime-validation-manifest.js";
 
 const REPORT_APP_URI = "ui://widget/inner-lens-report.html";
 const CHART_APP_URI = "ui://widget/inner-lens-chart.html";
@@ -145,6 +146,78 @@ function assertNoPrivateInterpretationMaterial(output: unknown) {
 }
 
 describe("three-system runtime interpretation pipeline through MCP", () => {
+  it("executes every generated Bazi school route and rejects unavailable school ownership", async () => {
+    const [bazi, ziwei, liuyao] = await Promise.all([
+      birthFixture("bazi"),
+      birthFixture("ziwei"),
+      liuyaoFixture(),
+    ]);
+    const schoolProfileIds = [
+      "bazi.school.ziping-structure.v1",
+      "bazi.school.strength-balancing.v1",
+      "bazi.school.climate-adjustment.v1",
+    ] as const;
+    const digests = new Set<string>();
+
+    for (const schoolProfileId of schoolProfileIds) {
+      const readingContract = { ...bazi.readingContract, schoolProfileId };
+      const preparation = await callTool("prepare_interpretation", {
+        system: "bazi",
+        canonicalResult: bazi.canonicalResult,
+        readingContract,
+      });
+      expect(preparation.isError).toBeUndefined();
+      const context = preparation.structuredContent!;
+      const expectedMethods = runtimeValidationManifest.methods
+        .filter((method) => method.system === "bazi" && method.schoolProfileId === schoolProfileId)
+        .sort((left, right) => left.order - right.order);
+      expect(context.schoolProfile.id).toBe(schoolProfileId);
+      expect(context.reportScaffold.schoolProfileIds).toEqual([schoolProfileId]);
+      expect(context.methodPlan.map(({ methodCardId }: { methodCardId: string }) => methodCardId))
+        .toEqual(expectedMethods.map(({ id }) => id));
+      expect(context.methodPlan.every(({ status }: { status: string }) => status === "unavailable")).toBe(true);
+      digests.add(context.calculationDigest);
+
+      const validation = await callTool("validate_interpretation_report", {
+        canonicalResult: bazi.canonicalResult,
+        readingContract,
+        preparedContextDigest: context.calculationDigest,
+        report: context.reportScaffold,
+        attempt: 1,
+      });
+      expect(validation.structuredContent).toMatchObject({
+        valid: true,
+        errors: [],
+        validatedReport: { schoolProfileIds: [schoolProfileId] },
+      });
+    }
+    expect(digests.size).toBe(1);
+
+    const unavailable = {
+      isError: true,
+      content: [{ type: "text", text: "PREPARATION_UNAVAILABLE: Interpretation preparation is unavailable for this result." }],
+    };
+    for (const [system, canonicalResult, schoolProfileId] of [
+      ["bazi", bazi.canonicalResult, "ziwei.school.zhongzhou.v1"],
+      ["bazi", bazi.canonicalResult, "bazi.school.invented.v1"],
+      ["ziwei", ziwei.canonicalResult, "bazi.school.ziping-structure.v1"],
+      ["liuyao", liuyao.canonicalResult, "bazi.school.ziping-structure.v1"],
+    ] as const) {
+      const result = await callTool("prepare_interpretation", {
+        system,
+        canonicalResult,
+        readingContract: {
+          requestType: system === "liuyao" ? "question" : "natal",
+          domains: [system === "liuyao" ? "question" : "career"],
+          targetPeriod: null,
+          language: "en",
+          schoolProfileId,
+        },
+      });
+      expect(result).toEqual(unavailable);
+    }
+  });
+
   it("publishes the exact tool/resource ownership used by the pipeline", async () => {
     const [toolsResult, resourcesResult] = await Promise.all([
       mcpRequest("tools/list", {}),

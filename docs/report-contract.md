@@ -2,6 +2,8 @@
 
 Inner Lens reports separate deterministic calculation facts from ChatGPT's reflective reasoning. The MCP Worker emits canonical facts and thin guidance; the selected system Skill applies reviewed method cards; ChatGPT writes the report. Report validation is an offline conformance check and is not part of the Worker or calculator runtime.
 
+For Bazi, the canonical calculator and its calculation digest remain pinned to the Zi Ping calculation convention. An independently selected active Bazi interpretation school owns the prepared method plan, report header, reading contract, and required limitations. A shared calculation digest never permits replay across schools: validation freshly binds the complete selected-school header and reading contract.
+
 ## What the fixtures prove
 
 The fixtures under `conformance/reports/` test only:

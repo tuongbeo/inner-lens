@@ -181,6 +181,51 @@ describe("prepare_interpretation tool", () => {
     });
   });
 
+  it("routes all active Bazi schools and fails closed for unknown or cross-system schools", async () => {
+    const [{ canonicalResult: bazi }, { canonicalResult: ziwei }, liuyao] = await Promise.all([
+      publicProfile("bazi"),
+      publicProfile("ziwei"),
+      canonicalLiuyaoResult(),
+    ]);
+    const base = {
+      requestType: "natal" as const,
+      domains: ["career"],
+      targetPeriod: null,
+      language: "en" as const,
+    };
+    for (const schoolProfileId of [
+      "bazi.school.ziping-structure.v1",
+      "bazi.school.strength-balancing.v1",
+      "bazi.school.climate-adjustment.v1",
+    ]) {
+      const result = await prepareInterpretationTool({
+        system: "bazi",
+        canonicalResult: bazi,
+        readingContract: { ...base, schoolProfileId },
+      });
+      expect(result).toMatchObject({
+        structuredContent: {
+          system: "bazi",
+          schoolProfile: { id: schoolProfileId },
+          reportScaffold: { schoolProfileIds: [schoolProfileId] },
+        },
+      });
+    }
+
+    const unavailable = {
+      isError: true,
+      content: [{ type: "text" as const, text: "PREPARATION_UNAVAILABLE: Interpretation preparation is unavailable for this result." }],
+    };
+    for (const input of [
+      { system: "bazi", canonicalResult: bazi, readingContract: { ...base, schoolProfileId: "ziwei.school.zhongzhou.v1" } },
+      { system: "bazi", canonicalResult: bazi, readingContract: { ...base, schoolProfileId: "bazi.school.invented.v1" } },
+      { system: "ziwei", canonicalResult: ziwei, readingContract: { ...base, schoolProfileId: "bazi.school.ziping-structure.v1" } },
+      { system: "liuyao", canonicalResult: liuyao, readingContract: { ...base, schoolProfileId: "bazi.school.ziping-structure.v1" } },
+    ]) {
+      await expect(prepareInterpretationTool(input)).resolves.toEqual(unavailable);
+    }
+  });
+
   it("prepares canonical projections from manual and randomized Liuyao results", async () => {
     const manual = await calculateLiuyao({
       lines: [7, 8, 9, 7, 8, 6],

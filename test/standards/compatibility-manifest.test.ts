@@ -9,6 +9,9 @@ import {
   assertCompatibleArtifactSet,
   compatibilityManifest,
 } from "../../src/standards/generated/compatibility-manifest.js";
+import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
+import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
+import { assertSchoolProfileCompatibility } from "../../scripts/generate-compatibility-manifest.js";
 
 const temporaryDirectories: string[] = [];
 
@@ -50,6 +53,37 @@ function checkCompatibilityFixture(rootDir: string) {
 }
 
 describe("compatibility manifest", () => {
+  it("detects compatibility, report-schema, and runtime school-profile drift", () => {
+    const reportSchema = JSON.parse(readFileSync(
+      join(process.cwd(), "standards/schemas/interpretation-report-v2.schema.json"),
+      "utf8",
+    ));
+    expect(() => assertSchoolProfileCompatibility(
+      compatibilityManifest,
+      omdsCatalogData,
+      runtimeValidationManifest,
+      reportSchema,
+    )).not.toThrow();
+
+    const schemaDrift = structuredClone(reportSchema);
+    schemaDrift.$defs.readingContract.properties.schoolProfileId.enum.pop();
+    expect(() => assertSchoolProfileCompatibility(
+      compatibilityManifest,
+      omdsCatalogData,
+      runtimeValidationManifest,
+      schemaDrift,
+    )).toThrow(/report schema school profiles/i);
+
+    const runtimeDrift = structuredClone(runtimeValidationManifest);
+    runtimeDrift.methods[0].schoolProfileId = "ziwei.school.zhongzhou.v1";
+    expect(() => assertSchoolProfileCompatibility(
+      compatibilityManifest,
+      omdsCatalogData,
+      runtimeDrift,
+      reportSchema,
+    )).toThrow(/runtime school profile/i);
+  });
+
   it("rejects an unpinned Ziwei method version", () => {
     expect(() => assertCompatibleArtifactSet({
       ...compatibilityManifest,

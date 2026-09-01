@@ -3,7 +3,6 @@ import { z } from "zod";
 import type { InsightSystem } from "../../core/contracts.js";
 import {
   type InterpretationReportV2,
-  SUPPORTED_SCHOOL_PROFILE_IDS,
   type InterpretationReportScaffoldV2,
   type ReadingContractV2,
   type TargetPeriodV2,
@@ -11,20 +10,16 @@ import {
 } from "../../reports/v2-types.js";
 import { parseCanonicalId, type CanonicalId } from "../../standards/canonical-id.js";
 import { TARGET_GRANULARITIES, targetPeriodSemanticIssues } from "./target-period.js";
+import {
+  activeSchoolProfileIds,
+  isActiveSchoolProfileForSystem,
+} from "./school-profile-policy.js";
 
 const temporalLayers = [
   "natal", "long-cycle", "annual", "monthly", "daily", "casting-moment",
 ] as const satisfies readonly TemporalLayerV2[];
 const systems = ["liuyao", "bazi", "ziwei"] as const;
 const timeBases = ["civil", "local-mean-solar", "apparent-solar"] as const;
-const systemSchoolProfileTuples = [
-  { system: "liuyao", schoolProfileId: "liuyao.school.jingfang-zengshan.v1" },
-  { system: "bazi", schoolProfileId: "bazi.school.ziping-structure.v1" },
-  { system: "bazi", schoolProfileId: "bazi.school.strength-balancing.v1" },
-  { system: "bazi", schoolProfileId: "bazi.school.climate-adjustment.v1" },
-  { system: "ziwei", schoolProfileId: "ziwei.school.zhongzhou.v1" },
-] as const;
-
 export interface EvidenceIndexEntry {
   evidenceId: string;
   factPath: string;
@@ -155,13 +150,12 @@ const canonicalIdSchema = z.string().superRefine((value, context) => {
   }
 }).transform((value) => value as CanonicalId);
 
-const supportedSchoolProfileIdSchema = z.enum(SUPPORTED_SCHOOL_PROFILE_IDS)
+const supportedSchoolProfileIdSchema = z.enum(activeSchoolProfileIds)
   .transform((value) => value as CanonicalId);
 
 function isSupportedSystemSchoolProfile(system: string, schoolProfileId: string): boolean {
-  return systemSchoolProfileTuples.some((tuple) => (
-    tuple.system === system && tuple.schoolProfileId === schoolProfileId
-  ));
+  return (system === "liuyao" || system === "bazi" || system === "ziwei")
+    && isActiveSchoolProfileForSystem(system, schoolProfileId);
 }
 
 function addSchoolProfileOwnershipIssue(context: z.RefinementCtx, path: (string | number)[]): void {
@@ -234,7 +228,7 @@ export function systemTargetPeriodCompatibilityIssue(
 
 const temporalEnvelopePolicySchema = z.object({
   system: z.enum(systems),
-  schoolProfileId: z.enum(SUPPORTED_SCHOOL_PROFILE_IDS).optional(),
+  schoolProfileId: z.enum(activeSchoolProfileIds).optional(),
   target: targetPeriodSchema,
 }).passthrough().superRefine((value, context) => {
   if (value.target.granularity === "casting-moment" && value.system !== "liuyao") {

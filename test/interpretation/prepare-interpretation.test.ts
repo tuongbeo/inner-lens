@@ -57,6 +57,47 @@ async function canonicalLiuyaoReading() {
 }
 
 describe("deterministic interpretation preparation", () => {
+  it("prepares one canonical Ziping calculation under every active Bazi interpretation school", async () => {
+    const canonical = await canonicalBaziProfile();
+    const snapshot = structuredClone(canonical);
+    const profileIds = [
+      "bazi.school.ziping-structure.v1",
+      "bazi.school.strength-balancing.v1",
+      "bazi.school.climate-adjustment.v1",
+    ] as const;
+
+    const contexts = await Promise.all(profileIds.map((schoolProfileId) => prepareInterpretation({
+      system: "bazi",
+      canonicalResult: canonical,
+      readingContract: natalContract(schoolProfileId),
+    })));
+
+    expect(canonical).toEqual(snapshot);
+    expect(new Set(contexts.map(({ calculationDigest }) => calculationDigest))).toHaveLength(1);
+    for (const [index, schoolProfileId] of profileIds.entries()) {
+      const context = contexts[index]!;
+      const expectedMethods = runtimeValidationManifest.methods
+        .filter((method) => method.system === "bazi" && method.schoolProfileId === schoolProfileId)
+        .sort((left, right) => left.order - right.order);
+      expect(context.schoolProfile.id).toBe(schoolProfileId);
+      expect(context.readingContract.schoolProfileId).toBe(schoolProfileId);
+      expect(context.reportScaffold.schoolProfileIds).toEqual([schoolProfileId]);
+      expect(context.reportScaffold.readingContract.schoolProfileId).toBe(schoolProfileId);
+      expect(context.methodPlan.map(({ methodCardId }) => methodCardId)).toEqual(expectedMethods.map(({ id }) => id));
+      expect(context.methodPlan.every(({ status }) => status === "unavailable")).toBe(true);
+      expect(context.reportScaffold).toMatchObject({
+        structuralDiagnosis: [],
+        domainAnalysis: [],
+        timeline: [],
+        scenarios: [],
+        recommendations: [],
+      });
+      expect(context.reportScaffold.limitations).toEqual(expect.arrayContaining(
+        expectedMethods.map(({ id }) => `Method ${id} is unavailable.`),
+      ));
+    }
+  });
+
   it("selects the exact requested supported school and preserves manifest method order and classification", async () => {
     const context = await prepareInterpretation({
       system: "bazi",
@@ -155,10 +196,6 @@ describe("deterministic interpretation preparation", () => {
     await expect(prepareInterpretation({ ...base, canonicalResult: hybrid })).rejects.toThrow(/hybrid/i);
     await expect(prepareInterpretation({ ...base, canonicalResult: sparse })).rejects.toThrow(/sparse/i);
     await expect(prepareInterpretation({ ...base, canonicalResult: cyclic })).rejects.toThrow(/cyclic/i);
-    await expect(prepareInterpretation({
-      ...base,
-      readingContract: natalContract("bazi.school.strength-balancing.v1"),
-    })).rejects.toThrow(/school profile/i);
   });
 
   it("enforces the approved system/target combinations before preparing a context", async () => {

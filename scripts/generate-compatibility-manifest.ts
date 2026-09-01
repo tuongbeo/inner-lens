@@ -12,7 +12,12 @@ import Ajv2020 from "ajv/dist/2020.js";
 import { parse } from "yaml";
 
 import { omdsCatalogData } from "../src/standards/generated/omds-catalog.js";
+import {
+  runtimeValidationManifest,
+  type RuntimeValidationManifestV2,
+} from "../src/standards/generated/runtime-validation-manifest.js";
 import { loadMethodActivationRegistry } from "../src/standards/method-activation.js";
+import type { OmdsCatalogData } from "../src/standards/types.js";
 import { WORKER_RELEASE_VERSION } from "../src/version.js";
 
 type JsonObject = Record<string, unknown>;
@@ -172,6 +177,69 @@ function assertPinnedRecord(
   }
 }
 
+function stringEnumAt(root: JsonObject, path: readonly string[]): string[] {
+  let value: unknown = root;
+  for (const segment of path) {
+    assertObject(value, `report schema ${path.join(".")}`);
+    value = value[segment];
+  }
+  if (!Array.isArray(value) || value.some((entry) => typeof entry !== "string")) {
+    throw new Error(`Compatibility mismatch: report schema ${path.join(".")} must be a string enum`);
+  }
+  return [...value];
+}
+
+/** Keeps selectable profiles aligned across compatibility, report, and prose-free runtime artifacts. */
+export function assertSchoolProfileCompatibility(
+  manifest: Pick<CompatibilityManifestV3, "schools">,
+  catalog: OmdsCatalogData,
+  runtimeManifest: Pick<RuntimeValidationManifestV2, "methods">,
+  reportSchema: JsonObject,
+): void {
+  const compatibleProfileIds = Object.keys(manifest.schools).sort();
+  const catalogProfiles = catalog.schools
+    .filter(({ selectionRole }) => selectionRole !== "deferred")
+    .map(({ id }) => id)
+    .sort();
+  if (!isDeepStrictEqual(compatibleProfileIds, catalogProfiles)) {
+    throw new Error("Compatibility mismatch: active school profiles differ from the OMDS selection profiles");
+  }
+
+  const reportHeaderProfiles = stringEnumAt(
+    reportSchema,
+    ["properties", "schoolProfileIds", "items", "enum"],
+  ).sort();
+  const reportContractProfiles = stringEnumAt(
+    reportSchema,
+    ["$defs", "readingContract", "properties", "schoolProfileId", "enum"],
+  ).sort();
+  if (!isDeepStrictEqual(reportHeaderProfiles, compatibleProfileIds)
+    || !isDeepStrictEqual(reportContractProfiles, compatibleProfileIds)) {
+    throw new Error("Compatibility mismatch: report schema school profiles differ from compatibility");
+  }
+
+  const catalogMethodOwners = new Map(catalog.methodCards.map((method) => [method.id, method] as const));
+  const runtimeProfileIds = new Set<string>();
+  for (const method of runtimeManifest.methods) {
+    const catalogMethod = catalogMethodOwners.get(method.id);
+    const school = manifest.schools[method.schoolProfileId];
+    if (catalogMethod === undefined || catalogMethod.schoolProfileId !== method.schoolProfileId
+      || catalogMethod.system !== method.system || school?.state !== "active" || school.impact !== method.system) {
+      throw new Error(`Compatibility mismatch: runtime school profile ownership is invalid for ${method.id}`);
+    }
+    runtimeProfileIds.add(method.schoolProfileId);
+  }
+  const executableProfileIds = catalog.schools
+    .filter(({ selectionRole, primaryMethods, optionalMethods }) => (
+      selectionRole !== "deferred" && primaryMethods.length + optionalMethods.length > 0
+    ))
+    .map(({ id }) => id)
+    .sort();
+  if (!isDeepStrictEqual([...runtimeProfileIds].sort(), executableProfileIds)) {
+    throw new Error("Compatibility mismatch: runtime school profile coverage differs from executable profiles");
+  }
+}
+
 function assertCurrentArtifactSet(rootDir: string, manifest: CompatibilityManifestV3): void {
   const packageVersion = readPackageVersion(rootDir, PACKAGE_JSON);
   const pluginVersion = readPackageVersion(rootDir, PLUGIN_PACKAGE_JSON);
@@ -260,6 +328,13 @@ function assertCurrentArtifactSet(rootDir: string, manifest: CompatibilityManife
     }, `method ${method.id}`);
   }
 
+  assertSchoolProfileCompatibility(
+    manifest,
+    omdsCatalogData,
+    runtimeValidationManifest,
+    JSON.parse(readFileSync(join(rootDir, REPORT_SCHEMA), "utf8")) as JsonObject,
+  );
+
   assertExactKeys(manifest.skills, REQUIRED_SKILLS, "Skill");
   for (const skill of REQUIRED_SKILLS) {
     if (!existsSync(join(rootDir, "skills", skill, "SKILL.md"))) {
@@ -298,6 +373,7 @@ function reportSchemaSha256(rootDir: string): string {
 export function renderCompatibilityManifestModule(
   manifest: CompatibilityManifestV3,
   reportSchemaDigest: string,
+  activeSchoolProfileIds: readonly string[],
 ): string {
   const stableJson = JSON.stringify(recursivelySortKeys(manifest), null, 2);
   return [
@@ -314,6 +390,7 @@ export function renderCompatibilityManifestModule(
     "}>;",
     "export type CompatibilityArtifactRecord = ActiveArtifactRecord | UnavailableArtifactRecord;",
     `export const REPORT_SCHEMA_SHA256 = ${JSON.stringify(reportSchemaDigest)};`,
+    `export const ACTIVE_SCHOOL_PROFILE_IDS = ${JSON.stringify(activeSchoolProfileIds)} as const;`,
     "",
     "export interface CompatibilityManifestV3 {",
     "  readonly schemaVersion: \"omds.compatibility-manifest.v3\";",
@@ -371,9 +448,11 @@ function runCli(args: string[]): void {
   }
   const rootDir = process.cwd();
   const outputFile = join(rootDir, GENERATED_MANIFEST);
+  const reportSchema = JSON.parse(readFileSync(join(rootDir, REPORT_SCHEMA), "utf8")) as JsonObject;
   const rendered = renderCompatibilityManifestModule(
     generateCompatibilityManifest(rootDir),
     reportSchemaSha256(rootDir),
+    stringEnumAt(reportSchema, ["properties", "schoolProfileIds", "items", "enum"]),
   );
   if (args[0] === "--write") {
     mkdirSync(dirname(outputFile), { recursive: true });

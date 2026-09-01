@@ -200,7 +200,7 @@ describe("runtime report validation", () => {
     expect(result).toMatchObject({ valid: true, errors: [] });
   });
 
-  it("recomputes preparation so canonical-result and reading-contract drift cannot reuse a digest", async () => {
+  it("recomputes preparation so canonical-result drift fails the digest and reading-contract drift fails the header", async () => {
     const { prepareInterpretation } = await import("../../src/interpretation/runtime/prepare-interpretation.js");
     const original = await canonicalZiweiProfile();
     const originalContext = await prepareInterpretation({ system: "ziwei", canonicalResult: original, readingContract: contract() });
@@ -223,7 +223,46 @@ describe("runtime report validation", () => {
       attempt: 1,
     });
     expect(canonicalDrift.errors).toContainEqual(expect.objectContaining({ code: "REPORT_DIGEST_MISMATCH" }));
-    expect(contractDrift.errors).toContainEqual(expect.objectContaining({ code: "REPORT_DIGEST_MISMATCH" }));
+    expect(contractDrift.errors).toContainEqual(expect.objectContaining({ code: "SCHOOL_HEADER_MISMATCH" }));
+  });
+
+  it("rejects cross-school Bazi report replay despite the unchanged calculation digest", async () => {
+    const { prepareInterpretation } = await import("../../src/interpretation/runtime/prepare-interpretation.js");
+    const canonicalResult = await canonicalBaziProfile("1991-09-01");
+    const zipingContract = {
+      requestType: "natal" as const,
+      domains: ["career"],
+      targetPeriod: null,
+      language: "en" as const,
+      schoolProfileId: "bazi.school.ziping-structure.v1" as const,
+    };
+    const strengthContract = {
+      ...zipingContract,
+      schoolProfileId: "bazi.school.strength-balancing.v1" as const,
+    };
+    const [ziping, strength] = await Promise.all([
+      prepareInterpretation({ system: "bazi", canonicalResult, readingContract: zipingContract }),
+      prepareInterpretation({ system: "bazi", canonicalResult, readingContract: strengthContract }),
+    ]);
+    expect(ziping.calculationDigest).toBe(strength.calculationDigest);
+
+    await expect(validateRuntimeReport({
+      canonicalResult,
+      readingContract: zipingContract,
+      preparedContextDigest: ziping.calculationDigest,
+      report: ziping.reportScaffold,
+      attempt: 1,
+    })).resolves.toMatchObject({ valid: true, errors: [] });
+
+    const replay = await validateRuntimeReport({
+      canonicalResult,
+      readingContract: strengthContract,
+      preparedContextDigest: strength.calculationDigest,
+      report: ziping.reportScaffold,
+      attempt: 1,
+    });
+    expect(replay.valid).toBe(false);
+    expect(replay.errors).toContainEqual(expect.objectContaining({ code: "SCHOOL_HEADER_MISMATCH" }));
   });
 
   it("rejects replay of a limitations-only Bazi report against a fresh Bazi context and caller digest", async () => {

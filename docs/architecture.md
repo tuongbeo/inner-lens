@@ -69,6 +69,8 @@ The intended release flow is:
 
 ```text
 confirmed request → canonical calculation → prepare_interpretation → ChatGPT reasoning in the selected Skill → validate_interpretation_report → authoritative report widget → claim-ID-only ChatGPT summary
+
+The calculation digest identifies only the canonical calculation facts. Bazi keeps those facts and the digest pinned to the Zi Ping calculation convention while an active same-system reading-contract school independently selects the method plan and report header. Validation recomputes preparation and binds that school and contract separately, so equal calculation digests cannot authorize cross-school report replay.
 ```
 
 `prepare_interpretation` selects one declared school profile, derives canonical evidence and obligations, preserves method and temporal availability, and returns an exact report scaffold. `validate_interpretation_report` re-derives that context, verifies v2 evidence, claim-rule ownership, typed safety, and obligations, and implements literal attempt 1/2 responses. The Worker remains stateless: generated Skills, not server memory, enforce one repair maximum. The authoritative `ui://widget/inner-lens-report.html` resource renders only a validated report or deterministic facts-only fallback and does not derive meanings from display fields or canonical labels. Calculation tools retain the separate chart widget template.

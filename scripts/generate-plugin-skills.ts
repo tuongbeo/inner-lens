@@ -847,7 +847,7 @@ Version 2 is the active shared report contract for the new interpretation pipeli
 
 ## V2 context binding
 
-- Copy the exact prepared \`calculationDigest\` into the report's required \`calculationDigest\` field. It must match the freshly recomputed context and validation-result digest; never reuse a digest or report from another context or conversation.
+- Copy the exact prepared \`calculationDigest\` into the report's required \`calculationDigest\` field. It is the digest of the canonical calculation and therefore does not change when an active same-system interpretation school is selected. The report system, selected school, and complete reading contract must still match the freshly prepared context; never replay a report under another school, context, or conversation merely because its calculation digest matches.
 - Preserve every exact entry from the prepared \`reportScaffold.limitations\`. Additional schema-valid bounded limitations are allowed and array order is not semantic, but a prepared limitation may not be deleted, replaced, normalized, translated, or altered.
 
 ## V2 evidence and claim obligations
