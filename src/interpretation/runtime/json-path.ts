@@ -41,6 +41,7 @@ export function assertJsonSafe(value: unknown, path = "", ancestors = new Set<ob
         if (descriptor === undefined || "get" in descriptor || "set" in descriptor) {
           throw new Error(`Accessor at ${describePath(path)}[${index}]`);
         }
+        if (!descriptor.enumerable) throw new Error(`Non-enumerable property at ${describePath(path)}[${index}]`);
         assertJsonSafe(descriptor.value, `${path}[${index}]`, ancestors);
       }
       return;
@@ -48,11 +49,12 @@ export function assertJsonSafe(value: unknown, path = "", ancestors = new Set<ob
 
     if (!isPlainRecord(value)) throw new Error(`Custom prototype at ${describePath(path)}`);
     for (const key of Reflect.ownKeys(value)) {
-      if (typeof key !== "string") throw new Error(`Non-string key at ${describePath(path)}`);
+      if (typeof key !== "string") throw new Error(`Symbol key at ${describePath(path)}`);
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
       if (descriptor === undefined || "get" in descriptor || "set" in descriptor) {
         throw new Error(`Accessor at ${path === "" ? key : `${path}.${key}`}`);
       }
+      if (!descriptor.enumerable) throw new Error(`Non-enumerable property at ${path === "" ? key : `${path}.${key}`}`);
       assertJsonSafe(descriptor.value, path === "" ? key : `${path}.${key}`, ancestors);
     }
   } finally {

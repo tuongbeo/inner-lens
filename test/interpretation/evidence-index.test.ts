@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
 import { LiuyaoCalculator } from "../../src/calculators/liuyao-calculator.js";
+import { BaziCalculator } from "../../src/calculators/bazi-calculator.js";
 import { buildEvidenceIndex } from "../../src/interpretation/runtime/evidence-index.js";
 import { resolveFactPath } from "../../src/interpretation/runtime/json-path.js";
 
@@ -29,6 +30,66 @@ describe("canonical evidence index", () => {
     const entries = buildEvidenceIndex("ziwei", await canonicalZiweiFixture());
 
     expect(entries.some(({ factPath }) => factPath.startsWith("display."))).toBe(false);
+  });
+
+  it("rejects injected root or nested fields instead of discovering their IDs", async () => {
+    const profile = await canonicalZiweiFixture();
+    const rootInjected = { ...profile, injected: "ziwei.star.zi-wei" };
+    const nestedInjected = {
+      ...profile,
+      palaces: profile.palaces.map((palace, index) => index === 0
+        ? { ...palace, injected: "ziwei.star.zi-wei" }
+        : palace),
+    };
+
+    expect(() => buildEvidenceIndex("ziwei", rootInjected)).toThrow(/unknown canonical envelope property/i);
+    expect(() => buildEvidenceIndex("ziwei", nestedInjected)).toThrow(/unknown canonical envelope property/i);
+  });
+
+  it("ignores known presentation fields but rejects wrong-system canonical IDs", async () => {
+    const profile = await canonicalZiweiFixture();
+    const presentation = {
+      ...profile,
+      overview: { arbitrary: "bazi.ten-god.friend" },
+      viewModel: { arbitrary: "bazi.ten-god.friend" },
+    };
+    const wrongSystem = structuredClone(profile);
+    wrongSystem.palaces[0]!.stars[0]!.starId = "bazi.ten-god.friend" as never;
+
+    expect(buildEvidenceIndex("ziwei", presentation).some(({ factPath }) => factPath.startsWith("overview."))).toBe(false);
+    expect(() => buildEvidenceIndex("ziwei", wrongSystem)).toThrow(/wrong-system canonical ID/i);
+  });
+
+  it("binds Bazi facts to their exact multi-source provenance records", async () => {
+    const profile = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
+    });
+    const entries = buildEvidenceIndex("bazi", profile);
+
+    expect(entries).toContainEqual(expect.objectContaining({
+      factPath: "pillars[0].stemId",
+      provenanceRef: "provenance[0]",
+    }));
+    expect(entries).toContainEqual(expect.objectContaining({
+      factPath: "pillars[0].hiddenStemIds[0]",
+      provenanceRef: "provenance[1]",
+    }));
+  });
+
+  it("fails closed when a canonical Bazi fact has no exact source record", async () => {
+    const profile = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
+    });
+    const missingStaticSource = { ...profile, provenance: [profile.provenance[0]!] };
+    const ambiguousStaticSource = {
+      ...profile,
+      provenance: [...profile.provenance, structuredClone(profile.provenance[1]!)],
+    };
+
+    expect(() => buildEvidenceIndex("bazi", missingStaticSource)).toThrow(/unresolved provenance/i);
+    expect(() => buildEvidenceIndex("bazi", ambiguousStaticSource)).toThrow(/unresolved provenance/i);
   });
 
   it("does not promote a user-supplied Liuyao question into canonical evidence", async () => {

@@ -3,86 +3,210 @@ import { isCanonicalId, type CanonicalId } from "../../standards/canonical-id.js
 import type { EvidenceIndexEntry } from "./contracts.js";
 import { assertJsonSafe, resolveFactPath } from "./json-path.js";
 
-const NON_CANONICAL_EVIDENCE_PROPERTIES = new Set([
-  "assumptions", "context", "display", "overview", "provenance", "viewModel",
-]);
+type JsonRecord = Record<string, unknown>;
+type SourceOwnership = { sourceId: string; locator?: string };
 
-function exactProvenanceRef(root: Record<string, unknown>): string {
-  const provenance = root.provenance;
-  if (!Array.isArray(provenance) || provenance.length === 0) {
-    throw new Error("Unresolved provenance: canonical result must include provenance[0]");
-  }
-  const source = provenance[0];
-  if (typeof source !== "object" || source === null || Array.isArray(source)) {
-    throw new Error("Unresolved provenance: provenance[0] is not a source record");
-  }
-  for (const property of ["sourceId", "locator", "revision", "note"] as const) {
-    if (typeof (source as Record<string, unknown>)[property] !== "string") {
-      throw new Error(`Unresolved provenance: provenance[0].${property}`);
-    }
-  }
-  return "provenance[0]";
+const PRESENTATION = new Set(["display", "overview", "presentation", "viewModel"]);
+const OPTIONAL_ROOT_PROPERTIES = new Set(["metadata", ...PRESENTATION]);
+const NON_EVIDENCE_CANONICAL_PATHS = new Set(["schoolProfileId"]);
+const BAZI_CALCULATOR = { sourceId: "lunar-typescript-calendar" } as const;
+const BAZI_STATIC = { sourceId: "jinchenma94-bazi-skill" } as const;
+const ZIWEI = { sourceId: "iztro" } as const;
+const LIUYAO = {
+  hexagram: { sourceId: "yigram-najia-rules", locator: "tables.json" },
+  branch: { sourceId: "yigram-najia-rules", locator: "rules/najia-branches.md:Najia branch assignment; Earthly branch → element" },
+  stem: { sourceId: "yaomancy-liuyao-engine", locator: "liuyao/hexagram.py:NAJIA" },
+  relation: { sourceId: "yigram-najia-rules", locator: "rules/six-relatives.md:Five-Element relation between line and palace" },
+  polarity: { sourceId: "yaomancy-liuyao-engine", locator: "liuyao/hexagram.py:Yao.yin_yang; cast_chart" },
+  role: { sourceId: "yigram-najia-rules", locator: "rules/palace-and-generation.md:KW 1-64; Generation index → shi / ying" },
+  hidden: { sourceId: "yaomancy-liuyao-engine", locator: "liuyao/hexagram.py:201-213" },
+  ganzhi: { sourceId: "lunar-typescript-calendar" },
+  void: { sourceId: "yaomancy-liuyao-engine", locator: "liuyao/calendar.py:77-84" },
+  spirit: { sourceId: "yaomancy-liuyao-engine", locator: "liuyao/hexagram.py:44,113-115,168-185" },
+  strength: { sourceId: "yaomancy-liuyao-engine", locator: "liuyao/analysis.py:23-38,118-156,194-195" },
+} as const satisfies Record<string, SourceOwnership>;
+
+const SHAPES: Record<InsightSystem, Record<string, readonly string[]>> = {
+  bazi: {
+    "": ["system", "schemaVersion", "schoolProfileId", "pillars", "dayMasterId", "relationFacts", "luckPillars", "assumptions", "provenance", ...PRESENTATION],
+    "pillars[]": ["position", "stemId", "branchId", "hiddenStemIds", "tenGodIds", "nayinId"],
+    "relationFacts[]": ["relationId", "participantIds", "pillarPositions", "transformedElementId"],
+    "luckPillars[]": ["step", "stemId", "branchId", "startYear", "endYear"],
+    "provenance[]": ["sourceId", "locator", "revision", "note"],
+  },
+  ziwei: {
+    "": ["system", "schemaVersion", "schoolProfileId", "lifePalaceId", "bodyPalaceId", "palaces", "assumptions", "provenance", ...PRESENTATION],
+    "palaces[]": ["palaceId", "branchId", "stemId", "isBodyPalace", "isLifePalace", "stars", "oppositePalaceId", "trinePalaceIds"],
+    "palaces[].stars[]": ["starId", "typeId", "scopeId", "brightnessId", "transformationId"],
+    "provenance[]": ["sourceId", "locator", "revision", "note"],
+  },
+  liuyao: {
+    "": ["system", "schemaVersion", "schoolProfileId", "lineOrder", "primary", "changed", "lines", "ganzhi", "context", "metadata", "display", "provenance", "assumptions", ...PRESENTATION],
+    primary: ["id", "kingWenNumber", "binary", "lowerTrigramId", "upperTrigramId", "palaceId", "palaceElementId", "generationId", "worldLine", "responseLine"],
+    changed: ["id", "kingWenNumber", "binary", "lowerTrigramId", "upperTrigramId", "palaceId", "palaceElementId", "generationId", "worldLine", "responseLine"],
+    "lines[]": ["position", "value", "polarityId", "changing", "stemId", "branchId", "elementId", "relationId", "spiritId", "roleIds", "stateIds", "hiddenLine", "changed"],
+    "lines[].hiddenLine": ["sourcePosition", "stemId", "branchId", "elementId", "relationId"],
+    "lines[].changed": ["polarityId", "stemId", "branchId", "elementId", "relationId"],
+    ganzhi: ["year", "month", "day", "hour", "voidBranchIds"],
+    "ganzhi.year": ["stemId", "branchId"],
+    "ganzhi.month": ["stemId", "branchId"],
+    "ganzhi.day": ["stemId", "branchId"],
+    "ganzhi.hour": ["stemId", "branchId"],
+    context: ["question", "subjectName", "castAt", "timezone"],
+    metadata: ["castingMethod"],
+    "provenance[]": ["sourceId", "locator", "revision", "note"],
+  },
+};
+
+const OWNERS: Record<InsightSystem, Record<string, SourceOwnership>> = {
+  bazi: {
+    dayMasterId: BAZI_CALCULATOR,
+    "pillars[].stemId": BAZI_CALCULATOR, "pillars[].branchId": BAZI_CALCULATOR, "pillars[].nayinId": BAZI_CALCULATOR,
+    "pillars[].hiddenStemIds[]": BAZI_STATIC, "pillars[].tenGodIds[]": BAZI_STATIC,
+    "relationFacts[].relationId": BAZI_STATIC, "relationFacts[].participantIds[]": BAZI_STATIC,
+    "relationFacts[].transformedElementId": BAZI_STATIC,
+    "luckPillars[].stemId": BAZI_CALCULATOR, "luckPillars[].branchId": BAZI_CALCULATOR,
+  },
+  ziwei: {
+    lifePalaceId: ZIWEI, bodyPalaceId: ZIWEI,
+    "palaces[].palaceId": ZIWEI, "palaces[].branchId": ZIWEI, "palaces[].stemId": ZIWEI,
+    "palaces[].oppositePalaceId": ZIWEI, "palaces[].trinePalaceIds[]": ZIWEI,
+    "palaces[].stars[].starId": ZIWEI, "palaces[].stars[].typeId": ZIWEI, "palaces[].stars[].scopeId": ZIWEI,
+    "palaces[].stars[].brightnessId": ZIWEI, "palaces[].stars[].transformationId": ZIWEI,
+  },
+  liuyao: {
+    "primary.id": LIUYAO.hexagram, "primary.lowerTrigramId": LIUYAO.hexagram, "primary.upperTrigramId": LIUYAO.hexagram, "primary.palaceId": LIUYAO.hexagram, "primary.palaceElementId": LIUYAO.hexagram, "primary.generationId": LIUYAO.hexagram,
+    "changed.id": LIUYAO.hexagram, "changed.lowerTrigramId": LIUYAO.hexagram, "changed.upperTrigramId": LIUYAO.hexagram, "changed.palaceId": LIUYAO.hexagram, "changed.palaceElementId": LIUYAO.hexagram, "changed.generationId": LIUYAO.hexagram,
+    "lines[].polarityId": LIUYAO.polarity, "lines[].stemId": LIUYAO.stem, "lines[].branchId": LIUYAO.branch, "lines[].elementId": LIUYAO.branch, "lines[].relationId": LIUYAO.relation, "lines[].spiritId": LIUYAO.spirit, "lines[].roleIds[]": LIUYAO.role, "lines[].stateIds[]": LIUYAO.strength,
+    "lines[].hiddenLine.stemId": LIUYAO.hidden, "lines[].hiddenLine.branchId": LIUYAO.hidden, "lines[].hiddenLine.elementId": LIUYAO.hidden, "lines[].hiddenLine.relationId": LIUYAO.hidden,
+    "lines[].changed.polarityId": LIUYAO.polarity, "lines[].changed.stemId": LIUYAO.stem, "lines[].changed.branchId": LIUYAO.branch, "lines[].changed.elementId": LIUYAO.branch, "lines[].changed.relationId": LIUYAO.relation,
+    "ganzhi.year.stemId": LIUYAO.ganzhi, "ganzhi.year.branchId": LIUYAO.ganzhi, "ganzhi.month.stemId": LIUYAO.ganzhi, "ganzhi.month.branchId": LIUYAO.ganzhi, "ganzhi.day.stemId": LIUYAO.ganzhi, "ganzhi.day.branchId": LIUYAO.ganzhi, "ganzhi.hour.stemId": LIUYAO.ganzhi, "ganzhi.hour.branchId": LIUYAO.ganzhi, "ganzhi.voidBranchIds[]": LIUYAO.void,
+  },
+};
+
+function normalizedPath(path: string): string {
+  return path.replace(/\[\d+\]/g, "[]");
 }
 
-function appendCanonicalEntries(
-  system: InsightSystem,
-  value: unknown,
-  path: string,
-  provenanceRef: string,
-  output: EvidenceIndexEntry[],
-): void {
-  if (isCanonicalId(value)) {
-    const canonicalId = value as CanonicalId;
-    output.push({
-      evidenceId: `${system}:${path}:${canonicalId}`,
-      factPath: path,
-      canonicalIds: [canonicalId],
-      temporalLayer: "natal",
-      provenanceRef,
-      availability: "available",
-    });
+function asRecord(value: unknown, path: string): JsonRecord {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error(`Invalid canonical envelope object at ${path || "root"}`);
+  return value as JsonRecord;
+}
+
+function asArray(value: unknown, path: string): unknown[] {
+  if (!Array.isArray(value)) throw new Error(`Invalid canonical envelope array at ${path}`);
+  return value;
+}
+
+function validateProvenance(root: JsonRecord): JsonRecord[] {
+  const sources = asArray(root.provenance, "provenance").map((value, index) => {
+    const source = asRecord(value, `provenance[${index}]`);
+    for (const property of Object.keys(source)) {
+      if (!["sourceId", "locator", "revision", "note"].includes(property)) {
+        throw new Error(`Unknown canonical envelope property at provenance[${index}].${property}`);
+      }
+    }
+    for (const property of ["sourceId", "locator", "revision", "note"]) {
+      if (typeof source[property] !== "string") throw new Error(`Invalid provenance source record at provenance[${index}].${property}`);
+    }
+    return source;
+  });
+  if (sources.length === 0) throw new Error("Unresolved provenance: canonical result has no source records");
+  return sources;
+}
+
+function provenanceRef(sources: readonly JsonRecord[], owner: SourceOwnership, factPath: string): string {
+  const matches = sources.flatMap((source, index) => (
+    source.sourceId === owner.sourceId && (owner.locator === undefined || source.locator === owner.locator) ? [index] : []
+  ));
+  if (matches.length !== 1) throw new Error(`Unresolved provenance for ${factPath}: expected one ${owner.sourceId} source record`);
+  return `provenance[${matches[0]}]`;
+}
+
+function addEntry(system: InsightSystem, root: JsonRecord, sources: readonly JsonRecord[], path: string, entries: EvidenceIndexEntry[]): void {
+  const value = resolveFactPath(root, path);
+  if (!isCanonicalId(value)) throw new Error(`Invalid canonical fact at ${path}`);
+  const canonicalId = value as CanonicalId;
+  const namespace = canonicalId.split(".", 1)[0];
+  if (namespace !== "common" && namespace !== system) throw new Error(`Wrong-system canonical ID at ${path}: ${canonicalId}`);
+  const owner = OWNERS[system][normalizedPath(path)];
+  if (owner === undefined) {
+    if (!NON_EVIDENCE_CANONICAL_PATHS.has(normalizedPath(path))) {
+      throw new Error(`Unmapped canonical fact at ${path}`);
+    }
+    return;
+  }
+  entries.push({
+    evidenceId: `${system}:${path}:${canonicalId}`,
+    factPath: path,
+    canonicalIds: [canonicalId],
+    temporalLayer: "natal",
+    provenanceRef: provenanceRef(sources, owner, path),
+    availability: "available",
+  });
+}
+
+function validateEnvelope(system: InsightSystem, value: unknown, path: string): void {
+  if (value === null || typeof value !== "object") return;
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => validateEnvelope(system, item, `${path}[${index}]`));
+    return;
+  }
+  const object = asRecord(value, path);
+  const shape = SHAPES[system][normalizedPath(path)];
+  if (shape === undefined) throw new Error(`Invalid canonical envelope object at ${path || "root"}`);
+  for (const property of Object.keys(object)) {
+    if (!shape.includes(property)) throw new Error(`Unknown canonical envelope property at ${path ? `${path}.` : ""}${property}`);
+  }
+  for (const property of shape) {
+    if (!Object.hasOwn(object, property)) {
+      if (path === "" && OPTIONAL_ROOT_PROPERTIES.has(property)) continue;
+      throw new Error(`Missing canonical envelope property at ${path ? `${path}.` : ""}${property}`);
+    }
+    if (path === "" && (PRESENTATION.has(property) || property === "assumptions" || property === "context" || property === "metadata" || property === "provenance")) continue;
+    validateEnvelope(system, object[property], path === "" ? property : `${path}.${property}`);
+  }
+}
+
+function walkEnvelope(system: InsightSystem, root: JsonRecord, sources: readonly JsonRecord[], value: unknown, path: string, entries: EvidenceIndexEntry[]): void {
+  if (value === null || typeof value === "boolean" || typeof value === "number") return;
+  if (typeof value === "string") {
+    if (isCanonicalId(value)) addEntry(system, root, sources, path, entries);
     return;
   }
   if (Array.isArray(value)) {
-    value.forEach((entry, index) => appendCanonicalEntries(
-      system, entry, `${path}[${index}]`, provenanceRef, output,
-    ));
+    value.forEach((item, index) => walkEnvelope(system, root, sources, item, `${path}[${index}]`, entries));
     return;
   }
-  if (typeof value !== "object" || value === null) return;
-  for (const key of Object.keys(value).sort()) {
-    if (NON_CANONICAL_EVIDENCE_PROPERTIES.has(key)) continue;
-    appendCanonicalEntries(
-      system,
-      (value as Record<string, unknown>)[key],
-      path === "" ? key : `${path}.${key}`,
-      provenanceRef,
-      output,
-    );
+  const object = asRecord(value, path);
+  const shape = SHAPES[system][normalizedPath(path)];
+  if (shape === undefined) throw new Error(`Invalid canonical envelope object at ${path || "root"}`);
+  for (const property of Object.keys(object)) {
+    if (!shape.includes(property)) throw new Error(`Unknown canonical envelope property at ${path ? `${path}.` : ""}${property}`);
+  }
+  for (const property of shape) {
+    if (!Object.hasOwn(object, property)) {
+      if (path === "" && OPTIONAL_ROOT_PROPERTIES.has(property)) continue;
+      throw new Error(`Missing canonical envelope property at ${path ? `${path}.` : ""}${property}`);
+    }
+    if (path === "" && (PRESENTATION.has(property) || property === "assumptions" || property === "context" || property === "metadata" || property === "provenance")) continue;
+    walkEnvelope(system, root, sources, object[property], path === "" ? property : `${path}.${property}`, entries);
   }
 }
 
-/** Builds deterministic, path-resolvable evidence for canonical natal facts only. */
+/** Builds path-resolvable evidence from only the exact canonical result envelope. */
 export function buildEvidenceIndex(system: InsightSystem, canonicalResult: unknown): EvidenceIndexEntry[] {
   assertJsonSafe(canonicalResult);
-  if (typeof canonicalResult !== "object" || canonicalResult === null || Array.isArray(canonicalResult)) {
-    throw new Error("Canonical result must be a JSON object");
-  }
-  const root = canonicalResult as Record<string, unknown>;
+  const root = asRecord(canonicalResult, "");
   if (root.system !== system) throw new Error(`Canonical result system mismatch: expected ${system}`);
-  const provenanceRef = exactProvenanceRef(root);
+  validateEnvelope(system, root, "");
+  const sources = validateProvenance(root);
   const entries: EvidenceIndexEntry[] = [];
-  appendCanonicalEntries(system, root, "", provenanceRef, entries);
-
+  walkEnvelope(system, root, sources, root, "", entries);
   const evidenceIds = new Set<string>();
   for (const entry of entries) {
     if (evidenceIds.has(entry.evidenceId)) throw new Error(`Duplicate evidenceId: ${entry.evidenceId}`);
     evidenceIds.add(entry.evidenceId);
-    if (resolveFactPath(root, entry.factPath) !== entry.canonicalIds[0]) {
-      throw new Error(`Canonical evidence path mismatch: ${entry.factPath}`);
-    }
   }
-  return entries.sort((left, right) => (
-    left.factPath.localeCompare(right.factPath) || left.canonicalIds[0]!.localeCompare(right.canonicalIds[0]!)
-  ));
+  return entries.sort((left, right) => left.factPath.localeCompare(right.factPath) || left.canonicalIds[0]!.localeCompare(right.canonicalIds[0]!));
 }

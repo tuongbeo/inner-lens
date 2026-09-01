@@ -29,4 +29,14 @@ describe("calculation digest", () => {
 
     expect(await calculationDigest(withPresentation)).toBe(await calculationDigest(canonical));
   });
+
+  it("rejects non-enumerable and symbol own properties before hashing", async () => {
+    const nonEnumerable = { system: "ziwei", palaceId: "ziwei.palace.life" };
+    Object.defineProperty(nonEnumerable, "hidden", { enumerable: false, value: "ignored today" });
+    const symbol = { system: "ziwei", palaceId: "ziwei.palace.life" };
+    Object.defineProperty(symbol, Symbol("hidden"), { enumerable: true, value: "ignored today" });
+
+    await expect(calculationDigest(nonEnumerable)).rejects.toThrow(/non-enumerable/i);
+    await expect(calculationDigest(symbol)).rejects.toThrow(/symbol/i);
+  });
 });
