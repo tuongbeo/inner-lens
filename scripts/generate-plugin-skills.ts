@@ -681,8 +681,8 @@ function renderPackagedBaziEntrypoint(catalog: SkillRenderCatalog): string {
 
 type JsonSchema = Record<string, unknown>;
 
-function loadReportSchema(rootDir: string): JsonSchema {
-  const value = JSON.parse(readFileSync(join(rootDir, "standards/schemas/interpretation-report.schema.json"), "utf8")) as unknown;
+function loadReportSchema(rootDir: string, filename: string): JsonSchema {
+  const value = JSON.parse(readFileSync(join(rootDir, "standards/schemas", filename), "utf8")) as unknown;
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new Error("Interpretation report schema must be an object");
   }
@@ -737,14 +737,14 @@ function sameStrings(actual: readonly string[], expected: readonly string[]): bo
   return actual.length === expected.length && actual.every((value, index) => value === expected[index]);
 }
 
-function renderReportReference(rootDir: string): string {
-  const schema = loadReportSchema(rootDir);
+function renderHistoricalReportReference(rootDir: string): string {
+  const schema = loadReportSchema(rootDir, "interpretation-report.schema.json");
   const canonicalSchema = stableJson(schema);
   const digest = createHash("sha256").update(canonicalSchema).digest("hex");
   const constraints = schemaConstraintIndex(schema);
-  return `# Inner Lens interpretation report v1
+  return `# Historical Inner Lens interpretation report v1
 
-Build the report from the checked-in schema constraint index below. Obey every path's type, reference, pattern, enum, alternatives, required fields, additional-property rule, cardinality, uniqueness, and conditional. Do not add numeric outcome confidence, probability, likelihood, compatibility, accuracy, or quality scores.
+Version 1 is retained only for historical conformance fixtures during migration. Build a v1 fixture from the checked-in schema constraint index below. Obey every path's type, reference, pattern, enum, alternatives, required fields, additional-property rule, cardinality, uniqueness, and conditional. Do not add numeric outcome confidence, probability, likelihood, compatibility, accuracy, or quality scores.
 
 ## Method-card output obligations
 
@@ -827,6 +827,48 @@ Every generated card maps each obligation label to exactly one existing field: \
 
 ${constraints}
 `;
+}
+
+function renderV2ReportReference(rootDir: string): string {
+  const schema = loadReportSchema(rootDir, "interpretation-report-v2.schema.json");
+  const canonicalSchema = stableJson(schema);
+  const digest = createHash("sha256").update(canonicalSchema).digest("hex");
+  const constraints = schemaConstraintIndex(schema);
+  return `# Inner Lens interpretation report v2
+
+Version 2 is the active shared report contract for the new interpretation pipeline. Build only from checked-in calculation facts, the confirmed reading contract, selected school profile, active method cards, and their reviewed claim rules. Obey every path's type, reference, pattern, enum, alternatives, required fields, additional-property rule, cardinality, uniqueness, and conditional. Do not add numeric outcome confidence, probability, likelihood, compatibility, accuracy, or quality scores.
+
+## V2 evidence and claim obligations
+
+- A material structural or domain block must have a report-local \`claimId\`, its reviewed \`claimRuleId\`, a supporting-evidence chain, a counter-evidence chain, a qualitative \`supportLevel\`, and explicit \`limitations\`. Do not create a material block merely to fill an obligation.
+- Every evidence reference identifies the exact \`evidenceId\`, returned \`factPath\`, applicable canonical IDs, owning \`methodCardId\` and \`claimRuleId\`, its temporal layer, and \`provenanceRef\`.
+- Timeline entries and scenarios must cite one or more \`evidenceClaimIds\`. Do not create timing or scenario text when the required cited claims are unavailable.
+- Report-level \`recommendations\` are evidence-linked. Emit no recommendations when no bounded action is available; otherwise emit exactly three recommendations in distinct categories.
+- An empty report is valid only when its report-wide \`limitations\` state why no reviewed material claim is active. Unavailable obligations stay explicit limitations rather than invented findings.
+
+## \`readingContract\`
+
+- \`requestType\`, \`domains\`, \`language\`, and \`schoolProfileId\` establish the confirmed reading boundary.
+- \`targetPeriod\` is null for a natal-only request. When present, it carries bounded \`start\`, \`end\`, and a non-natal \`granularity\`.
+
+## Generated schema constraint index
+
+- Canonical schema SHA-256: \`${digest}\`
+- Paths are JSON-Schema pointers. Each row is generated recursively from the checked-in schema; property and definition lists are exact.
+
+${constraints}
+`;
+}
+
+function renderReportReference(rootDir: string): string {
+  const historical = renderHistoricalReportReference(rootDir);
+  const v2Path = join(rootDir, "standards/schemas/interpretation-report-v2.schema.json");
+  if (!existsSync(v2Path)) return historical;
+  return `${renderV2ReportReference(rootDir)}
+
+---
+
+${historical}`;
 }
 
 function validateCatalogForSkills(catalog: SkillRenderCatalog): void {

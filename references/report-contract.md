@@ -1,6 +1,153 @@
-# Inner Lens interpretation report v1
+# Inner Lens interpretation report v2
 
-Build the report from the checked-in schema constraint index below. Obey every path's type, reference, pattern, enum, alternatives, required fields, additional-property rule, cardinality, uniqueness, and conditional. Do not add numeric outcome confidence, probability, likelihood, compatibility, accuracy, or quality scores.
+Version 2 is the active shared report contract for the new interpretation pipeline. Build only from checked-in calculation facts, the confirmed reading contract, selected school profile, active method cards, and their reviewed claim rules. Obey every path's type, reference, pattern, enum, alternatives, required fields, additional-property rule, cardinality, uniqueness, and conditional. Do not add numeric outcome confidence, probability, likelihood, compatibility, accuracy, or quality scores.
+
+## V2 evidence and claim obligations
+
+- A material structural or domain block must have a report-local `claimId`, its reviewed `claimRuleId`, a supporting-evidence chain, a counter-evidence chain, a qualitative `supportLevel`, and explicit `limitations`. Do not create a material block merely to fill an obligation.
+- Every evidence reference identifies the exact `evidenceId`, returned `factPath`, applicable canonical IDs, owning `methodCardId` and `claimRuleId`, its temporal layer, and `provenanceRef`.
+- Timeline entries and scenarios must cite one or more `evidenceClaimIds`. Do not create timing or scenario text when the required cited claims are unavailable.
+- Report-level `recommendations` are evidence-linked. Emit no recommendations when no bounded action is available; otherwise emit exactly three recommendations in distinct categories.
+- An empty report is valid only when its report-wide `limitations` state why no reviewed material claim is active. Unavailable obligations stay explicit limitations rather than invented findings.
+
+## `readingContract`
+
+- `requestType`, `domains`, `language`, and `schoolProfileId` establish the confirmed reading boundary.
+- `targetPeriod` is null for a natal-only request. When present, it carries bounded `start`, `end`, and a non-natal `granularity`.
+
+## Generated schema constraint index
+
+- Canonical schema SHA-256: `e6fa3afac261d55f1912f649103b6a5a7506f46be5efdb47e0861b50370c640d`
+- Paths are JSON-Schema pointers. Each row is generated recursively from the checked-in schema; property and definition lists are exact.
+
+- `#`: `{"$defs":["canonicalId","claimIdArray","evidenceRef","materialBlock","nonEmptyString","readingContract","recommendation","recommendations","scenarioBranch","schoolProfileId","stringArray","targetGranularity","targetPeriod","temporalLayer","timelineEntry"],"$id":"https://inner.lens/omds/schemas/interpretation-report-v2.schema.json","$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"properties":["calculationSchemaVersion","domainAnalysis","inputConfidence","limitations","readingContract","recommendations","scenarios","schemaVersion","schoolProfileIds","structuralDiagnosis","system","timeline"],"required":["schemaVersion","calculationSchemaVersion","system","schoolProfileIds","inputConfidence","readingContract","structuralDiagnosis","domainAnalysis","timeline","scenarios","recommendations","limitations"],"title":"Inner Lens interpretation report v2","type":"object"}`
+- `#/$defs/canonicalId`: `{"pattern":"^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$","type":"string"}`
+- `#/$defs/claimIdArray`: `{"items":"child-schema","minItems":1,"type":"array","uniqueItems":true}`
+- `#/$defs/claimIdArray/items`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/evidenceRef`: `{"additionalProperties":false,"properties":["canonicalIds","claimRuleId","evidenceId","factPath","methodCardId","provenanceRef","temporalLayer"],"required":["evidenceId","factPath","canonicalIds","methodCardId","claimRuleId","temporalLayer","provenanceRef"],"type":"object"}`
+- `#/$defs/evidenceRef/properties/canonicalIds`: `{"items":"child-schema","minItems":1,"type":"array"}`
+- `#/$defs/evidenceRef/properties/canonicalIds/items`: `{"$ref":"#/$defs/canonicalId"}`
+- `#/$defs/evidenceRef/properties/claimRuleId`: `{"$ref":"#/$defs/canonicalId"}`
+- `#/$defs/evidenceRef/properties/evidenceId`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/evidenceRef/properties/factPath`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/evidenceRef/properties/methodCardId`: `{"$ref":"#/$defs/canonicalId"}`
+- `#/$defs/evidenceRef/properties/provenanceRef`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/evidenceRef/properties/temporalLayer`: `{"$ref":"#/$defs/temporalLayer"}`
+- `#/$defs/materialBlock`: `{"additionalProperties":false,"allOfCount":2,"properties":["activationConditions","adverseExpression","centralFinding","claimId","claimRuleId","counterEvidence","domain","favorableExpression","limitations","mechanism","observableSignals","supportLevel","supportingEvidence"],"required":["claimId","claimRuleId","domain","centralFinding","supportingEvidence","counterEvidence","mechanism","favorableExpression","adverseExpression","activationConditions","observableSignals","supportLevel","limitations"],"type":"object"}`
+- `#/$defs/materialBlock/allOf`: `{"branchCount":2}`
+- `#/$defs/materialBlock/allOf/0`: `{"if":"child-schema","then":"child-schema"}`
+- `#/$defs/materialBlock/allOf/0/if`: `{"properties":["supportLevel"],"required":["supportLevel"]}`
+- `#/$defs/materialBlock/allOf/0/if/properties/supportLevel`: `{"enum":["strong-support","moderate-support"]}`
+- `#/$defs/materialBlock/allOf/0/then`: `{"properties":["supportingEvidence"]}`
+- `#/$defs/materialBlock/allOf/0/then/properties/supportingEvidence`: `{"minItems":1,"type":"array"}`
+- `#/$defs/materialBlock/allOf/1`: `{"if":"child-schema","then":"child-schema"}`
+- `#/$defs/materialBlock/allOf/1/if`: `{"properties":["supportLevel"],"required":["supportLevel"]}`
+- `#/$defs/materialBlock/allOf/1/if/properties/supportLevel`: `{"const":"exploratory"}`
+- `#/$defs/materialBlock/allOf/1/then`: `{"properties":["limitations"]}`
+- `#/$defs/materialBlock/allOf/1/then/properties/limitations`: `{"minItems":1,"type":"array"}`
+- `#/$defs/materialBlock/properties/activationConditions`: `{"$ref":"#/$defs/stringArray"}`
+- `#/$defs/materialBlock/properties/adverseExpression`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/materialBlock/properties/centralFinding`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/materialBlock/properties/claimId`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/materialBlock/properties/claimRuleId`: `{"$ref":"#/$defs/canonicalId"}`
+- `#/$defs/materialBlock/properties/counterEvidence`: `{"items":"child-schema","type":"array"}`
+- `#/$defs/materialBlock/properties/counterEvidence/items`: `{"$ref":"#/$defs/evidenceRef"}`
+- `#/$defs/materialBlock/properties/domain`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/materialBlock/properties/favorableExpression`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/materialBlock/properties/limitations`: `{"$ref":"#/$defs/stringArray"}`
+- `#/$defs/materialBlock/properties/mechanism`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/materialBlock/properties/observableSignals`: `{"$ref":"#/$defs/stringArray"}`
+- `#/$defs/materialBlock/properties/supportingEvidence`: `{"items":"child-schema","type":"array"}`
+- `#/$defs/materialBlock/properties/supportingEvidence/items`: `{"$ref":"#/$defs/evidenceRef"}`
+- `#/$defs/materialBlock/properties/supportLevel`: `{"enum":["strong-support","moderate-support","exploratory"]}`
+- `#/$defs/nonEmptyString`: `{"minLength":1,"type":"string"}`
+- `#/$defs/readingContract`: `{"additionalProperties":false,"properties":["domains","language","requestType","schoolProfileId","targetPeriod"],"required":["requestType","domains","targetPeriod","language","schoolProfileId"],"type":"object"}`
+- `#/$defs/readingContract/properties/domains`: `{"items":"child-schema","minItems":1,"type":"array","uniqueItems":true}`
+- `#/$defs/readingContract/properties/domains/items`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/readingContract/properties/language`: `{"enum":["vi","en"]}`
+- `#/$defs/readingContract/properties/requestType`: `{"enum":["natal","question","cross-method"]}`
+- `#/$defs/readingContract/properties/schoolProfileId`: `{"$ref":"#/$defs/schoolProfileId"}`
+- `#/$defs/readingContract/properties/targetPeriod`: `{"anyOfCount":2}`
+- `#/$defs/readingContract/properties/targetPeriod/anyOf`: `{"branchCount":2}`
+- `#/$defs/readingContract/properties/targetPeriod/anyOf/0`: `{"$ref":"#/$defs/targetPeriod"}`
+- `#/$defs/readingContract/properties/targetPeriod/anyOf/1`: `{"type":"null"}`
+- `#/$defs/recommendation`: `{"additionalProperties":false,"properties":["evidenceClaimIds","kind","text"],"required":["kind","text","evidenceClaimIds"],"type":"object"}`
+- `#/$defs/recommendation/properties/evidenceClaimIds`: `{"$ref":"#/$defs/claimIdArray"}`
+- `#/$defs/recommendation/properties/kind`: `{"enum":["leverage","protect","prepare","avoid","verify"]}`
+- `#/$defs/recommendation/properties/text`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/recommendations`: `{"items":"child-schema","oneOfCount":2,"type":"array"}`
+- `#/$defs/recommendations/items`: `{"$ref":"#/$defs/recommendation"}`
+- `#/$defs/recommendations/oneOf`: `{"branchCount":2}`
+- `#/$defs/recommendations/oneOf/0`: `{"maxItems":0}`
+- `#/$defs/recommendations/oneOf/1`: `{"allOfCount":5,"maxItems":3,"minItems":3}`
+- `#/$defs/recommendations/oneOf/1/allOf`: `{"branchCount":5}`
+- `#/$defs/recommendations/oneOf/1/allOf/0`: `{"not":"child-schema"}`
+- `#/$defs/recommendations/oneOf/1/allOf/0/not`: `{"contains":"child-schema","minContains":2}`
+- `#/$defs/recommendations/oneOf/1/allOf/0/not/contains`: `{"properties":["kind"],"required":["kind"],"type":"object"}`
+- `#/$defs/recommendations/oneOf/1/allOf/0/not/contains/properties/kind`: `{"const":"leverage"}`
+- `#/$defs/recommendations/oneOf/1/allOf/1`: `{"not":"child-schema"}`
+- `#/$defs/recommendations/oneOf/1/allOf/1/not`: `{"contains":"child-schema","minContains":2}`
+- `#/$defs/recommendations/oneOf/1/allOf/1/not/contains`: `{"properties":["kind"],"required":["kind"],"type":"object"}`
+- `#/$defs/recommendations/oneOf/1/allOf/1/not/contains/properties/kind`: `{"const":"protect"}`
+- `#/$defs/recommendations/oneOf/1/allOf/2`: `{"not":"child-schema"}`
+- `#/$defs/recommendations/oneOf/1/allOf/2/not`: `{"contains":"child-schema","minContains":2}`
+- `#/$defs/recommendations/oneOf/1/allOf/2/not/contains`: `{"properties":["kind"],"required":["kind"],"type":"object"}`
+- `#/$defs/recommendations/oneOf/1/allOf/2/not/contains/properties/kind`: `{"const":"prepare"}`
+- `#/$defs/recommendations/oneOf/1/allOf/3`: `{"not":"child-schema"}`
+- `#/$defs/recommendations/oneOf/1/allOf/3/not`: `{"contains":"child-schema","minContains":2}`
+- `#/$defs/recommendations/oneOf/1/allOf/3/not/contains`: `{"properties":["kind"],"required":["kind"],"type":"object"}`
+- `#/$defs/recommendations/oneOf/1/allOf/3/not/contains/properties/kind`: `{"const":"avoid"}`
+- `#/$defs/recommendations/oneOf/1/allOf/4`: `{"not":"child-schema"}`
+- `#/$defs/recommendations/oneOf/1/allOf/4/not`: `{"contains":"child-schema","minContains":2}`
+- `#/$defs/recommendations/oneOf/1/allOf/4/not/contains`: `{"properties":["kind"],"required":["kind"],"type":"object"}`
+- `#/$defs/recommendations/oneOf/1/allOf/4/not/contains/properties/kind`: `{"const":"verify"}`
+- `#/$defs/scenarioBranch`: `{"additionalProperties":false,"properties":["branch","consequence","evidenceClaimIds","mitigation","signals","triggers"],"required":["branch","triggers","signals","consequence","mitigation","evidenceClaimIds"],"type":"object"}`
+- `#/$defs/scenarioBranch/properties/branch`: `{"enum":["favorable","base","adverse"]}`
+- `#/$defs/scenarioBranch/properties/consequence`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/scenarioBranch/properties/evidenceClaimIds`: `{"$ref":"#/$defs/claimIdArray"}`
+- `#/$defs/scenarioBranch/properties/mitigation`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/scenarioBranch/properties/signals`: `{"$ref":"#/$defs/stringArray"}`
+- `#/$defs/scenarioBranch/properties/triggers`: `{"$ref":"#/$defs/stringArray"}`
+- `#/$defs/schoolProfileId`: `{"pattern":"^(bazi|ziwei|liuyao)\\.school\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$","type":"string"}`
+- `#/$defs/stringArray`: `{"items":"child-schema","type":"array"}`
+- `#/$defs/stringArray/items`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/targetGranularity`: `{"enum":["long-cycle","annual","monthly","daily","casting-moment"]}`
+- `#/$defs/targetPeriod`: `{"additionalProperties":false,"properties":["end","granularity","start"],"required":["start","end","granularity"],"type":"object"}`
+- `#/$defs/targetPeriod/properties/end`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/targetPeriod/properties/granularity`: `{"$ref":"#/$defs/targetGranularity"}`
+- `#/$defs/targetPeriod/properties/start`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/temporalLayer`: `{"enum":["natal","long-cycle","annual","monthly","daily","casting-moment"]}`
+- `#/$defs/timelineEntry`: `{"additionalProperties":false,"properties":["clarity","conditions","evidenceClaimIds","layer","themes","window"],"required":["window","layer","themes","conditions","clarity","evidenceClaimIds"],"type":"object"}`
+- `#/$defs/timelineEntry/properties/clarity`: `{"enum":["clear","bounded","broad"]}`
+- `#/$defs/timelineEntry/properties/conditions`: `{"$ref":"#/$defs/stringArray"}`
+- `#/$defs/timelineEntry/properties/evidenceClaimIds`: `{"$ref":"#/$defs/claimIdArray"}`
+- `#/$defs/timelineEntry/properties/layer`: `{"$ref":"#/$defs/temporalLayer"}`
+- `#/$defs/timelineEntry/properties/themes`: `{"$ref":"#/$defs/stringArray"}`
+- `#/$defs/timelineEntry/properties/window`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/properties/calculationSchemaVersion`: `{"minLength":1,"type":"string"}`
+- `#/properties/domainAnalysis`: `{"items":"child-schema","type":"array"}`
+- `#/properties/domainAnalysis/items`: `{"$ref":"#/$defs/materialBlock"}`
+- `#/properties/inputConfidence`: `{"enum":["A","B","C","D"]}`
+- `#/properties/limitations`: `{"$ref":"#/$defs/stringArray"}`
+- `#/properties/readingContract`: `{"$ref":"#/$defs/readingContract"}`
+- `#/properties/recommendations`: `{"$ref":"#/$defs/recommendations"}`
+- `#/properties/scenarios`: `{"items":"child-schema","type":"array"}`
+- `#/properties/scenarios/items`: `{"$ref":"#/$defs/scenarioBranch"}`
+- `#/properties/schemaVersion`: `{"const":"inner-lens.interpretation-report.v2"}`
+- `#/properties/schoolProfileIds`: `{"items":"child-schema","minItems":1,"type":"array","uniqueItems":true}`
+- `#/properties/schoolProfileIds/items`: `{"$ref":"#/$defs/schoolProfileId"}`
+- `#/properties/structuralDiagnosis`: `{"items":"child-schema","type":"array"}`
+- `#/properties/structuralDiagnosis/items`: `{"$ref":"#/$defs/materialBlock"}`
+- `#/properties/system`: `{"enum":["liuyao","bazi","ziwei","cross-method"]}`
+- `#/properties/timeline`: `{"items":"child-schema","type":"array"}`
+- `#/properties/timeline/items`: `{"$ref":"#/$defs/timelineEntry"}`
+
+
+---
+
+# Historical Inner Lens interpretation report v1
+
+Version 1 is retained only for historical conformance fixtures during migration. Build a v1 fixture from the checked-in schema constraint index below. Obey every path's type, reference, pattern, enum, alternatives, required fields, additional-property rule, cardinality, uniqueness, and conditional. Do not add numeric outcome confidence, probability, likelihood, compatibility, accuracy, or quality scores.
 
 ## Method-card output obligations
 
