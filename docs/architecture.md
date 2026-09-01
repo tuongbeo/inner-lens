@@ -57,6 +57,20 @@ The executable calculator boundary ends at the canonical fact result. Liuyao cal
 
 The reviewed OMDS method cards are packaged for ChatGPT-side reasoning through three generated interpretation Skills: Liuyao, Bazi, and Ziwei. A fourth, separately reviewed synthesis Skill compares completed per-system reports without voting, scoring, or treating shared inputs as independent evidence. These Skills are release-package content, not Worker runtime modules.
 
+## Shared interpretation foundation and migration status
+
+The shared foundation introduces `inner-lens.interpretation-report.v2`, a reading contract, canonical evidence indexing, method activation records, a prose-free runtime validation manifest, and a compatibility manifest. Version 1 reports and the current packaged Skill entrypoints remain only for historical conformance during the migration; they are not a substitute for the v2 runtime boundary.
+
+The intended release flow is:
+
+```text
+confirmed request → canonical calculation → prepare_interpretation → ChatGPT reasoning in the selected Skill → validate_interpretation_report → authoritative report widget → claim-ID-only ChatGPT summary
+```
+
+`prepare_interpretation` will select a single reviewed school, derive canonical evidence and obligations, and return an exact report scaffold. `validate_interpretation_report` will re-derive that context, verify v2 evidence, claim-rule ownership, typed safety, and obligations, and permit one repair before facts-only fallback. The widget will render only a validated report and will not derive meanings from display fields or canonical labels.
+
+This is a Plan 1 foundation, not an enabled interpretation capability. Neither runtime interpretation tool nor the authoritative report widget is registered or implemented yet, the packaged Skills have not switched to v2, and all unreviewed mappings and temporal layers remain unavailable. Plans 2–5 must complete their shared gate and selected-App evidence before a full interpretation workflow can be published.
+
 ## Responsibility boundaries
 
 | Layer | Owns | Must not own |

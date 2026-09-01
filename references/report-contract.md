@@ -17,7 +17,7 @@ Version 2 is the active shared report contract for the new interpretation pipeli
 
 ## Generated schema constraint index
 
-- Canonical schema SHA-256: `bbd47f7a0a76cf6ceba78a423581aa2eef38af67039fb1de79e5f11feb511ecc`
+- Canonical schema SHA-256: `3186604c7354c760706a6c9652354aeb59affe2cefecf12c7fe23709edd2d3cc`
 - Paths are JSON-Schema pointers. Each row is generated recursively from the checked-in schema; property and definition lists are exact.
 
 - `#`: `{"$defs":["canonicalId","claimIdArray","evidenceRef","materialBlock","nonEmptyString","nonEmptyStringArray","readingContract","recommendation","recommendations","scenarioBranch","stringArray","targetGranularity","targetPeriod","temporalLayer","timelineEntry"],"$id":"https://inner.lens/omds/schemas/interpretation-report-v2.schema.json","$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"allOfCount":1,"properties":["calculationSchemaVersion","domainAnalysis","inputConfidence","limitations","readingContract","recommendations","scenarios","schemaVersion","schoolProfileIds","structuralDiagnosis","system","timeline"],"required":["schemaVersion","calculationSchemaVersion","system","schoolProfileIds","inputConfidence","readingContract","structuralDiagnosis","domainAnalysis","timeline","scenarios","recommendations","limitations"],"title":"Inner Lens interpretation report v2","type":"object"}`
@@ -29,7 +29,10 @@ Version 2 is the active shared report contract for the new interpretation pipeli
 - `#/$defs/evidenceRef/properties/canonicalIds/items`: `{"$ref":"#/$defs/canonicalId"}`
 - `#/$defs/evidenceRef/properties/claimRuleId`: `{"$ref":"#/$defs/canonicalId"}`
 - `#/$defs/evidenceRef/properties/evidenceId`: `{"$ref":"#/$defs/nonEmptyString"}`
-- `#/$defs/evidenceRef/properties/factPath`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/evidenceRef/properties/factPath`: `{"allOfCount":2}`
+- `#/$defs/evidenceRef/properties/factPath/allOf`: `{"branchCount":2}`
+- `#/$defs/evidenceRef/properties/factPath/allOf/0`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/evidenceRef/properties/factPath/allOf/1`: `{"pattern":"^(?!display(?:\\.|\\[)).+$","type":"string"}`
 - `#/$defs/evidenceRef/properties/methodCardId`: `{"$ref":"#/$defs/canonicalId"}`
 - `#/$defs/evidenceRef/properties/provenanceRef`: `{"$ref":"#/$defs/nonEmptyString"}`
 - `#/$defs/evidenceRef/properties/temporalLayer`: `{"$ref":"#/$defs/temporalLayer"}`

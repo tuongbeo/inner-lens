@@ -188,7 +188,15 @@
           "$ref": "#/$defs/nonEmptyString"
         },
         "factPath": {
-          "$ref": "#/$defs/nonEmptyString"
+          "allOf": [
+            {
+              "$ref": "#/$defs/nonEmptyString"
+            },
+            {
+              "type": "string",
+              "pattern": "^(?!display(?:\\.|\\[)).+$"
+            }
+          ]
         },
         "canonicalIds": {
           "type": "array",

@@ -121,6 +121,14 @@ describe("interpretation report v2", () => {
     expect(validateInterpretationReportV2(invalid).valid).toBe(false);
   });
 
+  it("rejects display-only evidence before runtime preparation", () => {
+    const invalid = structuredClone(report);
+    invalid.domainAnalysis.push(materialBlock());
+    invalid.domainAnalysis[0]!.supportingEvidence[0]!.factPath = "display.decadal";
+
+    expect(validateInterpretationReportV2(invalid).valid).toBe(false);
+  });
+
   it.each([
     ["timeline evidence claim IDs", (invalid: typeof report) => {
       invalid.timeline.push({

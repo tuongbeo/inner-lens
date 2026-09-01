@@ -168,6 +168,7 @@ describe("generated Skill forward report fixtures", () => {
         const reference = resolveFactPath(report, evidenceLocation) as InterpretationReportV1["structuralDiagnosis"][number]["supportingEvidence"][number] | undefined;
         expect(reference, `${id}:${evidenceLocation}`).toBeDefined();
         expect(reference?.methodCardId).toBe(disposition.methodCardId);
+        expect(reference?.factPath, `${id}:${evidenceLocation}`).not.toMatch(/^display(?:\.|\[)/);
       }
       if (disposition.sourceFact !== undefined) {
         expect(resolveFactPath(result, disposition.sourceFact.factPath)).toEqual(disposition.sourceFact.expectedValue);
@@ -190,6 +191,7 @@ describe("generated Skill forward report fixtures", () => {
       expect(execution.obligationDispositions.some(({ methodCardId }) => notReachedCards.has(methodCardId))).toBe(false);
     }
     for (const reference of evidence) {
+      expect(reference.factPath).not.toMatch(/^display(?:\.|\[)/);
       const value = resolveFactPath(result, reference.factPath);
       expect(value, reference.factPath).toBeDefined();
       const emittedIds = Array.isArray(value) ? value : [value];

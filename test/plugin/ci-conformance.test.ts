@@ -103,14 +103,16 @@ describe("plugin conformance CI", () => {
   });
 
   it.each([
-    ["README.md", "Generated-artifact maintenance"],
-    ["docs/connect-chatgpt.md", "Generated-artifact maintenance"],
-  ])("keeps write-mode maintenance separate from release verification in %s", (relativePath, heading) => {
-    const markdown = readFileSync(resolve(root, relativePath), "utf8");
-    expect(shellBlockUnder(markdown, heading)).toEqual([
+    ["README.md", ["npm run generate:omds", "npm run generate:skills"]],
+    ["docs/connect-chatgpt.md", [
       "npm run generate:omds",
+      "npm run generate:runtime-manifest",
+      "npm run generate:compatibility",
       "npm run generate:skills",
-    ]);
+    ]],
+  ])("keeps write-mode maintenance separate from release verification in %s", (relativePath, commands) => {
+    const markdown = readFileSync(resolve(root, relativePath), "utf8");
+    expect(shellBlockUnder(markdown, "Generated-artifact maintenance")).toEqual(commands);
     expect(markdown).toMatch(/does not prove|cannot prove/i);
   });
 });

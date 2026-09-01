@@ -9,6 +9,10 @@ const root = process.cwd();
 const temporaryDirectories: string[] = [];
 const credentialMarker = "composed-gate-credential-marker";
 const htmlMarker = "composed-gate-html-marker";
+const runtimeManifestProseMarker = "composed-gate-runtime-manifest-prose-marker";
+const runtimeManifestMethodProse = "Read context.question exactly as supplied";
+const oneReviewMarker = "composed-gate-one-review-marker";
+const displayEvidenceMarker = "composed-gate-display-evidence-marker";
 
 afterAll(() => {
   for (const directory of temporaryDirectories) rmSync(directory, { recursive: true, force: true });
@@ -50,6 +54,24 @@ function commitMutation(directory: string, message: string): void {
   expect(run("git", ["add", "."], directory).status).toBe(0);
   const commit = run("git", ["commit", "-qm", message], directory);
   expect(commit.status, `${commit.stdout}\n${commit.stderr}`).toBe(0);
+  expect(run("git", ["diff", "--exit-code"], directory).status).toBe(0);
+}
+
+function expectConformanceRejection(
+  directory: string,
+  expectedMessage: string,
+  hiddenMarker: string,
+): void {
+  const gate = run(
+    "npm",
+    ["run", "check:conformance"],
+    directory,
+    { INNER_LENS_COMPOSED_GATE_CHILD: "1" },
+  );
+  const output = `${gate.stdout}${gate.stderr}`;
+  expect(gate.status).not.toBe(0);
+  expect(output).toContain(expectedMessage);
+  expect(output).not.toContain(hiddenMarker);
   expect(run("git", ["diff", "--exit-code"], directory).status).toBe(0);
 }
 
@@ -95,6 +117,70 @@ describe.skipIf(process.env.INNER_LENS_COMPOSED_GATE_CHILD === "1")(
       expect(htmlOutput).toContain("Raw HTML #1");
       expect(htmlOutput).not.toContain(htmlMarker);
       expect(run("git", ["diff", "--exit-code"], directory).status).toBe(0);
+    }, 120_000);
+
+    it("rejects runtime prose, one-review activation, and display-only v2 evidence without echoing mutations", () => {
+      const runtimeDirectory = createCleanCommittedFixture();
+      const runtimeManifest = join(
+        runtimeDirectory,
+        "src/standards/generated/runtime-validation-manifest.ts",
+      );
+      writeFileSync(
+        runtimeManifest,
+        `${readFileSync(runtimeManifest, "utf8")}\n// ${runtimeManifestMethodProse}: ${runtimeManifestProseMarker}\n`,
+      );
+      commitMutation(runtimeDirectory, "adversarial runtime manifest prose mutation");
+      expectConformanceRejection(
+        runtimeDirectory,
+        "Runtime validation manifest is stale",
+        runtimeManifestProseMarker,
+      );
+
+      const activationDirectory = createCleanCommittedFixture();
+      const activationPath = join(activationDirectory, "standards/activation/method-activation.yaml");
+      const activationBaseline = readFileSync(activationPath, "utf8");
+      const inactiveRecord = `  - methodCardId: bazi.method.climate-adjustment.v1
+    methodVersion: 1
+    state: unavailable
+    claimRules: []
+    oracleRefs: []
+    reviews: []`;
+      const oneReviewRecord = `  - methodCardId: bazi.method.climate-adjustment.v1
+    methodVersion: 1
+    state: active
+    claimRules:
+      - id: bazi.claim.composed-gate.v1
+        claimType: structural
+        temporalLayers: [natal]
+        sourceIds: [linden-ziwei-doushu-skill]
+    oracleRefs: []
+    reviews:
+      - role: domain-owner
+        reviewer: ${oneReviewMarker}
+        revision: composed-gate-revision
+        decision: approved`;
+      expect(activationBaseline).toContain(inactiveRecord);
+      writeFileSync(activationPath, activationBaseline.replace(inactiveRecord, oneReviewRecord));
+      commitMutation(activationDirectory, "adversarial one-review activation mutation");
+      expectConformanceRejection(
+        activationDirectory,
+        "requires approved independent-method-review",
+        oneReviewMarker,
+      );
+
+      const evidenceDirectory = createCleanCommittedFixture();
+      const v2TestPath = join(evidenceDirectory, "test/plugin/report-v2-schema.test.ts");
+      const v2TestBaseline = readFileSync(v2TestPath, "utf8");
+      const canonicalPath = 'factPath: "palaces[0].majorStarIds"';
+      const displayPath = `factPath: "display.decadal.${displayEvidenceMarker}"`;
+      expect(v2TestBaseline).toContain(canonicalPath);
+      writeFileSync(v2TestPath, v2TestBaseline.replace(canonicalPath, displayPath));
+      commitMutation(evidenceDirectory, "adversarial display-only v2 evidence mutation");
+      expectConformanceRejection(
+        evidenceDirectory,
+        "rejects a material block without claim-rule ownership",
+        displayEvidenceMarker,
+      );
     }, 120_000);
   },
 );
