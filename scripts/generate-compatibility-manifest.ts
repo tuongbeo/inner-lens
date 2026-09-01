@@ -55,11 +55,23 @@ const REQUIRED_SKILLS = [
   "interpret-ziwei",
   "synthesize-metaphysics",
 ] as const;
-const CALCULATION_SCHEMA_VERSIONS = {
-  bazi: "omds.bazi-profile.v1",
-  liuyao: "omds.liuyao-reading.v1",
-  ziwei: "omds.ziwei-profile.v1",
+const CALCULATION_CONTRACTS = {
+  bazi: {
+    filename: join("src", "calculators", "bazi", "types.ts"),
+    exportName: "BAZI_CALCULATION_SCHEMA_VERSION",
+  },
+  liuyao: {
+    filename: join("src", "calculators", "liuyao", "types.ts"),
+    exportName: "LIUYAO_CALCULATION_SCHEMA_VERSION",
+  },
+  ziwei: {
+    filename: join("src", "calculators", "ziwei", "types.ts"),
+    exportName: "ZIWEI_CALCULATION_SCHEMA_VERSION",
+  },
 } as const;
+const REPORT_SCHEMA = join("standards", "schemas", "interpretation-report-v2.schema.json");
+const TEMPORAL_ENVELOPE_SCHEMA = join("standards", "schemas", "temporal-envelope.schema.json");
+const GENERATED_RUNTIME_MANIFEST = join("src", "standards", "generated", "runtime-validation-manifest.ts");
 const SYSTEM_IMPACT: Record<string, ImpactOwner> = {
   bazi: "bazi",
   liuyao: "liuyao",
@@ -101,6 +113,35 @@ function readPackageVersion(rootDir: string, filename: string): string {
   return packageJson.version;
 }
 
+function readExportedStringConstant(rootDir: string, filename: string, exportName: string): string {
+  const source = readFileSync(join(rootDir, filename), "utf8");
+  const match = new RegExp(`export const ${exportName} = "([^"\\n]+)";`).exec(source);
+  if (!match?.[1]) {
+    throw new Error(`Compatibility mismatch: ${filename} must export ${exportName}`);
+  }
+  return match[1];
+}
+
+function readExportedIntegerConstant(rootDir: string, filename: string, exportName: string): number {
+  const source = readFileSync(join(rootDir, filename), "utf8");
+  const match = new RegExp(`export const ${exportName} = ([1-9]\\d*);`).exec(source);
+  if (!match?.[1]) {
+    throw new Error(`Compatibility mismatch: ${filename} must export ${exportName}`);
+  }
+  return Number(match[1]);
+}
+
+function readSchemaVersion(rootDir: string, filename: string): string {
+  const schema = JSON.parse(readFileSync(join(rootDir, filename), "utf8")) as unknown;
+  assertObject(schema, filename);
+  assertObject(schema.properties, `${filename} properties`);
+  assertObject(schema.properties.schemaVersion, `${filename} schemaVersion`);
+  if (typeof schema.properties.schemaVersion.const !== "string") {
+    throw new Error(`Compatibility mismatch: ${filename} must declare a schemaVersion const`);
+  }
+  return schema.properties.schemaVersion.const;
+}
+
 function assertExactKeys(
   records: Record<string, CompatibilityArtifactRecord>,
   expected: readonly string[],
@@ -137,24 +178,32 @@ function assertCurrentArtifactSet(rootDir: string, manifest: CompatibilityManife
     state: "active", version: pluginVersion, impact: "shared",
   }, "plugin");
   assertPinnedRecord(manifest.report, {
-    state: "active", version: "inner-lens.interpretation-report.v2", impact: "shared",
+    state: "active", version: readSchemaVersion(rootDir, REPORT_SCHEMA), impact: "shared",
   }, "report");
   assertPinnedRecord(manifest.runtimeManifest, {
-    state: "active", version: 1, impact: "shared",
+    state: "active",
+    version: readExportedIntegerConstant(
+      rootDir,
+      GENERATED_RUNTIME_MANIFEST,
+      "RUNTIME_VALIDATION_MANIFEST_VERSION",
+    ),
+    impact: "shared",
   }, "runtime manifest");
   assertPinnedRecord(manifest.widget, {
     state: "active", version: WIDGET_RENDERER_VERSION, impact: "widget",
   }, "widget renderer");
 
-  assertExactKeys(manifest.calculators, Object.keys(CALCULATION_SCHEMA_VERSIONS), "calculator");
-  for (const [system, schemaVersion] of Object.entries(CALCULATION_SCHEMA_VERSIONS)) {
+  assertExactKeys(manifest.calculators, Object.keys(CALCULATION_CONTRACTS), "calculator");
+  for (const [system, contract] of Object.entries(CALCULATION_CONTRACTS)) {
     assertPinnedRecord(manifest.calculators[system], {
-      state: "active", version: schemaVersion, impact: SYSTEM_IMPACT[system]!,
+      state: "active",
+      version: readExportedStringConstant(rootDir, contract.filename, contract.exportName),
+      impact: SYSTEM_IMPACT[system]!,
     }, `${system} calculator schema`);
   }
   assertExactKeys(manifest.schemas, ["temporal-envelope"], "shared schema");
   assertPinnedRecord(manifest.schemas["temporal-envelope"], {
-    state: "active", version: "omds.temporal-envelope.v1", impact: "shared",
+    state: "active", version: readSchemaVersion(rootDir, TEMPORAL_ENVELOPE_SCHEMA), impact: "shared",
   }, "temporal envelope schema");
 
   const temporalSystems = ["bazi", "liuyao", "ziwei"] as const;
@@ -224,29 +273,43 @@ export function renderCompatibilityManifestModule(manifest: CompatibilityManifes
     "export type ImpactOwner = \"shared\" | \"liuyao\" | \"bazi\" | \"ziwei\" | \"synthesis\" | \"widget\";",
     "export type ArtifactVersion = number | string;",
     "",
-    "export interface CompatibilityArtifactRecord {",
-    "  state: \"active\" | \"unavailable\";",
-    "  version?: ArtifactVersion;",
-    "  impact: ImpactOwner;",
-    "}",
+    "export type ActiveArtifactRecord<",
+    "  Version extends ArtifactVersion = ArtifactVersion,",
+    "  Impact extends ImpactOwner = ImpactOwner,",
+    '> = Readonly<{ state: "active"; version: Version; impact: Impact; }>;',
+    "export type UnavailableArtifactRecord<Impact extends ImpactOwner = ImpactOwner> = Readonly<{",
+    "  state: \"unavailable\";",
+    "  impact: Impact;",
+    "}>;",
+    "export type CompatibilityArtifactRecord = ActiveArtifactRecord | UnavailableArtifactRecord;",
     "",
     "export interface CompatibilityManifestV1 {",
-    "  schemaVersion: \"omds.compatibility-manifest.v1\";",
-    "  version: 1;",
-    "  worker: CompatibilityArtifactRecord;",
-    "  plugin: CompatibilityArtifactRecord;",
-    "  report: CompatibilityArtifactRecord;",
-    "  runtimeManifest: CompatibilityArtifactRecord;",
-    "  widget: CompatibilityArtifactRecord;",
-    "  calculators: Record<string, CompatibilityArtifactRecord>;",
-    "  schemas: Record<string, CompatibilityArtifactRecord>;",
-    "  temporalSchemas: Record<string, CompatibilityArtifactRecord>;",
-    "  schools: Record<string, CompatibilityArtifactRecord>;",
-    "  methods: Record<string, CompatibilityArtifactRecord>;",
-    "  skills: Record<string, CompatibilityArtifactRecord>;",
+    "  readonly schemaVersion: \"omds.compatibility-manifest.v1\";",
+    "  readonly version: 1;",
+    "  readonly worker: ActiveArtifactRecord<string, \"shared\">;",
+    "  readonly plugin: ActiveArtifactRecord<string, \"shared\">;",
+    "  readonly report: ActiveArtifactRecord<string, \"shared\">;",
+    "  readonly runtimeManifest: ActiveArtifactRecord<number, \"shared\">;",
+    "  readonly widget: ActiveArtifactRecord<number, \"widget\">;",
+    "  readonly calculators: Readonly<Record<\"bazi\" | \"liuyao\" | \"ziwei\", ActiveArtifactRecord<string>>>;",
+    "  readonly schemas: Readonly<{",
+    "    readonly \"temporal-envelope\": ActiveArtifactRecord<string, \"shared\">;",
+    "  }>;",
+    "  readonly temporalSchemas: Readonly<{",
+    "    readonly \"bazi.temporal\": UnavailableArtifactRecord<\"bazi\">;",
+    "    readonly \"liuyao.temporal\": UnavailableArtifactRecord<\"liuyao\">;",
+    "    readonly \"ziwei.temporal\": UnavailableArtifactRecord<\"ziwei\">;",
+    "  }>;",
+    "  readonly schools: Readonly<Record<string, ActiveArtifactRecord<number>>>;",
+    "  readonly methods: Readonly<Record<string, UnavailableArtifactRecord | ActiveArtifactRecord<number>>>;",
+    "  readonly skills: Readonly<Record<string, ActiveArtifactRecord<string>>>;",
     "}",
     "",
-    `export const compatibilityManifest = ${stableJson} as unknown as CompatibilityManifestV1;`,
+    "function deepFreeze<T>(value: T): Readonly<T> {",
+    "  if (typeof value !== \"object\" || value === null) return value as Readonly<T>;",
+    "  for (const child of Object.values(value as Record<string, unknown>)) deepFreeze(child);",
+    "  return Object.freeze(value);",
+    "}",
     "",
     "function stableSerialize(value: unknown): string {",
     "  if (Array.isArray(value)) return `[${value.map(stableSerialize).join(\",\")}]`;",
@@ -255,8 +318,13 @@ export function renderCompatibilityManifestModule(manifest: CompatibilityManifes
     "  return `{${Object.keys(record).sort().map((key) => `${JSON.stringify(key)}:${stableSerialize(record[key])}`).join(\",\")}}`;",
     "}",
     "",
+    `const canonicalCompatibilityManifest = deepFreeze(${stableJson}) as CompatibilityManifestV1;`,
+    "const compatibilityManifestBaseline = stableSerialize(canonicalCompatibilityManifest);",
+    "",
+    "export const compatibilityManifest: CompatibilityManifestV1 = canonicalCompatibilityManifest;",
+    "",
     "export function assertCompatibleArtifactSet(actual: unknown): asserts actual is CompatibilityManifestV1 {",
-    "  if (stableSerialize(actual) !== stableSerialize(compatibilityManifest)) {",
+    "  if (stableSerialize(actual) !== compatibilityManifestBaseline) {",
     "    throw new Error(\"compatibility mismatch: artifact set is not pinned by this release\");",
     "  }",
     "}",

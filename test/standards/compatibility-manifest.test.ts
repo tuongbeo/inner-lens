@@ -1,10 +1,53 @@
-import { describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { SERVICE_VERSION } from "../../src/version.js";
 import {
   assertCompatibleArtifactSet,
   compatibilityManifest,
 } from "../../src/standards/generated/compatibility-manifest.js";
+
+const temporaryDirectories: string[] = [];
+
+afterEach(() => {
+  for (const directory of temporaryDirectories.splice(0)) {
+    rmSync(directory, { force: true, recursive: true });
+  }
+});
+
+function createCompatibilityFixture(): string {
+  const rootDir = mkdtempSync(join(tmpdir(), "inner-lens-compatibility-"));
+  temporaryDirectories.push(rootDir);
+  for (const relativePath of ["compatibility", "standards", "skills", ".codex-plugin", "src"]) {
+    cpSync(join(process.cwd(), relativePath), join(rootDir, relativePath), { recursive: true });
+  }
+  cpSync(join(process.cwd(), "package.json"), join(rootDir, "package.json"));
+  mkdirSync(join(rootDir, "scripts"), { recursive: true });
+  cpSync(
+    join(process.cwd(), "scripts", "generate-compatibility-manifest.ts"),
+    join(rootDir, "scripts", "generate-compatibility-manifest.ts"),
+  );
+  symlinkSync(join(process.cwd(), "node_modules"), join(rootDir, "node_modules"), "dir");
+  return rootDir;
+}
+
+function mutateFixture(rootDir: string, relativePath: string, from: string, to: string): void {
+  const filename = join(rootDir, relativePath);
+  const original = readFileSync(filename, "utf8");
+  expect(original).toContain(from);
+  writeFileSync(filename, original.replace(from, to), "utf8");
+}
+
+function checkCompatibilityFixture(rootDir: string) {
+  return spawnSync(
+    process.execPath,
+    [join(process.cwd(), "node_modules", "tsx", "dist", "cli.mjs"), "scripts/generate-compatibility-manifest.ts", "--check"],
+    { cwd: rootDir, encoding: "utf8" },
+  );
+}
 
 describe("compatibility manifest", () => {
   it("rejects an unpinned Ziwei method version", () => {
@@ -34,5 +77,33 @@ describe("compatibility manifest", () => {
         "bazi.temporal": { ...baziTemporal, state: "active" },
       },
     })).toThrow(/compatibility mismatch/);
+  });
+
+  it("cannot mutate the exported baseline or promote a mutated clone", () => {
+    expect(() => {
+      (compatibilityManifest.methods["ziwei.method.domain-analysis.v1"] as { version: number }).version = 99;
+    }).toThrow(TypeError);
+
+    const promotedClone = structuredClone(compatibilityManifest) as {
+      methods: Record<string, { version?: number | string }>;
+    };
+    promotedClone.methods["ziwei.method.domain-analysis.v1"]!.version = 99;
+    expect(() => assertCompatibleArtifactSet(promotedClone)).toThrow(/compatibility mismatch/);
+  });
+
+  it.each([
+    ["src/calculators/bazi/types.ts", "export const BAZI_CALCULATION_SCHEMA_VERSION = \"omds.bazi-profile.v1\";", "export const BAZI_CALCULATION_SCHEMA_VERSION = \"omds.bazi-profile.v9\";"],
+    ["src/calculators/liuyao/types.ts", "export const LIUYAO_CALCULATION_SCHEMA_VERSION = \"omds.liuyao-reading.v1\";", "export const LIUYAO_CALCULATION_SCHEMA_VERSION = \"omds.liuyao-reading.v9\";"],
+    ["src/calculators/ziwei/types.ts", "export const ZIWEI_CALCULATION_SCHEMA_VERSION = \"omds.ziwei-profile.v1\";", "export const ZIWEI_CALCULATION_SCHEMA_VERSION = \"omds.ziwei-profile.v9\";"],
+    ["standards/schemas/interpretation-report-v2.schema.json", "\"const\": \"inner-lens.interpretation-report.v2\"", "\"const\": \"inner-lens.interpretation-report.v9\""],
+    ["src/standards/generated/runtime-validation-manifest.ts", "export const RUNTIME_VALIDATION_MANIFEST_VERSION = 1;", "export const RUNTIME_VALIDATION_MANIFEST_VERSION = 9;"],
+    ["standards/schemas/temporal-envelope.schema.json", "\"const\": \"omds.temporal-envelope.v1\"", "\"const\": \"omds.temporal-envelope.v9\""],
+  ])("rejects a stale compatibility pin when %s drifts", (relativePath, from, to) => {
+    const rootDir = createCompatibilityFixture();
+    mutateFixture(rootDir, relativePath, from, to);
+
+    const result = checkCompatibilityFixture(rootDir);
+    expect(result.status).not.toBe(0);
+    expect(`${result.stdout}${result.stderr}`).toMatch(/compatibility mismatch/i);
   });
 });

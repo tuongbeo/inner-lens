@@ -1,7 +1,12 @@
 import { parseCanonicalId, type CanonicalId } from "../../standards/canonical-id.js";
 import type { SourceRef } from "../../standards/types.js";
 import { ziweiStaticTables, type ZiweiStarIdentityRecord } from "./static-tables.js";
-import type { ZiweiPalaceFact, ZiweiProfile, ZiweiStarFact } from "./types.js";
+import {
+  ZIWEI_CALCULATION_SCHEMA_VERSION,
+  type ZiweiPalaceFact,
+  type ZiweiProfile,
+  type ZiweiStarFact,
+} from "./types.js";
 
 type StarCategory = ZiweiStarIdentityRecord["sourceCategory"];
 
@@ -401,7 +406,7 @@ export function adaptZiweiProfile(chartValue: unknown, provenanceValue: readonly
 
   return {
     system: "ziwei",
-    schemaVersion: "omds.ziwei-profile.v1",
+    schemaVersion: ZIWEI_CALCULATION_SCHEMA_VERSION,
     schoolProfileId: parseCanonicalId("ziwei.school.zhongzhou.v1"),
     lifePalaceId: palaceIds[lifePosition]!,
     bodyPalaceId: palaceIds[bodyPosition]!,

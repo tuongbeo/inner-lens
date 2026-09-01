@@ -3,6 +3,8 @@ import type { TemporalLayerV2 } from "../../reports/v2-types.js";
 import type { CanonicalId } from "../canonical-id.js";
 import type { ProhibitedPracticeCategory } from "../types.js";
 
+export const RUNTIME_VALIDATION_MANIFEST_VERSION = 1;
+
 export interface RuntimeMethodRecord {
   id: CanonicalId;
   version: number;
@@ -18,7 +20,7 @@ export interface RuntimeMethodRecord {
 }
 
 export interface RuntimeValidationManifestV1 {
-  version: 1;
+  version: typeof RUNTIME_VALIDATION_MANIFEST_VERSION;
   methods: RuntimeMethodRecord[];
   claimRuleOwner: Record<CanonicalId, CanonicalId>;
 }

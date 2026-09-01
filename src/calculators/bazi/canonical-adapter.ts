@@ -3,7 +3,12 @@ import type { EightChar } from "lunar-typescript";
 import { parseCanonicalId, type CanonicalId } from "../../standards/canonical-id.js";
 import type { SourceRef } from "../../standards/types.js";
 import { baziStaticTables, type BaziRelationPattern } from "./static-tables.js";
-import type { BaziPillarFact, BaziProfile, BaziRelationFact } from "./types.js";
+import {
+  BAZI_CALCULATION_SCHEMA_VERSION,
+  type BaziPillarFact,
+  type BaziProfile,
+  type BaziRelationFact,
+} from "./types.js";
 
 type BaziPillarPosition = BaziPillarFact["position"];
 
@@ -353,7 +358,7 @@ export function adaptBaziProfile(
 
   return {
     system: "bazi",
-    schemaVersion: "omds.bazi-profile.v1",
+    schemaVersion: BAZI_CALCULATION_SCHEMA_VERSION,
     schoolProfileId: parseCanonicalId("bazi.school.ziping-structure.v1"),
     pillars,
     dayMasterId: pillars[2].stemId,

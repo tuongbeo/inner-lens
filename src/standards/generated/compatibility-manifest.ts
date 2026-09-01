@@ -1,29 +1,52 @@
 export type ImpactOwner = "shared" | "liuyao" | "bazi" | "ziwei" | "synthesis" | "widget";
 export type ArtifactVersion = number | string;
 
-export interface CompatibilityArtifactRecord {
-  state: "active" | "unavailable";
-  version?: ArtifactVersion;
-  impact: ImpactOwner;
-}
+export type ActiveArtifactRecord<
+  Version extends ArtifactVersion = ArtifactVersion,
+  Impact extends ImpactOwner = ImpactOwner,
+> = Readonly<{ state: "active"; version: Version; impact: Impact; }>;
+export type UnavailableArtifactRecord<Impact extends ImpactOwner = ImpactOwner> = Readonly<{
+  state: "unavailable";
+  impact: Impact;
+}>;
+export type CompatibilityArtifactRecord = ActiveArtifactRecord | UnavailableArtifactRecord;
 
 export interface CompatibilityManifestV1 {
-  schemaVersion: "omds.compatibility-manifest.v1";
-  version: 1;
-  worker: CompatibilityArtifactRecord;
-  plugin: CompatibilityArtifactRecord;
-  report: CompatibilityArtifactRecord;
-  runtimeManifest: CompatibilityArtifactRecord;
-  widget: CompatibilityArtifactRecord;
-  calculators: Record<string, CompatibilityArtifactRecord>;
-  schemas: Record<string, CompatibilityArtifactRecord>;
-  temporalSchemas: Record<string, CompatibilityArtifactRecord>;
-  schools: Record<string, CompatibilityArtifactRecord>;
-  methods: Record<string, CompatibilityArtifactRecord>;
-  skills: Record<string, CompatibilityArtifactRecord>;
+  readonly schemaVersion: "omds.compatibility-manifest.v1";
+  readonly version: 1;
+  readonly worker: ActiveArtifactRecord<string, "shared">;
+  readonly plugin: ActiveArtifactRecord<string, "shared">;
+  readonly report: ActiveArtifactRecord<string, "shared">;
+  readonly runtimeManifest: ActiveArtifactRecord<number, "shared">;
+  readonly widget: ActiveArtifactRecord<number, "widget">;
+  readonly calculators: Readonly<Record<"bazi" | "liuyao" | "ziwei", ActiveArtifactRecord<string>>>;
+  readonly schemas: Readonly<{
+    readonly "temporal-envelope": ActiveArtifactRecord<string, "shared">;
+  }>;
+  readonly temporalSchemas: Readonly<{
+    readonly "bazi.temporal": UnavailableArtifactRecord<"bazi">;
+    readonly "liuyao.temporal": UnavailableArtifactRecord<"liuyao">;
+    readonly "ziwei.temporal": UnavailableArtifactRecord<"ziwei">;
+  }>;
+  readonly schools: Readonly<Record<string, ActiveArtifactRecord<number>>>;
+  readonly methods: Readonly<Record<string, UnavailableArtifactRecord | ActiveArtifactRecord<number>>>;
+  readonly skills: Readonly<Record<string, ActiveArtifactRecord<string>>>;
 }
 
-export const compatibilityManifest = {
+function deepFreeze<T>(value: T): Readonly<T> {
+  if (typeof value !== "object" || value === null) return value as Readonly<T>;
+  for (const child of Object.values(value as Record<string, unknown>)) deepFreeze(child);
+  return Object.freeze(value);
+}
+
+function stableSerialize(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableSerialize).join(",")}]`;
+  if (typeof value !== "object" || value === null) return JSON.stringify(value);
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record).sort().map((key) => `${JSON.stringify(key)}:${stableSerialize(record[key])}`).join(",")}}`;
+}
+
+const canonicalCompatibilityManifest = deepFreeze({
   "calculators": {
     "bazi": {
       "impact": "bazi",
@@ -250,17 +273,13 @@ export const compatibilityManifest = {
     "state": "active",
     "version": "0.2.1"
   }
-} as unknown as CompatibilityManifestV1;
+}) as CompatibilityManifestV1;
+const compatibilityManifestBaseline = stableSerialize(canonicalCompatibilityManifest);
 
-function stableSerialize(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(stableSerialize).join(",")}]`;
-  if (typeof value !== "object" || value === null) return JSON.stringify(value);
-  const record = value as Record<string, unknown>;
-  return `{${Object.keys(record).sort().map((key) => `${JSON.stringify(key)}:${stableSerialize(record[key])}`).join(",")}}`;
-}
+export const compatibilityManifest: CompatibilityManifestV1 = canonicalCompatibilityManifest;
 
 export function assertCompatibleArtifactSet(actual: unknown): asserts actual is CompatibilityManifestV1 {
-  if (stableSerialize(actual) !== stableSerialize(compatibilityManifest)) {
+  if (stableSerialize(actual) !== compatibilityManifestBaseline) {
     throw new Error("compatibility mismatch: artifact set is not pinned by this release");
   }
 }

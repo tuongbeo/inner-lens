@@ -2,6 +2,9 @@ import type { CalculationResult } from "../../core/contracts.js";
 import type { CanonicalId } from "../../standards/canonical-id.js";
 import type { SourceRef } from "../../standards/types.js";
 
+/** Canonical schema emitted by the deterministic Ziwei calculator. */
+export const ZIWEI_CALCULATION_SCHEMA_VERSION = "omds.ziwei-profile.v1";
+
 export interface ZiweiStarFact {
   starId: CanonicalId;
   typeId: CanonicalId;
@@ -23,7 +26,7 @@ export interface ZiweiPalaceFact {
 
 export interface ZiweiProfile extends CalculationResult {
   system: "ziwei";
-  schemaVersion: "omds.ziwei-profile.v1";
+  schemaVersion: typeof ZIWEI_CALCULATION_SCHEMA_VERSION;
   schoolProfileId: CanonicalId;
   lifePalaceId: CanonicalId;
   bodyPalaceId: CanonicalId;
