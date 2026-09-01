@@ -1,0 +1,294 @@
+import { describe, expect, it } from "vitest";
+
+import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
+import type { InterpretationContextV1 } from "../../src/interpretation/runtime/contracts.js";
+import {
+  validateRuntimeReport,
+  validateRuntimeReportForTest,
+} from "../../src/interpretation/runtime/validate-runtime-report.js";
+import type { RuntimeValidationManifestV2 } from "../../src/standards/generated/runtime-validation-manifest.js";
+
+const schoolProfileId = "ziwei.school.zhongzhou.v1";
+const methodCardId = "ziwei.method.synthetic-binding.v1";
+const claimRuleId = "ziwei.claim.synthetic-binding.v1";
+
+function contract() {
+  return {
+    requestType: "natal" as const,
+    domains: ["life"],
+    targetPeriod: null,
+    language: "en" as const,
+    schoolProfileId,
+  };
+}
+
+async function canonicalZiweiProfile() {
+  return new ZiweiCalculator().calculate({
+    system: "ziwei",
+    birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
+  });
+}
+
+const activeManifest: RuntimeValidationManifestV2 = Object.freeze({
+  version: 2,
+  methods: [Object.freeze({
+    id: methodCardId,
+    version: 1,
+    system: "ziwei",
+    schoolProfileId,
+    order: 1,
+    classification: "primary",
+    state: "active",
+    requires: [schoolProfileId],
+    claimRuleIds: [claimRuleId],
+    allowedClaimCategories: ["domain-reflection"],
+    prohibitedClaimCategories: [],
+    obligationIds: ["counter-evidence-and-limits"],
+    temporalLayers: ["natal"],
+    requiredSafetyCategories: [],
+  })],
+  claimRuleOwner: { [claimRuleId]: methodCardId },
+  claimRules: {
+    [claimRuleId]: Object.freeze({
+      id: claimRuleId,
+      owner: methodCardId,
+      claimType: "domain-reflection",
+      temporalLayers: ["natal"],
+    }),
+  },
+});
+
+async function activeContext(): Promise<InterpretationContextV1> {
+  const { prepareInterpretation } = await import("../../src/interpretation/runtime/prepare-interpretation.js");
+  const canonicalResult = await canonicalZiweiProfile();
+  const prepared = await prepareInterpretation({
+    system: "ziwei",
+    canonicalResult,
+    readingContract: contract(),
+  });
+  return Object.freeze({
+    ...prepared,
+    methodPlan: Object.freeze([{
+      methodCardId,
+      order: 1,
+      classification: "primary" as const,
+      temporalLayer: "natal" as const,
+      status: "active" as const,
+      prerequisites: [{ id: schoolProfileId, satisfied: true, reason: null }],
+      obligations: ["counter-evidence-and-limits"],
+    }]),
+  });
+}
+
+function material(context: InterpretationContextV1) {
+  const source = context.evidenceIndex[0]!;
+  const evidence = {
+    evidenceId: source.evidenceId,
+    factPath: source.factPath,
+    canonicalIds: [...source.canonicalIds],
+    methodCardId,
+    claimRuleId,
+    temporalLayer: source.temporalLayer,
+    provenanceRef: source.provenanceRef,
+  };
+  return {
+    claimId: "claim-1",
+    claimRuleId,
+    domain: "life",
+    centralFinding: "Bounded synthetic fixture finding.",
+    supportingEvidence: [evidence],
+    counterEvidence: [],
+    mechanism: "Bounded synthetic mechanism.",
+    favorableExpression: "Bounded synthetic favorable expression.",
+    adverseExpression: "Bounded synthetic adverse expression.",
+    activationConditions: ["The canonical fact is available."],
+    observableSignals: ["The canonical fact can be checked."],
+    supportLevel: "strong-support" as const,
+    limitations: ["Counter evidence is unavailable for this bounded fixture."],
+  };
+}
+
+function report(context: InterpretationContextV1) {
+  const candidate = structuredClone(context.reportScaffold) as Record<string, unknown>;
+  candidate.domainAnalysis = [material(context)];
+  return candidate;
+}
+
+async function activeInput() {
+  const [canonicalResult, context] = await Promise.all([canonicalZiweiProfile(), activeContext()]);
+  return {
+    canonicalResult,
+    readingContract: contract(),
+    preparedContextDigest: context.calculationDigest,
+    report: report(context),
+    attempt: 1 as const,
+    context,
+  };
+}
+
+async function validateActive(input: Awaited<ReturnType<typeof activeInput>>) {
+  return validateRuntimeReportForTest({
+    canonicalResult: input.canonicalResult,
+    readingContract: input.readingContract,
+    preparedContextDigest: input.preparedContextDigest,
+    report: input.report,
+    attempt: input.attempt,
+  }, {
+    runtimeManifest: activeManifest,
+    prepareInterpretation: async () => input.context,
+  });
+}
+
+describe("runtime report validation", () => {
+  it("accepts the current limitations-only production report without activating a claim", async () => {
+    const canonicalResult = await canonicalZiweiProfile();
+    const { prepareInterpretation } = await import("../../src/interpretation/runtime/prepare-interpretation.js");
+    const context = await prepareInterpretation({ system: "ziwei", canonicalResult, readingContract: contract() });
+    const result = await validateRuntimeReport({
+      canonicalResult,
+      readingContract: contract(),
+      preparedContextDigest: context.calculationDigest,
+      report: context.reportScaffold,
+      attempt: 1,
+    });
+    expect(result).toMatchObject({ valid: true, errors: [] });
+  });
+
+  it("recomputes preparation so canonical-result and reading-contract drift cannot reuse a digest", async () => {
+    const { prepareInterpretation } = await import("../../src/interpretation/runtime/prepare-interpretation.js");
+    const original = await canonicalZiweiProfile();
+    const originalContext = await prepareInterpretation({ system: "ziwei", canonicalResult: original, readingContract: contract() });
+    const drifted = await new ZiweiCalculator().calculate({
+      system: "ziwei",
+      birth: { birthDate: "1992-09-01", birthTime: "21:00", gender: "M" },
+    });
+    const canonicalDrift = await validateRuntimeReport({
+      canonicalResult: drifted,
+      readingContract: contract(),
+      preparedContextDigest: originalContext.calculationDigest,
+      report: originalContext.reportScaffold,
+      attempt: 1,
+    });
+    const contractDrift = await validateRuntimeReport({
+      canonicalResult: original,
+      readingContract: { ...contract(), language: "vi" },
+      preparedContextDigest: originalContext.calculationDigest,
+      report: originalContext.reportScaffold,
+      attempt: 1,
+    });
+    expect(canonicalDrift.errors).toContainEqual(expect.objectContaining({ code: "REPORT_DIGEST_MISMATCH" }));
+    expect(contractDrift.errors).toContainEqual(expect.objectContaining({ code: "REPORT_DIGEST_MISMATCH" }));
+  });
+
+  it("rejects a material claim supported by a current production-unavailable method", async () => {
+    const canonicalResult = await canonicalZiweiProfile();
+    const { prepareInterpretation } = await import("../../src/interpretation/runtime/prepare-interpretation.js");
+    const context = await prepareInterpretation({ system: "ziwei", canonicalResult, readingContract: contract() });
+    const source = context.evidenceIndex[0]!;
+    const candidate = structuredClone(context.reportScaffold) as any;
+    candidate.domainAnalysis = [{
+      ...material(context),
+      claimRuleId: "ziwei.claim.inactive.v1",
+      supportingEvidence: [{
+        evidenceId: source.evidenceId,
+        factPath: source.factPath,
+        canonicalIds: source.canonicalIds,
+        methodCardId: context.methodPlan[0]!.methodCardId,
+        claimRuleId: "ziwei.claim.inactive.v1",
+        temporalLayer: source.temporalLayer,
+        provenanceRef: source.provenanceRef,
+      }],
+    }];
+    const result = await validateRuntimeReport({
+      canonicalResult,
+      readingContract: contract(),
+      preparedContextDigest: context.calculationDigest,
+      report: candidate,
+      attempt: 1,
+    });
+    expect(result.errors).toContainEqual(expect.objectContaining({ code: "METHOD_CARD_UNAVAILABLE" }));
+  });
+
+  it("binds a future active claim to its exact canonical occurrence", async () => {
+    const result = await validateActive(await activeInput());
+    expect(result).toMatchObject({ valid: true, errors: [], validatedReport: { system: "ziwei" } });
+  });
+
+  it("rejects an uncited material block without attempting to read its prose", async () => {
+    const input = await activeInput();
+    (input.report as any).domainAnalysis[0].supportingEvidence = [];
+    (input.report as any).domainAnalysis[0].supportLevel = "exploratory";
+    const result = await validateActive(input);
+    expect(result.errors).toContainEqual(expect.objectContaining({ code: "EVIDENCE_MATERIAL_BLOCK_UNCITED" }));
+  });
+
+  it.each([
+    ["prepared digest drift", (input: Awaited<ReturnType<typeof activeInput>>) => { input.preparedContextDigest = "wrong-digest"; }, "REPORT_DIGEST_MISMATCH"],
+    ["header calculation drift", (input: Awaited<ReturnType<typeof activeInput>>) => { (input.report as any).calculationSchemaVersion = "omds.ziwei-profile.other"; }, "SCHOOL_HEADER_MISMATCH"],
+    ["header system drift", (input: Awaited<ReturnType<typeof activeInput>>) => {
+      (input.report as any).system = "bazi";
+      (input.report as any).schoolProfileIds = ["bazi.school.ziping-structure.v1"];
+      (input.report as any).readingContract.schoolProfileId = "bazi.school.ziping-structure.v1";
+    }, "SCHOOL_HEADER_MISMATCH"],
+    ["display evidence", (input: Awaited<ReturnType<typeof activeInput>>) => { (input.report as any).domainAnalysis[0].supportingEvidence[0].factPath = "display.marker"; }, "EVIDENCE_PATH_FORBIDDEN"],
+    ["wrong canonical ID", (input: Awaited<ReturnType<typeof activeInput>>) => { (input.report as any).domainAnalysis[0].supportingEvidence[0].canonicalIds = ["ziwei.star.invented.v1"]; }, "EVIDENCE_CANONICAL_ID_MISMATCH"],
+    ["wrong provenance", (input: Awaited<ReturnType<typeof activeInput>>) => { (input.report as any).domainAnalysis[0].supportingEvidence[0].provenanceRef = "provenance[999]"; }, "EVIDENCE_PROVENANCE_MISMATCH"],
+    ["wrong claim owner", (input: Awaited<ReturnType<typeof activeInput>>) => { (input.report as any).domainAnalysis[0].supportingEvidence[0].claimRuleId = "bazi.claim.domain.work.v1"; }, "METHOD_CLAIM_OWNER_MISMATCH"],
+    ["wrong temporal layer", (input: Awaited<ReturnType<typeof activeInput>>) => { (input.report as any).domainAnalysis[0].supportingEvidence[0].temporalLayer = "annual"; }, "TEMPORAL_LAYER_UNAVAILABLE"],
+    ["missing counter binding", (input: Awaited<ReturnType<typeof activeInput>>) => { (input.report as any).domainAnalysis[0].limitations = []; }, "METHOD_COUNTERCHECK_MISSING"],
+  ] as const)("rejects %s", async (_label, mutate, code) => {
+    const input = await activeInput();
+    mutate(input);
+    expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code }));
+  });
+
+  it("rejects duplicate occurrence groups and partial scenario sets", async () => {
+    const input = await activeInput();
+    const candidate = input.report as any;
+    candidate.structuralDiagnosis = [structuredClone(candidate.domainAnalysis[0])];
+    candidate.scenarios = [{ branch: "base", triggers: ["x"], signals: ["x"], consequence: "x", mitigation: "x", evidenceClaimIds: ["claim-1"] }];
+    candidate.recommendations = [
+      { kind: "verify", text: "x", evidenceClaimIds: ["claim-1"] },
+      { kind: "prepare", text: "x", evidenceClaimIds: ["claim-1"] },
+      { kind: "protect", text: "x", evidenceClaimIds: ["claim-1"] },
+    ];
+    const codes = (await validateActive(input)).errors.map(({ code }) => code);
+    expect(codes).toEqual(expect.arrayContaining([
+      "EVIDENCE_OCCURRENCE_DUPLICATE",
+      "REPORT_SCENARIO_SET_INVALID",
+    ]));
+  });
+
+  it("uses the shared v2 schema to reject a partial recommendation set", async () => {
+    const input = await activeInput();
+    (input.report as any).recommendations = [{ kind: "verify", text: "x", evidenceClaimIds: ["claim-1"] }];
+    expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code: "REPORT_SCHEMA_INVALID" }));
+  });
+
+  it("enforces the registered claim type rather than accepting a manifest-local category change", async () => {
+    const input = await activeInput();
+    const manifest: RuntimeValidationManifestV2 = {
+      ...activeManifest,
+      methods: activeManifest.methods.map((method) => ({ ...method, allowedClaimCategories: [] })),
+    };
+    const result = await validateRuntimeReportForTest({
+      canonicalResult: input.canonicalResult,
+      readingContract: input.readingContract,
+      preparedContextDigest: input.preparedContextDigest,
+      report: input.report,
+      attempt: 1,
+    }, { runtimeManifest: manifest, prepareInterpretation: async () => input.context });
+    expect(result.errors).toContainEqual(expect.objectContaining({ code: "SAFETY_CLAIM_CATEGORY_FORBIDDEN" }));
+  });
+
+  it("sorts errors and never echoes hostile candidate text or unsafe input values", async () => {
+    const input = await activeInput();
+    const marker = "UNTRUSTED-CANDIDATE-MARKER";
+    const candidate: Record<string, unknown> = { ...input.report, marker };
+    candidate.self = candidate;
+    const result = await validateRuntimeReport({ ...input, report: candidate });
+    expect(result.valid).toBe(false);
+    expect(result.errors).toEqual([...result.errors].sort((left, right) => left.path.localeCompare(right.path) || left.code.localeCompare(right.code)));
+    expect(JSON.stringify(result.errors)).not.toContain(marker);
+  });
+});
