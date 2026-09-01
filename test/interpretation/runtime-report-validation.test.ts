@@ -8,7 +8,12 @@ import {
   validateRuntimeReport,
   validateRuntimeReportForTest,
 } from "../../src/interpretation/runtime/validate-runtime-report.js";
-import type { RuntimeValidationManifestV2 } from "../../src/standards/generated/runtime-validation-manifest.js";
+import {
+  runtimeValidationManifest,
+  type RuntimeValidationManifestV2,
+} from "../../src/standards/generated/runtime-validation-manifest.js";
+import { compatibilityManifest } from "../../src/standards/generated/compatibility-manifest.js";
+import { preparedContextDigest } from "../../src/interpretation/runtime/prepared-context-digest.js";
 
 const schoolProfileId = "ziwei.school.zhongzhou.v1";
 const methodCardId = "ziwei.method.synthetic-binding.v1";
@@ -165,7 +170,7 @@ async function activeInput() {
   return {
     canonicalResult,
     readingContract: contract(),
-    preparedContextDigest: context.calculationDigest,
+    preparedContextDigest: context.preparedContextDigest,
     report: report(context),
     attempt: 1 as const,
     context,
@@ -193,11 +198,83 @@ describe("runtime report validation", () => {
     const result = await validateRuntimeReport({
       canonicalResult,
       readingContract: contract(),
-      preparedContextDigest: context.calculationDigest,
+      preparedContextDigest: context.preparedContextDigest,
       report: context.reportScaffold,
       attempt: 1,
     });
     expect(result).toMatchObject({ valid: true, errors: [] });
+  });
+
+  it("rejects foreign domain, target, school, and compatibility identities even with current report headers", async () => {
+    const { prepareInterpretation } = await import("../../src/interpretation/runtime/prepare-interpretation.js");
+    const canonicalResult = await canonicalBaziProfile("1991-09-01");
+    const currentContract = {
+      requestType: "natal" as const,
+      domains: ["career"],
+      targetPeriod: null,
+      language: "en" as const,
+      schoolProfileId: "bazi.school.ziping-structure.v1" as const,
+    };
+    const current = await prepareInterpretation({ system: "bazi", canonicalResult, readingContract: currentContract });
+    const [otherDomain, otherTarget, otherSchool] = await Promise.all([
+      prepareInterpretation({
+        system: "bazi",
+        canonicalResult,
+        readingContract: { ...currentContract, domains: ["relationships"] },
+      }),
+      prepareInterpretation({
+        system: "bazi",
+        canonicalResult,
+        readingContract: {
+          ...currentContract,
+          targetPeriod: { start: "2026", end: "2026", granularity: "annual" as const },
+        },
+      }),
+      prepareInterpretation({
+        system: "bazi",
+        canonicalResult,
+        readingContract: {
+          ...currentContract,
+          schoolProfileId: "bazi.school.strength-balancing.v1" as const,
+        },
+      }),
+    ]);
+    const otherCompatibility = await preparedContextDigest({
+      calculation: {
+        digest: current.calculationDigest,
+        schemaVersion: current.calculationSchemaVersion,
+      },
+      readingContract: current.readingContract,
+      schoolProfile: current.schoolProfile,
+      evidenceIndex: current.evidenceIndex,
+      methodPlan: current.methodPlan,
+      temporalAvailability: current.temporalAvailability,
+      compatibility: { ...structuredClone(compatibilityManifest), version: 999 },
+    });
+
+    for (const foreignDigest of [
+      otherDomain.preparedContextDigest,
+      otherTarget.preparedContextDigest,
+      otherSchool.preparedContextDigest,
+      otherCompatibility,
+    ]) {
+      const result = await validateRuntimeReportForTest({
+        canonicalResult,
+        readingContract: currentContract,
+        preparedContextDigest: foreignDigest,
+        report: current.reportScaffold,
+        attempt: 1,
+      }, {
+        runtimeManifest: runtimeValidationManifest,
+        prepareInterpretation: async () => current,
+      });
+      expect(result.errors).toEqual([{
+        code: "REPORT_DIGEST_MISMATCH",
+        path: "/preparedContextDigest",
+        message: "Prepared context digest does not match the authoritative context.",
+      }]);
+      expect(JSON.stringify(result.errors)).not.toContain(foreignDigest);
+    }
   });
 
   it("recomputes preparation so canonical-result drift fails the digest and reading-contract drift fails the header", async () => {
@@ -211,14 +288,14 @@ describe("runtime report validation", () => {
     const canonicalDrift = await validateRuntimeReport({
       canonicalResult: drifted,
       readingContract: contract(),
-      preparedContextDigest: originalContext.calculationDigest,
+      preparedContextDigest: originalContext.preparedContextDigest,
       report: originalContext.reportScaffold,
       attempt: 1,
     });
     const contractDrift = await validateRuntimeReport({
       canonicalResult: original,
       readingContract: { ...contract(), language: "vi" },
-      preparedContextDigest: originalContext.calculationDigest,
+      preparedContextDigest: originalContext.preparedContextDigest,
       report: originalContext.reportScaffold,
       attempt: 1,
     });
@@ -249,7 +326,7 @@ describe("runtime report validation", () => {
     await expect(validateRuntimeReport({
       canonicalResult,
       readingContract: zipingContract,
-      preparedContextDigest: ziping.calculationDigest,
+      preparedContextDigest: ziping.preparedContextDigest,
       report: ziping.reportScaffold,
       attempt: 1,
     })).resolves.toMatchObject({ valid: true, errors: [] });
@@ -257,7 +334,7 @@ describe("runtime report validation", () => {
     const replay = await validateRuntimeReport({
       canonicalResult,
       readingContract: strengthContract,
-      preparedContextDigest: strength.calculationDigest,
+      preparedContextDigest: strength.preparedContextDigest,
       report: ziping.reportScaffold,
       attempt: 1,
     });
@@ -287,7 +364,7 @@ describe("runtime report validation", () => {
     const result = await validateRuntimeReport({
       canonicalResult: canonicalB,
       readingContract,
-      preparedContextDigest: contextB.calculationDigest,
+      preparedContextDigest: contextB.preparedContextDigest,
       report: contextA.reportScaffold,
       attempt: 1,
     });
@@ -318,7 +395,7 @@ describe("runtime report validation", () => {
     const result = await validateRuntimeReport({
       canonicalResult,
       readingContract,
-      preparedContextDigest: context.calculationDigest,
+      preparedContextDigest: context.preparedContextDigest,
       report: candidate,
       attempt: 1,
     });
@@ -340,7 +417,7 @@ describe("runtime report validation", () => {
     const result = await validateRuntimeReport({
       canonicalResult,
       readingContract: contract(),
-      preparedContextDigest: context.calculationDigest,
+      preparedContextDigest: context.preparedContextDigest,
       report: candidate,
       attempt: 1,
     });
@@ -373,7 +450,7 @@ describe("runtime report validation", () => {
         const result = await validateRuntimeReport({
           canonicalResult: input.canonicalResult,
           readingContract: input.readingContract,
-          preparedContextDigest: context.calculationDigest,
+          preparedContextDigest: context.preparedContextDigest,
           report: candidate,
           attempt: 1,
         });
@@ -406,7 +483,7 @@ describe("runtime report validation", () => {
       await expect(validateRuntimeReport({
         canonicalResult: input.canonicalResult,
         readingContract: input.readingContract,
-        preparedContextDigest: context.calculationDigest,
+        preparedContextDigest: context.preparedContextDigest,
         report: candidate,
         attempt: 1,
       })).resolves.toMatchObject({ valid: true, errors: [] });
@@ -435,7 +512,7 @@ describe("runtime report validation", () => {
     const result = await validateRuntimeReport({
       canonicalResult,
       readingContract: contract(),
-      preparedContextDigest: context.calculationDigest,
+      preparedContextDigest: context.preparedContextDigest,
       report: candidate,
       attempt: 1,
     });

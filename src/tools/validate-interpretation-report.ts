@@ -111,6 +111,7 @@ export const interpretationValidationOutputSchema = z.object({
 
 export const validateInterpretationReportInputSchema = z.object({
   canonicalResult: z.record(z.unknown()),
+  temporalResult: z.record(z.unknown()).optional(),
   readingContract: readingContractSchema,
   preparedContextDigest: z.string().min(1),
   report: z.record(z.unknown()),
@@ -213,10 +214,18 @@ function successToolResult(result: InterpretationValidationResultV1) {
 }
 
 /** Literal attempts are deterministic; Skills enforce that attempt one is not resent. */
-export async function validateInterpretationReportTool(input: unknown) {
+type ValidateInterpretationReportToolDependencies = {
+  validateRuntimeReport: typeof validateRuntimeReport;
+  prepareInterpretation: typeof prepareInterpretation;
+};
+
+async function validateInterpretationReportToolWithDependencies(
+  input: unknown,
+  dependencies: ValidateInterpretationReportToolDependencies,
+) {
   try {
     const parsed = parseValidateInterpretationReportInput(input);
-    const validation = await validateRuntimeReport(parsed);
+    const validation = await dependencies.validateRuntimeReport(parsed);
     if (validation.valid && validation.validatedReport !== undefined) {
       return successToolResult({
         ...validation,
@@ -238,9 +247,10 @@ export async function validateInterpretationReportTool(input: unknown) {
     }
 
     const system = parsed.canonicalResult.system as "liuyao" | "bazi" | "ziwei";
-    const context = await prepareInterpretation({
+    const context = await dependencies.prepareInterpretation({
       system,
       canonicalResult: parsed.canonicalResult,
+      ...(parsed.temporalResult === undefined ? {} : { temporalResult: parsed.temporalResult }),
       readingContract: parsed.readingContract,
     });
     return successToolResult({
@@ -254,4 +264,19 @@ export async function validateInterpretationReportTool(input: unknown) {
   } catch {
     return validationUnavailableToolResult();
   }
+}
+
+export function validateInterpretationReportTool(input: unknown) {
+  return validateInterpretationReportToolWithDependencies(input, {
+    validateRuntimeReport,
+    prepareInterpretation,
+  });
+}
+
+/** Test seam for observing transport forwarding; production always uses the authoritative dependencies above. */
+export function validateInterpretationReportToolForTest(
+  input: unknown,
+  dependencies: ValidateInterpretationReportToolDependencies,
+) {
+  return validateInterpretationReportToolWithDependencies(input, dependencies);
 }

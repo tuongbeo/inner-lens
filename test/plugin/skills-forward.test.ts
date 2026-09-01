@@ -218,6 +218,8 @@ function assertRuntimeSystemFlow(entry: RuntimeSystemFlowCase, markdown: string)
     /reportScaffold.*`calculationDigest`.*exactly/i.test(prepare),
     "prepared report digest binding missing",
   );
+  requireForward(/retain both returned digests/i.test(prepare), "prepare digest retention missing");
+  requireForward(/`preparedContextDigest`.*separate validator input/i.test(prepare), "prepared-context identity boundary missing");
   requireForward(/complete .*method pack/i.test(pack), "complete method pack read missing");
   requireForward(/first heading .*every .*End method card:/i.test(pack), "method pack endpoint coverage missing");
   requireForward(/prepared .*methodPlan.*order and statuses/i.test(pack), "prepared method-plan order/status missing");
@@ -239,6 +241,10 @@ function assertRuntimeSystemFlow(entry: RuntimeSystemFlowCase, markdown: string)
   for (const field of ["canonicalResult", "readingContract", "preparedContextDigest", "report"]) {
     requireForward(validate.includes(`\`${field}\``), `validator field missing: ${field}`);
   }
+  requireForward(/retain both returned digests/i.test(validate), "separate digest retention missing");
+  requireForward(/returned `preparedContextDigest` exactly as `preparedContextDigest`/i.test(validate), "prepared-context digest forwarding missing");
+  requireForward(/never substitute `calculationDigest`/i.test(validate), "calculation-digest substitution is not forbidden");
+  requireForward(!/preparedContextDigest` set to `calculationDigest/i.test(validate), "prepared context still aliases calculation digest");
   requireForward(/`attempt: 1`.*static errors.*same report once.*`attempt: 2`/i.test(validate), "one-repair attempt transition missing");
   requireForward(/maximum is one repair/i.test(validate), "repair maximum missing");
   requireForward(/never resend `attempt: 1`/i.test(validate), "attempt one retry is not forbidden");

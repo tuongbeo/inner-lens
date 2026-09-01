@@ -3,11 +3,12 @@
   "$id": "https://inner.lens/omds/schemas/interpretation-context.schema.json",
   "title": "Inner Lens interpretation context v1",
   "type": "object",
-  "required": ["schemaVersion", "system", "calculationDigest", "calculationSchemaVersion", "schoolProfile", "readingContract", "evidenceIndex", "methodPlan", "temporalAvailability", "reportScaffold", "compatibility"],
+  "required": ["schemaVersion", "system", "calculationDigest", "preparedContextDigest", "calculationSchemaVersion", "schoolProfile", "readingContract", "evidenceIndex", "methodPlan", "temporalAvailability", "reportScaffold", "compatibility"],
   "properties": {
     "schemaVersion": { "const": "omds.interpretation-context.v1" },
     "system": { "enum": ["liuyao", "bazi", "ziwei"] },
     "calculationDigest": { "$ref": "#/$defs/nonEmptyString" },
+    "preparedContextDigest": { "$ref": "#/$defs/nonEmptyString" },
     "calculationSchemaVersion": { "$ref": "#/$defs/nonEmptyString" },
     "schoolProfile": { "$ref": "#/$defs/schoolProfile" },
     "readingContract": { "$ref": "#/$defs/readingContract" },

@@ -63,7 +63,7 @@ The reviewed OMDS method-card material is packaged for ChatGPT-side reasoning th
 
 ## Runtime interpretation pipeline and capability status
 
-The active shared pipeline uses `inner-lens.interpretation-report.v2`, an explicit reading contract, canonical evidence indexing, method activation records, a prose-free runtime validation manifest, and compatibility manifest v3. Version 1 reports remain historical fixtures only; the generated Skill entrypoints now use the v2 runtime boundary.
+The active shared pipeline uses `inner-lens.interpretation-report.v2`, an explicit reading contract, canonical evidence indexing, method activation records, a prose-free runtime validation manifest, and compatibility manifest v4. Version 1 reports remain historical fixtures only; the generated Skill entrypoints now use the v2 runtime boundary. Preparation returns both a canonical `calculationDigest` for the report header and a distinct `preparedContextDigest` binding the reading contract, selected school, evidence, method plan, temporal availability, and compatibility bundle; the validator accepts only the latter as its prepared-context identity.
 
 The intended release flow is:
 

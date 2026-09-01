@@ -64,6 +64,7 @@ export interface InterpretationContextV1 {
   schemaVersion: "omds.interpretation-context.v1";
   system: "liuyao" | "bazi" | "ziwei";
   calculationDigest: string;
+  preparedContextDigest: string;
   calculationSchemaVersion: string;
   schoolProfile: { id: CanonicalId; version: string };
   readingContract: ReadingContractV2;
@@ -322,6 +323,7 @@ const interpretationContextOutputSchemaDefinition = z.object({
   schemaVersion: z.literal("omds.interpretation-context.v1"),
   system: z.enum(systems),
   calculationDigest: z.string().min(1),
+  preparedContextDigest: z.string().min(1),
   calculationSchemaVersion: z.string().min(1),
   schoolProfile: z.object({
     id: supportedSchoolProfileIdSchema,

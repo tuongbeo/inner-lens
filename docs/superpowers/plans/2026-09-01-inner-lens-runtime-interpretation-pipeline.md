@@ -426,6 +426,8 @@ Expected: FAIL because generated Skills still target report v1 and omit runtime 
 
 Each system Skill must require exact current-conversation canonical results, `prepare_interpretation`, complete method-pack reading, v2 report drafting, validator call, one repair, and facts-only fallback. The synthesis Skill requires already validated source reports and validates its own v2 cross-method report.
 
+**Historical amendment — 2026-09-01:** The approved full design assigns validated-only cross-method report validation to Plan 5. Plan 2 therefore packages synthesis only as a metadata/evidence view over two or three already validated, same-conversation, distinct-system reports; it intentionally does not create or validate a standalone cross-method report v2.
+
 - [ ] **Step 4: Regenerate and check drift**
 
 Run: `npm run generate:skills && npm run check:skills`

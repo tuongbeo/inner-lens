@@ -1,5 +1,5 @@
-schemaVersion: omds.compatibility-manifest.v3
-version: 3
+schemaVersion: omds.compatibility-manifest.v4
+version: 4
 worker:
   state: active
   version: 0.2.1
@@ -24,6 +24,27 @@ reportWidget:
   state: active
   version: 1
   impact: widget
+contractDigests:
+  interpretation-context-schema:
+    state: active
+    version: sha256:e3a4cc12bb8e194df5a92681f386e322e3ebda7d5738e913aaa773fce94360a5
+    impact: shared
+  prepare-interpretation-input:
+    state: active
+    version: sha256:38e112235519c54bc5358268d1e1d3edba055ae406d8fc77c00825f14fc37e11
+    impact: shared
+  prepare-interpretation-output:
+    state: active
+    version: sha256:a57f48d63a7459384a8d2e5203f1e7115a59e1605b40f6e641dbca383c8a381a
+    impact: shared
+  validate-interpretation-input:
+    state: active
+    version: sha256:f93fc2f36b58135202750278104885d25463eea8d2859faf33c8ddda53a802f9
+    impact: shared
+  validate-interpretation-output:
+    state: active
+    version: sha256:bdb46f95b4fd2f05bd1f8df26f44c2567b19efa11efb9d545918b2def995eaca
+    impact: shared
 calculators:
   bazi:
     state: active

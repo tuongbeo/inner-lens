@@ -451,7 +451,7 @@ describe("HTTP worker", () => {
     const base = {
       canonicalResult,
       readingContract,
-      preparedContextDigest: context.calculationDigest,
+      preparedContextDigest: context.preparedContextDigest,
     };
 
     const valid = await callMcpTool(71, "validate_interpretation_report", {

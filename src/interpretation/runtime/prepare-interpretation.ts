@@ -24,6 +24,7 @@ import { buildEvidenceIndex } from "./evidence-index.js";
 import { assertJsonSafe } from "./json-path.js";
 import { buildReportScaffold } from "./report-scaffold.js";
 import { isActiveSchoolProfileForSystem } from "./school-profile-policy.js";
+import { preparedContextDigest } from "./prepared-context-digest.js";
 
 export interface PrepareInterpretationInputV1 {
   system: InsightSystem;
@@ -154,15 +155,29 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
   const methodPlan = resolveRuntimeMethodPlan(input.system, contract.schoolProfileId, evidenceIndex);
   const temporalAvailability = resolveTemporalAvailability(contract);
   const digest = await calculationDigest(canonical);
+  const schoolProfile = {
+    id: contract.schoolProfileId,
+    version: String(compatibilityManifest.schools[contract.schoolProfileId]!.version),
+  };
+  const contextDigest = await preparedContextDigest({
+    calculation: {
+      digest,
+      schemaVersion: canonical.schemaVersion,
+    },
+    readingContract: contract,
+    schoolProfile,
+    evidenceIndex,
+    methodPlan,
+    temporalAvailability,
+    compatibility: compatibilityManifest,
+  });
   const context: InterpretationContextV1 = {
     schemaVersion: "omds.interpretation-context.v1",
     system: input.system,
     calculationDigest: digest,
+    preparedContextDigest: contextDigest,
     calculationSchemaVersion: canonical.schemaVersion,
-    schoolProfile: {
-      id: contract.schoolProfileId,
-      version: String(compatibilityManifest.schools[contract.schoolProfileId]!.version),
-    },
+    schoolProfile,
     readingContract: contract,
     evidenceIndex,
     methodPlan,

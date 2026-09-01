@@ -7,7 +7,9 @@ import { prepareInterpretation } from "../src/interpretation/runtime/prepare-int
 import { validateInterpretationReportV2 } from "../src/reports/validate-report-v2.js";
 import {
   interpretationValidationResultSchema,
+  validateInterpretationReportInputSchema,
   validateInterpretationReportTool,
+  validateInterpretationReportToolForTest,
 } from "../src/tools/validate-interpretation-report.js";
 
 function questionContract() {
@@ -30,7 +32,7 @@ async function invalidInput(attempt: 1 | 2) {
   return {
     canonicalResult,
     readingContract,
-    preparedContextDigest: context.calculationDigest,
+    preparedContextDigest: context.preparedContextDigest,
     report: { schemaVersion: "not-report-v2" },
     attempt,
   };
@@ -68,7 +70,7 @@ async function factsOnlyFixture(
     input: {
       canonicalResult,
       readingContract,
-      preparedContextDigest: context.calculationDigest,
+      preparedContextDigest: context.preparedContextDigest,
       report: { schemaVersion: "invalid-candidate", candidateText: "CANDIDATE-PROSE-MARKER" },
       attempt,
     },
@@ -76,6 +78,62 @@ async function factsOnlyFixture(
 }
 
 describe("validate_interpretation_report tool", () => {
+  it("accepts a closed-world optional temporal result", async () => {
+    const { input } = await factsOnlyFixture("bazi", 1);
+    const temporalResult = { marker: "exact-temporal-object", nested: { layer: 1 } };
+
+    expect(validateInterpretationReportInputSchema.safeParse({ ...input, temporalResult }).success).toBe(true);
+    expect(validateInterpretationReportInputSchema.safeParse({
+      ...input,
+      temporalResult,
+      unexpectedSibling: true,
+    }).success).toBe(false);
+  });
+
+  it("snapshots and forwards the exact temporal object to validation and attempt-two fallback preparation", async () => {
+    const { context, input } = await factsOnlyFixture("bazi", 2);
+    const temporalResult = { marker: "exact-temporal-object", nested: { layer: 1 } };
+    const expectedTemporal = structuredClone(temporalResult);
+    const validationInputs: any[] = [];
+    const fallbackInputs: any[] = [];
+    let releaseValidation!: () => void;
+    const validationBarrier = new Promise<void>((resolve) => { releaseValidation = resolve; });
+
+    const pending = validateInterpretationReportToolForTest({
+      ...input,
+      temporalResult,
+      preparedContextDigest: context.preparedContextDigest,
+    }, {
+      validateRuntimeReport: async (captured) => {
+        validationInputs.push(captured);
+        await validationBarrier;
+        return {
+          schemaVersion: "omds.interpretation-validation.v1" as const,
+          valid: false,
+          attempt: 2 as const,
+          calculationDigest: context.calculationDigest,
+          errors: [{ code: "REPORT_SCHEMA_INVALID", path: "/report", message: "Static error." }],
+        };
+      },
+      prepareInterpretation: async (captured) => {
+        fallbackInputs.push(captured);
+        return context;
+      },
+    });
+    temporalResult.marker = "caller-mutation";
+    temporalResult.nested.layer = 9;
+    releaseValidation();
+    const result = await pending;
+
+    expect(result).toMatchObject({ structuredContent: { nextAction: "render-facts-only" } });
+    expect(validationInputs).toHaveLength(1);
+    expect(fallbackInputs).toHaveLength(1);
+    expect(validationInputs[0].temporalResult).toEqual(expectedTemporal);
+    expect(fallbackInputs[0].temporalResult).toEqual(expectedTemporal);
+    expect(validationInputs[0].temporalResult).not.toBe(temporalResult);
+    expect(fallbackInputs[0].temporalResult).toBe(validationInputs[0].temporalResult);
+  });
+
   it("returns an isolated valid report snapshot when the caller mutates nested candidate data during recomputation", async () => {
     const canonicalResult = await new LiuyaoCalculator().calculate({
       system: "liuyao",
@@ -89,7 +147,7 @@ describe("validate_interpretation_report tool", () => {
     const pending = validateInterpretationReportTool({
       canonicalResult,
       readingContract,
-      preparedContextDigest: context.calculationDigest,
+      preparedContextDigest: context.preparedContextDigest,
       report: candidate,
       attempt: 1,
     });
@@ -134,7 +192,7 @@ describe("validate_interpretation_report tool", () => {
     const result = await validateInterpretationReportTool({
       canonicalResult,
       readingContract,
-      preparedContextDigest: context.calculationDigest,
+      preparedContextDigest: context.preparedContextDigest,
       report: candidate,
       attempt: 1,
     });
@@ -336,6 +394,9 @@ describe("validate_interpretation_report tool", () => {
     const getter = vi.fn(() => marker);
     const accessorInput: Record<string, unknown> = { ...input };
     Object.defineProperty(accessorInput, "report", { enumerable: true, get: getter });
+    const temporalGetter = vi.fn(() => marker);
+    const temporalAccessor = { nested: {} as Record<string, unknown> };
+    Object.defineProperty(temporalAccessor.nested, "marker", { enumerable: true, get: temporalGetter });
     const customPrototype = Object.setPrototypeOf({ ...input }, { inheritedMarker: marker });
     const cyclic: Record<string, unknown> = { ...input };
     cyclic.self = cyclic;
@@ -355,6 +416,7 @@ describe("validate_interpretation_report tool", () => {
       { ...input, attempt: 3, report: { marker } },
       { ...input, report: [marker] },
       accessorInput,
+      { ...input, temporalResult: temporalAccessor },
       customPrototype,
       cyclic,
       enrichedCanonical,
@@ -370,6 +432,7 @@ describe("validate_interpretation_report tool", () => {
       expect(JSON.stringify(result)).not.toContain(marker);
     }
     expect(getter).not.toHaveBeenCalled();
+    expect(temporalGetter).not.toHaveBeenCalled();
   });
 
   it("rejects proxy-backed direct input with the fixed result and documents reflective trap side effects", async () => {

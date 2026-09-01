@@ -160,7 +160,7 @@ async function validateCalculationDigest(
     error(state, "INPUT_PREPARATION_UNAVAILABLE", "/input", "Authoritative preparation is unavailable for this input.");
     return;
   }
-  if (state.context.calculationDigest !== input.preparedContextDigest) {
+  if (state.context.preparedContextDigest !== input.preparedContextDigest) {
     error(state, "REPORT_DIGEST_MISMATCH", "/preparedContextDigest", "Prepared context digest does not match the authoritative context.");
   }
 }

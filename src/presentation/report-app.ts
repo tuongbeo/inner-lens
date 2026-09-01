@@ -5,7 +5,7 @@ import {
 
 export const REPORT_APP_URI = "ui://widget/inner-lens-report.html";
 
-/** Version of the authoritative renderer pinned by compatibility manifest v3. */
+/** Version of the authoritative renderer pinned by compatibility manifest v4. */
 export const REPORT_WIDGET_RENDERER_VERSION = 1;
 
 /**

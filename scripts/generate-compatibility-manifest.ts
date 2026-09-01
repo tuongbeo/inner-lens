@@ -10,6 +10,7 @@ import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import Ajv2020 from "ajv/dist/2020.js";
 import { parse } from "yaml";
+import { zodToJsonSchema } from "zod-to-json-schema";
 
 import { omdsCatalogData } from "../src/standards/generated/omds-catalog.js";
 import {
@@ -19,6 +20,14 @@ import {
 import { loadMethodActivationRegistry } from "../src/standards/method-activation.js";
 import type { OmdsCatalogData } from "../src/standards/types.js";
 import { WORKER_RELEASE_VERSION } from "../src/version.js";
+import {
+  prepareInterpretationInputSchema,
+  prepareInterpretationOutputSchema,
+} from "../src/tools/prepare-interpretation.js";
+import {
+  interpretationValidationOutputSchema,
+  validateInterpretationReportInputSchema,
+} from "../src/tools/validate-interpretation-report.js";
 
 type JsonObject = Record<string, unknown>;
 type ImpactOwner = "shared" | "liuyao" | "bazi" | "ziwei" | "synthesis" | "widget";
@@ -30,15 +39,16 @@ export interface CompatibilityArtifactRecord {
   impact: ImpactOwner;
 }
 
-export interface CompatibilityManifestV3 {
-  schemaVersion: "omds.compatibility-manifest.v3";
-  version: 3;
+export interface CompatibilityManifestV4 {
+  schemaVersion: "omds.compatibility-manifest.v4";
+  version: 4;
   worker: CompatibilityArtifactRecord;
   plugin: CompatibilityArtifactRecord;
   report: CompatibilityArtifactRecord;
   runtimeManifest: CompatibilityArtifactRecord;
   chartWidget: CompatibilityArtifactRecord;
   reportWidget: CompatibilityArtifactRecord;
+  contractDigests: Record<string, CompatibilityArtifactRecord>;
   calculators: Record<string, CompatibilityArtifactRecord>;
   schemas: Record<string, CompatibilityArtifactRecord>;
   temporalSchemas: Record<string, CompatibilityArtifactRecord>;
@@ -96,13 +106,13 @@ function assertObject(value: unknown, label: string): asserts value is JsonObjec
   }
 }
 
-function parseManifestSource(rootDir: string): CompatibilityManifestV3 {
+function parseManifestSource(rootDir: string): CompatibilityManifestV4 {
   const source = parse(readFileSync(join(rootDir, COMPATIBILITY_SOURCE), "utf8")) as unknown;
   assertObject(source, "compatibility manifest");
-  return source as unknown as CompatibilityManifestV3;
+  return source as unknown as CompatibilityManifestV4;
 }
 
-function validateManifest(rootDir: string, manifest: CompatibilityManifestV3): void {
+function validateManifest(rootDir: string, manifest: CompatibilityManifestV4): void {
   const schema = JSON.parse(readFileSync(join(rootDir, COMPATIBILITY_SCHEMA), "utf8")) as JsonObject;
   const ajv = new Ajv2020({ allErrors: true, strict: true });
   ajv.addSchema(schema);
@@ -191,7 +201,7 @@ function stringEnumAt(root: JsonObject, path: readonly string[]): string[] {
 
 /** Keeps selectable profiles aligned across compatibility, report, and prose-free runtime artifacts. */
 export function assertSchoolProfileCompatibility(
-  manifest: Pick<CompatibilityManifestV3, "schools">,
+  manifest: Pick<CompatibilityManifestV4, "schools">,
   catalog: OmdsCatalogData,
   runtimeManifest: Pick<RuntimeValidationManifestV2, "methods">,
   reportSchema: JsonObject,
@@ -240,7 +250,7 @@ export function assertSchoolProfileCompatibility(
   }
 }
 
-function assertCurrentArtifactSet(rootDir: string, manifest: CompatibilityManifestV3): void {
+function assertCurrentArtifactSet(rootDir: string, manifest: CompatibilityManifestV4): void {
   const packageVersion = readPackageVersion(rootDir, PACKAGE_JSON);
   const pluginVersion = readPackageVersion(rootDir, PLUGIN_PACKAGE_JSON);
   if (packageVersion !== WORKER_RELEASE_VERSION) {
@@ -282,6 +292,14 @@ function assertCurrentArtifactSet(rootDir: string, manifest: CompatibilityManife
     ),
     impact: "widget",
   }, "report widget renderer");
+
+  const contractDigests = currentPreparedRuntimeContractDigests(rootDir);
+  assertExactKeys(manifest.contractDigests, Object.keys(contractDigests), "prepared runtime contract digest");
+  for (const [contract, digest] of Object.entries(contractDigests)) {
+    assertPinnedRecord(manifest.contractDigests[contract], {
+      state: "active", version: digest, impact: "shared",
+    }, `prepared runtime contract ${contract}`);
+  }
 
   assertExactKeys(manifest.calculators, Object.keys(CALCULATION_CONTRACTS), "calculator");
   for (const [system, contract] of Object.entries(CALCULATION_CONTRACTS)) {
@@ -357,11 +375,36 @@ function recursivelySortKeys(value: unknown): unknown {
     .map(([key, child]) => [key, recursivelySortKeys(child)]));
 }
 
-export function generateCompatibilityManifest(rootDir: string): CompatibilityManifestV3 {
+export function generateCompatibilityManifest(rootDir: string): CompatibilityManifestV4 {
   const manifest = parseManifestSource(rootDir);
   validateManifest(rootDir, manifest);
   assertCurrentArtifactSet(rootDir, manifest);
   return manifest;
+}
+
+function stableSha256(value: unknown): string {
+  return `sha256:${createHash("sha256")
+    .update(JSON.stringify(recursivelySortKeys(value)))
+    .digest("hex")}`;
+}
+
+function publicToolSchemaDigest(schema: Parameters<typeof zodToJsonSchema>[0]): string {
+  return stableSha256(zodToJsonSchema(schema, {
+    target: "jsonSchema7",
+    $refStrategy: "none",
+  }));
+}
+
+export function currentPreparedRuntimeContractDigests(rootDir: string): Record<string, string> {
+  return {
+    "interpretation-context-schema": `sha256:${createHash("sha256")
+      .update(readFileSync(join(rootDir, "standards", "schemas", "interpretation-context.schema.json")))
+      .digest("hex")}`,
+    "prepare-interpretation-input": publicToolSchemaDigest(prepareInterpretationInputSchema),
+    "prepare-interpretation-output": publicToolSchemaDigest(prepareInterpretationOutputSchema),
+    "validate-interpretation-input": publicToolSchemaDigest(validateInterpretationReportInputSchema),
+    "validate-interpretation-output": publicToolSchemaDigest(interpretationValidationOutputSchema),
+  };
 }
 
 function reportSchemaSha256(rootDir: string): string {
@@ -371,7 +414,7 @@ function reportSchemaSha256(rootDir: string): string {
 }
 
 export function renderCompatibilityManifestModule(
-  manifest: CompatibilityManifestV3,
+  manifest: CompatibilityManifestV4,
   reportSchemaDigest: string,
   activeSchoolProfileIds: readonly string[],
 ): string {
@@ -392,15 +435,16 @@ export function renderCompatibilityManifestModule(
     `export const REPORT_SCHEMA_SHA256 = ${JSON.stringify(reportSchemaDigest)};`,
     `export const ACTIVE_SCHOOL_PROFILE_IDS = ${JSON.stringify(activeSchoolProfileIds)} as const;`,
     "",
-    "export interface CompatibilityManifestV3 {",
-    "  readonly schemaVersion: \"omds.compatibility-manifest.v3\";",
-    "  readonly version: 3;",
+    "export interface CompatibilityManifestV4 {",
+    "  readonly schemaVersion: \"omds.compatibility-manifest.v4\";",
+    "  readonly version: 4;",
     "  readonly worker: ActiveArtifactRecord<string, \"shared\">;",
     "  readonly plugin: ActiveArtifactRecord<string, \"shared\">;",
     "  readonly report: ActiveArtifactRecord<string, \"shared\">;",
     "  readonly runtimeManifest: ActiveArtifactRecord<number, \"shared\">;",
     "  readonly chartWidget: ActiveArtifactRecord<number, \"widget\">;",
     "  readonly reportWidget: ActiveArtifactRecord<number, \"widget\">;",
+    "  readonly contractDigests: Readonly<Record<string, ActiveArtifactRecord<string, \"shared\">>>;",
     "  readonly calculators: Readonly<Record<\"bazi\" | \"liuyao\" | \"ziwei\", ActiveArtifactRecord<string>>>;",
     "  readonly schemas: Readonly<{",
     "    readonly \"temporal-envelope\": ActiveArtifactRecord<string, \"shared\">;",
@@ -428,12 +472,12 @@ export function renderCompatibilityManifestModule(
     "  return `{${Object.keys(record).sort().map((key) => `${JSON.stringify(key)}:${stableSerialize(record[key])}`).join(\",\")}}`;",
     "}",
     "",
-    `const canonicalCompatibilityManifest = deepFreeze(${stableJson}) as CompatibilityManifestV3;`,
+    `const canonicalCompatibilityManifest = deepFreeze(${stableJson}) as CompatibilityManifestV4;`,
     "const compatibilityManifestBaseline = stableSerialize(canonicalCompatibilityManifest);",
     "",
-    "export const compatibilityManifest: CompatibilityManifestV3 = canonicalCompatibilityManifest;",
+    "export const compatibilityManifest: CompatibilityManifestV4 = canonicalCompatibilityManifest;",
     "",
-    "export function assertCompatibleArtifactSet(actual: unknown): asserts actual is CompatibilityManifestV3 {",
+    "export function assertCompatibleArtifactSet(actual: unknown): asserts actual is CompatibilityManifestV4 {",
     "  if (stableSerialize(actual) !== compatibilityManifestBaseline) {",
     "    throw new Error(\"compatibility mismatch: artifact set is not pinned by this release\");",
     "  }",

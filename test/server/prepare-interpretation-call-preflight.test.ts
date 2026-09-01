@@ -54,7 +54,7 @@ async function validationArgumentsFixture() {
     validatorArguments: {
       canonicalResult,
       readingContract,
-      preparedContextDigest: context.calculationDigest,
+      preparedContextDigest: context.preparedContextDigest,
       report: context.reportScaffold,
       attempt: 1,
     },

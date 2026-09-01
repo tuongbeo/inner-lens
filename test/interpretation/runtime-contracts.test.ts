@@ -40,6 +40,7 @@ function interpretationContext() {
     schemaVersion: "omds.interpretation-context.v1",
     system: "ziwei",
     calculationDigest: "sha256:fixture",
+    preparedContextDigest: "sha256:prepared-fixture",
     calculationSchemaVersion: "omds.ziwei-profile.v1",
     schoolProfile: { id: "ziwei.school.zhongzhou.v1", version: "1" },
     readingContract,
@@ -68,7 +69,7 @@ function interpretationContext() {
       recommendations: [],
       limitations: ["No active reviewed claim is available."],
     },
-    compatibility: { schemaVersion: "omds.compatibility-manifest.v3" },
+    compatibility: { schemaVersion: "omds.compatibility-manifest.v4" },
   };
 }
 

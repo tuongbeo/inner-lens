@@ -181,7 +181,7 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
       const validation = await callTool("validate_interpretation_report", {
         canonicalResult: bazi.canonicalResult,
         readingContract,
-        preparedContextDigest: context.calculationDigest,
+        preparedContextDigest: context.preparedContextDigest,
         report: context.reportScaffold,
         attempt: 1,
       });
@@ -246,7 +246,7 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
       outputSchema: { additionalProperties: false },
     });
     expect(Object.keys(validate?.inputSchema.properties).sort()).toEqual([
-      "attempt", "canonicalResult", "preparedContextDigest", "readingContract", "report",
+      "attempt", "canonicalResult", "preparedContextDigest", "readingContract", "report", "temporalResult",
     ]);
     expect([...validate?.inputSchema.required].sort()).toEqual([
       "attempt", "canonicalResult", "preparedContextDigest", "readingContract", "report",
@@ -285,6 +285,10 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
     ["liuyao", liuyaoFixture],
   ] as const)("calculates, prepares, validates, and renders an honest %s report", async (_system, fixtureFactory) => {
     const fixture = await fixtureFactory();
+    const temporalResult = {
+      transportMarker: `exact-${fixture.system}-temporal-result`,
+      nested: { unavailableUntilLaterPlan: true },
+    };
     const resourceRead = await mcpRequest("resources/read", { uri: REPORT_APP_URI });
     const reportHtml = resourceRead.contents[0].text as string;
     const outputs: unknown[] = [fixture.calculation];
@@ -303,6 +307,7 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
     const preparation = await callTool("prepare_interpretation", {
       system: fixture.system,
       canonicalResult: fixture.canonicalResult,
+      temporalResult,
       readingContract: fixture.readingContract,
     });
     expect(preparation.isError).toBeUndefined();
@@ -310,7 +315,7 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
     expect(context).toMatchObject({
       schemaVersion: "omds.interpretation-context.v1",
       system: fixture.system,
-      compatibility: { schemaVersion: "omds.compatibility-manifest.v3" },
+      compatibility: { schemaVersion: "omds.compatibility-manifest.v4" },
     });
     expect(context.methodPlan.length).toBeGreaterThan(0);
     expect(context.methodPlan.every(({ status }: { status: string }) => status === "unavailable")).toBe(true);
@@ -332,8 +337,9 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
 
     const validated = await callTool("validate_interpretation_report", {
       canonicalResult: fixture.canonicalResult,
+      temporalResult,
       readingContract: fixture.readingContract,
-      preparedContextDigest: context.calculationDigest,
+      preparedContextDigest: context.preparedContextDigest,
       report: context.reportScaffold,
       attempt: 1,
     });
@@ -362,8 +368,9 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
     const invalidReport = { ...context.reportScaffold, candidateText: CANDIDATE_MARKER };
     const attemptOne = await callTool("validate_interpretation_report", {
       canonicalResult: fixture.canonicalResult,
+      temporalResult,
       readingContract: fixture.readingContract,
-      preparedContextDigest: context.calculationDigest,
+      preparedContextDigest: context.preparedContextDigest,
       report: invalidReport,
       attempt: 1,
     });
@@ -375,8 +382,9 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
 
     const attemptTwo = await callTool("validate_interpretation_report", {
       canonicalResult: fixture.canonicalResult,
+      temporalResult,
       readingContract: fixture.readingContract,
-      preparedContextDigest: context.calculationDigest,
+      preparedContextDigest: context.preparedContextDigest,
       report: invalidReport,
       attempt: 2,
     });

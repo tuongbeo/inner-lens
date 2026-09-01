@@ -82,6 +82,7 @@ describe("deterministic interpretation preparation", () => {
 
     expect(canonical).toEqual(snapshot);
     expect(new Set(contexts.map(({ calculationDigest }) => calculationDigest))).toHaveLength(1);
+    expect(new Set(contexts.map(({ preparedContextDigest }) => preparedContextDigest))).toHaveLength(3);
     for (const [index, schoolProfileId] of profileIds.entries()) {
       const context = contexts[index]!;
       const expectedMethods = runtimeValidationManifest.methods
@@ -135,9 +136,39 @@ describe("deterministic interpretation preparation", () => {
     const [first, second] = await Promise.all([prepareInterpretation(input), prepareInterpretation(input)]);
 
     expect(first.calculationDigest).toBe(second.calculationDigest);
+    expect(first.preparedContextDigest).toBe(second.preparedContextDigest);
     expect(first.reportScaffold.calculationDigest).toBe(first.calculationDigest);
     expect(first.evidenceIndex).toEqual(buildEvidenceIndex("ziwei", canonical));
     expect(first.evidenceIndex.some(({ factPath }) => factPath.startsWith("display."))).toBe(false);
+  });
+
+  it("binds domain and target changes to prepared context without changing the calculation digest", async () => {
+    const canonicalResult = await canonicalBaziProfile();
+    const [career, relationships, annual] = await Promise.all([
+      prepareInterpretation({
+        system: "bazi",
+        canonicalResult,
+        readingContract: natalContract("bazi.school.ziping-structure.v1", ["career"]),
+      }),
+      prepareInterpretation({
+        system: "bazi",
+        canonicalResult,
+        readingContract: natalContract("bazi.school.ziping-structure.v1", ["relationships"]),
+      }),
+      prepareInterpretation({
+        system: "bazi",
+        canonicalResult,
+        readingContract: annualContract("bazi.school.ziping-structure.v1"),
+      }),
+    ]);
+
+    expect(new Set([career.calculationDigest, relationships.calculationDigest, annual.calculationDigest]))
+      .toHaveLength(1);
+    expect(new Set([
+      career.preparedContextDigest,
+      relationships.preparedContextDigest,
+      annual.preparedContextDigest,
+    ])).toHaveLength(3);
   });
 
   it("keeps every current production method unavailable and builds an empty limitations-only v2 scaffold", async () => {

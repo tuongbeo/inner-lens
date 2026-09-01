@@ -82,12 +82,13 @@ describe("MCP tool publication", () => {
     expect(tool._meta?.["openai/outputTemplate"]).toBe("ui://widget/inner-lens-report.html");
     expect(tool.inputSchema.additionalProperties).toBe(false);
     expect(Object.keys(tool.inputSchema.properties).sort()).toEqual([
-      "attempt", "canonicalResult", "preparedContextDigest", "readingContract", "report",
+      "attempt", "canonicalResult", "preparedContextDigest", "readingContract", "report", "temporalResult",
     ]);
     expect([...tool.inputSchema.required].sort()).toEqual([
       "attempt", "canonicalResult", "preparedContextDigest", "readingContract", "report",
     ]);
     expect(tool.inputSchema.properties.canonicalResult).toMatchObject({ type: "object" });
+    expect(tool.inputSchema.properties.temporalResult).toMatchObject({ type: "object" });
     expect(tool.inputSchema.properties.report).toMatchObject({ type: "object" });
     expect(tool.inputSchema.properties.attempt).toEqual({ type: "number", enum: [1, 2] });
     expect(tool.outputSchema.additionalProperties).toBe(false);

@@ -13,15 +13,16 @@ export type CompatibilityArtifactRecord = ActiveArtifactRecord | UnavailableArti
 export const REPORT_SCHEMA_SHA256 = "sha256:405d2c4b71be11f8ef99e5c8098b42a8819e5b1b3e5f5ea483bba6e8d02883f0";
 export const ACTIVE_SCHOOL_PROFILE_IDS = ["liuyao.school.jingfang-zengshan.v1","bazi.school.ziping-structure.v1","bazi.school.strength-balancing.v1","bazi.school.climate-adjustment.v1","ziwei.school.zhongzhou.v1"] as const;
 
-export interface CompatibilityManifestV3 {
-  readonly schemaVersion: "omds.compatibility-manifest.v3";
-  readonly version: 3;
+export interface CompatibilityManifestV4 {
+  readonly schemaVersion: "omds.compatibility-manifest.v4";
+  readonly version: 4;
   readonly worker: ActiveArtifactRecord<string, "shared">;
   readonly plugin: ActiveArtifactRecord<string, "shared">;
   readonly report: ActiveArtifactRecord<string, "shared">;
   readonly runtimeManifest: ActiveArtifactRecord<number, "shared">;
   readonly chartWidget: ActiveArtifactRecord<number, "widget">;
   readonly reportWidget: ActiveArtifactRecord<number, "widget">;
+  readonly contractDigests: Readonly<Record<string, ActiveArtifactRecord<string, "shared">>>;
   readonly calculators: Readonly<Record<"bazi" | "liuyao" | "ziwei", ActiveArtifactRecord<string>>>;
   readonly schemas: Readonly<{
     readonly "temporal-envelope": ActiveArtifactRecord<string, "shared">;
@@ -71,6 +72,33 @@ const canonicalCompatibilityManifest = deepFreeze({
     "impact": "widget",
     "state": "active",
     "version": 1
+  },
+  "contractDigests": {
+    "interpretation-context-schema": {
+      "impact": "shared",
+      "state": "active",
+      "version": "sha256:e3a4cc12bb8e194df5a92681f386e322e3ebda7d5738e913aaa773fce94360a5"
+    },
+    "prepare-interpretation-input": {
+      "impact": "shared",
+      "state": "active",
+      "version": "sha256:38e112235519c54bc5358268d1e1d3edba055ae406d8fc77c00825f14fc37e11"
+    },
+    "prepare-interpretation-output": {
+      "impact": "shared",
+      "state": "active",
+      "version": "sha256:a57f48d63a7459384a8d2e5203f1e7115a59e1605b40f6e641dbca383c8a381a"
+    },
+    "validate-interpretation-input": {
+      "impact": "shared",
+      "state": "active",
+      "version": "sha256:f93fc2f36b58135202750278104885d25463eea8d2859faf33c8ddda53a802f9"
+    },
+    "validate-interpretation-output": {
+      "impact": "shared",
+      "state": "active",
+      "version": "sha256:bdb46f95b4fd2f05bd1f8df26f44c2567b19efa11efb9d545918b2def995eaca"
+    }
   },
   "methods": {
     "bazi.method.climate-adjustment.v1": {
@@ -211,7 +239,7 @@ const canonicalCompatibilityManifest = deepFreeze({
       "version": "omds.temporal-envelope.v1"
     }
   },
-  "schemaVersion": "omds.compatibility-manifest.v3",
+  "schemaVersion": "omds.compatibility-manifest.v4",
   "schools": {
     "bazi.school.climate-adjustment.v1": {
       "impact": "bazi",
@@ -275,18 +303,18 @@ const canonicalCompatibilityManifest = deepFreeze({
       "state": "unavailable"
     }
   },
-  "version": 3,
+  "version": 4,
   "worker": {
     "impact": "shared",
     "state": "active",
     "version": "0.2.1"
   }
-}) as CompatibilityManifestV3;
+}) as CompatibilityManifestV4;
 const compatibilityManifestBaseline = stableSerialize(canonicalCompatibilityManifest);
 
-export const compatibilityManifest: CompatibilityManifestV3 = canonicalCompatibilityManifest;
+export const compatibilityManifest: CompatibilityManifestV4 = canonicalCompatibilityManifest;
 
-export function assertCompatibleArtifactSet(actual: unknown): asserts actual is CompatibilityManifestV3 {
+export function assertCompatibleArtifactSet(actual: unknown): asserts actual is CompatibilityManifestV4 {
   if (stableSerialize(actual) !== compatibilityManifestBaseline) {
     throw new Error("compatibility mismatch: artifact set is not pinned by this release");
   }

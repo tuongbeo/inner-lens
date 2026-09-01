@@ -104,8 +104,22 @@ describe("compatibility manifest", () => {
   it("pins chart and report widgets independently as active renderers", () => {
     expect(compatibilityManifest.chartWidget).toMatchObject({ state: "active", impact: "widget" });
     expect(compatibilityManifest.reportWidget).toEqual({ state: "active", version: 1, impact: "widget" });
-    expect(compatibilityManifest.schemaVersion).toBe("omds.compatibility-manifest.v3");
-    expect(compatibilityManifest.version).toBe(3);
+    expect(compatibilityManifest.schemaVersion).toBe("omds.compatibility-manifest.v4");
+    expect(compatibilityManifest.version).toBe(4);
+  });
+
+  it("pins the exact prepared-context schema and both interpretation tool boundaries", () => {
+    expect(Object.keys(compatibilityManifest.contractDigests).sort()).toEqual([
+      "interpretation-context-schema",
+      "prepare-interpretation-input",
+      "prepare-interpretation-output",
+      "validate-interpretation-input",
+      "validate-interpretation-output",
+    ]);
+    for (const record of Object.values(compatibilityManifest.contractDigests)) {
+      expect(record).toMatchObject({ state: "active", impact: "shared" });
+      expect(record.version).toMatch(/^sha256:[a-f0-9]{64}$/u);
+    }
   });
 
   it("cannot deactivate or attach unmodelled metadata to the report widget", () => {
@@ -194,6 +208,31 @@ describe("compatibility manifest", () => {
     const result = checkCompatibilityFixture(rootDir);
     expect(result.status).not.toBe(0);
     expect(`${result.stdout}${result.stderr}`).toMatch(/compatibility manifest is stale/i);
+  });
+
+  it.each([
+    [
+      "standards/schemas/interpretation-context.schema.json",
+      '"preparedContextDigest": { "$ref": "#/$defs/nonEmptyString" }',
+      '"preparedContextDigest": { "type": "string", "minLength": 2 }',
+    ],
+    [
+      "src/tools/prepare-interpretation.ts",
+      'temporalResult: z.record(z.unknown()).optional(),',
+      'temporalResult: z.record(z.unknown()).nullable().optional(),',
+    ],
+    [
+      "src/tools/validate-interpretation-report.ts",
+      'preparedContextDigest: z.string().min(1),',
+      'preparedContextDigest: z.string().min(2),',
+    ],
+  ])("rejects stale prepared-runtime contract digest when %s drifts", (relativePath, from, to) => {
+    const rootDir = createCompatibilityFixture();
+    mutateFixture(rootDir, relativePath, from, to);
+
+    const result = checkCompatibilityFixture(rootDir);
+    expect(result.status).not.toBe(0);
+    expect(`${result.stdout}${result.stderr}`).toMatch(/compatibility/i);
   });
 
   it("rejects a missing chart widget renderer version", () => {

@@ -162,7 +162,7 @@ async function serverValidatedTargetedResult(
   const result = await validateInterpretationReportTool({
     canonicalResult,
     readingContract,
-    preparedContextDigest: context.calculationDigest,
+    preparedContextDigest: context.preparedContextDigest,
     report: context.reportScaffold,
     attempt: 1,
   });
@@ -197,7 +197,7 @@ async function serverFactsOnlyResult(system: "bazi" | "ziwei" | "liuyao") {
   const result = await validateInterpretationReportTool({
     canonicalResult,
     readingContract,
-    preparedContextDigest: context.calculationDigest,
+    preparedContextDigest: context.preparedContextDigest,
     report: { schemaVersion: "invalid-candidate" },
     attempt: 2,
   });

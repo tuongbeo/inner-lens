@@ -39,8 +39,8 @@ const unchangedContractHashes = {
   get_bazi_compatibility_context: "6cf51e3eb35b85288fd86ca46fa38afd3096a2208cec1590320ebf7984dc4108",
   get_cross_method_overlap: "a11bf35416b1a84ed161e92518802f17d1155dae6fbc1df70b5180a016acd3cf",
   get_service_capabilities: "6776b68da01c6178a80623aab803402065e8d055e494ba8c2d3927da0efa8761",
-  prepare_interpretation: "170085c3a8495b3f74613da619115813c2cbf9e10acc340463dda78a884997a3",
-  validate_interpretation_report: "64152f9a8fb8dc3d1247c4da1bc010a79ec874033b11ee018f97f899c9269871",
+  prepare_interpretation: "698bec399451fa52de7408e6128c71879e645312bfccf53685cd7bae9fab3216",
+  validate_interpretation_report: "61312c35b43e1fba4cb3e472b6677ba916994c4a514dca75696a5a5b336b710c",
 } as const;
 
 describe("MCP conversation policy", () => {
