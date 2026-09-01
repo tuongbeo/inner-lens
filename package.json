@@ -24,10 +24,12 @@
     "check:omds": "tsx scripts/generate-omds.ts --check",
     "generate:runtime-manifest": "tsx scripts/generate-runtime-validation-manifest.ts --write",
     "check:runtime-manifest": "tsx scripts/generate-runtime-validation-manifest.ts --check",
+    "generate:compatibility": "tsx scripts/generate-compatibility-manifest.ts --write",
+    "check:compatibility": "tsx scripts/generate-compatibility-manifest.ts --check",
     "generate:skills": "tsx scripts/generate-plugin-skills.ts --write",
     "check:skills": "tsx scripts/generate-plugin-skills.ts --check",
     "check:plugin": "tsx scripts/check-plugin-package.ts",
-    "check:conformance": "npm run check:omds && npm run check:runtime-manifest && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test",
+    "check:conformance": "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test",
     "typecheck:contracts": "tsc -p tsconfig.contracts.json",
     "check": "npm run check:conformance",
     "export:icon": "node scripts/export-app-icon.mjs"
