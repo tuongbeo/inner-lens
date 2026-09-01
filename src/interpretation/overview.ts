@@ -8,12 +8,9 @@ export interface OverviewEvidence {
 export interface OverviewSection<D extends string> {
   domain: D;
   evidence: OverviewEvidence[];
-  mechanism: "interpretation-rule-not-yet-sourced";
-  allowedMeaning: {
-    prompt: string;
-    conditional: true;
-    prohibitedCertaintyCategories: readonly string[];
-  };
+  mechanism: "reviewed-method-card" | "unavailable-no-reviewed-canonical-mapping";
+  mappingStatus: "available" | "unavailable";
+  methodCardIds: string[];
   /** Optional system-specific caveat text, e.g. Liuyao's keyword-heuristic disclosure. */
   note?: string;
 }
@@ -32,12 +29,7 @@ export interface Overview<D extends string> {
   requiredActionCount: 3;
   contextScope: "current-conversation-only";
   disclaimer: string;
-  /** States which calculation convention/library/school is actually in effect for this reading (IL-TIF Layer 0 Reading Contract). Not a selectable registry — one static declaration per system. */
+  /** Canonical, non-selectable school-profile ID used for this calculation. */
   schoolDeclaration: string;
   sections: OverviewSection<D>[];
 }
-
-export const PROHIBITED_CERTAINTY_CATEGORIES = [
-  "guaranteed-outcome", "medical-diagnosis", "legal-advice",
-  "financial-prescription", "safety-critical-direction",
-] as const;

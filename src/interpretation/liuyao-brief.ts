@@ -1,6 +1,6 @@
 import { normalizeForMatching } from "../text/normalize.js";
 import { createLiuyaoPresentationProfile } from "../presentation/liuyao-profile.js";
-import { PROHIBITED_CERTAINTY_CATEGORIES, type Overview, type OverviewEvidence, type OverviewSection } from "./overview.js";
+import { type Overview, type OverviewEvidence, type OverviewSection } from "./overview.js";
 
 export const LIUYAO_REQUIRED_DOMAINS = ["world-response", "changing-lines", "hexagram-transformation", "application-line"] as const;
 export type LiuyaoDomain = (typeof LIUYAO_REQUIRED_DOMAINS)[number];
@@ -22,7 +22,7 @@ interface NaJiaLike { stem?: unknown; branch?: unknown }
 interface LineLike { position?: unknown; liuQin?: unknown; changing?: unknown; isShi?: unknown; isYing?: unknown; naJia?: unknown }
 interface HexagramLike { kingWenNumber?: unknown; nameHanViet?: unknown }
 
-const SCHOOL_DECLARATION = "Nạp Giáp, Lục Thân và Thế/Ứng được tính theo phép Kinh Phòng (Jing Fang) tiêu chuẩn; khi có thời điểm gieo quẻ, kết quả còn tính Can Chi, Lục Thú, Tuần Không và trạng thái vượng suy nguyệt/nhật độc lập.";
+const SCHOOL_DECLARATION = "liuyao.school.jingfang-zengshan.v1";
 
 function lineSummary(line: LineLike): string {
   const naJia = record(line.naJia, "line naJia") as NaJiaLike;
@@ -72,13 +72,6 @@ function matchLiuQinCategories(question: string): string[] {
   return [...matched];
 }
 
-const prompts: Record<LiuyaoDomain, string> = {
-  "world-response": "Có thể dùng dữ kiện Thế/Ứng để suy ngẫm về vị trí của bản thân và đối tượng liên quan trong tình huống này.",
-  "changing-lines": "Có thể dùng các hào động để suy ngẫm về những điểm đang biến chuyển trong tình huống.",
-  "hexagram-transformation": "Có thể dùng sự chuyển dịch từ quẻ chủ sang quẻ biến để phản tư về xu hướng phát triển.",
-  "application-line": "Chỉ là gợi ý từ khóa, không xác thực; cân nhắc cùng với các dữ kiện khác của quẻ.",
-};
-
 /** Builds a fact-only brief. The application-line hint is a keyword heuristic, never an authoritative reading. */
 export function createLiuyaoInterpretationBrief(rawProfile: unknown, suppliedSubject?: string): Overview<LiuyaoDomain> {
   if (!rawProfile || typeof rawProfile !== "object") throw new Error("A complete Liuyao rawProfile is required for interpretation.");
@@ -109,15 +102,10 @@ export function createLiuyaoInterpretationBrief(rawProfile: unknown, suppliedSub
     : "keyword-heuristic-not-authoritative: no keyword match for this question";
 
   const sections: OverviewSection<LiuyaoDomain>[] = [
-    { domain: "world-response", evidence: worldResponseEvidence, mechanism: "interpretation-rule-not-yet-sourced",
-      allowedMeaning: { prompt: prompts["world-response"], conditional: true, prohibitedCertaintyCategories: PROHIBITED_CERTAINTY_CATEGORIES } },
-    { domain: "changing-lines", evidence: changingLinesEvidence, mechanism: "interpretation-rule-not-yet-sourced",
-      allowedMeaning: { prompt: prompts["changing-lines"], conditional: true, prohibitedCertaintyCategories: PROHIBITED_CERTAINTY_CATEGORIES } },
-    { domain: "hexagram-transformation", evidence: hexagramTransformationEvidence, mechanism: "interpretation-rule-not-yet-sourced",
-      allowedMeaning: { prompt: prompts["hexagram-transformation"], conditional: true, prohibitedCertaintyCategories: PROHIBITED_CERTAINTY_CATEGORIES } },
-    { domain: "application-line", evidence: applicationLineEvidence, mechanism: "interpretation-rule-not-yet-sourced",
-      allowedMeaning: { prompt: prompts["application-line"], conditional: true, prohibitedCertaintyCategories: PROHIBITED_CERTAINTY_CATEGORIES },
-      note: applicationLineNote },
+    { domain: "world-response", evidence: worldResponseEvidence, mechanism: "unavailable-no-reviewed-canonical-mapping", mappingStatus: "unavailable", methodCardIds: [] },
+    { domain: "changing-lines", evidence: changingLinesEvidence, mechanism: "unavailable-no-reviewed-canonical-mapping", mappingStatus: "unavailable", methodCardIds: [] },
+    { domain: "hexagram-transformation", evidence: hexagramTransformationEvidence, mechanism: "unavailable-no-reviewed-canonical-mapping", mappingStatus: "unavailable", methodCardIds: [] },
+    { domain: "application-line", evidence: applicationLineEvidence, mechanism: "unavailable-no-reviewed-canonical-mapping", mappingStatus: "unavailable", methodCardIds: [], note: applicationLineNote },
   ];
 
   const subject = suppliedSubject?.trim() || text(profile.subjectName).trim();

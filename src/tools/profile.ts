@@ -54,7 +54,7 @@ export const profileOutputSchema = {
   inputConfidence: z.enum(["A", "B", "C", "D"]).describe("Deterministic input-precision grade: A fully resolved, B boundary-sensitive, C reduced-precision signal (birthplace given but no longitude resolved), D reserved/unreachable today."),
   // Presentation-layer fields are best-effort: a malformed calculator payload must not fail
   // the primary profile result, so these are omitted rather than invalidating the response.
-  overview: z.record(z.unknown()).describe("Structured, evidence-linked interpretation brief.").optional(),
+  overview: z.record(z.unknown()).describe("Display-only fact overview; it cannot authorize interpretation or satisfy interpretation-report.v2 evidence references.").optional(),
   viewModel: z.record(z.unknown()).describe("Presentation view model used to render the chart widget; exact shape depends on system.").optional(),
 };
 

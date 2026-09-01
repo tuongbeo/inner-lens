@@ -9,32 +9,33 @@ import {
 } from "../src/policies/conversation-policy.js";
 
 describe("INTERPRETATION_RULE", () => {
-  it("directs Bazi/Ziwei/Liuyao coverage at the structured overview fields instead of restating the domain list", () => {
-    expect(INTERPRETATION_RULE).toContain("overview.requiredDomains");
-    expect(INTERPRETATION_RULE).toContain("overview.sections");
+  it("requires future preparation while it leaves direct interpretation unavailable", () => {
+    expect(INTERPRETATION_RULE).toContain("prepare_interpretation");
+    expect(INTERPRETATION_RULE).toContain("not registered");
+    expect(INTERPRETATION_RULE).toContain("Do not interpret directly from overview");
+    expect(INTERPRETATION_RULE).not.toContain("overview.requiredDomains");
   });
 });
 
 describe("TEMPORAL_AND_SCENARIO_RULE", () => {
-  it("requires a natal basis before annual/short-term claims and a three-branch scenario framing", () => {
-    expect(TEMPORAL_AND_SCENARIO_RULE).toContain("natal");
-    expect(TEMPORAL_AND_SCENARIO_RULE).toContain("favorable");
-    expect(TEMPORAL_AND_SCENARIO_RULE).toContain("adverse");
+  it("does not infer timing or scenarios before prepared availability exists", () => {
+    expect(TEMPORAL_AND_SCENARIO_RULE).toContain("current clock");
+    expect(TEMPORAL_AND_SCENARIO_RULE).toContain("display values");
+    expect(TEMPORAL_AND_SCENARIO_RULE).toContain("unavailable");
   });
 });
 
 describe("RECOMMENDATION_CATEGORY_RULE", () => {
-  it("names all five recommendation categories and forbids repeats", () => {
-    for (const category of ["leverage", "protect", "prepare", "avoid", "verify"]) {
-      expect(RECOMMENDATION_CATEGORY_RULE).toContain(category);
-    }
+  it("forbids manufactured actions while interpretation is unavailable", () => {
+    expect(RECOMMENDATION_CATEGORY_RULE).toContain("Do not manufacture action points");
+    expect(RECOMMENDATION_CATEGORY_RULE).toContain("unavailable");
   });
 });
 
 describe("CROSS_METHOD_RULE", () => {
-  it("requires calling get_cross_method_overlap and forbids majority-voting language", () => {
-    expect(CROSS_METHOD_RULE).toContain("get_cross_method_overlap");
-    expect(CROSS_METHOD_RULE).toContain("hai trên ba phương pháp");
+  it("keeps cross-method interpretation unavailable without validated reports", () => {
+    expect(CROSS_METHOD_RULE).toContain("Do not synthesize overview payloads");
+    expect(CROSS_METHOD_RULE).toContain("validated report");
   });
 });
 

@@ -91,7 +91,7 @@ const liuyaoStructuredContentSchema = {
   provenance: z.array(z.record(z.unknown())),
   assumptions: z.array(z.string()),
   viewModel: z.record(z.unknown()).describe("Presentation view model used to render the chart widget."),
-  overview: z.record(z.unknown()).describe("Structured, evidence-linked interpretation brief."),
+  overview: z.record(z.unknown()).describe("Display-only fact overview; it cannot authorize interpretation or satisfy interpretation-report.v2 evidence references."),
   interpretationPolicy: interpretationPolicySchema,
   inputConfidence: z.enum(["A", "B", "C", "D"]).describe("Deterministic input-precision grade: A fully resolved, B boundary-sensitive, C reduced-precision signal (no casting time supplied), D reserved/unreachable today."),
   questionQualityWarnings: z.array(z.string()).describe("Non-blocking warnings about the optional question classification: which IL-TIF question-contract dimensions (domain/object/desiredOutcome/timeHorizon) are missing, or that no classification was supplied at all."),
