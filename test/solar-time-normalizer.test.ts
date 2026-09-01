@@ -33,7 +33,7 @@ describe("normalizeSolarTime", () => {
       correctedLocalDateTime: "2000-08-01T16:54:00",
       algorithm: "noaa-gmd-fractional-year-v1",
       timezoneDataSource: "runtime-intl-iana",
-      runtimeCompatibilityDate: "2026-08-24",
+      runtimeCompatibilityDate: "2026-05-03",
     });
   });
 

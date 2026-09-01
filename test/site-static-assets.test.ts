@@ -83,7 +83,7 @@ describe("Cloudflare static asset cutover", () => {
     expect(config).toMatchObject({
       name: "inner-lens",
       main: "src/index.ts",
-      compatibility_date: "2026-08-24",
+      compatibility_date: "2026-05-03",
       workers_dev: true,
       routes: [{ pattern: "inner.lens.io.vn", custom_domain: true }],
       observability: { enabled: true, head_sampling_rate: 0.1 },

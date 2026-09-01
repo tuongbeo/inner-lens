@@ -109,7 +109,7 @@ export function normalizeSolarTime(input: SolarTimeInput): SolarTimeAudit {
     changedHourBranch: traditionalTimeIndex(input.civilDateTime) !== traditionalTimeIndex(corrected),
     algorithm: "noaa-gmd-fractional-year-v1",
     timezoneDataSource: "runtime-intl-iana",
-    runtimeCompatibilityDate: "2026-08-24",
+    runtimeCompatibilityDate: "2026-05-03",
   };
 }
 
