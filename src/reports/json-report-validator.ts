@@ -1,5 +1,6 @@
 import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";
 
+import { registerInnerLensTargetPeriodKeyword } from "../interpretation/runtime/target-period.js";
 import type { ValidationResult } from "./types.js";
 
 interface JsonReportValidationOptions {
@@ -242,6 +243,7 @@ export function validateJsonAgainstReportSchema(
     if (forbidden.length > 0) return { valid: false, errors: forbidden };
 
     const ajv = new Ajv2020({ allErrors: true, ownProperties: true, strict: true });
+    registerInnerLensTargetPeriodKeyword(ajv);
     const validate = ajv.compile(schema);
     const valid = validate(prepared.snapshot);
     return valid

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { parseReadingContract } from "../../src/interpretation/runtime/contracts.js";
 import { validateInterpretationReportV2 } from "../../src/reports/validate-report-v2.js";
 
 const report = {
@@ -64,6 +65,12 @@ function recommendation(kind: "leverage" | "protect" | "prepare" | "avoid" | "ve
   };
 }
 
+function reportWithTargetPeriod(targetPeriod: Record<string, unknown>): typeof report {
+  const candidate = structuredClone(report);
+  (candidate.readingContract as Record<string, unknown>).targetPeriod = targetPeriod;
+  return candidate;
+}
+
 describe("interpretation report v2", () => {
   it("accepts an honest empty report with an explicit limitation", () => {
     expect(validateInterpretationReportV2(report)).toEqual({ valid: true, errors: [] });
@@ -73,6 +80,33 @@ describe("interpretation report v2", () => {
     const invalid = structuredClone(report);
     invalid.limitations = [];
     expect(validateInterpretationReportV2(invalid).valid).toBe(false);
+  });
+
+  it.each([
+    ["an annual range", { start: "2026", end: "2030", granularity: "annual" }, true],
+    ["an imprecise long-cycle date", { start: "2026-09", end: "2026-09", granularity: "long-cycle" }, false],
+    ["an imprecise annual date", { start: "2026-09", end: "2026-09", granularity: "annual" }, false],
+    ["an imprecise monthly date", { start: "2026-09-01", end: "2026-09-01", granularity: "monthly" }, false],
+    ["an imprecise daily date", { start: "2026-09", end: "2026-09", granularity: "daily" }, false],
+    ["an imprecise casting-moment date", { start: "2026-09-01", end: "2026-09-01", granularity: "casting-moment" }, false],
+    ["an invalid calendar date", { start: "2026-02-30", end: "2026-02-30", granularity: "daily" }, false],
+    ["an invalid casting-moment calendar date", { start: "2026-02-30T10:00:00", end: "2026-02-30T10:00:00", granularity: "casting-moment" }, false],
+    ["a reversed annual range", { start: "2030", end: "2026", granularity: "annual" }, false],
+    ["a multi-year daily period", { start: "2026-09-01", end: "2027-09-01", granularity: "daily" }, false],
+    ["an unequal monthly period", { start: "2026-09", end: "2026-10", granularity: "monthly" }, false],
+  ] as const)("keeps report validation in ReadingContractV2 parity for %s", (_name, targetPeriod, expectedValid) => {
+    const contract = { ...report.readingContract, targetPeriod };
+    const runtimeValid = (() => {
+      try {
+        parseReadingContract(contract);
+        return true;
+      } catch {
+        return false;
+      }
+    })();
+
+    expect(runtimeValid).toBe(expectedValid);
+    expect(validateInterpretationReportV2(reportWithTargetPeriod(targetPeriod)).valid).toBe(runtimeValid);
   });
 
   it.each([

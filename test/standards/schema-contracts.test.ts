@@ -6,6 +6,7 @@ import {
   interpretationContextSchema,
   parseTemporalEnvelope,
 } from "../../src/interpretation/runtime/contracts.js";
+import { registerInnerLensTargetPeriodKeyword } from "../../src/interpretation/runtime/target-period.js";
 
 const schemaNames = [
   "source-ref",
@@ -14,45 +15,12 @@ const schemaNames = [
   "method-card",
   "methodology-dispute",
   "interpretation-context",
+  "interpretation-report-v2",
   "temporal-envelope",
 ] as const;
 const schemaIds = Object.fromEntries(
   schemaNames.map((name) => [name, `https://inner.lens/omds/schemas/${name}.schema.json`]),
 ) as Record<(typeof schemaNames)[number], string>;
-
-function isCalendarDate(value: string): boolean {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
-  if (!match) return false;
-  const [, year, month, day] = match;
-  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
-  return date.getUTCFullYear() === Number(year)
-    && date.getUTCMonth() === Number(month) - 1
-    && date.getUTCDate() === Number(day);
-}
-
-function isInnerLensTargetPeriod(value: unknown): boolean {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const { start, end, granularity } = value as Record<string, unknown>;
-  if (typeof start !== "string" || typeof end !== "string" || typeof granularity !== "string") return false;
-
-  const patterns = {
-    "long-cycle": /^\d{4}$/u,
-    annual: /^\d{4}$/u,
-    monthly: /^\d{4}-(?:0[1-9]|1[0-2])$/u,
-    daily: /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/u,
-    "casting-moment": /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/u,
-  } as const;
-  if (!(granularity in patterns)) return false;
-  const pattern = patterns[granularity as keyof typeof patterns];
-  if (!pattern.test(start) || !pattern.test(end) || start > end) return false;
-  if (granularity === "daily") return isCalendarDate(start) && isCalendarDate(end) && start === end;
-  if (granularity === "casting-moment") {
-    return isCalendarDate(start.split("T")[0]!)
-      && isCalendarDate(end.split("T")[0]!)
-      && start === end;
-  }
-  return granularity === "annual" || start === end;
-}
 
 function areInnerLensReadingContractsEqual(value: unknown): boolean {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -86,18 +54,7 @@ function areInnerLensReadingContractsEqual(value: unknown): boolean {
 
 function createSchemaAjv(allErrors = false): Ajv2020 {
   const ajv = new Ajv2020({ allErrors, strict: true });
-  ajv.addKeyword({
-    keyword: "x-inner-lens-target-period",
-    type: "object",
-    schemaType: "object",
-    metaSchema: {
-      type: "object",
-      required: ["version"],
-      properties: { version: { const: 1 } },
-      additionalProperties: false,
-    },
-    validate: (_schema: unknown, value: unknown) => isInnerLensTargetPeriod(value),
-  });
+  registerInnerLensTargetPeriodKeyword(ajv);
   ajv.addKeyword({
     keyword: "x-inner-lens-reading-contract-equality",
     type: "object",
@@ -392,7 +349,7 @@ describe("OMDS JSON Schemas", () => {
   });
 
   it("declares target comparison as an Inner Lens AJV extension, not portable JSON Schema", () => {
-    for (const name of ["temporal-envelope", "interpretation-context"] as const) {
+    for (const name of ["temporal-envelope", "interpretation-context", "interpretation-report-v2"] as const) {
       const source = readFileSync(`standards/schemas/${name}.schema.json`, "utf8");
       const schema = JSON.parse(source) as {
         $defs: { targetPeriod: Record<string, unknown> };

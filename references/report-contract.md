@@ -17,7 +17,7 @@ Version 2 is the active shared report contract for the new interpretation pipeli
 
 ## Generated schema constraint index
 
-- Canonical schema SHA-256: `3186604c7354c760706a6c9652354aeb59affe2cefecf12c7fe23709edd2d3cc`
+- Canonical schema SHA-256: `4cc29c6338a945c7223779075227261b11ad6c054e8098443f6e35174fca6fcc`
 - Paths are JSON-Schema pointers. Each row is generated recursively from the checked-in schema; property and definition lists are exact.
 
 - `#`: `{"$defs":["canonicalId","claimIdArray","evidenceRef","materialBlock","nonEmptyString","nonEmptyStringArray","readingContract","recommendation","recommendations","scenarioBranch","stringArray","targetGranularity","targetPeriod","temporalLayer","timelineEntry"],"$id":"https://inner.lens/omds/schemas/interpretation-report-v2.schema.json","$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"allOfCount":1,"properties":["calculationSchemaVersion","domainAnalysis","inputConfidence","limitations","readingContract","recommendations","scenarios","schemaVersion","schoolProfileIds","structuralDiagnosis","system","timeline"],"required":["schemaVersion","calculationSchemaVersion","system","schoolProfileIds","inputConfidence","readingContract","structuralDiagnosis","domainAnalysis","timeline","scenarios","recommendations","limitations"],"title":"Inner Lens interpretation report v2","type":"object"}`
@@ -116,10 +116,11 @@ Version 2 is the active shared report contract for the new interpretation pipeli
 - `#/$defs/stringArray`: `{"items":"child-schema","type":"array"}`
 - `#/$defs/stringArray/items`: `{"$ref":"#/$defs/nonEmptyString"}`
 - `#/$defs/targetGranularity`: `{"enum":["long-cycle","annual","monthly","daily","casting-moment"]}`
-- `#/$defs/targetPeriod`: `{"additionalProperties":false,"properties":["end","granularity","start"],"required":["start","end","granularity"],"type":"object"}`
+- `#/$defs/targetPeriod`: `{"$comment":"Requires configured x-inner-lens-target-period AJV extension for date validity, ordering, and single-target equality. Zod remains authoritative outside that validator.","additionalProperties":false,"properties":["end","granularity","start"],"required":["start","end","granularity"],"type":"object","x-inner-lens-target-period":"child-schema"}`
 - `#/$defs/targetPeriod/properties/end`: `{"$ref":"#/$defs/nonEmptyString"}`
 - `#/$defs/targetPeriod/properties/granularity`: `{"$ref":"#/$defs/targetGranularity"}`
 - `#/$defs/targetPeriod/properties/start`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/$defs/targetPeriod/x-inner-lens-target-period`: `{"version":1}`
 - `#/$defs/temporalLayer`: `{"enum":["natal","long-cycle","annual","monthly","daily","casting-moment"]}`
 - `#/$defs/timelineEntry`: `{"additionalProperties":false,"properties":["clarity","conditions","evidenceClaimIds","layer","themes","window"],"required":["window","layer","themes","conditions","clarity","evidenceClaimIds"],"type":"object"}`
 - `#/$defs/timelineEntry/properties/clarity`: `{"enum":["clear","bounded","broad"]}`

@@ -118,6 +118,7 @@
     },
     "targetPeriod": {
       "type": "object",
+      "$comment": "Requires configured x-inner-lens-target-period AJV extension for date validity, ordering, and single-target equality. Zod remains authoritative outside that validator.",
       "required": ["start", "end", "granularity"],
       "properties": {
         "start": {
@@ -130,7 +131,10 @@
           "$ref": "#/$defs/targetGranularity"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-inner-lens-target-period": {
+        "version": 1
+      }
     },
     "readingContract": {
       "type": "object",

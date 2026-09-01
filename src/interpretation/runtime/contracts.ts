@@ -8,13 +8,11 @@ import {
   type TemporalLayerV2,
 } from "../../reports/v2-types.js";
 import { parseCanonicalId, type CanonicalId } from "../../standards/canonical-id.js";
+import { TARGET_GRANULARITIES, targetPeriodSemanticIssues } from "./target-period.js";
 
 const temporalLayers = [
   "natal", "long-cycle", "annual", "monthly", "daily", "casting-moment",
 ] as const satisfies readonly TemporalLayerV2[];
-const targetGranularities = [
-  "long-cycle", "annual", "monthly", "daily", "casting-moment",
-] as const;
 const systems = ["liuyao", "bazi", "ziwei"] as const;
 const timeBases = ["civil", "local-mean-solar", "apparent-solar"] as const;
 const systemSchoolProfileTuples = [
@@ -24,13 +22,6 @@ const systemSchoolProfileTuples = [
   { system: "bazi", schoolProfileId: "bazi.school.climate-adjustment.v1" },
   { system: "ziwei", schoolProfileId: "ziwei.school.zhongzhou.v1" },
 ] as const;
-const targetPrecisionPatterns = {
-  "long-cycle": /^\d{4}$/u,
-  annual: /^\d{4}$/u,
-  monthly: /^\d{4}-(?:0[1-9]|1[0-2])$/u,
-  daily: /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/u,
-  "casting-moment": /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/u,
-} as const;
 
 export interface EvidenceIndexEntry {
   evidenceId: string;
@@ -129,46 +120,15 @@ function readingContractsMatch(left: ReadingContractV2, right: ReadingContractV2
     && left.targetPeriod.granularity === right.targetPeriod.granularity;
 }
 
-function isCalendarDate(value: string): boolean {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
-  if (!match) return false;
-  const [, year, month, day] = match;
-  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
-  return date.getUTCFullYear() === Number(year)
-    && date.getUTCMonth() === Number(month) - 1
-    && date.getUTCDate() === Number(day);
-}
-
-function hasExactTargetPrecision(target: TargetPeriodV2): boolean {
-  const pattern = targetPrecisionPatterns[target.granularity];
-  if (!pattern.test(target.start) || !pattern.test(target.end)) return false;
-
-  if (target.granularity === "daily") {
-    return isCalendarDate(target.start) && isCalendarDate(target.end) && target.start === target.end;
-  }
-  if (target.granularity === "casting-moment") {
-    const [startDate] = target.start.split("T");
-    const [endDate] = target.end.split("T");
-    return isCalendarDate(startDate!) && isCalendarDate(endDate!) && target.start === target.end;
-  }
-  return target.granularity === "annual" || target.start === target.end;
-}
-
 export const targetPeriodSchema = z.object({
   start: z.string(),
   end: z.string(),
-  granularity: z.enum(targetGranularities),
+  granularity: z.enum(TARGET_GRANULARITIES),
 }).strict().superRefine((target, context) => {
-  if (!hasExactTargetPrecision(target)) {
+  for (const issue of targetPeriodSemanticIssues(target)) {
     context.addIssue({
       code: z.ZodIssueCode.custom,
-      message: "granularity does not match target precision",
-    });
-  }
-  if (target.start > target.end) {
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: "start must be before or equal to end",
+      message: issue,
     });
   }
 });
