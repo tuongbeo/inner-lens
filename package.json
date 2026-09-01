@@ -15,6 +15,7 @@
     "test:site": "vitest run --config vitest.web.config.ts",
     "test": "npm run test:worker && npm run test:site",
     "test:e2e": "vitest run test/e2e-three-systems.test.ts",
+    "test:interpretation-pipeline": "vitest run test/e2e-interpretation-pipeline.test.ts",
     "test:site:e2e": "playwright test e2e/site.spec.ts",
     "test:site:visual": "playwright test e2e/site.visual.spec.ts",
     "test:bundle": "tsx web/scripts/check-bundle-budget.ts",
@@ -31,7 +32,7 @@
     "generate:skills": "tsx scripts/generate-plugin-skills.ts --write",
     "check:skills": "tsx scripts/generate-plugin-skills.ts --check",
     "check:plugin": "tsx scripts/check-plugin-package.ts",
-    "check:conformance": "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test",
+    "check:conformance": "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
     "typecheck:contracts": "tsc -p tsconfig.contracts.json",
     "check": "npm run check:conformance",
     "export:icon": "node scripts/export-app-icon.mjs"

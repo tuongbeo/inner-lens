@@ -37,6 +37,19 @@ function parseText(result: ToolResult): Record<string, any> {
   return JSON.parse(result.content[0].text) as Record<string, any>;
 }
 
+function assertCanonicalProjection(result: ToolResult, system: "bazi" | "ziwei" | "liuyao") {
+  const enriched = result.structuredContent as Record<string, any>;
+  const canonicalResult = enriched.canonicalResult as Record<string, any>;
+
+  expect(canonicalResult).toMatchObject({ system });
+  expect(canonicalResult).not.toHaveProperty("overview");
+  expect(canonicalResult).not.toHaveProperty("viewModel");
+  expect(canonicalResult).not.toHaveProperty("interpretationPolicy");
+  expect(canonicalResult).not.toHaveProperty("inputConfidence");
+  expect(enriched).not.toEqual(canonicalResult);
+  return canonicalResult;
+}
+
 describe("three-system MCP journeys", () => {
   it("calculates a confirmed Bazi profile and returns interpretation guardrails", async () => {
     const confirmation = await callTool("confirm_birth_details", {
@@ -65,6 +78,7 @@ describe("three-system MCP journeys", () => {
     expect(Object.keys(profile.display.fourPillars)).toEqual(["year", "month", "day", "hour"]);
     expect(profile.overview.requiredDomains).toEqual(["character", "career", "wealth", "relationship", "wellbeing"]);
     expect(result.structuredContent).toEqual(profile);
+    expect(assertCanonicalProjection(result, "bazi").schemaVersion).toBe("omds.bazi-profile.v1");
     // "Ho Chi Minh City" resolves a longitude, and no timeBasis was supplied, so this call now
     // runs under the apparent-solar default (Decision 1 of the 2026-08-30 apparent-solar-default spec).
     expect(profile.assumptions).toContain("Time basis apparent-solar was applied with the confirmed IANA timezone.");
@@ -92,6 +106,7 @@ describe("three-system MCP journeys", () => {
     expect(profile.palaces).toHaveLength(12);
     expect(profile).not.toHaveProperty("rawProfile");
     expect(profile.overview.requiredDomains).toHaveLength(5);
+    expect(assertCanonicalProjection(calculation, "ziwei").schemaVersion).toBe("omds.ziwei-profile.v1");
     // Same default as above — "Ho Chi Minh City" resolves a longitude and no timeBasis was supplied.
     expect(profile.assumptions).toContain("Time basis apparent-solar was applied with the confirmed IANA timezone.");
 
@@ -129,6 +144,8 @@ describe("three-system MCP journeys", () => {
     expect(chart.changed).not.toBeNull();
     expect(chart.overview.requiredDomains).toEqual(["world-response", "changing-lines", "hexagram-transformation", "application-line"]);
     expect(result.structuredContent).toEqual(chart);
+    const canonicalResult = assertCanonicalProjection(result, "liuyao");
+    expect(canonicalResult.lines.map((line: { value: number }) => line.value)).toEqual(lines);
   });
 
   it.each([
