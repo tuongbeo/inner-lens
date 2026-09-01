@@ -535,6 +535,35 @@ describe("HTTP worker", () => {
     }
   });
 
+  it("fails closed through real MCP when a Ziwei star occurrence is duplicated", async () => {
+    const calculation = await callMcpTool(51, "generate_personal_profile", await confirmedProfileArgs(1051, {
+      system: "ziwei", birthDate: "1991-09-01", birthTime: "21:00", timezone: "Asia/Ho_Chi_Minh", gender: "M",
+    }));
+    const canonicalResult = structuredClone(
+      (calculation.structuredContent as Record<string, any>).canonicalResult,
+    );
+    const palace = canonicalResult.palaces.find(({ stars }: any) =>
+      stars.some((star: any) => star.starId === "ziwei.star.tan-lang"));
+    const star = palace?.stars.find((candidate: any) => candidate.starId === "ziwei.star.tan-lang");
+    if (palace === undefined || star === undefined) throw new Error("Missing Tan Lang fixture star");
+    palace.stars.push(structuredClone(star));
+
+    const rejected = await callMcpTool(52, "prepare_interpretation", {
+      system: "ziwei",
+      canonicalResult,
+      readingContract: {
+        requestType: "natal", domains: ["career"], targetPeriod: null, language: "en",
+        schoolProfileId: "ziwei.school.zhongzhou.v1",
+      },
+    });
+
+    expect(rejected).toEqual({
+      isError: true,
+      content: [{ type: "text", text: "PREPARATION_UNAVAILABLE: Interpretation preparation is unavailable for this result." }],
+    });
+    expect(rejected).not.toHaveProperty("structuredContent");
+  });
+
   it("returns only the fixed preparation envelope for malformed preparation calls before SDK validation", async () => {
     const cases = [
       ["unknown PII key", {

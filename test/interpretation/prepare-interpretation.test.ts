@@ -49,6 +49,14 @@ async function canonicalZiweiProfile() {
   });
 }
 
+function duplicateZiweiStar(profile: any, starId: string): void {
+  const palace = profile.palaces.find(({ stars }: any) =>
+    stars.some((star: any) => star.starId === starId));
+  const star = palace?.stars.find((candidate: any) => candidate.starId === starId);
+  if (palace === undefined || star === undefined) throw new Error(`Missing fixture star ${starId}`);
+  palace.stars.push(structuredClone(star));
+}
+
 async function canonicalLiuyaoReading() {
   return new LiuyaoCalculator().calculate({
     system: "liuyao",
@@ -237,5 +245,16 @@ describe("deterministic interpretation preparation", () => {
       canonicalResult: ziwei,
       readingContract: natalContract("ziwei.school.zhongzhou.v1"),
     })).rejects.toThrow(/unique palace/i);
+  });
+
+  it("rejects duplicate Ziwei occurrences before returning evidence or digests", async () => {
+    const ziwei = structuredClone(await canonicalZiweiProfile());
+    duplicateZiweiStar(ziwei, "ziwei.star.tan-lang");
+
+    await expect(prepareInterpretation({
+      system: "ziwei",
+      canonicalResult: ziwei,
+      readingContract: natalContract("ziwei.school.zhongzhou.v1"),
+    })).rejects.toThrow(/star occurrence/i);
   });
 });

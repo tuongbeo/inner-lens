@@ -12,6 +12,12 @@ const ROOT_KEYS = new Set([
 const PALACE_IDS = new Set<string>(ziweiStaticTables.palaces.map(({ id }) => id));
 const BRANCH_IDS = new Set(["common.branch.zi", "common.branch.chou", "common.branch.yin", "common.branch.mao", "common.branch.chen", "common.branch.si", "common.branch.wu", "common.branch.wei", "common.branch.shen", "common.branch.you", "common.branch.xu", "common.branch.hai"]);
 const STEM_IDS = new Set(["common.stem.jia", "common.stem.yi", "common.stem.bing", "common.stem.ding", "common.stem.wu", "common.stem.ji", "common.stem.geng", "common.stem.xin", "common.stem.ren", "common.stem.gui"]);
+const STAR_CATEGORY_BY_ID = new Map(ziweiStaticTables.stars.map(({ id, sourceCategory }) => [id, sourceCategory] as const));
+const EXPECTED_STAR_IDS = {
+  major: ziweiStaticTables.stars.filter(({ sourceCategory }) => sourceCategory === "major").map(({ id }) => id),
+  minor: ziweiStaticTables.stars.filter(({ sourceCategory }) => sourceCategory === "minor").map(({ id }) => id),
+  adjective: ziweiStaticTables.adjectiveStarCorpora.zhongzhou,
+} as const;
 
 function record(value: unknown, path: string): Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error(`${path} must be an object.`);
@@ -54,6 +60,22 @@ function validatePalace(value: unknown, index: number, palaceIds: readonly strin
     || palace.trinePalaceIds[1] !== palaceIds[(index + 8) % 12]) throw new Error("Ziwei trine-palace reference mismatch.");
 }
 
+function assertExactStarOccurrences(
+  stars: readonly ZiweiPalaceFact["stars"][number][],
+  category: keyof typeof EXPECTED_STAR_IDS,
+): void {
+  const expected = EXPECTED_STAR_IDS[category];
+  const observed = stars.filter(({ starId }) => STAR_CATEGORY_BY_ID.get(starId) === category);
+  const occurrenceCounts = new Map<string, number>();
+  for (const { starId } of observed) {
+    occurrenceCounts.set(starId, (occurrenceCounts.get(starId) ?? 0) + 1);
+  }
+  if (observed.length !== expected.length
+    || expected.some((starId) => occurrenceCounts.get(starId) !== 1)) {
+    throw new Error(`Ziwei ${category} star occurrence multiset mismatch.`);
+  }
+}
+
 /** Strict parser for the exact Ziwei calculator envelope, independent of interpretation. */
 export function validateZiweiProfile(value: unknown): ZiweiProfile {
   assertJsonSafe(value);
@@ -75,15 +97,9 @@ export function validateZiweiProfile(value: unknown): ZiweiProfile {
   assertCanonicalZiweiPalaceTopology(palaces);
   assertCanonicalZiweiStarTuples(palaces);
   const stars = palaces.flatMap(({ stars }) => stars);
-  const categories = new Map(ziweiStaticTables.stars.map(({ id, sourceCategory }) => [id, sourceCategory] as const));
-  for (const category of ["major", "minor"] as const) {
-    const expected = new Set(ziweiStaticTables.stars.filter((star) => star.sourceCategory === category).map(({ id }) => id));
-    const observed = new Set(stars.filter((star) => categories.get(star.starId) === category).map(({ starId }) => starId));
-    if (!sameSet(observed, expected)) throw new Error("Ziwei major/minor star identities are incomplete or duplicated.");
-  }
-  const expectedAdjective = new Set(ziweiStaticTables.adjectiveStarCorpora.zhongzhou);
-  const observedAdjective = new Set(stars.filter((star) => categories.get(star.starId) === "adjective").map(({ starId }) => starId));
-  if (!sameSet(observedAdjective, expectedAdjective)) throw new Error("Ziwei adjective star identities are incomplete or duplicated.");
+  assertExactStarOccurrences(stars, "major");
+  assertExactStarOccurrences(stars, "minor");
+  assertExactStarOccurrences(stars, "adjective");
   if (!Array.isArray(profile.assumptions) || profile.assumptions.some((value) => typeof value !== "string")) throw new Error("Ziwei canonical profile requires assumptions.");
   validateProvenance(profile.provenance);
   const display = record(profile.display, "Ziwei display");

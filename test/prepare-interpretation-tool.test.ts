@@ -62,6 +62,14 @@ async function publicProfile(system: "bazi" | "ziwei") {
   return { result, canonicalResult };
 }
 
+function duplicateZiweiStar(profile: any, starId: string): void {
+  const palace = profile.palaces.find(({ stars }: any) =>
+    stars.some((star: any) => star.starId === starId));
+  const star = palace?.stars.find((candidate: any) => candidate.starId === starId);
+  if (palace === undefined || star === undefined) throw new Error(`Missing fixture star ${starId}`);
+  palace.stars.push(structuredClone(star));
+}
+
 describe("prepare_interpretation tool", () => {
   it("returns the closed-world interpretation context in structuredContent", async () => {
     const result = await prepareInterpretationTool({
@@ -147,6 +155,26 @@ describe("prepare_interpretation tool", () => {
     for (const forbidden of ["Nguyen Van A", "display", "canonicalResult", "liuyao.hexagram", "token", "secret"]) {
       expect(serialized).not.toContain(forbidden);
     }
+  });
+
+  it("fails closed without a context when Ziwei star occurrences are duplicated", async () => {
+    const { canonicalResult } = await publicProfile("ziwei");
+    duplicateZiweiStar(canonicalResult, "ziwei.star.tan-lang");
+
+    const result = await prepareInterpretationTool({
+      system: "ziwei",
+      canonicalResult,
+      readingContract: {
+        requestType: "natal", domains: ["career"], targetPeriod: null, language: "en",
+        schoolProfileId: "ziwei.school.zhongzhou.v1",
+      },
+    });
+
+    expect(result).toEqual({
+      isError: true,
+      content: [{ type: "text", text: "PREPARATION_UNAVAILABLE: Interpretation preparation is unavailable for this result." }],
+    });
+    expect(result).not.toHaveProperty("structuredContent");
   });
 
   it.each(["bazi", "ziwei"] as const)("prepares the exact nested public %s projection, never the enriched result", async (system) => {

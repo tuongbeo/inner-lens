@@ -10,10 +10,82 @@ async function canonicalProfile() {
   });
 }
 
+function starOccurrence(profile: any, starId: string) {
+  for (const [palaceIndex, palace] of profile.palaces.entries()) {
+    const starIndex = palace.stars.findIndex((star: any) => star.starId === starId);
+    if (starIndex !== -1) return { palaceIndex, starIndex, star: palace.stars[starIndex] };
+  }
+  throw new Error(`Missing fixture star ${starId}`);
+}
+
+function duplicateStar(profile: any, starId: string, destinationPalaceIndex?: number): void {
+  const occurrence = starOccurrence(profile, starId);
+  profile.palaces[destinationPalaceIndex ?? occurrence.palaceIndex].stars.push(
+    structuredClone(occurrence.star),
+  );
+}
+
+function removeStar(profile: any, starId: string): void {
+  const { palaceIndex, starIndex } = starOccurrence(profile, starId);
+  profile.palaces[palaceIndex].stars.splice(starIndex, 1);
+}
+
 describe("Ziwei canonical runtime contract", () => {
   it("accepts a real calculator profile", async () => {
     const profile = await canonicalProfile();
     expect(validateZiweiProfile(profile)).toEqual(profile);
+  });
+
+  it("rejects the reviewer Tan Lang 68-to-69 duplicate occurrence", async () => {
+    const profile = structuredClone(await canonicalProfile());
+    expect(profile.palaces.flatMap(({ stars }: any) => stars)).toHaveLength(68);
+    duplicateStar(profile, "ziwei.star.tan-lang");
+    expect(profile.palaces.flatMap(({ stars }: any) => stars)).toHaveLength(69);
+    expect(() => validateZiweiProfile(profile)).toThrow(/star occurrence/i);
+  });
+
+  it.each([
+    ["major", "ziwei.star.tan-lang"],
+    ["minor", "ziwei.star.zuo-fu"],
+    ["Zhongzhou adjective", "ziwei.star.hong-luan"],
+  ])("rejects an add-only duplicate in the %s category", async (_category, starId) => {
+    const profile = structuredClone(await canonicalProfile());
+    duplicateStar(profile, starId);
+    expect(() => validateZiweiProfile(profile)).toThrow(/star occurrence/i);
+  });
+
+  it.each([
+    ["major", "ziwei.star.tan-lang", "ziwei.star.zi-wei"],
+    ["minor", "ziwei.star.zuo-fu", "ziwei.star.you-bi"],
+    ["Zhongzhou adjective", "ziwei.star.hong-luan", "ziwei.star.tian-xi"],
+  ])("rejects a preserve-total duplicate/removal in the %s category", async (_category, duplicateId, removedId) => {
+    const profile = structuredClone(await canonicalProfile());
+    duplicateStar(profile, duplicateId);
+    removeStar(profile, removedId);
+    expect(profile.palaces.flatMap(({ stars }: any) => stars)).toHaveLength(68);
+    expect(() => validateZiweiProfile(profile)).toThrow(/star occurrence/i);
+  });
+
+  it("rejects an otherwise tuple-valid cross-palace duplicate", async () => {
+    const profile = structuredClone(await canonicalProfile());
+    const { palaceIndex } = starOccurrence(profile, "ziwei.star.hong-luan");
+    duplicateStar(profile, "ziwei.star.hong-luan", (palaceIndex + 1) % 12);
+    expect(() => validateZiweiProfile(profile)).toThrow(/star occurrence/i);
+  });
+
+  it("rejects an untransformed duplicate of a transformed star", async () => {
+    const profile = structuredClone(await canonicalProfile());
+    const transformed = profile.palaces
+      .flatMap(({ stars }: any) => stars)
+      .find(({ transformationId }: any) => transformationId !== null);
+    expect(transformed).toBeDefined();
+    const duplicate = structuredClone(transformed);
+    duplicate.transformationId = null;
+    const { palaceIndex } = starOccurrence(profile, transformed.starId);
+    profile.palaces[palaceIndex].stars.push(duplicate);
+    expect(profile.palaces.flatMap(({ stars }: any) => stars)
+      .filter(({ transformationId }: any) => transformationId !== null)).toHaveLength(4);
+    expect(() => validateZiweiProfile(profile)).toThrow(/star occurrence/i);
   });
 
   it.each([
