@@ -12,6 +12,7 @@ import type { InterpretationContextV1, MethodPlanEntry } from "./contracts.js";
 import { assertJsonSafe } from "./json-path.js";
 import { prepareInterpretation, type PrepareInterpretationInputV1 } from "./prepare-interpretation.js";
 import {
+  canonicalOccurrenceGroup,
   isForbiddenEvidencePath,
   reportEvidenceReferences,
   reportMaterialBlocks,
@@ -167,6 +168,22 @@ function validateReportHeader(state: ValidationState): void {
     || !sameContract(report.readingContract, context.readingContract)) {
     error(state, "SCHOOL_HEADER_MISMATCH", "/report", "Report header does not match the authoritative preparation context.");
   }
+  if (report.inputConfidence !== context.reportScaffold.inputConfidence) {
+    error(state, "REPORT_INPUT_CONFIDENCE_MISMATCH", "/report/inputConfidence", "Report input confidence does not match the authoritative preparation context.");
+  }
+}
+
+/** Domain opt-in applies only to the user-facing domain-analysis section. */
+function validateDomainAnalysisDomains(state: ValidationState): void {
+  if (state.report === null || state.context === null) return;
+  const allowedDomains = new Set(state.context.readingContract.domains);
+  for (const [index, block] of state.report.domainAnalysis.entries()) {
+    if (!allowedDomains.has(block.domain)) {
+      error(state, "REPORT_DOMAIN_UNREQUESTED", `/report/domainAnalysis/${index}/domain`, "Domain analysis must use a requested reading-contract domain.");
+    }
+  }
+  // Structural diagnosis is methodology-facing, not a requested subject domain.
+  // Its evidence, method, claim, and safety bindings remain enforced elsewhere.
 }
 
 function planByMethod(context: InterpretationContextV1): Map<CanonicalId, MethodPlanEntry> {
@@ -309,7 +326,7 @@ function validateMethodObligations(
   const references = reportEvidenceReferences(state.report);
   const groups = new Set<string>();
   for (const reference of references) {
-    const group = `${reference.evidence.methodCardId}\u0000${reference.evidence.temporalLayer}\u0000${reference.evidence.evidenceId}`;
+    const group = `${reference.evidence.methodCardId}\u0000${reference.evidence.temporalLayer}\u0000${canonicalOccurrenceGroup(reference.evidence.factPath)}`;
     if (groups.has(group)) {
       error(state, "EVIDENCE_OCCURRENCE_DUPLICATE", reference.path, "An evidence occurrence cannot be counted more than once for a method and temporal layer.", knownFields(manifest, reference.evidence.methodCardId, reference.evidence.claimRuleId));
     }
@@ -335,7 +352,6 @@ function validateMethodObligations(
 
 function validateRecommendationAndScenarioBindings(state: ValidationState): void {
   if (state.report === null) return;
-  const claimIds = new Set(reportMaterialBlocks(state.report).map(({ block }) => block.claimId));
   if (state.report.recommendations.length !== 0 && state.report.recommendations.length !== 3) {
     error(state, "REPORT_RECOMMENDATION_SET_INVALID", "/report/recommendations", "Recommendations must contain zero or exactly three entries.");
   }
@@ -345,6 +361,25 @@ function validateRecommendationAndScenarioBindings(state: ValidationState): void
       error(state, "REPORT_SCENARIO_SET_INVALID", "/report/scenarios", "Scenarios must contain exactly favorable, base, and adverse branches.");
     }
   }
+  const blocks = reportMaterialBlocks(state.report);
+  const claimCounts = new Map<string, number>();
+  for (const { block } of blocks) {
+    claimCounts.set(block.claimId, (claimCounts.get(block.claimId) ?? 0) + 1);
+  }
+  const duplicateClaims = new Set([...claimCounts].flatMap(([claimId, count]) => count > 1 ? [claimId] : []));
+  if (duplicateClaims.size > 0) {
+    for (const { block, path } of blocks) {
+      if (duplicateClaims.has(block.claimId)) {
+        error(state, "REPORT_CLAIM_ID_DUPLICATE", `${path}/claimId`, "Material claim IDs must be unique before report links can be resolved.");
+      }
+    }
+    return;
+  }
+  const claimIds = new Set(claimCounts.keys());
+  const evidenceByClaimId = new Map(blocks.map((entry) => [
+    entry.block.claimId,
+    reportEvidenceReferences(state.report!).filter((reference) => reference.block.path === entry.path),
+  ]));
   const references = [
     ...state.report.recommendations.map((entry, index) => ({ path: `/report/recommendations/${index}`, claimIds: entry.evidenceClaimIds })),
     ...state.report.scenarios.map((entry, index) => ({ path: `/report/scenarios/${index}`, claimIds: entry.evidenceClaimIds })),
@@ -355,12 +390,22 @@ function validateRecommendationAndScenarioBindings(state: ValidationState): void
       error(state, "REPORT_CLAIM_REFERENCE_UNRESOLVED", reference.path, "Recommendation, scenario, or timeline references an unknown material claim.");
     }
   }
+  if (state.context === null) return;
+  for (const [index, timeline] of state.report.timeline.entries()) {
+    const citedEvidence = timeline.evidenceClaimIds.flatMap((claimId) => evidenceByClaimId.get(claimId) ?? []);
+    const citedLayers = new Set(citedEvidence.map(({ evidence }) => evidence.temporalLayer));
+    if (!state.context.temporalAvailability[timeline.layer].available
+      || citedEvidence.length === 0 || citedLayers.size !== 1 || !citedLayers.has(timeline.layer)) {
+      error(state, "TEMPORAL_TIMELINE_LAYER_MISMATCH", `/report/timeline/${index}/layer`, "Timeline layer must match available canonical evidence for every cited claim.");
+    }
+  }
 }
 
 const phases = [
   validateReportV2Schema,
   validateCalculationDigest,
   validateReportHeader,
+  validateDomainAnalysisDomains,
   validateSchoolAndMethodOwnership,
   validateClaimRuleOwnership,
   validateEvidencePathsAndCanonicalIds,
@@ -380,6 +425,7 @@ async function validateWithDependencies(
   validateReportV2Schema(state, input);
   await validateCalculationDigest(state, input, dependencies);
   validateReportHeader(state);
+  validateDomainAnalysisDomains(state);
   validateSchoolAndMethodOwnership(state, dependencies.runtimeManifest);
   validateClaimRuleOwnership(state, dependencies.runtimeManifest);
   validateEvidencePathsAndCanonicalIds(state);

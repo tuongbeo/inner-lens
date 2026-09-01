@@ -214,6 +214,94 @@ describe("runtime report validation", () => {
     expect(result).toMatchObject({ valid: true, errors: [], validatedReport: { system: "ziwei" } });
   });
 
+  it("binds report input confidence to the freshly prepared scaffold", async () => {
+    const input = await activeInput();
+    (input.report as any).inputConfidence = "A";
+    expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code: "REPORT_INPUT_CONFIDENCE_MISMATCH" }));
+  });
+
+  it("rejects a timeline layer that differs from its cited natal claim while annual timing is unavailable", async () => {
+    const input = await activeInput();
+    (input.report as any).timeline = [{
+      window: "2026",
+      layer: "annual",
+      themes: ["fixture"],
+      conditions: ["fixture"],
+      clarity: "bounded",
+      evidenceClaimIds: ["claim-1"],
+    }];
+    expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code: "TEMPORAL_TIMELINE_LAYER_MISMATCH" }));
+  });
+
+  it("rejects a timeline whose cited claim mixes canonical temporal layers", async () => {
+    const input = await activeInput();
+    const candidate = input.report as any;
+    candidate.domainAnalysis[0].supportingEvidence.push({
+      ...candidate.domainAnalysis[0].supportingEvidence[0],
+      temporalLayer: "annual",
+    });
+    candidate.timeline = [{
+      window: "2026",
+      layer: "natal",
+      themes: ["fixture"],
+      conditions: ["fixture"],
+      clarity: "bounded",
+      evidenceClaimIds: ["claim-1"],
+    }];
+    expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code: "TEMPORAL_TIMELINE_LAYER_MISMATCH" }));
+  });
+
+  it("rejects two canonical fields from one nested source occurrence", async () => {
+    const input = await activeInput();
+    const occurrences = input.context.evidenceIndex.filter(({ factPath }) => factPath.startsWith("palaces[0].stars[0]."));
+    expect(occurrences).toHaveLength(4);
+    const candidate = input.report as any;
+    candidate.domainAnalysis[0].supportingEvidence = occurrences.slice(0, 2).map((source) => ({
+      evidenceId: source.evidenceId,
+      factPath: source.factPath,
+      canonicalIds: source.canonicalIds,
+      methodCardId,
+      claimRuleId,
+      temporalLayer: source.temporalLayer,
+      provenanceRef: source.provenanceRef,
+    }));
+    expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code: "EVIDENCE_OCCURRENCE_DUPLICATE" }));
+  });
+
+  it("rejects a domain analysis block outside the requested domains", async () => {
+    const input = await activeInput();
+    (input.report as any).domainAnalysis[0].domain = "health";
+    expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code: "REPORT_DOMAIN_UNREQUESTED" }));
+  });
+
+  it("does not treat structural diagnosis labels as requested subject domains", async () => {
+    const input = await activeInput();
+    const candidate = input.report as any;
+    candidate.structuralDiagnosis = [structuredClone(candidate.domainAnalysis[0])];
+    candidate.structuralDiagnosis[0].domain = "health";
+    candidate.domainAnalysis = [];
+    expect(await validateActive(input)).toMatchObject({ valid: true, errors: [] });
+  });
+
+  it("rejects duplicate material claim IDs before links can become ambiguous", async () => {
+    const input = await activeInput();
+    const source = input.context.evidenceIndex.find(({ factPath }) => factPath === "lifePalaceId")!;
+    const candidate = input.report as any;
+    candidate.structuralDiagnosis = [{
+      ...structuredClone(candidate.domainAnalysis[0]),
+      supportingEvidence: [{
+        evidenceId: source.evidenceId,
+        factPath: source.factPath,
+        canonicalIds: source.canonicalIds,
+        methodCardId,
+        claimRuleId,
+        temporalLayer: source.temporalLayer,
+        provenanceRef: source.provenanceRef,
+      }],
+    }];
+    expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code: "REPORT_CLAIM_ID_DUPLICATE" }));
+  });
+
   it("rejects an uncited material block without attempting to read its prose", async () => {
     const input = await activeInput();
     (input.report as any).domainAnalysis[0].supportingEvidence = [];

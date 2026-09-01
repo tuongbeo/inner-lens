@@ -50,3 +50,15 @@ export function reportEvidenceReferences(report: InterpretationReportV2): Report
 export function isForbiddenEvidencePath(path: string): boolean {
   return path === "display" || path.startsWith("display.") || path.startsWith("display[");
 }
+
+/**
+ * Returns the deepest indexed canonical occurrence. Fields within one array
+ * member are one source occurrence; scalar root facts remain distinct.
+ */
+export function canonicalOccurrenceGroup(factPath: string): string {
+  const matches = [...factPath.matchAll(/\[(?:0|[1-9][0-9]*)\]/g)];
+  const deepest = matches.at(-1);
+  return deepest === undefined || deepest.index === undefined
+    ? factPath
+    : factPath.slice(0, deepest.index + deepest[0].length);
+}
