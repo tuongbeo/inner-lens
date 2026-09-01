@@ -113,6 +113,22 @@ function addSchoolProfileOwnershipIssue(context: z.RefinementCtx, path: (string 
   });
 }
 
+function readingContractsMatch(left: ReadingContractV2, right: ReadingContractV2): boolean {
+  if (left.requestType !== right.requestType
+    || left.language !== right.language
+    || left.schoolProfileId !== right.schoolProfileId
+    || left.domains.length !== right.domains.length
+    || left.domains.some((domain, index) => domain !== right.domains[index])) {
+    return false;
+  }
+  if (left.targetPeriod === null || right.targetPeriod === null) {
+    return left.targetPeriod === right.targetPeriod;
+  }
+  return left.targetPeriod.start === right.targetPeriod.start
+    && left.targetPeriod.end === right.targetPeriod.end
+    && left.targetPeriod.granularity === right.targetPeriod.granularity;
+}
+
 function isCalendarDate(value: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
   if (!match) return false;
@@ -288,6 +304,13 @@ export const interpretationContextSchema: z.ZodType<InterpretationContextV1, z.Z
     if (linked.value !== selectedSchoolProfileId) {
       addSchoolProfileOwnershipIssue(context, linked.path);
     }
+  }
+  if (!readingContractsMatch(value.readingContract, value.reportScaffold.readingContract)) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["reportScaffold", "readingContract"],
+      message: "report scaffold reading contract does not match context reading contract",
+    });
   }
   if (value.reportScaffold.system !== value.system) {
     context.addIssue({

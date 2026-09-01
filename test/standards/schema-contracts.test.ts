@@ -54,6 +54,36 @@ function isInnerLensTargetPeriod(value: unknown): boolean {
   return granularity === "annual" || start === end;
 }
 
+function areInnerLensReadingContractsEqual(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const context = value as Record<string, unknown>;
+  const scaffold = context.reportScaffold;
+  if (!scaffold || typeof scaffold !== "object" || Array.isArray(scaffold)) return false;
+  const left = context.readingContract;
+  const right = (scaffold as Record<string, unknown>).readingContract;
+  if (!left || typeof left !== "object" || Array.isArray(left)
+    || !right || typeof right !== "object" || Array.isArray(right)) return false;
+
+  const leftContract = left as Record<string, unknown>;
+  const rightContract = right as Record<string, unknown>;
+  if (leftContract.requestType !== rightContract.requestType
+    || leftContract.language !== rightContract.language
+    || leftContract.schoolProfileId !== rightContract.schoolProfileId) return false;
+  if (!Array.isArray(leftContract.domains) || !Array.isArray(rightContract.domains)
+    || leftContract.domains.length !== rightContract.domains.length
+    || leftContract.domains.some((domain, index) => domain !== rightContract.domains[index])) return false;
+  const leftTarget = leftContract.targetPeriod;
+  const rightTarget = rightContract.targetPeriod;
+  if (leftTarget === null || rightTarget === null) return leftTarget === rightTarget;
+  if (!leftTarget || typeof leftTarget !== "object" || Array.isArray(leftTarget)
+    || !rightTarget || typeof rightTarget !== "object" || Array.isArray(rightTarget)) return false;
+  const leftPeriod = leftTarget as Record<string, unknown>;
+  const rightPeriod = rightTarget as Record<string, unknown>;
+  return leftPeriod.start === rightPeriod.start
+    && leftPeriod.end === rightPeriod.end
+    && leftPeriod.granularity === rightPeriod.granularity;
+}
+
 function createSchemaAjv(allErrors = false): Ajv2020 {
   const ajv = new Ajv2020({ allErrors, strict: true });
   ajv.addKeyword({
@@ -68,13 +98,25 @@ function createSchemaAjv(allErrors = false): Ajv2020 {
     },
     validate: (_schema: unknown, value: unknown) => isInnerLensTargetPeriod(value),
   });
+  ajv.addKeyword({
+    keyword: "x-inner-lens-reading-contract-equality",
+    type: "object",
+    schemaType: "object",
+    metaSchema: {
+      type: "object",
+      required: ["version"],
+      properties: { version: { const: 1 } },
+      additionalProperties: false,
+    },
+    validate: (_schema: unknown, value: unknown) => areInnerLensReadingContractsEqual(value),
+  });
   return ajv;
 }
 
 const supportedSchoolProfileId = "ziwei.school.zhongzhou.v1";
 const readingContract = {
   requestType: "natal",
-  domains: ["career"],
+  domains: ["career", "life"],
   targetPeriod: { start: "2026", end: "2030", granularity: "annual" },
   language: "vi",
   schoolProfileId: supportedSchoolProfileId,
@@ -359,6 +401,10 @@ describe("OMDS JSON Schemas", () => {
       expect(source).not.toContain("formatMinimum");
       expect(schema.$defs.targetPeriod["x-inner-lens-target-period"]).toEqual({ version: 1 });
     }
+    const contextSchema = JSON.parse(
+      readFileSync("standards/schemas/interpretation-context.schema.json", "utf8"),
+    ) as Record<string, unknown>;
+    expect(contextSchema["x-inner-lens-reading-contract-equality"]).toEqual({ version: 1 });
   });
 
   it("requires the complete interpretation context in both JSON Schema and Zod", () => {
@@ -410,6 +456,23 @@ describe("OMDS JSON Schemas", () => {
       },
       (value: ReturnType<typeof interpretationContextFor>) => {
         value.reportScaffold.readingContract.schoolProfileId = "bazi.school.ziping-structure.v1";
+      },
+      (value: ReturnType<typeof interpretationContextFor>) => {
+        value.reportScaffold.readingContract.requestType = "question";
+      },
+      (value: ReturnType<typeof interpretationContextFor>) => {
+        value.reportScaffold.readingContract.domains = ["life", "career"];
+      },
+      (value: ReturnType<typeof interpretationContextFor>) => {
+        value.reportScaffold.readingContract.domains = ["career"];
+      },
+      (value: ReturnType<typeof interpretationContextFor>) => {
+        value.reportScaffold.readingContract.targetPeriod = {
+          start: "2027", end: "2027", granularity: "annual",
+        };
+      },
+      (value: ReturnType<typeof interpretationContextFor>) => {
+        value.reportScaffold.readingContract.language = "en";
       },
     ];
 

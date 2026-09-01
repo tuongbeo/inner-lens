@@ -24,6 +24,8 @@
     { "$ref": "#/$defs/baziClimateContextTuple" },
     { "$ref": "#/$defs/ziweiContextTuple" }
   ],
+  "$comment": "Requires the configured x-inner-lens-reading-contract-equality AJV extension for equality between the context and report-scaffold reading contracts. Zod remains authoritative outside that validator.",
+  "x-inner-lens-reading-contract-equality": { "version": 1 },
   "additionalProperties": false,
   "$defs": {
     "nonEmptyString": { "type": "string", "minLength": 1 },

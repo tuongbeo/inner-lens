@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  interpretationContextSchema,
   parseReadingContract,
   parseTemporalEnvelope,
 } from "../../src/interpretation/runtime/contracts.js";
@@ -26,6 +27,49 @@ const systemSchoolProfileTuples = [
   ["bazi", "bazi.school.climate-adjustment.v1"],
   ["ziwei", "ziwei.school.zhongzhou.v1"],
 ] as const;
+
+function interpretationContext() {
+  const readingContract = {
+    requestType: "natal",
+    domains: ["career", "life"],
+    targetPeriod: { start: "2026", end: "2030", granularity: "annual" },
+    language: "vi",
+    schoolProfileId: "ziwei.school.zhongzhou.v1",
+  };
+  return {
+    schemaVersion: "omds.interpretation-context.v1",
+    system: "ziwei",
+    calculationDigest: "sha256:fixture",
+    calculationSchemaVersion: "omds.ziwei-profile.v1",
+    schoolProfile: { id: "ziwei.school.zhongzhou.v1", version: "1" },
+    readingContract,
+    evidenceIndex: [],
+    methodPlan: [],
+    temporalAvailability: {
+      natal: { available: true, reason: null },
+      "long-cycle": { available: false, reason: "No canonical temporal layer." },
+      annual: { available: false, reason: "No canonical temporal layer." },
+      monthly: { available: false, reason: "No canonical temporal layer." },
+      daily: { available: false, reason: "No canonical temporal layer." },
+      "casting-moment": { available: false, reason: "Not a Liuyao request." },
+    },
+    reportScaffold: {
+      schemaVersion: "inner-lens.interpretation-report.v2",
+      calculationSchemaVersion: "omds.ziwei-profile.v1",
+      system: "ziwei",
+      schoolProfileIds: ["ziwei.school.zhongzhou.v1"],
+      inputConfidence: "A",
+      readingContract: structuredClone(readingContract),
+      structuralDiagnosis: [],
+      domainAnalysis: [],
+      timeline: [],
+      scenarios: [],
+      recommendations: [],
+      limitations: ["No active reviewed claim is available."],
+    },
+    compatibility: { schemaVersion: "omds.compatibility-manifest.v1" },
+  };
+}
 
 describe("interpretation runtime contracts", () => {
   it("accepts a closed-world annual reading contract", () => {
@@ -141,6 +185,25 @@ describe("interpretation runtime contracts", () => {
           : "ziwei.school.zhongzhou.v1",
         target,
       }))).toThrow(/granularity does not match target precision/);
+    }
+  });
+
+  it("requires every scaffold reading-contract field to equal the context contract", () => {
+    expect(interpretationContextSchema.safeParse(interpretationContext()).success).toBe(true);
+
+    const mutations = [
+      (value: ReturnType<typeof interpretationContext>) => { value.reportScaffold.readingContract.requestType = "question"; },
+      (value: ReturnType<typeof interpretationContext>) => { value.reportScaffold.readingContract.domains = ["life", "career"]; },
+      (value: ReturnType<typeof interpretationContext>) => { value.reportScaffold.readingContract.domains = ["career"]; },
+      (value: ReturnType<typeof interpretationContext>) => { value.reportScaffold.readingContract.targetPeriod = { start: "2027", end: "2027", granularity: "annual" }; },
+      (value: ReturnType<typeof interpretationContext>) => { value.reportScaffold.readingContract.language = "en"; },
+      (value: ReturnType<typeof interpretationContext>) => { value.reportScaffold.readingContract.schoolProfileId = "bazi.school.ziping-structure.v1"; },
+    ];
+
+    for (const mutate of mutations) {
+      const invalid = interpretationContext();
+      mutate(invalid);
+      expect(interpretationContextSchema.safeParse(invalid).success).toBe(false);
     }
   });
 });
