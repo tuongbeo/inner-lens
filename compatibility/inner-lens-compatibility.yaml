@@ -1,5 +1,5 @@
-schemaVersion: omds.compatibility-manifest.v1
-version: 1
+schemaVersion: omds.compatibility-manifest.v2
+version: 2
 worker:
   state: active
   version: 0.2.1
@@ -16,9 +16,12 @@ runtimeManifest:
   state: active
   version: 2
   impact: shared
-widget:
+chartWidget:
   state: active
   version: 1
+  impact: widget
+reportWidget:
+  state: unavailable
   impact: widget
 calculators:
   bazi:

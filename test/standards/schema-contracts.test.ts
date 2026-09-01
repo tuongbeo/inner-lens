@@ -17,6 +17,7 @@ const schemaNames = [
   "interpretation-context",
   "interpretation-report-v2",
   "temporal-envelope",
+  "compatibility-manifest",
 ] as const;
 const schemaIds = Object.fromEntries(
   schemaNames.map((name) => [name, `https://inner.lens/omds/schemas/${name}.schema.json`]),
@@ -139,7 +140,7 @@ function interpretationContext(overrides: Record<string, unknown> = {}) {
       recommendations: [],
       limitations: ["No active reviewed claim is available."],
     },
-    compatibility: { schemaVersion: "omds.compatibility-manifest.v1" },
+    compatibility: { schemaVersion: "omds.compatibility-manifest.v2" },
     ...overrides,
   };
 }

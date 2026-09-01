@@ -67,7 +67,7 @@ function interpretationContext() {
       recommendations: [],
       limitations: ["No active reviewed claim is available."],
     },
-    compatibility: { schemaVersion: "omds.compatibility-manifest.v1" },
+    compatibility: { schemaVersion: "omds.compatibility-manifest.v2" },
   };
 }
 

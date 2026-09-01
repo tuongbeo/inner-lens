@@ -11,14 +11,15 @@ export type UnavailableArtifactRecord<Impact extends ImpactOwner = ImpactOwner> 
 }>;
 export type CompatibilityArtifactRecord = ActiveArtifactRecord | UnavailableArtifactRecord;
 
-export interface CompatibilityManifestV1 {
-  readonly schemaVersion: "omds.compatibility-manifest.v1";
-  readonly version: 1;
+export interface CompatibilityManifestV2 {
+  readonly schemaVersion: "omds.compatibility-manifest.v2";
+  readonly version: 2;
   readonly worker: ActiveArtifactRecord<string, "shared">;
   readonly plugin: ActiveArtifactRecord<string, "shared">;
   readonly report: ActiveArtifactRecord<string, "shared">;
   readonly runtimeManifest: ActiveArtifactRecord<number, "shared">;
-  readonly widget: ActiveArtifactRecord<number, "widget">;
+  readonly chartWidget: ActiveArtifactRecord<number, "widget">;
+  readonly reportWidget: UnavailableArtifactRecord<"widget">;
   readonly calculators: Readonly<Record<"bazi" | "liuyao" | "ziwei", ActiveArtifactRecord<string>>>;
   readonly schemas: Readonly<{
     readonly "temporal-envelope": ActiveArtifactRecord<string, "shared">;
@@ -63,6 +64,11 @@ const canonicalCompatibilityManifest = deepFreeze({
       "state": "active",
       "version": "omds.ziwei-profile.v1"
     }
+  },
+  "chartWidget": {
+    "impact": "widget",
+    "state": "active",
+    "version": 1
   },
   "methods": {
     "bazi.method.climate-adjustment.v1": {
@@ -186,6 +192,10 @@ const canonicalCompatibilityManifest = deepFreeze({
     "state": "active",
     "version": "inner-lens.interpretation-report.v2"
   },
+  "reportWidget": {
+    "impact": "widget",
+    "state": "unavailable"
+  },
   "runtimeManifest": {
     "impact": "shared",
     "state": "active",
@@ -198,7 +208,7 @@ const canonicalCompatibilityManifest = deepFreeze({
       "version": "omds.temporal-envelope.v1"
     }
   },
-  "schemaVersion": "omds.compatibility-manifest.v1",
+  "schemaVersion": "omds.compatibility-manifest.v2",
   "schools": {
     "bazi.school.climate-adjustment.v1": {
       "impact": "bazi",
@@ -262,23 +272,18 @@ const canonicalCompatibilityManifest = deepFreeze({
       "state": "unavailable"
     }
   },
-  "version": 1,
-  "widget": {
-    "impact": "widget",
-    "state": "active",
-    "version": 1
-  },
+  "version": 2,
   "worker": {
     "impact": "shared",
     "state": "active",
     "version": "0.2.1"
   }
-}) as CompatibilityManifestV1;
+}) as CompatibilityManifestV2;
 const compatibilityManifestBaseline = stableSerialize(canonicalCompatibilityManifest);
 
-export const compatibilityManifest: CompatibilityManifestV1 = canonicalCompatibilityManifest;
+export const compatibilityManifest: CompatibilityManifestV2 = canonicalCompatibilityManifest;
 
-export function assertCompatibleArtifactSet(actual: unknown): asserts actual is CompatibilityManifestV1 {
+export function assertCompatibleArtifactSet(actual: unknown): asserts actual is CompatibilityManifestV2 {
   if (stableSerialize(actual) !== compatibilityManifestBaseline) {
     throw new Error("compatibility mismatch: artifact set is not pinned by this release");
   }
