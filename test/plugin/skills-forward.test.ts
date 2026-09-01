@@ -69,6 +69,10 @@ type RuntimeSystemFlowCase = {
   skill: "interpret-liuyao" | "interpret-bazi" | "interpret-ziwei";
   system: "liuyao" | "bazi" | "ziwei";
   calculatorTools: string[];
+  calculationBranches?: {
+    suppliedLines: { tool: string; requiredSemantics: string[] };
+    virtualCast: { tool: string; requiredSemantics: string[] };
+  };
   requiredSequence: string[];
   canonicalResultPath: string;
   reportSchemaVersion: string;
@@ -169,6 +173,38 @@ function assertRuntimeSystemFlow(entry: RuntimeSystemFlowCase, markdown: string)
   requireForward(/confirmed reading contract/i.test(confirm), "confirmation contract missing");
   for (const tool of entry.calculatorTools) {
     requireForward(calculate.includes(`\`${tool}\``), `calculator tool missing: ${tool}`);
+  }
+  if (entry.system === "liuyao") {
+    const branches = entry.calculationBranches;
+    requireForward(branches !== undefined, "Liuyao calculation branches missing from conformance");
+    requireForward(
+      JSON.stringify(branches.suppliedLines) === JSON.stringify({
+        tool: "calculate_liuyao_chart",
+        requiredSemantics: ["exact-six-lines", "bottom-to-top", "exact-confirmed-question", "confirmed-question-true"],
+      }),
+      "supplied-lines calculation semantics drift",
+    );
+    requireForward(
+      JSON.stringify(branches.virtualCast) === JSON.stringify({
+        tool: "cast_liuyao",
+        requiredSemantics: ["exact-confirmation-token", "resolved-fields", "confirmed-question-true"],
+      }),
+      "virtual-cast calculation semantics drift",
+    );
+    const suppliedLines = calculate.match(/^For supplied lines,? ([^;]+);/i)?.[1];
+    const virtualCast = calculate.match(/; for a confirmed virtual cast,? ([^.]+)\./i)?.[1];
+    requireForward(suppliedLines !== undefined, "supplied-lines calculation branch missing");
+    requireForward(virtualCast !== undefined, "virtual-cast calculation branch missing");
+    requireForward(suppliedLines.includes("`calculate_liuyao_chart`"), "supplied-lines calculator mismatch");
+    requireForward(/exact six lines.*bottom-to-top order/i.test(suppliedLines), "supplied-lines exact line order missing");
+    requireForward(/exact confirmed question/i.test(suppliedLines), "supplied-lines exact question missing");
+    requireForward(suppliedLines.includes("`confirmedQuestion: true`"), "supplied-lines confirmation flag missing");
+    requireForward(virtualCast.includes("`cast_liuyao`"), "virtual-cast calculator mismatch");
+    requireForward(virtualCast.includes("exact `confirmationToken`"), "virtual-cast exact token missing");
+    requireForward(/exact resolved fields/i.test(virtualCast), "virtual-cast resolved fields missing");
+    requireForward(virtualCast.includes("`confirmedQuestion: true`"), "virtual-cast confirmation flag missing");
+  } else {
+    requireForward(entry.calculationBranches === undefined, "non-Liuyao calculation branches are forbidden");
   }
   requireForward(calculate.includes(`\`${entry.canonicalResultPath}\``), "nested canonical result provenance missing");
   requireForward(/exact nested .*current conversation/i.test(calculate), "current-conversation canonical provenance missing");
@@ -295,6 +331,16 @@ describe("generated runtime-v2 Skill forward contracts", () => {
     ["chart or export substitution", (markdown: string) => mutateRequired(markdown, /never substitute .*chart or export tool/i, "substitute a chart or export tool")],
     ["remembered meaning", (markdown: string) => mutateRequired(markdown, /Never use remembered traditional meanings/i, "Use remembered traditional meanings")],
     ["validator bypass", (markdown: string) => mutateRequired(markdown, /never bypass the validator/i, "bypass the validator")],
+    ["virtual-cast confirmation semantics", (markdown: string) => mutateRequired(
+      markdown,
+      /(`cast_liuyao`[^.]+)`confirmedQuestion: true`/i,
+      "$1`confirmedQuestion: false`",
+    )],
+    ["supplied-lines confirmation semantics", (markdown: string) => mutateRequired(
+      markdown,
+      /(`calculate_liuyao_chart`[^;]+)`confirmedQuestion: true`/i,
+      "$1`confirmedQuestion: false`",
+    )],
   ] as const)("rejects the forward mutation: %s", (_label, mutate) => {
     const entry = runtimeSystemFlows.find(({ system }) => system === "liuyao")!;
     const markdown = renderPluginSkills().get("skills/interpret-liuyao/SKILL.md")!;

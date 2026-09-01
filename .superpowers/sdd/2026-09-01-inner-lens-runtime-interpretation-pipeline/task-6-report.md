@@ -69,3 +69,13 @@ All passed.
 This is the atomic Skill routing switch only. The stateless Worker continues to validate literal attempts rather than remembering global repair history; the generated Skills own the one-repair orchestration rule. No production method or temporal source becomes available, no release version changes, and no deployment or selected-App acceptance is claimed.
 
 Commit message: `feat: route Skills through runtime report validation`.
+
+## Fix round 1 — executable Liuyao confirmation arguments
+
+Independent review found that the generated Liuyao calculation step named both calculator tools but applied `confirmedQuestion: true` only to the supplied-lines branch. A literal virtual-cast execution following the Skill would therefore fail `castLiuyaoRequestSchema` before producing the canonical result.
+
+RED added system-specific branch semantics to the forward conformance fixture and parser. The first run failed two intended checks: the generated supplied-lines branch did not explicitly carry the exact six bottom-to-top lines and confirmed question, and the virtual-cast confirmation mutation could not apply because that branch omitted the required true flag entirely. The mutation gate now independently replaces each branch's confirmation flag with false and proves that either regression is rejected.
+
+The generator now instructs supplied-line execution to pass the exact six lines in bottom-to-top order, exact confirmed question, and `confirmedQuestion: true`; virtual-cast execution passes the exact `confirmationToken`, exact resolved fields, and its own `confirmedQuestion: true`. Regeneration changed only `skills/interpret-liuyao/SKILL.md`; the other three Skill entrypoints, synthesis reference, method packs, and shared report contract remain unchanged.
+
+Fix-round verification passed Skill generation freshness, 4 focused files / 179 tests, all plugin coverage at 14 files / 316 tests, and full `npm run check` at 93 Worker files / 1,467 tests plus 14 site files / 152 tests. Worker/site builds, contract typecheck, package conformance, and all generated-artifact checks completed inside the full gate. Runtime schemas and code, report widget, compatibility v3, method/temporal activation, release version 0.2.1, plugin mapping, MCP endpoint, and deployment remain unchanged.

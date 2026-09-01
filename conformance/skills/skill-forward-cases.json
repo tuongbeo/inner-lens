@@ -923,6 +923,16 @@
     "skill": "interpret-liuyao",
     "system": "liuyao",
     "calculatorTools": ["calculate_liuyao_chart", "cast_liuyao"],
+    "calculationBranches": {
+      "suppliedLines": {
+        "tool": "calculate_liuyao_chart",
+        "requiredSemantics": ["exact-six-lines", "bottom-to-top", "exact-confirmed-question", "confirmed-question-true"]
+      },
+      "virtualCast": {
+        "tool": "cast_liuyao",
+        "requiredSemantics": ["exact-confirmation-token", "resolved-fields", "confirmed-question-true"]
+      }
+    },
     "requiredSequence": [
       "confirm",
       "calculate",
