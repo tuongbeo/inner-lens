@@ -68,3 +68,53 @@ Output: all commands exited 0. The package suite passed 73 tests; the runtime bo
 ## Remaining boundary
 
 Preparation is now callable transport plumbing only. Rich interpretation remains deliberately unavailable until the later validator and Skills tasks; callers must keep returning deterministic facts and limitations.
+
+## Fix round 1/5 — safe transport validation and target compatibility
+
+### Reviewer findings addressed
+
+1. A malformed `prepare_interpretation` request was validated by `McpServer` before the tool handler, allowing the SDK's validation text to include untrusted request-key details.
+2. System/target compatibility was incomplete: Bazi and Ziwei could receive a casting-moment target, and Liuyao could receive an annual target.
+
+### RED
+
+The new HTTP transport test reproduced the first finding:
+
+```text
+MCP error -32602: Input validation error: Invalid arguments for tool prepare_interpretation: Unrecognized key(s) in object: 'unexpectedPersonName'
+```
+
+The marker-bearing request was not reduced to the fixed safe envelope. The direct preparation test also showed a Bazi `casting-moment` reading contract succeeding instead of rejecting.
+
+### GREEN
+
+- Added `prepare-interpretation-call-preflight.ts`, installed after the existing Liuyao preflight. It recognizes only unambiguous, parsed `prepare_interpretation` tool calls and invokes the strict public input parser before `McpServer` validation.
+- Unknown keys, invalid system enum values, and array `canonicalResult` values now return only the fixed `PREPARATION_UNAVAILABLE` result. Accessors, proxy-like/custom values, and malformed JSON-RPC shapes are not inspected or normalized; they remain on the SDK path.
+- The composed-preflight test proves an invalid Liuyao call retains its existing `LIUYAO_INVALID_INPUT` result and a valid preparation call reaches the SDK unchanged.
+- Centralized `systemTargetPeriodCompatibilityIssue`: natal/no target remains valid; Bazi/Ziwei reject `casting-moment`; a Liuyao target must be `casting-moment`. Direct preparation, public tool parsing, and MCP preflight all use this rule.
+
+Focused verification:
+
+```text
+npx vitest run test/server/prepare-interpretation-call-preflight.test.ts test/prepare-interpretation-tool.test.ts test/interpretation/prepare-interpretation.test.ts test/http.test.ts test/mcp-tool-schema.test.ts test/plugin/mcp-conformance.test.ts test/plugin/conversation-policy.test.ts test/conversation-policy.test.ts test/profile.test.ts test/liuyao/contracts.test.ts test/liuyao/no-interpretation.test.ts test/plugin/package-check.test.ts test/liuyao/runtime-boundary.test.ts
+```
+
+Output: 13 test files passed, 209 tests passed.
+
+```text
+npm run check:plugin
+npm run check:skills
+npm run check:runtime-manifest
+npm run check:compatibility
+npm run typecheck:contracts
+npm run build:worker
+git diff --check
+```
+
+Output: all commands exited 0 after adding the required `InsightSystem` type import.
+
+### Self-review
+
+- The advertised preparation input schema remains a strict Zod object with `additionalProperties: false`; the semantic target check is deliberately applied immediately after that structural parse so the published object schema remains strict and MCP-compatible.
+- No request field, parse path, validator exception, canonical ID, or marker is used in the preflight result. The preflight owns only this tool; all other requests delegate to the existing transport chain.
+- No persistence, endpoint, Skill, widget, generated standard, or rich-interpretation behavior changed.

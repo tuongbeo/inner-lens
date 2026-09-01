@@ -461,4 +461,82 @@ describe("HTTP worker", () => {
       });
     }
   });
+
+  it("returns only the fixed preparation envelope for malformed preparation calls before SDK validation", async () => {
+    const cases = [
+      ["unknown PII key", {
+        system: "liuyao",
+        canonicalResult: {},
+        readingContract: { requestType: "question", domains: ["question"], targetPeriod: null, language: "en", schoolProfileId: "liuyao.school.jingfang-zengshan.v1" },
+        unexpectedPersonName: "prepare-preflight-pii-marker",
+      }, "prepare-preflight-pii-marker"],
+      ["invalid enum", {
+        system: "prepare-preflight-enum-marker",
+        canonicalResult: {},
+        readingContract: { requestType: "question", domains: ["question"], targetPeriod: null, language: "en", schoolProfileId: "liuyao.school.jingfang-zengshan.v1" },
+      }, "prepare-preflight-enum-marker"],
+      ["array canonical result", {
+        system: "liuyao",
+        canonicalResult: ["prepare-preflight-array-marker"],
+        readingContract: { requestType: "question", domains: ["question"], targetPeriod: null, language: "en", schoolProfileId: "liuyao.school.jingfang-zengshan.v1" },
+      }, "prepare-preflight-array-marker"],
+    ] as const;
+
+    for (const [_label, args, marker] of cases) {
+      const result = await callMcpTool(60, "prepare_interpretation", args);
+      expect(result).toEqual({
+        isError: true,
+        content: [{ type: "text", text: "PREPARATION_UNAVAILABLE: Interpretation preparation is unavailable for this result." }],
+      });
+      expect(JSON.stringify(result)).not.toContain(marker);
+    }
+  });
+
+  it("keeps malformed or ambiguous JSON-RPC shapes on the SDK path", async () => {
+    const marker = "prepare-preflight-ambiguous-marker";
+    const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 61, method: "tools/call", params: [marker] }),
+    }));
+    expect(response.status).toBe(400);
+    const body = await response.text();
+    expect(body).not.toContain("PREPARATION_UNAVAILABLE");
+    expect(body).not.toContain(marker);
+  });
+
+  it("enforces system/target compatibility consistently through MCP while keeping valid targets routable", async () => {
+    const bazi = await callMcpTool(62, "generate_personal_profile", await confirmedProfileArgs(1062, {
+      system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Ho_Chi_Minh", gender: "M",
+    }));
+    const ziwei = await callMcpTool(63, "generate_personal_profile", await confirmedProfileArgs(1063, {
+      system: "ziwei", birthDate: "1991-09-01", birthTime: "21:00", timezone: "Asia/Ho_Chi_Minh", gender: "M",
+    }));
+    const liuyao = await callMcpTool(64, "calculate_liuyao_chart", {
+      lines: [7, 8, 9, 7, 8, 6], question: "How should I approach this decision?", confirmedQuestion: true,
+    });
+    const castingMoment = { start: "2026-09-01T10:00:00", end: "2026-09-01T10:00:00", granularity: "casting-moment" };
+    const unavailable = { isError: true, content: [{ type: "text", text: "PREPARATION_UNAVAILABLE: Interpretation preparation is unavailable for this result." }] };
+
+    for (const [id, system, calculation, readingContract] of [
+      [65, "bazi", bazi, { requestType: "natal", domains: ["career"], targetPeriod: castingMoment, language: "en", schoolProfileId: "bazi.school.ziping-structure.v1" }],
+      [66, "ziwei", ziwei, { requestType: "natal", domains: ["career"], targetPeriod: castingMoment, language: "en", schoolProfileId: "ziwei.school.zhongzhou.v1" }],
+      [67, "liuyao", liuyao, { requestType: "question", domains: ["question"], targetPeriod: { start: "2026", end: "2026", granularity: "annual" }, language: "en", schoolProfileId: "liuyao.school.jingfang-zengshan.v1" }],
+    ] as const) {
+      const rejected = await callMcpTool(id, "prepare_interpretation", {
+        system,
+        canonicalResult: (calculation.structuredContent as Record<string, unknown>).canonicalResult,
+        readingContract,
+      });
+      expect(rejected).toEqual(unavailable);
+    }
+
+    const accepted = await callMcpTool(68, "prepare_interpretation", {
+      system: "liuyao",
+      canonicalResult: (liuyao.structuredContent as Record<string, unknown>).canonicalResult,
+      readingContract: { requestType: "question", domains: ["question"], targetPeriod: castingMoment, language: "en", schoolProfileId: "liuyao.school.jingfang-zengshan.v1" },
+    });
+    expect(accepted.isError).toBeUndefined();
+    expect(accepted.structuredContent).toMatchObject({ system: "liuyao" });
+  });
 });

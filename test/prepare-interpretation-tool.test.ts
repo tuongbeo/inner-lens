@@ -11,6 +11,7 @@ import {
   prepareInterpretationInputSchema,
   prepareInterpretationOutputSchema,
   prepareInterpretationTool,
+  parsePrepareInterpretationInput,
 } from "../src/tools/prepare-interpretation.js";
 
 function questionContract() {
@@ -99,6 +100,35 @@ describe("prepare_interpretation tool", () => {
       canonicalResult,
       readingContract: { ...questionContract(), unexpected: true },
     }).success).toBe(false);
+  });
+
+  it("uses the same system/target compatibility rule at the public tool boundary", async () => {
+    const bazi = await publicProfile("bazi");
+    const liuyao = await canonicalLiuyaoResult();
+    const castingMoment = {
+      start: "2026-09-01T10:00:00",
+      end: "2026-09-01T10:00:00",
+      granularity: "casting-moment" as const,
+    };
+
+    expect(() => parsePrepareInterpretationInput({
+      system: "bazi",
+      canonicalResult: bazi.canonicalResult,
+      readingContract: { requestType: "natal", domains: ["career"], targetPeriod: castingMoment, language: "en", schoolProfileId: "bazi.school.ziping-structure.v1" },
+    })).toThrow(/casting-moment.*Liuyao/i);
+    expect(() => parsePrepareInterpretationInput({
+      system: "liuyao",
+      canonicalResult: liuyao,
+      readingContract: { ...questionContract(), targetPeriod: { start: "2026", end: "2026", granularity: "annual" } },
+    })).toThrow(/Liuyao.*casting-moment/i);
+    await expect(prepareInterpretationTool({
+      system: "bazi",
+      canonicalResult: bazi.canonicalResult,
+      readingContract: { requestType: "natal", domains: ["career"], targetPeriod: castingMoment, language: "en", schoolProfileId: "bazi.school.ziping-structure.v1" },
+    })).resolves.toEqual({
+      isError: true,
+      content: [{ type: "text", text: "PREPARATION_UNAVAILABLE: Interpretation preparation is unavailable for this result." }],
+    });
   });
 
   it("fails closed with a stable safe preparation error", async () => {

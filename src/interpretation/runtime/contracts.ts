@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { InsightSystem } from "../../core/contracts.js";
 import {
   SUPPORTED_SCHOOL_PROFILE_IDS,
   type InterpretationReportScaffoldV2,
@@ -142,6 +143,25 @@ export const readingContractSchema: z.ZodType<ReadingContractV2, z.ZodTypeDef, u
   language: z.enum(["vi", "en"]),
   schoolProfileId: supportedSchoolProfileIdSchema,
 }).strict() as z.ZodType<ReadingContractV2, z.ZodTypeDef, unknown>;
+
+/**
+ * The reading contract is system-neutral so it can remain reusable at report
+ * boundaries. Preparation applies this single system-specific target rule.
+ */
+export function systemTargetPeriodCompatibilityIssue(
+  system: InsightSystem,
+  targetPeriod: ReadingContractV2["targetPeriod"],
+): string | null {
+  if (targetPeriod === null) return null;
+  if (system === "liuyao") {
+    return targetPeriod.granularity === "casting-moment"
+      ? null
+      : "Liuyao target periods must use casting-moment.";
+  }
+  return targetPeriod.granularity === "casting-moment"
+    ? "casting-moment is Liuyao-only."
+    : null;
+}
 
 const temporalEnvelopePolicySchema = z.object({
   system: z.enum(systems),

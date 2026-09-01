@@ -15,6 +15,7 @@ import { calculationDigest } from "./calculation-digest.js";
 import {
   interpretationContextSchema,
   parseReadingContract,
+  systemTargetPeriodCompatibilityIssue,
   type InterpretationContextV1,
   type MethodPlanEntry,
   type TemporalAvailability,
@@ -146,6 +147,8 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
   assertJsonSafe(input);
   const canonical = parseCanonicalResultForSystem(input.system, input.canonicalResult);
   const contract = parseReadingContract(input.readingContract);
+  const targetCompatibilityIssue = systemTargetPeriodCompatibilityIssue(input.system, contract.targetPeriod);
+  if (targetCompatibilityIssue !== null) throw new Error(targetCompatibilityIssue);
   assertSchoolMatchesSystemAndCalculation(contract, input.system, canonical);
   const evidenceIndex = buildEvidenceIndex(input.system, canonical);
   const methodPlan = resolveRuntimeMethodPlan(input.system, contract.schoolProfileId, evidenceIndex);

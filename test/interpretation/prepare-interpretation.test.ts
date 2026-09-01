@@ -24,6 +24,17 @@ function annualContract(schoolProfileId: string, target = "2026") {
   };
 }
 
+function castingMomentContract(schoolProfileId: string) {
+  return {
+    ...natalContract(schoolProfileId),
+    targetPeriod: {
+      start: "2026-09-01T10:00:00",
+      end: "2026-09-01T10:00:00",
+      granularity: "casting-moment" as const,
+    },
+  };
+}
+
 async function canonicalBaziProfile() {
   return new BaziCalculator().calculate({
     system: "bazi",
@@ -147,6 +158,29 @@ describe("deterministic interpretation preparation", () => {
       ...base,
       readingContract: natalContract("bazi.school.strength-balancing.v1"),
     })).rejects.toThrow(/school profile/i);
+  });
+
+  it("enforces the approved system/target combinations before preparing a context", async () => {
+    await expect(prepareInterpretation({
+      system: "bazi",
+      canonicalResult: await canonicalBaziProfile(),
+      readingContract: castingMomentContract("bazi.school.ziping-structure.v1"),
+    })).rejects.toThrow(/casting-moment.*Liuyao/i);
+    await expect(prepareInterpretation({
+      system: "ziwei",
+      canonicalResult: await canonicalZiweiProfile(),
+      readingContract: castingMomentContract("ziwei.school.zhongzhou.v1"),
+    })).rejects.toThrow(/casting-moment.*Liuyao/i);
+    await expect(prepareInterpretation({
+      system: "liuyao",
+      canonicalResult: await canonicalLiuyaoReading(),
+      readingContract: annualContract("liuyao.school.jingfang-zengshan.v1"),
+    })).rejects.toThrow(/Liuyao.*casting-moment/i);
+    await expect(prepareInterpretation({
+      system: "liuyao",
+      canonicalResult: await canonicalLiuyaoReading(),
+      readingContract: castingMomentContract("liuyao.school.jingfang-zengshan.v1"),
+    })).resolves.toMatchObject({ system: "liuyao" });
   });
 
   it("rejects the reviewer probes for namespace-valid Bazi and Ziwei hybrid canonical inputs", async () => {
