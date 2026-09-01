@@ -37,7 +37,7 @@ const unchangedContractHashes = {
   generate_personal_profile: "aa31e624f8922615c794de791a14fcd07f8e440b11b4c4d16e560976ceb4f79e",
   get_bazi_life_cycle_context: "e9f183027add9ca5cda257f5f115fc4215fa612400d6326f0a6179edd0712130",
   get_bazi_compatibility_context: "6cf51e3eb35b85288fd86ca46fa38afd3096a2208cec1590320ebf7984dc4108",
-  get_cross_method_overlap: "58de9be6b906364c209b6a0f69a51342713eb2c0375f06581fb8343ba96224cb",
+  get_cross_method_overlap: "a11bf35416b1a84ed161e92518802f17d1155dae6fbc1df70b5180a016acd3cf",
   get_service_capabilities: "6776b68da01c6178a80623aab803402065e8d055e494ba8c2d3927da0efa8761",
 } as const;
 

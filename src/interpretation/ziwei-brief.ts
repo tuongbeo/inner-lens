@@ -86,7 +86,7 @@ export function createZiweiInterpretationBrief(rawProfile: unknown, suppliedSubj
     kind: "ziwei-overview",
     schoolDeclaration: SCHOOL_DECLARATION,
     subjectLabel: subject || "Đương số (chưa cung cấp tên)", requiredDomains: ZIWEI_REQUIRED_DOMAINS,
-    requiredActionCount: 3, contextScope: "current-conversation-only",
+    contextScope: "current-conversation-only",
     disclaimer: "Tử Vi là khung diễn giải truyền thống để tự phản tư, không được khoa học xác nhận và không thay thế tư vấn y khoa, pháp lý, tài chính hay an toàn.",
     sections,
   };

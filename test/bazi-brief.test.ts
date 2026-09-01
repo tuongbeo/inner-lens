@@ -17,7 +17,7 @@ describe("createBaziInterpretationBrief", () => {
     const brief = createBaziInterpretationBrief(rawProfile);
     expect(brief.kind).toBe("bazi-overview");
     expect(brief.requiredDomains).toEqual(BAZI_REQUIRED_DOMAINS);
-    expect(brief.requiredActionCount).toBe(3);
+    expect(brief).not.toHaveProperty("requiredActionCount");
     expect(brief.subjectLabel).toBe("Nguyễn An");
     expect(brief.sections.map((section) => section.domain)).toEqual([...BAZI_REQUIRED_DOMAINS]);
     expect(brief.sections.find(({ domain }) => domain === "career")).toMatchObject({

@@ -67,13 +67,15 @@ describe("Inner Lens release manifests", () => {
     }
   });
 
-  it("advertises only read access and bounded reflective use for all three systems", () => {
+  it("advertises facts-only defaults while retaining the historical Skill package", () => {
     expect(plugin.interface.capabilities).toEqual(["Read"]);
     expect(plugin.interface.defaultPrompt).toHaveLength(3);
     for (const prompt of plugin.interface.defaultPrompt) {
       expect(typeof prompt).toBe("string");
       expect(prompt.length).toBeLessThanOrEqual(128);
-      expect(prompt).not.toMatch(/predict|guarantee|diagnos|professional advice/i);
+      expect(prompt).toMatch(/facts/i);
+      expect(prompt).toMatch(/limitations/i);
+      expect(prompt).not.toMatch(/skill|interpret|reflect|reading|predict|guarantee|diagnos|professional advice/i);
     }
     expect(plugin.interface.defaultPrompt[0]).toMatch(/Liuyao/i);
     expect(plugin.interface.defaultPrompt[1]).toMatch(/Bazi/i);
@@ -88,10 +90,9 @@ describe("Inner Lens release manifests", () => {
     expect(presentation).toMatch(/Bazi/i);
     expect(presentation).toMatch(/Ziwei Doushu/i);
     expect(presentation).toMatch(/Liuyao/i);
-    expect(presentation).toMatch(/Skill/i);
-    expect(presentation).toMatch(/school-aware/i);
-    expect(presentation).toMatch(/traceable/i);
-    expect(presentation).toMatch(/reflective/i);
+    expect(presentation).toMatch(/facts-only/i);
+    expect(presentation).toMatch(/unavailable/i);
+    expect(presentation).not.toMatch(/matching Skills|reflective reasoning/i);
     expect(presentation).toMatch(/non-guaranteed/i);
     expect(presentation).toMatch(/non-professional/i);
   });

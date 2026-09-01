@@ -12,7 +12,7 @@ describe("createLiuyaoInterpretationBrief", () => {
     const brief = createLiuyaoInterpretationBrief(result);
     expect(brief.kind).toBe("liuyao-overview");
     expect(brief.requiredDomains).toEqual(LIUYAO_REQUIRED_DOMAINS);
-    expect(brief.requiredActionCount).toBe(3);
+    expect(brief).not.toHaveProperty("requiredActionCount");
     expect(brief.subjectLabel).toBe("Chi");
     expect(brief.sections.map((section) => section.domain)).toEqual([...LIUYAO_REQUIRED_DOMAINS]);
     expect(brief.sections.every((section) => (

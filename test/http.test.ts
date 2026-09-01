@@ -275,14 +275,20 @@ describe("HTTP worker", () => {
 
     const byName = Object.fromEntries(tools.map((tool) => [tool.name, tool]));
     expect(byName.cast_liuyao.description).toContain("Call confirm_casting_details first");
-    expect(byName.cast_liuyao.description).toContain("interpret-liuyao Skill");
+    expect(byName.cast_liuyao.description).toContain("prepare_interpretation");
+    expect(byName.cast_liuyao.description).toContain("not available");
+    expect(byName.cast_liuyao.description).not.toContain("interpret-liuyao Skill");
     expect(byName.calculate_liuyao_chart.description).toContain("existing six-line Liuyao cast");
     expect(byName.generate_personal_profile.description).toContain("Call confirm_birth_details");
-    expect(byName.generate_personal_profile.description).toContain("interpret-bazi");
+    expect(byName.generate_personal_profile.description).toContain("prepare_interpretation");
+    expect(byName.generate_personal_profile.description).toContain("not available");
+    expect(byName.generate_personal_profile.description).not.toContain("interpret-bazi");
     expect(byName.export_ziwei_chart.description).toContain("complete twelve-palace SVG and text alternative");
     expect(byName.confirm_birth_details.description).toContain("confirmationToken");
     expect(byName.confirm_casting_details.description).toContain("confirmationToken");
-    expect(byName.get_cross_method_overlap.description).toContain("exact overview payloads");
+    expect(byName.get_cross_method_overlap.description).toMatch(/metadata-only/i);
+    expect(byName.get_cross_method_overlap.description).toContain("does not authorize interpretation");
+    expect(byName.get_cross_method_overlap.description).not.toContain("state that judgment yourself");
     for (const name of ["export_ziwei_chart", "get_bazi_life_cycle_context", "get_bazi_compatibility_context"]) {
       expect(byName[name].description).toContain("exact");
       expect(byName[name].description).not.toContain("rawProfile");

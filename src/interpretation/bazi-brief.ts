@@ -92,7 +92,7 @@ export function createBaziInterpretationBrief(rawProfile: unknown, suppliedSubje
     kind: "bazi-overview",
     schoolDeclaration: SCHOOL_DECLARATION,
     subjectLabel: subject || "Đương số (chưa cung cấp tên)",
-    requiredDomains: BAZI_REQUIRED_DOMAINS, requiredActionCount: 3, contextScope: "current-conversation-only",
+    requiredDomains: BAZI_REQUIRED_DOMAINS, contextScope: "current-conversation-only",
     disclaimer: "Bát Tự là khung diễn giải truyền thống để tự phản tư, không được khoa học xác nhận và không thay thế tư vấn y khoa, pháp lý, tài chính hay an toàn.",
     sections,
   };

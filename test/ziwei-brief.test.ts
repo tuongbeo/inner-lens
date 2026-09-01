@@ -11,7 +11,7 @@ describe("createZiweiInterpretationBrief", () => {
     });
     const brief = createZiweiInterpretationBrief(result);
     expect(brief.requiredDomains).toEqual(["life", "career", "wealth", "relationship", "health"]);
-    expect(brief.requiredActionCount).toBe(3);
+    expect(brief).not.toHaveProperty("requiredActionCount");
     expect(brief.subjectLabel).toBe("Nguyễn Văn A");
     expect(brief.sections.map((section) => section.domain)).toEqual(expect.arrayContaining(brief.requiredDomains));
     expect(brief.sections.find(({ domain }) => domain === "career")).toMatchObject({

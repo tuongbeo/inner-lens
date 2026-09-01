@@ -1,7 +1,7 @@
 {
   "name": "inner-lens",
   "version": "0.2.1",
-  "description": "Deterministic Bazi, Ziwei Doushu, and Liuyao facts with matching Skills for traceable reflective reasoning.",
+  "description": "Deterministic Bazi, Ziwei Doushu, and Liuyao facts only.",
   "repository": "https://github.com/tuongbeo/inner-lens",
   "author": {
     "name": "Inner Lens"
@@ -11,15 +11,15 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Inner Lens",
-    "shortDescription": "Deterministic facts for school-aware reflection.",
-    "longDescription": "Read-only, stateless MCP facts plus matching Skills for school-aware, traceable Bazi, Ziwei Doushu, and Liuyao reflection. Outputs are non-guaranteed, non-professional, and not predictions.",
+    "shortDescription": "Deterministic facts only; interpretation unavailable.",
+    "longDescription": "Read-only, stateless MCP facts-only output for Bazi, Ziwei Doushu, and Liuyao. Interpretation and synthesis are unavailable until the prepared and validated report pipeline is released. Outputs are non-guaranteed, non-professional, and not predictions.",
     "developerName": "Inner Lens",
     "category": "Lifestyle",
     "capabilities": ["Read"],
     "defaultPrompt": [
-      "Use Liuyao facts and its matching Skill to reflect on my specific question.",
-      "Use Bazi facts and a declared school Skill for a traceable reflective reading.",
-      "Use Ziwei Doushu facts and its matching Skill for a whole-chart reflection."
+      "Calculate Liuyao facts for my specific question; return facts and limitations only.",
+      "Calculate Bazi facts for my birth details; return facts and limitations only.",
+      "Calculate Ziwei Doushu facts for my birth details; return facts and limitations only."
     ]
   }
 }

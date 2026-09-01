@@ -26,7 +26,6 @@ export interface Overview<D extends string> {
   kind: string;
   subjectLabel: string;
   requiredDomains: readonly D[];
-  requiredActionCount: 3;
   contextScope: "current-conversation-only";
   disclaimer: string;
   /** Canonical, non-selectable school-profile ID used for this calculation. */

@@ -163,7 +163,7 @@ export function createServer() {
   server.registerTool(
     "get_cross_method_overlap",
     {
-      description: "Use this before combining Bazi/Ziwei/Liuyao results for the same common domain in one answer. Pass the exact overview payloads already returned by each method's tool call in this current conversation. Returns which common domains have structural evidence from more than one method — it does NOT classify them as convergent, complementary, or conflicting; state that judgment yourself.",
+      description: "Metadata-only taxonomy helper for current-conversation overview payloads. It returns common-domain structural overlap and does not authorize interpretation, synthesis, classification, or judgment before validated reports exist.",
       inputSchema: crossMethodOverlapInputSchema,
       outputSchema: crossMethodOverlapOutputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
