@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 
 import { LiuyaoCalculator } from "../../src/calculators/liuyao-calculator.js";
 import { prepareInterpretation } from "../../src/interpretation/runtime/prepare-interpretation.js";
+import { createServer } from "../../src/server/create-server.js";
 import { installLiuyaoCallPreflight } from "../../src/server/liuyao-call-preflight.js";
 import { installPrepareInterpretationCallPreflight } from "../../src/server/prepare-interpretation-call-preflight.js";
 
@@ -14,7 +16,87 @@ function transportFixture() {
   return { sdkDispatch, send, transport };
 }
 
+async function connectedTransportFixture() {
+  const server = createServer();
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  await server.connect(serverTransport);
+  installLiuyaoCallPreflight(serverTransport as any);
+  installPrepareInterpretationCallPreflight(serverTransport as any);
+  await clientTransport.start();
+  return { clientTransport, server };
+}
+
+function sendAndReceive(clientTransport: InMemoryTransport, message: Record<string, unknown>): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    clientTransport.onerror = reject;
+    clientTransport.onmessage = resolve;
+    void clientTransport.send(message as any).catch(reject);
+  });
+}
+
 describe("prepare_interpretation transport preflight", () => {
+  it("intercepts an accessor-bearing validator call on a connected MCP server without invoking or leaking it", async () => {
+    const { clientTransport, server } = await connectedTransportFixture();
+    const marker = "ACCESSOR_SECRET_KEY_91";
+    const getter = vi.fn(() => marker);
+    const params: Record<string, unknown> = { name: "validate_interpretation_report" };
+    Object.defineProperty(params, "arguments", { enumerable: true, get: getter });
+
+    try {
+      const response = await sendAndReceive(clientTransport, {
+        jsonrpc: "2.0",
+        id: 69,
+        method: "tools/call",
+        params,
+      });
+
+      expect(getter).not.toHaveBeenCalled();
+      expect(response).toEqual({
+        jsonrpc: "2.0",
+        id: 69,
+        result: {
+          isError: true,
+          content: [{ type: "text", text: "VALIDATION_UNAVAILABLE: Interpretation report validation is unavailable for this input." }],
+        },
+      });
+      expect(JSON.stringify(response)).not.toContain(marker);
+    } finally {
+      await clientTransport.close();
+      await server.close();
+    }
+  });
+
+  it("intercepts custom-prototype and cyclic validator arguments on a connected MCP server", async () => {
+    const marker = "UNSAFE_VALIDATOR_ARGUMENTS_MARKER_37";
+    const customPrototype = Object.setPrototypeOf({ marker }, { inherited: marker });
+    const cyclic: Record<string, unknown> = { marker };
+    cyclic.self = cyclic;
+
+    for (const [index, args] of [customPrototype, cyclic].entries()) {
+      const { clientTransport, server } = await connectedTransportFixture();
+      try {
+        const response = await sendAndReceive(clientTransport, {
+          jsonrpc: "2.0",
+          id: 690 + index,
+          method: "tools/call",
+          params: { name: "validate_interpretation_report", arguments: args },
+        });
+        expect(response).toEqual({
+          jsonrpc: "2.0",
+          id: 690 + index,
+          result: {
+            isError: true,
+            content: [{ type: "text", text: "VALIDATION_UNAVAILABLE: Interpretation report validation is unavailable for this input." }],
+          },
+        });
+        expect(JSON.stringify(response)).not.toContain(marker);
+      } finally {
+        await clientTransport.close();
+        await server.close();
+      }
+    }
+  });
+
   it("does not invoke accessor or ambiguous shapes and leaves them on the composed SDK path", () => {
     const { sdkDispatch, send, transport } = transportFixture();
     const getter = vi.fn(() => {

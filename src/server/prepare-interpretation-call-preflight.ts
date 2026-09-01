@@ -16,6 +16,7 @@ type PrepareCallCandidate = {
   id: string | number;
   name: InterpretationToolName;
   arguments: unknown;
+  unsafeArguments: boolean;
 };
 
 type OwnDataValue =
@@ -45,20 +46,24 @@ function isPlainJsonData(value: unknown, seen = new Set<object>()): boolean {
   if (typeof value !== "object" || seen.has(value)) return false;
   try {
     const prototype = Object.getPrototypeOf(value);
+    seen.add(value);
     if (Array.isArray(value)) {
       if (prototype !== Array.prototype) return false;
-      for (let index = 0; index < value.length; index += 1) {
+      const lengthDescriptor = Object.getOwnPropertyDescriptor(value, "length");
+      if (lengthDescriptor === undefined || !("value" in lengthDescriptor)
+        || typeof lengthDescriptor.value !== "number") return false;
+      const length = lengthDescriptor.value;
+      for (let index = 0; index < length; index += 1) {
         const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
         if (descriptor === undefined || !("value" in descriptor) || !descriptor.enumerable) return false;
         if (!isPlainJsonData(descriptor.value, seen)) return false;
       }
       return Reflect.ownKeys(value).every((key) => key === "length" || (
-        typeof key === "string" && /^(?:0|[1-9]\d*)$/u.test(key) && Number(key) < value.length
+        typeof key === "string" && /^(?:0|[1-9]\d*)$/u.test(key) && Number(key) < length
       ));
     } else if (prototype !== Object.prototype) {
       return false;
     }
-    seen.add(value);
     for (const key of Reflect.ownKeys(value)) {
       if (typeof key !== "string") return false;
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
@@ -72,9 +77,9 @@ function isPlainJsonData(value: unknown, seen = new Set<object>()): boolean {
 }
 
 /**
- * Recognize only an unambiguous parsed tools/call request for this tool. Any
- * accessor, proxy-like value, custom prototype, or malformed JSON-RPC shape
- * remains on the SDK path.
+ * Recognize only a parsed interpretation tools/call request with a safe outer
+ * envelope. Unsafe preparation arguments retain their compatibility path;
+ * unsafe validator arguments are marked for the fixed pre-SDK response.
  */
 function readPrepareCallCandidate(message: unknown): PrepareCallCandidate | null {
   if (!isRecord(message)) return null;
@@ -92,20 +97,22 @@ function readPrepareCallCandidate(message: unknown): PrepareCallCandidate | null
   const name = ownDataValue(params.value, "name");
   const args = ownDataValue(params.value, "arguments");
   if (name.kind !== "value"
-    || (name.value !== "prepare_interpretation" && name.value !== "validate_interpretation_report")
-    || args.kind === "accessor") return null;
-  if (args.kind === "value" && !isPlainJsonData(args.value)) return null;
+    || (name.value !== "prepare_interpretation" && name.value !== "validate_interpretation_report")) return null;
+  const unsafeArguments = args.kind === "accessor"
+    || (args.kind === "value" && !isPlainJsonData(args.value));
+  if (unsafeArguments && name.value === "prepare_interpretation") return null;
   return {
     jsonrpc: "2.0",
     id: id.value,
     name: name.value,
     arguments: args.kind === "value" ? args.value : undefined,
+    unsafeArguments,
   };
 }
 
 /**
- * Convert only malformed, unambiguous preparation calls into the fixed safe
- * tool result before McpServer emits a validation error containing request data.
+ * Convert malformed interpretation calls into their fixed safe tool result
+ * before McpServer can inspect or echo validator argument data.
  */
 export function installPrepareInterpretationCallPreflight(
   transport: WebStandardStreamableHTTPServerTransport,
@@ -119,6 +126,7 @@ export function installPrepareInterpretationCallPreflight(
     }
 
     try {
+      if (request.unsafeArguments) throw new Error("Unsafe validator arguments.");
       if (request.name === "prepare_interpretation") {
         parsePrepareInterpretationInput(request.arguments);
       } else {

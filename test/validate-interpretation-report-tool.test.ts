@@ -4,6 +4,7 @@ import { BaziCalculator } from "../src/calculators/bazi-calculator.js";
 import { LiuyaoCalculator } from "../src/calculators/liuyao-calculator.js";
 import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
 import { prepareInterpretation } from "../src/interpretation/runtime/prepare-interpretation.js";
+import { validateInterpretationReportV2 } from "../src/reports/validate-report-v2.js";
 import {
   interpretationValidationResultSchema,
   validateInterpretationReportTool,
@@ -75,6 +76,35 @@ async function factsOnlyFixture(
 }
 
 describe("validate_interpretation_report tool", () => {
+  it("returns an isolated valid report snapshot when the caller mutates nested candidate data during recomputation", async () => {
+    const canonicalResult = await new LiuyaoCalculator().calculate({
+      system: "liuyao",
+      liuyao: { lines: [7, 8, 9, 7, 8, 6] },
+    });
+    const readingContract = questionContract();
+    const context = await prepareInterpretation({ system: "liuyao", canonicalResult, readingContract });
+    const candidate = structuredClone(context.reportScaffold);
+    const expected = structuredClone(candidate);
+
+    const pending = validateInterpretationReportTool({
+      canonicalResult,
+      readingContract,
+      preparedContextDigest: context.calculationDigest,
+      report: candidate,
+      attempt: 1,
+    });
+    candidate.limitations.length = 0;
+    candidate.readingContract.domains.push("mutation-marker");
+    candidate.readingContract.language = "vi";
+    const result = await pending;
+
+    expect(result).toMatchObject({
+      structuredContent: { valid: true, nextAction: "render-validated" },
+    });
+    expect(result.structuredContent.validatedReport).toEqual(expected);
+    expect(validateInterpretationReportV2(result.structuredContent.validatedReport)).toEqual({ valid: true, errors: [] });
+  });
+
   it.each([
     ["bazi", "bazi.school.ziping-structure.v1", "career"],
     ["ziwei", "ziwei.school.zhongzhou.v1", "career"],
@@ -299,6 +329,34 @@ describe("validate_interpretation_report tool", () => {
     expect(getter).not.toHaveBeenCalled();
   });
 
+  it("snapshots nested proxy-backed report objects without getter access and rejects nested unsafe JSON", async () => {
+    const { context, input } = await factsOnlyFixture("liuyao", 1);
+    const marker = "NESTED-REPORT-SAFETY-MARKER";
+    const get = vi.fn(Reflect.get);
+    const proxiedReport = new Proxy(structuredClone(context.reportScaffold), { get });
+    const proxied = await validateInterpretationReportTool({ ...input, report: proxiedReport });
+    expect(get).not.toHaveBeenCalled();
+    expect(proxied).toMatchObject({ structuredContent: { valid: true, nextAction: "render-validated" } });
+
+    const nestedAccessor = structuredClone(context.reportScaffold) as any;
+    const getter = vi.fn(() => marker);
+    Object.defineProperty(nestedAccessor.readingContract, "language", { enumerable: true, get: getter });
+    const nestedCycle = structuredClone(context.reportScaffold) as any;
+    nestedCycle.readingContract.self = nestedCycle.readingContract;
+    const nestedPrototype = structuredClone(context.reportScaffold) as any;
+    Object.setPrototypeOf(nestedPrototype.readingContract.domains, { marker });
+
+    for (const report of [nestedAccessor, nestedCycle, nestedPrototype]) {
+      const result = await validateInterpretationReportTool({ ...input, report });
+      expect(result).toEqual({
+        isError: true,
+        content: [{ type: "text", text: "VALIDATION_UNAVAILABLE: Interpretation report validation is unavailable for this input." }],
+      });
+      expect(JSON.stringify(result)).not.toContain(marker);
+    }
+    expect(getter).not.toHaveBeenCalled();
+  });
+
   it("rejects impossible both/neither render payload states", async () => {
     const valid = await validateInterpretationReportTool(await invalidInput(2));
     const fallbackResult = valid.structuredContent;
@@ -309,5 +367,14 @@ describe("validate_interpretation_report tool", () => {
     }).success).toBe(false);
     const { fallback: _fallback, ...neither } = fallbackResult;
     expect(interpretationValidationResultSchema.safeParse(neither).success).toBe(false);
+    expect(interpretationValidationResultSchema.safeParse({
+      schemaVersion: "omds.interpretation-validation.v1",
+      valid: true,
+      attempt: 1,
+      calculationDigest: "digest",
+      errors: [],
+      validatedReport: { schemaVersion: "not-report-v2" },
+      nextAction: "render-validated",
+    }).success).toBe(false);
   });
 });

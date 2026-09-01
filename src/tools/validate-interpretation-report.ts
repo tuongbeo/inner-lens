@@ -6,9 +6,11 @@ import {
   systemTargetPeriodCompatibilityIssue,
 } from "../interpretation/runtime/contracts.js";
 import { buildFactsOnlyFallback } from "../interpretation/runtime/facts-only-fallback.js";
-import { assertJsonSafe } from "../interpretation/runtime/json-path.js";
 import { prepareInterpretation } from "../interpretation/runtime/prepare-interpretation.js";
-import { validateRuntimeReport } from "../interpretation/runtime/validate-runtime-report.js";
+import {
+  isRuntimeReportV2,
+  validateRuntimeReport,
+} from "../interpretation/runtime/validate-runtime-report.js";
 
 const VALIDATION_UNAVAILABLE = "VALIDATION_UNAVAILABLE: Interpretation report validation is unavailable for this input.";
 
@@ -49,13 +51,19 @@ const resultBase = {
   calculationDigest: z.string().min(1),
 };
 
+const validatedReportV2Schema = z.record(z.unknown()).superRefine((report, context) => {
+  if (!isRuntimeReportV2(report)) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "validatedReport must satisfy report v2" });
+  }
+});
+
 export const interpretationValidationResultSchema = z.discriminatedUnion("nextAction", [
   z.object({
     ...resultBase,
     valid: z.literal(true),
     attempt: z.union([z.literal(1), z.literal(2)]),
     errors: z.tuple([]),
-    validatedReport: z.record(z.unknown()),
+    validatedReport: validatedReportV2Schema,
     nextAction: z.literal("render-validated"),
   }).strict(),
   z.object({
@@ -97,9 +105,73 @@ export const validateInterpretationReportInputSchema = z.object({
   attempt: z.union([z.literal(1), z.literal(2)]),
 }).strict();
 
+function snapshotJsonData(
+  value: unknown,
+  ancestors = new Set<object>(),
+  snapshots = new WeakMap<object, unknown>(),
+): unknown {
+  if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) throw new Error("Unsafe JSON number.");
+    return value;
+  }
+  if (typeof value !== "object") throw new Error("Unsafe JSON value.");
+  if (ancestors.has(value)) throw new Error("Unsafe cyclic JSON value.");
+  const previous = snapshots.get(value);
+  if (previous !== undefined) return previous;
+
+  const prototype = Object.getPrototypeOf(value);
+  const array = Array.isArray(value);
+  if (array ? prototype !== Array.prototype : prototype !== Object.prototype && prototype !== null) {
+    throw new Error("Unsafe JSON prototype.");
+  }
+
+  ancestors.add(value);
+  try {
+    if (array) {
+      const snapshot: unknown[] = [];
+      snapshots.set(value, snapshot);
+      const lengthDescriptor = Object.getOwnPropertyDescriptor(value, "length");
+      if (lengthDescriptor === undefined || !("value" in lengthDescriptor)
+        || typeof lengthDescriptor.value !== "number") throw new Error("Unsafe JSON array length.");
+      const length = lengthDescriptor.value;
+      const keys = Reflect.ownKeys(value);
+      if (keys.some((key) => key !== "length" && (
+        typeof key !== "string" || !/^(?:0|[1-9][0-9]*)$/u.test(key) || Number(key) >= length
+      ))) throw new Error("Unsafe JSON array property.");
+      for (let index = 0; index < length; index += 1) {
+        const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+        if (descriptor === undefined || !("value" in descriptor) || !descriptor.enumerable) {
+          throw new Error("Unsafe JSON array entry.");
+        }
+        snapshot.push(snapshotJsonData(descriptor.value, ancestors, snapshots));
+      }
+      return snapshot;
+    }
+
+    const snapshot: Record<string, unknown> = {};
+    snapshots.set(value, snapshot);
+    for (const key of Reflect.ownKeys(value)) {
+      if (typeof key !== "string") throw new Error("Unsafe JSON object property.");
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (descriptor === undefined || !("value" in descriptor) || !descriptor.enumerable) {
+        throw new Error("Unsafe JSON object entry.");
+      }
+      Object.defineProperty(snapshot, key, {
+        configurable: true,
+        enumerable: true,
+        value: snapshotJsonData(descriptor.value, ancestors, snapshots),
+        writable: true,
+      });
+    }
+    return snapshot;
+  } finally {
+    ancestors.delete(value);
+  }
+}
+
 export function parseValidateInterpretationReportInput(input: unknown): z.output<typeof validateInterpretationReportInputSchema> {
-  assertJsonSafe(input);
-  const parsed = validateInterpretationReportInputSchema.parse(input);
+  const parsed = validateInterpretationReportInputSchema.parse(snapshotJsonData(input));
   const system = parsed.canonicalResult.system;
   if (system !== "liuyao" && system !== "bazi" && system !== "ziwei") throw new Error("Invalid system.");
   if (systemTargetPeriodCompatibilityIssue(system, parsed.readingContract.targetPeriod) !== null) {

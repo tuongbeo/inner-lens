@@ -88,6 +88,11 @@ function asV2Report(value: unknown): InterpretationReportV2 | null {
   return validateInterpretationReportV2(value).valid ? value as InterpretationReportV2 : null;
 }
 
+/** Shared report-v2 boundary used by runtime result guards without a second validator import. */
+export function isRuntimeReportV2(value: unknown): value is InterpretationReportV2 {
+  return asV2Report(value) !== null;
+}
+
 function candidateContainsDisplayEvidence(value: unknown): boolean {
   try {
     assertJsonSafe(value);
