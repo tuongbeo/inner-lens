@@ -1,6 +1,12 @@
 import { readFileSync } from "node:fs";
 import Ajv2020 from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
 import { describe, expect, it } from "vitest";
+
+import {
+  interpretationContextSchema,
+  parseTemporalEnvelope,
+} from "../../src/interpretation/runtime/contracts.js";
 
 const schemaNames = [
   "source-ref",
@@ -8,10 +14,124 @@ const schemaNames = [
   "school-profile",
   "method-card",
   "methodology-dispute",
+  "interpretation-context",
+  "temporal-envelope",
 ] as const;
 const schemaIds = Object.fromEntries(
   schemaNames.map((name) => [name, `https://inner.lens/omds/schemas/${name}.schema.json`]),
 ) as Record<(typeof schemaNames)[number], string>;
+
+function compareIsoValues(left: string, right: string): number {
+  return left === right ? 0 : left < right ? -1 : 1;
+}
+
+function isCalendarDate(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
+  if (!match) return false;
+  const [, year, month, day] = match;
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+  return date.getUTCFullYear() === Number(year)
+    && date.getUTCMonth() === Number(month) - 1
+    && date.getUTCDate() === Number(day);
+}
+
+function createSchemaAjv(allErrors = false): Ajv2020 {
+  const ajv = new Ajv2020({ allErrors, strict: true, $data: true });
+  addFormats(ajv, { keywords: true });
+  ajv.addFormat("inner-lens-year", {
+    type: "string",
+    validate: (value) => /^\d{4}$/u.test(value),
+    compare: compareIsoValues,
+  });
+  ajv.addFormat("inner-lens-month", {
+    type: "string",
+    validate: (value) => /^\d{4}-(?:0[1-9]|1[0-2])$/u.test(value),
+    compare: compareIsoValues,
+  });
+  ajv.addFormat("inner-lens-local-second", {
+    type: "string",
+    validate: (value) => {
+      const match = /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/u.exec(value);
+      return match !== null && isCalendarDate(match[1]!);
+    },
+    compare: compareIsoValues,
+  });
+  return ajv;
+}
+
+const supportedSchoolProfileId = "ziwei.school.zhongzhou.v1";
+const readingContract = {
+  requestType: "natal",
+  domains: ["career"],
+  targetPeriod: { start: "2026", end: "2030", granularity: "annual" },
+  language: "vi",
+  schoolProfileId: supportedSchoolProfileId,
+};
+
+function temporalEnvelope(overrides: Record<string, unknown> = {}) {
+  return {
+    schemaVersion: "omds.temporal-envelope.v1",
+    system: "ziwei",
+    target: { start: "2026", end: "2030", granularity: "annual" },
+    calendarConventionId: "common.calendar.gregorian.v1",
+    schoolProfileId: supportedSchoolProfileId,
+    timeBasis: "civil",
+    layers: [{}],
+    provenance: [{}],
+    ...overrides,
+  };
+}
+
+function interpretationContext(overrides: Record<string, unknown> = {}) {
+  return {
+    schemaVersion: "omds.interpretation-context.v1",
+    system: "ziwei",
+    calculationDigest: "sha256:fixture",
+    calculationSchemaVersion: "omds.ziwei-profile.v1",
+    schoolProfile: { id: supportedSchoolProfileId, version: "1" },
+    readingContract,
+    evidenceIndex: [{
+      evidenceId: "evidence-1",
+      factPath: "palaces[0]",
+      canonicalIds: ["ziwei.star.ziwei.v1"],
+      temporalLayer: "natal",
+      provenanceRef: "canonical-result",
+      availability: "available",
+    }],
+    methodPlan: [{
+      methodCardId: "ziwei.method.fixture.v1",
+      order: 1,
+      temporalLayer: "natal",
+      status: "unavailable",
+      prerequisites: [{ id: "oracle", satisfied: false, reason: "No approved temporal oracle." }],
+      obligations: ["State the unavailable limitation."],
+    }],
+    temporalAvailability: {
+      natal: { available: true, reason: null },
+      "long-cycle": { available: false, reason: "No canonical temporal layer." },
+      annual: { available: false, reason: "No canonical temporal layer." },
+      monthly: { available: false, reason: "No canonical temporal layer." },
+      daily: { available: false, reason: "No canonical temporal layer." },
+      "casting-moment": { available: false, reason: "Not a Liuyao request." },
+    },
+    reportScaffold: {
+      schemaVersion: "inner-lens.interpretation-report.v2",
+      calculationSchemaVersion: "omds.ziwei-profile.v1",
+      system: "ziwei",
+      schoolProfileIds: [supportedSchoolProfileId],
+      inputConfidence: "A",
+      readingContract,
+      structuralDiagnosis: [],
+      domainAnalysis: [],
+      timeline: [],
+      scenarios: [],
+      recommendations: [],
+      limitations: ["No active reviewed claim is available."],
+    },
+    compatibility: { schemaVersion: "omds.compatibility-manifest.v1" },
+    ...overrides,
+  };
+}
 
 describe("OMDS JSON Schemas", () => {
   it.each(schemaNames)("%s is a strict JSON Schema 2020-12 document", (name) => {
@@ -19,7 +139,7 @@ describe("OMDS JSON Schemas", () => {
       name,
       schema: JSON.parse(readFileSync(`standards/schemas/${name}.schema.json`, "utf8")),
     }));
-    const ajv = new Ajv2020({ strict: true });
+    const ajv = createSchemaAjv();
 
     for (const { schema } of schemas) ajv.addSchema(schema);
 
@@ -32,7 +152,7 @@ describe("OMDS JSON Schemas", () => {
     const schemas = schemaNames.map((name) => JSON.parse(
       readFileSync(`standards/schemas/${name}.schema.json`, "utf8"),
     ));
-    const ajv = new Ajv2020({ allErrors: true, strict: true });
+    const ajv = createSchemaAjv(true);
     for (const schema of schemas) ajv.addSchema(schema);
     const validate = ajv.getSchema(schemaIds["method-card"]);
     expect(validate).toBeTypeOf("function");
@@ -131,7 +251,7 @@ describe("OMDS JSON Schemas", () => {
     const schemas = schemaNames.map((name) => JSON.parse(
       readFileSync(`standards/schemas/${name}.schema.json`, "utf8"),
     ));
-    const ajv = new Ajv2020({ allErrors: true, strict: true });
+    const ajv = createSchemaAjv(true);
     for (const schema of schemas) ajv.addSchema(schema);
     const validate = ajv.getSchema(schemaIds["school-profile"]);
     expect(validate).toBeTypeOf("function");
@@ -154,6 +274,63 @@ describe("OMDS JSON Schemas", () => {
       if (invalidRole === undefined) delete invalid.selectionRole;
       else invalid.selectionRole = invalidRole;
       expect(validate!(invalid), String(invalidRole)).toBe(false);
+    }
+  });
+
+  it("keeps temporal-envelope JSON Schema acceptance in parity with the Zod parser", () => {
+    const schema = JSON.parse(readFileSync("standards/schemas/temporal-envelope.schema.json", "utf8"));
+    const ajv = createSchemaAjv(true);
+    ajv.addSchema(schema);
+    const validate = ajv.getSchema(schemaIds["temporal-envelope"]);
+    expect(validate).toBeTypeOf("function");
+
+    const fixtures = [
+      temporalEnvelope(),
+      temporalEnvelope({ target: { start: "2026-01-01", end: "2030-12-31", granularity: "daily" } }),
+      temporalEnvelope({
+        target: { start: "2030", end: "2026", granularity: "annual" },
+      }),
+      temporalEnvelope({
+        target: {
+          start: "2026-09-01T10:00:00",
+          end: "2026-09-01T10:00:00",
+          granularity: "casting-moment",
+        },
+      }),
+    ];
+
+    for (const fixture of fixtures) {
+      const zodAccepted = (() => {
+        try {
+          parseTemporalEnvelope(fixture);
+          return true;
+        } catch {
+          return false;
+        }
+      })();
+      expect(validate!(fixture), JSON.stringify(fixture)).toBe(zodAccepted);
+    }
+  });
+
+  it("requires the complete interpretation context in both JSON Schema and Zod", () => {
+    const schema = JSON.parse(readFileSync("standards/schemas/interpretation-context.schema.json", "utf8"));
+    const ajv = createSchemaAjv(true);
+    ajv.addSchema(schema);
+    const validate = ajv.getSchema(schemaIds["interpretation-context"]);
+    expect(validate).toBeTypeOf("function");
+
+    const fixtures = [
+      interpretationContext(),
+      interpretationContext({ calculationDigest: "" }),
+      interpretationContext({ schoolProfile: { id: supportedSchoolProfileId } }),
+      interpretationContext({ temporalAvailability: {} }),
+      interpretationContext({ compatibility: {} }),
+    ];
+
+    for (const fixture of fixtures) {
+      expect(validate!(fixture), JSON.stringify(fixture)).toBe(
+        interpretationContextSchema.safeParse(fixture).success,
+      );
     }
   });
 });

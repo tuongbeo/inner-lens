@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inner.lens/omds/schemas/temporal-envelope.schema.json",
+  "title": "Inner Lens temporal envelope v1",
+  "type": "object",
+  "required": ["schemaVersion", "system", "target", "calendarConventionId", "schoolProfileId", "timeBasis", "layers", "provenance"],
+  "properties": {
+    "schemaVersion": { "const": "omds.temporal-envelope.v1" },
+    "system": { "enum": ["liuyao", "bazi", "ziwei"] },
+    "target": { "$ref": "#/$defs/targetPeriod" },
+    "calendarConventionId": { "$ref": "#/$defs/canonicalId" },
+    "schoolProfileId": { "$ref": "#/$defs/schoolProfileId" },
+    "timeBasis": { "enum": ["civil", "local-mean-solar", "apparent-solar"] },
+    "layers": { "type": "array", "items": { "type": "object" } },
+    "provenance": { "type": "array", "items": { "type": "object" } }
+  },
+  "allOf": [
+    {
+      "if": { "type": "object", "properties": { "target": { "type": "object", "properties": { "granularity": { "const": "casting-moment" } }, "required": ["granularity"] } }, "required": ["target"] },
+      "then": { "type": "object", "properties": { "system": { "const": "liuyao" } } }
+    }
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "canonicalId": {
+      "type": "string",
+      "pattern": "^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$"
+    },
+    "schoolProfileId": {
+      "enum": [
+        "liuyao.school.jingfang-zengshan.v1",
+        "bazi.school.ziping-structure.v1",
+        "bazi.school.strength-balancing.v1",
+        "bazi.school.climate-adjustment.v1",
+        "ziwei.school.zhongzhou.v1"
+      ]
+    },
+    "targetPeriod": {
+      "oneOf": [
+        { "$ref": "#/$defs/longCycleTarget" },
+        { "$ref": "#/$defs/annualTarget" },
+        { "$ref": "#/$defs/monthlyTarget" },
+        { "$ref": "#/$defs/dailyTarget" },
+        { "$ref": "#/$defs/castingMomentTarget" }
+      ]
+    },
+    "longCycleTarget": {
+      "type": "object",
+      "required": ["start", "end", "granularity"],
+      "properties": {
+        "start": { "type": "string", "format": "inner-lens-year" },
+        "end": { "const": { "$data": "1/start" } },
+        "granularity": { "const": "long-cycle" }
+      },
+      "additionalProperties": false
+    },
+    "annualTarget": {
+      "type": "object",
+      "required": ["start", "end", "granularity"],
+      "properties": {
+        "start": { "type": "string", "format": "inner-lens-year" },
+        "end": { "type": "string", "format": "inner-lens-year", "formatMinimum": { "$data": "1/start" } },
+        "granularity": { "const": "annual" }
+      },
+      "additionalProperties": false
+    },
+    "monthlyTarget": {
+      "type": "object",
+      "required": ["start", "end", "granularity"],
+      "properties": {
+        "start": { "type": "string", "format": "inner-lens-month" },
+        "end": { "const": { "$data": "1/start" } },
+        "granularity": { "const": "monthly" }
+      },
+      "additionalProperties": false
+    },
+    "dailyTarget": {
+      "type": "object",
+      "required": ["start", "end", "granularity"],
+      "properties": {
+        "start": { "type": "string", "format": "date" },
+        "end": { "const": { "$data": "1/start" } },
+        "granularity": { "const": "daily" }
+      },
+      "additionalProperties": false
+    },
+    "castingMomentTarget": {
+      "type": "object",
+      "required": ["start", "end", "granularity"],
+      "properties": {
+        "start": { "type": "string", "format": "inner-lens-local-second" },
+        "end": { "const": { "$data": "1/start" } },
+        "granularity": { "const": "casting-moment" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,257 @@
+import { z } from "zod";
+
+import {
+  SUPPORTED_SCHOOL_PROFILE_IDS,
+  type InterpretationReportScaffoldV2,
+  type ReadingContractV2,
+  type TargetPeriodV2,
+  type TemporalLayerV2,
+} from "../../reports/v2-types.js";
+import { parseCanonicalId, type CanonicalId } from "../../standards/canonical-id.js";
+
+const temporalLayers = [
+  "natal", "long-cycle", "annual", "monthly", "daily", "casting-moment",
+] as const satisfies readonly TemporalLayerV2[];
+const targetGranularities = [
+  "long-cycle", "annual", "monthly", "daily", "casting-moment",
+] as const;
+const systems = ["liuyao", "bazi", "ziwei"] as const;
+const timeBases = ["civil", "local-mean-solar", "apparent-solar"] as const;
+const targetPrecisionPatterns = {
+  "long-cycle": /^\d{4}$/u,
+  annual: /^\d{4}$/u,
+  monthly: /^\d{4}-(?:0[1-9]|1[0-2])$/u,
+  daily: /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/u,
+  "casting-moment": /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/u,
+} as const;
+
+export interface EvidenceIndexEntry {
+  evidenceId: string;
+  factPath: string;
+  canonicalIds: CanonicalId[];
+  temporalLayer: TemporalLayerV2;
+  provenanceRef: string;
+  availability: "available" | "unavailable";
+}
+
+export interface MethodPlanEntry {
+  methodCardId: CanonicalId;
+  order: number;
+  temporalLayer: TemporalLayerV2;
+  status: "active" | "unavailable" | "disputed";
+  prerequisites: Array<{ id: string; satisfied: boolean; reason: string | null }>;
+  obligations: string[];
+}
+
+export interface TemporalEnvelopeV1 {
+  schemaVersion: "omds.temporal-envelope.v1";
+  system: "liuyao" | "bazi" | "ziwei";
+  target: TargetPeriodV2;
+  calendarConventionId: CanonicalId;
+  schoolProfileId: CanonicalId;
+  timeBasis: "civil" | "local-mean-solar" | "apparent-solar";
+  layers: Array<Record<string, unknown>>;
+  provenance: Array<Record<string, unknown>>;
+}
+
+export type TemporalAvailability = Record<TemporalLayerV2, {
+  available: boolean;
+  reason: string | null;
+}>;
+
+/**
+ * This is intentionally only the version-shaped reference needed before Task 5
+ * creates the generated compatibility-manifest contract.
+ */
+export interface CompatibilityManifestReferenceV1 {
+  schemaVersion: string;
+}
+
+export interface InterpretationContextV1 {
+  schemaVersion: "omds.interpretation-context.v1";
+  system: "liuyao" | "bazi" | "ziwei";
+  calculationDigest: string;
+  calculationSchemaVersion: string;
+  schoolProfile: { id: CanonicalId; version: string };
+  readingContract: ReadingContractV2;
+  evidenceIndex: EvidenceIndexEntry[];
+  methodPlan: MethodPlanEntry[];
+  temporalAvailability: TemporalAvailability;
+  reportScaffold: InterpretationReportScaffoldV2;
+  compatibility: CompatibilityManifestReferenceV1;
+}
+
+const canonicalIdSchema = z.string().superRefine((value, context) => {
+  try {
+    parseCanonicalId(value);
+  } catch {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "must be a canonical ID" });
+  }
+}).transform((value) => value as CanonicalId);
+
+const supportedSchoolProfileIdSchema = z.enum(SUPPORTED_SCHOOL_PROFILE_IDS)
+  .transform((value) => value as CanonicalId);
+
+function isCalendarDate(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
+  if (!match) return false;
+  const [, year, month, day] = match;
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+  return date.getUTCFullYear() === Number(year)
+    && date.getUTCMonth() === Number(month) - 1
+    && date.getUTCDate() === Number(day);
+}
+
+function hasExactTargetPrecision(target: TargetPeriodV2): boolean {
+  const pattern = targetPrecisionPatterns[target.granularity];
+  if (!pattern.test(target.start) || !pattern.test(target.end)) return false;
+
+  if (target.granularity === "daily") {
+    return isCalendarDate(target.start) && isCalendarDate(target.end) && target.start === target.end;
+  }
+  if (target.granularity === "casting-moment") {
+    const [startDate] = target.start.split("T");
+    const [endDate] = target.end.split("T");
+    return isCalendarDate(startDate!) && isCalendarDate(endDate!) && target.start === target.end;
+  }
+  return target.granularity === "annual" || target.start === target.end;
+}
+
+export const targetPeriodSchema = z.object({
+  start: z.string(),
+  end: z.string(),
+  granularity: z.enum(targetGranularities),
+}).strict().superRefine((target, context) => {
+  if (!hasExactTargetPrecision(target)) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "granularity does not match target precision",
+    });
+  }
+  if (target.start > target.end) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "start must be before or equal to end",
+    });
+  }
+});
+
+export const readingContractSchema: z.ZodType<ReadingContractV2, z.ZodTypeDef, unknown> = z.object({
+  requestType: z.enum(["natal", "question", "cross-method"]),
+  domains: z.array(z.string().min(1)).min(1).superRefine((domains, context) => {
+    if (new Set(domains).size !== domains.length) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: "domains must be unique" });
+    }
+  }),
+  targetPeriod: targetPeriodSchema.nullable(),
+  language: z.enum(["vi", "en"]),
+  schoolProfileId: supportedSchoolProfileIdSchema,
+}).strict() as z.ZodType<ReadingContractV2, z.ZodTypeDef, unknown>;
+
+const temporalEnvelopePolicySchema = z.object({
+  system: z.enum(systems),
+  target: targetPeriodSchema,
+}).passthrough().superRefine((value, context) => {
+  if (value.target.granularity === "casting-moment" && value.system !== "liuyao") {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "casting-moment is Liuyao-only" });
+  }
+});
+
+export const temporalEnvelopeSchema: z.ZodType<TemporalEnvelopeV1, z.ZodTypeDef, unknown> = z.object({
+  schemaVersion: z.literal("omds.temporal-envelope.v1"),
+  system: z.enum(systems),
+  target: targetPeriodSchema,
+  calendarConventionId: canonicalIdSchema,
+  schoolProfileId: supportedSchoolProfileIdSchema,
+  timeBasis: z.enum(timeBases),
+  layers: z.array(z.record(z.unknown())),
+  provenance: z.array(z.record(z.unknown())),
+}).strict().superRefine((value, context) => {
+  if (value.target.granularity === "casting-moment" && value.system !== "liuyao") {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "casting-moment is Liuyao-only" });
+  }
+}) as z.ZodType<TemporalEnvelopeV1, z.ZodTypeDef, unknown>;
+
+export const evidenceIndexEntrySchema = z.object({
+  evidenceId: z.string().min(1),
+  factPath: z.string().min(1),
+  canonicalIds: z.array(canonicalIdSchema),
+  temporalLayer: z.enum(temporalLayers),
+  provenanceRef: z.string().min(1),
+  availability: z.enum(["available", "unavailable"]),
+}).strict();
+
+export const methodPlanEntrySchema: z.ZodType<MethodPlanEntry, z.ZodTypeDef, unknown> = z.object({
+  methodCardId: canonicalIdSchema,
+  order: z.number().int().min(1),
+  temporalLayer: z.enum(temporalLayers),
+  status: z.enum(["active", "unavailable", "disputed"]),
+  prerequisites: z.array(z.object({
+    id: z.string().min(1),
+    satisfied: z.boolean(),
+    reason: z.string().min(1).nullable(),
+  }).strict()),
+  obligations: z.array(z.string().min(1)),
+}).strict() as z.ZodType<MethodPlanEntry, z.ZodTypeDef, unknown>;
+
+const availabilityEntrySchema = z.object({
+  available: z.boolean(),
+  reason: z.string().min(1).nullable(),
+}).strict().superRefine((entry, context) => {
+  if (entry.available && entry.reason !== null) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "available layers must not have a reason" });
+  }
+  if (!entry.available && entry.reason === null) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "unavailable layers must include a reason" });
+  }
+});
+
+export const temporalAvailabilitySchema = z.object({
+  natal: availabilityEntrySchema,
+  "long-cycle": availabilityEntrySchema,
+  annual: availabilityEntrySchema,
+  monthly: availabilityEntrySchema,
+  daily: availabilityEntrySchema,
+  "casting-moment": availabilityEntrySchema,
+}).strict();
+
+const reportScaffoldSchema = z.object({
+  schemaVersion: z.literal("inner-lens.interpretation-report.v2"),
+  calculationSchemaVersion: z.string().min(1),
+  system: z.enum(systems),
+  schoolProfileIds: z.array(supportedSchoolProfileIdSchema).length(1),
+  inputConfidence: z.enum(["A", "B", "C", "D"]),
+  readingContract: readingContractSchema,
+  structuralDiagnosis: z.tuple([]),
+  domainAnalysis: z.tuple([]),
+  timeline: z.tuple([]),
+  scenarios: z.tuple([]),
+  recommendations: z.tuple([]),
+  limitations: z.tuple([z.string().min(1)]).rest(z.string().min(1)),
+}).strict();
+
+export const interpretationContextSchema: z.ZodType<InterpretationContextV1, z.ZodTypeDef, unknown> = z.object({
+  schemaVersion: z.literal("omds.interpretation-context.v1"),
+  system: z.enum(systems),
+  calculationDigest: z.string().min(1),
+  calculationSchemaVersion: z.string().min(1),
+  schoolProfile: z.object({
+    id: supportedSchoolProfileIdSchema,
+    version: z.string().min(1),
+  }).strict(),
+  readingContract: readingContractSchema,
+  evidenceIndex: z.array(evidenceIndexEntrySchema),
+  methodPlan: z.array(methodPlanEntrySchema),
+  temporalAvailability: temporalAvailabilitySchema,
+  reportScaffold: reportScaffoldSchema,
+  compatibility: z.object({ schemaVersion: z.string().min(1) }).strict(),
+}).strict() as z.ZodType<InterpretationContextV1, z.ZodTypeDef, unknown>;
+
+export function parseReadingContract(value: unknown): ReadingContractV2 {
+  return readingContractSchema.parse(value) as ReadingContractV2;
+}
+
+export function parseTemporalEnvelope(value: unknown): TemporalEnvelopeV1 {
+  temporalEnvelopePolicySchema.parse(value);
+  return temporalEnvelopeSchema.parse(value) as TemporalEnvelopeV1;
+}

@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inner.lens/omds/schemas/interpretation-context.schema.json",
+  "title": "Inner Lens interpretation context v1",
+  "type": "object",
+  "required": ["schemaVersion", "system", "calculationDigest", "calculationSchemaVersion", "schoolProfile", "readingContract", "evidenceIndex", "methodPlan", "temporalAvailability", "reportScaffold", "compatibility"],
+  "properties": {
+    "schemaVersion": { "const": "omds.interpretation-context.v1" },
+    "system": { "enum": ["liuyao", "bazi", "ziwei"] },
+    "calculationDigest": { "$ref": "#/$defs/nonEmptyString" },
+    "calculationSchemaVersion": { "$ref": "#/$defs/nonEmptyString" },
+    "schoolProfile": { "$ref": "#/$defs/schoolProfile" },
+    "readingContract": { "$ref": "#/$defs/readingContract" },
+    "evidenceIndex": { "type": "array", "items": { "$ref": "#/$defs/evidenceIndexEntry" } },
+    "methodPlan": { "type": "array", "items": { "$ref": "#/$defs/methodPlanEntry" } },
+    "temporalAvailability": { "$ref": "#/$defs/temporalAvailability" },
+    "reportScaffold": { "$ref": "#/$defs/reportScaffold" },
+    "compatibility": { "$ref": "#/$defs/compatibilityReference" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1 },
+    "canonicalId": {
+      "type": "string",
+      "pattern": "^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$"
+    },
+    "schoolProfileId": {
+      "enum": [
+        "liuyao.school.jingfang-zengshan.v1",
+        "bazi.school.ziping-structure.v1",
+        "bazi.school.strength-balancing.v1",
+        "bazi.school.climate-adjustment.v1",
+        "ziwei.school.zhongzhou.v1"
+      ]
+    },
+    "targetPeriod": {
+      "oneOf": [
+        { "$ref": "#/$defs/longCycleTarget" },
+        { "$ref": "#/$defs/annualTarget" },
+        { "$ref": "#/$defs/monthlyTarget" },
+        { "$ref": "#/$defs/dailyTarget" },
+        { "$ref": "#/$defs/castingMomentTarget" }
+      ]
+    },
+    "longCycleTarget": {
+      "type": "object", "required": ["start", "end", "granularity"],
+      "properties": { "start": { "type": "string", "format": "inner-lens-year" }, "end": { "const": { "$data": "1/start" } }, "granularity": { "const": "long-cycle" } },
+      "additionalProperties": false
+    },
+    "annualTarget": {
+      "type": "object", "required": ["start", "end", "granularity"],
+      "properties": { "start": { "type": "string", "format": "inner-lens-year" }, "end": { "type": "string", "format": "inner-lens-year", "formatMinimum": { "$data": "1/start" } }, "granularity": { "const": "annual" } },
+      "additionalProperties": false
+    },
+    "monthlyTarget": {
+      "type": "object", "required": ["start", "end", "granularity"],
+      "properties": { "start": { "type": "string", "format": "inner-lens-month" }, "end": { "const": { "$data": "1/start" } }, "granularity": { "const": "monthly" } },
+      "additionalProperties": false
+    },
+    "dailyTarget": {
+      "type": "object", "required": ["start", "end", "granularity"],
+      "properties": { "start": { "type": "string", "format": "date" }, "end": { "const": { "$data": "1/start" } }, "granularity": { "const": "daily" } },
+      "additionalProperties": false
+    },
+    "castingMomentTarget": {
+      "type": "object", "required": ["start", "end", "granularity"],
+      "properties": { "start": { "type": "string", "format": "inner-lens-local-second" }, "end": { "const": { "$data": "1/start" } }, "granularity": { "const": "casting-moment" } },
+      "additionalProperties": false
+    },
+    "readingContract": {
+      "type": "object",
+      "required": ["requestType", "domains", "targetPeriod", "language", "schoolProfileId"],
+      "properties": {
+        "requestType": { "enum": ["natal", "question", "cross-method"] },
+        "domains": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/nonEmptyString" } },
+        "targetPeriod": { "anyOf": [{ "$ref": "#/$defs/targetPeriod" }, { "type": "null" }] },
+        "language": { "enum": ["vi", "en"] },
+        "schoolProfileId": { "$ref": "#/$defs/schoolProfileId" }
+      },
+      "additionalProperties": false
+    },
+    "schoolProfile": {
+      "type": "object", "required": ["id", "version"],
+      "properties": { "id": { "$ref": "#/$defs/schoolProfileId" }, "version": { "$ref": "#/$defs/nonEmptyString" } },
+      "additionalProperties": false
+    },
+    "evidenceIndexEntry": {
+      "type": "object", "required": ["evidenceId", "factPath", "canonicalIds", "temporalLayer", "provenanceRef", "availability"],
+      "properties": {
+        "evidenceId": { "$ref": "#/$defs/nonEmptyString" },
+        "factPath": { "$ref": "#/$defs/nonEmptyString" },
+        "canonicalIds": { "type": "array", "items": { "$ref": "#/$defs/canonicalId" } },
+        "temporalLayer": { "$ref": "#/$defs/temporalLayer" },
+        "provenanceRef": { "$ref": "#/$defs/nonEmptyString" },
+        "availability": { "enum": ["available", "unavailable"] }
+      },
+      "additionalProperties": false
+    },
+    "methodPlanEntry": {
+      "type": "object", "required": ["methodCardId", "order", "temporalLayer", "status", "prerequisites", "obligations"],
+      "properties": {
+        "methodCardId": { "$ref": "#/$defs/canonicalId" },
+        "order": { "type": "integer", "minimum": 1 },
+        "temporalLayer": { "$ref": "#/$defs/temporalLayer" },
+        "status": { "enum": ["active", "unavailable", "disputed"] },
+        "prerequisites": { "type": "array", "items": { "$ref": "#/$defs/prerequisite" } },
+        "obligations": { "type": "array", "items": { "$ref": "#/$defs/nonEmptyString" } }
+      },
+      "additionalProperties": false
+    },
+    "prerequisite": {
+      "type": "object", "required": ["id", "satisfied", "reason"],
+      "properties": { "id": { "$ref": "#/$defs/nonEmptyString" }, "satisfied": { "type": "boolean" }, "reason": { "anyOf": [{ "$ref": "#/$defs/nonEmptyString" }, { "type": "null" }] } },
+      "additionalProperties": false
+    },
+    "temporalLayer": { "enum": ["natal", "long-cycle", "annual", "monthly", "daily", "casting-moment"] },
+    "availabilityEntry": {
+      "type": "object", "required": ["available", "reason"],
+      "properties": { "available": { "type": "boolean" }, "reason": { "anyOf": [{ "$ref": "#/$defs/nonEmptyString" }, { "type": "null" }] } },
+      "oneOf": [
+        { "properties": { "available": { "const": true }, "reason": { "type": "null" } } },
+        { "properties": { "available": { "const": false }, "reason": { "$ref": "#/$defs/nonEmptyString" } } }
+      ],
+      "additionalProperties": false
+    },
+    "temporalAvailability": {
+      "type": "object", "required": ["natal", "long-cycle", "annual", "monthly", "daily", "casting-moment"],
+      "properties": {
+        "natal": { "$ref": "#/$defs/availabilityEntry" },
+        "long-cycle": { "$ref": "#/$defs/availabilityEntry" },
+        "annual": { "$ref": "#/$defs/availabilityEntry" },
+        "monthly": { "$ref": "#/$defs/availabilityEntry" },
+        "daily": { "$ref": "#/$defs/availabilityEntry" },
+        "casting-moment": { "$ref": "#/$defs/availabilityEntry" }
+      },
+      "additionalProperties": false
+    },
+    "reportScaffold": {
+      "type": "object",
+      "required": ["schemaVersion", "calculationSchemaVersion", "system", "schoolProfileIds", "inputConfidence", "readingContract", "structuralDiagnosis", "domainAnalysis", "timeline", "scenarios", "recommendations", "limitations"],
+      "properties": {
+        "schemaVersion": { "const": "inner-lens.interpretation-report.v2" },
+        "calculationSchemaVersion": { "$ref": "#/$defs/nonEmptyString" },
+        "system": { "enum": ["liuyao", "bazi", "ziwei"] },
+        "schoolProfileIds": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "$ref": "#/$defs/schoolProfileId" } },
+        "inputConfidence": { "enum": ["A", "B", "C", "D"] },
+        "readingContract": { "$ref": "#/$defs/readingContract" },
+        "structuralDiagnosis": { "type": "array", "maxItems": 0 },
+        "domainAnalysis": { "type": "array", "maxItems": 0 },
+        "timeline": { "type": "array", "maxItems": 0 },
+        "scenarios": { "type": "array", "maxItems": 0 },
+        "recommendations": { "type": "array", "maxItems": 0 },
+        "limitations": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmptyString" } }
+      },
+      "additionalProperties": false
+    },
+    "compatibilityReference": {
+      "type": "object", "required": ["schemaVersion"],
+      "properties": { "schemaVersion": { "$ref": "#/$defs/nonEmptyString" } },
+      "additionalProperties": false
+    }
+  }
+}

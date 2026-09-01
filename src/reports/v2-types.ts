@@ -6,6 +6,14 @@ export type TemporalLayerV2 =
   | "natal" | "long-cycle" | "annual" | "monthly" | "daily" | "casting-moment";
 export type TargetGranularity = Exclude<TemporalLayerV2, "natal">;
 
+export const SUPPORTED_SCHOOL_PROFILE_IDS = [
+  "liuyao.school.jingfang-zengshan.v1",
+  "bazi.school.ziping-structure.v1",
+  "bazi.school.strength-balancing.v1",
+  "bazi.school.climate-adjustment.v1",
+  "ziwei.school.zhongzhou.v1",
+] as const;
+
 export interface TargetPeriodV2 {
   start: string;
   end: string;
