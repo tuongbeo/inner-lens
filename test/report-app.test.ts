@@ -106,13 +106,30 @@ async function getBundledReportHtml() {
 }
 
 async function renderedBundledRoot(toolOutput: unknown) {
-  const dom = new JSDOM(await getBundledReportHtml(), {
+  return (await renderedBundledDom(toolOutput)).window.document.getElementById("root")!;
+}
+
+async function renderedBundledDom(toolOutput: unknown) {
+  return new JSDOM(await getBundledReportHtml(), {
     runScripts: "dangerously",
     beforeParse(window) {
       (window as unknown as { openai: unknown }).openai = { toolOutput };
     },
   });
-  return dom.window.document.getElementById("root")!;
+}
+
+function uncitedExploratoryResult() {
+  const result = structuredClone(validatedFixture) as any;
+  const block = result.validatedReport.structuralDiagnosis[0];
+  block.supportLevel = "exploratory";
+  block.supportingEvidence = [];
+  block.counterEvidence = [];
+  block.limitations = ["No evidence reference is present."];
+  result.validatedReport.domainAnalysis = [];
+  result.validatedReport.timeline = [];
+  result.validatedReport.scenarios = [];
+  result.validatedReport.recommendations = [];
+  return result;
 }
 
 async function serverValidatedTargetedResult(
@@ -477,6 +494,29 @@ describe("authoritative report app", () => {
     const html = await getBundledReportHtml();
 
     expect(html).not.toContain("__name");
+  });
+
+  it("fails closed in the bundled widget for an uncited exploratory material block", async () => {
+    const invalid = uncitedExploratoryResult();
+    expect(() => interpretationValidationResultSchema.parse(invalid)).not.toThrow();
+
+    const root = await renderedBundledRoot(invalid);
+
+    expect(root.textContent).toContain("Report unavailable");
+    expect(root.querySelector("[data-claim-id]")).toBeNull();
+  });
+
+  it("clears prior bundled claims when set_globals delivers an uncited exploratory block", async () => {
+    const dom = await renderedBundledDom(validatedFixture);
+    const root = dom.window.document.getElementById("root")!;
+    expect(root.querySelectorAll("[data-claim-id]")).toHaveLength(2);
+
+    dom.window.dispatchEvent(new dom.window.CustomEvent("openai:set_globals", {
+      detail: { globals: { toolOutput: uncitedExploratoryResult() } },
+    }));
+
+    expect(root.textContent).toContain("Report unavailable");
+    expect(root.querySelector("[data-claim-id]")).toBeNull();
   });
 
   it.each([
