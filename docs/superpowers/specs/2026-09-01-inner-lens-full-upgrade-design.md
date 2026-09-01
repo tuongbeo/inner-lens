@@ -150,7 +150,8 @@ Every source report remains intact. The synthesis discloses shared inputs and ne
 interface PrepareInterpretationInputV1 {
   system: "liuyao" | "bazi" | "ziwei";
   canonicalResult: unknown;
-  readingContract: ReadingContractV1;
+  temporalResult?: unknown;
+  readingContract: ReadingContractV2;
 }
 
 interface InterpretationContextV1 {
@@ -162,11 +163,11 @@ interface InterpretationContextV1 {
     id: SchoolProfileId;
     version: string;
   };
-  readingContract: ReadingContractV1;
+  readingContract: ReadingContractV2;
   evidenceIndex: EvidenceIndexEntry[];
   methodPlan: MethodPlanEntry[];
   temporalAvailability: TemporalAvailability;
-  reportScaffold: InterpretationReportScaffoldV1;
+  reportScaffold: InterpretationReportScaffoldV2;
   compatibility: CompatibilityManifestV1;
 }
 ```
@@ -180,7 +181,7 @@ interface EvidenceIndexEntry {
   evidenceId: string;
   factPath: string;
   canonicalIds: CanonicalId[];
-  temporalLayer: "natal" | "long_cycle" | "annual" | "monthly" | "daily";
+  temporalLayer: "natal" | "long-cycle" | "annual" | "monthly" | "daily" | "casting-moment";
   provenanceRef: string;
   availability: "available" | "unavailable";
 }
@@ -210,7 +211,8 @@ The method plan exposes identifiers and typed obligations only. The substantive 
 ```ts
 interface ValidateInterpretationReportInputV1 {
   canonicalResult: unknown;
-  readingContract: ReadingContractV1;
+  temporalResult?: unknown;
+  readingContract: ReadingContractV2;
   preparedContextDigest: string;
   report: unknown;
   attempt: 1 | 2;
@@ -222,7 +224,7 @@ interface InterpretationValidationResultV1 {
   attempt: 1 | 2;
   calculationDigest: string;
   errors: ValidationError[];
-  validatedReport?: InterpretationReportV1;
+  validatedReport?: InterpretationReportV2;
   fallback?: FactsOnlyReportV1;
 }
 ```
@@ -344,7 +346,7 @@ interface TemporalEnvelopeV1 {
   target: {
     start: string;
     end: string;
-    granularity: "long_cycle" | "annual" | "monthly" | "daily";
+    granularity: "long-cycle" | "annual" | "monthly" | "daily" | "casting-moment";
   };
   calendarConventionId: CanonicalId;
   schoolProfileId: SchoolProfileId;
@@ -467,6 +469,8 @@ The current overview briefs and `conversation-policy.ts` contain instructions th
 No compatibility shim may preserve an unsupported semantic prompt under a different name.
 
 ## Versioning and compatibility
+
+The full upgrade introduces `inner-lens.interpretation-report.v2`. Version 2 adds claim-rule ownership, evidence-linked recommendations and scenarios, daily timing, and the revised temporal-layer vocabulary. The existing v1 schema and validator remain available only for historical conformance fixtures during migration; the new runtime preparation and validation tools accept and emit v2 only. Packaged Skills switch atomically to v2 in the final compatibility manifest.
 
 The following artifacts version independently:
 
