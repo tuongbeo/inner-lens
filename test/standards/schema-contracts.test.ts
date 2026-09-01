@@ -113,6 +113,7 @@ function interpretationContext(overrides: Record<string, unknown> = {}) {
     methodPlan: [{
       methodCardId: "ziwei.method.fixture.v1",
       order: 1,
+      classification: "primary",
       temporalLayer: "natal",
       status: "unavailable",
       prerequisites: [{ id: "oracle", satisfied: false, reason: "No approved temporal oracle." }],

@@ -35,6 +35,7 @@ export interface EvidenceIndexEntry {
 export interface MethodPlanEntry {
   methodCardId: CanonicalId;
   order: number;
+  classification: "primary" | "optional";
   temporalLayer: TemporalLayerV2;
   status: "active" | "unavailable" | "disputed";
   prerequisites: Array<{ id: string; satisfied: boolean; reason: string | null }>;
@@ -57,10 +58,7 @@ export type TemporalAvailability = Record<TemporalLayerV2, {
   reason: string | null;
 }>;
 
-/**
- * This is intentionally only the version-shaped reference needed before Task 5
- * creates the generated compatibility-manifest contract.
- */
+/** The immutable manifest is consumed at runtime; contexts expose its version pin. */
 export interface CompatibilityManifestReferenceV1 {
   schemaVersion: string;
 }
@@ -188,6 +186,7 @@ export const evidenceIndexEntrySchema = z.object({
 export const methodPlanEntrySchema: z.ZodType<MethodPlanEntry, z.ZodTypeDef, unknown> = z.object({
   methodCardId: canonicalIdSchema,
   order: z.number().int().min(1),
+  classification: z.enum(["primary", "optional"]),
   temporalLayer: z.enum(temporalLayers),
   status: z.enum(["active", "unavailable", "disputed"]),
   prerequisites: z.array(z.object({
