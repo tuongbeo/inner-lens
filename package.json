@@ -26,10 +26,12 @@
     "check:runtime-manifest": "tsx scripts/generate-runtime-validation-manifest.ts --check",
     "generate:compatibility": "tsx scripts/generate-compatibility-manifest.ts --write",
     "check:compatibility": "tsx scripts/generate-compatibility-manifest.ts --check",
+    "generate:report-browser-contract": "tsx scripts/generate-report-browser-contract.ts --write",
+    "check:report-browser-contract": "tsx scripts/generate-report-browser-contract.ts --check",
     "generate:skills": "tsx scripts/generate-plugin-skills.ts --write",
     "check:skills": "tsx scripts/generate-plugin-skills.ts --check",
     "check:plugin": "tsx scripts/check-plugin-package.ts",
-    "check:conformance": "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test",
+    "check:conformance": "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test",
     "typecheck:contracts": "tsc -p tsconfig.contracts.json",
     "check": "npm run check:conformance",
     "export:icon": "node scripts/export-app-icon.mjs"
@@ -80,6 +82,7 @@
     "vite": "8.2.2",
     "vitest": "4.1.11",
     "wrangler": "4.86.0",
-    "yaml": "^2.8.1"
+    "yaml": "^2.8.1",
+    "zod-to-json-schema": "3.25.2"
   }
 }

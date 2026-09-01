@@ -63,13 +63,16 @@ function repairFixture(): InterpretationValidationResultV1 {
 }
 
 async function renderedRoot(toolOutput: unknown) {
-  const dom = new JSDOM(renderReportAppHtml(), {
+  return (await renderedDom(toolOutput)).window.document.getElementById("root")!;
+}
+
+async function renderedDom(toolOutput: unknown) {
+  return new JSDOM(renderReportAppHtml(), {
     runScripts: "dangerously",
     beforeParse(window) {
       (window as unknown as { openai: unknown }).openai = { toolOutput };
     },
   });
-  return dom.window.document.getElementById("root")!;
 }
 
 describe("authoritative report view model", () => {
@@ -78,6 +81,7 @@ describe("authoritative report view model", () => {
 
     expect(viewModel).toMatchObject({ state: "validated", language: "vi" });
     if (viewModel.state !== "validated") throw new Error("expected validated view model");
+    expect(viewModel.header.schemaVersion).toBe("inner-lens.interpretation-report.v2");
     expect(viewModel.structuralDiagnosis).toHaveLength(1);
     expect(viewModel.domainAnalysis).toHaveLength(1);
     expect(viewModel.timeline).toHaveLength(1);
@@ -152,6 +156,62 @@ describe("authoritative report app", () => {
     expect(header.textContent).toContain("career");
     expect(header.textContent).toContain("vi");
     expect(header.textContent).toContain("Không có mục tiêu thời gian");
+    expect(header.textContent).toContain("inner-lens.interpretation-report.v2");
+  });
+
+  it.each([
+    ["wrong result schema", (value: any) => { value.schemaVersion = "hostile.v9"; }],
+    ["impossible attempt", (value: any) => { value.attempt = 99; }],
+    ["nonempty valid errors", (value: any) => { value.errors = [{ code: "STALE", path: "/", message: "stale" }]; }],
+    ["stale candidate payload", (value: any) => { value.report = { centralFinding: "STALE-CANDIDATE" }; }],
+    ["duplicate material claim IDs", (value: any) => {
+      value.validatedReport.domainAnalysis[0].claimId = value.validatedReport.structuralDiagnosis[0].claimId;
+    }],
+    ["unexpected nested report key", (value: any) => { value.validatedReport.timeline[0].unexpected = "STALE"; }],
+    ["invalid target-period semantics", (value: any) => {
+      value.validatedReport.readingContract.targetPeriod = {
+        start: "2026-02-30",
+        end: "2026-02-30",
+        granularity: "daily",
+      };
+    }],
+    ["unresolved rendered claim link", (value: any) => {
+      value.validatedReport.recommendations[0].evidenceClaimIds = ["missing-claim"];
+    }],
+  ])("fails closed in the actual widget for %s", async (_label, mutate) => {
+    const invalid = structuredClone(validatedFixture) as any;
+    mutate(invalid);
+    const root = await renderedRoot(invalid);
+
+    expect(root.textContent).toContain("Report unavailable");
+    expect(root.querySelector("[data-claim-id]")).toBeNull();
+    expect(root.querySelector("[data-section='facts']")).toBeNull();
+    expect(root.textContent).not.toContain("STALE-CANDIDATE");
+  });
+
+  it("fails closed on malformed facts-only structure", async () => {
+    const invalid = structuredClone(factsOnlyFixture()) as any;
+    invalid.fallback.canonicalFactGroups[0].facts[0].unexpected = "STALE-FALLBACK";
+    const root = await renderedRoot(invalid);
+
+    expect(root.textContent).toContain("Report unavailable");
+    expect(root.querySelector("[data-section='facts']")).toBeNull();
+    expect(root.textContent).not.toContain("STALE-FALLBACK");
+  });
+
+  it("clears prior claims when openai:set_globals delivers an invalid payload", async () => {
+    const dom = await renderedDom(validatedFixture);
+    const root = dom.window.document.getElementById("root")!;
+    expect(root.querySelectorAll("[data-claim-id]")).toHaveLength(2);
+    const invalid = structuredClone(validatedFixture) as any;
+    invalid.schemaVersion = "hostile.v9";
+
+    dom.window.dispatchEvent(new dom.window.CustomEvent("openai:set_globals", {
+      detail: { globals: { toolOutput: invalid } },
+    }));
+
+    expect(root.textContent).toContain("Report unavailable");
+    expect(root.querySelector("[data-claim-id]")).toBeNull();
   });
 
   it("renders facts only with no interpretation, timeline, scenario, or action sections", async () => {
@@ -191,6 +251,23 @@ describe("authoritative report app", () => {
     expect(root.querySelector("script")).toBeNull();
     expect(fallbackRoot.textContent).toContain("Nguyễn <img src=x onerror=alert(1)>");
     expect(fallbackRoot.querySelector("img")).toBeNull();
+  });
+
+  it("wraps 100k-character schema-valid text without allowing dynamic blocks to widen the layout", async () => {
+    const longText = "A".repeat(100_000);
+    const longReport = structuredClone(validatedFixture) as any;
+    longReport.validatedReport.structuralDiagnosis[0].centralFinding = longText;
+    longReport.validatedReport.limitations = [longText];
+    const dom = await renderedDom(interpretationValidationResultSchema.parse(longReport));
+    const root = dom.window.document.getElementById("root")!;
+    const claim = root.querySelector("[data-claim-id]")!;
+    const style = dom.window.getComputedStyle(claim);
+
+    expect(root.textContent).toContain(longText);
+    expect(style.minWidth).toBe("0");
+    expect(style.maxWidth).toBe("100%");
+    expect(style.overflowWrap).toBe("anywhere");
+    expect(style.wordBreak).toBe("break-word");
   });
 
   it("shows only a bounded neutral status for repair-once", async () => {

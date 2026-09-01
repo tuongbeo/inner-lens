@@ -17,7 +17,7 @@ export interface ValidatedReportViewModel {
   language: ReportLanguage;
   calculationDigest: string;
   header: Pick<InterpretationReportV2,
-    "calculationSchemaVersion" | "system" | "schoolProfileIds" | "inputConfidence" | "readingContract">;
+    "schemaVersion" | "calculationSchemaVersion" | "system" | "schoolProfileIds" | "inputConfidence" | "readingContract">;
   structuralDiagnosis: MaterialBlockV2[];
   domainAnalysis: MaterialBlockV2[];
   timeline: TimelineEntryV2[];
@@ -77,6 +77,7 @@ export function createReportViewModel(result: InterpretationValidationResultV1):
       language,
       calculationDigest: result.calculationDigest,
       header: structuredClone({
+        schemaVersion: report.schemaVersion,
         calculationSchemaVersion: report.calculationSchemaVersion,
         system: report.system,
         schoolProfileIds: report.schoolProfileIds,

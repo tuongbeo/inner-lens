@@ -55,7 +55,37 @@ export function targetPeriodSemanticIssues(target: TargetPeriodV2): TargetPeriod
 }
 
 export function isInnerLensTargetPeriod(value: unknown): boolean {
-  return hasTargetPeriodShape(value) && targetPeriodSemanticIssues(value).length === 0;
+  // Keep this function self-contained: the report resource embeds its runtime
+  // source beside the schema-derived browser validator so target semantics do
+  // not fork into a second hand-maintained implementation.
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const { start, end, granularity } = value as Record<string, unknown>;
+  if (typeof start !== "string" || typeof end !== "string" || typeof granularity !== "string") {
+    return false;
+  }
+  const patterns: Record<string, RegExp> = {
+    "long-cycle": /^\d{4}$/u,
+    annual: /^\d{4}$/u,
+    monthly: /^\d{4}-(?:0[1-9]|1[0-2])$/u,
+    daily: /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/u,
+    "casting-moment": /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/u,
+  };
+  const pattern = patterns[granularity];
+  if (!pattern || !pattern.test(start) || !pattern.test(end) || start > end) return false;
+  const calendarDate = (candidate: string): boolean => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(candidate);
+    if (!match) return false;
+    const [, year, month, day] = match;
+    const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+    return date.getUTCFullYear() === Number(year)
+      && date.getUTCMonth() === Number(month) - 1
+      && date.getUTCDate() === Number(day);
+  };
+  if (granularity === "daily") return start === end && calendarDate(start) && calendarDate(end);
+  if (granularity === "casting-moment") {
+    return start === end && calendarDate(start.split("T")[0]!) && calendarDate(end.split("T")[0]!);
+  }
+  return granularity === "annual" || start === end;
 }
 
 /** Registers the runtime target-period semantics for strict AJV 2020-12 schemas. */
