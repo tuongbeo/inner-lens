@@ -26,11 +26,14 @@
           },
           "role": {
             "enum": [
+              "method-authority",
+              "calculation-library",
               "calculation-oracle",
-              "static-tables",
               "differential-oracle",
-              "methodology-reference",
-              "calculation-library"
+              "static-tables",
+              "normalization-note",
+              "dissent",
+              "methodology-reference"
             ]
           },
           "scope": { "type": "string" },
