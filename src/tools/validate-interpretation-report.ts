@@ -26,6 +26,7 @@ const factsOnlyReportSchema = z.object({
   schemaVersion: z.literal("inner-lens.facts-only-report.v1"),
   subjectLabel: z.string().min(1),
   system: z.enum(["liuyao", "bazi", "ziwei"]),
+  language: z.enum(["vi", "en"]),
   calculationSchemaVersion: z.string().min(1),
   calculationDigest: z.string().min(1),
   schoolProfileId: z.string().min(1),

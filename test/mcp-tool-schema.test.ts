@@ -14,12 +14,12 @@ async function mcpRequest(method: string, params: Record<string, unknown>, id: n
 }
 
 describe("MCP tool publication", () => {
-  it("publishes the embedded chart app and links chart-producing tools to it", async () => {
+  it("publishes separate chart and report apps and links only their producing tools", async () => {
     const resources = await mcpRequest("resources/list", {}, 200);
     const app = resources.result.resources.find((resource: { uri: string }) => resource.uri === "ui://widget/inner-lens-chart.html");
     expect(app).toMatchObject({ mimeType: "text/html+skybridge" });
-    expect(resources.result.resources).not.toContainEqual(
-      expect.objectContaining({ uri: "ui://widget/inner-lens-report.html" }),
+    expect(resources.result.resources).toContainEqual(
+      expect.objectContaining({ uri: "ui://widget/inner-lens-report.html", mimeType: "text/html+skybridge" }),
     );
 
     const read = await mcpRequest("resources/read", { uri: app.uri }, 204);
@@ -30,9 +30,9 @@ describe("MCP tool publication", () => {
     expect(read.result.contents[0].text).toContain("Quẻ Lục Hào");
 
     const tools = await mcpRequest("tools/list", {}, 205);
-    expect(tools.result.tools).not.toContainEqual(expect.objectContaining({
-      _meta: expect.objectContaining({ "openai/outputTemplate": "ui://widget/inner-lens-report.html" }),
-    }));
+    expect(tools.result.tools.filter((tool: { _meta?: Record<string, unknown> }) => (
+      tool._meta?.["openai/outputTemplate"] === "ui://widget/inner-lens-report.html"
+    )).map((tool: { name: string }) => tool.name)).toEqual(["validate_interpretation_report"]);
     for (const name of ["generate_personal_profile", "cast_liuyao", "calculate_liuyao_chart"]) {
       const tool = tools.result.tools.find((candidate: { name: string }) => candidate.name === name);
       expect(tool._meta["openai/outputTemplate"]).toBe(app.uri);
@@ -77,7 +77,7 @@ describe("MCP tool publication", () => {
     expect(tool).toMatchObject({
       annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
     });
-    expect(tool._meta?.["openai/outputTemplate"]).toBeUndefined();
+    expect(tool._meta?.["openai/outputTemplate"]).toBe("ui://widget/inner-lens-report.html");
     expect(tool.inputSchema.additionalProperties).toBe(false);
     expect(Object.keys(tool.inputSchema.properties).sort()).toEqual([
       "attempt", "canonicalResult", "preparedContextDigest", "readingContract", "report",

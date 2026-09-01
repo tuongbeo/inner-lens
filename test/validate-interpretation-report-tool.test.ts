@@ -188,6 +188,7 @@ describe("validate_interpretation_report tool", () => {
           fallback: {
             subjectLabel: "Subject",
             system,
+            language: context.readingContract.language,
             calculationSchemaVersion: context.calculationSchemaVersion,
             calculationDigest: context.calculationDigest,
             schoolProfileId: context.schoolProfile.id,

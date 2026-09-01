@@ -67,13 +67,14 @@ describe("compatibility manifest", () => {
     expect(compatibilityManifest.worker.version).toBe(SERVICE_VERSION);
   });
 
-  it("distinguishes the existing chart widget from the future authoritative report widget", () => {
+  it("pins chart and report widgets independently as active renderers", () => {
     expect(compatibilityManifest.chartWidget).toMatchObject({ state: "active", impact: "widget" });
-    expect(compatibilityManifest.reportWidget).toEqual({ state: "unavailable", impact: "widget" });
-    expect(JSON.stringify(compatibilityManifest)).not.toContain("inner-lens-report.html");
+    expect(compatibilityManifest.reportWidget).toEqual({ state: "active", version: 1, impact: "widget" });
+    expect(compatibilityManifest.schemaVersion).toBe("omds.compatibility-manifest.v3");
+    expect(compatibilityManifest.version).toBe(3);
   });
 
-  it("cannot activate or attach future metadata to the unavailable report widget", () => {
+  it("cannot deactivate or attach unmodelled metadata to the report widget", () => {
     const reportWidget = compatibilityManifest.reportWidget;
     expect(() => {
       (reportWidget as { state: "unavailable" | "active" }).state = "active";
@@ -84,21 +85,20 @@ describe("compatibility manifest", () => {
     };
     promotedClone.reportWidget = {
       ...promotedClone.reportWidget,
-      state: "active",
-      version: 1,
+      state: "unavailable",
       path: "src/presentation/report-app.ts",
       oracleDigest: "sha256:not-created",
     };
     expect(() => assertCompatibleArtifactSet(promotedClone)).toThrow(/compatibility mismatch/);
   });
 
-  it("rejects report widget metadata before a report widget implementation exists", () => {
+  it("rejects stale report widget source metadata", () => {
     const rootDir = createCompatibilityFixture();
     mutateFixture(
       rootDir,
       "compatibility/inner-lens-compatibility.yaml",
-      "reportWidget:\n  state: unavailable\n  impact: widget",
-      "reportWidget:\n  state: unavailable\n  impact: widget\n  version: 1\n  path: src/presentation/report-app.ts\n  oracleDigest: sha256:not-created",
+      "reportWidget:\n  state: active\n  version: 1\n  impact: widget",
+      "reportWidget:\n  state: active\n  version: 9\n  impact: widget",
     );
 
     const result = checkCompatibilityFixture(rootDir);
@@ -138,6 +138,7 @@ describe("compatibility manifest", () => {
     ["src/standards/generated/runtime-validation-manifest.ts", "export const RUNTIME_VALIDATION_MANIFEST_VERSION = 2;", "export const RUNTIME_VALIDATION_MANIFEST_VERSION = 9;"],
     ["standards/schemas/temporal-envelope.schema.json", "\"const\": \"omds.temporal-envelope.v1\"", "\"const\": \"omds.temporal-envelope.v9\""],
     ["src/presentation/chart-app.ts", "export const CHART_WIDGET_RENDERER_VERSION = 1;", "export const CHART_WIDGET_RENDERER_VERSION = 9;"],
+    ["src/presentation/report-app.ts", "export const REPORT_WIDGET_RENDERER_VERSION = 1;", "export const REPORT_WIDGET_RENDERER_VERSION = 9;"],
   ])("rejects a stale compatibility pin when %s drifts", (relativePath, from, to) => {
     const rootDir = createCompatibilityFixture();
     mutateFixture(rootDir, relativePath, from, to);
@@ -154,6 +155,20 @@ describe("compatibility manifest", () => {
       "src/presentation/chart-app.ts",
       "export const CHART_WIDGET_RENDERER_VERSION = 1;",
       "// chart widget renderer version intentionally missing",
+    );
+
+    const result = checkCompatibilityFixture(rootDir);
+    expect(result.status).not.toBe(0);
+    expect(`${result.stdout}${result.stderr}`).toMatch(/compatibility mismatch/i);
+  });
+
+  it("rejects a missing report widget renderer version", () => {
+    const rootDir = createCompatibilityFixture();
+    mutateFixture(
+      rootDir,
+      "src/presentation/report-app.ts",
+      "export const REPORT_WIDGET_RENDERER_VERSION = 1;",
+      "// report widget renderer version intentionally missing",
     );
 
     const result = checkCompatibilityFixture(rootDir);

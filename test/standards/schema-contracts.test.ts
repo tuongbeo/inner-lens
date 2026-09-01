@@ -141,7 +141,7 @@ function interpretationContext(overrides: Record<string, unknown> = {}) {
       recommendations: [],
       limitations: ["No active reviewed claim is available."],
     },
-    compatibility: { schemaVersion: "omds.compatibility-manifest.v2" },
+    compatibility: { schemaVersion: "omds.compatibility-manifest.v3" },
     ...overrides,
   };
 }

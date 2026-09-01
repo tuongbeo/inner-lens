@@ -27,6 +27,7 @@ import { confirmCastingDetails, confirmCastingDetailsInputSchema, confirmCasting
 import { SERVICE_VERSION } from "../version.js";
 import { SERVER_INSTRUCTIONS, profileToolGuidance, toolGuidance } from "../policies/conversation-policy.js";
 import { CHART_APP_URI, renderChartAppHtml } from "../presentation/chart-app.js";
+import { REPORT_APP_URI, renderReportAppHtml } from "../presentation/report-app.js";
 import { DOMAIN_TAXONOMY, METHOD_ROUTER } from "../interpretation/domain-taxonomy.js";
 import { crossMethodOverlapInputSchema, crossMethodOverlapOutputSchema, getCrossMethodOverlap } from "../tools/cross-method-overlap.js";
 import {
@@ -76,6 +77,12 @@ const chartAppMeta = {
   "openai/toolInvocation/invoked": "Đã lập xong lá số",
 };
 
+const reportAppMeta = {
+  "openai/outputTemplate": REPORT_APP_URI,
+  "openai/toolInvocation/invoking": "Đang xác thực báo cáo…",
+  "openai/toolInvocation/invoked": "Đã xác thực báo cáo",
+};
+
 export function createServer() {
   const server = new McpServer(
     { name: "inner-lens", version: SERVICE_VERSION },
@@ -99,6 +106,22 @@ export function createServer() {
       },
     },
     async () => ({ contents: [{ uri: CHART_APP_URI, mimeType: "text/html+skybridge", text: renderChartAppHtml() }] }),
+  );
+
+  server.registerResource(
+    "inner-lens-report-app",
+    REPORT_APP_URI,
+    {
+      title: "Inner Lens Validated Report",
+      description: "Authoritative presentation for validated interpretation reports or calculated-facts-only fallback.",
+      mimeType: "text/html+skybridge",
+      _meta: {
+        "openai/widgetDescription": "Displays only an Inner Lens report accepted by deterministic validation, or its calculated-facts-only fallback.",
+        "openai/widgetPrefersBorder": true,
+        "openai/widgetCSP": { connect_domains: [], resource_domains: [] },
+      },
+    },
+    async () => ({ contents: [{ uri: REPORT_APP_URI, mimeType: "text/html+skybridge", text: renderReportAppHtml() }] }),
   );
 
   server.registerTool(
@@ -199,6 +222,7 @@ export function createServer() {
       inputSchema: validateInterpretationReportInputSchema,
       outputSchema: interpretationValidationOutputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
+      _meta: reportAppMeta,
     },
     validateInterpretationReportTool,
   );

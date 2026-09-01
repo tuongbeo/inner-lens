@@ -24,20 +24,15 @@ export interface CompatibilityArtifactRecord {
   impact: ImpactOwner;
 }
 
-type FutureUnavailableWidgetRecord = {
-  state: "unavailable";
-  impact: "widget";
-};
-
-export interface CompatibilityManifestV2 {
-  schemaVersion: "omds.compatibility-manifest.v2";
-  version: 2;
+export interface CompatibilityManifestV3 {
+  schemaVersion: "omds.compatibility-manifest.v3";
+  version: 3;
   worker: CompatibilityArtifactRecord;
   plugin: CompatibilityArtifactRecord;
   report: CompatibilityArtifactRecord;
   runtimeManifest: CompatibilityArtifactRecord;
   chartWidget: CompatibilityArtifactRecord;
-  reportWidget: FutureUnavailableWidgetRecord;
+  reportWidget: CompatibilityArtifactRecord;
   calculators: Record<string, CompatibilityArtifactRecord>;
   schemas: Record<string, CompatibilityArtifactRecord>;
   temporalSchemas: Record<string, CompatibilityArtifactRecord>;
@@ -79,6 +74,10 @@ const CHART_WIDGET_RENDERER = {
   filename: join("src", "presentation", "chart-app.ts"),
   exportName: "CHART_WIDGET_RENDERER_VERSION",
 } as const;
+const REPORT_WIDGET_RENDERER = {
+  filename: join("src", "presentation", "report-app.ts"),
+  exportName: "REPORT_WIDGET_RENDERER_VERSION",
+} as const;
 const SYSTEM_IMPACT: Record<string, ImpactOwner> = {
   bazi: "bazi",
   liuyao: "liuyao",
@@ -91,13 +90,13 @@ function assertObject(value: unknown, label: string): asserts value is JsonObjec
   }
 }
 
-function parseManifestSource(rootDir: string): CompatibilityManifestV2 {
+function parseManifestSource(rootDir: string): CompatibilityManifestV3 {
   const source = parse(readFileSync(join(rootDir, COMPATIBILITY_SOURCE), "utf8")) as unknown;
   assertObject(source, "compatibility manifest");
-  return source as unknown as CompatibilityManifestV2;
+  return source as unknown as CompatibilityManifestV3;
 }
 
-function validateManifest(rootDir: string, manifest: CompatibilityManifestV2): void {
+function validateManifest(rootDir: string, manifest: CompatibilityManifestV3): void {
   const schema = JSON.parse(readFileSync(join(rootDir, COMPATIBILITY_SCHEMA), "utf8")) as JsonObject;
   const ajv = new Ajv2020({ allErrors: true, strict: true });
   ajv.addSchema(schema);
@@ -172,18 +171,7 @@ function assertPinnedRecord(
   }
 }
 
-function assertUnavailableFutureArtifact(
-  record: CompatibilityArtifactRecord | undefined,
-  impact: ImpactOwner,
-  label: string,
-): void {
-  assertPinnedRecord(record, { state: "unavailable", impact }, label);
-  if (!record || !isDeepStrictEqual(Object.keys(record).sort(), ["impact", "state"])) {
-    throw new Error(`Compatibility mismatch: unavailable ${label} cannot declare future metadata`);
-  }
-}
-
-function assertCurrentArtifactSet(rootDir: string, manifest: CompatibilityManifestV2): void {
+function assertCurrentArtifactSet(rootDir: string, manifest: CompatibilityManifestV3): void {
   const packageVersion = readPackageVersion(rootDir, PACKAGE_JSON);
   const pluginVersion = readPackageVersion(rootDir, PLUGIN_PACKAGE_JSON);
   if (packageVersion !== WORKER_RELEASE_VERSION) {
@@ -216,7 +204,15 @@ function assertCurrentArtifactSet(rootDir: string, manifest: CompatibilityManife
     ),
     impact: "widget",
   }, "chart widget renderer");
-  assertUnavailableFutureArtifact(manifest.reportWidget, "widget", "report widget");
+  assertPinnedRecord(manifest.reportWidget, {
+    state: "active",
+    version: readExportedIntegerConstant(
+      rootDir,
+      REPORT_WIDGET_RENDERER.filename,
+      REPORT_WIDGET_RENDERER.exportName,
+    ),
+    impact: "widget",
+  }, "report widget renderer");
 
   assertExactKeys(manifest.calculators, Object.keys(CALCULATION_CONTRACTS), "calculator");
   for (const [system, contract] of Object.entries(CALCULATION_CONTRACTS)) {
@@ -285,14 +281,14 @@ function recursivelySortKeys(value: unknown): unknown {
     .map(([key, child]) => [key, recursivelySortKeys(child)]));
 }
 
-export function generateCompatibilityManifest(rootDir: string): CompatibilityManifestV2 {
+export function generateCompatibilityManifest(rootDir: string): CompatibilityManifestV3 {
   const manifest = parseManifestSource(rootDir);
   validateManifest(rootDir, manifest);
   assertCurrentArtifactSet(rootDir, manifest);
   return manifest;
 }
 
-export function renderCompatibilityManifestModule(manifest: CompatibilityManifestV2): string {
+export function renderCompatibilityManifestModule(manifest: CompatibilityManifestV3): string {
   const stableJson = JSON.stringify(recursivelySortKeys(manifest), null, 2);
   return [
     "export type ImpactOwner = \"shared\" | \"liuyao\" | \"bazi\" | \"ziwei\" | \"synthesis\" | \"widget\";",
@@ -308,15 +304,15 @@ export function renderCompatibilityManifestModule(manifest: CompatibilityManifes
     "}>;",
     "export type CompatibilityArtifactRecord = ActiveArtifactRecord | UnavailableArtifactRecord;",
     "",
-    "export interface CompatibilityManifestV2 {",
-    "  readonly schemaVersion: \"omds.compatibility-manifest.v2\";",
-    "  readonly version: 2;",
+    "export interface CompatibilityManifestV3 {",
+    "  readonly schemaVersion: \"omds.compatibility-manifest.v3\";",
+    "  readonly version: 3;",
     "  readonly worker: ActiveArtifactRecord<string, \"shared\">;",
     "  readonly plugin: ActiveArtifactRecord<string, \"shared\">;",
     "  readonly report: ActiveArtifactRecord<string, \"shared\">;",
     "  readonly runtimeManifest: ActiveArtifactRecord<number, \"shared\">;",
     "  readonly chartWidget: ActiveArtifactRecord<number, \"widget\">;",
-    "  readonly reportWidget: UnavailableArtifactRecord<\"widget\">;",
+    "  readonly reportWidget: ActiveArtifactRecord<number, \"widget\">;",
     "  readonly calculators: Readonly<Record<\"bazi\" | \"liuyao\" | \"ziwei\", ActiveArtifactRecord<string>>>;",
     "  readonly schemas: Readonly<{",
     "    readonly \"temporal-envelope\": ActiveArtifactRecord<string, \"shared\">;",
@@ -344,12 +340,12 @@ export function renderCompatibilityManifestModule(manifest: CompatibilityManifes
     "  return `{${Object.keys(record).sort().map((key) => `${JSON.stringify(key)}:${stableSerialize(record[key])}`).join(\",\")}}`;",
     "}",
     "",
-    `const canonicalCompatibilityManifest = deepFreeze(${stableJson}) as CompatibilityManifestV2;`,
+    `const canonicalCompatibilityManifest = deepFreeze(${stableJson}) as CompatibilityManifestV3;`,
     "const compatibilityManifestBaseline = stableSerialize(canonicalCompatibilityManifest);",
     "",
-    "export const compatibilityManifest: CompatibilityManifestV2 = canonicalCompatibilityManifest;",
+    "export const compatibilityManifest: CompatibilityManifestV3 = canonicalCompatibilityManifest;",
     "",
-    "export function assertCompatibleArtifactSet(actual: unknown): asserts actual is CompatibilityManifestV2 {",
+    "export function assertCompatibleArtifactSet(actual: unknown): asserts actual is CompatibilityManifestV3 {",
     "  if (stableSerialize(actual) !== compatibilityManifestBaseline) {",
     "    throw new Error(\"compatibility mismatch: artifact set is not pinned by this release\");",
     "  }",

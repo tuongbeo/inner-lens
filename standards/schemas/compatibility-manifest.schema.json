@@ -28,15 +28,6 @@
         }
       }]
     },
-    "futureUnavailableWidget": {
-      "type": "object",
-      "properties": {
-        "state": { "const": "unavailable" },
-        "impact": { "const": "widget" }
-      },
-      "required": ["state", "impact"],
-      "additionalProperties": false
-    },
     "artifactMap": {
       "type": "object",
       "additionalProperties": { "$ref": "#/$defs/artifact" }
@@ -44,14 +35,14 @@
   },
   "type": "object",
   "properties": {
-    "schemaVersion": { "const": "omds.compatibility-manifest.v2" },
-    "version": { "const": 2 },
+    "schemaVersion": { "const": "omds.compatibility-manifest.v3" },
+    "version": { "const": 3 },
     "worker": { "$ref": "#/$defs/artifact" },
     "plugin": { "$ref": "#/$defs/artifact" },
     "report": { "$ref": "#/$defs/artifact" },
     "runtimeManifest": { "$ref": "#/$defs/artifact" },
     "chartWidget": { "$ref": "#/$defs/artifact" },
-    "reportWidget": { "$ref": "#/$defs/futureUnavailableWidget" },
+    "reportWidget": { "$ref": "#/$defs/artifact" },
     "calculators": { "$ref": "#/$defs/artifactMap" },
     "schemas": { "$ref": "#/$defs/artifactMap" },
     "temporalSchemas": { "$ref": "#/$defs/artifactMap" },

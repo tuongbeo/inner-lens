@@ -11,15 +11,15 @@ export type UnavailableArtifactRecord<Impact extends ImpactOwner = ImpactOwner> 
 }>;
 export type CompatibilityArtifactRecord = ActiveArtifactRecord | UnavailableArtifactRecord;
 
-export interface CompatibilityManifestV2 {
-  readonly schemaVersion: "omds.compatibility-manifest.v2";
-  readonly version: 2;
+export interface CompatibilityManifestV3 {
+  readonly schemaVersion: "omds.compatibility-manifest.v3";
+  readonly version: 3;
   readonly worker: ActiveArtifactRecord<string, "shared">;
   readonly plugin: ActiveArtifactRecord<string, "shared">;
   readonly report: ActiveArtifactRecord<string, "shared">;
   readonly runtimeManifest: ActiveArtifactRecord<number, "shared">;
   readonly chartWidget: ActiveArtifactRecord<number, "widget">;
-  readonly reportWidget: UnavailableArtifactRecord<"widget">;
+  readonly reportWidget: ActiveArtifactRecord<number, "widget">;
   readonly calculators: Readonly<Record<"bazi" | "liuyao" | "ziwei", ActiveArtifactRecord<string>>>;
   readonly schemas: Readonly<{
     readonly "temporal-envelope": ActiveArtifactRecord<string, "shared">;
@@ -194,7 +194,8 @@ const canonicalCompatibilityManifest = deepFreeze({
   },
   "reportWidget": {
     "impact": "widget",
-    "state": "unavailable"
+    "state": "active",
+    "version": 1
   },
   "runtimeManifest": {
     "impact": "shared",
@@ -208,7 +209,7 @@ const canonicalCompatibilityManifest = deepFreeze({
       "version": "omds.temporal-envelope.v1"
     }
   },
-  "schemaVersion": "omds.compatibility-manifest.v2",
+  "schemaVersion": "omds.compatibility-manifest.v3",
   "schools": {
     "bazi.school.climate-adjustment.v1": {
       "impact": "bazi",
@@ -272,18 +273,18 @@ const canonicalCompatibilityManifest = deepFreeze({
       "state": "unavailable"
     }
   },
-  "version": 2,
+  "version": 3,
   "worker": {
     "impact": "shared",
     "state": "active",
     "version": "0.2.1"
   }
-}) as CompatibilityManifestV2;
+}) as CompatibilityManifestV3;
 const compatibilityManifestBaseline = stableSerialize(canonicalCompatibilityManifest);
 
-export const compatibilityManifest: CompatibilityManifestV2 = canonicalCompatibilityManifest;
+export const compatibilityManifest: CompatibilityManifestV3 = canonicalCompatibilityManifest;
 
-export function assertCompatibleArtifactSet(actual: unknown): asserts actual is CompatibilityManifestV2 {
+export function assertCompatibleArtifactSet(actual: unknown): asserts actual is CompatibilityManifestV3 {
   if (stableSerialize(actual) !== compatibilityManifestBaseline) {
     throw new Error("compatibility mismatch: artifact set is not pinned by this release");
   }

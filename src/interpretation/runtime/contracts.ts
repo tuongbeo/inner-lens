@@ -95,6 +95,7 @@ export interface FactsOnlyReportV1 {
   schemaVersion: "inner-lens.facts-only-report.v1";
   subjectLabel: string;
   system: "liuyao" | "bazi" | "ziwei";
+  language: "vi" | "en";
   calculationSchemaVersion: string;
   calculationDigest: string;
   schoolProfileId: CanonicalId;

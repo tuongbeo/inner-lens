@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+
+import worker from "../../src/index.js";
+import {
+  CHART_APP_URI,
+  CHART_WIDGET_RENDERER_VERSION,
+  renderChartAppHtml,
+} from "../../src/presentation/chart-app.js";
+import {
+  REPORT_APP_URI,
+  REPORT_WIDGET_RENDERER_VERSION,
+} from "../../src/presentation/report-app.js";
+
+async function mcpRequest(method: string, params: Record<string, unknown>, id: number) {
+  const response = await worker.fetch(new Request("https://inner-lens.test/mcp", {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
+  }), {} as never, {} as never);
+  expect(response.status).toBe(200);
+  return JSON.parse((await response.text()).replace("event: message\ndata: ", ""));
+}
+
+describe("report widget publication", () => {
+  it("publishes a distinct local-only Skybridge resource with an empty CSP", async () => {
+    const resources = await mcpRequest("resources/list", {}, 501);
+    const report = resources.result.resources.find((resource: { uri: string }) => resource.uri === REPORT_APP_URI);
+
+    expect(REPORT_APP_URI).toBe("ui://widget/inner-lens-report.html");
+    expect(REPORT_APP_URI).not.toBe(CHART_APP_URI);
+    expect(REPORT_WIDGET_RENDERER_VERSION).toBe(1);
+    expect(CHART_WIDGET_RENDERER_VERSION).toBe(1);
+    expect(report).toMatchObject({
+      mimeType: "text/html+skybridge",
+      _meta: {
+        "openai/widgetCSP": { connect_domains: [], resource_domains: [] },
+      },
+    });
+
+    const read = await mcpRequest("resources/read", { uri: REPORT_APP_URI }, 502);
+    expect(read.result.contents[0]).toMatchObject({ uri: REPORT_APP_URI, mimeType: "text/html+skybridge" });
+    expect(read.result.contents[0].text).toContain("window.openai.toolOutput");
+  });
+
+  it("attaches the report template only to the validator and leaves chart tools byte-compatible", async () => {
+    const before = renderChartAppHtml();
+    const tools = (await mcpRequest("tools/list", {}, 503)).result.tools as Array<{
+      name: string;
+      _meta?: Record<string, unknown>;
+    }>;
+    const templates = Object.fromEntries(tools.map((tool) => [tool.name, tool._meta?.["openai/outputTemplate"]]));
+
+    expect(templates.validate_interpretation_report).toBe(REPORT_APP_URI);
+    expect(templates.prepare_interpretation).toBeUndefined();
+    for (const name of ["generate_personal_profile", "cast_liuyao", "calculate_liuyao_chart"]) {
+      expect(templates[name]).toBe(CHART_APP_URI);
+    }
+    for (const [name, template] of Object.entries(templates)) {
+      if (name !== "validate_interpretation_report") expect(template).not.toBe(REPORT_APP_URI);
+    }
+    expect(renderChartAppHtml()).toBe(before);
+  });
+});

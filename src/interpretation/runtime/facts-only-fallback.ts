@@ -32,6 +32,7 @@ export function buildFactsOnlyFallback(context: InterpretationContextV1): FactsO
     schemaVersion: "inner-lens.facts-only-report.v1",
     subjectLabel: context.readingContract.language === "vi" ? "Đương số" : "Subject",
     system: context.system,
+    language: context.readingContract.language,
     calculationSchemaVersion: context.calculationSchemaVersion,
     calculationDigest: context.calculationDigest,
     schoolProfileId: context.schoolProfile.id,
