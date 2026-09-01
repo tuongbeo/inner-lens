@@ -17,10 +17,10 @@ Version 2 is the active shared report contract for the new interpretation pipeli
 
 ## Generated schema constraint index
 
-- Canonical schema SHA-256: `e6fa3afac261d55f1912f649103b6a5a7506f46be5efdb47e0861b50370c640d`
+- Canonical schema SHA-256: `bbd47f7a0a76cf6ceba78a423581aa2eef38af67039fb1de79e5f11feb511ecc`
 - Paths are JSON-Schema pointers. Each row is generated recursively from the checked-in schema; property and definition lists are exact.
 
-- `#`: `{"$defs":["canonicalId","claimIdArray","evidenceRef","materialBlock","nonEmptyString","readingContract","recommendation","recommendations","scenarioBranch","schoolProfileId","stringArray","targetGranularity","targetPeriod","temporalLayer","timelineEntry"],"$id":"https://inner.lens/omds/schemas/interpretation-report-v2.schema.json","$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"properties":["calculationSchemaVersion","domainAnalysis","inputConfidence","limitations","readingContract","recommendations","scenarios","schemaVersion","schoolProfileIds","structuralDiagnosis","system","timeline"],"required":["schemaVersion","calculationSchemaVersion","system","schoolProfileIds","inputConfidence","readingContract","structuralDiagnosis","domainAnalysis","timeline","scenarios","recommendations","limitations"],"title":"Inner Lens interpretation report v2","type":"object"}`
+- `#`: `{"$defs":["canonicalId","claimIdArray","evidenceRef","materialBlock","nonEmptyString","nonEmptyStringArray","readingContract","recommendation","recommendations","scenarioBranch","stringArray","targetGranularity","targetPeriod","temporalLayer","timelineEntry"],"$id":"https://inner.lens/omds/schemas/interpretation-report-v2.schema.json","$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"allOfCount":1,"properties":["calculationSchemaVersion","domainAnalysis","inputConfidence","limitations","readingContract","recommendations","scenarios","schemaVersion","schoolProfileIds","structuralDiagnosis","system","timeline"],"required":["schemaVersion","calculationSchemaVersion","system","schoolProfileIds","inputConfidence","readingContract","structuralDiagnosis","domainAnalysis","timeline","scenarios","recommendations","limitations"],"title":"Inner Lens interpretation report v2","type":"object"}`
 - `#/$defs/canonicalId`: `{"pattern":"^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$","type":"string"}`
 - `#/$defs/claimIdArray`: `{"items":"child-schema","minItems":1,"type":"array","uniqueItems":true}`
 - `#/$defs/claimIdArray/items`: `{"$ref":"#/$defs/nonEmptyString"}`
@@ -61,12 +61,14 @@ Version 2 is the active shared report contract for the new interpretation pipeli
 - `#/$defs/materialBlock/properties/supportingEvidence/items`: `{"$ref":"#/$defs/evidenceRef"}`
 - `#/$defs/materialBlock/properties/supportLevel`: `{"enum":["strong-support","moderate-support","exploratory"]}`
 - `#/$defs/nonEmptyString`: `{"minLength":1,"type":"string"}`
+- `#/$defs/nonEmptyStringArray`: `{"items":"child-schema","minItems":1,"type":"array"}`
+- `#/$defs/nonEmptyStringArray/items`: `{"$ref":"#/$defs/nonEmptyString"}`
 - `#/$defs/readingContract`: `{"additionalProperties":false,"properties":["domains","language","requestType","schoolProfileId","targetPeriod"],"required":["requestType","domains","targetPeriod","language","schoolProfileId"],"type":"object"}`
 - `#/$defs/readingContract/properties/domains`: `{"items":"child-schema","minItems":1,"type":"array","uniqueItems":true}`
 - `#/$defs/readingContract/properties/domains/items`: `{"$ref":"#/$defs/nonEmptyString"}`
 - `#/$defs/readingContract/properties/language`: `{"enum":["vi","en"]}`
 - `#/$defs/readingContract/properties/requestType`: `{"enum":["natal","question","cross-method"]}`
-- `#/$defs/readingContract/properties/schoolProfileId`: `{"$ref":"#/$defs/schoolProfileId"}`
+- `#/$defs/readingContract/properties/schoolProfileId`: `{"enum":["liuyao.school.jingfang-zengshan.v1","bazi.school.ziping-structure.v1","bazi.school.strength-balancing.v1","bazi.school.climate-adjustment.v1","ziwei.school.zhongzhou.v1"]}`
 - `#/$defs/readingContract/properties/targetPeriod`: `{"anyOfCount":2}`
 - `#/$defs/readingContract/properties/targetPeriod/anyOf`: `{"branchCount":2}`
 - `#/$defs/readingContract/properties/targetPeriod/anyOf/0`: `{"$ref":"#/$defs/targetPeriod"}`
@@ -108,7 +110,6 @@ Version 2 is the active shared report contract for the new interpretation pipeli
 - `#/$defs/scenarioBranch/properties/mitigation`: `{"$ref":"#/$defs/nonEmptyString"}`
 - `#/$defs/scenarioBranch/properties/signals`: `{"$ref":"#/$defs/stringArray"}`
 - `#/$defs/scenarioBranch/properties/triggers`: `{"$ref":"#/$defs/stringArray"}`
-- `#/$defs/schoolProfileId`: `{"pattern":"^(bazi|ziwei|liuyao)\\.school\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$","type":"string"}`
 - `#/$defs/stringArray`: `{"items":"child-schema","type":"array"}`
 - `#/$defs/stringArray/items`: `{"$ref":"#/$defs/nonEmptyString"}`
 - `#/$defs/targetGranularity`: `{"enum":["long-cycle","annual","monthly","daily","casting-moment"]}`
@@ -124,18 +125,46 @@ Version 2 is the active shared report contract for the new interpretation pipeli
 - `#/$defs/timelineEntry/properties/layer`: `{"$ref":"#/$defs/temporalLayer"}`
 - `#/$defs/timelineEntry/properties/themes`: `{"$ref":"#/$defs/stringArray"}`
 - `#/$defs/timelineEntry/properties/window`: `{"$ref":"#/$defs/nonEmptyString"}`
+- `#/allOf`: `{"branchCount":1}`
+- `#/allOf/0`: `{"oneOfCount":5}`
+- `#/allOf/0/oneOf`: `{"branchCount":5}`
+- `#/allOf/0/oneOf/0`: `{"properties":["readingContract","schoolProfileIds","system"]}`
+- `#/allOf/0/oneOf/0/properties/readingContract`: `{"properties":["schoolProfileId"],"type":"object"}`
+- `#/allOf/0/oneOf/0/properties/readingContract/properties/schoolProfileId`: `{"const":"liuyao.school.jingfang-zengshan.v1"}`
+- `#/allOf/0/oneOf/0/properties/schoolProfileIds`: `{"const":["liuyao.school.jingfang-zengshan.v1"]}`
+- `#/allOf/0/oneOf/0/properties/system`: `{"const":"liuyao"}`
+- `#/allOf/0/oneOf/1`: `{"properties":["readingContract","schoolProfileIds","system"]}`
+- `#/allOf/0/oneOf/1/properties/readingContract`: `{"properties":["schoolProfileId"],"type":"object"}`
+- `#/allOf/0/oneOf/1/properties/readingContract/properties/schoolProfileId`: `{"const":"bazi.school.ziping-structure.v1"}`
+- `#/allOf/0/oneOf/1/properties/schoolProfileIds`: `{"const":["bazi.school.ziping-structure.v1"]}`
+- `#/allOf/0/oneOf/1/properties/system`: `{"const":"bazi"}`
+- `#/allOf/0/oneOf/2`: `{"properties":["readingContract","schoolProfileIds","system"]}`
+- `#/allOf/0/oneOf/2/properties/readingContract`: `{"properties":["schoolProfileId"],"type":"object"}`
+- `#/allOf/0/oneOf/2/properties/readingContract/properties/schoolProfileId`: `{"const":"bazi.school.strength-balancing.v1"}`
+- `#/allOf/0/oneOf/2/properties/schoolProfileIds`: `{"const":["bazi.school.strength-balancing.v1"]}`
+- `#/allOf/0/oneOf/2/properties/system`: `{"const":"bazi"}`
+- `#/allOf/0/oneOf/3`: `{"properties":["readingContract","schoolProfileIds","system"]}`
+- `#/allOf/0/oneOf/3/properties/readingContract`: `{"properties":["schoolProfileId"],"type":"object"}`
+- `#/allOf/0/oneOf/3/properties/readingContract/properties/schoolProfileId`: `{"const":"bazi.school.climate-adjustment.v1"}`
+- `#/allOf/0/oneOf/3/properties/schoolProfileIds`: `{"const":["bazi.school.climate-adjustment.v1"]}`
+- `#/allOf/0/oneOf/3/properties/system`: `{"const":"bazi"}`
+- `#/allOf/0/oneOf/4`: `{"properties":["readingContract","schoolProfileIds","system"]}`
+- `#/allOf/0/oneOf/4/properties/readingContract`: `{"properties":["schoolProfileId"],"type":"object"}`
+- `#/allOf/0/oneOf/4/properties/readingContract/properties/schoolProfileId`: `{"const":"ziwei.school.zhongzhou.v1"}`
+- `#/allOf/0/oneOf/4/properties/schoolProfileIds`: `{"const":["ziwei.school.zhongzhou.v1"]}`
+- `#/allOf/0/oneOf/4/properties/system`: `{"const":"ziwei"}`
 - `#/properties/calculationSchemaVersion`: `{"minLength":1,"type":"string"}`
 - `#/properties/domainAnalysis`: `{"items":"child-schema","type":"array"}`
 - `#/properties/domainAnalysis/items`: `{"$ref":"#/$defs/materialBlock"}`
 - `#/properties/inputConfidence`: `{"enum":["A","B","C","D"]}`
-- `#/properties/limitations`: `{"$ref":"#/$defs/stringArray"}`
+- `#/properties/limitations`: `{"$ref":"#/$defs/nonEmptyStringArray"}`
 - `#/properties/readingContract`: `{"$ref":"#/$defs/readingContract"}`
 - `#/properties/recommendations`: `{"$ref":"#/$defs/recommendations"}`
 - `#/properties/scenarios`: `{"items":"child-schema","type":"array"}`
 - `#/properties/scenarios/items`: `{"$ref":"#/$defs/scenarioBranch"}`
 - `#/properties/schemaVersion`: `{"const":"inner-lens.interpretation-report.v2"}`
-- `#/properties/schoolProfileIds`: `{"items":"child-schema","minItems":1,"type":"array","uniqueItems":true}`
-- `#/properties/schoolProfileIds/items`: `{"$ref":"#/$defs/schoolProfileId"}`
+- `#/properties/schoolProfileIds`: `{"items":"child-schema","maxItems":1,"minItems":1,"type":"array","uniqueItems":true}`
+- `#/properties/schoolProfileIds/items`: `{"enum":["liuyao.school.jingfang-zengshan.v1","bazi.school.ziping-structure.v1","bazi.school.strength-balancing.v1","bazi.school.climate-adjustment.v1","ziwei.school.zhongzhou.v1"]}`
 - `#/properties/structuralDiagnosis`: `{"items":"child-schema","type":"array"}`
 - `#/properties/structuralDiagnosis/items`: `{"$ref":"#/$defs/materialBlock"}`
 - `#/properties/system`: `{"enum":["liuyao","bazi","ziwei","cross-method"]}`
