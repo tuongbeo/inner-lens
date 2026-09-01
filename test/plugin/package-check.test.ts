@@ -62,6 +62,20 @@ function createWorkerFixture(): string {
   return directory;
 }
 
+function addNestedWorkerChunk(directory: string, specifier: string, marker: string): void {
+  const entrypoint = join(directory, "src/index.ts");
+  const nestedChunk = join(directory, "src/runtime/transitive-check.ts");
+  mkdirSync(join(nestedChunk, ".."), { recursive: true });
+  writeFileSync(
+    entrypoint,
+    `${readFileSync(entrypoint, "utf8")}\nimport "./runtime/transitive-check.js";\n`,
+  );
+  writeFileSync(
+    nestedChunk,
+    `import ${JSON.stringify(specifier)};\nconst transitiveMarker = ${JSON.stringify(marker)};\n`,
+  );
+}
+
 function readJson(path: string): Record<string, any> {
   return JSON.parse(readFileSync(path, "utf8")) as Record<string, any>;
 }
@@ -92,6 +106,35 @@ describe("plugin package", () => {
     );
 
     expect(await checkPluginPackage(directory)).toEqual([]);
+  });
+
+  it("allows a runtime validation schema through a nested Worker import", async () => {
+    const directory = createWorkerFixture();
+    addNestedWorkerChunk(
+      directory,
+      "../../standards/schemas/runtime-validation-manifest.schema.json",
+      "allowed-runtime-schema-marker",
+    );
+
+    expect(await checkPluginPackage(directory)).toEqual([]);
+  });
+
+  it.each([
+    ["source narrative", "../../standards/sources/source-register.yaml", "transitive-source-narrative-marker", /standards source narratives/i],
+    ["project example", "../../examples/runtime-example.ts", secretMarker, /project example material/i],
+  ])("rejects transitive %s imports without echoing their content", async (_label, specifier, marker, pattern) => {
+    const directory = createWorkerFixture();
+    if (specifier.includes("standards/sources")) {
+      cpSync(join(root, "standards/sources"), join(directory, "standards/sources"), { recursive: true });
+    } else {
+      mkdirSync(join(directory, "examples"), { recursive: true });
+      writeFileSync(join(directory, "examples/runtime-example.ts"), `const exampleMarker = ${JSON.stringify(marker)};\n`);
+    }
+    addNestedWorkerChunk(directory, specifier, marker);
+
+    const errors = await checkPluginPackage(directory);
+    expectError(errors, pattern);
+    expect(errors.join("\n")).not.toContain(marker);
   });
 
   it.each([

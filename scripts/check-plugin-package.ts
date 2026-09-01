@@ -106,8 +106,41 @@ const GENERATED_RUNTIME_MANIFEST = "src/standards/generated/runtime-validation-m
 const GENERATED_STANDARDS_DIRECTORY = "src/standards/generated/";
 const STATIC_IMPORT = /\b(?:import|export)(?:\s+type)?(?:\s+[\s\S]*?\s+from)?\s*["']([^"']+)["']/g;
 const DYNAMIC_IMPORT = /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
-const PROHIBITED_WORKER_PATHS = ["standards/references", "standards/vendor"] as const;
 const METHOD_CARD_WORKFLOW_TEXT = new Set(omdsCatalogData.methodCards.flatMap((card) => card.workflow));
+const STANDARDS_SURFACE_CATEGORIES = new Map<string, string>([
+  ["activation", "method activation governance"],
+  ["disputes", "methodology dispute narratives"],
+  ["method-cards", "method-card workflow narratives"],
+  ["references", "standards/references path"],
+  ["reviews", "methodology review narratives"],
+  ["schools", "school governance narratives"],
+  ["sources", "standards source narratives"],
+  ["vendor", "standards/vendor path"],
+]);
+const PROJECT_MATERIAL_CATEGORIES = new Map<string, string>([
+  ["docs", "project documentation material"],
+  ["example", "project example material"],
+  ["examples", "project example material"],
+  ["fixture", "project fixture material"],
+  ["fixtures", "project fixture material"],
+  ["reference", "project reference material"],
+  ["references", "project reference material"],
+  ["source", "project source narrative material"],
+  ["sources", "project source narrative material"],
+  ["test", "project test material"],
+  ["tests", "project test material"],
+  ["vendor", "project vendor material"],
+]);
+const PROHIBITED_WORKER_PATH_TOKENS = new Map<string, string>([
+  ["standards/activation", "method activation governance"],
+  ["standards/disputes", "methodology dispute narratives"],
+  ["standards/method-cards", "method-card workflow narratives"],
+  ["standards/references", "standards/references path"],
+  ["standards/reviews", "methodology review narratives"],
+  ["standards/schools", "school governance narratives"],
+  ["standards/sources", "standards source narratives"],
+  ["standards/vendor", "standards/vendor path"],
+]);
 
 function isRecord(value: unknown): value is JsonObject {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -173,6 +206,26 @@ function workerImportSpecifiers(source: string): string[] {
   return [...specifiers];
 }
 
+function workerPathCategory(relativePath: string): string | undefined {
+  if (relativePath === GENERATED_RUNTIME_MANIFEST || relativePath.startsWith("standards/schemas/")) {
+    return undefined;
+  }
+  if (relativePath.startsWith(GENERATED_STANDARDS_DIRECTORY)) {
+    return "unapproved generated standards data";
+  }
+
+  const segments = relativePath.split("/").filter(Boolean);
+  if (segments[0] === "standards") {
+    const category = STANDARDS_SURFACE_CATEGORIES.get(segments[1] ?? "");
+    return category ?? "standards governance material";
+  }
+  for (const segment of segments) {
+    const category = PROJECT_MATERIAL_CATEGORIES.get(segment);
+    if (category) return category;
+  }
+  return undefined;
+}
+
 function validateWorkerChunks(rootDir: string, errors: string[]): void {
   const entrypoint = resolve(rootDir, WORKER_ENTRYPOINT);
   if (!existsSync(entrypoint)) return;
@@ -189,15 +242,16 @@ function validateWorkerChunks(rootDir: string, errors: string[]): void {
     const relativePath = normalizePath(relative(rootDir, chunk));
     const content = readConfinedRegularFile(rootDir, relativePath, errors);
     if (content === undefined) continue;
-    if (relativePath.startsWith(GENERATED_STANDARDS_DIRECTORY) && relativePath !== GENERATED_RUNTIME_MANIFEST) {
-      errors.push(`Worker chunk #${ordinal} imports unapproved generated standards data`);
+    const category = workerPathCategory(relativePath);
+    if (category) {
+      errors.push(`Worker chunk #${ordinal} imports prohibited ${category}`);
     }
     if ([...METHOD_CARD_WORKFLOW_TEXT].some((workflow) => content.includes(workflow))) {
       errors.push(`Worker chunk #${ordinal} contains method-card workflow text`);
     }
-    for (const prohibitedPath of PROHIBITED_WORKER_PATHS) {
-      if (content.includes(prohibitedPath)) {
-        errors.push(`Worker chunk #${ordinal} contains prohibited ${prohibitedPath} path`);
+    for (const [pathToken, pathCategory] of PROHIBITED_WORKER_PATH_TOKENS) {
+      if (content.includes(pathToken)) {
+        errors.push(`Worker chunk #${ordinal} contains prohibited ${pathCategory}`);
       }
     }
 
