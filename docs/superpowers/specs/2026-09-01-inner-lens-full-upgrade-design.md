@@ -158,6 +158,7 @@ interface InterpretationContextV1 {
   schemaVersion: "omds.interpretation-context.v1";
   system: "liuyao" | "bazi" | "ziwei";
   calculationDigest: string;
+  preparedContextDigest: string;
   calculationSchemaVersion: string;
   schoolProfile: {
     id: SchoolProfileId;
@@ -172,7 +173,7 @@ interface InterpretationContextV1 {
 }
 ```
 
-The preparer computes a stable digest over normalized canonical input, calculation schema, reading contract, selected school, evidence index, method plan, and compatibility manifest. It does not sign or persist the result.
+`calculationDigest` identifies the normalized canonical calculation result. `preparedContextDigest` binds that calculation identity to the normalized prepared context: calculation schema, reading contract, selected school, evidence index, method plan, temporal availability, and compatibility manifest. The preparer does not sign or persist either digest.
 
 ### Evidence index
 
