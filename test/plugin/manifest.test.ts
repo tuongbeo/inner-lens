@@ -67,15 +67,16 @@ describe("Inner Lens release manifests", () => {
     }
   });
 
-  it("advertises facts-only defaults while retaining the historical Skill package", () => {
+  it("advertises the active generated-Skill report pipeline with honest current limitations", () => {
     expect(plugin.interface.capabilities).toEqual(["Read"]);
     expect(plugin.interface.defaultPrompt).toHaveLength(3);
     for (const prompt of plugin.interface.defaultPrompt) {
       expect(typeof prompt).toBe("string");
       expect(prompt.length).toBeLessThanOrEqual(128);
-      expect(prompt).toMatch(/facts/i);
-      expect(prompt).toMatch(/limitations/i);
-      expect(prompt).not.toMatch(/skill|interpret|reflect|reading|predict|guarantee|diagnos|professional advice/i);
+      expect(prompt).toMatch(/generated Skill/i);
+      expect(prompt).toMatch(/report-v2 validator/i);
+      expect(prompt).toMatch(/authoritative limitations-only widget/i);
+      expect(prompt).not.toMatch(/future|unreleased|until .* released|interpretation unavailable|pipeline unavailable/i);
     }
     expect(plugin.interface.defaultPrompt[0]).toMatch(/Liuyao/i);
     expect(plugin.interface.defaultPrompt[1]).toMatch(/Bazi/i);
@@ -90,9 +91,14 @@ describe("Inner Lens release manifests", () => {
     expect(presentation).toMatch(/Bazi/i);
     expect(presentation).toMatch(/Ziwei Doushu/i);
     expect(presentation).toMatch(/Liuyao/i);
-    expect(presentation).toMatch(/facts-only/i);
-    expect(presentation).toMatch(/unavailable/i);
-    expect(presentation).not.toMatch(/matching Skills|reflective reasoning/i);
+    expect(presentation).toMatch(/generated Skills/i);
+    expect(presentation).toMatch(/report v2/i);
+    expect(presentation).toMatch(/validator/i);
+    expect(presentation).toMatch(/authoritative widget/i);
+    expect(presentation).toMatch(/production interpretation methods/i);
+    expect(presentation).toMatch(/rich temporal schemas/i);
+    expect(presentation).toMatch(/limitations-only/i);
+    expect(presentation).not.toMatch(/future|unreleased|until .* released|interpretation unavailable|pipeline unavailable/i);
     expect(presentation).toMatch(/non-guaranteed/i);
     expect(presentation).toMatch(/non-professional/i);
   });
