@@ -14,84 +14,33 @@
     "layers": { "type": "array", "items": { "type": "object" } },
     "provenance": { "type": "array", "items": { "type": "object" } }
   },
-  "allOf": [
-    {
-      "if": { "type": "object", "properties": { "target": { "type": "object", "properties": { "granularity": { "const": "casting-moment" } }, "required": ["granularity"] } }, "required": ["target"] },
-      "then": { "type": "object", "properties": { "system": { "const": "liuyao" } } }
-    }
+  "allOf": [{
+    "if": { "type": "object", "properties": { "target": { "type": "object", "properties": { "granularity": { "const": "casting-moment" } }, "required": ["granularity"] } }, "required": ["target"] },
+    "then": { "type": "object", "properties": { "system": { "const": "liuyao" } } }
+  }],
+  "oneOf": [
+    { "type": "object", "properties": { "system": { "const": "liuyao" }, "schoolProfileId": { "const": "liuyao.school.jingfang-zengshan.v1" } } },
+    { "type": "object", "properties": { "system": { "const": "bazi" }, "schoolProfileId": { "const": "bazi.school.ziping-structure.v1" } } },
+    { "type": "object", "properties": { "system": { "const": "bazi" }, "schoolProfileId": { "const": "bazi.school.strength-balancing.v1" } } },
+    { "type": "object", "properties": { "system": { "const": "bazi" }, "schoolProfileId": { "const": "bazi.school.climate-adjustment.v1" } } },
+    { "type": "object", "properties": { "system": { "const": "ziwei" }, "schoolProfileId": { "const": "ziwei.school.zhongzhou.v1" } } }
   ],
   "additionalProperties": false,
   "$defs": {
-    "canonicalId": {
-      "type": "string",
-      "pattern": "^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$"
-    },
-    "schoolProfileId": {
-      "enum": [
-        "liuyao.school.jingfang-zengshan.v1",
-        "bazi.school.ziping-structure.v1",
-        "bazi.school.strength-balancing.v1",
-        "bazi.school.climate-adjustment.v1",
-        "ziwei.school.zhongzhou.v1"
-      ]
-    },
+    "canonicalId": { "type": "string", "pattern": "^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$" },
+    "schoolProfileId": { "enum": ["liuyao.school.jingfang-zengshan.v1", "bazi.school.ziping-structure.v1", "bazi.school.strength-balancing.v1", "bazi.school.climate-adjustment.v1", "ziwei.school.zhongzhou.v1"] },
     "targetPeriod": {
+      "$comment": "Requires the configured x-inner-lens-target-period AJV extension for date validity, ordering, and single-target equality. Zod remains authoritative outside that validator.",
+      "type": "object", "required": ["start", "end", "granularity"],
+      "properties": { "start": { "type": "string" }, "end": { "type": "string" }, "granularity": { "enum": ["long-cycle", "annual", "monthly", "daily", "casting-moment"] } },
       "oneOf": [
-        { "$ref": "#/$defs/longCycleTarget" },
-        { "$ref": "#/$defs/annualTarget" },
-        { "$ref": "#/$defs/monthlyTarget" },
-        { "$ref": "#/$defs/dailyTarget" },
-        { "$ref": "#/$defs/castingMomentTarget" }
-      ]
-    },
-    "longCycleTarget": {
-      "type": "object",
-      "required": ["start", "end", "granularity"],
-      "properties": {
-        "start": { "type": "string", "format": "inner-lens-year" },
-        "end": { "const": { "$data": "1/start" } },
-        "granularity": { "const": "long-cycle" }
-      },
-      "additionalProperties": false
-    },
-    "annualTarget": {
-      "type": "object",
-      "required": ["start", "end", "granularity"],
-      "properties": {
-        "start": { "type": "string", "format": "inner-lens-year" },
-        "end": { "type": "string", "format": "inner-lens-year", "formatMinimum": { "$data": "1/start" } },
-        "granularity": { "const": "annual" }
-      },
-      "additionalProperties": false
-    },
-    "monthlyTarget": {
-      "type": "object",
-      "required": ["start", "end", "granularity"],
-      "properties": {
-        "start": { "type": "string", "format": "inner-lens-month" },
-        "end": { "const": { "$data": "1/start" } },
-        "granularity": { "const": "monthly" }
-      },
-      "additionalProperties": false
-    },
-    "dailyTarget": {
-      "type": "object",
-      "required": ["start", "end", "granularity"],
-      "properties": {
-        "start": { "type": "string", "format": "date" },
-        "end": { "const": { "$data": "1/start" } },
-        "granularity": { "const": "daily" }
-      },
-      "additionalProperties": false
-    },
-    "castingMomentTarget": {
-      "type": "object",
-      "required": ["start", "end", "granularity"],
-      "properties": {
-        "start": { "type": "string", "format": "inner-lens-local-second" },
-        "end": { "const": { "$data": "1/start" } },
-        "granularity": { "const": "casting-moment" }
-      },
+        { "properties": { "start": { "type": "string", "pattern": "^\\d{4}$" }, "end": { "type": "string", "pattern": "^\\d{4}$" }, "granularity": { "const": "long-cycle" } } },
+        { "properties": { "start": { "type": "string", "pattern": "^\\d{4}$" }, "end": { "type": "string", "pattern": "^\\d{4}$" }, "granularity": { "const": "annual" } } },
+        { "properties": { "start": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$" }, "end": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$" }, "granularity": { "const": "monthly" } } },
+        { "properties": { "start": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$" }, "end": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$" }, "granularity": { "const": "daily" } } },
+        { "properties": { "start": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d$" }, "end": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d$" }, "granularity": { "const": "casting-moment" } } }
+      ],
+      "x-inner-lens-target-period": { "version": 1 },
       "additionalProperties": false
     }
   }

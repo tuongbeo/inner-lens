@@ -17,6 +17,13 @@ const targetGranularities = [
 ] as const;
 const systems = ["liuyao", "bazi", "ziwei"] as const;
 const timeBases = ["civil", "local-mean-solar", "apparent-solar"] as const;
+const systemSchoolProfileTuples = [
+  { system: "liuyao", schoolProfileId: "liuyao.school.jingfang-zengshan.v1" },
+  { system: "bazi", schoolProfileId: "bazi.school.ziping-structure.v1" },
+  { system: "bazi", schoolProfileId: "bazi.school.strength-balancing.v1" },
+  { system: "bazi", schoolProfileId: "bazi.school.climate-adjustment.v1" },
+  { system: "ziwei", schoolProfileId: "ziwei.school.zhongzhou.v1" },
+] as const;
 const targetPrecisionPatterns = {
   "long-cycle": /^\d{4}$/u,
   annual: /^\d{4}$/u,
@@ -92,6 +99,20 @@ const canonicalIdSchema = z.string().superRefine((value, context) => {
 const supportedSchoolProfileIdSchema = z.enum(SUPPORTED_SCHOOL_PROFILE_IDS)
   .transform((value) => value as CanonicalId);
 
+function isSupportedSystemSchoolProfile(system: string, schoolProfileId: string): boolean {
+  return systemSchoolProfileTuples.some((tuple) => (
+    tuple.system === system && tuple.schoolProfileId === schoolProfileId
+  ));
+}
+
+function addSchoolProfileOwnershipIssue(context: z.RefinementCtx, path: (string | number)[]): void {
+  context.addIssue({
+    code: z.ZodIssueCode.custom,
+    path,
+    message: "school profile does not belong to system",
+  });
+}
+
 function isCalendarDate(value: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
   if (!match) return false;
@@ -150,10 +171,14 @@ export const readingContractSchema: z.ZodType<ReadingContractV2, z.ZodTypeDef, u
 
 const temporalEnvelopePolicySchema = z.object({
   system: z.enum(systems),
+  schoolProfileId: z.enum(SUPPORTED_SCHOOL_PROFILE_IDS).optional(),
   target: targetPeriodSchema,
 }).passthrough().superRefine((value, context) => {
   if (value.target.granularity === "casting-moment" && value.system !== "liuyao") {
     context.addIssue({ code: z.ZodIssueCode.custom, message: "casting-moment is Liuyao-only" });
+  }
+  if (value.schoolProfileId && !isSupportedSystemSchoolProfile(value.system, value.schoolProfileId)) {
+    addSchoolProfileOwnershipIssue(context, ["schoolProfileId"]);
   }
 });
 
@@ -169,6 +194,9 @@ export const temporalEnvelopeSchema: z.ZodType<TemporalEnvelopeV1, z.ZodTypeDef,
 }).strict().superRefine((value, context) => {
   if (value.target.granularity === "casting-moment" && value.system !== "liuyao") {
     context.addIssue({ code: z.ZodIssueCode.custom, message: "casting-moment is Liuyao-only" });
+  }
+  if (!isSupportedSystemSchoolProfile(value.system, value.schoolProfileId)) {
+    addSchoolProfileOwnershipIssue(context, ["schoolProfileId"]);
   }
 }) as z.ZodType<TemporalEnvelopeV1, z.ZodTypeDef, unknown>;
 
@@ -245,7 +273,30 @@ export const interpretationContextSchema: z.ZodType<InterpretationContextV1, z.Z
   temporalAvailability: temporalAvailabilitySchema,
   reportScaffold: reportScaffoldSchema,
   compatibility: z.object({ schemaVersion: z.string().min(1) }).strict(),
-}).strict() as z.ZodType<InterpretationContextV1, z.ZodTypeDef, unknown>;
+}).strict().superRefine((value, context) => {
+  const selectedSchoolProfileId = value.schoolProfile.id;
+  if (!isSupportedSystemSchoolProfile(value.system, selectedSchoolProfileId)) {
+    addSchoolProfileOwnershipIssue(context, ["schoolProfile", "id"]);
+  }
+
+  const linkedSchoolProfileIds: Array<{ path: (string | number)[]; value: CanonicalId }> = [
+    { path: ["readingContract", "schoolProfileId"], value: value.readingContract.schoolProfileId },
+    { path: ["reportScaffold", "schoolProfileIds", 0], value: value.reportScaffold.schoolProfileIds[0]! },
+    { path: ["reportScaffold", "readingContract", "schoolProfileId"], value: value.reportScaffold.readingContract.schoolProfileId },
+  ];
+  for (const linked of linkedSchoolProfileIds) {
+    if (linked.value !== selectedSchoolProfileId) {
+      addSchoolProfileOwnershipIssue(context, linked.path);
+    }
+  }
+  if (value.reportScaffold.system !== value.system) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["reportScaffold", "system"],
+      message: "report scaffold system does not match context system",
+    });
+  }
+}) as z.ZodType<InterpretationContextV1, z.ZodTypeDef, unknown>;
 
 export function parseReadingContract(value: unknown): ReadingContractV2 {
   return readingContractSchema.parse(value) as ReadingContractV2;

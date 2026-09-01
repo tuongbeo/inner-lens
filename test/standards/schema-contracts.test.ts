@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import Ajv2020 from "ajv/dist/2020.js";
-import addFormats from "ajv-formats";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -21,10 +20,6 @@ const schemaIds = Object.fromEntries(
   schemaNames.map((name) => [name, `https://inner.lens/omds/schemas/${name}.schema.json`]),
 ) as Record<(typeof schemaNames)[number], string>;
 
-function compareIsoValues(left: string, right: string): number {
-  return left === right ? 0 : left < right ? -1 : 1;
-}
-
 function isCalendarDate(value: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
   if (!match) return false;
@@ -35,26 +30,43 @@ function isCalendarDate(value: string): boolean {
     && date.getUTCDate() === Number(day);
 }
 
+function isInnerLensTargetPeriod(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const { start, end, granularity } = value as Record<string, unknown>;
+  if (typeof start !== "string" || typeof end !== "string" || typeof granularity !== "string") return false;
+
+  const patterns = {
+    "long-cycle": /^\d{4}$/u,
+    annual: /^\d{4}$/u,
+    monthly: /^\d{4}-(?:0[1-9]|1[0-2])$/u,
+    daily: /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/u,
+    "casting-moment": /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/u,
+  } as const;
+  if (!(granularity in patterns)) return false;
+  const pattern = patterns[granularity as keyof typeof patterns];
+  if (!pattern.test(start) || !pattern.test(end) || start > end) return false;
+  if (granularity === "daily") return isCalendarDate(start) && isCalendarDate(end) && start === end;
+  if (granularity === "casting-moment") {
+    return isCalendarDate(start.split("T")[0]!)
+      && isCalendarDate(end.split("T")[0]!)
+      && start === end;
+  }
+  return granularity === "annual" || start === end;
+}
+
 function createSchemaAjv(allErrors = false): Ajv2020 {
-  const ajv = new Ajv2020({ allErrors, strict: true, $data: true });
-  addFormats(ajv, { keywords: true });
-  ajv.addFormat("inner-lens-year", {
-    type: "string",
-    validate: (value) => /^\d{4}$/u.test(value),
-    compare: compareIsoValues,
-  });
-  ajv.addFormat("inner-lens-month", {
-    type: "string",
-    validate: (value) => /^\d{4}-(?:0[1-9]|1[0-2])$/u.test(value),
-    compare: compareIsoValues,
-  });
-  ajv.addFormat("inner-lens-local-second", {
-    type: "string",
-    validate: (value) => {
-      const match = /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/u.exec(value);
-      return match !== null && isCalendarDate(match[1]!);
+  const ajv = new Ajv2020({ allErrors, strict: true });
+  ajv.addKeyword({
+    keyword: "x-inner-lens-target-period",
+    type: "object",
+    schemaType: "object",
+    metaSchema: {
+      type: "object",
+      required: ["version"],
+      properties: { version: { const: 1 } },
+      additionalProperties: false,
     },
-    compare: compareIsoValues,
+    validate: (_schema: unknown, value: unknown) => isInnerLensTargetPeriod(value),
   });
   return ajv;
 }
@@ -131,6 +143,28 @@ function interpretationContext(overrides: Record<string, unknown> = {}) {
     compatibility: { schemaVersion: "omds.compatibility-manifest.v1" },
     ...overrides,
   };
+}
+
+const systemSchoolProfileTuples = [
+  ["liuyao", "liuyao.school.jingfang-zengshan.v1"],
+  ["bazi", "bazi.school.ziping-structure.v1"],
+  ["bazi", "bazi.school.strength-balancing.v1"],
+  ["bazi", "bazi.school.climate-adjustment.v1"],
+  ["ziwei", "ziwei.school.zhongzhou.v1"],
+] as const;
+
+function interpretationContextFor(system: string, schoolProfileId: string) {
+  const context = structuredClone(interpretationContext());
+  context.system = system;
+  context.schoolProfile.id = schoolProfileId;
+  context.readingContract = { ...context.readingContract, schoolProfileId };
+  context.reportScaffold.system = system;
+  context.reportScaffold.schoolProfileIds = [schoolProfileId];
+  context.reportScaffold.readingContract = {
+    ...context.reportScaffold.readingContract,
+    schoolProfileId,
+  };
+  return context;
 }
 
 describe("OMDS JSON Schemas", () => {
@@ -285,11 +319,14 @@ describe("OMDS JSON Schemas", () => {
     expect(validate).toBeTypeOf("function");
 
     const fixtures = [
-      temporalEnvelope(),
+      ...systemSchoolProfileTuples.map(([system, schoolProfileId]) => temporalEnvelope({ system, schoolProfileId })),
+      temporalEnvelope({ schoolProfileId: "bazi.school.ziping-structure.v1" }),
+      temporalEnvelope({ target: { start: "2026-09", end: "2026-09", granularity: "monthly" } }),
       temporalEnvelope({ target: { start: "2026-01-01", end: "2030-12-31", granularity: "daily" } }),
       temporalEnvelope({
         target: { start: "2030", end: "2026", granularity: "annual" },
       }),
+      temporalEnvelope({ target: { start: "2026-09", end: "2026-10", granularity: "monthly" } }),
       temporalEnvelope({
         target: {
           start: "2026-09-01T10:00:00",
@@ -312,6 +349,18 @@ describe("OMDS JSON Schemas", () => {
     }
   });
 
+  it("declares target comparison as an Inner Lens AJV extension, not portable JSON Schema", () => {
+    for (const name of ["temporal-envelope", "interpretation-context"] as const) {
+      const source = readFileSync(`standards/schemas/${name}.schema.json`, "utf8");
+      const schema = JSON.parse(source) as {
+        $defs: { targetPeriod: Record<string, unknown> };
+      };
+      expect(source).not.toContain("$data");
+      expect(source).not.toContain("formatMinimum");
+      expect(schema.$defs.targetPeriod["x-inner-lens-target-period"]).toEqual({ version: 1 });
+    }
+  });
+
   it("requires the complete interpretation context in both JSON Schema and Zod", () => {
     const schema = JSON.parse(readFileSync("standards/schemas/interpretation-context.schema.json", "utf8"));
     const ajv = createSchemaAjv(true);
@@ -320,7 +369,9 @@ describe("OMDS JSON Schemas", () => {
     expect(validate).toBeTypeOf("function");
 
     const fixtures = [
-      interpretationContext(),
+      ...systemSchoolProfileTuples.map(([system, schoolProfileId]) => (
+        interpretationContextFor(system, schoolProfileId)
+      )),
       interpretationContext({ calculationDigest: "" }),
       interpretationContext({ schoolProfile: { id: supportedSchoolProfileId } }),
       interpretationContext({ temporalAvailability: {} }),
@@ -331,6 +382,42 @@ describe("OMDS JSON Schemas", () => {
       expect(validate!(fixture), JSON.stringify(fixture)).toBe(
         interpretationContextSchema.safeParse(fixture).success,
       );
+    }
+  });
+
+  it("rejects a context mismatch at every linked system/profile field", () => {
+    const schema = JSON.parse(readFileSync("standards/schemas/interpretation-context.schema.json", "utf8"));
+    const ajv = createSchemaAjv(true);
+    ajv.addSchema(schema);
+    const validate = ajv.getSchema(schemaIds["interpretation-context"]);
+    expect(validate).toBeTypeOf("function");
+
+    const mismatches = [
+      (value: ReturnType<typeof interpretationContextFor>) => {
+        value.system = "bazi";
+      },
+      (value: ReturnType<typeof interpretationContextFor>) => {
+        value.schoolProfile.id = "bazi.school.ziping-structure.v1";
+      },
+      (value: ReturnType<typeof interpretationContextFor>) => {
+        value.readingContract.schoolProfileId = "bazi.school.ziping-structure.v1";
+      },
+      (value: ReturnType<typeof interpretationContextFor>) => {
+        value.reportScaffold.system = "bazi";
+      },
+      (value: ReturnType<typeof interpretationContextFor>) => {
+        value.reportScaffold.schoolProfileIds = ["bazi.school.ziping-structure.v1"];
+      },
+      (value: ReturnType<typeof interpretationContextFor>) => {
+        value.reportScaffold.readingContract.schoolProfileId = "bazi.school.ziping-structure.v1";
+      },
+    ];
+
+    for (const mismatch of mismatches) {
+      const invalid = interpretationContextFor("ziwei", supportedSchoolProfileId);
+      mismatch(invalid);
+      expect(interpretationContextSchema.safeParse(invalid).success).toBe(false);
+      expect(validate!(invalid), JSON.stringify(invalid)).toBe(false);
     }
   });
 });

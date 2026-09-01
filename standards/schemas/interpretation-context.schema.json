@@ -17,147 +17,70 @@
     "reportScaffold": { "$ref": "#/$defs/reportScaffold" },
     "compatibility": { "$ref": "#/$defs/compatibilityReference" }
   },
+  "oneOf": [
+    { "$ref": "#/$defs/liuyaoContextTuple" },
+    { "$ref": "#/$defs/baziZipingContextTuple" },
+    { "$ref": "#/$defs/baziStrengthContextTuple" },
+    { "$ref": "#/$defs/baziClimateContextTuple" },
+    { "$ref": "#/$defs/ziweiContextTuple" }
+  ],
   "additionalProperties": false,
   "$defs": {
     "nonEmptyString": { "type": "string", "minLength": 1 },
-    "canonicalId": {
-      "type": "string",
-      "pattern": "^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$"
-    },
-    "schoolProfileId": {
-      "enum": [
-        "liuyao.school.jingfang-zengshan.v1",
-        "bazi.school.ziping-structure.v1",
-        "bazi.school.strength-balancing.v1",
-        "bazi.school.climate-adjustment.v1",
-        "ziwei.school.zhongzhou.v1"
-      ]
-    },
+    "canonicalId": { "type": "string", "pattern": "^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$" },
+    "schoolProfileId": { "enum": ["liuyao.school.jingfang-zengshan.v1", "bazi.school.ziping-structure.v1", "bazi.school.strength-balancing.v1", "bazi.school.climate-adjustment.v1", "ziwei.school.zhongzhou.v1"] },
     "targetPeriod": {
+      "$comment": "Requires the configured x-inner-lens-target-period AJV extension for date validity, ordering, and single-target equality. Zod remains authoritative outside that validator.",
+      "type": "object", "required": ["start", "end", "granularity"],
+      "properties": { "start": { "type": "string" }, "end": { "type": "string" }, "granularity": { "enum": ["long-cycle", "annual", "monthly", "daily", "casting-moment"] } },
       "oneOf": [
-        { "$ref": "#/$defs/longCycleTarget" },
-        { "$ref": "#/$defs/annualTarget" },
-        { "$ref": "#/$defs/monthlyTarget" },
-        { "$ref": "#/$defs/dailyTarget" },
-        { "$ref": "#/$defs/castingMomentTarget" }
-      ]
-    },
-    "longCycleTarget": {
-      "type": "object", "required": ["start", "end", "granularity"],
-      "properties": { "start": { "type": "string", "format": "inner-lens-year" }, "end": { "const": { "$data": "1/start" } }, "granularity": { "const": "long-cycle" } },
-      "additionalProperties": false
-    },
-    "annualTarget": {
-      "type": "object", "required": ["start", "end", "granularity"],
-      "properties": { "start": { "type": "string", "format": "inner-lens-year" }, "end": { "type": "string", "format": "inner-lens-year", "formatMinimum": { "$data": "1/start" } }, "granularity": { "const": "annual" } },
-      "additionalProperties": false
-    },
-    "monthlyTarget": {
-      "type": "object", "required": ["start", "end", "granularity"],
-      "properties": { "start": { "type": "string", "format": "inner-lens-month" }, "end": { "const": { "$data": "1/start" } }, "granularity": { "const": "monthly" } },
-      "additionalProperties": false
-    },
-    "dailyTarget": {
-      "type": "object", "required": ["start", "end", "granularity"],
-      "properties": { "start": { "type": "string", "format": "date" }, "end": { "const": { "$data": "1/start" } }, "granularity": { "const": "daily" } },
-      "additionalProperties": false
-    },
-    "castingMomentTarget": {
-      "type": "object", "required": ["start", "end", "granularity"],
-      "properties": { "start": { "type": "string", "format": "inner-lens-local-second" }, "end": { "const": { "$data": "1/start" } }, "granularity": { "const": "casting-moment" } },
-      "additionalProperties": false
-    },
-    "readingContract": {
-      "type": "object",
-      "required": ["requestType", "domains", "targetPeriod", "language", "schoolProfileId"],
-      "properties": {
-        "requestType": { "enum": ["natal", "question", "cross-method"] },
-        "domains": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/nonEmptyString" } },
-        "targetPeriod": { "anyOf": [{ "$ref": "#/$defs/targetPeriod" }, { "type": "null" }] },
-        "language": { "enum": ["vi", "en"] },
-        "schoolProfileId": { "$ref": "#/$defs/schoolProfileId" }
-      },
-      "additionalProperties": false
-    },
-    "schoolProfile": {
-      "type": "object", "required": ["id", "version"],
-      "properties": { "id": { "$ref": "#/$defs/schoolProfileId" }, "version": { "$ref": "#/$defs/nonEmptyString" } },
-      "additionalProperties": false
-    },
-    "evidenceIndexEntry": {
-      "type": "object", "required": ["evidenceId", "factPath", "canonicalIds", "temporalLayer", "provenanceRef", "availability"],
-      "properties": {
-        "evidenceId": { "$ref": "#/$defs/nonEmptyString" },
-        "factPath": { "$ref": "#/$defs/nonEmptyString" },
-        "canonicalIds": { "type": "array", "items": { "$ref": "#/$defs/canonicalId" } },
-        "temporalLayer": { "$ref": "#/$defs/temporalLayer" },
-        "provenanceRef": { "$ref": "#/$defs/nonEmptyString" },
-        "availability": { "enum": ["available", "unavailable"] }
-      },
-      "additionalProperties": false
-    },
-    "methodPlanEntry": {
-      "type": "object", "required": ["methodCardId", "order", "temporalLayer", "status", "prerequisites", "obligations"],
-      "properties": {
-        "methodCardId": { "$ref": "#/$defs/canonicalId" },
-        "order": { "type": "integer", "minimum": 1 },
-        "temporalLayer": { "$ref": "#/$defs/temporalLayer" },
-        "status": { "enum": ["active", "unavailable", "disputed"] },
-        "prerequisites": { "type": "array", "items": { "$ref": "#/$defs/prerequisite" } },
-        "obligations": { "type": "array", "items": { "$ref": "#/$defs/nonEmptyString" } }
-      },
-      "additionalProperties": false
-    },
-    "prerequisite": {
-      "type": "object", "required": ["id", "satisfied", "reason"],
-      "properties": { "id": { "$ref": "#/$defs/nonEmptyString" }, "satisfied": { "type": "boolean" }, "reason": { "anyOf": [{ "$ref": "#/$defs/nonEmptyString" }, { "type": "null" }] } },
-      "additionalProperties": false
-    },
-    "temporalLayer": { "enum": ["natal", "long-cycle", "annual", "monthly", "daily", "casting-moment"] },
-    "availabilityEntry": {
-      "type": "object", "required": ["available", "reason"],
-      "properties": { "available": { "type": "boolean" }, "reason": { "anyOf": [{ "$ref": "#/$defs/nonEmptyString" }, { "type": "null" }] } },
-      "oneOf": [
-        { "properties": { "available": { "const": true }, "reason": { "type": "null" } } },
-        { "properties": { "available": { "const": false }, "reason": { "$ref": "#/$defs/nonEmptyString" } } }
+        { "properties": { "start": { "type": "string", "pattern": "^\\d{4}$" }, "end": { "type": "string", "pattern": "^\\d{4}$" }, "granularity": { "const": "long-cycle" } } },
+        { "properties": { "start": { "type": "string", "pattern": "^\\d{4}$" }, "end": { "type": "string", "pattern": "^\\d{4}$" }, "granularity": { "const": "annual" } } },
+        { "properties": { "start": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$" }, "end": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$" }, "granularity": { "const": "monthly" } } },
+        { "properties": { "start": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$" }, "end": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$" }, "granularity": { "const": "daily" } } },
+        { "properties": { "start": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d$" }, "end": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d$" }, "granularity": { "const": "casting-moment" } } }
       ],
-      "additionalProperties": false
+      "x-inner-lens-target-period": { "version": 1 }, "additionalProperties": false
     },
-    "temporalAvailability": {
-      "type": "object", "required": ["natal", "long-cycle", "annual", "monthly", "daily", "casting-moment"],
-      "properties": {
-        "natal": { "$ref": "#/$defs/availabilityEntry" },
-        "long-cycle": { "$ref": "#/$defs/availabilityEntry" },
-        "annual": { "$ref": "#/$defs/availabilityEntry" },
-        "monthly": { "$ref": "#/$defs/availabilityEntry" },
-        "daily": { "$ref": "#/$defs/availabilityEntry" },
-        "casting-moment": { "$ref": "#/$defs/availabilityEntry" }
-      },
-      "additionalProperties": false
-    },
-    "reportScaffold": {
-      "type": "object",
-      "required": ["schemaVersion", "calculationSchemaVersion", "system", "schoolProfileIds", "inputConfidence", "readingContract", "structuralDiagnosis", "domainAnalysis", "timeline", "scenarios", "recommendations", "limitations"],
-      "properties": {
-        "schemaVersion": { "const": "inner-lens.interpretation-report.v2" },
-        "calculationSchemaVersion": { "$ref": "#/$defs/nonEmptyString" },
-        "system": { "enum": ["liuyao", "bazi", "ziwei"] },
-        "schoolProfileIds": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "$ref": "#/$defs/schoolProfileId" } },
-        "inputConfidence": { "enum": ["A", "B", "C", "D"] },
-        "readingContract": { "$ref": "#/$defs/readingContract" },
-        "structuralDiagnosis": { "type": "array", "maxItems": 0 },
-        "domainAnalysis": { "type": "array", "maxItems": 0 },
-        "timeline": { "type": "array", "maxItems": 0 },
-        "scenarios": { "type": "array", "maxItems": 0 },
-        "recommendations": { "type": "array", "maxItems": 0 },
-        "limitations": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmptyString" } }
-      },
-      "additionalProperties": false
-    },
-    "compatibilityReference": {
-      "type": "object", "required": ["schemaVersion"],
-      "properties": { "schemaVersion": { "$ref": "#/$defs/nonEmptyString" } },
-      "additionalProperties": false
-    }
+    "readingContract": { "type": "object", "required": ["requestType", "domains", "targetPeriod", "language", "schoolProfileId"], "properties": { "requestType": { "enum": ["natal", "question", "cross-method"] }, "domains": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/nonEmptyString" } }, "targetPeriod": { "anyOf": [{ "$ref": "#/$defs/targetPeriod" }, { "type": "null" }] }, "language": { "enum": ["vi", "en"] }, "schoolProfileId": { "$ref": "#/$defs/schoolProfileId" } }, "additionalProperties": false },
+    "schoolProfile": { "type": "object", "required": ["id", "version"], "properties": { "id": { "$ref": "#/$defs/schoolProfileId" }, "version": { "$ref": "#/$defs/nonEmptyString" } }, "additionalProperties": false },
+    "evidenceIndexEntry": { "type": "object", "required": ["evidenceId", "factPath", "canonicalIds", "temporalLayer", "provenanceRef", "availability"], "properties": { "evidenceId": { "$ref": "#/$defs/nonEmptyString" }, "factPath": { "$ref": "#/$defs/nonEmptyString" }, "canonicalIds": { "type": "array", "items": { "$ref": "#/$defs/canonicalId" } }, "temporalLayer": { "$ref": "#/$defs/temporalLayer" }, "provenanceRef": { "$ref": "#/$defs/nonEmptyString" }, "availability": { "enum": ["available", "unavailable"] } }, "additionalProperties": false },
+    "methodPlanEntry": { "type": "object", "required": ["methodCardId", "order", "temporalLayer", "status", "prerequisites", "obligations"], "properties": { "methodCardId": { "$ref": "#/$defs/canonicalId" }, "order": { "type": "integer", "minimum": 1 }, "temporalLayer": { "$ref": "#/$defs/temporalLayer" }, "status": { "enum": ["active", "unavailable", "disputed"] }, "prerequisites": { "type": "array", "items": { "$ref": "#/$defs/prerequisite" } }, "obligations": { "type": "array", "items": { "$ref": "#/$defs/nonEmptyString" } } }, "additionalProperties": false },
+    "prerequisite": { "type": "object", "required": ["id", "satisfied", "reason"], "properties": { "id": { "$ref": "#/$defs/nonEmptyString" }, "satisfied": { "type": "boolean" }, "reason": { "anyOf": [{ "$ref": "#/$defs/nonEmptyString" }, { "type": "null" }] } }, "additionalProperties": false },
+    "temporalLayer": { "enum": ["natal", "long-cycle", "annual", "monthly", "daily", "casting-moment"] },
+    "availabilityEntry": { "type": "object", "required": ["available", "reason"], "properties": { "available": { "type": "boolean" }, "reason": { "anyOf": [{ "$ref": "#/$defs/nonEmptyString" }, { "type": "null" }] } }, "oneOf": [{ "properties": { "available": { "const": true }, "reason": { "type": "null" } } }, { "properties": { "available": { "const": false }, "reason": { "$ref": "#/$defs/nonEmptyString" } } }], "additionalProperties": false },
+    "temporalAvailability": { "type": "object", "required": ["natal", "long-cycle", "annual", "monthly", "daily", "casting-moment"], "properties": { "natal": { "$ref": "#/$defs/availabilityEntry" }, "long-cycle": { "$ref": "#/$defs/availabilityEntry" }, "annual": { "$ref": "#/$defs/availabilityEntry" }, "monthly": { "$ref": "#/$defs/availabilityEntry" }, "daily": { "$ref": "#/$defs/availabilityEntry" }, "casting-moment": { "$ref": "#/$defs/availabilityEntry" } }, "additionalProperties": false },
+    "reportScaffold": { "type": "object", "required": ["schemaVersion", "calculationSchemaVersion", "system", "schoolProfileIds", "inputConfidence", "readingContract", "structuralDiagnosis", "domainAnalysis", "timeline", "scenarios", "recommendations", "limitations"], "properties": { "schemaVersion": { "const": "inner-lens.interpretation-report.v2" }, "calculationSchemaVersion": { "$ref": "#/$defs/nonEmptyString" }, "system": { "enum": ["liuyao", "bazi", "ziwei"] }, "schoolProfileIds": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "$ref": "#/$defs/schoolProfileId" } }, "inputConfidence": { "enum": ["A", "B", "C", "D"] }, "readingContract": { "$ref": "#/$defs/readingContract" }, "structuralDiagnosis": { "type": "array", "maxItems": 0 }, "domainAnalysis": { "type": "array", "maxItems": 0 }, "timeline": { "type": "array", "maxItems": 0 }, "scenarios": { "type": "array", "maxItems": 0 }, "recommendations": { "type": "array", "maxItems": 0 }, "limitations": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/nonEmptyString" } } }, "additionalProperties": false },
+    "compatibilityReference": { "type": "object", "required": ["schemaVersion"], "properties": { "schemaVersion": { "$ref": "#/$defs/nonEmptyString" } }, "additionalProperties": false },
+    "liuyaoContextTuple": { "$ref": "#/$defs/contextTupleLiuyao" },
+    "baziZipingContextTuple": { "$ref": "#/$defs/contextTupleBaziZiping" },
+    "baziStrengthContextTuple": { "$ref": "#/$defs/contextTupleBaziStrength" },
+    "baziClimateContextTuple": { "$ref": "#/$defs/contextTupleBaziClimate" },
+    "ziweiContextTuple": { "$ref": "#/$defs/contextTupleZiwei" },
+    "contextTupleLiuyao": { "type": "object", "properties": { "system": { "const": "liuyao" }, "schoolProfile": { "$ref": "#/$defs/liuyaoSchool" }, "readingContract": { "$ref": "#/$defs/liuyaoReadingContract" }, "reportScaffold": { "$ref": "#/$defs/liuyaoScaffold" } } },
+    "contextTupleBaziZiping": { "type": "object", "properties": { "system": { "const": "bazi" }, "schoolProfile": { "$ref": "#/$defs/baziZipingSchool" }, "readingContract": { "$ref": "#/$defs/baziZipingReadingContract" }, "reportScaffold": { "$ref": "#/$defs/baziZipingScaffold" } } },
+    "contextTupleBaziStrength": { "type": "object", "properties": { "system": { "const": "bazi" }, "schoolProfile": { "$ref": "#/$defs/baziStrengthSchool" }, "readingContract": { "$ref": "#/$defs/baziStrengthReadingContract" }, "reportScaffold": { "$ref": "#/$defs/baziStrengthScaffold" } } },
+    "contextTupleBaziClimate": { "type": "object", "properties": { "system": { "const": "bazi" }, "schoolProfile": { "$ref": "#/$defs/baziClimateSchool" }, "readingContract": { "$ref": "#/$defs/baziClimateReadingContract" }, "reportScaffold": { "$ref": "#/$defs/baziClimateScaffold" } } },
+    "contextTupleZiwei": { "type": "object", "properties": { "system": { "const": "ziwei" }, "schoolProfile": { "$ref": "#/$defs/ziweiSchool" }, "readingContract": { "$ref": "#/$defs/ziweiReadingContract" }, "reportScaffold": { "$ref": "#/$defs/ziweiScaffold" } } },
+    "liuyaoSchool": { "type": "object", "properties": { "id": { "const": "liuyao.school.jingfang-zengshan.v1" } }, "required": ["id"] },
+    "baziZipingSchool": { "type": "object", "properties": { "id": { "const": "bazi.school.ziping-structure.v1" } }, "required": ["id"] },
+    "baziStrengthSchool": { "type": "object", "properties": { "id": { "const": "bazi.school.strength-balancing.v1" } }, "required": ["id"] },
+    "baziClimateSchool": { "type": "object", "properties": { "id": { "const": "bazi.school.climate-adjustment.v1" } }, "required": ["id"] },
+    "ziweiSchool": { "type": "object", "properties": { "id": { "const": "ziwei.school.zhongzhou.v1" } }, "required": ["id"] },
+    "liuyaoReadingContract": { "type": "object", "properties": { "schoolProfileId": { "const": "liuyao.school.jingfang-zengshan.v1" } }, "required": ["schoolProfileId"] },
+    "baziZipingReadingContract": { "type": "object", "properties": { "schoolProfileId": { "const": "bazi.school.ziping-structure.v1" } }, "required": ["schoolProfileId"] },
+    "baziStrengthReadingContract": { "type": "object", "properties": { "schoolProfileId": { "const": "bazi.school.strength-balancing.v1" } }, "required": ["schoolProfileId"] },
+    "baziClimateReadingContract": { "type": "object", "properties": { "schoolProfileId": { "const": "bazi.school.climate-adjustment.v1" } }, "required": ["schoolProfileId"] },
+    "ziweiReadingContract": { "type": "object", "properties": { "schoolProfileId": { "const": "ziwei.school.zhongzhou.v1" } }, "required": ["schoolProfileId"] },
+    "liuyaoScaffold": { "$ref": "#/$defs/scaffoldLiuyao" },
+    "baziZipingScaffold": { "$ref": "#/$defs/scaffoldBaziZiping" },
+    "baziStrengthScaffold": { "$ref": "#/$defs/scaffoldBaziStrength" },
+    "baziClimateScaffold": { "$ref": "#/$defs/scaffoldBaziClimate" },
+    "ziweiScaffold": { "$ref": "#/$defs/scaffoldZiwei" },
+    "scaffoldLiuyao": { "type": "object", "properties": { "system": { "const": "liuyao" }, "schoolProfileIds": { "type": "array", "minItems": 1, "maxItems": 1, "prefixItems": [{ "const": "liuyao.school.jingfang-zengshan.v1" }], "items": false }, "readingContract": { "$ref": "#/$defs/liuyaoReadingContract" } }, "required": ["system", "schoolProfileIds", "readingContract"] },
+    "scaffoldBaziZiping": { "type": "object", "properties": { "system": { "const": "bazi" }, "schoolProfileIds": { "type": "array", "minItems": 1, "maxItems": 1, "prefixItems": [{ "const": "bazi.school.ziping-structure.v1" }], "items": false }, "readingContract": { "$ref": "#/$defs/baziZipingReadingContract" } }, "required": ["system", "schoolProfileIds", "readingContract"] },
+    "scaffoldBaziStrength": { "type": "object", "properties": { "system": { "const": "bazi" }, "schoolProfileIds": { "type": "array", "minItems": 1, "maxItems": 1, "prefixItems": [{ "const": "bazi.school.strength-balancing.v1" }], "items": false }, "readingContract": { "$ref": "#/$defs/baziStrengthReadingContract" } }, "required": ["system", "schoolProfileIds", "readingContract"] },
+    "scaffoldBaziClimate": { "type": "object", "properties": { "system": { "const": "bazi" }, "schoolProfileIds": { "type": "array", "minItems": 1, "maxItems": 1, "prefixItems": [{ "const": "bazi.school.climate-adjustment.v1" }], "items": false }, "readingContract": { "$ref": "#/$defs/baziClimateReadingContract" } }, "required": ["system", "schoolProfileIds", "readingContract"] },
+    "scaffoldZiwei": { "type": "object", "properties": { "system": { "const": "ziwei" }, "schoolProfileIds": { "type": "array", "minItems": 1, "maxItems": 1, "prefixItems": [{ "const": "ziwei.school.zhongzhou.v1" }], "items": false }, "readingContract": { "$ref": "#/$defs/ziweiReadingContract" } }, "required": ["system", "schoolProfileIds", "readingContract"] }
   }
 }
