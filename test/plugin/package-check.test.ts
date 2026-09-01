@@ -14,6 +14,7 @@ import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { checkPluginPackage } from "../../scripts/check-plugin-package.js";
+import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
 
 const root = process.cwd();
 const temporaryDirectories: string[] = [];
@@ -55,6 +56,12 @@ function createPackageFixture(): string {
   return directory;
 }
 
+function createWorkerFixture(): string {
+  const directory = createPackageFixture();
+  cpSync(join(root, "src"), join(directory, "src"), { recursive: true });
+  return directory;
+}
+
 function readJson(path: string): Record<string, any> {
   return JSON.parse(readFileSync(path, "utf8")) as Record<string, any>;
 }
@@ -74,6 +81,33 @@ function expectCategory(errors: string[], category: string): void {
 describe("plugin package", () => {
   it("contains only referenced, valid release surfaces", async () => {
     expect(await checkPluginPackage(process.cwd())).toEqual([]);
+  });
+
+  it("allows only the generated runtime manifest in the Worker standards graph", async () => {
+    const directory = createWorkerFixture();
+    const entrypoint = join(directory, "src/index.ts");
+    writeFileSync(
+      entrypoint,
+      `${readFileSync(entrypoint, "utf8")}\nimport "./standards/generated/runtime-validation-manifest.js";\n`,
+    );
+
+    expect(await checkPluginPackage(directory)).toEqual([]);
+  });
+
+  it.each([
+    ["method-card workflow text", omdsCatalogData.methodCards[0]!.workflow[0]!, /method-card workflow text/i],
+    ["reference path", "standards/references", /prohibited standards\/references path/i],
+    ["vendor path", "standards/vendor", /prohibited standards\/vendor path/i],
+    ["unapproved generated OMDS data", 'import "./standards/generated/omds-catalog.js";', /unapproved generated standards data/i],
+  ])("rejects %s in every Worker chunk", async (_label, forbidden, pattern) => {
+    const directory = createWorkerFixture();
+    const entrypoint = join(directory, "src/index.ts");
+    const appended = forbidden.startsWith("import ")
+      ? forbidden
+      : `const forbiddenChunkText = ${JSON.stringify(forbidden)};`;
+    writeFileSync(entrypoint, `${readFileSync(entrypoint, "utf8")}\n${appended}\n`);
+
+    expectError(await checkPluginPackage(directory), pattern);
   });
 
   it("rejects malformed JSON and missing required plugin fields", async () => {

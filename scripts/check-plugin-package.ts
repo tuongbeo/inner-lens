@@ -1,10 +1,11 @@
 import {
+  existsSync,
   lstatSync,
   readFileSync,
   readdirSync,
   realpathSync,
 } from "node:fs";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
@@ -100,6 +101,13 @@ const CREDENTIAL_KEYS = new Set([
 const SECRET_VALUE = /(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bsk-(?:proj-)?[A-Za-z0-9_-]{16,}\b|\bgithub_pat_[A-Za-z0-9_]{16,}\b|\bgh[pousr]_[A-Za-z0-9]{20,}\b|\bxox[baprs]-[A-Za-z0-9-]{16,}\b|\bAKIA[A-Z0-9]{16}\b|\bBearer\s+[A-Za-z0-9._~+/=-]{8,})/i;
 const CREDENTIAL_DECLARATION = /^[\t ]*(?:>[\t ]*)?(?:[-*+][\t ]+)?(?:(?:export|env)[\t ]+)?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([A-Za-z][A-Za-z0-9_.-]*))[\t ]*(?::|=)/;
 const INLINE_MAP_DECLARATION = /[{,][\t ]*(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([A-Za-z][A-Za-z0-9_.-]*))[\t ]*:/g;
+const WORKER_ENTRYPOINT = "src/index.ts";
+const GENERATED_RUNTIME_MANIFEST = "src/standards/generated/runtime-validation-manifest.ts";
+const GENERATED_STANDARDS_DIRECTORY = "src/standards/generated/";
+const STATIC_IMPORT = /\b(?:import|export)(?:\s+type)?(?:\s+[\s\S]*?\s+from)?\s*["']([^"']+)["']/g;
+const DYNAMIC_IMPORT = /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
+const PROHIBITED_WORKER_PATHS = ["standards/references", "standards/vendor"] as const;
+const METHOD_CARD_WORKFLOW_TEXT = new Set(omdsCatalogData.methodCards.flatMap((card) => card.workflow));
 
 function isRecord(value: unknown): value is JsonObject {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -145,6 +153,59 @@ function readConfinedRegularFile(
     return undefined;
   }
   return readFileSync(realPath, "utf8");
+}
+
+function workerModulePath(rootDir: string, currentPath: string, specifier: string): string | undefined {
+  if (!specifier.startsWith(".")) return undefined;
+  const imported = resolve(dirname(currentPath), specifier);
+  const candidates = specifier.endsWith(".js")
+    ? [`${imported.slice(0, -3)}.ts`, imported]
+    : [imported, `${imported}.ts`, join(imported, "index.ts")];
+  return candidates.find((candidate) => existsSync(candidate));
+}
+
+function workerImportSpecifiers(source: string): string[] {
+  const specifiers = new Set<string>();
+  for (const expression of [STATIC_IMPORT, DYNAMIC_IMPORT]) {
+    expression.lastIndex = 0;
+    for (const match of source.matchAll(expression)) specifiers.add(match[1]!);
+  }
+  return [...specifiers];
+}
+
+function validateWorkerChunks(rootDir: string, errors: string[]): void {
+  const entrypoint = resolve(rootDir, WORKER_ENTRYPOINT);
+  if (!existsSync(entrypoint)) return;
+
+  const pending = [entrypoint];
+  const visited = new Set<string>();
+  let ordinal = 0;
+  while (pending.length > 0) {
+    const chunk = pending.pop()!;
+    if (visited.has(chunk)) continue;
+    visited.add(chunk);
+    ordinal += 1;
+
+    const relativePath = normalizePath(relative(rootDir, chunk));
+    const content = readConfinedRegularFile(rootDir, relativePath, errors);
+    if (content === undefined) continue;
+    if (relativePath.startsWith(GENERATED_STANDARDS_DIRECTORY) && relativePath !== GENERATED_RUNTIME_MANIFEST) {
+      errors.push(`Worker chunk #${ordinal} imports unapproved generated standards data`);
+    }
+    if ([...METHOD_CARD_WORKFLOW_TEXT].some((workflow) => content.includes(workflow))) {
+      errors.push(`Worker chunk #${ordinal} contains method-card workflow text`);
+    }
+    for (const prohibitedPath of PROHIBITED_WORKER_PATHS) {
+      if (content.includes(prohibitedPath)) {
+        errors.push(`Worker chunk #${ordinal} contains prohibited ${prohibitedPath} path`);
+      }
+    }
+
+    for (const specifier of workerImportSpecifiers(content)) {
+      const imported = workerModulePath(rootDir, chunk, specifier);
+      if (imported !== undefined) pending.push(imported);
+    }
+  }
 }
 
 function validatePackageSurface(rootDir: string, errors: string[]): Map<string, string> {
@@ -502,6 +563,7 @@ export async function checkPluginPackage(rootDirectory: string): Promise<string[
   }
   validateMcpManifest(mcp, errors);
   validateSkills(rootDir, contents, errors);
+  validateWorkerChunks(rootDir, errors);
   validateRuntimeDependencies(packageJson, packageLock, errors);
   validateNoSecrets([
     [".codex-plugin/plugin.json", plugin],
