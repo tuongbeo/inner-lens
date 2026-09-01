@@ -54,7 +54,7 @@ const BRANCH_IDS = Object.freeze({
   "亥": parseCanonicalId("common.branch.hai"),
 } satisfies Record<string, CanonicalId>);
 
-const TEN_GOD_IDS = Object.freeze({
+export const BAZI_TEN_GOD_IDS = Object.freeze({
   "比肩": parseCanonicalId("bazi.ten-god.friend"),
   "劫财": parseCanonicalId("bazi.ten-god.rob-wealth"),
   "食神": parseCanonicalId("bazi.ten-god.eating-god"),
@@ -69,7 +69,7 @@ const TEN_GOD_IDS = Object.freeze({
   "正印": parseCanonicalId("bazi.ten-god.direct-resource"),
 } satisfies Record<string, CanonicalId>);
 
-const RELATION_IDS = Object.freeze({
+export const BAZI_RELATION_IDS = Object.freeze({
   combination: parseCanonicalId("bazi.relation.combination"),
   clash: parseCanonicalId("bazi.relation.clash"),
   punishment: parseCanonicalId("bazi.relation.punishment"),
@@ -97,7 +97,7 @@ export function canonicalBranch(label: string): CanonicalId {
 }
 
 export function canonicalTenGod(label: string): CanonicalId {
-  return mappedId(TEN_GOD_IDS, "ten-god", label);
+  return mappedId(BAZI_TEN_GOD_IDS, "ten-god", label);
 }
 
 export function canonicalNayin(label: string): CanonicalId {
@@ -105,8 +105,16 @@ export function canonicalNayin(label: string): CanonicalId {
 }
 
 export function canonicalRelation(label: string): CanonicalId {
-  return mappedId(RELATION_IDS, "relation", label);
+  return mappedId(BAZI_RELATION_IDS, "relation", label);
 }
+
+export const baziCanonicalDomains = Object.freeze({
+  stems: Object.freeze(Object.values(STEM_IDS)),
+  branches: Object.freeze(Object.values(BRANCH_IDS)),
+  tenGods: Object.freeze([...new Set(Object.values(BAZI_TEN_GOD_IDS))]),
+  nayins: Object.freeze([...new Set(Object.values(baziStaticTables.nayinIdByLabel))]),
+  relations: Object.freeze(Object.values(BAZI_RELATION_IDS)),
+});
 
 function assertEightChar(value: unknown): asserts value is EightChar {
   if (

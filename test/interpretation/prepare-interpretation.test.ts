@@ -140,12 +140,30 @@ describe("deterministic interpretation preparation", () => {
 
     await expect(prepareInterpretation({ ...base, canonicalResult: wrongSystem })).rejects.toThrow(/system mismatch/i);
     await expect(prepareInterpretation({ ...base, canonicalResult: wrongSchema })).rejects.toThrow(/schema|canonical/i);
-    await expect(prepareInterpretation({ ...base, canonicalResult: hybrid })).rejects.toThrow(/unknown canonical envelope property/i);
+    await expect(prepareInterpretation({ ...base, canonicalResult: hybrid })).rejects.toThrow(/hybrid/i);
     await expect(prepareInterpretation({ ...base, canonicalResult: sparse })).rejects.toThrow(/sparse/i);
     await expect(prepareInterpretation({ ...base, canonicalResult: cyclic })).rejects.toThrow(/cyclic/i);
     await expect(prepareInterpretation({
       ...base,
       readingContract: natalContract("bazi.school.strength-balancing.v1"),
     })).rejects.toThrow(/school profile/i);
+  });
+
+  it("rejects the reviewer probes for namespace-valid Bazi and Ziwei hybrid canonical inputs", async () => {
+    const bazi = structuredClone(await canonicalBaziProfile());
+    bazi.dayMasterId = "common.stem.invented" as never;
+    const ziwei = structuredClone(await canonicalZiweiProfile());
+    ziwei.palaces[1]!.palaceId = ziwei.palaces[0]!.palaceId;
+
+    await expect(prepareInterpretation({
+      system: "bazi",
+      canonicalResult: bazi,
+      readingContract: natalContract("bazi.school.ziping-structure.v1"),
+    })).rejects.toThrow(/canonical|day master/i);
+    await expect(prepareInterpretation({
+      system: "ziwei",
+      canonicalResult: ziwei,
+      readingContract: natalContract("ziwei.school.zhongzhou.v1"),
+    })).rejects.toThrow(/unique palace/i);
   });
 });

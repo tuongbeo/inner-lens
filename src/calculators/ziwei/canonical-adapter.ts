@@ -247,6 +247,19 @@ function adaptStar(raw: RawStar, category: StarCategory): ZiweiStarFact {
   };
 }
 
+/** Validates the identity tuple emitted by the pinned Ziwei adapter tables. */
+export function isCanonicalZiweiStarFact(value: unknown): value is ZiweiStarFact {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const star = value as Partial<ZiweiStarFact>;
+  const sourceRecord = star.starId === undefined ? undefined : STAR_RECORD_BY_ID.get(star.starId);
+  if (sourceRecord === undefined || typeof star.typeId !== "string" || typeof star.scopeId !== "string") return false;
+  if (star.typeId !== canonicalStarType(sourceRecord.sourceCategory, sourceRecord.sourceType)) return false;
+  if (!ziweiStaticTables.scopes.some(({ id }) => id === star.scopeId)) return false;
+  if (star.brightnessId !== null && !ziweiStaticTables.brightness.some(({ id }) => id === star.brightnessId)) return false;
+  if (star.transformationId !== null && !ziweiStaticTables.transformations.some(({ id }) => id === star.transformationId)) return false;
+  return true;
+}
+
 function displayStar(raw: RawStar): Record<string, unknown> {
   return {
     name: raw.name,

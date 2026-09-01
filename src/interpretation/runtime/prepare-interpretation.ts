@@ -1,7 +1,7 @@
-import type { BaziProfile } from "../../calculators/bazi/types.js";
+import { validateBaziProfile } from "../../calculators/bazi/runtime-contract.js";
 import { validateLiuyaoReading } from "../../calculators/liuyao/runtime-contract.js";
 import type { LiuyaoReading } from "../../calculators/liuyao/types.js";
-import type { ZiweiProfile } from "../../calculators/ziwei/types.js";
+import { validateZiweiProfile } from "../../calculators/ziwei/runtime-contract.js";
 import type { CanonicalCalculationResult, InsightSystem } from "../../core/contracts.js";
 import type { ReadingContractV2, TemporalLayerV2 } from "../../reports/v2-types.js";
 import type { CanonicalId } from "../../standards/canonical-id.js";
@@ -60,9 +60,15 @@ function parseCanonicalResultForSystem(system: InsightSystem, canonicalResult: u
   assertJsonSafe(canonicalResult);
   const canonical = assertSystemEnvelope(system, canonicalResult);
   assertCalculationVersion(system, canonical);
-  buildEvidenceIndex(system, canonicalResult);
-  if (system === "liuyao") return validateLiuyaoReading(canonicalResult);
-  return canonicalResult as BaziProfile | ZiweiProfile;
+  if (system === "liuyao") {
+    buildEvidenceIndex(system, canonicalResult);
+    return validateLiuyaoReading(canonicalResult);
+  }
+  const parsed = system === "bazi"
+    ? validateBaziProfile(canonicalResult)
+    : validateZiweiProfile(canonicalResult);
+  buildEvidenceIndex(system, parsed);
+  return parsed;
 }
 
 function assertSchoolMatchesSystemAndCalculation(
