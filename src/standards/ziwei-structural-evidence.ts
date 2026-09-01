@@ -27,6 +27,7 @@ export type ZiweiStructuralGroupId =
 
 export interface ZiweiStructuralOccurrence {
   occurrenceKey: string;
+  factPath: string;
   palaceId: CanonicalId;
   starId: CanonicalId;
   factIds: CanonicalId[];
@@ -58,6 +59,7 @@ export interface ZiweiStructuralEvidenceResult {
 
 interface IndexedOccurrence {
   occurrenceKey: string;
+  factPath: string;
   palaceId: CanonicalId;
   star: ZiweiStarFact;
 }
@@ -77,6 +79,7 @@ function mergeOccurrence(
   if (entry === undefined) {
     entry = {
       occurrenceKey: occurrence.occurrenceKey,
+      factPath: occurrence.factPath,
       palaceId: occurrence.palaceId,
       starId: occurrence.star.starId,
       factIds: [],
@@ -89,9 +92,10 @@ function mergeOccurrence(
 }
 
 function indexOccurrences(palaces: ZiweiPalaceFact[]): IndexedOccurrence[] {
-  return palaces.flatMap((palace) =>
+  return palaces.flatMap((palace, palaceIndex) =>
     palace.stars.map((star, index) => ({
       occurrenceKey: `${palace.palaceId}:${index}:${star.starId}`,
+      factPath: `palaces[${palaceIndex}].stars[${index}].starId`,
       palaceId: palace.palaceId,
       star,
     })),
