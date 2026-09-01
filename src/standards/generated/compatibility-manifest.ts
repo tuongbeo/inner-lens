@@ -10,6 +10,7 @@ export type UnavailableArtifactRecord<Impact extends ImpactOwner = ImpactOwner> 
   impact: Impact;
 }>;
 export type CompatibilityArtifactRecord = ActiveArtifactRecord | UnavailableArtifactRecord;
+export const REPORT_SCHEMA_SHA256 = "sha256:405d2c4b71be11f8ef99e5c8098b42a8819e5b1b3e5f5ea483bba6e8d02883f0";
 
 export interface CompatibilityManifestV3 {
   readonly schemaVersion: "omds.compatibility-manifest.v3";

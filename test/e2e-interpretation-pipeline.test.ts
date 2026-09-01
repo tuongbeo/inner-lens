@@ -247,6 +247,7 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
       .every(([, availability]: [string, any]) => availability.available === false)).toBe(true);
     expect(context.reportScaffold).toMatchObject({
       schemaVersion: "inner-lens.interpretation-report.v2",
+      calculationDigest: context.calculationDigest,
       structuralDiagnosis: [],
       domainAnalysis: [],
       timeline: [],
@@ -272,6 +273,8 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
       nextAction: "render-validated",
     });
     expect(validated.structuredContent).not.toHaveProperty("fallback");
+    expect(validated.structuredContent?.validatedReport.calculationDigest)
+      .toBe(validated.structuredContent?.calculationDigest);
     outputs.push(validated);
 
     const validatedRoot = renderPublishedResource(reportHtml, validated.structuredContent);

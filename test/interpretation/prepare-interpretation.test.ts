@@ -86,6 +86,7 @@ describe("deterministic interpretation preparation", () => {
     const [first, second] = await Promise.all([prepareInterpretation(input), prepareInterpretation(input)]);
 
     expect(first.calculationDigest).toBe(second.calculationDigest);
+    expect(first.reportScaffold.calculationDigest).toBe(first.calculationDigest);
     expect(first.evidenceIndex).toEqual(buildEvidenceIndex("ziwei", canonical));
     expect(first.evidenceIndex.some(({ factPath }) => factPath.startsWith("display."))).toBe(false);
   });

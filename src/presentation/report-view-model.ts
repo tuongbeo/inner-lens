@@ -17,7 +17,7 @@ export interface ValidatedReportViewModel {
   language: ReportLanguage;
   calculationDigest: string;
   header: Pick<InterpretationReportV2,
-    "schemaVersion" | "calculationSchemaVersion" | "system" | "schoolProfileIds" | "inputConfidence" | "readingContract">;
+    "schemaVersion" | "calculationDigest" | "calculationSchemaVersion" | "system" | "schoolProfileIds" | "inputConfidence" | "readingContract">;
   structuralDiagnosis: MaterialBlockV2[];
   domainAnalysis: MaterialBlockV2[];
   timeline: TimelineEntryV2[];
@@ -71,6 +71,7 @@ export function createReportViewModel(result: InterpretationValidationResultV1):
   if (result.nextAction === "render-validated") {
     if (!result.valid || !hasValidatedReport || hasFallback) throw new Error("Invalid validated result.");
     const report = result.validatedReport;
+    if (report.calculationDigest !== result.calculationDigest) throw new Error("Invalid validated digest binding.");
     const language = report.readingContract.language;
     return {
       state: "validated",
@@ -78,6 +79,7 @@ export function createReportViewModel(result: InterpretationValidationResultV1):
       calculationDigest: result.calculationDigest,
       header: structuredClone({
         schemaVersion: report.schemaVersion,
+        calculationDigest: report.calculationDigest,
         calculationSchemaVersion: report.calculationSchemaVersion,
         system: report.system,
         schoolProfileIds: report.schoolProfileIds,

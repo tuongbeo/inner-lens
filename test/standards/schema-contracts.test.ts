@@ -53,6 +53,17 @@ function areInnerLensReadingContractsEqual(value: unknown): boolean {
     && leftPeriod.granularity === rightPeriod.granularity;
 }
 
+function isInnerLensReportScaffoldDigestBound(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const context = value as Record<string, unknown>;
+  const scaffold = context.reportScaffold;
+  return typeof context.calculationDigest === "string"
+    && scaffold !== null
+    && typeof scaffold === "object"
+    && !Array.isArray(scaffold)
+    && (scaffold as Record<string, unknown>).calculationDigest === context.calculationDigest;
+}
+
 function createSchemaAjv(allErrors = false): Ajv2020 {
   const ajv = new Ajv2020({ allErrors, strict: true });
   registerInnerLensTargetPeriodKeyword(ajv);
@@ -67,6 +78,18 @@ function createSchemaAjv(allErrors = false): Ajv2020 {
       additionalProperties: false,
     },
     validate: (_schema: unknown, value: unknown) => areInnerLensReadingContractsEqual(value),
+  });
+  ajv.addKeyword({
+    keyword: "x-inner-lens-report-scaffold-digest-binding",
+    type: "object",
+    schemaType: "object",
+    metaSchema: {
+      type: "object",
+      required: ["version"],
+      properties: { version: { const: 1 } },
+      additionalProperties: false,
+    },
+    validate: (_schema: unknown, value: unknown) => isInnerLensReportScaffoldDigestBound(value),
   });
   return ajv;
 }
@@ -129,6 +152,7 @@ function interpretationContext(overrides: Record<string, unknown> = {}) {
     },
     reportScaffold: {
       schemaVersion: "inner-lens.interpretation-report.v2",
+      calculationDigest: "sha256:fixture",
       calculationSchemaVersion: "omds.ziwei-profile.v1",
       system: "ziwei",
       schoolProfileIds: [supportedSchoolProfileId],
@@ -364,6 +388,7 @@ describe("OMDS JSON Schemas", () => {
       readFileSync("standards/schemas/interpretation-context.schema.json", "utf8"),
     ) as Record<string, unknown>;
     expect(contextSchema["x-inner-lens-reading-contract-equality"]).toEqual({ version: 1 });
+    expect(contextSchema["x-inner-lens-report-scaffold-digest-binding"]).toEqual({ version: 1 });
   });
 
   it("requires the complete interpretation context in both JSON Schema and Zod", () => {
@@ -432,6 +457,9 @@ describe("OMDS JSON Schemas", () => {
       },
       (value: ReturnType<typeof interpretationContextFor>) => {
         value.reportScaffold.readingContract.language = "en";
+      },
+      (value: ReturnType<typeof interpretationContextFor>) => {
+        value.reportScaffold.calculationDigest = "sha256:other-context";
       },
     ];
 

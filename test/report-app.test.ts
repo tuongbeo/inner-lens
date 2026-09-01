@@ -206,6 +206,9 @@ async function serverFactsOnlyResult(system: "bazi" | "ziwei" | "liuyao") {
 }
 
 const reportSemanticMutations = [
+  ["validated report/result digest mismatch", (value: any) => {
+    value.validatedReport.calculationDigest = "sha256:other-context";
+  }],
   ["invalid calendar date", (value: any) => {
     value.validatedReport.readingContract.targetPeriod = {
       start: "2026-02-30",
@@ -422,6 +425,14 @@ describe("authoritative report view model", () => {
     const { validatedReport: _report, ...neither } = valid;
     expect(() => createReportViewModel(neither as never)).toThrow();
     expect(() => createReportViewModel({ ...valid, nextAction: "render-facts-only" } as never)).toThrow();
+  });
+
+  it("rejects a validated report whose digest differs from its validation result", () => {
+    const invalid = structuredClone(validatedFixture) as any;
+    invalid.validatedReport.calculationDigest = "sha256:other-context";
+
+    expect(() => interpretationValidationResultSchema.parse(invalid)).toThrow();
+    expect(() => createReportViewModel(invalid)).toThrow();
   });
 });
 

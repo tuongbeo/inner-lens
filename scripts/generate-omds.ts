@@ -81,6 +81,7 @@ function loadValidators(rootDir: string): Validators {
   for (const keyword of [
     "x-inner-lens-target-period",
     "x-inner-lens-reading-contract-equality",
+    "x-inner-lens-report-scaffold-digest-binding",
   ]) {
     ajv.addKeyword({
       keyword,

@@ -148,6 +148,20 @@ describe("compatibility manifest", () => {
     expect(`${result.stdout}${result.stderr}`).toMatch(/compatibility mismatch/i);
   });
 
+  it("rejects report schema drift even when the v2 identifier is unchanged", () => {
+    const rootDir = createCompatibilityFixture();
+    mutateFixture(
+      rootDir,
+      "standards/schemas/interpretation-report-v2.schema.json",
+      '"calculationDigest": {\n      "type": "string",\n      "minLength": 1',
+      '"calculationDigest": {\n      "type": "string",\n      "minLength": 2',
+    );
+
+    const result = checkCompatibilityFixture(rootDir);
+    expect(result.status).not.toBe(0);
+    expect(`${result.stdout}${result.stderr}`).toMatch(/compatibility manifest is stale/i);
+  });
+
   it("rejects a missing chart widget renderer version", () => {
     const rootDir = createCompatibilityFixture();
     mutateFixture(

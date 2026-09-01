@@ -6,6 +6,7 @@ import type { CanonicalId } from "../../standards/canonical-id.js";
 import type { MethodPlanEntry, TemporalAvailability } from "./contracts.js";
 
 export interface ReportScaffoldContextHeader {
+  calculationDigest: string;
   calculationSchemaVersion: string;
   system: InsightSystem;
   schoolProfileId: CanonicalId;
@@ -36,6 +37,7 @@ export function buildReportScaffold(
 
   return {
     schemaVersion: "inner-lens.interpretation-report.v2",
+    calculationDigest: header.calculationDigest,
     calculationSchemaVersion: header.calculationSchemaVersion,
     system: header.system,
     schoolProfileIds: [header.schoolProfileId],

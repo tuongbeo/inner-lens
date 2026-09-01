@@ -176,6 +176,7 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
     methodPlan,
     temporalAvailability,
     reportScaffold: buildReportScaffold({
+      calculationDigest: digest,
       calculationSchemaVersion: canonical.schemaVersion,
       system: input.system,
       schoolProfileId: contract.schoolProfileId,

@@ -2,6 +2,11 @@
 
 Version 2 is the active shared report contract for the new interpretation pipeline. Build only from checked-in calculation facts, the confirmed reading contract, selected school profile, active method cards, and their reviewed claim rules. Obey every path's type, reference, pattern, enum, alternatives, required fields, additional-property rule, cardinality, uniqueness, and conditional. Do not add numeric outcome confidence, probability, likelihood, compatibility, accuracy, or quality scores.
 
+## V2 context binding
+
+- Copy the exact prepared `calculationDigest` into the report's required `calculationDigest` field. It must match the freshly recomputed context and validation-result digest; never reuse a digest or report from another context or conversation.
+- Preserve every exact entry from the prepared `reportScaffold.limitations`. Additional schema-valid bounded limitations are allowed and array order is not semantic, but a prepared limitation may not be deleted, replaced, normalized, translated, or altered.
+
 ## V2 evidence and claim obligations
 
 - A material structural or domain block must have a report-local `claimId`, its reviewed `claimRuleId`, a supporting-evidence chain, a counter-evidence chain, a qualitative `supportLevel`, and explicit `limitations`. Do not create a material block merely to fill an obligation.
@@ -17,10 +22,10 @@ Version 2 is the active shared report contract for the new interpretation pipeli
 
 ## Generated schema constraint index
 
-- Canonical schema SHA-256: `4cc29c6338a945c7223779075227261b11ad6c054e8098443f6e35174fca6fcc`
+- Canonical schema SHA-256: `534eca85eed0b2812468074b6a5c0b12e771dc7715e28d09f36ff79d2c34df20`
 - Paths are JSON-Schema pointers. Each row is generated recursively from the checked-in schema; property and definition lists are exact.
 
-- `#`: `{"$defs":["canonicalId","claimIdArray","evidenceRef","materialBlock","nonEmptyString","nonEmptyStringArray","readingContract","recommendation","recommendations","scenarioBranch","stringArray","targetGranularity","targetPeriod","temporalLayer","timelineEntry"],"$id":"https://inner.lens/omds/schemas/interpretation-report-v2.schema.json","$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"allOfCount":1,"properties":["calculationSchemaVersion","domainAnalysis","inputConfidence","limitations","readingContract","recommendations","scenarios","schemaVersion","schoolProfileIds","structuralDiagnosis","system","timeline"],"required":["schemaVersion","calculationSchemaVersion","system","schoolProfileIds","inputConfidence","readingContract","structuralDiagnosis","domainAnalysis","timeline","scenarios","recommendations","limitations"],"title":"Inner Lens interpretation report v2","type":"object"}`
+- `#`: `{"$defs":["canonicalId","claimIdArray","evidenceRef","materialBlock","nonEmptyString","nonEmptyStringArray","readingContract","recommendation","recommendations","scenarioBranch","stringArray","targetGranularity","targetPeriod","temporalLayer","timelineEntry"],"$id":"https://inner.lens/omds/schemas/interpretation-report-v2.schema.json","$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"allOfCount":1,"properties":["calculationDigest","calculationSchemaVersion","domainAnalysis","inputConfidence","limitations","readingContract","recommendations","scenarios","schemaVersion","schoolProfileIds","structuralDiagnosis","system","timeline"],"required":["schemaVersion","calculationDigest","calculationSchemaVersion","system","schoolProfileIds","inputConfidence","readingContract","structuralDiagnosis","domainAnalysis","timeline","scenarios","recommendations","limitations"],"title":"Inner Lens interpretation report v2","type":"object"}`
 - `#/$defs/canonicalId`: `{"pattern":"^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$","type":"string"}`
 - `#/$defs/claimIdArray`: `{"items":"child-schema","minItems":1,"type":"array","uniqueItems":true}`
 - `#/$defs/claimIdArray/items`: `{"$ref":"#/$defs/nonEmptyString"}`
@@ -157,6 +162,7 @@ Version 2 is the active shared report contract for the new interpretation pipeli
 - `#/allOf/0/oneOf/4/properties/readingContract/properties/schoolProfileId`: `{"const":"ziwei.school.zhongzhou.v1"}`
 - `#/allOf/0/oneOf/4/properties/schoolProfileIds`: `{"const":["ziwei.school.zhongzhou.v1"]}`
 - `#/allOf/0/oneOf/4/properties/system`: `{"const":"ziwei"}`
+- `#/properties/calculationDigest`: `{"minLength":1,"type":"string"}`
 - `#/properties/calculationSchemaVersion`: `{"minLength":1,"type":"string"}`
 - `#/properties/domainAnalysis`: `{"items":"child-schema","type":"array"}`
 - `#/properties/domainAnalysis/items`: `{"$ref":"#/$defs/materialBlock"}`

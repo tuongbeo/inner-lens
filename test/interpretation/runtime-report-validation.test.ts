@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { BaziCalculator } from "../../src/calculators/bazi-calculator.js";
+import { LiuyaoCalculator } from "../../src/calculators/liuyao-calculator.js";
 import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
 import type { InterpretationContextV1 } from "../../src/interpretation/runtime/contracts.js";
 import {
@@ -27,6 +29,50 @@ async function canonicalZiweiProfile() {
     system: "ziwei",
     birth: { birthDate: "1991-09-01", birthTime: "21:00", gender: "M" },
   });
+}
+
+async function canonicalBaziProfile(birthDate: string) {
+  return new BaziCalculator().calculate({
+    system: "bazi",
+    birth: { birthDate, birthTime: "21:00", gender: "M" },
+  });
+}
+
+async function productionPreparationInput(system: "liuyao" | "bazi" | "ziwei") {
+  if (system === "liuyao") {
+    return {
+      system,
+      canonicalResult: await new LiuyaoCalculator().calculate({
+        system,
+        liuyao: { lines: [7, 8, 9, 7, 8, 6] },
+      }),
+      readingContract: {
+        requestType: "question" as const,
+        domains: ["question"],
+        targetPeriod: null,
+        language: "en" as const,
+        schoolProfileId: "liuyao.school.jingfang-zengshan.v1" as const,
+      },
+    };
+  }
+  if (system === "bazi") {
+    return {
+      system,
+      canonicalResult: await canonicalBaziProfile("1991-09-01"),
+      readingContract: {
+        requestType: "natal" as const,
+        domains: ["career"],
+        targetPeriod: null,
+        language: "en" as const,
+        schoolProfileId: "bazi.school.ziping-structure.v1" as const,
+      },
+    };
+  }
+  return {
+    system,
+    canonicalResult: await canonicalZiweiProfile(),
+    readingContract: contract(),
+  };
 }
 
 const activeManifest: RuntimeValidationManifestV2 = Object.freeze({
@@ -179,6 +225,154 @@ describe("runtime report validation", () => {
     expect(canonicalDrift.errors).toContainEqual(expect.objectContaining({ code: "REPORT_DIGEST_MISMATCH" }));
     expect(contractDrift.errors).toContainEqual(expect.objectContaining({ code: "REPORT_DIGEST_MISMATCH" }));
   });
+
+  it("rejects replay of a limitations-only Bazi report against a fresh Bazi context and caller digest", async () => {
+    const { prepareInterpretation } = await import("../../src/interpretation/runtime/prepare-interpretation.js");
+    const readingContract = {
+      requestType: "natal" as const,
+      domains: ["career"],
+      targetPeriod: null,
+      language: "en" as const,
+      schoolProfileId: "bazi.school.ziping-structure.v1" as const,
+    };
+    const [canonicalA, canonicalB] = await Promise.all([
+      canonicalBaziProfile("1991-09-01"),
+      canonicalBaziProfile("1992-09-01"),
+    ]);
+    const [contextA, contextB] = await Promise.all([
+      prepareInterpretation({ system: "bazi", canonicalResult: canonicalA, readingContract }),
+      prepareInterpretation({ system: "bazi", canonicalResult: canonicalB, readingContract }),
+    ]);
+    expect(contextA.calculationDigest).not.toBe(contextB.calculationDigest);
+
+    const result = await validateRuntimeReport({
+      canonicalResult: canonicalB,
+      readingContract,
+      preparedContextDigest: contextB.calculationDigest,
+      report: contextA.reportScaffold,
+      attempt: 1,
+    });
+
+    expect(result.valid).toBe(false);
+    expect(result.calculationDigest).toBe(contextB.calculationDigest);
+    expect(result.errors).toContainEqual(expect.objectContaining({
+      code: "REPORT_DIGEST_MISMATCH",
+      path: "/report/calculationDigest",
+    }));
+  });
+
+  it("returns a static marker-free error for a marker-bearing report digest", async () => {
+    const canonicalResult = await canonicalBaziProfile("1991-09-01");
+    const readingContract = {
+      requestType: "natal" as const,
+      domains: ["career"],
+      targetPeriod: null,
+      language: "en" as const,
+      schoolProfileId: "bazi.school.ziping-structure.v1" as const,
+    };
+    const { prepareInterpretation } = await import("../../src/interpretation/runtime/prepare-interpretation.js");
+    const context = await prepareInterpretation({ system: "bazi", canonicalResult, readingContract });
+    const marker = "PRIVATE-REPORT-DIGEST-MARKER";
+    const candidate = structuredClone(context.reportScaffold) as Record<string, unknown>;
+    candidate.calculationDigest = marker;
+
+    const result = await validateRuntimeReport({
+      canonicalResult,
+      readingContract,
+      preparedContextDigest: context.calculationDigest,
+      report: candidate,
+      attempt: 1,
+    });
+
+    expect(result.errors).toContainEqual(expect.objectContaining({
+      code: "REPORT_DIGEST_MISMATCH",
+      path: "/report/calculationDigest",
+    }));
+    expect(JSON.stringify(result.errors)).not.toContain(marker);
+  });
+
+  it("requires every exact limitation prepared in the authoritative scaffold", async () => {
+    const canonicalResult = await canonicalZiweiProfile();
+    const { prepareInterpretation } = await import("../../src/interpretation/runtime/prepare-interpretation.js");
+    const context = await prepareInterpretation({ system: "ziwei", canonicalResult, readingContract: contract() });
+    const candidate = structuredClone(context.reportScaffold) as Record<string, unknown>;
+    candidate.limitations = context.reportScaffold.limitations.slice(1);
+
+    const result = await validateRuntimeReport({
+      canonicalResult,
+      readingContract: contract(),
+      preparedContextDigest: context.calculationDigest,
+      report: candidate,
+      attempt: 1,
+    });
+
+    expect(result.errors).toContainEqual({
+      code: "REPORT_REQUIRED_LIMITATION_MISSING",
+      path: "/report/limitations",
+      message: "Report limitations must include every limitation required by authoritative preparation.",
+    });
+  });
+
+  it.each(["liuyao", "bazi", "ziwei"] as const)(
+    "rejects removed or replaced required limitations for %s without echoing replacements",
+    async (system) => {
+      const input = await productionPreparationInput(system);
+      const { prepareInterpretation } = await import("../../src/interpretation/runtime/prepare-interpretation.js");
+      const context = await prepareInterpretation(input);
+      const marker = `PRIVATE-${system.toUpperCase()}-LIMITATION-MARKER`;
+      const required = [...context.reportScaffold.limitations];
+      expect(required.length).toBeGreaterThan(1);
+      const candidates = [
+        required.filter((_, index) => index !== 1),
+        required.map((value, index) => index === 1 ? marker : value),
+        [],
+        [marker],
+      ];
+
+      for (const limitations of candidates) {
+        const candidate = { ...structuredClone(context.reportScaffold), limitations };
+        const result = await validateRuntimeReport({
+          canonicalResult: input.canonicalResult,
+          readingContract: input.readingContract,
+          preparedContextDigest: context.calculationDigest,
+          report: candidate,
+          attempt: 1,
+        });
+        expect(result.errors).toContainEqual(expect.objectContaining({
+          code: "REPORT_REQUIRED_LIMITATION_MISSING",
+          path: "/report/limitations",
+        }));
+        expect(JSON.stringify(result.errors)).not.toContain(marker);
+        expect(result.errors).toEqual([...result.errors].sort((left, right) => (
+          left.path.localeCompare(right.path) || left.code.localeCompare(right.code)
+        )));
+      }
+    },
+  );
+
+  it.each(["liuyao", "bazi", "ziwei"] as const)(
+    "allows nonsemantic required-limitation reordering and an additional bounded limitation for %s",
+    async (system) => {
+      const input = await productionPreparationInput(system);
+      const { prepareInterpretation } = await import("../../src/interpretation/runtime/prepare-interpretation.js");
+      const context = await prepareInterpretation(input);
+      const candidate = {
+        ...structuredClone(context.reportScaffold),
+        limitations: [
+          ...context.reportScaffold.limitations.toReversed(),
+          "Additional bounded limitation supplied by the report author.",
+        ],
+      };
+
+      await expect(validateRuntimeReport({
+        canonicalResult: input.canonicalResult,
+        readingContract: input.readingContract,
+        preparedContextDigest: context.calculationDigest,
+        report: candidate,
+        attempt: 1,
+      })).resolves.toMatchObject({ valid: true, errors: [] });
+    },
+  );
 
   it("rejects a material claim supported by a current production-unavailable method", async () => {
     const canonicalResult = await canonicalZiweiProfile();

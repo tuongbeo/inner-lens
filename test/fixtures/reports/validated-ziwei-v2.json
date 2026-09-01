@@ -6,6 +6,7 @@
   "errors": [],
   "validatedReport": {
     "schemaVersion": "inner-lens.interpretation-report.v2",
+    "calculationDigest": "sha256:validated-ziwei-v2-fixture",
     "calculationSchemaVersion": "omds.ziwei-profile.v1",
     "system": "ziwei",
     "schoolProfileIds": [

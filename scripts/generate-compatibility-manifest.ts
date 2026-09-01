@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -288,7 +289,16 @@ export function generateCompatibilityManifest(rootDir: string): CompatibilityMan
   return manifest;
 }
 
-export function renderCompatibilityManifestModule(manifest: CompatibilityManifestV3): string {
+function reportSchemaSha256(rootDir: string): string {
+  return `sha256:${createHash("sha256")
+    .update(readFileSync(join(rootDir, REPORT_SCHEMA)))
+    .digest("hex")}`;
+}
+
+export function renderCompatibilityManifestModule(
+  manifest: CompatibilityManifestV3,
+  reportSchemaDigest: string,
+): string {
   const stableJson = JSON.stringify(recursivelySortKeys(manifest), null, 2);
   return [
     "export type ImpactOwner = \"shared\" | \"liuyao\" | \"bazi\" | \"ziwei\" | \"synthesis\" | \"widget\";",
@@ -303,6 +313,7 @@ export function renderCompatibilityManifestModule(manifest: CompatibilityManifes
     "  impact: Impact;",
     "}>;",
     "export type CompatibilityArtifactRecord = ActiveArtifactRecord | UnavailableArtifactRecord;",
+    `export const REPORT_SCHEMA_SHA256 = ${JSON.stringify(reportSchemaDigest)};`,
     "",
     "export interface CompatibilityManifestV3 {",
     "  readonly schemaVersion: \"omds.compatibility-manifest.v3\";",
@@ -360,7 +371,10 @@ function runCli(args: string[]): void {
   }
   const rootDir = process.cwd();
   const outputFile = join(rootDir, GENERATED_MANIFEST);
-  const rendered = renderCompatibilityManifestModule(generateCompatibilityManifest(rootDir));
+  const rendered = renderCompatibilityManifestModule(
+    generateCompatibilityManifest(rootDir),
+    reportSchemaSha256(rootDir),
+  );
   if (args[0] === "--write") {
     mkdirSync(dirname(outputFile), { recursive: true });
     writeFileSync(outputFile, rendered, "utf8");

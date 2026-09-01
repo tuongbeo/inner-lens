@@ -80,6 +80,7 @@ export interface ScenarioBranchV2 {
 
 export interface InterpretationReportHeaderV2 {
   schemaVersion: "inner-lens.interpretation-report.v2";
+  calculationDigest: string;
   calculationSchemaVersion: string;
   system: InsightSystem | "cross-method";
   schoolProfileIds: CanonicalId[];

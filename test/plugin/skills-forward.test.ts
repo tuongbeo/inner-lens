@@ -214,6 +214,10 @@ function assertRuntimeSystemFlow(entry: RuntimeSystemFlowCase, markdown: string)
   for (const field of ["system", "canonicalResult", "readingContract"]) {
     requireForward(prepare.includes(`\`${field}\``), `prepare field missing: ${field}`);
   }
+  requireForward(
+    /reportScaffold.*`calculationDigest`.*exactly/i.test(prepare),
+    "prepared report digest binding missing",
+  );
   requireForward(/complete .*method pack/i.test(pack), "complete method pack read missing");
   requireForward(/first heading .*every .*End method card:/i.test(pack), "method pack endpoint coverage missing");
   requireForward(/prepared .*methodPlan.*order and statuses/i.test(pack), "prepared method-plan order/status missing");
@@ -221,6 +225,14 @@ function assertRuntimeSystemFlow(entry: RuntimeSystemFlowCase, markdown: string)
   requireForward(/outside the Worker/i.test(draft), "outside-Worker drafting boundary missing");
   requireForward(/only active claim rules and evidence/i.test(draft), "active claim-rule boundary missing");
   requireForward(/unavailable or disputed.*limitations/i.test(draft), "unavailable/disputed limitation boundary missing");
+  requireForward(
+    /every exact .*`reportScaffold\.limitations`.*required.*additional .*bounded.*order.*not semantic/i.test(draft),
+    "prepared limitation membership boundary missing",
+  );
+  requireForward(
+    /`report\.calculationDigest`.*exact prepared `calculationDigest`/i.test(draft),
+    "draft report digest binding missing",
+  );
   requireForward(/limitations-only report.*all production methods are unavailable/i.test(draft), "current limitations-only behavior missing");
   requireForward(/never fabricate a material claim/i.test(draft), "unavailable-method claim fabrication is not forbidden");
   requireForward(validate.includes("`validate_interpretation_report`"), "validator tool missing");

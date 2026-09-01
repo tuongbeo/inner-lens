@@ -52,6 +52,7 @@ type RuntimeDependencies = {
 type ValidationState = {
   context: InterpretationContextV1 | null;
   report: InterpretationReportV2 | null;
+  candidateLimitations: string[] | null;
   errors: ValidationErrorV1[];
 };
 
@@ -124,6 +125,12 @@ function validateReportV2Schema(state: ValidationState, input: ValidateRuntimeRe
     error(state, "REPORT_SCHEMA_INVALID", "/report", "Report v2 does not satisfy the shared schema.");
     return;
   }
+  if (typeof input.report === "object" && input.report !== null && !Array.isArray(input.report)) {
+    const limitations = (input.report as Record<string, unknown>).limitations;
+    if (Array.isArray(limitations) && limitations.every((value) => typeof value === "string")) {
+      state.candidateLimitations = [...limitations];
+    }
+  }
   const schema = validateInterpretationReportV2(input.report);
   if (!schema.valid) {
     error(state, "REPORT_SCHEMA_INVALID", "/report", "Report v2 does not satisfy the shared schema.");
@@ -168,6 +175,9 @@ function systemFromCanonical(value: unknown): InsightSystem {
 function validateReportHeader(state: ValidationState): void {
   if (state.context === null || state.report === null) return;
   const { context, report } = state;
+  if (report.calculationDigest !== context.calculationDigest) {
+    error(state, "REPORT_DIGEST_MISMATCH", "/report/calculationDigest", "Report digest does not match the authoritative context.");
+  }
   if (report.system !== context.system || report.calculationSchemaVersion !== context.calculationSchemaVersion
     || report.schoolProfileIds.length !== 1 || report.schoolProfileIds[0] !== context.schoolProfile.id
     || !sameContract(report.readingContract, context.readingContract)) {
@@ -175,6 +185,19 @@ function validateReportHeader(state: ValidationState): void {
   }
   if (report.inputConfidence !== context.reportScaffold.inputConfidence) {
     error(state, "REPORT_INPUT_CONFIDENCE_MISMATCH", "/report/inputConfidence", "Report input confidence does not match the authoritative preparation context.");
+  }
+}
+
+function validateRequiredLimitations(state: ValidationState): void {
+  if (state.context === null) return;
+  const candidateLimitations = new Set(state.report?.limitations ?? state.candidateLimitations ?? []);
+  if (state.context.reportScaffold.limitations.some((required) => !candidateLimitations.has(required))) {
+    error(
+      state,
+      "REPORT_REQUIRED_LIMITATION_MISSING",
+      "/report/limitations",
+      "Report limitations must include every limitation required by authoritative preparation.",
+    );
   }
 }
 
@@ -410,6 +433,7 @@ const phases = [
   validateReportV2Schema,
   validateCalculationDigest,
   validateReportHeader,
+  validateRequiredLimitations,
   validateDomainAnalysisDomains,
   validateSchoolAndMethodOwnership,
   validateClaimRuleOwnership,
@@ -423,13 +447,14 @@ async function validateWithDependencies(
   input: ValidateRuntimeReportInputV1,
   dependencies: RuntimeDependencies,
 ): Promise<RuntimeReportValidation> {
-  const state: ValidationState = { context: null, report: null, errors: [] };
+  const state: ValidationState = { context: null, report: null, candidateLimitations: null, errors: [] };
   if (input.attempt !== 1 && input.attempt !== 2) {
     error(state, "INPUT_ATTEMPT_INVALID", "/attempt", "Validation attempt must be one or two.");
   }
   validateReportV2Schema(state, input);
   await validateCalculationDigest(state, input, dependencies);
   validateReportHeader(state);
+  validateRequiredLimitations(state);
   validateDomainAnalysisDomains(state);
   validateSchoolAndMethodOwnership(state, dependencies.runtimeManifest);
   validateClaimRuleOwnership(state, dependencies.runtimeManifest);

@@ -309,6 +309,7 @@ export const temporalAvailabilitySchema = z.object({
 
 const reportScaffoldSchema = z.object({
   schemaVersion: z.literal("inner-lens.interpretation-report.v2"),
+  calculationDigest: z.string().min(1),
   calculationSchemaVersion: z.string().min(1),
   system: z.enum(systems),
   schoolProfileIds: z.array(supportedSchoolProfileIdSchema).length(1),
@@ -371,6 +372,13 @@ export const interpretationContextSchema: z.ZodType<InterpretationContextV1, z.Z
       code: z.ZodIssueCode.custom,
       path: ["reportScaffold", "system"],
       message: "report scaffold system does not match context system",
+    });
+  }
+  if (value.reportScaffold.calculationDigest !== value.calculationDigest) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["reportScaffold", "calculationDigest"],
+      message: "report scaffold calculation digest does not match context calculation digest",
     });
   }
 }) as z.ZodType<InterpretationContextV1, z.ZodTypeDef, unknown>;

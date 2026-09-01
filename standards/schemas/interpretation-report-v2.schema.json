@@ -5,6 +5,7 @@
   "type": "object",
   "required": [
     "schemaVersion",
+    "calculationDigest",
     "calculationSchemaVersion",
     "system",
     "schoolProfileIds",
@@ -20,6 +21,10 @@
   "properties": {
     "schemaVersion": {
       "const": "inner-lens.interpretation-report.v2"
+    },
+    "calculationDigest": {
+      "type": "string",
+      "minLength": 1
     },
     "calculationSchemaVersion": {
       "type": "string",

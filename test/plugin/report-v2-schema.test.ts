@@ -4,6 +4,7 @@ import { validateInterpretationReportV2 } from "../../src/reports/validate-repor
 
 const report = {
   schemaVersion: "inner-lens.interpretation-report.v2",
+  calculationDigest: "sha256:fixture",
   calculationSchemaVersion: "omds.ziwei-profile.v1",
   system: "ziwei",
   schoolProfileIds: ["ziwei.school.zhongzhou.v1"],
@@ -74,6 +75,12 @@ function reportWithTargetPeriod(targetPeriod: Record<string, unknown>): typeof r
 describe("interpretation report v2", () => {
   it("accepts an honest empty report with an explicit limitation", () => {
     expect(validateInterpretationReportV2(report)).toEqual({ valid: true, errors: [] });
+  });
+
+  it("requires the authoritative calculation digest in the report header", () => {
+    const invalid = structuredClone(report) as Partial<typeof report>;
+    delete invalid.calculationDigest;
+    expect(validateInterpretationReportV2(invalid).valid).toBe(false);
   });
 
   it("rejects an empty report without an explicit limitation", () => {

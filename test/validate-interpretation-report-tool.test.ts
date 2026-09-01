@@ -143,8 +143,12 @@ describe("validate_interpretation_report tool", () => {
       structuredContent: {
         valid: true,
         attempt: 1,
+        calculationDigest: context.calculationDigest,
         nextAction: "render-validated",
-        validatedReport: candidate,
+        validatedReport: {
+          ...candidate,
+          calculationDigest: context.calculationDigest,
+        },
         errors: [],
       },
     });
@@ -169,6 +173,44 @@ describe("validate_interpretation_report tool", () => {
     });
     expect(result.structuredContent.fallback.schemaVersion).toBe("inner-lens.facts-only-report.v1");
     expect(result.structuredContent).not.toHaveProperty("validatedReport");
+  });
+
+  it("keeps required-limitation failures static across actual attempt one and attempt two", async () => {
+    const { context, input } = await factsOnlyFixture("bazi", 1);
+    const marker = "PRIVATE-TOOL-LIMITATION-MARKER";
+    const candidate = structuredClone(context.reportScaffold) as any;
+    candidate.limitations = [marker];
+
+    const attemptOne = await validateInterpretationReportTool({ ...input, report: candidate, attempt: 1 });
+    const attemptTwo = await validateInterpretationReportTool({ ...input, report: candidate, attempt: 2 });
+
+    expect(attemptOne).toMatchObject({
+      structuredContent: {
+        valid: false,
+        attempt: 1,
+        nextAction: "repair-once",
+        errors: expect.arrayContaining([expect.objectContaining({
+          code: "REPORT_REQUIRED_LIMITATION_MISSING",
+          path: "/report/limitations",
+        })]),
+      },
+    });
+    expect(attemptOne.structuredContent).not.toHaveProperty("validatedReport");
+    expect(attemptOne.structuredContent).not.toHaveProperty("fallback");
+    expect(attemptTwo).toMatchObject({
+      structuredContent: {
+        valid: false,
+        attempt: 2,
+        nextAction: "render-facts-only",
+        errors: expect.arrayContaining([expect.objectContaining({
+          code: "REPORT_REQUIRED_LIMITATION_MISSING",
+          path: "/report/limitations",
+        })]),
+        fallback: { calculationDigest: context.calculationDigest },
+      },
+    });
+    expect(JSON.stringify(attemptOne)).not.toContain(marker);
+    expect(JSON.stringify(attemptTwo)).not.toContain(marker);
   });
 
   it.each(["bazi", "ziwei", "liuyao"] as const)(

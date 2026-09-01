@@ -321,6 +321,26 @@ describe("OMDS generator", () => {
       writeFileSync(
         contextSchemaFile,
         original.replace(
+          '"x-inner-lens-report-scaffold-digest-binding": { "version": 1 }',
+          '"x-inner-lens-report-scaffold-digest-binding": { "version": 2 }',
+        ),
+        "utf8",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(/version.*must be equal to constant/);
+    });
+
+    withCopiedStandards((rootDir) => {
+      const contextSchemaFile = join(
+        rootDir,
+        "standards",
+        "schemas",
+        "interpretation-context.schema.json",
+      );
+      const original = readFileSync(contextSchemaFile, "utf8");
+      writeFileSync(
+        contextSchemaFile,
+        original.replace(
           '"x-inner-lens-reading-contract-equality": { "version": 1 }',
           '"x-inner-lens-reading-contract-equality-unknown": { "version": 1 }',
         ),

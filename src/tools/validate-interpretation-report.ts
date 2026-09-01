@@ -58,7 +58,7 @@ const validatedReportV2Schema = z.record(z.unknown()).superRefine((report, conte
   }
 });
 
-export const interpretationValidationResultSchema = z.discriminatedUnion("nextAction", [
+const interpretationValidationResultUnion = z.discriminatedUnion("nextAction", [
   z.object({
     ...resultBase,
     valid: z.literal(true),
@@ -83,6 +83,17 @@ export const interpretationValidationResultSchema = z.discriminatedUnion("nextAc
     nextAction: z.literal("render-facts-only"),
   }).strict(),
 ]);
+
+export const interpretationValidationResultSchema = interpretationValidationResultUnion.superRefine((result, context) => {
+  if (result.nextAction === "render-validated"
+    && result.validatedReport.calculationDigest !== result.calculationDigest) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["validatedReport", "calculationDigest"],
+      message: "validated report digest must match validation result digest",
+    });
+  }
+});
 
 /**
  * MCP's current high-level server validates object output schemas only. The

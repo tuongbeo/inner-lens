@@ -55,6 +55,7 @@ function interpretationContext() {
     },
     reportScaffold: {
       schemaVersion: "inner-lens.interpretation-report.v2",
+      calculationDigest: "sha256:fixture",
       calculationSchemaVersion: "omds.ziwei-profile.v1",
       system: "ziwei",
       schoolProfileIds: ["ziwei.school.zhongzhou.v1"],
