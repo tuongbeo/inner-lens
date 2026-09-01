@@ -14,7 +14,7 @@ report:
   impact: shared
 runtimeManifest:
   state: active
-  version: 1
+  version: 2
   impact: shared
 widget:
   state: active

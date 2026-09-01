@@ -16,9 +16,25 @@ import {
 import type { InsightSystem } from "../src/core/contracts.js";
 import type { TemporalLayerV2 } from "../src/reports/v2-types.js";
 import type { CanonicalId } from "../src/standards/canonical-id.js";
-import type { ProhibitedPracticeCategory } from "../src/standards/types.js";
+import type {
+  ClaimRuleRecord,
+  MethodActivationRecord,
+  OmdsCatalogData,
+  ProhibitedPracticeCategory,
+  SchoolProfile,
+} from "../src/standards/types.js";
 
 type JsonObject = Record<string, unknown>;
+
+export const RUNTIME_VALIDATION_MANIFEST_VERSION = 2;
+export type RuntimeClaimCategory = ClaimRuleRecord["claimType"];
+
+export interface RuntimeClaimRuleRecord {
+  id: CanonicalId;
+  owner: CanonicalId;
+  claimType: RuntimeClaimCategory;
+  temporalLayers: TemporalLayerV2[];
+}
 
 export interface RuntimeMethodRecord {
   id: CanonicalId;
@@ -26,18 +42,22 @@ export interface RuntimeMethodRecord {
   system: InsightSystem;
   schoolProfileId: CanonicalId;
   order: number;
+  classification: "primary" | "optional";
   state: "active" | "unavailable" | "disputed";
   requires: CanonicalId[];
   claimRuleIds: CanonicalId[];
+  allowedClaimCategories: RuntimeClaimCategory[];
+  prohibitedClaimCategories: ProhibitedPracticeCategory[];
   obligationIds: string[];
   temporalLayers: TemporalLayerV2[];
   requiredSafetyCategories: ProhibitedPracticeCategory[];
 }
 
-export interface RuntimeValidationManifestV1 {
-  version: 1;
+export interface RuntimeValidationManifestV2 {
+  version: typeof RUNTIME_VALIDATION_MANIFEST_VERSION;
   methods: RuntimeMethodRecord[];
   claimRuleOwner: Record<CanonicalId, CanonicalId>;
+  claimRules: Record<CanonicalId, RuntimeClaimRuleRecord>;
 }
 
 const GENERATED_MANIFEST = join("src", "standards", "generated", "runtime-validation-manifest.ts");
@@ -96,7 +116,10 @@ function assertRuntimeSafeValue(value: unknown, forbidden: ReadonlySet<string>, 
   }
 }
 
-function validateManifest(rootDir: string, manifest: RuntimeValidationManifestV1): void {
+export function assertRuntimeValidationManifest(
+  rootDir: string,
+  manifest: unknown,
+): asserts manifest is RuntimeValidationManifestV2 {
   const schemaFile = join(rootDir, MANIFEST_SCHEMA);
   const schema = JSON.parse(readFileSync(schemaFile, "utf8")) as JsonObject;
   const ajv = new Ajv2020({ allErrors: true, strict: true });
@@ -111,22 +134,76 @@ function validateManifest(rootDir: string, manifest: RuntimeValidationManifestV1
   }
 }
 
-export function generateRuntimeValidationManifest(rootDir: string): RuntimeValidationManifestV1 {
-  const activationRegistry = loadMethodActivationRegistry(rootDir);
-  assertMethodActivation(omdsCatalogData, activationRegistry);
-  const activationByMethodId = new Map(
-    activationRegistry.records.map((record) => [record.methodCardId, record] as const),
-  );
+interface ProfileMembership {
+  school: SchoolProfile;
+  classification: RuntimeMethodRecord["classification"];
+  order: number;
+}
+
+function profileMembershipByMethod(catalog: OmdsCatalogData): ReadonlyMap<CanonicalId, ProfileMembership> {
+  const cardsById = new Map(catalog.methodCards.map((card) => [card.id, card] as const));
+  const memberships = new Map<CanonicalId, ProfileMembership>();
+
+  for (const school of catalog.schools) {
+    const orderedMemberships = [
+      ...school.primaryMethods.map((id, index) => ({ id, classification: "primary" as const, order: index + 1 })),
+      ...school.optionalMethods.map((id, index) => ({
+        id,
+        classification: "optional" as const,
+        order: school.primaryMethods.length + index + 1,
+      })),
+    ];
+    for (const membership of orderedMemberships) {
+      const card = cardsById.get(membership.id);
+      if (!card) {
+        throw new Error(`Runtime validation manifest has missing profile membership card ${membership.id}`);
+      }
+      if (card.schoolProfileId !== school.id || card.system !== school.system) {
+        throw new Error(`Runtime validation manifest has foreign profile membership for ${membership.id}`);
+      }
+      if (memberships.has(membership.id)) {
+        throw new Error(`Runtime validation manifest has duplicate profile membership for ${membership.id}`);
+      }
+      memberships.set(membership.id, { school, ...membership });
+    }
+  }
+  for (const card of catalog.methodCards) {
+    const membership = memberships.get(card.id);
+    if (!membership) {
+      throw new Error(`Runtime validation manifest has missing profile membership for ${card.id}`);
+    }
+    if (membership.school.id !== card.schoolProfileId || membership.school.system !== card.system) {
+      throw new Error(`Runtime validation manifest has foreign profile membership for ${card.id}`);
+    }
+  }
+  return memberships;
+}
+
+export function buildRuntimeValidationManifest(
+  catalog: OmdsCatalogData,
+  activationRecords: readonly MethodActivationRecord[],
+): RuntimeValidationManifestV2 {
+  const activationByMethodId = new Map(activationRecords.map((record) => [record.methodCardId, record] as const));
+  const memberships = profileMembershipByMethod(catalog);
   const claimRuleOwner: Record<CanonicalId, CanonicalId> = {} as Record<CanonicalId, CanonicalId>;
-  const methods = omdsCatalogData.methodCards.map((card, index) => {
+  const claimRules: Record<CanonicalId, RuntimeClaimRuleRecord> = {} as Record<CanonicalId, RuntimeClaimRuleRecord>;
+  const methods = catalog.methodCards.map((card) => {
     const activation = activationByMethodId.get(card.id);
     if (!activation) throw new Error(`Missing activation record for ${card.id}`);
+    const membership = memberships.get(card.id)!;
     const claimRuleIds = activation.claimRules.map(({ id }) => id);
-    for (const claimRuleId of claimRuleIds) {
+    for (const claimRule of activation.claimRules) {
+      const claimRuleId = claimRule.id;
       if (claimRuleOwner[claimRuleId] !== undefined) {
         throw new Error(`Claim-rule ID ${claimRuleId} is owned by multiple runtime methods`);
       }
       claimRuleOwner[claimRuleId] = card.id;
+      claimRules[claimRuleId] = {
+        id: claimRuleId,
+        owner: card.id,
+        claimType: claimRule.claimType,
+        temporalLayers: [...claimRule.temporalLayers],
+      };
     }
 
     return {
@@ -134,32 +211,58 @@ export function generateRuntimeValidationManifest(rootDir: string): RuntimeValid
       version: card.version,
       system: card.system,
       schoolProfileId: card.schoolProfileId,
-      order: index + 1,
+      order: membership.order,
+      classification: membership.classification,
       state: activation.state,
       requires: [...card.requires],
       claimRuleIds,
+      allowedClaimCategories: [...new Set(activation.claimRules.map(({ claimType }) => claimType))],
+      prohibitedClaimCategories: [...card.safetyPolicy.requiredCategories],
       obligationIds: [...card.outputSections],
       temporalLayers: [...new Set(activation.claimRules.flatMap(({ temporalLayers }) => temporalLayers))],
       requiredSafetyCategories: [...card.safetyPolicy.requiredCategories],
     } satisfies RuntimeMethodRecord;
-  });
-  const manifest: RuntimeValidationManifestV1 = { version: 1, methods, claimRuleOwner };
+  }).sort((left, right) => (
+    left.schoolProfileId < right.schoolProfileId ? -1
+      : left.schoolProfileId > right.schoolProfileId ? 1
+        : left.order - right.order
+  ));
+  return {
+    version: RUNTIME_VALIDATION_MANIFEST_VERSION,
+    methods,
+    claimRuleOwner,
+    claimRules,
+  };
+}
+
+export function generateRuntimeValidationManifest(rootDir: string): RuntimeValidationManifestV2 {
+  const activationRegistry = loadMethodActivationRegistry(rootDir);
+  assertMethodActivation(omdsCatalogData, activationRegistry);
+  const manifest = buildRuntimeValidationManifest(omdsCatalogData, activationRegistry.records);
   const forbidden = new Set<string>();
   addForbiddenCardContent(forbidden);
   assertRuntimeSafeValue(manifest, forbidden);
-  validateManifest(rootDir, manifest);
+  assertRuntimeValidationManifest(rootDir, manifest);
   return manifest;
 }
 
-export function renderRuntimeValidationManifestModule(data: RuntimeValidationManifestV1): string {
+export function renderRuntimeValidationManifestModule(data: RuntimeValidationManifestV2): string {
   const stableJson = JSON.stringify(recursivelySortKeys(data), null, 2);
   return [
     'import type { InsightSystem } from "../../core/contracts.js";',
     'import type { TemporalLayerV2 } from "../../reports/v2-types.js";',
     'import type { CanonicalId } from "../canonical-id.js";',
-    'import type { ProhibitedPracticeCategory } from "../types.js";',
+    'import type { ClaimRuleRecord, ProhibitedPracticeCategory } from "../types.js";',
     "",
-    "export const RUNTIME_VALIDATION_MANIFEST_VERSION = 1;",
+    "export const RUNTIME_VALIDATION_MANIFEST_VERSION = 2;",
+    "export type RuntimeClaimCategory = ClaimRuleRecord[\"claimType\"];",
+    "",
+    "export interface RuntimeClaimRuleRecord {",
+    "  id: CanonicalId;",
+    "  owner: CanonicalId;",
+    "  claimType: RuntimeClaimCategory;",
+    "  temporalLayers: TemporalLayerV2[];",
+    "}",
     "",
     "export interface RuntimeMethodRecord {",
     "  id: CanonicalId;",
@@ -167,21 +270,25 @@ export function renderRuntimeValidationManifestModule(data: RuntimeValidationMan
     "  system: InsightSystem;",
     "  schoolProfileId: CanonicalId;",
     "  order: number;",
+    '  classification: "primary" | "optional";',
     '  state: "active" | "unavailable" | "disputed";',
     "  requires: CanonicalId[];",
     "  claimRuleIds: CanonicalId[];",
+    "  allowedClaimCategories: RuntimeClaimCategory[];",
+    "  prohibitedClaimCategories: ProhibitedPracticeCategory[];",
     "  obligationIds: string[];",
     "  temporalLayers: TemporalLayerV2[];",
     "  requiredSafetyCategories: ProhibitedPracticeCategory[];",
     "}",
     "",
-    "export interface RuntimeValidationManifestV1 {",
+    "export interface RuntimeValidationManifestV2 {",
     "  version: typeof RUNTIME_VALIDATION_MANIFEST_VERSION;",
     "  methods: RuntimeMethodRecord[];",
     "  claimRuleOwner: Record<CanonicalId, CanonicalId>;",
+    "  claimRules: Record<CanonicalId, RuntimeClaimRuleRecord>;",
     "}",
     "",
-    `export const runtimeValidationManifest = ${stableJson} as unknown as RuntimeValidationManifestV1;`,
+    `export const runtimeValidationManifest = ${stableJson} as unknown as RuntimeValidationManifestV2;`,
     "",
     "export function getRuntimeMethod(methodCardId: CanonicalId | string): RuntimeMethodRecord | undefined {",
     "  return runtimeValidationManifest.methods.find(({ id }) => id === methodCardId);",

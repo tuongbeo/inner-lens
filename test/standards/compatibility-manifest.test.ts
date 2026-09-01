@@ -96,7 +96,7 @@ describe("compatibility manifest", () => {
     ["src/calculators/liuyao/types.ts", "export const LIUYAO_CALCULATION_SCHEMA_VERSION = \"omds.liuyao-reading.v1\";", "export const LIUYAO_CALCULATION_SCHEMA_VERSION = \"omds.liuyao-reading.v9\";"],
     ["src/calculators/ziwei/types.ts", "export const ZIWEI_CALCULATION_SCHEMA_VERSION = \"omds.ziwei-profile.v1\";", "export const ZIWEI_CALCULATION_SCHEMA_VERSION = \"omds.ziwei-profile.v9\";"],
     ["standards/schemas/interpretation-report-v2.schema.json", "\"const\": \"inner-lens.interpretation-report.v2\"", "\"const\": \"inner-lens.interpretation-report.v9\""],
-    ["src/standards/generated/runtime-validation-manifest.ts", "export const RUNTIME_VALIDATION_MANIFEST_VERSION = 1;", "export const RUNTIME_VALIDATION_MANIFEST_VERSION = 9;"],
+    ["src/standards/generated/runtime-validation-manifest.ts", "export const RUNTIME_VALIDATION_MANIFEST_VERSION = 2;", "export const RUNTIME_VALIDATION_MANIFEST_VERSION = 9;"],
     ["standards/schemas/temporal-envelope.schema.json", "\"const\": \"omds.temporal-envelope.v1\"", "\"const\": \"omds.temporal-envelope.v9\""],
   ])("rejects a stale compatibility pin when %s drifts", (relativePath, from, to) => {
     const rootDir = createCompatibilityFixture();

@@ -189,7 +189,7 @@ const canonicalCompatibilityManifest = deepFreeze({
   "runtimeManifest": {
     "impact": "shared",
     "state": "active",
-    "version": 1
+    "version": 2
   },
   "schemas": {
     "temporal-envelope": {
