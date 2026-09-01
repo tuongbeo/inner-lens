@@ -6,13 +6,21 @@ export const TARGET_GRANULARITIES = [
   "long-cycle", "annual", "monthly", "daily", "casting-moment",
 ] as const;
 
-const targetPrecisionPatterns: Record<TargetGranularity, RegExp> = {
-  "long-cycle": /^\d{4}$/u,
-  annual: /^\d{4}$/u,
-  monthly: /^\d{4}-(?:0[1-9]|1[0-2])$/u,
-  daily: /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/u,
-  "casting-moment": /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/u,
-};
+/** Explicit regex data is also consumed by the generated browser validator. */
+export const TARGET_PERIOD_PRECISION_SOURCES = {
+  "long-cycle": "^\\d{4}$",
+  annual: "^\\d{4}$",
+  monthly: "^\\d{4}-(?:0[1-9]|1[0-2])$",
+  daily: "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$",
+  "casting-moment": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d$",
+} as const satisfies Record<TargetGranularity, string>;
+
+const targetPrecisionPatterns = Object.fromEntries(
+  Object.entries(TARGET_PERIOD_PRECISION_SOURCES).map(([granularity, source]) => [
+    granularity,
+    new RegExp(source, "u"),
+  ]),
+) as Record<TargetGranularity, RegExp>;
 
 export type TargetPeriodSemanticIssue =
   | "granularity does not match target precision"
@@ -55,22 +63,14 @@ export function targetPeriodSemanticIssues(target: TargetPeriodV2): TargetPeriod
 }
 
 export function isInnerLensTargetPeriod(value: unknown): boolean {
-  // Keep this function self-contained: the report resource embeds its runtime
-  // source beside the schema-derived browser validator so target semantics do
-  // not fork into a second hand-maintained implementation.
+  // The generated report resource consumes the same explicit pattern sources;
+  // it never serializes this compiled function or bundler-injected helpers.
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const { start, end, granularity } = value as Record<string, unknown>;
   if (typeof start !== "string" || typeof end !== "string" || typeof granularity !== "string") {
     return false;
   }
-  const patterns: Record<string, RegExp> = {
-    "long-cycle": /^\d{4}$/u,
-    annual: /^\d{4}$/u,
-    monthly: /^\d{4}-(?:0[1-9]|1[0-2])$/u,
-    daily: /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/u,
-    "casting-moment": /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/u,
-  };
-  const pattern = patterns[granularity];
+  const pattern = targetPrecisionPatterns[granularity as TargetGranularity];
   if (!pattern || !pattern.test(start) || !pattern.test(end) || start > end) return false;
   const calendarDate = (candidate: string): boolean => {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(candidate);
