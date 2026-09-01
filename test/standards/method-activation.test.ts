@@ -9,10 +9,24 @@ import {
   loadMethodActivationRegistry,
   type MethodActivationRecord,
   type MethodActivationRegistry,
+  type SourceRole,
 } from "../../src/standards/method-activation.js";
 import type { MethodCard, OmdsCatalogInput } from "../../src/standards/types.js";
 
 const methodCardId = parseCanonicalId("ziwei.method.domain-analysis.v1");
+const ZIWEI_SCHOOL_ID = parseCanonicalId("ziwei.school.zhongzhou.v1");
+const BAZI_METHOD_ID = parseCanonicalId("bazi.method.domain-analysis.v1");
+const BAZI_SCHOOL_ID = parseCanonicalId("bazi.school.ziping-structure.v1");
+const PINNED_AUTHORITY_REVISION = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+const PINNED_ORACLE_REVISION = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+
+type ActivationSourceFixture = {
+  role: string;
+  revision: string;
+  reviewStatus: string;
+  systems: string[];
+  schoolProfileIds: string[];
+};
 
 function activation(overrides: Partial<MethodActivationRecord> = {}): MethodActivationRecord {
   return {
@@ -34,7 +48,18 @@ function activation(overrides: Partial<MethodActivationRecord> = {}): MethodActi
   };
 }
 
-const methodCard = { id: methodCardId, version: 1 } as MethodCard;
+const methodCard = {
+  id: methodCardId,
+  version: 1,
+  system: "ziwei",
+  schoolProfileId: ZIWEI_SCHOOL_ID,
+  sources: [{
+    sourceId: "approved-method-authority",
+    locator: "method-authority#1",
+    revision: PINNED_AUTHORITY_REVISION,
+    note: "Approved Ziwei procedure.",
+  }],
+} as MethodCard;
 const catalog = {
   definitions: [],
   schools: [],
@@ -42,14 +67,37 @@ const catalog = {
   methodCards: [methodCard],
 } satisfies OmdsCatalogInput;
 
-function registry(records: MethodActivationRecord[]): MethodActivationRegistry {
+function registry(
+  records: MethodActivationRecord[],
+  sourceRecords: ReadonlyMap<string, ActivationSourceFixture> = new Map([
+    ["approved-method-authority", {
+      role: "method-authority",
+      revision: PINNED_AUTHORITY_REVISION,
+      reviewStatus: "cross-validated",
+      systems: ["ziwei"],
+      schoolProfileIds: [ZIWEI_SCHOOL_ID],
+    }],
+    ["approved-ziwei-oracle", {
+      role: "differential-oracle",
+      revision: PINNED_ORACLE_REVISION,
+      reviewStatus: "cross-validated",
+      systems: ["ziwei"],
+      schoolProfileIds: [ZIWEI_SCHOOL_ID],
+    }],
+    ["legacy-methodology-reference", {
+      role: "methodology-reference",
+      revision: "cccccccccccccccccccccccccccccccccccccccc",
+      reviewStatus: "proposed",
+      systems: [],
+      schoolProfileIds: [],
+    }],
+  ]),
+): MethodActivationRegistry {
   return {
     records,
-    sourceRoles: new Map([
-      ["approved-method-authority", "method-authority"],
-      ["legacy-methodology-reference", "methodology-reference"],
-    ]),
-  };
+    sourceRoles: new Map([...sourceRecords].map(([sourceId, { role }]) => [sourceId, role as SourceRole])),
+    sourceRecords,
+  } as MethodActivationRegistry;
 }
 
 function withCopiedStandards(run: (rootDir: string) => void): void {
@@ -99,6 +147,126 @@ describe("method activation", () => {
 
   it("accepts an active record with a method-authority-backed claim rule", () => {
     expect(() => assertMethodActivation(catalog, registry([activation()]))).not.toThrow();
+  });
+
+  it("rejects a cross-system claim, unsupported Bazi temporal layer, unscoped authority, and proposed Liuyao oracle", () => {
+    const baziCard = {
+      id: BAZI_METHOD_ID,
+      version: 1,
+      system: "bazi",
+      schoolProfileId: BAZI_SCHOOL_ID,
+      sources: [{
+        sourceId: "unscoped-authority",
+        locator: "authority#1",
+        revision: PINNED_AUTHORITY_REVISION,
+        note: "Unscoped authority fixture.",
+      }],
+    } as MethodCard;
+    const baziCatalog: OmdsCatalogInput = { ...catalog, methodCards: [baziCard] };
+    const record = activation({
+      methodCardId: BAZI_METHOD_ID,
+      claimRules: [{
+        id: parseCanonicalId("ziwei.claim.cross-system.v1"),
+        claimType: "timing-reflection",
+        temporalLayers: ["casting-moment"],
+        sourceIds: ["unscoped-authority"],
+      }],
+      oracleRefs: ["proposed-liuyao-oracle"],
+    });
+    const sources = new Map([
+      ["unscoped-authority", {
+        role: "method-authority",
+        revision: PINNED_AUTHORITY_REVISION,
+        reviewStatus: "cross-validated",
+        systems: [],
+        schoolProfileIds: [],
+      }],
+      ["proposed-liuyao-oracle", {
+        role: "differential-oracle",
+        revision: PINNED_ORACLE_REVISION,
+        reviewStatus: "proposed",
+        systems: ["liuyao"],
+        schoolProfileIds: ["liuyao.school.jingfang-zengshan.v1"],
+      }],
+    ] satisfies ReadonlyMap<string, ActivationSourceFixture>);
+
+    expect(() => assertMethodActivation(baziCatalog, registry([record], sources)))
+      .toThrow(/bazi\.claim namespace/);
+  });
+
+  it("rejects unscoped, cross-school, and non-independent activation sources", () => {
+    const baziCard = {
+      id: BAZI_METHOD_ID,
+      version: 1,
+      system: "bazi",
+      schoolProfileId: BAZI_SCHOOL_ID,
+      sources: [{ sourceId: "authority", locator: "authority#1", revision: PINNED_AUTHORITY_REVISION, note: "Authority." }],
+    } as MethodCard;
+    const baziCatalog: OmdsCatalogInput = { ...catalog, methodCards: [baziCard] };
+    const record = activation({
+      methodCardId: BAZI_METHOD_ID,
+      claimRules: [{
+        id: parseCanonicalId("bazi.claim.domain-analysis.v1"),
+        claimType: "timing-reflection",
+        temporalLayers: ["annual"],
+        sourceIds: ["authority"],
+      }],
+      oracleRefs: ["oracle"],
+    });
+    const validOracle = {
+      role: "differential-oracle",
+      revision: PINNED_ORACLE_REVISION,
+      reviewStatus: "cross-validated",
+      systems: ["bazi"],
+      schoolProfileIds: [BAZI_SCHOOL_ID],
+    };
+
+    expect(() => assertMethodActivation(baziCatalog, registry([record], new Map([
+      ["authority", { role: "method-authority", revision: PINNED_AUTHORITY_REVISION, reviewStatus: "cross-validated", systems: [], schoolProfileIds: [] }],
+      ["oracle", validOracle],
+    ])))).toThrow(/unscoped/);
+
+    expect(() => assertMethodActivation(baziCatalog, registry([record], new Map([
+      ["authority", { role: "method-authority", revision: PINNED_AUTHORITY_REVISION, reviewStatus: "cross-validated", systems: ["bazi"], schoolProfileIds: ["bazi.school.strength-balancing.v1"] }],
+      ["oracle", validOracle],
+    ])))).toThrow(/school scope/);
+
+    expect(() => assertMethodActivation(baziCatalog, registry([record], new Map([
+      ["authority", { role: "method-authority", revision: PINNED_AUTHORITY_REVISION, reviewStatus: "cross-validated", systems: ["bazi"], schoolProfileIds: [BAZI_SCHOOL_ID] }],
+      ["oracle", { ...validOracle, reviewStatus: "proposed", systems: ["liuyao"] }],
+    ])))).toThrow(/must be cross-validated/);
+
+    expect(() => assertMethodActivation(baziCatalog, registry([record], new Map([
+      ["authority", { role: "method-authority", revision: PINNED_ORACLE_REVISION, reviewStatus: "cross-validated", systems: ["bazi"], schoolProfileIds: [BAZI_SCHOOL_ID] }],
+      ["oracle", validOracle],
+    ])))).toThrow(/exact pinned revision/);
+  });
+
+  it("accepts an active method only with its exact reviewed authority and same-school oracle lifecycle", () => {
+    const baziCard = {
+      id: BAZI_METHOD_ID,
+      version: 1,
+      system: "bazi",
+      schoolProfileId: BAZI_SCHOOL_ID,
+      sources: [{ sourceId: "authority", locator: "authority#1", revision: PINNED_AUTHORITY_REVISION, note: "Authority." }],
+    } as MethodCard;
+    const baziCatalog: OmdsCatalogInput = { ...catalog, methodCards: [baziCard] };
+    const record = activation({
+      methodCardId: BAZI_METHOD_ID,
+      claimRules: [{
+        id: parseCanonicalId("bazi.claim.domain-analysis.v1"),
+        claimType: "timing-reflection",
+        temporalLayers: ["natal", "annual"],
+        sourceIds: ["authority"],
+      }],
+      oracleRefs: ["oracle"],
+    });
+    const sources = new Map([
+      ["authority", { role: "method-authority", revision: PINNED_AUTHORITY_REVISION, reviewStatus: "cross-validated", systems: ["bazi"], schoolProfileIds: [BAZI_SCHOOL_ID] }],
+      ["oracle", { role: "differential-oracle", revision: PINNED_ORACLE_REVISION, reviewStatus: "cross-validated", systems: ["bazi"], schoolProfileIds: [BAZI_SCHOOL_ID] }],
+    ] satisfies ReadonlyMap<string, ActivationSourceFixture>);
+
+    expect(() => assertMethodActivation(baziCatalog, registry([record], sources))).not.toThrow();
   });
 
   it("rejects rejected reviews on active methods", () => {

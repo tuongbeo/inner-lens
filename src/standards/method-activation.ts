@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { parse } from "yaml";
-import { isCanonicalId, parseCanonicalId } from "./canonical-id.js";
+import type { InsightSystem } from "../core/contracts.js";
+import { isCanonicalId, parseCanonicalId, type CanonicalId } from "./canonical-id.js";
 import type {
   ClaimRuleRecord,
   MethodActivationRecord,
@@ -26,6 +27,15 @@ export type SourceRole =
 export interface MethodActivationRegistry {
   records: readonly MethodActivationRecord[];
   sourceRoles: ReadonlyMap<string, SourceRole>;
+  sourceRecords: ReadonlyMap<string, ActivationSourceRecord>;
+}
+
+export interface ActivationSourceRecord {
+  role: SourceRole;
+  revision: string;
+  reviewStatus: "proposed" | "source-checked" | "cross-validated" | "rejected";
+  systems: readonly InsightSystem[];
+  schoolProfileIds: readonly CanonicalId[];
 }
 
 type JsonObject = Record<string, unknown>;
@@ -42,6 +52,12 @@ const SOURCE_ROLES = new Set<SourceRole>([
   "methodology-reference",
 ]);
 const ORACLE_SOURCE_ROLES = new Set<SourceRole>(["calculation-oracle", "differential-oracle"]);
+const PINNED_REVISION = /^[0-9a-f]{40}$/;
+const TEMPORAL_LAYERS_BY_SYSTEM = {
+  liuyao: new Set(["casting-moment"]),
+  bazi: new Set(["natal", "long-cycle", "annual", "monthly", "daily"]),
+  ziwei: new Set(["natal", "long-cycle", "annual", "monthly", "daily"]),
+} as const;
 
 function assertObject(value: unknown, description: string): asserts value is JsonObject {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -62,6 +78,26 @@ function parseActivationRecord(value: JsonObject): MethodActivationRecord {
     oracleRefs: [...(value.oracleRefs as string[])],
     reviews: (value.reviews as ReviewRecord[]).map((review) => ({ ...review })),
   } as MethodActivationRecord;
+}
+
+function parseSourceSchoolScope(value: unknown, sourceId: string): CanonicalId[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw new Error(`Invalid school scope for ${sourceId}`);
+  return value.map((schoolProfileId) => {
+    if (typeof schoolProfileId !== "string") throw new Error(`Invalid school scope for ${sourceId}`);
+    return parseCanonicalId(schoolProfileId);
+  });
+}
+
+function parseSourceSystems(value: unknown, sourceId: string): InsightSystem[] {
+  if (!Array.isArray(value) && value !== undefined) {
+    throw new Error(`Invalid system scope for ${sourceId}`);
+  }
+  const systems = value ?? [];
+  if (systems.some((system) => system !== "liuyao" && system !== "bazi" && system !== "ziwei")) {
+    throw new Error(`Invalid system scope for ${sourceId}`);
+  }
+  return [...systems] as InsightSystem[];
 }
 
 export function loadMethodActivationRegistry(rootDir: string): MethodActivationRegistry {
@@ -88,6 +124,7 @@ export function loadMethodActivationRegistry(rootDir: string): MethodActivationR
     throw new Error(`Expected sources array in ${sourceRegisterFile}`);
   }
   const sourceRoles = new Map<string, SourceRole>();
+  const sourceRecords = new Map<string, ActivationSourceRecord>();
   for (const source of sourceRegister.sources) {
     assertObject(source, sourceRegisterFile);
     const sourceId = source.sourceId;
@@ -98,12 +135,30 @@ export function loadMethodActivationRegistry(rootDir: string): MethodActivationR
     if (!SOURCE_ROLES.has(role as SourceRole)) {
       throw new Error(`Unknown source role ${role} in ${sourceRegisterFile}`);
     }
-    sourceRoles.set(sourceId, role as SourceRole);
+    const revision = source.revision;
+    const reviewStatus = source.reviewStatus;
+    if (typeof revision !== "string" || !PINNED_REVISION.test(revision)) {
+      throw new Error(`Invalid pinned revision for ${sourceId}`);
+    }
+    if (reviewStatus !== "proposed" && reviewStatus !== "source-checked"
+      && reviewStatus !== "cross-validated" && reviewStatus !== "rejected") {
+      throw new Error(`Invalid review status for ${sourceId}`);
+    }
+    const sourceRecord: ActivationSourceRecord = {
+      role: role as SourceRole,
+      revision,
+      reviewStatus,
+      systems: parseSourceSystems(source.systems, sourceId),
+      schoolProfileIds: parseSourceSchoolScope(source.schoolProfileIds, sourceId),
+    };
+    sourceRoles.set(sourceId, sourceRecord.role);
+    sourceRecords.set(sourceId, sourceRecord);
   }
 
   return {
     records: (activation.records as JsonObject[]).map(parseActivationRecord),
     sourceRoles,
+    sourceRecords,
   };
 }
 
@@ -156,10 +211,67 @@ export function assertActivationRecord(record: MethodActivationRecord): void {
   }
 }
 
-function assertKnownSource(sourceId: string, registry: MethodActivationRegistry, owner: string): SourceRole {
-  const role = registry.sourceRoles.get(sourceId);
-  if (!role) throw new Error(`Unknown activation source ${sourceId} in ${owner}`);
-  return role;
+function assertKnownSource(
+  sourceId: string,
+  registry: MethodActivationRegistry,
+  owner: string,
+): ActivationSourceRecord {
+  const source = registry.sourceRecords.get(sourceId);
+  if (!source) throw new Error(`Unknown activation source ${sourceId} in ${owner}`);
+  return source;
+}
+
+function assertScopedReviewedSource(
+  sourceId: string,
+  source: ActivationSourceRecord,
+  methodCard: OmdsCatalogInput["methodCards"][number],
+  purpose: "method authority" | "oracle",
+): void {
+  if (!PINNED_REVISION.test(source.revision)) {
+    throw new Error(`${purpose} source ${sourceId} for ${methodCard.id} must have an exact pinned revision`);
+  }
+  if (source.reviewStatus !== "cross-validated") {
+    throw new Error(`${purpose} source ${sourceId} for ${methodCard.id} must be cross-validated`);
+  }
+  if (source.systems.length === 0 || source.schoolProfileIds.length === 0) {
+    throw new Error(`${purpose} source ${sourceId} for ${methodCard.id} is unscoped`);
+  }
+  if (source.systems.length !== 1 || source.systems[0] !== methodCard.system) {
+    throw new Error(`${purpose} source ${sourceId} for ${methodCard.id} has wrong system scope`);
+  }
+  if (source.schoolProfileIds.length !== 1 || source.schoolProfileIds[0] !== methodCard.schoolProfileId) {
+    throw new Error(`${purpose} source ${sourceId} for ${methodCard.id} has wrong school scope`);
+  }
+}
+
+function assertCardOwnsAuthoritySource(
+  sourceId: string,
+  source: ActivationSourceRecord,
+  methodCard: OmdsCatalogInput["methodCards"][number],
+): void {
+  const sourceRef = methodCard.sources.find((reference) => reference.sourceId === sourceId);
+  if (!sourceRef) {
+    throw new Error(`Method authority source ${sourceId} is not owned by ${methodCard.id}`);
+  }
+  if (sourceRef.revision !== source.revision) {
+    throw new Error(`Method authority source ${sourceId} in ${methodCard.id} must use the exact pinned revision`);
+  }
+}
+
+function assertClaimRuleOwnershipAndTemporalScope(
+  claimRule: ClaimRuleRecord,
+  methodCard: OmdsCatalogInput["methodCards"][number],
+): void {
+  const requiredNamespace = `${methodCard.system}.claim.`;
+  if (!claimRule.id.startsWith(requiredNamespace)) {
+    throw new Error(`Claim-rule ID ${claimRule.id} must use the ${methodCard.system}.claim namespace`);
+  }
+  const allowedTemporalLayers = TEMPORAL_LAYERS_BY_SYSTEM[methodCard.system];
+  for (const layer of claimRule.temporalLayers) {
+    if (!allowedTemporalLayers.has(layer)) {
+      throw new Error(`Claim-rule ${claimRule.id} cannot use temporal layer ${layer} for ${methodCard.system}`);
+    }
+  }
 }
 
 export function assertMethodActivation(
@@ -185,8 +297,8 @@ export function assertMethodActivation(
       for (const sourceId of claimRule.sourceIds) assertKnownSource(sourceId, registry, claimRule.id);
     }
     for (const oracleRef of record.oracleRefs) {
-      const role = assertKnownSource(oracleRef, registry, record.methodCardId);
-      if (!ORACLE_SOURCE_ROLES.has(role)) {
+      const source = assertKnownSource(oracleRef, registry, record.methodCardId);
+      if (!ORACLE_SOURCE_ROLES.has(source.role)) {
         throw new Error(`Oracle reference ${oracleRef} in ${record.methodCardId} must be an oracle source`);
       }
     }
@@ -208,16 +320,27 @@ export function assertMethodActivation(
 
   for (const record of registry.records) {
     if (record.state !== "active") continue;
+    const methodCard = cardsById.get(record.methodCardId)!;
     for (const claimRule of record.claimRules) {
-      const hasMethodAuthority = claimRule.sourceIds.some((sourceId) =>
-        registry.sourceRoles.get(sourceId) === "method-authority");
-      if (!hasMethodAuthority) {
+      assertClaimRuleOwnershipAndTemporalScope(claimRule, methodCard);
+      const authoritySourceIds = claimRule.sourceIds.filter((sourceId) =>
+        assertKnownSource(sourceId, registry, claimRule.id).role === "method-authority");
+      if (authoritySourceIds.length === 0) {
         throw new Error(`Active claim rule ${claimRule.id} requires a method-authority source`);
+      }
+      for (const sourceId of authoritySourceIds) {
+        const source = assertKnownSource(sourceId, registry, claimRule.id);
+        assertScopedReviewedSource(sourceId, source, methodCard, "method authority");
+        assertCardOwnsAuthoritySource(sourceId, source, methodCard);
       }
       const isTemporal = claimRule.temporalLayers.some((layer) => layer !== "natal");
       if (isTemporal && record.oracleRefs.length === 0) {
         throw new Error(`Active temporal claim rule ${claimRule.id} requires oracle refs`);
       }
+    }
+    for (const oracleRef of record.oracleRefs) {
+      const source = assertKnownSource(oracleRef, registry, record.methodCardId);
+      assertScopedReviewedSource(oracleRef, source, methodCard, "oracle");
     }
 
     const unresolvedDispute = catalog.disputes.find((dispute) =>

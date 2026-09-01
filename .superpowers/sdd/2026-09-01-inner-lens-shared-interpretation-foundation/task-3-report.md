@@ -148,3 +148,79 @@ Passed: 3 test files, 63 tests; generated OMDS catalog check; Worker TypeScript 
 ### Concerns
 
 Whitespace and canonical reviewer-ID validation remain intentionally deferred by ruling.
+
+---
+
+## Final whole-review wave 2/5 — activation source ownership and lifecycle
+
+### Finding addressed
+
+- Review baseline: `50401dc` (whole-review finding 2).
+- Activation previously reduced source-register entries to a role. An active card could therefore borrow any globally matching authority or oracle without validating system, school, review lifecycle, or exact card-owned authority revision.
+
+### Source ownership model
+
+- Source-register entries may declare one explicit `systems` value and one explicit `schoolProfileIds` value. Missing metadata remains valid only for inactive records; an active authority or oracle source fails closed as unscoped.
+- An active claim-rule ID must use its method card's `<system>.claim.*` namespace and only that system's approved temporal vocabulary: Bazi/Ziwei allow natal, long-cycle, annual, monthly, and daily; Liuyao allows casting-moment.
+- A method-authority source must be cross-validated, exactly pinned, scoped to the active card's system and school, and present in that card's source references at the same revision. An oracle reference is explicitly required by the activation record and must be a cross-validated calculation/differential oracle scoped to that same system and school.
+
+### TDD evidence
+
+#### RED
+
+Command:
+
+```sh
+npx vitest run test/standards/method-activation.test.ts
+```
+
+Relevant output:
+
+```text
+Test Files  1 failed (1)
+Tests  2 failed | 13 passed (15)
+
+rejects a cross-system claim, unsupported Bazi temporal layer, unscoped authority, and proposed Liuyao oracle
+expected [Function] to throw an error
+
+rejects unscoped, cross-school, and non-independent activation sources
+expected [Function] to throw an error
+```
+
+#### GREEN
+
+Command:
+
+```sh
+npx vitest run test/standards/method-activation.test.ts
+```
+
+Relevant output:
+
+```text
+Test Files  1 passed (1)
+Tests  15 passed (15)
+```
+
+### Verification
+
+```sh
+npx vitest run test/standards/method-activation.test.ts test/standards/source-register.test.ts test/standards/generator.test.ts test/standards/schema-contracts.test.ts
+npm run check:omds
+npm run check:runtime-manifest
+npm run build:worker
+npm run typecheck:contracts
+git diff --check
+```
+
+Passed: 4 test files, 80 tests; OMDS and runtime-manifest freshness checks; Worker build; contract typecheck; and whitespace validation.
+
+### Self-review
+
+- The adversarial Bazi fixture combines a Ziwei claim namespace, casting-moment layer, unscoped authority, and proposed Liuyao oracle. Namespace validation fails first; isolated mutations cover unscoped, cross-school, proposed/wrong-system oracle, and revision mismatch paths.
+- The positive fixture requires a Bazi-owned source reference with the exact authority revision and a same-school cross-validated differential oracle before allowing activation.
+- The initial YAML contains no active records and no newly invented source metadata, authority, review, oracle, or claim; all current cards remain unavailable.
+
+### Concerns
+
+The source-register scope fields are intentionally optional to preserve the existing migration inventory. Any future active source must add explicit single-system and single-school metadata atomically with its active card; otherwise generation fails closed.
