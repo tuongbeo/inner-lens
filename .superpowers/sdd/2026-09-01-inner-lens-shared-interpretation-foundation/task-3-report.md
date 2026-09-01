@@ -79,3 +79,72 @@ Passed: 3 test files, 59 tests; generated OMDS catalog check; Worker TypeScript 
 ## Concerns
 
 The build-time schema compiler now owns a small, explicit annotation-keyword list. If more shared schema annotations are added, centralizing that list will avoid duplication with specialized validation harnesses.
+
+---
+
+## Fix round 1/5 — require claims for active methods
+
+### Finding addressed
+
+- An active activation record could previously have an empty `claimRules` array, allowing dual reviews to publish a method without an authority-backed claim.
+- Active records now require at least one claim rule in both the JSON Schema parser and semantic validation. Unavailable and disputed records retain their permitted empty claim arrays for the initial registry.
+
+### TDD evidence
+
+#### RED
+
+Command:
+
+```sh
+npx vitest run test/standards/method-activation.test.ts
+```
+
+Relevant output:
+
+```text
+Test Files  1 failed (1)
+Tests  2 failed | 10 passed (12)
+
+rejects active records without claim rules during schema parsing
+expected [Function] to throw an error
+
+rejects active records without claim rules through semantic validation
+expected [Function] to throw an error
+```
+
+#### GREEN
+
+Command:
+
+```sh
+npx vitest run test/standards/method-activation.test.ts
+```
+
+Relevant output:
+
+```text
+Test Files  1 passed (1)
+Tests  12 passed (12)
+```
+
+### Verification
+
+```sh
+npx vitest run test/standards/method-activation.test.ts test/standards/source-register.test.ts test/standards/generator.test.ts
+npm run check:omds
+npm run build:worker
+npm run typecheck:contracts
+git diff --check
+```
+
+Passed: 3 test files, 63 tests; generated OMDS catalog check; Worker TypeScript build; contract typecheck; and whitespace validation.
+
+### Self-review
+
+- The conditional schema branch explicitly declares `claimRules` as an array as well as setting `minItems`, so strict AJV schema compilation remains valid.
+- Semantic validation independently enforces the same active-record condition, preventing typed or programmatic callers from bypassing the file parser.
+- Tests cover parser rejection, semantic rejection, unavailable empty-claim acceptance, and valid active method-authority-backed claim acceptance.
+
+### Concerns
+
+Whitespace and canonical reviewer-ID validation remain intentionally deferred by ruling.

@@ -1,3 +1,6 @@
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import {
@@ -49,6 +52,16 @@ function registry(records: MethodActivationRecord[]): MethodActivationRegistry {
   };
 }
 
+function withCopiedStandards(run: (rootDir: string) => void): void {
+  const rootDir = mkdtempSync(join(tmpdir(), "inner-lens-method-activation-"));
+  cpSync(join(process.cwd(), "standards"), join(rootDir, "standards"), { recursive: true });
+  try {
+    run(rootDir);
+  } finally {
+    rmSync(rootDir, { force: true, recursive: true });
+  }
+}
+
 describe("method activation", () => {
   it("requires two distinct approved reviewer roles before activation", () => {
     const record = activation({
@@ -56,6 +69,36 @@ describe("method activation", () => {
     });
 
     expect(() => assertActivationRecord(record)).toThrow(/independent-method-review/);
+  });
+
+  it("rejects active records without claim rules during schema parsing", () => {
+    withCopiedStandards((rootDir) => {
+      const activationFile = join(rootDir, "standards", "activation", "method-activation.yaml");
+      const original = readFileSync(activationFile, "utf8");
+      writeFileSync(
+        activationFile,
+        original.replace("state: unavailable", "state: active"),
+        "utf8",
+      );
+
+      expect(() => loadMethodActivationRegistry(rootDir)).toThrow(/claimRules.*must NOT have fewer than 1 items/);
+    });
+  });
+
+  it("rejects active records without claim rules through semantic validation", () => {
+    expect(() => assertMethodActivation(catalog, registry([
+      activation({ claimRules: [] }),
+    ]))).toThrow(/requires at least one claim rule/);
+  });
+
+  it("accepts unavailable records without claim rules", () => {
+    expect(() => assertMethodActivation(catalog, registry([
+      activation({ state: "unavailable", claimRules: [], oracleRefs: [], reviews: [] }),
+    ]))).not.toThrow();
+  });
+
+  it("accepts an active record with a method-authority-backed claim rule", () => {
+    expect(() => assertMethodActivation(catalog, registry([activation()]))).not.toThrow();
   });
 
   it("rejects rejected reviews on active methods", () => {

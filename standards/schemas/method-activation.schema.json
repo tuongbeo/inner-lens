@@ -49,6 +49,12 @@
         "reviews": { "type": "array", "items": { "$ref": "#/$defs/review" } }
       },
       "required": ["methodCardId", "methodVersion", "state", "claimRules", "oracleRefs", "reviews"],
+      "allOf": [
+        {
+          "if": { "properties": { "state": { "const": "active" } }, "required": ["state"] },
+          "then": { "properties": { "claimRules": { "type": "array", "minItems": 1 } } }
+        }
+      ],
       "additionalProperties": false
     }
   },

@@ -125,6 +125,9 @@ export function assertActivationRecord(record: MethodActivationRecord): void {
   }
 
   if (record.state !== "active") return;
+  if (record.claimRules.length === 0) {
+    throw new Error(`Active method ${record.methodCardId} requires at least one claim rule`);
+  }
   if (record.reviews.some(({ decision }) => decision === "rejected")) {
     throw new Error(`Active method ${record.methodCardId} cannot include a rejected review`);
   }
