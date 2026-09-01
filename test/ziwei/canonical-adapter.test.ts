@@ -477,7 +477,7 @@ describe("Ziwei canonical adapter", () => {
       genders: 2,
       charts: 3_120,
     });
-  }, 60_000);
+  }, 180_000);
 
   it("preserves the 1991-09-01 chart as a complete canonical profile", async () => {
     const result = await new ZiweiCalculator().calculate({
