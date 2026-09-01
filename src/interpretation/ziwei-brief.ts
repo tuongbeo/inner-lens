@@ -40,6 +40,10 @@ const prompts: Record<ZiweiDomain, string> = {
 const SCHOOL_DECLARATION = "Lá số được tính theo cấu hình mặc định của thư viện iztro đã ghim phiên bản; trường phái Tam Hợp/Phi Tinh cụ thể chưa được khai báo riêng.";
 
 function text(value: unknown): string { return typeof value === "string" ? value : ""; }
+function record(value: unknown, label: string): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(`Invalid Ziwei profile: ${label} is missing.`);
+  return value as Record<string, unknown>;
+}
 function stars(palace: PalaceLike): StarLike[] {
   return [palace.majorStars, palace.minorStars, palace.adjectiveStars]
     .flatMap((value) => Array.isArray(value) ? value : []) as StarLike[];
@@ -65,7 +69,10 @@ function evidenceFor(domain: ZiweiDomain, palace: PalaceLike): OverviewEvidence[
 /** Builds a fact-only brief. It deliberately does not turn traditional rules into calculator facts. */
 export function createZiweiInterpretationBrief(rawProfile: unknown, suppliedSubject?: string): Overview<ZiweiDomain> {
   if (!rawProfile || typeof rawProfile !== "object") throw new Error("A complete Ziwei rawProfile is required for interpretation.");
-  const profile = rawProfile as { palaces?: unknown; input?: { subjectName?: unknown } };
+  const root = rawProfile as { schemaVersion?: unknown; display?: unknown; palaces?: unknown; input?: { subjectName?: unknown } };
+  const profile = root.schemaVersion === "omds.ziwei-profile.v1"
+    ? record(root.display, "display") as typeof root
+    : root;
   if (!Array.isArray(profile.palaces) || profile.palaces.length !== 12) throw new Error("A complete twelve-palace Ziwei rawProfile is required for interpretation.");
   const palaces = profile.palaces as PalaceLike[];
   const domains = (Object.keys(domainPalaceNames) as ZiweiDomain[]).filter((domain) =>

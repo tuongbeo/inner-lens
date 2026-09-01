@@ -38,8 +38,18 @@ export const profileInputSchema = {
 
 export const profileOutputSchema = {
   system: z.enum(["bazi", "ziwei"]),
-  rawProfile: z.record(z.unknown()).describe("Calculated Bazi or Ziwei chart data; exact shape depends on system."),
+  schemaVersion: z.string(),
+  schoolProfileId: z.string(),
   assumptions: z.array(z.string()),
+  provenance: z.array(z.record(z.unknown())),
+  display: z.record(z.unknown()).describe("Non-canonical presentation and time-audit metadata."),
+  pillars: z.array(z.record(z.unknown())).optional(),
+  dayMasterId: z.string().optional(),
+  relationFacts: z.array(z.record(z.unknown())).optional(),
+  luckPillars: z.array(z.record(z.unknown())).optional(),
+  lifePalaceId: z.string().optional(),
+  bodyPalaceId: z.string().optional(),
+  palaces: z.array(z.record(z.unknown())).optional(),
   interpretationPolicy: interpretationPolicySchema,
   inputConfidence: z.enum(["A", "B", "C", "D"]).describe("Deterministic input-precision grade: A fully resolved, B boundary-sensitive, C reduced-precision signal (birthplace given but no longitude resolved), D reserved/unreachable today."),
   // Presentation-layer fields are best-effort: a malformed calculator payload must not fail
@@ -66,7 +76,7 @@ export type ProfileInput = {
 };
 
 /** A malformed calculator payload must not fail the primary profile result; this is presentation, not the tool contract. */
-function safeZiweiExtra<T>(build: () => T): T | undefined {
+function safePresentationExtra<T>(build: () => T): T | undefined {
   try {
     return build();
   } catch {
@@ -74,9 +84,8 @@ function safeZiweiExtra<T>(build: () => T): T | undefined {
   }
 }
 
-/** BaziRawProfile.input is loosely typed (Record<string, unknown>); Ziwei's is strongly typed as BoundarySensitivity, but both carry the same shape at runtime. */
-function materialChangeOf(rawProfileInput: unknown): boolean {
-  const input = rawProfileInput as { boundarySensitivity?: { materialChange?: unknown } } | undefined;
+function materialChangeOf(displayInput: unknown): boolean {
+  const input = displayInput as { boundarySensitivity?: { materialChange?: unknown } } | undefined;
   return input?.boundarySensitivity?.materialChange === true;
 }
 
@@ -137,27 +146,29 @@ export async function generateProfile(service: InsightService, input: ProfileInp
         repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
       },
     });
+    const display = result.display as Record<string, unknown>;
+    const displayInput = display.input as Record<string, unknown> | undefined;
     const inputConfidence = computeInputConfidenceGrade({
       reducedPrecisionSignal: Boolean(input.place) && input.longitude === undefined && timeBasis === "civil",
-      materialChange: materialChangeOf((result.rawProfile as { input?: unknown }).input),
+      materialChange: materialChangeOf(displayInput),
     });
     const enrichedResult = {
       ...result,
       interpretationPolicy: interpretationPolicy(input.system, input.subjectName),
       inputConfidence,
       ...(input.system === "ziwei" ? {
-        overview: safeZiweiExtra(() => createZiweiInterpretationBrief(result.rawProfile, input.subjectName)),
+        overview: safePresentationExtra(() => createZiweiInterpretationBrief(result, input.subjectName)),
         // The widget shares its output template with generate_personal_profile, so it
         // needs a translated, grid-positioned view model immediately, without waiting
         // for a separate export_ziwei_chart call.
-        viewModel: safeZiweiExtra(() => createZiweiViewModel(result.rawProfile)),
+        viewModel: safePresentationExtra(() => createZiweiViewModel(result)),
       } : {}),
       ...(input.system === "bazi" ? {
         // Same rationale as the Ziwei branch above: both overview and viewModel are
         // computed synchronously in this same call, so the widget has them immediately,
         // without waiting for a separate export call.
-        overview: safeZiweiExtra(() => createBaziInterpretationBrief(result.rawProfile, input.subjectName)),
-        viewModel: safeZiweiExtra(() => createBaziViewModel(result.rawProfile)),
+        overview: safePresentationExtra(() => createBaziInterpretationBrief(result, input.subjectName)),
+        viewModel: safePresentationExtra(() => createBaziViewModel(result)),
       } : {}),
     };
 

@@ -21,7 +21,7 @@ describe("exportChartWidget", () => {
 
   it("delegates validated Ziwei view models to the twelve-palace renderer", async () => {
     const result = await new ZiweiCalculator().calculate({ system: "ziwei", birth: { subjectName: "An", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", gender: "M" } });
-    const exported = exportChartWidget({ title: "Ziwei", chart: createZiweiViewModel(result.rawProfile) });
+    const exported = exportChartWidget({ title: "Ziwei", chart: createZiweiViewModel(result) });
     expect(exported.structuredContent.svg.match(/data-palace-index=/g)).toHaveLength(12);
     expect(exported.structuredContent.truncated).toBe(false);
     expect(exported.structuredContent).toHaveProperty("plainText");

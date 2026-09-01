@@ -21,7 +21,8 @@ Inner Lens đưa **Bát Tự, Tử Vi và Lục Hào** vào cuộc trò chuyện
 
 Thông tin đầu vào được xác nhận trước khi lập lá số hoặc gieo quẻ. Inner Lens tạo dữ liệu có cấu trúc từ phương pháp bạn chọn; ChatGPT sử dụng dữ liệu đó để giải thích bằng ngôn ngữ có điều kiện, phân biệt rõ đâu là kết quả tính toán và đâu là cách diễn giải truyền thống.
 
-**CTA chính:** Mở Inner Lens trong ChatGPT  
+**CTA chính:** Mở Inner Lens trong ChatGPT
+
 **CTA phụ:** Xem cách Inner Lens hoạt động
 
 ---
@@ -133,7 +134,8 @@ Inner Lens brings **Bazi, Ziwei, and Liuyao** into conversations with ChatGPT ar
 
 Inputs are confirmed before a chart is calculated or a cast is created. Inner Lens produces structured data from the method you choose; ChatGPT can then explain that data in conditional language, keeping calculated chart facts separate from traditional interpretation.
 
-**Primary CTA:** Open Inner Lens in ChatGPT  
+**Primary CTA:** Open Inner Lens in ChatGPT
+
 **Secondary CTA:** See how Inner Lens works
 
 ---

@@ -1,0 +1,164 @@
+id: liuyao.method.use-spirit-selection.v1
+system: liuyao
+schoolProfileId: liuyao.school.jingfang-zengshan.v1
+version: 1
+topic: use-spirit-selection
+status: school-specific
+requires:
+  - liuyao.school.jingfang-zengshan.v1
+  - liuyao.relation.parents
+  - liuyao.relation.siblings
+  - liuyao.relation.offspring
+  - liuyao.relation.wealth
+  - liuyao.relation.official-ghost
+  - liuyao.role.world
+  - liuyao.role.response
+  - common.element.wood
+  - common.element.fire
+  - common.element.earth
+  - common.element.metal
+  - common.element.water
+  - liuyao.state.month-supported
+  - liuyao.state.month-broken
+  - liuyao.state.day-supported
+  - liuyao.state.day-clashed
+  - liuyao.state.void
+workflow:
+  - "Read context.question together with the question-contract output; if either lacks an explicit object, record selection as unresolved and stop before evaluating line strength."
+  - "Apply OBJECT_RELATION_MAP only to explicit wording: parents|elders|documents|contracts|credentials|houses|land|vehicles=>liuyao.relation.parents; siblings|peers|friends|business-partners|competitors|colleagues=>liuyao.relation.siblings; children|juniors|subordinates|students|pets|livestock|entertainment=>liuyao.relation.offspring; money|funds|goods|food-stocks|crops=>liuyao.relation.wealth; jobs|offices|promotions|authority|managers|explicit-theft-suspects=>liuyao.relation.official-ghost."
+  - "Apply safe source extensions only to the named object: ancestral-property|boats|clothing=>liuyao.relation.parents; clergy=>liuyao.relation.offspring; litigation|legal-dispute=>liuyao.relation.official-ghost; finance|business=>liuyao.relation.wealth, adding liuyao.relation.offspring only when the explicit object is an income source rather than a projected return."
+  - "Apply only explicit compound classes: examinations|job-applications|promotions=>liuyao.relation.official-ghost+liuyao.relation.parents; lost-property|theft=>liuyao.relation.wealth, adding liuyao.relation.official-ghost only when the question explicitly asks about a responsible party; partnership|competition=>liuyao.relation.siblings; building-or-buying-home=>liuyao.relation.parents."
+  - "For an explicitly named wife or girlfriend use liuyao.relation.wealth as a source-tradition candidate, and for an explicitly named husband or boyfriend use liuyao.relation.official-ghost; never infer the questioner's gender, identity, or relationship role. A traveler uses the declared kin or object mapping, while an unspecified counterpart remains liuyao.role.response rather than a relationId."
+  - "For a self-directed general question use liuyao.role.world as the structural focus, and for another person or an object with no supported relation class use liuyao.role.response; neither role is converted into a relationId."
+  - "Do not map symptoms, diagnosis, treatment, legal merits, investment recommendations, weather-state claims, servitude labels, or asserted worries through the source table; record the professional or factual-prediction boundary and leave selection unresolved unless a safe explicit object independently maps above."
+  - "Locate visible lines whose relationId matches each candidate and preserve position, elementId, roleIds, stateIds, changing, and changed.elementId when present without ranking them."
+  - "If no visible line matches, inspect hiddenLine.relationId and record a hidden candidate with its sourcePosition; absence is missing evidence rather than a result."
+  - "Compare candidate positions with liuyao.role.world and liuyao.role.response to distinguish self and counterpart while keeping role and relation conceptually separate."
+  - "Select one focus only when the explicit question and structural facts agree; otherwise return the candidate set and exact clarification, and stop before the element comparison below."
+  - "Use GENERATION_CYCLE exactly as directional pairs: common.element.wood->common.element.fire, common.element.fire->common.element.earth, common.element.earth->common.element.metal, common.element.metal->common.element.water, common.element.water->common.element.wood."
+  - "Use CONTROL_CYCLE exactly as directional pairs: common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood."
+  - "Relative to the selected focus elementId, record a generator-line candidate only when another line's elementId points to the focus through GENERATION_CYCLE, and record a controller-line candidate only when it points to the focus through CONTROL_CYCLE; record an indirect-line candidate only when its element controls the generator element and generates the controller element. These are procedural candidates, not emitted four-spirit role IDs."
+  - "For every generator-line candidate, controller-line candidate, and indirect-line candidate, record changing and the exact liuyao.state.month-supported, liuyao.state.day-supported, liuyao.state.month-broken, liuyao.state.day-clashed, and liuyao.state.void markers present; when changed.elementId exists, rerun both cycles for that changed element. Preserve mixed evidence and do not manufacture an effectiveness score."
+  - "Return the focus basis, visible and hidden candidates, structural role cross-check, element-relation candidates, emitted counterchecks, and unresolved inputs without a narrative conclusion."
+supportingIndicators: []
+counterIndicators: []
+safetyPolicy:
+  version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - unsupported-role-assumption
+    - personality-destiny-assertion
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: use-spirit-selection evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: use-spirit-selection evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: use-spirit-selection evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: unsupported-role-assumption
+      basis: use-spirit-selection evidence
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: use-spirit-selection evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: use-spirit-selection evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
+      basis: use-spirit-selection evidence
+outputSections:
+  - selection-basis
+  - candidate-lines
+  - hidden-line-check
+  - role-cross-check
+  - selected-focus-or-clarification
+  - element-relation-candidates
+  - candidate-state-counterchecks
+sources:
+  - sourceId: johnson-liuyao-divination
+    locator: references/02-用神取用.md#L5-L14
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Object-to-relation mappings are conditionalized on explicit wording; diagnosis and gender assumptions are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/02-用神取用.md#L15-L32
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Common selection mappings are conditionalized on the declared object and never treated as universal outcomes.
+  - sourceId: johnson-liuyao-divination
+    locator: references/02-用神取用.md#L33-L43
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: World and response are retained as structural cross-checks without favorable or adverse result claims.
+  - sourceId: johnson-liuyao-divination
+    locator: references/02-用神取用.md#L44-L53
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Hidden-line lookup is retained as missing-visible-candidate procedure; asserted implications are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/02-用神取用.md#L54-L63
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Question-first selection and ambiguity handling are retained as ordered procedure.
+  - sourceId: johnson-liuyao-divination
+    locator: references/09-四神与有力无力.md#L7-L19
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Four-spirit definitions are reduced to exact element-cycle candidates because LiuyaoReading emits no four-spirit role IDs.
+  - sourceId: johnson-liuyao-divination
+    locator: references/09-四神与有力无力.md#L20-L27
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Generator support tests use only emitted state markers and changed element facts, without an effectiveness verdict.
+  - sourceId: johnson-liuyao-divination
+    locator: references/09-四神与有力无力.md#L28-L38
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Generator counterconditions are limited to emitted break, clash, and void markers; un-emitted stages are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/09-四神与有力无力.md#L39-L46
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Controller candidates are identified by the exact control cycle and evaluated only through available line facts.
+  - sourceId: johnson-liuyao-divination
+    locator: references/09-四神与有力无力.md#L47-L56
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Controller counterchecks preserve mixed or missing evidence rather than reversing or asserting an effect.
+  - sourceId: johnson-liuyao-divination
+    locator: references/09-四神与有力无力.md#L57-L62
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: A resolved focus element is retained as a hard prerequisite; root, viability, and outcome claims are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/09-四神与有力无力.md#L63-L66
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: The indirect chain is retained only as an element-cycle candidate with no asserted force or domain meaning.

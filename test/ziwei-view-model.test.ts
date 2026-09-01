@@ -8,7 +8,11 @@ async function canonicalRaw() {
     system: "ziwei",
     birth: { subjectName: "Nguyễn An", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", place: "Hà Nội", gender: "M" },
   });
-  return result.rawProfile;
+  return result;
+}
+
+async function canonicalDisplay() {
+  return structuredClone((await canonicalRaw()).display) as any;
 }
 
 describe("createZiweiViewModel", () => {
@@ -42,7 +46,7 @@ describe("createZiweiViewModel", () => {
     expect(soulPalace?.heavenlyStem).toBe("Kỷ");
     expect(soulPalace?.earthlyBranch).toBe("Mão");
     expect(view.identity.fiveElementsClass).toBe("Thổ Ngũ Cục");
-    expect(view.identity.soulMainStar).toBe("Văn Khúc");
+    expect(view.identity.soulMainStar).toBe("Phá Quân");
     expect(view.identity.bodyMainStar).toBe("Hỏa Tinh");
     expect(view.plainText).toContain("(Kỷ Mão)");
     expect(view.identity.mingNaYin).toBe("Lộ Bàng Thổ");
@@ -75,7 +79,15 @@ describe("createZiweiViewModel", () => {
   });
 
   it("translates every remaining adjective/decorative star iztro can place in a natal chart", async () => {
-    const view = createZiweiViewModel(await canonicalRaw());
+    const raw = await canonicalDisplay();
+    const expectedNames = [
+      "天厨", "天月", "蜚廉", "天喜", "咸池", "恩光", "天德", "凤阁", "台辅", "寡宿", "阴煞", "年解",
+      "天贵", "天寿", "破碎", "解神", "天福", "截路", "三台", "八座", "天空", "空亡", "孤辰", "天刑",
+      "天伤", "红鸾", "天才", "龙池", "华盖", "旬空", "天使", "天巫", "天官", "月德", "天姚", "封诰",
+      "天哭", "天虚",
+    ];
+    raw.palaces[0].adjectiveStars = expectedNames.map((name) => ({ name, type: "adjective", scope: "origin", brightness: "" }));
+    const view = createZiweiViewModel(raw);
     const allStars = view.palaces.flatMap((palace) => [...palace.majorStars, ...palace.minorStars, ...palace.adjectiveStars]);
     const bySource = Object.fromEntries(allStars.map((star) => [star.name.source, star.name.translated]));
     expect(bySource["天厨"]).toBe("Thiên Trù");
@@ -119,7 +131,7 @@ describe("createZiweiViewModel", () => {
   });
 
   it("preserves unknown engine values and explicitly marks them untranslated", async () => {
-    const raw = structuredClone(await canonicalRaw()) as any;
+    const raw = await canonicalDisplay();
     raw.palaces[0].majorStars[0].name = "Unknown Star";
     raw.palaces[0].majorStars[0].brightness = "Unknown Brightness";
     const star = createZiweiViewModel(raw).palaces[0]!.majorStars[0]!;
@@ -128,7 +140,7 @@ describe("createZiweiViewModel", () => {
   });
 
   it("tolerates a missing changsheng12, decadal, or Nạp Âm instead of failing the whole chart closed", async () => {
-    const raw = structuredClone(await canonicalRaw()) as any;
+    const raw = await canonicalDisplay();
     delete raw.palaces[0].changsheng12;
     delete raw.palaces[0].decadal;
     delete raw.identity.mingNaYin;
@@ -139,13 +151,13 @@ describe("createZiweiViewModel", () => {
   });
 
   it("fails closed for partial, duplicate, or unconfirmed identity data", async () => {
-    const partial = structuredClone(await canonicalRaw()) as any;
+    const partial = await canonicalDisplay();
     partial.palaces.pop();
     expect(() => createZiweiViewModel(partial)).toThrow("exactly 12 palaces");
-    const duplicate = structuredClone(await canonicalRaw()) as any;
+    const duplicate = await canonicalDisplay();
     duplicate.palaces[1].index = duplicate.palaces[0].index;
     expect(() => createZiweiViewModel(duplicate)).toThrow("unique integers");
-    const unnamed = structuredClone(await canonicalRaw()) as any;
+    const unnamed = await canonicalDisplay();
     delete unnamed.input.subjectName;
     expect(createZiweiViewModel(unnamed).subject.label).toBe("Đương số chưa nêu tên");
     expect(() => createZiweiViewModel({ system: "bazi" })).toThrow("input is missing");

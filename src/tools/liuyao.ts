@@ -1,14 +1,18 @@
 import { z } from "zod";
 
 import { LiuyaoCalculator } from "../calculators/liuyao-calculator.js";
+import { buildLiuyaoToolErrorResult, validateLiuyaoReading } from "../calculators/liuyao/runtime-contract.js";
 import type { LiuyaoLineValue } from "../core/contracts.js";
 import { computeInputConfidenceGrade } from "../interpretation/input-confidence.js";
 import { createLiuyaoInterpretationBrief } from "../interpretation/liuyao-brief.js";
 import { evaluateLiuyaoQuestionQuality, type LiuyaoQuestionClassification } from "../interpretation/liuyao-question-quality.js";
 import { interpretationPolicy, interpretationPolicySchema } from "../policies/conversation-policy.js";
+import { createLiuyaoPresentationProfile } from "../presentation/liuyao-profile.js";
 import { createLiuyaoViewModel } from "../presentation/liuyao-view-model.js";
 import { buildCastingConfirmationPayload, CONFIRMATION_TTL_MINUTES, validateConfirmationToken } from "../time/confirmation-token.js";
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
+import { normalizeSolarTime, offsetDateTimeInZone, parseLocalDateTime } from "../time/solar-time-normalizer.js";
+import { buildBoundarySensitivity } from "../time/traditional-boundary.js";
 import {
   dayBoundaryConventionField,
   localDateTimeField,
@@ -62,9 +66,29 @@ export const castLiuyaoInputSchema = {
   confirmationToken: z.string().min(1).describe("Token returned by confirm_casting_details for this exact casting time, timezone, and time basis. Call confirm_casting_details first, relay its summary to the user, and only pass the token here once the user agrees; never invent, reuse from a different cast, or guess one."),
 };
 
+function requireCastingTimePair(input: OptionalCastingTimeInput, context: z.RefinementCtx) {
+  const hasAny = [input.castAtLocal, input.timezone, input.longitude, input.timeBasis, input.dayBoundaryConvention, input.repeatedTimeDisambiguation]
+    .some((value) => value !== undefined);
+  if (hasAny && (!input.castAtLocal || !input.timezone)) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: "casting-time fields require both castAtLocal and timezone" });
+  }
+}
+
+export const liuyaoRequestSchema = z.object(liuyaoInputSchema).strict().superRefine(requireCastingTimePair);
+export const castLiuyaoRequestSchema = z.object(castLiuyaoInputSchema).strict();
+
 const liuyaoStructuredContentSchema = {
   system: z.literal("liuyao"),
-  rawProfile: z.record(z.unknown()).describe("Calculated Liuyao chart data: lines, primary/changed hexagrams, Na Jia, Six Relations, Six Spirits, Shi/Ying, and casting-time audit."),
+  schemaVersion: z.literal("omds.liuyao-reading.v1"),
+  schoolProfileId: z.string(),
+  lineOrder: z.literal("bottom-to-top"),
+  primary: z.record(z.unknown()),
+  changed: z.record(z.unknown()).nullable(),
+  lines: z.array(z.record(z.unknown())).length(6),
+  ganzhi: z.record(z.unknown()).nullable(),
+  context: z.record(z.unknown()),
+  display: z.record(z.unknown()),
+  provenance: z.array(z.record(z.unknown())),
   assumptions: z.array(z.string()),
   viewModel: z.record(z.unknown()).describe("Presentation view model used to render the chart widget."),
   overview: z.record(z.unknown()).describe("Structured, evidence-linked interpretation brief."),
@@ -115,23 +139,37 @@ type RandomLiuyaoToolInput = LiuyaoQuestionInput & ConfirmedCastingTimeInput;
 
 /** Cast six lines with Web Crypto, then pass them through the same deterministic core as manual input. */
 export async function castLiuyaoWithRandom(input: RandomLiuyaoToolInput, random: RandomBytes) {
+  let validated: z.output<typeof castLiuyaoRequestSchema>;
+  try {
+    const parsed = castLiuyaoRequestSchema.safeParse(input);
+    if (!parsed.success) return buildLiuyaoToolErrorResult("LIUYAO_INVALID_INPUT");
+    validated = parsed.data;
+  } catch {
+    return buildLiuyaoToolErrorResult("LIUYAO_INVALID_INPUT");
+  }
   const payload = buildCastingConfirmationPayload({
-    castAtLocal: input.castAtLocal,
-    timezone: input.timezone,
-    longitude: input.longitude,
-    timeBasis: input.timeBasis,
-    dayBoundaryConvention: input.dayBoundaryConvention,
-    repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
+    castAtLocal: validated.castAtLocal,
+    timezone: validated.timezone,
+    longitude: validated.longitude,
+    timeBasis: validated.timeBasis,
+    dayBoundaryConvention: validated.dayBoundaryConvention,
+    repeatedTimeDisambiguation: validated.repeatedTimeDisambiguation,
   });
-  const validation = validateConfirmationToken(input.confirmationToken, payload, CONFIRMATION_TTL_MINUTES, Date.now());
+  const validation = validateConfirmationToken(validated.confirmationToken, payload, CONFIRMATION_TTL_MINUTES, Date.now());
   if (!validation.valid) {
     return {
       content: [{ type: "text" as const, text: `Confirmation invalid (${validation.reason}). Call confirm_casting_details with the current casting details, relay its summary to the user, and pass the token it returns.` }],
       isError: true,
     };
   }
-  const lines = Array.from({ length: 6 }, () => castLine(random)) as [LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue];
-  const response = await calculateLiuyao({ ...input, lines });
+  let lines: [LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue];
+  try {
+    lines = Array.from({ length: 6 }, () => castLine(random)) as typeof lines;
+  } catch {
+    return buildLiuyaoToolErrorResult("LIUYAO_CALCULATION_FAILED");
+  }
+  const { confirmationToken: _confirmationToken, ...calculationInput } = validated;
+  const response = await calculateLiuyao({ ...calculationInput, lines });
   return {
     ...response,
     structuredContent: response.structuredContent && {
@@ -146,60 +184,70 @@ export async function castLiuyao(input: RandomLiuyaoToolInput) {
 }
 
 export async function calculateLiuyao(input: ManualLiuyaoToolInput) {
-  if (input.confirmedQuestion !== true) {
+  let validated: z.output<typeof liuyaoRequestSchema>;
+  try {
+    const parsed = liuyaoRequestSchema.safeParse(input);
+    if (!parsed.success) return buildLiuyaoToolErrorResult("LIUYAO_INVALID_INPUT");
+    validated = parsed.data;
+  } catch {
+    return buildLiuyaoToolErrorResult("LIUYAO_INVALID_INPUT");
+  }
+  if (validated.confirmedQuestion !== true) {
     return {
       content: [{ type: "text" as const, text: "Clarify the Liuyao subject and one concrete question in this conversation before casting or calculating the chart." }],
       isError: true,
     };
   }
   try {
-    const hasCastingTimeField = [
-      input.castAtLocal,
-      input.timezone,
-      input.longitude,
-      input.timeBasis,
-      input.dayBoundaryConvention,
-      input.repeatedTimeDisambiguation,
-    ].some((value) => value !== undefined);
-    if (hasCastingTimeField && (!input.castAtLocal || !input.timezone)) {
-      throw new Error("casting-time fields require both castAtLocal and timezone.");
-    }
-    if (input.castAtLocal && input.timezone) {
+    if (validated.castAtLocal && validated.timezone) {
       const validationError = validateSolarTimeSelection({
-        timezone: input.timezone,
-        longitude: input.longitude,
-        timeBasis: input.timeBasis,
-        dayBoundaryConvention: input.dayBoundaryConvention,
-        repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
+        timezone: validated.timezone,
+        longitude: validated.longitude,
+        timeBasis: validated.timeBasis,
+        dayBoundaryConvention: validated.dayBoundaryConvention,
+        repeatedTimeDisambiguation: validated.repeatedTimeDisambiguation,
       });
       if (validationError) throw new Error(validationError);
     }
-    const castingTime = input.castAtLocal && input.timezone ? {
-      localDateTime: input.castAtLocal,
-      timezone: input.timezone,
-      longitude: input.longitude,
-      timeBasis: input.timeBasis ?? "civil",
-      dayBoundaryConvention: input.dayBoundaryConvention ?? "civil-midnight",
-      repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
-    } : undefined;
-    const result = await new LiuyaoCalculator().calculate({
+    const timeBasis = validated.timeBasis ?? "civil";
+    const dayBoundaryConvention = validated.dayBoundaryConvention ?? "civil-midnight";
+    const timeAudit = validated.castAtLocal && validated.timezone ? normalizeSolarTime({
+      civilDateTime: parseLocalDateTime(validated.castAtLocal),
+      timezone: validated.timezone,
+      longitude: validated.longitude,
+      timeBasis,
+      repeatedTimeDisambiguation: validated.repeatedTimeDisambiguation,
+    }) : null;
+    const result = validateLiuyaoReading(await new LiuyaoCalculator().calculate({
       system: "liuyao",
       liuyao: {
-        lines: input.lines as [LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue],
-        question: input.question, subjectName: input.subjectName, castingTime,
+        lines: validated.lines as [LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue],
+        question: validated.question,
+        ...(validated.subjectName === undefined ? {} : { subjectName: validated.subjectName }),
+        ...(timeAudit === null ? {} : {
+          castAt: offsetDateTimeInZone(timeAudit.utcInstant, validated.timezone!),
+          timezone: validated.timezone,
+        }),
       },
-    });
-    const castingTimeRaw = result.rawProfile.castingTime as { boundarySensitivity?: { materialChange?: unknown } } | null;
+    }));
+    const castingTime = timeAudit === null ? null : {
+      timeAudit,
+      dayBoundaryConvention,
+      boundarySensitivity: buildBoundarySensitivity(timeAudit, dayBoundaryConvention),
+      realInstant: timeAudit.utcInstant,
+      correctedTraditionalWallTime: timeAudit.correctedLocalDateTime,
+    };
     const inputConfidence = computeInputConfidenceGrade({
-      reducedPrecisionSignal: castingTimeRaw === null,
-      materialChange: castingTimeRaw?.boundarySensitivity?.materialChange === true,
+      reducedPrecisionSignal: castingTime === null,
+      materialChange: castingTime?.boundarySensitivity.materialChange === true,
     });
-    const questionQualityWarnings = evaluateLiuyaoQuestionQuality(input.classification);
+    const questionQualityWarnings = evaluateLiuyaoQuestionQuality(validated.classification);
+    const presentation = createLiuyaoPresentationProfile(result, validated.subjectName, castingTime);
     const enrichedResult = {
       ...result,
-      viewModel: createLiuyaoViewModel(result.rawProfile),
-      overview: createLiuyaoInterpretationBrief(result.rawProfile, input.subjectName),
-      interpretationPolicy: interpretationPolicy("liuyao", input.subjectName),
+      viewModel: createLiuyaoViewModel(presentation),
+      overview: createLiuyaoInterpretationBrief(presentation, validated.subjectName),
+      interpretationPolicy: interpretationPolicy("liuyao", validated.subjectName),
       inputConfidence,
       questionQualityWarnings,
     };
@@ -207,8 +255,7 @@ export async function calculateLiuyao(input: ManualLiuyaoToolInput) {
       content: [{ type: "text" as const, text: JSON.stringify(enrichedResult) }],
       structuredContent: enrichedResult,
     };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Unable to calculate the Liuyao chart.";
-    return { content: [{ type: "text" as const, text: message }], isError: true };
+  } catch {
+    return buildLiuyaoToolErrorResult("LIUYAO_CALCULATION_FAILED");
   }
 }

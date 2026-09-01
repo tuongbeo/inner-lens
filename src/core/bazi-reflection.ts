@@ -9,15 +9,15 @@ type BaziProfile = {
   fourPillars: { year: ReflectionPillar; month: ReflectionPillar; day: ReflectionPillar; hour: ReflectionPillar };
   lifeCycles: {
     begins: string;
-    currentYear: number;
     daYun: Array<{ step: number; ganZhi: string; startAge: number; endAge: number; startYear: number; endYear: number }>;
   };
 };
 
 function asBaziProfile(value: unknown): BaziProfile {
-  const profile = value as Partial<BaziProfile>;
+  const candidate = value as Partial<BaziProfile> & { presentation?: unknown; display?: { presentation?: unknown } };
+  const profile = (candidate.presentation ?? candidate.display?.presentation ?? candidate) as Partial<BaziProfile>;
   if (!profile?.fourPillars?.day || !profile?.fourPillars?.month || !Array.isArray(profile?.lifeCycles?.daYun)) {
-    throw new Error("baziProfile must be the rawProfile returned by generate_personal_profile for system=bazi.");
+    throw new Error("baziProfile must be the display compatibility object returned by generate_personal_profile for system=bazi.");
   }
   return profile as BaziProfile;
 }
@@ -81,4 +81,3 @@ export function getCompatibilityContext(a: unknown, b: unknown) {
     ],
   };
 }
-

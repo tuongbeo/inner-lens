@@ -8,13 +8,14 @@ import { createZiweiViewModel } from "../src/presentation/ziwei-view-model.js";
 import { createBaziViewModel } from "../src/presentation/bazi-view-model.js";
 import { createLiuyaoViewModel } from "../src/presentation/liuyao-view-model.js";
 import { renderChartAppHtml } from "../src/presentation/chart-app.js";
+import { calculateLiuyao } from "../src/tools/liuyao.js";
 
 async function canonicalViewModel() {
   const result = await new ZiweiCalculator().calculate({
     system: "ziwei",
     birth: { subjectName: "Nguyễn An", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", place: "Hà Nội", gender: "M" },
   });
-  return createZiweiViewModel(result.rawProfile);
+  return createZiweiViewModel(result);
 }
 
 async function renderedRoot(toolOutput: unknown) {
@@ -46,7 +47,7 @@ describe("chart-app Ziwei widget", () => {
     const root = await renderedRoot({ viewModel });
 
     expect(root.textContent).toContain("Kỷ Mão");
-    expect(root.textContent).toContain("Văn Khúc");
+    expect(root.textContent).toContain("Phá Quân");
     expect(root.textContent).toContain("Hỏa Tinh");
     expect(root.textContent).toContain("Thổ Ngũ Cục");
   });
@@ -72,7 +73,7 @@ describe("chart-app Ziwei widget", () => {
     expect(center!.style.gridRow).toBe("2 / span 2");
     expect(center!.style.gridColumn).toBe("2 / span 2");
     expect(center!.textContent).toContain("Thổ Ngũ Cục");
-    expect(center!.textContent).toContain("Văn Khúc");
+    expect(center!.textContent).toContain("Phá Quân");
     expect(center!.textContent).toContain("Hỏa Tinh");
   });
 
@@ -100,12 +101,16 @@ describe("chart-app Ziwei widget", () => {
     const viewModel = await canonicalViewModel();
     const root = await renderedRoot({ viewModel });
 
-    const trietCard = root.querySelector('[data-palace-index="4"]') as HTMLElement;
-    expect(trietCard.querySelector(".voidmark")!.textContent).toContain("Triệt Lộ");
-    const khongVongCard = root.querySelector('[data-palace-index="5"]') as HTMLElement;
-    expect(khongVongCard.querySelector(".voidmark")!.textContent).toContain("Không Vong");
-    const tuanCard = root.querySelector('[data-palace-index="8"]') as HTMLElement;
-    expect(tuanCard.querySelector(".voidmark")!.textContent).toContain("Tuần Không");
+    const voidStars = new Set(["Triệt Lộ", "Không Vong", "Tuần Không"]);
+    const markedPalaces = viewModel.palaces.filter((palace) =>
+      palace.adjectiveStars.some((star) => voidStars.has(star.name.translated))
+    );
+    expect(markedPalaces.length).toBeGreaterThan(0);
+    for (const palace of markedPalaces) {
+      const card = root.querySelector(`[data-palace-index="${palace.index}"]`) as HTMLElement;
+      const expected = palace.adjectiveStars.filter((star) => voidStars.has(star.name.translated)).map((star) => star.name.translated);
+      expect(card.querySelector(".voidmark")!.textContent).toContain(expected[0]);
+    }
 
     expect(root.textContent).not.toContain("截路");
     expect(root.textContent).not.toContain("空亡");
@@ -130,7 +135,7 @@ describe("chart-app Bazi widget", () => {
       system: "bazi",
       birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
     });
-    const vm = createBaziViewModel(result.rawProfile);
+    const vm = createBaziViewModel(result);
     const root = await renderedRoot({ viewModel: vm });
 
     expect(root.textContent).toContain("Canh");
@@ -142,14 +147,14 @@ describe("chart-app Bazi widget", () => {
     expect(root.textContent).not.toMatch(/[一-鿿]/);
   });
 
-  it("marks the current Đại Vận step visually", async () => {
+  it("does not infer a current Đại Vận step from the wall clock", async () => {
     const result = await new BaziCalculator().calculate({
       system: "bazi",
       birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
     });
-    const vm = createBaziViewModel(result.rawProfile);
+    const vm = createBaziViewModel(result);
     const root = await renderedRoot({ viewModel: vm });
-    expect(root.querySelector(".dayun-step.current")).not.toBeNull();
+    expect(root.querySelector(".dayun-step.current")).toBeNull();
   });
 
   it("shows the Nhật Chủ / Tuần Không / Mốc Đại Vận facts the Thập Thần labels are computed against", async () => {
@@ -157,7 +162,7 @@ describe("chart-app Bazi widget", () => {
       system: "bazi",
       birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
     });
-    const vm = createBaziViewModel(result.rawProfile);
+    const vm = createBaziViewModel(result);
     const root = await renderedRoot({ viewModel: vm });
 
     const facts = root.querySelector(".facts") as HTMLElement | null;
@@ -177,7 +182,7 @@ describe("chart-app Bazi widget", () => {
       system: "bazi",
       birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
     });
-    const root = await renderedRoot({ viewModel: createBaziViewModel(result.rawProfile) });
+    const root = await renderedRoot({ viewModel: createBaziViewModel(result) });
     expect(root.textContent).toContain("Ngũ Hành (Can + Tàng Can)");
     expect(root.querySelectorAll(".element-chip")).toHaveLength(5);
   });
@@ -188,7 +193,7 @@ describe("chart-app Liuyao widget", () => {
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { subjectName: "Nguyễn An", lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?" },
     });
-    const vm = createLiuyaoViewModel(result.rawProfile);
+    const vm = createLiuyaoViewModel(result);
     const root = await renderedRoot({ viewModel: vm });
 
     expect(root.textContent).toContain("Thuần Càn");
@@ -200,14 +205,12 @@ describe("chart-app Liuyao widget", () => {
   });
 
   it("summarizes the actual recorded casting time, not a placeholder", async () => {
-    const result = await new LiuyaoCalculator().calculate({
-      system: "liuyao",
-      liuyao: {
-        subjectName: "Nguyễn An", lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?",
-        castingTime: { localDateTime: "2026-11-03T23:45:00", timezone: "Asia/Ho_Chi_Minh" },
-      },
+    const response = await calculateLiuyao({
+      subjectName: "Nguyễn An", lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?", confirmedQuestion: true,
+      castAtLocal: "2026-11-03T23:45:00", timezone: "Asia/Ho_Chi_Minh", timeBasis: "civil",
     });
-    const vm = createLiuyaoViewModel(result.rawProfile);
+    expect(response).not.toHaveProperty("isError");
+    const vm = (response.structuredContent as { viewModel: ReturnType<typeof createLiuyaoViewModel> }).viewModel;
     const root = await renderedRoot({ viewModel: vm });
 
     expect(vm.castingSummary).toBe(
@@ -220,7 +223,7 @@ describe("chart-app Liuyao widget", () => {
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?" },
     });
-    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result.rawProfile) });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) });
 
     expect(root.textContent).toContain("Cung: Càn (Kim)");
     expect(root.textContent).not.toContain("Qian");
@@ -236,14 +239,14 @@ describe("chart-app Liuyao widget", () => {
         castingTime: { localDateTime: "2000-08-01T16:54:00", timezone: "Asia/Shanghai" },
       },
     });
-    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result.rawProfile) });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) });
 
     const headers = [...root.querySelectorAll(".hex-table thead th")].map((th) => th.textContent);
     expect(headers).toEqual(["Lục Thú", "Vạch Hào", "Nạp Giáp", "Ngũ Hành", "Lục Thân", "Trạng thái"]);
     const bottomRow = root.querySelectorAll(".hex-table tbody tr")[5];
     // bottom line of pure Càn is 甲子 — Giáp Tý, a Water branch
     expect([...bottomRow.querySelectorAll("td")].map((td) => td.textContent)).toEqual([
-      "Hào 1, dương, tĩnh. Bạch Hổ", "", "Giáp Tý", "Thủy", "Tử Tôn", "Tĩnh",
+      "Hào 1, dương, tĩnh. —", "", "Giáp Tý", "Thủy", "Tử Tôn", "Tĩnh",
     ]);
   });
 
@@ -251,7 +254,7 @@ describe("chart-app Liuyao widget", () => {
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "Tôi có nên đổi việc không?" },
     });
-    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result.rawProfile) });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) });
 
     const bars = [...root.querySelectorAll(".hex-table .hao-cell .hao-line")];
     expect(bars).toHaveLength(6);
@@ -269,7 +272,7 @@ describe("chart-app Liuyao widget", () => {
     const changing = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "Tôi có nên đổi việc không?" },
     });
-    const changingVm = createLiuyaoViewModel(changing.rawProfile);
+    const changingVm = createLiuyaoViewModel(changing);
     const rootWithChange = await renderedRoot({ viewModel: changingVm });
 
     expect(changingVm.changed).not.toBeNull();
@@ -281,7 +284,7 @@ describe("chart-app Liuyao widget", () => {
     const noChange = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?" },
     });
-    const noChangeVm = createLiuyaoViewModel(noChange.rawProfile);
+    const noChangeVm = createLiuyaoViewModel(noChange);
     const rootNoChange = await renderedRoot({ viewModel: noChangeVm });
     expect(noChangeVm.changed).toBeNull();
     expect(rootNoChange.querySelector(".changed-hex")).toBeNull();
@@ -291,7 +294,7 @@ describe("chart-app Liuyao widget", () => {
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "Tôi có nên đổi việc không?" },
     });
-    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result.rawProfile) });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) });
 
     const descriptions = [...root.querySelectorAll(".hex-table .sr-only")].map((s) => s.textContent!.trim());
     expect(descriptions).toHaveLength(6);

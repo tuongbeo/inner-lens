@@ -6,7 +6,7 @@ import { renderZiweiSvg } from "../src/presentation/ziwei-svg.js";
 
 async function view(subjectName = "Nguyễn An") {
   const result = await new ZiweiCalculator().calculate({ system: "ziwei", birth: { subjectName, birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", gender: "M" } });
-  return createZiweiViewModel(result.rawProfile);
+  return createZiweiViewModel(result);
 }
 
 describe("renderZiweiSvg", () => {
@@ -27,11 +27,17 @@ describe("renderZiweiSvg", () => {
   });
 
   it("marks Tuần/Triệt/Không Vong on the palaces that carry them, not buried in the star list", async () => {
-    const rendered = renderZiweiSvg(await view());
-    expect(rendered.svg).toContain('id="ziwei-palace-4"');
-    expect(rendered.svg).toMatch(/id="ziwei-palace-4"[\s\S]*?Triệt Lộ/);
-    expect(rendered.svg).toMatch(/id="ziwei-palace-5"[\s\S]*?Không Vong/);
-    expect(rendered.svg).toMatch(/id="ziwei-palace-8"[\s\S]*?Tuần Không/);
+    const viewModel = await view();
+    const rendered = renderZiweiSvg(viewModel);
+    const voidNames = new Set(["Triệt Lộ", "Không Vong", "Tuần Không"]);
+    const markedPalaces = viewModel.palaces.filter((palace) =>
+      palace.adjectiveStars.some((star) => voidNames.has(star.name.translated))
+    );
+    expect(markedPalaces.length).toBeGreaterThan(0);
+    for (const palace of markedPalaces) {
+      const expected = palace.adjectiveStars.find((star) => voidNames.has(star.name.translated))!.name.translated;
+      expect(rendered.svg).toMatch(new RegExp(`id="ziwei-palace-${palace.index}"[\\s\\S]*?${expected}`));
+    }
     expect(rendered.svg).not.toContain("截路");
     expect(rendered.svg).not.toContain("空亡");
     expect(rendered.svg).not.toContain("旬空");

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizeSolarTime, parseLocalDateTime } from "../src/time/solar-time-normalizer.js";
+import { normalizeSolarTime, offsetDateTimeInZone, parseLocalDateTime } from "../src/time/solar-time-normalizer.js";
 
 describe("parseLocalDateTime", () => {
   it("accepts local ISO date-times only and supplies omitted seconds", () => {
@@ -33,7 +33,7 @@ describe("normalizeSolarTime", () => {
       correctedLocalDateTime: "2000-08-01T16:54:00",
       algorithm: "noaa-gmd-fractional-year-v1",
       timezoneDataSource: "runtime-intl-iana",
-      runtimeCompatibilityDate: "2026-08-24",
+      runtimeCompatibilityDate: "2026-05-03",
     });
   });
 
@@ -123,5 +123,18 @@ describe("normalizeSolarTime", () => {
     const later = normalizeSolarTime({ ...base, repeatedTimeDisambiguation: "later" });
     expect(earlier.utcInstant).toBe("2024-11-03T05:30:00Z");
     expect(later.utcInstant).toBe("2024-11-03T06:30:00Z");
+  });
+});
+
+describe("offsetDateTimeInZone", () => {
+  it("serializes the real instant with the matching wall time and offset", () => {
+    expect(offsetDateTimeInZone("2026-11-03T16:45:00Z", "Asia/Ho_Chi_Minh")).toBe(
+      "2026-11-03T23:45:00+07:00",
+    );
+  });
+
+  it("fails closed for an invalid instant or IANA zone", () => {
+    expect(() => offsetDateTimeInZone("not-an-instant", "Asia/Ho_Chi_Minh")).toThrow();
+    expect(() => offsetDateTimeInZone("2026-11-03T16:45:00Z", "Mars/Olympus")).toThrow();
   });
 });

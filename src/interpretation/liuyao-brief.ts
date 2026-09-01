@@ -1,4 +1,5 @@
 import { normalizeForMatching } from "../text/normalize.js";
+import { createLiuyaoPresentationProfile } from "../presentation/liuyao-profile.js";
 import { PROHIBITED_CERTAINTY_CATEGORIES, type Overview, type OverviewEvidence, type OverviewSection } from "./overview.js";
 
 export const LIUYAO_REQUIRED_DOMAINS = ["world-response", "changing-lines", "hexagram-transformation", "application-line"] as const;
@@ -21,7 +22,7 @@ interface NaJiaLike { stem?: unknown; branch?: unknown }
 interface LineLike { position?: unknown; liuQin?: unknown; changing?: unknown; isShi?: unknown; isYing?: unknown; naJia?: unknown }
 interface HexagramLike { kingWenNumber?: unknown; nameHanViet?: unknown }
 
-const SCHOOL_DECLARATION = "Nạp Giáp, Lục Thân và Thế/Ứng được tính theo phép Kinh Phòng (Jing Fang) tiêu chuẩn; vượng suy nguyệt/nhật và tuần không chưa được tính.";
+const SCHOOL_DECLARATION = "Nạp Giáp, Lục Thân và Thế/Ứng được tính theo phép Kinh Phòng (Jing Fang) tiêu chuẩn; khi có thời điểm gieo quẻ, kết quả còn tính Can Chi, Lục Thú, Tuần Không và trạng thái vượng suy nguyệt/nhật độc lập.";
 
 function lineSummary(line: LineLike): string {
   const naJia = record(line.naJia, "line naJia") as NaJiaLike;
@@ -81,7 +82,7 @@ const prompts: Record<LiuyaoDomain, string> = {
 /** Builds a fact-only brief. The application-line hint is a keyword heuristic, never an authoritative reading. */
 export function createLiuyaoInterpretationBrief(rawProfile: unknown, suppliedSubject?: string): Overview<LiuyaoDomain> {
   if (!rawProfile || typeof rawProfile !== "object") throw new Error("A complete Liuyao rawProfile is required for interpretation.");
-  const profile = rawProfile as { lines?: unknown; primary?: unknown; changed?: unknown; question?: unknown; subjectName?: unknown };
+  const profile = createLiuyaoPresentationProfile(rawProfile, suppliedSubject) as { lines?: unknown; primary?: unknown; changed?: unknown; question?: unknown; subjectName?: unknown };
   if (!Array.isArray(profile.lines) || profile.lines.length !== 6) throw new Error("A complete six-line Liuyao rawProfile is required for interpretation.");
   const lines = profile.lines as LineLike[];
   const primary = record(profile.primary, "primary") as HexagramLike;

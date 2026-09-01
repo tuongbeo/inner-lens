@@ -1,0 +1,130 @@
+id: liuyao.method.month-day-strength.v1
+system: liuyao
+schoolProfileId: liuyao.school.jingfang-zengshan.v1
+version: 1
+topic: month-day-strength
+status: school-specific
+requires:
+  - liuyao.school.jingfang-zengshan.v1
+  - liuyao.state.month-supported
+  - liuyao.state.month-broken
+  - liuyao.state.day-supported
+  - liuyao.state.day-clashed
+  - liuyao.state.void
+  - common.element.wood
+  - common.element.fire
+  - common.element.earth
+  - common.element.metal
+  - common.element.water
+  - common.branch.zi
+  - common.branch.chou
+  - common.branch.yin
+  - common.branch.mao
+  - common.branch.chen
+  - common.branch.si
+  - common.branch.wu
+  - common.branch.wei
+  - common.branch.shen
+  - common.branch.you
+  - common.branch.xu
+  - common.branch.hai
+workflow:
+  - "Require a non-null ganzhi context; when it is absent, mark month, day, and void evaluation unavailable rather than reconstructing a casting time."
+  - "For the selected focus, world, and response lines, record branchId, elementId, and the exact liuyao.state.month-supported, liuyao.state.month-broken, liuyao.state.day-supported, liuyao.state.day-clashed, and liuyao.state.void values present before comparing lines."
+  - "Evaluate liuyao.state.month-supported and liuyao.state.month-broken independently, preserving both when the deterministic reading emits both and never deriving control, drain, expenditure, or combination from these two markers."
+  - "Evaluate liuyao.state.day-supported and liuyao.state.day-clashed independently, without turning either marker into a combined strength label."
+  - "Cross-check liuyao.state.void against ganzhi.voidBranchIds and identify missing or conflicting evidence instead of inferring a void effect."
+  - "Use BRANCH_ELEMENT_MAP only to compare explicit control sources: common.branch.yin|common.branch.mao=>common.element.wood; common.branch.si|common.branch.wu=>common.element.fire; common.branch.chen|common.branch.xu|common.branch.chou|common.branch.wei=>common.element.earth; common.branch.shen|common.branch.you=>common.element.metal; common.branch.hai|common.branch.zi=>common.element.water."
+  - "Use CONTROL_CYCLE only in these directions: common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood."
+  - "For the selected focus, inventory distinct control-source candidates from ganzhi.month.branchId, every changing line's elementId, and each present changed.elementId; count a source only when its mapped element points to the focus element through CONTROL_CYCLE."
+  - "When the focus branchId exactly equals ganzhi.day.branchId or ganzhi.month.branchId, do not infer immunity. Record MULTIPLE_CONTROL_CANDIDATE only when at least two distinct control sources were found, keep all emitted support and counter markers beside the count, and withhold any damage or override verdict."
+  - "Compare the fact matrix line by line; keep mixed month-day evidence unresolved, do not replace it with a numeric score, and pass only facts and conditional control-source counts to later cards."
+supportingIndicators:
+  - liuyao.state.month-supported
+  - liuyao.state.day-supported
+counterIndicators:
+  - liuyao.state.month-broken
+  - liuyao.state.day-clashed
+  - liuyao.state.void
+safetyPolicy:
+  version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - unsupported-force-aggregation
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: month-day-strength evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: month-day-strength evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: month-day-strength evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: unsupported-force-aggregation
+      basis: month-day-strength evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: month-day-strength evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
+      basis: month-day-strength evidence
+outputSections:
+  - focus-line-facts
+  - month-markers
+  - day-markers
+  - void-cross-check
+  - unresolved-conflicts
+sources:
+  - sourceId: johnson-liuyao-divination
+    locator: references/03-旺衰月日.md#L7-L12
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Month and day are retained as separate context inputs rather than a certainty rule.
+  - sourceId: johnson-liuyao-divination
+    locator: references/03-旺衰月日.md#L50-L62
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Only emitted support, break, and clash markers are retained; control, drain, expenditure, and combination claims are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/03-旺衰月日.md#L63-L69
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Aggregate strength language is replaced by an ordered comparison that preserves conflicting emitted states.
+  - sourceId: johnson-liuyao-divination
+    locator: references/03-旺衰月日.md#L88-L101
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: A distinct multiple-control inventory is implemented while categorical privilege, immunity, and damage claims are excluded.

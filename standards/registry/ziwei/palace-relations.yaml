@@ -1,0 +1,39 @@
+definitions:
+  - id: ziwei.palace-relation.opposite
+    system: ziwei
+    kind: palace-relation
+    labels:
+      zh-Hans: 对宫
+      zh-Hant: 對宮
+      vi: Đối Cung
+      en: Opposite
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/astro/FunctionalSurpalaces.ts; OMDS chart-array modulo-12 relation contract
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
+  - id: ziwei.palace-relation.trine
+    system: ziwei
+    kind: palace-relation
+    labels:
+      zh-Hans: 三方
+      zh-Hant: 三方
+      vi: Tam Phương
+      en: Trine
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/astro/FunctionalSurpalaces.ts; OMDS chart-array modulo-12 relation contract
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.

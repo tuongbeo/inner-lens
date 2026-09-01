@@ -4,7 +4,7 @@ import { renderZiweiSvg } from "../presentation/ziwei-svg.js";
 import { createZiweiViewModel } from "../presentation/ziwei-view-model.js";
 
 export const ziweiChartInputSchema = {
-  rawProfile: z.record(z.unknown()).describe("The exact rawProfile from a Ziwei calculation in this current conversation."),
+  rawProfile: z.record(z.unknown()).describe("The exact canonical Ziwei profile returned by generate_personal_profile in this current conversation; the field name is retained for input compatibility."),
 };
 
 export const ziweiChartOutputSchema = {

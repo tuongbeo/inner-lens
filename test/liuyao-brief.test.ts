@@ -9,7 +9,7 @@ describe("createLiuyaoInterpretationBrief", () => {
       system: "liuyao",
       liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Tôi nên cân nhắc điều gì trước quyết định thăng chức trong công việc?", subjectName: "Chi" },
     });
-    const brief = createLiuyaoInterpretationBrief(result.rawProfile);
+    const brief = createLiuyaoInterpretationBrief(result);
     expect(brief.kind).toBe("liuyao-overview");
     expect(brief.requiredDomains).toEqual(LIUYAO_REQUIRED_DOMAINS);
     expect(brief.requiredActionCount).toBe(3);
@@ -22,7 +22,7 @@ describe("createLiuyaoInterpretationBrief", () => {
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Một câu hỏi." },
     });
-    const brief = createLiuyaoInterpretationBrief(result.rawProfile);
+    const brief = createLiuyaoInterpretationBrief(result);
     const worldResponse = brief.sections.find((section) => section.domain === "world-response")!;
     expect(worldResponse.evidence).toHaveLength(2);
     expect(worldResponse.evidence[0]).toMatchObject({ id: "line.world.6", anchor: "position-6" });
@@ -33,12 +33,12 @@ describe("createLiuyaoInterpretationBrief", () => {
     const stable = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Một câu hỏi." },
     });
-    expect(createLiuyaoInterpretationBrief(stable.rawProfile).sections.find((s) => s.domain === "changing-lines")!.evidence).toEqual([]);
+    expect(createLiuyaoInterpretationBrief(stable).sections.find((s) => s.domain === "changing-lines")!.evidence).toEqual([]);
 
     const changing = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "Một câu hỏi." },
     });
-    const changingLines = createLiuyaoInterpretationBrief(changing.rawProfile).sections.find((s) => s.domain === "changing-lines")!.evidence;
+    const changingLines = createLiuyaoInterpretationBrief(changing).sections.find((s) => s.domain === "changing-lines")!.evidence;
     expect(changingLines.map((item) => item.anchor)).toEqual(["position-1", "position-4"]);
   });
 
@@ -46,13 +46,13 @@ describe("createLiuyaoInterpretationBrief", () => {
     const stable = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Một câu hỏi." },
     });
-    const stableEvidence = createLiuyaoInterpretationBrief(stable.rawProfile).sections.find((s) => s.domain === "hexagram-transformation")!.evidence;
+    const stableEvidence = createLiuyaoInterpretationBrief(stable).sections.find((s) => s.domain === "hexagram-transformation")!.evidence;
     expect(stableEvidence).toEqual([{ id: "hexagram.primary", kind: "hexagram", anchor: "primary", value: "#1 Thuần Càn" }]);
 
     const changing = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "Một câu hỏi." },
     });
-    const changingEvidence = createLiuyaoInterpretationBrief(changing.rawProfile).sections.find((s) => s.domain === "hexagram-transformation")!.evidence;
+    const changingEvidence = createLiuyaoInterpretationBrief(changing).sections.find((s) => s.domain === "hexagram-transformation")!.evidence;
     expect(changingEvidence).toHaveLength(2);
     expect(changingEvidence[1]).toMatchObject({ id: "hexagram.changed", anchor: "changed" });
   });
@@ -62,7 +62,7 @@ describe("createLiuyaoInterpretationBrief", () => {
       system: "liuyao",
       liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Tôi nên cân nhắc điều gì trước quyết định thăng chức trong công việc?" },
     });
-    const applicationLine = createLiuyaoInterpretationBrief(result.rawProfile).sections.find((s) => s.domain === "application-line")!;
+    const applicationLine = createLiuyaoInterpretationBrief(result).sections.find((s) => s.domain === "application-line")!;
     expect(applicationLine.note).toContain("keyword-heuristic-not-authoritative");
     expect(applicationLine.note).toContain("Quan Quỷ");
     expect(applicationLine.evidence).toHaveLength(1);
@@ -73,7 +73,7 @@ describe("createLiuyaoInterpretationBrief", () => {
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Hôm nay trời có đẹp không?" },
     });
-    const applicationLine = createLiuyaoInterpretationBrief(result.rawProfile).sections.find((s) => s.domain === "application-line")!;
+    const applicationLine = createLiuyaoInterpretationBrief(result).sections.find((s) => s.domain === "application-line")!;
     expect(applicationLine.evidence).toEqual([]);
     expect(applicationLine.note).toContain("keyword-heuristic-not-authoritative");
   });
@@ -86,7 +86,7 @@ describe("createLiuyaoInterpretationBrief", () => {
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Một câu hỏi." },
     });
-    const brief = createLiuyaoInterpretationBrief(result.rawProfile);
+    const brief = createLiuyaoInterpretationBrief(result);
     expect(brief.schoolDeclaration).toContain("Kinh Phòng");
   });
 });

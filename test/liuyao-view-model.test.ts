@@ -8,7 +8,7 @@ async function pureQianRawProfile() {
     system: "liuyao",
     liuyao: { subjectName: "Nguyễn An", lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?" },
   });
-  return result.rawProfile;
+  return result;
 }
 
 describe("createLiuyaoViewModel", () => {

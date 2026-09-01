@@ -25,7 +25,7 @@ import { exportZiweiChart, ziweiChartInputSchema, ziweiChartOutputSchema } from 
 import { confirmBirthDetails, confirmBirthDetailsInputSchema, confirmBirthDetailsOutputSchema } from "../tools/confirm-birth-details.js";
 import { confirmCastingDetails, confirmCastingDetailsInputSchema, confirmCastingDetailsOutputSchema } from "../tools/confirm-casting-details.js";
 import { SERVICE_VERSION } from "../version.js";
-import { SERVER_INSTRUCTIONS } from "../policies/conversation-policy.js";
+import { SERVER_INSTRUCTIONS, profileToolGuidance, toolGuidance } from "../policies/conversation-policy.js";
 import { CHART_APP_URI, renderChartAppHtml } from "../presentation/chart-app.js";
 import { DOMAIN_TAXONOMY, METHOD_ROUTER } from "../interpretation/domain-taxonomy.js";
 import { crossMethodOverlapInputSchema, crossMethodOverlapOutputSchema, getCrossMethodOverlap } from "../tools/cross-method-overlap.js";
@@ -93,19 +93,19 @@ export function createServer() {
 
   server.registerTool(
     "cast_liuyao",
-    { description: "Use this when the user wants a new Liuyao cast. First clarify one concrete question, its subject, situation, and relevant time horizon; confirm the casting time and casting location, including its IANA timezone. For apparent solar time, also confirm the casting longitude; do not cast while any required detail is ambiguous. Call confirm_casting_details first, relay its returned summary to the user, and cast only with the exact confirmationToken it returned — never invent, reuse from a different cast, or guess one. Uses three unbiased virtual coins per line. The result always includes Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng); because a casting time is supplied here, Six Spirits (Lục Thú) is calculated too. Month/day strength and void branches are still not calculated. After success, automatically interpret the primary hexagram, changing lines, and changed hexagram using only this conversation and this result, unless raw data only was requested.", inputSchema: castLiuyaoInputSchema, outputSchema: castLiuyaoOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: chartAppMeta },
+    { description: `Use this when the user wants a new Liuyao cast. First clarify one concrete question, its subject, situation, and relevant time horizon; confirm the casting time and casting location, including its IANA timezone. For apparent solar time, also confirm the casting longitude; do not cast while any required detail is ambiguous. Call confirm_casting_details first, relay its returned summary to the user, and cast only with the exact confirmationToken it returned — never invent, reuse from a different cast, or guess one. Uses three unbiased virtual coins per line. The result always includes Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng); because a casting time is supplied here, Six Spirits (Lục Thú) is calculated too. After success, apply the Liuyao Skill to the deterministic facts. ${toolGuidance("liuyao")}`, inputSchema: castLiuyaoInputSchema, outputSchema: castLiuyaoOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: chartAppMeta },
     castLiuyao,
   );
 
   server.registerTool(
     "export_ziwei_chart",
-    { description: "Export the exact rawProfile from an already-calculated Ziwei result as a complete twelve-palace SVG and text alternative, for saving or sharing as a static image. The interactive chart already renders automatically from generate_personal_profile's result; call this tool only when that chart is unavailable or the user explicitly wants a portable export, not as a routine step after every profile call. Never reconstruct chart data from memory or another conversation. No data is retained.", inputSchema: ziweiChartInputSchema, outputSchema: ziweiChartOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false } },
+    { description: "Export the exact canonical Ziwei profile from an already-calculated result as a complete twelve-palace SVG and text alternative, for saving or sharing as a static image. The interactive chart already renders automatically from generate_personal_profile's result; call this tool only when that chart is unavailable or the user explicitly wants a portable export, not as a routine step after every profile call. Never reconstruct chart data from memory or another conversation. No data is retained.", inputSchema: ziweiChartInputSchema, outputSchema: ziweiChartOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false } },
     exportZiweiChart,
   );
 
   server.registerTool(
     "calculate_liuyao_chart",
-    { description: "Use this when the user supplies an existing six-line Liuyao cast. Preserve exactly six values in bottom-to-top order and clarify one concrete question before calling. Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng) are always calculated. Six Spirits (Lục Thú) needs the casting day's stem, so it is calculated only when a casting time is supplied and is null on every line otherwise; month/day strength and void branches are not calculated on either path. After success, automatically provide a conditional basic interpretation grounded only in this conversation and this result; never invent Six Spirits or any other datum the result reports as missing.", inputSchema: liuyaoInputSchema, outputSchema: liuyaoOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: chartAppMeta },
+    { description: `Use this when the user supplies an existing six-line Liuyao cast. Preserve exactly six values in bottom-to-top order and clarify one concrete question before calling. Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng) are always calculated. Six Spirits (Lục Thú) needs the casting day's stem, so it is calculated only when a casting time is supplied and is null on every line otherwise. After success, apply the Liuyao Skill to the deterministic facts. ${toolGuidance("liuyao")}`, inputSchema: liuyaoInputSchema, outputSchema: liuyaoOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: chartAppMeta },
     calculateLiuyao,
   );
 
@@ -134,14 +134,14 @@ export function createServer() {
 
   server.registerTool(
     "generate_personal_profile",
-    { description: "Use this when the user asks to calculate a Bazi or Ziwei profile. Before the first call for a subject, disambiguate numeric dates, collect the complete local birth date/time, calendar, gender, IANA timezone and available birthplace. Call confirm_birth_details with those details, relay its returned summary to the user, and obtain explicit confirmation; only then call this tool with the exact confirmationToken confirm_birth_details returned — never invent, reuse from a different subject, or guess one. Confirm the selected time basis and day-boundary convention when solar correction, 23:00-23:59, or a possible date/two-hour-branch change is relevant; apparent solar time also requires confirmed longitude. If boundarySensitivity.materialChange is true, explain its changed fields and convention before interpretation. After success, automatically provide a basic multi-aspect interpretation grounded only in the current conversation and tool result, clearly separating chart facts from traditional interpretation.", inputSchema: profileInputSchema, outputSchema: profileOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: chartAppMeta },
+    { description: `Use this when the user asks to calculate a Bazi or Ziwei profile. Before the first call for a subject, disambiguate numeric dates, collect the complete local birth date/time, calendar, gender, IANA timezone and available birthplace. Call confirm_birth_details with those details, relay its returned summary to the user, and obtain explicit confirmation; only then call this tool with the exact confirmationToken confirm_birth_details returned. Confirm the selected time basis and day-boundary convention when solar correction, 23:00-23:59, or a possible date/two-hour-branch change is relevant. After success, route interpretation to the matching Skill. ${profileToolGuidance}`, inputSchema: profileInputSchema, outputSchema: profileOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: chartAppMeta },
     async (input) => generateProfile(insightService, input),
   );
 
   server.registerTool(
     "get_bazi_life_cycle_context",
     {
-      description: "Use this for a follow-up about a year or active decade after a Bazi profile was calculated in this conversation. Pass the exact rawProfile from that tool result; never rebuild it from memory or another chat. Returns structured context for conditional reflection, not a prediction.",
+      description: `Use this for a follow-up about a year or active decade after a Bazi profile was calculated in this conversation. Pass the exact calculator profile from that tool result; never rebuild it from memory or another chat. ${toolGuidance("bazi")}`,
       inputSchema: lifeCycleInputSchema,
       outputSchema: lifeCycleOutputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
@@ -152,7 +152,7 @@ export function createServer() {
   server.registerTool(
     "get_bazi_compatibility_context",
     {
-      description: "Use this only after both subjects' Bazi profiles were calculated and confirmed in this conversation. Pass both exact rawProfile objects and name both subjects in the response. It compares branch structure for reflection; it does not rate, predict, or determine a relationship.",
+      description: `Use this only after both subjects' Bazi profiles were calculated and confirmed in this conversation. Pass both exact calculator profiles and name both subjects in the response. It compares deterministic branch structure only. ${toolGuidance("bazi")}`,
       inputSchema: compatibilityInputSchema,
       outputSchema: compatibilityOutputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },

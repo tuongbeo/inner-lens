@@ -9,14 +9,14 @@ describe("createZiweiInterpretationBrief", () => {
       system: "ziwei",
       birth: { birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", gender: "M", subjectName: "Nguyễn Văn A" },
     });
-    const brief = createZiweiInterpretationBrief(result.rawProfile);
+    const brief = createZiweiInterpretationBrief(result);
     expect(brief.requiredDomains).toEqual(["life", "career", "wealth", "relationship", "health"]);
     expect(brief.requiredActionCount).toBe(3);
     expect(brief.subjectLabel).toBe("Nguyễn Văn A");
     expect(brief.sections.map((section) => section.domain)).toEqual(expect.arrayContaining(brief.requiredDomains));
     expect(brief.sections.every((section) => section.mechanism === "interpretation-rule-not-yet-sourced")).toBe(true);
 
-    const rawStars = new Set((result.rawProfile.palaces as Array<{ majorStars: Array<{ name: string }>; minorStars: Array<{ name: string }>; adjectiveStars: Array<{ name: string }> }>)
+    const rawStars = new Set(((result.display as { palaces: Array<{ majorStars: Array<{ name: string }>; minorStars: Array<{ name: string }>; adjectiveStars: Array<{ name: string }> }> }).palaces)
       .flatMap((palace) => [...palace.majorStars, ...palace.minorStars, ...palace.adjectiveStars]).map((star) => star.name));
     const citedStars = brief.sections.flatMap((section) => section.evidence).filter((item) => item.kind === "star").map((item) => item.value);
     expect(citedStars.every((star) => rawStars.has(star))).toBe(true);
@@ -32,7 +32,7 @@ describe("createZiweiInterpretationBrief", () => {
       system: "ziwei",
       birth: { birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", gender: "M", subjectName: "Nguyễn Văn A" },
     });
-    const brief = createZiweiInterpretationBrief(result.rawProfile);
+    const brief = createZiweiInterpretationBrief(result);
     expect(brief.schoolDeclaration).toContain("iztro");
   });
 });

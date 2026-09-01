@@ -109,6 +109,17 @@ export function normalizeSolarTime(input: SolarTimeInput): SolarTimeAudit {
     changedHourBranch: traditionalTimeIndex(input.civilDateTime) !== traditionalTimeIndex(corrected),
     algorithm: "noaa-gmd-fractional-year-v1",
     timezoneDataSource: "runtime-intl-iana",
-    runtimeCompatibilityDate: "2026-08-24",
+    runtimeCompatibilityDate: "2026-05-03",
   };
+}
+
+/** Serialize a real instant using the wall time and UTC offset of its declared IANA zone. */
+export function offsetDateTimeInZone(instant: string, timezone: string): string {
+  try {
+    return Temporal.Instant.from(instant)
+      .toZonedDateTimeISO(timezone)
+      .toString({ smallestUnit: "second", timeZoneName: "never" });
+  } catch {
+    throw new Error(`unable to serialize instant in IANA timezone: ${timezone}`);
+  }
 }

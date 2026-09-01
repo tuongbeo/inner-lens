@@ -1,0 +1,24 @@
+id: bazi.school.climate-adjustment.v1
+system: bazi
+version: 1
+selectionRole: opt-in
+primaryMethods:
+  - bazi.method.climate-adjustment.v1
+optionalMethods: []
+prohibitedMixing:
+  - bazi.method.useful-god.structure
+  - bazi.method.useful-god.balance
+  - bazi.method.useful-god.bridging
+disputes:
+  - topic: bazi.dispute.useful-god-concepts
+    position: Inspect seasonal heat, cold, dryness, and moisture only after explicit profile activation; do not treat the climate lens as structure or strength balancing.
+    unresolved: true
+sources:
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L16-L24
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Climate-adjustment conditions are retained as questions about explicit seasonal facts, not as universal element prescriptions or promised outcomes.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L89-L93
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Climate adjustment remains an opt-in proposed position in the unresolved useful-god dispute.

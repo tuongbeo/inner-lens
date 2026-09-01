@@ -1,0 +1,232 @@
+definitions:
+  - id: ziwei.palace.life
+    system: ziwei
+    kind: palace
+    labels:
+      zh-Hans: 命宫
+      zh-Hant: 命宮
+      vi: Mệnh
+      en: Life
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en:
+        - soul
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
+  - id: ziwei.palace.siblings
+    system: ziwei
+    kind: palace
+    labels:
+      zh-Hans: 兄弟
+      zh-Hant: 兄弟
+      vi: Huynh Đệ
+      en: Siblings
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
+  - id: ziwei.palace.spouse
+    system: ziwei
+    kind: palace
+    labels:
+      zh-Hans: 夫妻
+      zh-Hant: 夫妻
+      vi: Phu Thê
+      en: Spouse
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
+  - id: ziwei.palace.children
+    system: ziwei
+    kind: palace
+    labels:
+      zh-Hans: 子女
+      zh-Hant: 子女
+      vi: Tử Nữ
+      en: Children
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
+  - id: ziwei.palace.wealth
+    system: ziwei
+    kind: palace
+    labels:
+      zh-Hans: 财帛
+      zh-Hant: 財帛
+      vi: Tài Bạch
+      en: Wealth
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
+  - id: ziwei.palace.health
+    system: ziwei
+    kind: palace
+    labels:
+      zh-Hans: 疾厄
+      zh-Hant: 疾厄
+      vi: Tật Ách
+      en: Health
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
+  - id: ziwei.palace.travel
+    system: ziwei
+    kind: palace
+    labels:
+      zh-Hans: 迁移
+      zh-Hant: 遷移
+      vi: Thiên Di
+      en: Travel
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en:
+        - surface
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
+  - id: ziwei.palace.friends
+    system: ziwei
+    kind: palace
+    labels:
+      zh-Hans: 仆役
+      zh-Hant: 僕役
+      vi: Nô Bộc
+      en: Friends
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
+  - id: ziwei.palace.career
+    system: ziwei
+    kind: palace
+    labels:
+      zh-Hans: 官禄
+      zh-Hant: 官祿
+      vi: Quan Lộc
+      en: Career
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
+  - id: ziwei.palace.property
+    system: ziwei
+    kind: palace
+    labels:
+      zh-Hans: 田宅
+      zh-Hant: 田宅
+      vi: Điền Trạch
+      en: Property
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
+  - id: ziwei.palace.fortune
+    system: ziwei
+    kind: palace
+    labels:
+      zh-Hans: 福德
+      zh-Hant: 福德
+      vi: Phúc Đức
+      en: Fortune
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en:
+        - spirit
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
+  - id: ziwei.palace.parents
+    system: ziwei
+    kind: palace
+    labels:
+      zh-Hans: 父母
+      zh-Hant: 父母
+      vi: Phụ Mẫu
+      en: Parents
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/constants.ts#PALACES; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/palace.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.

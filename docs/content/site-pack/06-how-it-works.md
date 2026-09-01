@@ -136,8 +136,10 @@ Inner Lens không vận hành một LLM riêng để viết prediction.
 
 Host model sử dụng structured result để tạo phần giải thích. Một response đúng nguyên tắc phải phân biệt:
 
-**Tool evidence**  
-với  
+**Tool evidence**
+
+với
+
 **Traditional interpretation**
 
 và giữ cách diễn đạt conditional.
@@ -299,8 +301,10 @@ Inner Lens does not operate a separate LLM to write predictions.
 
 The host model uses the structured result to explain the chart. A response that follows the product principles should distinguish:
 
-**Tool evidence**  
-from  
+**Tool evidence**
+
+from
+
 **Traditional interpretation**
 
 and keep interpretive language conditional.

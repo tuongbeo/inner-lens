@@ -1,0 +1,16 @@
+id: ziwei.school.feixing.v1
+system: ziwei
+version: 1
+selectionRole: deferred
+primaryMethods: []
+optionalMethods: []
+prohibitedMixing:
+  - ziwei.school.zhongzhou.v1
+  - ziwei.school.sanhe.v1
+  - ziwei.school.qintian-sihua.v1
+disputes: []
+sources:
+  - sourceId: linden-ziwei-doushu-skill
+    locator: SKILL.md#L50-L73
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: The source names Feixing as a separate auxiliary perspective, but ZiweiProfile has no reviewed flying-path fact envelope; execution is explicitly deferred and unavailable.

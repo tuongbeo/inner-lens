@@ -1,0 +1,65 @@
+version: 1
+sources:
+  - sourceId: yaomancy-liuyao-engine
+    repository: https://github.com/yaomancy/liuyao-engine
+    revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+    role: calculation-oracle
+    scope: liuyao deterministic chart facts and JSON contract
+    upstreamStatus: maintained
+    reviewStatus: proposed
+  - sourceId: lunar-typescript-calendar
+    repository: https://github.com/6tail/lunar-typescript
+    revision: 0f3e95d15e31f1a7c7b93d624542649347328a20
+    packageGitHead: a376ec2b8fd1b3069e24c92801bab8707fccd49d
+    locator: tag:0f3e95d15e31f1a7c7b93d624542649347328a20/src/lib/{Lunar,LunarYear,ShouXingUtil,LunarUtil,EightChar,Yun,DaYun}.ts; npm-githead:a376ec2b8fd1b3069e24c92801bab8707fccd49d/src/lib/{Lunar,LunarYear,ShouXingUtil,LunarUtil,EightChar,Yun,DaYun}.ts; npm:lunar-typescript@1.8.6/dist/lib/{Lunar,LunarYear,ShouXingUtil,LunarUtil,EightChar,Yun,DaYun}.mjs
+    package:
+      name: lunar-typescript
+      version: "1.8.6"
+      integrity: sha512-5Eo4T/cnuXfrgO4k5LCpOGHIUOuz5hCF/IfNv0T29WY2shR36Hiz+ecN9WjnUuxUKhql9gbOkPaQoqLFKtPRNA==
+    role: calculation-library
+    scope: authoritative exact solar-term and Ganzhi boundaries for Liuyao plus Bazi EightChar, hidden-stem, Nayin, Yun, and DaYun facts
+    upstreamStatus: maintained
+    reviewStatus: source-checked
+  - sourceId: yigram-najia-rules
+    repository: https://github.com/AdrienSterling/yigram-najia-rules
+    revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+    role: static-tables
+    scope: najia palace six-relatives shi-ying and use-spirit tables
+    upstreamStatus: unaudited-draft
+    reviewStatus: proposed
+  - sourceId: bopo-najia
+    repository: https://github.com/bopo/najia
+    revision: 9cf119169d7eb8e48febc05274aebf3f7106d647
+    role: differential-oracle
+    scope: independent najia palace six-relatives six-spirits and shi-ying implementation
+    upstreamStatus: maintained
+    reviewStatus: proposed
+  - sourceId: johnson-liuyao-divination
+    repository: https://github.com/Johnson-Jia/liuyao-divination
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    role: methodology-reference
+    scope: question classification use-spirit strength moving-lines combinations tomb-storage and timing
+    upstreamStatus: maintained
+    reviewStatus: proposed
+  - sourceId: jinchenma94-bazi-skill
+    repository: https://github.com/jinchenma94/bazi-skill
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    role: methodology-reference
+    scope: Bazi workflow reference taxonomy and deterministic tables
+    upstreamStatus: maintained
+    reviewStatus: proposed
+  - sourceId: linden-ziwei-doushu-skill
+    repository: https://github.com/Linden-TR/ziwei-doushu-skill
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    role: methodology-reference
+    scope: Zhongzhou-first Ziwei workflow taxonomy and patterns
+    upstreamStatus: maintained
+    reviewStatus: proposed
+  - sourceId: iztro
+    repository: https://github.com/SylarLong/iztro
+    revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+    locator: tag:2.5.8@9d39f1743bf31c2b3c635c9b9556215d9c90ee2c/src/{astro/astro,data/{constants,stars,heavenlyStems},star/{majorStar,minorStar,adjectiveStar},i18n/locales/{zh-CN,zh-TW,vi-VN}}.ts; tag:2.5.8/src/data/types/general.ts; npm:iztro@2.5.8/dist/iztro.min.js.map; npm:iztro@2.5.8/lib/data/types/general.d.ts; npm artifact has no gitHead metadata and verified source hashes are recorded in src/calculators/ziwei/static-tables.ts
+    role: calculation-library
+    scope: exact-pinned Ziwei 2.5.8 Zhongzhou natal chart structure, palace and star identities, transformations, brightness, complete declared star types and scopes, and default/Zhongzhou adjective corpora
+    upstreamStatus: maintained
+    reviewStatus: source-checked

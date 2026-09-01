@@ -8,7 +8,7 @@ async function canonicalRawProfile(gender: "M" | "F") {
     system: "bazi",
     birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender },
   });
-  return result.rawProfile;
+  return (result.display as Record<string, unknown>).presentation;
 }
 
 describe("createBaziInterpretationBrief", () => {

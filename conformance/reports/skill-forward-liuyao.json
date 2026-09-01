@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "inner-lens.interpretation-report.v1",
+  "calculationSchemaVersion": "omds.liuyao-reading.v1",
+  "system": "liuyao",
+  "schoolProfileIds": [
+    "liuyao.school.jingfang-zengshan.v1"
+  ],
+  "inputConfidence": "B",
+  "readingContract": {
+    "requestType": "question",
+    "domains": [
+      "unspecified-decision-object"
+    ],
+    "timeHorizon": null
+  },
+  "structuralDiagnosis": [],
+  "domainAnalysis": [],
+  "timeline": [],
+  "scenarios": [],
+  "limitations": [
+    "liuyao.method.question-contract.v1 / explicit-question: the supplied question is retained at the request boundary but is too ambiguous to support a report finding.",
+    "liuyao.method.question-contract.v1 / decision-object: no source-mappable decision object was named.",
+    "liuyao.method.question-contract.v1 / structural-parties: no decision object exists from which structural parties can be assigned.",
+    "liuyao.method.question-contract.v1 / time-horizon: no bounded time horizon was supplied.",
+    "liuyao.method.question-contract.v1 / alternatives-and-missing-inputs: the missing decision object and time horizon prevent bounded alternatives.",
+    "liuyao.method.question-contract.v1 / selection-handoff: use-spirit selection and every later card were not reached."
+  ]
+}

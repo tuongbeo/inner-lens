@@ -1,21 +1,25 @@
 {
   "name": "inner-lens",
   "version": "0.2.1",
-  "description": "Reflective self-discovery tools grounded in Bazi, Ziwei, and Liuyao chart data.",
+  "description": "Deterministic Bazi, Ziwei Doushu, and Liuyao facts with matching Skills for traceable reflective reasoning.",
   "repository": "https://github.com/tuongbeo/inner-lens",
   "author": {
     "name": "Inner Lens"
   },
   "keywords": ["self-discovery", "reflection", "bazi", "ziwei", "liuyao"],
+  "skills": "./skills/",
   "mcpServers": "./.mcp.json",
-  "apps": "./.app.json",
   "interface": {
     "displayName": "Inner Lens",
-    "shortDescription": "Reflect through Bazi, Ziwei, and Liuyao charts.",
-    "longDescription": "A stateless MCP server that provides structured Bazi, Ziwei, and Liuyao context plus portable SVG chart exports for thoughtful self-discovery conversations. It does not make predictions or guarantees.",
+    "shortDescription": "Deterministic facts for school-aware reflection.",
+    "longDescription": "Read-only, stateless MCP facts plus matching Skills for school-aware, traceable Bazi, Ziwei Doushu, and Liuyao reflection. Outputs are non-guaranteed, non-professional, and not predictions.",
     "developerName": "Inner Lens",
     "category": "Lifestyle",
     "capabilities": ["Read"],
-    "defaultPrompt": "Help me use Inner Lens chart data for thoughtful self-reflection without making predictions or guarantees."
+    "defaultPrompt": [
+      "Use Liuyao facts and its matching Skill to reflect on my specific question.",
+      "Use Bazi facts and a declared school Skill for a traceable reflective reading.",
+      "Use Ziwei Doushu facts and its matching Skill for a whole-chart reflection."
+    ]
   }
 }

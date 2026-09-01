@@ -7,11 +7,7 @@ import { generateProfile } from "../src/tools/profile.js";
 import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
 import { BaziCalculator } from "../src/calculators/bazi-calculator.js";
 
-const calculator: CalculatorPort = {
-  async calculate(request) {
-    return { system: request.system, rawProfile: { marker: "test" }, assumptions: [] };
-  },
-};
+const calculator: CalculatorPort = new BaziCalculator();
 
 function tokenFor(payload: BirthConfirmationPayload, issuedAt = Date.now()): string {
   return encodeConfirmationToken(payload, issuedAt);
@@ -55,9 +51,10 @@ describe("generateProfile", () => {
 
     expect(result.isError).toBeUndefined();
     expect(result.structuredContent).toMatchObject({
-      system: "bazi", rawProfile: { marker: "test" },
+      system: "bazi", schemaVersion: "omds.bazi-profile.v1",
       interpretationPolicy: { subject: "Nguyen Van A", contextScope: "current-conversation-only" },
     });
+    expect(result.structuredContent).not.toHaveProperty("rawProfile");
   });
 
   it("passes explicit apparent-solar choices to CalculatorPort", async () => {
@@ -65,7 +62,7 @@ describe("generateProfile", () => {
     const capturing: CalculatorPort = {
       async calculate(request) {
         captured = request;
-        return { system: request.system, rawProfile: {}, assumptions: [] };
+        return new ZiweiCalculator().calculate(request);
       },
     };
     const payload: BirthConfirmationPayload = {
@@ -89,7 +86,7 @@ describe("generateProfile", () => {
     const capturing: CalculatorPort = {
       async calculate(request) {
         captured = request;
-        return { system: request.system, rawProfile: {}, assumptions: [] };
+        return new BaziCalculator().calculate(request);
       },
     };
     const payload: BirthConfirmationPayload = {
@@ -153,7 +150,7 @@ describe("generateProfile", () => {
     expect((result.structuredContent as { viewModel: { palaces: unknown[] } }).viewModel.palaces).toHaveLength(12);
   });
 
-  it("never fails the profile call if view-model construction cannot handle the calculator output", async () => {
+  it("fails closed when the calculator does not return a canonical profile", async () => {
     const brokenCalculator: CalculatorPort = {
       async calculate(request) {
         return { system: request.system, rawProfile: { not: "a valid ziwei profile" }, assumptions: [] };
@@ -169,8 +166,8 @@ describe("generateProfile", () => {
       system: "ziwei", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh",
       gender: "M", confirmationToken: tokenFor(payload),
     });
-    expect(result.isError).toBeUndefined();
-    expect((result.structuredContent as { viewModel?: unknown }).viewModel).toBeUndefined();
+    expect(result.isError).toBe(true);
+    expect(result).not.toHaveProperty("structuredContent");
   });
 
   it("attaches an evidence-addressable overview to Bazi output too", async () => {

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inner.lens/omds/schemas/source-register.schema.json",
+  "type": "object",
+  "properties": {
+    "version": { "const": 1 },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sourceId": { "type": "string" },
+          "repository": { "type": "string" },
+          "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "packageGitHead": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "locator": { "type": "string" },
+          "package": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+              "integrity": { "type": "string", "pattern": "^sha512-[A-Za-z0-9+/]+={0,2}$" }
+            },
+            "required": ["name", "version", "integrity"],
+            "additionalProperties": false
+          },
+          "role": {
+            "enum": [
+              "calculation-oracle",
+              "static-tables",
+              "differential-oracle",
+              "methodology-reference",
+              "calculation-library"
+            ]
+          },
+          "scope": { "type": "string" },
+          "upstreamStatus": { "enum": ["maintained", "unaudited-draft", "archived"] },
+          "reviewStatus": { "enum": ["proposed", "source-checked", "cross-validated", "rejected"] }
+        },
+        "required": [
+          "sourceId",
+          "repository",
+          "revision",
+          "role",
+          "scope",
+          "upstreamStatus",
+          "reviewStatus"
+        ],
+        "dependentRequired": {
+          "package": ["packageGitHead"],
+          "packageGitHead": ["package"]
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": ["version", "sources"],
+  "additionalProperties": false
+}

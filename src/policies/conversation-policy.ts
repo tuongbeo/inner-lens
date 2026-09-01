@@ -2,6 +2,28 @@ import { z } from "zod";
 
 import { insightSystems, type InsightSystem } from "../core/contracts.js";
 
+export const reportContractHint = "inner-lens.interpretation-report.v1" as const;
+
+export const conversationPolicy =
+  "Use facts only from tool structuredContent; never invent or alter chart data. " +
+  "Use the matching Inner Lens Skill. Declare the selected school. " +
+  "Cite exact fact paths and method-card IDs, preserving supporting and counter-evidence. " +
+  "Use qualitative support labels, never probabilities or scores. " +
+  "Treat timing as a symbolic, bounded window, not a guaranteed event. " +
+  "Do not diagnose, replace professional advice, make high-stakes conclusions, prescribe remedies, or guarantee outcomes. " +
+  `Follow ${reportContractHint} and disclose unavailable or conflicting evidence.`;
+
+export type GuidedSystem = "liuyao" | "bazi" | "ziwei";
+
+export const profileToolGuidance =
+  "Route by request only: request.system=bazi -> interpret-bazi; request.system=ziwei -> interpret-ziwei. " +
+  "Use structuredContent only; declare the selected school; cite fact paths and method-card IDs; " +
+  `preserve counter-evidence; follow ${reportContractHint}.`;
+
+export function toolGuidance(system: GuidedSystem): string {
+  return `Use structuredContent only. For system=${system}, use the interpret-${system} Skill; declare the selected school, cite fact paths and method-card IDs, and follow ${reportContractHint}.`;
+}
+
 export const SUBJECT_AND_CONTEXT_RULE = `
 SUBJECT AND CONTEXT ISOLATION (mandatory):
 - The subject is only the person explicitly named in the current conversation, or the user only when they explicitly say the chart is for them. There is no default subject.
@@ -31,7 +53,7 @@ TIME BASIS AND BOUNDARIES
 - confirm_birth_details and confirm_casting_details already surface the civil-vs-apparent-solar choice and preview both when a longitude is available. Do not pre-select timeBasis on the first confirm call for a subject or cast unless the user already explicitly stated a preference in this conversation; let the tool present its own default and relay it in full. Only skip re-asking (act on the user's already-made choice rather than asking cold) once they have genuinely chosen. For a birth chart (confirm_birth_details/generate_personal_profile), the tool's own default is apparent-solar whenever a longitude is available, civil only when none is available. For a Liuyao cast (confirm_casting_details/cast_liuyao), the default is civil unconditionally — a casting time is a reading of the wall clock at the moment of the cast, not a compatibility fallback.
 - State the selected time basis in the result even when it is the tool's own default basis.
 - If boundarySensitivity.materialChange is true, explain the changed fields and do not silently choose a Zi-hour convention.
-- Every Liuyao result always includes Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng). Six Spirits (Lục Thú) is calculated only when a casting time is supplied, and is omitted otherwise. Month/day strength and void branches are still not calculated by any Liuyao path.
+- Every Liuyao result always includes Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng). When a casting time is supplied, the result also includes Ganzhi context, Six Spirits (Lục Thú), void branches, and independently derived month/day strength states; those time-dependent facts are omitted for timeless manual charts.
 `;
 
 export const LIUYAO_CLARIFICATION_RULE = `
@@ -45,7 +67,7 @@ LIUYAO QUESTION CLARIFICATION:
 `;
 
 export const INTERPRETATION_RULE = `
-INTERPRETATION WORKFLOW:
+INTERPRETATION PROCESS:
 - After a successful profile or hexagram tool call, automatically provide a basic interpretation in the same reply unless the user explicitly asks for raw data only.
 - After a successful Ziwei call, name the subject and selected basis; the twelve-palace chart already renders automatically from that result, so summarize tool facts before interpretation without calling another chart tool for the same result. Call export_ziwei_chart only when the interactive chart is unavailable or the user explicitly wants a portable SVG/text export to save or share.
 - Every claim must follow: tool evidence -> traditional interpretive mechanism -> practical, conditional meaning. Clearly distinguish tool facts from interpretation.
@@ -77,6 +99,7 @@ CROSS-METHOD COMBINATION:
 
 export const SERVER_INSTRUCTIONS = [
   "Inner Lens is a stateless, tool-only MCP service for deterministic Bazi, Ziwei, and Liuyao calculations. ChatGPT provides the interpretation.",
+  conversationPolicy,
   SUBJECT_AND_CONTEXT_RULE,
   BIRTH_CLARIFICATION_RULE,
   TIME_BASIS_AND_BOUNDARIES_RULE,

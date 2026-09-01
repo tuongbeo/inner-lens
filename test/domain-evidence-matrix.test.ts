@@ -19,7 +19,7 @@ describe("assertEvidenceKindsAreValid", () => {
       system: "bazi",
       birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
     });
-    const brief = createBaziInterpretationBrief(result.rawProfile);
+    const brief = createBaziInterpretationBrief(result);
     expect(assertEvidenceKindsAreValid(BAZI_DOMAIN_EVIDENCE_MATRIX, brief.sections)).toEqual([]);
   });
 
@@ -28,7 +28,7 @@ describe("assertEvidenceKindsAreValid", () => {
       system: "ziwei",
       birth: { birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", gender: "M", subjectName: "Nguyễn Văn A" },
     });
-    const brief = createZiweiInterpretationBrief(result.rawProfile);
+    const brief = createZiweiInterpretationBrief(result);
     expect(assertEvidenceKindsAreValid(ZIWEI_DOMAIN_EVIDENCE_MATRIX, brief.sections)).toEqual([]);
   });
 
@@ -37,7 +37,7 @@ describe("assertEvidenceKindsAreValid", () => {
       system: "liuyao",
       liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "Một câu hỏi cụ thể." },
     });
-    const brief = createLiuyaoInterpretationBrief(result.rawProfile);
+    const brief = createLiuyaoInterpretationBrief(result);
     expect(assertEvidenceKindsAreValid(LIUYAO_DOMAIN_EVIDENCE_MATRIX, brief.sections)).toEqual([]);
   });
 

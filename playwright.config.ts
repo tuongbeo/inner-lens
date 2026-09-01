@@ -8,7 +8,7 @@ export default defineConfig({
   reporter: process.env.CI
     ? [["html", { open: "never" }], ["list"]]
     : "list",
-  snapshotPathTemplate: "{testDir}/{testFilePath}-snapshots/{arg}{ext}",
+  snapshotPathTemplate: "{testDir}/{testFilePath}-snapshots/{arg}-{platform}{ext}",
   use: {
     baseURL: "http://127.0.0.1:8787",
     colorScheme: "light",

@@ -1,5 +1,6 @@
 // src/presentation/liuyao-view-model.ts
 import { type DisplayValue, translateValue, stemTranslations, branchTranslations, fiveElementTranslations } from "./ganzhi-translations.js";
+import { createLiuyaoPresentationProfile } from "./liuyao-profile.js";
 
 /** Hán-Việt names of the eight trigrams, keyed by the calculator's English trigram name. */
 export const trigramNameTranslations: Record<string, string> = {
@@ -105,7 +106,7 @@ function castingSummaryOf(castingTime: unknown): string | null {
 }
 
 export function createLiuyaoViewModel(rawProfile: unknown): LiuyaoViewModel {
-  const raw = record(rawProfile, "rawProfile");
+  const raw = record(createLiuyaoPresentationProfile(rawProfile), "profile");
   if (!Array.isArray(raw.lines) || raw.lines.length !== 6) throw new Error("Invalid Liuyao profile: lines must contain exactly six entries.");
   const lines = raw.lines.map(lineOf);
   const palaceRaw = record(raw.palace, "palace");

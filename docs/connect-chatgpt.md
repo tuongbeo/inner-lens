@@ -1,31 +1,64 @@
 # Connect Inner Lens to ChatGPT
 
-## Development connection
+## Release package
 
-1. Start the server with `npm run dev`.
-2. Confirm `http://localhost:8787/health` returns a healthy response.
-3. In ChatGPT Developer mode, register an MCP connection pointing to the public HTTPS URL of the deployed `/mcp` endpoint.
+The committed release manifest exposes one read-only MCP server at `https://inner.lens.io.vn/mcp`. It contains no credentials, request headers, user identity, storage permission, or App dependency.
 
-The committed `.mcp.json` uses `https://inner.lens.io.vn/mcp`, because a remotely hosted ChatGPT session cannot reach a developer machine's `localhost`. For local development, add `http://localhost:8787/mcp` directly to a local MCP client configuration; do not replace the distributable default with a loopback URL.
+The package includes four packaged Skills: three interpretation Skills generated from reviewed OMDS material plus one separately reviewed cross-method synthesis Skill. ChatGPT selects an interpretation Skill by system and school. The MCP server provides deterministic facts only; the selected Skill supplies the substantive method workflow, and ChatGPT performs the traceable reflective reasoning. Inner Lens does not guarantee outcomes or replace professional advice.
 
-If ChatGPT says that Inner Lens is unavailable after a refresh, first open `https://inner.lens.io.vn/health` in a browser. A non-200 response is a deployment or DNS problem, not a birth-data validation problem. If health succeeds, remove and re-add the Developer mode connection using `https://inner.lens.io.vn/mcp`, refresh its tools, and start a new chat with Inner Lens selected. Do not continue with a simulated chart when the tool is unavailable.
+No registered App or connector ID exists in this package scope, so `.app.json` and the manifest `apps` field are intentionally absent. Add `.app.json` only after registration supplies an actual reviewed `asdk_app_*`, `connector_*`, or `templated_apps_*` ID; never substitute the plugin slug. Until then the package is MCP-plus-Skills only.
 
-## Plugin package
+The repository package is portable, but repository validation does not prove a deployment, App registration, or ChatGPT acceptance.
 
-The repository now contains the required plugin manifest at `.codex-plugin/plugin.json` and a local MCP configuration at `.mcp.json`.
+## Automated repository gate
 
-After registering the server in ChatGPT Developer mode, create an `.app.json` mapping that uses the generated `plugin_asdk_app...` connection ID, then reference it in the manifest's `apps` field. That ID is intentionally not committed because it is created per ChatGPT connection.
+Run the complete local gate from a clean checkout:
 
-## Production constraints
+```bash
+npm ci
+npm run check:conformance
+npx tsx scripts/sync-liuyao-oracles.ts --check
+git diff --exit-code
+```
 
-- Keep `/mcp` public over HTTPS; do not use a database or user-specific state for this MVP.
-- Set CORS and rate limits at the deployment edge before opening access beyond development.
-- Do not add credentials unless a later product requirement needs user-specific protected data.
+`check:conformance` checks OMDS and generated-Skill drift, package manifests and links, the production MCP URL, the exact four-Skill inventory, forbidden dependencies and credentials, the TypeScript build, and the full test suite. CI repeats the read-only conformance and oracle checks and requires `git diff --exit-code`. Passing this automated gate proves repository conformance only.
 
-## Verify the Ziwei experience
+An optional `git diff --check` can additionally lint whitespace, but it does not replace the clean-diff gate above.
 
-Use only the fixed regression data during beta acceptance: male, `1991-02-01 19:45`, `Asia/Ho_Chi_Minh`, Hà Nội, apparent-solar time (the default for this fixture, since Hà Nội resolves a longitude and no basis is specified). First enter the ambiguous form `01/02/1991` and verify ChatGPT asks which date is intended before a tool call. After choosing 1 February, verify it summarizes every field and waits for explicit confirmation.
+## Generated-artifact maintenance
 
-After confirmation, verify the client discloses the apparent-solar time basis, displays all 12 cung before interpretation, covers Mệnh, Quan Lộc, Tài Bạch, Phu Thê, and Tật Ách, and ends with exactly ba điểm evidence-linked actions plus the reflective/non-scientific and high-stakes disclaimer. Repeat with “raw data only” to confirm prose is omitted when requested.
+When reviewed OMDS or Skill inputs intentionally change, update the checked-in generated files separately:
 
-The supported fallback is the typed portable SVG plus its complete text alternative. If the client cannot render an embedded component or SVG, the text alternative must remain available; silent omission is a failure. Native component rendering is not established by `tools/list` or HTTP tests: test the actual private-beta ChatGPT client at desktop and narrow widths, with keyboard and screen-reader inspection. Use a Temporary Chat or disable Memory when host-level isolation is required; the MCP server itself is stateless and accepts evidence only from the current conversation.
+```bash
+npm run generate:omds
+npm run generate:skills
+```
+
+These write-mode commands can self-heal generated drift, so running them does not prove repository conformance. Review and commit the intended output, then run the read-only automated repository gate from a clean checkout.
+
+## External selected-App release gate
+
+Only after deployment and registration provides a real Inner Lens App or connector ID:
+
+1. Add or select the Inner Lens App in ChatGPT.
+2. Start a new chat after selecting the App.
+3. Ask for one Liuyao cast or calculation and confirm a real tool invocation result, not only `initialize` or `tools/list`.
+4. Ask for one Bazi profile and confirm facts from `omds.bazi-profile.v1` are used.
+5. Ask for one Ziwei profile and confirm facts from `omds.ziwei-profile.v1` are used.
+6. Confirm the matching interpretation Skill declares its school and produces `inner-lens.interpretation-report.v1` with evidence and counter-evidence.
+7. Record the date, deployed Worker version, plugin package commit, screenshots, and pass/fail result in the release issue.
+
+The release is complete only when both the automated repository gate and this external selected-App/new-chat gate pass. No deployment or real ChatGPT invocation is claimed by this repository documentation.
+
+## Local-development override
+
+For local development, start the Worker with `npm run dev` and configure the consuming development client to override the MCP URL with `http://localhost:8787/mcp`. Do not edit or commit this override to `.mcp.json`; the committed release manifest must continue to use the production HTTPS endpoint.
+
+ChatGPT cannot reach a local-only URL remotely. A local client may also verify `http://localhost:8787/health`, but that health response is not a substitute for the real selected-app/new-chat invocation.
+
+## Operating boundaries
+
+- The Worker is stateless and stores no chart, report, account, or conversation history.
+- The public read-only endpoint requires no credentials.
+- The MCP server calculates facts; it does not run a server-side LLM or an interpretation corpus.
+- Production edge configuration, deployment, registered App mapping, connection registration, and ChatGPT review remain external release gates.

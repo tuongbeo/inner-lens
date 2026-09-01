@@ -1,0 +1,961 @@
+definitions:
+  - id: liuyao.hexagram.01
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 乾
+      en: Heaven
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 1
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.02
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 坤
+      en: Earth
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 2
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.03
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 屯
+      en: Sprouting
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 3
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.04
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 蒙
+      en: Youthful Folly
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 4
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.05
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 需
+      en: Waiting
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 5
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.06
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 訟
+      en: Conflict
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 6
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.07
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 師
+      en: Army
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 7
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.08
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 比
+      en: Holding Together
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 8
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.09
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 小畜
+      en: Small Accumulation
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 9
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.10
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 履
+      en: Treading
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 10
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.11
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 泰
+      en: Peace
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 11
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.12
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 否
+      en: Standstill
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 12
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.13
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 同人
+      en: Fellowship
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 13
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.14
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 大有
+      en: Great Possession
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 14
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.15
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 謙
+      en: Modesty
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 15
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.16
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 豫
+      en: Enthusiasm
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 16
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.17
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 隨
+      en: Following
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 17
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.18
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 蠱
+      en: Corruption
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 18
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.19
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 臨
+      en: Approach
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 19
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.20
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 觀
+      en: Contemplation
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 20
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.21
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 噬嗑
+      en: Biting Through
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 21
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.22
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 賁
+      en: Grace
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 22
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.23
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 剝
+      en: Stripping Away
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 23
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.24
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 復
+      en: Return
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 24
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.25
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 無妄
+      en: No Embroiling
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 25
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.26
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 大畜
+      en: Great Restraint
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 26
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.27
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 頤
+      en: Nourishment
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 27
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.28
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 大過
+      en: Great Exceeding
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 28
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.29
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 坎
+      en: Abyss
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 29
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.30
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 離
+      en: Fire
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 30
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.31
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 咸
+      en: Mutual Influence
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 31
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.32
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 恆
+      en: Duration
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 32
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.33
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 遯
+      en: Retreat
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 33
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.34
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 大壯
+      en: Great Power
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 34
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.35
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 晉
+      en: Progress
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 35
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.36
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 明夷
+      en: Darkening Light
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 36
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.37
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 家人
+      en: Family
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 37
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.38
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 睽
+      en: Opposition
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 38
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.39
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 蹇
+      en: Obstruction
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 39
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.40
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 解
+      en: Deliverance
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 40
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.41
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 損
+      en: Decrease
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 41
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.42
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 益
+      en: Increase
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 42
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.43
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 夬
+      en: Breakthrough
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 43
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.44
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 姤
+      en: Encounter
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 44
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.45
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 萃
+      en: Gathering
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 45
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.46
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 升
+      en: Pushing Upward
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 46
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.47
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 困
+      en: Oppression
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 47
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.48
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 井
+      en: Well
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 48
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.49
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 革
+      en: Revolution
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 49
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.50
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 鼎
+      en: Cauldron
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 50
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.51
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 震
+      en: Thunder
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 51
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.52
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 艮
+      en: Mountain
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 52
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.53
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 漸
+      en: Gradual Progress
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 53
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.54
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 歸妹
+      en: Marrying Maiden
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 54
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.55
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 豐
+      en: Abundance
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 55
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.56
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 旅
+      en: Wanderer
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 56
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.57
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 巽
+      en: Wind
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 57
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.58
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 兌
+      en: Lake
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 58
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.59
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 渙
+      en: Dispersion
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 59
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.60
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 節
+      en: Limitation
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 60
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.61
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 中孚
+      en: Inner Truth
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 61
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.62
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 小過
+      en: Small Exceeding
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 62
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.63
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 既濟
+      en: After Completion
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 63
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.
+  - id: liuyao.hexagram.64
+    system: liuyao
+    kind: hexagram
+    labels:
+      zh-Hant: 未濟
+      en: Before Completion
+    aliases:
+      en: []
+      zh-Hant: []
+    status: proposed
+    sources:
+      - sourceId: yigram-najia-rules
+        locator: rules/palace-and-generation.md:KW 64
+        revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+        note: Pinned YiGram upstream status is unaudited_draft; identity is not audit-upgraded.

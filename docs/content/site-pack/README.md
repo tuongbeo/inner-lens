@@ -43,8 +43,10 @@ Khi implement website, nên render mỗi locale thành route riêng thay vì hi�
 
 Primary navigation:
 
-`Phương pháp / Methods` → Bát Tự · Tử Vi · Lục Hào  
-`Cách hoạt động / How it works`  
+`Phương pháp / Methods` → Bát Tự · Tử Vi · Lục Hào
+
+`Cách hoạt động / How it works`
+
 `Về Inner Lens / About`
 
 Footer:

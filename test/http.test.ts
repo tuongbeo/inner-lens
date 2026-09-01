@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import expectedTools from "../conformance/mcp/expected-tools.json";
 import worker from "../src/index.js";
 import { encodeConfirmationToken, type BirthConfirmationPayload } from "../src/time/confirmation-token.js";
 import { SERVICE_VERSION } from "../src/version.js";
@@ -44,6 +45,13 @@ async function confirmedCastingArgs(id: number, args: Record<string, unknown>): 
     resolvedFields: { timezone?: string; longitude?: number };
   };
   return { ...args, timezone: resolvedFields.timezone, longitude: resolvedFields.longitude, confirmationToken };
+}
+
+function parseCanonicalToolContent(result: McpToolResult): Record<string, any> {
+  expect(result.isError).toBeUndefined();
+  const parsed = JSON.parse(result.content[0]!.text) as Record<string, any>;
+  expect(parsed).not.toHaveProperty("rawProfile");
+  return parsed;
 }
 
 describe("HTTP worker", () => {
@@ -96,9 +104,11 @@ describe("HTTP worker", () => {
       body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "calculate_liuyao_chart", arguments: { lines: [7, 7, 7, 7, 7, 7], question: "How should I approach this decision?", confirmedQuestion: true } } }),
     }));
     expect(response.status).toBe(200);
-    const body = await response.text();
-    expect(body).toContain('\"kingWenNumber\":1');
-    expect(body).toContain('\"name\":\"The Creative\"');
+    const body = JSON.parse((await response.text()).replace("event: message\ndata: ", "")) as { result: McpToolResult };
+    const chart = parseCanonicalToolContent(body.result);
+    expect(chart.primary).toMatchObject({ kingWenNumber: 1, id: "liuyao.hexagram.01" });
+    expect(chart.display.primary).toMatchObject({ kingWenNumber: 1, name: "Heaven" });
+    expect(body.result.structuredContent).toEqual(chart);
   });
 
   it("routes a valid lunar-only date through the profile tool before calendar-specific conversion", async () => {
@@ -106,19 +116,12 @@ describe("HTTP worker", () => {
       system: "bazi", calendar: "lunar", birthDate: "2023-02-30", birthTime: "12:34:56",
       timezone: "Asia/Ho_Chi_Minh", gender: "M",
     });
-    const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
-      method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
-      body: JSON.stringify({
-        jsonrpc: "2.0", id: 5, method: "tools/call", params: {
-          name: "generate_personal_profile",
-          arguments: args,
-        },
-      }),
-    }));
-    const body = await response.text();
-
-    expect(body).toContain('\"civilGregorianDateTime\":\"2023-03-21T12:34:56\"');
+    const profile = parseCanonicalToolContent(await callMcpTool(5, "generate_personal_profile", args));
+    expect(profile).toMatchObject({
+      system: "bazi",
+      schemaVersion: "omds.bazi-profile.v1",
+      display: { input: { calendar: "lunar", civilGregorianDateTime: "2023-03-21T12:34:56" } },
+    });
   });
 
   it("returns civil and apparent Bazi calculations through MCP", async () => {
@@ -131,12 +134,20 @@ describe("HTTP worker", () => {
       gender: "M", longitude: 104.0668, timeBasis: "apparent-solar",
     }));
 
-    expect(JSON.parse(civil.content[0].text)).toMatchObject({
-      system: "bazi", rawProfile: { input: { timeAudit: { correctedLocalDateTime: "2000-08-01T16:54:00" } } },
+    const civilProfile = parseCanonicalToolContent(civil);
+    const apparentProfile = parseCanonicalToolContent(apparent);
+    expect(civilProfile).toMatchObject({
+      system: "bazi",
+      schemaVersion: "omds.bazi-profile.v1",
+      display: { input: { timeAudit: { correctedLocalDateTime: "2000-08-01T16:54:00" } } },
     });
-    expect(JSON.parse(apparent.content[0].text)).toMatchObject({
-      system: "bazi", rawProfile: { input: { timeAudit: { correctedLocalDateTime: "2000-08-01T15:43:48", changedHourBranch: false } } },
+    expect(apparentProfile).toMatchObject({
+      system: "bazi",
+      schemaVersion: "omds.bazi-profile.v1",
+      display: { input: { timeAudit: { correctedLocalDateTime: "2000-08-01T15:43:48", changedHourBranch: false } } },
     });
+    expect(civil.structuredContent).toEqual(civilProfile);
+    expect(apparent.structuredContent).toEqual(apparentProfile);
   });
 
   it("returns valid lunar and leap-month Bazi calculations through MCP", async () => {
@@ -149,11 +160,13 @@ describe("HTTP worker", () => {
       timezone: "Asia/Ho_Chi_Minh", gender: "M",
     }));
 
-    expect(JSON.parse(lunar.content[0].text)).toMatchObject({
-      rawProfile: { input: { calendar: "lunar", civilGregorianDateTime: "2023-03-21T12:34:56" } },
+    expect(parseCanonicalToolContent(lunar)).toMatchObject({
+      system: "bazi",
+      display: { input: { calendar: "lunar", civilGregorianDateTime: "2023-03-21T12:34:56" } },
     });
-    expect(JSON.parse(leapMonth.content[0].text)).toMatchObject({
-      rawProfile: { input: { calendar: "lunar", civilGregorianDateTime: "2023-04-19T12:34:56" } },
+    expect(parseCanonicalToolContent(leapMonth)).toMatchObject({
+      system: "bazi",
+      display: { input: { calendar: "lunar", civilGregorianDateTime: "2023-04-19T12:34:56" } },
     });
   });
 
@@ -164,9 +177,10 @@ describe("HTTP worker", () => {
       gender: "F",
     }));
 
-    expect(JSON.parse(result.content[0].text)).toMatchObject({
+    expect(parseCanonicalToolContent(result)).toMatchObject({
       system: "ziwei",
-      rawProfile: { input: { chartSolarDate: "2026-11-04", timeIndex: 0, timeAudit: { correctedLocalDateTime: "2026-11-04T00:04:41" } } },
+      schemaVersion: "omds.ziwei-profile.v1",
+      display: { input: { chartSolarDate: "2026-11-04", timeIndex: 0, timeAudit: { correctedLocalDateTime: "2026-11-04T00:04:41" } } },
     });
   });
 
@@ -179,11 +193,16 @@ describe("HTTP worker", () => {
       })),
     });
 
-    expect(JSON.parse(result.content[0].text)).toMatchObject({
+    const chart = parseCanonicalToolContent(result);
+    expect(chart).toMatchObject({
       system: "liuyao",
-      rawProfile: { castingTime: { timeAudit: { correctedLocalDateTime: "2026-11-04T00:04:41" }, calendricalFeaturesApplied: true } },
+      schemaVersion: "omds.liuyao-reading.v1",
+      context: { castAt: "2026-11-03T23:45:00+07:00", timezone: "Asia/Ho_Chi_Minh" },
+      viewModel: { castingSummary: expect.stringContaining("2026-11-04 00:04:41") },
     });
-    expect(result.structuredContent).toMatchObject({ castingMethod: "three-coins:web-crypto" });
+    expect(chart.ganzhi).not.toBeNull();
+    expect(chart.lines.every((line: { spiritId: unknown }) => typeof line.spiritId === "string")).toBe(true);
+    expect(result.structuredContent).toMatchObject({ ...chart, castingMethod: "three-coins:web-crypto" });
   });
 
   it.each([
@@ -243,27 +262,34 @@ describe("HTTP worker", () => {
     expect(capabilities.methodRouter.length).toBeGreaterThan(0);
   });
 
-  it("exposes both casting and manual Liuyao tools to connected clients", async () => {
+  it("exposes the current eleven-tool inventory and confirmation-aware descriptions", async () => {
     const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/list", params: {} }),
     }));
-    const body = await response.text();
-    expect(body).toContain('"name":"cast_liuyao"');
-    expect(body).toContain('"name":"calculate_liuyao_chart"');
-    expect(body).toContain('"name":"generate_personal_profile"');
-    expect(body).toContain('"name":"export_ziwei_chart"');
-    expect(body).toContain("complete twelve-palace SVG and text alternative");
-    expect(body).toContain('"confirmationToken"');
-    expect(body).toContain('"confirmedQuestion"');
-    expect(body).toContain('"timeBasis"');
-    expect(body).toContain('"dayBoundaryConvention"');
-    expect(body).toContain('"castAtLocal"');
-    expect(body).toContain("casting time and casting location");
-    expect(body).toContain("casting location");
-    expect(body).not.toContain('"standardLongitude"');
-    expect(body).toContain("automatically provide a basic multi-aspect interpretation");
+    const rpcResponse = JSON.parse((await response.text()).replace("event: message\ndata: ", ""));
+    const tools = rpcResponse.result.tools as Array<{ name: string; description: string; inputSchema: any }>;
+    expect(tools.map(({ name }) => name).sort()).toEqual(expectedTools);
+    expect(tools).toHaveLength(11);
+
+    const byName = Object.fromEntries(tools.map((tool) => [tool.name, tool]));
+    expect(byName.cast_liuyao.description).toContain("Call confirm_casting_details first");
+    expect(byName.cast_liuyao.description).toContain("interpret-liuyao Skill");
+    expect(byName.calculate_liuyao_chart.description).toContain("existing six-line Liuyao cast");
+    expect(byName.generate_personal_profile.description).toContain("Call confirm_birth_details");
+    expect(byName.generate_personal_profile.description).toContain("interpret-bazi");
+    expect(byName.export_ziwei_chart.description).toContain("complete twelve-palace SVG and text alternative");
+    expect(byName.confirm_birth_details.description).toContain("confirmationToken");
+    expect(byName.confirm_casting_details.description).toContain("confirmationToken");
+    expect(byName.get_cross_method_overlap.description).toContain("exact overview payloads");
+    for (const name of ["export_ziwei_chart", "get_bazi_life_cycle_context", "get_bazi_compatibility_context"]) {
+      expect(byName[name].description).toContain("exact");
+      expect(byName[name].description).not.toContain("rawProfile");
+    }
+    expect(byName.cast_liuyao.inputSchema.properties).toHaveProperty("confirmationToken");
+    expect(byName.calculate_liuyao_chart.inputSchema.properties).toHaveProperty("confirmedQuestion");
+    expect(JSON.stringify(tools)).not.toContain('"standardLongitude"');
   });
 
   it("publishes ChatGPT-compatible Liuyao array and confirmation schemas", async () => {
@@ -292,13 +318,15 @@ describe("HTTP worker", () => {
     }));
 
     expect(result.isError).toBeUndefined();
-    const parsed = JSON.parse(result.content[0].text);
+    const parsed = parseCanonicalToolContent(result);
     expect(parsed).toMatchObject({
-      system: "ziwei", rawProfile: { input: { subjectName: "Tuấn", localDate: "1998-08-05" } },
+      system: "ziwei",
+      schemaVersion: "omds.ziwei-profile.v1",
+      display: { input: { subjectName: "Tuấn", localDate: "1998-08-05" } },
     });
     // "Hà Nội" resolves a longitude, and no timeBasis was supplied, so this call now runs under
     // the apparent-solar default (Decision 1 of the 2026-08-30 apparent-solar-default spec).
-    expect(parsed.assumptions).toContain("Time basis apparent-solar was applied with civil-midnight.");
+    expect(parsed.assumptions).toContain("Time basis apparent-solar was applied with the confirmed IANA timezone.");
   });
 
   it("places a requested year in the Bazi life-cycle context through MCP", async () => {
@@ -306,9 +334,9 @@ describe("HTTP worker", () => {
       system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Ho_Chi_Minh",
       gender: "M",
     }));
-    const rawProfile = JSON.parse(profile.content[0].text).rawProfile;
+    const canonicalProfile = parseCanonicalToolContent(profile);
 
-    const result = await callMcpTool(17, "get_bazi_life_cycle_context", { baziProfile: rawProfile, year: 2026 });
+    const result = await callMcpTool(17, "get_bazi_life_cycle_context", { baziProfile: canonicalProfile, year: 2026 });
 
     expect(result.isError).toBeUndefined();
     expect(JSON.parse(result.content[0].text)).toMatchObject({ annualPillar: "丙午" });
@@ -324,9 +352,11 @@ describe("HTTP worker", () => {
       gender: "F",
     }));
 
+    const firstCanonicalProfile = parseCanonicalToolContent(first);
+    const secondCanonicalProfile = parseCanonicalToolContent(second);
     const result = await callMcpTool(20, "get_bazi_compatibility_context", {
-      firstBaziProfile: JSON.parse(first.content[0].text).rawProfile,
-      secondBaziProfile: JSON.parse(second.content[0].text).rawProfile,
+      firstBaziProfile: firstCanonicalProfile,
+      secondBaziProfile: secondCanonicalProfile,
     });
 
     expect(result.isError).toBeUndefined();
@@ -350,9 +380,9 @@ describe("HTTP worker", () => {
       system: "ziwei", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh",
       gender: "M",
     }));
-    const rawProfile = JSON.parse(profile.content[0].text).rawProfile;
+    const canonicalProfile = parseCanonicalToolContent(profile);
 
-    const result = await callMcpTool(23, "export_ziwei_chart", { rawProfile });
+    const result = await callMcpTool(23, "export_ziwei_chart", { rawProfile: canonicalProfile });
 
     expect(result.isError).toBeUndefined();
     expect(result.structuredContent).toMatchObject({ format: "image/svg+xml" });

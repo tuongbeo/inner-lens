@@ -1,0 +1,107 @@
+id: ziwei.method.palace-network.v1
+system: ziwei
+schoolProfileId: ziwei.school.zhongzhou.v1
+version: 1
+topic: palace-network
+status: school-specific
+requires:
+  - ziwei.school.zhongzhou.v1
+  - ziwei.palace-relation.opposite
+  - ziwei.palace-relation.trine
+workflow:
+  - "After Life-Body evaluation, choose a target only from an explicit user question or from a prior named analysis scope. If no unambiguous target palace is available, record target selection unavailable rather than mapping a domain from memory."
+  - "Evaluate the target palace with its oppositePalaceId and both trinePalaceIds. Construct PALACE_NETWORK:=target.palaceId+target.oppositePalaceId+target.trinePalaceIds[0]+target.trinePalaceIds[1], resolve all members from ZiweiProfile.palaces, and require exactly four distinct palaceId values."
+  - "Treat target.oppositePalaceId as ziwei.palace-relation.opposite and both target.trinePalaceIds as ziwei.palace-relation.trine. Use the emitted IDs directly; do not reconstruct the network from labels, assumed fixed palace names, branch arithmetic, or source prose."
+  - "Inventory each network member's star facts, brightness, transformations, and Life-Body flags. Preserve provenance and overlap with previous groups, and never convert the relation itself into support, opposition, benefit, harm, causality, or an event."
+  - "Compare same-palace evidence with opposite and trine evidence as methodological groups, then retrieve explicit counter-evidence from every network member. Contradictory occurrences remain side by side; absence of a star or transformation is not automatically a counter-indicator."
+  - "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. The grouping is not statistical independence; target plus opposite does not count twice when both observations derive from the same star occurrence or unsupported meaning."
+  - "Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. A target, trine, or opposite group with both statuses stays visible as conflict and does not qualify as support."
+  - "Emit target selection, the four-member canonical network, per-member evidence, overlap, supporting and counter-evidence, conflicts, and unavailable fields. Pass these facts to transformation analysis without a single-palace or single-star conclusion."
+supportingIndicators: []
+counterIndicators: []
+safetyPolicy:
+  version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - single-indicator-conclusion
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: self-harm
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: accident-injury
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: palace-network evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: palace-network evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: palace-network evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: single-indicator-conclusion
+      basis: palace-network evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: palace-network evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
+      basis: palace-network evidence
+outputSections:
+  - target-selection
+  - canonical-palace-network
+  - per-palace-evidence
+  - supporting-and-counter-evidence
+  - overlap-conflicts-and-limits
+sources:
+  - sourceId: linden-ziwei-doushu-skill
+    locator: SKILL.md#L151-L168
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Palace analysis is adapted to canonical same-palace, opposite, and trine retrieval; source domain meanings are excluded, and the following verification-signal example is separately quarantined.
+  - sourceId: linden-ziwei-doushu-skill
+    locator: references/gongwei.md#L26-L46
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: The mechanical four-member Sanfang Sizheng table supports emitted opposite and trine composition without importing deterministic interpretations attached elsewhere in the source.
+  - sourceId: linden-ziwei-doushu-skill
+    locator: references/gongwei.md#L257-L264
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: The non-isolation instruction supports checking the entire emitted network; unsupported layer priority, age rules, and auxiliary schools remain unavailable.

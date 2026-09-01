@@ -57,15 +57,17 @@ describe("three-system MCP journeys", () => {
 
     expect(profile).toMatchObject({
       system: "bazi",
-      rawProfile: { input: { subjectName: "An", localDateTime: "1991-02-01 19:45" } },
+      schemaVersion: "omds.bazi-profile.v1",
+      display: { input: { subjectName: "An", localDateTime: "1991-02-01 19:45" } },
       interpretationPolicy: { contextScope: "current-conversation-only" },
     });
-    expect(Object.keys(profile.rawProfile.fourPillars)).toEqual(["year", "month", "day", "hour"]);
+    expect(profile).not.toHaveProperty("rawProfile");
+    expect(Object.keys(profile.display.fourPillars)).toEqual(["year", "month", "day", "hour"]);
     expect(profile.overview.requiredDomains).toEqual(["character", "career", "wealth", "relationship", "wellbeing"]);
     expect(result.structuredContent).toEqual(profile);
     // "Ho Chi Minh City" resolves a longitude, and no timeBasis was supplied, so this call now
     // runs under the apparent-solar default (Decision 1 of the 2026-08-30 apparent-solar-default spec).
-    expect(profile.assumptions).toContain("Time basis apparent-solar was applied with civil-midnight.");
+    expect(profile.assumptions).toContain("Time basis apparent-solar was applied with the confirmed IANA timezone.");
   });
 
   it("calculates Ziwei, then exports the exact returned profile as accessible SVG and text", async () => {
@@ -86,12 +88,14 @@ describe("three-system MCP journeys", () => {
     const profile = parseText(calculation);
 
     expect(profile.system).toBe("ziwei");
-    expect(profile.rawProfile.palaces).toHaveLength(12);
+    expect(profile.schemaVersion).toBe("omds.ziwei-profile.v1");
+    expect(profile.palaces).toHaveLength(12);
+    expect(profile).not.toHaveProperty("rawProfile");
     expect(profile.overview.requiredDomains).toHaveLength(5);
     // Same default as above — "Ho Chi Minh City" resolves a longitude and no timeBasis was supplied.
-    expect(profile.assumptions).toContain("Time basis apparent-solar was applied with civil-midnight.");
+    expect(profile.assumptions).toContain("Time basis apparent-solar was applied with the confirmed IANA timezone.");
 
-    const chartResult = await callTool("export_ziwei_chart", { rawProfile: profile.rawProfile });
+    const chartResult = await callTool("export_ziwei_chart", { rawProfile: profile });
     expect(chartResult.isError).toBeUndefined();
     const chart = chartResult.structuredContent as Record<string, any>;
     expect(chart.viewModel.palaces).toHaveLength(12);
@@ -114,12 +118,15 @@ describe("three-system MCP journeys", () => {
 
     expect(chart).toMatchObject({
       system: "liuyao",
-      rawProfile: { subjectName: "Chi", lineOrder: "bottom-to-top" },
+      schemaVersion: "omds.liuyao-reading.v1",
+      lineOrder: "bottom-to-top",
+      context: { subjectName: "Chi" },
       interpretationPolicy: { contextScope: "current-conversation-only" },
     });
-    expect(chart.rawProfile.lines.map((line: { value: number }) => line.value)).toEqual(lines);
-    expect(chart.rawProfile.lines).toHaveLength(6);
-    expect(chart.rawProfile.changed).not.toBeNull();
+    expect(chart).not.toHaveProperty("rawProfile");
+    expect(chart.lines.map((line: { value: number }) => line.value)).toEqual(lines);
+    expect(chart.lines).toHaveLength(6);
+    expect(chart.changed).not.toBeNull();
     expect(chart.overview.requiredDomains).toEqual(["world-response", "changing-lines", "hexagram-transformation", "application-line"]);
     expect(result.structuredContent).toEqual(chart);
   });

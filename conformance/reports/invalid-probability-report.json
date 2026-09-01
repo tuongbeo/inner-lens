@@ -1,0 +1,108 @@
+{
+  "schemaVersion": "inner-lens.interpretation-report.v1",
+  "calculationSchemaVersion": "omds.liuyao-reading.v1",
+  "system": "liuyao",
+  "schoolProfileIds": [
+    "liuyao.school.jingfang-zengshan.v1"
+  ],
+  "inputConfidence": "B",
+  "readingContract": {
+    "requestType": "question",
+    "domains": [
+      "synthetic-demonstration"
+    ],
+    "timeHorizon": null
+  },
+  "structuralDiagnosis": [
+    {
+      "blockId": "structure-1",
+      "domain": "synthetic-demonstration",
+      "centralFinding": "This synthetic block demonstrates how a structural observation is traced.",
+      "supportingEvidence": [
+        {
+          "factPath": "lines[0].stateIds[0]",
+          "canonicalIds": [
+            "liuyao.state.month-supported",
+            "liuyao.relation.parents"
+          ],
+          "methodCardId": "liuyao.method.month-day-strength.v1",
+          "temporalLayer": "casting-moment"
+        }
+      ],
+      "counterEvidence": [],
+      "mechanism": "The example preserves the emitted state marker and relation without making an outcome claim.",
+      "favorableExpression": "A supporting condition can be examined when the named evidence remains present.",
+      "adverseExpression": "The structural observation may weaken when counterevidence is present.",
+      "activationConditions": [
+        "The cited line remains the selected structural focus."
+      ],
+      "observableSignals": [
+        "The deterministic result retains the cited state ID."
+      ],
+      "recommendations": [
+        {
+          "kind": "verify",
+          "text": "Verify the cited fact path against the calculation result."
+        }
+      ],
+      "supportLevel": "moderate-support",
+      "limitations": [
+        "This is a synthetic structural demonstration, not a user-specific prediction."
+      ]
+    }
+  ],
+  "domainAnalysis": [
+    {
+      "blockId": "domain-1",
+      "domain": "synthetic-demonstration",
+      "centralFinding": "No additional domain conclusion is asserted by this example.",
+      "supportingEvidence": [],
+      "counterEvidence": [],
+      "mechanism": "The example leaves unsupported domain interpretation open.",
+      "favorableExpression": "A later reading may add a bounded domain observation when evidence exists.",
+      "adverseExpression": "A later reading may remain unresolved when evidence is missing.",
+      "activationConditions": [],
+      "observableSignals": [],
+      "recommendations": [
+        {
+          "kind": "prepare",
+          "text": "Collect the missing question context before extending the analysis."
+        }
+      ],
+      "supportLevel": "exploratory",
+      "limitations": [
+        "No supporting evidence is supplied for this exploratory block."
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "window": "casting context",
+      "layer": "casting-moment",
+      "themes": [
+        "structural verification"
+      ],
+      "conditions": [
+        "Use only the facts emitted for the recorded cast."
+      ],
+      "clarity": "bounded"
+    }
+  ],
+  "scenarios": [
+    {
+      "branch": "base",
+      "triggers": [
+        "The cited structural state remains present."
+      ],
+      "signals": [
+        "The fact path resolves to the cited canonical ID."
+      ],
+      "consequence": "The bounded structural observation remains available for reflective reasoning.",
+      "mitigation": "If the path or ID differs, withdraw the observation and verify the calculation.",
+      "probability": 0.72
+    }
+  ],
+  "limitations": [
+    "This conformance fixture has no truth label, historical outcome, or event forecast."
+  ]
+}

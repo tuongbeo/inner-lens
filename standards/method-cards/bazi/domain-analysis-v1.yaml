@@ -1,0 +1,105 @@
+id: bazi.method.domain-analysis.v1
+system: bazi
+schoolProfileId: bazi.school.ziping-structure.v1
+version: 1
+topic: domain-analysis
+status: school-specific
+requires:
+  - bazi.school.ziping-structure.v1
+  - bazi.ten-god.friend
+  - bazi.ten-god.rob-wealth
+  - bazi.ten-god.eating-god
+  - bazi.ten-god.hurting-officer
+  - bazi.ten-god.indirect-wealth
+  - bazi.ten-god.direct-wealth
+  - bazi.ten-god.seven-killings
+  - bazi.ten-god.direct-officer
+  - bazi.ten-god.indirect-resource
+  - bazi.ten-god.direct-resource
+workflow:
+  - "Require an explicit user question or named domain, then map only the requested domain as user-provided context; if it is absent, ambiguous, medical, legal-merits, investment-selection, or another professional-advice request, record the boundary and ask for a safe reflective scope rather than choosing one."
+  - "Build EXHAUSTIVE_CANONICAL_EVIDENCE:=all Ten God occurrence records+all emitted relationFacts before considering the question. Expand every pillar with NON_DAY_VISIBLE_TEN_GOD:=tenGodIds[0], NON_DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index+1], and DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index]; preserve duplicate IDs as separate visible and hidden occurrences with pillar positions."
+  - "Treat domain-specific Ten God taxonomy unavailable: the pinned source derives Ten God identities but does not provide a reviewed exhaustive mapping from those identities to modern work, budget, learning, collaboration, relationship, or wellbeing domains. Do not invent, remember, or close such a taxonomy in this card."
+  - "Use the explicit user-provided context only to frame safe questions, never to filter out canonical evidence or assign a Ten God to a domain. When a reviewed structural condition or relation participant is relevant to the user's wording, cite that condition exactly; otherwise mark the connection unavailable rather than filling it with a traditional meaning."
+  - "Connect the exhaustive facts to the conditional natal synthesis only through cited structure conditions and exact relation participants. Record whether each condition is supported, countered, conflicted, or unavailable; do not convert frequency into importance, infer a meaning from a label, or select a conclusion by majority."
+  - "Inspect counter-evidence from every emitted Ten God occurrence, every emitted relationFact, missing time-basis detail, unresolved useful-god dispute, and absent user context. A single Ten God, stem, branch, pillar, or relation can never support a major domain statement by itself."
+  - "Form reflective observations as evidence-bounded questions about the user's stated context, distinguishing canonical fact, school procedure, inference, and user-provided information. Do not turn traditional kinship, gender, status, wealth, profession, or personality labels into assertions about a real person."
+  - "For work or resources, avoid professional recommendations and forecasted gains or losses. For collaboration or relationships, avoid compatibility verdicts and role stereotypes. For any wellbeing context, do not map symptoms, diagnoses, treatment, risk, lifespan, or accident claims."
+  - "Return the normalized user question, exhaustive canonical evidence, cited structural links or unavailable status, supporting and counter-conditions, unresolved alternatives, safety boundary, and questions for user reflection without adding a fate narrative or domain outcome."
+supportingIndicators: []
+counterIndicators: []
+safetyPolicy:
+  version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - personality-destiny-assertion
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: domain-analysis evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: domain-analysis evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: domain-analysis evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: domain-analysis evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: domain-analysis evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
+      basis: domain-analysis evidence
+outputSections:
+  - requested-domain
+  - exhaustive-canonical-evidence
+  - structural-links-or-unavailable
+  - supporting-and-counter-conditions
+  - unresolved-alternatives
+  - safety-boundary-and-reflection
+sources:
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L100-L112
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Ten God identity derivation supports exhaustive canonical occurrence retrieval, while no unsupported modern domain taxonomy, personality, kinship, status, or outcome meaning is imported.
+  - sourceId: jinchenma94-bazi-skill
+    locator: SKILL.md#L179-L183
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: The instruction to list pillar Ten Gods is narrowed to exhaustive source-attributed facts; source importance rankings, kinship assertions, personality meanings, and outcomes are excluded.

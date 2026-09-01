@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inner.lens/omds/schemas/methodology-dispute.schema.json",
+  "$defs": {
+    "canonicalId": {
+      "type": "string",
+      "pattern": "^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$"
+    }
+  },
+  "type": "object",
+  "properties": {
+    "id": { "$ref": "#/$defs/canonicalId" },
+    "system": { "enum": ["bazi", "ziwei", "liuyao"] },
+    "status": { "enum": ["proposed", "source-checked", "cross-validated", "deprecated"] },
+    "unresolved": { "type": "boolean" },
+    "positions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "methodId": { "$ref": "#/$defs/canonicalId" },
+          "schoolProfileId": { "$ref": "#/$defs/canonicalId" },
+          "status": { "enum": ["proposed", "source-checked", "cross-validated", "deprecated"] },
+          "procedure": { "type": "string", "minLength": 1 },
+          "source": { "$ref": "https://inner.lens/omds/schemas/source-ref.schema.json" }
+        },
+        "required": ["methodId", "status", "procedure", "source"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["id", "system", "status", "unresolved", "positions"],
+  "additionalProperties": false
+}

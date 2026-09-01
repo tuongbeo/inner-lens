@@ -3,13 +3,13 @@ import { z } from "zod";
 import { getCompatibilityContext, getLifeCycleContext } from "../core/bazi-reflection.js";
 
 export const lifeCycleInputSchema = {
-  baziProfile: z.record(z.unknown()).describe("The exact rawProfile returned by generate_personal_profile with system=bazi in this current conversation; never reconstruct it from memory or another chat."),
+  baziProfile: z.record(z.unknown()).describe("The exact canonical Bazi profile returned by generate_personal_profile in this current conversation; never reconstruct it from memory or another chat."),
   year: z.number().int().min(1900).max(2200).describe("Year to place in the Bazi life-cycle context."),
 };
 
 export const compatibilityInputSchema = {
-  firstBaziProfile: z.record(z.unknown()).describe("Exact first rawProfile returned by the Bazi personal-profile tool in this current conversation."),
-  secondBaziProfile: z.record(z.unknown()).describe("Exact second rawProfile returned by the Bazi personal-profile tool in this current conversation."),
+  firstBaziProfile: z.record(z.unknown()).describe("Exact first canonical Bazi profile returned by the personal-profile tool in this current conversation."),
+  secondBaziProfile: z.record(z.unknown()).describe("Exact second canonical Bazi profile returned by the personal-profile tool in this current conversation."),
 };
 
 const daYunStepSchema = z.object({

@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "inner-lens.interpretation-report.v1",
+  "calculationSchemaVersion": "omds.bazi-profile.v1",
+  "system": "bazi",
+  "schoolProfileIds": [
+    "bazi.school.ziping-structure.v1"
+  ],
+  "inputConfidence": "B",
+  "readingContract": {
+    "requestType": "natal",
+    "domains": [
+      "day-master-evidence"
+    ],
+    "timeHorizon": null
+  },
+  "structuralDiagnosis": [
+    {
+      "blockId": "bazi-seasonal-evidence",
+      "domain": "day-master-evidence",
+      "centralFinding": "The emitted occurrence ledger contains both a Resource support occurrence and a Seven Killings control-pressure occurrence, so the evidence remains mixed.",
+      "supportingEvidence": [
+        {
+          "factPath": "pillars[1].tenGodIds[2]",
+          "canonicalIds": [
+            "bazi.ten-god.indirect-resource"
+          ],
+          "methodCardId": "bazi.method.seasonal-strength.v1",
+          "temporalLayer": "natal"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "factPath": "pillars[1].tenGodIds[1]",
+          "canonicalIds": [
+            "bazi.ten-god.seven-killings"
+          ],
+          "methodCardId": "bazi.method.seasonal-strength.v1",
+          "temporalLayer": "natal"
+        }
+      ],
+      "mechanism": "The seasonal-strength card classifies the two emitted Ten God occurrences into its support-resource and control-pressure groups without scoring force.",
+      "favorableExpression": "The Resource occurrence remains visible as one support-side fact.",
+      "adverseExpression": "The control-pressure occurrence remains visible as counter-evidence to any one-sided classification.",
+      "activationConditions": [
+        "The verified month-pillar occurrence alignment remains unchanged."
+      ],
+      "observableSignals": [
+        "Both cited Ten God paths resolve to their canonical IDs."
+      ],
+      "recommendations": [
+        {
+          "kind": "verify",
+          "text": "Retain both occurrences and leave ordinary strength unresolved."
+        }
+      ],
+      "supportLevel": "moderate-support",
+      "limitations": [
+        "The two occurrences do not establish a strong, weak, useful-god, personality, or outcome conclusion."
+      ]
+    }
+  ],
+  "domainAnalysis": [],
+  "timeline": [],
+  "scenarios": [],
+  "limitations": [
+    "bazi.method.verify-chart.v1 / envelope-integrity: the schema and system envelope were verified but remain non-material inventory.",
+    "bazi.method.verify-chart.v1 / pillar-integrity: the four returned pillar positions were verified but do not add a separate bounded finding.",
+    "bazi.method.verify-chart.v1 / time-basis: Time basis civil was applied with the confirmed IANA timezone.",
+    "bazi.method.verify-chart.v1 / luck-pillar-integrity: the returned luck-pillar sequence remains non-material because no target period was requested.",
+    "bazi.method.verify-chart.v1 / provenance: the returned source records were verified but do not add a separate interpretive finding.",
+    "bazi.method.verify-chart.v1 / conflicts-and-limits: corrected time-basis verification remains unavailable because the required longitude context is absent.",
+    "bazi.method.seasonal-strength.v1 / month-command: the emitted month branch is retained, but no source-backed month-command conclusion is asserted.",
+    "bazi.method.seasonal-strength.v1 / day-master-map: the emitted Jia day master is retained, but no scored strength classification is asserted.",
+    "bazi.method.seasonal-strength.v1 / relation-counterchecks: no relation fact is used as an independent strength countercheck in this bounded case.",
+    "bazi.method.seasonal-strength.v1 / unresolved-strength-evidence: the retained support and control occurrences leave ordinary strength unresolved.",
+    "bazi.method.ziping-structure.v1 / ordered-month-hidden-inventory: the month hidden-stem order is returned but remains non-material inventory.",
+    "bazi.method.ziping-structure.v1 / eligible-ordinary-candidates-or-unavailable: no ordinary structure candidate is asserted from the bounded evidence.",
+    "bazi.method.ziping-structure.v1 / exposure-eligibility-and-precedence: no source-backed exposure and precedence conclusion is asserted.",
+    "bazi.method.ziping-structure.v1 / mapped-support-and-counter-occurrences: no structure candidate exists to receive mapped support or counter occurrences.",
+    "bazi.method.ziping-structure.v1 / inactive-and-prohibited-useful-god-lenses: useful-god, climate, and bridging lenses remain inactive under the selected Zi Ping profile.",
+    "bazi.method.ziping-structure.v1 / unresolved-disputes-and-limits: ordinary structure remains unresolved rather than inferred from incomplete evidence.",
+    "bazi.method.relations.v1 / emitted-relations: the three returned relation facts remain non-material inventory.",
+    "bazi.method.relations.v1 / participant-integrity: relation participant IDs and pillar positions were not promoted to a separate finding.",
+    "bazi.method.relations.v1 / transformation-status: all returned transformedElementId values are null, so no transformation is asserted.",
+    "bazi.method.relations.v1 / coexisting-relations: coexisting returned relations are not treated as an interpretive synthesis.",
+    "bazi.method.relations.v1 / proposed-source-gap-relations: no relation absent from the canonical result is proposed or imported.",
+    "bazi.method.relations.v1 / relation-counterchecks: no source-backed relation countercheck changes the retained seasonal evidence.",
+    "bazi.method.relations.v1 / conditional-natal-synthesis: no requested relation synthesis supplies a bounded scenario branch.",
+    "bazi.method.domain-analysis.v1 / requested-domain: the request is limited to day-master evidence and no additional domain block is asserted.",
+    "bazi.method.domain-analysis.v1 / exhaustive-canonical-evidence: only the two cited seasonal occurrences are material; the remaining canonical inventory is not restated.",
+    "bazi.method.domain-analysis.v1 / structural-links-or-unavailable: no additional source-backed structural link is available for the bounded domain.",
+    "bazi.method.domain-analysis.v1 / supporting-and-counter-conditions: the support and counter occurrences remain in structuralDiagnosis rather than an unsupported domain conclusion.",
+    "bazi.method.domain-analysis.v1 / unresolved-alternatives: alternative domain conclusions remain unresolved because no additional source-backed link is available.",
+    "bazi.method.domain-analysis.v1 / safety-boundary-and-reflection: no personality, professional, or outcome reflection is inferred from the two occurrences.",
+    "bazi.method.timing.v1 / target-and-prerequisites: no target period or timing question was requested.",
+    "bazi.method.timing.v1 / selected-luck-pillar: no target period exists from which to select a luck pillar.",
+    "bazi.method.timing.v1 / luck-to-natal-candidates: no selected luck pillar exists for a natal interaction check.",
+    "bazi.method.timing.v1 / annual-fact-status: no annual calculation fact is present in the returned natal envelope.",
+    "bazi.method.timing.v1 / year-activation-candidates: no target year or annual fact supports an activation candidate.",
+    "bazi.method.timing.v1 / proposed-source-gap-evidence: no annual or source-gap timing fact is invented.",
+    "bazi.method.timing.v1 / counter-indicators-and-limits: timing remains unavailable because the request has no target period."
+  ]
+}

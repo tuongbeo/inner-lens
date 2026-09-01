@@ -77,7 +77,10 @@ function pillarPlainText(label: string, pillar: BaziDisplayPillar): string {
 }
 
 export function createBaziViewModel(rawProfile: unknown): BaziViewModel {
-  const raw = record(rawProfile, "rawProfile");
+  const candidate = record(rawProfile, "profile");
+  const raw = candidate.schemaVersion === "omds.bazi-profile.v1"
+    ? record(record(candidate.display, "display").presentation, "display.presentation")
+    : candidate;
   const fourPillars = record(raw.fourPillars, "fourPillars");
   const input = record(raw.input, "input");
   const pillars = {

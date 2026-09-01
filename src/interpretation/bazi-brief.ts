@@ -56,7 +56,10 @@ const prompts: Record<BaziDomain, string> = {
 /** Builds a fact-only brief. It deliberately does not score day-master strength or label element balance. */
 export function createBaziInterpretationBrief(rawProfile: unknown, suppliedSubject?: string): Overview<BaziDomain> {
   if (!rawProfile || typeof rawProfile !== "object") throw new Error("A complete Bazi rawProfile is required for interpretation.");
-  const profile = rawProfile as { fourPillars?: unknown; fiveElementsCount?: unknown; dayMaster?: unknown; input?: { subjectName?: unknown; gender?: unknown } };
+  const root = rawProfile as { schemaVersion?: unknown; display?: unknown; fourPillars?: unknown; fiveElementsCount?: unknown; dayMaster?: unknown; input?: { subjectName?: unknown; gender?: unknown } };
+  const profile = root.schemaVersion === "omds.bazi-profile.v1"
+    ? record(record(root.display, "display").presentation, "display.presentation") as typeof root
+    : root;
   const fourPillars = record(profile.fourPillars, "fourPillars");
   const fiveElementsCount = record(profile.fiveElementsCount, "fiveElementsCount") as unknown as Record<string, number>;
   const dayMaster = string(profile.dayMaster, "dayMaster");

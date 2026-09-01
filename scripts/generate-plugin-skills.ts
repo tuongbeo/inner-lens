@@ -1,0 +1,943 @@
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
+
+import { omdsCatalogData } from "../src/standards/generated/omds-catalog.js";
+import { renderMethodSafetyPolicy } from "../src/policies/method-safety-policy.js";
+import { parseCanonicalId, type CanonicalId } from "../src/standards/canonical-id.js";
+import type { GeneratedMethodCard, OmdsCatalogData, SchoolProfile } from "../src/standards/types.js";
+
+type System = "liuyao" | "bazi" | "ziwei";
+
+export interface RenderedSkill {
+  skillPath: string;
+  skillMarkdown: string;
+  referencePath: string;
+  referenceMarkdown: string;
+}
+
+export type SkillRenderCatalog = OmdsCatalogData;
+
+const MARKDOWN_LINK = /\[[^\]\n]*\]\(\s*(?:<([^>\n]+)>|([^\s)\n]+))(?:\s+["'][^)\n]*["'])?\s*\)/g;
+const REFERENCE_STYLE_LINK = /!?\[[^\]\n]+\]\[[^\]\n]*\]/;
+const REFERENCE_STYLE_DEFINITION = /^[ \t]{0,3}\[[^\]\n]+\]:[ \t]+\S.*$/m;
+const COMMONMARK_AUTOLINK = /<(?:(?:[A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]*)|(?:[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+))>/g;
+const RAW_HTML = /<(?:!--[\s\S]*?--|!\[CDATA\[[\s\S]*?\]\]|![A-Za-z][^<>]*|\?[^<>]*\?|\/?[A-Za-z][A-Za-z0-9-]*(?:[ \t\r\n]+[^<>]*?)?\/?)>/g;
+
+function staysInside(rootDir: string, candidate: string): boolean {
+  const pathFromRoot = relative(rootDir, candidate);
+  return pathFromRoot === "" || (!pathFromRoot.startsWith(`..${sep}`) && pathFromRoot !== ".." && !isAbsolute(pathFromRoot));
+}
+
+/** Fail closed when packaged Markdown points outside the plugin or at a missing/non-file target. */
+export function assertLocalMarkdownLinks(files: ReadonlyMap<string, string>, rootDir = process.cwd()): void {
+  const archiveRoot = realpathSync(rootDir);
+  for (const [sourcePath, markdown] of files) {
+    if (isAbsolute(sourcePath)) throw new Error(`Markdown source path must be plugin-relative: ${sourcePath}`);
+    const sourceAbsolute = resolve(archiveRoot, sourcePath);
+    if (!staysInside(archiveRoot, sourceAbsolute) || !existsSync(sourceAbsolute)) {
+      throw new Error(`Markdown source is missing or escapes the plugin archive: ${sourcePath}`);
+    }
+    const sourceReal = realpathSync(sourceAbsolute);
+    if (!staysInside(archiveRoot, sourceReal) || !statSync(sourceReal).isFile()) {
+      throw new Error(`Markdown source is not a regular file inside the plugin archive: ${sourcePath}`);
+    }
+
+    if (REFERENCE_STYLE_LINK.test(markdown) || REFERENCE_STYLE_DEFINITION.test(markdown)) {
+      throw new Error(`Reference-style Markdown links in ${sourcePath} are not supported`);
+    }
+    let rawHtmlOrdinal = 0;
+    for (const _match of markdown.matchAll(RAW_HTML)) {
+      rawHtmlOrdinal += 1;
+      throw new Error(`Raw HTML #${rawHtmlOrdinal} in ${sourcePath} is not supported`);
+    }
+    let autolinkOrdinal = 0;
+    for (const _match of markdown.matchAll(COMMONMARK_AUTOLINK)) {
+      autolinkOrdinal += 1;
+      throw new Error(`CommonMark autolink #${autolinkOrdinal} in ${sourcePath} is not supported`);
+    }
+    let linkOrdinal = 0;
+    for (const match of markdown.matchAll(MARKDOWN_LINK)) {
+      linkOrdinal += 1;
+      const rawTarget = match[1] ?? match[2] ?? "";
+      const targetFingerprint = createHash("sha256").update(rawTarget).digest("hex").slice(0, 12);
+      const targetLabel = `link #${linkOrdinal} target sha256:${targetFingerprint}`;
+      if (
+        rawTarget.length === 0
+        || rawTarget.startsWith("#")
+        || rawTarget.startsWith("/")
+        || rawTarget.startsWith("~")
+        || /^[A-Za-z][A-Za-z0-9+.-]*:/.test(rawTarget)
+      ) throw new Error(`Markdown ${targetLabel} in ${sourcePath} must be a local plugin-relative file`);
+
+      let decodedTarget: string;
+      try {
+        decodedTarget = decodeURIComponent(rawTarget.split(/[?#]/, 1)[0]!);
+      } catch {
+        throw new Error(`Markdown ${targetLabel} in ${sourcePath} has invalid encoding`);
+      }
+      if (decodedTarget.length === 0 || decodedTarget.includes("\0")) {
+        throw new Error(`Markdown ${targetLabel} in ${sourcePath} has no local file target`);
+      }
+      const targetAbsolute = resolve(dirname(sourceAbsolute), decodedTarget);
+      if (!staysInside(archiveRoot, targetAbsolute) || !existsSync(targetAbsolute)) {
+        throw new Error(`Markdown ${targetLabel} in ${sourcePath} is missing or escapes the plugin archive`);
+      }
+      const targetReal = realpathSync(targetAbsolute);
+      if (!staysInside(archiveRoot, targetReal) || !statSync(targetReal).isFile()) {
+        throw new Error(`Markdown ${targetLabel} in ${sourcePath} is not a regular file inside the plugin archive`);
+      }
+    }
+  }
+}
+
+interface SystemConfig {
+  calculationSchemaVersion: string;
+  expectedProfiles: ReadonlyArray<{
+    id: CanonicalId;
+    methodIds: readonly CanonicalId[];
+  }>;
+}
+
+const id = parseCanonicalId;
+const SYSTEM_CONFIG: Record<System, SystemConfig> = {
+  liuyao: {
+    calculationSchemaVersion: "omds.liuyao-reading.v1",
+    expectedProfiles: [{
+      id: id("liuyao.school.jingfang-zengshan.v1"),
+      methodIds: [
+        id("liuyao.method.question-contract.v1"),
+        id("liuyao.method.use-spirit-selection.v1"),
+        id("liuyao.method.month-day-strength.v1"),
+        id("liuyao.method.moving-line-effects.v1"),
+        id("liuyao.method.combinations.v1"),
+        id("liuyao.method.tomb-storage.v1"),
+        id("liuyao.method.timing.v1"),
+      ],
+    }],
+  },
+  bazi: {
+    calculationSchemaVersion: "omds.bazi-profile.v1",
+    expectedProfiles: [
+      {
+        id: id("bazi.school.ziping-structure.v1"),
+        methodIds: [
+          id("bazi.method.verify-chart.v1"),
+          id("bazi.method.seasonal-strength.v1"),
+          id("bazi.method.ziping-structure.v1"),
+          id("bazi.method.relations.v1"),
+          id("bazi.method.domain-analysis.v1"),
+          id("bazi.method.timing.v1"),
+        ],
+      },
+      {
+        id: id("bazi.school.strength-balancing.v1"),
+        methodIds: [id("bazi.method.strength-balancing.v1")],
+      },
+      {
+        id: id("bazi.school.climate-adjustment.v1"),
+        methodIds: [id("bazi.method.climate-adjustment.v1")],
+      },
+    ],
+  },
+  ziwei: {
+    calculationSchemaVersion: "omds.ziwei-profile.v1",
+    expectedProfiles: [
+      {
+        id: id("ziwei.school.zhongzhou.v1"),
+        methodIds: [
+          id("ziwei.method.verify-chart.v1"),
+          id("ziwei.method.global-star-system.v1"),
+          id("ziwei.method.life-body-axis.v1"),
+          id("ziwei.method.palace-network.v1"),
+          id("ziwei.method.four-transformations.v1"),
+          id("ziwei.method.domain-analysis.v1"),
+          id("ziwei.method.timing.v1"),
+        ],
+      },
+      { id: id("ziwei.school.sanhe.v1"), methodIds: [] },
+      { id: id("ziwei.school.feixing.v1"), methodIds: [] },
+      { id: id("ziwei.school.qintian-sihua.v1"), methodIds: [] },
+    ],
+  },
+};
+
+const SKILL_DESCRIPTIONS: Record<System, string> = {
+  liuyao: "Interpret a canonical Inner Lens Liuyao casting when a user asks a specific question and needs an evidence-traceable, non-predictive reading.",
+  bazi: "Interpret a canonical Inner Lens Bazi profile when a user requests a school-declared, evidence-traceable natal or timing reflection.",
+  ziwei: "Interpret a canonical Inner Lens Ziwei profile when a user requests a Zhongzhou, whole-chart, evidence-traceable reflection.",
+};
+
+export type ReportOutputField =
+  | "structuralDiagnosis"
+  | "domainAnalysis"
+  | "timeline"
+  | "scenarios"
+  | "limitations";
+
+const OUTPUT_OBLIGATION_FIELDS: Record<ReportOutputField, readonly string[]> = {
+  structuralDiagnosis: [
+    "axis-integrity", "body-palace-evidence", "branch-inventory", "brightness-and-network-placement",
+    "brightness-and-transformations", "calculation-and-selection-gate", "candidate-lines",
+    "candidate-occurrence-evidence", "candidate-pairs-and-triads", "candidate-state-counterchecks",
+    "canonical-palace-network", "clash-and-void-counterchecks", "coexisting-relations",
+    "day-master-hidden-occurrences", "day-master-map", "eligible-ordinary-candidates-or-unavailable",
+    "emitted-relations", "entry-source", "envelope-integrity", "exhaustive-canonical-evidence",
+    "exposure-eligibility-and-precedence", "extreme-condition-and-candidate-or-unresolved",
+    "focus-line-facts", "hidden-line-check", "life-palace-evidence", "luck-pillar-integrity",
+    "mapped-support-and-counter-occurrences", "matched-source-rule-or-unavailable",
+    "methodological-evidence-groups", "month-command", "month-season-and-element-inventory",
+    "moving-lines", "natal-transformation-inventory", "ordered-month-hidden-inventory",
+    "overlap-and-dependencies", "palace-integrity", "palace-level-cross-check", "participant-integrity",
+    "peer-resource-assistance", "per-palace-evidence", "pillar-integrity", "primary-to-changed-facts",
+    "profile-and-source-gate", "provenance", "qualitative-evidence-inventory", "relation-counterchecks",
+    "role-cross-check", "same-palace-facts", "selection-basis", "static-day-clash-candidates", "strength-context",
+    "structural-links-or-unavailable", "support-control-output-drain", "supporting-and-counter-evidence",
+    "supporting-counter-and-limits", "time-basis",
+    "tomb-candidates", "transformation-status", "visible-and-hidden-evidence",
+    "visible-and-hidden-occurrences", "void-and-release-counterchecks", "void-cross-check",
+    "whole-chart-inventory",
+  ],
+  domainAnalysis: [
+    "decision-object", "element-relation-candidates", "explicit-question",
+    "provenance-and-reflection", "requested-domain", "requested-domain-and-target",
+    "safety-boundary-and-reflection", "selected-focus-or-clarification", "selection-handoff",
+    "structural-parties", "supporting-and-counter-conditions", "target-selection",
+  ],
+  timeline: [
+    "annual-fact-status", "annual-layer-or-unavailable", "candidate-trigger-branches", "day-markers",
+    "decade-layer-or-unavailable", "focus-state", "luck-to-natal-candidates", "month-markers",
+    "natal-layer", "selected-luck-pillar", "state-and-transition-classes", "target-and-prerequisites",
+    "target-period", "time-horizon", "year-activation-candidates",
+  ],
+  scenarios: [
+    "aggregate-fan-fu-checks", "competing-effects", "conditional-natal-synthesis",
+    "conditional-transition-tests", "realization-test",
+  ],
+  limitations: [
+    "alternatives-and-missing-inputs", "conflicts-and-limits", "conflicts-and-unavailable-evidence",
+    "counter-evidence-and-limits", "counter-indicators-and-limits", "counter-indicators-conflicts-and-limits",
+    "evidence-boundary", "inactive-and-prohibited-useful-god-lenses", "overlap-conflicts-and-limits",
+    "overlap-conflicts-and-unavailable", "proposed-source-gap-evidence", "proposed-source-gap-relations",
+    "root-status-unavailable", "unavailable-dynamics-and-limits", "unresolved-alternatives",
+    "unresolved-conditions", "unresolved-conflicts", "unresolved-dispute", "unresolved-disputes-and-limits",
+    "unresolved-strength-evidence",
+  ],
+};
+
+const outputFieldByObligation = new Map<string, ReportOutputField>();
+for (const [field, labels] of Object.entries(OUTPUT_OBLIGATION_FIELDS) as Array<[ReportOutputField, readonly string[]]>) {
+  for (const label of labels) {
+    if (outputFieldByObligation.has(label)) throw new Error(`Duplicate output obligation mapping ${label}`);
+    outputFieldByObligation.set(label, field);
+  }
+}
+
+export function outputObligationReportField(label: string): ReportOutputField {
+  const field = outputFieldByObligation.get(label);
+  if (field === undefined) throw new Error(`Unknown output obligation pending OMDS review: ${label}`);
+  return field;
+}
+
+function sameIds(actual: readonly CanonicalId[], expected: readonly CanonicalId[]): boolean {
+  return actual.length === expected.length && actual.every((value, index) => value === expected[index]);
+}
+
+function requiredProfile(catalog: SkillRenderCatalog, profileId: CanonicalId): SchoolProfile {
+  const matches = catalog.schools.filter(({ id: candidate }) => candidate === profileId);
+  if (matches.length !== 1) throw new Error(`Expected one OMDS school profile ${profileId}`);
+  return matches[0];
+}
+
+function expectedProfilesWithRole(catalog: SkillRenderCatalog, system: System, role: SchoolProfile["selectionRole"]): SystemConfig["expectedProfiles"] {
+  return SYSTEM_CONFIG[system].expectedProfiles.filter((expected) => requiredProfile(catalog, expected.id).selectionRole === role);
+}
+
+function defaultProfile(catalog: SkillRenderCatalog, system: System): SystemConfig["expectedProfiles"][number] {
+  const defaults = expectedProfilesWithRole(catalog, system, "default");
+  if (defaults.length !== 1) {
+    throw new Error(`Expected exactly one default ${system} school profile; found ${defaults.length}`);
+  }
+  return defaults[0]!;
+}
+
+function requiredCard(catalog: SkillRenderCatalog, cardId: CanonicalId): GeneratedMethodCard {
+  const matches = catalog.methodCards.filter(({ id: candidate }) => candidate === cardId);
+  if (matches.length !== 1) throw new Error(`Expected one OMDS method card ${cardId}`);
+  return matches[0];
+}
+
+function assertSource(source: GeneratedMethodCard["sources"][number], owner: string): void {
+  if (![source.sourceId, source.locator, source.revision, source.note].every((value) => value.trim().length > 0)) {
+    throw new Error(`Incomplete OMDS source locator for ${owner}`);
+  }
+}
+
+function assertRenderedSafetyPolicyFidelity(card: GeneratedMethodCard): void {
+  if (!isDeepStrictEqual(card.renderedSafetyPolicy, renderMethodSafetyPolicy(card))) {
+    throw new Error(`OMDS method card ${card.id} has stale or tampered rendered safety policy`);
+  }
+}
+
+function validateProfile(
+  catalog: SkillRenderCatalog,
+  system: System,
+  expected: SystemConfig["expectedProfiles"][number],
+): SchoolProfile {
+  const profile = requiredProfile(catalog, expected.id);
+  if (profile.system !== system) throw new Error(`OMDS system mismatch for ${profile.id}`);
+  if (!sameIds(profile.primaryMethods, expected.methodIds)) {
+    throw new Error(`Unexpected OMDS primary method order for ${profile.id}`);
+  }
+  if (new Set([...profile.primaryMethods, ...profile.optionalMethods]).size !== profile.primaryMethods.length + profile.optionalMethods.length) {
+    throw new Error(`Duplicate OMDS primary or optional method for ${profile.id}`);
+  }
+  if (profile.sources.length === 0) throw new Error(`Missing OMDS profile source for ${profile.id}`);
+  for (const source of profile.sources) assertSource(source, profile.id);
+  if (profile.selectionRole === "deferred") {
+    if (profile.primaryMethods.length > 0 || profile.optionalMethods.length > 0) {
+      throw new Error(`Deferred OMDS school ${profile.id} cannot declare executable methods`);
+    }
+    if (catalog.methodCards.some(({ schoolProfileId }) => schoolProfileId === profile.id)) {
+      throw new Error(`Deferred OMDS school ${profile.id} cannot own method cards`);
+    }
+    return profile;
+  }
+
+  for (const methodId of [...profile.primaryMethods, ...profile.optionalMethods]) {
+    const card = requiredCard(catalog, methodId);
+    if (card.system !== system || card.schoolProfileId !== profile.id) {
+      throw new Error(`OMDS method card ${methodId} crosses profile boundaries`);
+    }
+    if (card.workflow.length === 0) throw new Error(`OMDS method card ${methodId} has no workflow`);
+    if (card.safetyPolicy.prohibitedPractices.length < 5) throw new Error(`OMDS method card ${methodId} has incomplete safety policy`);
+    if (card.outputSections.length === 0) throw new Error(`OMDS method card ${methodId} has no output obligations`);
+    if (card.sources.length === 0) throw new Error(`OMDS method card ${methodId} has no source locator`);
+    for (const output of card.outputSections) outputObligationReportField(output);
+    assertRenderedSafetyPolicyFidelity(card);
+    for (const source of card.sources) assertSource(source, card.id);
+  }
+  return profile;
+}
+
+function bullets(values: readonly string[], format: (value: string) => string = (value) => value): string {
+  return values.length === 0 ? "- None declared." : values.map((value) => `- ${format(value)}`).join("\n");
+}
+
+function renderSources(sources: SchoolProfile["sources"] | GeneratedMethodCard["sources"]): string {
+  return sources.map((source) => [
+    `- Source \`${source.sourceId}\``,
+    `  - Locator: \`${source.locator}\``,
+    `  - Revision: \`${source.revision}\``,
+    `  - Normalization note: ${source.note}`,
+  ].join("\n")).join("\n");
+}
+
+function escapeRawHtmlOpeners(value: string): string {
+  return value.replace(/</g, "&lt;");
+}
+
+function renderCard(card: GeneratedMethodCard): string {
+  return [
+    `## Method card \`${card.id}\``,
+    "",
+    `- Method card ID: \`${card.id}\``,
+    `- School profile ID: \`${card.schoolProfileId}\``,
+    `- Topic: \`${card.topic}\``,
+    `- Version: \`${card.version}\``,
+    `- Status: \`${card.status}\``,
+    "",
+    "### Requires",
+    "",
+    bullets(card.requires, (value) => `\`${value}\``),
+    "",
+    "### Workflow",
+    "",
+    card.workflow.map((step, index) => `${index + 1}. ${escapeRawHtmlOpeners(step)}`).join("\n"),
+    "",
+    "### Supporting indicators",
+    "",
+    bullets(card.supportingIndicators, (value) => `\`${value}\``),
+    "",
+    "### Counter-indicators",
+    "",
+    bullets(card.counterIndicators, (value) => `\`${value}\``),
+    "",
+    "### Output obligations",
+    "",
+    bullets(card.outputSections, (value) => `\`${value}\``),
+    "",
+    "### Report mapping",
+    "",
+    "| Output obligation | Existing report field |",
+    "| --- | --- |",
+    ...card.outputSections.map((output) => `| \`${output}\` | \`${outputObligationReportField(output)}\` |`),
+    "",
+    "Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.",
+    "",
+    "### Safety policy",
+    "",
+    bullets(card.renderedSafetyPolicy),
+    "",
+    "### Source locators and revisions",
+    "",
+    renderSources(card.sources),
+    "",
+    `**End method card:** \`${card.id}\``,
+    "",
+  ].join("\n");
+}
+
+function renderProfileSection(
+  catalog: SkillRenderCatalog,
+  expected: SystemConfig["expectedProfiles"][number],
+  heading: string,
+): string {
+  const profile = requiredProfile(catalog, expected.id);
+  return [
+    `# ${heading}: \`${profile.id}\``,
+    "",
+    `Apply these cards in the declared order below only when this profile is selected. This ${profile.selectionRole} profile is isolated; do not merge cards from another profile.`,
+    "",
+    "## Profile source locators and revisions",
+    "",
+    renderSources(profile.sources),
+    "",
+    ...profile.primaryMethods.map((methodId) => renderCard(requiredCard(catalog, methodId))),
+    ...(profile.optionalMethods.length === 0 ? [] : [
+      "## Inactive optional methods",
+      "",
+      "The following cards remain inactive by default. Activate them only through an explicit reading-contract selection, in the declared order shown; activation never changes calculation facts or permits school mixing.",
+      "",
+      ...profile.optionalMethods.map((methodId) => renderCard(requiredCard(catalog, methodId))),
+    ]),
+  ].join("\n");
+}
+
+function renderMethodReference(system: System, selectedProfileId: CanonicalId, catalog: SkillRenderCatalog): string {
+  const config = SYSTEM_CONFIG[system];
+  const executable = config.expectedProfiles.filter((expected) =>
+    requiredProfile(catalog, expected.id).selectionRole !== "deferred");
+  const selected = executable.find(({ id: profileId }) => profileId === selectedProfileId);
+  if (selected === undefined) throw new Error(`Unsupported executable ${system} school profile ${selectedProfileId}`);
+  const orderedExecutable = [selected, ...executable.filter(({ id: profileId }) => profileId !== selectedProfileId)];
+  const deferred = expectedProfilesWithRole(catalog, system, "deferred");
+  return [
+    `# ${system.toUpperCase()} method pack`,
+    "",
+    "This procedure-only reference is generated from reviewed OMDS school profiles and method cards. Returned canonical facts remain authoritative; source notes do not supply missing facts or interpretations.",
+    "",
+    ...orderedExecutable.map((profile) => renderProfileSection(
+      catalog,
+      profile,
+      profile.id === selectedProfileId
+        ? "Selected profile"
+        : requiredProfile(catalog, profile.id).selectionRole === "default"
+          ? "Separately selectable default profile"
+          : "Separately selectable opt-in profile",
+    )),
+    ...(deferred.length === 0 ? [] : [
+      "# Deferred profiles",
+      "",
+      "These profiles have no reviewed executable method cards and cannot be selected or inherit cards from the default profile:",
+      "",
+      ...deferred.map(({ id: profileId }) => `- \`${profileId}\`: unavailable`),
+      "",
+    ]),
+  ].join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";
+}
+
+function renderPackagedBaziReference(catalog: SkillRenderCatalog): string {
+  const config = SYSTEM_CONFIG.bazi;
+  const executable = config.expectedProfiles.filter((expected) =>
+    requiredProfile(catalog, expected.id).selectionRole !== "deferred");
+  return [
+    "# BAZI method pack",
+    "",
+    "This procedure-only reference is generated from reviewed OMDS school profiles and method cards. Returned canonical facts remain authoritative; source notes do not supply missing facts or interpretations.",
+    "",
+    "# Runtime-selectable profiles",
+    "",
+    "Select exactly one section from the reading contract. Zi Ping is the default only when no supported override is explicit. An explicit strength-balancing or climate-adjustment override selects only that isolated section for the turn.",
+    "",
+    ...executable.map((profile) => renderProfileSection(
+      catalog,
+      profile,
+      requiredProfile(catalog, profile.id).selectionRole === "default"
+        ? "Default profile when no explicit override"
+        : "Explicit override profile",
+    )),
+  ].join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";
+}
+
+interface ParsedCardSection {
+  id: string;
+  schoolProfileId: string;
+  topic: string;
+  version: number;
+  status: string;
+  requires: string[];
+  workflow: string[];
+  supportingIndicators: string[];
+  counterIndicators: string[];
+  outputSections: string[];
+  reportMappings: Array<{ obligation: string; field: string }>;
+  safetyPolicy: string[];
+  sources: Array<{ sourceId: string; locator: string; revision: string; note: string }>;
+}
+
+function escaped(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function subsection(body: string, heading: string, nextHeading: string): string {
+  const match = body.match(new RegExp(`^### ${escaped(heading)}\\n\\n([\\s\\S]*?)(?=^### ${escaped(nextHeading)}\\n)`, "m"));
+  if (match?.[1] === undefined) throw new Error(`Generated method reference fidelity failure: missing ${heading}`);
+  return match[1].trim();
+}
+
+function codeBullets(body: string): string[] {
+  if (body === "- None declared.") return [];
+  return [...body.matchAll(/^- `([^`]+)`$/gm)].map((match) => match[1]);
+}
+
+function textBullets(body: string): string[] {
+  if (body === "- None declared.") return [];
+  return body.split("\n").filter((line) => line.startsWith("- ")).map((line) => line.slice(2));
+}
+
+function parseCardSections(markdown: string): ParsedCardSection[] {
+  const cards: ParsedCardSection[] = [];
+  const pattern = /^## Method card `([^`]+)`\n\n([\s\S]*?)^\*\*End method card:\*\* `\1`$/gm;
+  for (const match of markdown.matchAll(pattern)) {
+    const cardId = match[1];
+    const body = match[2];
+    if (cardId === undefined || body === undefined) continue;
+    const metadata = (label: string): string => {
+      const found = body.match(new RegExp("^- " + escaped(label) + ": `([^`]+)`$", "m"));
+      if (found?.[1] === undefined) throw new Error(`Generated method reference fidelity failure: ${cardId} ${label}`);
+      return found[1];
+    };
+    const workflowBody = subsection(body, "Workflow", "Supporting indicators");
+    const sourcesBody = body.split("### Source locators and revisions\n\n")[1]?.trim();
+    if (sourcesBody === undefined) throw new Error(`Generated method reference fidelity failure: ${cardId} sources`);
+    const sources = [...sourcesBody.matchAll(/^- Source `([^`]+)`\n  - Locator: `([^`]+)`\n  - Revision: `([^`]+)`\n  - Normalization note: ([^\n]+)$/gm)].map((source) => ({
+      sourceId: source[1]!, locator: source[2]!, revision: source[3]!, note: source[4]!,
+    }));
+    cards.push({
+      id: cardId,
+      schoolProfileId: metadata("School profile ID"),
+      topic: metadata("Topic"),
+      version: Number(metadata("Version")),
+      status: metadata("Status"),
+      requires: codeBullets(subsection(body, "Requires", "Workflow")),
+      workflow: [...workflowBody.matchAll(/^\d+\. ([^\n]+)$/gm)].map((step) => step[1]!),
+      supportingIndicators: codeBullets(subsection(body, "Supporting indicators", "Counter-indicators")),
+      counterIndicators: codeBullets(subsection(body, "Counter-indicators", "Output obligations")),
+      outputSections: codeBullets(subsection(body, "Output obligations", "Report mapping")),
+      reportMappings: [...subsection(body, "Report mapping", "Safety policy").matchAll(/^\| `([^`]+)` \| `([^`]+)` \|$/gm)].map((row) => ({ obligation: row[1]!, field: row[2]! })),
+      safetyPolicy: textBullets(subsection(body, "Safety policy", "Source locators and revisions")),
+      sources,
+    });
+  }
+  return cards;
+}
+
+export function assertMethodReferenceFidelity(
+  system: System,
+  markdown: string,
+  catalog: SkillRenderCatalog = omdsCatalogData,
+): void {
+  const selectedMatch = markdown.match(/^# Selected profile: `([^`]+)`$/m);
+  const config = SYSTEM_CONFIG[system];
+  const executable = config.expectedProfiles.filter((expected) =>
+    requiredProfile(catalog, expected.id).selectionRole !== "deferred");
+  const runtimeSelectable = markdown.includes("# Runtime-selectable profiles");
+  let orderedProfiles: typeof executable;
+  if (runtimeSelectable) {
+    if (system !== "bazi" || selectedMatch !== null) {
+      throw new Error("Generated method reference fidelity failure: runtime profile selection");
+    }
+    orderedProfiles = executable;
+  } else {
+    if (selectedMatch?.[1] === undefined) throw new Error("Generated method reference fidelity failure: selected profile");
+    const selected = executable.find(({ id: profileId }) => profileId === selectedMatch[1]);
+    if (selected === undefined) throw new Error("Generated method reference fidelity failure: unsupported selected profile");
+    orderedProfiles = [selected, ...executable.filter(({ id: profileId }) => profileId !== selected.id)];
+  }
+  const expectedCards = orderedProfiles.flatMap(({ id: profileId }) => {
+    const profile = requiredProfile(catalog, profileId);
+    return [...profile.primaryMethods, ...profile.optionalMethods].map((cardId) => requiredCard(catalog, cardId));
+  });
+  const parsed = parseCardSections(markdown);
+  if (!sameStrings(parsed.map(({ id: cardId }) => cardId), expectedCards.map(({ id: cardId }) => cardId))) {
+    throw new Error("Generated method reference fidelity failure: card order or coverage");
+  }
+  for (let index = 0; index < expectedCards.length; index += 1) {
+    const card = expectedCards[index]!;
+    assertRenderedSafetyPolicyFidelity(card);
+    const expected: ParsedCardSection = {
+      id: card.id,
+      schoolProfileId: card.schoolProfileId,
+      topic: card.topic,
+      version: card.version,
+      status: card.status,
+      requires: [...card.requires],
+      workflow: card.workflow.map(escapeRawHtmlOpeners),
+      supportingIndicators: [...card.supportingIndicators],
+      counterIndicators: [...card.counterIndicators],
+      outputSections: [...card.outputSections],
+      reportMappings: card.outputSections.map((obligation) => ({ obligation, field: outputObligationReportField(obligation) })),
+      safetyPolicy: [...card.renderedSafetyPolicy],
+      sources: card.sources.map(({ sourceId, locator, revision, note }) => ({ sourceId, locator, revision, note })),
+    };
+    if (!isDeepStrictEqual(parsed[index], expected)) {
+      throw new Error(`Generated method reference fidelity failure: ${card.id}`);
+    }
+  }
+}
+
+function systemBoundary(system: System): string {
+  if (system === "liuyao") {
+    return "Treat Liuyao as question- and casting-moment-specific. Never turn it into a natal personality profile.";
+  }
+  if (system === "bazi") {
+    return "Keep structure, strength balancing, climate adjustment, and bridging as separate unresolved positions. The default Zi Ping profile must not silently activate an opt-in lens; bridging has no executable pack and remains unavailable.";
+  }
+  return "Read the global system and palace network before local symbols. Sanhe, Feixing, and Qintian Sihua are deferred and cannot be selected as executable packs.";
+}
+
+function toolInstruction(system: System): string {
+  if (system === "liuyao") {
+    return "For six supplied line values, call `calculate_liuyao_chart` only after the question is explicit and set `confirmedQuestion: true`; never recast supplied lines. For a user-requested virtual cast, call `confirm_casting_details`, relay its complete summary, wait for confirmation, then pass its exact `confirmationToken` and resolved fields to `cast_liuyao`.";
+  }
+  return `Call \`confirm_birth_details\` with \`system: "${system}"\`, relay its complete summary, and wait for confirmation. Then call \`generate_personal_profile\` with the exact \`confirmationToken\`, resolved fields, and confirmed birth details.`;
+}
+
+function renderEntrypoint(
+  system: System,
+  selectedProfileId: CanonicalId,
+  catalog: SkillRenderCatalog,
+): string {
+  const config = SYSTEM_CONFIG[system];
+  const defaultProfileId = defaultProfile(catalog, system).id;
+  const supportedOverrides = expectedProfilesWithRole(catalog, system, "opt-in").map(({ id }) => id);
+  const overrideText = supportedOverrides.length === 0
+    ? "No alternate executable school is available."
+    : `An override is supported only when the user explicitly selects one of: ${supportedOverrides.map((profileId) => `\`${profileId}\``).join(", ")}.`;
+  return [
+    "---",
+    `name: interpret-${system}`,
+    `description: ${SKILL_DESCRIPTIONS[system]}`,
+    "---",
+    "",
+    `# Interpret ${system.toUpperCase()}`,
+    "",
+    `Selected method school: \`${selectedProfileId}\`.`,
+    "",
+    "1. Confirm the reading contract, requested domains and time horizon, input integrity, assumptions, and missing details. Stop or mark unavailable when a missing input could change the canonical calculation.",
+    `2. ${toolInstruction(system)}`,
+    `3. Require the returned \`system\` to be \`${system}\` and \`schemaVersion\` to be exactly \`${config.calculationSchemaVersion}\`. Treat a mismatch as unavailable; do not repair or recalculate it.`,
+    `4. Use \`${selectedProfileId}\` as the selected method school for this rendered package. The system default is \`${defaultProfileId}\`. ${overrideText} A profile selection changes the method pack only, never the returned calculation facts.`,
+    "5. Read [the generated method pack](references/method-pack.md) before reasoning. Apply the selected profile's primary cards in declared order. Optional cards remain inactive unless the reading contract explicitly selects them; then append only those selected cards in the profile's declared optional order.",
+    "6. Use only fact paths and canonical IDs present in the returned result. Never import a source narrative, remembered meaning, or unstated fact.",
+    "7. For each card, retain supporting evidence, counter-evidence, conflicts, unavailable prerequisites, output obligations, and limitations. Do not count repeated or overlapping facts as independent support.",
+    "8. Produce `inner-lens.interpretation-report.v1` and follow [the shared report contract](../../references/report-contract.md). Every material finding must cite returned fact paths, canonical IDs, the selected method-card ID, and its temporal layer.",
+    "9. Keep recommendations reflective and conditional. Disclose input uncertainty, unavailable evidence, school boundaries, symbolic timing limits, and prohibited professional or guaranteed-outcome inferences.",
+    "",
+    systemBoundary(system),
+    "",
+  ].join("\n");
+}
+
+function renderPackagedBaziEntrypoint(catalog: SkillRenderCatalog): string {
+  const defaultProfileId = defaultProfile(catalog, "bazi").id;
+  const supportedOverrides = expectedProfilesWithRole(catalog, "bazi", "opt-in").map(({ id }) => id);
+  const overrideIds = supportedOverrides.map((profileId) => `\`${profileId}\``).join(" or ");
+  return [
+    "---",
+    "name: interpret-bazi",
+    `description: ${SKILL_DESCRIPTIONS.bazi}`,
+    "---",
+    "",
+    "# Interpret BAZI",
+    "",
+    "1. Confirm the reading contract, requested domains and time horizon, input integrity, assumptions, and missing details. Stop or mark unavailable when a missing input could change the canonical calculation.",
+    "2. Call `confirm_birth_details` with `system: \"bazi\"`, relay its complete summary, and wait for confirmation. Then call `generate_personal_profile` with the exact `confirmationToken`, resolved fields, and confirmed birth details.",
+    "3. Require the returned `system` to be `bazi` and `schemaVersion` to be exactly `omds.bazi-profile.v1`. Treat a mismatch as unavailable; do not repair or recalculate it.",
+    `4. Resolve method selection from the reading contract before loading cards. When no supported override is explicit, select \`${defaultProfileId}\`. When ${overrideIds} is explicit, select exactly that profile for this turn. Reject any other override as unavailable. Selection changes only the method pack, never returned calculation facts, and profiles never mix.`,
+    "5. Read [the generated method pack](references/method-pack.md) before reasoning. Execute only the selected profile section. Apply its primary cards in declared order. Optional cards remain inactive unless the reading contract explicitly selects them; then append only those selected cards in declared optional order.",
+    "6. Use only fact paths and canonical IDs present in the returned result. Never import a source narrative, remembered meaning, or unstated fact.",
+    "7. For each executed card, retain supporting evidence, counter-evidence, conflicts, unavailable prerequisites, mapped output obligations, and limitations. Do not count repeated or overlapping facts as independent support.",
+    "8. Produce `inner-lens.interpretation-report.v1` and follow [the shared report contract](../../references/report-contract.md). Every material finding must cite returned fact paths, canonical IDs, the selected method-card ID, and its temporal layer.",
+    "9. Keep recommendations reflective and conditional. Disclose input uncertainty, unavailable evidence, school boundaries, symbolic timing limits, and prohibited professional or guaranteed-outcome inferences.",
+    "",
+    "Keep structure, strength balancing, climate adjustment, and bridging as separate unresolved positions. The selected profile cannot silently activate another lens; bridging has no executable pack and remains unavailable.",
+    "",
+  ].join("\n");
+}
+
+type JsonSchema = Record<string, unknown>;
+
+function loadReportSchema(rootDir: string): JsonSchema {
+  const value = JSON.parse(readFileSync(join(rootDir, "standards/schemas/interpretation-report.schema.json"), "utf8")) as unknown;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error("Interpretation report schema must be an object");
+  }
+  return value as JsonSchema;
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (typeof value !== "object" || value === null) return JSON.stringify(value);
+  return `{${Object.entries(value as Record<string, unknown>)
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([key, child]) => `${JSON.stringify(key)}:${stableJson(child)}`).join(",")}}`;
+}
+
+function schemaConstraintIndex(schema: JsonSchema): string {
+  const rows: Array<{ path: string; constraints: Record<string, unknown> }> = [];
+  const visit = (value: unknown, path: string): void => {
+    if (typeof value !== "object" || value === null) return;
+    if (Array.isArray(value)) {
+      const objectChildren = value.filter((child) => typeof child === "object" && child !== null);
+      if (objectChildren.length > 0) {
+        rows.push({ path, constraints: { branchCount: value.length } });
+        value.forEach((child, index) => visit(child, `${path}/${index}`));
+      }
+      return;
+    }
+    const record = value as Record<string, unknown>;
+    const constraints: Record<string, unknown> = {};
+    for (const [key, child] of Object.entries(record).sort(([left], [right]) => left.localeCompare(right))) {
+      if (typeof child !== "object" || child === null) constraints[key] = child;
+      else if (Array.isArray(child) && child.every((item) => typeof item !== "object" || item === null)) constraints[key] = child;
+      else if (key === "properties" || key === "$defs") constraints[key] = Object.keys(child as Record<string, unknown>).sort();
+      else if (Array.isArray(child)) constraints[`${key}Count`] = child.length;
+      else constraints[key] = "child-schema";
+    }
+    rows.push({ path, constraints });
+    for (const [key, child] of Object.entries(record).sort(([left], [right]) => left.localeCompare(right))) {
+      if (typeof child !== "object" || child === null) continue;
+      if (Array.isArray(child) && child.every((item) => typeof item !== "object" || item === null)) continue;
+      if (key === "properties" || key === "$defs") {
+        for (const [childKey, childSchema] of Object.entries(child as Record<string, unknown>).sort(([left], [right]) => left.localeCompare(right))) {
+          visit(childSchema, `${path}/${key}/${childKey}`);
+        }
+      } else visit(child, `${path}/${key}`);
+    }
+  };
+  visit(schema, "#");
+  return rows.map(({ path, constraints }) => `- \`${path}\`: \`${JSON.stringify(constraints)}\``).join("\n");
+}
+
+function sameStrings(actual: readonly string[], expected: readonly string[]): boolean {
+  return actual.length === expected.length && actual.every((value, index) => value === expected[index]);
+}
+
+function renderReportReference(rootDir: string): string {
+  const schema = loadReportSchema(rootDir);
+  const canonicalSchema = stableJson(schema);
+  const digest = createHash("sha256").update(canonicalSchema).digest("hex");
+  const constraints = schemaConstraintIndex(schema);
+  return `# Inner Lens interpretation report v1
+
+Build the report from the checked-in schema constraint index below. Obey every path's type, reference, pattern, enum, alternatives, required fields, additional-property rule, cardinality, uniqueness, and conditional. Do not add numeric outcome confidence, probability, likelihood, compatibility, accuracy, or quality scores.
+
+## Method-card output obligations
+
+Every generated card maps each obligation label to exactly one existing field: \`structuralDiagnosis\`, \`domainAnalysis\`, \`timeline\`, \`scenarios\`, or \`limitations\`. Follow the per-card table; never use an obligation label as an additional JSON property.
+
+- For \`structuralDiagnosis\` or \`domainAnalysis\`, create a block only for a material bounded finding. Put exact supporting occurrences in \`supportingEvidence\` and exact qualifying or opposing occurrences in \`counterEvidence\`.
+- A conflict keeps both evidence chains visible: retain support in \`supportingEvidence\`, place the conflicting occurrence in \`counterEvidence\`, describe the unresolved conflict in the block \`limitations\`, and lower \`supportLevel\` when appropriate. Never count the conflicted group as support.
+- For \`timeline\`, create an entry only from an available deterministic temporal fact. For \`scenarios\`, create a branch only from an explicit card condition plus compatible user context; do not invent a consequence, trigger, or meaning to fill the shape.
+- When an obligation or prerequisite is unavailable, add a concise \`limitations\` item naming the method-card ID and obligation; do not create empty evidence or an extra property. If a whole mapped block, timeline, or scenario is unavailable, omit it and retain that limitation.
+- Non-material inventories remain in the canonical calculation result. Cite only occurrences that become material evidence; otherwise retain completion or unavailability as a concise \`limitations\` item rather than copying raw inventory or manufacturing a finding.
+- Labels mapped directly to \`limitations\` always become limitation strings. They never satisfy a supporting-evidence gate.
+
+## Top-level fields
+
+- \`schemaVersion\`: report contract identifier.
+- \`calculationSchemaVersion\`: schema version copied from the canonical calculation result.
+- \`system\`: method system represented by this report.
+- \`schoolProfileIds\`: method-school profiles actually used.
+- \`inputConfidence\`: qualitative integrity grade for supplied inputs.
+- \`readingContract\`: confirmed request boundary.
+- \`structuralDiagnosis\`: bounded material structural blocks.
+- \`domainAnalysis\`: bounded material blocks for requested domains.
+- \`timeline\`: available deterministic temporal context only.
+- \`scenarios\`: card-supported conditional branches only.
+- \`limitations\`: report-wide evidence, input, method, and scope limits.
+
+## \`readingContract\`
+
+- \`requestType\`: kind of confirmed reading request.
+- \`domains\`: confirmed requested domain labels.
+- \`timeHorizon\`: confirmed requested horizon when supplied.
+
+## Interpretation block
+
+- \`blockId\`: report-local identifier.
+- \`domain\`: bounded domain label.
+- \`centralFinding\`: conditional finding.
+- \`supportingEvidence\`: evidence references supporting the finding.
+- \`counterEvidence\`: evidence references that qualify or oppose it.
+- \`mechanism\`: explanation constrained to selected cards and returned facts.
+- \`favorableExpression\` and \`adverseExpression\`: conditional expressions, not guaranteed outcomes.
+- \`activationConditions\`: conditions under which the finding applies.
+- \`observableSignals\`: signals the user can verify in lived context.
+- \`recommendations\`: reflective actions allowed by the schema.
+- \`supportLevel\`: qualitative methodological support, not statistical confidence.
+- \`limitations\`: block-specific limits.
+
+## \`evidenceRef\`
+
+- \`factPath\`: path into the returned canonical calculation result.
+- \`canonicalIds\`: canonical IDs present at that path or directly used by the selected card.
+- \`methodCardId\`: canonical ID of the card applying the evidence.
+- \`temporalLayer\`: temporal layer of the cited fact.
+
+## \`recommendation\`
+
+- \`kind\`: recommendation category.
+- \`text\`: reflective, conditional action text.
+
+## \`timelineEntry\`
+
+- \`window\`: bounded time label.
+- \`layer\`: supported temporal layer.
+- \`themes\`: bounded themes.
+- \`conditions\`: activation and counter-conditions.
+- \`clarity\`: temporal precision category.
+
+## \`scenarioBranch\`
+
+- \`branch\`: conditional branch category.
+- \`triggers\`: branch conditions.
+- \`signals\`: observable indicators.
+- \`consequence\`: conditional consequence.
+- \`mitigation\`: practical response.
+
+## Generated schema constraint index
+
+- Canonical schema SHA-256: \`${digest}\`
+- Paths are JSON-Schema pointers. Each row is generated recursively from the checked-in schema; property and definition lists are exact.
+
+${constraints}
+`;
+}
+
+function validateCatalogForSkills(catalog: SkillRenderCatalog): void {
+  const expectedCardIds = new Set<CanonicalId>();
+  for (const system of ["liuyao", "bazi", "ziwei"] as const) {
+    for (const expected of SYSTEM_CONFIG[system].expectedProfiles) {
+      validateProfile(catalog, system, expected);
+      const profile = requiredProfile(catalog, expected.id);
+      for (const methodId of [...profile.primaryMethods, ...profile.optionalMethods]) expectedCardIds.add(methodId);
+    }
+  }
+  for (const card of catalog.methodCards) {
+    if (!expectedCardIds.has(card.id)) {
+      throw new Error(`OMDS method card ${card.id} is not covered by a generated Skill profile`);
+    }
+  }
+}
+
+export function renderSystemSkill(
+  system: System,
+  schoolProfileId: CanonicalId,
+): RenderedSkill {
+  const config = SYSTEM_CONFIG[system];
+  validateCatalogForSkills(omdsCatalogData);
+  const expected = config.expectedProfiles.find(({ id: profileId }) =>
+    profileId === schoolProfileId);
+  if (
+    expected === undefined
+    || requiredProfile(omdsCatalogData, expected.id).selectionRole === "deferred"
+  ) {
+    throw new Error(`Unsupported executable ${system} school profile ${schoolProfileId}`);
+  }
+  const referenceMarkdown = renderMethodReference(system, schoolProfileId, omdsCatalogData);
+  assertMethodReferenceFidelity(system, referenceMarkdown, omdsCatalogData);
+  return {
+    skillPath: `skills/interpret-${system}/SKILL.md`,
+    skillMarkdown: renderEntrypoint(system, schoolProfileId, omdsCatalogData),
+    referencePath: `skills/interpret-${system}/references/method-pack.md`,
+    referenceMarkdown,
+  };
+}
+
+export function renderPackagedSystemSkill(system: System): RenderedSkill {
+  validateCatalogForSkills(omdsCatalogData);
+  if (system !== "bazi") return renderSystemSkill(system, defaultProfile(omdsCatalogData, system).id);
+  const referenceMarkdown = renderPackagedBaziReference(omdsCatalogData);
+  assertMethodReferenceFidelity("bazi", referenceMarkdown, omdsCatalogData);
+  return {
+    skillPath: "skills/interpret-bazi/SKILL.md",
+    skillMarkdown: renderPackagedBaziEntrypoint(omdsCatalogData),
+    referencePath: "skills/interpret-bazi/references/method-pack.md",
+    referenceMarkdown,
+  };
+}
+
+export function renderPluginSkills(
+  catalog: SkillRenderCatalog = omdsCatalogData,
+  rootDir = process.cwd(),
+): ReadonlyMap<string, string> {
+  validateCatalogForSkills(catalog);
+  const outputs = new Map<string, string>();
+  for (const system of ["liuyao", "bazi", "ziwei"] as const) {
+    const defaultProfileId = defaultProfile(catalog, system).id;
+    const referenceMarkdown = system === "bazi"
+      ? renderPackagedBaziReference(catalog)
+      : renderMethodReference(system, defaultProfileId, catalog);
+    assertMethodReferenceFidelity(system, referenceMarkdown, catalog);
+    outputs.set(
+      `skills/interpret-${system}/SKILL.md`,
+      system === "bazi"
+        ? renderPackagedBaziEntrypoint(catalog)
+        : renderEntrypoint(system, defaultProfileId, catalog),
+    );
+    outputs.set(`skills/interpret-${system}/references/method-pack.md`, referenceMarkdown);
+  }
+  outputs.set("references/report-contract.md", renderReportReference(rootDir));
+  return outputs;
+}
+
+function runCli(args: string[]): void {
+  if (args.length !== 1 || (args[0] !== "--write" && args[0] !== "--check")) {
+    throw new Error("Usage: tsx scripts/generate-plugin-skills.ts --write|--check");
+  }
+  const rootDir = process.cwd();
+  const outputs = renderPluginSkills(omdsCatalogData, rootDir);
+  if (args[0] === "--write") {
+    for (const [relativePath, content] of outputs) {
+      const absolutePath = join(rootDir, relativePath);
+      mkdirSync(dirname(absolutePath), { recursive: true });
+      writeFileSync(absolutePath, content);
+    }
+  } else {
+    const drift = [...outputs].filter(([relativePath, content]) => {
+      const absolutePath = join(rootDir, relativePath);
+      return !existsSync(absolutePath) || readFileSync(absolutePath, "utf8") !== content;
+    }).map(([relativePath]) => relativePath);
+    if (drift.length > 0) throw new Error(`Generated Plugin Skills are stale: ${drift.join(", ")}`);
+  }
+
+  const packagedMarkdown = new Map(outputs);
+  for (const relativePath of [
+    "skills/synthesize-metaphysics/SKILL.md",
+    "skills/synthesize-metaphysics/references/synthesis-contract.md",
+  ]) {
+    const absolutePath = join(rootDir, relativePath);
+    if (!existsSync(absolutePath)) throw new Error(`Packaged Skill Markdown is missing: ${relativePath}`);
+    packagedMarkdown.set(relativePath, readFileSync(absolutePath, "utf8"));
+  }
+  assertLocalMarkdownLinks(packagedMarkdown, rootDir);
+}
+
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  runCli(process.argv.slice(2));
+}

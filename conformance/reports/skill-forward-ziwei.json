@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "inner-lens.interpretation-report.v1",
+  "calculationSchemaVersion": "omds.ziwei-profile.v1",
+  "system": "ziwei",
+  "schoolProfileIds": [
+    "ziwei.school.zhongzhou.v1"
+  ],
+  "inputConfidence": "B",
+  "readingContract": {
+    "requestType": "natal",
+    "domains": [
+      "life-body-structure"
+    ],
+    "timeHorizon": null
+  },
+  "structuralDiagnosis": [
+    {
+      "blockId": "ziwei-life-body-colocation",
+      "domain": "life-body-structure",
+      "centralFinding": "The canonical Life and Body palace IDs are co-located at the same emitted palace identity.",
+      "supportingEvidence": [
+        {
+          "factPath": "lifePalaceId",
+          "canonicalIds": [
+            "ziwei.palace.life"
+          ],
+          "methodCardId": "ziwei.method.life-body-axis.v1",
+          "temporalLayer": "natal"
+        },
+        {
+          "factPath": "bodyPalaceId",
+          "canonicalIds": [
+            "ziwei.palace.life"
+          ],
+          "methodCardId": "ziwei.method.life-body-axis.v1",
+          "temporalLayer": "natal"
+        }
+      ],
+      "counterEvidence": [],
+      "mechanism": "The Life-Body card preserves co-location as one structural fact and does not count the two paths as independent support.",
+      "favorableExpression": "The co-location remains a traceable structural fact.",
+      "adverseExpression": "No personality, age, strength, purpose, or event meaning follows from the co-location.",
+      "activationConditions": [
+        "The verified Zhongzhou profile remains the calculation basis."
+      ],
+      "observableSignals": [
+        "Both cited paths resolve to the same canonical palace ID."
+      ],
+      "recommendations": [
+        {
+          "kind": "verify",
+          "text": "Preserve the overlap before any palace-network review."
+        }
+      ],
+      "supportLevel": "moderate-support",
+      "limitations": [
+        "The duplicate identity is one overlapping structural occurrence, not two evidence groups."
+      ]
+    }
+  ],
+  "domainAnalysis": [],
+  "timeline": [],
+  "scenarios": [],
+  "limitations": [
+    "ziwei.method.verify-chart.v1 / envelope-integrity: the schema and system envelope were verified but remain non-material inventory.",
+    "ziwei.method.verify-chart.v1 / palace-integrity: the twelve canonical palace records were verified but are not restated as a separate finding.",
+    "ziwei.method.verify-chart.v1 / time-basis: Time basis civil was applied with the confirmed IANA timezone.",
+    "ziwei.method.verify-chart.v1 / provenance: the returned iztro provenance is verified but does not add a separate interpretive finding.",
+    "ziwei.method.verify-chart.v1 / conflicts-and-limits: corrected true-solar time-basis verification remains unavailable.",
+    "ziwei.method.global-star-system.v1 / whole-chart-inventory: the complete returned star inventory remains non-material without normalized local meanings.",
+    "ziwei.method.global-star-system.v1 / methodological-evidence-groups: no source-backed methodological evidence groups are formed from untranslated star inventory.",
+    "ziwei.method.global-star-system.v1 / brightness-and-transformations: brightness and natal transformations remain canonical inventory without a bounded target.",
+    "ziwei.method.global-star-system.v1 / supporting-and-counter-evidence: no independent source-backed global support or counter group is asserted.",
+    "ziwei.method.global-star-system.v1 / conflicts-and-unavailable-evidence: normalized local meanings are unavailable, so the global inventory is not interpreted.",
+    "ziwei.method.palace-network.v1 / target-selection: no specific target palace was requested.",
+    "ziwei.method.palace-network.v1 / canonical-palace-network: the returned opposite and trine links remain non-material without a target palace.",
+    "ziwei.method.palace-network.v1 / per-palace-evidence: no target palace exists for a bounded per-palace evidence set.",
+    "ziwei.method.palace-network.v1 / supporting-and-counter-evidence: no target network exists for independent support and counter groups.",
+    "ziwei.method.palace-network.v1 / overlap-conflicts-and-limits: network analysis is unavailable without a selected target palace.",
+    "ziwei.method.four-transformations.v1 / natal-transformation-inventory: the returned natal transformations remain non-material without a selected target.",
+    "ziwei.method.four-transformations.v1 / same-palace-facts: same-palace transformation facts are not promoted without a bounded target.",
+    "ziwei.method.four-transformations.v1 / brightness-and-network-placement: brightness and network placement are not synthesized without a target palace.",
+    "ziwei.method.four-transformations.v1 / supporting-and-counter-evidence: no target-specific transformation support or counter group is asserted.",
+    "ziwei.method.four-transformations.v1 / unavailable-dynamics-and-limits: decade and annual transformation dynamics are absent from the natal result.",
+    "ziwei.method.domain-analysis.v1 / requested-domain-and-target: the life-body request has no additional palace-network target.",
+    "ziwei.method.domain-analysis.v1 / methodological-evidence-groups: only the co-location fact is material; no additional methodological group is available.",
+    "ziwei.method.domain-analysis.v1 / supporting-and-counter-evidence: the two co-located paths are one overlapping fact, not independent support groups.",
+    "ziwei.method.domain-analysis.v1 / overlap-conflicts-and-unavailable: additional domain evidence is unavailable and overlapping paths are not double-counted.",
+    "ziwei.method.domain-analysis.v1 / provenance-and-reflection: no personality, purpose, age, event, or professional inference is made.",
+    "ziwei.method.timing.v1 / target-period: no target period was requested.",
+    "ziwei.method.timing.v1 / natal-layer: the natal co-location remains structural and is not converted into a timing claim.",
+    "ziwei.method.timing.v1 / decade-layer-or-unavailable: no decade-layer canonical calculation was requested or returned.",
+    "ziwei.method.timing.v1 / annual-layer-or-unavailable: no annual-layer canonical calculation was requested or returned.",
+    "ziwei.method.timing.v1 / counter-indicators-conflicts-and-limits: timing remains unavailable without a target period or temporal-layer facts."
+  ]
+}

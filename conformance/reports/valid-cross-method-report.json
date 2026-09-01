@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "inner-lens.interpretation-report.v1",
+  "calculationSchemaVersion": "omds.cross-method-report.v1",
+  "system": "cross-method",
+  "schoolProfileIds": ["bazi.school.ziping-structure.v1", "ziwei.school.zhongzhou.v1"],
+  "inputConfidence": "B",
+  "readingContract": {
+    "requestType": "cross-method",
+    "domains": ["synthetic-structural-demonstration", "synthetic-life-body-demonstration"],
+    "timeHorizon": null
+  },
+  "structuralDiagnosis": [
+    {
+      "blockId": "bazi-synthetic-evidence-balance",
+      "domain": "synthetic-structural-demonstration",
+      "centralFinding": "This synthetic example retains one emitted Resource occurrence beside one emitted Seven Killings occurrence.",
+      "supportingEvidence": [{ "factPath": "pillars[1].tenGodIds[1]", "canonicalIds": ["bazi.ten-god.indirect-resource"], "methodCardId": "bazi.method.seasonal-strength.v1", "temporalLayer": "natal" }],
+      "counterEvidence": [{ "factPath": "pillars[1].tenGodIds[2]", "canonicalIds": ["bazi.ten-god.seven-killings"], "methodCardId": "bazi.method.seasonal-strength.v1", "temporalLayer": "natal" }],
+      "mechanism": "The example preserves two occurrence-aligned canonical facts without scoring, resolving, or predicting an outcome.",
+      "favorableExpression": "The Resource occurrence remains available as one support-side structural fact.",
+      "adverseExpression": "The Seven Killings occurrence remains visible as counter-evidence to a one-sided description.",
+      "activationConditions": ["The deterministic month-pillar occurrence alignment remains unchanged."],
+      "observableSignals": ["Both cited fact paths resolve to their stated canonical IDs."],
+      "recommendations": [{ "kind": "verify", "text": "Verify both occurrence paths before using this synthetic structure." }],
+      "supportLevel": "moderate-support",
+      "limitations": ["This demonstration does not establish strength, useful-god selection, personality, or an event outcome."]
+    },
+    {
+      "blockId": "ziwei-synthetic-life-body-axis",
+      "domain": "synthetic-life-body-demonstration",
+      "centralFinding": "This synthetic example preserves the emitted Life and Body palace identities as two distinct axis facts.",
+      "supportingEvidence": [{ "factPath": "lifePalaceId", "canonicalIds": ["ziwei.palace.life"], "methodCardId": "ziwei.method.life-body-axis.v1", "temporalLayer": "natal" }],
+      "counterEvidence": [{ "factPath": "bodyPalaceId", "canonicalIds": ["ziwei.palace.spouse"], "methodCardId": "ziwei.method.life-body-axis.v1", "temporalLayer": "natal" }],
+      "mechanism": "The example compares two emitted axis identities without attaching personality, purpose, or event meanings.",
+      "favorableExpression": "The Life-palace identity remains traceable as one structural axis endpoint.",
+      "adverseExpression": "The distinct Body-palace identity prevents an unsupported co-location statement.",
+      "activationConditions": ["The deterministic Zhongzhou natal envelope remains unchanged."],
+      "observableSignals": ["Each cited path resolves to its stated canonical palace ID."],
+      "recommendations": [{ "kind": "verify", "text": "Verify both axis endpoints before any later palace review." }],
+      "supportLevel": "moderate-support",
+      "limitations": ["The axis identities do not establish personality, age thresholds, life purpose, or an event outcome."]
+    }
+  ],
+  "domainAnalysis": [
+    {
+      "blockId": "bazi-synthetic-domain-unavailable",
+      "domain": "synthetic-structural-demonstration",
+      "centralFinding": "No person-level domain conclusion is supplied by this fixture.",
+      "supportingEvidence": [],
+      "counterEvidence": [],
+      "mechanism": "The structural facts are not converted into an unsupported domain mapping.",
+      "favorableExpression": "A later reading may remain bounded to verified facts.",
+      "adverseExpression": "A person-level conclusion remains unavailable without reviewed evidence.",
+      "activationConditions": [],
+      "observableSignals": [],
+      "recommendations": [{ "kind": "prepare", "text": "Keep unsupported domain analysis unresolved." }],
+      "supportLevel": "exploratory",
+      "limitations": ["No reviewed canonical mapping supports a person-level domain conclusion here."]
+    },
+    {
+      "blockId": "ziwei-synthetic-domain-unavailable",
+      "domain": "synthetic-life-body-demonstration",
+      "centralFinding": "No person-level domain conclusion is supplied by this fixture.",
+      "supportingEvidence": [],
+      "counterEvidence": [],
+      "mechanism": "The structural axis is not converted into an unsupported person-level meaning.",
+      "favorableExpression": "A later reading may retain the verified axis as structure only.",
+      "adverseExpression": "Domain meaning remains unavailable without a reviewed mapping.",
+      "activationConditions": [],
+      "observableSignals": [],
+      "recommendations": [{ "kind": "prepare", "text": "Keep unsupported domain analysis unresolved." }],
+      "supportLevel": "exploratory",
+      "limitations": ["No reviewed canonical mapping supports a person-level domain conclusion here."]
+    }
+  ],
+  "timeline": [],
+  "scenarios": [],
+  "limitations": [
+    "This is synthetic demonstration prose for structural conformance, not a truth label, forecast, or quality rating.",
+    "True solar time was not applied because longitude and standardLongitude were not supplied.",
+    "Timeline and scenario families are empty because no target period or event question was supplied.",
+    "Ziwei uses the supplied civil birth-hour segment; true solar time adjustment was not applied.",
+    "Timeline and scenario families are empty because no canonical decade or annual layer and no target period were supplied.",
+    "The two source reports share natal input context; shared input is a dependency and not independent confirmation."
+  ]
+}

@@ -125,7 +125,10 @@ export function isZiweiViewModel(value: unknown): value is ZiweiViewModel {
 
 /** Convert calculator output to complete display-only data, rejecting partial charts. */
 export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
-  const raw = record(rawProfile, "rawProfile");
+  const candidate = record(rawProfile, "profile");
+  const raw = candidate.schemaVersion === "omds.ziwei-profile.v1"
+    ? record(candidate.display, "display")
+    : candidate;
   const input = record(raw.input, "input");
   const dates = record(raw.dates, "dates");
   const identityRaw = record(raw.identity, "identity");

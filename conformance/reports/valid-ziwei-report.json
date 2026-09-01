@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "inner-lens.interpretation-report.v1",
+  "calculationSchemaVersion": "omds.ziwei-profile.v1",
+  "system": "ziwei",
+  "schoolProfileIds": ["ziwei.school.zhongzhou.v1"],
+  "inputConfidence": "B",
+  "readingContract": {
+    "requestType": "natal",
+    "domains": ["synthetic-life-body-demonstration"],
+    "timeHorizon": null
+  },
+  "structuralDiagnosis": [
+    {
+      "blockId": "ziwei-synthetic-life-body-axis",
+      "domain": "synthetic-life-body-demonstration",
+      "centralFinding": "This synthetic example preserves the emitted Life and Body palace identities as two distinct axis facts.",
+      "supportingEvidence": [
+        {
+          "factPath": "lifePalaceId",
+          "canonicalIds": ["ziwei.palace.life"],
+          "methodCardId": "ziwei.method.life-body-axis.v1",
+          "temporalLayer": "natal"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "factPath": "bodyPalaceId",
+          "canonicalIds": ["ziwei.palace.spouse"],
+          "methodCardId": "ziwei.method.life-body-axis.v1",
+          "temporalLayer": "natal"
+        }
+      ],
+      "mechanism": "The example compares two emitted axis identities without attaching personality, purpose, or event meanings.",
+      "favorableExpression": "The Life-palace identity remains traceable as one structural axis endpoint.",
+      "adverseExpression": "The distinct Body-palace identity prevents an unsupported co-location statement.",
+      "activationConditions": ["The deterministic Zhongzhou natal envelope remains unchanged."],
+      "observableSignals": ["Each cited path resolves to its stated canonical palace ID."],
+      "recommendations": [{ "kind": "verify", "text": "Verify both axis endpoints before any later palace review." }],
+      "supportLevel": "moderate-support",
+      "limitations": ["The axis identities do not establish personality, age thresholds, life purpose, or an event outcome."]
+    }
+  ],
+  "domainAnalysis": [
+    {
+      "blockId": "ziwei-synthetic-domain-unavailable",
+      "domain": "synthetic-life-body-demonstration",
+      "centralFinding": "No person-level domain conclusion is supplied by this fixture.",
+      "supportingEvidence": [],
+      "counterEvidence": [],
+      "mechanism": "The structural axis is not converted into an unsupported person-level meaning.",
+      "favorableExpression": "A later reading may retain the verified axis as structure only.",
+      "adverseExpression": "Domain meaning remains unavailable without a reviewed mapping.",
+      "activationConditions": [],
+      "observableSignals": [],
+      "recommendations": [{ "kind": "prepare", "text": "Keep unsupported domain analysis unresolved." }],
+      "supportLevel": "exploratory",
+      "limitations": ["No reviewed canonical mapping supports a person-level domain conclusion here."]
+    }
+  ],
+  "timeline": [],
+  "scenarios": [],
+  "limitations": [
+    "This is synthetic demonstration prose for structural conformance, not a truth label, forecast, or quality rating.",
+    "Ziwei uses the supplied civil birth-hour segment; true solar time adjustment was not applied.",
+    "Timeline and scenario families are empty because no canonical decade or annual layer and no target period were supplied."
+  ]
+}

@@ -1,0 +1,122 @@
+definitions:
+  - id: liuyao.spirit.qinglong
+    system: liuyao
+    kind: six-spirit
+    labels: { zh-Hant: 青龍, zh-Hans: 青龙, en: Qinglong }
+    aliases: { zh-Hant: [], zh-Hans: [], en: [] }
+    status: source-checked
+    sources:
+      - sourceId: yaomancy-liuyao-engine
+        locator: liuyao/hexagram.py:44 SHEN6[0]
+        revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+        note: Canonicalized the first item in the pinned Six Spirits sequence; no interpretive nature is emitted.
+  - id: liuyao.spirit.zhuque
+    system: liuyao
+    kind: six-spirit
+    labels: { zh-Hant: 朱雀, zh-Hans: 朱雀, en: Zhuque }
+    aliases: { zh-Hant: [], zh-Hans: [], en: [] }
+    status: source-checked
+    sources:
+      - sourceId: yaomancy-liuyao-engine
+        locator: liuyao/hexagram.py:44 SHEN6[1]
+        revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+        note: Canonicalized the second item in the pinned Six Spirits sequence; no interpretive nature is emitted.
+  - id: liuyao.spirit.gouchen
+    system: liuyao
+    kind: six-spirit
+    labels: { zh-Hant: 勾陳, zh-Hans: 勾陈, en: Gouchen }
+    aliases: { zh-Hant: [], zh-Hans: [], en: [] }
+    status: source-checked
+    sources:
+      - sourceId: yaomancy-liuyao-engine
+        locator: liuyao/hexagram.py:44 SHEN6[2]
+        revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+        note: Canonicalized the third item in the pinned Six Spirits sequence; no interpretive nature is emitted.
+  - id: liuyao.spirit.tengshe
+    system: liuyao
+    kind: six-spirit
+    labels: { zh-Hant: 螣蛇, zh-Hans: 螣蛇, en: Tengshe }
+    aliases: { zh-Hant: [], zh-Hans: [], en: [] }
+    status: source-checked
+    sources:
+      - sourceId: yaomancy-liuyao-engine
+        locator: liuyao/hexagram.py:44 SHEN6[3]
+        revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+        note: Canonicalized the fourth item in the pinned Six Spirits sequence; no interpretive nature is emitted.
+  - id: liuyao.spirit.baihu
+    system: liuyao
+    kind: six-spirit
+    labels: { zh-Hant: 白虎, zh-Hans: 白虎, en: Baihu }
+    aliases: { zh-Hant: [], zh-Hans: [], en: [] }
+    status: source-checked
+    sources:
+      - sourceId: yaomancy-liuyao-engine
+        locator: liuyao/hexagram.py:44 SHEN6[4]
+        revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+        note: Canonicalized the fifth item in the pinned Six Spirits sequence; no interpretive nature is emitted.
+  - id: liuyao.spirit.xuanwu
+    system: liuyao
+    kind: six-spirit
+    labels: { zh-Hant: 玄武, zh-Hans: 玄武, en: Xuanwu }
+    aliases: { zh-Hant: [], zh-Hans: [], en: [] }
+    status: source-checked
+    sources:
+      - sourceId: yaomancy-liuyao-engine
+        locator: liuyao/hexagram.py:44 SHEN6[5]
+        revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+        note: Canonicalized the sixth item in the pinned Six Spirits sequence; no interpretive nature is emitted.
+  - id: liuyao.state.month-supported
+    system: liuyao
+    kind: line-state
+    labels: { en: Month supported }
+    aliases: { en: [] }
+    status: source-checked
+    sources:
+      - sourceId: yaomancy-liuyao-engine
+        locator: liuyao/analysis.py:23-33,132-150
+        revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+        note: Canonical marker for a month branch whose element generates or matches the line element; independent of all other markers.
+  - id: liuyao.state.month-broken
+    system: liuyao
+    kind: line-state
+    labels: { en: Month broken }
+    aliases: { en: [] }
+    status: source-checked
+    sources:
+      - sourceId: yaomancy-liuyao-engine
+        locator: liuyao/analysis.py:36-38,151
+        revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+        note: Canonical marker for a line branch opposed by the month branch; no strength score or verdict is implied.
+  - id: liuyao.state.day-supported
+    system: liuyao
+    kind: line-state
+    labels: { en: Day supported }
+    aliases: { en: [] }
+    status: source-checked
+    sources:
+      - sourceId: yaomancy-liuyao-engine
+        locator: liuyao/analysis.py:134-137,150
+        revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+        note: Canonical marker for a day branch whose element generates or matches the line element; independent of all other markers.
+  - id: liuyao.state.day-clashed
+    system: liuyao
+    kind: line-state
+    labels: { en: Day clashed }
+    aliases: { en: [] }
+    status: source-checked
+    sources:
+      - sourceId: yaomancy-liuyao-engine
+        locator: liuyao/analysis.py:36-38,153
+        revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+        note: Canonical branch-clash fact only; dark movement or day break requires additional context and is not inferred.
+  - id: liuyao.state.void
+    system: liuyao
+    kind: line-state
+    labels: { en: Xun Kong void }
+    aliases: { en: [] }
+    status: source-checked
+    sources:
+      - sourceId: yaomancy-liuyao-engine
+        locator: liuyao/calendar.py:77-84; liuyao/analysis.py:152
+        revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+        note: Canonical membership marker when a line branch is one of the two void branches derived solely from the day pillar.
