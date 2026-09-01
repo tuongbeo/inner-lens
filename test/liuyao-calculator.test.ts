@@ -4,6 +4,7 @@ import { LiuyaoCalculator } from "../src/calculators/liuyao-calculator.js";
 import { ganzhiSourceRefs } from "../src/calculators/liuyao/ganzhi.js";
 import { parseCanonicalId } from "../src/standards/canonical-id.js";
 import { omdsCatalog } from "../src/standards/catalog.js";
+import { buildCastingConfirmationPayload, encodeConfirmationToken } from "../src/time/confirmation-token.js";
 import { castLiuyaoWithRandom } from "../src/tools/liuyao.js";
 
 describe("LiuyaoCalculator", () => {
@@ -206,7 +207,20 @@ describe("LiuyaoCalculator", () => {
 describe("castLiuyao", () => {
   it("casts three virtual coins for each line and records the method", async () => {
     let calls = 0;
-    const result = await castLiuyaoWithRandom({ question: "How should I approach this meeting?" }, {
+    const castingDetails = {
+      castAtLocal: "2026-08-30T14:30:00",
+      timezone: "Asia/Ho_Chi_Minh",
+    };
+    const confirmationToken = encodeConfirmationToken(
+      buildCastingConfirmationPayload(castingDetails),
+      Date.now(),
+    );
+    const result = await castLiuyaoWithRandom({
+      question: "How should I approach this meeting?",
+      confirmedQuestion: true,
+      ...castingDetails,
+      confirmationToken,
+    }, {
       getRandomValues(array) {
         array.set(calls++ % 2 === 0 ? [0, 0, 0] : [1, 1, 1]);
         return array;
@@ -214,7 +228,7 @@ describe("castLiuyao", () => {
     });
     expect(calls).toBe(6);
     expect(result.structuredContent).toMatchObject({
-      metadata: { castingMethod: "three-coins:web-crypto" },
+      castingMethod: "three-coins:web-crypto",
       display: {
         lines: [
           { position: 1, changing: true },
@@ -226,7 +240,6 @@ describe("castLiuyao", () => {
         ],
       },
     });
-    expect(result.structuredContent).not.toHaveProperty("castingMethod");
     expect(result.structuredContent).not.toHaveProperty("rawProfile");
   });
 });

@@ -212,13 +212,13 @@ describe("generated Skill forward report fixtures", () => {
       .find(({ methodCardId, obligation }) => methodCardId === "bazi.method.verify-chart.v1" && obligation === "time-basis")!;
     expect(baziTimeBasis.sourceFact).toEqual({
       factPath: "assumptions[1]",
-      expectedValue: "True solar time was not applied because longitude and standardLongitude were not supplied.",
+      expectedValue: "Time basis civil was applied with the confirmed IANA timezone.",
     });
     const ziweiTimeBasis = executionById.get("ziwei-structural-only")!.obligationDispositions
       .find(({ methodCardId, obligation }) => methodCardId === "ziwei.method.verify-chart.v1" && obligation === "time-basis")!;
     expect(ziweiTimeBasis.sourceFact).toEqual({
       factPath: "assumptions[1]",
-      expectedValue: "Ziwei uses the supplied civil birth-hour segment; true solar time adjustment is not applied.",
+      expectedValue: "Time basis civil was applied with the confirmed IANA timezone.",
     });
   });
 

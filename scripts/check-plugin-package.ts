@@ -35,6 +35,7 @@ const REQUIRED_PLUGIN_FIELDS = [
 ] as const;
 
 const APPROVED_RUNTIME_DEPENDENCIES = {
+  "@js-temporal/polyfill": "0.5.1",
   "@modelcontextprotocol/sdk": "^1.0.0",
   iztro: "2.5.8",
   "lunar-typescript": "1.8.6",

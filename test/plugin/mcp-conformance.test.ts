@@ -90,6 +90,44 @@ function successfulToolResult(message: JsonRpcMessage): Record<string, unknown> 
   return message.result!;
 }
 
+async function confirmedProfileArgs(args: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const confirmation = successfulToolResult((await callMcpTool("confirm_birth_details", args)).message);
+  const { confirmationToken, resolvedFields } = confirmation.structuredContent as {
+    confirmationToken: string;
+    resolvedFields: { timezone: string; longitude?: number };
+  };
+  return {
+    ...args,
+    timezone: resolvedFields.timezone,
+    longitude: resolvedFields.longitude,
+    confirmationToken,
+  };
+}
+
+async function confirmedCastingArgs(args: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const {
+    question: _question,
+    subjectName: _subjectName,
+    confirmedQuestion: _confirmedQuestion,
+    ...confirmationArgs
+  } = args;
+  const confirmation = successfulToolResult((await callMcpTool("confirm_casting_details", confirmationArgs)).message);
+  const { confirmationToken, resolvedFields } = confirmation.structuredContent as {
+    confirmationToken: string;
+    resolvedFields: { timezone: string; longitude?: number };
+  };
+  return {
+    ...args,
+    timezone: resolvedFields.timezone,
+    longitude: resolvedFields.longitude,
+    confirmationToken,
+  };
+}
+
+async function confirmedToolArgs(name: string, args: Record<string, unknown>): Promise<Record<string, unknown>> {
+  return name === "generate_personal_profile" ? confirmedProfileArgs(args) : args;
+}
+
 const prohibitedRuntimeKeys = [
   "methodCards",
   "workflow",
@@ -109,7 +147,7 @@ describe("MCP transport conformance", () => {
     });
   });
 
-  it("publishes exactly the pinned sorted seven-tool inventory", async () => {
+  it("publishes exactly the pinned sorted eleven-tool inventory", async () => {
     const { response, message } = await listMcpTools();
     expect(response.status).toBe(200);
     const tools = (message.result as { tools: Array<{ name: string }> }).tools;
@@ -120,7 +158,11 @@ describe("MCP transport conformance", () => {
   it.each([
     [
       "calculate_liuyao_chart",
-      { lines: [7, 7, 7, 7, 7, 7] },
+      {
+        lines: [7, 7, 7, 7, 7, 7],
+        question: "How should I approach this decision?",
+        confirmedQuestion: true,
+      },
       "liuyao",
       "omds.liuyao-reading.v1",
       "liuyao.school.jingfang-zengshan.v1",
@@ -146,7 +188,7 @@ describe("MCP transport conformance", () => {
     schemaVersion,
     schoolProfileId,
   ) => {
-    const { response, message } = await callMcpTool(name, args);
+    const { response, message } = await callMcpTool(name, await confirmedToolArgs(name, args));
     expect(response.status).toBe(200);
     const result = successfulToolResult(message);
     const structuredContent = result.structuredContent as Record<string, unknown>;
@@ -169,31 +211,48 @@ describe("MCP transport conformance", () => {
   });
 
   it.each([
-    ["calculate_liuyao_chart", { lines: [7, 7, 7, 7, 7, 7] }],
+    ["calculate_liuyao_chart", {
+      lines: [7, 7, 7, 7, 7, 7],
+      question: "How should I approach this decision?",
+      confirmedQuestion: true,
+    }],
     ["generate_personal_profile", { system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Ho_Chi_Minh", gender: "M" }],
     ["generate_personal_profile", { system: "ziwei", birthDate: "1991-09-01", birthTime: "21:00", timezone: "Asia/Ho_Chi_Minh", gender: "M" }],
   ] as const)("keeps repeat %s calls deterministic and mutation-isolated", async (name, args) => {
-    const first = successfulToolResult((await callMcpTool(name, args)).message);
+    const confirmedArgs = await confirmedToolArgs(name, args);
+    const first = successfulToolResult((await callMcpTool(name, confirmedArgs)).message);
     const expected = structuredClone(first.structuredContent);
     (first.structuredContent as Record<string, unknown>).system = "mutated";
 
-    const second = successfulToolResult((await callMcpTool(name, args)).message);
+    const second = successfulToolResult((await callMcpTool(name, confirmedArgs)).message);
     expect(second.structuredContent).toEqual(expected);
     expect(second.structuredContent).not.toBe(first.structuredContent);
   });
 
   it("preserves cast_liuyao batch IDs and suppresses cast_liuyao notifications", async () => {
+    const requestArgs = await confirmedCastingArgs({
+      question: "What should I reflect on?",
+      confirmedQuestion: true,
+      castAtLocal: "2026-09-01T10:00:00",
+      timezone: "Asia/Ho_Chi_Minh",
+    });
+    const notificationArgs = await confirmedCastingArgs({
+      question: "Notification-only reflection",
+      confirmedQuestion: true,
+      castAtLocal: "2026-09-01T10:01:00",
+      timezone: "Asia/Ho_Chi_Minh",
+    });
     const { response, messages } = await postMcp([
       {
         jsonrpc: "2.0",
         id: "batch-cast-liuyao",
         method: "tools/call",
-        params: { name: "cast_liuyao", arguments: { question: "What should I reflect on?" } },
+        params: { name: "cast_liuyao", arguments: requestArgs },
       },
       {
         jsonrpc: "2.0",
         method: "tools/call",
-        params: { name: "cast_liuyao", arguments: { question: "Notification-only reflection" } },
+        params: { name: "cast_liuyao", arguments: notificationArgs },
       },
       {
         jsonrpc: "2.0",
@@ -212,7 +271,7 @@ describe("MCP transport conformance", () => {
         structuredContent: {
           system: "liuyao",
           schemaVersion: "omds.liuyao-reading.v1",
-          metadata: { castingMethod: "three-coins:web-crypto" },
+          castingMethod: "three-coins:web-crypto",
         },
       },
     });

@@ -9,6 +9,8 @@
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": { "@/*": ["web/src/*"] },
     "outDir": "dist",
     "rootDir": "src",
     "declaration": true,

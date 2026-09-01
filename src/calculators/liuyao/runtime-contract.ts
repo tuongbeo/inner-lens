@@ -193,6 +193,7 @@ const ganzhiSchema = z.object({
 const timezoneSchema = z.string().min(1);
 const requestContextSchema = z.object({
   question: z.string().min(1).max(500).optional(),
+  subjectName: z.string().min(1).max(120).optional(),
   castAt: z.string().min(1).optional(),
   timezone: timezoneSchema.optional(),
 }).strict().superRefine((context, refinement) => {

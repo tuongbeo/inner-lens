@@ -27,7 +27,7 @@ describe("ZiweiCalculator", () => {
       transformationId !== null)).toHaveLength(4);
   });
 
-  it("uses pinned early/late Rat boundaries and forward day division", async () => {
+  it("uses pinned early/late Rat boundaries with explicit Zi-hour-start day division", async () => {
     const calculator = new ZiweiCalculator();
     const cases = [
       ["22:59", 11, "辛未 丙申 甲戌 乙亥"],
@@ -39,7 +39,14 @@ describe("ZiweiCalculator", () => {
 
     for (const [birthTime, timeIndex, chineseDate] of cases) {
       const result = await calculator.calculate({
-        system: "ziwei", birth: { birthDate: "1991-09-01", birthTime, gender: "M" },
+        system: "ziwei",
+        birth: {
+          birthDate: "1991-09-01",
+          birthTime,
+          timezone: "Asia/Ho_Chi_Minh",
+          dayBoundaryConvention: "zi-hour-start",
+          gender: "M",
+        },
       });
       expect(result.display).toMatchObject({
         input: { timeIndex },

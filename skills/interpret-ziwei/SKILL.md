@@ -8,7 +8,7 @@ description: Interpret a canonical Inner Lens Ziwei profile when a user requests
 Selected method school: `ziwei.school.zhongzhou.v1`.
 
 1. Confirm the reading contract, requested domains and time horizon, input integrity, assumptions, and missing details. Stop or mark unavailable when a missing input could change the canonical calculation.
-2. Call `generate_personal_profile` with `system: "ziwei"` and the confirmed birth details.
+2. Call `confirm_birth_details` with `system: "ziwei"`, relay its complete summary, and wait for confirmation. Then call `generate_personal_profile` with the exact `confirmationToken`, resolved fields, and confirmed birth details.
 3. Require the returned `system` to be `ziwei` and `schemaVersion` to be exactly `omds.ziwei-profile.v1`. Treat a mismatch as unavailable; do not repair or recalculate it.
 4. Use `ziwei.school.zhongzhou.v1` as the selected method school for this rendered package. The system default is `ziwei.school.zhongzhou.v1`. No alternate executable school is available. A profile selection changes the method pack only, never the returned calculation facts.
 5. Read [the generated method pack](references/method-pack.md) before reasoning. Apply the selected profile's primary cards in declared order. Optional cards remain inactive unless the reading contract explicitly selects them; then append only those selected cards in the profile's declared optional order.

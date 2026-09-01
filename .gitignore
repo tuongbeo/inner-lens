@@ -1,9 +1,15 @@
 node_modules/
 dist/
+dist-site/
+playwright-report/
+test-results/
+.lighthouseci/
 .env
 .env.*
 !.env.example
 .dev.vars
 .wrangler/
 .worktrees/
+.superpowers/
 .DS_Store
+assets/app-directory/inner-lens-mark-*.png

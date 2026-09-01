@@ -65,7 +65,7 @@
   "limitations": [
     "bazi.method.verify-chart.v1 / envelope-integrity: the schema and system envelope were verified but remain non-material inventory.",
     "bazi.method.verify-chart.v1 / pillar-integrity: the four returned pillar positions were verified but do not add a separate bounded finding.",
-    "bazi.method.verify-chart.v1 / time-basis: True solar time was not applied because longitude and standardLongitude were not supplied.",
+    "bazi.method.verify-chart.v1 / time-basis: Time basis civil was applied with the confirmed IANA timezone.",
     "bazi.method.verify-chart.v1 / luck-pillar-integrity: the returned luck-pillar sequence remains non-material because no target period was requested.",
     "bazi.method.verify-chart.v1 / provenance: the returned source records were verified but do not add a separate interpretive finding.",
     "bazi.method.verify-chart.v1 / conflicts-and-limits: corrected time-basis verification remains unavailable because the required longitude context is absent.",

@@ -6,17 +6,19 @@ Inner Lens is a stateless MCP server for self-discovery conversations. It helps 
 
 - Streamable HTTP MCP endpoint: `POST /mcp`
 - Health endpoint: `GET /health`
-- Bazi and Ziwei calculations migrated from deterministic Tianji cores
-- Interpretation-free Liuyao line conversion with primary and changed hexagrams
+- Canonical, deterministic Bazi and Ziwei profiles with pinned school and source provenance
+- Interpretation-free Liuyao facts with primary/changed hexagrams, Nạp Giáp, Lục Thân, Thế/Ứng, and timed Ganzhi facts
+- Birth and randomized-casting confirmation handshakes bound to the exact normalized inputs
+- Civil, local-mean-solar, and apparent-solar time normalization with boundary audits
 - Portable, script-free SVG chart widget export
 - Bazi life-cycle and compatibility context tools for reflective conversations
 - Plugin manifest with a production MCP endpoint and packaged interpretation Skills
 - No database, accounts, history, analytics, admin console, or OpenAI API dependency
 - Calculator migration seam ready for deterministic code from `mcp-tianji`
 
-The Bazi engine is active. To apply true-solar-time correction, provide both `longitude` and `standardLongitude`; Inner Lens will never geocode a birthplace or retain the supplied details.
+Birth charts require a confirmed local date, time, IANA timezone, calendar, and gender. When a reviewed longitude is available, birth-chart confirmation defaults to apparent-solar time; without longitude it uses civil time. The response records the selected basis and any material boundary change. The bundled place table may resolve a supported birthplace locally, and the stateless Worker does not retain the supplied details.
 
-For a new Liuyao cast, call `cast_liuyao` with a reflection question. It uses Web Crypto to toss three unbiased virtual coins for each of six lines. To calculate a chart from an existing cast instead, call `calculate_liuyao_chart` with exactly six values in bottom-to-top order. Values follow the three-coin convention (`6` old yin, `7` young yang, `8` young yin, `9` old yang). Both tools return chart structure only and do not claim certainty. Any structured chart returned by the service can be passed to `export_chart_widget` for a self-contained SVG.
+For a new Liuyao cast, first call `confirm_casting_details`, relay its summary, and pass the resulting token to `cast_liuyao` after confirmation. It uses Web Crypto to toss three unbiased virtual coins for each of six lines. To calculate a chart from an existing cast instead, call `calculate_liuyao_chart` with one confirmed reflection question and exactly six values in bottom-to-top order. Values follow the three-coin convention (`6` old yin, `7` young yang, `8` young yin, `9` old yang). The deterministic result contains facts and provenance; thin guidance and view data help ChatGPT render and reason, while all narrative interpretation remains ChatGPT-side.
 
 ## Local development
 

@@ -1,0 +1,306 @@
+import { describe, expect, it } from "vitest";
+import { JSDOM } from "jsdom";
+
+import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
+import { BaziCalculator } from "../src/calculators/bazi-calculator.js";
+import { LiuyaoCalculator } from "../src/calculators/liuyao-calculator.js";
+import { createZiweiViewModel } from "../src/presentation/ziwei-view-model.js";
+import { createBaziViewModel } from "../src/presentation/bazi-view-model.js";
+import { createLiuyaoViewModel } from "../src/presentation/liuyao-view-model.js";
+import { renderChartAppHtml } from "../src/presentation/chart-app.js";
+import { calculateLiuyao } from "../src/tools/liuyao.js";
+
+async function canonicalViewModel() {
+  const result = await new ZiweiCalculator().calculate({
+    system: "ziwei",
+    birth: { subjectName: "Nguyễn An", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", place: "Hà Nội", gender: "M" },
+  });
+  return createZiweiViewModel(result);
+}
+
+async function renderedRoot(toolOutput: unknown) {
+  const html = renderChartAppHtml();
+  const dom = new JSDOM(html, {
+    runScripts: "dangerously",
+    beforeParse(window) {
+      (window as unknown as { openai: unknown }).openai = { toolOutput };
+    },
+  });
+  return dom.window.document.getElementById("root")!;
+}
+
+describe("chart-app Ziwei widget", () => {
+  it("shows translated palace and star names, not raw source objects", async () => {
+    const viewModel = await canonicalViewModel();
+    const root = await renderedRoot({ viewModel });
+
+    expect(root.textContent).toContain("Quan Lộc");
+    expect(root.textContent).toContain("Tử Vi");
+    expect(root.textContent).not.toContain("[object Object]");
+    expect(root.textContent).not.toContain("官禄");
+    expect(root.textContent).not.toContain("紫微");
+    expect(root.textContent).not.toContain("死");
+  });
+
+  it("shows Hán-Việt stem/branch with a space, and translated Mệnh chủ/Thân chủ/Cục", async () => {
+    const viewModel = await canonicalViewModel();
+    const root = await renderedRoot({ viewModel });
+
+    expect(root.textContent).toContain("Kỷ Mão");
+    expect(root.textContent).toContain("Phá Quân");
+    expect(root.textContent).toContain("Hỏa Tinh");
+    expect(root.textContent).toContain("Thổ Ngũ Cục");
+  });
+
+  it("places every palace at its classic grid position, not a sequential list", async () => {
+    const viewModel = await canonicalViewModel();
+    const root = await renderedRoot({ viewModel });
+
+    for (const palace of viewModel.palaces) {
+      const card = root.querySelector(`[data-palace-index="${palace.index}"]`) as HTMLElement | null;
+      expect(card, `palace ${palace.index} should be rendered`).not.toBeNull();
+      expect(card!.style.gridRow).toBe(String(palace.position.row + 1));
+      expect(card!.style.gridColumn).toBe(String(palace.position.column + 1));
+    }
+  });
+
+  it("renders one merged center panel in the classic 2x2 hole, not a separate facts section", async () => {
+    const viewModel = await canonicalViewModel();
+    const root = await renderedRoot({ viewModel });
+
+    const center = root.querySelector('[data-panel="center"]') as HTMLElement | null;
+    expect(center).not.toBeNull();
+    expect(center!.style.gridRow).toBe("2 / span 2");
+    expect(center!.style.gridColumn).toBe("2 / span 2");
+    expect(center!.textContent).toContain("Thổ Ngũ Cục");
+    expect(center!.textContent).toContain("Phá Quân");
+    expect(center!.textContent).toContain("Hỏa Tinh");
+  });
+
+  it("shows Đại Vận, Trường Sinh per palace, and Nạp Âm in the center panel", async () => {
+    const viewModel = await canonicalViewModel();
+    const root = await renderedRoot({ viewModel });
+
+    const soulCard = root.querySelector('[data-palace-index="1"]') as HTMLElement;
+    const soulFooter = soulCard.querySelector(".decade") as HTMLElement;
+    expect(soulFooter).not.toBeNull();
+    expect(soulFooter.textContent).toContain("ĐV 5–14");
+    expect(soulFooter.textContent).toContain("Tử");
+
+    const center = root.querySelector('[data-panel="center"]') as HTMLElement;
+    expect(center.textContent).toContain("Nạp Âm");
+    expect(center.textContent).toContain("Lộ Bàng Thổ");
+  });
+
+  it("stacks the palace footer row vertically below 420px so age range and Trường Sinh never split mid-word", () => {
+    const html = renderChartAppHtml();
+    expect(html).toContain(".palaces .decade{flex-direction:column");
+  });
+
+  it("marks Tuần/Triệt/Không Vong on the palaces that carry them, not buried in the star list", async () => {
+    const viewModel = await canonicalViewModel();
+    const root = await renderedRoot({ viewModel });
+
+    const voidStars = new Set(["Triệt Lộ", "Không Vong", "Tuần Không"]);
+    const markedPalaces = viewModel.palaces.filter((palace) =>
+      palace.adjectiveStars.some((star) => voidStars.has(star.name.translated))
+    );
+    expect(markedPalaces.length).toBeGreaterThan(0);
+    for (const palace of markedPalaces) {
+      const card = root.querySelector(`[data-palace-index="${palace.index}"]`) as HTMLElement;
+      const expected = palace.adjectiveStars.filter((star) => voidStars.has(star.name.translated)).map((star) => star.name.translated);
+      expect(card.querySelector(".voidmark")!.textContent).toContain(expected[0]);
+    }
+
+    expect(root.textContent).not.toContain("截路");
+    expect(root.textContent).not.toContain("空亡");
+    expect(root.textContent).not.toContain("旬空");
+  });
+
+  it("does not show the static disclaimer note in the widget (safety disclosure lives in the chat response, not the UI)", () => {
+    const html = renderChartAppHtml();
+    expect(html).not.toContain("Dữ liệu truyền thống dùng để suy ngẫm");
+    expect(html).not.toContain('class="note"');
+  });
+
+  it("still renders a plain list from an untranslated raw fallback without crashing", async () => {
+    const root = await renderedRoot({ system: "ziwei", rawProfile: { palaces: [] } });
+    expect(root.textContent).toContain("Chưa có dữ liệu 12 cung");
+  });
+});
+
+describe("chart-app Bazi widget", () => {
+  it("shows translated pillar Can-Chi, Thập Thần, Tàng Can, Ngũ Hành, and Đại Vận — no raw Hán", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    const vm = createBaziViewModel(result);
+    const root = await renderedRoot({ viewModel: vm });
+
+    expect(root.textContent).toContain("Canh");
+    expect(root.textContent).toContain("Thìn");
+    expect(root.textContent).toContain("Kiếp Tài");
+    expect(root.textContent).toContain("Bạch Lạp Kim");
+    expect(root.textContent).toContain("Ngũ Hành");
+    expect(root.textContent).toContain("Đại Vận");
+    expect(root.textContent).not.toMatch(/[一-鿿]/);
+  });
+
+  it("does not infer a current Đại Vận step from the wall clock", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    const vm = createBaziViewModel(result);
+    const root = await renderedRoot({ viewModel: vm });
+    expect(root.querySelector(".dayun-step.current")).toBeNull();
+  });
+
+  it("shows the Nhật Chủ / Tuần Không / Mốc Đại Vận facts the Thập Thần labels are computed against", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    const vm = createBaziViewModel(result);
+    const root = await renderedRoot({ viewModel: vm });
+
+    const facts = root.querySelector(".facts") as HTMLElement | null;
+    expect(facts).not.toBeNull();
+    expect(facts!.textContent).toContain("Nhật Chủ");
+    expect(facts!.textContent).toContain(vm.dayMaster.translated);
+    expect(facts!.textContent).toContain("Tuần Không");
+    expect(facts!.textContent).toContain("Ngọ Mùi");
+    expect(facts!.textContent).toContain("Mốc Đại Vận");
+    expect(facts!.textContent).toContain(vm.lifeCycles.begins);
+    expect(vm.plainText).toContain(`Nhật Chủ: ${vm.dayMaster.translated}`);
+    expect(vm.plainText).toContain(`Mốc Đại Vận: ${vm.lifeCycles.begins}`);
+  });
+
+  it("labels the Ngũ Hành tally with the scope it actually counts", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    const root = await renderedRoot({ viewModel: createBaziViewModel(result) });
+    expect(root.textContent).toContain("Ngũ Hành (Can + Tàng Can)");
+    expect(root.querySelectorAll(".element-chip")).toHaveLength(5);
+  });
+});
+
+describe("chart-app Liuyao widget", () => {
+  it("shows Thế/Ứng markers, translated Nạp Giáp, and Lục Thân — no raw Hán", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { subjectName: "Nguyễn An", lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const vm = createLiuyaoViewModel(result);
+    const root = await renderedRoot({ viewModel: vm });
+
+    expect(root.textContent).toContain("Thuần Càn");
+    expect(root.textContent).toContain("Tý");
+    expect(root.textContent).toContain("Tử Tôn");
+    expect(root.querySelectorAll(".shi-marker")).toHaveLength(1);
+    expect(root.querySelectorAll(".ying-marker")).toHaveLength(1);
+    expect(root.textContent).not.toMatch(/[一-鿿]/);
+  });
+
+  it("summarizes the actual recorded casting time, not a placeholder", async () => {
+    const response = await calculateLiuyao({
+      subjectName: "Nguyễn An", lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?", confirmedQuestion: true,
+      castAtLocal: "2026-11-03T23:45:00", timezone: "Asia/Ho_Chi_Minh", timeBasis: "civil",
+    });
+    expect(response).not.toHaveProperty("isError");
+    const vm = (response.structuredContent as { viewModel: ReturnType<typeof createLiuyaoViewModel> }).viewModel;
+    const root = await renderedRoot({ viewModel: vm });
+
+    expect(vm.castingSummary).toBe(
+      "Giờ gieo quẻ (đã hiệu chỉnh): 2026-11-03 23:45:00 · Múi giờ: Asia/Ho_Chi_Minh · Ngày truyền thống hiệu lực: 2026-11-03",
+    );
+    expect(root.textContent).toContain(vm.castingSummary);
+  });
+
+  it("shows the palace name and element in Vietnamese, never the English trigram name", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) });
+
+    expect(root.textContent).toContain("Cung: Càn (Kim)");
+    expect(root.textContent).not.toContain("Qian");
+    expect(root.textContent).not.toContain("Metal");
+    expect(root.textContent).not.toContain("metal");
+  });
+
+  it("labels every hexagram column and shows each line's Nạp Giáp Ngũ Hành", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao",
+      liuyao: {
+        lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?",
+        castingTime: { localDateTime: "2000-08-01T16:54:00", timezone: "Asia/Shanghai" },
+      },
+    });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) });
+
+    const headers = [...root.querySelectorAll(".hex-table thead th")].map((th) => th.textContent);
+    expect(headers).toEqual(["Lục Thú", "Vạch Hào", "Nạp Giáp", "Ngũ Hành", "Lục Thân", "Trạng thái"]);
+    const bottomRow = root.querySelectorAll(".hex-table tbody tr")[5];
+    // bottom line of pure Càn is 甲子 — Giáp Tý, a Water branch
+    expect([...bottomRow.querySelectorAll("td")].map((td) => td.textContent)).toEqual([
+      "Hào 1, dương, tĩnh. —", "", "Giáp Tý", "Thủy", "Tử Tôn", "Tĩnh",
+    ]);
+  });
+
+  it("draws each hào as a solid (dương) or broken (âm) bar, not just table text", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) });
+
+    const bars = [...root.querySelectorAll(".hex-table .hao-cell .hao-line")];
+    expect(bars).toHaveLength(6);
+    // yang lines draw a single unbroken segment; yin lines draw two segments (the broken bar).
+    const yangBars = bars.filter((b) => b.classList.contains("yang"));
+    const yinBars = bars.filter((b) => b.classList.contains("yin"));
+    expect(yangBars.length + yinBars.length).toBe(6);
+    yangBars.forEach((b) => expect(b.querySelectorAll(".seg")).toHaveLength(1));
+    yinBars.forEach((b) => expect(b.querySelectorAll(".seg")).toHaveLength(2));
+    // the two changing lines (values 6 and 9) get a distinguishing class
+    expect(root.querySelectorAll(".hex-table .hao-line.changing")).toHaveLength(2);
+  });
+
+  it("renders the changed hexagram (quẻ biến) as its own six-line shape when there are changing lines", async () => {
+    const changing = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const changingVm = createLiuyaoViewModel(changing);
+    const rootWithChange = await renderedRoot({ viewModel: changingVm });
+
+    expect(changingVm.changed).not.toBeNull();
+    const changedBlock = rootWithChange.querySelector(".changed-hex");
+    expect(changedBlock).not.toBeNull();
+    expect(changedBlock!.querySelectorAll(".hao-line")).toHaveLength(6);
+    expect(rootWithChange.textContent).toContain("Quẻ biến: #" + changingVm.changed!.kingWenNumber);
+
+    const noChange = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const noChangeVm = createLiuyaoViewModel(noChange);
+    const rootNoChange = await renderedRoot({ viewModel: noChangeVm });
+    expect(noChangeVm.changed).toBeNull();
+    expect(rootNoChange.querySelector(".changed-hex")).toBeNull();
+  });
+
+  it("gives every hexagram line a screen-reader description of its position, polarity, and movement", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [6, 7, 8, 9, 8, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) });
+
+    const descriptions = [...root.querySelectorAll(".hex-table .sr-only")].map((s) => s.textContent!.trim());
+    expect(descriptions).toHaveLength(6);
+    expect(descriptions).toContain("Hào 1, âm, động.");
+    expect(descriptions).toContain("Hào 4, dương, động.");
+    expect(descriptions.some((d) => d.includes("hào Thế"))).toBe(true);
+    expect(descriptions.some((d) => d.includes("hào Ứng"))).toBe(true);
+  });
+});

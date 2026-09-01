@@ -42,6 +42,7 @@ function lineDisplay(values: readonly LiuyaoLineValue[]): LiuyaoLineDisplay[] {
 function requestContext(request: Extract<CalculationRequest, { system: "liuyao" }>): LiuyaoRequestContext {
   const context: LiuyaoRequestContext = {};
   if (request.liuyao.question !== undefined) context.question = request.liuyao.question;
+  if (request.liuyao.subjectName !== undefined) context.subjectName = request.liuyao.subjectName;
   if (request.liuyao.castAt !== undefined) context.castAt = request.liuyao.castAt;
   if (request.liuyao.timezone !== undefined) context.timezone = request.liuyao.timezone;
   return context;

@@ -129,6 +129,23 @@ describe("Inner Lens release manifests", () => {
     }
   });
 
+  it("packages the confirmation handshake required by the current tool contracts", () => {
+    const bazi = readFileSync(resolve(root, "skills/interpret-bazi/SKILL.md"), "utf8");
+    const ziwei = readFileSync(resolve(root, "skills/interpret-ziwei/SKILL.md"), "utf8");
+    const liuyao = readFileSync(resolve(root, "skills/interpret-liuyao/SKILL.md"), "utf8");
+    for (const natal of [bazi, ziwei]) {
+      expect(natal).toContain("confirm_birth_details");
+      expect(natal).toContain("complete summary");
+      expect(natal).toContain("generate_personal_profile");
+      expect(natal).toContain("confirmationToken");
+    }
+    expect(liuyao).toMatch(/confirmedQuestion: true/);
+    expect(liuyao).toContain("confirm_casting_details");
+    expect(liuyao).toContain("complete summary");
+    expect(liuyao).toContain("cast_liuyao");
+    expect(liuyao).toContain("confirmationToken");
+  });
+
   it("documents production release, an isolated local override, and the real invocation gate", () => {
     expect(documentation).toContain("https://inner.lens.io.vn/mcp");
     expect(documentation).toContain("http://localhost:8787/mcp");

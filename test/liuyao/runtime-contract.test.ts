@@ -8,6 +8,17 @@ import {
   validateLiuyaoToolResult,
 } from "../../src/calculators/liuyao/runtime-contract.js";
 import { calculateLiuyao, castLiuyaoWithRandom } from "../../src/tools/liuyao.js";
+import { buildCastingConfirmationPayload, encodeConfirmationToken } from "../../src/time/confirmation-token.js";
+
+function confirmedRandomInput(question = "What facts does this cast contain?") {
+  const casting = { castAtLocal: "2026-02-04T10:30:00", timezone: "Asia/Ho_Chi_Minh" } as const;
+  return {
+    question,
+    confirmedQuestion: true,
+    ...casting,
+    confirmationToken: encodeConfirmationToken(buildCastingConfirmationPayload(casting), Date.now()),
+  };
+}
 
 const invalidInputPayload = {
   error: {
@@ -377,7 +388,7 @@ describe("Liuyao runtime result contracts", () => {
 
   it("returns a strict calculation-failure envelope when randomized casting throws", async () => {
     const unsafeFailure = "selected:liuyao.method.timing.v1 You will win. Take the job.";
-    const result = await castLiuyaoWithRandom({ question: "What facts does this cast contain?" }, {
+    const result = await castLiuyaoWithRandom(confirmedRandomInput(), {
       getRandomValues() {
         throw new Error(unsafeFailure);
       },

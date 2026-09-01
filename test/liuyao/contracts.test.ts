@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { omdsCatalog } from "../../src/standards/catalog.js";
 import { parseCanonicalId, type CanonicalId } from "../../src/standards/canonical-id.js";
+import { buildCastingConfirmationPayload, encodeConfirmationToken } from "../../src/time/confirmation-token.js";
 import { calculateLiuyao, castLiuyaoWithRandom } from "../../src/tools/liuyao.js";
+
+const CONFIRMED_QUESTION = {
+  question: "What should I reflect on?",
+  confirmedQuestion: true,
+} as const;
 
 function canonicalIdsIn(value: unknown): CanonicalId[] {
   if (typeof value === "string") {
@@ -43,11 +49,26 @@ function expectInvalidInputError(response: unknown): void {
   });
 }
 
+function expectCalculationFailedError(response: unknown): void {
+  const payload = {
+    error: {
+      code: "LIUYAO_CALCULATION_FAILED",
+      message: "The Liuyao chart could not be calculated.",
+    },
+  };
+  expect(response).toEqual({
+    content: [{ type: "text", text: JSON.stringify(payload) }],
+    structuredContent: payload,
+    isError: true,
+  });
+}
+
 describe("Liuyao contract", () => {
   it("returns a versioned canonical fact envelope with explicit time facts", async () => {
     const response = await calculateLiuyao({
       lines: [7, 7, 7, 7, 7, 7],
-      castAt: "2026-08-30T14:30:00+07:00",
+      ...CONFIRMED_QUESTION,
+      castAtLocal: "2026-08-30T14:30:00",
       timezone: "Asia/Ho_Chi_Minh",
     });
     expect(response.structuredContent).toMatchObject({
@@ -124,7 +145,10 @@ describe("Liuyao contract", () => {
   });
 
   it("keeps time facts absent but emits structural hidden lines without casting time", async () => {
-    const response = await calculateLiuyao({ lines: [8, 7, 7, 7, 7, 7] });
+    const response = await calculateLiuyao({
+      lines: [8, 7, 7, 7, 7, 7],
+      ...CONFIRMED_QUESTION,
+    });
 
     expect(response.structuredContent?.ganzhi).toBeNull();
     expect(response.structuredContent?.lines.every((line) => (
@@ -160,37 +184,44 @@ describe("Liuyao contract", () => {
     ))).toBe(false);
   });
 
-  it.each([
-    {
-      name: "an offset that disagrees with the zone at that instant",
-      castAt: "2026-07-15T12:00:00-05:00",
-      timezone: "America/New_York",
-    },
-    {
-      name: "a nonexistent DST wall time",
-      castAt: "2026-03-08T02:30:00-05:00",
-      timezone: "America/New_York",
-    },
-    {
-      name: "an invalid IANA timezone",
-      castAt: "2026-06-29T14:30:00+08:00",
-      timezone: "Mars/Olympus_Mons",
-    },
-  ])("rejects $name at the tool boundary", async ({ castAt, timezone }) => {
+  it("rejects an offset-bearing value where castAtLocal requires local wall time", async () => {
     const response = await calculateLiuyao({
       lines: [7, 7, 7, 7, 7, 7],
-      castAt,
-      timezone,
+      ...CONFIRMED_QUESTION,
+      castAtLocal: "2026-07-15T12:00:00-05:00",
+      timezone: "America/New_York",
     });
 
     expectInvalidInputError(response);
   });
 
+  it.each([
+    {
+      name: "a nonexistent DST wall time",
+      castAtLocal: "2026-03-08T02:30:00",
+      timezone: "America/New_York",
+    },
+    {
+      name: "an invalid IANA timezone",
+      castAtLocal: "2026-06-29T14:30:00",
+      timezone: "Mars/Olympus_Mons",
+    },
+  ])("rejects $name during time normalization", async ({ castAtLocal, timezone }) => {
+    const response = await calculateLiuyao({
+      lines: [7, 7, 7, 7, 7, 7],
+      ...CONFIRMED_QUESTION,
+      castAtLocal,
+      timezone,
+    });
+
+    expectCalculationFailedError(response);
+  });
+
   it("echoes request fields only in typed context", async () => {
     const response = await calculateLiuyao({
       lines: [7, 7, 7, 7, 7, 7],
-      question: "What should I reflect on?",
-      castAt: "2026-08-30T14:30:00+07:00",
+      ...CONFIRMED_QUESTION,
+      castAtLocal: "2026-08-30T14:30:00",
       timezone: "Asia/Ho_Chi_Minh",
     });
 
@@ -210,17 +241,26 @@ describe("Liuyao contract", () => {
   it.each([
     {
       name: "a casting instant without a timezone",
-      input: { lines: [7, 7, 7, 7, 7, 7], castAt: "2026-08-30T14:30:00+07:00" },
+      input: {
+        lines: [7, 7, 7, 7, 7, 7] as [7, 7, 7, 7, 7, 7],
+        ...CONFIRMED_QUESTION,
+        castAtLocal: "2026-08-30T14:30:00",
+      },
     },
     {
       name: "a timezone without a casting instant",
-      input: { lines: [7, 7, 7, 7, 7, 7], timezone: "Asia/Ho_Chi_Minh" },
+      input: {
+        lines: [7, 7, 7, 7, 7, 7] as [7, 7, 7, 7, 7, 7],
+        ...CONFIRMED_QUESTION,
+        timezone: "Asia/Ho_Chi_Minh",
+      },
     },
     {
-      name: "an offset-free casting instant",
+      name: "an offset-bearing castAtLocal",
       input: {
-        lines: [7, 7, 7, 7, 7, 7],
-        castAt: "2026-08-30T14:30:00",
+        lines: [7, 7, 7, 7, 7, 7] as [7, 7, 7, 7, 7, 7],
+        ...CONFIRMED_QUESTION,
+        castAtLocal: "2026-08-30T14:30:00+07:00",
         timezone: "Asia/Ho_Chi_Minh",
       },
     },
@@ -231,10 +271,18 @@ describe("Liuyao contract", () => {
   });
 
   it("preserves explicit casting time through randomized casting", async () => {
-    const response = await castLiuyaoWithRandom({
-      question: "What should I reflect on?",
-      castAt: "2026-08-30T14:30:00+07:00",
+    const castingDetails = {
+      castAtLocal: "2026-08-30T14:30:00",
       timezone: "Asia/Ho_Chi_Minh",
+    };
+    const confirmationToken = encodeConfirmationToken(
+      buildCastingConfirmationPayload(castingDetails),
+      Date.now(),
+    );
+    const response = await castLiuyaoWithRandom({
+      ...CONFIRMED_QUESTION,
+      ...castingDetails,
+      confirmationToken,
     }, {
       getRandomValues(array) {
         array.fill(0);
@@ -247,17 +295,16 @@ describe("Liuyao contract", () => {
       castAt: "2026-08-30T14:30:00+07:00",
       timezone: "Asia/Ho_Chi_Minh",
     });
-    expect(response.structuredContent?.metadata).toEqual({
-      castingMethod: "three-coins:web-crypto",
-    });
-    expect(response.structuredContent).not.toHaveProperty("castingMethod");
+    expect(response.structuredContent?.castingMethod).toBe("three-coins:web-crypto");
+    expect(response.structuredContent).not.toHaveProperty("metadata");
   });
 
   it("validates casting context before consuming randomness", async () => {
     let calls = 0;
     const response = await castLiuyaoWithRandom({
-      question: "What should I reflect on?",
+      ...CONFIRMED_QUESTION,
       timezone: "Asia/Ho_Chi_Minh",
+      confirmationToken: "not-a-valid-token",
     }, {
       getRandomValues(array) {
         calls += 1;
@@ -272,8 +319,8 @@ describe("Liuyao contract", () => {
   it("emits only canonical IDs that resolve in the OMDS catalog", async () => {
     const response = await calculateLiuyao({
       lines: [6, 7, 8, 9, 8, 7],
-      question: "What should I reflect on?",
-      castAt: "2026-06-29T14:30:00+08:00",
+      ...CONFIRMED_QUESTION,
+      castAtLocal: "2026-06-29T14:30:00",
       timezone: "Asia/Shanghai",
     });
     const ids = canonicalIdsIn(response.structuredContent);

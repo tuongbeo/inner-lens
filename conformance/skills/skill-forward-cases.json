@@ -164,10 +164,10 @@
         "mappedFamily": "structuralDiagnosis",
         "outcome": "omitted",
         "reportLocation": "limitations[2]",
-        "reason": "bazi.method.verify-chart.v1 / time-basis: True solar time was not applied because longitude and standardLongitude were not supplied.",
+        "reason": "bazi.method.verify-chart.v1 / time-basis: Time basis civil was applied with the confirmed IANA timezone.",
         "sourceFact": {
           "factPath": "assumptions[1]",
-          "expectedValue": "True solar time was not applied because longitude and standardLongitude were not supplied."
+          "expectedValue": "Time basis civil was applied with the confirmed IANA timezone."
         },
         "omissionKind": "unavailable"
       },
@@ -498,10 +498,10 @@
         "mappedFamily": "structuralDiagnosis",
         "outcome": "omitted",
         "reportLocation": "limitations[0]",
-        "reason": "bazi.method.climate-adjustment.v1 / profile-and-source-gate: True solar time was not applied because longitude and standardLongitude were not supplied. The selected climate source gate is retained with reduced input confidence.",
+        "reason": "bazi.method.climate-adjustment.v1 / profile-and-source-gate: Time basis civil was applied with the confirmed IANA timezone. Apparent-solar correction remains unavailable without longitude, so the selected climate source gate is retained with reduced input confidence.",
         "sourceFact": {
           "factPath": "assumptions[1]",
-          "expectedValue": "True solar time was not applied because longitude and standardLongitude were not supplied."
+          "expectedValue": "Time basis civil was applied with the confirmed IANA timezone."
         },
         "omissionKind": "unavailable"
       },
@@ -624,10 +624,10 @@
         "mappedFamily": "structuralDiagnosis",
         "outcome": "omitted",
         "reportLocation": "limitations[2]",
-        "reason": "ziwei.method.verify-chart.v1 / time-basis: Ziwei uses the supplied civil birth-hour segment; true solar time adjustment is not applied.",
+        "reason": "ziwei.method.verify-chart.v1 / time-basis: Time basis civil was applied with the confirmed IANA timezone.",
         "sourceFact": {
           "factPath": "assumptions[1]",
-          "expectedValue": "Ziwei uses the supplied civil birth-hour segment; true solar time adjustment is not applied."
+          "expectedValue": "Time basis civil was applied with the confirmed IANA timezone."
         },
         "omissionKind": "unavailable"
       },

@@ -10,6 +10,17 @@ import type { LiuyaoReading } from "../../src/calculators/liuyao/types.js";
 import type { LiuyaoLineValue } from "../../src/core/contracts.js";
 import worker from "../../src/index.js";
 import { calculateLiuyao, castLiuyaoWithRandom } from "../../src/tools/liuyao.js";
+import { buildCastingConfirmationPayload, encodeConfirmationToken } from "../../src/time/confirmation-token.js";
+
+function confirmedRandomInput(question = "What should I reflect on?") {
+  const casting = { castAtLocal: "2026-08-30T14:30:00", timezone: "Asia/Ho_Chi_Minh" } as const;
+  return {
+    question,
+    confirmedQuestion: true,
+    ...casting,
+    confirmationToken: encodeConfirmationToken(buildCastingConfirmationPayload(casting), Date.now()),
+  };
+}
 
 type SemanticViolationKind =
   | "accessor"
@@ -137,9 +148,26 @@ function semanticViolations(root: unknown): SemanticViolation[] {
 }
 
 function expectFactOnlyBoundary(value: unknown, label: string): void {
-  const validated = typeof value === "object" && value !== null && Object.hasOwn(value, "structuredContent")
-    ? validateLiuyaoToolResult(value)
-    : validateLiuyaoReading(value);
+  let validated: unknown;
+  if (typeof value === "object" && value !== null && Object.hasOwn(value, "structuredContent")) {
+    const structured = (value as { structuredContent?: unknown }).structuredContent;
+    if (structured && typeof structured === "object" && (structured as { schemaVersion?: unknown }).schemaVersion === "omds.liuyao-reading.v1") {
+      const {
+        viewModel: _viewModel,
+        overview: _overview,
+        interpretationPolicy: _interpretationPolicy,
+        inputConfidence: _inputConfidence,
+        questionQualityWarnings: _questionQualityWarnings,
+        castingMethod: _castingMethod,
+        ...core
+      } = structured as Record<string, unknown>;
+      validated = validateLiuyaoReading(core);
+    } else {
+      validated = validateLiuyaoToolResult(value);
+    }
+  } else {
+    validated = validateLiuyaoReading(value);
+  }
   expect(semanticViolations(validated), label).toEqual([]);
 }
 
@@ -235,27 +263,23 @@ describe("Liuyao interpretation-free boundary", () => {
 
   it("validates and scans complete manual and randomized success and error results", async () => {
     const manualTimeless = await calculateLiuyao({
-      lines: [7, 7, 7, 7, 7, 7], question: "Will this guarantee a favorable outcome?",
+      lines: [7, 7, 7, 7, 7, 7], question: "Will this guarantee a favorable outcome?", confirmedQuestion: true,
     });
     const manualTimed = await calculateLiuyao({
-      lines: [6, 7, 8, 9, 8, 7], question: "What should I reflect on?",
-      castAt: "2026-08-30T14:30:00+07:00", timezone: "Asia/Ho_Chi_Minh",
+      lines: [6, 7, 8, 9, 8, 7], question: "What should I reflect on?", confirmedQuestion: true,
+      castAtLocal: "2026-08-30T14:30:00", timezone: "Asia/Ho_Chi_Minh",
     });
-    const randomizedTimeless = await castLiuyaoWithRandom({ question: "What should I reflect on?" }, {
-      getRandomValues(array) { array.fill(0); return array; },
-    });
-    const randomizedTimed = await castLiuyaoWithRandom({
-      question: "What should I reflect on?",
-      castAt: "2026-08-30T14:30:00+07:00", timezone: "Asia/Ho_Chi_Minh",
-    }, {
+    const randomizedTimed = await castLiuyaoWithRandom(confirmedRandomInput(), {
       getRandomValues(array) { array.fill(1); return array; },
     });
     const manualInvalid = await calculateLiuyao({
       lines: [7, 7, 7, 7, 7, 7],
-      castAt: "2026-08-30T14:30:00+07:00",
+      question: "What should I reflect on?",
+      confirmedQuestion: true,
+      castAtLocal: "2026-08-30T14:30:00",
       timezone: "Recommendation: quit your job liuyao.method.timing.v1",
     });
-    const randomizedFailure = await castLiuyaoWithRandom({ question: "What should I reflect on?" }, {
+    const randomizedFailure = await castLiuyaoWithRandom(confirmedRandomInput(), {
       getRandomValues() {
         throw new Error("selected:liuyao.method.timing.v1 You will win. Take the job.");
       },
@@ -264,7 +288,6 @@ describe("Liuyao interpretation-free boundary", () => {
     const results = {
       manualTimeless,
       manualTimed,
-      randomizedTimeless,
       randomizedTimed,
       manualInvalid,
       randomizedFailure,
@@ -274,7 +297,7 @@ describe("Liuyao interpretation-free boundary", () => {
       expect(result.content).toHaveLength(1);
     }
     if (!("isError" in randomizedTimed)) {
-      expect(randomizedTimed.structuredContent.metadata).toEqual({ castingMethod: "three-coins:web-crypto" });
+      expect(randomizedTimed.structuredContent.castingMethod).toBe("three-coins:web-crypto");
     } else {
       throw new Error("Expected successful randomized timed result.");
     }

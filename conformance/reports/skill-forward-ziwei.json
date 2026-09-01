@@ -64,7 +64,7 @@
   "limitations": [
     "ziwei.method.verify-chart.v1 / envelope-integrity: the schema and system envelope were verified but remain non-material inventory.",
     "ziwei.method.verify-chart.v1 / palace-integrity: the twelve canonical palace records were verified but are not restated as a separate finding.",
-    "ziwei.method.verify-chart.v1 / time-basis: Ziwei uses the supplied civil birth-hour segment; true solar time adjustment is not applied.",
+    "ziwei.method.verify-chart.v1 / time-basis: Time basis civil was applied with the confirmed IANA timezone.",
     "ziwei.method.verify-chart.v1 / provenance: the returned iztro provenance is verified but does not add a separate interpretive finding.",
     "ziwei.method.verify-chart.v1 / conflicts-and-limits: corrected true-solar time-basis verification remains unavailable.",
     "ziwei.method.global-star-system.v1 / whole-chart-inventory: the complete returned star inventory remains non-material without normalized local meanings.",

@@ -4,6 +4,7 @@ import type { SourceRef } from "../../standards/types.js";
 
 export interface LiuyaoRequestContext {
   question?: string;
+  subjectName?: string;
   castAt?: string;
   timezone?: string;
 }

@@ -4,6 +4,18 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-08-24",
   "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "inner.lens.io.vn",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./dist-site",
+    "not_found_handling": "404-page",
+    "html_handling": "drop-trailing-slash",
+    "run_worker_first": ["/mcp", "/health", "/.well-known/openai-apps-challenge"]
+  },
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.1

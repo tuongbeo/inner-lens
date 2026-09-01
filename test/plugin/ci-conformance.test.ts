@@ -28,8 +28,9 @@ describe("plugin conformance CI", () => {
     expect(packageJson.scripts["check:skills"]).toBe("tsx scripts/generate-plugin-skills.ts --check");
     expect(packageJson.scripts["check:plugin"]).toBe("tsx scripts/check-plugin-package.ts");
     expect(packageJson.scripts["check:conformance"]).toBe(
-      "npm run check:omds && npm run check:skills && npm run check:plugin && npm run build && vitest run",
+      "npm run check:omds && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test",
     );
+    expect(packageJson.scripts.check).toBe("npm run check:conformance");
   });
 
   it("exact-pins the reviewed Node 20-compatible Wrangler release", () => {

@@ -1,9 +1,13 @@
 [
   "calculate_liuyao_chart",
   "cast_liuyao",
+  "confirm_birth_details",
+  "confirm_casting_details",
   "export_chart_widget",
+  "export_ziwei_chart",
   "generate_personal_profile",
   "get_bazi_compatibility_context",
   "get_bazi_life_cycle_context",
+  "get_cross_method_overlap",
   "get_service_capabilities"
 ]

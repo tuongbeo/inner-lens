@@ -1,7 +1,13 @@
 import { astro, data } from "iztro";
+import { Solar } from "lunar-typescript";
 
 import type { CalculationRequest, CalculatorPort } from "../core/contracts.js";
 import type { SourceRef } from "../standards/types.js";
+import { resolveBirthCivilDateTime } from "../time/birth-civil-time.js";
+import type { CivilDateTimeParts } from "../time/contracts.js";
+import { normalizeSolarTime } from "../time/solar-time-normalizer.js";
+import { buildBoundarySensitivity, traditionalTimeIndex } from "../time/traditional-boundary.js";
+import { withIztroDayDivide } from "./iztro-adapter.js";
 import { adaptZiweiProfile } from "./ziwei/canonical-adapter.js";
 import type { ZiweiProfile } from "./ziwei/types.js";
 
@@ -50,6 +56,10 @@ function parseHour(value: string | undefined) {
   return hour;
 }
 
+function iso(datetime: CivilDateTimeParts) {
+  return `${datetime.year}-${String(datetime.month).padStart(2, "0")}-${String(datetime.day).padStart(2, "0")}T${String(datetime.hour).padStart(2, "0")}:${String(datetime.minute).padStart(2, "0")}:${String(datetime.second).padStart(2, "0")}`;
+}
+
 const DEFAULT_MUTAGENS = Object.fromEntries(
   Object.entries(data.heavenlyStems).map(([stem, record]) => [stem, [...record.mutagen]]),
 );
@@ -93,29 +103,74 @@ export class ZiweiCalculator implements CalculatorPort {
     const gender = request.birth.gender;
     if (!gender) throw new Error("gender (M or F) is required to calculate a Ziwei profile.");
 
-    const date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-    const timeIndex = hourToTimeIndex(hour);
+    const sourceDate = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    const timeBasis = request.birth.timeBasis ?? "civil";
+    const dayBoundaryConvention = request.birth.dayBoundaryConvention ?? "civil-midnight";
+    const civil = request.birth.timezone === undefined ? null : resolveBirthCivilDateTime(request.birth);
+    const timeAudit = civil === null ? null : normalizeSolarTime({
+      civilDateTime: civil,
+      timezone: request.birth.timezone!,
+      longitude: request.birth.longitude,
+      timeBasis,
+      repeatedTimeDisambiguation: request.birth.repeatedTimeDisambiguation,
+    });
+    const corrected = timeAudit?.corrected;
+    const chartDate = corrected === undefined
+      ? sourceDate
+      : `${corrected.year}-${String(corrected.month).padStart(2, "0")}-${String(corrected.day).padStart(2, "0")}`;
+    const timeIndex = corrected === undefined ? hourToTimeIndex(hour) : traditionalTimeIndex(corrected);
+    const previousConfig = astro.getConfig();
     configurePinnedIztroDefaults();
-    const chart = request.birth.calendar === "lunar"
-      ? astro.byLunar(
-        date,
-        timeIndex,
-        gender === "M" ? "male" : "female",
-        request.birth.isLeapMonth ?? false,
-        true,
-        "zh-CN",
-      )
-      : astro.bySolar(date, timeIndex, gender === "M" ? "male" : "female", true, "zh-CN");
+    let chart: ReturnType<typeof astro.bySolar>;
+    try {
+      const dayDivide = dayBoundaryConvention === "zi-hour-start" ? "forward" : "current";
+      chart = withIztroDayDivide(dayDivide, () => civil === null && request.birth.calendar === "lunar"
+        ? astro.byLunar(
+          sourceDate,
+          timeIndex,
+          gender === "M" ? "male" : "female",
+          request.birth.isLeapMonth ?? false,
+          true,
+          "zh-CN",
+        )
+        : astro.bySolar(chartDate, timeIndex, gender === "M" ? "male" : "female", true, "zh-CN"));
+    } finally {
+      astro.config(previousConfig as unknown as Parameters<typeof astro.config>[0]);
+    }
+    const chartSolar = parseDate(chart.solarDate);
+    const chartClock = corrected ?? { ...chartSolar, hour, minute: 0, second: 0 };
+    const mingNaYin = Solar.fromYmdHms(
+      chartClock.year, chartClock.month, chartClock.day,
+      chartClock.hour, chartClock.minute, chartClock.second,
+    ).getLunar().getEightChar().getYearNaYin();
     const profile = adaptZiweiProfile(chart, PROVENANCE);
 
     return {
       ...profile,
+      assumptions: timeAudit === null
+        ? profile.assumptions
+        : [profile.assumptions[0]!, `Time basis ${timeBasis} was applied with the confirmed IANA timezone.`],
       display: {
         ...profile.display,
+        identity: {
+          ...((profile.display?.identity ?? {}) as Record<string, unknown>),
+          mingNaYin,
+        },
         input: {
-          localDate: date,
+          ...(request.birth.subjectName === undefined ? {} : { subjectName: request.birth.subjectName }),
+          localDate: sourceDate,
+          chartSolarDate: chartDate,
           timeIndex,
           calendar: request.birth.calendar ?? "gregorian",
+          sourceCalendar: request.birth.calendar ?? "gregorian",
+          sourceCalendarDate: request.birth.birthDate,
+          timeBasis,
+          dayBoundaryConvention,
+          ...(civil === null ? {} : { civilGregorianDateTime: iso(civil) }),
+          ...(timeAudit === null ? {} : {
+            timeAudit,
+            boundarySensitivity: buildBoundarySensitivity(timeAudit, dayBoundaryConvention),
+          }),
           gender,
           ...(request.birth.timezone === undefined ? {} : { timezone: request.birth.timezone }),
           ...(request.birth.place === undefined ? {} : { place: request.birth.place }),

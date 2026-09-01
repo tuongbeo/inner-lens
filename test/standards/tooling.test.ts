@@ -6,8 +6,9 @@ describe("OMDS tooling", () => {
     expect(packageJson.scripts["generate:omds"]).toBe("tsx scripts/generate-omds.ts --write");
     expect(packageJson.scripts["check:omds"]).toBe("tsx scripts/generate-omds.ts --check");
     expect(packageJson.scripts["typecheck:contracts"]).toBe("tsc -p tsconfig.contracts.json");
-    expect(packageJson.scripts.check).toBe(
-      "npm run check:omds && npm run build && npm run typecheck:contracts && npm run test",
+    expect(packageJson.scripts["check:conformance"]).toBe(
+      "npm run check:omds && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test",
     );
+    expect(packageJson.scripts.check).toBe("npm run check:conformance");
   });
 });

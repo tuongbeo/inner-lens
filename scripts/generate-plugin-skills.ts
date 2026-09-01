@@ -611,9 +611,9 @@ function systemBoundary(system: System): string {
 
 function toolInstruction(system: System): string {
   if (system === "liuyao") {
-    return "Call `calculate_liuyao_chart` when six supplied line values exist. Call `cast_liuyao` only when the user explicitly requests a new virtual casting; never recast supplied lines.";
+    return "For six supplied line values, call `calculate_liuyao_chart` only after the question is explicit and set `confirmedQuestion: true`; never recast supplied lines. For a user-requested virtual cast, call `confirm_casting_details`, relay its complete summary, wait for confirmation, then pass its exact `confirmationToken` and resolved fields to `cast_liuyao`.";
   }
-  return `Call \`generate_personal_profile\` with \`system: "${system}"\` and the confirmed birth details.`;
+  return `Call \`confirm_birth_details\` with \`system: "${system}"\`, relay its complete summary, and wait for confirmation. Then call \`generate_personal_profile\` with the exact \`confirmationToken\`, resolved fields, and confirmed birth details.`;
 }
 
 function renderEntrypoint(
@@ -665,7 +665,7 @@ function renderPackagedBaziEntrypoint(catalog: SkillRenderCatalog): string {
     "# Interpret BAZI",
     "",
     "1. Confirm the reading contract, requested domains and time horizon, input integrity, assumptions, and missing details. Stop or mark unavailable when a missing input could change the canonical calculation.",
-    "2. Call `generate_personal_profile` with `system: \"bazi\"` and the confirmed birth details.",
+    "2. Call `confirm_birth_details` with `system: \"bazi\"`, relay its complete summary, and wait for confirmation. Then call `generate_personal_profile` with the exact `confirmationToken`, resolved fields, and confirmed birth details.",
     "3. Require the returned `system` to be `bazi` and `schemaVersion` to be exactly `omds.bazi-profile.v1`. Treat a mismatch as unavailable; do not repair or recalculate it.",
     `4. Resolve method selection from the reading contract before loading cards. When no supported override is explicit, select \`${defaultProfileId}\`. When ${overrideIds} is explicit, select exactly that profile for this turn. Reject any other override as unavailable. Selection changes only the method pack, never returned calculation facts, and profiles never mix.`,
     "5. Read [the generated method pack](references/method-pack.md) before reasoning. Execute only the selected profile section. Apply its primary cards in declared order. Optional cards remain inactive unless the reading contract explicitly selects them; then append only those selected cards in declared optional order.",
