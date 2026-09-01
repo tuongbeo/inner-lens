@@ -329,15 +329,36 @@ describe("validate_interpretation_report tool", () => {
     expect(getter).not.toHaveBeenCalled();
   });
 
-  it("snapshots nested proxy-backed report objects without getter access and rejects nested unsafe JSON", async () => {
+  it("rejects proxy-backed direct input with the fixed result and documents reflective trap side effects", async () => {
     const { context, input } = await factsOnlyFixture("liuyao", 1);
     const marker = "NESTED-REPORT-SAFETY-MARKER";
-    const get = vi.fn(Reflect.get);
-    const proxiedReport = new Proxy(structuredClone(context.reportScaffold), { get });
+    const get = vi.fn(() => {
+      throw new Error(marker);
+    });
+    const getPrototypeOf = vi.fn(Reflect.getPrototypeOf);
+    const ownKeys = vi.fn(Reflect.ownKeys);
+    const getOwnPropertyDescriptor = vi.fn(Reflect.getOwnPropertyDescriptor);
+    const proxiedReport = new Proxy(structuredClone(context.reportScaffold), {
+      get,
+      getOwnPropertyDescriptor,
+      getPrototypeOf,
+      ownKeys,
+    });
     const proxied = await validateInterpretationReportTool({ ...input, report: proxiedReport });
-    expect(get).not.toHaveBeenCalled();
-    expect(proxied).toMatchObject({ structuredContent: { valid: true, nextAction: "render-validated" } });
 
+    expect(proxied).toEqual({
+      isError: true,
+      content: [{ type: "text", text: "VALIDATION_UNAVAILABLE: Interpretation report validation is unavailable for this input." }],
+    });
+    expect(JSON.stringify(proxied)).not.toContain(marker);
+    expect(getPrototypeOf.mock.calls.length + ownKeys.mock.calls.length + getOwnPropertyDescriptor.mock.calls.length)
+      .toBeGreaterThan(0);
+    expect(get).not.toHaveBeenCalled();
+  });
+
+  it("rejects nested unsafe ordinary JSON without invoking accessors", async () => {
+    const { context, input } = await factsOnlyFixture("liuyao", 1);
+    const marker = "NESTED-REPORT-SAFETY-MARKER";
     const nestedAccessor = structuredClone(context.reportScaffold) as any;
     const getter = vi.fn(() => marker);
     Object.defineProperty(nestedAccessor.readingContract, "language", { enumerable: true, get: getter });

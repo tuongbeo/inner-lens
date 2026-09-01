@@ -171,7 +171,12 @@ function snapshotJsonData(
 }
 
 export function parseValidateInterpretationReportInput(input: unknown): z.output<typeof validateInterpretationReportInputSchema> {
-  const parsed = validateInterpretationReportInputSchema.parse(snapshotJsonData(input));
+  const snapshot = snapshotJsonData(input);
+  // Descriptor traversal above rejects ordinary accessors before cloning can
+  // observe them. The platform clone algorithm then rejects Proxy-backed input,
+  // whose reflective traps may already have run during that traversal.
+  structuredClone(input);
+  const parsed = validateInterpretationReportInputSchema.parse(snapshot);
   const system = parsed.canonicalResult.system;
   if (system !== "liuyao" && system !== "bazi" && system !== "ziwei") throw new Error("Invalid system.");
   if (systemTargetPeriodCompatibilityIssue(system, parsed.readingContract.targetPeriod) !== null) {

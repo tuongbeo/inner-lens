@@ -38,6 +38,23 @@ function ownDataValue(value: Record<string, unknown>, key: string): OwnDataValue
   }
 }
 
+function safeRequestId(id: OwnDataValue): string | number {
+  return id.kind === "value"
+    && (typeof id.value === "string" || (typeof id.value === "number" && Number.isInteger(id.value)))
+    ? id.value
+    : 0;
+}
+
+function unsafeValidationCandidate(id: OwnDataValue): PrepareCallCandidate {
+  return {
+    jsonrpc: "2.0",
+    id: safeRequestId(id),
+    name: "validate_interpretation_report",
+    arguments: undefined,
+    unsafeArguments: true,
+  };
+}
+
 /** Verify a parsed JSON value without invoking a getter or accepting an opaque object. */
 function isPlainJsonData(value: unknown, seen = new Set<object>()): boolean {
   if (value === null || typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
@@ -76,10 +93,22 @@ function isPlainJsonData(value: unknown, seen = new Set<object>()): boolean {
   }
 }
 
+function isSafeJsonTransportEnvelope(value: unknown): boolean {
+  if (!isPlainJsonData(value)) return false;
+  try {
+    // Accessors have already been rejected by descriptor traversal. Structured
+    // clone rejects Proxy values anywhere in the otherwise JSON-shaped request.
+    structuredClone(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Recognize only a parsed interpretation tools/call request with a safe outer
- * envelope. Unsafe preparation arguments retain their compatibility path;
- * unsafe validator arguments are marked for the fixed pre-SDK response.
+ * Recognize a parsed interpretation tools/call request by own data descriptors.
+ * An accessor in the envelope or tool name is an ambiguous protected call and
+ * is owned here so the SDK cannot invoke it to select an interpretation tool.
  */
 function readPrepareCallCandidate(message: unknown): PrepareCallCandidate | null {
   if (!isRecord(message)) return null;
@@ -87,6 +116,11 @@ function readPrepareCallCandidate(message: unknown): PrepareCallCandidate | null
   const id = ownDataValue(message, "id");
   const method = ownDataValue(message, "method");
   const params = ownDataValue(message, "params");
+  if (method.kind === "accessor") return unsafeValidationCandidate(id);
+  if (method.kind !== "value" || method.value !== "tools/call") return null;
+  if (jsonrpc.kind === "accessor" || id.kind === "accessor" || params.kind === "accessor") {
+    return unsafeValidationCandidate(id);
+  }
   if (
     jsonrpc.kind !== "value" || jsonrpc.value !== "2.0"
     || id.kind !== "value" || !(typeof id.value === "string" || (typeof id.value === "number" && Number.isInteger(id.value)))
@@ -96,11 +130,12 @@ function readPrepareCallCandidate(message: unknown): PrepareCallCandidate | null
 
   const name = ownDataValue(params.value, "name");
   const args = ownDataValue(params.value, "arguments");
+  if (name.kind === "accessor") {
+    return unsafeValidationCandidate(id);
+  }
   if (name.kind !== "value"
     || (name.value !== "prepare_interpretation" && name.value !== "validate_interpretation_report")) return null;
-  const unsafeArguments = args.kind === "accessor"
-    || (args.kind === "value" && !isPlainJsonData(args.value));
-  if (unsafeArguments && name.value === "prepare_interpretation") return null;
+  const unsafeArguments = args.kind === "accessor" || !isSafeJsonTransportEnvelope(message);
   return {
     jsonrpc: "2.0",
     id: id.value,
