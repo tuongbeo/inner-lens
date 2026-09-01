@@ -9,9 +9,11 @@ import {
 } from "../src/policies/conversation-policy.js";
 
 describe("INTERPRETATION_RULE", () => {
-  it("requires future preparation while it leaves direct interpretation unavailable", () => {
+  it("requires registered preparation while it leaves direct interpretation unavailable", () => {
     expect(INTERPRETATION_RULE).toContain("prepare_interpretation");
-    expect(INTERPRETATION_RULE).toContain("not registered");
+    expect(INTERPRETATION_RULE).toContain("registered");
+    expect(INTERPRETATION_RULE).toContain("rich interpretation remains unavailable");
+    expect(INTERPRETATION_RULE).not.toContain("not registered");
     expect(INTERPRETATION_RULE).toContain("Do not interpret directly from overview");
     expect(INTERPRETATION_RULE).not.toContain("overview.requiredDomains");
   });

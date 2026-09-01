@@ -14,6 +14,7 @@ import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { checkPluginPackage } from "../../scripts/check-plugin-package.js";
+import { compatibilityManifest } from "../../src/standards/generated/compatibility-manifest.js";
 import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
 
 const root = process.cwd();
@@ -97,15 +98,35 @@ describe("plugin package", () => {
     expect(await checkPluginPackage(process.cwd())).toEqual([]);
   });
 
-  it("allows only the generated runtime manifest in the Worker standards graph", async () => {
+  it("allows exactly the generated runtime and compatibility manifests in the Worker standards graph", async () => {
     const directory = createWorkerFixture();
     const entrypoint = join(directory, "src/index.ts");
     writeFileSync(
       entrypoint,
-      `${readFileSync(entrypoint, "utf8")}\nimport "./standards/generated/runtime-validation-manifest.js";\n`,
+      `${readFileSync(entrypoint, "utf8")}\nimport "./standards/generated/runtime-validation-manifest.js";\nimport "./standards/generated/compatibility-manifest.js";\n`,
     );
 
     expect(await checkPluginPackage(directory)).toEqual([]);
+  });
+
+  it("keeps the compatibility runtime artifact to structural version, state, and impact records", () => {
+    const serialized = JSON.stringify(compatibilityManifest);
+    for (const forbidden of ["workflow", "source", "locator", "narrative", "prose", "referenceText"]) {
+      expect(serialized).not.toContain(forbidden);
+    }
+
+    const visit = (value: unknown): void => {
+      if (value === null || typeof value !== "object") return;
+      const record = value as Record<string, unknown>;
+      if (typeof record.state === "string") {
+        expect(Object.keys(record).sort()).toEqual(
+          Object.hasOwn(record, "version") ? ["impact", "state", "version"] : ["impact", "state"],
+        );
+        return;
+      }
+      for (const child of Object.values(record)) visit(child);
+    };
+    visit(compatibilityManifest);
   });
 
   it("allows a runtime validation schema through a nested Worker import", async () => {
@@ -151,6 +172,19 @@ describe("plugin package", () => {
     writeFileSync(entrypoint, `${readFileSync(entrypoint, "utf8")}\n${appended}\n`);
 
     expectError(await checkPluginPackage(directory), pattern);
+  });
+
+  it("rejects and redacts any other generated standards artifact", async () => {
+    const directory = createWorkerFixture();
+    const marker = "unapproved-generated-standard-marker";
+    const generated = join(directory, "src/standards/generated/unapproved.ts");
+    writeFileSync(generated, `export const marker = ${JSON.stringify(marker)};\n`);
+    const entrypoint = join(directory, "src/index.ts");
+    writeFileSync(entrypoint, `${readFileSync(entrypoint, "utf8")}\nimport "./standards/generated/unapproved.js";\n`);
+
+    const errors = await checkPluginPackage(directory);
+    expectError(errors, /unapproved generated standards data/i);
+    expect(errors.join("\n")).not.toContain(marker);
   });
 
   it("rejects malformed JSON and missing required plugin fields", async () => {

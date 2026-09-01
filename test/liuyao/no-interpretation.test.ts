@@ -158,6 +158,7 @@ function expectFactOnlyBoundary(value: unknown, label: string): void {
         interpretationPolicy: _interpretationPolicy,
         inputConfidence: _inputConfidence,
         questionQualityWarnings: _questionQualityWarnings,
+        canonicalResult: _canonicalResult,
         castingMethod: _castingMethod,
         ...core
       } = structured as Record<string, unknown>;

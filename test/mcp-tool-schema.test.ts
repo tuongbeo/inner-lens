@@ -53,6 +53,23 @@ describe("MCP tool publication", () => {
     }
   });
 
+  it("publishes prepare_interpretation as a closed-world, non-widget preparation gate", async () => {
+    const response = await mcpRequest("tools/list", {}, 208);
+    const tool = response.result.tools.find((candidate: { name: string }) => candidate.name === "prepare_interpretation");
+
+    expect(tool).toMatchObject({
+      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
+    });
+    expect(tool._meta?.["openai/outputTemplate"]).toBeUndefined();
+    expect(tool.inputSchema.additionalProperties).toBe(false);
+    expect(tool.inputSchema.properties.canonicalResult).toMatchObject({ type: "object" });
+    expect(tool.inputSchema.properties.temporalResult).toMatchObject({ type: "object" });
+    expect(tool.outputSchema).toMatchObject({ additionalProperties: false });
+    expect(tool.description).toContain("exact canonical result from this current conversation");
+    expect(tool.description).toContain("matching future Inner Lens Skill sequence");
+    expect(tool.description).toContain("Do not interpret before preparation");
+  });
+
   it("advertises the dedicated Ziwei chart exporter as a portable export, not the automatic widget trigger", async () => {
     const response = await mcpRequest("tools/list", {}, 201);
     const exporter = response.result.tools.find((tool: { name: string }) => tool.name === "export_ziwei_chart");

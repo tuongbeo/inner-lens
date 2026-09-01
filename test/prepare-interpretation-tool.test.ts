@@ -1,0 +1,186 @@
+import { describe, expect, it } from "vitest";
+
+import { LiuyaoCalculator } from "../src/calculators/liuyao-calculator.js";
+import { BaziCalculator } from "../src/calculators/bazi-calculator.js";
+import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
+import { InsightService } from "../src/core/insight-service.js";
+import { buildCastingConfirmationPayload, encodeConfirmationToken, type BirthConfirmationPayload } from "../src/time/confirmation-token.js";
+import { castLiuyaoWithRandom, calculateLiuyao } from "../src/tools/liuyao.js";
+import { generateProfile } from "../src/tools/profile.js";
+import {
+  prepareInterpretationInputSchema,
+  prepareInterpretationOutputSchema,
+  prepareInterpretationTool,
+} from "../src/tools/prepare-interpretation.js";
+
+function questionContract() {
+  return {
+    requestType: "question" as const,
+    domains: ["question"],
+    targetPeriod: null,
+    language: "en" as const,
+    schoolProfileId: "liuyao.school.jingfang-zengshan.v1",
+  };
+}
+
+async function canonicalLiuyaoResult() {
+  return new LiuyaoCalculator().calculate({
+    system: "liuyao",
+    liuyao: { lines: [7, 8, 9, 7, 8, 6] },
+  });
+}
+
+async function publicProfile(system: "bazi" | "ziwei") {
+  const payload: BirthConfirmationPayload = {
+    kind: "birth",
+    system,
+    birthDate: "1991-09-01",
+    birthTime: "21:00",
+    calendar: "gregorian",
+    isLeapMonth: false,
+    gender: "M",
+    timezone: "Asia/Ho_Chi_Minh",
+    longitude: undefined,
+    timeBasis: "civil",
+    dayBoundaryConvention: "civil-midnight",
+    repeatedTimeDisambiguation: undefined,
+    place: undefined,
+    subjectName: undefined,
+  };
+  let canonicalResult: unknown;
+  const calculator = {
+    async calculate(request: Parameters<BaziCalculator["calculate"]>[0]) {
+      canonicalResult = await (system === "bazi" ? new BaziCalculator() : new ZiweiCalculator()).calculate(request);
+      return canonicalResult;
+    },
+  };
+  const result = await generateProfile(
+    new InsightService(calculator),
+    { system, birthDate: payload.birthDate, birthTime: payload.birthTime, timezone: payload.timezone, gender: payload.gender, confirmationToken: encodeConfirmationToken(payload, Date.now()) },
+  );
+  return { result, canonicalResult };
+}
+
+describe("prepare_interpretation tool", () => {
+  it("returns the closed-world interpretation context in structuredContent", async () => {
+    const result = await prepareInterpretationTool({
+      system: "liuyao",
+      canonicalResult: await canonicalLiuyaoResult(),
+      readingContract: questionContract(),
+    });
+
+    expect(result.isError).toBeUndefined();
+    expect(result.structuredContent).toMatchObject({
+      schemaVersion: "omds.interpretation-context.v1",
+      system: "liuyao",
+    });
+    expect(result.content[0]!.text).toContain("omds.interpretation-context.v1");
+    expect(prepareInterpretationOutputSchema.safeParse(result.structuredContent).success).toBe(true);
+    expect(prepareInterpretationOutputSchema.safeParse({
+      ...result.structuredContent,
+      unexpectedOutput: true,
+    }).success).toBe(false);
+  });
+
+  it("accepts only an explicit, strict reading contract and record-shaped results", async () => {
+    const canonicalResult = await canonicalLiuyaoResult();
+    expect(prepareInterpretationInputSchema.safeParse({
+      system: "liuyao",
+      canonicalResult,
+      readingContract: questionContract(),
+    }).success).toBe(true);
+    expect(prepareInterpretationInputSchema.safeParse({
+      system: "liuyao",
+      canonicalResult: [],
+      readingContract: questionContract(),
+    }).success).toBe(false);
+    expect(prepareInterpretationInputSchema.safeParse({
+      system: "liuyao",
+      canonicalResult,
+      readingContract: { ...questionContract(), unexpected: true },
+    }).success).toBe(false);
+  });
+
+  it("fails closed with a stable safe preparation error", async () => {
+    const canonicalResult = await canonicalLiuyaoResult();
+    const result = await prepareInterpretationTool({
+      system: "liuyao",
+      canonicalResult: { ...canonicalResult, display: { subjectName: "Nguyen Van A" } },
+      readingContract: questionContract(),
+    });
+
+    expect(result).toEqual({
+      isError: true,
+      content: [{ type: "text", text: "PREPARATION_UNAVAILABLE: Interpretation preparation is unavailable for this result." }],
+    });
+    const serialized = JSON.stringify(result);
+    for (const forbidden of ["Nguyen Van A", "display", "canonicalResult", "liuyao.hexagram", "token", "secret"]) {
+      expect(serialized).not.toContain(forbidden);
+    }
+  });
+
+  it.each(["bazi", "ziwei"] as const)("prepares the exact nested public %s projection, never the enriched result", async (system) => {
+    const { result, canonicalResult } = await publicProfile(system);
+    const enriched = result.structuredContent as Record<string, unknown>;
+    const nested = enriched.canonicalResult;
+
+    expect(nested).toBeDefined();
+    expect(nested).toEqual(canonicalResult);
+    expect(nested).not.toHaveProperty("overview");
+    expect(nested).not.toHaveProperty("viewModel");
+    expect(nested).not.toHaveProperty("interpretationPolicy");
+    expect(nested).not.toHaveProperty("inputConfidence");
+    await expect(prepareInterpretationTool({
+      system,
+      canonicalResult: nested,
+      readingContract: {
+        requestType: "natal", domains: ["career"], targetPeriod: null, language: "en",
+        schoolProfileId: system === "bazi" ? "bazi.school.ziping-structure.v1" : "ziwei.school.zhongzhou.v1",
+      },
+    })).resolves.toMatchObject({ structuredContent: { system } });
+    await expect(prepareInterpretationTool({
+      system,
+      canonicalResult: enriched,
+      readingContract: {
+        requestType: "natal", domains: ["career"], targetPeriod: null, language: "en",
+        schoolProfileId: system === "bazi" ? "bazi.school.ziping-structure.v1" : "ziwei.school.zhongzhou.v1",
+      },
+    })).resolves.toEqual({
+      isError: true,
+      content: [{ type: "text", text: "PREPARATION_UNAVAILABLE: Interpretation preparation is unavailable for this result." }],
+    });
+  });
+
+  it("prepares canonical projections from manual and randomized Liuyao results", async () => {
+    const manual = await calculateLiuyao({
+      lines: [7, 8, 9, 7, 8, 6],
+      question: "How should I approach this decision?",
+      confirmedQuestion: true,
+    });
+    const casting = { castAtLocal: "2026-09-01T10:00:00", timezone: "Asia/Ho_Chi_Minh" };
+    const randomized = await castLiuyaoWithRandom({
+      question: "What should I reflect on?",
+      confirmedQuestion: true,
+      ...casting,
+      confirmationToken: encodeConfirmationToken(buildCastingConfirmationPayload(casting), Date.now()),
+    }, { getRandomValues(array) { array.fill(0); return array; } });
+
+    for (const result of [manual, randomized]) {
+      const enriched = result.structuredContent as Record<string, unknown>;
+      const nested = enriched.canonicalResult;
+      expect(nested).toBeDefined();
+      expect(nested).not.toHaveProperty("overview");
+      expect(nested).not.toHaveProperty("viewModel");
+      expect(nested).not.toHaveProperty("interpretationPolicy");
+      expect(nested).not.toHaveProperty("inputConfidence");
+      expect(nested).not.toHaveProperty("questionQualityWarnings");
+      expect(nested).not.toHaveProperty("castingMethod");
+      await expect(prepareInterpretationTool({
+        system: "liuyao",
+        canonicalResult: nested,
+        readingContract: questionContract(),
+      })).resolves.toMatchObject({ structuredContent: { system: "liuyao" } });
+    }
+    expect((randomized.structuredContent as Record<string, unknown>).castingMethod).toBe("three-coins:web-crypto");
+  });
+});

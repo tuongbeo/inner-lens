@@ -9,5 +9,6 @@
   "get_bazi_compatibility_context",
   "get_bazi_life_cycle_context",
   "get_cross_method_overlap",
-  "get_service_capabilities"
+  "get_service_capabilities",
+  "prepare_interpretation"
 ]

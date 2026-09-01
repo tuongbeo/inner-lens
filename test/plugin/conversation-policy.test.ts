@@ -28,29 +28,30 @@ async function mcpRequest(body: unknown): Promise<Record<string, any>> {
 }
 
 const unchangedContractHashes = {
-  cast_liuyao: "251f951a7b744d5a5bb6d22d16e43d2066ea577109dc561823c58a0ee388f91a",
+  cast_liuyao: "d4ce4cf884ccbe1ca0c3314bae2b3554037e6c8793fb9777390d6fe721413b59",
   export_ziwei_chart: "86debd07f078107c2667c4e14577ee50a2d14ae7122554a69721504c1b07532a",
-  calculate_liuyao_chart: "e847765aa563e184b49562cb363f46ec1129883f298c91637bf7436f2ebb35fc",
+  calculate_liuyao_chart: "cb72fdf5a5e075d3b64e499e70eaa673c81473d01723449cb612cffe9b84d583",
   export_chart_widget: "34d8a9c0c9df3f9a0d3b30f391dd9bb54a76bd8305b6de8a4004c722a8434e02",
   confirm_birth_details: "cc69879638051fa89e46653d553032097077fc11352eebae4803f1d461f35a51",
   confirm_casting_details: "69e02364447ab89cae8f43556dbc69cf22aa1d569d228c1524ab5ac3e489f013",
-  generate_personal_profile: "aa31e624f8922615c794de791a14fcd07f8e440b11b4c4d16e560976ceb4f79e",
+  generate_personal_profile: "72247429c95948fd4ff75cbb3d7c01dbe64d568226574c5b929f522b2fc62302",
   get_bazi_life_cycle_context: "e9f183027add9ca5cda257f5f115fc4215fa612400d6326f0a6179edd0712130",
   get_bazi_compatibility_context: "6cf51e3eb35b85288fd86ca46fa38afd3096a2208cec1590320ebf7984dc4108",
   get_cross_method_overlap: "a11bf35416b1a84ed161e92518802f17d1155dae6fbc1df70b5180a016acd3cf",
   get_service_capabilities: "6776b68da01c6178a80623aab803402065e8d055e494ba8c2d3927da0efa8761",
+  prepare_interpretation: "2a59f58bb6e34633f3564fd0835989add8423aa97a69f30ec6283aab08016c62",
 } as const;
 
 describe("MCP conversation policy", () => {
-  it("is bounded, facts-only guidance with an explicit unavailable preparation gate", () => {
+  it("is bounded, facts-only guidance with a registered preparation gate and unavailable rich interpretation", () => {
     expect(conversationPolicy.length).toBeLessThan(1_200);
     expect(reportContractHint).toBe("inner-lens.interpretation-report.v2");
     for (const phrase of [
       "facts only from tool structuredContent",
       "never invent or alter chart data",
       "prepare_interpretation",
-      "not registered",
-      "not available",
+      "registered prepare_interpretation",
+      "rich interpretation remains unavailable",
       "Do not interpret directly from overview",
       "current clock",
       "Do not diagnose",
@@ -63,6 +64,7 @@ describe("MCP conversation policy", () => {
     ]) {
       expect(conversationPolicy).toContain(phrase);
     }
+    expect(conversationPolicy).not.toContain("not registered");
   });
 
   it("contains no substantive method vocabulary or embedded canonical method data", () => {
@@ -93,16 +95,18 @@ describe("MCP conversation policy", () => {
       expect(first.length).toBeLessThan(500);
       expect(first).toContain(system);
       expect(first).toContain("prepare_interpretation");
-      expect(first).toContain("not available");
+      expect(first).toContain("registered");
+      expect(first).toContain("rich interpretation remains unavailable");
       expect(first).toContain(reportContractHint);
     }
   });
 
-  it("routes the mixed profile to the unavailable preparation gate", () => {
+  it("keeps the mixed profile facts-only after preparation becomes registered", () => {
     expect(profileToolGuidance.length).toBeLessThan(500);
     expect(profileToolGuidance).toContain("request.system=bazi");
     expect(profileToolGuidance).toContain("prepare_interpretation");
-    expect(profileToolGuidance).toContain("not available");
+    expect(profileToolGuidance).toContain("registered");
+    expect(profileToolGuidance).toContain("rich interpretation remains unavailable");
     for (const sharedClause of [
       "structuredContent",
       reportContractHint,

@@ -90,6 +90,7 @@ const liuyaoStructuredContentSchema = {
   display: z.record(z.unknown()),
   provenance: z.array(z.record(z.unknown())),
   assumptions: z.array(z.string()),
+  canonicalResult: z.record(z.unknown()).describe("Exact strict calculator result for prepare_interpretation. Pass this nested object exactly; never pass the enriched top-level structuredContent."),
   viewModel: z.record(z.unknown()).describe("Presentation view model used to render the chart widget."),
   overview: z.record(z.unknown()).describe("Display-only fact overview; it cannot authorize interpretation or satisfy interpretation-report.v2 evidence references."),
   interpretationPolicy: interpretationPolicySchema,
@@ -230,6 +231,9 @@ export async function calculateLiuyao(input: ManualLiuyaoToolInput) {
         }),
       },
     }));
+    // Capture the strict calculator result before public presentation and routing
+    // fields are attached. Preparation consumes this nested object verbatim.
+    const canonicalResult = result;
     const castingTime = timeAudit === null ? null : {
       timeAudit,
       dayBoundaryConvention,
@@ -245,6 +249,7 @@ export async function calculateLiuyao(input: ManualLiuyaoToolInput) {
     const presentation = createLiuyaoPresentationProfile(result, validated.subjectName, castingTime);
     const enrichedResult = {
       ...result,
+      canonicalResult,
       viewModel: createLiuyaoViewModel(presentation),
       overview: createLiuyaoInterpretationBrief(presentation, validated.subjectName),
       interpretationPolicy: interpretationPolicy("liuyao", validated.subjectName),

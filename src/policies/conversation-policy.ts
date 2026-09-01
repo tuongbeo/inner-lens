@@ -7,7 +7,7 @@ export const reportContractHint = "inner-lens.interpretation-report.v2" as const
 export const conversationPolicy =
   "Use facts only from tool structuredContent; never invent or alter chart data. " +
   "Do not interpret directly from overview, which is display-only and cannot satisfy report evidence references. " +
-  "After calculation, interpretation requires prepare_interpretation; it is not registered in this release, so interpretation is not available. " +
+  "After calculation, registered prepare_interpretation accepts only the nested canonicalResult from the current result; rich interpretation remains unavailable until later validator and Skill tasks. " +
   "Return facts and explicit limitations only; unavailable mappings remain unavailable. " +
   "Do not infer timing from display values or the current clock. " +
   "Do not diagnose, replace professional advice, make high-stakes conclusions, prescribe remedies, or guarantee outcomes. " +
@@ -17,11 +17,11 @@ export type GuidedSystem = "liuyao" | "bazi" | "ziwei";
 
 export const profileToolGuidance =
   "Route by request only: request.system=bazi or request.system=ziwei returns structuredContent facts. " +
-  "Do not interpret overview directly. prepare_interpretation is the future post-calculation gate, but it is not available in this release; " +
+  "Do not interpret overview directly. prepare_interpretation is the registered post-calculation gate and accepts only nested canonicalResult, but rich interpretation remains unavailable until later validator and Skill tasks; " +
   `return facts and limitations only until a prepared ${reportContractHint} context exists.`;
 
 export function toolGuidance(system: GuidedSystem): string {
-  return `Use structuredContent facts only. For system=${system}, do not interpret overview directly. prepare_interpretation is required before interpretation but is not available in this release; return facts and limitations only until a prepared ${reportContractHint} context exists.`;
+  return `Use structuredContent facts only. For system=${system}, do not interpret overview directly. registered prepare_interpretation accepts only the nested canonicalResult and is required before interpretation, but rich interpretation remains unavailable until later validator and Skill tasks; return facts and limitations only until a prepared ${reportContractHint} context exists.`;
 }
 
 export const SUBJECT_AND_CONTEXT_RULE = `
@@ -70,7 +70,7 @@ export const INTERPRETATION_RULE = `
 INTERPRETATION PROCESS:
 - After a successful calculation, identify the subject and selected canonical school, then return only the deterministic facts and limitations present in structuredContent.
 - Do not interpret directly from overview. Its evidence is display-only and cannot satisfy version-2 evidence references.
-- prepare_interpretation is the required post-calculation routing gate for a future release. It is not registered now: do not call it, do not switch Skills, and state that interpretation is unavailable instead of reasoning from memory.
+- prepare_interpretation is the registered post-calculation routing gate. If it is used, pass only the result's nested canonicalResult, never enriched structuredContent. Current default prompts and Skills remain facts-only; rich interpretation remains unavailable until later validator and Skill tasks. Do not reason from memory or interpret directly.
 - Do not turn stars, stems/branches, palaces, changing lines, display ages, or chart labels into conclusions while preparation is unavailable.
 - For follow-up questions, use only the relevant current-conversation chart and recalculate when facts are absent. Do not fill a gap from general memory.
 `;
@@ -110,7 +110,7 @@ export function interpretationPolicy(system: InsightSystem, subjectName?: string
     contextScope: "current-conversation-only",
     allowedEvidence: ["current conversation user messages", "current conversation Inner Lens tool results"],
     forbiddenEvidence: ["saved memory", "prior chats", "project history", "facts inferred from another subject"],
-    firstResponse: "Return deterministic facts and limitations only; interpretation is unavailable until prepare_interpretation is registered.",
+    firstResponse: "Return deterministic facts and limitations only; rich interpretation remains unavailable until later validator and Skill tasks.",
     claimStructure: "facts only; no direct overview interpretation",
     certainty: "no interpretation, timing, scenarios, or predictions before prepared availability",
   } as const;

@@ -29,6 +29,11 @@ import { SERVER_INSTRUCTIONS, profileToolGuidance, toolGuidance } from "../polic
 import { CHART_APP_URI, renderChartAppHtml } from "../presentation/chart-app.js";
 import { DOMAIN_TAXONOMY, METHOD_ROUTER } from "../interpretation/domain-taxonomy.js";
 import { crossMethodOverlapInputSchema, crossMethodOverlapOutputSchema, getCrossMethodOverlap } from "../tools/cross-method-overlap.js";
+import {
+  prepareInterpretationInputSchema,
+  prepareInterpretationOutputSchema,
+  prepareInterpretationTool,
+} from "../tools/prepare-interpretation.js";
 
 const capabilitiesOutputSchema = {
   available: z.array(z.string()),
@@ -172,6 +177,17 @@ export function createServer() {
   );
 
   server.registerTool(
+    "prepare_interpretation",
+    {
+      description: "Prepare an exact canonical Inner Lens result for the later validated interpretation pipeline. Pass only the exact canonical result from this current conversation, never reconstructed, display-only, remembered, or cross-conversation data. The returned context is preparation only: use it only with the matching future Inner Lens Skill sequence when that sequence is released. Do not interpret before preparation, and do not treat preparation as authorization for direct interpretation.",
+      inputSchema: prepareInterpretationInputSchema,
+      outputSchema: prepareInterpretationOutputSchema,
+      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
+    },
+    prepareInterpretationTool,
+  );
+
+  server.registerTool(
     "get_service_capabilities",
     {
       description: "Return the currently available Inner Lens capabilities and MVP boundaries.",
@@ -181,7 +197,7 @@ export function createServer() {
     async () => {
       const capabilities = {
         available: ["personal_profile:bazi", "personal_profile:ziwei", "chart:liuyao", "life_cycle_context:bazi", "compatibility_context:bazi", "chart_widget:svg", "chart:ziwei-svg"],
-        callableTools: ["cast_liuyao", "calculate_liuyao_chart", "export_chart_widget", "export_ziwei_chart", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_cross_method_overlap", "get_service_capabilities", "confirm_birth_details", "confirm_casting_details"],
+        callableTools: ["cast_liuyao", "calculate_liuyao_chart", "export_chart_widget", "export_ziwei_chart", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_cross_method_overlap", "prepare_interpretation", "get_service_capabilities", "confirm_birth_details", "confirm_casting_details"],
         planned: [],
         state: "bazi-ziwei-and-liuyao-calculation-active",
         persistence: "none",

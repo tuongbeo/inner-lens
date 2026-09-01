@@ -233,7 +233,8 @@ const reportScaffoldSchema = z.object({
   limitations: z.tuple([z.string().min(1)]).rest(z.string().min(1)),
 }).strict();
 
-export const interpretationContextSchema: z.ZodType<InterpretationContextV1, z.ZodTypeDef, unknown> = z.object({
+/** Strict structural output contract, suitable for MCP's object-schema publication. */
+const interpretationContextOutputSchemaDefinition = z.object({
   schemaVersion: z.literal("omds.interpretation-context.v1"),
   system: z.enum(systems),
   calculationDigest: z.string().min(1),
@@ -248,7 +249,12 @@ export const interpretationContextSchema: z.ZodType<InterpretationContextV1, z.Z
   temporalAvailability: temporalAvailabilitySchema,
   reportScaffold: reportScaffoldSchema,
   compatibility: z.object({ schemaVersion: z.string().min(1) }).strict(),
-}).strict().superRefine((value, context) => {
+}).strict();
+
+export const interpretationContextOutputSchema: z.AnyZodObject = interpretationContextOutputSchemaDefinition;
+
+/** Full context contract adds the cross-field invariants enforced by preparation. */
+export const interpretationContextSchema: z.ZodType<InterpretationContextV1, z.ZodTypeDef, unknown> = interpretationContextOutputSchemaDefinition.superRefine((value, context) => {
   const selectedSchoolProfileId = value.schoolProfile.id;
   if (!isSupportedSystemSchoolProfile(value.system, selectedSchoolProfileId)) {
     addSchoolProfileOwnershipIssue(context, ["schoolProfile", "id"]);

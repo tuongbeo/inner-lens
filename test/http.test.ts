@@ -262,7 +262,7 @@ describe("HTTP worker", () => {
     expect(capabilities.methodRouter.length).toBeGreaterThan(0);
   });
 
-  it("exposes the current eleven-tool inventory and confirmation-aware descriptions", async () => {
+  it("exposes the current twelve-tool inventory and confirmation-aware descriptions", async () => {
     const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
@@ -271,17 +271,17 @@ describe("HTTP worker", () => {
     const rpcResponse = JSON.parse((await response.text()).replace("event: message\ndata: ", ""));
     const tools = rpcResponse.result.tools as Array<{ name: string; description: string; inputSchema: any }>;
     expect(tools.map(({ name }) => name).sort()).toEqual(expectedTools);
-    expect(tools).toHaveLength(11);
+    expect(tools).toHaveLength(12);
 
     const byName = Object.fromEntries(tools.map((tool) => [tool.name, tool]));
     expect(byName.cast_liuyao.description).toContain("Call confirm_casting_details first");
     expect(byName.cast_liuyao.description).toContain("prepare_interpretation");
-    expect(byName.cast_liuyao.description).toContain("not available");
+    expect(byName.cast_liuyao.description).toContain("rich interpretation remains unavailable");
     expect(byName.cast_liuyao.description).not.toContain("interpret-liuyao Skill");
     expect(byName.calculate_liuyao_chart.description).toContain("existing six-line Liuyao cast");
     expect(byName.generate_personal_profile.description).toContain("Call confirm_birth_details");
     expect(byName.generate_personal_profile.description).toContain("prepare_interpretation");
-    expect(byName.generate_personal_profile.description).toContain("not available");
+    expect(byName.generate_personal_profile.description).toContain("rich interpretation remains unavailable");
     expect(byName.generate_personal_profile.description).not.toContain("interpret-bazi");
     expect(byName.export_ziwei_chart.description).toContain("complete twelve-palace SVG and text alternative");
     expect(byName.confirm_birth_details.description).toContain("confirmationToken");
@@ -289,6 +289,9 @@ describe("HTTP worker", () => {
     expect(byName.get_cross_method_overlap.description).toMatch(/metadata-only/i);
     expect(byName.get_cross_method_overlap.description).toContain("does not authorize interpretation");
     expect(byName.get_cross_method_overlap.description).not.toContain("state that judgment yourself");
+    expect(byName.prepare_interpretation.description).toContain("exact canonical result from this current conversation");
+    expect(byName.prepare_interpretation.description).toContain("matching future Inner Lens Skill sequence");
+    expect(byName.prepare_interpretation.description).toContain("Do not interpret before preparation");
     for (const name of ["export_ziwei_chart", "get_bazi_life_cycle_context", "get_bazi_compatibility_context"]) {
       expect(byName[name].description).toContain("exact");
       expect(byName[name].description).not.toContain("rawProfile");
@@ -418,5 +421,44 @@ describe("HTTP worker", () => {
     const response = await callMcpTool(44, "get_service_capabilities", {});
     const capabilities = JSON.parse(response.content[0].text);
     expect(capabilities.callableTools).toContain("get_cross_method_overlap");
+  });
+
+  it("exposes prepare_interpretation in service capabilities' callableTools", async () => {
+    const response = await callMcpTool(45, "get_service_capabilities", {});
+    const capabilities = JSON.parse(response.content[0].text);
+    expect(capabilities.callableTools).toContain("prepare_interpretation");
+  });
+
+  it("feeds only public calculation canonicalResult projections into preparation through MCP", async () => {
+    const bazi = await callMcpTool(46, "generate_personal_profile", await confirmedProfileArgs(1046, {
+      system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Ho_Chi_Minh", gender: "M",
+    }));
+    const ziwei = await callMcpTool(47, "generate_personal_profile", await confirmedProfileArgs(1047, {
+      system: "ziwei", birthDate: "1991-09-01", birthTime: "21:00", timezone: "Asia/Ho_Chi_Minh", gender: "M",
+    }));
+    const liuyao = await callMcpTool(48, "calculate_liuyao_chart", {
+      lines: [7, 8, 9, 7, 8, 6], question: "How should I approach this decision?", confirmedQuestion: true,
+    });
+
+    for (const [system, calculation, readingContract] of [
+      ["bazi", bazi, { requestType: "natal", domains: ["career"], targetPeriod: null, language: "en", schoolProfileId: "bazi.school.ziping-structure.v1" }],
+      ["ziwei", ziwei, { requestType: "natal", domains: ["career"], targetPeriod: null, language: "en", schoolProfileId: "ziwei.school.zhongzhou.v1" }],
+      ["liuyao", liuyao, { requestType: "question", domains: ["question"], targetPeriod: null, language: "en", schoolProfileId: "liuyao.school.jingfang-zengshan.v1" }],
+    ] as const) {
+      const enriched = calculation.structuredContent as Record<string, unknown>;
+      const nested = enriched.canonicalResult as Record<string, unknown>;
+      expect(nested).toMatchObject({ system });
+      for (const field of ["overview", "viewModel", "interpretationPolicy", "inputConfidence", "questionQualityWarnings", "castingMethod"]) {
+        expect(nested).not.toHaveProperty(field);
+      }
+      const prepared = await callMcpTool(49, "prepare_interpretation", { system, canonicalResult: nested, readingContract });
+      expect(prepared.isError).toBeUndefined();
+      expect(prepared.structuredContent).toMatchObject({ system, schemaVersion: "omds.interpretation-context.v1" });
+      const rejected = await callMcpTool(50, "prepare_interpretation", { system, canonicalResult: enriched, readingContract });
+      expect(rejected).toEqual({
+        isError: true,
+        content: [{ type: "text", text: "PREPARATION_UNAVAILABLE: Interpretation preparation is unavailable for this result." }],
+      });
+    }
   });
 });

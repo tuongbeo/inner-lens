@@ -42,6 +42,7 @@ export const profileOutputSchema = {
   schoolProfileId: z.string(),
   assumptions: z.array(z.string()),
   provenance: z.array(z.record(z.unknown())),
+  canonicalResult: z.record(z.unknown()).describe("Exact strict calculator result for prepare_interpretation. Pass this nested object exactly; never pass the enriched top-level structuredContent."),
   display: z.record(z.unknown()).describe("Non-canonical presentation and time-audit metadata."),
   pillars: z.array(z.record(z.unknown())).optional(),
   dayMasterId: z.string().optional(),
@@ -146,6 +147,10 @@ export async function generateProfile(service: InsightService, input: ProfileInp
         repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
       },
     });
+    // Preserve the authoritative calculator result before adding public routing and
+    // presentation fields. The strict preparation boundary accepts this projection,
+    // not the enriched top-level result retained for widget compatibility.
+    const canonicalResult = result;
     const display = result.display as Record<string, unknown>;
     const displayInput = display.input as Record<string, unknown> | undefined;
     const inputConfidence = computeInputConfidenceGrade({
@@ -154,6 +159,7 @@ export async function generateProfile(service: InsightService, input: ProfileInp
     });
     const enrichedResult = {
       ...result,
+      canonicalResult,
       interpretationPolicy: interpretationPolicy(input.system, input.subjectName),
       inputConfidence,
       ...(input.system === "ziwei" ? {

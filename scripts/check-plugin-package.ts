@@ -103,6 +103,7 @@ const CREDENTIAL_DECLARATION = /^[\t ]*(?:>[\t ]*)?(?:[-*+][\t ]+)?(?:(?:export|
 const INLINE_MAP_DECLARATION = /[{,][\t ]*(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([A-Za-z][A-Za-z0-9_.-]*))[\t ]*:/g;
 const WORKER_ENTRYPOINT = "src/index.ts";
 const GENERATED_RUNTIME_MANIFEST = "src/standards/generated/runtime-validation-manifest.ts";
+const GENERATED_COMPATIBILITY_MANIFEST = "src/standards/generated/compatibility-manifest.ts";
 const GENERATED_STANDARDS_DIRECTORY = "src/standards/generated/";
 const STATIC_IMPORT = /\b(?:import|export)(?:\s+type)?(?:\s+[\s\S]*?\s+from)?\s*["']([^"']+)["']/g;
 const DYNAMIC_IMPORT = /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
@@ -207,7 +208,11 @@ function workerImportSpecifiers(source: string): string[] {
 }
 
 function workerPathCategory(relativePath: string): string | undefined {
-  if (relativePath === GENERATED_RUNTIME_MANIFEST || relativePath.startsWith("standards/schemas/")) {
+  if (
+    relativePath === GENERATED_RUNTIME_MANIFEST
+    || relativePath === GENERATED_COMPATIBILITY_MANIFEST
+    || relativePath.startsWith("standards/schemas/")
+  ) {
     return undefined;
   }
   if (relativePath.startsWith(GENERATED_STANDARDS_DIRECTORY)) {
