@@ -609,7 +609,7 @@ describe("plugin package", () => {
     }
   });
 
-  it("allows ordinary Markdown metadata and prose that are not credential declarations", async () => {
+  it("does not misclassify ordinary Markdown metadata and prose as credential declarations", async () => {
     const directory = createPackageFixture();
     const synthesisPath = join(directory, "skills/synthesize-metaphysics/SKILL.md");
     writeFileSync(
@@ -617,7 +617,9 @@ describe("plugin package", () => {
       `${readFileSync(synthesisPath, "utf8")}\ntokenBudgetDescription: No language-model budget is used.\n"tokenBudgetDescription": Quoted benign metadata.\nexport tokenBudgetDescription=benign-metadata\nThe access token budget is discussed only as ordinary prose.\n`,
     );
 
-    expect(await checkPluginPackage(directory)).toEqual([]);
+    const errors = await checkPluginPackage(directory);
+    expect(errors).toContain("Generated Plugin Skills are stale: skills/synthesize-metaphysics/SKILL.md");
+    expect(errors.some((error) => /credential or secret/i.test(error)), errors.join("\n")).toBe(false);
   });
 
   it("requires confined regular manifests and the exact MCP object", async () => {

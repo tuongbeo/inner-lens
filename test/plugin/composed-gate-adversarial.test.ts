@@ -78,7 +78,7 @@ function expectConformanceRejection(
 describe.skipIf(process.env.INNER_LENS_COMPOSED_GATE_CHILD === "1")(
   "adversarial composed conformance gate",
   () => {
-    it("fails closed in a clean committed fixture for multiline credentials and raw HTML", () => {
+    it("rejects every generated synthesis mutation before content-policy scanning", () => {
       const directory = createCleanCommittedFixture();
       const referencePath = join(
         directory,
@@ -96,7 +96,9 @@ describe.skipIf(process.env.INNER_LENS_COMPOSED_GATE_CHILD === "1")(
       );
       const credentialOutput = `${credentialGate.stdout}${credentialGate.stderr}`;
       expect(credentialGate.status).not.toBe(0);
-      expect(credentialOutput).toContain("credential or secret declaration");
+      expect(credentialOutput).toContain(
+        "Generated Plugin Skills are stale: skills/synthesize-metaphysics/references/synthesis-contract.md",
+      );
       expect(credentialOutput).not.toContain("accessToken");
       expect(credentialOutput).not.toContain(credentialMarker);
       expect(run("git", ["diff", "--exit-code"], directory).status).toBe(0);
@@ -114,7 +116,9 @@ describe.skipIf(process.env.INNER_LENS_COMPOSED_GATE_CHILD === "1")(
       );
       const htmlOutput = `${htmlGate.stdout}${htmlGate.stderr}`;
       expect(htmlGate.status).not.toBe(0);
-      expect(htmlOutput).toContain("Raw HTML #1");
+      expect(htmlOutput).toContain(
+        "Generated Plugin Skills are stale: skills/synthesize-metaphysics/references/synthesis-contract.md",
+      );
       expect(htmlOutput).not.toContain(htmlMarker);
       expect(run("git", ["diff", "--exit-code"], directory).status).toBe(0);
     }, 120_000);
