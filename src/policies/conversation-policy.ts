@@ -7,21 +7,21 @@ export const reportContractHint = "inner-lens.interpretation-report.v2" as const
 export const conversationPolicy =
   "Use facts only from tool structuredContent; never invent or alter chart data. " +
   "Do not interpret directly from overview, which is display-only and cannot satisfy report evidence references. " +
-  "After calculation, registered prepare_interpretation accepts only the nested canonicalResult from the current result; rich interpretation remains unavailable until later validator and Skill tasks. " +
-  "Return facts and explicit limitations only; unavailable mappings remain unavailable. " +
+  "After calculation, registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill, draft the report v2, call validate_interpretation_report, and render only its validatedReport or facts-only fallback in the report widget. " +
+  "All production interpretation methods and rich temporal schemas are unavailable, so current reports are honest limitations-only reports; return facts and explicit limitations only. " +
   "Do not infer timing from display values or the current clock. " +
   "Do not diagnose, replace professional advice, make high-stakes conclusions, prescribe remedies, or guarantee outcomes. " +
-  `A future prepared report must use ${reportContractHint}.`;
+  `Every drafted report must use ${reportContractHint}.`;
 
 export type GuidedSystem = "liuyao" | "bazi" | "ziwei";
 
 export const profileToolGuidance =
   "Route by request only: request.system=bazi or request.system=ziwei returns structuredContent facts. " +
-  "Do not interpret overview directly. prepare_interpretation is the registered post-calculation gate and accepts only nested canonicalResult, but rich interpretation remains unavailable until later validator and Skill tasks; " +
-  `return facts and limitations only until a prepared ${reportContractHint} context exists.`;
+  "Do not interpret overview directly. registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill and call validate_interpretation_report. " +
+  `Current production methods are unavailable, so the ${reportContractHint} result is limitations-only.`;
 
 export function toolGuidance(system: GuidedSystem): string {
-  return `Use structuredContent facts only. For system=${system}, do not interpret overview directly. registered prepare_interpretation accepts only the nested canonicalResult and is required before interpretation, but rich interpretation remains unavailable until later validator and Skill tasks; return facts and limitations only until a prepared ${reportContractHint} context exists.`;
+  return `Use structuredContent facts only. For system=${system}, do not interpret overview directly. registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill and call validate_interpretation_report. Current production methods are unavailable, so the ${reportContractHint} result is limitations-only.`;
 }
 
 export const SUBJECT_AND_CONTEXT_RULE = `
@@ -68,21 +68,23 @@ LIUYAO QUESTION CLARIFICATION:
 
 export const INTERPRETATION_RULE = `
 INTERPRETATION PROCESS:
-- After a successful calculation, identify the subject and selected canonical school, then return only the deterministic facts and limitations present in structuredContent.
+- After a successful calculation, identify the subject and selected canonical school, then pass only that result's exact current-conversation nested canonicalResult to registered prepare_interpretation, never enriched structuredContent.
 - Do not interpret directly from overview. Its evidence is display-only and cannot satisfy version-2 evidence references.
-- prepare_interpretation is the registered post-calculation routing gate. If it is used, pass only the result's nested canonicalResult, never enriched structuredContent. Current default prompts and Skills remain facts-only; rich interpretation remains unavailable until later validator and Skill tasks. Do not reason from memory or interpret directly.
-- Do not turn stars, stems/branches, palaces, changing lines, display ages, or chart labels into conclusions while preparation is unavailable.
+- Follow the matching generated Skill, complete the ordered method pack, draft ${reportContractHint}, call validate_interpretation_report, and let the report widget render only the returned validatedReport or deterministic facts-only fallback.
+- The stateless Worker validates the literal attempt supplied. Generated Skills enforce at most one repair: after an invalid attempt 1 they may submit one repaired attempt 2; if that is invalid, attempt 2 becomes facts-only.
+- All production interpretation methods and rich temporal schemas are currently unavailable. Normal current reports are honest limitations-only version-2 reports; timing and domain conclusions remain unavailable until reviewed methods and temporal oracles are activated.
+- Do not reason from memory or turn stars, stems/branches, palaces, changing lines, display ages, or chart labels into unsupported conclusions.
 - For follow-up questions, use only the relevant current-conversation chart and recalculate when facts are absent. Do not fill a gap from general memory.
 `;
 
 export const TEMPORAL_AND_SCENARIO_RULE = `
 TEMPORAL LAYERING AND SCENARIOS:
-- Do not infer timing from display values or the current clock. Timing and scenarios remain unavailable until a prepared context supplies canonical facts, a user-supplied target period, and active reviewed obligations.
+- Do not infer timing from display values or the current clock. Rich temporal schemas are currently unavailable, so timing and domain conclusions remain unavailable until reviewed methods and temporal oracles are activated.
 `;
 
 export const RECOMMENDATION_CATEGORY_RULE = `
 RECOMMENDATION STRUCTURE:
-- Do not manufacture action points while interpretation is unavailable. A future validated report, when an active reviewed obligation supports it, owns any evidence-linked action structure.
+- Do not manufacture action points while interpretation methods are unavailable. Only a validated report backed by an active reviewed obligation may own an evidence-linked action structure.
 `;
 
 export const CROSS_METHOD_RULE = `
@@ -110,9 +112,9 @@ export function interpretationPolicy(system: InsightSystem, subjectName?: string
     contextScope: "current-conversation-only",
     allowedEvidence: ["current conversation user messages", "current conversation Inner Lens tool results"],
     forbiddenEvidence: ["saved memory", "prior chats", "project history", "facts inferred from another subject"],
-    firstResponse: "Return deterministic facts and limitations only; rich interpretation remains unavailable until later validator and Skill tasks.",
-    claimStructure: "facts only; no direct overview interpretation",
-    certainty: "no interpretation, timing, scenarios, or predictions before prepared availability",
+    firstResponse: `Follow the active ${reportContractHint} pipeline; current production methods yield deterministic facts and limitations only.`,
+    claimStructure: "validated limitations-only report; no direct overview interpretation",
+    certainty: "no timing, domain conclusions, scenarios, or predictions while reviewed methods and rich temporal schemas are unavailable",
   } as const;
 }
 

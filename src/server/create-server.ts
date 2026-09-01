@@ -207,7 +207,7 @@ export function createServer() {
   server.registerTool(
     "prepare_interpretation",
     {
-      description: "Prepare an exact canonical Inner Lens result for the later validated interpretation pipeline. Pass only the exact canonical result from this current conversation, never reconstructed, display-only, remembered, or cross-conversation data. The returned context is preparation only: use it only with the matching future Inner Lens Skill sequence when that sequence is released. Do not interpret before preparation, and do not treat preparation as authorization for direct interpretation.",
+      description: "Prepare an exact canonical Inner Lens result for the active validated interpretation pipeline. Pass only the exact canonical result from this current conversation, never reconstructed, display-only, remembered, or cross-conversation data. Follow the matching generated Inner Lens Skill, complete its ordered method pack, draft report v2, and call validate_interpretation_report. Current production methods are unavailable, so normal prepared reports are limitations-only.",
       inputSchema: prepareInterpretationInputSchema,
       outputSchema: prepareInterpretationOutputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
@@ -218,7 +218,7 @@ export function createServer() {
   server.registerTool(
     "validate_interpretation_report",
     {
-      description: "Validate one candidate report against a freshly recomputed authoritative Inner Lens context. A valid report is returned exactly for rendering; invalid attempt one returns static repair errors, and invalid attempt two returns deterministic canonical facts only. This Worker is stateless, so the matching future Inner Lens Skills must enforce one repair maximum and must not resend attempt one. No data is retained.",
+      description: "Validate the literal attempt supplied against a freshly recomputed authoritative Inner Lens context. A valid report is returned exactly for rendering; invalid attempt one returns static repair errors, and invalid attempt two becomes deterministic canonical facts only. This Worker is stateless; generated Skills enforce at most one repair and submit attempt two only after attempt one fails. No data is retained.",
       inputSchema: validateInterpretationReportInputSchema,
       outputSchema: interpretationValidationOutputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },

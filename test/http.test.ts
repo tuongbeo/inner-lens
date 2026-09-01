@@ -276,13 +276,13 @@ describe("HTTP worker", () => {
     const byName = Object.fromEntries(tools.map((tool) => [tool.name, tool]));
     expect(byName.cast_liuyao.description).toContain("Call confirm_casting_details first");
     expect(byName.cast_liuyao.description).toContain("prepare_interpretation");
-    expect(byName.cast_liuyao.description).toContain("rich interpretation remains unavailable");
-    expect(byName.cast_liuyao.description).not.toContain("interpret-liuyao Skill");
+    expect(byName.cast_liuyao.description).toContain("matching generated Skill");
+    expect(byName.cast_liuyao.description).toContain("limitations-only");
     expect(byName.calculate_liuyao_chart.description).toContain("existing six-line Liuyao cast");
     expect(byName.generate_personal_profile.description).toContain("Call confirm_birth_details");
     expect(byName.generate_personal_profile.description).toContain("prepare_interpretation");
-    expect(byName.generate_personal_profile.description).toContain("rich interpretation remains unavailable");
-    expect(byName.generate_personal_profile.description).not.toContain("interpret-bazi");
+    expect(byName.generate_personal_profile.description).toContain("matching generated Skill");
+    expect(byName.generate_personal_profile.description).toContain("limitations-only");
     expect(byName.export_ziwei_chart.description).toContain("complete twelve-palace SVG and text alternative");
     expect(byName.confirm_birth_details.description).toContain("confirmationToken");
     expect(byName.confirm_casting_details.description).toContain("confirmationToken");
@@ -290,8 +290,13 @@ describe("HTTP worker", () => {
     expect(byName.get_cross_method_overlap.description).toContain("does not authorize interpretation");
     expect(byName.get_cross_method_overlap.description).not.toContain("state that judgment yourself");
     expect(byName.prepare_interpretation.description).toContain("exact canonical result from this current conversation");
-    expect(byName.prepare_interpretation.description).toContain("matching future Inner Lens Skill sequence");
-    expect(byName.prepare_interpretation.description).toContain("Do not interpret before preparation");
+    expect(byName.prepare_interpretation.description).toContain("matching generated Inner Lens Skill");
+    expect(byName.prepare_interpretation.description).toContain("validate_interpretation_report");
+    expect(byName.validate_interpretation_report.description).toContain("literal attempt");
+    expect(byName.validate_interpretation_report.description).toContain("generated Skills enforce at most one repair");
+    for (const name of ["cast_liuyao", "calculate_liuyao_chart", "generate_personal_profile", "prepare_interpretation", "validate_interpretation_report"]) {
+      expect(byName[name].description).not.toMatch(/future|later validator|when .* released/i);
+    }
     for (const name of ["export_ziwei_chart", "get_bazi_life_cycle_context", "get_bazi_compatibility_context"]) {
       expect(byName[name].description).toContain("exact");
       expect(byName[name].description).not.toContain("rawProfile");

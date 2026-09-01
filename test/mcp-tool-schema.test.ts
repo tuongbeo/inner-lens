@@ -66,8 +66,10 @@ describe("MCP tool publication", () => {
     expect(tool.inputSchema.properties.temporalResult).toMatchObject({ type: "object" });
     expect(tool.outputSchema).toMatchObject({ additionalProperties: false });
     expect(tool.description).toContain("exact canonical result from this current conversation");
-    expect(tool.description).toContain("matching future Inner Lens Skill sequence");
-    expect(tool.description).toContain("Do not interpret before preparation");
+    expect(tool.description).toContain("matching generated Inner Lens Skill");
+    expect(tool.description).toContain("complete its ordered method pack");
+    expect(tool.description).toContain("validate_interpretation_report");
+    expect(tool.description).not.toMatch(/future|when .* released/i);
   });
 
   it("publishes validate_interpretation_report with the exact closed-world repair protocol", async () => {
@@ -94,6 +96,10 @@ describe("MCP tool publication", () => {
     ]);
     expect(tool.description).toContain("one repair");
     expect(tool.description).toContain("stateless");
+    expect(tool.description).toContain("literal attempt");
+    expect(tool.description).toContain("generated Skills enforce at most one repair");
+    expect(tool.description).toContain("attempt two becomes deterministic canonical facts only");
+    expect(tool.description).not.toMatch(/future|when .* released/i);
   });
 
   it("advertises the dedicated Ziwei chart exporter as a portable export, not the automatic widget trigger", async () => {
