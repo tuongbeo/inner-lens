@@ -41,6 +41,7 @@
     },
     "productionEvidence": {
       "type": "object",
+      "description": "Cross-section semantics require versionId to equal preview.versionId and rollbackVersionId to differ from versionId.",
       "properties": {
         "status": { "$ref": "#/$defs/status" },
         "versionId": { "$ref": "#/$defs/deploymentVersionId" },

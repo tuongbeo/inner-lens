@@ -1,4 +1,4 @@
-# Deploy Inner Lens with Cloudflare Workers Builds
+# Deploy Inner Lens by explicit Cloudflare version promotion
 
 ## Foundation Private Beta scope
 
@@ -14,17 +14,20 @@ point is `src/index.ts`, and the public MCP endpoint is
 `https://inner.lens.io.vn/mcp`. No bindings or secrets are required for this
 release candidate.
 
-## Workers Builds configuration
+## Workers Builds safety configuration
 
-In the Cloudflare Worker dashboard, open **Settings → Build** and set:
+Automatic production deployment is disabled for the Foundation Private Beta.
+Merging or pushing `main` must not run `wrangler deploy`, rebuild the accepted
+preview, or change production traffic. If Workers Builds remains connected for
+repository checks, leave automatic production and preview deployment disabled:
 
 | Setting | Value |
 | --- | --- |
-| Production branch | `main` |
 | Root directory | `/` |
 | Build command | `npm run check` |
-| Deploy command | `npm run deploy` |
-| Preview command | `npm run preview` |
+| Automatic production deployment | Disabled; no branch deploy command |
+| Automatic preview deployment | Disabled; preview upload is separately authorized and manual |
+| Package deploy guard | `npm run deploy` intentionally fails |
 | Static assets directory | `./dist-site` (controlled by `wrangler.jsonc`) |
 | Custom domain | `inner.lens.io.vn` |
 
@@ -41,23 +44,34 @@ token to GitHub for this connected-Worker workflow.
 3. Upload the unpromoted preview and record its version ID, endpoint, UTC
    verification time, and metadata-only transport smoke evidence in
    `standards/releases/foundation-private-beta-0.3.0.yaml`.
-4. Verify the exact preview: `/health`, MCP `initialize`, `tools/list`, and
-   deterministic Liuyao, Bazi, and Ziwei calls. Transport success does not
-   prove selected-App behavior.
+4. Verify the exact preview: `/health`, MCP `initialize`, `tools/list`, and the
+   Liuyao, Bazi, and Ziwei calculation → limitations-only preparation → report
+   validation sequence. Transport success does not prove selected-App behavior.
 
-Only `main` promotes a release to production. A Cloudflare preview is an
-unpromoted Worker version and must be accepted before it can be promoted.
+No branch promotes this release to production. A Cloudflare preview is an
+unpromoted immutable Worker version and must be accepted before its exact
+version ID can be promoted explicitly.
 
 ## Separate production authorization
 
 After the exact preview is accepted, present its version ID, candidate SHA,
 transport-smoke result, and rollback version. Obtain separate explicit user
-authorization immediately before running `npm run deploy`. Do not substitute a
-different build or version during promotion.
+authorization immediately before running this exact Wrangler `4.86.0` form,
+verified with the local `wrangler versions deploy --help` output:
+
+```bash
+npm run promote:foundation -- --version-id <accepted-preview-version-id> --percentage 100 --yes
+```
+
+The supplied ID must be the recorded accepted preview version. This command
+changes traffic without rebuilding or uploading; do not substitute a different
+build or version during promotion.
 
 After production promotion, smoke-test the exact production endpoint and record
 the production version, promotion time, rollback version, and metadata-only
-transport evidence. Production transport success still does not replace the
+transport evidence. `production.versionId` must equal `preview.versionId`, and
+`production.rollbackVersionId` must be a different, previously known-good
+version. Production transport success still does not replace the
 three selected-App/new-chat checks—one real result each for Liuyao, Bazi, and
 Ziwei.
 
@@ -71,7 +85,7 @@ npm run check:conformance
 npx tsx scripts/sync-liuyao-oracles.ts --check
 git diff --check
 npm run preview
-npm run deploy
+npm run promote:foundation -- --version-id <accepted-preview-version-id> --percentage 100 --yes
 ```
 
 The first four commands are the local candidate gate. The final two are external

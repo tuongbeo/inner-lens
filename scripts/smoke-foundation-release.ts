@@ -6,19 +6,31 @@ import { parse } from "yaml";
 
 import expectedTools from "../conformance/mcp/expected-tools.json";
 
-type FoundationSmokeCallId = "health" | "initialize" | "initialized" | "tools-list" | "liuyao" | "bazi" | "ziwei";
+type FoundationSystem = "liuyao" | "bazi" | "ziwei";
+type FoundationSmokeCallId = "health" | "initialize" | "initialized" | "tools-list"
+  | FoundationSystem
+  | `${FoundationSystem}-prepare`
+  | `${FoundationSystem}-validate`;
 type FetchImplementation = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 type JsonObject = Record<string, unknown>;
 
 const PROTOCOL_VERSION = "2025-06-18";
 const RELEASE_VERSION = "0.3.0";
+const REQUEST_TIMEOUT_MS = 10_000;
 
 export interface FoundationSmokeResult {
-  calls: Array<{
-    id: FoundationSmokeCallId;
-    passed: boolean;
-    status: number;
-  }>;
+  calls: FoundationSmokeCall[];
+}
+
+interface FoundationSmokeCall {
+  id: FoundationSmokeCallId;
+  passed: boolean;
+  status: number;
+}
+
+interface RpcCallOutcome {
+  call: FoundationSmokeCall;
+  result?: JsonObject;
 }
 
 interface JsonRpcEnvelope {
@@ -82,6 +94,29 @@ function rpcInit(body: JsonObject): RequestInit {
   };
 }
 
+async function fetchWithTimeout(
+  fetchImpl: FetchImplementation,
+  input: string | URL | Request,
+  init?: RequestInit,
+): Promise<Response> {
+  const controller = new AbortController();
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<Response>((_resolve, reject) => {
+    timeoutId = setTimeout(() => {
+      controller.abort();
+      reject(new Error(`Foundation smoke request timed out after ${REQUEST_TIMEOUT_MS}ms`));
+    }, REQUEST_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([
+      fetchImpl(input, { ...init, signal: controller.signal }),
+      timeout,
+    ]);
+  } finally {
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
+  }
+}
+
 async function rpcCall(
   fetchImpl: FetchImplementation,
   endpoint: string,
@@ -89,14 +124,14 @@ async function rpcCall(
   method: string,
   params: JsonObject,
   validate: (result: JsonObject) => boolean,
-): Promise<FoundationSmokeResult["calls"][number]> {
+): Promise<RpcCallOutcome> {
   let status = 0;
   try {
     const response = await fetchImpl(endpoint, rpcInit({ jsonrpc: "2.0", id, method, params }));
     status = response.status;
     const envelope = await parseJsonResponse(response) as JsonRpcEnvelope;
     const result = envelope.result;
-    return {
+    const call = {
       id,
       status,
       passed: response.ok
@@ -106,8 +141,9 @@ async function rpcCall(
         && isObject(result)
         && validate(result),
     };
+    return { call, ...(call.passed && isObject(result) ? { result } : {}) };
   } catch {
-    return { id, status, passed: false };
+    return { call: { id, status, passed: false } };
   }
 }
 
@@ -130,6 +166,167 @@ async function initializedNotification(
   }
 }
 
+function failedCall(id: FoundationSmokeCallId): FoundationSmokeCall {
+  return { id, status: 0, passed: false };
+}
+
+function readingContract(system: FoundationSystem): JsonObject {
+  return {
+    requestType: system === "liuyao" ? "question" : "natal",
+    domains: [system === "liuyao" ? "question" : "career"],
+    targetPeriod: null,
+    language: "en",
+    schoolProfileId: system === "liuyao"
+      ? "liuyao.school.jingfang-zengshan.v1"
+      : system === "bazi"
+        ? "bazi.school.ziping-structure.v1"
+        : "ziwei.school.zhongzhou.v1",
+  };
+}
+
+function calculatorCall(system: FoundationSystem, issuedAt: number): JsonObject {
+  if (system === "liuyao") {
+    return {
+      name: "calculate_liuyao_chart",
+      arguments: {
+        lines: [7, 8, 9, 6, 7, 8],
+        question: "Deterministic non-personal release smoke fixture.",
+        confirmedQuestion: true,
+      },
+    };
+  }
+  return {
+    name: "generate_personal_profile",
+    arguments: {
+      system,
+      birthDate: "2000-01-01",
+      birthTime: "12:00",
+      calendar: "gregorian",
+      isLeapMonth: false,
+      gender: "M",
+      timezone: "UTC",
+      timeBasis: "civil",
+      dayBoundaryConvention: "civil-midnight",
+      confirmationToken: encodeConfirmationToken(system, issuedAt),
+    },
+  };
+}
+
+function calculatorResultMatches(result: JsonObject, system: FoundationSystem): boolean {
+  return Array.isArray(result.content)
+    && isObject(result.structuredContent)
+    && result.structuredContent.system === system
+    && isObject(result.structuredContent.canonicalResult)
+    && result.structuredContent.canonicalResult.system === system
+    && (result.isError === undefined || result.isError === false);
+}
+
+function temporalBoundaryIsLimitationsOnly(value: unknown): boolean {
+  if (!isObject(value)
+    || !isObject(value.natal)
+    || value.natal.available !== true
+    || value.natal.reason !== null) return false;
+  const requiredUnavailable = ["long-cycle", "annual", "monthly", "daily", "casting-moment"];
+  return requiredUnavailable.every((layer) => {
+    const capability = value[layer];
+    return isObject(capability)
+      && capability.available === false
+      && typeof capability.reason === "string"
+      && capability.reason.length > 0;
+  }) && Object.entries(value).every(([layer, capability]) => layer === "natal"
+    || (isObject(capability) && capability.available === false));
+}
+
+function hasExactKeys(value: JsonObject, expected: readonly string[]): boolean {
+  const actual = Object.keys(value).sort();
+  const wanted = [...expected].sort();
+  return actual.length === wanted.length
+    && actual.every((key, index) => key === wanted[index]);
+}
+
+function reportIsLimitationsOnly(
+  report: unknown,
+  system: FoundationSystem,
+  calculationDigest: string,
+): boolean {
+  if (!isObject(report) || !hasExactKeys(report, [
+    "schemaVersion",
+    "calculationDigest",
+    "calculationSchemaVersion",
+    "system",
+    "schoolProfileIds",
+    "inputConfidence",
+    "readingContract",
+    "structuralDiagnosis",
+    "domainAnalysis",
+    "timeline",
+    "scenarios",
+    "recommendations",
+    "limitations",
+  ])) return false;
+  return report.schemaVersion === "inner-lens.interpretation-report.v2"
+    && report.system === system
+    && report.calculationDigest === calculationDigest
+    && typeof report.calculationSchemaVersion === "string"
+    && Array.isArray(report.schoolProfileIds)
+    && report.schoolProfileIds.length === 1
+    && isObject(report.readingContract)
+    && ["structuralDiagnosis", "domainAnalysis", "timeline", "scenarios", "recommendations"]
+      .every((section) => Array.isArray(report[section]) && report[section].length === 0)
+    && Array.isArray(report.limitations)
+    && report.limitations.length > 0
+    && report.limitations.every((limitation) => typeof limitation === "string" && limitation.length > 0);
+}
+
+function preparationResultMatches(result: JsonObject, system: FoundationSystem): boolean {
+  const methodPlan = isObject(result.structuredContent)
+    ? result.structuredContent.methodPlan
+    : undefined;
+  return Array.isArray(result.content)
+    && isObject(result.structuredContent)
+    && result.structuredContent.system === system
+    && typeof result.structuredContent.preparedContextDigest === "string"
+    && Array.isArray(methodPlan)
+    && methodPlan.length > 0
+    && methodPlan.every((method) => isObject(method) && method.status === "unavailable")
+    && temporalBoundaryIsLimitationsOnly(result.structuredContent.temporalAvailability)
+    && typeof result.structuredContent.calculationDigest === "string"
+    && reportIsLimitationsOnly(
+      result.structuredContent.reportScaffold,
+      system,
+      result.structuredContent.calculationDigest,
+    )
+    && (result.isError === undefined || result.isError === false);
+}
+
+function validationResultMatches(
+  result: JsonObject,
+  system: FoundationSystem,
+  calculationDigest: string,
+): boolean {
+  const validation = result.structuredContent;
+  return Array.isArray(result.content)
+    && isObject(validation)
+    && hasExactKeys(validation, [
+      "schemaVersion",
+      "calculationDigest",
+      "valid",
+      "attempt",
+      "errors",
+      "validatedReport",
+      "nextAction",
+    ])
+    && validation.schemaVersion === "omds.interpretation-validation.v1"
+    && validation.calculationDigest === calculationDigest
+    && validation.valid === true
+    && validation.attempt === 1
+    && Array.isArray(validation.errors)
+    && validation.errors.length === 0
+    && validation.nextAction === "render-validated"
+    && reportIsLimitationsOnly(validation.validatedReport, system, calculationDigest)
+    && (result.isError === undefined || result.isError === false);
+}
+
 export async function runFoundationSmoke({
   endpoint,
   fetchImpl = fetch,
@@ -139,9 +336,10 @@ export async function runFoundationSmoke({
 }): Promise<FoundationSmokeResult> {
   const urls = endpointUrls(endpoint);
   const calls: FoundationSmokeResult["calls"] = [];
+  const timedFetch: FetchImplementation = (input, init) => fetchWithTimeout(fetchImpl, input, init);
 
   try {
-    const response = await fetchImpl(urls.health);
+    const response = await timedFetch(urls.health);
     const body = await parseJsonResponse(response) as { status?: unknown; service?: unknown; persistence?: unknown };
     calls.push({
       id: "health",
@@ -152,8 +350,8 @@ export async function runFoundationSmoke({
     calls.push({ id: "health", status: 0, passed: false });
   }
 
-  calls.push(await rpcCall(
-    fetchImpl,
+  const initialize = await rpcCall(
+    timedFetch,
     urls.mcp,
     "initialize",
     "initialize",
@@ -162,10 +360,11 @@ export async function runFoundationSmoke({
       && result.protocolVersion === PROTOCOL_VERSION
       && result.serverInfo.name === "inner-lens"
       && result.serverInfo.version === RELEASE_VERSION,
-  ));
-  calls.push(await initializedNotification(fetchImpl, urls.mcp));
-  calls.push(await rpcCall(
-    fetchImpl,
+  );
+  calls.push(initialize.call);
+  calls.push(await initializedNotification(timedFetch, urls.mcp));
+  const toolsList = await rpcCall(
+    timedFetch,
     urls.mcp,
     "tools-list",
     "tools/list",
@@ -178,54 +377,71 @@ export async function runFoundationSmoke({
       const names = result.tools.map((tool) => (tool as JsonObject).name as string).sort();
       return JSON.stringify(names) === JSON.stringify([...expectedTools].sort());
     },
-  ));
-
-  calls.push(await rpcCall(
-    fetchImpl,
-    urls.mcp,
-    "liuyao",
-    "tools/call",
-    {
-      name: "calculate_liuyao_chart",
-      arguments: {
-        lines: [7, 8, 9, 6, 7, 8],
-        question: "Deterministic non-personal release smoke fixture.",
-        confirmedQuestion: true,
-      },
-    },
-    (result) => Array.isArray(result.content)
-      && isObject(result.structuredContent)
-      && result.structuredContent.system === "liuyao"
-      && (result.isError === undefined || result.isError === false),
-  ));
+  );
+  calls.push(toolsList.call);
 
   const issuedAt = Date.now();
-  for (const system of ["bazi", "ziwei"] as const) {
-    calls.push(await rpcCall(
-      fetchImpl,
+  for (const system of ["liuyao", "bazi", "ziwei"] as const) {
+    const calculation = await rpcCall(
+      timedFetch,
       urls.mcp,
       system,
       "tools/call",
+      calculatorCall(system, issuedAt),
+      (result) => calculatorResultMatches(result, system),
+    );
+    calls.push(calculation.call);
+
+    const calculatorStructuredContent = calculation.result?.structuredContent;
+    const canonicalResult = isObject(calculatorStructuredContent)
+      ? calculatorStructuredContent.canonicalResult
+      : undefined;
+    if (!isObject(canonicalResult)) {
+      calls.push(failedCall(`${system}-prepare`), failedCall(`${system}-validate`));
+      continue;
+    }
+
+    const contract = readingContract(system);
+    const preparation = await rpcCall(
+      timedFetch,
+      urls.mcp,
+      `${system}-prepare`,
+      "tools/call",
       {
-        name: "generate_personal_profile",
+        name: "prepare_interpretation",
+        arguments: { system, canonicalResult, readingContract: contract },
+      },
+      (result) => preparationResultMatches(result, system),
+    );
+    calls.push(preparation.call);
+
+    const prepared = preparation.result?.structuredContent;
+    if (!isObject(prepared)
+      || typeof prepared.preparedContextDigest !== "string"
+      || typeof prepared.calculationDigest !== "string"
+      || !isObject(prepared.reportScaffold)) {
+      calls.push(failedCall(`${system}-validate`));
+      continue;
+    }
+
+    const validation = await rpcCall(
+      timedFetch,
+      urls.mcp,
+      `${system}-validate`,
+      "tools/call",
+      {
+        name: "validate_interpretation_report",
         arguments: {
-          system,
-          birthDate: "2000-01-01",
-          birthTime: "12:00",
-          calendar: "gregorian",
-          isLeapMonth: false,
-          gender: "M",
-          timezone: "UTC",
-          timeBasis: "civil",
-          dayBoundaryConvention: "civil-midnight",
-          confirmationToken: encodeConfirmationToken(system, issuedAt),
+          canonicalResult,
+          readingContract: contract,
+          preparedContextDigest: prepared.preparedContextDigest,
+          report: prepared.reportScaffold,
+          attempt: 1,
         },
       },
-      (result) => Array.isArray(result.content)
-        && isObject(result.structuredContent)
-        && result.structuredContent.system === system
-        && (result.isError === undefined || result.isError === false),
-    ));
+      (result) => validationResultMatches(result, system, prepared.calculationDigest as string),
+    );
+    calls.push(validation.call);
   }
 
   return { calls };

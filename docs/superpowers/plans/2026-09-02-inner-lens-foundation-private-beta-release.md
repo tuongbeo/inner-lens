@@ -19,7 +19,7 @@
 - Every method in `standards/activation/method-activation.yaml` and every system-specific temporal schema in compatibility must remain `unavailable`.
 - Do not describe the release as full interpretation, domain-rich interpretation, prediction, or temporal analysis.
 - Do not commit private owner correspondence, user birth data, casting questions, ChatGPT transcript contents, credentials, or Cloudflare tokens.
-- Uploading a preview and promoting production are external mutations; obtain the user's explicit authorization immediately before each action.
+- Uploading a preview and promoting production are external mutations; obtain the user's explicit authorization immediately before each action. Disable automatic and rebuild-based production deployment for this release path.
 - A successful build, health response, MCP initialize, or tools/list is not sufficient release proof. Record one real selected-App/new-chat result for Liuyao, Bazi, and Ziwei.
 
 ## Dependencies
@@ -237,7 +237,7 @@ Expected: FAIL because the schema, loader, and checker do not exist.
 
 - [ ] **Step 3: Implement the exact record**
 
-The YAML records `schemaVersion`, `releaseVersion`, `channel`, `candidateCommit`, `compatibilityDigest`, and three external sections with status `pending | passed | failed`. A selected-App entry contains only `system`, `conversationEvidenceRef`, `toolName`, `observedResultKind`, and `verifiedAt`; it must not contain a prompt, response, name, birth date, question, or tool arguments. Candidate phase requires external sections pending. Preview phase requires preview identifiers and passed transport smoke while App evidence remains pending because the fixed App connection targets production. Production phase requires production version, promotion time, rollback version, production transport smoke, and three selected-App entries. The smoke script reads the endpoint from this YAML, sends deterministic non-personal fixture inputs through health, initialize, tools/list, and the three calculation tools, and writes no response bodies.
+The YAML records `schemaVersion`, `releaseVersion`, `channel`, `candidateCommit`, `compatibilityDigest`, and three external sections with status `pending | passed | failed`. A selected-App entry contains only `system`, `conversationEvidenceRef`, `toolName`, `observedResultKind`, and `verifiedAt`; it must not contain a prompt, response, name, birth date, question, or tool arguments. Candidate phase requires external sections pending. Preview phase requires preview identifiers and passed transport smoke while App evidence remains pending because the fixed App connection targets production. Production phase requires the production version to equal the accepted preview version, a distinct rollback version, promotion time, production transport smoke, and three selected-App entries. The smoke script reads the endpoint from this YAML, sends deterministic non-personal fixture inputs through health, initialize, tools/list, and each system's calculation → limitations-only preparation → report-validation path, and writes no response bodies.
 
 - [ ] **Step 4: Add the composed command and verify GREEN**
 
@@ -268,6 +268,10 @@ git commit -m "test: define foundation release evidence"
 **Interfaces:**
 - Consumes: exact `0.3.0` candidate and Tasks 1–3 gates.
 - Produces: reviewed PR whose commit is the only allowed preview candidate.
+
+Cloudflare branch builds may run repository checks, but automatic preview and
+production deploy commands stay disabled. A merge must not run `wrangler deploy`
+or otherwise change production traffic.
 
 - [ ] **Step 1: Update documentation assertions**
 
@@ -350,7 +354,13 @@ Present the accepted preview version, candidate SHA, preview transport results, 
 
 - [ ] **Step 2: Promote the exact accepted version**
 
-Promote the accepted Cloudflare version without rebuilding a different commit.
+With Wrangler `4.86.0`, whose local `versions deploy --help` documents
+`--version-id` and `--percentage`, promote the accepted Cloudflare version
+without rebuilding or uploading a different commit:
+
+```bash
+npm run promote:foundation -- --version-id <accepted-preview-version-id> --percentage 100 --yes
+```
 
 Expected: `https://inner.lens.io.vn/health` and `https://inner.lens.io.vn/mcp` serve the exact accepted version.
 
@@ -358,11 +368,11 @@ Expected: `https://inner.lens.io.vn/health` and `https://inner.lens.io.vn/mcp` s
 
 Run: `npx tsx scripts/smoke-foundation-release.ts --release-record standards/releases/foundation-private-beta-0.3.0.yaml --target production`
 
-Expected: health, initialize, tools/list, and all three deterministic calculators pass against the production URL.
+Expected: health, initialize, tools/list, and all three calculation → limitations-only preparation → report-validation sequences pass against the production URL.
 
 - [ ] **Step 4: Record production and rollback metadata**
 
-Record production version ID, promotion UTC time, exact candidate SHA, rollback version ID, and transport evidence reference. Keep selected-App status pending.
+Record production version ID, promotion UTC time, exact candidate SHA, rollback version ID, and transport evidence reference. The production version ID must equal the accepted preview version ID, and the rollback ID must differ from it. Keep selected-App status pending.
 
 Run: `tsx scripts/check-foundation-release.ts --phase production`
 

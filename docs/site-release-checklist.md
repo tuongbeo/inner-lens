@@ -43,8 +43,8 @@ candidate SHA. A reviewed PR or a previous authorization does not carry forward.
 - [ ] The preview upload was explicitly authorized immediately before upload.
 - [ ] The preview is the exact recorded candidate SHA.
 - [ ] `/health`, MCP `initialize`, and `tools/list` passed on the preview.
-- [ ] Deterministic Liuyao, Bazi, and Ziwei transport calls passed on the
-  preview.
+- [ ] Liuyao, Bazi, and Ziwei calculation, limitations-only preparation, and
+  report-validation transport calls passed on the preview.
 - [ ] Preview evidence was recorded without prompts, responses, personal data,
   or casting inputs.
 
@@ -54,8 +54,9 @@ Blocking concerns: ____________________
 ## Separate authorized production promotion
 
 Production remains pending until the exact preview above passes. Before
-`npm run deploy`, obtain separate explicit user authorization for that accepted
-preview; preview authorization does not authorize promotion.
+`npm run promote:foundation -- --version-id <accepted-preview-version-id> --percentage 100 --yes`, obtain separate explicit user authorization for that
+accepted preview; preview authorization does not authorize promotion. Automatic
+production deployment and rebuild-based `wrangler deploy` remain disabled.
 
 - Accepted preview version ID: ____________________
 - Production version ID: ____________________
@@ -67,8 +68,11 @@ preview; preview authorization does not authorize promotion.
 - [ ] Production promotion was explicitly authorized immediately before it ran.
 - [ ] The exact accepted preview version was promoted; no different version was
   substituted.
-- [ ] `/health`, MCP `initialize`, `tools/list`, and deterministic Liuyao,
-  Bazi, and Ziwei calls passed on production.
+- [ ] The production version ID exactly equals the accepted preview version ID.
+- [ ] The rollback version ID is different from the production version ID.
+- [ ] `/health`, MCP `initialize`, `tools/list`, and Liuyao, Bazi, and Ziwei
+  calculation → limitations-only preparation → report-validation calls passed
+  on production.
 - [ ] Production and rollback metadata were recorded without response bodies or
   user inputs.
 

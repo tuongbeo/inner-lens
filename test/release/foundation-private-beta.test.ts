@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import expectedTools from "../../conformance/mcp/expected-tools.json";
 
@@ -55,7 +55,7 @@ function productionRecord(
     ...previewTransportRecord(),
     production: {
       status: "passed",
-      versionId: "22222222-2222-4222-8222-222222222222",
+      versionId: "11111111-1111-4111-8111-111111111111",
       endpoint: "https://inner.lens.io.vn/mcp",
       promotedAt: "2026-09-02T11:00:00.000Z",
       rollbackVersionId: "33333333-3333-4333-8333-333333333333",
@@ -112,6 +112,13 @@ describe("foundation private beta release record", () => {
       .toBe("tsx scripts/check-foundation-release.ts --phase current");
   });
 
+  it("disables rebuild-based production deploys and exposes only explicit version promotion", () => {
+    const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> };
+    expect(pkg.scripts.deploy).toMatch(/disabled/i);
+    expect(pkg.scripts.deploy).not.toMatch(/wrangler deploy/i);
+    expect(pkg.scripts["promote:foundation"]).toBe("wrangler versions deploy");
+  });
+
   it("requires three real selected-App results before production acceptance", () => {
     expect(() => assertFoundationReleaseRecord(productionRecord({ selectedApp: [] }), "production"))
       .toThrow(/liuyao.*bazi.*ziwei/i);
@@ -130,6 +137,20 @@ describe("foundation private beta release record", () => {
 
   it("accepts production only after transport and three selected-App results pass", () => {
     expect(() => assertFoundationReleaseRecord(productionRecord(), "production")).not.toThrow();
+  });
+
+  it("rejects production evidence for a version other than the accepted preview", () => {
+    const record = productionRecord();
+    record.production.versionId = "22222222-2222-4222-8222-222222222222";
+    expect(() => assertFoundationReleaseRecord(record, "production"))
+      .toThrow(/production.*version.*accepted preview/i);
+  });
+
+  it("rejects the production version as its own rollback target", () => {
+    const record = productionRecord();
+    record.production.rollbackVersionId = record.production.versionId;
+    expect(() => assertFoundationReleaseRecord(record, "production"))
+      .toThrow(/rollback.*different.*production/i);
   });
 
   it.each([
@@ -208,11 +229,21 @@ describe("foundation private beta release record", () => {
 });
 
 describe("foundation transport smoke", () => {
-  type SmokeFault = "stale-server" | "mismatched-id" | "malformed-jsonrpc" | "incomplete-tools" | "tool-error";
+  type SmokeFault = "stale-server" | "mismatched-id" | "malformed-jsonrpc" | "incomplete-tools" | "tool-error"
+    | "method-capability-drift" | "temporal-capability-drift" | "validator-boundary-drift";
+  type SmokeSystem = "liuyao" | "bazi" | "ziwei";
 
   function createSmokeFetch(fault?: SmokeFault) {
     const responseMarker = "response-body-must-not-be-retained";
-    const requests: Array<{ headers: Headers; method?: string; id?: string }> = [];
+    const requests: Array<{
+      headers: Headers;
+      method?: string;
+      id?: string;
+      toolName?: string;
+      arguments?: Record<string, unknown>;
+    }> = [];
+    const canonicalResults: Partial<Record<SmokeSystem, Record<string, unknown>>> = {};
+    const reportScaffolds: Partial<Record<SmokeSystem, Record<string, unknown>>> = {};
     const fetchImpl = async (input: string | URL | Request, init?: RequestInit) => {
       const url = String(input);
       if (url.endsWith("/health")) {
@@ -227,6 +258,8 @@ describe("foundation transport smoke", () => {
         headers: new Headers(init?.headers),
         method: request.method,
         ...(request.id === undefined ? {} : { id: request.id }),
+        ...(request.params?.name === undefined ? {} : { toolName: request.params.name }),
+        ...(request.params?.arguments === undefined ? {} : { arguments: request.params.arguments }),
       });
       if (request.method === "notifications/initialized") {
         return new Response(null, { status: 202 });
@@ -254,25 +287,105 @@ describe("foundation transport smoke", () => {
           },
         });
       }
-      const system = request.params?.name === "calculate_liuyao_chart"
+      const toolName = request.params?.name;
+      const args = request.params?.arguments ?? {};
+      const system = (toolName === "calculate_liuyao_chart"
         ? "liuyao"
-        : request.params?.arguments?.system;
+        : args.system ?? (args.canonicalResult as Record<string, unknown> | undefined)?.system) as SmokeSystem;
+      if (toolName === "prepare_interpretation") {
+        const calculationDigest = `calculation-${system}`;
+        const reportScaffold = {
+          schemaVersion: "inner-lens.interpretation-report.v2",
+          calculationDigest,
+          calculationSchemaVersion: canonicalResults[system]!.schemaVersion,
+          system,
+          schoolProfileIds: [(args.readingContract as Record<string, unknown>).schoolProfileId],
+          inputConfidence: "D",
+          readingContract: args.readingContract,
+          structuralDiagnosis: [],
+          domainAnalysis: [],
+          timeline: [],
+          scenarios: [],
+          recommendations: [],
+          limitations: [`All ${system} interpretation methods are unavailable.`],
+        };
+        reportScaffolds[system] = reportScaffold;
+        return Response.json({
+          jsonrpc: "2.0",
+          id: request.id,
+          result: {
+            content: [{ type: "text", text: responseMarker }],
+            structuredContent: {
+              schemaVersion: "omds.interpretation-context.v1",
+              system,
+              calculationDigest,
+              preparedContextDigest: `prepared-${system}`,
+              methodPlan: [{
+                methodCardId: `${system}.method.fixture.v1`,
+                status: fault === "method-capability-drift" && system === "bazi" ? "active" : "unavailable",
+              }],
+              temporalAvailability: {
+                natal: { available: true, reason: null },
+                "long-cycle": { available: false, reason: "Unavailable." },
+                annual: fault === "temporal-capability-drift" && system === "ziwei"
+                  ? { available: true, reason: null }
+                  : { available: false, reason: "Unavailable." },
+                monthly: { available: false, reason: "Unavailable." },
+                daily: { available: false, reason: "Unavailable." },
+                "casting-moment": { available: false, reason: "Unavailable." },
+              },
+              reportScaffold,
+            },
+            marker: responseMarker,
+          },
+        });
+      }
+      if (toolName === "validate_interpretation_report") {
+        const validatedReport = fault === "validator-boundary-drift" && system === "liuyao"
+          ? { ...args.report as Record<string, unknown>, domainAnalysis: [{ claimId: "unexpected-material-claim" }] }
+          : args.report;
+        return Response.json({
+          jsonrpc: "2.0",
+          id: request.id,
+          result: {
+            content: [{ type: "text", text: responseMarker }],
+            structuredContent: {
+              schemaVersion: "omds.interpretation-validation.v1",
+              calculationDigest: `calculation-${system}`,
+              valid: true,
+              attempt: 1,
+              errors: [],
+              validatedReport,
+              nextAction: "render-validated",
+            },
+            marker: responseMarker,
+          },
+        });
+      }
+      const canonicalResult = {
+        system,
+        schemaVersion: system === "liuyao"
+          ? "omds.liuyao-reading.v1"
+          : `omds.${system}-profile.v1`,
+        fixture: `${system}-canonical-result`,
+      };
+      canonicalResults[system] = canonicalResult;
       return Response.json({
         jsonrpc: "2.0",
         id: request.id,
         result: {
           content: [{ type: "text", text: responseMarker }],
-          structuredContent: { system },
+          structuredContent: { system, canonicalResult },
           ...(fault === "tool-error" && system === "bazi" ? { isError: true } : {}),
           marker: responseMarker,
         },
       });
     };
-    return { fetchImpl, requests, responseMarker };
+    return { fetchImpl, requests, responseMarker, canonicalResults, reportScaffolds };
   }
 
   it("performs a negotiated MCP sequence and retains only body-free call metadata", async () => {
-    const { fetchImpl, requests, responseMarker } = createSmokeFetch();
+    const { fetchImpl, requests, responseMarker, canonicalResults, reportScaffolds } = createSmokeFetch();
 
     const result = await runFoundationSmoke({
       endpoint: "https://preview.example.test",
@@ -285,8 +398,14 @@ describe("foundation transport smoke", () => {
       "initialized",
       "tools-list",
       "liuyao",
+      "liuyao-prepare",
+      "liuyao-validate",
       "bazi",
+      "bazi-prepare",
+      "bazi-validate",
       "ziwei",
+      "ziwei-prepare",
+      "ziwei-validate",
     ]);
     expect(result.calls.every(({ passed }) => passed)).toBe(true);
     expect(JSON.stringify(result)).not.toContain(responseMarker);
@@ -297,10 +416,37 @@ describe("foundation transport smoke", () => {
       "tools/call",
       "tools/call",
       "tools/call",
+      "tools/call",
+      "tools/call",
+      "tools/call",
+      "tools/call",
+      "tools/call",
+      "tools/call",
     ]);
     expect(requests[1]).not.toHaveProperty("id");
     expect(requests.every(({ headers }) => headers.get("mcp-protocol-version") === "2025-06-18"))
       .toBe(true);
+    const toolRequests = requests.filter(({ method }) => method === "tools/call");
+    for (const [index, system] of (["liuyao", "bazi", "ziwei"] as const).entries()) {
+      const [calculation, preparation, validation] = toolRequests.slice(index * 3, index * 3 + 3);
+      expect(calculation?.toolName).toBe(system === "liuyao"
+        ? "calculate_liuyao_chart"
+        : "generate_personal_profile");
+      expect(preparation).toMatchObject({
+        toolName: "prepare_interpretation",
+        arguments: { system, canonicalResult: canonicalResults[system] },
+      });
+      expect(preparation?.arguments).not.toHaveProperty("structuredContent");
+      expect(validation).toMatchObject({
+        toolName: "validate_interpretation_report",
+        arguments: {
+          canonicalResult: canonicalResults[system],
+          preparedContextDigest: `prepared-${system}`,
+          report: reportScaffolds[system],
+          attempt: 1,
+        },
+      });
+    }
   });
 
   it.each([
@@ -315,5 +461,60 @@ describe("foundation transport smoke", () => {
       fetchImpl: createSmokeFetch(fault).fetchImpl,
     });
     expect(result.calls.find(({ id }) => id === failedCall)?.passed).toBe(false);
+  });
+
+  it("rejects preparation when any production method capability becomes active", async () => {
+    const result = await runFoundationSmoke({
+      endpoint: "https://preview.example.test",
+      fetchImpl: createSmokeFetch("method-capability-drift").fetchImpl,
+    });
+    expect(result.calls.find(({ id }) => id === "bazi-prepare")?.passed).toBe(false);
+  });
+
+  it("rejects preparation when any system-specific temporal capability becomes available", async () => {
+    const result = await runFoundationSmoke({
+      endpoint: "https://preview.example.test",
+      fetchImpl: createSmokeFetch("temporal-capability-drift").fetchImpl,
+    });
+    expect(result.calls.find(({ id }) => id === "ziwei-prepare")?.passed).toBe(false);
+  });
+
+  it("rejects validator success that crosses the limitations-only report boundary", async () => {
+    const result = await runFoundationSmoke({
+      endpoint: "https://preview.example.test",
+      fetchImpl: createSmokeFetch("validator-boundary-drift").fetchImpl,
+    });
+    expect(result.calls.find(({ id }) => id === "liuyao-validate")?.passed).toBe(false);
+  });
+
+  it("bounds a never-resolving request and applies an abort signal to every external call", async () => {
+    vi.useFakeTimers();
+    try {
+      const fixture = createSmokeFetch();
+      const observedSignals: Array<AbortSignal | null | undefined> = [];
+      const fetchImpl = (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+        observedSignals.push(init?.signal);
+        if (String(input).endsWith("/health")) return new Promise<Response>(() => {});
+        return fixture.fetchImpl(input, init);
+      };
+      let settled = false;
+      const smoke = runFoundationSmoke({
+        endpoint: "https://preview.example.test",
+        fetchImpl,
+      }).then((result) => {
+        settled = true;
+        return result;
+      });
+
+      await vi.advanceTimersByTimeAsync(10_000);
+
+      expect(settled).toBe(true);
+      const result = await smoke;
+      expect(result.calls.find(({ id }) => id === "health")).toEqual({ id: "health", status: 0, passed: false });
+      expect(observedSignals).toHaveLength(13);
+      expect(observedSignals.every((signal) => signal instanceof AbortSignal)).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

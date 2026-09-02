@@ -325,6 +325,12 @@ export function assertFoundationReleaseRecord(
   }
 
   assertProductionPassed(record.production);
+  if (record.production.versionId !== record.preview.versionId) {
+    throw new Error("Foundation release production version must equal the accepted preview version");
+  }
+  if (record.production.rollbackVersionId === record.production.versionId) {
+    throw new Error("Foundation release rollback version must be different from the production version");
+  }
   assertSelectedAppPassed(record.selectedApp);
 }
 

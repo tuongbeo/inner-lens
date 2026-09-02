@@ -31,7 +31,7 @@ Run verification with `npm run check`.
 
 ## Private-beta package
 
-The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to the packaged Skills and the production endpoint in `.mcp.json`. It intentionally omits an App dependency until registration supplies a reviewed App or connector ID. Local development overrides the endpoint only in the consuming client. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
+The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to the four packaged Skills, `.mcp.json` pins the production endpoint, and `.app.json` maps `inner-lens` to the reviewed App ID `plugin_asdk_app_6a8cf17622b081919d6a8b27deed4004`. That packaged mapping proves only the repository contract: release proof still requires real Liuyao, Bazi, and Ziwei tool results from separate new ChatGPT conversations with the production App selected. Local development overrides the endpoint only in the consuming client. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
 
 ### Release verification
 
@@ -44,7 +44,7 @@ npx tsx scripts/sync-liuyao-oracles.ts --check
 git diff --exit-code
 ```
 
-An optional `git diff --check` can additionally lint whitespace, but it does not replace `git diff --exit-code`. After repository conformance passes, deploy the Worker, smoke-test `/health` and every advertised tool, register and map the App, then complete a real invocation from a new ChatGPT chat with the App selected.
+An optional `git diff --check` can additionally lint whitespace, but it does not replace `git diff --exit-code`. Repository conformance is not release proof. The Foundation Private Beta additionally requires an authorized unpromoted preview, body-free transport smoke through calculation, limitations-only preparation, and report validation for all three systems, separate authorization to promote that exact accepted version, and three real production selected-App/new-chat results.
 
 ### Generated-artifact maintenance
 

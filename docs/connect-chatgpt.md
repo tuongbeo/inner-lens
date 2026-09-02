@@ -88,8 +88,9 @@ responses, birth details, or casting questions.
 Repository conformance does not authorize a deployment. Uploading a preview
 requires explicit authorization immediately before `npm run preview`. Promoting
 the accepted preview requires separate explicit authorization immediately before
-`npm run deploy`. The preview must be accepted and recorded before production
-promotion; neither action is implied by the other.
+`npm run promote:foundation -- --version-id <accepted-preview-version-id> --percentage 100 --yes`. Automatic and rebuild-based production deployment are
+disabled for this release path. The preview must be accepted and recorded before
+production promotion; neither action is implied by the other.
 
 ## Local-development override
 
