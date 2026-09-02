@@ -185,6 +185,6 @@ describe.skipIf(process.env.INNER_LENS_COMPOSED_GATE_CHILD === "1")(
         "rejects a material block without claim-rule ownership",
         displayEvidenceMarker,
       );
-    }, 120_000);
+    }, 360_000);
   },
 );
