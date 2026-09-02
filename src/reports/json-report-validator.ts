@@ -231,32 +231,35 @@ function schemaErrors(errors: ErrorObject[] | null | undefined): string[] {
     .sort();
 }
 
-export function validateJsonAgainstReportSchema(
-  value: unknown,
+export function createJsonReportValidator(
   schema: object,
   options: JsonReportValidationOptions,
-): ValidationResult {
-  try {
-    const prepared = snapshotReportInput(value);
-    if (prepared.errors.length > 0) return { valid: false, errors: prepared.errors };
-    const forbidden = forbiddenFieldErrors(prepared.snapshot, new Set(options.forbiddenProperties));
-    if (forbidden.length > 0) return { valid: false, errors: forbidden };
+): (value: unknown) => ValidationResult {
+  const ajv = new Ajv2020({ allErrors: true, ownProperties: true, strict: true });
+  registerInnerLensTargetPeriodKeyword(ajv);
+  const validate = ajv.compile(schema);
+  const forbiddenProperties = new Set(options.forbiddenProperties);
 
-    const ajv = new Ajv2020({ allErrors: true, ownProperties: true, strict: true });
-    registerInnerLensTargetPeriodKeyword(ajv);
-    const validate = ajv.compile(schema);
-    const valid = validate(prepared.snapshot);
-    return valid
-      ? { valid: true, errors: [] }
-      : { valid: false, errors: schemaErrors(validate.errors) };
-  } catch (error) {
-    let message = "validation failed";
+  return (value: unknown): ValidationResult => {
     try {
-      const candidate = error instanceof Error ? error.message : error;
-      message = typeof candidate === "string" ? candidate : String(candidate);
-    } catch {
-      // Preserve the no-throw boundary even when a thrown proxy cannot be stringified.
+      const prepared = snapshotReportInput(value);
+      if (prepared.errors.length > 0) return { valid: false, errors: prepared.errors };
+      const forbidden = forbiddenFieldErrors(prepared.snapshot, forbiddenProperties);
+      if (forbidden.length > 0) return { valid: false, errors: forbidden };
+
+      const valid = validate(prepared.snapshot);
+      return valid
+        ? { valid: true, errors: [] }
+        : { valid: false, errors: schemaErrors(validate.errors) };
+    } catch (error) {
+      let message = "validation failed";
+      try {
+        const candidate = error instanceof Error ? error.message : error;
+        message = typeof candidate === "string" ? candidate : String(candidate);
+      } catch {
+        // Preserve the no-throw boundary even when a thrown proxy cannot be stringified.
+      }
+      return { valid: false, errors: [`/ [validation-error] ${message}`] };
     }
-    return { valid: false, errors: [`/ [validation-error] ${message}`] };
-  }
+  };
 }
