@@ -24,6 +24,7 @@ const EXPECTED_SKILLS = [
 ] as const;
 
 const REQUIRED_PLUGIN_FIELDS = [
+  "apps",
   "author",
   "description",
   "interface",
@@ -59,6 +60,7 @@ const APPROVED_PACKAGE_DIRECTORIES = new Set([
 ]);
 
 const APPROVED_PACKAGE_FILES = new Set([
+  ".app.json",
   ".codex-plugin/plugin.json",
   ".mcp.json",
   "package-lock.json",
@@ -75,7 +77,16 @@ const APPROVED_PACKAGE_FILES = new Set([
 ]);
 
 const PACKAGE_DIRECTORY_ROOTS = [".codex-plugin", "skills", "references"] as const;
-const REQUIRED_ROOT_FILES = [".mcp.json", "package.json", "package-lock.json"] as const;
+const REQUIRED_ROOT_FILES = [".app.json", ".mcp.json", "package.json", "package-lock.json"] as const;
+const EXPECTED_APP_MANIFEST = {
+  apps: {
+    "inner-lens": {
+      id: "plugin_asdk_app_6a8cf17622b081919d6a8b27deed4004",
+      category: "Lifestyle",
+      required: true,
+    },
+  },
+};
 const EXPECTED_MCP_MANIFEST = {
   mcpServers: {
     "inner-lens": {
@@ -335,9 +346,6 @@ function validatePackageSurface(rootDir: string, errors: string[]): Map<string, 
     if (!contents.has(relativePath)) errors.push(`Approved package file ${relativePath} is missing`);
   }
 
-  if (tryLstat(resolve(rootDir, ".app.json")) !== undefined) {
-    errors.push("App surfaces are not approved for the current package");
-  }
   return contents;
 }
 
@@ -365,7 +373,7 @@ function validateRequiredPluginFields(plugin: JsonObject, errors: string[]): voi
   if (!isDeepStrictEqual(Object.keys(plugin).sort(), [...REQUIRED_PLUGIN_FIELDS])) {
     errors.push(".codex-plugin/plugin.json must contain exactly the approved fields");
   }
-  for (const field of ["name", "version", "description", "repository", "skills", "mcpServers"] as const) {
+  for (const field of ["name", "version", "description", "repository", "skills", "mcpServers", "apps"] as const) {
     if (typeof plugin[field] !== "string" || plugin[field].trim().length === 0) {
       errors.push(`.codex-plugin/plugin.json field ${field} must be a non-empty string`);
     }
@@ -375,7 +383,6 @@ function validateRequiredPluginFields(plugin: JsonObject, errors: string[]): voi
     errors.push(".codex-plugin/plugin.json field keywords must be a string array");
   }
   if (!isRecord(plugin.interface)) errors.push(".codex-plugin/plugin.json field interface must be an object");
-  if ("apps" in plugin) errors.push("App surfaces are not approved for the current package");
 }
 
 function validateManifestReference(value: unknown, expected: string, field: string, errors: string[]): void {
@@ -385,6 +392,12 @@ function validateManifestReference(value: unknown, expected: string, field: stri
 function validateMcpManifest(mcp: JsonObject | undefined, errors: string[]): void {
   if (mcp !== undefined && !isDeepStrictEqual(mcp, EXPECTED_MCP_MANIFEST)) {
     errors.push(".mcp.json must equal the exact production MCP manifest and production HTTPS MCP URL without extra configuration");
+  }
+}
+
+function validateAppManifest(app: JsonObject | undefined, errors: string[]): void {
+  if (app !== undefined && !isDeepStrictEqual(app, EXPECTED_APP_MANIFEST)) {
+    errors.push(".app.json must equal the exact registered App mapping");
   }
 }
 
@@ -608,6 +621,7 @@ export async function checkPluginPackage(rootDirectory: string): Promise<string[
 
   const contents = validatePackageSurface(rootDir, errors);
   const plugin = parseJsonFile(contents, ".codex-plugin/plugin.json", errors);
+  const app = parseJsonFile(contents, ".app.json", errors);
   const mcp = parseJsonFile(contents, ".mcp.json", errors);
   const packageJson = parseJsonFile(contents, "package.json", errors);
   const packageLock = parseJsonFile(contents, "package-lock.json", errors);
@@ -616,16 +630,19 @@ export async function checkPluginPackage(rootDirectory: string): Promise<string[
     validateRequiredPluginFields(plugin, errors);
     validateManifestReference(plugin.skills, "./skills/", "skills", errors);
     validateManifestReference(plugin.mcpServers, "./.mcp.json", "mcpServers", errors);
+    validateManifestReference(plugin.apps, "./.app.json", "apps", errors);
     if (packageJson !== undefined && plugin.version !== packageJson.version) {
       errors.push(".codex-plugin/plugin.json version must match package.json version");
     }
   }
   validateMcpManifest(mcp, errors);
+  validateAppManifest(app, errors);
   validateSkills(rootDir, contents, errors);
   validateWorkerChunks(rootDir, errors);
   validateRuntimeDependencies(packageJson, packageLock, errors);
   validateNoSecrets([
     [".codex-plugin/plugin.json", plugin],
+    [".app.json", app],
     [".mcp.json", mcp],
     ["package.json", packageJson],
     ["package-lock.json", packageLock],

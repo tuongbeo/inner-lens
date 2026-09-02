@@ -8,11 +8,11 @@ releasePolicy:
   requireAllTemporalSchemasUnavailable: true
 worker:
   state: active
-  version: 0.2.1
+  version: 0.3.0
   impact: shared
 plugin:
   state: active
-  version: 0.2.1
+  version: 0.3.0
   impact: shared
 report:
   state: active
@@ -192,17 +192,17 @@ methods:
 skills:
   interpret-bazi:
     state: active
-    version: 0.2.1
+    version: 0.3.0
     impact: bazi
   interpret-liuyao:
     state: active
-    version: 0.2.1
+    version: 0.3.0
     impact: liuyao
   interpret-ziwei:
     state: active
-    version: 0.2.1
+    version: 0.3.0
     impact: ziwei
   synthesize-metaphysics:
     state: active
-    version: 0.2.1
+    version: 0.3.0
     impact: synthesis

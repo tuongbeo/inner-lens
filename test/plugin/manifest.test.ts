@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
 
 const root = process.cwd();
 const readJson = (path: string): Record<string, unknown> =>
@@ -9,6 +10,10 @@ const readJson = (path: string): Record<string, unknown> =>
 const plugin = readJson(".codex-plugin/plugin.json") as any;
 const mcp = readJson(".mcp.json") as any;
 const packageJson = readJson("package.json") as any;
+const app = existsSync(resolve(root, ".app.json")) ? readJson(".app.json") as any : undefined;
+const compatibility = parse(
+  readFileSync(resolve(root, "compatibility/inner-lens-compatibility.yaml"), "utf8"),
+) as any;
 const documentation = readFileSync(resolve(root, "docs/connect-chatgpt.md"), "utf8");
 
 const skillNames = [
@@ -34,7 +39,7 @@ function assertRegisteredAppDependency(candidate: Record<string, unknown>, appOv
   }
   const app = (appOverride ?? readJson(".app.json")) as any;
   const ids = Object.values(app.apps ?? {}).map((entry: any) => entry.id);
-  if (ids.length === 0 || ids.some((id) => !/^(?:asdk_app_|connector_|templated_apps_)[A-Za-z0-9_-]+$/.test(id))) {
+  if (ids.length === 0 || ids.some((id) => !/^(?:plugin_asdk_app_|asdk_app_|connector_|templated_apps_)[A-Za-z0-9_-]+$/.test(id))) {
     throw new Error("App dependency must use a registered App or connector ID");
   }
 }
@@ -42,6 +47,7 @@ function assertRegisteredAppDependency(candidate: Record<string, unknown>, appOv
 describe("Inner Lens release manifests", () => {
   it("preserves package identity and references every real companion surface", () => {
     expect(Object.keys(plugin).sort()).toEqual([
+      "apps",
       "author",
       "description",
       "interface",
@@ -58,13 +64,32 @@ describe("Inner Lens release manifests", () => {
     expect(plugin.author).toEqual({ name: "Inner Lens" });
     expect(plugin.skills).toBe("./skills/");
     expect(plugin.mcpServers).toBe("./.mcp.json");
-    expect(plugin.apps).toBeUndefined();
-    expect(existsSync(resolve(root, ".app.json"))).toBe(false);
+    expect(plugin.apps).toBe("./.app.json");
+    expect(existsSync(resolve(root, ".app.json"))).toBe(true);
 
-    for (const path of [plugin.skills, plugin.mcpServers]) {
+    for (const path of [plugin.skills, plugin.mcpServers, plugin.apps]) {
       expect(path).toMatch(/^\.\//);
       expect(existsSync(resolve(root, path))).toBe(true);
     }
+  });
+
+  it("maps the existing App connection without changing the endpoint", () => {
+    expect(app?.apps["inner-lens"]).toEqual({
+      id: "plugin_asdk_app_6a8cf17622b081919d6a8b27deed4004",
+      category: "Lifestyle",
+      required: true,
+    });
+    expect(plugin.apps).toBe("./.app.json");
+    expect(mcp.mcpServers["inner-lens"].url).toBe("https://inner.lens.io.vn/mcp");
+  });
+
+  it("pins version 0.3.0 across package, plugin, and compatibility", () => {
+    expect(new Set([
+      packageJson.version,
+      plugin.version,
+      compatibility.worker.version,
+      compatibility.plugin.version,
+    ])).toEqual(new Set(["0.3.0"]));
   });
 
   it("advertises the active generated-Skill report pipeline with honest current limitations", () => {
@@ -103,7 +128,7 @@ describe("Inner Lens release manifests", () => {
     expect(presentation).toMatch(/non-professional/i);
   });
 
-  it("declares one credential-free production MCP server without inventing an App registration", () => {
+  it("declares one credential-free production MCP server with its registered App mapping", () => {
     expect(mcp).toEqual({
       mcpServers: {
         "inner-lens": {

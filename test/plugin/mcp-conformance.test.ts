@@ -143,7 +143,7 @@ describe("MCP transport conformance", () => {
     expect(response.status).toBe(200);
     expect(message.result).toMatchObject({
       protocolVersion,
-      serverInfo: { name: "inner-lens", version: "0.2.1" },
+      serverInfo: { name: "inner-lens", version: "0.3.0" },
     });
   });
 

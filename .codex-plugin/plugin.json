@@ -1,6 +1,6 @@
 {
   "name": "inner-lens",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Deterministic Bazi, Ziwei Doushu, and Liuyao with generated Skills and validated report-v2 output.",
   "repository": "https://github.com/tuongbeo/inner-lens",
   "author": {
@@ -9,10 +9,11 @@
   "keywords": ["self-discovery", "reflection", "bazi", "ziwei", "liuyao"],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
+  "apps": "./.app.json",
   "interface": {
     "displayName": "Inner Lens",
     "shortDescription": "Deterministic facts through the active validated report pipeline.",
-    "longDescription": "Read-only, stateless deterministic calculation for Bazi, Ziwei Doushu, and Liuyao. Active generated Skills draft report v2, the validator permits one repair, and the authoritative widget renders only validated reports or a facts-only fallback. All production interpretation methods and rich temporal schemas remain unavailable, so current outputs are limitations-only. Outputs are non-guaranteed, non-professional, and not predictions.",
+    "longDescription": "Foundation Private Beta provides read-only, stateless deterministic facts, generated Skills, and report v2 validation for Bazi, Ziwei Doushu, and Liuyao. The report-v2 validator permits one repair, and the authoritative widget renders only validated reports or a facts-only fallback. All production interpretation methods and rich temporal schemas are unavailable, so current outputs are limitations-only. Outputs are non-guaranteed, non-professional, and not predictions.",
     "developerName": "Inner Lens",
     "category": "Lifestyle",
     "capabilities": ["Read"],

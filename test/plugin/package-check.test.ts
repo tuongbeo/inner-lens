@@ -42,6 +42,7 @@ function createPackageFixture(): string {
   const directory = mkdtempSync(join(tmpdir(), "inner-lens-plugin-package-"));
   temporaryDirectories.push(directory);
   for (const relativePath of [
+    ".app.json",
     ".codex-plugin/plugin.json",
     ".mcp.json",
     "package.json",
@@ -347,42 +348,35 @@ describe("plugin package", () => {
     expectError(await checkPluginPackage(staleGenerated), /generated Plugin Skill.*stale/i);
   });
 
-  it("rejects App surfaces unless a real registered ID is present and referenced", async () => {
+  it("requires the exact registered App mapping and reference", async () => {
     const missingApp = createPackageFixture();
+    rmSync(join(missingApp, ".app.json"));
     const missingPluginPath = join(missingApp, ".codex-plugin/plugin.json");
     const missingPlugin = readJson(missingPluginPath);
-    missingPlugin.apps = "./.app.json";
+    delete missingPlugin.apps;
     writeJson(missingPluginPath, missingPlugin);
-    expectError(await checkPluginPackage(missingApp), /App surfaces.*not approved/i);
+    expectError(await checkPluginPackage(missingApp), /\.app\.json/i);
 
     const invalidApp = createPackageFixture();
-    const invalidPluginPath = join(invalidApp, ".codex-plugin/plugin.json");
-    const invalidPlugin = readJson(invalidPluginPath);
-    invalidPlugin.apps = "./.app.json";
-    writeJson(invalidPluginPath, invalidPlugin);
     writeJson(join(invalidApp, ".app.json"), {
       apps: {
-        "inner-lens": { id: "asdk_app_registered" },
-        "missing-registration": { category: "Lifestyle" },
+        "inner-lens": { id: "asdk_app_registered", category: "Lifestyle", required: true },
       },
     });
-    expectError(await checkPluginPackage(invalidApp), /App surfaces.*not approved/i);
+    expectError(await checkPluginPackage(invalidApp), /registered App mapping/i);
 
     const orphanApp = createPackageFixture();
-    writeJson(join(orphanApp, ".app.json"), {
-      apps: { "inner-lens": { id: "asdk_app_registered" } },
-    });
-    expectError(await checkPluginPackage(orphanApp), /App surfaces.*not approved/i);
+    const orphanPluginPath = join(orphanApp, ".codex-plugin/plugin.json");
+    const orphanPlugin = readJson(orphanPluginPath);
+    delete orphanPlugin.apps;
+    writeJson(orphanPluginPath, orphanPlugin);
+    expectError(await checkPluginPackage(orphanApp), /\.app\.json/i);
 
     const fabricatedApp = createPackageFixture();
-    const fabricatedPluginPath = join(fabricatedApp, ".codex-plugin/plugin.json");
-    const fabricatedPlugin = readJson(fabricatedPluginPath);
-    fabricatedPlugin.apps = "./.app.json";
-    writeJson(fabricatedPluginPath, fabricatedPlugin);
     writeJson(join(fabricatedApp, ".app.json"), {
-      apps: { "inner-lens": { id: "asdk_app_fabricated123" } },
+      apps: { "inner-lens": { id: "asdk_app_fabricated123", category: "Lifestyle", required: true } },
     });
-    expectError(await checkPluginPackage(fabricatedApp), /App surfaces.*not approved/i);
+    expectError(await checkPluginPackage(fabricatedApp), /registered App mapping/i);
   });
 
   it.each([
