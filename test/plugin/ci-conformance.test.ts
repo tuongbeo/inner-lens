@@ -27,14 +27,8 @@ describe("plugin conformance CI", () => {
 
     expect(packageJson.scripts["check:skills"]).toBe("tsx scripts/generate-plugin-skills.ts --check");
     expect(packageJson.scripts["check:plugin"]).toBe("tsx scripts/check-plugin-package.ts");
-    expect(packageJson.scripts["check:foundation-release"]).toBe(
-      "tsx scripts/check-foundation-release.ts --phase current",
-    );
-    expect(packageJson.scripts["test:interpretation-pipeline"]).toBe(
-      "vitest run test/e2e-interpretation-pipeline.test.ts",
-    );
     expect(packageJson.scripts["check:conformance"]).toBe(
-      "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run check:foundation-release && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
+      "npm run check:omds && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test",
     );
     expect(packageJson.scripts.check).toBe("npm run check:conformance");
   });
@@ -109,16 +103,14 @@ describe("plugin conformance CI", () => {
   });
 
   it.each([
-    ["README.md", ["npm run generate:omds", "npm run generate:skills"]],
-    ["docs/connect-chatgpt.md", [
-      "npm run generate:omds",
-      "npm run generate:runtime-manifest",
-      "npm run generate:compatibility",
-      "npm run generate:skills",
-    ]],
-  ])("keeps write-mode maintenance separate from release verification in %s", (relativePath, commands) => {
+    ["README.md", "Generated-artifact maintenance"],
+    ["docs/connect-chatgpt.md", "Generated-artifact maintenance"],
+  ])("keeps write-mode maintenance separate from release verification in %s", (relativePath, heading) => {
     const markdown = readFileSync(resolve(root, relativePath), "utf8");
-    expect(shellBlockUnder(markdown, "Generated-artifact maintenance")).toEqual(commands);
+    expect(shellBlockUnder(markdown, heading)).toEqual([
+      "npm run generate:omds",
+      "npm run generate:skills",
+    ]);
     expect(markdown).toMatch(/does not prove|cannot prove/i);
   });
 });

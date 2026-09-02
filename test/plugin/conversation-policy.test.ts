@@ -28,48 +28,42 @@ async function mcpRequest(body: unknown): Promise<Record<string, any>> {
 }
 
 const unchangedContractHashes = {
-  cast_liuyao: "d4ce4cf884ccbe1ca0c3314bae2b3554037e6c8793fb9777390d6fe721413b59",
+  cast_liuyao: "84ca903123743c0b9a6216f168066e79e97c0fd9a5ed0751b79d70e10727e8e5",
   export_ziwei_chart: "86debd07f078107c2667c4e14577ee50a2d14ae7122554a69721504c1b07532a",
-  calculate_liuyao_chart: "cb72fdf5a5e075d3b64e499e70eaa673c81473d01723449cb612cffe9b84d583",
+  calculate_liuyao_chart: "ee8d786ee4559a186afc1c3e6cfc2a82f4279f3347a902f5bed1530ca7937dee",
   export_chart_widget: "34d8a9c0c9df3f9a0d3b30f391dd9bb54a76bd8305b6de8a4004c722a8434e02",
   confirm_birth_details: "cc69879638051fa89e46653d553032097077fc11352eebae4803f1d461f35a51",
   confirm_casting_details: "69e02364447ab89cae8f43556dbc69cf22aa1d569d228c1524ab5ac3e489f013",
-  generate_personal_profile: "72247429c95948fd4ff75cbb3d7c01dbe64d568226574c5b929f522b2fc62302",
+  generate_personal_profile: "a42ee133a32bc9df837fcae02acd4f7a8489d7770fcf534f439aaf4a65786633",
   get_bazi_life_cycle_context: "e9f183027add9ca5cda257f5f115fc4215fa612400d6326f0a6179edd0712130",
   get_bazi_compatibility_context: "6cf51e3eb35b85288fd86ca46fa38afd3096a2208cec1590320ebf7984dc4108",
-  get_cross_method_overlap: "a11bf35416b1a84ed161e92518802f17d1155dae6fbc1df70b5180a016acd3cf",
+  get_cross_method_overlap: "58de9be6b906364c209b6a0f69a51342713eb2c0375f06581fb8343ba96224cb",
   get_service_capabilities: "6776b68da01c6178a80623aab803402065e8d055e494ba8c2d3927da0efa8761",
-  prepare_interpretation: "698bec399451fa52de7408e6128c71879e645312bfccf53685cd7bae9fab3216",
-  validate_interpretation_report: "61312c35b43e1fba4cb3e472b6677ba916994c4a514dca75696a5a5b336b710c",
 } as const;
 
 describe("MCP conversation policy", () => {
-  it("is bounded guidance for the active limitations-only report-v2 pipeline", () => {
+  it("is bounded guidance with the complete evidence, report, and safety contract", () => {
     expect(conversationPolicy.length).toBeLessThan(1_200);
-    expect(reportContractHint).toBe("inner-lens.interpretation-report.v2");
+    expect(reportContractHint).toBe("inner-lens.interpretation-report.v1");
     for (const phrase of [
       "facts only from tool structuredContent",
       "never invent or alter chart data",
-      "prepare_interpretation",
-      "registered prepare_interpretation",
-      "validate_interpretation_report",
-      "matching generated Skill",
-      "limitations-only",
-      "report widget",
-      "Do not interpret directly from overview",
-      "current clock",
+      "Use the matching Inner Lens Skill",
+      "Declare the selected school",
+      "exact fact paths and method-card IDs",
+      "supporting and counter-evidence",
+      "qualitative support labels, never probabilities or scores",
+      "symbolic, bounded window, not a guaranteed event",
       "Do not diagnose",
       "professional advice",
       "high-stakes conclusions",
       "remedies",
       "guarantee outcomes",
       reportContractHint,
-      "facts and explicit limitations only",
+      "unavailable or conflicting evidence",
     ]) {
       expect(conversationPolicy).toContain(phrase);
     }
-    expect(conversationPolicy).not.toContain("not registered");
-    expect(conversationPolicy).not.toMatch(/future|later validator|when .* released/i);
   });
 
   it("contains no substantive method vocabulary or embedded canonical method data", () => {
@@ -93,33 +87,27 @@ describe("MCP conversation policy", () => {
     }
   });
 
-  it("returns deterministic, bounded, system-specific active pipeline guidance", () => {
+  it("returns deterministic, bounded, system-specific Skill pointers", () => {
     for (const system of ["liuyao", "bazi", "ziwei"] as const) {
       const first = toolGuidance(system);
       expect(first).toBe(toolGuidance(system));
       expect(first.length).toBeLessThan(500);
       expect(first).toContain(system);
-      expect(first).toContain("prepare_interpretation");
-      expect(first).toContain("registered");
-      expect(first).toContain("matching generated Skill");
-      expect(first).toContain("validate_interpretation_report");
-      expect(first).toContain("limitations-only");
+      expect(first).toContain(`interpret-${system}`);
       expect(first).toContain(reportContractHint);
-      expect(first).not.toMatch(/future|later validator|when .* released/i);
     }
   });
 
-  it("routes the mixed profile through the active limitations-only pipeline", () => {
+  it("routes the mixed profile once by request system and states shared obligations once", () => {
     expect(profileToolGuidance.length).toBeLessThan(500);
-    expect(profileToolGuidance).toContain("request.system=bazi");
-    expect(profileToolGuidance).toContain("prepare_interpretation");
-    expect(profileToolGuidance).toContain("registered");
-    expect(profileToolGuidance).toContain("matching generated Skill");
-    expect(profileToolGuidance).toContain("validate_interpretation_report");
-    expect(profileToolGuidance).toContain("limitations-only");
-    expect(profileToolGuidance).not.toMatch(/future|later validator|when .* released/i);
+    expect(profileToolGuidance).toContain("request.system=bazi -> interpret-bazi");
+    expect(profileToolGuidance).toContain("request.system=ziwei -> interpret-ziwei");
     for (const sharedClause of [
       "structuredContent",
+      "selected school",
+      "fact paths",
+      "method-card IDs",
+      "counter-evidence",
       reportContractHint,
     ]) {
       expect(profileToolGuidance.split(sharedClause)).toHaveLength(2);
@@ -143,13 +131,9 @@ describe("MCP policy wiring", () => {
     expect(message.result.instructions).toContain(conversationPolicy);
     expect(message.result.instructions).toContain("BIRTH INPUT CLARIFICATION");
     expect(message.result.instructions).toContain("CASTING TIME CONFIRMATION");
-    expect(message.result.instructions).toContain("complete the ordered method pack");
-    expect(message.result.instructions).toContain("attempt 2 becomes facts-only");
-    expect(message.result.instructions).toContain("timing and domain conclusions remain unavailable");
-    expect(message.result.instructions).not.toMatch(/future|later validator|when .* released/i);
   });
 
-  it("composes fail-closed guidance while preserving every pinned public tool contract", async () => {
+  it("composes Skill guidance while preserving every pinned public tool contract", async () => {
     const message = await mcpRequest({ jsonrpc: "2.0", id: "policy-list", method: "tools/list", params: {} });
     const tools = message.result.tools as Array<Record<string, any>>;
     expect(tools.map(({ name }) => name).sort()).toEqual(expectedTools);
@@ -160,20 +144,6 @@ describe("MCP policy wiring", () => {
     expect(descriptions.generate_personal_profile).toContain(profileToolGuidance);
     expect(descriptions.get_bazi_life_cycle_context).toContain(toolGuidance("bazi"));
     expect(descriptions.get_bazi_compatibility_context).toContain(toolGuidance("bazi"));
-    expect(descriptions.cast_liuyao).toContain("matching generated Skill");
-    expect(descriptions.calculate_liuyao_chart).toContain("matching generated Skill");
-    expect(descriptions.generate_personal_profile).toContain("matching generated Skill");
-    expect(descriptions.prepare_interpretation).toContain("matching generated Inner Lens Skill");
-    expect(descriptions.validate_interpretation_report).toContain("generated Skills enforce at most one repair");
-    for (const name of [
-      "cast_liuyao",
-      "calculate_liuyao_chart",
-      "generate_personal_profile",
-      "prepare_interpretation",
-      "validate_interpretation_report",
-    ]) {
-      expect(descriptions[name]).not.toMatch(/future|later validator|when .* released/i);
-    }
     for (const name of [
       "confirm_birth_details",
       "confirm_casting_details",

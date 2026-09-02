@@ -6,7 +6,6 @@ import { liuyaoStaticTables } from "./liuyao/generated/static-tables.js";
 import { deriveHexagrams } from "./liuyao/hexagrams.js";
 import { liuyaoReadingProvenance } from "./liuyao/reading-provenance.js";
 import { validateLiuyaoReading } from "./liuyao/runtime-contract.js";
-import { LIUYAO_CALCULATION_SCHEMA_VERSION } from "./liuyao/types.js";
 import type {
   GanzhiContext,
   HexagramFact,
@@ -68,7 +67,7 @@ function buildLiuyaoReading(input: {
 
   return {
     system: "liuyao",
-    schemaVersion: LIUYAO_CALCULATION_SCHEMA_VERSION,
+    schemaVersion: "omds.liuyao-reading.v1",
     schoolProfileId: parseCanonicalId("liuyao.school.jingfang-zengshan.v1"),
     lineOrder: "bottom-to-top",
     primary: input.primary,

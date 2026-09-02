@@ -2,9 +2,6 @@ import type { CalculationResult } from "../../core/contracts.js";
 import type { CanonicalId } from "../../standards/canonical-id.js";
 import type { SourceRef } from "../../standards/types.js";
 
-/** Canonical schema emitted by the deterministic Bazi calculator. */
-export const BAZI_CALCULATION_SCHEMA_VERSION = "omds.bazi-profile.v1";
-
 export interface BaziPillarFact {
   position: "year" | "month" | "day" | "hour";
   stemId: CanonicalId;
@@ -30,7 +27,7 @@ export interface BaziRelationFact {
 
 export interface BaziProfile extends CalculationResult {
   system: "bazi";
-  schemaVersion: typeof BAZI_CALCULATION_SCHEMA_VERSION;
+  schemaVersion: "omds.bazi-profile.v1";
   schoolProfileId: CanonicalId;
   pillars: [BaziPillarFact, BaziPillarFact, BaziPillarFact, BaziPillarFact];
   dayMasterId: CanonicalId;

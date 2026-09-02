@@ -1,11 +1,10 @@
 import {
-  existsSync,
   lstatSync,
   readFileSync,
   readdirSync,
   realpathSync,
 } from "node:fs";
-import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
@@ -24,7 +23,6 @@ const EXPECTED_SKILLS = [
 ] as const;
 
 const REQUIRED_PLUGIN_FIELDS = [
-  "apps",
   "author",
   "description",
   "interface",
@@ -60,7 +58,6 @@ const APPROVED_PACKAGE_DIRECTORIES = new Set([
 ]);
 
 const APPROVED_PACKAGE_FILES = new Set([
-  ".app.json",
   ".codex-plugin/plugin.json",
   ".mcp.json",
   "package-lock.json",
@@ -77,16 +74,7 @@ const APPROVED_PACKAGE_FILES = new Set([
 ]);
 
 const PACKAGE_DIRECTORY_ROOTS = [".codex-plugin", "skills", "references"] as const;
-const REQUIRED_ROOT_FILES = [".app.json", ".mcp.json", "package.json", "package-lock.json"] as const;
-const EXPECTED_APP_MANIFEST = {
-  apps: {
-    "inner-lens": {
-      id: "plugin_asdk_app_6a8cf17622b081919d6a8b27deed4004",
-      category: "Lifestyle",
-      required: true,
-    },
-  },
-};
+const REQUIRED_ROOT_FILES = [".mcp.json", "package.json", "package-lock.json"] as const;
 const EXPECTED_MCP_MANIFEST = {
   mcpServers: {
     "inner-lens": {
@@ -112,47 +100,6 @@ const CREDENTIAL_KEYS = new Set([
 const SECRET_VALUE = /(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bsk-(?:proj-)?[A-Za-z0-9_-]{16,}\b|\bgithub_pat_[A-Za-z0-9_]{16,}\b|\bgh[pousr]_[A-Za-z0-9]{20,}\b|\bxox[baprs]-[A-Za-z0-9-]{16,}\b|\bAKIA[A-Z0-9]{16}\b|\bBearer\s+[A-Za-z0-9._~+/=-]{8,})/i;
 const CREDENTIAL_DECLARATION = /^[\t ]*(?:>[\t ]*)?(?:[-*+][\t ]+)?(?:(?:export|env)[\t ]+)?(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([A-Za-z][A-Za-z0-9_.-]*))[\t ]*(?::|=)/;
 const INLINE_MAP_DECLARATION = /[{,][\t ]*(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([A-Za-z][A-Za-z0-9_.-]*))[\t ]*:/g;
-const WORKER_ENTRYPOINT = "src/index.ts";
-const GENERATED_RUNTIME_MANIFEST = "src/standards/generated/runtime-validation-manifest.ts";
-const GENERATED_COMPATIBILITY_MANIFEST = "src/standards/generated/compatibility-manifest.ts";
-const GENERATED_STANDARDS_DIRECTORY = "src/standards/generated/";
-const STATIC_IMPORT = /\b(?:import|export)(?:\s+type)?(?:\s+[\s\S]*?\s+from)?\s*["']([^"']+)["']/g;
-const DYNAMIC_IMPORT = /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
-const METHOD_CARD_WORKFLOW_TEXT = new Set(omdsCatalogData.methodCards.flatMap((card) => card.workflow));
-const STANDARDS_SURFACE_CATEGORIES = new Map<string, string>([
-  ["activation", "method activation governance"],
-  ["disputes", "methodology dispute narratives"],
-  ["method-cards", "method-card workflow narratives"],
-  ["references", "standards/references path"],
-  ["reviews", "methodology review narratives"],
-  ["schools", "school governance narratives"],
-  ["sources", "standards source narratives"],
-  ["vendor", "standards/vendor path"],
-]);
-const PROJECT_MATERIAL_CATEGORIES = new Map<string, string>([
-  ["docs", "project documentation material"],
-  ["example", "project example material"],
-  ["examples", "project example material"],
-  ["fixture", "project fixture material"],
-  ["fixtures", "project fixture material"],
-  ["reference", "project reference material"],
-  ["references", "project reference material"],
-  ["source", "project source narrative material"],
-  ["sources", "project source narrative material"],
-  ["test", "project test material"],
-  ["tests", "project test material"],
-  ["vendor", "project vendor material"],
-]);
-const PROHIBITED_WORKER_PATH_TOKENS = new Map<string, string>([
-  ["standards/activation", "method activation governance"],
-  ["standards/disputes", "methodology dispute narratives"],
-  ["standards/method-cards", "method-card workflow narratives"],
-  ["standards/references", "standards/references path"],
-  ["standards/reviews", "methodology review narratives"],
-  ["standards/schools", "school governance narratives"],
-  ["standards/sources", "standards source narratives"],
-  ["standards/vendor", "standards/vendor path"],
-]);
 
 function isRecord(value: unknown): value is JsonObject {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -198,84 +145,6 @@ function readConfinedRegularFile(
     return undefined;
   }
   return readFileSync(realPath, "utf8");
-}
-
-function workerModulePath(rootDir: string, currentPath: string, specifier: string): string | undefined {
-  if (!specifier.startsWith(".")) return undefined;
-  const imported = resolve(dirname(currentPath), specifier);
-  const candidates = specifier.endsWith(".js")
-    ? [`${imported.slice(0, -3)}.ts`, imported]
-    : [imported, `${imported}.ts`, join(imported, "index.ts")];
-  return candidates.find((candidate) => existsSync(candidate));
-}
-
-function workerImportSpecifiers(source: string): string[] {
-  const specifiers = new Set<string>();
-  for (const expression of [STATIC_IMPORT, DYNAMIC_IMPORT]) {
-    expression.lastIndex = 0;
-    for (const match of source.matchAll(expression)) specifiers.add(match[1]!);
-  }
-  return [...specifiers];
-}
-
-function workerPathCategory(relativePath: string): string | undefined {
-  if (
-    relativePath === GENERATED_RUNTIME_MANIFEST
-    || relativePath === GENERATED_COMPATIBILITY_MANIFEST
-    || relativePath.startsWith("standards/schemas/")
-  ) {
-    return undefined;
-  }
-  if (relativePath.startsWith(GENERATED_STANDARDS_DIRECTORY)) {
-    return "unapproved generated standards data";
-  }
-
-  const segments = relativePath.split("/").filter(Boolean);
-  if (segments[0] === "standards") {
-    const category = STANDARDS_SURFACE_CATEGORIES.get(segments[1] ?? "");
-    return category ?? "standards governance material";
-  }
-  for (const segment of segments) {
-    const category = PROJECT_MATERIAL_CATEGORIES.get(segment);
-    if (category) return category;
-  }
-  return undefined;
-}
-
-function validateWorkerChunks(rootDir: string, errors: string[]): void {
-  const entrypoint = resolve(rootDir, WORKER_ENTRYPOINT);
-  if (!existsSync(entrypoint)) return;
-
-  const pending = [entrypoint];
-  const visited = new Set<string>();
-  let ordinal = 0;
-  while (pending.length > 0) {
-    const chunk = pending.pop()!;
-    if (visited.has(chunk)) continue;
-    visited.add(chunk);
-    ordinal += 1;
-
-    const relativePath = normalizePath(relative(rootDir, chunk));
-    const content = readConfinedRegularFile(rootDir, relativePath, errors);
-    if (content === undefined) continue;
-    const category = workerPathCategory(relativePath);
-    if (category) {
-      errors.push(`Worker chunk #${ordinal} imports prohibited ${category}`);
-    }
-    if ([...METHOD_CARD_WORKFLOW_TEXT].some((workflow) => content.includes(workflow))) {
-      errors.push(`Worker chunk #${ordinal} contains method-card workflow text`);
-    }
-    for (const [pathToken, pathCategory] of PROHIBITED_WORKER_PATH_TOKENS) {
-      if (content.includes(pathToken)) {
-        errors.push(`Worker chunk #${ordinal} contains prohibited ${pathCategory}`);
-      }
-    }
-
-    for (const specifier of workerImportSpecifiers(content)) {
-      const imported = workerModulePath(rootDir, chunk, specifier);
-      if (imported !== undefined) pending.push(imported);
-    }
-  }
 }
 
 function validatePackageSurface(rootDir: string, errors: string[]): Map<string, string> {
@@ -346,6 +215,9 @@ function validatePackageSurface(rootDir: string, errors: string[]): Map<string, 
     if (!contents.has(relativePath)) errors.push(`Approved package file ${relativePath} is missing`);
   }
 
+  if (tryLstat(resolve(rootDir, ".app.json")) !== undefined) {
+    errors.push("App surfaces are not approved for the current package");
+  }
   return contents;
 }
 
@@ -373,7 +245,7 @@ function validateRequiredPluginFields(plugin: JsonObject, errors: string[]): voi
   if (!isDeepStrictEqual(Object.keys(plugin).sort(), [...REQUIRED_PLUGIN_FIELDS])) {
     errors.push(".codex-plugin/plugin.json must contain exactly the approved fields");
   }
-  for (const field of ["name", "version", "description", "repository", "skills", "mcpServers", "apps"] as const) {
+  for (const field of ["name", "version", "description", "repository", "skills", "mcpServers"] as const) {
     if (typeof plugin[field] !== "string" || plugin[field].trim().length === 0) {
       errors.push(`.codex-plugin/plugin.json field ${field} must be a non-empty string`);
     }
@@ -383,6 +255,7 @@ function validateRequiredPluginFields(plugin: JsonObject, errors: string[]): voi
     errors.push(".codex-plugin/plugin.json field keywords must be a string array");
   }
   if (!isRecord(plugin.interface)) errors.push(".codex-plugin/plugin.json field interface must be an object");
+  if ("apps" in plugin) errors.push("App surfaces are not approved for the current package");
 }
 
 function validateManifestReference(value: unknown, expected: string, field: string, errors: string[]): void {
@@ -392,12 +265,6 @@ function validateManifestReference(value: unknown, expected: string, field: stri
 function validateMcpManifest(mcp: JsonObject | undefined, errors: string[]): void {
   if (mcp !== undefined && !isDeepStrictEqual(mcp, EXPECTED_MCP_MANIFEST)) {
     errors.push(".mcp.json must equal the exact production MCP manifest and production HTTPS MCP URL without extra configuration");
-  }
-}
-
-function validateAppManifest(app: JsonObject | undefined, errors: string[]): void {
-  if (app !== undefined && !isDeepStrictEqual(app, EXPECTED_APP_MANIFEST)) {
-    errors.push(".app.json must equal the exact registered App mapping");
   }
 }
 
@@ -621,7 +488,6 @@ export async function checkPluginPackage(rootDirectory: string): Promise<string[
 
   const contents = validatePackageSurface(rootDir, errors);
   const plugin = parseJsonFile(contents, ".codex-plugin/plugin.json", errors);
-  const app = parseJsonFile(contents, ".app.json", errors);
   const mcp = parseJsonFile(contents, ".mcp.json", errors);
   const packageJson = parseJsonFile(contents, "package.json", errors);
   const packageLock = parseJsonFile(contents, "package-lock.json", errors);
@@ -630,19 +496,15 @@ export async function checkPluginPackage(rootDirectory: string): Promise<string[
     validateRequiredPluginFields(plugin, errors);
     validateManifestReference(plugin.skills, "./skills/", "skills", errors);
     validateManifestReference(plugin.mcpServers, "./.mcp.json", "mcpServers", errors);
-    validateManifestReference(plugin.apps, "./.app.json", "apps", errors);
     if (packageJson !== undefined && plugin.version !== packageJson.version) {
       errors.push(".codex-plugin/plugin.json version must match package.json version");
     }
   }
   validateMcpManifest(mcp, errors);
-  validateAppManifest(app, errors);
   validateSkills(rootDir, contents, errors);
-  validateWorkerChunks(rootDir, errors);
   validateRuntimeDependencies(packageJson, packageLock, errors);
   validateNoSecrets([
     [".codex-plugin/plugin.json", plugin],
-    [".app.json", app],
     [".mcp.json", mcp],
     ["package.json", packageJson],
     ["package-lock.json", packageLock],

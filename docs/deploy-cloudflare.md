@@ -1,94 +1,65 @@
-# Deploy Inner Lens by explicit Cloudflare version promotion
+# Deploy Inner Lens with Cloudflare Workers Builds
 
-## Foundation Private Beta scope
+## Repository configuration
 
-The `0.3.0` deployment candidate is the **foundation-private-beta** channel.
-It exposes deterministic Liuyao, Bazi, and Ziwei facts and a
-limitations-only validation boundary. Plan 3–4 production methods and all
-system-specific temporal schemas remain unavailable. A deployed Worker must not
-be described as enabling rich interpretation, targeted timing, prediction, or
-other material claims.
+The Worker is configured in `wrangler.jsonc`. The name is `inner-lens`, the entry point is `src/index.ts`, and no bindings or secrets are required for this MVP.
 
-The Worker is configured in `wrangler.jsonc`: its name is `inner-lens`, entry
-point is `src/index.ts`, and the public MCP endpoint is
-`https://inner.lens.io.vn/mcp`. No bindings or secrets are required for this
-release candidate.
-
-## Workers Builds safety configuration
-
-Automatic production deployment is disabled for the Foundation Private Beta.
-Merging or pushing `main` must not run `wrangler deploy`, rebuild the accepted
-preview, or change production traffic. If Workers Builds remains connected for
-repository checks, leave automatic production and preview deployment disabled:
+In the Cloudflare Worker dashboard, open **Settings → Build** and set:
 
 | Setting | Value |
 | --- | --- |
+| Production branch | `main` |
 | Root directory | `/` |
 | Build command | `npm run check` |
-| Automatic production deployment | Disabled; no branch deploy command |
-| Automatic preview deployment | Disabled; preview upload is separately authorized and manual |
-| Package deploy guard | `npm run deploy` intentionally fails |
+| Deploy command | `npm run deploy` |
+| Preview command | `npm run preview` |
 | Static assets directory | `./dist-site` (controlled by `wrangler.jsonc`) |
 | Custom domain | `inner.lens.io.vn` |
 
-Cloudflare installs dependencies from `package-lock.json`; never add an API
-token to GitHub for this connected-Worker workflow.
+Cloudflare installs the dependencies from `package-lock.json`; never add an API token to GitHub for this connected-Worker workflow.
 
-## Authorized preview workflow
+## First production deployment
 
-1. Confirm the reviewed candidate has passed the exact local repository gate
-   and record its commit SHA.
-2. Obtain explicit user authorization immediately before running
-   `npm run preview`. A PR, successful build, or prior production authorization
-   is not approval to upload a preview.
-3. Upload the unpromoted preview and record its version ID, endpoint, UTC
-   verification time, and metadata-only transport smoke evidence in
-   `standards/releases/foundation-private-beta-0.3.0.yaml`.
-4. Verify the exact preview: `/health`, MCP `initialize`, `tools/list`, and the
-   Liuyao, Bazi, and Ziwei calculation → limitations-only preparation → report
-   validation sequence. Transport success does not prove selected-App behavior.
+1. Push this configuration to `main`.
+2. Watch the build in **Workers & Pages → inner-lens → Builds**.
+3. When successful, verify `https://inner-lens.<your-workers-subdomain>.workers.dev/health`.
+4. Add `inner.lens.io.vn` as a Custom Domain under **Settings → Domains & Routes**, then verify `https://inner.lens.io.vn/health`.
+5. Use `https://inner.lens.io.vn/mcp` when registering the MCP connection in ChatGPT Developer mode.
 
-No branch promotes this release to production. A Cloudflare preview is an
-unpromoted immutable Worker version and must be accepted before its exact
-version ID can be promoted explicitly.
+Before granting access beyond the private beta reviewer, configure the CORS, rate-limit,
+monitoring, and rollback controls in [production-controls.md](production-controls.md).
 
-## Separate production authorization
+## Preview workflow
 
-After the exact preview is accepted, present its version ID, candidate SHA,
-transport-smoke result, and rollback version. Obtain separate explicit user
-authorization immediately before running this exact Wrangler `4.86.0` form,
-verified with the local `wrangler versions deploy --help` output:
+Push a branch or open a pull request. Cloudflare runs `npm run preview`, creates an unpromoted Worker version, and reports its preview URL in the build/PR status. Only `main` promotes a release to production.
 
-```bash
-npm run promote:foundation -- --version-id <accepted-preview-version-id> --percentage 100 --yes
-```
+Do not run either deployment command until the exact candidate commit has passed
+the release checklist. `npm run preview` builds and uploads an unpromoted
+Cloudflare Worker version; `npm run deploy` builds and deploys to production.
 
-The supplied ID must be the recorded accepted preview version. This command
-changes traffic without rebuilding or uploading; do not substitute a different
-build or version during promotion.
+## Stable local and release commands
 
-After production promotion, smoke-test the exact production endpoint and record
-the production version, promotion time, rollback version, and metadata-only
-transport evidence. `production.versionId` must equal `preview.versionId`, and
-`production.rollbackVersionId` must be a different, previously known-good
-version. Production transport success still does not replace the
-three selected-App/new-chat checks—one real result each for Liuyao, Bazi, and
-Ziwei.
-
-## Local commands
-
-Run these from the repository root:
+Run these commands from the repository root:
 
 ```bash
 npm ci
-npm run check:conformance
-npx tsx scripts/sync-liuyao-oracles.ts --check
-git diff --check
-npm run preview
-npm run promote:foundation -- --version-id <accepted-preview-version-id> --percentage 100 --yes
+npm run dev
+npm run check
+npm run test:e2e
+npm run test:site:e2e
+npm run test:site:visual
+npm run test:lighthouse
+npm run deploy
 ```
 
-The first four commands are the local candidate gate. The final two are external
-mutations and require the separate authorizations described above. The static
-site is served from `./dist-site` through the `assets` configuration in
-`wrangler.jsonc`; `/health` and `/mcp` continue to run through the Worker first.
+The final command is an external production action and requires release
+authorization. The local Lighthouse command uses the `filesystem` target in
+`lighthouserc.json`, writes only to the ignored `.lighthouseci/` directory, and
+never publishes reports to public storage.
+
+For a candidate release, upload an unpromoted version with `npm run preview`,
+record the returned Cloudflare version and preview URL in
+[site-release-checklist.md](site-release-checklist.md), and verify that exact
+preview before promotion. The static site is served from `./dist-site` through
+the `assets` configuration in `wrangler.jsonc`; `/health` and `/mcp` continue to
+run through the Worker first.

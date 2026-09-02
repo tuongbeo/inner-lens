@@ -4,23 +4,17 @@ import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
 import { createZiweiInterpretationBrief } from "../src/interpretation/ziwei-brief.js";
 
 describe("createZiweiInterpretationBrief", () => {
-  it("marks legacy domain mappings unavailable and keeps facts display-only", async () => {
+  it("selects five required domains and addressable facts from the canonical chart", async () => {
     const result = await new ZiweiCalculator().calculate({
       system: "ziwei",
       birth: { birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", gender: "M", subjectName: "Nguyễn Văn A" },
     });
     const brief = createZiweiInterpretationBrief(result);
     expect(brief.requiredDomains).toEqual(["life", "career", "wealth", "relationship", "health"]);
-    expect(brief).not.toHaveProperty("requiredActionCount");
+    expect(brief.requiredActionCount).toBe(3);
     expect(brief.subjectLabel).toBe("Nguyễn Văn A");
     expect(brief.sections.map((section) => section.domain)).toEqual(expect.arrayContaining(brief.requiredDomains));
-    expect(brief.sections.find(({ domain }) => domain === "career")).toMatchObject({
-      mappingStatus: "unavailable",
-      mechanism: "unavailable-no-reviewed-canonical-mapping",
-      methodCardIds: [],
-    });
-    expect(JSON.stringify(brief)).not.toContain("môi trường làm việc phù hợp");
-    expect(JSON.stringify(brief)).not.toContain("allowedMeaning");
+    expect(brief.sections.every((section) => section.mechanism === "interpretation-rule-not-yet-sourced")).toBe(true);
 
     const rawStars = new Set(((result.display as { palaces: Array<{ majorStars: Array<{ name: string }>; minorStars: Array<{ name: string }>; adjectiveStars: Array<{ name: string }> }> }).palaces)
       .flatMap((palace) => [...palace.majorStars, ...palace.minorStars, ...palace.adjectiveStars]).map((star) => star.name));
@@ -33,12 +27,12 @@ describe("createZiweiInterpretationBrief", () => {
     expect(() => createZiweiInterpretationBrief({ palaces: [] })).toThrow("complete twelve-palace");
   });
 
-  it("declares the canonical school profile in effect", async () => {
+  it("declares which calculation convention is in effect", async () => {
     const result = await new ZiweiCalculator().calculate({
       system: "ziwei",
       birth: { birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", gender: "M", subjectName: "Nguyễn Văn A" },
     });
     const brief = createZiweiInterpretationBrief(result);
-    expect(brief.schoolDeclaration).toBe("ziwei.school.zhongzhou.v1");
+    expect(brief.schoolDeclaration).toContain("iztro");
   });
 });

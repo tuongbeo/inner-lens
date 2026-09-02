@@ -2,9 +2,6 @@ import type { CalculationResult, LiuyaoLineValue } from "../../core/contracts.js
 import type { CanonicalId } from "../../standards/canonical-id.js";
 import type { SourceRef } from "../../standards/types.js";
 
-/** Canonical schema emitted by the deterministic Liuyao calculator. */
-export const LIUYAO_CALCULATION_SCHEMA_VERSION = "omds.liuyao-reading.v1";
-
 export interface LiuyaoRequestContext {
   question?: string;
   subjectName?: string;
@@ -105,7 +102,7 @@ export interface HexagramFact {
 
 export interface LiuyaoReading extends CalculationResult {
   system: "liuyao";
-  schemaVersion: typeof LIUYAO_CALCULATION_SCHEMA_VERSION;
+  schemaVersion: "omds.liuyao-reading.v1";
   schoolProfileId: CanonicalId;
   lineOrder: "bottom-to-top";
   primary: HexagramFact;

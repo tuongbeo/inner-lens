@@ -27,19 +27,8 @@ import { confirmCastingDetails, confirmCastingDetailsInputSchema, confirmCasting
 import { SERVICE_VERSION } from "../version.js";
 import { SERVER_INSTRUCTIONS, profileToolGuidance, toolGuidance } from "../policies/conversation-policy.js";
 import { CHART_APP_URI, renderChartAppHtml } from "../presentation/chart-app.js";
-import { REPORT_APP_URI, renderReportAppHtml } from "../presentation/report-app.js";
 import { DOMAIN_TAXONOMY, METHOD_ROUTER } from "../interpretation/domain-taxonomy.js";
 import { crossMethodOverlapInputSchema, crossMethodOverlapOutputSchema, getCrossMethodOverlap } from "../tools/cross-method-overlap.js";
-import {
-  prepareInterpretationInputSchema,
-  prepareInterpretationOutputSchema,
-  prepareInterpretationTool,
-} from "../tools/prepare-interpretation.js";
-import {
-  interpretationValidationOutputSchema,
-  validateInterpretationReportInputSchema,
-  validateInterpretationReportTool,
-} from "../tools/validate-interpretation-report.js";
 
 const capabilitiesOutputSchema = {
   available: z.array(z.string()),
@@ -77,12 +66,6 @@ const chartAppMeta = {
   "openai/toolInvocation/invoked": "Đã lập xong lá số",
 };
 
-const reportAppMeta = {
-  "openai/outputTemplate": REPORT_APP_URI,
-  "openai/toolInvocation/invoking": "Đang xác thực báo cáo…",
-  "openai/toolInvocation/invoked": "Đã xác thực báo cáo",
-};
-
 export function createServer() {
   const server = new McpServer(
     { name: "inner-lens", version: SERVICE_VERSION },
@@ -108,25 +91,9 @@ export function createServer() {
     async () => ({ contents: [{ uri: CHART_APP_URI, mimeType: "text/html+skybridge", text: renderChartAppHtml() }] }),
   );
 
-  server.registerResource(
-    "inner-lens-report-app",
-    REPORT_APP_URI,
-    {
-      title: "Inner Lens Validated Report",
-      description: "Authoritative presentation for validated interpretation reports or calculated-facts-only fallback.",
-      mimeType: "text/html+skybridge",
-      _meta: {
-        "openai/widgetDescription": "Displays only an Inner Lens report accepted by deterministic validation, or its calculated-facts-only fallback.",
-        "openai/widgetPrefersBorder": true,
-        "openai/widgetCSP": { connect_domains: [], resource_domains: [] },
-      },
-    },
-    async () => ({ contents: [{ uri: REPORT_APP_URI, mimeType: "text/html+skybridge", text: renderReportAppHtml() }] }),
-  );
-
   server.registerTool(
     "cast_liuyao",
-    { description: `Use this when the user wants a new Liuyao cast. First clarify one concrete question, its subject, situation, and relevant time horizon; confirm the casting time and casting location, including its IANA timezone. For apparent solar time, also confirm the casting longitude; do not cast while any required detail is ambiguous. Call confirm_casting_details first, relay its returned summary to the user, and cast only with the exact confirmationToken it returned — never invent, reuse from a different cast, or guess one. Uses three unbiased virtual coins per line. The result always includes Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng); because a casting time is supplied here, Six Spirits (Lục Thú) is calculated too. ${toolGuidance("liuyao")}`, inputSchema: castLiuyaoInputSchema, outputSchema: castLiuyaoOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: chartAppMeta },
+    { description: `Use this when the user wants a new Liuyao cast. First clarify one concrete question, its subject, situation, and relevant time horizon; confirm the casting time and casting location, including its IANA timezone. For apparent solar time, also confirm the casting longitude; do not cast while any required detail is ambiguous. Call confirm_casting_details first, relay its returned summary to the user, and cast only with the exact confirmationToken it returned — never invent, reuse from a different cast, or guess one. Uses three unbiased virtual coins per line. The result always includes Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng); because a casting time is supplied here, Six Spirits (Lục Thú) is calculated too. After success, apply the Liuyao Skill to the deterministic facts. ${toolGuidance("liuyao")}`, inputSchema: castLiuyaoInputSchema, outputSchema: castLiuyaoOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: chartAppMeta },
     castLiuyao,
   );
 
@@ -138,7 +105,7 @@ export function createServer() {
 
   server.registerTool(
     "calculate_liuyao_chart",
-    { description: `Use this when the user supplies an existing six-line Liuyao cast. Preserve exactly six values in bottom-to-top order and clarify one concrete question before calling. Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng) are always calculated. Six Spirits (Lục Thú) needs the casting day's stem, so it is calculated only when a casting time is supplied and is null on every line otherwise. ${toolGuidance("liuyao")}`, inputSchema: liuyaoInputSchema, outputSchema: liuyaoOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: chartAppMeta },
+    { description: `Use this when the user supplies an existing six-line Liuyao cast. Preserve exactly six values in bottom-to-top order and clarify one concrete question before calling. Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng) are always calculated. Six Spirits (Lục Thú) needs the casting day's stem, so it is calculated only when a casting time is supplied and is null on every line otherwise. After success, apply the Liuyao Skill to the deterministic facts. ${toolGuidance("liuyao")}`, inputSchema: liuyaoInputSchema, outputSchema: liuyaoOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: chartAppMeta },
     calculateLiuyao,
   );
 
@@ -167,7 +134,7 @@ export function createServer() {
 
   server.registerTool(
     "generate_personal_profile",
-    { description: `Use this when the user asks to calculate a Bazi or Ziwei profile. Before the first call for a subject, disambiguate numeric dates, collect the complete local birth date/time, calendar, gender, IANA timezone and available birthplace. Call confirm_birth_details with those details, relay its returned summary to the user, and obtain explicit confirmation; only then call this tool with the exact confirmationToken confirm_birth_details returned. Confirm the selected time basis and day-boundary convention when solar correction, 23:00-23:59, or a possible date/two-hour-branch change is relevant. ${profileToolGuidance}`, inputSchema: profileInputSchema, outputSchema: profileOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: chartAppMeta },
+    { description: `Use this when the user asks to calculate a Bazi or Ziwei profile. Before the first call for a subject, disambiguate numeric dates, collect the complete local birth date/time, calendar, gender, IANA timezone and available birthplace. Call confirm_birth_details with those details, relay its returned summary to the user, and obtain explicit confirmation; only then call this tool with the exact confirmationToken confirm_birth_details returned. Confirm the selected time basis and day-boundary convention when solar correction, 23:00-23:59, or a possible date/two-hour-branch change is relevant. After success, route interpretation to the matching Skill. ${profileToolGuidance}`, inputSchema: profileInputSchema, outputSchema: profileOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: chartAppMeta },
     async (input) => generateProfile(insightService, input),
   );
 
@@ -196,35 +163,12 @@ export function createServer() {
   server.registerTool(
     "get_cross_method_overlap",
     {
-      description: "Metadata-only taxonomy helper for current-conversation overview payloads. It returns common-domain structural overlap and does not authorize interpretation, synthesis, classification, or judgment before validated reports exist.",
+      description: "Use this before combining Bazi/Ziwei/Liuyao results for the same common domain in one answer. Pass the exact overview payloads already returned by each method's tool call in this current conversation. Returns which common domains have structural evidence from more than one method — it does NOT classify them as convergent, complementary, or conflicting; state that judgment yourself.",
       inputSchema: crossMethodOverlapInputSchema,
       outputSchema: crossMethodOverlapOutputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
     },
     getCrossMethodOverlap,
-  );
-
-  server.registerTool(
-    "prepare_interpretation",
-    {
-      description: "Prepare an exact canonical Inner Lens result for the active validated interpretation pipeline. Pass only the exact canonical result from this current conversation, never reconstructed, display-only, remembered, or cross-conversation data. Follow the matching generated Inner Lens Skill, complete its ordered method pack, draft report v2, and call validate_interpretation_report. Current production methods are unavailable, so normal prepared reports are limitations-only.",
-      inputSchema: prepareInterpretationInputSchema,
-      outputSchema: prepareInterpretationOutputSchema,
-      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
-    },
-    prepareInterpretationTool,
-  );
-
-  server.registerTool(
-    "validate_interpretation_report",
-    {
-      description: "Validate the literal attempt supplied against a freshly recomputed authoritative Inner Lens context. A valid report is returned exactly for rendering; invalid attempt one returns static repair errors, and invalid attempt two becomes deterministic canonical facts only. This Worker is stateless; generated Skills enforce at most one repair and submit attempt two only after attempt one fails. No data is retained.",
-      inputSchema: validateInterpretationReportInputSchema,
-      outputSchema: interpretationValidationOutputSchema,
-      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
-      _meta: reportAppMeta,
-    },
-    validateInterpretationReportTool,
   );
 
   server.registerTool(
@@ -237,7 +181,7 @@ export function createServer() {
     async () => {
       const capabilities = {
         available: ["personal_profile:bazi", "personal_profile:ziwei", "chart:liuyao", "life_cycle_context:bazi", "compatibility_context:bazi", "chart_widget:svg", "chart:ziwei-svg"],
-        callableTools: ["cast_liuyao", "calculate_liuyao_chart", "export_chart_widget", "export_ziwei_chart", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_cross_method_overlap", "prepare_interpretation", "validate_interpretation_report", "get_service_capabilities", "confirm_birth_details", "confirm_casting_details"],
+        callableTools: ["cast_liuyao", "calculate_liuyao_chart", "export_chart_widget", "export_ziwei_chart", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_cross_method_overlap", "get_service_capabilities", "confirm_birth_details", "confirm_casting_details"],
         planned: [],
         state: "bazi-ziwei-and-liuyao-calculation-active",
         persistence: "none",

@@ -14,13 +14,10 @@ async function mcpRequest(method: string, params: Record<string, unknown>, id: n
 }
 
 describe("MCP tool publication", () => {
-  it("publishes separate chart and report apps and links only their producing tools", async () => {
+  it("publishes the embedded chart app and links chart-producing tools to it", async () => {
     const resources = await mcpRequest("resources/list", {}, 200);
     const app = resources.result.resources.find((resource: { uri: string }) => resource.uri === "ui://widget/inner-lens-chart.html");
     expect(app).toMatchObject({ mimeType: "text/html+skybridge" });
-    expect(resources.result.resources).toContainEqual(
-      expect.objectContaining({ uri: "ui://widget/inner-lens-report.html", mimeType: "text/html+skybridge" }),
-    );
 
     const read = await mcpRequest("resources/read", { uri: app.uri }, 204);
     expect(read.result.contents[0].text).toContain("Inner Lens · Lá số");
@@ -30,9 +27,6 @@ describe("MCP tool publication", () => {
     expect(read.result.contents[0].text).toContain("Quẻ Lục Hào");
 
     const tools = await mcpRequest("tools/list", {}, 205);
-    expect(tools.result.tools.filter((tool: { _meta?: Record<string, unknown> }) => (
-      tool._meta?.["openai/outputTemplate"] === "ui://widget/inner-lens-report.html"
-    )).map((tool: { name: string }) => tool.name)).toEqual(["validate_interpretation_report"]);
     for (const name of ["generate_personal_profile", "cast_liuyao", "calculate_liuyao_chart"]) {
       const tool = tools.result.tools.find((candidate: { name: string }) => candidate.name === name);
       expect(tool._meta["openai/outputTemplate"]).toBe(app.uri);
@@ -51,56 +45,6 @@ describe("MCP tool publication", () => {
       expect(tool.annotations?.openWorldHint, `${tool.name} is missing openWorldHint`).toBe(false);
       expect(tool.annotations?.destructiveHint, `${tool.name} is missing destructiveHint`).toBe(false);
     }
-  });
-
-  it("publishes prepare_interpretation as a closed-world, non-widget preparation gate", async () => {
-    const response = await mcpRequest("tools/list", {}, 208);
-    const tool = response.result.tools.find((candidate: { name: string }) => candidate.name === "prepare_interpretation");
-
-    expect(tool).toMatchObject({
-      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
-    });
-    expect(tool._meta?.["openai/outputTemplate"]).toBeUndefined();
-    expect(tool.inputSchema.additionalProperties).toBe(false);
-    expect(tool.inputSchema.properties.canonicalResult).toMatchObject({ type: "object" });
-    expect(tool.inputSchema.properties.temporalResult).toMatchObject({ type: "object" });
-    expect(tool.outputSchema).toMatchObject({ additionalProperties: false });
-    expect(tool.description).toContain("exact canonical result from this current conversation");
-    expect(tool.description).toContain("matching generated Inner Lens Skill");
-    expect(tool.description).toContain("complete its ordered method pack");
-    expect(tool.description).toContain("validate_interpretation_report");
-    expect(tool.description).not.toMatch(/future|when .* released/i);
-  });
-
-  it("publishes validate_interpretation_report with the exact closed-world repair protocol", async () => {
-    const response = await mcpRequest("tools/list", {}, 209);
-    const tool = response.result.tools.find((candidate: { name: string }) => candidate.name === "validate_interpretation_report");
-
-    expect(tool).toMatchObject({
-      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
-    });
-    expect(tool._meta?.["openai/outputTemplate"]).toBe("ui://widget/inner-lens-report.html");
-    expect(tool.inputSchema.additionalProperties).toBe(false);
-    expect(Object.keys(tool.inputSchema.properties).sort()).toEqual([
-      "attempt", "canonicalResult", "preparedContextDigest", "readingContract", "report", "temporalResult",
-    ]);
-    expect([...tool.inputSchema.required].sort()).toEqual([
-      "attempt", "canonicalResult", "preparedContextDigest", "readingContract", "report",
-    ]);
-    expect(tool.inputSchema.properties.canonicalResult).toMatchObject({ type: "object" });
-    expect(tool.inputSchema.properties.temporalResult).toMatchObject({ type: "object" });
-    expect(tool.inputSchema.properties.report).toMatchObject({ type: "object" });
-    expect(tool.inputSchema.properties.attempt).toEqual({ type: "number", enum: [1, 2] });
-    expect(tool.outputSchema.additionalProperties).toBe(false);
-    expect(Object.keys(tool.outputSchema.properties).sort()).toEqual([
-      "attempt", "calculationDigest", "errors", "fallback", "nextAction", "schemaVersion", "valid", "validatedReport",
-    ]);
-    expect(tool.description).toContain("one repair");
-    expect(tool.description).toContain("stateless");
-    expect(tool.description).toContain("literal attempt");
-    expect(tool.description).toContain("generated Skills enforce at most one repair");
-    expect(tool.description).toContain("attempt two becomes deterministic canonical facts only");
-    expect(tool.description).not.toMatch(/future|when .* released/i);
   });
 
   it("advertises the dedicated Ziwei chart exporter as a portable export, not the automatic widget trigger", async () => {

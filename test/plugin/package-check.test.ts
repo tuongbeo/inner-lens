@@ -14,8 +14,6 @@ import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { checkPluginPackage } from "../../scripts/check-plugin-package.js";
-import { compatibilityManifest } from "../../src/standards/generated/compatibility-manifest.js";
-import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
 
 const root = process.cwd();
 const temporaryDirectories: string[] = [];
@@ -42,7 +40,6 @@ function createPackageFixture(): string {
   const directory = mkdtempSync(join(tmpdir(), "inner-lens-plugin-package-"));
   temporaryDirectories.push(directory);
   for (const relativePath of [
-    ".app.json",
     ".codex-plugin/plugin.json",
     ".mcp.json",
     "package.json",
@@ -56,26 +53,6 @@ function createPackageFixture(): string {
     cpSync(join(root, relativePath), join(directory, relativePath), { recursive: true });
   }
   return directory;
-}
-
-function createWorkerFixture(): string {
-  const directory = createPackageFixture();
-  cpSync(join(root, "src"), join(directory, "src"), { recursive: true });
-  return directory;
-}
-
-function addNestedWorkerChunk(directory: string, specifier: string, marker: string): void {
-  const entrypoint = join(directory, "src/index.ts");
-  const nestedChunk = join(directory, "src/runtime/transitive-check.ts");
-  mkdirSync(join(nestedChunk, ".."), { recursive: true });
-  writeFileSync(
-    entrypoint,
-    `${readFileSync(entrypoint, "utf8")}\nimport "./runtime/transitive-check.js";\n`,
-  );
-  writeFileSync(
-    nestedChunk,
-    `import ${JSON.stringify(specifier)};\nconst transitiveMarker = ${JSON.stringify(marker)};\n`,
-  );
 }
 
 function readJson(path: string): Record<string, any> {
@@ -97,95 +74,6 @@ function expectCategory(errors: string[], category: string): void {
 describe("plugin package", () => {
   it("contains only referenced, valid release surfaces", async () => {
     expect(await checkPluginPackage(process.cwd())).toEqual([]);
-  });
-
-  it("allows exactly the generated runtime and compatibility manifests in the Worker standards graph", async () => {
-    const directory = createWorkerFixture();
-    const entrypoint = join(directory, "src/index.ts");
-    writeFileSync(
-      entrypoint,
-      `${readFileSync(entrypoint, "utf8")}\nimport "./standards/generated/runtime-validation-manifest.js";\nimport "./standards/generated/compatibility-manifest.js";\n`,
-    );
-
-    expect(await checkPluginPackage(directory)).toEqual([]);
-  });
-
-  it("keeps the compatibility runtime artifact to structural version, state, and impact records", () => {
-    const serialized = JSON.stringify(compatibilityManifest);
-    for (const forbidden of ["workflow", "source", "locator", "narrative", "prose", "referenceText"]) {
-      expect(serialized).not.toContain(forbidden);
-    }
-
-    const visit = (value: unknown): void => {
-      if (value === null || typeof value !== "object") return;
-      const record = value as Record<string, unknown>;
-      if (typeof record.state === "string") {
-        expect(Object.keys(record).sort()).toEqual(
-          Object.hasOwn(record, "version") ? ["impact", "state", "version"] : ["impact", "state"],
-        );
-        return;
-      }
-      for (const child of Object.values(record)) visit(child);
-    };
-    visit(compatibilityManifest);
-  });
-
-  it("allows a runtime validation schema through a nested Worker import", async () => {
-    const directory = createWorkerFixture();
-    addNestedWorkerChunk(
-      directory,
-      "../../standards/schemas/runtime-validation-manifest.schema.json",
-      "allowed-runtime-schema-marker",
-    );
-
-    expect(await checkPluginPackage(directory)).toEqual([]);
-  });
-
-  it.each([
-    ["source narrative", "../../standards/sources/source-register.yaml", "transitive-source-narrative-marker", /standards source narratives/i],
-    ["project example", "../../examples/runtime-example.ts", secretMarker, /project example material/i],
-  ])("rejects transitive %s imports without echoing their content", async (_label, specifier, marker, pattern) => {
-    const directory = createWorkerFixture();
-    if (specifier.includes("standards/sources")) {
-      cpSync(join(root, "standards/sources"), join(directory, "standards/sources"), { recursive: true });
-    } else {
-      mkdirSync(join(directory, "examples"), { recursive: true });
-      writeFileSync(join(directory, "examples/runtime-example.ts"), `const exampleMarker = ${JSON.stringify(marker)};\n`);
-    }
-    addNestedWorkerChunk(directory, specifier, marker);
-
-    const errors = await checkPluginPackage(directory);
-    expectError(errors, pattern);
-    expect(errors.join("\n")).not.toContain(marker);
-  });
-
-  it.each([
-    ["method-card workflow text", omdsCatalogData.methodCards[0]!.workflow[0]!, /method-card workflow text/i],
-    ["reference path", "standards/references", /prohibited standards\/references path/i],
-    ["vendor path", "standards/vendor", /prohibited standards\/vendor path/i],
-    ["unapproved generated OMDS data", 'import "./standards/generated/omds-catalog.js";', /unapproved generated standards data/i],
-  ])("rejects %s in every Worker chunk", async (_label, forbidden, pattern) => {
-    const directory = createWorkerFixture();
-    const entrypoint = join(directory, "src/index.ts");
-    const appended = forbidden.startsWith("import ")
-      ? forbidden
-      : `const forbiddenChunkText = ${JSON.stringify(forbidden)};`;
-    writeFileSync(entrypoint, `${readFileSync(entrypoint, "utf8")}\n${appended}\n`);
-
-    expectError(await checkPluginPackage(directory), pattern);
-  });
-
-  it("rejects and redacts any other generated standards artifact", async () => {
-    const directory = createWorkerFixture();
-    const marker = "unapproved-generated-standard-marker";
-    const generated = join(directory, "src/standards/generated/unapproved.ts");
-    writeFileSync(generated, `export const marker = ${JSON.stringify(marker)};\n`);
-    const entrypoint = join(directory, "src/index.ts");
-    writeFileSync(entrypoint, `${readFileSync(entrypoint, "utf8")}\nimport "./standards/generated/unapproved.js";\n`);
-
-    const errors = await checkPluginPackage(directory);
-    expectError(errors, /unapproved generated standards data/i);
-    expect(errors.join("\n")).not.toContain(marker);
   });
 
   it("rejects malformed JSON and missing required plugin fields", async () => {
@@ -348,35 +236,42 @@ describe("plugin package", () => {
     expectError(await checkPluginPackage(staleGenerated), /generated Plugin Skill.*stale/i);
   });
 
-  it("requires the exact registered App mapping and reference", async () => {
+  it("rejects App surfaces unless a real registered ID is present and referenced", async () => {
     const missingApp = createPackageFixture();
-    rmSync(join(missingApp, ".app.json"));
     const missingPluginPath = join(missingApp, ".codex-plugin/plugin.json");
     const missingPlugin = readJson(missingPluginPath);
-    delete missingPlugin.apps;
+    missingPlugin.apps = "./.app.json";
     writeJson(missingPluginPath, missingPlugin);
-    expectError(await checkPluginPackage(missingApp), /\.app\.json/i);
+    expectError(await checkPluginPackage(missingApp), /App surfaces.*not approved/i);
 
     const invalidApp = createPackageFixture();
+    const invalidPluginPath = join(invalidApp, ".codex-plugin/plugin.json");
+    const invalidPlugin = readJson(invalidPluginPath);
+    invalidPlugin.apps = "./.app.json";
+    writeJson(invalidPluginPath, invalidPlugin);
     writeJson(join(invalidApp, ".app.json"), {
       apps: {
-        "inner-lens": { id: "asdk_app_registered", category: "Lifestyle", required: true },
+        "inner-lens": { id: "asdk_app_registered" },
+        "missing-registration": { category: "Lifestyle" },
       },
     });
-    expectError(await checkPluginPackage(invalidApp), /registered App mapping/i);
+    expectError(await checkPluginPackage(invalidApp), /App surfaces.*not approved/i);
 
     const orphanApp = createPackageFixture();
-    const orphanPluginPath = join(orphanApp, ".codex-plugin/plugin.json");
-    const orphanPlugin = readJson(orphanPluginPath);
-    delete orphanPlugin.apps;
-    writeJson(orphanPluginPath, orphanPlugin);
-    expectError(await checkPluginPackage(orphanApp), /\.app\.json/i);
+    writeJson(join(orphanApp, ".app.json"), {
+      apps: { "inner-lens": { id: "asdk_app_registered" } },
+    });
+    expectError(await checkPluginPackage(orphanApp), /App surfaces.*not approved/i);
 
     const fabricatedApp = createPackageFixture();
+    const fabricatedPluginPath = join(fabricatedApp, ".codex-plugin/plugin.json");
+    const fabricatedPlugin = readJson(fabricatedPluginPath);
+    fabricatedPlugin.apps = "./.app.json";
+    writeJson(fabricatedPluginPath, fabricatedPlugin);
     writeJson(join(fabricatedApp, ".app.json"), {
-      apps: { "inner-lens": { id: "asdk_app_fabricated123", category: "Lifestyle", required: true } },
+      apps: { "inner-lens": { id: "asdk_app_fabricated123" } },
     });
-    expectError(await checkPluginPackage(fabricatedApp), /registered App mapping/i);
+    expectError(await checkPluginPackage(fabricatedApp), /App surfaces.*not approved/i);
   });
 
   it.each([
@@ -603,7 +498,7 @@ describe("plugin package", () => {
     }
   });
 
-  it("does not misclassify ordinary Markdown metadata and prose as credential declarations", async () => {
+  it("allows ordinary Markdown metadata and prose that are not credential declarations", async () => {
     const directory = createPackageFixture();
     const synthesisPath = join(directory, "skills/synthesize-metaphysics/SKILL.md");
     writeFileSync(
@@ -611,9 +506,7 @@ describe("plugin package", () => {
       `${readFileSync(synthesisPath, "utf8")}\ntokenBudgetDescription: No language-model budget is used.\n"tokenBudgetDescription": Quoted benign metadata.\nexport tokenBudgetDescription=benign-metadata\nThe access token budget is discussed only as ordinary prose.\n`,
     );
 
-    const errors = await checkPluginPackage(directory);
-    expect(errors).toContain("Generated Plugin Skills are stale: skills/synthesize-metaphysics/SKILL.md");
-    expect(errors.some((error) => /credential or secret/i.test(error)), errors.join("\n")).toBe(false);
+    expect(await checkPluginPackage(directory)).toEqual([]);
   });
 
   it("requires confined regular manifests and the exact MCP object", async () => {

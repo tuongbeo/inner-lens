@@ -3,12 +3,7 @@ import type { EightChar } from "lunar-typescript";
 import { parseCanonicalId, type CanonicalId } from "../../standards/canonical-id.js";
 import type { SourceRef } from "../../standards/types.js";
 import { baziStaticTables, type BaziRelationPattern } from "./static-tables.js";
-import {
-  BAZI_CALCULATION_SCHEMA_VERSION,
-  type BaziPillarFact,
-  type BaziProfile,
-  type BaziRelationFact,
-} from "./types.js";
+import type { BaziPillarFact, BaziProfile, BaziRelationFact } from "./types.js";
 
 type BaziPillarPosition = BaziPillarFact["position"];
 
@@ -54,7 +49,7 @@ const BRANCH_IDS = Object.freeze({
   "亥": parseCanonicalId("common.branch.hai"),
 } satisfies Record<string, CanonicalId>);
 
-export const BAZI_TEN_GOD_IDS = Object.freeze({
+const TEN_GOD_IDS = Object.freeze({
   "比肩": parseCanonicalId("bazi.ten-god.friend"),
   "劫财": parseCanonicalId("bazi.ten-god.rob-wealth"),
   "食神": parseCanonicalId("bazi.ten-god.eating-god"),
@@ -69,7 +64,7 @@ export const BAZI_TEN_GOD_IDS = Object.freeze({
   "正印": parseCanonicalId("bazi.ten-god.direct-resource"),
 } satisfies Record<string, CanonicalId>);
 
-export const BAZI_RELATION_IDS = Object.freeze({
+const RELATION_IDS = Object.freeze({
   combination: parseCanonicalId("bazi.relation.combination"),
   clash: parseCanonicalId("bazi.relation.clash"),
   punishment: parseCanonicalId("bazi.relation.punishment"),
@@ -97,7 +92,7 @@ export function canonicalBranch(label: string): CanonicalId {
 }
 
 export function canonicalTenGod(label: string): CanonicalId {
-  return mappedId(BAZI_TEN_GOD_IDS, "ten-god", label);
+  return mappedId(TEN_GOD_IDS, "ten-god", label);
 }
 
 export function canonicalNayin(label: string): CanonicalId {
@@ -105,91 +100,7 @@ export function canonicalNayin(label: string): CanonicalId {
 }
 
 export function canonicalRelation(label: string): CanonicalId {
-  return mappedId(BAZI_RELATION_IDS, "relation", label);
-}
-
-export const baziCanonicalDomains = Object.freeze({
-  stems: Object.freeze(Object.values(STEM_IDS)),
-  branches: Object.freeze(Object.values(BRANCH_IDS)),
-  tenGods: Object.freeze([...new Set(Object.values(BAZI_TEN_GOD_IDS))]),
-  nayins: Object.freeze([...new Set(Object.values(baziStaticTables.nayinIdByLabel))]),
-  relations: Object.freeze(Object.values(BAZI_RELATION_IDS)),
-});
-
-const STEM_LABEL_BY_ID = new Map<CanonicalId, string>(Object.entries(STEM_IDS).map(([label, id]) => [id, label]));
-const BRANCH_LABEL_BY_ID = new Map<CanonicalId, string>(Object.entries(BRANCH_IDS).map(([label, id]) => [id, label]));
-const STEM_TRAITS = new Map<CanonicalId, { readonly element: "wood" | "fire" | "earth" | "metal" | "water"; readonly yang: boolean }>([
-  [STEM_IDS["甲"], { element: "wood", yang: true }], [STEM_IDS["乙"], { element: "wood", yang: false }],
-  [STEM_IDS["丙"], { element: "fire", yang: true }], [STEM_IDS["丁"], { element: "fire", yang: false }],
-  [STEM_IDS["戊"], { element: "earth", yang: true }], [STEM_IDS["己"], { element: "earth", yang: false }],
-  [STEM_IDS["庚"], { element: "metal", yang: true }], [STEM_IDS["辛"], { element: "metal", yang: false }],
-  [STEM_IDS["壬"], { element: "water", yang: true }], [STEM_IDS["癸"], { element: "water", yang: false }],
-]);
-
-function generates(left: string, right: string): boolean {
-  return (left === "wood" && right === "fire") || (left === "fire" && right === "earth")
-    || (left === "earth" && right === "metal") || (left === "metal" && right === "water")
-    || (left === "water" && right === "wood");
-}
-
-function controls(left: string, right: string): boolean {
-  return (left === "wood" && right === "earth") || (left === "fire" && right === "metal")
-    || (left === "earth" && right === "water") || (left === "metal" && right === "wood")
-    || (left === "water" && right === "fire");
-}
-
-/** Source-locked Ten-God derivation shared by the calculator adapter and runtime parser. */
-export function canonicalTenGodForStem(dayMasterId: CanonicalId, subjectStemId: CanonicalId): CanonicalId {
-  const dayMaster = STEM_TRAITS.get(dayMasterId);
-  const subject = STEM_TRAITS.get(subjectStemId);
-  if (dayMaster === undefined || subject === undefined) throw new Error("Bazi Ten-God derivation requires canonical stem identities");
-  const samePolarity = dayMaster.yang === subject.yang;
-  if (dayMaster.element === subject.element) return samePolarity ? BAZI_TEN_GOD_IDS["比肩"] : BAZI_TEN_GOD_IDS["劫财"];
-  if (generates(dayMaster.element, subject.element)) return samePolarity ? BAZI_TEN_GOD_IDS["食神"] : BAZI_TEN_GOD_IDS["伤官"];
-  if (controls(dayMaster.element, subject.element)) return samePolarity ? BAZI_TEN_GOD_IDS["偏财"] : BAZI_TEN_GOD_IDS["正财"];
-  if (controls(subject.element, dayMaster.element)) return samePolarity ? BAZI_TEN_GOD_IDS["七杀"] : BAZI_TEN_GOD_IDS["正官"];
-  if (generates(subject.element, dayMaster.element)) return samePolarity ? BAZI_TEN_GOD_IDS["偏印"] : BAZI_TEN_GOD_IDS["正印"];
-  throw new Error("Bazi Ten-God derivation requires a complete five-element cycle");
-}
-
-/** Exact Nayin identity for a valid sexagenary stem/branch pair. */
-export function canonicalNayinForStemBranch(stemId: CanonicalId, branchId: CanonicalId): CanonicalId {
-  const stem = STEM_LABEL_BY_ID.get(stemId);
-  const branch = BRANCH_LABEL_BY_ID.get(branchId);
-  const nayinId = stem === undefined || branch === undefined ? undefined
-    : (baziStaticTables.nayinByGanzhi as Readonly<Record<string, CanonicalId>>)[`${stem}${branch}`];
-  if (nayinId === undefined) throw new Error("Bazi stem/branch pair is not a valid source-locked sexagenary identity");
-  return nayinId;
-}
-
-/** Occurrence-aligned exact Ten-God identities for one pillar. */
-export function expectedBaziPillarTenGodIds(
-  dayMasterId: CanonicalId,
-  position: BaziPillarPosition,
-  stemId: CanonicalId,
-  hiddenStemIds: readonly CanonicalId[],
-): CanonicalId[] {
-  return [
-    ...(position === "day" ? [] : [canonicalTenGodForStem(dayMasterId, stemId)]),
-    ...hiddenStemIds.map((hiddenStemId) => canonicalTenGodForStem(dayMasterId, hiddenStemId)),
-  ];
-}
-
-/** Validates the exact, non-overlapping luck-pillar sequence emitted by the adapter. */
-export function assertCanonicalBaziLuckPillars(value: readonly BaziProfile["luckPillars"][number][]): void {
-  let previousEndYear: number | undefined;
-  value.forEach((luck, index) => {
-    if (!Number.isInteger(luck.step) || luck.step !== index + 1
-      || !Number.isInteger(luck.startYear) || !Number.isInteger(luck.endYear)
-      || luck.startYear > luck.endYear) {
-      throw new Error("Bazi luck pillars must have consecutive steps and ordered years.");
-    }
-    if (previousEndYear !== undefined && luck.startYear <= previousEndYear) {
-      throw new Error("Bazi luck pillars must have ordered, non-overlapping chronology.");
-    }
-    canonicalNayinForStemBranch(luck.stemId, luck.branchId);
-    previousEndYear = luck.endYear;
-  });
+  return mappedId(RELATION_IDS, "relation", label);
 }
 
 function assertEightChar(value: unknown): asserts value is EightChar {
@@ -235,8 +146,11 @@ function adaptPillar(input: {
   }
 
   const nayinId = canonicalNayin(input.nayinLabel);
-  const sourceLockedNayin = canonicalNayinForStemBranch(stemId, branchId);
-  if (sourceLockedNayin !== nayinId) throw new Error(`Bazi Nayin source mismatch for ${input.stemLabel}${input.branchLabel}`);
+  const ganZhi = `${input.stemLabel}${input.branchLabel}`;
+  const nayinByGanzhi = baziStaticTables.nayinByGanzhi as Readonly<Record<string, CanonicalId>>;
+  const sourceLockedNayin = nayinByGanzhi[ganZhi];
+  if (sourceLockedNayin === undefined) throw new Error(`Unknown Bazi ganzhi label: ${ganZhi}`);
+  if (sourceLockedNayin !== nayinId) throw new Error(`Bazi Nayin source mismatch for ${ganZhi}`);
 
   return {
     position: input.position,
@@ -437,21 +351,14 @@ export function adaptBaziProfile(
     }),
   ];
 
-  for (const pillar of pillars) {
-    const expectedTenGodIds = expectedBaziPillarTenGodIds(pillars[2].stemId, pillar.position, pillar.stemId, pillar.hiddenStemIds);
-    if (!sameIds(pillar.tenGodIds, expectedTenGodIds)) throw new Error(`Bazi Ten-God source mismatch for ${pillar.position} pillar`);
-  }
-  const luckPillars = raw.luckPillars.map(adaptLuckPillar);
-  assertCanonicalBaziLuckPillars(luckPillars);
-
   return {
     system: "bazi",
-    schemaVersion: BAZI_CALCULATION_SCHEMA_VERSION,
+    schemaVersion: "omds.bazi-profile.v1",
     schoolProfileId: parseCanonicalId("bazi.school.ziping-structure.v1"),
     pillars,
     dayMasterId: pillars[2].stemId,
     relationFacts: deriveBaziRelations(pillars),
-    luckPillars,
+    luckPillars: raw.luckPillars.map(adaptLuckPillar),
     assumptions: [...raw.assumptions],
     provenance: provenance.map((source) => ({ ...source })),
     display: cloneDisplay(raw.display),

@@ -39,18 +39,4 @@ describe("OMDS source register", () => {
       integrity: "sha512-5Eo4T/cnuXfrgO4k5LCpOGHIUOuz5hCF/IfNv0T29WY2shR36Hiz+ecN9WjnUuxUKhql9gbOkPaQoqLFKtPRNA==",
     });
   });
-
-  it("retains methodology-reference only as a migration role while admitting the activation roles", () => {
-    const schema = JSON.parse(readFileSync("standards/schemas/source-register.schema.json", "utf8"));
-    expect(schema.properties.sources.items.properties.role.enum).toEqual([
-      "method-authority",
-      "calculation-library",
-      "calculation-oracle",
-      "differential-oracle",
-      "static-tables",
-      "normalization-note",
-      "dissent",
-      "methodology-reference",
-    ]);
-  });
 });

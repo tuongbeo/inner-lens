@@ -42,7 +42,6 @@ export const profileOutputSchema = {
   schoolProfileId: z.string(),
   assumptions: z.array(z.string()),
   provenance: z.array(z.record(z.unknown())),
-  canonicalResult: z.record(z.unknown()).describe("Exact strict calculator result for prepare_interpretation. Pass this nested object exactly; never pass the enriched top-level structuredContent."),
   display: z.record(z.unknown()).describe("Non-canonical presentation and time-audit metadata."),
   pillars: z.array(z.record(z.unknown())).optional(),
   dayMasterId: z.string().optional(),
@@ -55,7 +54,7 @@ export const profileOutputSchema = {
   inputConfidence: z.enum(["A", "B", "C", "D"]).describe("Deterministic input-precision grade: A fully resolved, B boundary-sensitive, C reduced-precision signal (birthplace given but no longitude resolved), D reserved/unreachable today."),
   // Presentation-layer fields are best-effort: a malformed calculator payload must not fail
   // the primary profile result, so these are omitted rather than invalidating the response.
-  overview: z.record(z.unknown()).describe("Display-only fact overview; it cannot authorize interpretation or satisfy interpretation-report.v2 evidence references.").optional(),
+  overview: z.record(z.unknown()).describe("Structured, evidence-linked interpretation brief.").optional(),
   viewModel: z.record(z.unknown()).describe("Presentation view model used to render the chart widget; exact shape depends on system.").optional(),
 };
 
@@ -147,10 +146,6 @@ export async function generateProfile(service: InsightService, input: ProfileInp
         repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
       },
     });
-    // Preserve the authoritative calculator result before adding public routing and
-    // presentation fields. The strict preparation boundary accepts this projection,
-    // not the enriched top-level result retained for widget compatibility.
-    const canonicalResult = result;
     const display = result.display as Record<string, unknown>;
     const displayInput = display.input as Record<string, unknown> | undefined;
     const inputConfidence = computeInputConfidenceGrade({
@@ -159,7 +154,6 @@ export async function generateProfile(service: InsightService, input: ProfileInp
     });
     const enrichedResult = {
       ...result,
-      canonicalResult,
       interpretationPolicy: interpretationPolicy(input.system, input.subjectName),
       inputConfidence,
       ...(input.system === "ziwei" ? {

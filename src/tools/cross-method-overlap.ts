@@ -11,7 +11,7 @@ export const crossMethodOverlapInputSchema = {
   inputs: z.array(z.object({
     method: z.enum(["bazi", "ziwei", "liuyao"]),
     overview: z.object({ sections: z.array(overviewSectionSchema) }).passthrough(),
-  })).min(1).describe("Metadata-only overview inputs from current-conversation tool results. This taxonomy helper does not authorize interpretation, synthesis, or judgment."),
+  })).min(1).describe("The exact overview payloads already returned by generate_personal_profile/cast_liuyao/calculate_liuyao_chart for each method in this current conversation; never reconstruct them from memory."),
 };
 
 export const crossMethodOverlapOutputSchema = {
@@ -22,7 +22,7 @@ export const crossMethodOverlapOutputSchema = {
       method: z.enum(["bazi", "ziwei", "liuyao"]),
       evidenceIds: z.array(z.string()),
     })),
-  })).describe("Metadata-only common-domain taxonomy overlap. It never includes a resultType, interpretation, synthesis, or judgment."),
+  })).describe("Common domains with structural evidence from more than one method. Never includes a resultType or any classification — only structural overlap."),
 };
 
 export async function getCrossMethodOverlap(input: { inputs: CrossMethodOverlapInput[] }) {

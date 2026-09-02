@@ -20,10 +20,6 @@ import {
   orderMethodCardsByDependencies,
 } from "../src/standards/canonical-completeness.js";
 import { parseCanonicalId } from "../src/standards/canonical-id.js";
-import {
-  assertMethodActivation,
-  loadMethodActivationRegistry,
-} from "../src/standards/method-activation.js";
 import type {
   DefinitionRecord,
   GeneratedMethodCard,
@@ -78,22 +74,6 @@ function loadValidators(rootDir: string): Validators {
   const schemas = schemaFiles.map((filename) => JSON.parse(readFileSync(filename, "utf8")) as JsonObject);
   const ajv = new Ajv2020({ allErrors: true, strict: true });
   addFormats(ajv);
-  for (const keyword of [
-    "x-inner-lens-target-period",
-    "x-inner-lens-reading-contract-equality",
-    "x-inner-lens-report-scaffold-digest-binding",
-  ]) {
-    ajv.addKeyword({
-      keyword,
-      schemaType: "object",
-      metaSchema: {
-        type: "object",
-        required: ["version"],
-        properties: { version: { const: 1 } },
-        additionalProperties: false,
-      },
-    });
-  }
 
   for (const schema of schemas) ajv.addSchema(schema);
 
@@ -353,7 +333,6 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
     methodCards: orderedMethodCards,
   };
   assertRegisteredSourceRefs(catalog, sourceRevisions);
-  assertMethodActivation(catalog, loadMethodActivationRegistry(rootDir));
   const methodIdentityRegistry = createMethodIdentityRegistry(catalog);
   for (const card of orderedMethodCards) {
     try {

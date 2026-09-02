@@ -1,12 +1,10 @@
 # Inner Lens report contract
 
-Inner Lens reports separate deterministic calculation facts from ChatGPT's reflective reasoning. The MCP Worker emits canonical facts and thin guidance; the selected system Skill applies reviewed method cards; ChatGPT writes the report. The active `0.3.0` Worker runtime prepares `inner-lens.interpretation-report.v2` from the exact current calculator result and validates the candidate through `validate_interpretation_report`; in the Foundation Private Beta that boundary permits only a limitations-only validated report or deterministic facts-only fallback.
+Inner Lens reports separate deterministic calculation facts from ChatGPT's reflective reasoning. The MCP Worker emits canonical facts and thin guidance; the selected system Skill applies reviewed method cards; ChatGPT writes the report. Report validation is an offline conformance check and is not part of the Worker or calculator runtime.
 
-For Bazi, the canonical calculator and its calculation digest remain pinned to the Zi Ping calculation convention. An independently selected active Bazi interpretation school owns the prepared method plan, report header, reading contract, and required limitations. A shared calculation digest never permits replay across schools: validation freshly binds the complete selected-school header and reading contract.
+## What the fixtures prove
 
-## What the legacy fixtures prove
-
-The fixtures under `conformance/reports/` preserve the historical offline v1 conformance baseline; they do not replace active runtime v2 preparation or validation. They test only:
+The fixtures under `conformance/reports/` test only:
 
 - the closed `inner-lens.interpretation-report.v1` JSON structure;
 - canonical school and method-card provenance;

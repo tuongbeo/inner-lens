@@ -12,21 +12,15 @@ async function canonicalRawProfile(gender: "M" | "F") {
 }
 
 describe("createBaziInterpretationBrief", () => {
-  it("keeps required-domain facts display-only when no reviewed mapping is active", async () => {
+  it("selects five required domains and fact-only evidence from the canonical chart", async () => {
     const rawProfile = await canonicalRawProfile("M");
     const brief = createBaziInterpretationBrief(rawProfile);
     expect(brief.kind).toBe("bazi-overview");
     expect(brief.requiredDomains).toEqual(BAZI_REQUIRED_DOMAINS);
-    expect(brief).not.toHaveProperty("requiredActionCount");
+    expect(brief.requiredActionCount).toBe(3);
     expect(brief.subjectLabel).toBe("Nguyễn An");
     expect(brief.sections.map((section) => section.domain)).toEqual([...BAZI_REQUIRED_DOMAINS]);
-    expect(brief.sections.find(({ domain }) => domain === "career")).toMatchObject({
-      mappingStatus: "unavailable",
-      mechanism: "unavailable-no-reviewed-canonical-mapping",
-      methodCardIds: [],
-    });
-    expect(JSON.stringify(brief)).not.toContain("môi trường làm việc phù hợp");
-    expect(JSON.stringify(brief)).not.toContain("allowedMeaning");
+    expect(brief.sections.every((section) => section.mechanism === "interpretation-rule-not-yet-sourced")).toBe(true);
   });
 
   it("cites the Day Master and every peer Ten God occurrence under character", async () => {
@@ -74,8 +68,8 @@ describe("createBaziInterpretationBrief", () => {
       .toThrow("gender");
   });
 
-  it("declares the canonical school profile in effect", async () => {
+  it("declares which calculation convention is in effect", async () => {
     const brief = createBaziInterpretationBrief(await canonicalRawProfile("M"));
-    expect(brief.schoolDeclaration).toBe("bazi.school.ziping-structure.v1");
+    expect(brief.schoolDeclaration).toContain("lunar-typescript");
   });
 });

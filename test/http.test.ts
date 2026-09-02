@@ -262,7 +262,7 @@ describe("HTTP worker", () => {
     expect(capabilities.methodRouter.length).toBeGreaterThan(0);
   });
 
-  it("exposes the current twelve-tool inventory and confirmation-aware descriptions", async () => {
+  it("exposes the current eleven-tool inventory and confirmation-aware descriptions", async () => {
     const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
@@ -271,32 +271,18 @@ describe("HTTP worker", () => {
     const rpcResponse = JSON.parse((await response.text()).replace("event: message\ndata: ", ""));
     const tools = rpcResponse.result.tools as Array<{ name: string; description: string; inputSchema: any }>;
     expect(tools.map(({ name }) => name).sort()).toEqual(expectedTools);
-    expect(tools).toHaveLength(expectedTools.length);
+    expect(tools).toHaveLength(11);
 
     const byName = Object.fromEntries(tools.map((tool) => [tool.name, tool]));
     expect(byName.cast_liuyao.description).toContain("Call confirm_casting_details first");
-    expect(byName.cast_liuyao.description).toContain("prepare_interpretation");
-    expect(byName.cast_liuyao.description).toContain("matching generated Skill");
-    expect(byName.cast_liuyao.description).toContain("limitations-only");
+    expect(byName.cast_liuyao.description).toContain("interpret-liuyao Skill");
     expect(byName.calculate_liuyao_chart.description).toContain("existing six-line Liuyao cast");
     expect(byName.generate_personal_profile.description).toContain("Call confirm_birth_details");
-    expect(byName.generate_personal_profile.description).toContain("prepare_interpretation");
-    expect(byName.generate_personal_profile.description).toContain("matching generated Skill");
-    expect(byName.generate_personal_profile.description).toContain("limitations-only");
+    expect(byName.generate_personal_profile.description).toContain("interpret-bazi");
     expect(byName.export_ziwei_chart.description).toContain("complete twelve-palace SVG and text alternative");
     expect(byName.confirm_birth_details.description).toContain("confirmationToken");
     expect(byName.confirm_casting_details.description).toContain("confirmationToken");
-    expect(byName.get_cross_method_overlap.description).toMatch(/metadata-only/i);
-    expect(byName.get_cross_method_overlap.description).toContain("does not authorize interpretation");
-    expect(byName.get_cross_method_overlap.description).not.toContain("state that judgment yourself");
-    expect(byName.prepare_interpretation.description).toContain("exact canonical result from this current conversation");
-    expect(byName.prepare_interpretation.description).toContain("matching generated Inner Lens Skill");
-    expect(byName.prepare_interpretation.description).toContain("validate_interpretation_report");
-    expect(byName.validate_interpretation_report.description).toContain("literal attempt");
-    expect(byName.validate_interpretation_report.description).toContain("generated Skills enforce at most one repair");
-    for (const name of ["cast_liuyao", "calculate_liuyao_chart", "generate_personal_profile", "prepare_interpretation", "validate_interpretation_report"]) {
-      expect(byName[name].description).not.toMatch(/future|later validator|when .* released/i);
-    }
+    expect(byName.get_cross_method_overlap.description).toContain("exact overview payloads");
     for (const name of ["export_ziwei_chart", "get_bazi_life_cycle_context", "get_bazi_compatibility_context"]) {
       expect(byName[name].description).toContain("exact");
       expect(byName[name].description).not.toContain("rawProfile");
@@ -426,224 +412,5 @@ describe("HTTP worker", () => {
     const response = await callMcpTool(44, "get_service_capabilities", {});
     const capabilities = JSON.parse(response.content[0].text);
     expect(capabilities.callableTools).toContain("get_cross_method_overlap");
-  });
-
-  it("exposes prepare_interpretation in service capabilities' callableTools", async () => {
-    const response = await callMcpTool(45, "get_service_capabilities", {});
-    const capabilities = JSON.parse(response.content[0].text);
-    expect(capabilities.callableTools).toContain("prepare_interpretation");
-    expect(capabilities.callableTools).toContain("validate_interpretation_report");
-  });
-
-  it("validates and falls back through the registered MCP transport without widget metadata", async () => {
-    const calculation = await callMcpTool(69, "calculate_liuyao_chart", {
-      lines: [7, 8, 9, 7, 8, 6], question: "How should I approach this decision?", confirmedQuestion: true,
-    });
-    const canonicalResult = (calculation.structuredContent as Record<string, unknown>).canonicalResult;
-    const readingContract = {
-      requestType: "question", domains: ["question"], targetPeriod: null, language: "en",
-      schoolProfileId: "liuyao.school.jingfang-zengshan.v1",
-    };
-    const prepared = await callMcpTool(70, "prepare_interpretation", {
-      system: "liuyao", canonicalResult, readingContract,
-    });
-    const context = prepared.structuredContent as Record<string, any>;
-    const base = {
-      canonicalResult,
-      readingContract,
-      preparedContextDigest: context.preparedContextDigest,
-    };
-
-    const valid = await callMcpTool(71, "validate_interpretation_report", {
-      ...base, report: context.reportScaffold, attempt: 1,
-    });
-    expect(valid).toMatchObject({
-      structuredContent: { valid: true, nextAction: "render-validated", validatedReport: context.reportScaffold },
-    });
-    const repair = await callMcpTool(72, "validate_interpretation_report", {
-      ...base, report: { schemaVersion: "invalid" }, attempt: 1,
-    });
-    expect(repair).toMatchObject({
-      structuredContent: { valid: false, nextAction: "repair-once" },
-    });
-    expect(repair.structuredContent).not.toHaveProperty("fallback");
-    const fallback = await callMcpTool(73, "validate_interpretation_report", {
-      ...base, report: { schemaVersion: "invalid", candidateText: "MCP-CANDIDATE-MARKER" }, attempt: 2,
-    });
-    expect(fallback).toMatchObject({
-      structuredContent: {
-        valid: false,
-        nextAction: "render-facts-only",
-        fallback: { schemaVersion: "inner-lens.facts-only-report.v1", system: "liuyao" },
-      },
-    });
-    expect(JSON.stringify(fallback)).not.toContain("MCP-CANDIDATE-MARKER");
-  });
-
-  it("returns only the fixed validation envelope for malformed validation calls before SDK validation", async () => {
-    const marker = "validation-preflight-marker";
-    const cases = [
-      {
-        canonicalResult: {}, readingContract: {}, preparedContextDigest: marker,
-        report: {}, attempt: 1, unexpectedPersonName: marker,
-      },
-      {
-        canonicalResult: {}, readingContract: {}, preparedContextDigest: marker,
-        report: {}, attempt: 3,
-      },
-      {
-        canonicalResult: [marker], readingContract: {}, preparedContextDigest: marker,
-        report: {}, attempt: 2,
-      },
-    ];
-
-    for (const args of cases) {
-      const result = await callMcpTool(74, "validate_interpretation_report", args);
-      expect(result).toEqual({
-        isError: true,
-        content: [{ type: "text", text: "VALIDATION_UNAVAILABLE: Interpretation report validation is unavailable for this input." }],
-      });
-      expect(JSON.stringify(result)).not.toContain(marker);
-    }
-  });
-
-  it("feeds only public calculation canonicalResult projections into preparation through MCP", async () => {
-    const bazi = await callMcpTool(46, "generate_personal_profile", await confirmedProfileArgs(1046, {
-      system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Ho_Chi_Minh", gender: "M",
-    }));
-    const ziwei = await callMcpTool(47, "generate_personal_profile", await confirmedProfileArgs(1047, {
-      system: "ziwei", birthDate: "1991-09-01", birthTime: "21:00", timezone: "Asia/Ho_Chi_Minh", gender: "M",
-    }));
-    const liuyao = await callMcpTool(48, "calculate_liuyao_chart", {
-      lines: [7, 8, 9, 7, 8, 6], question: "How should I approach this decision?", confirmedQuestion: true,
-    });
-
-    for (const [system, calculation, readingContract] of [
-      ["bazi", bazi, { requestType: "natal", domains: ["career"], targetPeriod: null, language: "en", schoolProfileId: "bazi.school.ziping-structure.v1" }],
-      ["ziwei", ziwei, { requestType: "natal", domains: ["career"], targetPeriod: null, language: "en", schoolProfileId: "ziwei.school.zhongzhou.v1" }],
-      ["liuyao", liuyao, { requestType: "question", domains: ["question"], targetPeriod: null, language: "en", schoolProfileId: "liuyao.school.jingfang-zengshan.v1" }],
-    ] as const) {
-      const enriched = calculation.structuredContent as Record<string, unknown>;
-      const nested = enriched.canonicalResult as Record<string, unknown>;
-      expect(nested).toMatchObject({ system });
-      for (const field of ["overview", "viewModel", "interpretationPolicy", "inputConfidence", "questionQualityWarnings", "castingMethod"]) {
-        expect(nested).not.toHaveProperty(field);
-      }
-      const prepared = await callMcpTool(49, "prepare_interpretation", { system, canonicalResult: nested, readingContract });
-      expect(prepared.isError).toBeUndefined();
-      expect(prepared.structuredContent).toMatchObject({ system, schemaVersion: "omds.interpretation-context.v1" });
-      const rejected = await callMcpTool(50, "prepare_interpretation", { system, canonicalResult: enriched, readingContract });
-      expect(rejected).toEqual({
-        isError: true,
-        content: [{ type: "text", text: "PREPARATION_UNAVAILABLE: Interpretation preparation is unavailable for this result." }],
-      });
-    }
-  });
-
-  it("fails closed through real MCP when a Ziwei star occurrence is duplicated", async () => {
-    const calculation = await callMcpTool(51, "generate_personal_profile", await confirmedProfileArgs(1051, {
-      system: "ziwei", birthDate: "1991-09-01", birthTime: "21:00", timezone: "Asia/Ho_Chi_Minh", gender: "M",
-    }));
-    const canonicalResult = structuredClone(
-      (calculation.structuredContent as Record<string, any>).canonicalResult,
-    );
-    const palace = canonicalResult.palaces.find(({ stars }: any) =>
-      stars.some((star: any) => star.starId === "ziwei.star.tan-lang"));
-    const star = palace?.stars.find((candidate: any) => candidate.starId === "ziwei.star.tan-lang");
-    if (palace === undefined || star === undefined) throw new Error("Missing Tan Lang fixture star");
-    palace.stars.push(structuredClone(star));
-
-    const rejected = await callMcpTool(52, "prepare_interpretation", {
-      system: "ziwei",
-      canonicalResult,
-      readingContract: {
-        requestType: "natal", domains: ["career"], targetPeriod: null, language: "en",
-        schoolProfileId: "ziwei.school.zhongzhou.v1",
-      },
-    });
-
-    expect(rejected).toEqual({
-      isError: true,
-      content: [{ type: "text", text: "PREPARATION_UNAVAILABLE: Interpretation preparation is unavailable for this result." }],
-    });
-    expect(rejected).not.toHaveProperty("structuredContent");
-  });
-
-  it("returns only the fixed preparation envelope for malformed preparation calls before SDK validation", async () => {
-    const cases = [
-      ["unknown PII key", {
-        system: "liuyao",
-        canonicalResult: {},
-        readingContract: { requestType: "question", domains: ["question"], targetPeriod: null, language: "en", schoolProfileId: "liuyao.school.jingfang-zengshan.v1" },
-        unexpectedPersonName: "prepare-preflight-pii-marker",
-      }, "prepare-preflight-pii-marker"],
-      ["invalid enum", {
-        system: "prepare-preflight-enum-marker",
-        canonicalResult: {},
-        readingContract: { requestType: "question", domains: ["question"], targetPeriod: null, language: "en", schoolProfileId: "liuyao.school.jingfang-zengshan.v1" },
-      }, "prepare-preflight-enum-marker"],
-      ["array canonical result", {
-        system: "liuyao",
-        canonicalResult: ["prepare-preflight-array-marker"],
-        readingContract: { requestType: "question", domains: ["question"], targetPeriod: null, language: "en", schoolProfileId: "liuyao.school.jingfang-zengshan.v1" },
-      }, "prepare-preflight-array-marker"],
-    ] as const;
-
-    for (const [_label, args, marker] of cases) {
-      const result = await callMcpTool(60, "prepare_interpretation", args);
-      expect(result).toEqual({
-        isError: true,
-        content: [{ type: "text", text: "PREPARATION_UNAVAILABLE: Interpretation preparation is unavailable for this result." }],
-      });
-      expect(JSON.stringify(result)).not.toContain(marker);
-    }
-  });
-
-  it("keeps malformed or ambiguous JSON-RPC shapes on the SDK path", async () => {
-    const marker = "prepare-preflight-ambiguous-marker";
-    const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
-      method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 61, method: "tools/call", params: [marker] }),
-    }));
-    expect(response.status).toBe(400);
-    const body = await response.text();
-    expect(body).not.toContain("PREPARATION_UNAVAILABLE");
-    expect(body).not.toContain(marker);
-  });
-
-  it("enforces system/target compatibility consistently through MCP while keeping valid targets routable", async () => {
-    const bazi = await callMcpTool(62, "generate_personal_profile", await confirmedProfileArgs(1062, {
-      system: "bazi", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Ho_Chi_Minh", gender: "M",
-    }));
-    const ziwei = await callMcpTool(63, "generate_personal_profile", await confirmedProfileArgs(1063, {
-      system: "ziwei", birthDate: "1991-09-01", birthTime: "21:00", timezone: "Asia/Ho_Chi_Minh", gender: "M",
-    }));
-    const liuyao = await callMcpTool(64, "calculate_liuyao_chart", {
-      lines: [7, 8, 9, 7, 8, 6], question: "How should I approach this decision?", confirmedQuestion: true,
-    });
-    const castingMoment = { start: "2026-09-01T10:00:00", end: "2026-09-01T10:00:00", granularity: "casting-moment" };
-    const unavailable = { isError: true, content: [{ type: "text", text: "PREPARATION_UNAVAILABLE: Interpretation preparation is unavailable for this result." }] };
-
-    for (const [id, system, calculation, readingContract] of [
-      [65, "bazi", bazi, { requestType: "natal", domains: ["career"], targetPeriod: castingMoment, language: "en", schoolProfileId: "bazi.school.ziping-structure.v1" }],
-      [66, "ziwei", ziwei, { requestType: "natal", domains: ["career"], targetPeriod: castingMoment, language: "en", schoolProfileId: "ziwei.school.zhongzhou.v1" }],
-      [67, "liuyao", liuyao, { requestType: "question", domains: ["question"], targetPeriod: { start: "2026", end: "2026", granularity: "annual" }, language: "en", schoolProfileId: "liuyao.school.jingfang-zengshan.v1" }],
-    ] as const) {
-      const rejected = await callMcpTool(id, "prepare_interpretation", {
-        system,
-        canonicalResult: (calculation.structuredContent as Record<string, unknown>).canonicalResult,
-        readingContract,
-      });
-      expect(rejected).toEqual(unavailable);
-    }
-
-    const accepted = await callMcpTool(68, "prepare_interpretation", {
-      system: "liuyao",
-      canonicalResult: (liuyao.structuredContent as Record<string, unknown>).canonicalResult,
-      readingContract: { requestType: "question", domains: ["question"], targetPeriod: castingMoment, language: "en", schoolProfileId: "liuyao.school.jingfang-zengshan.v1" },
-    });
-    expect(accepted.isError).toBeUndefined();
-    expect(accepted.structuredContent).toMatchObject({ system: "liuyao" });
   });
 });

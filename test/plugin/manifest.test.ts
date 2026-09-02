@@ -2,7 +2,6 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
-import { parse } from "yaml";
 
 const root = process.cwd();
 const readJson = (path: string): Record<string, unknown> =>
@@ -10,10 +9,6 @@ const readJson = (path: string): Record<string, unknown> =>
 const plugin = readJson(".codex-plugin/plugin.json") as any;
 const mcp = readJson(".mcp.json") as any;
 const packageJson = readJson("package.json") as any;
-const app = existsSync(resolve(root, ".app.json")) ? readJson(".app.json") as any : undefined;
-const compatibility = parse(
-  readFileSync(resolve(root, "compatibility/inner-lens-compatibility.yaml"), "utf8"),
-) as any;
 const documentation = readFileSync(resolve(root, "docs/connect-chatgpt.md"), "utf8");
 
 const skillNames = [
@@ -39,7 +34,7 @@ function assertRegisteredAppDependency(candidate: Record<string, unknown>, appOv
   }
   const app = (appOverride ?? readJson(".app.json")) as any;
   const ids = Object.values(app.apps ?? {}).map((entry: any) => entry.id);
-  if (ids.length === 0 || ids.some((id) => !/^(?:plugin_asdk_app_|asdk_app_|connector_|templated_apps_)[A-Za-z0-9_-]+$/.test(id))) {
+  if (ids.length === 0 || ids.some((id) => !/^(?:asdk_app_|connector_|templated_apps_)[A-Za-z0-9_-]+$/.test(id))) {
     throw new Error("App dependency must use a registered App or connector ID");
   }
 }
@@ -47,7 +42,6 @@ function assertRegisteredAppDependency(candidate: Record<string, unknown>, appOv
 describe("Inner Lens release manifests", () => {
   it("preserves package identity and references every real companion surface", () => {
     expect(Object.keys(plugin).sort()).toEqual([
-      "apps",
       "author",
       "description",
       "interface",
@@ -64,44 +58,22 @@ describe("Inner Lens release manifests", () => {
     expect(plugin.author).toEqual({ name: "Inner Lens" });
     expect(plugin.skills).toBe("./skills/");
     expect(plugin.mcpServers).toBe("./.mcp.json");
-    expect(plugin.apps).toBe("./.app.json");
-    expect(existsSync(resolve(root, ".app.json"))).toBe(true);
+    expect(plugin.apps).toBeUndefined();
+    expect(existsSync(resolve(root, ".app.json"))).toBe(false);
 
-    for (const path of [plugin.skills, plugin.mcpServers, plugin.apps]) {
+    for (const path of [plugin.skills, plugin.mcpServers]) {
       expect(path).toMatch(/^\.\//);
       expect(existsSync(resolve(root, path))).toBe(true);
     }
   });
 
-  it("maps the existing App connection without changing the endpoint", () => {
-    expect(app?.apps["inner-lens"]).toEqual({
-      id: "plugin_asdk_app_6a8cf17622b081919d6a8b27deed4004",
-      category: "Lifestyle",
-      required: true,
-    });
-    expect(plugin.apps).toBe("./.app.json");
-    expect(mcp.mcpServers["inner-lens"].url).toBe("https://inner.lens.io.vn/mcp");
-  });
-
-  it("pins version 0.3.0 across package, plugin, and compatibility", () => {
-    expect(new Set([
-      packageJson.version,
-      plugin.version,
-      compatibility.worker.version,
-      compatibility.plugin.version,
-    ])).toEqual(new Set(["0.3.0"]));
-  });
-
-  it("advertises the active generated-Skill report pipeline with honest current limitations", () => {
+  it("advertises only read access and bounded reflective use for all three systems", () => {
     expect(plugin.interface.capabilities).toEqual(["Read"]);
     expect(plugin.interface.defaultPrompt).toHaveLength(3);
     for (const prompt of plugin.interface.defaultPrompt) {
       expect(typeof prompt).toBe("string");
       expect(prompt.length).toBeLessThanOrEqual(128);
-      expect(prompt).toMatch(/generated Skill/i);
-      expect(prompt).toMatch(/report-v2 validator/i);
-      expect(prompt).toMatch(/authoritative limitations-only widget/i);
-      expect(prompt).not.toMatch(/future|unreleased|until .* released|interpretation unavailable|pipeline unavailable/i);
+      expect(prompt).not.toMatch(/predict|guarantee|diagnos|professional advice/i);
     }
     expect(plugin.interface.defaultPrompt[0]).toMatch(/Liuyao/i);
     expect(plugin.interface.defaultPrompt[1]).toMatch(/Bazi/i);
@@ -116,19 +88,15 @@ describe("Inner Lens release manifests", () => {
     expect(presentation).toMatch(/Bazi/i);
     expect(presentation).toMatch(/Ziwei Doushu/i);
     expect(presentation).toMatch(/Liuyao/i);
-    expect(presentation).toMatch(/generated Skills/i);
-    expect(presentation).toMatch(/report v2/i);
-    expect(presentation).toMatch(/validator/i);
-    expect(presentation).toMatch(/authoritative widget/i);
-    expect(presentation).toMatch(/production interpretation methods/i);
-    expect(presentation).toMatch(/rich temporal schemas/i);
-    expect(presentation).toMatch(/limitations-only/i);
-    expect(presentation).not.toMatch(/future|unreleased|until .* released|interpretation unavailable|pipeline unavailable/i);
+    expect(presentation).toMatch(/Skill/i);
+    expect(presentation).toMatch(/school-aware/i);
+    expect(presentation).toMatch(/traceable/i);
+    expect(presentation).toMatch(/reflective/i);
     expect(presentation).toMatch(/non-guaranteed/i);
     expect(presentation).toMatch(/non-professional/i);
   });
 
-  it("declares one credential-free production MCP server with its registered App mapping", () => {
+  it("declares one credential-free production MCP server without inventing an App registration", () => {
     expect(mcp).toEqual({
       mcpServers: {
         "inner-lens": {
