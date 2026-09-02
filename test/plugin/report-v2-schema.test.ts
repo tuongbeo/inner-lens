@@ -73,6 +73,19 @@ function reportWithTargetPeriod(targetPeriod: Record<string, unknown>): typeof r
 }
 
 describe("interpretation report v2", () => {
+  it("validates after dynamic code generation is disabled for the request phase", () => {
+    const originalFunction = globalThis.Function;
+    globalThis.Function = function disabledDynamicCode(): never {
+      throw new Error("Dynamic code generation is unavailable during a Worker request.");
+    } as unknown as FunctionConstructor;
+
+    try {
+      expect(validateInterpretationReportV2(report)).toEqual({ valid: true, errors: [] });
+    } finally {
+      globalThis.Function = originalFunction;
+    }
+  });
+
   it("accepts an honest empty report with an explicit limitation", () => {
     expect(validateInterpretationReportV2(report)).toEqual({ valid: true, errors: [] });
   });
