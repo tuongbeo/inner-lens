@@ -3,8 +3,8 @@
 Release: `0.3.0`
 Channel: `foundation-private-beta`
 Interpretation availability: `limitations-only`
-Candidate commit: pending — record the exact SHA only when an authorized preview
-is uploaded.
+Candidate commit: pending — record the exact merged SHA deployed by Workers
+Builds.
 
 This checklist governs the foundation candidate, not a full interpretation
 release. Plan 3–4 production methods and all system-specific temporal schemas
@@ -25,13 +25,14 @@ prediction, or targeted timing claim.
 - [ ] The release record remains pending for preview, production, and
   selected-App evidence until those phases are actually completed.
 
-Passing this section proves repository conformance only. It is not authorization
-to upload a preview or promote production.
+Passing this section proves repository conformance only. Merging the reviewed
+pull request to `main` authorizes the connected Workers Build to deploy it.
 
-## Authorized unpromoted preview
+## Automatic branch preview
 
-Before `npm run preview`, obtain explicit user authorization for the exact
-candidate SHA. A reviewed PR or a previous authorization does not carry forward.
+Cloudflare automatically uploads an unpromoted preview version for a
+non-production branch. When that preview is used for formal release evidence,
+record and verify it before merging.
 
 - Preview candidate SHA: ____________________
 - Cloudflare preview version ID: ____________________
@@ -40,7 +41,7 @@ candidate SHA. A reviewed PR or a previous authorization does not carry forward.
 - Reviewer: ____________________
 - Metadata-only transport-smoke evidence reference: ____________________
 
-- [ ] The preview upload was explicitly authorized immediately before upload.
+- [ ] The preview was uploaded by the Git-connected branch build.
 - [ ] The preview is the exact recorded candidate SHA.
 - [ ] `/health`, MCP `initialize`, and `tools/list` passed on the preview.
 - [ ] Liuyao, Bazi, and Ziwei calculation, limitations-only preparation, and
@@ -51,24 +52,21 @@ candidate SHA. A reviewed PR or a previous authorization does not carry forward.
 Preview acceptance decision: PASS / FAIL
 Blocking concerns: ____________________
 
-## Separate authorized production promotion
+## Automatic production deployment
 
-Production remains pending until the exact preview above passes. Before
-`npm run promote:foundation -- --version-id <accepted-preview-version-id> --percentage 100 --yes`, obtain separate explicit user authorization for that
-accepted preview; preview authorization does not authorize promotion. Automatic
-production deployment and rebuild-based `wrangler deploy` remain disabled.
+After the reviewed pull request is merged, Cloudflare runs `npm run check` and
+then `npm run deploy` from `main`. A successful branch preview remains useful
+evidence, but production delivery is governed by the protected `main` merge.
 
-- Accepted preview version ID: ____________________
+- Merged commit SHA: ____________________
 - Production version ID: ____________________
 - Production URL: `https://inner.lens.io.vn`
 - Promotion date/time (UTC): ____________________
 - Rollback version ID: ____________________
 - Metadata-only transport-smoke evidence reference: ____________________
 
-- [ ] Production promotion was explicitly authorized immediately before it ran.
-- [ ] The exact accepted preview version was promoted; no different version was
-  substituted.
-- [ ] The production version ID exactly equals the accepted preview version ID.
+- [ ] The deployed source is the exact reviewed `main` merge commit.
+- [ ] The production build passed before `npm run deploy` ran.
 - [ ] The rollback version ID is different from the production version ID.
 - [ ] `/health`, MCP `initialize`, `tools/list`, and Liuyao, Bazi, and Ziwei
   calculation → limitations-only preparation → report-validation calls passed

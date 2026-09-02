@@ -1,4 +1,4 @@
-# Deploy Inner Lens by explicit Cloudflare version promotion
+# Deploy Inner Lens automatically from GitHub with Cloudflare Workers Builds
 
 ## Foundation Private Beta scope
 
@@ -14,66 +14,58 @@ point is `src/index.ts`, and the public MCP endpoint is
 `https://inner.lens.io.vn/mcp`. No bindings or secrets are required for this
 release candidate.
 
-## Workers Builds safety configuration
+## Workers Builds configuration
 
-Automatic production deployment is disabled for the Foundation Private Beta.
-Merging or pushing `main` must not run `wrangler deploy`, rebuild the accepted
-preview, or change production traffic. If Workers Builds remains connected for
-repository checks, leave automatic production and preview deployment disabled:
+Cloudflare Workers Builds is the deployment owner for the Git-connected
+repository. A successful build of `main` runs `npm run deploy`, which invokes
+`wrangler deploy` and updates production. Non-production branches upload
+preview versions without changing production traffic.
 
 | Setting | Value |
 | --- | --- |
 | Root directory | `/` |
 | Build command | `npm run check` |
-| Automatic production deployment | Disabled; no branch deploy command |
-| Automatic preview deployment | Disabled; preview upload is separately authorized and manual |
-| Package deploy guard | `npm run deploy` intentionally fails |
+| Production branch | `main` |
+| Deploy command | `npm run deploy` |
+| Non-production branch deploy command | `npx wrangler versions upload` |
+| Package deploy command | `wrangler deploy` |
 | Static assets directory | `./dist-site` (controlled by `wrangler.jsonc`) |
 | Custom domain | `inner.lens.io.vn` |
 
 Cloudflare installs dependencies from `package-lock.json`; never add an API
 token to GitHub for this connected-Worker workflow.
 
-## Authorized preview workflow
+Merging to `main` authorizes the connected Cloudflare build to update
+production. Branch protection and required GitHub checks should remain enabled
+so an unreviewed commit cannot reach the production branch.
 
-1. Confirm the reviewed candidate has passed the exact local repository gate
-   and record its commit SHA.
-2. Obtain explicit user authorization immediately before running
-   `npm run preview`. A PR, successful build, or prior production authorization
-   is not approval to upload a preview.
-3. Upload the unpromoted preview and record its version ID, endpoint, UTC
-   verification time, and metadata-only transport smoke evidence in
-   `standards/releases/foundation-private-beta-0.3.0.yaml`.
-4. Verify the exact preview: `/health`, MCP `initialize`, `tools/list`, and the
-   Liuyao, Bazi, and Ziwei calculation → limitations-only preparation → report
-   validation sequence. Transport success does not prove selected-App behavior.
+## Automatic deployment workflow
 
-No branch promotes this release to production. A Cloudflare preview is an
-unpromoted immutable Worker version and must be accepted before its exact
-version ID can be promoted explicitly.
+1. Open a pull request and wait for the repository checks to pass.
+2. Cloudflare uploads an unpromoted preview version for the branch.
+3. Merge the reviewed pull request to `main`.
+4. Cloudflare runs `npm run check` and then `npm run deploy` from the merged
+   commit. A failed check prevents the deploy command from running.
+5. Verify `/health`, MCP `initialize`, `tools/list`, and the Liuyao, Bazi, and
+   Ziwei calculation → limitations-only preparation → report-validation paths
+   against production.
 
-## Separate production authorization
+The automated deployment proves transport delivery only. It does not prove
+selected-App behavior or activate Plan 3–4 interpretation methods.
 
-After the exact preview is accepted, present its version ID, candidate SHA,
-transport-smoke result, and rollback version. Obtain separate explicit user
-authorization immediately before running this exact Wrangler `4.86.0` form,
-verified with the local `wrangler versions deploy --help` output:
+## Manual version commands
+
+The version-oriented commands remain available for diagnostics, an explicitly
+managed preview, or restoring a known version outside the normal Git workflow:
 
 ```bash
+npm run preview
 npm run promote:foundation -- --version-id <accepted-preview-version-id> --percentage 100 --yes
 ```
 
-The supplied ID must be the recorded accepted preview version. This command
-changes traffic without rebuilding or uploading; do not substitute a different
-build or version during promotion.
-
-After production promotion, smoke-test the exact production endpoint and record
-the production version, promotion time, rollback version, and metadata-only
-transport evidence. `production.versionId` must equal `preview.versionId`, and
-`production.rollbackVersionId` must be a different, previously known-good
-version. Production transport success still does not replace the
-three selected-App/new-chat checks—one real result each for Liuyao, Bazi, and
-Ziwei.
+`promote:foundation` changes traffic to an existing version and must name the
+intended version ID explicitly. Normal production delivery uses the connected
+GitHub `main` branch and `npm run deploy`.
 
 ## Local commands
 
@@ -84,11 +76,13 @@ npm ci
 npm run check:conformance
 npx tsx scripts/sync-liuyao-oracles.ts --check
 git diff --check
+npm run deploy
 npm run preview
 npm run promote:foundation -- --version-id <accepted-preview-version-id> --percentage 100 --yes
 ```
 
-The first four commands are the local candidate gate. The final two are external
-mutations and require the separate authorizations described above. The static
-site is served from `./dist-site` through the `assets` configuration in
-`wrangler.jsonc`; `/health` and `/mcp` continue to run through the Worker first.
+The first four commands are the local candidate gate. The deployment commands
+change Cloudflare state; Workers Builds runs `npm run deploy` automatically only
+after the production-branch build succeeds. The static site is served from
+`./dist-site` through the `assets` configuration in `wrangler.jsonc`; `/health`
+and `/mcp` continue to run through the Worker first.

@@ -9,7 +9,7 @@
     "build:worker": "tsc -p tsconfig.json",
     "build:site": "tsx web/scripts/generate-public-metadata.ts && vite build && tsx web/scripts/prerender.ts",
     "build": "npm run build:worker && npm run build:site",
-    "deploy": "node -e \"throw new Error('Automatic production deployment is disabled for the Foundation Private Beta')\"",
+    "deploy": "wrangler deploy",
     "preview": "npm run build && wrangler versions upload",
     "promote:foundation": "wrangler versions deploy",
     "test:worker": "vitest run test",

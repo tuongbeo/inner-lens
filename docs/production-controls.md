@@ -59,14 +59,15 @@ private beta reviewer:
 
 ## Rollback procedure
 
-The Foundation Private Beta disables automatic production deployment and promotes only an
-explicitly authorized, already accepted Worker version (see `docs/deploy-cloudflare.md`). To roll
-back a bad production promotion:
+The Foundation Private Beta deploys the production `main` branch automatically
+through Cloudflare Workers Builds (see `docs/deploy-cloudflare.md`). To roll back
+a bad production deployment:
 
 1. Dashboard → **Workers & Pages → inner-lens → Deployments**, find the last known-good
    deployment, and use **Rollback to this deployment**. This is immediate and does not require a
    new build.
-2. If the promoted version corresponds to a code regression, revert the offending commit on
-   `main`; do not upload or promote the replacement until it completes the preview acceptance path.
+2. If the deployed version corresponds to a code regression, revert the
+   offending commit through a reviewed pull request. Merging the revert causes
+   Workers Builds to deploy the restored code.
 3. Re-verify `GET /health` and a `tools/list` MCP call against production before considering the
    incident closed.

@@ -83,14 +83,14 @@ Record only the required metadata—system, tool name, result kind, timestamp,
 and bounded evidence reference—in the release record; do not record prompts,
 responses, birth details, or casting questions.
 
-## Deployment authorization
+## Deployment workflow
 
-Repository conformance does not authorize a deployment. Uploading a preview
-requires explicit authorization immediately before `npm run preview`. Promoting
-the accepted preview requires separate explicit authorization immediately before
-`npm run promote:foundation -- --version-id <accepted-preview-version-id> --percentage 100 --yes`. Automatic and rebuild-based production deployment are
-disabled for this release path. The preview must be accepted and recorded before
-production promotion; neither action is implied by the other.
+Cloudflare Workers Builds automatically uploads preview versions for
+non-production branches and runs `npm run deploy` after the `main` build passes.
+Merging a reviewed pull request to `main` therefore authorizes a production
+deployment. Repository conformance and transport health still do not establish
+selected-App behavior; complete the three separate new-chat checks after the
+production deployment.
 
 ## Local-development override
 
