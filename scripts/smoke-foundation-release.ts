@@ -4,8 +4,14 @@ import { pathToFileURL } from "node:url";
 
 import { parse } from "yaml";
 
-type FoundationSmokeCallId = "health" | "initialize" | "tools-list" | "liuyao" | "bazi" | "ziwei";
+import expectedTools from "../conformance/mcp/expected-tools.json";
+
+type FoundationSmokeCallId = "health" | "initialize" | "initialized" | "tools-list" | "liuyao" | "bazi" | "ziwei";
 type FetchImplementation = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
+type JsonObject = Record<string, unknown>;
+
+const PROTOCOL_VERSION = "2025-06-18";
+const RELEASE_VERSION = "0.3.0";
 
 export interface FoundationSmokeResult {
   calls: Array<{
@@ -16,12 +22,10 @@ export interface FoundationSmokeResult {
 }
 
 interface JsonRpcEnvelope {
+  jsonrpc?: unknown;
+  id?: unknown;
   error?: unknown;
-  result?: {
-    serverInfo?: { name?: unknown };
-    tools?: Array<{ name?: unknown }>;
-    structuredContent?: { system?: unknown };
-  };
+  result?: unknown;
 }
 
 interface ReleaseEndpointRecord {
@@ -62,18 +66,21 @@ async function parseJsonResponse(response: Response): Promise<unknown> {
   return JSON.parse(payload) as unknown;
 }
 
+function isObject(value: unknown): value is JsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function rpcInit(body: JsonObject): RequestInit {
   return {
     method: "POST",
     headers: {
       accept: "application/json, text/event-stream",
       "content-type": "application/json",
+      "mcp-protocol-version": PROTOCOL_VERSION,
     },
     body: JSON.stringify(body),
   };
 }
-
-type JsonObject = Record<string, unknown>;
 
 async function rpcCall(
   fetchImpl: FetchImplementation,
@@ -81,14 +88,45 @@ async function rpcCall(
   id: FoundationSmokeCallId,
   method: string,
   params: JsonObject,
-  validate: (envelope: JsonRpcEnvelope) => boolean,
+  validate: (result: JsonObject) => boolean,
 ): Promise<FoundationSmokeResult["calls"][number]> {
+  let status = 0;
   try {
     const response = await fetchImpl(endpoint, rpcInit({ jsonrpc: "2.0", id, method, params }));
+    status = response.status;
     const envelope = await parseJsonResponse(response) as JsonRpcEnvelope;
-    return { id, status: response.status, passed: response.ok && envelope.error === undefined && validate(envelope) };
+    const result = envelope.result;
+    return {
+      id,
+      status,
+      passed: response.ok
+        && envelope.jsonrpc === "2.0"
+        && envelope.id === id
+        && envelope.error === undefined
+        && isObject(result)
+        && validate(result),
+    };
   } catch {
-    return { id, status: 0, passed: false };
+    return { id, status, passed: false };
+  }
+}
+
+async function initializedNotification(
+  fetchImpl: FetchImplementation,
+  endpoint: string,
+): Promise<FoundationSmokeResult["calls"][number]> {
+  let status = 0;
+  try {
+    const response = await fetchImpl(endpoint, rpcInit({
+      jsonrpc: "2.0",
+      method: "notifications/initialized",
+      params: {},
+    }));
+    status = response.status;
+    const body = await response.text();
+    return { id: "initialized", status, passed: status === 202 && body.length === 0 };
+  } catch {
+    return { id: "initialized", status, passed: false };
   }
 }
 
@@ -104,8 +142,12 @@ export async function runFoundationSmoke({
 
   try {
     const response = await fetchImpl(urls.health);
-    const body = await parseJsonResponse(response) as { status?: unknown };
-    calls.push({ id: "health", status: response.status, passed: response.ok && body.status === "ok" });
+    const body = await parseJsonResponse(response) as { status?: unknown; service?: unknown; persistence?: unknown };
+    calls.push({
+      id: "health",
+      status: response.status,
+      passed: response.ok && body.status === "ok" && body.service === "inner-lens" && body.persistence === "none",
+    });
   } catch {
     calls.push({ id: "health", status: 0, passed: false });
   }
@@ -115,18 +157,26 @@ export async function runFoundationSmoke({
     urls.mcp,
     "initialize",
     "initialize",
-    { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "foundation-release-smoke", version: "1" } },
-    (envelope) => envelope.result?.serverInfo?.name === "inner-lens",
+    { protocolVersion: PROTOCOL_VERSION, capabilities: {}, clientInfo: { name: "foundation-release-smoke", version: "1" } },
+    (result) => isObject(result.serverInfo)
+      && result.protocolVersion === PROTOCOL_VERSION
+      && result.serverInfo.name === "inner-lens"
+      && result.serverInfo.version === RELEASE_VERSION,
   ));
+  calls.push(await initializedNotification(fetchImpl, urls.mcp));
   calls.push(await rpcCall(
     fetchImpl,
     urls.mcp,
     "tools-list",
     "tools/list",
     {},
-    (envelope) => {
-      const names = new Set(envelope.result?.tools?.map(({ name }) => name));
-      return names.has("calculate_liuyao_chart") && names.has("generate_personal_profile");
+    (result) => {
+      if (!Array.isArray(result.tools)
+        || result.tools.some((tool) => !isObject(tool) || typeof tool.name !== "string")) {
+        return false;
+      }
+      const names = result.tools.map((tool) => (tool as JsonObject).name as string).sort();
+      return JSON.stringify(names) === JSON.stringify([...expectedTools].sort());
     },
   ));
 
@@ -143,7 +193,10 @@ export async function runFoundationSmoke({
         confirmedQuestion: true,
       },
     },
-    (envelope) => envelope.result?.structuredContent?.system === "liuyao",
+    (result) => Array.isArray(result.content)
+      && isObject(result.structuredContent)
+      && result.structuredContent.system === "liuyao"
+      && (result.isError === undefined || result.isError === false),
   ));
 
   const issuedAt = Date.now();
@@ -168,7 +221,10 @@ export async function runFoundationSmoke({
           confirmationToken: encodeConfirmationToken(system, issuedAt),
         },
       },
-      (envelope) => envelope.result?.structuredContent?.system === system,
+      (result) => Array.isArray(result.content)
+        && isObject(result.structuredContent)
+        && result.structuredContent.system === system
+        && (result.isError === undefined || result.isError === false),
     ));
   }
 

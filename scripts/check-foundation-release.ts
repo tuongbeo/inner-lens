@@ -1,15 +1,16 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import { parse } from "yaml";
 
 type ReleaseStatus = "pending" | "passed" | "failed";
-type FoundationReleasePhase = "candidate" | "preview" | "production";
+export type FoundationReleasePhase = "candidate" | "preview" | "production";
+type FoundationReleaseCheckPhase = FoundationReleasePhase | "current";
 type FoundationSystem = "liuyao" | "bazi" | "ziwei";
 
 export interface SelectedAppResultV1 {
@@ -54,8 +55,14 @@ const RELEASE_RECORD = join("standards", "releases", "foundation-private-beta-0.
 const RELEASE_SCHEMA = join("standards", "schemas", "foundation-release-record.schema.json");
 const RELEASE_SCHEMA_ID = "https://inner.lens/omds/schemas/foundation-release-record.schema.json";
 const COMPATIBILITY_SOURCE = join("compatibility", "inner-lens-compatibility.yaml");
+const MODULE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const MODULE_RELEASE_SCHEMA = join(MODULE_ROOT, RELEASE_SCHEMA);
 const COMMIT_PATTERN = /^[0-9a-f]{40}$/;
 const DIGEST_PATTERN = /^sha256:[0-9a-f]{64}$/;
+const PREVIEW_SMOKE_REF_PATTERN = /^transport-smoke:preview:sha256:[0-9a-f]{64}$/;
+const PRODUCTION_SMOKE_REF_PATTERN = /^transport-smoke:production:sha256:[0-9a-f]{64}$/;
+const CONVERSATION_REF_PATTERN = /^chatgpt:new-chat:(liuyao|bazi|ziwei):sha256:[0-9a-f]{64}$/;
+const PRODUCTION_MCP_ENDPOINT = "https://inner.lens.io.vn/mcp";
 const SYSTEMS = ["liuyao", "bazi", "ziwei"] as const;
 const FORBIDDEN_METADATA_KEYS = new Set([
   "accesstoken",
@@ -89,7 +96,7 @@ function assertMetadataOnly(value: unknown): void {
   }
   if (!isObject(value)) {
     if (typeof value === "string" && (SECRET_VALUE.test(value) || PRIVATE_PATH.test(value))) {
-      throw new Error("Foundation release evidence must be metadata only; secrets and private evidence paths are forbidden");
+      throw new Error("Foundation release evidence must be metadata only; opaque references cannot contain secrets or private evidence paths");
     }
     return;
   }
@@ -99,6 +106,75 @@ function assertMetadataOnly(value: unknown): void {
       throw new Error(`Foundation release evidence must be metadata only; ${key} is forbidden`);
     }
     assertMetadataOnly(entry);
+  }
+}
+
+function assertRecordSchema(
+  value: unknown,
+  schemaFile: string,
+): asserts value is FoundationReleaseRecordV1 {
+  const schema = JSON.parse(readFileSync(schemaFile, "utf8")) as JsonObject;
+  const ajv = new Ajv2020({ allErrors: true, strict: true });
+  addFormats(ajv);
+  ajv.addSchema(schema);
+  const validate = ajv.getSchema(RELEASE_SCHEMA_ID);
+  if (!validate || !validate(value)) {
+    const details = validate?.errors
+      ?.map((error) => `${error.instancePath || "/"} ${error.message ?? "is invalid"}`)
+      .join("; ");
+    throw new Error(`Foundation release record schema mismatch: ${details ?? "validator unavailable"}`);
+  }
+}
+
+function assertOpaqueReference(value: unknown, pattern: RegExp, label: string): void {
+  if (typeof value === "string" && !pattern.test(value)) {
+    throw new Error(`Foundation release evidence must be metadata only; ${label} must be a bounded opaque reference`);
+  }
+}
+
+function assertPreviewEndpointSafety(value: unknown): void {
+  if (typeof value !== "string") return;
+  try {
+    const endpoint = new URL(value);
+    if (endpoint.protocol !== "https:" || endpoint.username !== "" || endpoint.password !== ""
+      || endpoint.search !== "" || endpoint.hash !== ""
+      || !["/", "/mcp", "/mcp/"].includes(endpoint.pathname)) {
+      throw new Error("unsafe preview endpoint");
+    }
+  } catch {
+    throw new Error("Foundation release evidence must be metadata only; preview endpoint must be a clean HTTPS origin or /mcp URL");
+  }
+}
+
+function assertEvidenceFieldSafety(record: unknown): void {
+  if (!isObject(record)) return;
+  if (isObject(record.preview)) {
+    assertPreviewEndpointSafety(record.preview.endpoint);
+    assertOpaqueReference(
+      record.preview.transportSmokeEvidenceRef,
+      PREVIEW_SMOKE_REF_PATTERN,
+      "preview.transportSmokeEvidenceRef",
+    );
+  }
+  if (isObject(record.production)) {
+    assertOpaqueReference(
+      record.production.transportSmokeEvidenceRef,
+      PRODUCTION_SMOKE_REF_PATTERN,
+      "production.transportSmokeEvidenceRef",
+    );
+    if (typeof record.production.endpoint === "string"
+      && record.production.endpoint !== PRODUCTION_MCP_ENDPOINT) {
+      throw new Error(`Foundation release production endpoint must be exactly ${PRODUCTION_MCP_ENDPOINT}`);
+    }
+  }
+  if (!isObject(record.selectedApp) || !Array.isArray(record.selectedApp.results)) return;
+  for (const result of record.selectedApp.results) {
+    if (!isObject(result)) continue;
+    assertOpaqueReference(
+      result.conversationEvidenceRef,
+      CONVERSATION_REF_PATTERN,
+      "selectedApp.conversationEvidenceRef",
+    );
   }
 }
 
@@ -160,7 +236,9 @@ function assertProductionPassed(production: JsonObject): void {
   );
   if (production.status !== "passed") throw new Error("Foundation release production transport smoke must be passed");
   assertNonempty(production.versionId, "production.versionId");
-  assertHttps(production.endpoint, "production.endpoint");
+  if (production.endpoint !== PRODUCTION_MCP_ENDPOINT) {
+    throw new Error(`Foundation release production endpoint must be exactly ${PRODUCTION_MCP_ENDPOINT}`);
+  }
   assertTimestamp(production.promotedAt, "production.promotedAt");
   assertNonempty(production.rollbackVersionId, "production.rollbackVersionId");
   assertTimestamp(production.verifiedAt, "production.verifiedAt");
@@ -192,6 +270,10 @@ function assertSelectedAppPassed(selectedApp: JsonObject): void {
       throw new Error(`Selected-App ${system} evidence must record a fail-closed result kind`);
     }
     assertNonempty(result.conversationEvidenceRef, `selectedApp.${system}.conversationEvidenceRef`);
+    const conversationRef = CONVERSATION_REF_PATTERN.exec(result.conversationEvidenceRef);
+    if (conversationRef?.[1] !== system) {
+      throw new Error(`Selected-App ${system} evidence must use its matching bounded opaque reference`);
+    }
     assertTimestamp(result.verifiedAt, `selectedApp.${system}.verifiedAt`);
   }
 }
@@ -201,6 +283,8 @@ export function assertFoundationReleaseRecord(
   phase: FoundationReleasePhase,
 ): void {
   assertMetadataOnly(record);
+  assertEvidenceFieldSafety(record);
+  assertRecordSchema(record, MODULE_RELEASE_SCHEMA);
   assertExactKeys(
     record,
     ["schemaVersion", "releaseVersion", "channel", "candidateCommit", "compatibilityDigest", "preview", "production", "selectedApp"],
@@ -246,18 +330,8 @@ export function assertFoundationReleaseRecord(
 
 export function loadFoundationReleaseRecord(rootDir: string): FoundationReleaseRecordV1 {
   const source = parse(readFileSync(join(rootDir, RELEASE_RECORD), "utf8")) as unknown;
-  const schema = JSON.parse(readFileSync(join(rootDir, RELEASE_SCHEMA), "utf8")) as JsonObject;
-  const ajv = new Ajv2020({ allErrors: true, strict: true });
-  addFormats(ajv);
-  ajv.addSchema(schema);
-  const validate = ajv.getSchema(RELEASE_SCHEMA_ID);
-  if (!validate || !validate(source)) {
-    const details = validate?.errors
-      ?.map((error) => `${error.instancePath || "/"} ${error.message ?? "is invalid"}`)
-      .join("; ");
-    throw new Error(`Foundation release record schema mismatch: ${details ?? "validator unavailable"}`);
-  }
-  return source as FoundationReleaseRecordV1;
+  assertRecordSchema(source, join(rootDir, RELEASE_SCHEMA));
+  return source;
 }
 
 function sha256Source(rootDir: string, filename: string): string {
@@ -297,21 +371,31 @@ function assertLocalReleasePins(rootDir: string, record: FoundationReleaseRecord
   }
 }
 
-export function checkFoundationRelease(rootDir: string, phase: FoundationReleasePhase): FoundationReleaseRecordV1 {
+export function resolveFoundationReleasePhase(record: FoundationReleaseRecordV1): FoundationReleasePhase {
+  if (record.production.status !== "pending" || record.selectedApp.status !== "pending"
+    || record.selectedApp.results.length > 0) {
+    return "production";
+  }
+  return record.preview.status === "pending" ? "candidate" : "preview";
+}
+
+export function checkFoundationRelease(rootDir: string, phase: FoundationReleaseCheckPhase): FoundationReleaseRecordV1 {
   const record = loadFoundationReleaseRecord(rootDir);
-  assertFoundationReleaseRecord(record, phase);
-  assertLocalReleasePins(rootDir, record, phase);
+  const resolvedPhase = phase === "current" ? resolveFoundationReleasePhase(record) : phase;
+  assertFoundationReleaseRecord(record, resolvedPhase);
+  assertLocalReleasePins(rootDir, record, resolvedPhase);
   return record;
 }
 
 function runCli(args: string[]): void {
   if (args.length !== 2 || args[0] !== "--phase"
-    || !["candidate", "preview", "production"].includes(args[1]!)) {
-    throw new Error("Usage: tsx scripts/check-foundation-release.ts --phase candidate|preview|production");
+    || !["candidate", "preview", "production", "current"].includes(args[1]!)) {
+    throw new Error("Usage: tsx scripts/check-foundation-release.ts --phase candidate|preview|production|current");
   }
-  const phase = args[1] as FoundationReleasePhase;
-  checkFoundationRelease(process.cwd(), phase);
-  console.log(`Foundation release ${phase} evidence: PASS`);
+  const phase = args[1] as FoundationReleaseCheckPhase;
+  const record = checkFoundationRelease(process.cwd(), phase);
+  const resolvedPhase = phase === "current" ? resolveFoundationReleasePhase(record) : phase;
+  console.log(`Foundation release ${resolvedPhase} evidence: PASS`);
 }
 
 const isMainModule = process.argv[1] !== undefined

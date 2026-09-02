@@ -27,6 +27,9 @@ describe("plugin conformance CI", () => {
 
     expect(packageJson.scripts["check:skills"]).toBe("tsx scripts/generate-plugin-skills.ts --check");
     expect(packageJson.scripts["check:plugin"]).toBe("tsx scripts/check-plugin-package.ts");
+    expect(packageJson.scripts["check:foundation-release"]).toBe(
+      "tsx scripts/check-foundation-release.ts --phase current",
+    );
     expect(packageJson.scripts["test:interpretation-pipeline"]).toBe(
       "vitest run test/e2e-interpretation-pipeline.test.ts",
     );
