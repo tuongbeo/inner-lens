@@ -19,7 +19,7 @@
 - Keep full method prose, source narratives, examples, and vendor materials out of every Worker runtime import graph.
 - Use `inner-lens.interpretation-report.v2` for the new pipeline; keep v1 only for historical conformance during migration.
 - Preserve the exact production MCP endpoint `https://inner.lens.io.vn/mcp`.
-- Do not publish a partial capability before all five dependent plans pass the final selected-App gate.
+- Do not publish partial interpretation capability before Plan 5. A limitations-only Foundation Private Beta is permitted only through `2026-09-02-inner-lens-foundation-private-beta-release.md`, with all methods and system-specific temporal schemas unavailable.
 
 ## Dependencies
 

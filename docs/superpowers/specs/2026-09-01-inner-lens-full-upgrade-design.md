@@ -33,8 +33,8 @@ The design therefore moves conformance from an advisory Skill-only boundary to a
    - `ziwei.school.zhongzhou.v1`.
 4. Support domain-rich but reflective interpretation. Do not support deterministic event prediction or professional advice.
 5. Support natal, long-cycle, annual, monthly, and daily layers where those concepts apply to the selected system and school.
-6. Implement foundation-first and publish the capability only when all three systems pass the common release gate.
-7. Require a domain-owner review and an independent methodology/safety review for every active method card.
+6. Implement foundation-first. A limitations-only Foundation Private Beta may ship after Plans 1–2 under the stricter release policy in `2026-09-02-foundation-private-beta-owner-attestation-design.md`; the full interpretation capability still ships only when all three systems pass the common Plan 5 gate.
+7. Require a revision-pinned owner-attested method authority plus an independent Inner Lens normalization/methodology/safety review for every active method card. Private owner correspondence remains outside the repository.
 8. Use a source hierarchy: method authority, calculation oracle, normalization note, and dissent.
 9. Fail closed on unresolved source disputes.
 10. Render a validated structured report through an authoritative App widget; ChatGPT may summarize only validated claim IDs.
@@ -301,7 +301,7 @@ Every domain meaning must have an active method card and a canonical claim-rule 
 | --- | --- |
 | `method-authority` | Classical source or specialist monograph establishing a procedure |
 | `calculation-oracle` | Independent implementation used for differential verification |
-| `normalization-note` | Domain-owner decision translating sources into canonical data and executable steps |
+| `normalization-note` | Inner Lens decision translating sources into canonical data and executable steps |
 | `dissent` | Valid alternate source not selected by the current school profile |
 
 Repository behavior is not automatically a methodology authority. Source text is not copied into an interpretation corpus. Skills contain only reviewed procedure and bounded meanings needed for execution.
@@ -311,13 +311,13 @@ Repository behavior is not automatically a methodology authority. Source text is
 ```text
 draft
   -> schema and typed-safety validation
-  -> domain-owner review
-  -> independent methodology/safety review
+  -> revision-pinned owner-attested method-authority check
+  -> independent Inner Lens normalization/methodology/safety review
   -> oracle and conformance verification
   -> active
 ```
 
-The two approvals must be held by different review roles. A source conflict that has not been resolved produces `status: disputed` and `execution: unavailable`. ChatGPT does not select by popularity, majority, or narrative plausibility.
+The private owner attestation establishes fidelity only for content inside the pinned repository. The independent review owns the downstream Inner Lens normalization, prerequisites, school isolation, and safety boundary. A source conflict that has not been resolved produces `status: disputed` and `execution: unavailable`. ChatGPT does not select by popularity, majority, or narrative plausibility.
 
 ### School isolation
 
@@ -374,7 +374,7 @@ Equal labels across temporal layers remain source-keyed occurrences. The system 
 
 Associated elements and relation labels remain facts. Transformation, force, favorability, and outcome require separate active cards and complete prerequisites.
 
-The primary calendar implementation is not ground truth. Calendar boundaries are compared against an independent astronomical implementation such as `sxtwl_cpp` or an approved equivalent, with domain-owner review for convention differences.
+The primary calendar implementation is not ground truth. Calendar boundaries are compared against an independent astronomical implementation such as `sxtwl_cpp` or an approved equivalent, with independent convention review for differences.
 
 ### Ziwei temporal profile
 
@@ -401,7 +401,7 @@ The temporal engine derives its facts from reviewed Zhongzhou rules. It never pr
 - confirmed question horizon;
 - target-period relations only when the Jingfang-Zengshan pack defines them.
 
-Liuyao is not forced into a natal timeline. Its temporal semantics remain bound to the cast and confirmed question. Yaomancy, YiGram, and Bopo retain distinct oracle/static-table roles. Johnson material enters method cards only after the two-stage review.
+Liuyao is not forced into a natal timeline. Its temporal semantics remain bound to the cast and confirmed question. Yaomancy, YiGram, and Bopo retain distinct oracle/static-table roles. Johnson material enters method cards only after its attested authority and independent normalization/safety gates pass.
 
 ### Differential verification
 
@@ -411,7 +411,7 @@ Every active temporal layer passes:
 2. timezone, day-boundary, solar-term, month, and year boundary tests as applicable;
 3. randomized differential comparison;
 4. an independent oracle comparison;
-5. domain-owner review of every disagreement;
+5. independent convention review of every disagreement;
 6. a committed regression fixture for every resolved discrepancy.
 
 Disagreements are classified as implementation defect, school/convention difference, input-normalization difference, oracle defect, or unresolved dispute. Unresolved disputes fail closed.
@@ -557,7 +557,7 @@ This is a deterministic conformance matrix, not a statistical evaluation corpus.
 
 ## Implementation decomposition
 
-The full upgrade is implemented through five dependent plans. Merged intermediate work remains unavailable to users until the final release gate passes.
+The full upgrade is implemented through five dependent plans. Merged intermediate interpretation work remains unavailable until the final release gate passes. The separately specified Foundation Private Beta may expose completed Plans 1–2 only while every method and system-specific temporal schema remains unavailable.
 
 ### Plan 1 — Shared interpretation foundation
 
@@ -600,7 +600,7 @@ The full upgrade is implemented through five dependent plans. Merged intermediat
 - selected-App/new-chat acceptance evidence;
 - coordinated rollback record.
 
-Plans 3 and 4 start only after the shared contracts and runtime pipeline stabilize. They may use separate implementation owners but cannot fork shared contracts. No partial public release occurs before Plan 5.
+Plans 3 and 4 start only after the shared contracts and runtime pipeline stabilize. They may use separate implementation owners but cannot fork shared contracts. No partial **interpretation** release occurs before Plan 5; the Foundation Private Beta is the sole exception and must remain limitations-only.
 
 ## Deployment and rollback
 
