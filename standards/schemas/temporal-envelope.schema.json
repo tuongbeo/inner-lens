@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inner.lens/omds/schemas/temporal-envelope.schema.json",
+  "title": "Inner Lens temporal envelope v1",
+  "type": "object",
+  "required": ["schemaVersion", "system", "target", "calendarConventionId", "schoolProfileId", "timeBasis", "layers", "provenance"],
+  "properties": {
+    "schemaVersion": { "const": "omds.temporal-envelope.v1" },
+    "system": { "enum": ["liuyao", "bazi", "ziwei"] },
+    "target": { "$ref": "#/$defs/targetPeriod" },
+    "calendarConventionId": { "$ref": "#/$defs/canonicalId" },
+    "schoolProfileId": { "$ref": "#/$defs/schoolProfileId" },
+    "timeBasis": { "enum": ["civil", "local-mean-solar", "apparent-solar"] },
+    "layers": { "type": "array", "items": { "type": "object" } },
+    "provenance": { "type": "array", "items": { "type": "object" } }
+  },
+  "allOf": [{
+    "if": { "type": "object", "properties": { "target": { "type": "object", "properties": { "granularity": { "const": "casting-moment" } }, "required": ["granularity"] } }, "required": ["target"] },
+    "then": { "type": "object", "properties": { "system": { "const": "liuyao" } } }
+  }],
+  "oneOf": [
+    { "type": "object", "properties": { "system": { "const": "liuyao" }, "schoolProfileId": { "const": "liuyao.school.jingfang-zengshan.v1" } } },
+    { "type": "object", "properties": { "system": { "const": "bazi" }, "schoolProfileId": { "const": "bazi.school.ziping-structure.v1" } } },
+    { "type": "object", "properties": { "system": { "const": "bazi" }, "schoolProfileId": { "const": "bazi.school.strength-balancing.v1" } } },
+    { "type": "object", "properties": { "system": { "const": "bazi" }, "schoolProfileId": { "const": "bazi.school.climate-adjustment.v1" } } },
+    { "type": "object", "properties": { "system": { "const": "ziwei" }, "schoolProfileId": { "const": "ziwei.school.zhongzhou.v1" } } }
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "canonicalId": { "type": "string", "pattern": "^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$" },
+    "schoolProfileId": { "enum": ["liuyao.school.jingfang-zengshan.v1", "bazi.school.ziping-structure.v1", "bazi.school.strength-balancing.v1", "bazi.school.climate-adjustment.v1", "ziwei.school.zhongzhou.v1"] },
+    "targetPeriod": {
+      "$comment": "Requires the configured x-inner-lens-target-period AJV extension for date validity, ordering, and single-target equality. Zod remains authoritative outside that validator.",
+      "type": "object", "required": ["start", "end", "granularity"],
+      "properties": { "start": { "type": "string" }, "end": { "type": "string" }, "granularity": { "enum": ["long-cycle", "annual", "monthly", "daily", "casting-moment"] } },
+      "oneOf": [
+        { "properties": { "start": { "type": "string", "pattern": "^\\d{4}$" }, "end": { "type": "string", "pattern": "^\\d{4}$" }, "granularity": { "const": "long-cycle" } } },
+        { "properties": { "start": { "type": "string", "pattern": "^\\d{4}$" }, "end": { "type": "string", "pattern": "^\\d{4}$" }, "granularity": { "const": "annual" } } },
+        { "properties": { "start": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$" }, "end": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$" }, "granularity": { "const": "monthly" } } },
+        { "properties": { "start": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$" }, "end": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$" }, "granularity": { "const": "daily" } } },
+        { "properties": { "start": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d$" }, "end": { "type": "string", "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d$" }, "granularity": { "const": "casting-moment" } } }
+      ],
+      "x-inner-lens-target-period": { "version": 1 },
+      "additionalProperties": false
+    }
+  }
+}

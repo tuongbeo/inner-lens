@@ -26,12 +26,32 @@
           },
           "role": {
             "enum": [
+              "method-authority",
+              "calculation-library",
               "calculation-oracle",
-              "static-tables",
               "differential-oracle",
-              "methodology-reference",
-              "calculation-library"
+              "static-tables",
+              "normalization-note",
+              "dissent",
+              "methodology-reference"
             ]
+          },
+          "systems": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "uniqueItems": true,
+            "items": { "enum": ["liuyao", "bazi", "ziwei"] }
+          },
+          "schoolProfileIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$"
+            }
           },
           "scope": { "type": "string" },
           "upstreamStatus": { "enum": ["maintained", "unaudited-draft", "archived"] },

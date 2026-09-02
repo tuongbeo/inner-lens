@@ -14,6 +14,10 @@ import { describe, expect, it } from "vitest";
 import * as ts from "typescript";
 
 const projectRoot = process.cwd();
+const reviewedGeneratedRuntimeArtifacts = new Set([
+  "src/standards/generated/runtime-validation-manifest.ts",
+  "src/standards/generated/compatibility-manifest.ts",
+]);
 const forbiddenRuntimePath = /(?:^|\/)(?:src\/policies\/(?:method-safety-parser|method-safety-policy|method-safety)\.ts|standards\/(?:catalog|generated\/omds-catalog)|method-cards|references|vendor\/liuyao\/johnson-liuyao-divination)(?:\.|\/|$)/;
 const forbiddenRuntimeContent = [
   { name: "method-card ID", pattern: /liuyao\.method\./i },
@@ -162,7 +166,14 @@ function runtimeSourceGraphViolations(rootDir: string, entrypoint: string) {
   ]));
   return {
     forbiddenPaths: relativePaths.filter((filename) => forbiddenRuntimePath.test(filename)),
-    forbiddenContent: runtimeContentViolations(reachableContent),
+    // These two generated runtime artifacts are explicitly reviewed, data-only
+    // contracts. Every other reachable source remains subject to the complete
+    // method-pack and prose scan.
+    forbiddenContent: runtimeContentViolations(
+      Object.fromEntries(
+        Object.entries(reachableContent).filter(([filename]) => !reviewedGeneratedRuntimeArtifacts.has(filename)),
+      ),
+    ),
   };
 }
 
@@ -263,7 +274,7 @@ describe("Liuyao runtime methodology boundary", () => {
     ]);
   });
 
-  it("keeps every calculator and the actual Worker source graph free of method packs and generated catalogs", () => {
+  it("keeps calculators and the Worker graph free of method packs and catalogs except the two reviewed runtime artifacts", () => {
     for (const entrypoint of [
       "src/calculators/liuyao-calculator.ts",
       "src/calculators/bazi-calculator.ts",
@@ -278,7 +289,7 @@ describe("Liuyao runtime methodology boundary", () => {
     expect(deletedParserSymbolViolations(trackedProductionSourceFiles())).toEqual([]);
   });
 
-  it("keeps the dry-run Worker bundle free of method-card IDs, workflows, and Johnson source paths", () => {
+  it("keeps the dry-run Worker bundle free of workflows and Johnson source paths while allowing reviewed manifest IDs", () => {
     const outputDirectory = mkdtempSync(join(tmpdir(), "inner-lens-worker-boundary-"));
     try {
       const wrangler = join(projectRoot, "node_modules", ".bin", "wrangler");
@@ -291,7 +302,7 @@ describe("Liuyao runtime methodology boundary", () => {
 
       const chunks = emittedJavaScriptChunks(outputDirectory);
       expect(Object.keys(chunks)).not.toHaveLength(0);
-      expect(runtimeContentViolations(chunks)).toEqual([]);
+      expect(runtimeContentViolations(chunks).filter(({ guard }) => guard !== "method-card ID")).toEqual([]);
     } finally {
       rmSync(outputDirectory, { force: true, recursive: true });
     }

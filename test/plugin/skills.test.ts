@@ -76,7 +76,8 @@ describe.each(systems)("interpret-$system Skill", ({ system, profileId, schemaVe
     expect(rendered.skillMarkdown).toContain(schemaVersion);
     expect(rendered.skillMarkdown).toContain(profileId);
     expect(rendered.skillMarkdown).toContain("references/method-pack.md");
-    expect(rendered.skillMarkdown).toContain("inner-lens.interpretation-report.v1");
+    expect(rendered.skillMarkdown).toContain("inner-lens.interpretation-report.v2");
+    expect(rendered.skillMarkdown).not.toContain("inner-lens.interpretation-report.v1");
     expect(rendered.referenceMarkdown.match(/^## Method card `[^`]+`$/gm)).toHaveLength(cards + (system === "bazi" ? 2 : 0));
     expect(rendered.referenceMarkdown).toContain("### Counter-indicators");
     expect(rendered.referenceMarkdown).toContain("### Safety policy");
@@ -384,20 +385,26 @@ describe("generated Skill package", () => {
 
   it("validates every packaged entrypoint and generated reference link", () => {
     const packaged = new Map(renderPluginSkills());
-    for (const relativePath of [
-      "skills/synthesize-metaphysics/SKILL.md",
-      "skills/synthesize-metaphysics/references/synthesis-contract.md",
-    ]) packaged.set(relativePath, readFileSync(join(root, relativePath), "utf8"));
     expect(() => assertLocalMarkdownLinks(packaged, root)).not.toThrow();
   });
 
-  it("matches checked-in bytes and the report schema without user-specific prose", () => {
+  it("generates all four Skill directories atomically and matches checked-in bytes", () => {
     const generated = renderPluginSkills();
+    expect([...generated.keys()].filter((path) => path.endsWith("/SKILL.md")).sort()).toEqual([
+      "skills/interpret-bazi/SKILL.md",
+      "skills/interpret-liuyao/SKILL.md",
+      "skills/interpret-ziwei/SKILL.md",
+      "skills/synthesize-metaphysics/SKILL.md",
+    ]);
+    expect(generated.has("skills/synthesize-metaphysics/references/synthesis-contract.md")).toBe(true);
     for (const [path, content] of generated) {
       expect(readFileSync(join(root, path), "utf8")).toBe(content);
       expect(content).not.toMatch(/(?:you will marry|your career|you are destined|will definitely happen)/i);
     }
+  });
 
+  it("retains report v1 only as explicitly historical schema documentation", () => {
+    const generated = renderPluginSkills();
     const schema = JSON.parse(readFileSync(join(root, "standards/schemas/interpretation-report.schema.json"), "utf8")) as {
       required: string[];
       $defs: Record<string, { required?: string[] }>;
@@ -408,6 +415,10 @@ describe("generated Skill package", () => {
       for (const field of schema.$defs[definition].required ?? []) expect(report).toContain(`\`${field}\``);
     }
     expect(report).not.toMatch(/example|prediction|ground truth|accuracy score/i);
+    expect(report).toContain("# Historical Inner Lens interpretation report v1");
+    for (const path of [...generated.keys()].filter((candidate) => candidate.endsWith("/SKILL.md"))) {
+      expect(generated.get(path)).not.toContain("inner-lens.interpretation-report.v1");
+    }
   });
 
   it("changes deterministic report documentation when any schema constraint or property set drifts", () => {
@@ -502,6 +513,17 @@ describe("generated Skill package", () => {
     expect(check.status).not.toBe(0);
     expect(readFileSync(drifted, "utf8")).toBe(`${original}drift\n`);
     expect(readFileSync(tracked, "utf8")).toBe(trackedOriginal);
+
+    const synthesisDirectory = createCompleteSkillFixture();
+    const synthesisPath = join(synthesisDirectory, "skills/synthesize-metaphysics/SKILL.md");
+    writeFileSync(synthesisPath, `${readFileSync(synthesisPath, "utf8")}drift\n`);
+    const synthesisCheck = spawnSync(
+      join(root, "node_modules/.bin/tsx"),
+      [join(root, "scripts/generate-plugin-skills.ts"), "--check"],
+      { cwd: synthesisDirectory, encoding: "utf8" },
+    );
+    expect(synthesisCheck.status).not.toBe(0);
+    expect(`${synthesisCheck.stdout}${synthesisCheck.stderr}`).toMatch(/synthesize-metaphysics\/SKILL\.md/);
     execFileSync(process.execPath, ["--import", "tsx", "scripts/generate-plugin-skills.ts", "--check"], { cwd: root });
   });
 

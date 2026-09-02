@@ -1,5 +1,8 @@
 export const CHART_APP_URI = "ui://widget/inner-lens-chart.html";
 
+/** Version of the checked-in chart renderer used by existing calculation tools. */
+export const CHART_WIDGET_RENDERER_VERSION = 1;
+
 /**
  * Self-contained Apps SDK component. It deliberately has no remote scripts,
  * fonts, images, network calls, or storage: the current tool result is its

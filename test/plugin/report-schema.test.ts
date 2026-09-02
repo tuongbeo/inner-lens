@@ -443,11 +443,17 @@ describe("interpretation report schema", () => {
     expect(result.errors.join(" ")).toContain("symbol-property");
   });
 
-  it("keeps offline report validation out of Worker and calculator imports", () => {
+  it("permits only the shared v2 structural validator at the runtime report boundary", () => {
     const runtimeFiles = sourceFiles("src").filter((filename) => !filename.startsWith("src/reports/"));
     const forbiddenImport = /(?:from\s*|import\s*\()\s*["'][^"']*(?:reports\/validate-report|interpretation-report\.schema|conformance\/reports)/;
     for (const filename of runtimeFiles) {
       const source = readFileSync(filename, "utf8");
+      if (filename === "src/interpretation/runtime/validate-runtime-report.ts") {
+        expect(source).toContain('from "../../reports/validate-report-v2.js"');
+        expect(source).not.toMatch(/reports\/validate-report\.js/);
+        expect(source).not.toMatch(/interpretation-report\.schema|conformance\/reports/);
+        continue;
+      }
       expect(source, filename).not.toMatch(forbiddenImport);
     }
   });

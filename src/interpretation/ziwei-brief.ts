@@ -1,4 +1,4 @@
-import { PROHIBITED_CERTAINTY_CATEGORIES, type Overview, type OverviewEvidence, type OverviewSection } from "./overview.js";
+import { type Overview, type OverviewEvidence, type OverviewSection } from "./overview.js";
 
 export const ZIWEI_REQUIRED_DOMAINS = ["life", "career", "wealth", "relationship", "health"] as const;
 
@@ -27,17 +27,7 @@ const domainPalaceNames: Record<ZiweiDomain, readonly string[]> = {
   mobility: ["迁移", "遷移", "Thiên Di"],
 };
 
-const prompts: Record<ZiweiDomain, string> = {
-  life: "Có thể dùng các dữ kiện cung Mệnh để suy ngẫm về cách đương số nhìn nhận bản thân.",
-  career: "Có thể dùng các dữ kiện cung Quan Lộc để đặt câu hỏi về môi trường làm việc phù hợp.",
-  wealth: "Có thể dùng các dữ kiện cung Tài Bạch để suy ngẫm về thói quen nguồn lực.",
-  relationship: "Có thể dùng các dữ kiện cung Phu Thê để phản tư về nhu cầu trong quan hệ.",
-  health: "Chỉ dùng các dữ kiện cung Tật Ách như gợi ý phản tư, không phải chẩn đoán y khoa.",
-  social: "Có thể dùng các dữ kiện cung Nô Bộc để phản tư về quan hệ xã hội.",
-  mobility: "Có thể dùng các dữ kiện cung Thiên Di để phản tư về bối cảnh bên ngoài.",
-};
-
-const SCHOOL_DECLARATION = "Lá số được tính theo cấu hình mặc định của thư viện iztro đã ghim phiên bản; trường phái Tam Hợp/Phi Tinh cụ thể chưa được khai báo riêng.";
+const SCHOOL_DECLARATION = "ziwei.school.zhongzhou.v1";
 
 function text(value: unknown): string { return typeof value === "string" ? value : ""; }
 function record(value: unknown, label: string): Record<string, unknown> {
@@ -83,15 +73,20 @@ export function createZiweiInterpretationBrief(rawProfile: unknown, suppliedSubj
   }
   const sections: OverviewSection<ZiweiDomain>[] = domains.map((domain) => {
     const palace = palaces.find((candidate) => domainPalaceNames[domain].includes(text(candidate.name)))!;
-    return { domain, evidence: evidenceFor(domain, palace), mechanism: "interpretation-rule-not-yet-sourced" as const,
-      allowedMeaning: { prompt: prompts[domain], conditional: true as const, prohibitedCertaintyCategories: PROHIBITED_CERTAINTY_CATEGORIES } };
+    return {
+      domain,
+      evidence: evidenceFor(domain, palace),
+      mechanism: "unavailable-no-reviewed-canonical-mapping" as const,
+      mappingStatus: "unavailable" as const,
+      methodCardIds: [],
+    };
   });
   const subject = suppliedSubject?.trim() || text(profile.input?.subjectName).trim();
   return {
     kind: "ziwei-overview",
     schoolDeclaration: SCHOOL_DECLARATION,
     subjectLabel: subject || "Đương số (chưa cung cấp tên)", requiredDomains: ZIWEI_REQUIRED_DOMAINS,
-    requiredActionCount: 3, contextScope: "current-conversation-only",
+    contextScope: "current-conversation-only",
     disclaimer: "Tử Vi là khung diễn giải truyền thống để tự phản tư, không được khoa học xác nhận và không thay thế tư vấn y khoa, pháp lý, tài chính hay an toàn.",
     sections,
   };

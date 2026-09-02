@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inner.lens/omds/schemas/method-activation.schema.json",
+  "$defs": {
+    "canonicalId": {
+      "type": "string",
+      "pattern": "^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$"
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "role": { "enum": ["domain-owner", "independent-method-review"] },
+        "reviewer": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string", "minLength": 1 },
+        "decision": { "enum": ["approved", "rejected"] }
+      },
+      "required": ["role", "reviewer", "revision", "decision"],
+      "additionalProperties": false
+    },
+    "claimRule": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/canonicalId" },
+        "claimType": { "enum": ["structural", "domain-reflection", "timing-reflection", "synthesis"] },
+        "temporalLayers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["natal", "long-cycle", "annual", "monthly", "daily", "casting-moment"] }
+        },
+        "sourceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "required": ["id", "claimType", "temporalLayers", "sourceIds"],
+      "additionalProperties": false
+    },
+    "activation": {
+      "type": "object",
+      "properties": {
+        "methodCardId": { "$ref": "#/$defs/canonicalId" },
+        "methodVersion": { "type": "integer", "minimum": 1 },
+        "state": { "enum": ["active", "unavailable", "disputed"] },
+        "claimRules": { "type": "array", "items": { "$ref": "#/$defs/claimRule" } },
+        "oracleRefs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "reviews": { "type": "array", "items": { "$ref": "#/$defs/review" } }
+      },
+      "required": ["methodCardId", "methodVersion", "state", "claimRules", "oracleRefs", "reviews"],
+      "allOf": [
+        {
+          "if": { "properties": { "state": { "const": "active" } }, "required": ["state"] },
+          "then": { "properties": { "claimRules": { "type": "array", "minItems": 1 } } }
+        }
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "version": { "const": 1 },
+    "records": { "type": "array", "items": { "$ref": "#/$defs/activation" } }
+  },
+  "required": ["version", "records"],
+  "additionalProperties": false
+}

@@ -1,4 +1,5 @@
 import type { InsightSystem } from "../core/contracts.js";
+import type { TemporalLayerV2 } from "../reports/v2-types.js";
 import type { CanonicalId } from "./canonical-id.js";
 
 export type ReviewStatus = "proposed" | "source-checked" | "cross-validated" | "deprecated";
@@ -123,6 +124,29 @@ export interface MethodCard {
 /** Generated catalog contract; rendered prose is derived and never authored in YAML. */
 export interface GeneratedMethodCard extends MethodCard {
   renderedSafetyPolicy: string[];
+}
+
+export interface ReviewRecord {
+  role: "domain-owner" | "independent-method-review";
+  reviewer: string;
+  revision: string;
+  decision: "approved" | "rejected";
+}
+
+export interface ClaimRuleRecord {
+  id: CanonicalId;
+  claimType: "structural" | "domain-reflection" | "timing-reflection" | "synthesis";
+  temporalLayers: TemporalLayerV2[];
+  sourceIds: string[];
+}
+
+export interface MethodActivationRecord {
+  methodCardId: CanonicalId;
+  methodVersion: number;
+  state: "active" | "unavailable" | "disputed";
+  claimRules: ClaimRuleRecord[];
+  oracleRefs: string[];
+  reviews: ReviewRecord[];
 }
 
 export interface MethodologyDisputePosition {

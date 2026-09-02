@@ -14,6 +14,7 @@ import {
   canonicalTransformation,
 } from "../../src/calculators/ziwei/canonical-adapter.js";
 import { ziweiStaticTables } from "../../src/calculators/ziwei/static-tables.js";
+import { validateZiweiProfile } from "../../src/calculators/ziwei/runtime-contract.js";
 import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
 import type { ZiweiProfile } from "../../src/calculators/ziwei/types.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
@@ -392,6 +393,7 @@ describe("Ziwei canonical adapter", () => {
     const transformations = new Set<string>();
     const annualGanzhi = new Set<string>();
     let charts = 0;
+    let validatedSupportedProfiles = 0;
 
     for (const algorithm of ["default", "zhongzhou"] as const) {
       configureIztro(algorithm);
@@ -402,6 +404,10 @@ describe("Ziwei canonical adapter", () => {
           for (const gender of ["male", "female"] as const) {
             const chart = astro.bySolar(date, timeIndex, gender, true, "zh-CN");
             charts += 1;
+            if (algorithm === "zhongzhou") {
+              expect(validateZiweiProfile(adaptZiweiProfile(chart, TEST_PROVENANCE))).toBeDefined();
+              validatedSupportedProfiles += 1;
+            }
             annualGanzhi.add(chart.chineseDate.split(" ")[0]!);
             expect(chart.palaces.flatMap((palace) => palace.majorStars)).toHaveLength(14);
             expect(chart.palaces.flatMap((palace) => palace.minorStars)).toHaveLength(14);
@@ -449,6 +455,7 @@ describe("Ziwei canonical adapter", () => {
     configureIztro("zhongzhou");
 
     expect(charts).toBe(3_120);
+    expect(validatedSupportedProfiles).toBe(1_560);
     expect(annualGanzhi).toHaveLength(60);
     expect(sorted(names.major)).toEqual(sorted(EXPECTED_MAJOR_STARS));
     expect(sorted(names.minor)).toEqual(sorted(EXPECTED_MINOR_STARS));

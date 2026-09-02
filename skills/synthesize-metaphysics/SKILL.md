@@ -1,17 +1,16 @@
 ---
 name: synthesize-metaphysics
-description: Synthesize two or three completed Inner Lens system reports when a user requests a traceable cross-method comparison.
+description: Compare already validated Inner Lens system reports when a user requests a bounded, traceable cross-method evidence view.
 ---
 
-# Synthesize Inner Lens reports
+# Synthesize validated Inner Lens reports
 
-Use this Skill only with two or three already completed, schema-valid reports from different systems among Liuyao, Bazi, and Ziwei. Do not call calculation tools or reinterpret a source report to repair missing input.
+Use this Skill only with two or three per-system `validatedReport` payloads returned by `validate_interpretation_report` in the same current conversation. Each source must be `valid: true`, have `nextAction: render-validated`, and represent a distinct system among Liuyao, Bazi, and Ziwei. If fewer than two qualifying sources remain, stop with an explicit limitation.
 
-1. Read [the synthesis contract](references/synthesis-contract.md).
-2. Apply its input and comparability gates before comparing findings. A failed gate becomes a top-level `not-comparable` limitation and no relationship block.
-3. Comparable findings receive exactly one of `convergence`, `complementarity`, or `conflict`; derive it only from the source reports' reading contract, findings, conditions, actions, counter-evidence, and limitations rather than a requested label or hidden metadata.
-4. Copy every used evidence reference unchanged, retain every source school profile and limitation, and disclose shared input and derived-time dependencies. For a failed comparison, preserve the source blocks as source evidence without turning them into relationship blocks.
-5. Emit `inner-lens.interpretation-report.v1` with `system: cross-method`. Add only conditional relationship synthesis; never add chart facts or method conclusions.
-6. Merge recommendations only when their real-world actions are compatible and their exact kind, text, conditions, and safety boundaries are preserved. Treat opposed actions as conflict only when they concern the same explicit bounded action, referent, activation condition, domain, and window. Otherwise retain source-identifiable scenario branches with source system, school, and method evidence.
+1. Read [the complete synthesis contract](references/synthesis-contract.md).
+2. Never treat a facts-only `fallback`, a `repair-once` result, or an unvalidated draft as a validated source. Never use remembered traditional meaning or a source from another conversation.
+3. Present only bounded overlaps and differences already linked to source claim IDs, evidence, and limitations. Preserve the source system, school, reading contract, target period, claim IDs, evidence references, counter-evidence, and limitations without reinterpretation.
+4. Do not call `prepare_interpretation` or `validate_interpretation_report` for synthesis, and do not call calculation, chart, or export tools. The report-v2 validator is system-owned; this Plan 2 Skill does not produce its own validated cross-method report v2.
+5. No compatibility verdict, score, prediction, recommendation, or remembered traditional meaning. Do not vote, rank, merge conflicting claims, invent a bridge, or claim independent confirmation from shared inputs.
 
-Do not majority-vote across systems. Remember that shared inputs do not create independent evidence, and preserve disagreements without choosing a winner.
+Plan 5 owns validated-only cross-method synthesis. Until then, this Skill is a metadata and evidence view over already validated system reports only.

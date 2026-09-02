@@ -1,60 +1,70 @@
-# Private beta implementation status
+# Foundation Private Beta implementation status
 
-Last reviewed: 2026-09-01
-Reviewed scope: deterministic Worker, typed OMDS method packs, Plugin Skills, and Plugin Plan 4 Tasks 1–8 repository gates
+Last reviewed: 2026-09-02
+Candidate scope: Inner Lens `0.3.0` `foundation-private-beta`
 
-This document records the repository evidence for the [private beta plugin design](https://github.com/tuongbeo/inner-lens/blob/codex/inner-lens-private-beta-spec/docs/superpowers/specs/2026-08-24-inner-lens-private-beta-plugin-design.md). It separates code-complete work from operational steps that cannot be proven by repository contents alone.
+This document records the release boundary for the Foundation Private Beta. It
+separates repository conformance from preview, production, and selected-App
+evidence. It does not claim that the candidate is deployed or released.
 
-## Summary
+## Release boundary
 
-The repository contains a **single stateless Worker**, deterministic Liuyao/Bazi/Ziwei fact generation, typed OMDS method packs, three generated interpretation Skills plus one separately reviewed synthesis Skill, and the Plugin Plan 4 Tasks 1–8 manifests, MCP conformance, package checker, and CI gate. Plans 1–3 and the Plan 4 repository scope are code-complete. The repository is **not deployed or launch-ready**: production deployment, edge controls, App registration, selected-App/new-chat invocation, and operational evidence remain external release gates.
+The `0.3.0` candidate is a **foundation-private-beta** release with
+**limitations-only** interpretation availability. It retains one stateless
+Cloudflare Worker, the deterministic Liuyao, Bazi, and Ziwei calculators, the
+four packaged Skills, and the prepare/validate/render safety boundary. Those
+components can calculate and present canonical facts, validate a
+limitations-only report, or fail closed to calculated facts only.
 
-Method-card safety is author-declared through strict typed OMDS policy and rendered deterministically into Skills. Inner Lens does not parse user text or method-card English with an LLM or statistical classifier. Workflow guidance is reviewed content but is not the semantic authority for safety ownership.
+This is not a full-interpretation release. Every Plan 3–4 production method
+remains unavailable, and every system-specific temporal schema remains
+unavailable. No current output may be presented as a domain-rich
+interpretation, prediction, targeted timing analysis, or other material claim
+inferred from calculator facts or display labels.
 
-| Area | Status | Repository evidence | Remaining acceptance work |
-| --- | --- | --- | --- |
-| Stateless MCP transport | Complete in code | One Cloudflare Worker serves the tools; `POST /mcp` uses a new server and sessionless transport per request, and `GET /health` reports no persistence. Parsed malformed Liuyao calls reuse the exported tool request schemas and return the strict validated error result through normal transport response handling; valid/other requests, notifications, headers, and mixed batches retain SDK semantics. There are no calculator or methodology microservices. | Exercise both endpoints against a deployed Worker. |
-| Personal profile tool | Complete in code | `generate_personal_profile` validates explicit birth input and dispatches through `InsightService`; real MCP conformance covers successful Bazi and Ziwei calls. | Extend transport-level invalid-input coverage beyond the completed success cases. |
-| Bazi calculator | Complete in code | Deterministic canonical calculator, civil/local-mean/apparent-solar inputs, boundary audit, and upstream regression fixtures are present. | Expand golden coverage when reviewed upstream or time data changes. |
-| Ziwei calculator | Complete in code | Deterministic default-school calculator and an upstream regression fixture are present. | Expand golden coverage for lunar/leap-month and hour boundaries. |
-| Reflection tools | Complete in code | Life-cycle and compatibility-context tools are registered; compatibility output intentionally has no score. | Add MCP-level schema/output tests. |
-| Safety and privacy boundary | Complete in code | Typed OMDS policy is the sole safety authority and deterministically renders the Skills' safety prose. The Worker contains no safety parser, LLM, classifier, database, account, geocoder, or session dependency. The final typed-policy review is clean. | Preserve these boundaries through the automated conformance gate. |
-| Liuyao calculation | Pilot complete in code | `cast_liuyao` performs a confirmation-bound three-coin Web Crypto cast; the deterministic core emits canonical static, moving-line, time, line-role, Ganzhi, void, strength, and provenance facts. Differential checks cover all 64 static charts plus 26 pinned landmarks. Every calculator reading is production-validated by the strict calculator-safe Zod contract before the tool adds view data and thin guidance; error returns expose only paired allowlisted codes/messages and never raw exceptions or invalid input. Real `/mcp` tests cover schema-rejected manual/randomized arguments, exact safe envelopes, successful calls, restrictive advertised schemas, mixed batches, notifications, transport headers, malformed JSON, and unknown tools. Timed results reuse the Ganzhi casting-instant/IANA validator and bind emitted Ganzhi, Six Spirits, void branches, and independent strength states to explicit context. Recursive runtime-import and emitted-chunk checks exclude the combined method-card catalog, method IDs, and methodology-source paths from Worker runtime. | Repeat the full automated gate after any source, calendar, generated display table, or calculator change; keep deployment and selected-App evidence separate. |
-| Chart export | Complete in code | `export_chart_widget` produces a portable, escaped, script-free SVG without retaining input. | Validate rendering in supported clients. |
-| Plugin package and MCP conformance | Complete in code; external release pending | Plan 4 Tasks 1–8 provide the Plugin manifests, report/schema fixtures, three generated interpretation Skills, one separately reviewed synthesis Skill, real in-process MCP calls, package validation, and read-only CI. Generated package links and Skills are checked for drift; successful Liuyao, Bazi, and Ziwei calls preserve JSON-RPC version and request ID, and `cast_liuyao` has explicit batch/notification coverage. | After deployment and App registration, invoke real Liuyao, Bazi, and Ziwei tools from a selected App in a new ChatGPT conversation and record release evidence. |
-| Methodology Skills | Complete in code; external invocation pending | Three interpretation Skills are generated from typed OMDS policy and method cards; one synthesis Skill is separately reviewed and packaged. Calculators do not send those cards, workflows, or source methodology; the combined catalog remains outside the runtime graph and dry-run Worker bundle. | Verify a selected-App/new-chat real invocation after deployment; this cannot be claimed from local checks. |
-| Cloudflare delivery | Configured, unverified | Worker and build/deploy instructions are committed. | Connect the repository, deploy, verify `/health` and `/mcp`, and attach the production custom domain. |
-| Production controls | Pending | CORS is currently open and documentation explicitly delegates CORS/rate limiting to the edge. | Restrict the allowed origin policy as appropriate and configure rate limiting before wider access. |
-| Automated verification | Repository gate implemented | `check:conformance` composes OMDS drift, the existing Skill drift check, package validation, build, and the full test suite. CI uses Node 20, `npm ci`, oracle sync `--check`, and `git diff --exit-code` with `contents: read` and no secrets. | Re-run the complete automated gate for every release commit; add deployed and selected-App smoke evidence separately. |
+| Area | Candidate state | Evidence still required |
+| --- | --- | --- |
+| Release policy | `0.3.0`, channel `foundation-private-beta`, availability `limitations-only`; all methods and temporal schemas are unavailable. | Preserve that policy in every candidate and release check. |
+| Deterministic Worker | One stateless Worker exposes deterministic Liuyao, Bazi, and Ziwei facts and the existing chart resources. | Exercise the exact deployed version separately. |
+| Report boundary | Preparation and validation accept only the foundation limitations path; the authoritative report resource renders a validated limitations-only report or a facts-only fallback. | Do not treat local validation as method activation or App proof. |
+| Plugin and App mapping | The committed Plugin maps Inner Lens to `plugin_asdk_app_6a8cf17622b081919d6a8b27deed4004`. | A mapping is not selected-App evidence; prove real tool results separately for all three systems. |
+| Repository conformance | `check:conformance`, the read-only Liuyao oracle check, and a clean diff are the local candidate gate. | Run them on the exact committed candidate and retain the result with the PR/CI evidence. |
+| Preview | No preview evidence is recorded. | Obtain explicit authorization immediately before uploading an unpromoted preview, then smoke-test and record that exact version. |
+| Production | No production evidence is recorded. | After an accepted preview, obtain a separate explicit authorization immediately before promotion and smoke-test the exact promoted version. |
+| Selected App | No selected-App evidence is recorded. | In separate new chats with Inner Lens selected, obtain one real tool result each for Liuyao, Bazi, and Ziwei. |
 
-## Implemented scope
+## What the candidate does not activate
 
-- A single Cloudflare Worker exposes a Streamable HTTP MCP endpoint and a health endpoint; no microservice tier is part of the MVP.
-- The MCP server registers 11 tools: two confirmation tools, personal profile, randomized and manual Liuyao, two chart exports, two Bazi follow-up contexts, cross-method overlap, and capability discovery.
-- Calculator code is isolated behind `CalculatorPort`; transport, tool, core, and deterministic calculation concerns remain separate.
-- Liuyao follows `explicit input → deterministic fact → canonical ID → Skill-selected method card → ChatGPT reasoning`. Pinned calculator display labels are generated separately from methodology; method cards are neither reachable from Worker runtime nor serialized by calculators. The checked-in Plugin Skills package the reviewed method cards for ChatGPT-side selection, while live selected-App invocation remains an external gate.
-- Bazi and Ziwei calculation provenance and deliberate exclusions are documented.
-- The current repository has no persistence binding or credential requirement.
-- Local connection and Cloudflare deployment runbooks are present.
+- Plan 3–4 production interpretation methods are unavailable.
+- System-specific temporal schemas are unavailable.
+- The foundation validator does not authorize rich interpretation, targeted
+  timing, predictions, or unsourced mappings.
+- A successful build, `/health`, MCP `initialize`, or `tools/list` does not
+  prove a deployed release or selected-App behavior.
 
-## Outstanding launch checklist
+## Required evidence before release completion
 
-### Repository work
+1. Run the clean repository gate against the exact committed candidate:
 
-- [ ] Extend request-level invalid-input coverage from the completed Liuyao transport cases to the remaining tools.
-- [ ] Add golden fixtures at timezone/DST, solar-term, day/hour, lunar-calendar, and leap-month boundaries.
-- [ ] Decide whether the unused `PendingCalculator` migration scaffold should be removed now that both advertised calculators are active.
-- [x] Preserve the clean typed-policy review and enforce original Plan 4 Task 8 through the automated package and CI gate.
-- [ ] Document the intended production CORS allowlist, rate-limit policy, monitoring signals, and rollback procedure.
+   ```bash
+   npm ci
+   npm run check:conformance
+   npx tsx scripts/sync-liuyao-oracles.ts --check
+   git diff --check
+   ```
 
-### Environment work
+2. After explicit preview-upload authorization, upload an unpromoted preview,
+   then record its version, endpoint, timestamp, and metadata-only transport
+   smoke evidence in `standards/releases/foundation-private-beta-0.3.0.yaml`.
+3. After the accepted preview and separate explicit production-promotion
+   authorization, promote that exact version, record production and rollback
+   metadata, and complete the production transport smoke test.
+4. With the production App selected, run three separate new-chat checks: one
+   real Liuyao tool result, one real Bazi tool result, and one real Ziwei tool
+   result. Record only the bounded metadata required by the release record,
+   never chat transcripts or personal/casting inputs.
 
-- [ ] Connect the production branch to Cloudflare Workers Builds and capture a successful build/deploy result.
-- [ ] Verify the public `GET /health` and MCP initialize/tool-call flow over HTTPS.
-- [ ] Configure and verify the `inner.lens.io.vn` custom domain.
-- [ ] Register the production MCP URL in ChatGPT Developer mode, select the App, create a new chat, invoke real Liuyao, Bazi, and Ziwei tools, confirm the matching school-declared report-v1 Skills use evidence/counter-evidence, and record the date, deployed Worker version, package commit, screenshots, and pass/fail result.
-- [ ] Configure edge CORS and rate limits before granting beta access.
-
-## Exit criteria for private beta
-
-Private beta can be marked ready when the automated repository gate remains green, the production Worker passes an MCP smoke test, the registered Inner Lens App is selected in a new ChatGPT chat, real Liuyao/Bazi/Ziwei calls and matching report-v1 Skill behavior are captured, and edge safeguards are confirmed. `initialize`, `tools/list`, configuration files, or local tests alone are insufficient. Deployment and selected-App evidence must be linked from this document rather than inferred.
+The Foundation Private Beta is complete only when the exact candidate passes the
+repository gate, the authorized preview and production evidence are recorded,
+and all three selected-App checks pass. Until then, the release record remains
+explicitly pending.

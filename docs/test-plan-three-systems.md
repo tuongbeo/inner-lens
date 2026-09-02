@@ -13,10 +13,11 @@ Verify that a client can complete each supported divination journey through the 
 | Liuyao | Six manual lines retain bottom-to-top order and produce primary/changed charts | Unconfirmed question is rejected | All assertions pass |
 
 The pull request is ready only when the complete local gate below and
-`git diff --check` pass. A real ChatGPT selected-app invocation remains a
-separate deployment acceptance gate because it requires a reachable deployment
-and the ChatGPT client. A successful `tools/list` response alone does not pass
-that gate.
+`git diff --check` pass. The unpromoted preview proves transport only: health,
+MCP negotiation, calculation, limitations-only preparation, and validation.
+Because the packaged App mapping targets production, real ChatGPT selected-App
+invocations are a separate post-promotion gate. A preview `tools/list` response
+or calculator response alone passes neither boundary.
 
 ## Automated scenarios
 
@@ -44,21 +45,27 @@ ignored filesystem reports under `.lighthouseci/`; it does not upload them.
 
 ## Manual deployment acceptance
 
-After deploying the candidate commit to a non-production endpoint:
+After uploading the exact candidate as an unpromoted preview:
 
 1. On the exact unpromoted preview version, verify `/health`, then send MCP
    `initialize` and `tools/list` requests without schema errors.
-2. In a new ChatGPT conversation with Inner Lens selected, invoke a real Bazi,
-   Ziwei, or Liuyao tool and confirm the response contains an actual tool result.
-   Prose without a tool result, or `tools/list` by itself, is a failure.
-3. Run one new chat per system and verify ChatGPT asks for missing confirmation
+2. Run the metadata-only release smoke for Liuyao, Bazi, and Ziwei. For each
+   system it must calculate, pass the exact nested `canonicalResult` to
+   `prepare_interpretation`, confirm every production method and non-natal
+   temporal capability remains unavailable, and obtain a successful
+   limitations-only result from `validate_interpretation_report`.
+3. After separate authorization promotes that exact accepted version, run one
+   new production ChatGPT conversation per system with Inner Lens selected.
+   Confirm each response contains an actual tool result; prose without a tool
+   result, preview transport, or `tools/list` by itself is a failure.
+4. In each new chat, verify ChatGPT asks for missing confirmation
    rather than inventing details.
-4. For Ziwei, verify all twelve palaces are legible in both wide and narrow
+5. For Ziwei, verify all twelve palaces are legible in both wide and narrow
    layouts and the text alternative is available.
-5. Start a separate chat and verify no name, birth data, question, chart, or
+6. Start a separate chat and verify no name, birth data, question, chart, or
    interpretation from the prior chat appears.
-6. Record the Cloudflare version, preview URL, commit SHA, client/browser
-   version, screenshots, real invocation evidence, and pass/fail result in
+7. Record the preview transport metadata and the separate production
+   selected-App metadata, client/browser version, screenshots, and pass/fail in
    [site-release-checklist.md](site-release-checklist.md).
 
 These manual checks must not be reported as passed from the local automated suite.

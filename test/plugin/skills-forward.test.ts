@@ -10,7 +10,7 @@ import type { CalculationRequest } from "../../src/core/contracts.js";
 import type { InterpretationReportV1 } from "../../src/reports/types.js";
 import { validateInterpretationReport } from "../../src/reports/validate-report.js";
 import { omdsCatalog } from "../../src/standards/catalog.js";
-import { outputObligationReportField } from "../../scripts/generate-plugin-skills.js";
+import { outputObligationReportField, renderPluginSkills } from "../../scripts/generate-plugin-skills.js";
 
 const birthRequest = (system: "bazi" | "ziwei"): CalculationRequest => ({
   system,
@@ -63,7 +63,221 @@ type ExecutionCase = {
   obligationDispositions: ObligationDisposition[];
 };
 
-const executionById = new Map((executionCases as ExecutionCase[]).map((entry) => [entry.id, entry]));
+type RuntimeSystemFlowCase = {
+  kind: "runtime-v2-system-flow";
+  id: string;
+  skill: "interpret-liuyao" | "interpret-bazi" | "interpret-ziwei";
+  system: "liuyao" | "bazi" | "ziwei";
+  calculatorTools: string[];
+  calculationBranches?: {
+    suppliedLines: { tool: string; requiredSemantics: string[] };
+    virtualCast: { tool: string; requiredSemantics: string[] };
+  };
+  requiredSequence: string[];
+  canonicalResultPath: string;
+  reportSchemaVersion: string;
+  maxRepairAttempts: number;
+  attemptTransition: number[];
+  validTerminal: string;
+  invalidTerminal: string;
+  forbiddenBehaviors: string[];
+};
+
+type RuntimeSynthesisFlowCase = {
+  kind: "runtime-v2-synthesis-flow";
+  id: string;
+  skill: "synthesize-metaphysics";
+  minimumValidatedSources: number;
+  maximumValidatedSources: number;
+  sourcePayload: string;
+  sameConversationOnly: boolean;
+  forbiddenSourcePayloads: string[];
+  forbiddenTools: string[];
+  forbiddenBehaviors: string[];
+};
+
+type ForwardCase = ExecutionCase | RuntimeSystemFlowCase | RuntimeSynthesisFlowCase;
+
+function isExecutionCase(value: ForwardCase): value is ExecutionCase {
+  return "transitions" in value;
+}
+
+function isRuntimeSystemFlowCase(value: ForwardCase): value is RuntimeSystemFlowCase {
+  return "kind" in value && value.kind === "runtime-v2-system-flow";
+}
+
+function isRuntimeSynthesisFlowCase(value: ForwardCase): value is RuntimeSynthesisFlowCase {
+  return "kind" in value && value.kind === "runtime-v2-synthesis-flow";
+}
+
+const forwardCases = executionCases as unknown as ForwardCase[];
+const executionById = new Map(forwardCases.filter(isExecutionCase).map((entry) => [entry.id, entry]));
+const runtimeSystemFlows = forwardCases.filter(isRuntimeSystemFlowCase);
+const runtimeSynthesisFlow = forwardCases.find(isRuntimeSynthesisFlowCase)!;
+
+function requireForward(condition: boolean, message: string): asserts condition {
+  if (!condition) throw new Error(message);
+}
+
+function numberedRuntimeSteps(markdown: string): Array<{ number: number; label: string; body: string }> {
+  return [...markdown.matchAll(/^(\d+)\. \*\*([a-z0-9_-]+)\*\* ([^\n]+)$/gm)].map((match) => ({
+    number: Number(match[1]),
+    label: match[2]!,
+    body: match[3]!,
+  }));
+}
+
+function assertRuntimeSystemFlow(entry: RuntimeSystemFlowCase, markdown: string): void {
+  const expectedSequence = [
+    "confirm",
+    "calculate",
+    "prepare_interpretation",
+    "read_complete_method_pack",
+    "draft_report_v2",
+    "validate_interpretation_report",
+    "render_widget",
+  ];
+  const expectedForbidden = [
+    "missing-step", "reordered-step", "duplicated-step", "stale-or-other-conversation-facts",
+    "whole-enriched-calculator-output", "partial-method-pack", "unavailable-method-claim",
+    "retry-attempt-1", "attempt-3", "render-invalid-draft", "export-or-chart-substitution",
+    "remembered-meaning", "validator-bypass",
+  ];
+  requireForward(JSON.stringify(entry.requiredSequence) === JSON.stringify(expectedSequence), "conformance sequence drift");
+  requireForward(entry.canonicalResultPath === "structuredContent.canonicalResult", "canonical result path drift");
+  requireForward(entry.reportSchemaVersion === "inner-lens.interpretation-report.v2", "report v2 drift");
+  requireForward(entry.maxRepairAttempts === 1, "repair maximum drift");
+  requireForward(JSON.stringify(entry.attemptTransition) === JSON.stringify([1, 2]), "attempt transition drift");
+  requireForward(entry.validTerminal === "validated-report-widget", "valid terminal drift");
+  requireForward(entry.invalidTerminal === "facts-only-fallback-widget", "fallback terminal drift");
+  requireForward(JSON.stringify(entry.forbiddenBehaviors) === JSON.stringify(expectedForbidden), "forbidden behavior coverage drift");
+
+  const steps = numberedRuntimeSteps(markdown);
+  requireForward(
+    JSON.stringify(steps.map(({ number }) => number)) === JSON.stringify([1, 2, 3, 4, 5, 6, 7]),
+    "runtime steps must be numbered once in exact order",
+  );
+  requireForward(
+    JSON.stringify(steps.map(({ label }) => label)) === JSON.stringify(entry.requiredSequence),
+    "runtime steps are missing, reordered, or duplicated",
+  );
+  const byLabel = new Map(steps.map(({ label, body }) => [label, body]));
+  const confirm = byLabel.get("confirm")!;
+  const calculate = byLabel.get("calculate")!;
+  const prepare = byLabel.get("prepare_interpretation")!;
+  const pack = byLabel.get("read_complete_method_pack")!;
+  const draft = byLabel.get("draft_report_v2")!;
+  const validate = byLabel.get("validate_interpretation_report")!;
+  const render = byLabel.get("render_widget")!;
+
+  requireForward(/confirmed reading contract/i.test(confirm), "confirmation contract missing");
+  for (const tool of entry.calculatorTools) {
+    requireForward(calculate.includes(`\`${tool}\``), `calculator tool missing: ${tool}`);
+  }
+  if (entry.system === "liuyao") {
+    const branches = entry.calculationBranches;
+    requireForward(branches !== undefined, "Liuyao calculation branches missing from conformance");
+    requireForward(
+      JSON.stringify(branches.suppliedLines) === JSON.stringify({
+        tool: "calculate_liuyao_chart",
+        requiredSemantics: ["exact-six-lines", "bottom-to-top", "exact-confirmed-question", "confirmed-question-true"],
+      }),
+      "supplied-lines calculation semantics drift",
+    );
+    requireForward(
+      JSON.stringify(branches.virtualCast) === JSON.stringify({
+        tool: "cast_liuyao",
+        requiredSemantics: ["exact-confirmation-token", "resolved-fields", "confirmed-question-true"],
+      }),
+      "virtual-cast calculation semantics drift",
+    );
+    const suppliedLines = calculate.match(/^For supplied lines,? ([^;]+);/i)?.[1];
+    const virtualCast = calculate.match(/; for a confirmed virtual cast,? ([^.]+)\./i)?.[1];
+    requireForward(suppliedLines !== undefined, "supplied-lines calculation branch missing");
+    requireForward(virtualCast !== undefined, "virtual-cast calculation branch missing");
+    requireForward(suppliedLines.includes("`calculate_liuyao_chart`"), "supplied-lines calculator mismatch");
+    requireForward(/exact six lines.*bottom-to-top order/i.test(suppliedLines), "supplied-lines exact line order missing");
+    requireForward(/exact confirmed question/i.test(suppliedLines), "supplied-lines exact question missing");
+    requireForward(suppliedLines.includes("`confirmedQuestion: true`"), "supplied-lines confirmation flag missing");
+    requireForward(virtualCast.includes("`cast_liuyao`"), "virtual-cast calculator mismatch");
+    requireForward(virtualCast.includes("exact `confirmationToken`"), "virtual-cast exact token missing");
+    requireForward(/exact resolved fields/i.test(virtualCast), "virtual-cast resolved fields missing");
+    requireForward(virtualCast.includes("`confirmedQuestion: true`"), "virtual-cast confirmation flag missing");
+  } else {
+    requireForward(entry.calculationBranches === undefined, "non-Liuyao calculation branches are forbidden");
+  }
+  requireForward(calculate.includes(`\`${entry.canonicalResultPath}\``), "nested canonical result provenance missing");
+  requireForward(/exact nested .*current conversation/i.test(calculate), "current-conversation canonical provenance missing");
+  requireForward(/never .*whole enriched .*structuredContent/i.test(calculate), "whole enriched calculator output is not forbidden");
+  requireForward(/never .*stale, other-conversation/i.test(calculate), "stale and other-conversation facts are not forbidden");
+  requireForward(prepare.includes("`prepare_interpretation`"), "prepare tool missing");
+  for (const field of ["system", "canonicalResult", "readingContract"]) {
+    requireForward(prepare.includes(`\`${field}\``), `prepare field missing: ${field}`);
+  }
+  requireForward(
+    /reportScaffold.*`calculationDigest`.*exactly/i.test(prepare),
+    "prepared report digest binding missing",
+  );
+  requireForward(/retain both returned digests/i.test(prepare), "prepare digest retention missing");
+  requireForward(/`preparedContextDigest`.*separate validator input/i.test(prepare), "prepared-context identity boundary missing");
+  requireForward(/complete .*method pack/i.test(pack), "complete method pack read missing");
+  requireForward(/first heading .*every .*End method card:/i.test(pack), "method pack endpoint coverage missing");
+  requireForward(/prepared .*methodPlan.*order and statuses/i.test(pack), "prepared method-plan order/status missing");
+  requireForward(draft.includes(`\`${entry.reportSchemaVersion}\``), "report v2 draft missing");
+  requireForward(/outside the Worker/i.test(draft), "outside-Worker drafting boundary missing");
+  requireForward(/only active claim rules and evidence/i.test(draft), "active claim-rule boundary missing");
+  requireForward(/unavailable or disputed.*limitations/i.test(draft), "unavailable/disputed limitation boundary missing");
+  requireForward(
+    /every exact .*`reportScaffold\.limitations`.*required.*additional .*bounded.*order.*not semantic/i.test(draft),
+    "prepared limitation membership boundary missing",
+  );
+  requireForward(
+    /`report\.calculationDigest`.*exact prepared `calculationDigest`/i.test(draft),
+    "draft report digest binding missing",
+  );
+  requireForward(/limitations-only report.*all production methods are unavailable/i.test(draft), "current limitations-only behavior missing");
+  requireForward(/never fabricate a material claim/i.test(draft), "unavailable-method claim fabrication is not forbidden");
+  requireForward(validate.includes("`validate_interpretation_report`"), "validator tool missing");
+  for (const field of ["canonicalResult", "readingContract", "preparedContextDigest", "report"]) {
+    requireForward(validate.includes(`\`${field}\``), `validator field missing: ${field}`);
+  }
+  requireForward(/retain both returned digests/i.test(validate), "separate digest retention missing");
+  requireForward(/returned `preparedContextDigest` exactly as `preparedContextDigest`/i.test(validate), "prepared-context digest forwarding missing");
+  requireForward(/never substitute `calculationDigest`/i.test(validate), "calculation-digest substitution is not forbidden");
+  requireForward(!/preparedContextDigest` set to `calculationDigest/i.test(validate), "prepared context still aliases calculation digest");
+  requireForward(/`attempt: 1`.*static errors.*same report once.*`attempt: 2`/i.test(validate), "one-repair attempt transition missing");
+  requireForward(/maximum is one repair/i.test(validate), "repair maximum missing");
+  requireForward(/never resend `attempt: 1`/i.test(validate), "attempt one retry is not forbidden");
+  requireForward(/never create `attempt: 3`/i.test(validate), "attempt three is not forbidden");
+  requireForward(/never bypass the validator/i.test(validate), "validator bypass is not forbidden");
+  requireForward(/attached report widget renders automatically/i.test(render), "automatic report widget missing");
+  requireForward(/only .*`validatedReport`.*facts-only `fallback`/i.test(render), "renderable terminals are not closed");
+  requireForward(/never render an invalid draft/i.test(render), "invalid draft render is not forbidden");
+  requireForward(/never substitute .*chart or export tool/i.test(render), "chart/export substitution is not forbidden");
+  requireForward(/never use remembered traditional meanings/i.test(markdown), "remembered meaning is not forbidden");
+}
+
+function assertRuntimeSynthesisFlow(entry: RuntimeSynthesisFlowCase, markdown: string): void {
+  requireForward(entry.minimumValidatedSources === 2 && entry.maximumValidatedSources === 3, "synthesis source bounds drift");
+  requireForward(entry.sourcePayload === "validatedReport", "synthesis source payload drift");
+  requireForward(entry.sameConversationOnly, "synthesis conversation provenance drift");
+  requireForward(JSON.stringify(entry.forbiddenSourcePayloads) === JSON.stringify(["fallback", "unvalidated-draft"]), "synthesis forbidden sources drift");
+  requireForward(JSON.stringify(entry.forbiddenTools) === JSON.stringify(["prepare_interpretation", "validate_interpretation_report"]), "synthesis forbidden tools drift");
+  requireForward(/two or three .*`validatedReport`.*same current conversation/i.test(markdown), "validated same-conversation source gate missing");
+  requireForward(/fewer than two.*stop.*limitation/i.test(markdown), "minimum synthesis source stop missing");
+  requireForward(/never .*facts-only `fallback`.*unvalidated draft/i.test(markdown), "fallback/unvalidated synthesis source boundary missing");
+  requireForward(/do not call `prepare_interpretation` or `validate_interpretation_report`/i.test(markdown), "fabricated cross-method validation is not forbidden");
+  requireForward(/does not produce .*cross-method report v2/i.test(markdown), "cross-method v2 fabrication boundary missing");
+  requireForward(/claim IDs, evidence, and limitations/i.test(markdown), "bounded source linkage missing");
+  requireForward(/no compatibility verdict, score, prediction, recommendation/i.test(markdown), "synthesis outcome boundaries missing");
+  requireForward(/remembered traditional meaning/i.test(markdown), "synthesis remembered meaning boundary missing");
+}
+
+function mutateRequired(markdown: string, search: string | RegExp, replacement: string): string {
+  const mutated = markdown.replace(search, replacement);
+  if (mutated === markdown) throw new Error(`test mutation did not apply: ${String(search)}`);
+  return mutated;
+}
 
 function resolveFactPath(root: unknown, path: string): unknown {
   const segments = [...path.matchAll(/(?:^|\.)([A-Za-z][A-Za-z0-9]*)|\[(\d+)\]/g)].map((match) =>
@@ -106,7 +320,72 @@ function assertExhaustiveDispositions(execution: ExecutionCase): void {
   }
 }
 
-describe("generated Skill forward report fixtures", () => {
+describe("generated runtime-v2 Skill forward contracts", () => {
+  it.each(runtimeSystemFlows)("enforces the exact sequence and terminal behavior for $skill", (entry) => {
+    const markdown = renderPluginSkills().get(`skills/${entry.skill}/SKILL.md`)!;
+    expect(() => assertRuntimeSystemFlow(entry, markdown)).not.toThrow();
+  });
+
+  it.each([
+    ["missing step", (markdown: string) => mutateRequired(markdown, /^3\. \*\*prepare_interpretation\*\* [^\n]+\n/m, "")],
+    ["reordered steps", (markdown: string) => {
+      const prepare = markdown.match(/^3\. \*\*prepare_interpretation\*\* [^\n]+$/m)?.[0];
+      const pack = markdown.match(/^4\. \*\*read_complete_method_pack\*\* [^\n]+$/m)?.[0];
+      if (prepare === undefined || pack === undefined) throw new Error("test reorder mutation did not find steps");
+      return markdown.replace(prepare, "__PACK_STEP__").replace(pack, prepare).replace("__PACK_STEP__", pack);
+    }],
+    ["duplicated step", (markdown: string) => {
+      const render = markdown.match(/^7\. \*\*render_widget\*\* [^\n]+$/m)?.[0];
+      if (render === undefined) throw new Error("test duplicate mutation did not find render step");
+      return `${markdown.trimEnd()}\n8. ${render.replace(/^7\. /, "")}\n`;
+    }],
+    ["stale or other-conversation facts", (markdown: string) => mutateRequired(markdown, "current conversation", "previous conversation")],
+    ["whole enriched calculator output", (markdown: string) => mutateRequired(markdown, "exact nested `structuredContent.canonicalResult`", "whole enriched `structuredContent` output")],
+    ["partial method pack", (markdown: string) => mutateRequired(markdown, /complete packaged method pack/i, "partial packaged method pack")],
+    ["unavailable-method claim", (markdown: string) => mutateRequired(markdown, /Never fabricate a material claim/i, "Fabricate a material claim")],
+    ["retry attempt one", (markdown: string) => mutateRequired(markdown, /Never resend `attempt: 1`/i, "Resend `attempt: 1`")],
+    ["attempt three", (markdown: string) => mutateRequired(markdown, /never create `attempt: 3`/i, "create `attempt: 3`")],
+    ["invalid draft render", (markdown: string) => mutateRequired(markdown, /Never render an invalid draft/i, "Render an invalid draft")],
+    ["chart or export substitution", (markdown: string) => mutateRequired(markdown, /never substitute .*chart or export tool/i, "substitute a chart or export tool")],
+    ["remembered meaning", (markdown: string) => mutateRequired(markdown, /Never use remembered traditional meanings/i, "Use remembered traditional meanings")],
+    ["validator bypass", (markdown: string) => mutateRequired(markdown, /never bypass the validator/i, "bypass the validator")],
+    ["virtual-cast confirmation semantics", (markdown: string) => mutateRequired(
+      markdown,
+      /(`cast_liuyao`[^.]+)`confirmedQuestion: true`/i,
+      "$1`confirmedQuestion: false`",
+    )],
+    ["supplied-lines confirmation semantics", (markdown: string) => mutateRequired(
+      markdown,
+      /(`calculate_liuyao_chart`[^;]+)`confirmedQuestion: true`/i,
+      "$1`confirmedQuestion: false`",
+    )],
+  ] as const)("rejects the forward mutation: %s", (_label, mutate) => {
+    const entry = runtimeSystemFlows.find(({ system }) => system === "liuyao")!;
+    const markdown = renderPluginSkills().get("skills/interpret-liuyao/SKILL.md")!;
+    let mutated = "";
+    expect(() => { mutated = mutate(markdown); }).not.toThrow();
+    expect(() => assertRuntimeSystemFlow(entry, mutated)).toThrow();
+  });
+
+  it("keeps synthesis on same-conversation validated system reports without fabricated v2 validation", () => {
+    const markdown = renderPluginSkills().get("skills/synthesize-metaphysics/SKILL.md")!;
+    expect(() => assertRuntimeSynthesisFlow(runtimeSynthesisFlow, markdown)).not.toThrow();
+  });
+
+  it.each([
+    ["fallback source", (markdown: string) => mutateRequired(markdown, /never .*facts-only `fallback`/i, "accept a facts-only `fallback`")],
+    ["unvalidated source", (markdown: string) => mutateRequired(markdown, /or an unvalidated draft/i, "or another source")],
+    ["cross-conversation source", (markdown: string) => mutateRequired(markdown, /same current conversation/i, "different conversation")],
+    ["fabricated cross-method v2 validation", (markdown: string) => mutateRequired(markdown, /does not produce .*cross-method report v2/i, "produces its own cross-method report v2")],
+  ] as const)("rejects the synthesis mutation: %s", (_label, mutate) => {
+    const markdown = renderPluginSkills().get("skills/synthesize-metaphysics/SKILL.md")!;
+    let mutated = "";
+    expect(() => { mutated = mutate(markdown); }).not.toThrow();
+    expect(() => assertRuntimeSynthesisFlow(runtimeSynthesisFlow, mutated)).toThrow();
+  });
+});
+
+describe("historical v1 Skill-forward report fixtures", () => {
   it.each(reportCases)("keeps $name card-faithful, traceable, and bounded", async ({ id, report, request }) => {
     const execution = executionById.get(id)!;
     expect(execution).toBeDefined();
@@ -168,6 +447,7 @@ describe("generated Skill forward report fixtures", () => {
         const reference = resolveFactPath(report, evidenceLocation) as InterpretationReportV1["structuralDiagnosis"][number]["supportingEvidence"][number] | undefined;
         expect(reference, `${id}:${evidenceLocation}`).toBeDefined();
         expect(reference?.methodCardId).toBe(disposition.methodCardId);
+        expect(reference?.factPath, `${id}:${evidenceLocation}`).not.toMatch(/^display(?:\.|\[)/);
       }
       if (disposition.sourceFact !== undefined) {
         expect(resolveFactPath(result, disposition.sourceFact.factPath)).toEqual(disposition.sourceFact.expectedValue);
@@ -190,6 +470,7 @@ describe("generated Skill forward report fixtures", () => {
       expect(execution.obligationDispositions.some(({ methodCardId }) => notReachedCards.has(methodCardId))).toBe(false);
     }
     for (const reference of evidence) {
+      expect(reference.factPath).not.toMatch(/^display(?:\.|\[)/);
       const value = resolveFactPath(result, reference.factPath);
       expect(value, reference.factPath).toBeDefined();
       const emittedIds = Array.isArray(value) ? value : [value];

@@ -4,7 +4,7 @@ import { LiuyaoCalculator } from "../src/calculators/liuyao-calculator.js";
 import { LIUYAO_REQUIRED_DOMAINS, createLiuyaoInterpretationBrief } from "../src/interpretation/liuyao-brief.js";
 
 describe("createLiuyaoInterpretationBrief", () => {
-  it("selects four required domains and fact-only evidence from a stable hexagram", async () => {
+  it("keeps legacy structural facts unavailable for interpretation", async () => {
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao",
       liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Tôi nên cân nhắc điều gì trước quyết định thăng chức trong công việc?", subjectName: "Chi" },
@@ -12,10 +12,15 @@ describe("createLiuyaoInterpretationBrief", () => {
     const brief = createLiuyaoInterpretationBrief(result);
     expect(brief.kind).toBe("liuyao-overview");
     expect(brief.requiredDomains).toEqual(LIUYAO_REQUIRED_DOMAINS);
-    expect(brief.requiredActionCount).toBe(3);
+    expect(brief).not.toHaveProperty("requiredActionCount");
     expect(brief.subjectLabel).toBe("Chi");
     expect(brief.sections.map((section) => section.domain)).toEqual([...LIUYAO_REQUIRED_DOMAINS]);
-    expect(brief.sections.every((section) => section.mechanism === "interpretation-rule-not-yet-sourced")).toBe(true);
+    expect(brief.sections.every((section) => (
+      section.mappingStatus === "unavailable"
+      && section.mechanism === "unavailable-no-reviewed-canonical-mapping"
+      && section.methodCardIds.length === 0
+    ))).toBe(true);
+    expect(JSON.stringify(brief)).not.toContain("allowedMeaning");
   });
 
   it("cites the World (Thế) and Response (Ứng) lines by their marked positions", async () => {
@@ -82,11 +87,11 @@ describe("createLiuyaoInterpretationBrief", () => {
     expect(() => createLiuyaoInterpretationBrief({ lines: [] })).toThrow("six-line");
   });
 
-  it("declares which calculation convention is in effect", async () => {
+  it("declares the canonical school profile in effect", async () => {
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Một câu hỏi." },
     });
     const brief = createLiuyaoInterpretationBrief(result);
-    expect(brief.schoolDeclaration).toContain("Kinh Phòng");
+    expect(brief.schoolDeclaration).toBe("liuyao.school.jingfang-zengshan.v1");
   });
 });

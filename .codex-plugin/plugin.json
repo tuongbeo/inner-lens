@@ -1,7 +1,7 @@
 {
   "name": "inner-lens",
-  "version": "0.2.1",
-  "description": "Deterministic Bazi, Ziwei Doushu, and Liuyao facts with matching Skills for traceable reflective reasoning.",
+  "version": "0.3.0",
+  "description": "Deterministic Bazi, Ziwei Doushu, and Liuyao with generated Skills and validated report-v2 output.",
   "repository": "https://github.com/tuongbeo/inner-lens",
   "author": {
     "name": "Inner Lens"
@@ -9,17 +9,18 @@
   "keywords": ["self-discovery", "reflection", "bazi", "ziwei", "liuyao"],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
+  "apps": "./.app.json",
   "interface": {
     "displayName": "Inner Lens",
-    "shortDescription": "Deterministic facts for school-aware reflection.",
-    "longDescription": "Read-only, stateless MCP facts plus matching Skills for school-aware, traceable Bazi, Ziwei Doushu, and Liuyao reflection. Outputs are non-guaranteed, non-professional, and not predictions.",
+    "shortDescription": "Deterministic facts through the active validated report pipeline.",
+    "longDescription": "Foundation Private Beta provides read-only, stateless deterministic facts, generated Skills, and report v2 validation for Bazi, Ziwei Doushu, and Liuyao. The report-v2 validator permits one repair, and the authoritative widget renders only validated reports or a facts-only fallback. All production interpretation methods and rich temporal schemas are unavailable, so current outputs are limitations-only. Outputs are non-guaranteed, non-professional, and not predictions.",
     "developerName": "Inner Lens",
     "category": "Lifestyle",
     "capabilities": ["Read"],
     "defaultPrompt": [
-      "Use Liuyao facts and its matching Skill to reflect on my specific question.",
-      "Use Bazi facts and a declared school Skill for a traceable reflective reading.",
-      "Use Ziwei Doushu facts and its matching Skill for a whole-chart reflection."
+      "Calculate Liuyao for my question; use its generated Skill, report-v2 validator, and authoritative limitations-only widget.",
+      "Calculate Bazi for my birth details; use its generated Skill, report-v2 validator, and authoritative limitations-only widget.",
+      "Calculate Ziwei Doushu for me; use its generated Skill, report-v2 validator, and authoritative limitations-only widget."
     ]
   }
 }

@@ -1,105 +1,92 @@
-# Inner Lens site release checklist
+# Inner Lens Foundation Private Beta release checklist
 
-Candidate commit: ____________________ (fill after the documentation commit)
+Release: `0.3.0`
+Channel: `foundation-private-beta`
+Interpretation availability: `limitations-only`
+Candidate commit: pending — record the exact SHA only when an authorized preview
+is uploaded.
 
-This record separates completed automated/controller-reviewed evidence from
-external preview and production acceptance. Do not check an external item until
-it has been verified against the exact Cloudflare version recorded below.
+This checklist governs the foundation candidate, not a full interpretation
+release. Plan 3–4 production methods and all system-specific temporal schemas
+remain unavailable. No completed item below authorizes a rich interpretation,
+prediction, or targeted timing claim.
 
-## Automated and controller-reviewed evidence
+## Exact repository candidate
 
-- [x] All 20 canonical routes prerender complete HTML, with canonical and
-  `vi`/`en`/`x-default` hreflang metadata, plus the custom 404 page.
-- [x] Vietnamese locale-purity suite passes.
-- [x] English locale-purity suite passes.
-- [x] Favicon, web manifest, Vietnamese Open Graph image, and English-neutral
-  Open Graph image are present and covered by tests.
-- [x] Desktop and mobile language switching retain the corresponding page.
-- [x] Keyboard navigation, focus containment/return, reduced motion, and axe
-  checks pass.
-- [x] All 12 screenshot baselines were reviewed and approved by the controller
-  on 2026-08-30.
-- [x] Lighthouse passes three runs each for `/` and `/en`: performance ≥ 0.90,
-  accessibility ≥ 0.95, best practices ≥ 0.95, and SEO ≥ 0.95.
-- [x] CSP, Referrer-Policy, nosniff, frame denial, Permissions-Policy, and
-  immutable fingerprinted-asset caching are covered by static-asset tests.
-- [x] Real Ziwei MCP transport E2E passes.
-- [x] Real Bazi MCP transport E2E passes.
-- [x] Real Liuyao MCP transport E2E passes.
-- [x] `robots.txt` references the canonical sitemap and `sitemap.xml` contains
-  exactly the 20 registered route URLs.
+- [ ] The documentation and intended candidate changes are committed.
+- [ ] `npm ci` passed on the exact committed candidate.
+- [ ] `npm run check:conformance` passed on the exact committed candidate.
+- [ ] `npx tsx scripts/sync-liuyao-oracles.ts --check` left generated files
+  unchanged.
+- [ ] `git diff --check` passed on the exact committed candidate.
+- [ ] The candidate diff contains only the intended Plan 1–2 foundation release,
+  planning/metadata, and release-documentation changes; no activated method or
+  temporal schema is present.
+- [ ] The release record remains pending for preview, production, and
+  selected-App evidence until those phases are actually completed.
 
-Local pre-merge command evidence:
+Passing this section proves repository conformance only. It is not authorization
+to upload a preview or promote production.
 
-- [x] `npm ci`: PASS; 834 locked packages installed (dependency warnings noted
-  below).
-- [x] `npm run check`: PASS; Worker 34 files / 240 tests, site 14 files / 145
-  tests.
-- [x] `npm run test:e2e`: PASS; 5/5 real three-system MCP transport tests.
-- [x] `npm run test:site:e2e`: PASS; 14/14 browser tests.
-- [x] `npm run test:site:visual`: PASS; 12/12 approved baselines matched.
-- [x] `npm run test:lighthouse`: PASS; 6/6 local filesystem reports. VI
-  performance 0.95 and EN performance 0.97; accessibility, best practices, and
-  SEO all 1.00 in every run.
-- [x] `git diff --check`: PASS.
+## Authorized unpromoted preview
 
-Lighthouse evidence is local only: the command writes ignored reports to
-`.lighthouseci/` and never uploads them to public storage.
+Before `npm run preview`, obtain explicit user authorization for the exact
+candidate SHA. A reviewed PR or a previous authorization does not carry forward.
 
-Local dependency note: `npm ci` reported the existing Vite/Vitest peer warning,
-an unsupported-engine warning for local Node 25.2.1 with jsdom 30.0.1, and 10
-audit findings (2 low, 1 moderate, 7 high). All local build and test gates above
-passed; dependency remediation is not included in this documentation-only task.
-
-## Post-PR, pre-production acceptance: exact Cloudflare preview
-
-Every item in this section is intentionally pending at PR creation. Run it only
-after the reviewed branch has an authorized unpromoted preview; none of these
-blank fields is completed local evidence.
-
-- Cloudflare version ID: ____________________
+- Preview candidate SHA: ____________________
+- Cloudflare preview version ID: ____________________
 - Preview URL: ____________________
-- Candidate commit SHA: ____________________
-- Verification date/time: ____________________
+- Verification date/time (UTC): ____________________
 - Reviewer: ____________________
-- Browser/client versions: ____________________
+- Metadata-only transport-smoke evidence reference: ____________________
 
-- [ ] `/`, `/en`, `/bazi`, and `/en/privacy` inspected at 390 px and 1440 px.
-  Evidence/screenshots: ____________________
-- [ ] Desktop and mobile language switching retain the corresponding page on
-  the exact preview. Evidence: ____________________
-- [ ] Preview HTML responses contain the expected CSP and security headers.
-  Evidence: ____________________
-- [ ] Favicon, manifest, Vietnamese Open Graph image, English-neutral Open Graph
-  image, robots, sitemap, and unknown-route 404 verified on preview.
-  Evidence: ____________________
-- [ ] `GET /health` returns expected JSON on preview. Evidence: _______________
-- [ ] `POST /mcp` `initialize` succeeds on preview. Evidence: ________________
-- [ ] `POST /mcp` `tools/list` succeeds without schema errors on preview.
-  Evidence: ____________________
-- [ ] A new ChatGPT conversation with Inner Lens selected returns a real Bazi,
-  Ziwei, or Liuyao tool result. `tools/list` alone and prose without a real tool
-  result do not pass. Conversation/evidence: ____________________
+- [ ] The preview upload was explicitly authorized immediately before upload.
+- [ ] The preview is the exact recorded candidate SHA.
+- [ ] `/health`, MCP `initialize`, and `tools/list` passed on the preview.
+- [ ] Liuyao, Bazi, and Ziwei calculation, limitations-only preparation, and
+  report-validation transport calls passed on the preview.
+- [ ] Preview evidence was recorded without prompts, responses, personal data,
+  or casting inputs.
 
 Preview acceptance decision: PASS / FAIL
-
 Blocking concerns: ____________________
 
-## Production promotion
+## Separate authorized production promotion
 
-This section remains pending until the exact preview above passes and production
-promotion is separately authorized.
+Production remains pending until the exact preview above passes. Before
+`npm run promote:foundation -- --version-id <accepted-preview-version-id> --percentage 100 --yes`, obtain separate explicit user authorization for that
+accepted preview; preview authorization does not authorize promotion. Automatic
+production deployment and rebuild-based `wrangler deploy` remain disabled.
 
-- [ ] The exact accepted preview version above was promoted to production; no
-  different build or version was substituted.
+- Accepted preview version ID: ____________________
 - Production version ID: ____________________
 - Production URL: `https://inner.lens.io.vn`
-- Promotion date/time: ____________________
-- Promoted by: ____________________
-- [ ] Production `/health`, public routes, assets, and unknown-route 404 were
-  smoke-tested after promotion. Evidence: ____________________
-- [ ] A new production ChatGPT selected-app conversation returned a real tool
-  result after promotion. Conversation/evidence: ____________________
-- [ ] Rollback version and owner are recorded: ____________________
+- Promotion date/time (UTC): ____________________
+- Rollback version ID: ____________________
+- Metadata-only transport-smoke evidence reference: ____________________
+
+- [ ] Production promotion was explicitly authorized immediately before it ran.
+- [ ] The exact accepted preview version was promoted; no different version was
+  substituted.
+- [ ] The production version ID exactly equals the accepted preview version ID.
+- [ ] The rollback version ID is different from the production version ID.
+- [ ] `/health`, MCP `initialize`, `tools/list`, and Liuyao, Bazi, and Ziwei
+  calculation → limitations-only preparation → report-validation calls passed
+  on production.
+- [ ] Production and rollback metadata were recorded without response bodies or
+  user inputs.
+
+## Selected-App proof after production
+
+With Inner Lens selected, use three separate new ChatGPT conversations. Each
+must produce a real tool result and retain the foundation limitations-only or
+calculated-facts-only behavior. `initialize`, `tools/list`, or an App mapping
+alone is insufficient.
+
+- [ ] Liuyao: real selected-App/new-chat tool result recorded.
+- [ ] Bazi: real selected-App/new-chat tool result recorded.
+- [ ] Ziwei: real selected-App/new-chat tool result recorded.
+- [ ] Only bounded metadata (system, tool name, result kind, timestamp, and
+  evidence reference) was stored in the release record.
 
 Final release sign-off: ____________________

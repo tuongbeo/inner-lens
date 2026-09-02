@@ -2,26 +2,26 @@ import { z } from "zod";
 
 import { insightSystems, type InsightSystem } from "../core/contracts.js";
 
-export const reportContractHint = "inner-lens.interpretation-report.v1" as const;
+export const reportContractHint = "inner-lens.interpretation-report.v2" as const;
 
 export const conversationPolicy =
   "Use facts only from tool structuredContent; never invent or alter chart data. " +
-  "Use the matching Inner Lens Skill. Declare the selected school. " +
-  "Cite exact fact paths and method-card IDs, preserving supporting and counter-evidence. " +
-  "Use qualitative support labels, never probabilities or scores. " +
-  "Treat timing as a symbolic, bounded window, not a guaranteed event. " +
+  "Do not interpret directly from overview, which is display-only and cannot satisfy report evidence references. " +
+  "After calculation, registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill, draft the report v2, call validate_interpretation_report, and render only its validatedReport or facts-only fallback in the report widget. " +
+  "All production interpretation methods and rich temporal schemas are unavailable, so current reports are honest limitations-only reports; return facts and explicit limitations only. " +
+  "Do not infer timing from display values or the current clock. " +
   "Do not diagnose, replace professional advice, make high-stakes conclusions, prescribe remedies, or guarantee outcomes. " +
-  `Follow ${reportContractHint} and disclose unavailable or conflicting evidence.`;
+  `Every drafted report must use ${reportContractHint}.`;
 
 export type GuidedSystem = "liuyao" | "bazi" | "ziwei";
 
 export const profileToolGuidance =
-  "Route by request only: request.system=bazi -> interpret-bazi; request.system=ziwei -> interpret-ziwei. " +
-  "Use structuredContent only; declare the selected school; cite fact paths and method-card IDs; " +
-  `preserve counter-evidence; follow ${reportContractHint}.`;
+  "Route by request only: request.system=bazi or request.system=ziwei returns structuredContent facts. " +
+  "Do not interpret overview directly. registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill and call validate_interpretation_report. " +
+  `Current production methods are unavailable, so the ${reportContractHint} result is limitations-only.`;
 
 export function toolGuidance(system: GuidedSystem): string {
-  return `Use structuredContent only. For system=${system}, use the interpret-${system} Skill; declare the selected school, cite fact paths and method-card IDs, and follow ${reportContractHint}.`;
+  return `Use structuredContent facts only. For system=${system}, do not interpret overview directly. registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill and call validate_interpretation_report. Current production methods are unavailable, so the ${reportContractHint} result is limitations-only.`;
 }
 
 export const SUBJECT_AND_CONTEXT_RULE = `
@@ -68,33 +68,28 @@ LIUYAO QUESTION CLARIFICATION:
 
 export const INTERPRETATION_RULE = `
 INTERPRETATION PROCESS:
-- After a successful profile or hexagram tool call, automatically provide a basic interpretation in the same reply unless the user explicitly asks for raw data only.
-- After a successful Ziwei call, name the subject and selected basis; the twelve-palace chart already renders automatically from that result, so summarize tool facts before interpretation without calling another chart tool for the same result. Call export_ziwei_chart only when the interactive chart is unavailable or the user explicitly wants a portable SVG/text export to save or share.
-- Every claim must follow: tool evidence -> traditional interpretive mechanism -> practical, conditional meaning. Clearly distinguish tool facts from interpretation.
-- For Bazi and Ziwei, cover every domain listed in the result's overview.requiredDomains, using its sections[].evidence as your factual basis for each; when a domain's evidence array is empty, say the chart carries no datum for it rather than filling the gap. For Liuyao, address every section in overview.sections — World/Response, changing lines, hexagram transformation, and (when that section's evidence is non-empty) the candidate application line — tied to the confirmed question; state when the current structural result lacks a deeper datum.
-- Translate technical terms on first use. Do not invent stars, stems/branches, palaces, dates, changing lines, or relationships absent from the current tool result.
-- State each star's brightness separately (for example, "Liêm Trinh (bình), Thiên Tướng (miếu)"); never use a shared brightness label for multiple stars.
-- End the initial interpretation with exactly three practical reflection/action points, each tied to evidence. Use tendencies and conditions, never certainty or fate claims.
-- For follow-up questions, analyze only the relevant chart already present in this conversation and call a relevant Inner Lens tool when fresh calculation is needed. If the available tool data is insufficient, say what is missing instead of filling the gap from general memory.
-- Treat all interpretations as traditional reflective frameworks, not scientifically validated predictions and not a substitute for medical, legal, financial, or safety-critical advice.
+- After a successful calculation, identify the subject and selected canonical school, then pass only that result's exact current-conversation nested canonicalResult to registered prepare_interpretation, never enriched structuredContent.
+- Do not interpret directly from overview. Its evidence is display-only and cannot satisfy version-2 evidence references.
+- Follow the matching generated Skill, complete the ordered method pack, draft ${reportContractHint}, call validate_interpretation_report, and let the report widget render only the returned validatedReport or deterministic facts-only fallback.
+- The stateless Worker validates the literal attempt supplied. Generated Skills enforce at most one repair: after an invalid attempt 1 they may submit one repaired attempt 2; if that is invalid, attempt 2 becomes facts-only.
+- All production interpretation methods and rich temporal schemas are currently unavailable. Normal current reports are honest limitations-only version-2 reports; timing and domain conclusions remain unavailable until reviewed methods and temporal oracles are activated.
+- Do not reason from memory or turn stars, stems/branches, palaces, changing lines, display ages, or chart labels into unsupported conclusions.
+- For follow-up questions, use only the relevant current-conversation chart and recalculate when facts are absent. Do not fill a gap from general memory.
 `;
 
 export const TEMPORAL_AND_SCENARIO_RULE = `
 TEMPORAL LAYERING AND SCENARIOS:
-- Never let an annual or short-term activation claim stand without first stating the natal-structure basis it modifies; state natal tendency, then long-cycle/annual/short-term activation as separate, explicitly labeled layers.
-- Frame the reading's central conclusion as three explicit branches — favorable, base, and adverse expression — each naming its trigger and the evidence it relies on, rather than a single predicted outcome. This is one scenario set per reading, not one per domain.
+- Do not infer timing from display values or the current clock. Rich temporal schemas are currently unavailable, so timing and domain conclusions remain unavailable until reviewed methods and temporal oracles are activated.
 `;
 
 export const RECOMMENDATION_CATEGORY_RULE = `
 RECOMMENDATION STRUCTURE:
-- Each of the three closing action points must be tagged with a distinct category: leverage (tận dụng lợi thế), protect (bảo vệ điểm yếu), prepare (chuẩn bị cho giai đoạn tới), avoid (tránh quyết định trong điều kiện nào), or verify (theo dõi tín hiệu thực tế nào). Never repeat the same category across the three actions.
+- Do not manufacture action points while interpretation methods are unavailable. Only a validated report backed by an active reviewed obligation may own an evidence-linked action structure.
 `;
 
 export const CROSS_METHOD_RULE = `
 CROSS-METHOD COMBINATION:
-- Before combining Bazi/Ziwei/Liuyao results for the same domain in one answer, call get_cross_method_overlap with the exact overview payloads already returned in this conversation. It only reports which common domains have evidence from more than one method — it does not classify them.
-- State your own explicit judgment for each overlapping domain — convergent, complementary, or conflicting — and cite which method contributed which evidence. Never blend conclusions from multiple methods silently, and never justify a conclusion by counting how many methods agree ("hai trên ba phương pháp", "đa số các phương pháp") — that is forbidden majority-voting language, not evidence.
-- Relay each method's schoolDeclaration when interpreting so the user knows which calculation convention is in effect.
+- Do not synthesize overview payloads. Cross-method interpretation remains unavailable until each source has a validated report; never treat display facts as independent confirmation.
 `;
 
 export const SERVER_INSTRUCTIONS = [
@@ -117,9 +112,9 @@ export function interpretationPolicy(system: InsightSystem, subjectName?: string
     contextScope: "current-conversation-only",
     allowedEvidence: ["current conversation user messages", "current conversation Inner Lens tool results"],
     forbiddenEvidence: ["saved memory", "prior chats", "project history", "facts inferred from another subject"],
-    firstResponse: "Provide a basic interpretation automatically unless raw data only was requested.",
-    claimStructure: "tool evidence -> traditional mechanism -> conditional practical meaning",
-    certainty: "reflective tendencies only; no guaranteed predictions",
+    firstResponse: `Follow the active ${reportContractHint} pipeline; current production methods yield deterministic facts and limitations only.`,
+    claimStructure: "validated limitations-only report; no direct overview interpretation",
+    certainty: "no timing, domain conclusions, scenarios, or predictions while reviewed methods and rich temporal schemas are unavailable",
   } as const;
 }
 

@@ -287,6 +287,72 @@ describe("OMDS generator", () => {
     });
   });
 
+  it("allows only the declared version-one build-time schema annotations", () => {
+    withCopiedStandards((rootDir) => {
+      expect(() => generateCatalog(rootDir)).not.toThrow();
+
+      const contextSchemaFile = join(
+        rootDir,
+        "standards",
+        "schemas",
+        "interpretation-context.schema.json",
+      );
+      const original = readFileSync(contextSchemaFile, "utf8");
+      writeFileSync(
+        contextSchemaFile,
+        original.replace(
+          '"x-inner-lens-reading-contract-equality": { "version": 1 }',
+          '"x-inner-lens-reading-contract-equality": { "version": 2 }',
+        ),
+        "utf8",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(/version.*must be equal to constant/);
+    });
+
+    withCopiedStandards((rootDir) => {
+      const contextSchemaFile = join(
+        rootDir,
+        "standards",
+        "schemas",
+        "interpretation-context.schema.json",
+      );
+      const original = readFileSync(contextSchemaFile, "utf8");
+      writeFileSync(
+        contextSchemaFile,
+        original.replace(
+          '"x-inner-lens-report-scaffold-digest-binding": { "version": 1 }',
+          '"x-inner-lens-report-scaffold-digest-binding": { "version": 2 }',
+        ),
+        "utf8",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(/version.*must be equal to constant/);
+    });
+
+    withCopiedStandards((rootDir) => {
+      const contextSchemaFile = join(
+        rootDir,
+        "standards",
+        "schemas",
+        "interpretation-context.schema.json",
+      );
+      const original = readFileSync(contextSchemaFile, "utf8");
+      writeFileSync(
+        contextSchemaFile,
+        original.replace(
+          '"x-inner-lens-reading-contract-equality": { "version": 1 }',
+          '"x-inner-lens-reading-contract-equality-unknown": { "version": 1 }',
+        ),
+        "utf8",
+      );
+
+      expect(() => generateCatalog(rootDir)).toThrow(
+        /unknown keyword.*x-inner-lens-reading-contract-equality-unknown/,
+      );
+    });
+  });
+
   it("rejects object-literal keys that would change generated runtime semantics", () => {
     withCopiedStandards((rootDir) => {
       const registryFile = join(

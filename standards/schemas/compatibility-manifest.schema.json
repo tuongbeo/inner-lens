@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inner.lens/omds/schemas/compatibility-manifest.schema.json",
+  "$defs": {
+    "impactOwner": {
+      "enum": ["shared", "liuyao", "bazi", "ziwei", "synthesis", "widget"]
+    },
+    "artifactVersion": {
+      "anyOf": [
+        { "type": "integer", "minimum": 1 },
+        { "type": "string", "minLength": 1 }
+      ]
+    },
+    "artifact": {
+      "type": "object",
+      "properties": {
+        "state": { "enum": ["active", "unavailable"] },
+        "version": { "$ref": "#/$defs/artifactVersion" },
+        "impact": { "$ref": "#/$defs/impactOwner" }
+      },
+      "required": ["state", "impact"],
+      "additionalProperties": false,
+      "allOf": [{
+        "if": { "properties": { "state": { "const": "active" } }, "required": ["state"] },
+        "then": {
+          "properties": { "version": { "$ref": "#/$defs/artifactVersion" } },
+          "required": ["version"]
+        }
+      }]
+    },
+    "artifactMap": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/artifact" }
+    },
+    "releasePolicy": {
+      "type": "object",
+      "properties": {
+        "channel": { "enum": ["foundation-private-beta", "full-interpretation"] },
+        "interpretationAvailability": { "enum": ["limitations-only", "domain-rich"] },
+        "requiredSystems": {
+          "type": "array",
+          "prefixItems": [
+            { "const": "liuyao" },
+            { "const": "bazi" },
+            { "const": "ziwei" }
+          ],
+          "minItems": 3,
+          "items": false
+        },
+        "requireAllMethodsUnavailable": { "type": "boolean" },
+        "requireAllTemporalSchemasUnavailable": { "type": "boolean" }
+      },
+      "required": [
+        "channel",
+        "interpretationAvailability",
+        "requiredSystems",
+        "requireAllMethodsUnavailable",
+        "requireAllTemporalSchemasUnavailable"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": "omds.compatibility-manifest.v4" },
+    "version": { "const": 4 },
+    "worker": { "$ref": "#/$defs/artifact" },
+    "plugin": { "$ref": "#/$defs/artifact" },
+    "report": { "$ref": "#/$defs/artifact" },
+    "runtimeManifest": { "$ref": "#/$defs/artifact" },
+    "chartWidget": { "$ref": "#/$defs/artifact" },
+    "reportWidget": { "$ref": "#/$defs/artifact" },
+    "contractDigests": { "$ref": "#/$defs/artifactMap" },
+    "calculators": { "$ref": "#/$defs/artifactMap" },
+    "schemas": { "$ref": "#/$defs/artifactMap" },
+    "temporalSchemas": { "$ref": "#/$defs/artifactMap" },
+    "schools": { "$ref": "#/$defs/artifactMap" },
+    "methods": { "$ref": "#/$defs/artifactMap" },
+    "skills": { "$ref": "#/$defs/artifactMap" },
+    "releasePolicy": { "$ref": "#/$defs/releasePolicy" }
+  },
+  "required": [
+    "schemaVersion",
+    "version",
+    "worker",
+    "plugin",
+    "report",
+    "runtimeManifest",
+    "chartWidget",
+    "reportWidget",
+    "contractDigests",
+    "calculators",
+    "schemas",
+    "temporalSchemas",
+    "schools",
+    "methods",
+    "skills",
+    "releasePolicy"
+  ],
+  "additionalProperties": false
+}

@@ -609,11 +609,30 @@ function systemBoundary(system: System): string {
   return "Read the global system and palace network before local symbols. Sanhe, Feixing, and Qintian Sihua are deferred and cannot be selected as executable packs.";
 }
 
-function toolInstruction(system: System): string {
+function confirmationInstruction(system: System): string {
   if (system === "liuyao") {
-    return "For six supplied line values, call `calculate_liuyao_chart` only after the question is explicit and set `confirmedQuestion: true`; never recast supplied lines. For a user-requested virtual cast, call `confirm_casting_details`, relay its complete summary, wait for confirmation, then pass its exact `confirmationToken` and resolved fields to `cast_liuyao`.";
+    return "Confirm the explicit question, requested domains, time horizon, and whether the user supplied six lines or requested a virtual cast. For a virtual cast, call `confirm_casting_details`, relay its complete summary, and wait for confirmation; for supplied lines, require the question to be explicit and confirm that the lines must not be recast. This is the confirmed reading contract.";
   }
-  return `Call \`confirm_birth_details\` with \`system: "${system}"\`, relay its complete summary, and wait for confirmation. Then call \`generate_personal_profile\` with the exact \`confirmationToken\`, resolved fields, and confirmed birth details.`;
+  return `Call \`confirm_birth_details\` with \`system: "${system}"\`, relay its complete summary, wait for confirmation, and bind the requested domains, target period, language, and selected school into the confirmed reading contract.`;
+}
+
+function calculationInstruction(system: System): string {
+  const call = system === "liuyao"
+    ? "For supplied lines, call `calculate_liuyao_chart` with the exact six lines in bottom-to-top order, the exact confirmed question, and `confirmedQuestion: true`; for a confirmed virtual cast, call `cast_liuyao` with the exact `confirmationToken`, exact resolved fields, and `confirmedQuestion: true`."
+    : "Call `generate_personal_profile` with the exact `confirmationToken`, resolved fields, and confirmed birth details.";
+  return `${call} Use only the exact nested \`structuredContent.canonicalResult\` from that calculator tool result in the current conversation. Never pass the whole enriched \`structuredContent\`, display data, or reconstructed data, and never use stale, other-conversation, or remembered facts.`;
+}
+
+function runtimeSequence(system: System, calculationSchemaVersion: string): string[] {
+  return [
+    `1. **confirm** ${confirmationInstruction(system)}`,
+    `2. **calculate** ${calculationInstruction(system)} Require its \`system\` to be \`${system}\` and its \`schemaVersion\` to be exactly \`${calculationSchemaVersion}\`; on mismatch stop as unavailable rather than repairing or recalculating it.`,
+    "3. **prepare_interpretation** Call `prepare_interpretation` with the confirmed `system`, that exact `canonicalResult`, the same optional exact `temporalResult`, and the same confirmed `readingContract`. Retain both returned digests—`calculationDigest` and `preparedContextDigest`—plus `reportScaffold`, complete ordered `methodPlan`, evidence index, temporal availability, and limitations without editing them. The `reportScaffold` field `calculationDigest` must equal the returned `calculationDigest` exactly; `preparedContextDigest` is a separate validator input and must never be copied into the report.",
+    "4. **read_complete_method_pack** Read the complete packaged method pack [from its first heading through every `**End method card:**` marker](references/method-pack.md). Follow the prepared `methodPlan` order and statuses exactly: execute only `active` cards and preserve every `unavailable` or `disputed` card, prerequisite, obligation, and temporal layer as a limitation. Never use a partial reference or source narrative. Never use remembered traditional meanings.",
+    "5. **draft_report_v2** Outside the Worker, draft `inner-lens.interpretation-report.v2` from the returned `reportScaffold` and [the active shared report contract](../../references/report-contract.md), using only active claim rules and evidence from the prepared context. Set `report.calculationDigest` to the exact prepared `calculationDigest`. Every exact entry in `reportScaffold.limitations` is required; additional schema-valid bounded limitations are allowed, and order is not semantic. Preserve unavailable or disputed methods and layers as limitations. Draft a limitations-only report because all production methods are unavailable in the current manifest. Never fabricate a material claim, timeline, scenario, or recommendation to fill the schema.",
+    "6. **validate_interpretation_report** Retain both returned digests. Call `validate_interpretation_report` with the exact current-conversation `canonicalResult`, the same optional exact `temporalResult`, the same `readingContract`, and the returned `preparedContextDigest` exactly as `preparedContextDigest`; never substitute `calculationDigest`. Pass the candidate `report` and `attempt: 1`. If it returns `repair-once`, apply only its static errors to the same report once and call the validator exactly once with `attempt: 2`; the maximum is one repair. Never resend `attempt: 1`, never create `attempt: 3`, never replace the report with remembered prose, and never bypass the validator.",
+    "7. **render_widget** Stop after the validator result. The attached report widget renders automatically, using only a returned `validatedReport` or the attempt-two facts-only `fallback`. Never render an invalid draft or summarize claims absent from `validatedReport`. Never substitute a chart or export tool for this report widget.",
+  ];
 }
 
 function renderEntrypoint(
@@ -637,15 +656,9 @@ function renderEntrypoint(
     "",
     `Selected method school: \`${selectedProfileId}\`.`,
     "",
-    "1. Confirm the reading contract, requested domains and time horizon, input integrity, assumptions, and missing details. Stop or mark unavailable when a missing input could change the canonical calculation.",
-    `2. ${toolInstruction(system)}`,
-    `3. Require the returned \`system\` to be \`${system}\` and \`schemaVersion\` to be exactly \`${config.calculationSchemaVersion}\`. Treat a mismatch as unavailable; do not repair or recalculate it.`,
-    `4. Use \`${selectedProfileId}\` as the selected method school for this rendered package. The system default is \`${defaultProfileId}\`. ${overrideText} A profile selection changes the method pack only, never the returned calculation facts.`,
-    "5. Read [the generated method pack](references/method-pack.md) before reasoning. Apply the selected profile's primary cards in declared order. Optional cards remain inactive unless the reading contract explicitly selects them; then append only those selected cards in the profile's declared optional order.",
-    "6. Use only fact paths and canonical IDs present in the returned result. Never import a source narrative, remembered meaning, or unstated fact.",
-    "7. For each card, retain supporting evidence, counter-evidence, conflicts, unavailable prerequisites, output obligations, and limitations. Do not count repeated or overlapping facts as independent support.",
-    "8. Produce `inner-lens.interpretation-report.v1` and follow [the shared report contract](../../references/report-contract.md). Every material finding must cite returned fact paths, canonical IDs, the selected method-card ID, and its temporal layer.",
-    "9. Keep recommendations reflective and conditional. Disclose input uncertainty, unavailable evidence, school boundaries, symbolic timing limits, and prohibited professional or guaranteed-outcome inferences.",
+    ...runtimeSequence(system, config.calculationSchemaVersion),
+    "",
+    `Method school boundary: Use \`${selectedProfileId}\` as the selected method school for this rendered package. The system default is \`${defaultProfileId}\`. ${overrideText} A profile selection changes the method pack only, never the returned calculation facts.`,
     "",
     systemBoundary(system),
     "",
@@ -664,15 +677,9 @@ function renderPackagedBaziEntrypoint(catalog: SkillRenderCatalog): string {
     "",
     "# Interpret BAZI",
     "",
-    "1. Confirm the reading contract, requested domains and time horizon, input integrity, assumptions, and missing details. Stop or mark unavailable when a missing input could change the canonical calculation.",
-    "2. Call `confirm_birth_details` with `system: \"bazi\"`, relay its complete summary, and wait for confirmation. Then call `generate_personal_profile` with the exact `confirmationToken`, resolved fields, and confirmed birth details.",
-    "3. Require the returned `system` to be `bazi` and `schemaVersion` to be exactly `omds.bazi-profile.v1`. Treat a mismatch as unavailable; do not repair or recalculate it.",
-    `4. Resolve method selection from the reading contract before loading cards. When no supported override is explicit, select \`${defaultProfileId}\`. When ${overrideIds} is explicit, select exactly that profile for this turn. Reject any other override as unavailable. Selection changes only the method pack, never returned calculation facts, and profiles never mix.`,
-    "5. Read [the generated method pack](references/method-pack.md) before reasoning. Execute only the selected profile section. Apply its primary cards in declared order. Optional cards remain inactive unless the reading contract explicitly selects them; then append only those selected cards in declared optional order.",
-    "6. Use only fact paths and canonical IDs present in the returned result. Never import a source narrative, remembered meaning, or unstated fact.",
-    "7. For each executed card, retain supporting evidence, counter-evidence, conflicts, unavailable prerequisites, mapped output obligations, and limitations. Do not count repeated or overlapping facts as independent support.",
-    "8. Produce `inner-lens.interpretation-report.v1` and follow [the shared report contract](../../references/report-contract.md). Every material finding must cite returned fact paths, canonical IDs, the selected method-card ID, and its temporal layer.",
-    "9. Keep recommendations reflective and conditional. Disclose input uncertainty, unavailable evidence, school boundaries, symbolic timing limits, and prohibited professional or guaranteed-outcome inferences.",
+    ...runtimeSequence("bazi", SYSTEM_CONFIG.bazi.calculationSchemaVersion),
+    "",
+    `Method school boundary: Resolve method selection from the reading contract before loading cards. When no supported override is explicit, select \`${defaultProfileId}\`. When ${overrideIds} is explicit, select exactly that profile for this turn. Reject any other override as unavailable. Selection changes only the method pack, never returned calculation facts, and profiles never mix.`,
     "",
     "Keep structure, strength balancing, climate adjustment, and bridging as separate unresolved positions. The selected profile cannot silently activate another lens; bridging has no executable pack and remains unavailable.",
     "",
@@ -681,8 +688,8 @@ function renderPackagedBaziEntrypoint(catalog: SkillRenderCatalog): string {
 
 type JsonSchema = Record<string, unknown>;
 
-function loadReportSchema(rootDir: string): JsonSchema {
-  const value = JSON.parse(readFileSync(join(rootDir, "standards/schemas/interpretation-report.schema.json"), "utf8")) as unknown;
+function loadReportSchema(rootDir: string, filename: string): JsonSchema {
+  const value = JSON.parse(readFileSync(join(rootDir, "standards/schemas", filename), "utf8")) as unknown;
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new Error("Interpretation report schema must be an object");
   }
@@ -737,14 +744,14 @@ function sameStrings(actual: readonly string[], expected: readonly string[]): bo
   return actual.length === expected.length && actual.every((value, index) => value === expected[index]);
 }
 
-function renderReportReference(rootDir: string): string {
-  const schema = loadReportSchema(rootDir);
+function renderHistoricalReportReference(rootDir: string): string {
+  const schema = loadReportSchema(rootDir, "interpretation-report.schema.json");
   const canonicalSchema = stableJson(schema);
   const digest = createHash("sha256").update(canonicalSchema).digest("hex");
   const constraints = schemaConstraintIndex(schema);
-  return `# Inner Lens interpretation report v1
+  return `# Historical Inner Lens interpretation report v1
 
-Build the report from the checked-in schema constraint index below. Obey every path's type, reference, pattern, enum, alternatives, required fields, additional-property rule, cardinality, uniqueness, and conditional. Do not add numeric outcome confidence, probability, likelihood, compatibility, accuracy, or quality scores.
+Version 1 is retained only for historical conformance fixtures during migration. Build a v1 fixture from the checked-in schema constraint index below. Obey every path's type, reference, pattern, enum, alternatives, required fields, additional-property rule, cardinality, uniqueness, and conditional. Do not add numeric outcome confidence, probability, likelihood, compatibility, accuracy, or quality scores.
 
 ## Method-card output obligations
 
@@ -829,6 +836,102 @@ ${constraints}
 `;
 }
 
+function renderV2ReportReference(rootDir: string): string {
+  const schema = loadReportSchema(rootDir, "interpretation-report-v2.schema.json");
+  const canonicalSchema = stableJson(schema);
+  const digest = createHash("sha256").update(canonicalSchema).digest("hex");
+  const constraints = schemaConstraintIndex(schema);
+  return `# Inner Lens interpretation report v2
+
+Version 2 is the active shared report contract for the new interpretation pipeline. Build only from checked-in calculation facts, the confirmed reading contract, selected school profile, active method cards, and their reviewed claim rules. Obey every path's type, reference, pattern, enum, alternatives, required fields, additional-property rule, cardinality, uniqueness, and conditional. Do not add numeric outcome confidence, probability, likelihood, compatibility, accuracy, or quality scores.
+
+## V2 context binding
+
+- Copy the exact prepared \`calculationDigest\` into the report's required \`calculationDigest\` field. It is the digest of the canonical calculation and therefore does not change when an active same-system interpretation school is selected. The report system, selected school, and complete reading contract must still match the freshly prepared context; never replay a report under another school, context, or conversation merely because its calculation digest matches.
+- Preserve every exact entry from the prepared \`reportScaffold.limitations\`. Additional schema-valid bounded limitations are allowed and array order is not semantic, but a prepared limitation may not be deleted, replaced, normalized, translated, or altered.
+
+## V2 evidence and claim obligations
+
+- A material structural or domain block must have a report-local \`claimId\`, its reviewed \`claimRuleId\`, a supporting-evidence chain, a counter-evidence chain, a qualitative \`supportLevel\`, and explicit \`limitations\`. Do not create a material block merely to fill an obligation.
+- Every evidence reference identifies the exact \`evidenceId\`, returned \`factPath\`, applicable canonical IDs, owning \`methodCardId\` and \`claimRuleId\`, its temporal layer, and \`provenanceRef\`.
+- Timeline entries and scenarios must cite one or more \`evidenceClaimIds\`. Do not create timing or scenario text when the required cited claims are unavailable.
+- Report-level \`recommendations\` are evidence-linked. Emit no recommendations when no bounded action is available; otherwise emit exactly three recommendations in distinct categories.
+- An empty report is valid only when its report-wide \`limitations\` state why no reviewed material claim is active. Unavailable obligations stay explicit limitations rather than invented findings.
+
+## \`readingContract\`
+
+- \`requestType\`, \`domains\`, \`language\`, and \`schoolProfileId\` establish the confirmed reading boundary.
+- \`targetPeriod\` is null for a natal-only request. When present, it carries bounded \`start\`, \`end\`, and a non-natal \`granularity\`.
+
+## Generated schema constraint index
+
+- Canonical schema SHA-256: \`${digest}\`
+- Paths are JSON-Schema pointers. Each row is generated recursively from the checked-in schema; property and definition lists are exact.
+
+${constraints}
+`;
+}
+
+function renderReportReference(rootDir: string): string {
+  const historical = renderHistoricalReportReference(rootDir);
+  const v2Path = join(rootDir, "standards/schemas/interpretation-report-v2.schema.json");
+  if (!existsSync(v2Path)) return historical;
+  return `${renderV2ReportReference(rootDir)}
+
+---
+
+${historical}`;
+}
+
+function renderSynthesisEntrypoint(): string {
+  return `---
+name: synthesize-metaphysics
+description: Compare already validated Inner Lens system reports when a user requests a bounded, traceable cross-method evidence view.
+---
+
+# Synthesize validated Inner Lens reports
+
+Use this Skill only with two or three per-system \`validatedReport\` payloads returned by \`validate_interpretation_report\` in the same current conversation. Each source must be \`valid: true\`, have \`nextAction: render-validated\`, and represent a distinct system among Liuyao, Bazi, and Ziwei. If fewer than two qualifying sources remain, stop with an explicit limitation.
+
+1. Read [the complete synthesis contract](references/synthesis-contract.md).
+2. Never treat a facts-only \`fallback\`, a \`repair-once\` result, or an unvalidated draft as a validated source. Never use remembered traditional meaning or a source from another conversation.
+3. Present only bounded overlaps and differences already linked to source claim IDs, evidence, and limitations. Preserve the source system, school, reading contract, target period, claim IDs, evidence references, counter-evidence, and limitations without reinterpretation.
+4. Do not call \`prepare_interpretation\` or \`validate_interpretation_report\` for synthesis, and do not call calculation, chart, or export tools. The report-v2 validator is system-owned; this Plan 2 Skill does not produce its own validated cross-method report v2.
+5. No compatibility verdict, score, prediction, recommendation, or remembered traditional meaning. Do not vote, rank, merge conflicting claims, invent a bridge, or claim independent confirmation from shared inputs.
+
+Plan 5 owns validated-only cross-method synthesis. Until then, this Skill is a metadata and evidence view over already validated system reports only.
+`;
+}
+
+function renderSynthesisReference(): string {
+  return `# Validated source synthesis contract
+
+The report-v2 contract is system-owned. Plan 2 has no standalone cross-method report schema or validator, so this procedure compares already validated per-system reports without creating a new report, claim, recommendation, or validation result. Plan 5 owns validated-only cross-method synthesis.
+
+## Complete source gate
+
+Accept exactly two or three source validation results from the same current conversation. Every accepted source must have \`schemaVersion: omds.interpretation-validation.v1\`, \`valid: true\`, \`nextAction: render-validated\`, a complete \`validatedReport\`, and a distinct report system among \`liuyao\`, \`bazi\`, and \`ziwei\`. The validated report must remain byte-for-byte attributable to that validation result.
+
+Reject a source set when any candidate is a facts-only \`fallback\`, an attempt-one \`repair-once\` result, an unvalidated draft, remembered content, cross-conversation content, a duplicate system, or a report whose validation-result envelope is absent. If fewer than two sources survive, stop with an explicit limitation and no comparison.
+
+## Bounded comparison
+
+Compare only source-owned material that already shares a bounded question or request type, requested domain, compatible target period and temporal layer, and compatible input/time-basis assumptions. A missing or incompatible boundary is a difference or limitation, never an invitation to infer a bridge.
+
+For each bounded overlap or difference, preserve the source systems and schools, exact source claim IDs, evidence and counter-evidence references, target and temporal layer, support level, and limitations. Describe only what the validated source reports already establish. Make no new method claim, chart fact, canonical ID, evidence path, causal explanation, action, or outcome.
+
+## Terminal boundaries
+
+- Do not call calculation, preparation, validation, chart, or export tools.
+- Do not submit a fabricated cross-method system or report to a system validator.
+- Do not treat a fallback or unvalidated draft as a validated report.
+- Do not issue a compatibility verdict, score, probability, prediction, recommendation, professional guidance, or guaranteed outcome.
+- Do not use remembered traditional meanings, vote across systems, rank them, suppress disagreements, or treat shared inputs as independent evidence.
+
+Return a bounded metadata/evidence view or an explicit not-comparable limitation. Do not claim that the output is a validated report or authoritative report widget.
+`;
+}
+
 function validateCatalogForSkills(catalog: SkillRenderCatalog): void {
   const expectedCardIds = new Set<CanonicalId>();
   for (const system of ["liuyao", "bazi", "ziwei"] as const) {
@@ -902,6 +1005,8 @@ export function renderPluginSkills(
     );
     outputs.set(`skills/interpret-${system}/references/method-pack.md`, referenceMarkdown);
   }
+  outputs.set("skills/synthesize-metaphysics/SKILL.md", renderSynthesisEntrypoint());
+  outputs.set("skills/synthesize-metaphysics/references/synthesis-contract.md", renderSynthesisReference());
   outputs.set("references/report-contract.md", renderReportReference(rootDir));
   return outputs;
 }
@@ -926,16 +1031,7 @@ function runCli(args: string[]): void {
     if (drift.length > 0) throw new Error(`Generated Plugin Skills are stale: ${drift.join(", ")}`);
   }
 
-  const packagedMarkdown = new Map(outputs);
-  for (const relativePath of [
-    "skills/synthesize-metaphysics/SKILL.md",
-    "skills/synthesize-metaphysics/references/synthesis-contract.md",
-  ]) {
-    const absolutePath = join(rootDir, relativePath);
-    if (!existsSync(absolutePath)) throw new Error(`Packaged Skill Markdown is missing: ${relativePath}`);
-    packagedMarkdown.set(relativePath, readFileSync(absolutePath, "utf8"));
-  }
-  assertLocalMarkdownLinks(packagedMarkdown, rootDir);
+  assertLocalMarkdownLinks(outputs, rootDir);
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {

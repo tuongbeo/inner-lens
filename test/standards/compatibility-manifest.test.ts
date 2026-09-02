@@ -1,0 +1,292 @@
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { SERVICE_VERSION } from "../../src/version.js";
+import {
+  assertCompatibleArtifactSet,
+  assertFoundationPrivateBetaPolicy,
+  compatibilityManifest,
+} from "../../src/standards/generated/compatibility-manifest.js";
+import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
+import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
+import { assertSchoolProfileCompatibility } from "../../scripts/generate-compatibility-manifest.js";
+
+const temporaryDirectories: string[] = [];
+
+afterEach(() => {
+  for (const directory of temporaryDirectories.splice(0)) {
+    rmSync(directory, { force: true, recursive: true });
+  }
+});
+
+function createCompatibilityFixture(): string {
+  const rootDir = mkdtempSync(join(tmpdir(), "inner-lens-compatibility-"));
+  temporaryDirectories.push(rootDir);
+  for (const relativePath of ["compatibility", "standards", "skills", ".codex-plugin", "src"]) {
+    cpSync(join(process.cwd(), relativePath), join(rootDir, relativePath), { recursive: true });
+  }
+  cpSync(join(process.cwd(), "package.json"), join(rootDir, "package.json"));
+  mkdirSync(join(rootDir, "scripts"), { recursive: true });
+  cpSync(
+    join(process.cwd(), "scripts", "generate-compatibility-manifest.ts"),
+    join(rootDir, "scripts", "generate-compatibility-manifest.ts"),
+  );
+  symlinkSync(join(process.cwd(), "node_modules"), join(rootDir, "node_modules"), "dir");
+  return rootDir;
+}
+
+function mutateFixture(rootDir: string, relativePath: string, from: string, to: string): void {
+  const filename = join(rootDir, relativePath);
+  const original = readFileSync(filename, "utf8");
+  expect(original).toContain(from);
+  writeFileSync(filename, original.replace(from, to), "utf8");
+}
+
+function checkCompatibilityFixture(rootDir: string) {
+  return spawnSync(
+    process.execPath,
+    [join(process.cwd(), "node_modules", "tsx", "dist", "cli.mjs"), "scripts/generate-compatibility-manifest.ts", "--check"],
+    { cwd: rootDir, encoding: "utf8" },
+  );
+}
+
+function manifestWithActiveMethod() {
+  const manifest = structuredClone(compatibilityManifest) as {
+    methods: Record<string, { state: "active" | "unavailable"; impact: string; version?: number | string }>;
+  };
+  manifest.methods["bazi.method.climate-adjustment.v1"] = {
+    ...manifest.methods["bazi.method.climate-adjustment.v1"]!,
+    state: "active",
+  };
+  return manifest;
+}
+
+describe("compatibility manifest", () => {
+  it("pins the limitations-only foundation release", () => {
+    expect(compatibilityManifest.releasePolicy).toEqual({
+      channel: "foundation-private-beta",
+      interpretationAvailability: "limitations-only",
+      requiredSystems: ["liuyao", "bazi", "ziwei"],
+      requireAllMethodsUnavailable: true,
+      requireAllTemporalSchemasUnavailable: true,
+    });
+  });
+
+  it("rejects any active method in the foundation channel", () => {
+    expect(() => assertFoundationPrivateBetaPolicy(manifestWithActiveMethod()))
+      .toThrow(/foundation-private-beta.*method.*unavailable/i);
+  });
+
+  it("detects compatibility, report-schema, and runtime school-profile drift", () => {
+    const reportSchema = JSON.parse(readFileSync(
+      join(process.cwd(), "standards/schemas/interpretation-report-v2.schema.json"),
+      "utf8",
+    ));
+    expect(() => assertSchoolProfileCompatibility(
+      compatibilityManifest,
+      omdsCatalogData,
+      runtimeValidationManifest,
+      reportSchema,
+    )).not.toThrow();
+
+    const schemaDrift = structuredClone(reportSchema);
+    schemaDrift.$defs.readingContract.properties.schoolProfileId.enum.pop();
+    expect(() => assertSchoolProfileCompatibility(
+      compatibilityManifest,
+      omdsCatalogData,
+      runtimeValidationManifest,
+      schemaDrift,
+    )).toThrow(/report schema school profiles/i);
+
+    const runtimeDrift = structuredClone(runtimeValidationManifest);
+    runtimeDrift.methods[0].schoolProfileId = "ziwei.school.zhongzhou.v1";
+    expect(() => assertSchoolProfileCompatibility(
+      compatibilityManifest,
+      omdsCatalogData,
+      runtimeDrift,
+      reportSchema,
+    )).toThrow(/runtime school profile/i);
+  });
+
+  it("rejects an unpinned Ziwei method version", () => {
+    expect(() => assertCompatibleArtifactSet({
+      ...compatibilityManifest,
+      methods: { ...compatibilityManifest.methods, "ziwei.method.domain-analysis.v1": 99 },
+    })).toThrow(/compatibility mismatch/);
+  });
+
+  it("pins all four packaged Skills", () => {
+    expect(Object.keys(compatibilityManifest.skills).sort()).toEqual([
+      "interpret-bazi", "interpret-liuyao", "interpret-ziwei", "synthesize-metaphysics",
+    ]);
+  });
+
+  it("pins the generated manifest to the current Worker release", () => {
+    expect(compatibilityManifest.worker.version).toBe(SERVICE_VERSION);
+  });
+
+  it("pins chart and report widgets independently as active renderers", () => {
+    expect(compatibilityManifest.chartWidget).toMatchObject({ state: "active", impact: "widget" });
+    expect(compatibilityManifest.reportWidget).toEqual({ state: "active", version: 1, impact: "widget" });
+    expect(compatibilityManifest.schemaVersion).toBe("omds.compatibility-manifest.v4");
+    expect(compatibilityManifest.version).toBe(4);
+  });
+
+  it("pins the exact prepared-context schema and both interpretation tool boundaries", () => {
+    expect(Object.keys(compatibilityManifest.contractDigests).sort()).toEqual([
+      "interpretation-context-schema",
+      "prepare-interpretation-input",
+      "prepare-interpretation-output",
+      "validate-interpretation-input",
+      "validate-interpretation-output",
+    ]);
+    for (const record of Object.values(compatibilityManifest.contractDigests)) {
+      expect(record).toMatchObject({ state: "active", impact: "shared" });
+      expect(record.version).toMatch(/^sha256:[a-f0-9]{64}$/u);
+    }
+  });
+
+  it("cannot deactivate or attach unmodelled metadata to the report widget", () => {
+    const reportWidget = compatibilityManifest.reportWidget;
+    expect(() => {
+      (reportWidget as { state: "unavailable" | "active" }).state = "active";
+    }).toThrow(TypeError);
+
+    const promotedClone = structuredClone(compatibilityManifest) as {
+      reportWidget: Record<string, unknown>;
+    };
+    promotedClone.reportWidget = {
+      ...promotedClone.reportWidget,
+      state: "unavailable",
+      path: "src/presentation/report-app.ts",
+      oracleDigest: "sha256:not-created",
+    };
+    expect(() => assertCompatibleArtifactSet(promotedClone)).toThrow(/compatibility mismatch/);
+  });
+
+  it("rejects stale report widget source metadata", () => {
+    const rootDir = createCompatibilityFixture();
+    mutateFixture(
+      rootDir,
+      "compatibility/inner-lens-compatibility.yaml",
+      "reportWidget:\n  state: active\n  version: 1\n  impact: widget",
+      "reportWidget:\n  state: active\n  version: 9\n  impact: widget",
+    );
+
+    const result = checkCompatibilityFixture(rootDir);
+    expect(result.status).not.toBe(0);
+    expect(`${result.stdout}${result.stderr}`).toMatch(/compatibility mismatch/i);
+  });
+
+  it("does not let an unavailable artifact be presented as active", () => {
+    const baziTemporal = compatibilityManifest.temporalSchemas["bazi.temporal"];
+    expect(baziTemporal).toMatchObject({ state: "unavailable" });
+    expect(() => assertCompatibleArtifactSet({
+      ...compatibilityManifest,
+      temporalSchemas: {
+        ...compatibilityManifest.temporalSchemas,
+        "bazi.temporal": { ...baziTemporal, state: "active" },
+      },
+    })).toThrow(/compatibility mismatch/);
+  });
+
+  it("cannot mutate the exported baseline or promote a mutated clone", () => {
+    expect(() => {
+      (compatibilityManifest.methods["ziwei.method.domain-analysis.v1"] as { version: number }).version = 99;
+    }).toThrow(TypeError);
+
+    const promotedClone = structuredClone(compatibilityManifest) as {
+      methods: Record<string, { version?: number | string }>;
+    };
+    promotedClone.methods["ziwei.method.domain-analysis.v1"]!.version = 99;
+    expect(() => assertCompatibleArtifactSet(promotedClone)).toThrow(/compatibility mismatch/);
+  });
+
+  it.each([
+    ["src/calculators/bazi/types.ts", "export const BAZI_CALCULATION_SCHEMA_VERSION = \"omds.bazi-profile.v1\";", "export const BAZI_CALCULATION_SCHEMA_VERSION = \"omds.bazi-profile.v9\";"],
+    ["src/calculators/liuyao/types.ts", "export const LIUYAO_CALCULATION_SCHEMA_VERSION = \"omds.liuyao-reading.v1\";", "export const LIUYAO_CALCULATION_SCHEMA_VERSION = \"omds.liuyao-reading.v9\";"],
+    ["src/calculators/ziwei/types.ts", "export const ZIWEI_CALCULATION_SCHEMA_VERSION = \"omds.ziwei-profile.v1\";", "export const ZIWEI_CALCULATION_SCHEMA_VERSION = \"omds.ziwei-profile.v9\";"],
+    ["standards/schemas/interpretation-report-v2.schema.json", "\"const\": \"inner-lens.interpretation-report.v2\"", "\"const\": \"inner-lens.interpretation-report.v9\""],
+    ["src/standards/generated/runtime-validation-manifest.ts", "export const RUNTIME_VALIDATION_MANIFEST_VERSION = 2;", "export const RUNTIME_VALIDATION_MANIFEST_VERSION = 9;"],
+    ["standards/schemas/temporal-envelope.schema.json", "\"const\": \"omds.temporal-envelope.v1\"", "\"const\": \"omds.temporal-envelope.v9\""],
+    ["src/presentation/chart-app.ts", "export const CHART_WIDGET_RENDERER_VERSION = 1;", "export const CHART_WIDGET_RENDERER_VERSION = 9;"],
+    ["src/presentation/report-app.ts", "export const REPORT_WIDGET_RENDERER_VERSION = 1;", "export const REPORT_WIDGET_RENDERER_VERSION = 9;"],
+  ])("rejects a stale compatibility pin when %s drifts", (relativePath, from, to) => {
+    const rootDir = createCompatibilityFixture();
+    mutateFixture(rootDir, relativePath, from, to);
+
+    const result = checkCompatibilityFixture(rootDir);
+    expect(result.status).not.toBe(0);
+    expect(`${result.stdout}${result.stderr}`).toMatch(/compatibility mismatch/i);
+  });
+
+  it("rejects report schema drift even when the v2 identifier is unchanged", () => {
+    const rootDir = createCompatibilityFixture();
+    mutateFixture(
+      rootDir,
+      "standards/schemas/interpretation-report-v2.schema.json",
+      '"calculationDigest": {\n      "type": "string",\n      "minLength": 1',
+      '"calculationDigest": {\n      "type": "string",\n      "minLength": 2',
+    );
+
+    const result = checkCompatibilityFixture(rootDir);
+    expect(result.status).not.toBe(0);
+    expect(`${result.stdout}${result.stderr}`).toMatch(/compatibility manifest is stale/i);
+  });
+
+  it.each([
+    [
+      "standards/schemas/interpretation-context.schema.json",
+      '"preparedContextDigest": { "$ref": "#/$defs/nonEmptyString" }',
+      '"preparedContextDigest": { "type": "string", "minLength": 2 }',
+    ],
+    [
+      "src/tools/prepare-interpretation.ts",
+      'temporalResult: z.record(z.unknown()).optional(),',
+      'temporalResult: z.record(z.unknown()).nullable().optional(),',
+    ],
+    [
+      "src/tools/validate-interpretation-report.ts",
+      'preparedContextDigest: z.string().min(1),',
+      'preparedContextDigest: z.string().min(2),',
+    ],
+  ])("rejects stale prepared-runtime contract digest when %s drifts", (relativePath, from, to) => {
+    const rootDir = createCompatibilityFixture();
+    mutateFixture(rootDir, relativePath, from, to);
+
+    const result = checkCompatibilityFixture(rootDir);
+    expect(result.status).not.toBe(0);
+    expect(`${result.stdout}${result.stderr}`).toMatch(/compatibility/i);
+  });
+
+  it("rejects a missing chart widget renderer version", () => {
+    const rootDir = createCompatibilityFixture();
+    mutateFixture(
+      rootDir,
+      "src/presentation/chart-app.ts",
+      "export const CHART_WIDGET_RENDERER_VERSION = 1;",
+      "// chart widget renderer version intentionally missing",
+    );
+
+    const result = checkCompatibilityFixture(rootDir);
+    expect(result.status).not.toBe(0);
+    expect(`${result.stdout}${result.stderr}`).toMatch(/compatibility mismatch/i);
+  });
+
+  it("rejects a missing report widget renderer version", () => {
+    const rootDir = createCompatibilityFixture();
+    mutateFixture(
+      rootDir,
+      "src/presentation/report-app.ts",
+      "export const REPORT_WIDGET_RENDERER_VERSION = 1;",
+      "// report widget renderer version intentionally missing",
+    );
+
+    const result = checkCompatibilityFixture(rootDir);
+    expect(result.status).not.toBe(0);
+    expect(`${result.stdout}${result.stderr}`).toMatch(/compatibility mismatch/i);
+  });
+});

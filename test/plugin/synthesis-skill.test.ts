@@ -384,7 +384,7 @@ function validateForwardCase(forward: ForwardCase): void {
   }
 }
 
-describe("cross-method synthesis Skill", () => {
+describe("Plan 2 validated-report synthesis Skill", () => {
   it("is concise, discoverable, and routes to a detailed contract", () => {
     const skill = readFileSync(skillPath, "utf8");
     expect(skill).toMatch(/^---\nname: synthesize-metaphysics\ndescription: .+when .+\n---\n/);
@@ -392,34 +392,36 @@ describe("cross-method synthesis Skill", () => {
     expect(skill).toContain("references/synthesis-contract.md");
   });
 
-  it("forbids voting, false independence, and disagreement loss", () => {
+  it("accepts only same-conversation validatedReport payloads and stops below two", () => {
     const skill = readFileSync(skillPath, "utf8");
-    expect(skill).toContain("Do not majority-vote across systems");
-    expect(skill).toContain("shared inputs do not create independent evidence");
-    expect(skill).toContain("preserve disagreements");
-    expect(skill).not.toMatch(/accuracy score|compatibility score/i);
+    expect(skill).toMatch(/two or three .*`validatedReport`.*same current conversation/i);
+    expect(skill).toMatch(/fewer than two.*stop.*limitation/i);
+    expect(skill).toMatch(/never .*facts-only `fallback`.*unvalidated draft/i);
+    expect(skill).not.toContain("inner-lens.interpretation-report.v1");
   });
 
-  it("defines the source gate, three relationship labels, and failed-alignment boundary", () => {
+  it("does not fabricate a cross-method v2 validation path", () => {
     const skill = readFileSync(skillPath, "utf8");
     const contract = readFileSync(contractPath, "utf8");
-    expect(skill).toContain("Comparable findings receive exactly one of `convergence`, `complementarity`, or `conflict`");
-    expect(skill).toContain("top-level `not-comparable` limitation and no relationship block");
-    expect(contract).toContain("Failed alignment is not a relationship label");
-    for (const required of ["inner-lens.interpretation-report.v1", "two or three", "fact paths", "canonical IDs", "method-card IDs", "counter-evidence", "input identity", "time-basis", "system: cross-method", "calculationSchemaVersion", "schoolProfileIds"]) expect(contract).toContain(required);
+    expect(skill).toContain("Do not call `prepare_interpretation` or `validate_interpretation_report`");
+    expect(skill).toMatch(/does not produce .*cross-method report v2/i);
+    expect(contract).toMatch(/report-v2 contract is system-owned/i);
+    expect(contract).toMatch(/Plan 5 owns validated-only cross-method synthesis/i);
+    expect(contract).not.toMatch(/system: cross-method|inner-lens\.interpretation-report\.v1/i);
   });
 
-  it("requires classification from actual report fields and preserves failed-alignment source facts", () => {
+  it("keeps the output to bounded source-linked overlaps and differences", () => {
+    const skill = readFileSync(skillPath, "utf8");
     const contract = readFileSync(contractPath, "utf8");
-    expect(contract).toContain("actual source-report fields");
-    expect(contract).toMatch(/preserve the source blocks and their evidence unchanged/i);
-    expect(contract).toContain("not-comparable: source horizons differ:");
-    expect(contract).toMatch(/same explicit bounded workflow or user action/i);
-    expect(contract).toMatch(/same activation conditions? and referent/i);
+    expect(skill).toMatch(/claim IDs, evidence, and limitations/i);
+    expect(skill).toMatch(/no compatibility verdict, score, prediction, recommendation/i);
+    expect(contract).toMatch(/overlap|difference/i);
+    expect(contract).toMatch(/source claim IDs.*evidence.*limitations/i);
+    expect(contract).toMatch(/no new method claim/i);
   });
 });
 
-describe("cross-method report-only forward validation", () => {
+describe("historical v1 cross-method fixture validation", () => {
   const cases = [
     ["convergence", convergenceSources],
     ["complementarity", complementaritySources],

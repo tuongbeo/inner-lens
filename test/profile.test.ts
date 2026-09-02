@@ -129,10 +129,11 @@ describe("generateProfile", () => {
     });
     expect(result.structuredContent).toMatchObject({
       overview: {
-        subjectLabel: "Nguyễn Văn A", contextScope: "current-conversation-only", requiredActionCount: 3,
+        subjectLabel: "Nguyễn Văn A", contextScope: "current-conversation-only",
         requiredDomains: ["life", "career", "wealth", "relationship", "health"],
       },
     });
+    expect((result.structuredContent as { overview: Record<string, unknown> }).overview).not.toHaveProperty("requiredActionCount");
   });
 
   it("attaches a translated, grid-positioned view model to Ziwei output for immediate widget rendering", async () => {
@@ -183,10 +184,11 @@ describe("generateProfile", () => {
     });
     expect(result.structuredContent).toMatchObject({
       overview: {
-        subjectLabel: "Nguyễn An", contextScope: "current-conversation-only", requiredActionCount: 3,
+        subjectLabel: "Nguyễn An", contextScope: "current-conversation-only",
         requiredDomains: ["character", "career", "wealth", "relationship", "wellbeing"],
       },
     });
+    expect((result.structuredContent as { overview: Record<string, unknown> }).overview).not.toHaveProperty("requiredActionCount");
   });
 
   it("marks inputConfidence A for a fully resolved profile with no boundary sensitivity", async () => {
