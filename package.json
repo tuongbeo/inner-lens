@@ -32,7 +32,8 @@
     "generate:skills": "tsx scripts/generate-plugin-skills.ts --write",
     "check:skills": "tsx scripts/generate-plugin-skills.ts --check",
     "check:plugin": "tsx scripts/check-plugin-package.ts",
-    "check:conformance": "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
+    "check:foundation-release": "tsx scripts/check-foundation-release.ts --phase candidate",
+    "check:conformance": "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run check:foundation-release && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
     "typecheck:contracts": "tsc -p tsconfig.contracts.json",
     "check": "npm run check:conformance",
     "export:icon": "node scripts/export-app-icon.mjs"

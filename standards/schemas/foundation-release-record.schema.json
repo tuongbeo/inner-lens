@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inner.lens/omds/schemas/foundation-release-record.schema.json",
+  "$defs": {
+    "status": {
+      "enum": ["pending", "passed", "failed"]
+    },
+    "commit": {
+      "anyOf": [
+        { "const": "pending" },
+        { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+      ]
+    },
+    "previewEvidence": {
+      "type": "object",
+      "properties": {
+        "status": { "$ref": "#/$defs/status" },
+        "versionId": { "type": "string", "minLength": 1 },
+        "endpoint": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "transportSmokeEvidenceRef": { "type": "string", "minLength": 1 }
+      },
+      "required": ["status"],
+      "additionalProperties": false
+    },
+    "productionEvidence": {
+      "type": "object",
+      "properties": {
+        "status": { "$ref": "#/$defs/status" },
+        "versionId": { "type": "string", "minLength": 1 },
+        "endpoint": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "promotedAt": { "type": "string", "format": "date-time" },
+        "rollbackVersionId": { "type": "string", "minLength": 1 },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "transportSmokeEvidenceRef": { "type": "string", "minLength": 1 }
+      },
+      "required": ["status"],
+      "additionalProperties": false
+    },
+    "selectedAppResult": {
+      "type": "object",
+      "properties": {
+        "system": { "enum": ["liuyao", "bazi", "ziwei"] },
+        "conversationEvidenceRef": { "type": "string", "minLength": 1 },
+        "toolName": { "enum": ["calculate_liuyao_chart", "generate_personal_profile"] },
+        "observedResultKind": { "enum": ["limitations-only", "facts-only"] },
+        "verifiedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "system",
+        "conversationEvidenceRef",
+        "toolName",
+        "observedResultKind",
+        "verifiedAt"
+      ],
+      "additionalProperties": false
+    },
+    "selectedAppEvidence": {
+      "type": "object",
+      "properties": {
+        "status": { "$ref": "#/$defs/status" },
+        "results": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/selectedAppResult" },
+          "maxItems": 3
+        }
+      },
+      "required": ["status", "results"],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": "inner-lens.foundation-release-record.v1" },
+    "releaseVersion": { "const": "0.3.0" },
+    "channel": { "const": "foundation-private-beta" },
+    "candidateCommit": { "$ref": "#/$defs/commit" },
+    "compatibilityDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "preview": { "$ref": "#/$defs/previewEvidence" },
+    "production": { "$ref": "#/$defs/productionEvidence" },
+    "selectedApp": { "$ref": "#/$defs/selectedAppEvidence" }
+  },
+  "required": [
+    "schemaVersion",
+    "releaseVersion",
+    "channel",
+    "candidateCommit",
+    "compatibilityDigest",
+    "preview",
+    "production",
+    "selectedApp"
+  ],
+  "additionalProperties": false
+}

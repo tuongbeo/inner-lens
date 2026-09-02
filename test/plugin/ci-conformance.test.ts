@@ -31,7 +31,7 @@ describe("plugin conformance CI", () => {
       "vitest run test/e2e-interpretation-pipeline.test.ts",
     );
     expect(packageJson.scripts["check:conformance"]).toBe(
-      "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
+      "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run check:foundation-release && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
     );
     expect(packageJson.scripts.check).toBe("npm run check:conformance");
   });
