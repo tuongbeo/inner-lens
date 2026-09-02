@@ -39,9 +39,18 @@ export interface CompatibilityArtifactRecord {
   impact: ImpactOwner;
 }
 
+export interface ReleasePolicyV1 {
+  channel: "foundation-private-beta" | "full-interpretation";
+  interpretationAvailability: "limitations-only" | "domain-rich";
+  requiredSystems: readonly ["liuyao", "bazi", "ziwei"];
+  requireAllMethodsUnavailable: boolean;
+  requireAllTemporalSchemasUnavailable: boolean;
+}
+
 export interface CompatibilityManifestV4 {
   schemaVersion: "omds.compatibility-manifest.v4";
   version: 4;
+  releasePolicy: ReleasePolicyV1;
   worker: CompatibilityArtifactRecord;
   plugin: CompatibilityArtifactRecord;
   report: CompatibilityArtifactRecord;
@@ -184,6 +193,31 @@ function assertPinnedRecord(
   if (record?.state !== expected.state || record.impact !== expected.impact
     || record.version !== expected.version) {
     throw new Error(`Compatibility mismatch: ${label} is not pinned to its checked-in artifact`);
+  }
+}
+
+export function assertFoundationPrivateBetaPolicy(manifest: CompatibilityManifestV4): void {
+  const { releasePolicy } = manifest;
+  if (releasePolicy.channel !== "foundation-private-beta"
+    || releasePolicy.interpretationAvailability !== "limitations-only"
+    || !isDeepStrictEqual(releasePolicy.requiredSystems, ["liuyao", "bazi", "ziwei"])
+    || releasePolicy.requireAllMethodsUnavailable !== true
+    || releasePolicy.requireAllTemporalSchemasUnavailable !== true) {
+    throw new Error("foundation-private-beta policy must declare limitations-only release requirements");
+  }
+  if (Object.values(manifest.calculators).some((record) => record.state !== "active")) {
+    throw new Error("foundation-private-beta policy requires every calculator to be active");
+  }
+  if (Object.values(manifest.methods).some((record) => record.state !== "unavailable")) {
+    throw new Error("foundation-private-beta policy requires every method to be unavailable");
+  }
+  if (Object.values(manifest.temporalSchemas).some((record) => record.state !== "unavailable")) {
+    throw new Error("foundation-private-beta policy requires every temporal schema to be unavailable");
+  }
+  for (const skill of REQUIRED_SKILLS) {
+    if (manifest.skills[skill]?.state !== "active") {
+      throw new Error("foundation-private-beta policy requires all four Skills to be active");
+    }
   }
 }
 
@@ -365,6 +399,8 @@ function assertCurrentArtifactSet(rootDir: string, manifest: CompatibilityManife
       state: "active", version: packageVersion, impact,
     }, `Skill ${skill}`);
   }
+
+  assertFoundationPrivateBetaPolicy(manifest);
 }
 
 function recursivelySortKeys(value: unknown): unknown {
@@ -432,12 +468,21 @@ export function renderCompatibilityManifestModule(
     "  impact: Impact;",
     "}>;",
     "export type CompatibilityArtifactRecord = ActiveArtifactRecord | UnavailableArtifactRecord;",
+    "",
+    "export interface ReleasePolicyV1 {",
+    "  channel: \"foundation-private-beta\" | \"full-interpretation\";",
+    "  interpretationAvailability: \"limitations-only\" | \"domain-rich\";",
+    "  requiredSystems: readonly [\"liuyao\", \"bazi\", \"ziwei\"];",
+    "  requireAllMethodsUnavailable: boolean;",
+    "  requireAllTemporalSchemasUnavailable: boolean;",
+    "}",
     `export const REPORT_SCHEMA_SHA256 = ${JSON.stringify(reportSchemaDigest)};`,
     `export const ACTIVE_SCHOOL_PROFILE_IDS = ${JSON.stringify(activeSchoolProfileIds)} as const;`,
     "",
     "export interface CompatibilityManifestV4 {",
     "  readonly schemaVersion: \"omds.compatibility-manifest.v4\";",
     "  readonly version: 4;",
+    "  readonly releasePolicy: ReleasePolicyV1;",
     "  readonly worker: ActiveArtifactRecord<string, \"shared\">;",
     "  readonly plugin: ActiveArtifactRecord<string, \"shared\">;",
     "  readonly report: ActiveArtifactRecord<string, \"shared\">;",
@@ -476,6 +521,31 @@ export function renderCompatibilityManifestModule(
     "const compatibilityManifestBaseline = stableSerialize(canonicalCompatibilityManifest);",
     "",
     "export const compatibilityManifest: CompatibilityManifestV4 = canonicalCompatibilityManifest;",
+    "",
+    "export function assertFoundationPrivateBetaPolicy(manifest: CompatibilityManifestV4): void {",
+    "  const { releasePolicy } = manifest;",
+    "  if (releasePolicy.channel !== \"foundation-private-beta\"",
+    "    || releasePolicy.interpretationAvailability !== \"limitations-only\"",
+    "    || JSON.stringify(releasePolicy.requiredSystems) !== JSON.stringify([\"liuyao\", \"bazi\", \"ziwei\"])",
+    "    || releasePolicy.requireAllMethodsUnavailable !== true",
+    "    || releasePolicy.requireAllTemporalSchemasUnavailable !== true) {",
+    "    throw new Error(\"foundation-private-beta policy must declare limitations-only release requirements\");",
+    "  }",
+    "  if (Object.values(manifest.calculators).some((record) => record.state !== \"active\")) {",
+    "    throw new Error(\"foundation-private-beta policy requires every calculator to be active\");",
+    "  }",
+    "  if (Object.values(manifest.methods).some((record) => record.state !== \"unavailable\")) {",
+    "    throw new Error(\"foundation-private-beta policy requires every method to be unavailable\");",
+    "  }",
+    "  if (Object.values(manifest.temporalSchemas).some((record) => record.state !== \"unavailable\")) {",
+    "    throw new Error(\"foundation-private-beta policy requires every temporal schema to be unavailable\");",
+    "  }",
+    "  for (const skill of [\"interpret-bazi\", \"interpret-liuyao\", \"interpret-ziwei\", \"synthesize-metaphysics\"] as const) {",
+    "    if (manifest.skills[skill]?.state !== \"active\") {",
+    "      throw new Error(\"foundation-private-beta policy requires all four Skills to be active\");",
+    "    }",
+    "  }",
+    "}",
     "",
     "export function assertCompatibleArtifactSet(actual: unknown): asserts actual is CompatibilityManifestV4 {",
     "  if (stableSerialize(actual) !== compatibilityManifestBaseline) {",

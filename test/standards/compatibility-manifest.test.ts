@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { SERVICE_VERSION } from "../../src/version.js";
 import {
   assertCompatibleArtifactSet,
+  assertFoundationPrivateBetaPolicy,
   compatibilityManifest,
 } from "../../src/standards/generated/compatibility-manifest.js";
 import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
@@ -52,7 +53,33 @@ function checkCompatibilityFixture(rootDir: string) {
   );
 }
 
+function manifestWithActiveMethod() {
+  const manifest = structuredClone(compatibilityManifest) as {
+    methods: Record<string, { state: "active" | "unavailable"; impact: string; version?: number | string }>;
+  };
+  manifest.methods["bazi.method.climate-adjustment.v1"] = {
+    ...manifest.methods["bazi.method.climate-adjustment.v1"]!,
+    state: "active",
+  };
+  return manifest;
+}
+
 describe("compatibility manifest", () => {
+  it("pins the limitations-only foundation release", () => {
+    expect(compatibilityManifest.releasePolicy).toEqual({
+      channel: "foundation-private-beta",
+      interpretationAvailability: "limitations-only",
+      requiredSystems: ["liuyao", "bazi", "ziwei"],
+      requireAllMethodsUnavailable: true,
+      requireAllTemporalSchemasUnavailable: true,
+    });
+  });
+
+  it("rejects any active method in the foundation channel", () => {
+    expect(() => assertFoundationPrivateBetaPolicy(manifestWithActiveMethod()))
+      .toThrow(/foundation-private-beta.*method.*unavailable/i);
+  });
+
   it("detects compatibility, report-schema, and runtime school-profile drift", () => {
     const reportSchema = JSON.parse(readFileSync(
       join(process.cwd(), "standards/schemas/interpretation-report-v2.schema.json"),

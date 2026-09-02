@@ -1,5 +1,11 @@
 schemaVersion: omds.compatibility-manifest.v4
 version: 4
+releasePolicy:
+  channel: foundation-private-beta
+  interpretationAvailability: limitations-only
+  requiredSystems: [liuyao, bazi, ziwei]
+  requireAllMethodsUnavailable: true
+  requireAllTemporalSchemasUnavailable: true
 worker:
   state: active
   version: 0.2.1

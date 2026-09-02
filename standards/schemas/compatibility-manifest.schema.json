@@ -31,6 +31,33 @@
     "artifactMap": {
       "type": "object",
       "additionalProperties": { "$ref": "#/$defs/artifact" }
+    },
+    "releasePolicy": {
+      "type": "object",
+      "properties": {
+        "channel": { "enum": ["foundation-private-beta", "full-interpretation"] },
+        "interpretationAvailability": { "enum": ["limitations-only", "domain-rich"] },
+        "requiredSystems": {
+          "type": "array",
+          "prefixItems": [
+            { "const": "liuyao" },
+            { "const": "bazi" },
+            { "const": "ziwei" }
+          ],
+          "minItems": 3,
+          "items": false
+        },
+        "requireAllMethodsUnavailable": { "type": "boolean" },
+        "requireAllTemporalSchemasUnavailable": { "type": "boolean" }
+      },
+      "required": [
+        "channel",
+        "interpretationAvailability",
+        "requiredSystems",
+        "requireAllMethodsUnavailable",
+        "requireAllTemporalSchemasUnavailable"
+      ],
+      "additionalProperties": false
     }
   },
   "type": "object",
@@ -49,7 +76,8 @@
     "temporalSchemas": { "$ref": "#/$defs/artifactMap" },
     "schools": { "$ref": "#/$defs/artifactMap" },
     "methods": { "$ref": "#/$defs/artifactMap" },
-    "skills": { "$ref": "#/$defs/artifactMap" }
+    "skills": { "$ref": "#/$defs/artifactMap" },
+    "releasePolicy": { "$ref": "#/$defs/releasePolicy" }
   },
   "required": [
     "schemaVersion",
@@ -66,7 +94,8 @@
     "temporalSchemas",
     "schools",
     "methods",
-    "skills"
+    "skills",
+    "releasePolicy"
   ],
   "additionalProperties": false
 }
