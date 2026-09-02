@@ -29,8 +29,8 @@ inferred from calculator facts or display labels.
 | Report boundary | Preparation and validation accept only the foundation limitations path; the authoritative report resource renders a validated limitations-only report or a facts-only fallback. | Do not treat local validation as method activation or App proof. |
 | Plugin and App mapping | The committed Plugin maps Inner Lens to `plugin_asdk_app_6a8cf17622b081919d6a8b27deed4004`. | A mapping is not selected-App evidence; prove real tool results separately for all three systems. |
 | Repository conformance | `check:conformance`, the read-only Liuyao oracle check, and a clean diff are the local candidate gate. | Run them on the exact committed candidate and retain the result with the PR/CI evidence. |
-| Preview | No preview evidence is recorded. | Obtain explicit authorization immediately before uploading an unpromoted preview, then smoke-test and record that exact version. |
-| Production | No production evidence is recorded. | After an accepted preview, obtain a separate explicit authorization immediately before promotion and smoke-test the exact promoted version. |
+| Preview | Git-connected non-production branches upload preview versions automatically. | Smoke-test and record a preview when it is used for formal acceptance. |
+| Production | A successful `main` build automatically runs `npm run deploy`. | Record the deployed version and smoke-test the exact production endpoint. |
 | Selected App | No selected-App evidence is recorded. | In separate new chats with Inner Lens selected, obtain one real tool result each for Liuyao, Bazi, and Ziwei. |
 
 ## What the candidate does not activate
@@ -53,18 +53,17 @@ inferred from calculator facts or display labels.
    git diff --check
    ```
 
-2. After explicit preview-upload authorization, upload an unpromoted preview,
-   then record its version, endpoint, timestamp, and metadata-only transport
-   smoke evidence in `standards/releases/foundation-private-beta-0.3.0.yaml`.
-3. After the accepted preview and separate explicit production-promotion
-   authorization, promote that exact version, record production and rollback
-   metadata, and complete the production transport smoke test.
+2. Use the automatically uploaded branch preview for pre-merge transport checks
+   when formal preview acceptance is required, and record only metadata.
+3. Merge the reviewed candidate to `main`; after Workers Builds completes
+   `npm run deploy`, record the deployed version and rollback target and run the
+   production transport smoke test.
 4. With the production App selected, run three separate new-chat checks: one
    real Liuyao tool result, one real Bazi tool result, and one real Ziwei tool
    result. Record only the bounded metadata required by the release record,
    never chat transcripts or personal/casting inputs.
 
 The Foundation Private Beta is complete only when the exact candidate passes the
-repository gate, the authorized preview and production evidence are recorded,
-and all three selected-App checks pass. Until then, the release record remains
-explicitly pending.
+repository gate, the relevant deployment evidence is recorded, and all three
+selected-App checks pass. Until then, the release record remains explicitly
+pending.

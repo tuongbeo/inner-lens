@@ -112,10 +112,9 @@ describe("foundation private beta release record", () => {
       .toBe("tsx scripts/check-foundation-release.ts --phase current");
   });
 
-  it("disables rebuild-based production deploys and exposes only explicit version promotion", () => {
+  it("exposes the Git-connected production deploy and retains explicit version promotion", () => {
     const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { scripts: Record<string, string> };
-    expect(pkg.scripts.deploy).toMatch(/disabled/i);
-    expect(pkg.scripts.deploy).not.toMatch(/wrangler deploy/i);
+    expect(pkg.scripts.deploy).toBe("wrangler deploy");
     expect(pkg.scripts["promote:foundation"]).toBe("wrangler versions deploy");
   });
 
