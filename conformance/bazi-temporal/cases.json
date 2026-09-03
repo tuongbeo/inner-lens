@@ -1,0 +1,766 @@
+[
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "bai-lu-2024-asia-ho-chi-minh",
+    "jieId": "bai-lu",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "bai-lu-2024-asia-shanghai",
+    "jieId": "bai-lu",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "bai-lu-2024-utc",
+    "jieId": "bai-lu",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "bai-lu-2025-asia-ho-chi-minh",
+    "jieId": "bai-lu",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "bai-lu-2025-asia-shanghai",
+    "jieId": "bai-lu",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "bai-lu-2025-utc",
+    "jieId": "bai-lu",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "da-xue-2024-asia-ho-chi-minh",
+    "jieId": "da-xue",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "da-xue-2024-asia-shanghai",
+    "jieId": "da-xue",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "da-xue-2024-utc",
+    "jieId": "da-xue",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "da-xue-2025-asia-ho-chi-minh",
+    "jieId": "da-xue",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "da-xue-2025-asia-shanghai",
+    "jieId": "da-xue",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "da-xue-2025-utc",
+    "jieId": "da-xue",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2025
+  },
+  {
+    "caseId": "day-boundary-2024-02-28-2330-asia-ho-chi-minh",
+    "kind": "day-boundary",
+    "label": "leap-day-eve",
+    "localDate": "2024-02-28",
+    "localHour": 23,
+    "localMinute": 30,
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  {
+    "caseId": "day-boundary-2024-02-28-2330-asia-shanghai",
+    "kind": "day-boundary",
+    "label": "leap-day-eve",
+    "localDate": "2024-02-28",
+    "localHour": 23,
+    "localMinute": 30,
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "day-boundary-2024-02-28-2330-utc",
+    "kind": "day-boundary",
+    "label": "leap-day-eve",
+    "localDate": "2024-02-28",
+    "localHour": 23,
+    "localMinute": 30,
+    "timezone": "UTC"
+  },
+  {
+    "caseId": "day-boundary-2024-02-29-0030-asia-ho-chi-minh",
+    "kind": "day-boundary",
+    "label": "leap-day-eve",
+    "localDate": "2024-02-29",
+    "localHour": 0,
+    "localMinute": 30,
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  {
+    "caseId": "day-boundary-2024-02-29-0030-asia-shanghai",
+    "kind": "day-boundary",
+    "label": "leap-day-eve",
+    "localDate": "2024-02-29",
+    "localHour": 0,
+    "localMinute": 30,
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "day-boundary-2024-02-29-0030-utc",
+    "kind": "day-boundary",
+    "label": "leap-day-eve",
+    "localDate": "2024-02-29",
+    "localHour": 0,
+    "localMinute": 30,
+    "timezone": "UTC"
+  },
+  {
+    "caseId": "day-boundary-2025-06-15-2330-asia-ho-chi-minh",
+    "kind": "day-boundary",
+    "label": "mid-year-non-leap",
+    "localDate": "2025-06-15",
+    "localHour": 23,
+    "localMinute": 30,
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  {
+    "caseId": "day-boundary-2025-06-15-2330-asia-shanghai",
+    "kind": "day-boundary",
+    "label": "mid-year-non-leap",
+    "localDate": "2025-06-15",
+    "localHour": 23,
+    "localMinute": 30,
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "day-boundary-2025-06-15-2330-utc",
+    "kind": "day-boundary",
+    "label": "mid-year-non-leap",
+    "localDate": "2025-06-15",
+    "localHour": 23,
+    "localMinute": 30,
+    "timezone": "UTC"
+  },
+  {
+    "caseId": "day-boundary-2025-06-16-0030-asia-ho-chi-minh",
+    "kind": "day-boundary",
+    "label": "mid-year-non-leap",
+    "localDate": "2025-06-16",
+    "localHour": 0,
+    "localMinute": 30,
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  {
+    "caseId": "day-boundary-2025-06-16-0030-asia-shanghai",
+    "kind": "day-boundary",
+    "label": "mid-year-non-leap",
+    "localDate": "2025-06-16",
+    "localHour": 0,
+    "localMinute": 30,
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "day-boundary-2025-06-16-0030-utc",
+    "kind": "day-boundary",
+    "label": "mid-year-non-leap",
+    "localDate": "2025-06-16",
+    "localHour": 0,
+    "localMinute": 30,
+    "timezone": "UTC"
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "han-lu-2024-asia-ho-chi-minh",
+    "jieId": "han-lu",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "han-lu-2024-asia-shanghai",
+    "jieId": "han-lu",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "han-lu-2024-utc",
+    "jieId": "han-lu",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "han-lu-2025-asia-ho-chi-minh",
+    "jieId": "han-lu",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "han-lu-2025-asia-shanghai",
+    "jieId": "han-lu",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "han-lu-2025-utc",
+    "jieId": "han-lu",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "jing-zhe-2024-asia-ho-chi-minh",
+    "jieId": "jing-zhe",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "jing-zhe-2024-asia-shanghai",
+    "jieId": "jing-zhe",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "jing-zhe-2024-utc",
+    "jieId": "jing-zhe",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "jing-zhe-2025-asia-ho-chi-minh",
+    "jieId": "jing-zhe",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "jing-zhe-2025-asia-shanghai",
+    "jieId": "jing-zhe",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "jing-zhe-2025-utc",
+    "jieId": "jing-zhe",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "year-pillar",
+    "caseId": "li-chun-2015-asia-ho-chi-minh",
+    "jieId": "li-chun",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2015
+  },
+  {
+    "boundaryRole": "year-pillar",
+    "caseId": "li-chun-2018-asia-ho-chi-minh",
+    "jieId": "li-chun",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2018
+  },
+  {
+    "boundaryRole": "year-pillar",
+    "caseId": "li-chun-2020-asia-ho-chi-minh",
+    "jieId": "li-chun",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2020
+  },
+  {
+    "boundaryRole": "year-pillar",
+    "caseId": "li-chun-2022-asia-ho-chi-minh",
+    "jieId": "li-chun",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2022
+  },
+  {
+    "boundaryRole": "year-pillar",
+    "caseId": "li-chun-2024-asia-ho-chi-minh",
+    "jieId": "li-chun",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "year-pillar",
+    "caseId": "li-chun-2024-asia-shanghai",
+    "jieId": "li-chun",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "year-pillar",
+    "caseId": "li-chun-2024-utc",
+    "jieId": "li-chun",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "year-pillar",
+    "caseId": "li-chun-2025-asia-ho-chi-minh",
+    "jieId": "li-chun",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "year-pillar",
+    "caseId": "li-chun-2025-asia-shanghai",
+    "jieId": "li-chun",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "year-pillar",
+    "caseId": "li-chun-2025-utc",
+    "jieId": "li-chun",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "year-pillar",
+    "caseId": "li-chun-2026-asia-ho-chi-minh",
+    "jieId": "li-chun",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2026
+  },
+  {
+    "boundaryRole": "year-pillar",
+    "caseId": "li-chun-2028-asia-ho-chi-minh",
+    "jieId": "li-chun",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2028
+  },
+  {
+    "boundaryRole": "year-pillar",
+    "caseId": "li-chun-2030-asia-ho-chi-minh",
+    "jieId": "li-chun",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2030
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-dong-2024-asia-ho-chi-minh",
+    "jieId": "li-dong",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-dong-2024-asia-shanghai",
+    "jieId": "li-dong",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-dong-2024-utc",
+    "jieId": "li-dong",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-dong-2025-asia-ho-chi-minh",
+    "jieId": "li-dong",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-dong-2025-asia-shanghai",
+    "jieId": "li-dong",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-dong-2025-utc",
+    "jieId": "li-dong",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-qiu-2024-asia-ho-chi-minh",
+    "jieId": "li-qiu",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-qiu-2024-asia-shanghai",
+    "jieId": "li-qiu",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-qiu-2024-utc",
+    "jieId": "li-qiu",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-qiu-2025-asia-ho-chi-minh",
+    "jieId": "li-qiu",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-qiu-2025-asia-shanghai",
+    "jieId": "li-qiu",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-qiu-2025-utc",
+    "jieId": "li-qiu",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-xia-2024-asia-ho-chi-minh",
+    "jieId": "li-xia",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-xia-2024-asia-shanghai",
+    "jieId": "li-xia",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-xia-2024-utc",
+    "jieId": "li-xia",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-xia-2025-asia-ho-chi-minh",
+    "jieId": "li-xia",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-xia-2025-asia-shanghai",
+    "jieId": "li-xia",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "li-xia-2025-utc",
+    "jieId": "li-xia",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2025
+  },
+  {
+    "caseId": "luck-direction-2024-female",
+    "gender": "female",
+    "kind": "luck-direction",
+    "year": 2024
+  },
+  {
+    "caseId": "luck-direction-2024-male",
+    "gender": "male",
+    "kind": "luck-direction",
+    "year": 2024
+  },
+  {
+    "caseId": "luck-direction-2025-female",
+    "gender": "female",
+    "kind": "luck-direction",
+    "year": 2025
+  },
+  {
+    "caseId": "luck-direction-2025-male",
+    "gender": "male",
+    "kind": "luck-direction",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "mang-zhong-2024-asia-ho-chi-minh",
+    "jieId": "mang-zhong",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "mang-zhong-2024-asia-shanghai",
+    "jieId": "mang-zhong",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "mang-zhong-2024-utc",
+    "jieId": "mang-zhong",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "mang-zhong-2025-asia-ho-chi-minh",
+    "jieId": "mang-zhong",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "mang-zhong-2025-asia-shanghai",
+    "jieId": "mang-zhong",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "mang-zhong-2025-utc",
+    "jieId": "mang-zhong",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "qing-ming-2024-asia-ho-chi-minh",
+    "jieId": "qing-ming",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "qing-ming-2024-asia-shanghai",
+    "jieId": "qing-ming",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "qing-ming-2024-utc",
+    "jieId": "qing-ming",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "qing-ming-2025-asia-ho-chi-minh",
+    "jieId": "qing-ming",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "qing-ming-2025-asia-shanghai",
+    "jieId": "qing-ming",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "qing-ming-2025-utc",
+    "jieId": "qing-ming",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "xiao-han-2024-asia-ho-chi-minh",
+    "jieId": "xiao-han",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "xiao-han-2024-asia-shanghai",
+    "jieId": "xiao-han",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "xiao-han-2024-utc",
+    "jieId": "xiao-han",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "xiao-han-2025-asia-ho-chi-minh",
+    "jieId": "xiao-han",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "xiao-han-2025-asia-shanghai",
+    "jieId": "xiao-han",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "xiao-han-2025-utc",
+    "jieId": "xiao-han",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "xiao-shu-2024-asia-ho-chi-minh",
+    "jieId": "xiao-shu",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "xiao-shu-2024-asia-shanghai",
+    "jieId": "xiao-shu",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "xiao-shu-2024-utc",
+    "jieId": "xiao-shu",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2024
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "xiao-shu-2025-asia-ho-chi-minh",
+    "jieId": "xiao-shu",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "xiao-shu-2025-asia-shanghai",
+    "jieId": "xiao-shu",
+    "kind": "jie-boundary",
+    "timezone": "Asia/Shanghai",
+    "year": 2025
+  },
+  {
+    "boundaryRole": "month-pillar",
+    "caseId": "xiao-shu-2025-utc",
+    "jieId": "xiao-shu",
+    "kind": "jie-boundary",
+    "timezone": "UTC",
+    "year": 2025
+  }
+]

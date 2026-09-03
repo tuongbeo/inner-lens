@@ -1,5 +1,13 @@
 version: 1
 sources:
+  - sourceId: sxtwl-astronomical-calendar
+    repository: https://github.com/yuangu/sxtwl_cpp
+    revision: 9c89b820b6fbf4edde6b5f9134962dd81a4a8a68
+    locator: "git:9c89b820b6fbf4edde6b5f9134962dd81a4a8a68/src/{day.cpp,day.h,sxtwl.cpp,sxtwl.h}; pypi:sxtwl==2.0.7"
+    role: differential-oracle
+    scope: independent solar-term (Jie/Qi) boundary instants and stem/branch pillar computation for Bazi temporal boundary differential testing
+    upstreamStatus: maintained
+    reviewStatus: cross-validated
   - sourceId: yaomancy-liuyao-engine
     repository: https://github.com/yaomancy/liuyao-engine
     revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3

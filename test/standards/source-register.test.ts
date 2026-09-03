@@ -12,8 +12,8 @@ function source(sourceId: string): Record<string, unknown> | undefined {
 describe("OMDS source register", () => {
   it("pins every adopted upstream to a full Git revision", () => {
     const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8"));
-    expect(register.sources).toHaveLength(14);
-    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(14);
+    expect(register.sources).toHaveLength(15);
+    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(15);
     for (const source of register.sources) expect(source.revision).toMatch(/^[0-9a-f]{40}$/);
   });
 
