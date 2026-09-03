@@ -65,6 +65,34 @@ function fixtureWithUpstreamRevisionDrift(): string {
 }
 
 /**
+ * Copies the real standards tree, then bumps only the *derived*
+ * `johnson-liuyao-method-authority` record's own `revision` field in
+ * `source-register.yaml` — leaving the base `johnson-liuyao-divination`
+ * record and the attestation register untouched. Both records share the
+ * same commit hash in the real data, so a whole-file string replace (as
+ * `fixtureWithUpstreamRevisionDrift` does) would bump both at once and the
+ * base-record check alone would already catch the drift. This fixture
+ * isolates the gap `assertOwnerAttestedSourcesMatchAttestations` closes: a
+ * derived method-authority record whose own revision no longer matches its
+ * attestation, while its base record still matches.
+ */
+function fixtureWithDerivedMethodAuthorityRevisionDrift(): string {
+  const directory = mkdtempSync(join(tmpdir(), "inner-lens-derived-attestation-drift-"));
+  temporaryDirectories.push(directory);
+  cpSync(resolve(root, "standards"), join(directory, "standards"), { recursive: true });
+
+  const sourceRegisterPath = join(directory, "standards/sources/source-register.yaml");
+  const content = readFileSync(sourceRegisterPath, "utf8");
+  const derivedRevisionLine = /(  - sourceId: johnson-liuyao-method-authority\n(?:.*\n)*?    revision: )[0-9a-f]{40}/;
+  if (!derivedRevisionLine.test(content)) {
+    throw new Error("Fixture setup could not find johnson-liuyao-method-authority's revision line");
+  }
+  writeFileSync(sourceRegisterPath, content.replace(derivedRevisionLine, `$1${DRIFT_NEW_REVISION}`));
+
+  return directory;
+}
+
+/**
  * Runs OMDS generation against a fixture rootDir with `--write`, not
  * `--check`: `--check` would also fail on a fresh fixture that has no
  * pre-existing generated catalog to compare against (a false positive
@@ -195,6 +223,10 @@ describe("plugin conformance CI", () => {
 
   it("fails when a source revision changes without a new attestation", () => {
     expect(runConformance(fixtureWithUpstreamRevisionDrift())).toMatchObject({ exitCode: 1 });
+  });
+
+  it("fails when only a derived method-authority record's revision drifts from its attestation", () => {
+    expect(runConformance(fixtureWithDerivedMethodAuthorityRevisionDrift())).toMatchObject({ exitCode: 1 });
   });
 
   it("passes generation on an undrifted copy of the same standards fixture", () => {

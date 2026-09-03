@@ -36,6 +36,27 @@ describe("OMDS source register", () => {
     expect(source(sourceId)?.attestationIds).toHaveLength(1);
   });
 
+  it("keeps the three Jinchenma Bazi method-authority records scoped to distinct, non-overlapping schools", () => {
+    const jinchenmaSourceIds = [
+      "jinchenma94-bazi-method-authority",
+      "jinchenma94-bazi-method-authority.strength-balancing",
+      "jinchenma94-bazi-method-authority.climate-adjustment",
+    ];
+    const schoolProfileIds = jinchenmaSourceIds.map((sourceId) => {
+      const record = source(sourceId);
+      const scope = record?.schoolProfileIds as string[] | undefined;
+      expect(scope).toHaveLength(1);
+      return scope![0];
+    });
+
+    expect(schoolProfileIds).toEqual([
+      "bazi.school.ziping-structure.v1",
+      "bazi.school.strength-balancing.v1",
+      "bazi.school.climate-adjustment.v1",
+    ]);
+    expect(new Set(schoolProfileIds).size).toBe(jinchenmaSourceIds.length);
+  });
+
   it("pins the authoritative lunar calendar engine to its tag commit and npm artifact", () => {
     const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8"));
     expect(register.sources.find((source: { sourceId: string }) => (

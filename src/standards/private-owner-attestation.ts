@@ -38,6 +38,23 @@ export interface AttestedSourceRef {
   readonly revision: string;
 }
 
+/**
+ * The subset of a source-register.yaml entry needed to confirm an
+ * `owner-attested` record — base or derived — still matches a real
+ * attestation. Unlike `AttestedSourceRef`, which is keyed by the
+ * attestation's own `sourceId`, this covers every record with
+ * `reviewStatus: owner-attested`, including derived `*-method-authority`
+ * records whose `sourceId` differs from the attestation's original
+ * `sourceId` (see `assertOwnerAttestedSourcesMatchAttestations`).
+ */
+export interface OwnerAttestedSourceCandidate {
+  readonly sourceId: string;
+  readonly repository: string;
+  readonly revision: string;
+  readonly reviewStatus: string;
+  readonly attestationIds?: readonly string[];
+}
+
 type JsonObject = Record<string, unknown>;
 
 const ATTESTATION_SCHEMA_ID = "https://inner.lens/omds/schemas/private-owner-attestation.schema.json";
@@ -47,6 +64,29 @@ const ATTESTATIONS_FILE = join("standards", "sources", "private-owner-attestatio
 
 function isObject(value: unknown): value is JsonObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Shared uniqueness check used by both `parseAttestations` (parsing a fresh
+ * register document) and `assertPrivateOwnerAttestations` (validating an
+ * already-parsed list against the source register): no `attestationId` or
+ * `sourceId` may appear on more than one attestation record.
+ */
+function assertUniqueAttestationIdentifiers(
+  attestations: readonly Pick<PrivateOwnerAttestationV1, "attestationId" | "sourceId">[],
+): void {
+  const attestationIds = new Set<string>();
+  const sourceIds = new Set<string>();
+  for (const attestation of attestations) {
+    if (attestationIds.has(attestation.attestationId)) {
+      throw new Error(`Duplicate private owner attestation ID ${attestation.attestationId}`);
+    }
+    attestationIds.add(attestation.attestationId);
+    if (sourceIds.has(attestation.sourceId)) {
+      throw new Error(`Duplicate private owner attestation source ID ${attestation.sourceId}`);
+    }
+    sourceIds.add(attestation.sourceId);
+  }
 }
 
 function buildValidator() {
@@ -78,8 +118,6 @@ export function parseAttestations(document: unknown): readonly PrivateOwnerAttes
   }
   const attestations = document.attestations as PrivateOwnerAttestationV1[];
 
-  const attestationIds = new Set<string>();
-  const sourceIds = new Set<string>();
   for (const attestation of attestations) {
     const expectedId = `private-owner-attestation.${attestation.sourceId}.${attestation.acceptedOn}`;
     if (attestation.attestationId !== expectedId) {
@@ -87,15 +125,8 @@ export function parseAttestations(document: unknown): readonly PrivateOwnerAttes
         `Private owner attestation ID ${attestation.attestationId} must equal ${expectedId}`,
       );
     }
-    if (attestationIds.has(attestation.attestationId)) {
-      throw new Error(`Duplicate private owner attestation ID ${attestation.attestationId}`);
-    }
-    attestationIds.add(attestation.attestationId);
-    if (sourceIds.has(attestation.sourceId)) {
-      throw new Error(`Duplicate private owner attestation source ID ${attestation.sourceId}`);
-    }
-    sourceIds.add(attestation.sourceId);
   }
+  assertUniqueAttestationIdentifiers(attestations);
 
   return attestations;
 }
@@ -120,20 +151,10 @@ export function assertPrivateOwnerAttestations(
   attestations: readonly PrivateOwnerAttestationV1[],
   sources: readonly AttestedSourceRef[],
 ): void {
+  assertUniqueAttestationIdentifiers(attestations);
   const sourcesById = new Map(sources.map((source) => [source.sourceId, source]));
-  const attestationIds = new Set<string>();
-  const sourceIds = new Set<string>();
 
   for (const attestation of attestations) {
-    if (attestationIds.has(attestation.attestationId)) {
-      throw new Error(`Duplicate private owner attestation ID ${attestation.attestationId}`);
-    }
-    attestationIds.add(attestation.attestationId);
-    if (sourceIds.has(attestation.sourceId)) {
-      throw new Error(`Duplicate private owner attestation source ID ${attestation.sourceId}`);
-    }
-    sourceIds.add(attestation.sourceId);
-
     const source = sourcesById.get(attestation.sourceId);
     if (!source) {
       throw new Error(
@@ -143,6 +164,62 @@ export function assertPrivateOwnerAttestations(
     if (source.revision !== attestation.revision) {
       throw new Error(
         `Private owner attestation revision mismatch for ${attestation.sourceId}: attested ${attestation.revision}, source pinned to ${source.revision}`,
+      );
+    }
+  }
+}
+
+/**
+ * Closes the gap `assertPrivateOwnerAttestations` leaves open: that function
+ * only walks the five *base* records an attestation's own `sourceId` names.
+ * The derived `*-method-authority` records the activation gate actually
+ * consults (`assertAttestedMethodAuthority` in `method-activation.ts`) carry
+ * their OWN `attestationIds` and are never visited by the base check, so a
+ * derived record's revision could drift out of step with its attestation
+ * through a fully green `npm run check` until a future activation attempt
+ * — the only place `assertAttestedMethodAuthority` runs today, and only for
+ * `state: active` records.
+ *
+ * This asserts, for every source with `reviewStatus: owner-attested`
+ * (base or derived), that at least one linked attestation matches BOTH:
+ *  - `revision`: the attestation's own pinned revision equals the source's
+ *    pinned revision (the gap above), and
+ *  - `repository`: the matching attestation's original (base) source — its
+ *    own `sourceId` looked up in the same `sources` list — has the same
+ *    `repository` as the derived source being checked, per the plan's
+ *    requirement that a derived record may reuse an attestation "only when
+ *    its repository and revision exactly equal the attested source."
+ *
+ * Runs at generation time (`generate-omds.ts`), independent of activation
+ * state, so a stale derived record fails `npm run check:omds` immediately.
+ */
+export function assertOwnerAttestedSourcesMatchAttestations(
+  attestations: readonly PrivateOwnerAttestationV1[],
+  sources: readonly OwnerAttestedSourceCandidate[],
+): void {
+  const attestationsById = new Map(attestations.map((attestation) => [attestation.attestationId, attestation]));
+  const sourcesById = new Map(sources.map((source) => [source.sourceId, source]));
+
+  for (const source of sources) {
+    if (source.reviewStatus !== "owner-attested") continue;
+
+    const attestationIds = source.attestationIds ?? [];
+    const matchingAttestation = attestationIds
+      .map((attestationId) => attestationsById.get(attestationId))
+      .find(
+        (attestation): attestation is PrivateOwnerAttestationV1 =>
+          attestation !== undefined && attestation.revision === source.revision,
+      );
+    if (!matchingAttestation) {
+      throw new Error(
+        `Owner-attested source ${source.sourceId} at revision ${source.revision} has no linked attestation matching that exact revision`,
+      );
+    }
+
+    const attestedBaseSource = sourcesById.get(matchingAttestation.sourceId);
+    if (!attestedBaseSource || attestedBaseSource.repository !== source.repository) {
+      throw new Error(
+        `Owner-attested source ${source.sourceId} repository ${source.repository} does not match attested source ${matchingAttestation.sourceId}'s repository`,
       );
     }
   }

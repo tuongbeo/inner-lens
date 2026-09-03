@@ -25,6 +25,7 @@ import {
   loadMethodActivationRegistry,
 } from "../src/standards/method-activation.js";
 import {
+  assertOwnerAttestedSourcesMatchAttestations,
   assertPrivateOwnerAttestations,
   loadPrivateOwnerAttestations,
 } from "../src/standards/private-owner-attestation.js";
@@ -295,12 +296,26 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
   validateArtifact(validators.sourceRegister, sourceRegister, sourceRegisterPath);
 
   const sourceRevisions = new Map<string, string>();
+  const ownerAttestedSourceCandidates: Array<{
+    sourceId: string;
+    repository: string;
+    revision: string;
+    reviewStatus: string;
+    attestationIds?: readonly string[];
+  }> = [];
   for (const source of sourceRegister.sources as JsonObject[]) {
     const sourceId = source.sourceId as string;
     if (sourceRevisions.has(sourceId)) {
       throw new Error(`Duplicate sourceId ${sourceId} in ${sourceRegisterPath}`);
     }
     sourceRevisions.set(sourceId, source.revision as string);
+    ownerAttestedSourceCandidates.push({
+      sourceId,
+      repository: source.repository as string,
+      revision: source.revision as string,
+      reviewStatus: source.reviewStatus as string,
+      attestationIds: source.attestationIds as readonly string[] | undefined,
+    });
   }
 
   // Fail generation immediately on upstream revision drift: every private
@@ -308,10 +323,19 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
   // at the exact revision it was attested against. This runs before any
   // source/method catalog generation so a stale attestation can never
   // silently carry forward into a bumped source revision.
+  const privateOwnerAttestations = loadPrivateOwnerAttestations(rootDir);
   assertPrivateOwnerAttestations(
-    loadPrivateOwnerAttestations(rootDir),
+    privateOwnerAttestations,
     [...sourceRevisions.entries()].map(([sourceId, revision]) => ({ sourceId, revision })),
   );
+
+  // Extend the same generation-time gate to every *derived* owner-attested
+  // record (e.g. `*-method-authority` sources), not just the base records
+  // the attestations' own `sourceId`s name above: each must still resolve
+  // to a linked attestation matching both its exact revision and its
+  // attested source's repository. See `assertOwnerAttestedSourcesMatchAttestations`
+  // for why this is a separate check from `assertPrivateOwnerAttestations`.
+  assertOwnerAttestedSourcesMatchAttestations(privateOwnerAttestations, ownerAttestedSourceCandidates);
 
   const definitions = walkFiles(join(standardsDirectory, "registry"), (filename) =>
     filename.endsWith(".yaml"),

@@ -95,6 +95,9 @@ function expectCategory(errors: string[], category: string): void {
   expect(errors.some((error) => error.includes(category)), errors.join("\n")).toBe(true);
 }
 
+// Mirrors STATIC_IMPORT/DYNAMIC_IMPORT and workerModulePath/workerImportSpecifiers in
+// scripts/check-plugin-package.ts (the real import-walking logic under test here). Keep
+// this regex pair and resolution logic in sync if that file's import-walking changes.
 const BUNDLE_STATIC_IMPORT = /\b(?:import|export)(?:\s+type)?(?:\s+[\s\S]*?\s+from)?\s*["']([^"']+)["']/g;
 const BUNDLE_DYNAMIC_IMPORT = /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
 

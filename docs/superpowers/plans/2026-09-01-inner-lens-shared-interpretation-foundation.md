@@ -4,7 +4,7 @@
 
 **Goal:** Establish report v2, reading-contract, method-activation, runtime-safe manifest, compatibility, evidence-index, and fail-closed guidance foundations shared by Liuyao, Bazi, and Ziwei.
 
-**Architecture:** Extend the build-time OMDS catalog with claim-rule ownership and two-review activation records, then generate a prose-free runtime manifest for the stateless Worker. Preserve report v1 for historical fixtures while introducing `inner-lens.interpretation-report.v2` as the only report accepted by the later runtime pipeline.
+**Architecture:** Extend the build-time OMDS catalog with claim-rule ownership and reviewed activation records — Task 3 below originally specified a two-role `domain-owner`/`independent-method-review` scheme; that scheme was later superseded by Plan 2A ("Inner Lens Private Owner Attestation Authority"), which replaced it with a single `normalization-safety-review` role paired with a metadata-only, revision-pinned private owner attestation of method-authority sources (see `src/standards/types.ts`'s `ReviewRecord` and `src/standards/private-owner-attestation.ts` for the shipped contract) — then generate a prose-free runtime manifest for the stateless Worker. Preserve report v1 for historical fixtures while introducing `inner-lens.interpretation-report.v2` as the only report accepted by the later runtime pipeline.
 
 **Tech Stack:** TypeScript 5.7, Zod 3.24, AJV 8.17, YAML 2.8, Vitest 4.1, Node.js 20.19+.
 
@@ -262,6 +262,8 @@ git commit -m "feat: define interpretation runtime contracts"
 
 ### Task 3: Add claim-rule and two-review activation records
 
+> **Superseded by Plan 2A:** this task, as executed at the time, built the two-role `domain-owner`/`independent-method-review` scheme shown in Steps 1 and 3 below. Plan 2A ("Inner Lens Private Owner Attestation Authority") later replaced that scheme entirely: `ReviewRecord.role` is now the single literal `"normalization-safety-review"`, and method-authority source fidelity is established by a private owner attestation (`src/standards/private-owner-attestation.ts`) rather than a second review role. The Steps below are left as a historical record of what Task 3 originally built, not as a description of the current contract — consult `src/standards/types.ts` and `src/standards/method-activation.ts` for what actually ships today.
+
 **Files:**
 - Create: `standards/schemas/method-activation.schema.json`
 - Create: `standards/activation/method-activation.yaml`
@@ -276,6 +278,8 @@ git commit -m "feat: define interpretation runtime contracts"
 - Produces: `MethodActivationRecord`, `ClaimRuleRecord`, `ReviewRecord`, `loadMethodActivationRegistry(rootDir)` and `assertMethodActivation(catalog, registry)`.
 
 - [ ] **Step 1: Write failing activation tests**
+
+Historical record of the original two-role RED test — superseded by Plan 2A, see the note above the Task heading. The current `ReviewRecord.role` is the single literal `"normalization-safety-review"`, so this exact test (and the `/independent-method-review/` assertion) no longer applies to the shipped contract.
 
 ```ts
 it("requires two distinct approved reviewer roles before activation", () => {
@@ -300,6 +304,8 @@ Run: `npx vitest run test/standards/method-activation.test.ts`
 Expected: FAIL because activation contracts do not exist.
 
 - [ ] **Step 3: Implement the activation schema and registry parser**
+
+Historical record of the original two-role `ReviewRecord` — superseded by Plan 2A, see the note above the Task heading. The shipped `src/standards/types.ts` instead declares `role: "normalization-safety-review"` (a single literal, not a union), with method-authority source fidelity established separately by `src/standards/private-owner-attestation.ts`.
 
 ```ts
 export interface ReviewRecord {
@@ -331,6 +337,8 @@ Initialize every existing method card in `standards/activation/method-activation
 Extend the source-register schema so `role` is one of `method-authority`, `calculation-library`, `calculation-oracle`, `differential-oracle`, `static-tables`, `normalization-note`, or `dissent`.
 
 - [ ] **Step 4: Integrate activation validation into OMDS generation**
+
+Historical record of the original two-role validation list — superseded by Plan 2A, see the note above the Task heading. The shipped `generate-omds.ts`/`assertMethodActivation` instead reject duplicate claim-rule IDs, unknown method IDs, claim rules owned by two cards, an unattested or revision-mismatched method-authority source, active records with a rejected review, active temporal rules without oracle refs, and active methods tied to unresolved disputes; there is no "same reviewer in both roles" check because there is only one review role.
 
 `generate-omds.ts --check` must reject duplicate claim-rule IDs, unknown method IDs, claim rules owned by two cards, same reviewer in both roles, active records with a rejected review, active temporal rules without oracle refs, and active methods tied to unresolved disputes.
 

@@ -2,10 +2,12 @@ import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
 import {
+  assertOwnerAttestedSourcesMatchAttestations,
   assertPrivateOwnerAttestations,
   loadPrivateOwnerAttestations,
   parseAttestations,
   type AttestedSourceRef,
+  type OwnerAttestedSourceCandidate,
   type PrivateOwnerAttestationV1,
 } from "../../src/standards/private-owner-attestation.js";
 
@@ -48,6 +50,27 @@ function sourcesWithChangedJohnsonRevision(): AttestedSourceRef[] {
     source.sourceId === "johnson-liuyao-divination"
       ? { ...source, revision: "ffffffffffffffffffffffffffffffffffffffff" }
       : source,
+  );
+}
+
+function realOwnerAttestedSourceCandidates(): OwnerAttestedSourceCandidate[] {
+  const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8")) as {
+    sources: Array<{
+      sourceId: string;
+      repository: string;
+      revision: string;
+      reviewStatus: string;
+      attestationIds?: string[];
+    }>;
+  };
+  return register.sources.map(
+    ({ sourceId, repository, revision, reviewStatus, attestationIds }) => ({
+      sourceId,
+      repository,
+      revision,
+      reviewStatus,
+      attestationIds,
+    }),
   );
 }
 
@@ -144,6 +167,38 @@ describe("private owner attestations", () => {
         expect(attestationIds.has(attestationId)).toBe(true);
       }
     }
+  });
+
+  it("matches every owner-attested source, including derived method-authority records, to its attested revision and repository", () => {
+    const attestations = loadPrivateOwnerAttestations(process.cwd());
+
+    expect(() =>
+      assertOwnerAttestedSourcesMatchAttestations(attestations, realOwnerAttestedSourceCandidates()),
+    ).not.toThrow();
+  });
+
+  it("rejects a derived method-authority source whose revision has drifted from its attestation", () => {
+    const attestations = loadPrivateOwnerAttestations(process.cwd());
+    const driftedSources = realOwnerAttestedSourceCandidates().map((source) =>
+      source.sourceId === "johnson-liuyao-method-authority"
+        ? { ...source, revision: "ffffffffffffffffffffffffffffffffffffffff" }
+        : source,
+    );
+
+    expect(() => assertOwnerAttestedSourcesMatchAttestations(attestations, driftedSources))
+      .toThrow(/johnson-liuyao-method-authority/);
+  });
+
+  it("rejects a derived method-authority source whose repository no longer matches its attested source", () => {
+    const attestations = loadPrivateOwnerAttestations(process.cwd());
+    const rehomedSources = realOwnerAttestedSourceCandidates().map((source) =>
+      source.sourceId === "johnson-liuyao-method-authority"
+        ? { ...source, repository: "https://github.com/someone-else/unrelated-fork" }
+        : source,
+    );
+
+    expect(() => assertOwnerAttestedSourcesMatchAttestations(attestations, rehomedSources))
+      .toThrow(/repository/i);
   });
 
   it("type-checks the exact PrivateOwnerAttestationV1 shape", () => {

@@ -15,7 +15,7 @@
 - Plans 1 and 2 must be complete and green before this plan starts.
 - Keep Liuyao bound to one confirmed question and casting context; do not turn it into a natal timeline.
 - Use `liuyao.school.jingfang-zengshan.v1` and the three existing Bazi profiles only; never mix Bazi profiles.
-- Domain-rich claims require an exact owner-attested method-authority source citation plus one approved `normalization-safety-review`.
+- Domain-rich claims require an exact owner-attested method-authority source citation plus one approved independent `normalization-safety-review`.
 - Current Jinchenma normalization explicitly excludes unsupported modern Ten-God domain meanings; do not activate those meanings until new source decisions approve them.
 - Every active temporal layer requires canonical IDs, exact boundaries, provenance, and an independent oracle.
 - Without an oracle or completed review, the layer/card remains unavailable and this plan is incomplete.
@@ -41,6 +41,7 @@
 - Modify: `standards/sources/source-register.yaml`
 - Modify: `standards/activation/method-activation.yaml`
 - Modify: `scripts/generate-omds.ts`
+- Modify: `standards/method-cards/liuyao-question-contract-v1.yaml`, `standards/method-cards/liuyao/`, `standards/method-cards/bazi/` (add each claim rule's owner-attested method-authority source to the consuming method card's own `sources[]`)
 
 **Interfaces:**
 - Consumes: existing source register, method cards, disputes, and the owner-attested-authority-plus-normalization-safety-review activation schema.
@@ -64,8 +65,8 @@ it.each([
       .find((source) => source?.role === "method-authority");
     expect(authority?.reviewStatus).toBe("owner-attested");
     expect(
-      authority?.attestationIds.some(
-        (attestationId) => sourceRegistry.attestations.get(attestationId)?.revision === authority.revision,
+      (authority?.attestationIds ?? []).some(
+        (attestationId) => sourceRegistry.attestations.get(attestationId)?.revision === authority?.revision,
       ),
     ).toBe(true);
     expect(
@@ -107,6 +108,8 @@ Cite the exact owner-attested method-authority source already registered in `sou
 
 If a claim rule needs method-authority scope beyond what is already registered as `owner-attested` in `source-register.yaml`, add it consistent with that scoped-attestation pattern; retain current repos in their existing calculation/reference roles.
 
+Citing the authority in the claim rule is not enough by itself: `assertCardOwnsAuthoritySource` in `src/standards/method-activation.ts` additionally requires that the consuming method card's OWN `sources[]` array (in `standards/method-cards/**`, separate from the claim rule's `sourceIds`) also lists that same `*-method-authority` sourceId at the identical pinned revision. Add that source ref to each method card a claim rule activates through — e.g. `sources: [{ sourceId: "johnson-liuyao-method-authority", revision: "<pinned>", locator: "...", note: "..." }]` alongside the card's existing `johnson-liuyao-divination` reference — in the same commit as the claim rule. Skipping this produces a runtime error like `Method authority source johnson-liuyao-method-authority is not owned by liuyao.method.X.v1` at Step 5.
+
 - [ ] **Step 5: Activate only approved rules and run OMDS checks**
 
 Update activation records in the same commit. `generate-omds.ts` must reject a claim rule whose exact review record is missing, rejected, backed by an unattested or revision-mismatched method authority, source-unknown, or tied to an unresolved dispute.
@@ -118,7 +121,7 @@ Expected: PASS. If any required profile has no approved domain claim rule, stop 
 - [ ] **Step 6: Commit**
 
 ```bash
-git add standards/reviews standards/schemas/claim-rule-review.schema.json standards/sources/source-register.yaml standards/activation/method-activation.yaml scripts/generate-omds.ts test/standards/liuyao-bazi-claim-review.test.ts
+git add standards/reviews standards/schemas/claim-rule-review.schema.json standards/sources/source-register.yaml standards/activation/method-activation.yaml standards/method-cards scripts/generate-omds.ts test/standards/liuyao-bazi-claim-review.test.ts
 git commit -m "docs: approve Liuyao and Bazi claim rules"
 ```
 

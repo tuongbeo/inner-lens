@@ -131,11 +131,12 @@ const PROHIBITED_ATTESTATION_PATHS = new Set([
   "standards/sources/private-owner-attestations.yaml",
   "standards/schemas/private-owner-attestation.schema.json",
 ]);
-/** Field/assertion names unique to a private owner attestation record; their presence anywhere in distributed content signals a leak. */
+/** Field/assertion/ID-prefix strings unique to a private owner attestation record; their presence anywhere in distributed content signals a leak. */
 const ATTESTATION_LEAK_MARKERS = [
   "evidenceCustodian",
   "repository-content-owner-confirmed",
   "attestorRole",
+  "private-owner-attestation",
 ] as const;
 const STANDARDS_SURFACE_CATEGORIES = new Map<string, string>([
   ["activation", "method activation governance"],
