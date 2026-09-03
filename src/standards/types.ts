@@ -127,7 +127,7 @@ export interface GeneratedMethodCard extends MethodCard {
 }
 
 export interface ReviewRecord {
-  role: "domain-owner" | "independent-method-review";
+  role: "normalization-safety-review";
   reviewer: string;
   revision: string;
   decision: "approved" | "rejected";

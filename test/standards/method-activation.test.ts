@@ -26,7 +26,41 @@ type ActivationSourceFixture = {
   reviewStatus: string;
   systems: string[];
   schoolProfileIds: string[];
+  attestationIds?: string[];
 };
+
+const ATTESTATION_ID = "private-owner-attestation.approved-method-authority.2026-09-02";
+const MISMATCHED_ATTESTATION_ID = "private-owner-attestation.approved-method-authority.stale";
+
+function privateOwnerAttestationFixture(
+  overrides: Partial<{ attestationId: string; revision: string }> = {},
+) {
+  return {
+    attestationId: ATTESTATION_ID,
+    sourceId: "approved-method-authority-upstream",
+    revision: PINNED_AUTHORITY_REVISION,
+    attestorRole: "repository-owner",
+    visibility: "private",
+    evidenceCustodian: "project-owner",
+    scope: "entire-repository",
+    assertion: "repository-content-owner-confirmed",
+    excludes: [
+      "external-derivative-content",
+      "inner-lens-normalization",
+      "chatgpt-generated-interpretation",
+      "future-unpinned-revisions",
+    ],
+    acceptedOn: "2026-09-02",
+    ...overrides,
+  };
+}
+
+const reviews = [{
+  role: "normalization-safety-review",
+  reviewer: "inner-lens-independent-reviewer",
+  revision: "method-card-review-revision",
+  decision: "approved",
+}];
 
 function activation(overrides: Partial<MethodActivationRecord> = {}): MethodActivationRecord {
   return {
@@ -40,12 +74,9 @@ function activation(overrides: Partial<MethodActivationRecord> = {}): MethodActi
       sourceIds: ["approved-method-authority"],
     }],
     oracleRefs: [],
-    reviews: [
-      { role: "domain-owner", reviewer: "owner-a", revision: "abc", decision: "approved" },
-      { role: "independent-method-review", reviewer: "reviewer-b", revision: "def", decision: "approved" },
-    ],
+    reviews: reviews.map((review) => ({ ...review })),
     ...overrides,
-  };
+  } as MethodActivationRecord;
 }
 
 const methodCard = {
@@ -73,9 +104,10 @@ function registry(
     ["approved-method-authority", {
       role: "method-authority",
       revision: PINNED_AUTHORITY_REVISION,
-      reviewStatus: "cross-validated",
+      reviewStatus: "owner-attested",
       systems: ["ziwei"],
       schoolProfileIds: [ZIWEI_SCHOOL_ID],
+      attestationIds: [ATTESTATION_ID],
     }],
     ["approved-ziwei-oracle", {
       role: "differential-oracle",
@@ -92,12 +124,38 @@ function registry(
       schoolProfileIds: [],
     }],
   ]),
+  attestations: ReadonlyMap<string, ReturnType<typeof privateOwnerAttestationFixture>> = new Map([
+    [ATTESTATION_ID, privateOwnerAttestationFixture()],
+  ]),
 ): MethodActivationRegistry {
   return {
     records,
     sourceRoles: new Map([...sourceRecords].map(([sourceId, { role }]) => [sourceId, role as SourceRole])),
     sourceRecords,
+    attestations,
   } as MethodActivationRegistry;
+}
+
+function registryWithMismatchedAttestation(): MethodActivationRegistry {
+  return registry(
+    [activation()],
+    new Map([
+      ["approved-method-authority", {
+        role: "method-authority",
+        revision: PINNED_AUTHORITY_REVISION,
+        reviewStatus: "owner-attested",
+        systems: ["ziwei"],
+        schoolProfileIds: [ZIWEI_SCHOOL_ID],
+        attestationIds: [MISMATCHED_ATTESTATION_ID],
+      }],
+    ]),
+    new Map([
+      [MISMATCHED_ATTESTATION_ID, privateOwnerAttestationFixture({
+        attestationId: MISMATCHED_ATTESTATION_ID,
+        revision: "9999999999999999999999999999999999999999",
+      })],
+    ]),
+  );
 }
 
 function withCopiedStandards(run: (rootDir: string) => void): void {
@@ -111,12 +169,72 @@ function withCopiedStandards(run: (rootDir: string) => void): void {
 }
 
 describe("method activation", () => {
-  it("requires two distinct approved reviewer roles before activation", () => {
-    const record = activation({
-      reviews: [{ role: "domain-owner", reviewer: "owner-a", revision: "abc", decision: "approved" }],
-    });
+  it("requires an approved normalization-safety-review before activation", () => {
+    const record = activation({ reviews: [] });
 
-    expect(() => assertActivationRecord(record)).toThrow(/independent-method-review/);
+    expect(() => assertActivationRecord(record)).toThrow(/normalization-safety-review/i);
+  });
+
+  it("accepts one independent review backed by owner-attested authority", () => {
+    expect(() => assertMethodActivation(catalog, registry([activation({ reviews })]))).not.toThrow();
+  });
+
+  it("rejects owner attestation without normalization-safety review", () => {
+    expect(() => assertMethodActivation(catalog, registry([activation({ reviews: [] })])))
+      .toThrow(/normalization-safety-review/i);
+  });
+
+  it("rejects review approval when authority revision is unattested", () => {
+    expect(() => assertMethodActivation(catalog, registryWithMismatchedAttestation()))
+      .toThrow(/attested authority revision/i);
+  });
+
+  it("rejects a method-authority source that is only cross-validated, not owner-attested", () => {
+    const sources = new Map([
+      ["approved-method-authority", {
+        role: "method-authority",
+        revision: PINNED_AUTHORITY_REVISION,
+        reviewStatus: "cross-validated",
+        systems: ["ziwei"],
+        schoolProfileIds: [ZIWEI_SCHOOL_ID],
+      }],
+    ] satisfies ReadonlyMap<string, ActivationSourceFixture>);
+
+    expect(() => assertMethodActivation(catalog, registry([activation()], sources)))
+      .toThrow(/owner-attested/i);
+  });
+
+  it("never lets an owner-attested source satisfy an oracle requirement", () => {
+    const record = activation({
+      claimRules: [{
+        id: parseCanonicalId("ziwei.claim.timing.v1"),
+        claimType: "timing-reflection",
+        temporalLayers: ["annual"],
+        sourceIds: ["approved-method-authority"],
+      }],
+      oracleRefs: ["owner-attested-oracle"],
+    });
+    const sources = new Map([
+      ["approved-method-authority", {
+        role: "method-authority",
+        revision: PINNED_AUTHORITY_REVISION,
+        reviewStatus: "owner-attested",
+        systems: ["ziwei"],
+        schoolProfileIds: [ZIWEI_SCHOOL_ID],
+        attestationIds: [ATTESTATION_ID],
+      }],
+      ["owner-attested-oracle", {
+        role: "differential-oracle",
+        revision: PINNED_ORACLE_REVISION,
+        reviewStatus: "owner-attested",
+        systems: ["ziwei"],
+        schoolProfileIds: [ZIWEI_SCHOOL_ID],
+        attestationIds: [ATTESTATION_ID],
+      }],
+    ] satisfies ReadonlyMap<string, ActivationSourceFixture>);
+
+    expect(() => assertMethodActivation(catalog, registry([record], sources)))
+      .toThrow(/must be cross-validated/);
   });
 
   it("rejects active records without claim rules during schema parsing", () => {
@@ -232,7 +350,14 @@ describe("method activation", () => {
     ])))).toThrow(/school scope/);
 
     expect(() => assertMethodActivation(baziCatalog, registry([record], new Map([
-      ["authority", { role: "method-authority", revision: PINNED_AUTHORITY_REVISION, reviewStatus: "cross-validated", systems: ["bazi"], schoolProfileIds: [BAZI_SCHOOL_ID] }],
+      ["authority", {
+        role: "method-authority",
+        revision: PINNED_AUTHORITY_REVISION,
+        reviewStatus: "owner-attested",
+        systems: ["bazi"],
+        schoolProfileIds: [BAZI_SCHOOL_ID],
+        attestationIds: [ATTESTATION_ID],
+      }],
       ["oracle", { ...validOracle, reviewStatus: "proposed", systems: ["liuyao"] }],
     ])))).toThrow(/must be cross-validated/);
 
@@ -262,7 +387,14 @@ describe("method activation", () => {
       oracleRefs: ["oracle"],
     });
     const sources = new Map([
-      ["authority", { role: "method-authority", revision: PINNED_AUTHORITY_REVISION, reviewStatus: "cross-validated", systems: ["bazi"], schoolProfileIds: [BAZI_SCHOOL_ID] }],
+      ["authority", {
+        role: "method-authority",
+        revision: PINNED_AUTHORITY_REVISION,
+        reviewStatus: "owner-attested",
+        systems: ["bazi"],
+        schoolProfileIds: [BAZI_SCHOOL_ID],
+        attestationIds: [ATTESTATION_ID],
+      }],
       ["oracle", { role: "differential-oracle", revision: PINNED_ORACLE_REVISION, reviewStatus: "cross-validated", systems: ["bazi"], schoolProfileIds: [BAZI_SCHOOL_ID] }],
     ] satisfies ReadonlyMap<string, ActivationSourceFixture>);
 
@@ -272,24 +404,12 @@ describe("method activation", () => {
   it("rejects rejected reviews on active methods", () => {
     const record = activation({
       reviews: [
-        { role: "domain-owner", reviewer: "owner-a", revision: "abc", decision: "approved" },
-        { role: "independent-method-review", reviewer: "reviewer-b", revision: "def", decision: "rejected" },
+        { role: "normalization-safety-review", reviewer: "owner-a", revision: "abc", decision: "approved" },
+        { role: "normalization-safety-review", reviewer: "reviewer-b", revision: "def", decision: "rejected" },
       ],
     });
 
     expect(() => assertActivationRecord(record)).toThrow(/rejected review/);
-  });
-
-  it("rejects a reviewer serving both required roles", () => {
-    const record = activation({
-      reviews: [
-        { role: "domain-owner", reviewer: "same-person", revision: "abc", decision: "approved" },
-        { role: "independent-method-review", reviewer: "reviewer-b", revision: "def", decision: "approved" },
-        { role: "independent-method-review", reviewer: "same-person", revision: "ghi", decision: "approved" },
-      ],
-    });
-
-    expect(() => assertActivationRecord(record)).toThrow(/same reviewer/);
   });
 
   it("keeps unresolved disputes unavailable", () => {

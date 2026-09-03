@@ -9,7 +9,7 @@
     "review": {
       "type": "object",
       "properties": {
-        "role": { "enum": ["domain-owner", "independent-method-review"] },
+        "role": { "enum": ["normalization-safety-review"] },
         "reviewer": { "type": "string", "minLength": 1 },
         "revision": { "type": "string", "minLength": 1 },
         "decision": { "enum": ["approved", "rejected"] }

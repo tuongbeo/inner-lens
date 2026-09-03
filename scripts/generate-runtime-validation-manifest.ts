@@ -64,7 +64,23 @@ const GENERATED_MANIFEST = join("src", "standards", "generated", "runtime-valida
 const MANIFEST_SCHEMA = join("standards", "schemas", "runtime-validation-manifest.schema.json");
 const MANIFEST_SCHEMA_ID = "https://inner.lens/omds/schemas/runtime-validation-manifest.schema.json";
 const UNSAFE_OBJECT_LITERAL_KEYS = new Set(["__proto__"]);
-const FORBIDDEN_MANIFEST_KEYS = new Set(["workflow", "sources", "vendor", "references", "basis"]);
+const FORBIDDEN_MANIFEST_KEYS = new Set([
+  "workflow",
+  "sources",
+  "vendor",
+  "references",
+  "basis",
+  // Private-owner-attestation metadata and reviewer identity (Task 3, see
+  // src/standards/private-owner-attestation.ts and ReviewRecord) must never
+  // reach the runtime manifest: it carries only activation state and claim
+  // ownership.
+  "attestationIds",
+  "attestationId",
+  "reviewer",
+  "reviews",
+  "reviewStatus",
+  "evidenceCustodian",
+]);
 const PATH_LIKE_FORBIDDEN_VALUE = /(?:^|[/\\])(?:standards[/\\])?(?:references|vendor)(?:[/\\]|$)/i;
 
 function recursivelySortKeys(value: unknown): unknown {

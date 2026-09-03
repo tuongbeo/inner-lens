@@ -6,6 +6,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import { parse } from "yaml";
 import type { InsightSystem } from "../core/contracts.js";
 import { isCanonicalId, parseCanonicalId, type CanonicalId } from "./canonical-id.js";
+import { loadPrivateOwnerAttestations, type PrivateOwnerAttestationV1 } from "./private-owner-attestation.js";
 import type {
   ClaimRuleRecord,
   MethodActivationRecord,
@@ -28,6 +29,8 @@ export interface MethodActivationRegistry {
   records: readonly MethodActivationRecord[];
   sourceRoles: ReadonlyMap<string, SourceRole>;
   sourceRecords: ReadonlyMap<string, ActivationSourceRecord>;
+  /** Task-1 private owner attestations, keyed by `attestationId`. */
+  attestations: ReadonlyMap<string, PrivateOwnerAttestationV1>;
 }
 
 export interface ActivationSourceRecord {
@@ -38,8 +41,10 @@ export interface ActivationSourceRecord {
   schoolProfileIds: readonly CanonicalId[];
   /**
    * Private-owner-attestation IDs (see `src/standards/private-owner-attestation.ts`)
-   * linked to this source record. Parsed for future gating use; nothing in
-   * this module consumes it into activation logic yet.
+   * linked to this source record. For a `method-authority` source whose
+   * `reviewStatus` is `owner-attested`, at least one of these must resolve
+   * to a real attestation record whose own `revision` equals this source's
+   * `revision` (see `assertAttestedMethodAuthority`).
    */
   attestationIds?: readonly string[];
 }
@@ -174,10 +179,15 @@ export function loadMethodActivationRegistry(rootDir: string): MethodActivationR
     sourceRecords.set(sourceId, sourceRecord);
   }
 
+  const attestations = new Map(
+    loadPrivateOwnerAttestations(rootDir).map((attestation) => [attestation.attestationId, attestation]),
+  );
+
   return {
     records: (activation.records as JsonObject[]).map(parseActivationRecord),
     sourceRoles,
     sourceRecords,
+    attestations,
   };
 }
 
@@ -206,27 +216,11 @@ export function assertActivationRecord(record: MethodActivationRecord): void {
     throw new Error(`Active method ${record.methodCardId} cannot include a rejected review`);
   }
 
-  const approvals = new Map<ReviewRecord["role"], ReviewRecord>();
-  for (const review of record.reviews) {
-    if (review.decision === "approved" && !approvals.has(review.role)) approvals.set(review.role, review);
-  }
-  const owner = approvals.get("domain-owner");
-  const independent = approvals.get("independent-method-review");
-  if (!owner) throw new Error(`Active method ${record.methodCardId} requires approved domain-owner review`);
-  if (!independent) {
-    throw new Error(`Active method ${record.methodCardId} requires approved independent-method-review`);
-  }
-  const ownerReviewers = new Set(
-    record.reviews
-      .filter(({ role, decision }) => role === "domain-owner" && decision === "approved")
-      .map(({ reviewer }) => reviewer),
+  const hasApprovedSafetyReview = record.reviews.some(
+    ({ role, decision }) => role === "normalization-safety-review" && decision === "approved",
   );
-  const sameReviewerServesBothRoles = record.reviews.some(
-    ({ role, reviewer, decision }) =>
-      role === "independent-method-review" && decision === "approved" && ownerReviewers.has(reviewer),
-  );
-  if (sameReviewerServesBothRoles) {
-    throw new Error(`Active method ${record.methodCardId} cannot use the same reviewer in both roles`);
+  if (!hasApprovedSafetyReview) {
+    throw new Error(`Active method ${record.methodCardId} requires an approved normalization-safety-review`);
   }
 }
 
@@ -249,7 +243,10 @@ function assertScopedReviewedSource(
   if (!PINNED_REVISION.test(source.revision)) {
     throw new Error(`${purpose} source ${sourceId} for ${methodCard.id} must have an exact pinned revision`);
   }
-  if (source.reviewStatus !== "cross-validated") {
+  // Oracle sources are gated on independent cross-validation; owner-attested
+  // status must never satisfy an oracle requirement. Method-authority sources
+  // have their own review-status gate in `assertAttestedMethodAuthority`.
+  if (purpose === "oracle" && source.reviewStatus !== "cross-validated") {
     throw new Error(`${purpose} source ${sourceId} for ${methodCard.id} must be cross-validated`);
   }
   if (source.systems.length === 0 || source.schoolProfileIds.length === 0) {
@@ -260,6 +257,35 @@ function assertScopedReviewedSource(
   }
   if (source.schoolProfileIds.length !== 1 || source.schoolProfileIds[0] !== methodCard.schoolProfileId) {
     throw new Error(`${purpose} source ${sourceId} for ${methodCard.id} has wrong school scope`);
+  }
+}
+
+/**
+ * Method-authority-only gate: the source must carry `owner-attested` review
+ * status, and at least one of its `attestationIds` must resolve to a real
+ * private owner attestation whose own pinned `revision` equals this source
+ * record's `revision` — so a source cannot inherit an attestation issued
+ * against a different (e.g. stale) revision. Never applied to oracle
+ * sources: `owner-attested` must never satisfy an oracle requirement.
+ */
+export function assertAttestedMethodAuthority(
+  sourceId: string,
+  source: ActivationSourceRecord,
+  methodCard: OmdsCatalogInput["methodCards"][number],
+  attestations: ReadonlyMap<string, PrivateOwnerAttestationV1>,
+): void {
+  if (source.reviewStatus !== "owner-attested") {
+    throw new Error(`method authority source ${sourceId} for ${methodCard.id} must be owner-attested`);
+  }
+  const attestationIds = source.attestationIds ?? [];
+  const hasMatchingAttestedRevision = attestationIds.some((attestationId) => {
+    const attestation = attestations.get(attestationId);
+    return attestation !== undefined && attestation.revision === source.revision;
+  });
+  if (!hasMatchingAttestedRevision) {
+    throw new Error(
+      `method authority source ${sourceId} for ${methodCard.id} has no attested authority revision`,
+    );
   }
 }
 
@@ -351,6 +377,7 @@ export function assertMethodActivation(
         const source = assertKnownSource(sourceId, registry, claimRule.id);
         assertScopedReviewedSource(sourceId, source, methodCard, "method authority");
         assertCardOwnsAuthoritySource(sourceId, source, methodCard);
+        assertAttestedMethodAuthority(sourceId, source, methodCard, registry.attestations);
       }
       const isTemporal = claimRule.temporalLayers.some((layer) => layer !== "natal");
       if (isTemporal && record.oracleRefs.length === 0) {

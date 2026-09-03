@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -33,6 +35,36 @@ describe("runtime validation manifest", () => {
     expect(serialized).not.toContain("workflow");
     expect(serialized).not.toContain("sources");
     expect(serialized).not.toContain("traditional");
+  });
+
+  it("contains only activation state and claim ownership, never attestation metadata or reviewer identity", () => {
+    const generatedModulePath = join(
+      rootDir,
+      "src",
+      "standards",
+      "generated",
+      "runtime-validation-manifest.ts",
+    );
+    const renderedModule = readFileSync(generatedModulePath, "utf8");
+    const forbiddenSubstrings = [
+      "attestationId",
+      "attestationIds",
+      "evidenceCustodian",
+      "repository-content-owner-confirmed",
+      "owner-attested",
+      "reviewer",
+      "normalization-safety-review",
+      "attestorRole",
+      "repository-owner",
+      "inner-lens-independent-reviewer",
+    ];
+
+    for (const forbidden of forbiddenSubstrings) {
+      expect(renderedModule).not.toContain(forbidden);
+    }
+    for (const forbidden of forbiddenSubstrings) {
+      expect(JSON.stringify(runtimeValidationManifest)).not.toContain(forbidden);
+    }
   });
 
   it("contains only canonical claim-rule ownership", () => {
