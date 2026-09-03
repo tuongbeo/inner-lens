@@ -102,7 +102,7 @@ describe("OMDS generator", () => {
     ]);
   });
 
-  it("accepts all 442 registered source references across every artifact kind", () => {
+  it("accepts all 452 registered source references across every artifact kind", () => {
     const catalog = generateCatalog(process.cwd());
     const counts = {
       definitions: catalog.definitions.flatMap(({ sources }) => sources).length,
@@ -112,13 +112,17 @@ describe("OMDS generator", () => {
         positions.map(({ source }) => source)).length,
     };
 
+    // Task 1 (2026-09-03) added one owner-attested method-authority source
+    // reference to each of the 7 Liuyao and 3 Bazi method cards that now
+    // own an approved claim-rule review (standards/reviews/**/*.yaml),
+    // raising the method-card source count from 115 to 125.
     expect(counts).toEqual({
       definitions: 307,
       schools: 16,
-      methodCards: 115,
+      methodCards: 125,
       disputePositions: 4,
     });
-    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(442);
+    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(452);
   });
 
   it("renders byte-stable TypeScript", async () => {

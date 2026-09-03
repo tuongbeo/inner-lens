@@ -357,6 +357,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/classical-texts.md#L89-L93`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: The source separately lists balance, climate adjustment, and bridging; structure is separately sourced at references/classical-texts.md#L130-L149, while following tendency remains unavailable with no selectable school or executable card.
+- Source `jinchenma94-bazi-method-authority`
+  - Locator: `references/classical-texts.md#L39-L45`
+  - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
+  - Normalization note: Owner-attested method authority backing bazi.claim.ziping-structure-candidates.v1 (standards/reviews/bazi/ziping-domain-claim-rules.yaml).
 
 **End method card:** `bazi.method.ziping-structure.v1`
 
@@ -831,6 +835,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/wuxing-tables.md#L157-L173`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Hidden-stem identity and order support exact occurrence records only, not root status; the following approximate percentage weights are excluded from the method.
+- Source `jinchenma94-bazi-method-authority.strength-balancing`
+  - Locator: `references/classical-texts.md#L61-L67`
+  - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
+  - Normalization note: Owner-attested method authority backing bazi.claim.strength-balancing-evidence.v1 (standards/reviews/bazi/strength-balancing-claim-rules.yaml).
 
 **End method card:** `bazi.method.strength-balancing.v1`
 
@@ -960,5 +968,9 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/classical-texts.md#L25-L31`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Three examples become closed exact lookup cases; promised outcomes, medicinal metaphors, and a fabricated complete table are excluded.
+- Source `jinchenma94-bazi-method-authority.climate-adjustment`
+  - Locator: `references/wuxing-tables.md#L14-L33`
+  - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
+  - Normalization note: Owner-attested method authority backing bazi.claim.climate-adjustment-lookup.v1 (standards/reviews/bazi/climate-adjustment-claim-rules.yaml).
 
 **End method card:** `bazi.method.climate-adjustment.v1`

@@ -128,3 +128,7 @@ sources:
     locator: references/03-旺衰月日.md#L88-L101
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
     note: A distinct multiple-control inventory is implemented while categorical privilege, immunity, and damage claims are excluded.
+  - sourceId: johnson-liuyao-method-authority
+    locator: references/03-旺衰月日.md#L7-L12
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Owner-attested method authority backing liuyao.claim.month-day-strength.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).

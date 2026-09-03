@@ -116,3 +116,7 @@ sources:
     locator: references/wuxing-tables.md#L157-L173
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
     note: Hidden-stem identity and order support exact occurrence records only, not root status; the following approximate percentage weights are excluded from the method.
+  - sourceId: jinchenma94-bazi-method-authority.strength-balancing
+    locator: references/classical-texts.md#L61-L67
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Owner-attested method authority backing bazi.claim.strength-balancing-evidence.v1 (standards/reviews/bazi/strength-balancing-claim-rules.yaml).

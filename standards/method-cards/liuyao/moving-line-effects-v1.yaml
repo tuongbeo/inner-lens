@@ -185,3 +185,7 @@ sources:
     locator: references/10-卦变反伏.md#L40-L46
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
     note: The distinction checklist is retained only as an evidence test with unresolved status when incomplete.
+  - sourceId: johnson-liuyao-method-authority
+    locator: references/04-动静暗破.md#L5-L9
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Owner-attested method authority backing liuyao.claim.moving-line-effects.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).

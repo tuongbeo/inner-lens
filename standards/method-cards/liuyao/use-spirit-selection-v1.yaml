@@ -162,3 +162,7 @@ sources:
     locator: references/09-四神与有力无力.md#L63-L66
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
     note: The indirect chain is retained only as an element-cycle candidate with no asserted force or domain meaning.
+  - sourceId: johnson-liuyao-method-authority
+    locator: references/02-用神取用.md#L5-L14
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Owner-attested method authority backing liuyao.claim.use-spirit-selection.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).

@@ -485,6 +485,26 @@ describe("method activation", () => {
     expect(currentRegistry.sourceRoles.get("jinchenma94-bazi-skill")).toBe("methodology-reference");
   });
 
+  // Task 1 (2026-09-03) recorded approved normalization-safety-review claim
+  // rules for Liuyao and three Bazi school profiles in
+  // standards/reviews/**/*.yaml (see test/standards/liuyao-bazi-claim-review.test.ts)
+  // and added each rule's owner-attested method-authority source to its
+  // consuming method card's own `sources[]`, but deliberately left every
+  // method-activation record at `state: unavailable`:
+  //  - Liuyao's only permitted temporal layer, casting-moment, is never
+  //    "natal", so `assertMethodActivation` treats every Liuyao claim rule
+  //    as temporal and requires a cross-validated oracle reference; no
+  //    registered Liuyao oracle source is cross-validated yet (Task 7 of
+  //    the same plan adds that parity).
+  //  - The checked-in compatibility manifest's `foundation-private-beta`
+  //    release policy requires every method to stay unavailable
+  //    (`requireAllMethodsUnavailable: true` in
+  //    scripts/generate-compatibility-manifest.ts) until a later task
+  //    graduates the release channel; flipping any card to `active` now
+  //    fails `npm run check:compatibility`.
+  // Flipping cards to `active` is deferred to whichever later task in the
+  // plan performs that graduation with its own compatibility-manifest and
+  // oracle-parity work.
   it("does not activate methods during authority migration", () => {
     const registry = loadMethodActivationRegistry(process.cwd());
     expect(registry.records.every(({ state }) => state === "unavailable")).toBe(true);

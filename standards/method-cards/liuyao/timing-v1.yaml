@@ -160,3 +160,7 @@ sources:
     locator: references/08-断卦步骤.md#L135-L137
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
     note: "The safety boundary is retained: method output is reflective procedure, not factual prediction or professional advice."
+  - sourceId: johnson-liuyao-method-authority
+    locator: references/08-断卦步骤.md#L94-L123
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Owner-attested method authority backing liuyao.claim.timing.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).

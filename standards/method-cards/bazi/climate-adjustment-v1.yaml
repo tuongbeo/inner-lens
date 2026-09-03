@@ -127,3 +127,7 @@ sources:
     locator: references/classical-texts.md#L25-L31
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
     note: Three examples become closed exact lookup cases; promised outcomes, medicinal metaphors, and a fabricated complete table are excluded.
+  - sourceId: jinchenma94-bazi-method-authority.climate-adjustment
+    locator: references/wuxing-tables.md#L14-L33
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Owner-attested method authority backing bazi.claim.climate-adjustment-lookup.v1 (standards/reviews/bazi/climate-adjustment-claim-rules.yaml).

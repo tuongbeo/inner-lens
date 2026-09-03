@@ -21,6 +21,10 @@ import {
 } from "../src/standards/canonical-completeness.js";
 import { parseCanonicalId } from "../src/standards/canonical-id.js";
 import {
+  assertClaimRuleReviews,
+  loadClaimRuleReviews,
+} from "../src/standards/claim-rule-review.js";
+import {
   assertMethodActivation,
   loadMethodActivationRegistry,
 } from "../src/standards/method-activation.js";
@@ -404,6 +408,7 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
     }
   }
   assertCatalogCanonicalCompleteness(catalog);
+  assertClaimRuleReviews(loadClaimRuleReviews(rootDir), catalog, sourceRevisions);
   const generatedMethodCards: GeneratedMethodCard[] = orderedMethodCards.map((card) => ({
     ...card,
     renderedSafetyPolicy: [...renderMethodSafetyPolicy(card)],

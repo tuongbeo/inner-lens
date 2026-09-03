@@ -135,3 +135,7 @@ sources:
     locator: references/07-墓库论.md#L86-L98
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
     note: The summary is used only as a candidate checklist, never as a result template.
+  - sourceId: johnson-liuyao-method-authority
+    locator: references/07-墓库论.md#L5-L24
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Owner-attested method authority backing liuyao.claim.tomb-storage.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).

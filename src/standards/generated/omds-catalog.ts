@@ -7847,6 +7847,12 @@ export const omdsCatalogData = {
           "note": "Three examples become closed exact lookup cases; promised outcomes, medicinal metaphors, and a fabricated complete table are excluded.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/wuxing-tables.md#L14-L33",
+          "note": "Owner-attested method authority backing bazi.claim.climate-adjustment-lookup.v1 (standards/reviews/bazi/climate-adjustment-claim-rules.yaml).",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-method-authority.climate-adjustment"
         }
       ],
       "status": "school-specific",
@@ -8602,6 +8608,12 @@ export const omdsCatalogData = {
           "note": "Hidden-stem identity and order support exact occurrence records only, not root status; the following approximate percentage weights are excluded from the method.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/classical-texts.md#L61-L67",
+          "note": "Owner-attested method authority backing bazi.claim.strength-balancing-evidence.v1 (standards/reviews/bazi/strength-balancing-claim-rules.yaml).",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-method-authority.strength-balancing"
         }
       ],
       "status": "school-specific",
@@ -9210,6 +9222,12 @@ export const omdsCatalogData = {
           "note": "The source separately lists balance, climate adjustment, and bridging; structure is separately sourced at references/classical-texts.md#L130-L149, while following tendency remains unavailable with no selectable school or executable card.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/classical-texts.md#L39-L45",
+          "note": "Owner-attested method authority backing bazi.claim.ziping-structure-candidates.v1 (standards/reviews/bazi/ziping-domain-claim-rules.yaml).",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-method-authority"
         }
       ],
       "status": "school-specific",
@@ -9409,6 +9427,12 @@ export const omdsCatalogData = {
           "note": "Clash interactions are retained as counter-checks without favorable or adverse outcome labels.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/06-三合六合.md#L5-L42",
+          "note": "Owner-attested method authority backing liuyao.claim.combinations.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-method-authority"
         }
       ],
       "status": "school-specific",
@@ -9605,6 +9629,12 @@ export const omdsCatalogData = {
           "note": "A distinct multiple-control inventory is implemented while categorical privilege, immunity, and damage claims are excluded.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/03-旺衰月日.md#L7-L12",
+          "note": "Owner-attested method authority backing liuyao.claim.month-day-strength.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-method-authority"
         }
       ],
       "status": "school-specific",
@@ -9870,6 +9900,12 @@ export const omdsCatalogData = {
           "note": "The distinction checklist is retained only as an evidence test with unresolved status when incomplete.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/04-动静暗破.md#L5-L9",
+          "note": "Owner-attested method authority backing liuyao.claim.moving-line-effects.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-method-authority"
         }
       ],
       "status": "school-specific",
@@ -10055,6 +10091,12 @@ export const omdsCatalogData = {
           "note": "Professional-advice and factual-prediction boundaries are retained as prohibited inferences.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "skill/liuyao-divination/SKILL.md#L14-L19",
+          "note": "Owner-attested method authority backing liuyao.claim.question-contract-scope.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-method-authority"
         }
       ],
       "status": "core",
@@ -10281,6 +10323,12 @@ export const omdsCatalogData = {
           "note": "The safety boundary is retained: method output is reflective procedure, not factual prediction or professional advice.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/08-断卦步骤.md#L94-L123",
+          "note": "Owner-attested method authority backing liuyao.claim.timing.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-method-authority"
         }
       ],
       "status": "school-specific",
@@ -10500,6 +10548,12 @@ export const omdsCatalogData = {
           "note": "The summary is used only as a candidate checklist, never as a result template.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/07-墓库论.md#L5-L24",
+          "note": "Owner-attested method authority backing liuyao.claim.tomb-storage.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-method-authority"
         }
       ],
       "status": "school-specific",
@@ -10741,6 +10795,12 @@ export const omdsCatalogData = {
           "note": "The indirect chain is retained only as an element-cycle candidate with no asserted force or domain meaning.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/02-用神取用.md#L5-L14",
+          "note": "Owner-attested method authority backing liuyao.claim.use-spirit-selection.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-method-authority"
         }
       ],
       "status": "school-specific",

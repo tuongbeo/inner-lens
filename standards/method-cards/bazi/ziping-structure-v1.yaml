@@ -117,3 +117,7 @@ sources:
     locator: references/classical-texts.md#L89-L93
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
     note: The source separately lists balance, climate adjustment, and bridging; structure is separately sourced at references/classical-texts.md#L130-L149, while following tendency remains unavailable with no selectable school or executable card.
+  - sourceId: jinchenma94-bazi-method-authority
+    locator: references/classical-texts.md#L39-L45
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Owner-attested method authority backing bazi.claim.ziping-structure-candidates.v1 (standards/reviews/bazi/ziping-domain-claim-rules.yaml).

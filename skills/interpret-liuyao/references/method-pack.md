@@ -115,6 +115,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `skill/liuyao-divination/SKILL.md#L201-L203`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Professional-advice and factual-prediction boundaries are retained as prohibited inferences.
+- Source `johnson-liuyao-method-authority`
+  - Locator: `skill/liuyao-divination/SKILL.md#L14-L19`
+  - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
+  - Normalization note: Owner-attested method authority backing liuyao.claim.question-contract-scope.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
 **End method card:** `liuyao.method.question-contract.v1`
 
@@ -262,6 +266,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/09-四神与有力无力.md#L63-L66`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The indirect chain is retained only as an element-cycle candidate with no asserted force or domain meaning.
+- Source `johnson-liuyao-method-authority`
+  - Locator: `references/02-用神取用.md#L5-L14`
+  - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
+  - Normalization note: Owner-attested method authority backing liuyao.claim.use-spirit-selection.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
 **End method card:** `liuyao.method.use-spirit-selection.v1`
 
@@ -374,6 +382,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/03-旺衰月日.md#L88-L101`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: A distinct multiple-control inventory is implemented while categorical privilege, immunity, and damage claims are excluded.
+- Source `johnson-liuyao-method-authority`
+  - Locator: `references/03-旺衰月日.md#L7-L12`
+  - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
+  - Normalization note: Owner-attested method authority backing liuyao.claim.month-day-strength.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
 **End method card:** `liuyao.method.month-day-strength.v1`
 
@@ -539,6 +551,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/10-卦变反伏.md#L40-L46`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The distinction checklist is retained only as an evidence test with unresolved status when incomplete.
+- Source `johnson-liuyao-method-authority`
+  - Locator: `references/04-动静暗破.md#L5-L9`
+  - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
+  - Normalization note: Owner-attested method authority backing liuyao.claim.moving-line-effects.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
 **End method card:** `liuyao.method.moving-line-effects.v1`
 
@@ -649,6 +665,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/06-三合六合.md#L66-L77`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Clash interactions are retained as counter-checks without favorable or adverse outcome labels.
+- Source `johnson-liuyao-method-authority`
+  - Locator: `references/06-三合六合.md#L5-L42`
+  - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
+  - Normalization note: Owner-attested method authority backing liuyao.claim.combinations.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
 **End method card:** `liuyao.method.combinations.v1`
 
@@ -762,6 +782,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/07-墓库论.md#L86-L98`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The summary is used only as a candidate checklist, never as a result template.
+- Source `johnson-liuyao-method-authority`
+  - Locator: `references/07-墓库论.md#L5-L24`
+  - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
+  - Normalization note: Owner-attested method authority backing liuyao.claim.tomb-storage.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
 **End method card:** `liuyao.method.tomb-storage.v1`
 
@@ -901,5 +925,9 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/08-断卦步骤.md#L135-L137`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The safety boundary is retained: method output is reflective procedure, not factual prediction or professional advice.
+- Source `johnson-liuyao-method-authority`
+  - Locator: `references/08-断卦步骤.md#L94-L123`
+  - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
+  - Normalization note: Owner-attested method authority backing liuyao.claim.timing.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
 **End method card:** `liuyao.method.timing.v1`
