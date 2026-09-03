@@ -11,7 +11,7 @@ import { createLiuyaoPresentationProfile } from "../presentation/liuyao-profile.
 import { createLiuyaoViewModel } from "../presentation/liuyao-view-model.js";
 import { buildCastingConfirmationPayload, CONFIRMATION_TTL_MINUTES, validateConfirmationToken } from "../time/confirmation-token.js";
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
-import { normalizeSolarTime, offsetDateTimeInZone, parseLocalDateTime } from "../time/solar-time-normalizer.js";
+import { correctedInstant, normalizeSolarTime, offsetDateTimeInZone, parseLocalDateTime } from "../time/solar-time-normalizer.js";
 import { buildBoundarySensitivity } from "../time/traditional-boundary.js";
 import {
   dayBoundaryConventionField,
@@ -87,6 +87,7 @@ const liuyaoStructuredContentSchema = {
   lines: z.array(z.record(z.unknown())).length(6),
   ganzhi: z.record(z.unknown()).nullable(),
   context: z.record(z.unknown()),
+  temporalContext: z.record(z.unknown()).describe("LiuyaoTemporalContextV1: casting instant, time basis, timezone, effective traditional date, canonical month/day pillars, Six Spirits, void branches, strength-state provenance, and the normalized question horizon. Time-dependent fields are null together for a timeless manual chart."),
   display: z.record(z.unknown()),
   provenance: z.array(z.record(z.unknown())),
   assumptions: z.array(z.string()),
@@ -225,9 +226,11 @@ export async function calculateLiuyao(input: ManualLiuyaoToolInput) {
         lines: validated.lines as [LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue, LiuyaoLineValue],
         question: validated.question,
         ...(validated.subjectName === undefined ? {} : { subjectName: validated.subjectName }),
+        ...(validated.classification?.timeHorizon === undefined ? {} : { timeHorizon: validated.classification.timeHorizon }),
         ...(timeAudit === null ? {} : {
-          castAt: offsetDateTimeInZone(timeAudit.utcInstant, validated.timezone!),
+          castAt: offsetDateTimeInZone(correctedInstant(timeAudit, validated.timezone!), validated.timezone!),
           timezone: validated.timezone,
+          timeBasis,
         }),
       },
     }));

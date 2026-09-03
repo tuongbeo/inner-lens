@@ -53,6 +53,14 @@ export interface LiuyaoDetails {
   /** Canonical offset-bearing instant used by the deterministic Liuyao core. */
   castAt?: string;
   timezone?: string;
+  /** Recorded alongside castAt/timezone only for temporal-context provenance; the calculator never re-derives castAt from this. */
+  timeBasis?: TimeBasis;
+  /**
+   * Free-text time horizon for the confirmed question (e.g. IL-TIF classification.timeHorizon).
+   * Consumed only to derive `temporalContext.questionHorizon`'s normalized bucket; never persisted
+   * verbatim in canonical output and never used to project a future natal-style pillar sequence.
+   */
+  timeHorizon?: string;
   /** Civil-time selection accepted by the confirmation-facing tool adapter. */
   castingTime?: CastingTimeDetails;
 }

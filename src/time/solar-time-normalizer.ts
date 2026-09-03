@@ -123,3 +123,18 @@ export function offsetDateTimeInZone(instant: string, timezone: string): string 
     throw new Error(`unable to serialize instant in IANA timezone: ${timezone}`);
   }
 }
+
+/**
+ * Resolve the real instant for a solar-time audit's corrected wall-clock reading in its own
+ * declared IANA zone. `audit.correctedLocalDateTime` is a wall-clock relabeling (the traditional
+ * hour a civil reading maps to under the chosen time basis), not a shift in the underlying
+ * instant, so this re-resolves it through the same IANA zone rather than shifting `utcInstant`.
+ */
+export function correctedInstant(audit: SolarTimeAudit, timezone: string): string {
+  if (audit.correctedLocalDateTime === audit.inputLocalDateTime) return audit.utcInstant;
+  try {
+    return Temporal.ZonedDateTime.from({ timeZone: timezone, ...audit.corrected }).toInstant().toString();
+  } catch {
+    throw new Error(`unable to resolve corrected local datetime in IANA timezone: ${timezone}`);
+  }
+}

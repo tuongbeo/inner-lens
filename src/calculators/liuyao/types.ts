@@ -1,6 +1,7 @@
 import type { CalculationResult, LiuyaoLineValue } from "../../core/contracts.js";
 import type { CanonicalId } from "../../standards/canonical-id.js";
 import type { SourceRef } from "../../standards/types.js";
+import type { LiuyaoTemporalContextV1 } from "./temporal-context.js";
 
 /** Canonical schema emitted by the deterministic Liuyao calculator. */
 export const LIUYAO_CALCULATION_SCHEMA_VERSION = "omds.liuyao-reading.v1";
@@ -113,6 +114,7 @@ export interface LiuyaoReading extends CalculationResult {
   lines: LiuyaoLineFact[];
   ganzhi: GanzhiContext | null;
   context: LiuyaoRequestContext;
+  temporalContext: LiuyaoTemporalContextV1;
   metadata?: LiuyaoCastingMetadata;
   display: LiuyaoTransitionalDisplay;
   provenance: SourceRef[];

@@ -6,6 +6,7 @@ import { liuyaoStaticTables } from "./liuyao/generated/static-tables.js";
 import { deriveHexagrams } from "./liuyao/hexagrams.js";
 import { liuyaoReadingProvenance } from "./liuyao/reading-provenance.js";
 import { validateLiuyaoReading } from "./liuyao/runtime-contract.js";
+import { buildLiuyaoTemporalContext } from "./liuyao/temporal-context.js";
 import { LIUYAO_CALCULATION_SCHEMA_VERSION } from "./liuyao/types.js";
 import type {
   GanzhiContext,
@@ -77,6 +78,13 @@ function buildLiuyaoReading(input: {
     ganzhi: input.ganzhi,
     provenance: liuyaoReadingProvenance(input.ganzhi !== null),
     context: requestContext(input.request),
+    temporalContext: buildLiuyaoTemporalContext({
+      castAt: input.request.liuyao.castAt,
+      timezone: input.request.liuyao.timezone,
+      timeBasis: input.request.liuyao.timeBasis,
+      ganzhi: input.ganzhi,
+      timeHorizon: input.request.liuyao.timeHorizon,
+    }),
     display,
     assumptions: [
       "Lines are supplied and returned from bottom to top.",

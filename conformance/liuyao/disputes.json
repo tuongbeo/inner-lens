@@ -1,5 +1,35 @@
 [
   {
+    "bopo": "common.branch.xu",
+    "caseId": "landmark-day-boundary-at-zi",
+    "field": "facts.ganzhi.day.branchId",
+    "innerLens": "common.branch.hai",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
+    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "resolutionStatus": "resolved",
+    "sourceNotes": {
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+    },
+    "yaomancy": "common.branch.hai"
+  },
+  {
+    "bopo": "common.stem.jia",
+    "caseId": "landmark-day-boundary-at-zi",
+    "field": "facts.ganzhi.day.stemId",
+    "innerLens": "common.stem.yi",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
+    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "resolutionStatus": "resolved",
+    "sourceNotes": {
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+    },
+    "yaomancy": "common.stem.yi"
+  },
+  {
     "bopo": "liuyao.relation.parents",
     "caseId": "landmark-dispute-qian-moving-2",
     "field": "facts.changed.lines[0].relationId",
@@ -58,5 +88,155 @@
       "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/reading.py:89-90; liuyao/hexagram.py:160-183 rebuilds the changed chart under its own palace and derives its line relations from that palace."
     },
     "yaomancy": "liuyao.relation.siblings"
+  },
+  {
+    "bopo": "common.branch.yin",
+    "caseId": "landmark-month-boundary-at-jingzhe",
+    "field": "facts.ganzhi.month.branchId",
+    "innerLens": "common.branch.mao",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
+    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "resolutionStatus": "resolved",
+    "sourceNotes": {
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+    },
+    "yaomancy": "common.branch.mao"
+  },
+  {
+    "bopo": "common.stem.geng",
+    "caseId": "landmark-month-boundary-at-jingzhe",
+    "field": "facts.ganzhi.month.stemId",
+    "innerLens": "common.stem.xin",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
+    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "resolutionStatus": "resolved",
+    "sourceNotes": {
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+    },
+    "yaomancy": "common.stem.xin"
+  },
+  {
+    "bopo": "common.branch.si",
+    "caseId": "landmark-timebasis-apparent-solar",
+    "field": "facts.ganzhi.day.branchId",
+    "innerLens": "common.branch.wu",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
+    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "resolutionStatus": "resolved",
+    "sourceNotes": {
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+    },
+    "yaomancy": "common.branch.wu"
+  },
+  {
+    "bopo": "common.stem.xin",
+    "caseId": "landmark-timebasis-apparent-solar",
+    "field": "facts.ganzhi.day.stemId",
+    "innerLens": "common.stem.ren",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
+    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "resolutionStatus": "resolved",
+    "sourceNotes": {
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+    },
+    "yaomancy": "common.stem.ren"
+  },
+  {
+    "bopo": "liuyao.spirit.baihu",
+    "caseId": "landmark-timebasis-apparent-solar",
+    "field": "facts.lines[0].spiritId",
+    "innerLens": "liuyao.spirit.xuanwu",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
+    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "resolutionStatus": "resolved",
+    "sourceNotes": {
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+    },
+    "yaomancy": "liuyao.spirit.xuanwu"
+  },
+  {
+    "bopo": "liuyao.spirit.xuanwu",
+    "caseId": "landmark-timebasis-apparent-solar",
+    "field": "facts.lines[1].spiritId",
+    "innerLens": "liuyao.spirit.qinglong",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
+    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "resolutionStatus": "resolved",
+    "sourceNotes": {
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+    },
+    "yaomancy": "liuyao.spirit.qinglong"
+  },
+  {
+    "bopo": "liuyao.spirit.qinglong",
+    "caseId": "landmark-timebasis-apparent-solar",
+    "field": "facts.lines[2].spiritId",
+    "innerLens": "liuyao.spirit.zhuque",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
+    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "resolutionStatus": "resolved",
+    "sourceNotes": {
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+    },
+    "yaomancy": "liuyao.spirit.zhuque"
+  },
+  {
+    "bopo": "liuyao.spirit.zhuque",
+    "caseId": "landmark-timebasis-apparent-solar",
+    "field": "facts.lines[3].spiritId",
+    "innerLens": "liuyao.spirit.gouchen",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
+    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "resolutionStatus": "resolved",
+    "sourceNotes": {
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+    },
+    "yaomancy": "liuyao.spirit.gouchen"
+  },
+  {
+    "bopo": "liuyao.spirit.gouchen",
+    "caseId": "landmark-timebasis-apparent-solar",
+    "field": "facts.lines[4].spiritId",
+    "innerLens": "liuyao.spirit.tengshe",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
+    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "resolutionStatus": "resolved",
+    "sourceNotes": {
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+    },
+    "yaomancy": "liuyao.spirit.tengshe"
+  },
+  {
+    "bopo": "liuyao.spirit.tengshe",
+    "caseId": "landmark-timebasis-apparent-solar",
+    "field": "facts.lines[5].spiritId",
+    "innerLens": "liuyao.spirit.baihu",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
+    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "resolutionStatus": "resolved",
+    "sourceNotes": {
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+    },
+    "yaomancy": "liuyao.spirit.baihu"
   }
 ]

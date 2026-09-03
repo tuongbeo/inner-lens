@@ -52,6 +52,8 @@ const methodCardId = /liuyao\.method\.[a-z0-9.-]+/i;
 const trustedFreeStringPaths = new Set([
   "context.question",
   "provenance[].sourceId", "provenance[].locator", "provenance[].revision", "provenance[].note",
+  "temporalContext.strengthStateProvenance[].sourceId", "temporalContext.strengthStateProvenance[].locator",
+  "temporalContext.strengthStateProvenance[].revision", "temporalContext.strengthStateProvenance[].note",
   "display.primary.name", "display.primary.lowerTrigram.name", "display.primary.lowerTrigram.chinese", "display.primary.lowerTrigram.element",
   "display.primary.upperTrigram.name", "display.primary.upperTrigram.chinese", "display.primary.upperTrigram.element",
   "display.changed.name", "display.changed.lowerTrigram.name", "display.changed.lowerTrigram.chinese", "display.changed.lowerTrigram.element",
@@ -229,8 +231,8 @@ describe("Liuyao interpretation-free boundary", () => {
     expect(() => validateLiuyaoReading(sharedAlias)).toThrow();
   });
 
-  it("holds across all 90 checked-in static and landmark conformance readings", async () => {
-    expect(cases).toHaveLength(90);
+  it("holds across all 96 checked-in static and landmark conformance readings", async () => {
+    expect(cases).toHaveLength(96);
     const calculator = new LiuyaoCalculator();
     const readings: Array<{ caseId: string; reading: LiuyaoReading }> = [];
     for (const testCase of cases) {

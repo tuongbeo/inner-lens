@@ -42,7 +42,7 @@ const SHAPES: Record<InsightSystem, Record<string, readonly string[]>> = {
     "provenance[]": ["sourceId", "locator", "revision", "note"],
   },
   liuyao: {
-    "": ["system", "schemaVersion", "schoolProfileId", "lineOrder", "primary", "changed", "lines", "ganzhi", "context", "metadata", "display", "provenance", "assumptions", ...PRESENTATION],
+    "": ["system", "schemaVersion", "schoolProfileId", "lineOrder", "primary", "changed", "lines", "ganzhi", "context", "temporalContext", "metadata", "display", "provenance", "assumptions", ...PRESENTATION],
     primary: ["id", "kingWenNumber", "binary", "lowerTrigramId", "upperTrigramId", "palaceId", "palaceElementId", "generationId", "worldLine", "responseLine"],
     changed: ["id", "kingWenNumber", "binary", "lowerTrigramId", "upperTrigramId", "palaceId", "palaceElementId", "generationId", "worldLine", "responseLine"],
     "lines[]": ["position", "value", "polarityId", "changing", "stemId", "branchId", "elementId", "relationId", "spiritId", "roleIds", "stateIds", "hiddenLine", "changed"],
@@ -164,7 +164,7 @@ function validateEnvelope(system: InsightSystem, value: unknown, path: string): 
       if (path === "" && OPTIONAL_ROOT_PROPERTIES.has(property)) continue;
       throw new Error(`Missing canonical envelope property at ${path ? `${path}.` : ""}${property}`);
     }
-    if (path === "" && (PRESENTATION.has(property) || property === "assumptions" || property === "context" || property === "metadata" || property === "provenance")) continue;
+    if (path === "" && (PRESENTATION.has(property) || property === "assumptions" || property === "context" || property === "temporalContext" || property === "metadata" || property === "provenance")) continue;
     validateEnvelope(system, object[property], path === "" ? property : `${path}.${property}`);
   }
 }
@@ -190,7 +190,7 @@ function walkEnvelope(system: InsightSystem, root: JsonRecord, sources: readonly
       if (path === "" && OPTIONAL_ROOT_PROPERTIES.has(property)) continue;
       throw new Error(`Missing canonical envelope property at ${path ? `${path}.` : ""}${property}`);
     }
-    if (path === "" && (PRESENTATION.has(property) || property === "assumptions" || property === "context" || property === "metadata" || property === "provenance")) continue;
+    if (path === "" && (PRESENTATION.has(property) || property === "assumptions" || property === "context" || property === "temporalContext" || property === "metadata" || property === "provenance")) continue;
     walkEnvelope(system, root, sources, object[property], path === "" ? property : `${path}.${property}`, entries);
   }
 }

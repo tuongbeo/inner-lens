@@ -197,7 +197,7 @@ describe("HTTP worker", () => {
     expect(chart).toMatchObject({
       system: "liuyao",
       schemaVersion: "omds.liuyao-reading.v1",
-      context: { castAt: "2026-11-03T23:45:00+07:00", timezone: "Asia/Ho_Chi_Minh" },
+      context: { castAt: "2026-11-04T00:04:41+07:00", timezone: "Asia/Ho_Chi_Minh" },
       viewModel: { castingSummary: expect.stringContaining("2026-11-04 00:04:41") },
     });
     expect(chart.ganzhi).not.toBeNull();
