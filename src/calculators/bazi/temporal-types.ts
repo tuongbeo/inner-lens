@@ -1,10 +1,8 @@
-/// <reference types="node" />
-
-import { readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
 import addFormatsModule from "ajv-formats";
+
+import baziTemporalProfileSchema from "../../../standards/schemas/bazi-temporal-profile.schema.json" with { type: "json" };
+import sourceRefSchema from "../../../standards/schemas/source-ref.schema.json" with { type: "json" };
 
 import { registerInnerLensTargetPeriodKeyword } from "../../interpretation/runtime/target-period.js";
 import type { TargetPeriodV2 } from "../../reports/v2-types.js";
@@ -82,22 +80,17 @@ type JsonObject = Record<string, unknown>;
 
 const SCHEMA_ID = "https://inner.lens/omds/schemas/bazi-temporal-profile.schema.json";
 const SOURCE_REF_SCHEMA_ID = "https://inner.lens/omds/schemas/source-ref.schema.json";
-const MODULE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const SCHEMA_FILE = join(MODULE_ROOT, "standards", "schemas", "bazi-temporal-profile.schema.json");
-const SOURCE_REF_SCHEMA_FILE = join(MODULE_ROOT, "standards", "schemas", "source-ref.schema.json");
 
 function isObject(value: unknown): value is JsonObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function buildValidator(): ValidateFunction {
-  const schema = JSON.parse(readFileSync(SCHEMA_FILE, "utf8")) as JsonObject;
-  const sourceRefSchema = JSON.parse(readFileSync(SOURCE_REF_SCHEMA_FILE, "utf8")) as JsonObject;
   const ajv = new Ajv2020({ allErrors: true, strict: true });
   addFormats(ajv);
   registerInnerLensTargetPeriodKeyword(ajv);
-  ajv.addSchema(sourceRefSchema);
-  ajv.addSchema(schema);
+  ajv.addSchema(sourceRefSchema as JsonObject);
+  ajv.addSchema(baziTemporalProfileSchema as JsonObject);
   const validate = ajv.getSchema(SCHEMA_ID);
   if (!validate) throw new Error(`Missing Bazi temporal profile schema ${SCHEMA_ID}`);
   return validate;
