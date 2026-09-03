@@ -9,6 +9,7 @@ import type { DayBoundaryConvention, TimeBasis } from "../../time/contracts.js";
 import { normalizeSolarTime } from "../../time/solar-time-normalizer.js";
 import { BaziCalculator } from "../bazi-calculator.js";
 import { dayPillarWindow, liChunWindow, solarTermWindow } from "./solar-term-boundaries.js";
+import { deriveTemporalRelations } from "./temporal-relations.js";
 import {
   BAZI_TEMPORAL_PROFILE_SCHEMA_VERSION,
   parseBaziTemporalProfile,
@@ -263,9 +264,9 @@ export async function calculateBaziTemporalProfile(input: BaziTemporalCalculatio
     dayBoundaryConvention: input.dayBoundaryConvention,
     calendarConventionId: CALENDAR_CONVENTION_ID,
     occurrences,
-    // Deriving occurrence-aware temporal relations (combinations, clashes, ...) is Task 4's
-    // scope; this profile's occurrences are Task 4's exact required input.
-    relationFacts: [],
+    // Task 4: occurrence-aware temporal relations (combinations, clashes, punishments, harm,
+    // trines, stem combinations, and the stem-control cycle) derived purely from `occurrences`.
+    relationFacts: deriveTemporalRelations(occurrences),
     provenance: input.natal.provenance,
   };
 

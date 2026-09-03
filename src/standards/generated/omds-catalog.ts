@@ -1305,6 +1305,38 @@ export const omdsCatalogData = {
     {
       "aliases": {
         "en": [
+          "Five-Element Control"
+        ],
+        "vi": [],
+        "zh-Hans": [
+          "五行相克"
+        ],
+        "zh-Hant": [
+          "五行相剋"
+        ]
+      },
+      "id": "bazi.relation.control",
+      "kind": "stem-relation",
+      "labels": {
+        "en": "Control",
+        "vi": "Tương Khắc",
+        "zh-Hans": "相克",
+        "zh-Hant": "相剋"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#五行生克",
+          "note": "The exact five-element control cycle supplies a directional controller/controlled stem pair for occurrence-aware temporal matching only; it carries no favorable, adverse, or event meaning and never yields a transformed element.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [
           "Break"
         ],
         "vi": [],

@@ -40,16 +40,17 @@ function relationPattern(
  *
  * The tables are copied into TypeScript rather than loaded from OMDS YAML at runtime. The
  * Jinchenma revision supplies Ten-God, hidden-stem, stem-combination, branch-combination,
- * clash, trine, punishment, and harm evidence. The exact lunar-typescript release supplies
- * the 60 Jiazi -> 30 Nayin mapping. 六破 is required by the Inner Lens method contract but
- * absent from the pinned Jinchenma reference, so that family remains explicitly proposed.
+ * clash, trine, punishment, harm, and five-element control-cycle evidence. The exact
+ * lunar-typescript release supplies the 60 Jiazi -> 30 Nayin mapping. 六破 is required by
+ * the Inner Lens method contract but absent from the pinned Jinchenma reference, so that
+ * family remains explicitly proposed.
  */
 export const baziStaticTables = deepFreeze({
   sourceLocks: {
     jinchenma: {
       sourceId: "jinchenma94-bazi-skill",
       revision: "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
-      locator: "references/wuxing-tables.md#天干五合,#地支关系,#十神定义及生克关系,#地支藏干表",
+      locator: "references/wuxing-tables.md#天干五合,#地支关系,#十神定义及生克关系,#五行生克,#地支藏干表",
     },
     lunarTypescript: {
       sourceId: "lunar-typescript-calendar",
@@ -215,4 +216,33 @@ export const baziStaticTables = deepFreeze({
       relationPattern("branch-trine", ["common.branch.si", "common.branch.you", "common.branch.chou"], "common.element.metal"),
     ],
   },
+  /**
+   * 五行生克 (五行相克 "control" half only; 相生 generation is not consumed here). Source-locked
+   * canonical relation ID for the directional stem-control lookup Task 4's occurrence-aware
+   * temporal-relation derivation uses: `stemElementId` maps each heavenly stem to its element,
+   * and `elementControlCycle` lists the five directional controller -> controlled element
+   * pairs. Neither table enumerates a fixed stem-pair list (unlike `relations` above) because
+   * the source's rule applies to *every* pair of distinct stem occurrences whose mapped
+   * elements land on the cycle, not to a closed set of named stem pairs.
+   */
+  controlRelationId: id("bazi.relation.control"),
+  stemElementId: {
+    "common.stem.jia": id("common.element.wood"),
+    "common.stem.yi": id("common.element.wood"),
+    "common.stem.bing": id("common.element.fire"),
+    "common.stem.ding": id("common.element.fire"),
+    "common.stem.wu": id("common.element.earth"),
+    "common.stem.ji": id("common.element.earth"),
+    "common.stem.geng": id("common.element.metal"),
+    "common.stem.xin": id("common.element.metal"),
+    "common.stem.ren": id("common.element.water"),
+    "common.stem.gui": id("common.element.water"),
+  } satisfies Record<string, CanonicalId>,
+  elementControlCycle: [
+    { controllerElementId: id("common.element.wood"), controlledElementId: id("common.element.earth") },
+    { controllerElementId: id("common.element.earth"), controlledElementId: id("common.element.water") },
+    { controllerElementId: id("common.element.water"), controlledElementId: id("common.element.fire") },
+    { controllerElementId: id("common.element.fire"), controlledElementId: id("common.element.metal") },
+    { controllerElementId: id("common.element.metal"), controlledElementId: id("common.element.wood") },
+  ] satisfies ReadonlyArray<{ controllerElementId: CanonicalId; controlledElementId: CanonicalId }>,
 });
