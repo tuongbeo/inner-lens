@@ -69,6 +69,10 @@ schemas:
     state: active
     version: omds.temporal-envelope.v1
     impact: shared
+  bazi-temporal-profile:
+    state: active
+    version: omds.bazi-temporal-profile.v1
+    impact: bazi
 temporalSchemas:
   bazi.temporal:
     state: unavailable

@@ -2,7 +2,7 @@ schemaVersion: inner-lens.foundation-release-record.v1
 releaseVersion: 0.3.0
 channel: foundation-private-beta
 candidateCommit: pending
-compatibilityDigest: sha256:3d6fb02688940561950fc3334a8621080d90b86c7277bad25af025df3987b52e
+compatibilityDigest: sha256:c32dc9e9a9be02d83feec940667f977869f5b8a060337e2fb9c8a0d56468686d
 preview:
   status: pending
 production:

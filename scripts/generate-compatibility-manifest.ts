@@ -94,6 +94,7 @@ const CALCULATION_CONTRACTS = {
 } as const;
 const REPORT_SCHEMA = join("standards", "schemas", "interpretation-report-v2.schema.json");
 const TEMPORAL_ENVELOPE_SCHEMA = join("standards", "schemas", "temporal-envelope.schema.json");
+const BAZI_TEMPORAL_PROFILE_SCHEMA = join("standards", "schemas", "bazi-temporal-profile.schema.json");
 const GENERATED_RUNTIME_MANIFEST = join("src", "standards", "generated", "runtime-validation-manifest.ts");
 const CHART_WIDGET_RENDERER = {
   filename: join("src", "presentation", "chart-app.ts"),
@@ -343,10 +344,13 @@ function assertCurrentArtifactSet(rootDir: string, manifest: CompatibilityManife
       impact: SYSTEM_IMPACT[system]!,
     }, `${system} calculator schema`);
   }
-  assertExactKeys(manifest.schemas, ["temporal-envelope"], "shared schema");
+  assertExactKeys(manifest.schemas, ["temporal-envelope", "bazi-temporal-profile"], "shared schema");
   assertPinnedRecord(manifest.schemas["temporal-envelope"], {
     state: "active", version: readSchemaVersion(rootDir, TEMPORAL_ENVELOPE_SCHEMA), impact: "shared",
   }, "temporal envelope schema");
+  assertPinnedRecord(manifest.schemas["bazi-temporal-profile"], {
+    state: "active", version: readSchemaVersion(rootDir, BAZI_TEMPORAL_PROFILE_SCHEMA), impact: "bazi",
+  }, "Bazi temporal profile schema");
 
   const temporalSystems = ["bazi", "liuyao", "ziwei"] as const;
   assertExactKeys(manifest.temporalSchemas, temporalSystems.map((system) => `${system}.temporal`), "system temporal schema");
@@ -493,6 +497,7 @@ export function renderCompatibilityManifestModule(
     "  readonly calculators: Readonly<Record<\"bazi\" | \"liuyao\" | \"ziwei\", ActiveArtifactRecord<string>>>;",
     "  readonly schemas: Readonly<{",
     "    readonly \"temporal-envelope\": ActiveArtifactRecord<string, \"shared\">;",
+    "    readonly \"bazi-temporal-profile\": ActiveArtifactRecord<string, \"bazi\">;",
     "  }>;",
     "  readonly temporalSchemas: Readonly<{",
     "    readonly \"bazi.temporal\": UnavailableArtifactRecord<\"bazi\">;",

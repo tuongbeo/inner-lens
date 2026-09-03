@@ -152,9 +152,11 @@ function sameTargetPeriod(left: TargetPeriodV2, right: TargetPeriodV2): boolean 
  * activating anything.
  *
  * Every check fails closed: a caller must never be able to smuggle in a temporal result
- * computed against a different school, time basis, target period, or natal calculation than the
- * one actually being interpreted here, and the still-`"unavailable"` `bazi.temporal` release
- * policy must keep holding while doing so.
+ * computed against a different school, time basis, target period, natal calculation, or a
+ * schema version the oracle-approved compatibility manifest does not pin
+ * (`compatibilityManifest.schemas["bazi-temporal-profile"]`) than the one actually being
+ * interpreted here, and the still-`"unavailable"` `bazi.temporal` release policy must keep
+ * holding while doing so.
  */
 function bindBaziTemporalResult(
   system: InsightSystem,
@@ -166,6 +168,16 @@ function bindBaziTemporalResult(
   if (temporalResult === undefined || system !== "bazi") return null;
   if (contract.targetPeriod === null) {
     throw new Error("temporalResult requires a reading contract target period.");
+  }
+  // Checked against the oracle-approved compatibility manifest before the full strict shape
+  // parse below, so a stale or invented schema version is rejected on its own distinct manifest
+  // mismatch, rather than surfacing only as a generic shape-validation failure.
+  const pinnedSchemaVersion = compatibilityManifest.schemas["bazi-temporal-profile"].version;
+  const suppliedSchemaVersion = typeof temporalResult === "object" && temporalResult !== null
+    ? (temporalResult as Record<string, unknown>).schemaVersion
+    : undefined;
+  if (suppliedSchemaVersion !== pinnedSchemaVersion) {
+    throw new Error(`temporalResult schema version does not match the oracle-approved compatibility manifest: expected ${pinnedSchemaVersion}.`);
   }
   const temporal = parseBaziTemporalProfile(temporalResult);
   if (temporal.schoolProfileId !== contract.schoolProfileId) {

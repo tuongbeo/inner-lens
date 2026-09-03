@@ -368,6 +368,19 @@ describe("deterministic interpretation preparation", () => {
       })).rejects.toThrow(/school/i);
     });
 
+    it("rejects a temporal result whose schema version does not match the oracle-approved compatibility manifest", async () => {
+      const natal = await canonicalBaziProfileWithTimezone();
+      const temporalResult = await matchingBaziTemporalResult(natal);
+      const staleVersion = { ...temporalResult, schemaVersion: "omds.bazi-temporal-profile.v0" };
+
+      await expect(prepareInterpretation({
+        system: "bazi",
+        canonicalResult: natal,
+        temporalResult: staleVersion,
+        readingContract: annualContract("bazi.school.ziping-structure.v1", "2026"),
+      })).rejects.toThrow(/schema version.*compatibility manifest/i);
+    });
+
     it("rejects a temporal result whose time basis does not match the natal calculation", async () => {
       const natal = await canonicalBaziProfileWithTimezone();
       const mismatched = await calculateBaziTemporalProfile({
