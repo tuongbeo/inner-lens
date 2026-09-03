@@ -7,6 +7,7 @@ import { parse } from "yaml";
 import type { InsightSystem } from "../core/contracts.js";
 import { isCanonicalId, parseCanonicalId, type CanonicalId } from "./canonical-id.js";
 import { loadPrivateOwnerAttestations, type PrivateOwnerAttestationV1 } from "./private-owner-attestation.js";
+import type { ClaimRuleReviewRecord } from "./claim-rule-review.js";
 import type {
   ClaimRuleRecord,
   MethodActivationRecord,
@@ -393,6 +394,49 @@ export function assertMethodActivation(
       dispute.unresolved && dispute.positions.some((position) => position.methodId === record.methodCardId));
     if (unresolvedDispute) {
       throw new Error(`Method ${record.methodCardId} with unresolved dispute cannot be active`);
+    }
+  }
+}
+
+/**
+ * Closes the gap between the two independent review layers: an activation
+ * record's own inline `reviews` (checked by `assertActivationRecord`) says
+ * nothing about whether the specific claim-rule *content* — its
+ * `allowedObservation`, `requiredEvidenceGroups`, `counterChecks`, and
+ * `prohibitedConclusions` — was itself independently reviewed and approved
+ * anywhere. Without this check, a future edit could flip a method card to
+ * `state: active` with a satisfying inline review while the claim rule it
+ * activates has no matching `ClaimRuleReviewRecord` at all, or one that is
+ * rejected, stale, or keyed to a different `methodCardId` — and
+ * `assertMethodActivation` alone would never notice.
+ *
+ * For every `state: active` record, every one of its `claimRules` must
+ * resolve — by the exact pair (`methodCardId`, `claimRuleId`) — to a
+ * `ClaimRuleReviewRecord` in `claimRuleReviews` carrying at least one
+ * `approved` review. `assertClaimRuleReviews` already forbids a review
+ * record from existing with anything other than an all-approved `reviews`
+ * array, so finding *a* matching record is sufficient here; this function
+ * only adds the missing link back from activation to that record.
+ */
+export function assertClaimRuleActivationLinkage(
+  registry: MethodActivationRegistry,
+  claimRuleReviews: readonly Pick<ClaimRuleReviewRecord, "claimRuleId" | "methodCardId" | "reviews">[],
+): void {
+  const approvedReviewKeys = new Set(
+    claimRuleReviews
+      .filter((review) => review.reviews.some(({ decision }) => decision === "approved"))
+      .map((review) => `${review.methodCardId}::${review.claimRuleId}`),
+  );
+
+  for (const record of registry.records) {
+    if (record.state !== "active") continue;
+    for (const claimRule of record.claimRules) {
+      const key = `${record.methodCardId}::${claimRule.id}`;
+      if (!approvedReviewKeys.has(key)) {
+        throw new Error(
+          `Active claim rule ${claimRule.id} on ${record.methodCardId} has no approved claim-rule review record`,
+        );
+      }
     }
   }
 }

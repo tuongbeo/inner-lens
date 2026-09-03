@@ -25,6 +25,7 @@ import {
   loadClaimRuleReviews,
 } from "../src/standards/claim-rule-review.js";
 import {
+  assertClaimRuleActivationLinkage,
   assertMethodActivation,
   loadMethodActivationRegistry,
 } from "../src/standards/method-activation.js";
@@ -395,7 +396,8 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
     methodCards: orderedMethodCards,
   };
   assertRegisteredSourceRefs(catalog, sourceRevisions);
-  assertMethodActivation(catalog, loadMethodActivationRegistry(rootDir));
+  const activationRegistry = loadMethodActivationRegistry(rootDir);
+  assertMethodActivation(catalog, activationRegistry);
   const methodIdentityRegistry = createMethodIdentityRegistry(catalog);
   for (const card of orderedMethodCards) {
     try {
@@ -408,7 +410,15 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
     }
   }
   assertCatalogCanonicalCompleteness(catalog);
-  assertClaimRuleReviews(loadClaimRuleReviews(rootDir), catalog, sourceRevisions);
+  const claimRuleReviews = loadClaimRuleReviews(rootDir);
+  assertClaimRuleReviews(
+    claimRuleReviews,
+    catalog,
+    sourceRevisions,
+    activationRegistry.sourceRecords,
+    activationRegistry.attestations,
+  );
+  assertClaimRuleActivationLinkage(activationRegistry, claimRuleReviews);
   const generatedMethodCards: GeneratedMethodCard[] = orderedMethodCards.map((card) => ({
     ...card,
     renderedSafetyPolicy: [...renderMethodSafetyPolicy(card)],

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import {
   assertActivationRecord,
+  assertClaimRuleActivationLinkage,
   assertMethodActivation,
   loadMethodActivationRegistry,
   type MethodActivationRecord,
@@ -521,5 +522,59 @@ describe("method activation", () => {
       expect(text).toMatch(/owner-attested repository content/i);
       expect(text).toMatch(/does not attest Inner Lens normalization/i);
     }
+  });
+});
+
+describe("assertClaimRuleActivationLinkage", () => {
+  const claimRuleId = parseCanonicalId("ziwei.claim.domain-analysis.v1");
+  const otherMethodCardId = parseCanonicalId("ziwei.method.verify-chart.v1");
+
+  function approvedReview(overrides: { claimRuleId?: string; methodCardId?: string; approved?: boolean } = {}) {
+    return {
+      claimRuleId: overrides.claimRuleId ?? claimRuleId,
+      methodCardId: overrides.methodCardId ?? methodCardId,
+      reviews: [{
+        role: "normalization-safety-review" as const,
+        reviewer: "inner-lens-independent-reviewer",
+        revision: "fixture-review",
+        decision: (overrides.approved ?? true) ? "approved" as const : "rejected" as const,
+      }],
+    };
+  }
+
+  it("accepts an active claim rule with a matching approved claim-rule review", () => {
+    expect(() =>
+      assertClaimRuleActivationLinkage(registry([activation()]), [approvedReview()]),
+    ).not.toThrow();
+  });
+
+  it("rejects an active claim rule with no matching claim-rule review at all", () => {
+    expect(() => assertClaimRuleActivationLinkage(registry([activation()]), [])).toThrow(
+      /has no approved claim-rule review record/,
+    );
+  });
+
+  it("rejects an active claim rule whose only matching review was rejected", () => {
+    expect(() =>
+      assertClaimRuleActivationLinkage(registry([activation()]), [approvedReview({ approved: false })]),
+    ).toThrow(/has no approved claim-rule review record/);
+  });
+
+  it("rejects an active claim rule whose matching review is keyed to a different method card", () => {
+    expect(() =>
+      assertClaimRuleActivationLinkage(
+        registry([activation()]),
+        [approvedReview({ methodCardId: otherMethodCardId })],
+      ),
+    ).toThrow(/has no approved claim-rule review record/);
+  });
+
+  it("ignores unavailable records even without any claim-rule review", () => {
+    expect(() =>
+      assertClaimRuleActivationLinkage(
+        registry([activation({ state: "unavailable", claimRules: [], oracleRefs: [], reviews: [] })]),
+        [],
+      ),
+    ).not.toThrow();
   });
 });

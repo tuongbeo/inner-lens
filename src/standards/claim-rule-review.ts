@@ -29,6 +29,29 @@ export interface ClaimRuleReviewRecord {
   reviews: ReviewRecord[];
 }
 
+/**
+ * The subset of a `source-register.yaml` activation source record
+ * `assertClaimRuleReviews` needs to confirm a claim rule's cited authority
+ * is real. Declared locally (rather than importing
+ * `ActivationSourceRecord` from `./method-activation.js`) so this module
+ * never depends on that one at the value or type level — the dependency
+ * runs the other way (`method-activation.ts` imports this module's
+ * `ClaimRuleReviewRecord` type for `assertClaimRuleActivationLinkage`) and
+ * a structurally-compatible local type keeps that a one-way, cycle-free
+ * relationship.
+ */
+export interface ClaimRuleReviewAuthoritySource {
+  role: string;
+  revision: string;
+  reviewStatus: string;
+  attestationIds?: readonly string[];
+}
+
+/** The subset of a private owner attestation record needed to confirm a matching revision. */
+export interface ClaimRuleReviewAttestation {
+  revision: string;
+}
+
 type JsonObject = Record<string, unknown>;
 
 const SCHEMA_ID = "https://inner.lens/omds/schemas/claim-rule-review.schema.json";
@@ -126,15 +149,22 @@ export function loadClaimRuleReviews(rootDir: string): ClaimRuleReviewRecord[] {
 /**
  * Semantic checks the schema cannot express: every claim-rule review must
  * name a real method card and school profile from the generated catalog,
- * use that method card's own `<system>.claim.` namespace, and cite only
- * source IDs pinned at their exact registered revision. This mirrors the
- * ownership/namespace checks `assertMethodActivation` runs for activation
- * records, applied here to the independent review layer instead.
+ * use that method card's own `<system>.claim.` namespace, cite only source
+ * IDs pinned at their exact registered revision, and cite at least one
+ * `method-authority` source that is itself `owner-attested` with a linked
+ * private-owner attestation whose own pinned revision matches. This mirrors
+ * the ownership/namespace/authority checks `assertMethodActivation` runs
+ * for activation records (`assertClaimRuleOwnershipAndTemporalScope`,
+ * `assertAttestedMethodAuthority`), applied here to the independent review
+ * layer instead — enforced by `generate-omds.ts`/`check:omds`, not only by
+ * a test that happens to iterate a subset of school profiles.
  */
 export function assertClaimRuleReviews(
   claimRuleReviews: readonly ClaimRuleReviewRecord[],
   catalog: OmdsCatalogInput,
   registeredRevisions: ReadonlyMap<string, string>,
+  sourceRecords: ReadonlyMap<string, ClaimRuleReviewAuthoritySource>,
+  attestations: ReadonlyMap<string, ClaimRuleReviewAttestation>,
 ): void {
   const cardsById = new Map(catalog.methodCards.map((card) => [card.id, card]));
   const seenClaimRuleIds = new Set<string>();
@@ -184,6 +214,30 @@ export function assertClaimRuleReviews(
         throw new Error(
           `Source revision mismatch for ${sourceRef.sourceId} in ${record.claimRuleId}: `
             + `expected ${registeredRevision}, received ${sourceRef.revision}`,
+        );
+      }
+    }
+
+    const authoritySources = record.sourceRefs
+      .map(({ sourceId }) => sourceRecords.get(sourceId))
+      .filter(
+        (source): source is ClaimRuleReviewAuthoritySource =>
+          source !== undefined && source.role === "method-authority",
+      );
+    if (authoritySources.length === 0) {
+      throw new Error(`Claim-rule review ${record.claimRuleId} requires a method-authority source`);
+    }
+    for (const source of authoritySources) {
+      if (source.reviewStatus !== "owner-attested") {
+        throw new Error(`Claim-rule review ${record.claimRuleId} method-authority source must be owner-attested`);
+      }
+      const attestationIds = source.attestationIds ?? [];
+      const hasMatchingAttestedRevision = attestationIds.some(
+        (attestationId) => attestations.get(attestationId)?.revision === source.revision,
+      );
+      if (!hasMatchingAttestedRevision) {
+        throw new Error(
+          `Claim-rule review ${record.claimRuleId} method-authority source has no attested authority revision`,
         );
       }
     }

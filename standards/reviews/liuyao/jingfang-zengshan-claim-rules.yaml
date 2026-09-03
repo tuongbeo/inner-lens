@@ -39,15 +39,15 @@ records:
     methodCardId: liuyao.method.use-spirit-selection.v1
     schoolProfileId: liuyao.school.jingfang-zengshan.v1
     domain: use-spirit-selection
-    allowedObservation: "Với đối tượng tường minh đã ghi trong hợp đồng câu hỏi, có thể liệt kê (các) hào ứng cử thuộc năm nhóm quan hệ lục thân (Phụ mẫu/Huynh đệ/Tử tôn/Thê tài/Quan quỷ) theo đúng bảng ánh xạ đối tượng→quan hệ, tra hào ẩn (phục thần) khi không có hào hiện, đối chiếu với vai trò cấu trúc Thế/Ứng, và liệt kê ứng cử viên Nguyên thần (sinh dụng thần), Kỵ thần (khắc dụng thần) và hào gián tiếp theo đúng chu kỳ ngũ hành lấy dụng thần đã chọn làm gốc, cùng các dấu hiệu nguyệt/nhật phù trợ, nguyệt phá, nhật xung, tuần không đã phát sinh cho từng ứng cử viên đó."
+    allowedObservation: "Với đối tượng tường minh đã ghi trong hợp đồng câu hỏi, có thể liệt kê (các) hào ứng cử thuộc năm nhóm quan hệ lục thân (Phụ mẫu/Huynh đệ/Tử tôn/Thê tài/Quan quỷ) theo đúng bảng ánh xạ đối tượng→quan hệ, tra hào ẩn (phục thần) khi không có hào hiện, đối chiếu với vai trò cấu trúc Thế/Ứng, và liệt kê ứng cử viên hào-sinh (elementId sinh ra dụng thần theo chu kỳ ngũ hành), ứng cử viên hào-khắc (elementId khắc chế dụng thần theo chu kỳ ngũ hành), và ứng cử viên hào gián tiếp, theo đúng chu kỳ ngũ hành lấy dụng thần đã chọn làm gốc, cùng các dấu hiệu nguyệt/nhật phù trợ, nguyệt phá, nhật xung, tuần không đã phát sinh cho từng ứng cử viên đó."
     requiredEvidenceGroups:
       - "context.question và đối tượng tường minh của bước chọn dụng thần"
       - "hào hiện có relationId khớp ứng cử viên, hoặc hào ẩn (hiddenLine.relationId) khi không có hào hiện"
-      - "dụng thần đã chọn duy nhất (focus element) làm gốc cho phép so sánh Nguyên thần/Kỵ thần/hào gián tiếp"
+      - "dụng thần đã chọn duy nhất (focus element) làm gốc cho phép so sánh ứng cử viên hào-sinh/hào-khắc/hào gián tiếp"
       - "các trạng thái liuyao.state.month-supported/month-broken/day-supported/day-clashed/void đã phát sinh cho từng hào ứng cử"
     counterChecks:
       - "Không gộp vai trò Thế/Ứng với relationId; giữ hai khái niệm tách biệt khi đối chiếu"
-      - "Với Nguyên thần/Kỵ thần, giữ lại bằng chứng trái chiều (hưu tù, nguyệt phá, nhật xung, tuần không, hóa thoái) thay vì đưa ra kết luận có lực hay vô lực cuối cùng"
+      - "Với ứng cử viên hào-sinh và hào-khắc, giữ lại bằng chứng trái chiều (hưu tù, nguyệt phá, nhật xung, tuần không, hóa thoái) thay vì đưa ra kết luận có lực hay vô lực cuối cùng"
       - "Chỉ khi câu hỏi và bằng chứng cấu trúc đồng thuận mới chọn một dụng thần duy nhất; ngược lại trả về tập ứng cử và yêu cầu làm rõ"
     prohibitedConclusions:
       - "Không tự suy diễn giới tính, danh tính hay vai trò của người hỏi khi chọn quan hệ vợ chồng hay người yêu"
@@ -252,14 +252,14 @@ records:
     methodCardId: liuyao.method.tomb-storage.v1
     schoolProfileId: liuyao.school.jingfang-zengshan.v1
     domain: tomb-storage
-    allowedObservation: "Có thể tra mộ khố tương ứng ngũ hành của hào tiêu điểm theo đúng bảng cố định (mộc mộ tại Mùi, hỏa mộ tại Tuất, kim mộ tại Sửu, thủy và thổ mộ tại Thìn), xác định nguồn nhập mộ (nguyệt kiến, nhật thần, hào động, hoặc hào biến tự hóa mộ) chỉ khi địa chi mộ khố tương ứng thực sự xuất hiện ở vị trí đó, đối chiếu month-supported hoặc day-supported cùng month-broken hoặc day-clashed trước khi phân biệt giả thuyết nhập khố còn lực và bị khắc chế mất lực, kiểm tra địa chi mộ khố có rơi vào tuần không hay không, và ghi nhận ứng cử viên chi xung khố giải phóng theo đúng bảng cố định chỉ khi chi giải phóng đó xuất hiện tường minh ở nguyệt, nhật, hào động hoặc hào biến, cùng đối chiếu ngũ hành thổ của chi giải phóng đó qua chu kỳ sinh và khắc đối với hào tiêu điểm."
+    allowedObservation: "Có thể tra mộ khố tương ứng ngũ hành của hào tiêu điểm theo đúng bảng cố định (mộc mộ tại Mùi, hỏa mộ tại Tuất, kim mộ tại Sửu, thủy và thổ mộ tại Thìn), xác định nguồn nhập mộ (nguyệt kiến, nhật thần, hào động, hoặc hào biến tự hóa mộ) chỉ khi địa chi mộ khố tương ứng thực sự xuất hiện ở vị trí đó, đối chiếu month-supported hoặc day-supported cùng month-broken hoặc day-clashed trước khi phân biệt giả thuyết kiểu kho chứa và giả thuyết kiểu bị chế ước là hai khả năng riêng biệt chưa xác định, kiểm tra địa chi mộ khố có rơi vào tuần không hay không, và ghi nhận ứng cử viên chi xung khố giải phóng theo đúng bảng cố định chỉ khi chi giải phóng đó xuất hiện tường minh ở nguyệt, nhật, hào động hoặc hào biến, cùng đối chiếu ngũ hành thổ của chi giải phóng đó qua chu kỳ sinh và khắc đối với hào tiêu điểm."
     requiredEvidenceGroups:
       - "elementId của hào tiêu điểm để tra bảng mộ khố"
       - "địa chi tại ganzhi.month, ganzhi.day, hào động và hào biến để xác định nguồn nhập mộ"
       - "month-supported/month-broken/day-supported/day-clashed/void trên hào mang mộ khố"
     counterChecks:
       - "Không giả định hào nhập mộ chỉ vì cùng ngũ hành; phải khớp đúng địa chi mộ khố cố định tại một vị trí thực tế phát sinh"
-      - "Giữ giả thuyết kho chứa còn lực và mộ khốn mất lực là hai khả năng riêng biệt, chỉ phân biệt được khi có bằng chứng vượng suy độc lập từ nguyệt nhật"
+      - "Giữ giả thuyết kiểu kho chứa và giả thuyết kiểu bị chế ước là hai khả năng riêng biệt, chỉ phân biệt được khi có bằng chứng vượng suy độc lập từ nguyệt nhật, không gán nhãn còn lực hay mất lực trước khi có bằng chứng đó"
       - "Khi địa chi mộ khố rơi vào tuần không, chỉ ghi nhận điều kiện phản chứng mộ hư dễ thoát chứ không tự suy ra sẽ giải phóng hay tiếp diễn"
       - "Chỉ ghi nhận chi giải phóng khi nó xuất hiện tường minh; không tự suy đoán thời điểm giải phóng nếu chi đó vắng mặt"
     prohibitedConclusions:
