@@ -55,7 +55,15 @@
           },
           "scope": { "type": "string" },
           "upstreamStatus": { "enum": ["maintained", "unaudited-draft", "archived"] },
-          "reviewStatus": { "enum": ["proposed", "source-checked", "cross-validated", "rejected"] }
+          "reviewStatus": {
+            "enum": ["proposed", "source-checked", "cross-validated", "rejected", "owner-attested"]
+          },
+          "attestationIds": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "uniqueItems": true,
+            "minItems": 1
+          }
         },
         "required": [
           "sourceId",
@@ -69,6 +77,14 @@
         "dependentRequired": {
           "package": ["packageGitHead"],
           "packageGitHead": ["package"]
+        },
+        "if": {
+          "properties": { "reviewStatus": { "const": "owner-attested" } },
+          "required": ["reviewStatus"]
+        },
+        "then": {
+          "properties": { "attestationIds": { "type": "array", "minItems": 1 } },
+          "required": ["attestationIds"]
         },
         "additionalProperties": false
       },

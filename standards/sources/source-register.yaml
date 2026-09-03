@@ -27,6 +27,8 @@ sources:
     scope: najia palace six-relatives shi-ying and use-spirit tables
     upstreamStatus: unaudited-draft
     reviewStatus: proposed
+    attestationIds:
+      - private-owner-attestation.yigram-najia-rules.2026-09-02
   - sourceId: bopo-najia
     repository: https://github.com/bopo/najia
     revision: 9cf119169d7eb8e48febc05274aebf3f7106d647
@@ -63,3 +65,81 @@ sources:
     scope: exact-pinned Ziwei 2.5.8 Zhongzhou natal chart structure, palace and star identities, transformations, brightness, complete declared star types and scopes, and default/Zhongzhou adjective corpora
     upstreamStatus: maintained
     reviewStatus: source-checked
+  - sourceId: yaomancy-liuyao-method-authority
+    repository: https://github.com/yaomancy/liuyao-engine
+    revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+    role: method-authority
+    scope: Jingfang-Zengshan liuyao method authority for deterministic chart calculation procedures, owner-attested
+    upstreamStatus: maintained
+    reviewStatus: owner-attested
+    systems:
+      - liuyao
+    schoolProfileIds:
+      - liuyao.school.jingfang-zengshan.v1
+    attestationIds:
+      - private-owner-attestation.yaomancy-liuyao-engine.2026-09-02
+  - sourceId: johnson-liuyao-method-authority
+    repository: https://github.com/Johnson-Jia/liuyao-divination
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    role: method-authority
+    scope: Jingfang-Zengshan liuyao method authority for question classification use-spirit strength moving-lines combinations tomb-storage and timing, owner-attested
+    upstreamStatus: maintained
+    reviewStatus: owner-attested
+    systems:
+      - liuyao
+    schoolProfileIds:
+      - liuyao.school.jingfang-zengshan.v1
+    attestationIds:
+      - private-owner-attestation.johnson-liuyao-divination.2026-09-02
+  - sourceId: jinchenma94-bazi-method-authority
+    repository: https://github.com/jinchenma94/bazi-skill
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    role: method-authority
+    scope: Ziping-structure Bazi method authority for workflow procedures and deterministic tables, owner-attested
+    upstreamStatus: maintained
+    reviewStatus: owner-attested
+    systems:
+      - bazi
+    schoolProfileIds:
+      - bazi.school.ziping-structure.v1
+    attestationIds:
+      - private-owner-attestation.jinchenma94-bazi-skill.2026-09-02
+  - sourceId: jinchenma94-bazi-method-authority.strength-balancing
+    repository: https://github.com/jinchenma94/bazi-skill
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    role: method-authority
+    scope: Strength-balancing Bazi method authority for workflow procedures and deterministic tables, owner-attested
+    upstreamStatus: maintained
+    reviewStatus: owner-attested
+    systems:
+      - bazi
+    schoolProfileIds:
+      - bazi.school.strength-balancing.v1
+    attestationIds:
+      - private-owner-attestation.jinchenma94-bazi-skill.2026-09-02
+  - sourceId: jinchenma94-bazi-method-authority.climate-adjustment
+    repository: https://github.com/jinchenma94/bazi-skill
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    role: method-authority
+    scope: Climate-adjustment Bazi method authority for workflow procedures and deterministic tables, owner-attested
+    upstreamStatus: maintained
+    reviewStatus: owner-attested
+    systems:
+      - bazi
+    schoolProfileIds:
+      - bazi.school.climate-adjustment.v1
+    attestationIds:
+      - private-owner-attestation.jinchenma94-bazi-skill.2026-09-02
+  - sourceId: linden-ziwei-method-authority
+    repository: https://github.com/Linden-TR/ziwei-doushu-skill
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    role: method-authority
+    scope: Zhongzhou Ziwei method authority for workflow taxonomy and patterns, owner-attested
+    upstreamStatus: maintained
+    reviewStatus: owner-attested
+    systems:
+      - ziwei
+    schoolProfileIds:
+      - ziwei.school.zhongzhou.v1
+    attestationIds:
+      - private-owner-attestation.linden-ziwei-doushu-skill.2026-09-02

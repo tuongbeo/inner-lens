@@ -127,6 +127,25 @@ describe("private owner attestations", () => {
     expect(raw).not.toMatch(/ownerName|email|message|screenshot|evidencePath|conversationId/i);
   });
 
+  it("links every scoped method-authority source to a real private attestation", () => {
+    const attestationIds = new Set(
+      loadPrivateOwnerAttestations(process.cwd()).map((record) => record.attestationId),
+    );
+    const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8")) as {
+      sources: Array<{ sourceId: string; role: string; reviewStatus: string; attestationIds?: string[] }>;
+    };
+    const ownerAttestedSources = register.sources.filter((source) => source.reviewStatus === "owner-attested");
+
+    expect(ownerAttestedSources.length).toBeGreaterThan(0);
+    for (const source of ownerAttestedSources) {
+      expect(source.role).toBe("method-authority");
+      expect(source.attestationIds?.length).toBeGreaterThanOrEqual(1);
+      for (const attestationId of source.attestationIds ?? []) {
+        expect(attestationIds.has(attestationId)).toBe(true);
+      }
+    }
+  });
+
   it("type-checks the exact PrivateOwnerAttestationV1 shape", () => {
     const record: PrivateOwnerAttestationV1 = {
       attestationId: "private-owner-attestation.yaomancy-liuyao-engine.2026-09-02",

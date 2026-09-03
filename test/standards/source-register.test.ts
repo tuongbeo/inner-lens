@@ -2,12 +2,38 @@ import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
 
+function source(sourceId: string): Record<string, unknown> | undefined {
+  const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8")) as {
+    sources: Array<Record<string, unknown>>;
+  };
+  return register.sources.find((entry) => entry.sourceId === sourceId);
+}
+
 describe("OMDS source register", () => {
   it("pins every adopted upstream to a full Git revision", () => {
     const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8"));
-    expect(register.sources).toHaveLength(8);
-    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(8);
+    expect(register.sources).toHaveLength(14);
+    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(14);
     for (const source of register.sources) expect(source.revision).toMatch(/^[0-9a-f]{40}$/);
+  });
+
+  it("keeps calculation roles separate from attested method authority", () => {
+    expect(source("yaomancy-liuyao-engine")?.role).toBe("calculation-oracle");
+    expect(source("yaomancy-liuyao-method-authority")).toMatchObject({
+      role: "method-authority",
+      revision: "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+      reviewStatus: "owner-attested",
+      systems: ["liuyao"],
+      schoolProfileIds: ["liuyao.school.jingfang-zengshan.v1"],
+    });
+  });
+
+  it.each([
+    "johnson-liuyao-method-authority",
+    "jinchenma94-bazi-method-authority",
+    "linden-ziwei-method-authority",
+  ])("requires an exact private attestation for %s", (sourceId) => {
+    expect(source(sourceId)?.attestationIds).toHaveLength(1);
   });
 
   it("pins the authoritative lunar calendar engine to its tag commit and npm artifact", () => {

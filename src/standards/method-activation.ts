@@ -33,9 +33,15 @@ export interface MethodActivationRegistry {
 export interface ActivationSourceRecord {
   role: SourceRole;
   revision: string;
-  reviewStatus: "proposed" | "source-checked" | "cross-validated" | "rejected";
+  reviewStatus: "proposed" | "source-checked" | "cross-validated" | "rejected" | "owner-attested";
   systems: readonly InsightSystem[];
   schoolProfileIds: readonly CanonicalId[];
+  /**
+   * Private-owner-attestation IDs (see `src/standards/private-owner-attestation.ts`)
+   * linked to this source record. Parsed for future gating use; nothing in
+   * this module consumes it into activation logic yet.
+   */
+  attestationIds?: readonly string[];
 }
 
 type JsonObject = Record<string, unknown>;
@@ -86,6 +92,17 @@ function parseSourceSchoolScope(value: unknown, sourceId: string): CanonicalId[]
   return value.map((schoolProfileId) => {
     if (typeof schoolProfileId !== "string") throw new Error(`Invalid school scope for ${sourceId}`);
     return parseCanonicalId(schoolProfileId);
+  });
+}
+
+function parseSourceAttestationIds(value: unknown, sourceId: string): string[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) throw new Error(`Invalid attestation IDs for ${sourceId}`);
+  return value.map((attestationId) => {
+    if (typeof attestationId !== "string" || attestationId.length === 0) {
+      throw new Error(`Invalid attestation IDs for ${sourceId}`);
+    }
+    return attestationId;
   });
 }
 
@@ -141,7 +158,8 @@ export function loadMethodActivationRegistry(rootDir: string): MethodActivationR
       throw new Error(`Invalid pinned revision for ${sourceId}`);
     }
     if (reviewStatus !== "proposed" && reviewStatus !== "source-checked"
-      && reviewStatus !== "cross-validated" && reviewStatus !== "rejected") {
+      && reviewStatus !== "cross-validated" && reviewStatus !== "rejected"
+      && reviewStatus !== "owner-attested") {
       throw new Error(`Invalid review status for ${sourceId}`);
     }
     const sourceRecord: ActivationSourceRecord = {
@@ -150,6 +168,7 @@ export function loadMethodActivationRegistry(rootDir: string): MethodActivationR
       reviewStatus,
       systems: parseSourceSystems(source.systems, sourceId),
       schoolProfileIds: parseSourceSchoolScope(source.schoolProfileIds, sourceId),
+      attestationIds: parseSourceAttestationIds(source.attestationIds, sourceId),
     };
     sourceRoles.set(sourceId, sourceRecord.role);
     sourceRecords.set(sourceId, sourceRecord);
