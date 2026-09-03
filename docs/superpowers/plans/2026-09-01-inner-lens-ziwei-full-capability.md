@@ -89,7 +89,7 @@ Cite the exact owner-attested `linden-ziwei-method-authority` source already reg
 
 - [ ] **Step 5: Enforce activation and regenerate OMDS**
 
-Make `generate-omds.ts` fail on unknown sources, same-person dual review, unresolved dispute, non-Zhongzhou ownership, missing counterchecks, or a quarantined source. Update `method-activation.yaml` only for records that pass every condition.
+Make `generate-omds.ts` fail on unknown sources, an unattested or revision-mismatched method authority, unresolved dispute, non-Zhongzhou ownership, missing counterchecks, or a quarantined source. Update `method-activation.yaml` only for records that pass every condition.
 
 Run: `npm run check:omds && npx vitest run test/standards/ziwei-claim-review.test.ts test/standards/method-activation.test.ts`
 
