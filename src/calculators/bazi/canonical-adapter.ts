@@ -118,6 +118,20 @@ export const baziCanonicalDomains = Object.freeze({
 
 const STEM_LABEL_BY_ID = new Map<CanonicalId, string>(Object.entries(STEM_IDS).map(([label, id]) => [id, label]));
 const BRANCH_LABEL_BY_ID = new Map<CanonicalId, string>(Object.entries(BRANCH_IDS).map(([label, id]) => [id, label]));
+
+/** Reverse of `canonicalStem`: the traditional Chinese display label for a canonical stem ID. */
+export function stemLabelForId(stemId: CanonicalId): string {
+  const label = STEM_LABEL_BY_ID.get(stemId);
+  if (label === undefined) throw new Error(`Unknown canonical stem ID: ${stemId}`);
+  return label;
+}
+
+/** Reverse of `canonicalBranch`: the traditional Chinese display label for a canonical branch ID. */
+export function branchLabelForId(branchId: CanonicalId): string {
+  const label = BRANCH_LABEL_BY_ID.get(branchId);
+  if (label === undefined) throw new Error(`Unknown canonical branch ID: ${branchId}`);
+  return label;
+}
 const STEM_TRAITS = new Map<CanonicalId, { readonly element: "wood" | "fire" | "earth" | "metal" | "water"; readonly yang: boolean }>([
   [STEM_IDS["甲"], { element: "wood", yang: true }], [STEM_IDS["乙"], { element: "wood", yang: false }],
   [STEM_IDS["丙"], { element: "fire", yang: true }], [STEM_IDS["丁"], { element: "fire", yang: false }],

@@ -5,6 +5,12 @@ import type { SourceRef } from "../../standards/types.js";
 /** Canonical schema emitted by the deterministic Bazi calculator. */
 export const BAZI_CALCULATION_SCHEMA_VERSION = "omds.bazi-profile.v1";
 
+/** A bare stem/branch identity, without the natal-only ten-gods/hidden-stems/nayin detail `BaziPillarFact` carries. Used by the temporal calculator's per-window pillar derivation. */
+export interface PillarIdentity {
+  stemId: CanonicalId;
+  branchId: CanonicalId;
+}
+
 export interface BaziPillarFact {
   position: "year" | "month" | "day" | "hour";
   stemId: CanonicalId;

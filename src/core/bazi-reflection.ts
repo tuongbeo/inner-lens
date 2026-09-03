@@ -1,5 +1,7 @@
-import { Solar } from "lunar-typescript";
+import { Temporal } from "@js-temporal/polyfill";
 
+import { branchLabelForId, stemLabelForId } from "../calculators/bazi/canonical-adapter.js";
+import { liChunWindow } from "../calculators/bazi/solar-term-boundaries.js";
 import type { BaziPillar } from "./contracts.js";
 
 /** These reflection helpers only ever read a pillar's stem and branch. */
@@ -22,11 +24,32 @@ function asBaziProfile(value: unknown): BaziProfile {
   return profile as BaziProfile;
 }
 
-function yearGanZhi(year: number) {
-  return Solar.fromYmd(year, 6, 1).getLunar().getYearInGanZhiExact();
+/**
+ * The annual (year) pillar for `year`, using the exact Li Chun instant boundary
+ * (`liChunWindow`, the same adapter `calculateBaziTemporalProfile`'s annual layer uses) rather
+ * than a display-string calendar lookup. Probed at June 1 UTC of `year` -- always well inside
+ * that year's Li-Chun-to-next-Li-Chun window, so the probe date choice cannot itself cross the
+ * boundary it is trying to read.
+ */
+function yearGanZhi(year: number): string {
+  const probe = Temporal.Instant.from(`${year}-06-01T00:00:00Z`);
+  const { yearPillar } = liChunWindow(probe);
+  return `${stemLabelForId(yearPillar.stemId)}${branchLabelForId(yearPillar.branchId)}`;
 }
 
-/** Deterministic context only; interpretation belongs to ChatGPT. */
+/**
+ * @deprecated Superseded by `calculateBaziTemporalProfile` (see
+ * `src/calculators/bazi/temporal-calculator.ts`), which emits the full canonical
+ * `BaziTemporalProfileV1` -- exact instant boundaries, canonical stem/branch IDs, provenance,
+ * and a natal calculation digest -- at natal/long-cycle/annual/monthly/daily granularity. This
+ * function is a deprecated, backward-compatible ANNUAL-granularity projection of that same
+ * exact Li-Chun boundary math, kept callable only so existing `get_bazi_life_cycle_context`
+ * callers do not break; it does not construct a real `BaziTemporalProfileV1` (no natal digest,
+ * no provenance, no relation facts) because this call site only ever receives the natal
+ * calculator's non-canonical `display` projection, not the canonical `BaziProfile` the full
+ * calculator requires. Its output is deterministic context only, not report evidence: it must
+ * never be cited as an `EvidenceRefV2` in an interpretation report.
+ */
 export function getLifeCycleContext(value: unknown, year: number) {
   const profile = asBaziProfile(value);
   const period = profile.lifeCycles.daYun.find((entry) => entry.startYear <= year && year <= entry.endYear) ?? null;
@@ -35,7 +58,12 @@ export function getLifeCycleContext(value: unknown, year: number) {
     annualPillar: yearGanZhi(year),
     activeDecade: period,
     nextDecade: period ? profile.lifeCycles.daYun.find((entry) => entry.step === period.step + 1) ?? null : null,
-    calculationNotes: ["Annual pillar uses the Li Chun boundary convention from the migrated Tianji calculator."],
+    calculationNotes: [
+      "DEPRECATED: superseded by calculateBaziTemporalProfile (BaziTemporalProfileV1, annual granularity); kept callable for backward compatibility only.",
+      "Annual pillar switches at the exact Li Chun instant boundary (not a calendar-date approximation); this endpoint reports it at whole-year granularity only.",
+      "The active/next decade windows use the natal calculator's integer start/end years, not exact luck-cycle boundary instants; see BaziTemporalProfileV1's long-cycle layer for those.",
+      "This is deterministic context only, not report evidence -- do not cite it as an EvidenceRefV2 in an interpretation report.",
+    ],
   };
 }
 

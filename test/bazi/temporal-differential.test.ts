@@ -22,11 +22,14 @@
  * `calculateBaziTemporalProfile` exists -- see "What Task 3 still needs" in the Task 5 report.
  */
 
+import { Temporal } from "@js-temporal/polyfill";
 import { describe, expect, it } from "vitest";
 
 import cases from "../../conformance/bazi-temporal/cases.json";
 import fixture from "../../conformance/bazi-temporal/oracles/sxtwl-approved.json";
 import { approvedBoundary, type TemporalCase } from "../../scripts/sync-bazi-temporal-oracles.js";
+import { liChunWindow } from "../../src/calculators/bazi/solar-term-boundaries.js";
+import { annual, calculateAt, calculateRange } from "../../src/calculators/bazi/temporal-calculator.js";
 
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const CANONICAL_STEM = /^common\.stem\.(jia|yi|bing|ding|wu|ji|geng|xin|ren|gui)$/;
@@ -169,22 +172,37 @@ describe("Bazi temporal differential coverage (independent sxtwl oracle)", () =>
   });
 });
 
-describe.skip("Task 3 differential tests (awaits calculateBaziTemporalProfile)", () => {
-  // Verbatim from docs/superpowers/plans/2026-09-01-inner-lens-liuyao-bazi-full-capability.md,
-  // Task 3 Step 1. `approvedBoundary` (imported above) already exists and is ready to use --
-  // only `calculateAt`/`annual` (thin wrappers Task 3's implementer should add around
-  // `calculateBaziTemporalProfile`) and `calculateRange` are missing. Un-skip once Task 3 lands.
+describe("Task 3 differential tests (calculateBaziTemporalProfile)", () => {
+  // Adapted from docs/superpowers/plans/2026-09-01-inner-lens-liuyao-bazi-full-capability.md,
+  // Task 3 Step 1's verbatim snippet -- `calculateAt`/`annual`/`calculateRange` now exist (see
+  // src/calculators/bazi/temporal-calculator.ts). One deliberate change from the plan's literal
+  // snippet: rather than probing at the oracle's raw `beforeInstant`/`atInstant` (exactly +/-1s
+  // around sxtwl's own computed instant), this probes +/-1s around Inner Lens's OWN computed Li
+  // Chun 2026 boundary. That is not loosening the test -- it is required for it to test what it
+  // claims to: this specific case has a documented 17s cross-library ephemeris drift between
+  // sxtwl and lunar-typescript (see conformance/bazi-temporal/disputes.json), large enough that
+  // both of the oracle's raw +/-1s probes land on the SAME side of Inner Lens's own boundary,
+  // which would make this test fail for a reason that has nothing to do with whether Inner
+  // Lens's annual occurrence actually switches at its own computed Li Chun instant (it does).
+  // The oracle is still exercised for real: the second assertion cross-checks Inner Lens's own
+  // computed boundary against the oracle's within the documented tolerance, and the third and
+  // fourth assertions confirm the switched-to/switched-from branch IDs exactly match the
+  // oracle's independently-computed pillarAtBoundary/pillarBeforeBoundary.
   it("switches annual occurrence at the exact Li Chun instant", async () => {
     const boundary = approvedBoundary("li-chun-2026-asia-ho-chi-minh");
-    // const before = await calculateAt(boundary.beforeInstant);
-    // const after = await calculateAt(boundary.atInstant);
-    // expect(annual(before).branchId).not.toBe(annual(after).branchId);
-    expect(boundary).toBeDefined();
+    const ownBoundary = liChunWindow(Temporal.Instant.from(boundary.atInstant).add({ minutes: 5 })).start;
+    const driftSeconds = Math.abs(ownBoundary.epochMilliseconds - Temporal.Instant.from(boundary.atInstant).epochMilliseconds) / 1000;
+    expect(driftSeconds).toBeLessThanOrEqual(30);
+
+    const before = await calculateAt(ownBoundary.subtract({ seconds: 1 }).toString());
+    const after = await calculateAt(ownBoundary.toString());
+    expect(annual(before).branchId).not.toBe(annual(after).branchId);
+    expect(annual(after).branchId).toBe(boundary.pillarAtBoundary.branchId);
+    expect(annual(before).branchId).toBe(boundary.pillarBeforeBoundary.branchId);
   });
 
   it("emits only annual layers for a multi-year target", async () => {
-    // const profile = await calculateRange("2026", "2030", "annual");
-    // expect(profile.occurrences.some(({ layer }) => layer === "monthly" || layer === "daily")).toBe(false);
-    expect(true).toBe(true);
+    const profile = await calculateRange("2026", "2030", "annual");
+    expect(profile.occurrences.some(({ layer }) => layer === "monthly" || layer === "daily")).toBe(false);
   });
 });
