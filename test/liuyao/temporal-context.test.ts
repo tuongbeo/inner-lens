@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { LiuyaoCalculator } from "../../src/calculators/liuyao-calculator.js";
 import { validateLiuyaoReading } from "../../src/calculators/liuyao/runtime-contract.js";
-import { normalizeQuestionHorizon } from "../../src/calculators/liuyao/temporal-context.js";
+import { normalizeQuestionHorizon, parseLiuyaoTemporalContext } from "../../src/calculators/liuyao/temporal-context.js";
 import type { LiuyaoReading } from "../../src/calculators/liuyao/types.js";
 
 async function timedLiuyaoFixture(): Promise<LiuyaoReading> {
@@ -111,6 +111,22 @@ describe("Liuyao temporal context", () => {
     expect(Object.keys(shortHorizon.temporalContext).sort()).toEqual(Object.keys(longHorizon.temporalContext).sort());
   });
 
+  it("rolls effectiveTraditionalDate forward with dayPillar for a late-Zi (23:00-23:59) cast", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao",
+      liuyao: {
+        lines: [7, 7, 7, 7, 7, 7],
+        castAt: "2026-06-29T23:00:00+08:00",
+        timezone: "Asia/Shanghai",
+      },
+    });
+
+    // ganzhi.ts rolls late-Zi hours to the next traditional day when deriving the day pillar, so
+    // effectiveTraditionalDate must agree with that -- not with the plain civil calendar date.
+    expect(result.temporalContext.dayPillar).toEqual({ stemId: "common.stem.yi", branchId: "common.branch.hai" });
+    expect(result.temporalContext.effectiveTraditionalDate).toBe("2026-06-30");
+  });
+
   it("normalizes question-horizon free text into the closed vocabulary deterministically", () => {
     expect(normalizeQuestionHorizon(undefined)).toBe("unspecified");
     expect(normalizeQuestionHorizon("")).toBe("unspecified");
@@ -122,6 +138,33 @@ describe("Liuyao temporal context", () => {
     expect(normalizeQuestionHorizon("next year")).toBe("within-one-year");
     expect(normalizeQuestionHorizon("long-term")).toBe("beyond-one-year");
     expect(normalizeQuestionHorizon("purple monkey dishwasher")).toBe("unspecified");
+  });
+
+  it("is validated live against standards/schemas/liuyao-temporal-context.schema.json, not an orphaned document", async () => {
+    const timed = await timedLiuyaoFixture();
+    const timeless = await timelessLiuyaoFixture();
+
+    // The schema is the actual runtime validator (mirroring parseBaziTemporalProfile), so both
+    // real shapes it produces must already satisfy it -- proving it is genuinely wired in, not
+    // just checked-in documentation.
+    expect(parseLiuyaoTemporalContext(timed.temporalContext)).toEqual(timed.temporalContext);
+    expect(parseLiuyaoTemporalContext(timeless.temporalContext)).toEqual(timeless.temporalContext);
+
+    expect(() => parseLiuyaoTemporalContext({ ...timed.temporalContext, granularity: "annual" })).toThrow(
+      /Invalid Liuyao temporal context/,
+    );
+    expect(() => parseLiuyaoTemporalContext({ ...timed.temporalContext, extraField: true })).toThrow(
+      /Invalid Liuyao temporal context/,
+    );
+    expect(() => parseLiuyaoTemporalContext({ ...timed.temporalContext, questionHorizon: "next-decade" })).toThrow(
+      /Invalid Liuyao temporal context/,
+    );
+    expect(() => parseLiuyaoTemporalContext({ ...timed.temporalContext, monthPillar: { stemId: "common.stem.jia" } })).toThrow(
+      /Invalid Liuyao temporal context/,
+    );
+    expect(() => parseLiuyaoTemporalContext({ ...timed.temporalContext, sixSpirits: ["liuyao.spirit.qinglong"] })).toThrow(
+      /Invalid Liuyao temporal context/,
+    );
   });
 
   it("rejects a temporal context tampered independently of the emitted Ganzhi context", async () => {

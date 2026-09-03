@@ -4,13 +4,13 @@
     "caseId": "landmark-day-boundary-at-zi",
     "field": "facts.ganzhi.day.branchId",
     "innerLens": "common.branch.hai",
-    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
-    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every late-Zi day-boundary convention divergence while testing full-precision boundary instants",
+    "resolutionRationale": "This is a late-Zi (子時, 23:00-23:59) day-boundary CONVENTION difference between two recognized Bazi/Liuyao schools, not a truncation or precision artifact: landmark-day-boundary-at-zi is cast at exactly 23:00:00, where truncating to the whole hour is a mathematical no-op, yet Bopo still reports the prior civil day's pillar -- and Bopo's own recorded hour pillar (丙子) proves it saw the full, untruncated hour. Bopo's najia CLI calls lunar_python's Lunar.getBaZi() through a freshly constructed EightChar and never calls setSect, so it inherits lunar_python's default sect=2 (\"晚子时日柱算当天\": late-Zi hours stay on the current civil day). Inner Lens's ganzhi.ts and Yaomancy both instead roll late-Zi hours to the next day (lunar_python's sect=1, \"晚子时日柱算明天\"). Which sect is authoritative for classical Liuyao practice is a genuine, currently open two-schools question and is not decided by this record. Separately, Inner Lens's ganzhi.ts currently applies the sect-1-equivalent rollover unconditionally for every Liuyao cast, independent of the dayBoundaryConvention setting exposed elsewhere for Bazi/Ziwei (which defaults to civil-midnight) -- that inconsistency is itself a known open question, tracked for a future task, and is not resolved here either. Bopo's differing (sect-2) day pillar, and its downstream Six-Spirit rotation, are retained here as an independent source observation.",
     "resolutionStatus": "resolved",
     "sourceNotes": {
-      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
-      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
-      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-73 calls lunar_python.Lunar.getBaZi() (via a fresh EightChar) without ever calling setSect; pypi:lunar-python==1.3.2/lunar_python/EightChar.py:28,110-114,194-199 and Lunar.py:146-170 default to sect=2 (\"晚子时日柱算当天\"), keeping late-Zi hours on the current civil day.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes the day pillar via lunar-typescript's exact day-Ganzhi engine, which rolls late-Zi hours (23:00-23:59) to the next traditional day.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects the local-wall day/hour rollover; late-Zi hours roll to the next day, matching Inner Lens."
     },
     "yaomancy": "common.branch.hai"
   },
@@ -19,13 +19,13 @@
     "caseId": "landmark-day-boundary-at-zi",
     "field": "facts.ganzhi.day.stemId",
     "innerLens": "common.stem.yi",
-    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
-    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every late-Zi day-boundary convention divergence while testing full-precision boundary instants",
+    "resolutionRationale": "This is a late-Zi (子時, 23:00-23:59) day-boundary CONVENTION difference between two recognized Bazi/Liuyao schools, not a truncation or precision artifact: landmark-day-boundary-at-zi is cast at exactly 23:00:00, where truncating to the whole hour is a mathematical no-op, yet Bopo still reports the prior civil day's pillar -- and Bopo's own recorded hour pillar (丙子) proves it saw the full, untruncated hour. Bopo's najia CLI calls lunar_python's Lunar.getBaZi() through a freshly constructed EightChar and never calls setSect, so it inherits lunar_python's default sect=2 (\"晚子时日柱算当天\": late-Zi hours stay on the current civil day). Inner Lens's ganzhi.ts and Yaomancy both instead roll late-Zi hours to the next day (lunar_python's sect=1, \"晚子时日柱算明天\"). Which sect is authoritative for classical Liuyao practice is a genuine, currently open two-schools question and is not decided by this record. Separately, Inner Lens's ganzhi.ts currently applies the sect-1-equivalent rollover unconditionally for every Liuyao cast, independent of the dayBoundaryConvention setting exposed elsewhere for Bazi/Ziwei (which defaults to civil-midnight) -- that inconsistency is itself a known open question, tracked for a future task, and is not resolved here either. Bopo's differing (sect-2) day pillar, and its downstream Six-Spirit rotation, are retained here as an independent source observation.",
     "resolutionStatus": "resolved",
     "sourceNotes": {
-      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
-      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
-      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-73 calls lunar_python.Lunar.getBaZi() (via a fresh EightChar) without ever calling setSect; pypi:lunar-python==1.3.2/lunar_python/EightChar.py:28,110-114,194-199 and Lunar.py:146-170 default to sect=2 (\"晚子时日柱算当天\"), keeping late-Zi hours on the current civil day.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes the day pillar via lunar-typescript's exact day-Ganzhi engine, which rolls late-Zi hours (23:00-23:59) to the next traditional day.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects the local-wall day/hour rollover; late-Zi hours roll to the next day, matching Inner Lens."
     },
     "yaomancy": "common.stem.yi"
   },
@@ -95,11 +95,11 @@
     "field": "facts.ganzhi.month.branchId",
     "innerLens": "common.branch.mao",
     "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
-    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
     "resolutionStatus": "resolved",
     "sourceNotes": {
-      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
-      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving month Ganzhi.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes month Ganzhi from the full-precision casting instant.",
       "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
     },
     "yaomancy": "common.branch.mao"
@@ -110,11 +110,11 @@
     "field": "facts.ganzhi.month.stemId",
     "innerLens": "common.stem.xin",
     "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
-    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
     "resolutionStatus": "resolved",
     "sourceNotes": {
-      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
-      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving month Ganzhi.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes month Ganzhi from the full-precision casting instant.",
       "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
     },
     "yaomancy": "common.stem.xin"
@@ -124,13 +124,13 @@
     "caseId": "landmark-timebasis-apparent-solar",
     "field": "facts.ganzhi.day.branchId",
     "innerLens": "common.branch.wu",
-    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
-    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every late-Zi day-boundary convention divergence while testing full-precision boundary instants",
+    "resolutionRationale": "This is a late-Zi (子時, 23:00-23:59) day-boundary CONVENTION difference between two recognized Bazi/Liuyao schools, not a truncation or precision artifact: landmark-day-boundary-at-zi is cast at exactly 23:00:00, where truncating to the whole hour is a mathematical no-op, yet Bopo still reports the prior civil day's pillar -- and Bopo's own recorded hour pillar (丙子) proves it saw the full, untruncated hour. Bopo's najia CLI calls lunar_python's Lunar.getBaZi() through a freshly constructed EightChar and never calls setSect, so it inherits lunar_python's default sect=2 (\"晚子时日柱算当天\": late-Zi hours stay on the current civil day). Inner Lens's ganzhi.ts and Yaomancy both instead roll late-Zi hours to the next day (lunar_python's sect=1, \"晚子时日柱算明天\"). Which sect is authoritative for classical Liuyao practice is a genuine, currently open two-schools question and is not decided by this record. Separately, Inner Lens's ganzhi.ts currently applies the sect-1-equivalent rollover unconditionally for every Liuyao cast, independent of the dayBoundaryConvention setting exposed elsewhere for Bazi/Ziwei (which defaults to civil-midnight) -- that inconsistency is itself a known open question, tracked for a future task, and is not resolved here either. Bopo's differing (sect-2) day pillar, and its downstream Six-Spirit rotation, are retained here as an independent source observation.",
     "resolutionStatus": "resolved",
     "sourceNotes": {
-      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
-      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
-      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-73 calls lunar_python.Lunar.getBaZi() (via a fresh EightChar) without ever calling setSect; pypi:lunar-python==1.3.2/lunar_python/EightChar.py:28,110-114,194-199 and Lunar.py:146-170 default to sect=2 (\"晚子时日柱算当天\"), keeping late-Zi hours on the current civil day.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes the day pillar via lunar-typescript's exact day-Ganzhi engine, which rolls late-Zi hours (23:00-23:59) to the next traditional day.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects the local-wall day/hour rollover; late-Zi hours roll to the next day, matching Inner Lens."
     },
     "yaomancy": "common.branch.wu"
   },
@@ -139,13 +139,13 @@
     "caseId": "landmark-timebasis-apparent-solar",
     "field": "facts.ganzhi.day.stemId",
     "innerLens": "common.stem.ren",
-    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
-    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every late-Zi day-boundary convention divergence while testing full-precision boundary instants",
+    "resolutionRationale": "This is a late-Zi (子時, 23:00-23:59) day-boundary CONVENTION difference between two recognized Bazi/Liuyao schools, not a truncation or precision artifact: landmark-day-boundary-at-zi is cast at exactly 23:00:00, where truncating to the whole hour is a mathematical no-op, yet Bopo still reports the prior civil day's pillar -- and Bopo's own recorded hour pillar (丙子) proves it saw the full, untruncated hour. Bopo's najia CLI calls lunar_python's Lunar.getBaZi() through a freshly constructed EightChar and never calls setSect, so it inherits lunar_python's default sect=2 (\"晚子时日柱算当天\": late-Zi hours stay on the current civil day). Inner Lens's ganzhi.ts and Yaomancy both instead roll late-Zi hours to the next day (lunar_python's sect=1, \"晚子时日柱算明天\"). Which sect is authoritative for classical Liuyao practice is a genuine, currently open two-schools question and is not decided by this record. Separately, Inner Lens's ganzhi.ts currently applies the sect-1-equivalent rollover unconditionally for every Liuyao cast, independent of the dayBoundaryConvention setting exposed elsewhere for Bazi/Ziwei (which defaults to civil-midnight) -- that inconsistency is itself a known open question, tracked for a future task, and is not resolved here either. Bopo's differing (sect-2) day pillar, and its downstream Six-Spirit rotation, are retained here as an independent source observation.",
     "resolutionStatus": "resolved",
     "sourceNotes": {
-      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
-      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
-      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-73 calls lunar_python.Lunar.getBaZi() (via a fresh EightChar) without ever calling setSect; pypi:lunar-python==1.3.2/lunar_python/EightChar.py:28,110-114,194-199 and Lunar.py:146-170 default to sect=2 (\"晚子时日柱算当天\"), keeping late-Zi hours on the current civil day.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes the day pillar via lunar-typescript's exact day-Ganzhi engine, which rolls late-Zi hours (23:00-23:59) to the next traditional day.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects the local-wall day/hour rollover; late-Zi hours roll to the next day, matching Inner Lens."
     },
     "yaomancy": "common.stem.ren"
   },
@@ -154,13 +154,13 @@
     "caseId": "landmark-timebasis-apparent-solar",
     "field": "facts.lines[0].spiritId",
     "innerLens": "liuyao.spirit.xuanwu",
-    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
-    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every late-Zi day-boundary convention divergence while testing full-precision boundary instants",
+    "resolutionRationale": "This is a late-Zi (子時, 23:00-23:59) day-boundary CONVENTION difference between two recognized Bazi/Liuyao schools, not a truncation or precision artifact: landmark-day-boundary-at-zi is cast at exactly 23:00:00, where truncating to the whole hour is a mathematical no-op, yet Bopo still reports the prior civil day's pillar -- and Bopo's own recorded hour pillar (丙子) proves it saw the full, untruncated hour. Bopo's najia CLI calls lunar_python's Lunar.getBaZi() through a freshly constructed EightChar and never calls setSect, so it inherits lunar_python's default sect=2 (\"晚子时日柱算当天\": late-Zi hours stay on the current civil day). Inner Lens's ganzhi.ts and Yaomancy both instead roll late-Zi hours to the next day (lunar_python's sect=1, \"晚子时日柱算明天\"). Which sect is authoritative for classical Liuyao practice is a genuine, currently open two-schools question and is not decided by this record. Separately, Inner Lens's ganzhi.ts currently applies the sect-1-equivalent rollover unconditionally for every Liuyao cast, independent of the dayBoundaryConvention setting exposed elsewhere for Bazi/Ziwei (which defaults to civil-midnight) -- that inconsistency is itself a known open question, tracked for a future task, and is not resolved here either. Bopo's differing (sect-2) day pillar, and its downstream Six-Spirit rotation, are retained here as an independent source observation.",
     "resolutionStatus": "resolved",
     "sourceNotes": {
-      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
-      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
-      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-73 calls lunar_python.Lunar.getBaZi() (via a fresh EightChar) without ever calling setSect; pypi:lunar-python==1.3.2/lunar_python/EightChar.py:28,110-114,194-199 and Lunar.py:146-170 default to sect=2 (\"晚子时日柱算当天\"), keeping late-Zi hours on the current civil day.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes the day pillar via lunar-typescript's exact day-Ganzhi engine, which rolls late-Zi hours (23:00-23:59) to the next traditional day.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects the local-wall day/hour rollover; late-Zi hours roll to the next day, matching Inner Lens."
     },
     "yaomancy": "liuyao.spirit.xuanwu"
   },
@@ -169,13 +169,13 @@
     "caseId": "landmark-timebasis-apparent-solar",
     "field": "facts.lines[1].spiritId",
     "innerLens": "liuyao.spirit.qinglong",
-    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
-    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every late-Zi day-boundary convention divergence while testing full-precision boundary instants",
+    "resolutionRationale": "This is a late-Zi (子時, 23:00-23:59) day-boundary CONVENTION difference between two recognized Bazi/Liuyao schools, not a truncation or precision artifact: landmark-day-boundary-at-zi is cast at exactly 23:00:00, where truncating to the whole hour is a mathematical no-op, yet Bopo still reports the prior civil day's pillar -- and Bopo's own recorded hour pillar (丙子) proves it saw the full, untruncated hour. Bopo's najia CLI calls lunar_python's Lunar.getBaZi() through a freshly constructed EightChar and never calls setSect, so it inherits lunar_python's default sect=2 (\"晚子时日柱算当天\": late-Zi hours stay on the current civil day). Inner Lens's ganzhi.ts and Yaomancy both instead roll late-Zi hours to the next day (lunar_python's sect=1, \"晚子时日柱算明天\"). Which sect is authoritative for classical Liuyao practice is a genuine, currently open two-schools question and is not decided by this record. Separately, Inner Lens's ganzhi.ts currently applies the sect-1-equivalent rollover unconditionally for every Liuyao cast, independent of the dayBoundaryConvention setting exposed elsewhere for Bazi/Ziwei (which defaults to civil-midnight) -- that inconsistency is itself a known open question, tracked for a future task, and is not resolved here either. Bopo's differing (sect-2) day pillar, and its downstream Six-Spirit rotation, are retained here as an independent source observation.",
     "resolutionStatus": "resolved",
     "sourceNotes": {
-      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
-      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
-      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-73 calls lunar_python.Lunar.getBaZi() (via a fresh EightChar) without ever calling setSect; pypi:lunar-python==1.3.2/lunar_python/EightChar.py:28,110-114,194-199 and Lunar.py:146-170 default to sect=2 (\"晚子时日柱算当天\"), keeping late-Zi hours on the current civil day.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes the day pillar via lunar-typescript's exact day-Ganzhi engine, which rolls late-Zi hours (23:00-23:59) to the next traditional day.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects the local-wall day/hour rollover; late-Zi hours roll to the next day, matching Inner Lens."
     },
     "yaomancy": "liuyao.spirit.qinglong"
   },
@@ -184,13 +184,13 @@
     "caseId": "landmark-timebasis-apparent-solar",
     "field": "facts.lines[2].spiritId",
     "innerLens": "liuyao.spirit.zhuque",
-    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
-    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every late-Zi day-boundary convention divergence while testing full-precision boundary instants",
+    "resolutionRationale": "This is a late-Zi (子時, 23:00-23:59) day-boundary CONVENTION difference between two recognized Bazi/Liuyao schools, not a truncation or precision artifact: landmark-day-boundary-at-zi is cast at exactly 23:00:00, where truncating to the whole hour is a mathematical no-op, yet Bopo still reports the prior civil day's pillar -- and Bopo's own recorded hour pillar (丙子) proves it saw the full, untruncated hour. Bopo's najia CLI calls lunar_python's Lunar.getBaZi() through a freshly constructed EightChar and never calls setSect, so it inherits lunar_python's default sect=2 (\"晚子时日柱算当天\": late-Zi hours stay on the current civil day). Inner Lens's ganzhi.ts and Yaomancy both instead roll late-Zi hours to the next day (lunar_python's sect=1, \"晚子时日柱算明天\"). Which sect is authoritative for classical Liuyao practice is a genuine, currently open two-schools question and is not decided by this record. Separately, Inner Lens's ganzhi.ts currently applies the sect-1-equivalent rollover unconditionally for every Liuyao cast, independent of the dayBoundaryConvention setting exposed elsewhere for Bazi/Ziwei (which defaults to civil-midnight) -- that inconsistency is itself a known open question, tracked for a future task, and is not resolved here either. Bopo's differing (sect-2) day pillar, and its downstream Six-Spirit rotation, are retained here as an independent source observation.",
     "resolutionStatus": "resolved",
     "sourceNotes": {
-      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
-      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
-      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-73 calls lunar_python.Lunar.getBaZi() (via a fresh EightChar) without ever calling setSect; pypi:lunar-python==1.3.2/lunar_python/EightChar.py:28,110-114,194-199 and Lunar.py:146-170 default to sect=2 (\"晚子时日柱算当天\"), keeping late-Zi hours on the current civil day.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes the day pillar via lunar-typescript's exact day-Ganzhi engine, which rolls late-Zi hours (23:00-23:59) to the next traditional day.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects the local-wall day/hour rollover; late-Zi hours roll to the next day, matching Inner Lens."
     },
     "yaomancy": "liuyao.spirit.zhuque"
   },
@@ -199,13 +199,13 @@
     "caseId": "landmark-timebasis-apparent-solar",
     "field": "facts.lines[3].spiritId",
     "innerLens": "liuyao.spirit.gouchen",
-    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
-    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every late-Zi day-boundary convention divergence while testing full-precision boundary instants",
+    "resolutionRationale": "This is a late-Zi (子時, 23:00-23:59) day-boundary CONVENTION difference between two recognized Bazi/Liuyao schools, not a truncation or precision artifact: landmark-day-boundary-at-zi is cast at exactly 23:00:00, where truncating to the whole hour is a mathematical no-op, yet Bopo still reports the prior civil day's pillar -- and Bopo's own recorded hour pillar (丙子) proves it saw the full, untruncated hour. Bopo's najia CLI calls lunar_python's Lunar.getBaZi() through a freshly constructed EightChar and never calls setSect, so it inherits lunar_python's default sect=2 (\"晚子时日柱算当天\": late-Zi hours stay on the current civil day). Inner Lens's ganzhi.ts and Yaomancy both instead roll late-Zi hours to the next day (lunar_python's sect=1, \"晚子时日柱算明天\"). Which sect is authoritative for classical Liuyao practice is a genuine, currently open two-schools question and is not decided by this record. Separately, Inner Lens's ganzhi.ts currently applies the sect-1-equivalent rollover unconditionally for every Liuyao cast, independent of the dayBoundaryConvention setting exposed elsewhere for Bazi/Ziwei (which defaults to civil-midnight) -- that inconsistency is itself a known open question, tracked for a future task, and is not resolved here either. Bopo's differing (sect-2) day pillar, and its downstream Six-Spirit rotation, are retained here as an independent source observation.",
     "resolutionStatus": "resolved",
     "sourceNotes": {
-      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
-      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
-      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-73 calls lunar_python.Lunar.getBaZi() (via a fresh EightChar) without ever calling setSect; pypi:lunar-python==1.3.2/lunar_python/EightChar.py:28,110-114,194-199 and Lunar.py:146-170 default to sect=2 (\"晚子时日柱算当天\"), keeping late-Zi hours on the current civil day.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes the day pillar via lunar-typescript's exact day-Ganzhi engine, which rolls late-Zi hours (23:00-23:59) to the next traditional day.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects the local-wall day/hour rollover; late-Zi hours roll to the next day, matching Inner Lens."
     },
     "yaomancy": "liuyao.spirit.gouchen"
   },
@@ -214,13 +214,13 @@
     "caseId": "landmark-timebasis-apparent-solar",
     "field": "facts.lines[4].spiritId",
     "innerLens": "liuyao.spirit.tengshe",
-    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
-    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every late-Zi day-boundary convention divergence while testing full-precision boundary instants",
+    "resolutionRationale": "This is a late-Zi (子時, 23:00-23:59) day-boundary CONVENTION difference between two recognized Bazi/Liuyao schools, not a truncation or precision artifact: landmark-day-boundary-at-zi is cast at exactly 23:00:00, where truncating to the whole hour is a mathematical no-op, yet Bopo still reports the prior civil day's pillar -- and Bopo's own recorded hour pillar (丙子) proves it saw the full, untruncated hour. Bopo's najia CLI calls lunar_python's Lunar.getBaZi() through a freshly constructed EightChar and never calls setSect, so it inherits lunar_python's default sect=2 (\"晚子时日柱算当天\": late-Zi hours stay on the current civil day). Inner Lens's ganzhi.ts and Yaomancy both instead roll late-Zi hours to the next day (lunar_python's sect=1, \"晚子时日柱算明天\"). Which sect is authoritative for classical Liuyao practice is a genuine, currently open two-schools question and is not decided by this record. Separately, Inner Lens's ganzhi.ts currently applies the sect-1-equivalent rollover unconditionally for every Liuyao cast, independent of the dayBoundaryConvention setting exposed elsewhere for Bazi/Ziwei (which defaults to civil-midnight) -- that inconsistency is itself a known open question, tracked for a future task, and is not resolved here either. Bopo's differing (sect-2) day pillar, and its downstream Six-Spirit rotation, are retained here as an independent source observation.",
     "resolutionStatus": "resolved",
     "sourceNotes": {
-      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
-      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
-      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-73 calls lunar_python.Lunar.getBaZi() (via a fresh EightChar) without ever calling setSect; pypi:lunar-python==1.3.2/lunar_python/EightChar.py:28,110-114,194-199 and Lunar.py:146-170 default to sect=2 (\"晚子时日柱算当天\"), keeping late-Zi hours on the current civil day.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes the day pillar via lunar-typescript's exact day-Ganzhi engine, which rolls late-Zi hours (23:00-23:59) to the next traditional day.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects the local-wall day/hour rollover; late-Zi hours roll to the next day, matching Inner Lens."
     },
     "yaomancy": "liuyao.spirit.tengshe"
   },
@@ -229,13 +229,13 @@
     "caseId": "landmark-timebasis-apparent-solar",
     "field": "facts.lines[5].spiritId",
     "innerLens": "liuyao.spirit.baihu",
-    "innerLensTest": "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants",
-    "resolutionRationale": "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior day or month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.",
+    "innerLensTest": "test/liuyao/differential.test.ts:keeps every late-Zi day-boundary convention divergence while testing full-precision boundary instants",
+    "resolutionRationale": "This is a late-Zi (子時, 23:00-23:59) day-boundary CONVENTION difference between two recognized Bazi/Liuyao schools, not a truncation or precision artifact: landmark-day-boundary-at-zi is cast at exactly 23:00:00, where truncating to the whole hour is a mathematical no-op, yet Bopo still reports the prior civil day's pillar -- and Bopo's own recorded hour pillar (丙子) proves it saw the full, untruncated hour. Bopo's najia CLI calls lunar_python's Lunar.getBaZi() through a freshly constructed EightChar and never calls setSect, so it inherits lunar_python's default sect=2 (\"晚子时日柱算当天\": late-Zi hours stay on the current civil day). Inner Lens's ganzhi.ts and Yaomancy both instead roll late-Zi hours to the next day (lunar_python's sect=1, \"晚子时日柱算明天\"). Which sect is authoritative for classical Liuyao practice is a genuine, currently open two-schools question and is not decided by this record. Separately, Inner Lens's ganzhi.ts currently applies the sect-1-equivalent rollover unconditionally for every Liuyao cast, independent of the dayBoundaryConvention setting exposed elsewhere for Bazi/Ziwei (which defaults to civil-midnight) -- that inconsistency is itself a known open question, tracked for a future task, and is not resolved here either. Bopo's differing (sect-2) day pillar, and its downstream Six-Spirit rotation, are retained here as an independent source observation.",
     "resolutionStatus": "resolved",
     "sourceNotes": {
-      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving day/month Ganzhi.",
-      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes day, month, and Six-Spirit facts from the full-precision casting instant.",
-      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second."
+      "bopo": "git:9cf119169d7eb8e48febc05274aebf3f7106d647/najia/najia.py:58-73 calls lunar_python.Lunar.getBaZi() (via a fresh EightChar) without ever calling setSect; pypi:lunar-python==1.3.2/lunar_python/EightChar.py:28,110-114,194-199 and Lunar.py:146-170 default to sect=2 (\"晚子时日柱算当天\"), keeping late-Zi hours on the current civil day.",
+      "innerLens": "src/calculators/liuyao/ganzhi.ts:236-268 computes the day pillar via lunar-typescript's exact day-Ganzhi engine, which rolls late-Zi hours (23:00-23:59) to the next traditional day.",
+      "yaomancy": "git:53291663a4c733c4cbdfa174a8d3075475c07fd3/liuyao/calendar.py:116-163 projects the local-wall day/hour rollover; late-Zi hours roll to the next day, matching Inner Lens."
     },
     "yaomancy": "liuyao.spirit.baihu"
   }

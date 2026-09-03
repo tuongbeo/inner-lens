@@ -1,6 +1,12 @@
+import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
+
+import liuyaoTemporalContextSchema from "../../../standards/schemas/liuyao-temporal-context.schema.json" with { type: "json" };
+import sourceRefSchema from "../../../standards/schemas/source-ref.schema.json" with { type: "json" };
+
 import type { CanonicalId } from "../../standards/canonical-id.js";
 import type { SourceRef } from "../../standards/types.js";
 import type { TimeBasis } from "../../time/contracts.js";
+import { traditionalEffectiveDate } from "../../time/traditional-boundary.js";
 import { spiritSequence } from "./six-spirits.js";
 import { strengthSourceRefs } from "./strength.js";
 import { validateCastingInstantInTimezone } from "./ganzhi.js";
@@ -109,10 +115,6 @@ export function normalizeQuestionHorizon(raw: string | undefined): LiuyaoQuestio
   return "unspecified";
 }
 
-function isoDate(wall: { year: number; month: number; day: number }): string {
-  return `${String(wall.year).padStart(4, "0")}-${String(wall.month).padStart(2, "0")}-${String(wall.day).padStart(2, "0")}`;
-}
-
 export interface BuildLiuyaoTemporalContextInput {
   castAt?: string;
   timezone?: string;
@@ -121,18 +123,64 @@ export interface BuildLiuyaoTemporalContextInput {
   timeHorizon?: string;
 }
 
+type JsonObject = Record<string, unknown>;
+
+const SCHEMA_ID = "https://inner.lens/omds/schemas/liuyao-temporal-context.schema.json";
+
+// Unlike `parseBaziTemporalProfile`'s per-call `buildValidator` in `bazi/temporal-types.ts` (fine
+// there since a Bazi temporal profile is built once per request), `buildLiuyaoTemporalContext` runs
+// on every Liuyao reading, including inside tight per-case conformance loops (dozens of readings
+// per test). Compiling a fresh Ajv2020 instance on every call made those loops slow enough to trip
+// vitest's default per-test timeout, so the compiled validator is cached module-wide instead --
+// the schema and its $ref are both static, checked-in files, so there is no cross-call state to
+// leak by reusing the compiled function.
+let cachedValidate: ValidateFunction | undefined;
+function buildValidator(): ValidateFunction {
+  if (cachedValidate) return cachedValidate;
+  const ajv = new Ajv2020({ allErrors: true, strict: true });
+  ajv.addSchema(sourceRefSchema as JsonObject);
+  ajv.addSchema(liuyaoTemporalContextSchema as JsonObject);
+  const validate = ajv.getSchema(SCHEMA_ID);
+  if (!validate) throw new Error(`Missing Liuyao temporal context schema ${SCHEMA_ID}`);
+  cachedValidate = validate;
+  return validate;
+}
+
+function schemaErrorDetails(errors: ErrorObject[] | null | undefined): string {
+  return (errors ?? [])
+    .map((error) => `${error.instancePath || "/"} ${error.message ?? "is invalid"}`)
+    .join("; ") || "schema validation failed";
+}
+
+/** Live AJV validator for `LiuyaoTemporalContextV1`, compiled from the checked-in
+ * `standards/schemas/liuyao-temporal-context.schema.json` -- mirrors how `parseBaziTemporalProfile`
+ * uses `bazi-temporal-profile.schema.json` as its actual runtime validator, not a documentation-only
+ * artifact. */
+export function parseLiuyaoTemporalContext(value: unknown): LiuyaoTemporalContextV1 {
+  const validate = buildValidator();
+  if (!validate(value)) {
+    throw new Error(`Invalid Liuyao temporal context: ${schemaErrorDetails(validate.errors)}`);
+  }
+  return value as LiuyaoTemporalContextV1;
+}
+
 /**
  * Assemble the canonical temporal context nested in a Liuyao reading. Every time-dependent
  * field stays null together for a timeless manual chart; nothing here calculates a
- * natal-style future month/day pillar overlay from the question horizon.
+ * natal-style future month/day pillar overlay from the question horizon. The result is validated
+ * against the checked-in JSON Schema (`parseLiuyaoTemporalContext`) before being returned.
  */
 export function buildLiuyaoTemporalContext(input: BuildLiuyaoTemporalContextInput): LiuyaoTemporalContextV1 {
   const timed = input.ganzhi !== null && input.castAt !== undefined && input.timezone !== undefined;
+  // Liuyao's ganzhi.ts always rolls late-Zi hours (23:00-23:59) to the next traditional day when
+  // deriving the day pillar (see computeGanzhiContext), independent of any dayBoundaryConvention
+  // setting exposed elsewhere. "zi-hour-start" is passed here unconditionally so this date stays
+  // in agreement with dayPillar rather than reflecting a convention Liuyao does not actually use.
   const effectiveTraditionalDate = timed
-    ? isoDate(validateCastingInstantInTimezone(input.castAt!, input.timezone!).wallTime)
+    ? traditionalEffectiveDate(validateCastingInstantInTimezone(input.castAt!, input.timezone!).wallTime, "zi-hour-start")
     : null;
 
-  return {
+  return parseLiuyaoTemporalContext({
     schemaVersion: LIUYAO_TEMPORAL_CONTEXT_SCHEMA_VERSION,
     granularity: "casting-moment",
     castingInstant: timed ? input.castAt! : null,
@@ -145,5 +193,5 @@ export function buildLiuyaoTemporalContext(input: BuildLiuyaoTemporalContextInpu
     voidBranchIds: timed ? [...input.ganzhi!.voidBranchIds] : null,
     strengthStateProvenance: timed ? strengthSourceRefs.map((source) => ({ ...source })) : [],
     questionHorizon: normalizeQuestionHorizon(input.timeHorizon),
-  };
+  });
 }

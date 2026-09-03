@@ -129,12 +129,29 @@ export function offsetDateTimeInZone(instant: string, timezone: string): string 
  * declared IANA zone. `audit.correctedLocalDateTime` is a wall-clock relabeling (the traditional
  * hour a civil reading maps to under the chosen time basis), not a shift in the underlying
  * instant, so this re-resolves it through the same IANA zone rather than shifting `utcInstant`.
+ *
+ * Uses `disambiguation: "reject"` deliberately: if the correction pushes the wall-clock reading
+ * into a DST spring-forward gap (nonexistent local time) or a fall-back repeat (ambiguous local
+ * time), silently accepting the polyfill's default "compatible" resolution there would let the
+ * chart-basis instant quietly diverge from whatever the casting summary already told the user in
+ * `correctedLocalDateTime` -- the exact class of summary/chart inconsistency this correction step
+ * exists to close. Failing closed instead means the caller must choose how to handle it explicitly
+ * rather than proceeding on a silently guessed instant. For any wall time that is not gap/ambiguous
+ * (the overwhelming majority of real corrections), "reject" and "compatible" resolve identically.
  */
 export function correctedInstant(audit: SolarTimeAudit, timezone: string): string {
   if (audit.correctedLocalDateTime === audit.inputLocalDateTime) return audit.utcInstant;
   try {
-    return Temporal.ZonedDateTime.from({ timeZone: timezone, ...audit.corrected }).toInstant().toString();
-  } catch {
+    return Temporal.ZonedDateTime.from(
+      { timeZone: timezone, ...audit.corrected },
+      { disambiguation: "reject" },
+    ).toInstant().toString();
+  } catch (error) {
+    if (error instanceof RangeError) {
+      throw new Error(
+        `solar-time correction resolves to a nonexistent or ambiguous local time (${audit.correctedLocalDateTime}) in IANA timezone ${timezone}; the corrected instant cannot be resolved without silently guessing across a DST transition`,
+      );
+    }
     throw new Error(`unable to resolve corrected local datetime in IANA timezone: ${timezone}`);
   }
 }
