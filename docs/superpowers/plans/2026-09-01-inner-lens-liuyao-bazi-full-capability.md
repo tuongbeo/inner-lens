@@ -4,7 +4,7 @@
 
 **Goal:** Activate reviewed domain-rich Liuyao and Bazi method packs and add oracle-backed Bazi long-cycle, annual, monthly, and daily facts plus complete Liuyao casting-time/question-horizon context.
 
-**Architecture:** Liuyao remains cast-and-question scoped; Bazi receives a new canonical temporal profile separate from the natal profile. Both systems use real two-review claim-rule activation records, independent oracle fixtures, the shared preparation/validation pipeline, and report v2.
+**Architecture:** Liuyao remains cast-and-question scoped; Bazi receives a new canonical temporal profile separate from the natal profile. Both systems use claim-rule activation records gated on an exact owner-attested method-authority source citation plus one approved `normalization-safety-review`, independent oracle fixtures, the shared preparation/validation pipeline, and report v2.
 
 **Tech Stack:** TypeScript 5.7, `@js-temporal/polyfill` 0.5.1, `lunar-typescript` 1.8.6, Zod 3.24, Vitest 4.1, Python 3 oracle extractors, pinned Yaomancy/YiGram/Bopo and approved astronomical calendar fixtures.
 
@@ -15,7 +15,7 @@
 - Plans 1 and 2 must be complete and green before this plan starts.
 - Keep Liuyao bound to one confirmed question and casting context; do not turn it into a natal timeline.
 - Use `liuyao.school.jingfang-zengshan.v1` and the three existing Bazi profiles only; never mix Bazi profiles.
-- Domain-rich claims require real method-authority citations plus two distinct approved review roles.
+- Domain-rich claims require an exact owner-attested method-authority source citation plus one approved `normalization-safety-review`.
 - Current Jinchenma normalization explicitly excludes unsupported modern Ten-God domain meanings; do not activate those meanings until new source decisions approve them.
 - Every active temporal layer requires canonical IDs, exact boundaries, provenance, and an independent oracle.
 - Without an oracle or completed review, the layer/card remains unavailable and this plan is incomplete.
@@ -43,7 +43,7 @@
 - Modify: `scripts/generate-omds.ts`
 
 **Interfaces:**
-- Consumes: existing source register, method cards, disputes, and two-review activation schema.
+- Consumes: existing source register, method cards, disputes, and the owner-attested-authority-plus-normalization-safety-review activation schema.
 - Produces: source-backed `ClaimRuleReviewRecord[]` and active claim-rule IDs for Liuyao/Bazi.
 
 - [ ] **Step 1: Write failing review-completeness tests**
@@ -59,7 +59,18 @@ it.each([
   expect(records.length).toBeGreaterThan(0);
   for (const record of records) {
     expect(record.sourceRefs.length).toBeGreaterThan(0);
-    expect(new Set(record.reviews.map(({ role }) => role)).size).toBe(2);
+    const authority = record.sourceRefs
+      .map(({ sourceId }) => sourceRegistry.sourceRecords.get(sourceId))
+      .find((source) => source?.role === "method-authority");
+    expect(authority?.reviewStatus).toBe("owner-attested");
+    expect(
+      authority?.attestationIds.some(
+        (attestationId) => sourceRegistry.attestations.get(attestationId)?.revision === authority.revision,
+      ),
+    ).toBe(true);
+    expect(
+      record.reviews.some(({ role, decision }) => role === "normalization-safety-review" && decision === "approved"),
+    ).toBe(true);
     expect(record.reviews.every(({ decision }) => decision === "approved")).toBe(true);
   }
 });
@@ -88,13 +99,13 @@ export interface ClaimRuleReviewRecord {
 }
 ```
 
-The Liuyao decision file covers only question contract, use-spirit selection, month/day strength, moving-line effects, combinations, tomb/storage, and bounded timing conditions already represented by existing cards. The Bazi files cover only meanings explicitly accepted by the owner and independent reviewer for the selected profile; rejected candidate meanings remain absent and produce unavailable limitations.
+The Liuyao decision file covers only question contract, use-spirit selection, month/day strength, moving-line effects, combinations, tomb/storage, and bounded timing conditions already represented by existing cards. The Bazi files cover only meanings supported by an owner-attested method-authority citation and accepted by the independent normalization-safety reviewer for the selected profile; rejected candidate meanings remain absent and produce unavailable limitations.
 
-- [ ] **Step 4: Conduct and record the two real reviews**
+- [ ] **Step 4: Cite the owner-attested authority and record one independent review**
 
-The domain owner records exact source locators and a bounded Vietnamese `allowedObservation`. The independent reviewer records a separate revision and verifies prerequisites, counterchecks, safety, and school isolation. Do not use invented reviewer names, generic “traditional knowledge,” transcript text, or model memory. If no method-authority source supports a proposed Bazi domain mapping, leave that claim rule absent and keep the method activation unavailable.
+Cite the exact owner-attested method-authority source already registered in `source-register.yaml` — `johnson-liuyao-method-authority` for `liuyao.school.jingfang-zengshan.v1`, and the matching `jinchenma94-bazi-method-authority` scope (base, `.strength-balancing`, or `.climate-adjustment`) for each Bazi profile — by source ID and exact pinned revision, and record a bounded Vietnamese `allowedObservation`, `requiredEvidenceGroups`, `counterChecks`, and `prohibitedConclusions` for each claim rule. One independent reviewer, role `normalization-safety-review`, verifies prerequisites, counterchecks, safety, and school isolation against that exact authority citation and records an `approved` or `rejected` decision. Do not use invented reviewer names, generic "traditional knowledge," transcript text, or model memory. If no owner-attested method-authority source supports a proposed Bazi domain mapping, leave that claim rule absent and keep the method activation unavailable.
 
-Add any newly accepted authority to `source-register.yaml` with role `method-authority`; retain current repos in their existing calculation/reference roles.
+If a claim rule needs method-authority scope beyond what is already registered as `owner-attested` in `source-register.yaml`, add it consistent with that scoped-attestation pattern; retain current repos in their existing calculation/reference roles.
 
 - [ ] **Step 5: Activate only approved rules and run OMDS checks**
 
