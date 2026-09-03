@@ -19,6 +19,7 @@ const canonicalReadOnlyGate = [
   "npx tsx scripts/check-private-owner-attestations.ts",
   "npm run check:conformance",
   "npx tsx scripts/sync-liuyao-oracles.ts --check",
+  "npx tsx scripts/sync-bazi-temporal-oracles.ts --check",
   "git diff --exit-code",
 ] as const;
 const temporaryDirectories: string[] = [];
@@ -184,6 +185,7 @@ describe("plugin conformance CI", () => {
       { run: "npx tsx scripts/check-private-owner-attestations.ts" },
       { run: "npm run check:conformance" },
       { run: "npx tsx scripts/sync-liuyao-oracles.ts --check" },
+      { run: "npx tsx scripts/sync-bazi-temporal-oracles.ts --check" },
       { run: "git diff --exit-code" },
     ]);
     expect(workflowText).not.toMatch(/\bsecrets\b|api[_-]?key|authorization|bearer/i);

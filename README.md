@@ -42,6 +42,7 @@ npm ci
 npx tsx scripts/check-private-owner-attestations.ts
 npm run check:conformance
 npx tsx scripts/sync-liuyao-oracles.ts --check
+npx tsx scripts/sync-bazi-temporal-oracles.ts --check
 git diff --exit-code
 ```
 
