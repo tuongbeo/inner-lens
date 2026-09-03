@@ -484,4 +484,22 @@ describe("method activation", () => {
     expect(currentRegistry.records.every(({ state }) => state === "unavailable")).toBe(true);
     expect(currentRegistry.sourceRoles.get("jinchenma94-bazi-skill")).toBe("methodology-reference");
   });
+
+  it("does not activate methods during authority migration", () => {
+    const registry = loadMethodActivationRegistry(process.cwd());
+    expect(registry.records.every(({ state }) => state === "unavailable")).toBe(true);
+  });
+
+  it("labels source fidelity separately from Inner Lens normalization", () => {
+    const normalizationFiles = [
+      "standards/references/liuyao/johnson-methodology.md",
+      "standards/references/bazi/jinchenma94-normalization.md",
+      "standards/references/ziwei/linden-normalization.md",
+    ];
+    for (const filename of normalizationFiles) {
+      const text = readFileSync(filename, "utf8");
+      expect(text).toMatch(/owner-attested repository content/i);
+      expect(text).toMatch(/does not attest Inner Lens normalization/i);
+    }
+  });
 });

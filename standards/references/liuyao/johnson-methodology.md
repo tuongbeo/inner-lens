@@ -7,6 +7,16 @@ Registered revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
 Methodology review status remains `proposed`: byte and locator verification is complete, but the
 semantic adaptations below have not yet received independent expert/source review.
 
+## Provenance boundary
+
+The complete pinned repository content at the registered revision above is owner-attested repository content: the repository owner has privately confirmed its origin and rights.
+
+This attestation does not attest Inner Lens normalization. Every adopt/conditionalize/exclude
+decision recorded in the table below is Inner Lens's own editorial judgment about how that
+owner-attested repository content is retained, conditionalized, or excluded when building method
+cards, and each such decision requires independent review before it can back an active method. No
+owner name or private evidence is recorded here or elsewhere in this register.
+
 The inspected files are checked in byte-for-byte under
 `standards/vendor/liuyao/johnson-liuyao-divination/1a5a78b513c0e7b46dfb29f74043bcf978c32a3e/`.
 The method pack retains only ordered procedure that can start from canonical facts present in

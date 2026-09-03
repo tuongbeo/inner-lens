@@ -2,6 +2,17 @@
 
 Pinned source: `Linden-TR/ziwei-doushu-skill` at revision `a842dd65dabdc4ce42ec9688b88ae876858a9977`.
 
+## Provenance boundary
+
+The complete pinned repository content at the revision above is owner-attested repository content: the repository owner has privately confirmed its origin and rights.
+
+This attestation does not attest Inner Lens normalization. Every
+adopt-mechanical/adapt-procedure/separate-school/exclude-safety decision recorded in the table
+below is Inner Lens's own editorial judgment about how that owner-attested repository content is
+retained, converted, or excluded when building method cards, and each such decision requires
+independent review before it can back an active method. No owner name or private evidence is
+recorded here or elsewhere in this register.
+
 This register covers every inspected vendored line exactly once. A source decision records provenance and review scope; it does not place the source text in the runtime graph. `separate-school` means the material is not executable in the Zhongzhou pack. `exclude-safety` means the material is quarantined and may not support a production procedure or response.
 
 | upstream locator | decision | target | reason |
