@@ -33,6 +33,30 @@ inferred from calculator facts or display labels.
 | Production | A successful `main` build automatically runs `npm run deploy`. | Record the deployed version and smoke-test the exact production endpoint. |
 | Selected App | No selected-App evidence is recorded. | In separate new chats with Inner Lens selected, obtain one real tool result each for Liuyao, Bazi, and Ziwei. |
 
+## Private owner attestation (Plan 2A)
+
+Plan 2A — the private owner attestation migration — is complete. Every method
+authority source that previously depended on an external per-card
+domain-owner review now carries a metadata-only, revision-pinned private
+attestation (`standards/sources/private-owner-attestations.yaml`,
+`src/standards/private-owner-attestation.ts`), and OMDS generation
+(`scripts/generate-omds.ts`), the plugin package checker
+(`scripts/check-plugin-package.ts`), and CI
+(`.github/workflows/conformance.yml`, via
+`scripts/check-private-owner-attestations.ts`) all fail closed if a source's
+pinned revision ever drifts away from its attestation, or if any attestation
+field or the attestation register itself leaks into distributed Worker or
+Plugin content.
+
+This removes the **external per-card source-fidelity blocker**: a
+method-authority source no longer needs a separate outside domain-owner
+review to establish that the project owner verified its authorship and
+rights. It does **not** activate any method, prove a calculation, or complete
+a temporal schema. Every record in
+`standards/activation/method-activation.yaml` remains `state: unavailable`,
+and activation additionally requires the claim-rule and normalization-safety
+review work described in Plan 3/4 before any method can move to `active`.
+
 ## What the candidate does not activate
 
 - Plan 3–4 production interpretation methods are unavailable.
@@ -41,6 +65,9 @@ inferred from calculator facts or display labels.
   timing, predictions, or unsourced mappings.
 - A successful build, `/health`, MCP `initialize`, or `tools/list` does not
   prove a deployed release or selected-App behavior.
+- Private owner attestation (Plan 2A, above) establishes source authority
+  only; it does not by itself activate a method, prove a calculation, or
+  complete a temporal schema.
 
 ## Required evidence before release completion
 
@@ -48,6 +75,7 @@ inferred from calculator facts or display labels.
 
    ```bash
    npm ci
+   npx tsx scripts/check-private-owner-attestations.ts
    npm run check:conformance
    npx tsx scripts/sync-liuyao-oracles.ts --check
    git diff --check

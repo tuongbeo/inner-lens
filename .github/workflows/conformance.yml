@@ -17,6 +17,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: npx tsx scripts/check-private-owner-attestations.ts
       - run: npm run check:conformance
       - run: npx tsx scripts/sync-liuyao-oracles.ts --check
       - run: git diff --exit-code

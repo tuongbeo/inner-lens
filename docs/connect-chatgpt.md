@@ -35,6 +35,7 @@ Run the exact candidate gate from a clean checkout:
 
 ```bash
 npm ci
+npx tsx scripts/check-private-owner-attestations.ts
 npm run check:conformance
 npx tsx scripts/sync-liuyao-oracles.ts --check
 git diff --exit-code

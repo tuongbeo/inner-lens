@@ -1,5 +1,6 @@
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -9,7 +10,7 @@ import {
 } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -94,9 +95,97 @@ function expectCategory(errors: string[], category: string): void {
   expect(errors.some((error) => error.includes(category)), errors.join("\n")).toBe(true);
 }
 
+const BUNDLE_STATIC_IMPORT = /\b(?:import|export)(?:\s+type)?(?:\s+[\s\S]*?\s+from)?\s*["']([^"']+)["']/g;
+const BUNDLE_DYNAMIC_IMPORT = /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
+
+function bundleImportSpecifiers(source: string): string[] {
+  const specifiers = new Set<string>();
+  for (const expression of [BUNDLE_STATIC_IMPORT, BUNDLE_DYNAMIC_IMPORT]) {
+    expression.lastIndex = 0;
+    for (const match of source.matchAll(expression)) specifiers.add(match[1]!);
+  }
+  return [...specifiers];
+}
+
+function bundleModulePath(currentPath: string, specifier: string): string | undefined {
+  if (!specifier.startsWith(".")) return undefined;
+  const imported = resolve(dirname(currentPath), specifier);
+  const candidates = specifier.endsWith(".js")
+    ? [`${imported.slice(0, -3)}.ts`, imported]
+    : [imported, `${imported}.ts`, join(imported, "index.ts")];
+  return candidates.find((candidate) => existsSync(candidate));
+}
+
+/** Concatenates the real Worker entrypoint's transitive import graph, matching what check-plugin-package.ts's Worker-chunk walk considers "the Worker bundle". */
+function workerBundleText(): string {
+  const pending = [join(root, "src/index.ts")];
+  const visited = new Set<string>();
+  const chunks: string[] = [];
+  while (pending.length > 0) {
+    const chunk = pending.pop()!;
+    if (visited.has(chunk)) continue;
+    visited.add(chunk);
+    const content = readFileSync(chunk, "utf8");
+    chunks.push(content);
+    for (const specifier of bundleImportSpecifiers(content)) {
+      const imported = bundleModulePath(chunk, specifier);
+      if (imported !== undefined) pending.push(imported);
+    }
+  }
+  return chunks.join("\n");
+}
+
+function generatedSkillText(): string {
+  return approvedMarkdownPaths
+    .filter((relativePath) => relativePath.startsWith("skills/"))
+    .map((relativePath) => readFileSync(join(root, relativePath), "utf8"))
+    .join("\n");
+}
+
 describe("plugin package", () => {
   it("contains only referenced, valid release surfaces", async () => {
     expect(await checkPluginPackage(process.cwd())).toEqual([]);
+  });
+
+  it("keeps attestation metadata out of Worker and Plugin generated output", () => {
+    expect(workerBundleText()).not.toMatch(/evidenceCustodian|repository-content-owner-confirmed/);
+    expect(generatedSkillText()).not.toMatch(/evidenceCustodian|repository-content-owner-confirmed/);
+  });
+
+  it.each([
+    ["private owner attestation register", "../../standards/sources/private-owner-attestations.yaml"],
+    ["private owner attestation schema", "../../standards/schemas/private-owner-attestation.schema.json"],
+  ])("rejects a Worker chunk that imports the %s", async (_label, specifier) => {
+    const directory = createWorkerFixture();
+    cpSync(join(root, "standards/sources"), join(directory, "standards/sources"), { recursive: true });
+    const marker = "attestation-worker-import-marker";
+    addNestedWorkerChunk(directory, specifier, marker);
+
+    const errors = await checkPluginPackage(directory);
+    expectError(errors, /private owner attestation material/i);
+    expect(errors.join("\n")).not.toContain(marker);
+  });
+
+  it("rejects a private owner attestation field name embedded directly in a Worker chunk", async () => {
+    const directory = createWorkerFixture();
+    const entrypoint = join(directory, "src/index.ts");
+    writeFileSync(
+      entrypoint,
+      `${readFileSync(entrypoint, "utf8")}\nconst leakedAttestationField = "evidenceCustodian";\n`,
+    );
+
+    expectError(await checkPluginPackage(directory), /private owner attestation field evidenceCustodian/i);
+  });
+
+  it("rejects a private owner attestation field name leaked into approved Plugin content", async () => {
+    const directory = createPackageFixture();
+    const referencePath = join(directory, "skills/interpret-bazi/references/method-pack.md");
+    writeFileSync(referencePath, `${readFileSync(referencePath, "utf8")}\nevidenceCustodian: leaked\n`);
+
+    expectError(
+      await checkPluginPackage(directory),
+      /private owner attestation field evidenceCustodian in skills\/interpret-bazi\/references\/method-pack\.md/i,
+    );
   });
 
   it("allows exactly the generated runtime and compatibility manifests in the Worker standards graph", async () => {

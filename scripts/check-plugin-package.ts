@@ -119,6 +119,24 @@ const GENERATED_STANDARDS_DIRECTORY = "src/standards/generated/";
 const STATIC_IMPORT = /\b(?:import|export)(?:\s+type)?(?:\s+[\s\S]*?\s+from)?\s*["']([^"']+)["']/g;
 const DYNAMIC_IMPORT = /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
 const METHOD_CARD_WORKFLOW_TEXT = new Set(omdsCatalogData.methodCards.flatMap((card) => card.workflow));
+/**
+ * The private owner attestation register and its schema (Task 1) are
+ * metadata-only and never contain private data, but they still must never
+ * ship inside the distributed Plugin: the register exists to gate authority
+ * review, not to be redistributed. Checked by exact path, independent of
+ * the generic `standards/schemas/` allowance below, which otherwise permits
+ * shared runtime/compatibility schemas into Worker chunks.
+ */
+const PROHIBITED_ATTESTATION_PATHS = new Set([
+  "standards/sources/private-owner-attestations.yaml",
+  "standards/schemas/private-owner-attestation.schema.json",
+]);
+/** Field/assertion names unique to a private owner attestation record; their presence anywhere in distributed content signals a leak. */
+const ATTESTATION_LEAK_MARKERS = [
+  "evidenceCustodian",
+  "repository-content-owner-confirmed",
+  "attestorRole",
+] as const;
 const STANDARDS_SURFACE_CATEGORIES = new Map<string, string>([
   ["activation", "method activation governance"],
   ["disputes", "methodology dispute narratives"],
@@ -219,6 +237,9 @@ function workerImportSpecifiers(source: string): string[] {
 }
 
 function workerPathCategory(relativePath: string): string | undefined {
+  if (PROHIBITED_ATTESTATION_PATHS.has(relativePath)) {
+    return "private owner attestation material";
+  }
   if (
     relativePath === GENERATED_RUNTIME_MANIFEST
     || relativePath === GENERATED_COMPATIBILITY_MANIFEST
@@ -268,6 +289,11 @@ function validateWorkerChunks(rootDir: string, errors: string[]): void {
     for (const [pathToken, pathCategory] of PROHIBITED_WORKER_PATH_TOKENS) {
       if (content.includes(pathToken)) {
         errors.push(`Worker chunk #${ordinal} contains prohibited ${pathCategory}`);
+      }
+    }
+    for (const marker of ATTESTATION_LEAK_MARKERS) {
+      if (content.includes(marker)) {
+        errors.push(`Worker chunk #${ordinal} contains private owner attestation field ${marker}`);
       }
     }
 
@@ -529,6 +555,19 @@ function validateNoSecrets(
   }
 }
 
+function validateNoAttestationLeak(
+  contents: ReadonlyMap<string, string>,
+  errors: string[],
+): void {
+  for (const [relativePath, content] of contents) {
+    for (const marker of ATTESTATION_LEAK_MARKERS) {
+      if (content.includes(marker)) {
+        errors.push(`Plugin package must not contain private owner attestation field ${marker} in ${relativePath}`);
+      }
+    }
+  }
+}
+
 function isCanonicalSha512Integrity(value: unknown): boolean {
   if (typeof value !== "string" || !value.startsWith("sha512-")) return false;
   const digest = value.slice("sha512-".length);
@@ -647,6 +686,7 @@ export async function checkPluginPackage(rootDirectory: string): Promise<string[
     ["package.json", packageJson],
     ["package-lock.json", packageLock],
   ], contents, errors);
+  validateNoAttestationLeak(contents, errors);
   return [...new Set(errors)].sort();
 }
 

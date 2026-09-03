@@ -24,6 +24,10 @@ import {
   assertMethodActivation,
   loadMethodActivationRegistry,
 } from "../src/standards/method-activation.js";
+import {
+  assertPrivateOwnerAttestations,
+  loadPrivateOwnerAttestations,
+} from "../src/standards/private-owner-attestation.js";
 import type {
   DefinitionRecord,
   GeneratedMethodCard,
@@ -298,6 +302,16 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
     }
     sourceRevisions.set(sourceId, source.revision as string);
   }
+
+  // Fail generation immediately on upstream revision drift: every private
+  // owner attestation must still name a currently-registered source pinned
+  // at the exact revision it was attested against. This runs before any
+  // source/method catalog generation so a stale attestation can never
+  // silently carry forward into a bumped source revision.
+  assertPrivateOwnerAttestations(
+    loadPrivateOwnerAttestations(rootDir),
+    [...sourceRevisions.entries()].map(([sourceId, revision]) => ({ sourceId, revision })),
+  );
 
   const definitions = walkFiles(join(standardsDirectory, "registry"), (filename) =>
     filename.endsWith(".yaml"),

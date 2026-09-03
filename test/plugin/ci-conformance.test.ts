@@ -1,16 +1,86 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import {
+  cpSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 
 import { parse } from "yaml";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 const root = process.cwd();
 const canonicalReadOnlyGate = [
   "npm ci",
+  "npx tsx scripts/check-private-owner-attestations.ts",
   "npm run check:conformance",
   "npx tsx scripts/sync-liuyao-oracles.ts --check",
   "git diff --exit-code",
 ] as const;
+const temporaryDirectories: string[] = [];
+
+afterEach(() => {
+  for (const directory of temporaryDirectories.splice(0)) {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+const DRIFT_OLD_REVISION = "53291663a4c733c4cbdfa174a8d3075475c07fd3";
+const DRIFT_NEW_REVISION = "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef";
+
+function walkFilesRecursive(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    return entry.isDirectory() ? walkFilesRecursive(path) : [path];
+  });
+}
+
+/**
+ * Copies the real standards tree, then bumps every pinned reference to one
+ * upstream source's revision — everywhere except the private owner
+ * attestation register, which is left pinned to the old revision. This
+ * mirrors a real upstream revision bump that the source register and its
+ * consumers all picked up consistently but nobody re-attested, so the
+ * attestation gate is the only check that can catch the drift.
+ */
+function fixtureWithUpstreamRevisionDrift(): string {
+  const directory = mkdtempSync(join(tmpdir(), "inner-lens-attestation-drift-"));
+  temporaryDirectories.push(directory);
+  cpSync(resolve(root, "standards"), join(directory, "standards"), { recursive: true });
+
+  const attestationsPath = join(directory, "standards/sources/private-owner-attestations.yaml");
+  for (const file of walkFilesRecursive(join(directory, "standards"))) {
+    if (file === attestationsPath) continue;
+    const content = readFileSync(file, "utf8");
+    if (content.includes(DRIFT_OLD_REVISION)) {
+      writeFileSync(file, content.split(DRIFT_OLD_REVISION).join(DRIFT_NEW_REVISION));
+    }
+  }
+
+  return directory;
+}
+
+/**
+ * Runs OMDS generation against a fixture rootDir with `--write`, not
+ * `--check`: `--check` would also fail on a fresh fixture that has no
+ * pre-existing generated catalog to compare against (a false positive
+ * unrelated to attestation drift), masking whether the attestation gate
+ * itself caught anything. `--write` still runs the identical
+ * `generateCatalog()` validation path and fails for the same reason;
+ * it only additionally succeeds-and-writes when generation is clean.
+ */
+function runConformance(fixtureDir: string): { exitCode: number } {
+  const result = spawnSync(
+    resolve(root, "node_modules/.bin/tsx"),
+    [resolve(root, "scripts/generate-omds.ts"), "--write"],
+    { cwd: fixtureDir, encoding: "utf8" },
+  );
+  return { exitCode: result.status ?? 1 };
+}
 
 function shellBlockUnder(markdown: string, heading: string): string[] {
   const escapedHeading = heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -83,6 +153,7 @@ describe("plugin conformance CI", () => {
         with: { "node-version": 20, cache: "npm" },
       },
       { run: "npm ci" },
+      { run: "npx tsx scripts/check-private-owner-attestations.ts" },
       { run: "npm run check:conformance" },
       { run: "npx tsx scripts/sync-liuyao-oracles.ts --check" },
       { run: "git diff --exit-code" },
@@ -120,5 +191,17 @@ describe("plugin conformance CI", () => {
     const markdown = readFileSync(resolve(root, relativePath), "utf8");
     expect(shellBlockUnder(markdown, "Generated-artifact maintenance")).toEqual(commands);
     expect(markdown).toMatch(/does not prove|cannot prove/i);
+  });
+
+  it("fails when a source revision changes without a new attestation", () => {
+    expect(runConformance(fixtureWithUpstreamRevisionDrift())).toMatchObject({ exitCode: 1 });
+  });
+
+  it("passes generation on an undrifted copy of the same standards fixture", () => {
+    const directory = mkdtempSync(join(tmpdir(), "inner-lens-attestation-clean-"));
+    temporaryDirectories.push(directory);
+    cpSync(resolve(root, "standards"), join(directory, "standards"), { recursive: true });
+
+    expect(runConformance(directory)).toMatchObject({ exitCode: 0 });
   });
 });
