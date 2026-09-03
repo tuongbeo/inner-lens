@@ -44,3 +44,21 @@ export interface BaziProfile extends CalculationResult {
   }>;
   provenance: SourceRef[];
 }
+
+/**
+ * The canonical temporal (long-cycle/annual/monthly/daily luck-period)
+ * profile contract is a separate, downstream artifact from this natal
+ * `BaziProfile` envelope — see `./temporal-types.js` for
+ * `BaziTemporalProfileV1`, `BaziTemporalOccurrence`,
+ * `BaziTemporalRelationFact`, and `parseBaziTemporalProfile`. Re-exported
+ * here so consumers of Bazi's calculator types can reach both from one
+ * module.
+ */
+export type {
+  BaziTemporalActivationLayer,
+  BaziTemporalLayer,
+  BaziTemporalOccurrence,
+  BaziTemporalProfileV1,
+  BaziTemporalRelationFact,
+} from "./temporal-types.js";
+export { BAZI_TEMPORAL_PROFILE_SCHEMA_VERSION, parseBaziTemporalProfile } from "./temporal-types.js";

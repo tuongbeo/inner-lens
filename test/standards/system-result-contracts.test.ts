@@ -2,6 +2,11 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import "../../src/calculators/bazi/types.js";
 import "../../src/calculators/ziwei/types.js";
 import type { BaziPillarFact, BaziProfile } from "../../src/calculators/bazi/types.js";
+import type {
+  BaziTemporalOccurrence,
+  BaziTemporalProfileV1,
+  BaziTemporalRelationFact,
+} from "../../src/calculators/bazi/temporal-types.js";
 import type { LiuyaoReading } from "../../src/calculators/liuyao/types.js";
 import type { ZiweiPalaceFact, ZiweiProfile, ZiweiStarFact } from "../../src/calculators/ziwei/types.js";
 import type { CanonicalCalculationResult } from "../../src/core/contracts.js";
@@ -50,5 +55,33 @@ describe("canonical natal result contracts", () => {
 
   it("is a union of the three exact canonical reading types", () => {
     expectTypeOf<CanonicalCalculationResult>().toEqualTypeOf<BaziProfile | ZiweiProfile | LiuyaoReading>();
+  });
+
+  it("keeps the Bazi temporal profile a distinct versioned envelope from the natal profile", () => {
+    expectTypeOf<BaziTemporalProfileV1["schemaVersion"]>().toEqualTypeOf<"omds.bazi-temporal-profile.v1">();
+    expectTypeOf<BaziTemporalProfileV1["system"]>().toEqualTypeOf<"bazi">();
+    expectTypeOf<BaziTemporalProfileV1["provenance"]>().toEqualTypeOf<SourceRef[]>();
+
+    const natalSchemaVersion: BaziProfile["schemaVersion"] = "omds.bazi-profile.v1";
+    const temporalSchemaVersion: BaziTemporalProfileV1["schemaVersion"] = "omds.bazi-temporal-profile.v1";
+    expect(temporalSchemaVersion).not.toBe(natalSchemaVersion);
+  });
+
+  it("preserves exact canonical stem/branch IDs and half-open boundaries on every Bazi temporal occurrence", () => {
+    expectTypeOf<BaziTemporalOccurrence["stemId"]>().toEqualTypeOf<CanonicalId>();
+    expectTypeOf<BaziTemporalOccurrence["branchId"]>().toEqualTypeOf<CanonicalId>();
+    expectTypeOf<BaziTemporalOccurrence["startInstant"]>().toEqualTypeOf<string>();
+    expectTypeOf<BaziTemporalOccurrence["endInstant"]>().toEqualTypeOf<string>();
+    expectTypeOf<BaziTemporalOccurrence["layer"]>().toEqualTypeOf<
+      "natal" | "long-cycle" | "annual" | "monthly" | "daily"
+    >();
+  });
+
+  it("shares the Task 4 authoritative BaziTemporalRelationFact shape", () => {
+    expectTypeOf<BaziTemporalProfileV1["relationFacts"]>().toEqualTypeOf<BaziTemporalRelationFact[]>();
+    expectTypeOf<BaziTemporalRelationFact["activationLayer"]>().toEqualTypeOf<
+      "long-cycle" | "annual" | "monthly" | "daily"
+    >();
+    expectTypeOf<BaziTemporalRelationFact["transformedElementId"]>().toEqualTypeOf<null>();
   });
 });
