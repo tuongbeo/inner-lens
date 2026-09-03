@@ -1,6 +1,7 @@
 import { Temporal } from "@js-temporal/polyfill";
 import { describe, expect, it } from "vitest";
 
+import oracleFixture from "../../conformance/bazi-temporal/oracles/sxtwl-approved.json";
 import { BaziCalculator } from "../../src/calculators/bazi-calculator.js";
 import type { BaziProfile } from "../../src/calculators/bazi/types.js";
 import {
@@ -160,4 +161,83 @@ describe("exactLuckCycleWindows", () => {
       context.natal.luckPillars.map((pillar) => ({ stemId: pillar.stemId, branchId: pillar.branchId })),
     );
   });
+});
+
+/**
+ * Differential comparison of luck-direction (forward/reverse) against the independent sxtwl
+ * oracle's `yearStemPolarity` facts, for the 4 `luck-direction-*` cases in
+ * conformance/bazi-temporal/cases.json. This closes a real verification gap flagged in code
+ * review: earlier revisions of this task claimed "no luck-direction mismatch" without any test
+ * that actually compared `exactLuckCycleWindows`'s computed direction against the oracle -- the
+ * only pre-existing luck-direction test (in temporal-differential.test.ts, from Task 5) checks
+ * internal consistency of the fixture's own `yearStemPolarity` field and never touches Inner
+ * Lens's own calculator output at all.
+ *
+ * Direction is not itself a field `exactLuckCycleWindows` returns, so it is read off the
+ * observable, load-bearing effect of forward/reverse: consecutive luck-pillar steps' branches
+ * move exactly one position forward (+1 mod 12) through the traditional branch cycle when
+ * forward, or exactly one position backward (-1 mod 12) when reverse -- see the standalone
+ * lunar-typescript verification in the Task 3 fix report for the raw Yun#isForward()/DaYun
+ * sequence this reproduces.
+ */
+describe("exactLuckCycleWindows luck-direction differential comparison (sxtwl oracle)", () => {
+  // Traditional 12-branch cycle order, index-matched to the canonical common.branch.* IDs.
+  const BRANCH_CYCLE = [
+    "common.branch.zi", "common.branch.chou", "common.branch.yin", "common.branch.mao",
+    "common.branch.chen", "common.branch.si", "common.branch.wu", "common.branch.wei",
+    "common.branch.shen", "common.branch.you", "common.branch.xu", "common.branch.hai",
+  ];
+
+  function luckDirectionFacts(caseId: string): { gender: "male" | "female"; yearStemPolarity: "yang" | "yin" } {
+    const fixture = oracleFixture as { entries: Array<{ caseId: string; kind: string; facts: unknown }> };
+    const entry = fixture.entries.find((candidate) => candidate.caseId === caseId);
+    if (!entry) throw new Error(`Fixture is missing case ${caseId}`);
+    expect(entry.kind).toBe("luck-direction");
+    return entry.facts as { gender: "male" | "female"; yearStemPolarity: "yang" | "yin" };
+  }
+
+  /** Standard Ziping rule: yang-stem male or yin-stem female runs forward; the opposite pairing runs reverse. */
+  function expectedForward(gender: "male" | "female", yearStemPolarity: "yang" | "yin"): boolean {
+    return (gender === "male") === (yearStemPolarity === "yang");
+  }
+
+  const luckDirectionCases: Array<{ caseId: string; year: number; gender: "M" | "F" }> = [
+    { caseId: "luck-direction-2024-male", year: 2024, gender: "M" },
+    { caseId: "luck-direction-2024-female", year: 2024, gender: "F" },
+    { caseId: "luck-direction-2025-male", year: 2025, gender: "M" },
+    { caseId: "luck-direction-2025-female", year: 2025, gender: "F" },
+  ];
+
+  for (const { caseId, year, gender } of luckDirectionCases) {
+    it(`reproduces the oracle's yearStemPolarity-implied luck direction for ${caseId}`, async () => {
+      const facts = luckDirectionFacts(caseId);
+      const wantsForward = expectedForward(facts.gender, facts.yearStemPolarity);
+
+      // June 15 of `year`: well after Li Chun, so the year pillar (and therefore its stem
+      // polarity) is unambiguously `year`'s own, matching the oracle case's own convention.
+      const birth = { birthDate: `${year}-06-15`, birthTime: "12:00", timezone: "UTC", gender };
+      const natal = (await new BaziCalculator().calculate({ system: "bazi", birth })) as BaziProfile;
+      const civil = resolveBirthCivilDateTime(birth);
+      const audit = normalizeSolarTime({ civilDateTime: civil, timezone: birth.timezone, timeBasis: "civil" });
+      const windows = exactLuckCycleWindows({
+        natal,
+        birthInstant: audit.utcInstant,
+        timezone: birth.timezone,
+        gender: birth.gender,
+        dayBoundaryConvention: "civil-midnight",
+      });
+
+      expect(windows.length, caseId).toBeGreaterThanOrEqual(2);
+      const firstIndex = BRANCH_CYCLE.indexOf(windows[0]!.branchId);
+      const secondIndex = BRANCH_CYCLE.indexOf(windows[1]!.branchId);
+      expect(firstIndex, caseId).toBeGreaterThanOrEqual(0);
+      expect(secondIndex, caseId).toBeGreaterThanOrEqual(0);
+      const actualForward = (secondIndex - firstIndex + 12) % 12 === 1;
+      const actualReverse = (firstIndex - secondIndex + 12) % 12 === 1;
+      // Exactly one of forward/reverse must hold -- consecutive luck-pillar branches always
+      // step by exactly one position in the traditional cycle, never stay put or skip.
+      expect(actualForward !== actualReverse, caseId).toBe(true);
+      expect(actualForward, caseId).toBe(wantsForward);
+    });
+  }
 });
