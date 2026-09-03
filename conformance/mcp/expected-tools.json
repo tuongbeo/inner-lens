@@ -1,4 +1,5 @@
 [
+  "calculate_bazi_temporal_profile",
   "calculate_liuyao_chart",
   "cast_liuyao",
   "confirm_birth_details",

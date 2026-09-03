@@ -147,7 +147,7 @@ describe("MCP transport conformance", () => {
     });
   });
 
-  it("publishes exactly the pinned sorted twelve-tool inventory", async () => {
+  it("publishes exactly the pinned sorted thirteen-tool inventory", async () => {
     const { response, message } = await listMcpTools();
     expect(response.status).toBe(200);
     const tools = (message.result as { tools: Array<{ name: string }> }).tools;

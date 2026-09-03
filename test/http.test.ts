@@ -262,7 +262,7 @@ describe("HTTP worker", () => {
     expect(capabilities.methodRouter.length).toBeGreaterThan(0);
   });
 
-  it("exposes the current twelve-tool inventory and confirmation-aware descriptions", async () => {
+  it("exposes the current thirteen-tool inventory and confirmation-aware descriptions", async () => {
     const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },

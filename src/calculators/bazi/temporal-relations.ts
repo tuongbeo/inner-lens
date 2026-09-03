@@ -22,13 +22,13 @@ import type {
  * `deriveBaziRelations` (`canonical-adapter.ts`) already consumes -- are used here. 相破
  * (destruction) stays out of scope: `baziStaticTables.relations.branchDestructions` is marked
  * `reviewStatus: "proposed"` (no owner-attested claim-rule review exists for
- * `bazi.method.timing.v1` yet; see `standards/reviews/bazi/*.yaml`), so it is never read here.
+ * `bazi.method.timing.v1` yet), so it is never read here.
  * 三会 (branch meetings) is `separate-school` in the Jinchenma normalization register and has no
  * static table at all, so it is likewise never matched.
  *
  * Distinct occurrence records are never collapsed by their stem/branch label: two occurrences
  * that happen to carry the same branch (e.g. a natal branch equal to an annual branch) remain
- * two separate candidate participants, exactly as `timing-v1.yaml`'s workflow requires
+ * two separate candidate participants, exactly as `timing-v1.yaml` requires
  * ("preserving equal stem or branch IDs at different sources rather than deduplicating them").
  */
 

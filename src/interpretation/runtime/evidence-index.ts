@@ -1,3 +1,4 @@
+import type { BaziTemporalProfileV1 } from "../../calculators/bazi/temporal-types.js";
 import type { InsightSystem } from "../../core/contracts.js";
 import { isCanonicalId, type CanonicalId } from "../../standards/canonical-id.js";
 import type { EvidenceIndexEntry } from "./contracts.js";
@@ -208,5 +209,69 @@ export function buildEvidenceIndex(system: InsightSystem, canonicalResult: unkno
     if (evidenceIds.has(entry.evidenceId)) throw new Error(`Duplicate evidenceId: ${entry.evidenceId}`);
     evidenceIds.add(entry.evidenceId);
   }
+  return entries.sort((left, right) => left.factPath.localeCompare(right.factPath) || left.canonicalIds[0]!.localeCompare(right.canonicalIds[0]!));
+}
+
+/**
+ * Evidence for a validated `BaziTemporalProfileV1`'s non-natal occurrences and relation facts,
+ * indexed under their own exact temporal layer (`long-cycle`/`annual`/`monthly`/`daily`), one
+ * entry per canonical ID -- mirroring `buildEvidenceIndex`'s natal granularity exactly.
+ *
+ * The temporal profile's single `natal` occurrence is deliberately never re-indexed here: it
+ * duplicates the day pillar already indexed from the canonical natal envelope (`pillars[2]...`)
+ * by `buildEvidenceIndex`, under the `natal` layer, from the same provenance records.
+ *
+ * `temporal.provenance` is always the natal calculation's own `provenance` array, copied
+ * verbatim by `calculateBaziTemporalProfile` -- so its `lunar-typescript-calendar` (occurrence
+ * stem/branch identities) and `jinchenma94-bazi-skill` (relation tables) source records resolve
+ * exactly like the natal evidence's, without needing the canonical envelope's provenance array
+ * separately.
+ *
+ * Callers (`prepare-interpretation.ts`) must already have validated the temporal profile's
+ * shape, school, time basis, target, and natal-digest binding before calling this -- this
+ * function only ever walks a profile already known to belong to the natal result being prepared.
+ */
+export function buildBaziTemporalEvidenceIndex(temporal: BaziTemporalProfileV1): EvidenceIndexEntry[] {
+  assertJsonSafe(temporal);
+  const sources = temporal.provenance as unknown as JsonRecord[];
+  const entries: EvidenceIndexEntry[] = [];
+
+  function pushEntry(
+    factPath: string,
+    canonicalId: CanonicalId,
+    temporalLayer: EvidenceIndexEntry["temporalLayer"],
+    owner: SourceOwnership,
+  ): void {
+    if (!isCanonicalId(canonicalId)) throw new Error(`Invalid canonical fact at temporal.${factPath}`);
+    const namespace = canonicalId.split(".", 1)[0];
+    if (namespace !== "common" && namespace !== "bazi") {
+      throw new Error(`Wrong-system canonical ID at temporal.${factPath}: ${canonicalId}`);
+    }
+    entries.push({
+      evidenceId: `bazi:temporal.${factPath}:${canonicalId}`,
+      factPath: `temporal.${factPath}`,
+      canonicalIds: [canonicalId],
+      temporalLayer,
+      provenanceRef: provenanceRef(sources, owner, factPath),
+      availability: "available",
+    });
+  }
+
+  temporal.occurrences.forEach((occurrence, index) => {
+    if (occurrence.layer === "natal") return;
+    pushEntry(`occurrences[${index}].stemId`, occurrence.stemId, occurrence.layer, BAZI_CALCULATOR);
+    pushEntry(`occurrences[${index}].branchId`, occurrence.branchId, occurrence.layer, BAZI_CALCULATOR);
+  });
+
+  temporal.relationFacts.forEach((relation, index) => {
+    pushEntry(`relationFacts[${index}].relationId`, relation.relationId, relation.activationLayer, BAZI_STATIC);
+    relation.participantIds.forEach((participantId, participantIndex) => {
+      pushEntry(`relationFacts[${index}].participantIds[${participantIndex}]`, participantId, relation.activationLayer, BAZI_STATIC);
+    });
+    if (relation.associatedElementId !== null) {
+      pushEntry(`relationFacts[${index}].associatedElementId`, relation.associatedElementId, relation.activationLayer, BAZI_STATIC);
+    }
+  });
+
   return entries.sort((left, right) => left.factPath.localeCompare(right.factPath) || left.canonicalIds[0]!.localeCompare(right.canonicalIds[0]!));
 }

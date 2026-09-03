@@ -3,8 +3,30 @@ import { describe, expect, it } from "vitest";
 import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
 import { LiuyaoCalculator } from "../../src/calculators/liuyao-calculator.js";
 import { BaziCalculator } from "../../src/calculators/bazi-calculator.js";
-import { buildEvidenceIndex } from "../../src/interpretation/runtime/evidence-index.js";
+import type { BaziProfile } from "../../src/calculators/bazi/types.js";
+import { calculateBaziTemporalProfile } from "../../src/calculators/bazi/temporal-calculator.js";
+import { buildBaziTemporalEvidenceIndex, buildEvidenceIndex } from "../../src/interpretation/runtime/evidence-index.js";
 import { resolveFactPath } from "../../src/interpretation/runtime/json-path.js";
+
+const TEMPORAL_BIRTH = {
+  birthDate: "2000-08-01",
+  birthTime: "16:54",
+  timezone: "Asia/Ho_Chi_Minh",
+  gender: "M" as const,
+};
+
+async function canonicalBaziTemporalProfile(target = { start: "2026", end: "2030", granularity: "annual" as const }) {
+  const natal = (await new BaziCalculator().calculate({ system: "bazi", birth: TEMPORAL_BIRTH })) as BaziProfile;
+  return calculateBaziTemporalProfile({
+    natal,
+    birthInstant: (natal.display as any).input.timeAudit.utcInstant,
+    gender: TEMPORAL_BIRTH.gender,
+    timezone: TEMPORAL_BIRTH.timezone,
+    dayBoundaryConvention: "civil-midnight",
+    timeBasis: "civil",
+    target,
+  });
+}
 
 async function canonicalZiweiFixture() {
   return new ZiweiCalculator().calculate({
@@ -123,5 +145,62 @@ describe("canonical evidence index", () => {
     cyclic.self = cyclic;
 
     expect(() => buildEvidenceIndex("ziwei", cyclic)).toThrow(/accessor|cyclic/i);
+  });
+});
+
+describe("Bazi temporal evidence index", () => {
+  it("indexes non-natal occurrence stem/branch IDs under their exact temporal layer", async () => {
+    const temporal = await canonicalBaziTemporalProfile();
+    const entries = buildBaziTemporalEvidenceIndex(temporal);
+
+    expect(entries.length).toBeGreaterThan(0);
+    expect(entries.every(({ availability }) => availability === "available")).toBe(true);
+    expect(new Set(entries.map(({ temporalLayer }) => temporalLayer))).toEqual(new Set(["long-cycle", "annual"]));
+    const annualOccurrenceIndex = temporal.occurrences.findIndex(({ layer }) => layer === "annual");
+    const annualOccurrence = temporal.occurrences[annualOccurrenceIndex]!;
+    expect(entries).toContainEqual(expect.objectContaining({
+      factPath: `temporal.occurrences[${annualOccurrenceIndex}].stemId`,
+      canonicalIds: [annualOccurrence.stemId],
+      temporalLayer: "annual",
+    }));
+  });
+
+  it("never re-indexes the natal occurrence (already indexed from the canonical natal envelope)", async () => {
+    const temporal = await canonicalBaziTemporalProfile();
+    const entries = buildBaziTemporalEvidenceIndex(temporal);
+
+    expect(entries.some(({ temporalLayer }) => temporalLayer === "natal")).toBe(false);
+    expect(entries.some(({ factPath }) => factPath.includes("natal-day-pillar"))).toBe(false);
+  });
+
+  it("indexes relation facts' relationId and participantIds under the relation's activation layer", async () => {
+    const temporal = await canonicalBaziTemporalProfile();
+    const entries = buildBaziTemporalEvidenceIndex(temporal);
+    const relationEntries = entries.filter(({ factPath }) => factPath.includes("relationFacts"));
+
+    if (temporal.relationFacts.length === 0) return;
+    const [firstRelation] = temporal.relationFacts;
+    expect(relationEntries).toContainEqual(expect.objectContaining({
+      factPath: "temporal.relationFacts[0].relationId",
+      canonicalIds: [firstRelation!.relationId],
+      temporalLayer: firstRelation!.activationLayer,
+    }));
+  });
+
+  it("produces evidence IDs disjoint from the natal canonical evidence index", async () => {
+    const temporal = await canonicalBaziTemporalProfile();
+    const natal = (await new BaziCalculator().calculate({ system: "bazi", birth: TEMPORAL_BIRTH })) as BaziProfile;
+    const natalEntries = buildEvidenceIndex("bazi", natal);
+    const temporalEntries = buildBaziTemporalEvidenceIndex(temporal);
+
+    const natalIds = new Set(natalEntries.map(({ evidenceId }) => evidenceId));
+    expect(temporalEntries.every(({ evidenceId }) => !natalIds.has(evidenceId))).toBe(true);
+  });
+
+  it("fails closed when the temporal provenance has no exact matching source record", async () => {
+    const temporal = await canonicalBaziTemporalProfile();
+    const brokenProvenance = { ...temporal, provenance: [] };
+
+    expect(() => buildBaziTemporalEvidenceIndex(brokenProvenance as any)).toThrow(/unresolved provenance/i);
   });
 });

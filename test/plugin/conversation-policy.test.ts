@@ -28,6 +28,7 @@ async function mcpRequest(body: unknown): Promise<Record<string, any>> {
 }
 
 const unchangedContractHashes = {
+  calculate_bazi_temporal_profile: "d03a952262084a8c86956b0ecc05036c4d2c1fd9d281da3ffaffb8e66441da81",
   cast_liuyao: "d4ce4cf884ccbe1ca0c3314bae2b3554037e6c8793fb9777390d6fe721413b59",
   export_ziwei_chart: "86debd07f078107c2667c4e14577ee50a2d14ae7122554a69721504c1b07532a",
   calculate_liuyao_chart: "cb72fdf5a5e075d3b64e499e70eaa673c81473d01723449cb612cffe9b84d583",

@@ -20,6 +20,11 @@ import {
   liuyaoInputSchema,
   liuyaoOutputSchema,
 } from "../tools/liuyao.js";
+import {
+  baziTemporalInputSchema,
+  baziTemporalOutputSchema,
+  calculateBaziTemporalProfileTool,
+} from "../tools/bazi-temporal.js";
 import { chartWidgetInputSchema, chartWidgetOutputSchema, exportChartWidget } from "../tools/chart-widget.js";
 import { exportZiweiChart, ziweiChartInputSchema, ziweiChartOutputSchema } from "../tools/ziwei-chart.js";
 import { confirmBirthDetails, confirmBirthDetailsInputSchema, confirmBirthDetailsOutputSchema } from "../tools/confirm-birth-details.js";
@@ -174,12 +179,23 @@ export function createServer() {
   server.registerTool(
     "get_bazi_life_cycle_context",
     {
-      description: `Use this for a follow-up about a year or active decade after a Bazi profile was calculated in this conversation. Pass the exact calculator profile from that tool result; never rebuild it from memory or another chat. ${toolGuidance("bazi")}`,
+      description: `DEPRECATED: superseded by calculate_bazi_temporal_profile, which returns exact instant-bounded long-cycle/annual/monthly/daily occurrences and relation facts instead of this whole-year, display-derived projection; kept callable for backward compatibility only. Use this for a follow-up about a year or active decade after a Bazi profile was calculated in this conversation. Pass the exact calculator profile from that tool result; never rebuild it from memory or another chat. ${toolGuidance("bazi")}`,
       inputSchema: lifeCycleInputSchema,
       outputSchema: lifeCycleOutputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
     },
     generateLifeCycleContext,
+  );
+
+  server.registerTool(
+    "calculate_bazi_temporal_profile",
+    {
+      description: "Use this for an exact long-cycle (luck pillar), annual, monthly, or daily Bazi temporal calculation, superseding get_bazi_life_cycle_context. Pass the exact canonical Bazi profile returned by generate_personal_profile for system=bazi in this current conversation (never rebuilt from memory or another chat) and the exact requested target period. Returns instant-bounded stem/branch occurrences and occurrence-aware relation facts (combinations, clashes, punishments, harm, trines, the stem-control cycle) only -- deterministic facts, never favorable, adverse, force, or outcome claims. Pass the result to prepare_interpretation as temporalResult, alongside the exact same canonicalResult and a reading contract with a matching target period, when a target period is part of the request; no production Bazi interpretation method is active on this release channel.",
+      inputSchema: baziTemporalInputSchema,
+      outputSchema: baziTemporalOutputSchema,
+      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
+    },
+    calculateBaziTemporalProfileTool,
   );
 
   server.registerTool(
@@ -236,8 +252,8 @@ export function createServer() {
     },
     async () => {
       const capabilities = {
-        available: ["personal_profile:bazi", "personal_profile:ziwei", "chart:liuyao", "life_cycle_context:bazi", "compatibility_context:bazi", "chart_widget:svg", "chart:ziwei-svg"],
-        callableTools: ["cast_liuyao", "calculate_liuyao_chart", "export_chart_widget", "export_ziwei_chart", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_cross_method_overlap", "prepare_interpretation", "validate_interpretation_report", "get_service_capabilities", "confirm_birth_details", "confirm_casting_details"],
+        available: ["personal_profile:bazi", "personal_profile:ziwei", "chart:liuyao", "life_cycle_context:bazi", "temporal_profile:bazi", "compatibility_context:bazi", "chart_widget:svg", "chart:ziwei-svg"],
+        callableTools: ["cast_liuyao", "calculate_liuyao_chart", "calculate_bazi_temporal_profile", "export_chart_widget", "export_ziwei_chart", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_cross_method_overlap", "prepare_interpretation", "validate_interpretation_report", "get_service_capabilities", "confirm_birth_details", "confirm_casting_details"],
         planned: [],
         state: "bazi-ziwei-and-liuyao-calculation-active",
         persistence: "none",

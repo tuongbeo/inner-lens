@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { BaziCalculator } from "../../src/calculators/bazi-calculator.js";
+import type { BaziProfile } from "../../src/calculators/bazi/types.js";
+import { calculateBaziTemporalProfile } from "../../src/calculators/bazi/temporal-calculator.js";
 import { LiuyaoCalculator } from "../../src/calculators/liuyao-calculator.js";
 import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
+import { calculationDigest } from "../../src/interpretation/runtime/calculation-digest.js";
 import { buildEvidenceIndex } from "../../src/interpretation/runtime/evidence-index.js";
 import { prepareInterpretation } from "../../src/interpretation/runtime/prepare-interpretation.js";
 import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
@@ -61,6 +64,33 @@ async function canonicalLiuyaoReading() {
   return new LiuyaoCalculator().calculate({
     system: "liuyao",
     liuyao: { lines: [7, 8, 9, 7, 8, 6] },
+  });
+}
+
+const TEMPORAL_BIRTH = {
+  birthDate: "2000-08-01",
+  birthTime: "16:54",
+  timezone: "Asia/Ho_Chi_Minh",
+  gender: "M" as const,
+};
+
+/** A canonical Bazi profile with a confirmed timezone, so its display carries a real time audit. */
+async function canonicalBaziProfileWithTimezone(): Promise<BaziProfile> {
+  return (await new BaziCalculator().calculate({ system: "bazi", birth: TEMPORAL_BIRTH })) as BaziProfile;
+}
+
+async function matchingBaziTemporalResult(
+  natal: BaziProfile,
+  target = { start: "2026", end: "2026", granularity: "annual" as const },
+) {
+  return calculateBaziTemporalProfile({
+    natal,
+    birthInstant: (natal.display as any).input.timeAudit.utcInstant,
+    gender: TEMPORAL_BIRTH.gender,
+    timezone: TEMPORAL_BIRTH.timezone,
+    dayBoundaryConvention: "civil-midnight",
+    timeBasis: "civil",
+    target,
   });
 }
 
@@ -287,5 +317,132 @@ describe("deterministic interpretation preparation", () => {
       canonicalResult: ziwei,
       readingContract: natalContract("ziwei.school.zhongzhou.v1"),
     })).rejects.toThrow(/star occurrence/i);
+  });
+
+  describe("binding an exact Bazi temporal result", () => {
+    it("indexes matching non-natal occurrences and relation facts under their exact temporal layers", async () => {
+      const natal = await canonicalBaziProfileWithTimezone();
+      const target = { start: "2026", end: "2030", granularity: "annual" as const };
+      const temporalResult = await matchingBaziTemporalResult(natal, target);
+
+      const context = await prepareInterpretation({
+        system: "bazi",
+        canonicalResult: natal,
+        temporalResult,
+        readingContract: { ...natalContract("bazi.school.ziping-structure.v1"), targetPeriod: target },
+      });
+
+      const temporalEntries = context.evidenceIndex.filter(({ factPath }) => factPath.startsWith("temporal."));
+      expect(temporalEntries.length).toBeGreaterThan(0);
+      expect(temporalEntries.every(({ temporalLayer }) => temporalLayer !== "natal")).toBe(true);
+      expect(temporalEntries.every(({ availability }) => availability === "available")).toBe(true);
+      expect(new Set(temporalEntries.map(({ temporalLayer }) => temporalLayer))).toEqual(new Set(["long-cycle", "annual"]));
+      // Temporal evidence never activates interpretation: methods stay unavailable and the
+      // temporal layers stay marked unavailable for interpretation regardless of indexed facts.
+      expect(context.methodPlan.every(({ status }) => status === "unavailable")).toBe(true);
+      expect(context.temporalAvailability["long-cycle"]).toMatchObject({ available: false });
+      expect(context.temporalAvailability.annual).toMatchObject({ available: false });
+    });
+
+    it("requires a reading-contract target period before accepting a temporalResult", async () => {
+      const natal = await canonicalBaziProfileWithTimezone();
+      const temporalResult = await matchingBaziTemporalResult(natal);
+
+      await expect(prepareInterpretation({
+        system: "bazi",
+        canonicalResult: natal,
+        temporalResult,
+        readingContract: natalContract("bazi.school.ziping-structure.v1"),
+      })).rejects.toThrow(/target period/i);
+    });
+
+    it("rejects a temporal result whose school profile does not match the reading contract", async () => {
+      const natal = await canonicalBaziProfileWithTimezone();
+      const temporalResult = await matchingBaziTemporalResult(natal);
+
+      await expect(prepareInterpretation({
+        system: "bazi",
+        canonicalResult: natal,
+        temporalResult,
+        readingContract: annualContract("bazi.school.strength-balancing.v1", "2026"),
+      })).rejects.toThrow(/school/i);
+    });
+
+    it("rejects a temporal result whose time basis does not match the natal calculation", async () => {
+      const natal = await canonicalBaziProfileWithTimezone();
+      const mismatched = await calculateBaziTemporalProfile({
+        natal,
+        birthInstant: (natal.display as any).input.timeAudit.utcInstant,
+        gender: TEMPORAL_BIRTH.gender,
+        timezone: TEMPORAL_BIRTH.timezone,
+        dayBoundaryConvention: "civil-midnight",
+        timeBasis: "apparent-solar",
+        target: { start: "2026", end: "2026", granularity: "annual" },
+      });
+
+      await expect(prepareInterpretation({
+        system: "bazi",
+        canonicalResult: natal,
+        temporalResult: mismatched,
+        readingContract: annualContract("bazi.school.ziping-structure.v1", "2026"),
+      })).rejects.toThrow(/time basis/i);
+    });
+
+    it("rejects a temporal result whose target period does not match the reading contract", async () => {
+      const natal = await canonicalBaziProfileWithTimezone();
+      const temporalResult = await matchingBaziTemporalResult(natal, { start: "2027", end: "2027", granularity: "annual" });
+
+      await expect(prepareInterpretation({
+        system: "bazi",
+        canonicalResult: natal,
+        temporalResult,
+        readingContract: annualContract("bazi.school.ziping-structure.v1", "2026"),
+      })).rejects.toThrow(/target period/i);
+    });
+
+    it("rejects a temporal result computed against a different natal calculation (digest mismatch)", async () => {
+      const natal = await canonicalBaziProfileWithTimezone();
+      const otherNatal = (await new BaziCalculator().calculate({
+        system: "bazi",
+        birth: { ...TEMPORAL_BIRTH, birthDate: "1991-09-01" },
+      })) as BaziProfile;
+      const temporalFromOtherNatal = await matchingBaziTemporalResult(otherNatal);
+
+      await expect(prepareInterpretation({
+        system: "bazi",
+        canonicalResult: natal,
+        temporalResult: temporalFromOtherNatal,
+        readingContract: annualContract("bazi.school.ziping-structure.v1", "2026"),
+      })).rejects.toThrow(/natal calculation digest/i);
+    });
+
+    it("rejects a malformed temporal result shape instead of silently ignoring it", async () => {
+      const natal = await canonicalBaziProfileWithTimezone();
+
+      await expect(prepareInterpretation({
+        system: "bazi",
+        canonicalResult: natal,
+        temporalResult: { schemaVersion: "omds.bazi-temporal-profile.v1" },
+        readingContract: annualContract("bazi.school.ziping-structure.v1", "2026"),
+      })).rejects.toThrow();
+    });
+
+    it("produces a stable, digest-affecting binding: identical temporal input yields identical preparedContextDigest, and differs from omitting it", async () => {
+      const natal = await canonicalBaziProfileWithTimezone();
+      const target = { start: "2026", end: "2026", granularity: "annual" as const };
+      const temporalResult = await matchingBaziTemporalResult(natal, target);
+      const contract = annualContract("bazi.school.ziping-structure.v1", "2026");
+
+      const [withTemporalFirst, withTemporalSecond, withoutTemporal] = await Promise.all([
+        prepareInterpretation({ system: "bazi", canonicalResult: natal, temporalResult, readingContract: contract }),
+        prepareInterpretation({ system: "bazi", canonicalResult: natal, temporalResult, readingContract: contract }),
+        prepareInterpretation({ system: "bazi", canonicalResult: natal, readingContract: contract }),
+      ]);
+
+      expect(withTemporalFirst.preparedContextDigest).toBe(withTemporalSecond.preparedContextDigest);
+      expect(withTemporalFirst.preparedContextDigest).not.toBe(withoutTemporal.preparedContextDigest);
+      expect(withTemporalFirst.calculationDigest).toBe(withoutTemporal.calculationDigest);
+      expect(withTemporalFirst.calculationDigest).toBe(await calculationDigest(natal));
+    });
   });
 });

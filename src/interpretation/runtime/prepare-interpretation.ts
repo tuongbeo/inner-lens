@@ -1,11 +1,15 @@
 import { validateBaziProfile } from "../../calculators/bazi/runtime-contract.js";
+import { parseBaziTemporalProfile, type BaziTemporalProfileV1 } from "../../calculators/bazi/temporal-types.js";
 import { validateLiuyaoReading } from "../../calculators/liuyao/runtime-contract.js";
 import type { LiuyaoReading } from "../../calculators/liuyao/types.js";
 import { validateZiweiProfile } from "../../calculators/ziwei/runtime-contract.js";
 import type { CanonicalCalculationResult, InsightSystem } from "../../core/contracts.js";
-import type { ReadingContractV2, TemporalLayerV2 } from "../../reports/v2-types.js";
+import type { ReadingContractV2, TargetPeriodV2, TemporalLayerV2 } from "../../reports/v2-types.js";
 import type { CanonicalId } from "../../standards/canonical-id.js";
-import { compatibilityManifest } from "../../standards/generated/compatibility-manifest.js";
+import {
+  assertFoundationPrivateBetaPolicy,
+  compatibilityManifest,
+} from "../../standards/generated/compatibility-manifest.js";
 import {
   runtimeValidationManifest,
   type RuntimeMethodRecord,
@@ -20,7 +24,7 @@ import {
   type MethodPlanEntry,
   type TemporalAvailability,
 } from "./contracts.js";
-import { buildEvidenceIndex } from "./evidence-index.js";
+import { buildBaziTemporalEvidenceIndex, buildEvidenceIndex } from "./evidence-index.js";
 import { assertJsonSafe } from "./json-path.js";
 import { buildReportScaffold } from "./report-scaffold.js";
 import { isActiveSchoolProfileForSystem } from "./school-profile-policy.js";
@@ -124,6 +128,66 @@ function resolveRuntimeMethodPlan(
     }));
 }
 
+/** Reads the exact time basis the natal calculation used, from the calculator's own display audit -- never from user input. */
+function baziNatalTimeBasis(canonical: Record<string, unknown>): string | undefined {
+  const display = canonical.display;
+  if (typeof display !== "object" || display === null) return undefined;
+  const input = (display as Record<string, unknown>).input;
+  if (typeof input !== "object" || input === null) return undefined;
+  const timeAudit = (input as Record<string, unknown>).timeAudit;
+  if (typeof timeAudit !== "object" || timeAudit === null) return undefined;
+  const timeBasis = (timeAudit as Record<string, unknown>).timeBasis;
+  return typeof timeBasis === "string" ? timeBasis : undefined;
+}
+
+function sameTargetPeriod(left: TargetPeriodV2, right: TargetPeriodV2): boolean {
+  return left.start === right.start && left.end === right.end && left.granularity === right.granularity;
+}
+
+/**
+ * Validates and binds an optional exact Bazi temporal result (`omds.bazi-temporal-profile.v1`)
+ * to the natal calculation being prepared. Only meaningful for `system === "bazi"` with a
+ * reading-contract target period; every other combination is left exactly as before this task
+ * (silently unused -- see the Ziwei generic-temporal-envelope preparation test), never
+ * activating anything.
+ *
+ * Every check fails closed: a caller must never be able to smuggle in a temporal result
+ * computed against a different school, time basis, target period, or natal calculation than the
+ * one actually being interpreted here, and the still-`"unavailable"` `bazi.temporal` release
+ * policy must keep holding while doing so.
+ */
+function bindBaziTemporalResult(
+  system: InsightSystem,
+  contract: ReadingContractV2,
+  canonical: CanonicalResultForSystem,
+  calculationDigestValue: string,
+  temporalResult: unknown,
+): BaziTemporalProfileV1 | null {
+  if (temporalResult === undefined || system !== "bazi") return null;
+  if (contract.targetPeriod === null) {
+    throw new Error("temporalResult requires a reading contract target period.");
+  }
+  const temporal = parseBaziTemporalProfile(temporalResult);
+  if (temporal.schoolProfileId !== contract.schoolProfileId) {
+    throw new Error("temporalResult school profile does not match the reading contract school profile.");
+  }
+  const naturalTimeBasis = baziNatalTimeBasis(canonical as unknown as Record<string, unknown>);
+  if (naturalTimeBasis === undefined || temporal.timeBasis !== naturalTimeBasis) {
+    throw new Error("temporalResult time basis does not match the natal calculation's confirmed time basis.");
+  }
+  if (!sameTargetPeriod(temporal.target, contract.targetPeriod)) {
+    throw new Error("temporalResult target period does not match the reading contract target period.");
+  }
+  if (temporal.natalCalculationDigest !== calculationDigestValue) {
+    throw new Error("temporalResult natal calculation digest does not match the prepared canonical result.");
+  }
+  // Defense in depth: this integration only ever exposes calculated facts, never activates
+  // interpretation -- if a future manifest edit ever weakened that release policy, fail closed
+  // here rather than silently proceeding to index temporal evidence under it.
+  assertFoundationPrivateBetaPolicy(compatibilityManifest);
+  return temporal;
+}
+
 function resolveTemporalAvailability(contract: ReadingContractV2): TemporalAvailability {
   const requestedLayer = contract.targetPeriod?.granularity;
   return Object.fromEntries(ALL_TEMPORAL_LAYERS.map((layer) => [
@@ -140,9 +204,13 @@ function resolveTemporalAvailability(contract: ReadingContractV2): TemporalAvail
 }
 
 /**
- * Prepares a closed-world, prose-free interpretation context from an exact
- * canonical calculator result. Temporal input is safety-checked only: no
- * current temporal compatibility artifact is active, so shape never activates it.
+ * Prepares a closed-world, prose-free interpretation context from an exact canonical calculator
+ * result. An optional exact Bazi temporal result is bound and indexed as calculated evidence
+ * (`bindBaziTemporalResult`/`buildBaziTemporalEvidenceIndex`) when the reading contract has a
+ * target period; every other system's temporal input remains safety-checked shape only, per the
+ * `foundation-private-beta` release policy: no interpretation temporal-layer availability is
+ * ever activated by any of this (`temporalAvailability` stays exactly as `resolveTemporalAvailability`
+ * computes it from the reading contract alone).
  */
 export async function prepareInterpretation(input: PrepareInterpretationInputV1): Promise<InterpretationContextV1> {
   assertJsonSafe(input);
@@ -151,10 +219,14 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
   const targetCompatibilityIssue = systemTargetPeriodCompatibilityIssue(input.system, contract.targetPeriod);
   if (targetCompatibilityIssue !== null) throw new Error(targetCompatibilityIssue);
   assertSchoolMatchesSystemAndCalculationConvention(contract, input.system, canonical);
-  const evidenceIndex = buildEvidenceIndex(input.system, canonical);
+  const digest = await calculationDigest(canonical);
+  const temporal = bindBaziTemporalResult(input.system, contract, canonical, digest, input.temporalResult);
+  const evidenceIndex = [
+    ...buildEvidenceIndex(input.system, canonical),
+    ...(temporal === null ? [] : buildBaziTemporalEvidenceIndex(temporal)),
+  ];
   const methodPlan = resolveRuntimeMethodPlan(input.system, contract.schoolProfileId, evidenceIndex);
   const temporalAvailability = resolveTemporalAvailability(contract);
-  const digest = await calculationDigest(canonical);
   const schoolProfile = {
     id: contract.schoolProfileId,
     version: String(compatibilityManifest.schools[contract.schoolProfileId]!.version),

@@ -1,6 +1,7 @@
 import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
 
+import { calculateBaziTemporalProfile } from "../src/calculators/bazi/temporal-calculator.js";
 import worker from "../src/index.js";
 import { runtimeValidationManifest } from "../src/standards/generated/runtime-validation-manifest.js";
 
@@ -285,10 +286,25 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
     ["liuyao", liuyaoFixture],
   ] as const)("calculates, prepares, validates, and renders an honest %s report", async (_system, fixtureFactory) => {
     const fixture = await fixtureFactory();
-    const temporalResult = {
-      transportMarker: `exact-${fixture.system}-temporal-result`,
-      nested: { unavailableUntilLaterPlan: true },
-    };
+    // Bazi's temporalResult is now actually validated and bound by prepare_interpretation (this
+    // task), so it must be a genuine, matching BaziTemporalProfileV1 for this exact natal
+    // calculation, school, time basis, and target period. Ziwei and Liuyao have no such wiring
+    // yet, so their temporalResult stays the arbitrary opaque placeholder it always was: shape
+    // safety-checked only, never activated, never even inspected.
+    const temporalResult = fixture.system === "bazi"
+      ? await calculateBaziTemporalProfile({
+        natal: fixture.canonicalResult as any,
+        birthInstant: (fixture.canonicalResult as any).display.input.timeAudit.utcInstant,
+        gender: "M",
+        timezone: "Asia/Ho_Chi_Minh",
+        dayBoundaryConvention: "civil-midnight",
+        timeBasis: (fixture.canonicalResult as any).display.input.timeAudit.timeBasis,
+        target: fixture.readingContract.targetPeriod as never,
+      })
+      : {
+        transportMarker: `exact-${fixture.system}-temporal-result`,
+        nested: { unavailableUntilLaterPlan: true },
+      };
     const resourceRead = await mcpRequest("resources/read", { uri: REPORT_APP_URI });
     const reportHtml = resourceRead.contents[0].text as string;
     const outputs: unknown[] = [fixture.calculation];
