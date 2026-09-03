@@ -109,7 +109,7 @@ If a claim rule needs method-authority scope beyond what is already registered a
 
 - [ ] **Step 5: Activate only approved rules and run OMDS checks**
 
-Update activation records in the same commit. `generate-omds.ts` must reject a claim rule whose exact review record is missing, rejected, cites an unattested or revision-mismatched method authority, source-unknown, or tied to an unresolved dispute.
+Update activation records in the same commit. `generate-omds.ts` must reject a claim rule whose exact review record is missing, rejected, backed by an unattested or revision-mismatched method authority, source-unknown, or tied to an unresolved dispute.
 
 Run: `npm run check:omds && npx vitest run test/standards/liuyao-bazi-claim-review.test.ts test/standards/method-activation.test.ts`
 
