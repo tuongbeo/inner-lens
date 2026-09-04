@@ -117,3 +117,7 @@ Scoped re-review (sonnet, `a7e815813940f495a`): **Critical ADDRESSED**, no new b
 Parked for final review (non-blocking): `test/e2e/ziwei-interpretation-flow.test.ts:321`'s stale `data-evidence-id` comment/selector reference (cosmetic only, assertion still correctly passes); the two ~5.3MB facts-only screenshots (pre-existing behavior, not this task's regression); only 2/11 regenerated visual baselines individually eyeballed by a human — the rest rely on automated pixel-diff + a clean non-updating re-run. A human should do a full visual pass over `e2e/__screenshots__/report-widget/` before treating the baseline set as fully approved.
 
 **Task 3: complete.** Commits: `b6ce369` (implementation), `a776b00` (fix round 1). Proceeding to Task 4.
+
+## Task 4: dispatched
+
+BASE `6bbd0fc`. Implementer (`afade09950ff51304`, sonnet) dispatched: create `.app.json` binding to `plugin_asdk_app_6a8cf17622b081919d6a8b27deed4004`, wire into `.codex-plugin/plugin.json`, strengthen `check-plugin-package.ts` (App ID, HTTPS URL, 4 Skill entrypoints, release-bundle digests, no secrets/symlink-escape/missing-Skill-refs/stale-generated-files), update docs without overclaiming local checks prove the App actually works (that's Task 8, out of this session's scope).
