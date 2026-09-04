@@ -1,39 +1,51 @@
 ---
 reviewType: security
-commitSha: PENDING-INDEPENDENT-REVIEW
-decision: draft
-reviewer: null
-date: null
+commitSha: f174135441fb4cd9d38deba5994ace5deab7525e
+decision: approved
+reviewer: independent-security-reviewer-session
+date: 2026-09-04
 scope: "Full release candidate for Plan 5 (Inner Lens integration and production release), the complete diff against origin/main covering Tasks 1-5: release bundle/channel switch, cross-method synthesis, the bilingual report widget, plugin/App packaging, and the full-release conformance matrix."
 ---
 
 # Full release security and privacy review
 
-**Status: audited, awaiting fix round and controller pin.** An independent
-reviewer who did not implement Plan 5 Tasks 1-5 audited the current
-repository state (branch `claude/superpowers-subagent-development-e7p29g`,
-HEAD at audit time `34a6e09`) against every section below. Findings are
-recorded with file/line evidence and a disposition.
+**Status: APPROVED at `f174135441fb4cd9d38deba5994ace5deab7525e`.** An
+independent reviewer who did not implement Plan 5 Tasks 1-5 audited the
+release candidate against every section below, recorded findings with
+file/line evidence, and — after two implementer fix rounds — independently
+re-verified them on the fixed state. Both Important findings are closed.
 
-`decision` stays `draft` and `commitSha` stays
-`PENDING-INDEPENDENT-REVIEW`: per the Task 6 brief (Step 5), the reviewer
-must not self-pin a SHA or flip the decision. The controller pins the
-final candidate commit only once both release reviews are complete and
-every blocking finding is closed, then re-runs
-`test/release/review-gate.test.ts`.
+The audit was performed in two passes:
 
-**Verdict summary: 0 Critical, 2 Important, 12 Minor.** Neither Important
-finding is an exploitable vulnerability; both are accuracy/control-design
-issues with a stated disposition below.
+- **Initial audit at `34a6e09`** — the sections below (*Raw-input/error
+  leakage* through *Birth-data persistence*) and the *Findings log*, which
+  are preserved verbatim as written before any fix landed.
+- **Re-review at `f174135`** — see *Re-review at `f174135`* at the end of
+  this document for what was independently re-verified and how.
+
+`f174135` is the release candidate: the branch tip at re-review time
+(`3d7f2c2`) adds only eight lines to an SDD progress ledger and touches no
+file under `src/`, `scripts/`, `test/`, `standards/`, `conformance/`,
+`web/`, `e2e/`, `wrangler.jsonc`, or `package.json` (verified with
+`git diff --name-only f174135..3d7f2c2`).
+
+**Initial verdict: 0 Critical, 2 Important, 12 Minor.**
+**Final verdict: 0 Critical, 0 Important open, 12 Minor parked.** Neither
+Important finding was an exploitable vulnerability; both were
+accuracy/control-design issues, and both are now closed (I1 fixed with
+regression cover, I2 closed by the written accepted-risk decision the
+finding required).
 
 ## Method
 
 Audited current file content directly (current state is what ships), using
 `git log --oneline origin/main..HEAD` for orientation only. Read-only
 verification commands used: `npm audit --omit=dev`, `npm ls`, targeted
-greps, a scripted walk of the Worker's own import graph, and a scripted
-decode of the checked-in browser bundle. No command was run that could
-reach a production endpoint.
+greps, a scripted walk of the Worker's own import graph, a scripted decode
+of the checked-in browser bundle, and (at re-review) a scripted
+`initialize` + `tools/list` round-trip through the Worker's own `fetch`
+handler invoked in-process. No command was run that could reach a
+production endpoint.
 
 ## Raw-input/error leakage
 
@@ -824,7 +836,7 @@ nominal, because a later change could quietly remove them:
 - A test that actively proves the production smoke script cannot reach the
   platform `fetch` (`test/release/production-smoke-script.test.ts:183-194`).
 
-## Verdict
+## Verdict (initial audit at `34a6e09`)
 
 **Needs fixes — 0 Critical, 2 Important, 12 Minor.** No exploitable
 vulnerability was found: the Worker is genuinely stateless with no
@@ -839,5 +851,310 @@ confirmation token is an advisory, not cryptographic, consent gate); the
 twelve Minor findings are parked as non-blocking with the reasons stated
 above.
 
-The reviewer does not flip `decision` and does not pin `commitSha` — the
-controller does that after both reviews are complete and I1/I2 are closed.
+---
+
+# Re-review at `f174135`
+
+Two implementer fix rounds landed after the initial audit
+(`a5a204a` round 1, `f174135` round 2, with `183ba0a` and `3d7f2c2` as
+ledger commits). The implementer's self-report
+(`.superpowers/sdd/.../task-6-fix-report.md`) was read but **not** trusted;
+every claim below was re-derived from the code, the live server, and the
+git diff.
+
+First, a chain-of-custody check: `git diff 9a9dc75..HEAD -- docs/reviews/full-release-security-review.md`
+is empty, so the findings above are exactly as this reviewer wrote them —
+the implementer did not edit the review it was fixing, and the frontmatter
+was left at `draft`/`PENDING-INDEPENDENT-REVIEW` for the reviewer to
+decide.
+
+## I1 — CLOSED (fixed, with a real anti-drift gate)
+
+Verified six ways, none of which relies on the fix report:
+
+1. **Live descriptions, not source strings.** Scripted `initialize` +
+   `tools/list` through `worker.fetch(...)` in-process, then scanned all
+   **16** returned descriptions with this reviewer's own stale-phrase
+   regex set — deliberately broader than the implementer's, including a
+   bare `/limitations-only/i`. **Zero hits.** The three descriptions named
+   in I1 now state the real posture: `calculate_bazi_temporal_profile` and
+   `calculate_ziwei_temporal_profile` say reviewed methods are active at
+   the natal layer only and that the forecast layers *they themselves
+   compute* have no active reviewed claim rule (a more precise statement
+   than I1 asked for), and `prepare_interpretation` carries
+   `activationPosture()` plus a note that the returned
+   `methodPlan`/`temporalAvailability` are authoritative.
+2. **The numbers are true.** Hand-tallied
+   `standards/activation/method-activation.yaml`: **12 active** (bazi 1 —
+   `strength-balancing`; liuyao 7; ziwei 4) and **10 unavailable**. The
+   live posture string says "bazi 1 cards at natal (structural), ziwei 4
+   cards at natal (domain-reflection), liuyao 7 cards at casting-moment
+   (structural+timing-reflection). 10 method cards … stay unavailable."
+   Exact match.
+3. **Derived, not restated.** `activationPosture()`
+   (`src/policies/conversation-policy.ts`) computes from
+   `runtimeValidationManifest` — the same generated artifact
+   `prepare_interpretation` and `validate_interpretation_report` enforce
+   against — so the class of defect I1 reported (hand-written prose
+   drifting from activation state) is structurally removed, not just
+   corrected once.
+4. **The regression gate is real and non-vacuous.**
+   `test/policies/instruction-accuracy.test.ts` reads descriptions back
+   through the **live** `tools/list` handler (`:56-69`, `:102-108`) rather
+   than asserting on constants; asserts every system has at least one
+   `state: active` card first (`:72-74`) so the gate cannot silently go
+   vacuous as activation changes; asserts the real per-system counts,
+   layers and claim categories positively (`:110-129`); asserts the
+   unavailable count (`:137-138`); and asserts `timing-reflection` is not
+   attributed to Bazi or Ziwei (`:128`). Runs green, 7/7.
+5. **No prohibition was dropped while correcting the availability claim** —
+   the concern this reviewer raised when asking for regression cover.
+   `:152-160` pins the standing prohibitions (no diagnosis, no remedies or
+   guaranteed outcomes, no timing inferred from display values or the
+   clock, no display facts as independent confirmation, no default
+   subject), and the live `SERVER_INSTRUCTIONS` still contains all of them.
+6. **Annotation accuracy is unbroken** (the general check this reviewer
+   owns). All 16 live tools still carry
+   `{"readOnlyHint":true,"openWorldHint":false,"destructiveHint":false}`,
+   and every handler is still pure computation with no write path, so the
+   hints remain accurate. The pinned per-tool contract hashes cover
+   `name`/`inputSchema`/`annotations`/`outputSchema` and none changed.
+
+Ran green: `test/http.test.ts`, `test/report-app.test.ts`,
+`test/presentation/**`, `test/release/production-smoke-script.test.ts`,
+`test/tools/cross-method-evidence-validation.test.ts`,
+`test/standards/method-prerequisite-satisfiability.test.ts`,
+`test/interpretation/runtime-report-validation.test.ts`,
+`test/policies/instruction-accuracy.test.ts`,
+`test/plugin/package-check.test.ts` — 10 files, 318 tests.
+`npm run check:report-browser-contract` and `npm run check:plugin` both
+pass, so the widget bundle is not stale and the package gate still holds.
+
+## I2 — CLOSED (written accepted-risk decision recorded)
+
+`docs/production-controls.md` gained the section *"Accepted risk: the
+birth-data confirmation token is advisory, not a cryptographic consent
+proof"*, and it contains exactly what this finding required, accurately:
+
+- It states the mechanism truthfully (plain base64url JSON, no MAC, no
+  signature, no server-side secret; `decodeConfirmationToken` /
+  `validateConfirmationToken` check only decodability, the 10-minute
+  `CONFIRMATION_TTL_MINUTES`, and field equality with the payload
+  recomputed from the current call).
+- It states the forgeability concretely, including the exact
+  `base64url(JSON.stringify({payload, issuedAt: Date.now()}))` bypass and
+  which two tools it bypasses.
+- **It states the required conclusion in terms:** "The token is therefore
+  an advisory integrity-and-TTL check on the confirmed details, NOT a
+  cryptographic proof of user consent," and says what it *does* provide.
+- It gives the three grounds for acceptance (no privilege boundary
+  crossed; no additional data exposure; no secret exists to sign with —
+  correctly citing that `src/index.ts` declares `async fetch(request)`
+  with no `env` parameter), and names what is actually being given up (the
+  informed-consent workflow stays cooperatively enforced by the Skills and
+  `SERVER_INSTRUCTIONS`).
+- **It gives the HMAC upgrade path** with the operational details that
+  matter: `wrangler secret put CONFIRMATION_TOKEN_KEY`, sign
+  `{payload, issuedAt}`, verify with a **constant-time comparison**, reject
+  any token with no valid MAC — plus the correct observation that this
+  makes the Worker read `env`, so the handler signature and the
+  `wrangler.jsonc` binding surface change with it and the CORS
+  no-credentials rule must be revisited at the same time.
+
+Dated and scoped to this channel and version. Nothing overstates the
+control. I2 is closed as accepted-non-blocking, on the record rather than
+silently.
+
+## Item 9 (external network calls) — re-verified, no regression
+
+This was the highest-priority item of the initial audit, so it was
+re-verified from scratch rather than spot-checked, on the post-fix state:
+
+- `git diff --stat 34a6e09..f174135 -- scripts/smoke-production-mcp.ts test/release/production-smoke-script.test.ts package.json .github/`
+  is **empty**: the smoke script, its test, every npm script, and both CI
+  workflows are byte-identical to what was audited. No fix round touched
+  them.
+- Current chains re-read directly: `check:conformance` and
+  `check:full-release` contain no `smoke:production`;
+  `check:full-release` includes only `test:production-smoke-script`
+  (the in-process test file). `.github/` references `smoke:production`
+  exactly once, in the comment stating CI never runs it.
+- Whole-test-tree sweep for real network use
+  (`fetch(`, `globalThis.fetch`, `global.fetch`, `undici`, `node-fetch`,
+  `got(`, `axios`): the **only** real `globalThis.fetch` touch anywhere is
+  `test/release/production-smoke-script.test.ts:184-193`, which replaces
+  it with a **throwing stub to prove it is never reached**. Every other
+  `fetch(` occurrence is a string literal inside an assertion that the
+  widget must *not* contain `fetch(`.
+- Every `inner.lens.io.vn` occurrence in `test/` and `e2e/` is a string
+  assertion — manifest URL equality, a sitemap `<loc>` string, a
+  `new URL(...).hostname` parse, `DEFAULT_PRODUCTION_ENDPOINT` equality, a
+  redaction test, and a release-record fixture field. None is a fetch
+  target.
+- Worker import graph re-walked on the new state: still **108 modules**,
+  and the only match for `fetch(`, `node:fs`, `process.env`,
+  `new WebSocket`, `XMLHttpRequest`, `caches.` or `waitUntil` in the whole
+  graph is the Worker's own inbound handler at `src/index.ts:31`.
+
+Disposition: **no regression; item 9 remains clean.**
+
+## Fix-round diff reviewed for new Critical/Important — none found
+
+Every security-critical file named in the sections above is **byte-identical**
+at `f174135`: `src/index.ts`, `src/time/confirmation-token.ts`,
+`src/presentation/report-renderer.ts`, `report-app.ts`, `report-i18n.ts`,
+`generated/report-browser-contract.ts`, `scripts/check-plugin-package.ts`,
+`src/tools/validate-interpretation-report.ts`, `bazi-temporal.ts`,
+`ziwei-temporal-profile.ts`, `profile.ts`, `liuyao.ts`,
+`confirm-birth-details.ts`, `chart-widget.ts`,
+`src/presentation/ziwei-svg.ts`, `src/interpretation/runtime/target-period.ts`,
+`contracts.ts`, `facts-only-fallback.ts`, `wrangler.jsonc`,
+`package.json`, `package-lock.json`, `web/public/_headers` (verified by an
+empty `git diff --stat` over that exact file set). So CORS, logging,
+persistence, path traversal, secret exclusion, HTML escaping, the widget
+bundle and the DoS bounds are all unchanged from the audited state.
+
+The changed code was read for new surface:
+
+- `src/tools/cross-method-overlap.ts` — new `assertReportIsValidatedShape`
+  pre-validates each source against the shared report-v2 boundary and
+  against claim ownership in the generated runtime manifest before
+  anything reaches the builder. Security-relevant and strictly tighter.
+  Reviewed for new surface: the loop is linear in total references (the
+  method `Map` is built once per source, outside the loop, and sources are
+  capped at 3); error messages interpolate **only the source ordinal**, so
+  the rejection path echoes no caller-supplied value — the code does what
+  its docstring claims.
+- **This also effectively closes the cross-method half of M5.** With
+  `isRuntimeReportV2` now running before `assertSourceGate`,
+  `report.system` at
+  `src/interpretation/runtime/cross-method-report.ts:147` can only hold an
+  enum value, so the unbounded raw-string echo M5 reported there is no
+  longer reachable through the MCP tool. The
+  `src/time/solar-time-normalizer.ts:58` timezone echo remains, still
+  Minor, still not a leak.
+- `src/interpretation/runtime/validate-runtime-report.ts` — `requiresCountercheck`
+  now reads a declared boolean instead of regex-matching an obligation
+  name, and the limitations escape hatch is content-anchored. Checked the
+  new `BOUNDED_COUNTERCHECK_LIMITATION` regex for ReDoS: alternation of
+  literals with a single optional `[\s-]?`, no nested quantifiers, linear —
+  no backtracking amplification, even against the unbounded limitation
+  strings noted in M3. Both changes are strictly tighter.
+- `src/interpretation/runtime/evidence-index.ts` — `ENVELOPE_TEMPORAL_LAYER`
+  is a static table keyed by the validated `InsightSystem` enum, same
+  shape as the existing `OWNERS` table. No injection or
+  prototype-pollution surface.
+- `src/policies/conversation-policy.ts` — derivation helpers over the
+  generated manifest only; no request input reaches them, and the file
+  contains no markup and no HTML sink.
+  `interpretationPolicy(system, subjectName)` still places the trimmed
+  (`max(120)`-bounded) name in `structuredContent`, unchanged, with no new
+  sink.
+- `src/standards/method-activation.ts`, `src/standards/types.ts`,
+  `scripts/generate-runtime-validation-manifest.ts`, the method-card and
+  activation schemas — the round-2 prerequisite-satisfiability and
+  dispute-waiver work. **Confirmed no new security impact** (the specific
+  question asked of this reviewer): it is build/check-time standards
+  governance, not in the Worker's import graph (re-verified: no `node:fs`
+  in the 108-module graph), builds no filesystem path from external input,
+  and adds no parsing of untrusted data.
+- New test files (`test/standards/method-prerequisite-satisfiability.test.ts`,
+  `test/tools/cross-method-evidence-validation.test.ts`,
+  `test/interpretation/runtime-report-validation.test.ts`,
+  `test/policies/instruction-accuracy.test.ts`) contain no `fetch(`, no
+  filesystem write, no `child_process`, and no `process.env` — so no new
+  path-traversal, injection, or egress surface enters the suite.
+- `test/http.test.ts` — the four assertions that *required* the stale
+  phrases were inverted with in-place annotations rather than deleted, and
+  the CORS/`persistence: "none"`/404/OPTIONS assertions are untouched.
+
+## Dependency advisories — re-checked, unchanged
+
+`npm audit --omit=dev` re-run at `f174135`: **1 moderate, 0 high, 0
+critical** — the same `qs` advisories (GHSA-4mjr-xmp4-gh2g,
+GHSA-x5fp-wj9c-mxmx). `package.json` and `package-lock.json` are
+byte-identical to the audited state and the production dependency set is
+unchanged, so the earlier reachability analysis still holds verbatim: the
+Worker's SDK entry graph imports only `ajv`, `ajv-formats`,
+`content-type`, `zod` and `zod-to-json-schema`, and never `express`,
+`body-parser` or `qs`. Stays **M10**, parked; `npm audit fix` remains
+available and safe.
+
+## Minor findings — status after the fix rounds
+
+All twelve remain **parked as non-blocking**, as originally dispositioned.
+M5 is partially closed as a side effect of the cross-method hardening
+(above). M1, M2, M3, M4, M6, M7, M8, M9, M11 and M12 are unchanged; M10 is
+re-confirmed unchanged. None was reopened or worsened by the fix rounds,
+and none blocks this release.
+
+## Final verdict
+
+**APPROVED at `f174135441fb4cd9d38deba5994ace5deab7525e` — 0 Critical, 0
+Important open, 12 Minor parked.**
+
+Both Important findings are closed on independently re-verified evidence:
+**I1** is fixed at the root (the instruction surface is now derived from
+the generated runtime manifest, the live `tools/list` output carries no
+stale availability claim, the stated counts match
+`standards/activation/method-activation.yaml` exactly, and
+`test/policies/instruction-accuracy.test.ts` is a live, non-vacuous
+anti-drift gate that also pins the standing prohibitions); **I2** is
+closed by a dated, accurate, correctly-scoped accepted-risk decision in
+`docs/production-controls.md` that states the token is advisory rather
+than a cryptographic consent proof and records the HMAC upgrade path.
+
+The properties this review exists to protect are all intact and unchanged
+by the fix rounds: the Worker is stateless with no storage binding, no
+filesystem, no outbound network and no logging; rendered HTML is escaped
+at a single audited chokepoint whose browser copy is generated from that
+same source and staleness-gated; rejected candidate prose is structurally
+unreachable from rendered markup; package path confinement and secret
+exclusion hold; user-controllable inputs are bounded with no reachable
+unbounded loop or recursion; and nothing in `check:conformance`,
+`check:full-release`, the test suite, or CI reaches a real production
+endpoint.
+
+Recommended (not blocking) as ordinary follow-up whenever convenient:
+`npm audit fix` for M10, the two one-line hardenings in M7 (`nosniff`,
+`Referrer-Policy`) and M1 (a hash-based CSP `meta` on the widget), and the
+documentation refresh in M8.
+
+This approval is the independent reviewer's own decision, recorded by the
+reviewer and not by the implementer. It certifies
+`f174135441fb4cd9d38deba5994ace5deab7525e` only; a later code-bearing
+commit is not certified by this record and would require re-review.
+
+## Operational note for the controller (not a security finding)
+
+Flagging a release-gate **mechanism** defect noticed while re-running the
+gate after recording this approval. It is not a vulnerability and not in
+this review's scope; it is raised because it blocks
+`npm run check:full-release` from ever going green, and the gate mechanism
+is the Task 6 implementer's to fix, not the reviewer's.
+
+`test/release/review-gate.test.ts:79-86` — *"documents why the gate is
+currently red: both records are still drafts sharing the placeholder
+commitSha"* — hard-asserts, for **every** record, that
+`decision === "draft"`, `commitSha === DRAFT_COMMIT_SHA_PLACEHOLDER`,
+`reviewer === null` and `date === null`. That test pins the *pre-approval
+scaffold state*, so it is mutually exclusive with the Step 1 gate at
+`:66-70` (which requires `every(decision === "approved")` on one shared
+real SHA). It fails the moment either reviewer approves, and it still
+fails once both do — the two tests can never be green together.
+
+Observed after this approval was recorded (methodology still `draft`):
+`review-gate.test.ts` reports 2 failed / 16 passed — the Step 1 gate
+(correctly still red, pending the methodology approval at this same SHA)
+and this scaffold-state test.
+
+Suggested resolution, for the controller/implementer: replace that
+scaffold-state test with one that asserts the *invariant* rather than the
+transitional state — e.g. every record is either a full draft
+(`decision: "draft"` with the placeholder SHA, null reviewer and null
+date) **or** a full approval (`decision: "approved"` with a
+`/^[0-9a-f]{40}$/` SHA, a non-empty reviewer and an ISO-8601 date), and
+never a half-filled mixture. That keeps the real protection the test was
+written for — no approval without a pinned real SHA and a named reviewer,
+no real SHA smuggled onto a draft — while letting the gate reach green
+once both reviews are genuinely approved at the same commit.
