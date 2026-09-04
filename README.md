@@ -40,14 +40,12 @@ From a clean checkout, use the same read-only sequence as CI:
 ```bash
 npm ci
 npx tsx scripts/check-private-owner-attestations.ts
-npm run check:conformance
-npx tsx scripts/sync-liuyao-oracles.ts --check
-npx tsx scripts/sync-bazi-temporal-oracles.ts --check
-npx tsx scripts/check-ziwei-temporal-oracle.ts
-git diff --exit-code
+npm run check:full-release
 ```
 
-An optional `git diff --check` can additionally lint whitespace, but it does not replace `git diff --exit-code`. Repository conformance is not release proof. The Foundation Private Beta additionally requires an authorized unpromoted preview, body-free transport smoke through calculation, limitations-only preparation, and report validation for all three systems, separate authorization to promote that exact accepted version, and three real production selected-App/new-chat results.
+`check:full-release` composes `check:conformance` (the OMDS/Skill/plugin-package generation checks, the build, `typecheck:contracts`, and the interpretation-pipeline and unit/integration tests) with every oracle sync check (Liuyao, Bazi temporal, Ziwei temporal), the deterministic full-release conformance matrix and adversarial cases (`conformance/release/full-release-matrix.json`, `conformance/release/adversarial-cases.json`), the production smoke script's own unit tests, the report/chart widget tests, and a final `git diff --exit-code`. `npx tsx scripts/check-private-owner-attestations.ts` runs as its own step because `check:plugin`'s distributed-package scan rejects `package.json` if it names that script's own path.
+
+An optional `git diff --check` can additionally lint whitespace, but it does not replace `git diff --exit-code`. Repository conformance is not release proof. The Foundation Private Beta additionally requires an authorized unpromoted preview, body-free transport smoke through calculation, limitations-only preparation, and report validation for all three systems, separate authorization to promote that exact accepted version, and three real production selected-App/new-chat results. Promoting to production separately requires `npm run smoke:production` (or `npx tsx scripts/smoke-production-mcp.ts <endpoint>`) to pass against the accepted preview version before promotion, and again against the live production endpoint after promotion — never run automatically by CI or by any generated-artifact check, since it dials a real endpoint.
 
 ### Generated-artifact maintenance
 

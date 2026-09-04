@@ -33,12 +33,18 @@
     "generate:skills": "tsx scripts/generate-plugin-skills.ts --write",
     "check:skills": "tsx scripts/generate-plugin-skills.ts --check",
     "check:plugin": "tsx scripts/check-plugin-package.ts",
+    "check:liuyao-oracles": "tsx scripts/sync-liuyao-oracles.ts --check",
     "check:bazi-temporal-oracles": "tsx scripts/sync-bazi-temporal-oracles.ts --check",
     "check:ziwei-temporal-oracle": "tsx scripts/check-ziwei-temporal-oracle.ts",
     "check:foundation-release": "tsx scripts/check-foundation-release.ts --phase current",
     "check:conformance": "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
     "typecheck:contracts": "tsc -p tsconfig.contracts.json",
     "check": "npm run check:conformance",
+    "test:release-matrix": "vitest run test/conformance/full-release-matrix.test.ts test/conformance/full-release-adversarial.test.ts",
+    "test:production-smoke-script": "vitest run test/release/production-smoke-script.test.ts",
+    "test:widget": "vitest run test/presentation test/plugin/widget-contract.test.ts",
+    "smoke:production": "tsx scripts/smoke-production-mcp.ts",
+    "check:full-release": "npm run check:conformance && npm run check:liuyao-oracles && npm run check:bazi-temporal-oracles && npm run check:ziwei-temporal-oracle && npm run test:release-matrix && npm run test:production-smoke-script && npm run test:widget && git diff --exit-code",
     "export:icon": "node scripts/export-app-icon.mjs"
   },
   "engines": {

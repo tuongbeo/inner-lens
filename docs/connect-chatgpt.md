@@ -57,18 +57,21 @@ Run the exact candidate gate from a clean checkout:
 ```bash
 npm ci
 npx tsx scripts/check-private-owner-attestations.ts
-npm run check:conformance
-npx tsx scripts/sync-liuyao-oracles.ts --check
-npx tsx scripts/sync-bazi-temporal-oracles.ts --check
-npx tsx scripts/check-ziwei-temporal-oracle.ts
-git diff --exit-code
+npm run check:full-release
 ```
 
 `check:conformance` validates the generated policy and compatibility artifacts,
 the foundation release record, package mapping and links, report boundary,
 builds, contract checks, the interpretation pipeline, and the full test suite.
-The checks establish repository conformance only. They do not establish preview
-deployment, production deployment, or selected-App behavior.
+`check:full-release` layers on every oracle sync check (Liuyao, Bazi temporal,
+Ziwei temporal), the deterministic full-release conformance matrix and
+adversarial cases, the production smoke script's own unit tests (never a real
+network call), the report/chart widget tests, and a final
+`git diff --exit-code`. The checks establish repository conformance only. They
+do not establish preview deployment, production deployment, or selected-App
+behavior; promoting to production separately requires
+`npm run smoke:production` (or `npx tsx scripts/smoke-production-mcp.ts <endpoint>`)
+to pass against the real endpoint, run by a human, never by this gate.
 
 For the Task 4 exact-candidate handoff, also run `git diff --check` after the
 read-only sequence above; it adds whitespace validation without replacing the

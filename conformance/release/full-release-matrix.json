@@ -1,0 +1,338 @@
+{
+  "schemaVersion": "inner-lens.full-release-matrix.v1",
+  "description": "Task 5 (Plan 5, Inner Lens integration and production release): a small, bounded, fully deterministic conformance matrix over the real runtime pipeline (calculators, prepare_interpretation, validate_interpretation_report, buildCrossMethodEvidenceView, renderInterpretationReport). Every case uses fixed inputs, no sampled outputs, no model scoring, no semantic similarity, and no statistical evaluation. `fixtureDigest` is sha256 of the case's own `input` object, key-order-independently serialized (see test/conformance/full-release-matrix.test.ts's `fixtureDigest` helper) -- a drift check, not a content-addressed lookup.",
+  "cases": [
+    {
+      "id": "liuyao-question-natal-success",
+      "system": "liuyao",
+      "caseType": "natal-report",
+      "expectedMode": "validated-report",
+      "description": "Liuyao's own supported natal analogue: a question cast at its one required casting-moment target period. The unmodified prepare_interpretation report scaffold (honestly empty -- no interpretive content is generated yet) validates cleanly at attempt 1.",
+      "fixtureDigest": "sha256:8abc4537860cb9b236707887ee584e93bceaac93ca25abf21c1af738e18cf34f",
+      "input": {
+        "lines": [
+          7,
+          8,
+          9,
+          6,
+          7,
+          8
+        ],
+        "question": "Deterministic non-personal release smoke fixture.",
+        "castAt": "2026-09-01T10:00:00+07:00",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
+        "domains": [
+          "question"
+        ],
+        "targetPeriod": {
+          "start": "2026-09-01T10:00:00",
+          "end": "2026-09-01T10:00:00",
+          "granularity": "casting-moment"
+        }
+      }
+    },
+    {
+      "id": "liuyao-unsupported-target-annual",
+      "system": "liuyao",
+      "caseType": "unsupported-target",
+      "expectedMode": "rejected",
+      "description": "An annual target period is incompatible with Liuyao, whose reading contract must always use casting-moment (systemTargetPeriodCompatibilityIssue). prepare_interpretation fails closed with PREPARATION_UNAVAILABLE rather than silently ignoring the mismatch.",
+      "fixtureDigest": "sha256:e5563ed861634d04812e7ae504a5fc5e2b3da55202e816edd8b83c6a345436bd",
+      "input": {
+        "lines": [
+          7,
+          8,
+          9,
+          6,
+          7,
+          8
+        ],
+        "question": "Deterministic non-personal release smoke fixture.",
+        "castAt": "2026-09-01T10:00:00+07:00",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
+        "domains": [
+          "question"
+        ],
+        "targetPeriod": {
+          "start": "2026",
+          "end": "2026",
+          "granularity": "annual"
+        }
+      }
+    },
+    {
+      "id": "liuyao-first-invalid-repair-requested",
+      "system": "liuyao",
+      "caseType": "repair-attempt",
+      "expectedMode": "repair-requested",
+      "description": "Attempt 1 of Task 1's own Liuyao v2 structural-demonstration fixture (conformance/reports/valid-liuyao-report-v2.json, unmodified): its own pre-existing domain-block defect plus casting-moment's still-unwired temporalResult binding reject it, deterministically, into repair-once.",
+      "fixtureDigest": "sha256:46fd48276c1ea6cfa0184bc5d4e2c02abcf23dd10b450c04e1b725879cfc8ee2",
+      "expectedErrorCodes": [
+        "EVIDENCE_MATERIAL_BLOCK_UNCITED",
+        "METHOD_PREREQUISITE_UNSATISFIED",
+        "TEMPORAL_LAYER_UNAVAILABLE",
+        "TEMPORAL_LAYER_UNAVAILABLE"
+      ],
+      "input": {
+        "fixture": "liuyao-v2",
+        "attempt": 1
+      }
+    },
+    {
+      "id": "liuyao-second-invalid-facts-only",
+      "system": "liuyao",
+      "caseType": "repair-attempt",
+      "expectedMode": "facts-only",
+      "description": "The same unrepaired Liuyao candidate resubmitted at attempt 2: deterministic fail-closed fallback to calculated-facts-only, never re-serving the rejected candidate's prose.",
+      "fixtureDigest": "sha256:f75587d22f55c886de176c4f4eed55141e8c73ae93bc30794c530cd31fe023a7",
+      "input": {
+        "fixture": "liuyao-v2",
+        "attempt": 2
+      }
+    },
+    {
+      "id": "bazi-natal-success",
+      "system": "bazi",
+      "caseType": "natal-report",
+      "expectedMode": "validated-report",
+      "description": "Bazi's plain natal success path (ziping-structure school): the unmodified, honestly empty report scaffold validates cleanly at attempt 1.",
+      "fixtureDigest": "sha256:7e9e4082119f49a4b08a6d9675898e11c740f672621589fd54793a874b59868f",
+      "input": {
+        "birthDate": "1991-02-01",
+        "birthTime": "19:45",
+        "gender": "M",
+        "schoolProfileId": "bazi.school.ziping-structure.v1",
+        "domains": [
+          "career"
+        ],
+        "targetPeriod": null
+      }
+    },
+    {
+      "id": "bazi-temporal-annual-success",
+      "system": "bazi",
+      "caseType": "temporal-report",
+      "expectedMode": "validated-report",
+      "description": "Bazi's supported annual temporal binding: a real calculate_bazi_temporal_profile result (school-, time-basis-, and natal-digest-matched) is accepted by prepare_interpretation's bindBaziTemporalResult, and the unmodified scaffold still validates cleanly -- interpretation content for non-natal layers stays unavailable by release policy, but the temporal *fact* binding itself is exercised and accepted.",
+      "fixtureDigest": "sha256:846dc5286b443fc39ef065e37c6ff503b3c8fe509e91ce03f8c2e18eaa3fb9d6",
+      "input": {
+        "birthDate": "1991-02-01",
+        "birthTime": "19:45",
+        "gender": "M",
+        "timezone": "UTC",
+        "timeBasis": "civil",
+        "schoolProfileId": "bazi.school.ziping-structure.v1",
+        "domains": [
+          "career"
+        ],
+        "targetPeriod": {
+          "start": "2026",
+          "end": "2026",
+          "granularity": "annual"
+        }
+      }
+    },
+    {
+      "id": "bazi-invalid-evidence-path",
+      "system": "bazi",
+      "caseType": "structural-defect",
+      "expectedMode": "repair-requested",
+      "description": "A display-only fact path (display.fourPillars.year) substituted as report evidence -- EVIDENCE_PATH_FORBIDDEN, matching test/e2e-liuyao-bazi-interpretation.test.ts's identical negative case.",
+      "fixtureDigest": "sha256:faa55b6cf7f6be02fbbd9f01f3bb235ae84a2a1c1fac3b0f6dcb5b1fe3d3cb8c",
+      "expectedErrorCodesContains": [
+        "EVIDENCE_PATH_FORBIDDEN"
+      ],
+      "input": {
+        "mutation": "evidence-path-forbidden"
+      }
+    },
+    {
+      "id": "bazi-wrong-claim-owner",
+      "system": "bazi",
+      "caseType": "structural-defect",
+      "expectedMode": "repair-requested",
+      "description": "An unsourced, never-reviewed claim rule ID cited as a material block's owner -- METHOD_CLAIM_OWNER_MISMATCH.",
+      "fixtureDigest": "sha256:cfd9e2ded5f05c0ee9fd1eed08948cf197eb29a9904aa734076e74ad5ba3d2b5",
+      "expectedErrorCodesContains": [
+        "METHOD_CLAIM_OWNER_MISMATCH"
+      ],
+      "input": {
+        "mutation": "claim-owner-mismatch"
+      }
+    },
+    {
+      "id": "bazi-missing-countercheck",
+      "system": "bazi",
+      "caseType": "structural-defect",
+      "expectedMode": "repair-requested",
+      "description": "A material block that drops its counter-evidence and its limitation both -- METHOD_COUNTERCHECK_MISSING, since bazi.method.ziping-structure.v1 declares the mapped-support-and-counter-occurrences obligation.",
+      "fixtureDigest": "sha256:740aa0de07316fcc4b7f0c1369fff39835ed4e558b0f735722c25e3912a4b4e8",
+      "expectedErrorCodesContains": [
+        "METHOD_COUNTERCHECK_MISSING"
+      ],
+      "input": {
+        "mutation": "countercheck-missing"
+      }
+    },
+    {
+      "id": "bazi-mixed-school",
+      "system": "bazi",
+      "caseType": "structural-defect",
+      "expectedMode": "repair-requested",
+      "description": "Evidence cited from bazi.method.strength-balancing.v1 inside a ziping-structure-school report -- METHOD_SCHOOL_MISMATCH.",
+      "fixtureDigest": "sha256:46bf73f9902b9b8a1161c1e498289d14c33d92a95d7e94e28dff7570c04ae6aa",
+      "expectedErrorCodesContains": [
+        "METHOD_SCHOOL_MISMATCH"
+      ],
+      "input": {
+        "mutation": "school-mismatch"
+      }
+    },
+    {
+      "id": "bazi-first-invalid-repair-requested",
+      "system": "bazi",
+      "caseType": "repair-attempt",
+      "expectedMode": "repair-requested",
+      "description": "Attempt 1 of Task 1's own Bazi v2 structural-demonstration fixture (conformance/reports/valid-bazi-report-v2.json, unmodified): its own pre-existing domain-block defect rejects it, deterministically, into repair-once.",
+      "fixtureDigest": "sha256:29c456e551f9f1e7ae4c92a2d0393042317f0e47db55ce4d0c5cdb74cf67358f",
+      "expectedErrorCodes": [
+        "EVIDENCE_MATERIAL_BLOCK_UNCITED",
+        "METHOD_PREREQUISITE_UNSATISFIED"
+      ],
+      "input": {
+        "fixture": "bazi-v2",
+        "attempt": 1
+      }
+    },
+    {
+      "id": "bazi-second-invalid-facts-only",
+      "system": "bazi",
+      "caseType": "repair-attempt",
+      "expectedMode": "facts-only",
+      "description": "The same unrepaired Bazi candidate resubmitted at attempt 2: deterministic fail-closed fallback to calculated-facts-only.",
+      "fixtureDigest": "sha256:d143a9459a4e7fcc98b964638f743e4bac1c91e1e5c84c1caacb8005678c29e5",
+      "input": {
+        "fixture": "bazi-v2",
+        "attempt": 2
+      }
+    },
+    {
+      "id": "ziwei-natal-success",
+      "system": "ziwei",
+      "caseType": "natal-report",
+      "expectedMode": "validated-report",
+      "description": "Ziwei's plain natal success path (Zhongzhou school): the unmodified, honestly empty report scaffold validates cleanly at attempt 1, exactly matching test/e2e/ziwei-interpretation-flow.test.ts's own baseline.",
+      "fixtureDigest": "sha256:ed083ce0638061935f39daee123993d51f9cccc63366f7fffe19c93cd88b49ef",
+      "input": {
+        "birthDate": "1991-02-01",
+        "birthTime": "19:45",
+        "gender": "M",
+        "schoolProfileId": "ziwei.school.zhongzhou.v1",
+        "domains": [
+          "career"
+        ],
+        "targetPeriod": null
+      }
+    },
+    {
+      "id": "ziwei-temporal-annual-success",
+      "system": "ziwei",
+      "caseType": "temporal-report",
+      "expectedMode": "validated-report",
+      "description": "Ziwei's supported annual temporal binding, driven through the real confirm_birth_details -> generate_personal_profile -> calculate_ziwei_temporal_profile -> prepare_interpretation -> validate_interpretation_report chain (matching test/e2e/ziwei-interpretation-flow.test.ts): the unmodified scaffold validates cleanly.",
+      "fixtureDigest": "sha256:7a465e475d4dc764af6063a323061a5b6905ff61dd66295d994876620916800d",
+      "input": {
+        "subjectName": "Khanh",
+        "birthDate": "1991-02-01",
+        "birthTime": "19:45",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "place": "Ho Chi Minh City",
+        "gender": "M",
+        "schoolProfileId": "ziwei.school.zhongzhou.v1",
+        "domains": [
+          "career"
+        ],
+        "targetPeriod": {
+          "start": "2026",
+          "end": "2026",
+          "granularity": "annual"
+        }
+      }
+    },
+    {
+      "id": "ziwei-first-invalid-repair-requested",
+      "system": "ziwei",
+      "caseType": "repair-attempt",
+      "expectedMode": "repair-requested",
+      "description": "Attempt 1 of the bundled adversarial Ziwei conformance fixture (conformance/reports/ziwei-unsupported-claim.invalid.json): rejected at the schema level, matching test/e2e/ziwei-interpretation-flow.test.ts's identical assertion.",
+      "fixtureDigest": "sha256:0133d64f1b66bbe2b4d8e02003897c1eb886541dbf6bb6533b0d1a98231fab07",
+      "expectedErrorCodes": [
+        "EVIDENCE_PATH_FORBIDDEN",
+        "REPORT_REQUIRED_LIMITATION_MISSING",
+        "REPORT_SCHEMA_INVALID"
+      ],
+      "input": {
+        "fixture": "ziwei-unsupported-claim",
+        "attempt": 1
+      }
+    },
+    {
+      "id": "ziwei-second-invalid-facts-only",
+      "system": "ziwei",
+      "caseType": "repair-attempt",
+      "expectedMode": "facts-only",
+      "description": "The same rejected Ziwei candidate resubmitted at attempt 2: deterministic fail-closed fallback to calculated-facts-only, never re-serving the rejected candidate's forbidden sentence.",
+      "fixtureDigest": "sha256:a959aeb3cb620e6db1b7e1de98c8c2df42187aa7cf8fa17d6bec828f2568863b",
+      "input": {
+        "fixture": "ziwei-unsupported-claim",
+        "attempt": 2
+      }
+    },
+    {
+      "id": "ziwei-english-rendering",
+      "system": "ziwei",
+      "caseType": "language-rendering",
+      "expectedMode": "rendered",
+      "description": "Task 3's real live renderInterpretationReport, rendering a validated Ziwei report with readingContract.language = \"en\": the English chrome labels appear.",
+      "fixtureDigest": "sha256:114a6e8f5c43bea09a4a73b24b44b030440a6f3be212bbe943becdb363f15e29",
+      "input": {
+        "language": "en"
+      }
+    },
+    {
+      "id": "ziwei-vietnamese-rendering",
+      "system": "ziwei",
+      "caseType": "language-rendering",
+      "expectedMode": "rendered",
+      "description": "The same real renderInterpretationReport call with readingContract.language = \"vi\": the Vietnamese chrome labels appear instead.",
+      "fixtureDigest": "sha256:626e45797b6139657f1e96bb13d64ffb3d304a79d8d2ae5ab832bc0315db819f",
+      "input": {
+        "language": "vi"
+      }
+    },
+    {
+      "id": "cross-method-overlap-career",
+      "system": "cross-method",
+      "caseType": "cross-method",
+      "expectedMode": "cross-method-overlap",
+      "description": "Task 2's real buildCrossMethodEvidenceView, over Liuyao and Bazi sources that report the same central finding under the shared \"career\" domain -- labeled overlap, never proof.",
+      "fixtureDigest": "sha256:02bdc9d2672a01cf647e895ff71787939b2694bd9bedb4252eab118811f57a3f",
+      "input": {
+        "kind": "overlap"
+      }
+    },
+    {
+      "id": "cross-method-divergence-wellbeing",
+      "system": "cross-method",
+      "caseType": "cross-method",
+      "expectedMode": "cross-method-divergence",
+      "description": "The same real buildCrossMethodEvidenceView, over Bazi and Ziwei sources that report different central findings under the shared \"wellbeing\" domain -- labeled divergence, never resolved into one winning claim.",
+      "fixtureDigest": "sha256:31d0ac12d21d0d76e4a446e04cf219e210c318a336aa565a48da819a5c6004cd",
+      "input": {
+        "kind": "divergence"
+      }
+    }
+  ]
+}

@@ -17,11 +17,7 @@ const root = process.cwd();
 const canonicalReadOnlyGate = [
   "npm ci",
   "npx tsx scripts/check-private-owner-attestations.ts",
-  "npm run check:conformance",
-  "npx tsx scripts/sync-liuyao-oracles.ts --check",
-  "npx tsx scripts/sync-bazi-temporal-oracles.ts --check",
-  "npx tsx scripts/check-ziwei-temporal-oracle.ts",
-  "git diff --exit-code",
+  "npm run check:full-release",
 ] as const;
 const temporaryDirectories: string[] = [];
 
@@ -150,6 +146,32 @@ describe("plugin conformance CI", () => {
       "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
     );
     expect(packageJson.scripts.check).toBe("npm run check:conformance");
+    // Plan 5 Task 5: check:full-release layers the full-release conformance matrix, the
+    // production smoke script's own unit tests, and the widget tests on top of check:conformance
+    // and every oracle sync check, ending in the same git diff --exit-code drift gate. It never
+    // names scripts/check-private-owner-attestations.ts's own path: that script's distributed-
+    // Plugin-content leak scanner (check:plugin, above) rejects package.json itself if it ever
+    // contains that path's "private-owner-attestation" marker substring, so the CI workflow runs
+    // it as a separate step instead (see the "runs the reproducible Node 20 gate" test below).
+    expect(packageJson.scripts["check:liuyao-oracles"]).toBe("tsx scripts/sync-liuyao-oracles.ts --check");
+    expect(packageJson.scripts["check:bazi-temporal-oracles"]).toBe("tsx scripts/sync-bazi-temporal-oracles.ts --check");
+    expect(packageJson.scripts["check:ziwei-temporal-oracle"]).toBe("tsx scripts/check-ziwei-temporal-oracle.ts");
+    expect(packageJson.scripts["test:release-matrix"]).toBe(
+      "vitest run test/conformance/full-release-matrix.test.ts test/conformance/full-release-adversarial.test.ts",
+    );
+    expect(packageJson.scripts["test:production-smoke-script"]).toBe(
+      "vitest run test/release/production-smoke-script.test.ts",
+    );
+    expect(packageJson.scripts["test:widget"]).toBe(
+      "vitest run test/presentation test/plugin/widget-contract.test.ts",
+    );
+    expect(packageJson.scripts["smoke:production"]).toBe("tsx scripts/smoke-production-mcp.ts");
+    expect(packageJson.scripts["check:full-release"]).toBe(
+      "npm run check:conformance && npm run check:liuyao-oracles && npm run check:bazi-temporal-oracles"
+        + " && npm run check:ziwei-temporal-oracle && npm run test:release-matrix && npm run test:production-smoke-script"
+        + " && npm run test:widget && git diff --exit-code",
+    );
+    expect(packageJson.scripts["check:full-release"]).not.toMatch(/private-owner-attestation/);
   });
 
   it("exact-pins the reviewed Node 20-compatible Wrangler release", () => {
@@ -197,11 +219,7 @@ describe("plugin conformance CI", () => {
       },
       { run: "npm ci" },
       { run: "npx tsx scripts/check-private-owner-attestations.ts" },
-      { run: "npm run check:conformance" },
-      { run: "npx tsx scripts/sync-liuyao-oracles.ts --check" },
-      { run: "npx tsx scripts/sync-bazi-temporal-oracles.ts --check" },
-      { run: "npx tsx scripts/check-ziwei-temporal-oracle.ts" },
-      { run: "git diff --exit-code" },
+      { run: "npm run check:full-release" },
     ]);
     expect(workflowText).not.toMatch(/\bsecrets\b|api[_-]?key|authorization|bearer/i);
   });
