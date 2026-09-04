@@ -4,7 +4,7 @@
   "calculationSchemaVersion": "omds.bazi-profile.v1",
   "system": "bazi",
   "schoolProfileIds": ["bazi.school.ziping-structure.v1"],
-  "inputConfidence": "B",
+  "inputConfidence": "D",
   "readingContract": {
     "requestType": "natal",
     "domains": ["career"],
@@ -73,6 +73,18 @@
     "This is synthetic demonstration prose for structural conformance, not a truth label, forecast, or quality rating.",
     "True solar time was not applied because longitude and standardLongitude were not supplied.",
     "No production Bazi method is active; this report demonstrates schema and evidence-path conformance only, not an authoritative interpretation.",
-    "Timeline, scenarios, and recommendations are empty because no method is active to support them."
+    "Timeline, scenarios, and recommendations are empty because no method is active to support them.",
+    "Input confidence cannot be derived from the canonical result alone.",
+    "Method bazi.method.verify-chart.v1 is unavailable.",
+    "Method bazi.method.seasonal-strength.v1 is unavailable.",
+    "Method bazi.method.ziping-structure.v1 is unavailable.",
+    "Method bazi.method.relations.v1 is unavailable.",
+    "Method bazi.method.domain-analysis.v1 is unavailable.",
+    "Method bazi.method.timing.v1 is unavailable.",
+    "No target period was requested for long-cycle.",
+    "No target period was requested for annual.",
+    "No target period was requested for monthly.",
+    "No target period was requested for daily.",
+    "No target period was requested for casting-moment."
   ]
 }

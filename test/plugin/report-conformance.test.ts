@@ -8,6 +8,7 @@ import ziweiReport from "../../conformance/reports/valid-ziwei-report.json";
 import { BaziCalculator } from "../../src/calculators/bazi-calculator.js";
 import { LiuyaoCalculator } from "../../src/calculators/liuyao-calculator.js";
 import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
+import { buildEvidenceIndex } from "../../src/interpretation/runtime/evidence-index.js";
 import { validateInterpretationReport } from "../../src/reports/validate-report.js";
 import { validateInterpretationReportV2 } from "../../src/reports/validate-report-v2.js";
 import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
@@ -145,6 +146,17 @@ function assertCanonicalConformanceV2(report: JsonRecord, factsBySystem: Record<
   for (const schoolId of report.schoolProfileIds as string[]) {
     if (!omdsCatalogData.schools.some(({ id }) => id === schoolId)) throw new Error(`Unknown school ${schoolId}`);
   }
+  // Real, production-computed evidence index (the same one prepare_interpretation binds
+  // reports against) is the authority for provenanceRef, not a hand-rolled lookup — this
+  // is what caught a wrong provenanceRef slipping through an otherwise-passing fixture.
+  const evidenceIndexBySystem = new Map<string, ReturnType<typeof buildEvidenceIndex>>();
+  function evidenceIndexFor(system: string): ReturnType<typeof buildEvidenceIndex> {
+    const cached = evidenceIndexBySystem.get(system);
+    if (cached) return cached;
+    const built = buildEvidenceIndex(system as "bazi" | "liuyao" | "ziwei", factsBySystem[system]);
+    evidenceIndexBySystem.set(system, built);
+    return built;
+  }
   for (const block of materialBlocksV2(report)) {
     const blockClaimRuleId = block.claimRuleId as string;
     for (const evidence of evidenceRefsV2({ structuralDiagnosis: [block], domainAnalysis: [] } as unknown as JsonRecord)) {
@@ -164,6 +176,17 @@ function assertCanonicalConformanceV2(report: JsonRecord, factsBySystem: Record<
       for (const id of evidence.canonicalIds as string[]) {
         const values = Array.isArray(resolved) ? resolved : [resolved];
         if (!values.includes(id)) throw new Error(`Fact path ${evidence.factPath} does not contain ${id}`);
+      }
+
+      const indexedEntry = evidenceIndexFor(system).find(({ factPath }) => factPath === evidence.factPath);
+      if (!indexedEntry) {
+        throw new Error(`Fact path ${evidence.factPath} does not resolve in the real evidence index`);
+      }
+      if (indexedEntry.provenanceRef !== evidence.provenanceRef) {
+        throw new Error(
+          `Evidence provenanceRef ${evidence.provenanceRef} for ${evidence.factPath} does not match the real `
+            + `provenance record ${indexedEntry.provenanceRef}`,
+        );
       }
 
       const claimRuleId = evidence.claimRuleId as string;

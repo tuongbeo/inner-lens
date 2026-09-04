@@ -4,7 +4,7 @@
   "calculationSchemaVersion": "omds.liuyao-reading.v1",
   "system": "liuyao",
   "schoolProfileIds": ["liuyao.school.jingfang-zengshan.v1"],
-  "inputConfidence": "B",
+  "inputConfidence": "D",
   "readingContract": {
     "requestType": "question",
     "domains": ["question"],
@@ -41,7 +41,7 @@
           "methodCardId": "liuyao.method.timing.v1",
           "claimRuleId": "liuyao.claim.timing.v1",
           "temporalLayer": "casting-moment",
-          "provenanceRef": "provenance[9]"
+          "provenanceRef": "provenance[11]"
         }
       ],
       "mechanism": "The example preserves the emitted month-supported and void markers on the same focus line as competing timing evidence without manufacturing a single trigger window.",
@@ -76,6 +76,19 @@
   "limitations": [
     "This conformance fixture has no truth label, historical outcome, or event forecast.",
     "No production Liuyao method is active; this report demonstrates schema and evidence-path conformance only, not an authoritative interpretation.",
-    "Timeline, scenarios, and recommendations are empty because no method is active to support them."
+    "Timeline, scenarios, and recommendations are empty because no method is active to support them.",
+    "Input confidence cannot be derived from the canonical result alone.",
+    "Method liuyao.method.question-contract.v1 is unavailable.",
+    "Method liuyao.method.use-spirit-selection.v1 is unavailable.",
+    "Method liuyao.method.month-day-strength.v1 is unavailable.",
+    "Method liuyao.method.moving-line-effects.v1 is unavailable.",
+    "Method liuyao.method.combinations.v1 is unavailable.",
+    "Method liuyao.method.tomb-storage.v1 is unavailable.",
+    "Method liuyao.method.timing.v1 is unavailable.",
+    "No compatible canonical temporal layer is active for long-cycle.",
+    "No compatible canonical temporal layer is active for annual.",
+    "No compatible canonical temporal layer is active for monthly.",
+    "No compatible canonical temporal layer is active for daily.",
+    "No compatible canonical temporal layer is active for casting-moment."
   ]
 }

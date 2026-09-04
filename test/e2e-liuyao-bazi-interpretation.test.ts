@@ -141,6 +141,10 @@ function errorCodes(result: ToolResult): string[] {
   );
 }
 
+function sortedErrorCodes(result: ToolResult): string[] {
+  return [...errorCodes(result)].sort();
+}
+
 function candidateReport(fixture: PreparedFixture, base: unknown): JsonRecord {
   return { ...structuredClone(base) as JsonRecord, calculationDigest: fixture.context.calculationDigest };
 }
@@ -150,14 +154,40 @@ describe("Liuyao/Bazi v2 interpretation — real end-to-end validation gates", (
     const fixture = await prepareBazi();
     const result = await validate(fixture, candidateReport(fixture, baziReportV2));
     expect(result.structuredContent).toMatchObject({ valid: false, nextAction: "repair-once" });
-    expect(errorCodes(result)).toContain("METHOD_CARD_UNAVAILABLE");
+    // Exact baseline, not a subset check: this fixture is otherwise fully conformant (schema,
+    // fact paths, canonical IDs, claim-rule ownership, provenance, required limitations, input
+    // confidence all match), so every remaining error stems only from the method genuinely being
+    // `unavailable` (by the Task 8 scope ruling) — one method-prerequisite failure, one uncited
+    // exploratory domain block (it has no evidence to cite while its method is unavailable), and
+    // one METHOD_CARD_UNAVAILABLE per evidence reference (support + counter). Asserting the exact
+    // sorted set — not `toContain` — so any future fixture drift (a broken fact path, a stale
+    // digest, a missing required limitation) shows up as a test failure instead of being silently
+    // absorbed into "well, something's unavailable."
+    expect(sortedErrorCodes(result)).toEqual([
+      "EVIDENCE_MATERIAL_BLOCK_UNCITED",
+      "METHOD_CARD_UNAVAILABLE",
+      "METHOD_CARD_UNAVAILABLE",
+      "METHOD_PREREQUISITE_UNSATISFIED",
+    ]);
   });
 
   it("honestly gates the Liuyao supported-temporal (casting-moment) structural fixture as unavailable (no active method)", async () => {
     const fixture = await prepareLiuyao();
     const result = await validate(fixture, candidateReport(fixture, liuyaoReportV2));
     expect(result.structuredContent).toMatchObject({ valid: false, nextAction: "repair-once" });
-    expect(errorCodes(result)).toContain("METHOD_CARD_UNAVAILABLE");
+    // Same reasoning as the Bazi case, plus one TEMPORAL_LAYER_UNAVAILABLE per evidence
+    // reference: Liuyao's casting-moment layer has no temporalResult wiring yet (per
+    // test/e2e-interpretation-pipeline.test.ts's own comment — Ziwei and Liuyao have none), so
+    // the authoritative context never marks casting-moment available even though the reading
+    // contract requests it.
+    expect(sortedErrorCodes(result)).toEqual([
+      "EVIDENCE_MATERIAL_BLOCK_UNCITED",
+      "METHOD_CARD_UNAVAILABLE",
+      "METHOD_CARD_UNAVAILABLE",
+      "METHOD_PREREQUISITE_UNSATISFIED",
+      "TEMPORAL_LAYER_UNAVAILABLE",
+      "TEMPORAL_LAYER_UNAVAILABLE",
+    ]);
   });
 
   describe("fail-closed negative cases", () => {
