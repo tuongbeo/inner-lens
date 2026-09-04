@@ -37,7 +37,12 @@ describe("release bundle", () => {
     expect(capability.skillDigest).toMatch(/^sha256:[0-9a-f]{64}$/);
   });
 
-  it("only names the exact 15 method cards Task 1 activated, and no others", () => {
+  // Task 6 fix round 2 reverted three of Task 1's fifteen activations to `unavailable` because
+  // their `requires` entries can never be satisfied from a prepared evidence index -- the same
+  // defect class as finding M-2 (see test/standards/method-prerequisite-satisfiability.test.ts):
+  // bazi.method.ziping-structure.v1 and bazi.method.climate-adjustment.v1 (all five
+  // common.element.* IDs) and ziwei.method.palace-network.v1 (both ziwei.palace-relation.* IDs).
+  it("only names the exact 12 method cards that remain activated, and no others", () => {
     expect([...releaseBundle.systems.liuyao.activeMethodIds]).toEqual([
       "liuyao.method.combinations.v1",
       "liuyao.method.month-day-strength.v1",
@@ -48,20 +53,17 @@ describe("release bundle", () => {
       "liuyao.method.use-spirit-selection.v1",
     ]);
     expect([...releaseBundle.systems.bazi.activeMethodIds]).toEqual([
-      "bazi.method.climate-adjustment.v1",
       "bazi.method.strength-balancing.v1",
-      "bazi.method.ziping-structure.v1",
     ]);
     expect([...releaseBundle.systems.ziwei.activeMethodIds]).toEqual([
       "ziwei.method.domain-analysis.v1",
       "ziwei.method.four-transformations.v1",
       "ziwei.method.global-star-system.v1",
       "ziwei.method.life-body-axis.v1",
-      "ziwei.method.palace-network.v1",
     ]);
     const totalActive = Object.values(releaseBundle.systems)
       .reduce((sum, capability) => sum + capability.activeMethodIds.length, 0);
-    expect(totalActive).toBe(15);
+    expect(totalActive).toBe(12);
   });
 
   it("derives each system's Skill digest from its packaged Skill entry", () => {

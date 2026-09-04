@@ -25,7 +25,7 @@ import { runtimeValidationManifest } from "../../src/standards/generated/runtime
  * `foundation-private-beta` posture -- "All production interpretation methods and rich temporal
  * schemas are unavailable, so current reports are honest limitations-only reports", "no production
  * Bazi interpretation method is active on this release channel", "Current production methods are
- * unavailable, so normal prepared reports are limitations-only" -- while fifteen method cards were
+ * unavailable, so normal prepared reports are limitations-only" -- while a dozen method cards were
  * `state: active` and the release published `interpretationAvailability: "domain-rich"`. No
  * task-scoped review caught it because no single task owned the instruction surface.
  *

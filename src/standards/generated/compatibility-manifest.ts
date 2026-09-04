@@ -114,7 +114,7 @@ const canonicalCompatibilityManifest = deepFreeze({
   "methods": {
     "bazi.method.climate-adjustment.v1": {
       "impact": "bazi",
-      "state": "active",
+      "state": "unavailable",
       "version": 1
     },
     "bazi.method.domain-analysis.v1": {
@@ -149,7 +149,7 @@ const canonicalCompatibilityManifest = deepFreeze({
     },
     "bazi.method.ziping-structure.v1": {
       "impact": "bazi",
-      "state": "active",
+      "state": "unavailable",
       "version": 1
     },
     "liuyao.method.combinations.v1": {
@@ -209,7 +209,7 @@ const canonicalCompatibilityManifest = deepFreeze({
     },
     "ziwei.method.palace-network.v1": {
       "impact": "ziwei",
-      "state": "active",
+      "state": "unavailable",
       "version": 1
     },
     "ziwei.method.timing.v1": {

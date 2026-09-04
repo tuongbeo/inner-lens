@@ -153,9 +153,12 @@ describe("structural report conformance (v2)", () => {
     ["nonexistent canonical ID", (report: JsonRecord) => {
       evidenceRefsV2(report)[0]!.canonicalIds = ["bazi.fact.nonexistent"];
     }, /Unknown canonical ID/],
+    // Task 6 fix round 2 re-pointed the Bazi v2 fixture from the ziping-structure lens to
+    // strength-balancing (the one Bazi lens whose prerequisites are satisfiable, and so the one
+    // that remains active), so the wrong-profile header for this fixture is now ziping-structure.
     ["method/school mismatch (wrong Bazi profile)", (report: JsonRecord) => {
-      report.schoolProfileIds = ["bazi.school.strength-balancing.v1"];
-      (report.readingContract as JsonRecord).schoolProfileId = "bazi.school.strength-balancing.v1";
+      report.schoolProfileIds = ["bazi.school.ziping-structure.v1"];
+      (report.readingContract as JsonRecord).schoolProfileId = "bazi.school.ziping-structure.v1";
     }, /Method\/school mismatch/],
     ["unsourced claim rule", (report: JsonRecord) => {
       const block = (report.structuralDiagnosis as JsonRecord[])[0]!;

@@ -508,7 +508,11 @@ describe("method activation", () => {
   // correctly stay `unavailable`: this task does not backfill any of Plans 3/4's tracked temporal
   // limitations (Bazi timing's occurrence-key vocabulary mismatch, Ziwei timing's absent temporal
   // claim rules, Liuyao's inert `dayBoundaryConvention`).
-  it("activates exactly the 15 reviewed, claim-rule-backed method cards under full-interpretation", () => {
+  // Task 6 fix round 2 reverted three of Task 1's fifteen activations to `unavailable` because
+  // `prerequisiteStatus` could never satisfy their `requires` entries from a prepared evidence
+  // index — the same defect class as finding M-2. See
+  // test/standards/method-prerequisite-satisfiability.test.ts for the standing gate.
+  it("activates exactly the 12 reviewed, claim-rule-backed, prerequisite-satisfiable method cards under full-interpretation", () => {
     const registry = loadMethodActivationRegistry(process.cwd());
     const activeIds = registry.records
       .filter(({ state }) => state === "active")
@@ -516,9 +520,7 @@ describe("method activation", () => {
       .sort();
 
     expect(activeIds).toEqual([
-      "bazi.method.climate-adjustment.v1",
       "bazi.method.strength-balancing.v1",
-      "bazi.method.ziping-structure.v1",
       "liuyao.method.combinations.v1",
       "liuyao.method.month-day-strength.v1",
       "liuyao.method.moving-line-effects.v1",
@@ -530,7 +532,6 @@ describe("method activation", () => {
       "ziwei.method.four-transformations.v1",
       "ziwei.method.global-star-system.v1",
       "ziwei.method.life-body-axis.v1",
-      "ziwei.method.palace-network.v1",
     ]);
 
     const unavailableIds = registry.records
@@ -538,11 +539,14 @@ describe("method activation", () => {
       .map(({ methodCardId }) => methodCardId)
       .sort();
     expect(unavailableIds).toEqual([
+      "bazi.method.climate-adjustment.v1",
       "bazi.method.domain-analysis.v1",
       "bazi.method.relations.v1",
       "bazi.method.seasonal-strength.v1",
       "bazi.method.timing.v1",
       "bazi.method.verify-chart.v1",
+      "bazi.method.ziping-structure.v1",
+      "ziwei.method.palace-network.v1",
       "ziwei.method.timing.v1",
       "ziwei.method.verify-chart.v1",
     ]);
@@ -776,17 +780,20 @@ describe("unresolved-dispute activation gate (M-4)", () => {
     )).not.toThrow();
   });
 
-  it("shows the checked-in registry passes because the three disputed Bazi schools carry real waivers, not because the gate cannot fire", () => {
+  it("shows the checked-in registry passes because the one active disputed Bazi school carries a real waiver, not because the gate cannot fire", () => {
     const { records } = loadMethodActivationRegistry(process.cwd());
     const waivedSchoolCards = records
       .filter(({ state, disputeWaivers }) => state === "active" && disputeWaivers.length > 0)
       .map(({ methodCardId: id }) => id)
       .sort();
-    expect(waivedSchoolCards).toEqual([
-      "bazi.method.climate-adjustment.v1",
-      "bazi.method.strength-balancing.v1",
-      "bazi.method.ziping-structure.v1",
-    ]);
+    // Task 6 fix round 2 additionally *resolved* the situation M-4 flagged rather than only
+    // gating it: two of the three simultaneously-active parties to the unresolved
+    // bazi.dispute.useful-god-concepts were reverted to `unavailable` for the separate
+    // prerequisite-satisfiability defect, so exactly one dispute position is active now and it
+    // carries the recorded waiver. Every unavailable record carries no waiver at all, since the
+    // gate only runs for active records.
+    expect(waivedSchoolCards).toEqual(["bazi.method.strength-balancing.v1"]);
+    expect(records.filter(({ state }) => state !== "active").every(({ disputeWaivers }) => disputeWaivers.length === 0)).toBe(true);
     for (const record of records) {
       for (const recorded of record.disputeWaivers) {
         expect(recorded.disputeId).toBe("bazi.dispute.useful-god-concepts");
@@ -796,13 +803,13 @@ describe("unresolved-dispute activation gate (M-4)", () => {
     }
     // And the gate genuinely bites: dropping one waiver from the real registry blocks it.
     const stripped = records.map((record) => (
-      record.methodCardId === "bazi.method.ziping-structure.v1"
+      record.methodCardId === "bazi.method.strength-balancing.v1"
         ? { ...record, disputeWaivers: [] }
         : record
     ));
     expect(() => assertMethodActivation(
       omdsCatalogData,
       { ...loadMethodActivationRegistry(process.cwd()), records: stripped },
-    )).toThrow(/bazi\.method\.ziping-structure\.v1 is a position in unresolved dispute/);
+    )).toThrow(/bazi\.method\.strength-balancing\.v1 is a position in unresolved dispute/);
   });
 });

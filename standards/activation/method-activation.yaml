@@ -2,36 +2,20 @@ version: 1
 records:
   - methodCardId: bazi.method.climate-adjustment.v1
     methodVersion: 1
-    state: active
-    claimRules:
-      - id: bazi.claim.climate-adjustment-lookup.v1
-        claimType: structural
-        temporalLayers: [natal]
-        sourceIds: [jinchenma94-bazi-method-authority.climate-adjustment]
-    oracleRefs: [sxtwl-astronomical-calendar.climate-adjustment]
-    reviews:
-      - role: normalization-safety-review
-        reviewer: inner-lens-independent-reviewer
-        revision: task-1-claim-rule-review.2026-09-03
-        decision: approved
-    disputeWaivers:
-      - disputeId: bazi.dispute.useful-god-concepts
-        reviewer: inner-lens-independent-reviewer
-        revision: task-6-dispute-waiver.2026-09-04
-        compensatingControls:
-          - runtime-single-school-report-header
-          - method-card-prohibited-practice.cross-school-mixing
-          - claim-rule-prohibited-conclusions.cross-school-mixing
-          - method-card-output-section.unresolved-dispute-disclosure
-        rationale: >-
-          The bazi.method.useful-god.climate-adjustment position is one of four parallel, still-proposed positions in the
-          unresolved bazi.dispute.useful-god-concepts. It is activated as a separately
-          selectable school lens, never as a resolution of that dispute: the runtime admits
-          exactly one schoolProfileId per report header, every card in this school declares
-          cross-school-mixing as a prohibited practice, every reviewed claim rule forbids
-          combining schools in its prohibitedConclusions, and the card discloses the open
-          dispute in its own output sections. No claim rule activated here asserts a winner
-          among the four positions.
+    # Task 6 fix round 2. Reverted to `unavailable`: every ID in this card's `requires` is treated
+    # by `prerequisiteStatus` (src/interpretation/runtime/prepare-interpretation.ts) as a per-chart
+    # canonical fact that must appear in the prepared evidence index, but this card requires
+    # abstract vocabulary IDs that no evidence-bearing fact path for its own natal layer ever
+    # emits. It could therefore never support a validated claim -- the same defect class as
+    # finding M-2 -- while being advertised as active. Re-activating it requires either extracting
+    # those facts into the canonical evidence index or narrowing the card's `requires`, and is a
+    # new capability decision, not part of this fix round. Its claim rule stays reviewed and
+    # approved under standards/reviews/; it is simply not activated.
+    state: unavailable
+    claimRules: []
+    oracleRefs: []
+    reviews: []
+    disputeWaivers: []
   - methodCardId: bazi.method.domain-analysis.v1
     methodVersion: 1
     state: unavailable
@@ -101,36 +85,20 @@ records:
     disputeWaivers: []
   - methodCardId: bazi.method.ziping-structure.v1
     methodVersion: 1
-    state: active
-    claimRules:
-      - id: bazi.claim.ziping-structure-candidates.v1
-        claimType: structural
-        temporalLayers: [natal]
-        sourceIds: [jinchenma94-bazi-method-authority]
-    oracleRefs: [sxtwl-astronomical-calendar]
-    reviews:
-      - role: normalization-safety-review
-        reviewer: inner-lens-independent-reviewer
-        revision: task-1-claim-rule-review.2026-09-03
-        decision: approved
-    disputeWaivers:
-      - disputeId: bazi.dispute.useful-god-concepts
-        reviewer: inner-lens-independent-reviewer
-        revision: task-6-dispute-waiver.2026-09-04
-        compensatingControls:
-          - runtime-single-school-report-header
-          - method-card-prohibited-practice.cross-school-mixing
-          - claim-rule-prohibited-conclusions.cross-school-mixing
-          - method-card-output-section.unresolved-dispute-disclosure
-        rationale: >-
-          The bazi.method.useful-god.structure position is one of four parallel, still-proposed positions in the
-          unresolved bazi.dispute.useful-god-concepts. It is activated as a separately
-          selectable school lens, never as a resolution of that dispute: the runtime admits
-          exactly one schoolProfileId per report header, every card in this school declares
-          cross-school-mixing as a prohibited practice, every reviewed claim rule forbids
-          combining schools in its prohibitedConclusions, and the card discloses the open
-          dispute in its own output sections. No claim rule activated here asserts a winner
-          among the four positions.
+    # Task 6 fix round 2. Reverted to `unavailable`: every ID in this card's `requires` is treated
+    # by `prerequisiteStatus` (src/interpretation/runtime/prepare-interpretation.ts) as a per-chart
+    # canonical fact that must appear in the prepared evidence index, but this card requires
+    # abstract vocabulary IDs that no evidence-bearing fact path for its own natal layer ever
+    # emits. It could therefore never support a validated claim -- the same defect class as
+    # finding M-2 -- while being advertised as active. Re-activating it requires either extracting
+    # those facts into the canonical evidence index or narrowing the card's `requires`, and is a
+    # new capability decision, not part of this fix round. Its claim rule stays reviewed and
+    # approved under standards/reviews/; it is simply not activated.
+    state: unavailable
+    claimRules: []
+    oracleRefs: []
+    reviews: []
+    disputeWaivers: []
   - methodCardId: liuyao.method.question-contract.v1
     methodVersion: 1
     state: active
@@ -298,18 +266,19 @@ records:
     disputeWaivers: []
   - methodCardId: ziwei.method.palace-network.v1
     methodVersion: 1
-    state: active
-    claimRules:
-      - id: ziwei.claim.palace-network.v1
-        claimType: domain-reflection
-        temporalLayers: [natal]
-        sourceIds: [linden-ziwei-method-authority]
+    # Task 6 fix round 2. Reverted to `unavailable`: every ID in this card's `requires` is treated
+    # by `prerequisiteStatus` (src/interpretation/runtime/prepare-interpretation.ts) as a per-chart
+    # canonical fact that must appear in the prepared evidence index, but this card requires
+    # abstract vocabulary IDs that no evidence-bearing fact path for its own natal layer ever
+    # emits. It could therefore never support a validated claim -- the same defect class as
+    # finding M-2 -- while being advertised as active. Re-activating it requires either extracting
+    # those facts into the canonical evidence index or narrowing the card's `requires`, and is a
+    # new capability decision, not part of this fix round. Its claim rule stays reviewed and
+    # approved under standards/reviews/; it is simply not activated.
+    state: unavailable
+    claimRules: []
     oracleRefs: []
-    reviews:
-      - role: normalization-safety-review
-        reviewer: inner-lens-independent-reviewer
-        revision: task-1-claim-rule-review.2026-09-04
-        decision: approved
+    reviews: []
     disputeWaivers: []
   - methodCardId: ziwei.method.timing.v1
     methodVersion: 1

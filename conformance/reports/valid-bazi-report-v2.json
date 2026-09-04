@@ -3,28 +3,28 @@
   "calculationDigest": "conformance-fixture-digest.v2.bazi-natal-demo",
   "calculationSchemaVersion": "omds.bazi-profile.v1",
   "system": "bazi",
-  "schoolProfileIds": ["bazi.school.ziping-structure.v1"],
+  "schoolProfileIds": ["bazi.school.strength-balancing.v1"],
   "inputConfidence": "D",
   "readingContract": {
     "requestType": "natal",
     "domains": ["career"],
     "targetPeriod": null,
     "language": "en",
-    "schoolProfileId": "bazi.school.ziping-structure.v1"
+    "schoolProfileId": "bazi.school.strength-balancing.v1"
   },
   "structuralDiagnosis": [
     {
-      "claimId": "bazi-natal-structure-1",
-      "claimRuleId": "bazi.claim.ziping-structure-candidates.v1",
-      "domain": "ziping-structure",
-      "centralFinding": "This synthetic example keeps two exposed month-hidden Ten God occurrences as parallel structural candidates instead of resolving a single structure.",
+      "claimId": "bazi-natal-strength-1",
+      "claimRuleId": "bazi.claim.strength-balancing-evidence.v1",
+      "domain": "strength-balancing",
+      "centralFinding": "This synthetic example keeps two visible Ten God occurrences on the same pillar as a qualitative inventory, without resolving a strength verdict.",
       "supportingEvidence": [
         {
           "evidenceId": "bazi:pillars[1].tenGodIds[3]:bazi.ten-god.direct-resource",
           "factPath": "pillars[1].tenGodIds[3]",
           "canonicalIds": ["bazi.ten-god.direct-resource"],
-          "methodCardId": "bazi.method.ziping-structure.v1",
-          "claimRuleId": "bazi.claim.ziping-structure-candidates.v1",
+          "methodCardId": "bazi.method.strength-balancing.v1",
+          "claimRuleId": "bazi.claim.strength-balancing-evidence.v1",
           "temporalLayer": "natal",
           "provenanceRef": "provenance[1]"
         }
@@ -34,25 +34,25 @@
           "evidenceId": "bazi:pillars[1].tenGodIds[2]:bazi.ten-god.rob-wealth",
           "factPath": "pillars[1].tenGodIds[2]",
           "canonicalIds": ["bazi.ten-god.rob-wealth"],
-          "methodCardId": "bazi.method.ziping-structure.v1",
-          "claimRuleId": "bazi.claim.ziping-structure-candidates.v1",
+          "methodCardId": "bazi.method.strength-balancing.v1",
+          "claimRuleId": "bazi.claim.strength-balancing-evidence.v1",
           "temporalLayer": "natal",
           "provenanceRef": "provenance[1]"
         }
       ],
-      "mechanism": "The example keeps both exposed month-hidden Ten God occurrences as parallel structural candidates without ranking or resolving a single winning structure.",
-      "favorableExpression": "The Direct Resource occurrence remains available as one exposed structural candidate.",
-      "adverseExpression": "The Rob Wealth occurrence remains visible as a competing candidate against a one-sided description.",
-      "activationConditions": ["Both cited month-hidden exposures remain unchanged in the calculation result."],
+      "mechanism": "The example records the Direct Resource occurrence and the opposing Rob Wealth occurrence side by side as inventory evidence, deriving no threshold and no strength verdict from either.",
+      "favorableExpression": "The Direct Resource occurrence remains available as one resource-side inventory item for a later reviewed condition.",
+      "adverseExpression": "The Rob Wealth occurrence remains visible as a peer-side counter-occurrence against a one-sided description.",
+      "activationConditions": ["Both cited visible Ten God occurrences remain unchanged in the calculation result."],
       "observableSignals": ["Both cited fact paths resolve to their stated canonical IDs."],
       "supportLevel": "moderate-support",
-      "limitations": ["This demonstration does not establish a resolved structure, useful god, strength, personality, or event outcome."]
+      "limitations": ["This demonstration does not establish a resolved strength, useful god, structure, personality, or event outcome. Counter-evidence here is limited to the single opposing visible occurrence cited above."]
     }
   ],
   "domainAnalysis": [
     {
       "claimId": "bazi-natal-domain-1",
-      "claimRuleId": "bazi.claim.ziping-structure-candidates.v1",
+      "claimRuleId": "bazi.claim.strength-balancing-evidence.v1",
       "domain": "career",
       "centralFinding": "No person-level domain conclusion is supplied by this fixture.",
       "supportingEvidence": [],
@@ -72,8 +72,8 @@
   "limitations": [
     "This is synthetic demonstration prose for structural conformance, not a truth label, forecast, or quality rating.",
     "True solar time was not applied because longitude and standardLongitude were not supplied.",
-    "No production Bazi method is active; this report demonstrates schema and evidence-path conformance only, not an authoritative interpretation.",
-    "Timeline, scenarios, and recommendations are empty because no method is active to support them.",
+    "This report demonstrates schema and evidence-path conformance only, not an authoritative interpretation.",
+    "Timeline, scenarios, and recommendations are empty because this fixture asserts no timing, scenario, or action structure.",
     "Input confidence cannot be derived from the canonical result alone.",
     "Method bazi.method.verify-chart.v1 is unavailable.",
     "Method bazi.method.seasonal-strength.v1 is unavailable.",

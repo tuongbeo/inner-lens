@@ -10,10 +10,12 @@ export const reportContractHint = "inner-lens.interpretation-report.v2" as const
  * descriptions in `src/server/create-server.ts` -- still carried the `foundation-private-beta`
  * posture: "All production interpretation methods and rich temporal schemas are unavailable, so
  * current reports are honest limitations-only reports." That was flatly false for the channel this
- * release ships: Task 1 flipped fifteen method-activation records to `state: active` (3 Bazi, 5
- * Ziwei, all 7 Liuyao), and the release policy publishes `interpretationAvailability:
- * "domain-rich"`. The instruction surface was telling the model to withhold capability the release
- * had just activated and certified.
+ * release ships: Task 1 flipped fifteen method-activation records to `state: active`, and the
+ * release policy publishes `interpretationAvailability: "domain-rich"`. The instruction surface
+ * was telling the model to withhold capability the release had just activated and certified.
+ * (Task 6 fix round 2 then reverted three of those fifteen to `unavailable` -- see
+ * `assertActivationRecord`'s note and `test/standards/method-prerequisite-satisfiability.test.ts`
+ * -- so the live count is derived here, never restated.)
  *
  * Everything below is derived from the generated runtime manifest -- the same artifact
  * `prepare_interpretation` and `validate_interpretation_report` enforce against -- rather than

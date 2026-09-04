@@ -41,9 +41,7 @@ export interface RuntimeValidationManifestV2 {
 
 export const runtimeValidationManifest = {
   "claimRuleOwner": {
-    "bazi.claim.climate-adjustment-lookup.v1": "bazi.method.climate-adjustment.v1",
     "bazi.claim.strength-balancing-evidence.v1": "bazi.method.strength-balancing.v1",
-    "bazi.claim.ziping-structure-candidates.v1": "bazi.method.ziping-structure.v1",
     "liuyao.claim.combinations.v1": "liuyao.method.combinations.v1",
     "liuyao.claim.month-day-strength.v1": "liuyao.method.month-day-strength.v1",
     "liuyao.claim.moving-line-effects.v1": "liuyao.method.moving-line-effects.v1",
@@ -54,30 +52,13 @@ export const runtimeValidationManifest = {
     "ziwei.claim.domain-analysis.v1": "ziwei.method.domain-analysis.v1",
     "ziwei.claim.four-transformations.v1": "ziwei.method.four-transformations.v1",
     "ziwei.claim.global-star-system.v1": "ziwei.method.global-star-system.v1",
-    "ziwei.claim.life-body-axis.v1": "ziwei.method.life-body-axis.v1",
-    "ziwei.claim.palace-network.v1": "ziwei.method.palace-network.v1"
+    "ziwei.claim.life-body-axis.v1": "ziwei.method.life-body-axis.v1"
   },
   "claimRules": {
-    "bazi.claim.climate-adjustment-lookup.v1": {
-      "claimType": "structural",
-      "id": "bazi.claim.climate-adjustment-lookup.v1",
-      "owner": "bazi.method.climate-adjustment.v1",
-      "temporalLayers": [
-        "natal"
-      ]
-    },
     "bazi.claim.strength-balancing-evidence.v1": {
       "claimType": "structural",
       "id": "bazi.claim.strength-balancing-evidence.v1",
       "owner": "bazi.method.strength-balancing.v1",
-      "temporalLayers": [
-        "natal"
-      ]
-    },
-    "bazi.claim.ziping-structure-candidates.v1": {
-      "claimType": "structural",
-      "id": "bazi.claim.ziping-structure-candidates.v1",
-      "owner": "bazi.method.ziping-structure.v1",
       "temporalLayers": [
         "natal"
       ]
@@ -169,24 +150,12 @@ export const runtimeValidationManifest = {
       "temporalLayers": [
         "natal"
       ]
-    },
-    "ziwei.claim.palace-network.v1": {
-      "claimType": "domain-reflection",
-      "id": "ziwei.claim.palace-network.v1",
-      "owner": "ziwei.method.palace-network.v1",
-      "temporalLayers": [
-        "natal"
-      ]
     }
   },
   "methods": [
     {
-      "allowedClaimCategories": [
-        "structural"
-      ],
-      "claimRuleIds": [
-        "bazi.claim.climate-adjustment-lookup.v1"
-      ],
+      "allowedClaimCategories": [],
+      "claimRuleIds": [],
       "classification": "primary",
       "id": "bazi.method.climate-adjustment.v1",
       "obligationIds": [
@@ -250,11 +219,9 @@ export const runtimeValidationManifest = {
       ],
       "requiresCountercheck": true,
       "schoolProfileId": "bazi.school.climate-adjustment.v1",
-      "state": "active",
+      "state": "unavailable",
       "system": "bazi",
-      "temporalLayers": [
-        "natal"
-      ],
+      "temporalLayers": [],
       "version": 1
     },
     {
@@ -445,12 +412,8 @@ export const runtimeValidationManifest = {
       "version": 1
     },
     {
-      "allowedClaimCategories": [
-        "structural"
-      ],
-      "claimRuleIds": [
-        "bazi.claim.ziping-structure-candidates.v1"
-      ],
+      "allowedClaimCategories": [],
+      "claimRuleIds": [],
       "classification": "primary",
       "id": "bazi.method.ziping-structure.v1",
       "obligationIds": [
@@ -502,11 +465,9 @@ export const runtimeValidationManifest = {
       ],
       "requiresCountercheck": true,
       "schoolProfileId": "bazi.school.ziping-structure.v1",
-      "state": "active",
+      "state": "unavailable",
       "system": "bazi",
-      "temporalLayers": [
-        "natal"
-      ],
+      "temporalLayers": [],
       "version": 1
     },
     {
@@ -1325,12 +1286,8 @@ export const runtimeValidationManifest = {
       "version": 1
     },
     {
-      "allowedClaimCategories": [
-        "domain-reflection"
-      ],
-      "claimRuleIds": [
-        "ziwei.claim.palace-network.v1"
-      ],
+      "allowedClaimCategories": [],
+      "claimRuleIds": [],
       "classification": "primary",
       "id": "ziwei.method.palace-network.v1",
       "obligationIds": [
@@ -1368,11 +1325,9 @@ export const runtimeValidationManifest = {
       ],
       "requiresCountercheck": true,
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
-      "state": "active",
+      "state": "unavailable",
       "system": "ziwei",
-      "temporalLayers": [
-        "natal"
-      ],
+      "temporalLayers": [],
       "version": 1
     },
     {

@@ -393,12 +393,15 @@ async function runZiweiTemporalReport(entry: MatrixCase): Promise<void> {
 
 // -- structural defects (Bazi, one deliberate mutation per case) -------------------------------
 
+// Task 6 fix round 2: the Bazi v2 fixture now demonstrates the strength-balancing lens, the one
+// Bazi school whose active card has satisfiable prerequisites (see
+// test/standards/method-prerequisite-satisfiability.test.ts).
 const BAZI_READING_CONTRACT: JsonRecord = {
   requestType: "natal",
   domains: ["career"],
   targetPeriod: null,
   language: "en",
-  schoolProfileId: "bazi.school.ziping-structure.v1",
+  schoolProfileId: "bazi.school.strength-balancing.v1",
 };
 
 async function prepareBaziFixtureContext() {
@@ -430,11 +433,13 @@ async function runStructuralDefect(entry: MatrixCase): Promise<void> {
     block.counterEvidence = [];
     block.limitations = [];
   } else if (mutation === "school-mismatch") {
-    block.claimRuleId = "bazi.claim.strength-balancing-evidence.v1";
+    // Direction reversed by Task 6 fix round 2 alongside the fixture's re-pointing: the
+    // wrong-profile citation for a strength-balancing report is the ziping-structure card.
+    block.claimRuleId = "bazi.claim.ziping-structure-candidates.v1";
     (block.supportingEvidence as JsonRecord[])[0] = {
       ...(block.supportingEvidence as JsonRecord[])[0]!,
-      methodCardId: "bazi.method.strength-balancing.v1",
-      claimRuleId: "bazi.claim.strength-balancing-evidence.v1",
+      methodCardId: "bazi.method.ziping-structure.v1",
+      claimRuleId: "bazi.claim.ziping-structure-candidates.v1",
     };
   } else {
     throw new Error(`Unknown structural-defect mutation: ${mutation}`);

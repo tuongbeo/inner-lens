@@ -60,7 +60,7 @@ const BAZI_READING_CONTRACT: JsonRecord = {
   domains: ["career"],
   targetPeriod: null,
   language: "en",
-  schoolProfileId: "bazi.school.ziping-structure.v1",
+  schoolProfileId: "bazi.school.strength-balancing.v1",
 };
 
 const LIUYAO_READING_CONTRACT: JsonRecord = {
@@ -156,16 +156,20 @@ describe("Liuyao/Bazi v2 interpretation — real end-to-end validation gates", (
     expect(result.structuredContent).toMatchObject({ valid: false, nextAction: "repair-once" });
     // Exact baseline, not a subset check: this fixture is otherwise fully conformant (schema,
     // fact paths, canonical IDs, claim-rule ownership, provenance, required limitations, input
-    // confidence all match). Before Task 1 of the integration-release plan activated
-    // bazi.method.ziping-structure.v1, this same assertion also recorded two
-    // METHOD_CARD_UNAVAILABLE codes; those are now gone. What remains is the fixture's own,
-    // separate, pre-existing defect: its `domainAnalysis` block reuses the structuralDiagnosis
-    // block's structural claimRuleId (`bazi.claim.ziping-structure-candidates.v1`) in a domain
-    // block, which requires a domain-reflection claim (METHOD_PREREQUISITE_UNSATISFIED), and
-    // leaves that block's evidence uncited (EVIDENCE_MATERIAL_BLOCK_UNCITED). Asserting the exact
-    // sorted set — not `toContain` — so any future fixture drift (a broken fact path, a stale
-    // digest, a missing required limitation) shows up as a test failure instead of being silently
-    // absorbed into "well, something's wrong."
+    // confidence all match). Before Task 1 of the integration-release plan activated a Bazi
+    // method card, this same assertion also recorded two METHOD_CARD_UNAVAILABLE codes; those are
+    // gone. Task 6 fix round 2 re-pointed this fixture from the ziping-structure lens to
+    // bazi.school.strength-balancing.v1 -- the one Bazi lens whose prerequisites are genuinely
+    // satisfiable and which therefore remains active (see
+    // test/standards/method-prerequisite-satisfiability.test.ts). What remains is the fixture's
+    // own separate defects: its `domainAnalysis` block reuses the structuralDiagnosis block's
+    // structural claimRuleId in a domain block and leaves that block's evidence uncited
+    // (EVIDENCE_MATERIAL_BLOCK_UNCITED), and this particular birth chart does not carry every
+    // canonical Ten God the strength-balancing card requires
+    // (METHOD_PREREQUISITE_UNSATISFIED). Asserting the exact sorted set — not `toContain` — so
+    // any future fixture drift (a broken fact path, a stale digest, a missing required
+    // limitation) shows up as a test failure instead of being silently absorbed into "well,
+    // something's wrong."
     expect(sortedErrorCodes(result)).toEqual([
       "EVIDENCE_MATERIAL_BLOCK_UNCITED",
       "METHOD_PREREQUISITE_UNSATISFIED",
@@ -244,9 +248,9 @@ describe("Liuyao/Bazi v2 interpretation — real end-to-end validation gates", (
       const fixture = await prepareBazi();
       const report = candidateReport(fixture, baziReportV2);
       const block = (report.structuralDiagnosis as JsonRecord[])[0]!;
-      // bazi.method.ziping-structure.v1 declares the
-      // "mapped-support-and-counter-occurrences" obligation, so it requires a
-      // counter-evidence reference or an explicit bounded limitation.
+      // bazi.method.strength-balancing.v1 declares requiresCountercheck: true, so it requires a
+      // counter-evidence reference or a limitation that explicitly bounds the missing
+      // countercheck (Task 6 finding M-5).
       block.counterEvidence = [];
       block.limitations = [];
 
@@ -255,15 +259,17 @@ describe("Liuyao/Bazi v2 interpretation — real end-to-end validation gates", (
       expect(errorCodes(result)).toContain("METHOD_COUNTERCHECK_MISSING");
     });
 
-    it("rejects a claim cited from the wrong Bazi profile (strength-balancing evidence in a ziping-structure report)", async () => {
+    it("rejects a claim cited from the wrong Bazi profile (ziping-structure evidence in a strength-balancing report)", async () => {
       const fixture = await prepareBazi();
       const report = candidateReport(fixture, baziReportV2);
       const block = (report.structuralDiagnosis as JsonRecord[])[0]!;
-      block.claimRuleId = "bazi.claim.strength-balancing-evidence.v1";
+      // Direction reversed by Task 6 fix round 2: the fixture is now a strength-balancing report,
+      // so the wrong-profile citation is the ziping-structure card.
+      block.claimRuleId = "bazi.claim.ziping-structure-candidates.v1";
       (block.supportingEvidence as JsonRecord[])[0] = {
         ...(block.supportingEvidence as JsonRecord[])[0]!,
-        methodCardId: "bazi.method.strength-balancing.v1",
-        claimRuleId: "bazi.claim.strength-balancing-evidence.v1",
+        methodCardId: "bazi.method.ziping-structure.v1",
+        claimRuleId: "bazi.claim.ziping-structure-candidates.v1",
       };
 
       const result = await validate(fixture, report);

@@ -123,7 +123,7 @@ schools:
     impact: ziwei
 methods:
   bazi.method.climate-adjustment.v1:
-    state: active
+    state: unavailable
     version: 1
     impact: bazi
   bazi.method.domain-analysis.v1:
@@ -151,7 +151,7 @@ methods:
     version: 1
     impact: bazi
   bazi.method.ziping-structure.v1:
-    state: active
+    state: unavailable
     version: 1
     impact: bazi
   liuyao.method.combinations.v1:
@@ -199,7 +199,7 @@ methods:
     version: 1
     impact: ziwei
   ziwei.method.palace-network.v1:
-    state: active
+    state: unavailable
     version: 1
     impact: ziwei
   ziwei.method.timing.v1:

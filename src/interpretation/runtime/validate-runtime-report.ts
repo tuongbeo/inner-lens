@@ -348,7 +348,7 @@ function validateTemporalAvailability(
  * word (`alternatives-and-missing-inputs`, `void-cross-check`, `palace-level-cross-check`,
  * `unresolved-conflicts`, `competing-effects`, `evidence-boundary`) and the regex silently missed
  * all of them -- including the release's only timing-reflection card, whose countercheck is the
- * most consequential of the fifteen. It is now an explicit declared boolean on the method card,
+ * most consequential of the activated set. It is now an explicit declared boolean on the card,
  * carried through the generated runtime manifest.
  */
 function requiresCountercheck(method: RuntimeMethodRecord): boolean {

@@ -541,10 +541,14 @@ export function assertUnresolvedDisputesWaived(
  * regardless of any method card's activation state.
  *
  * CURRENT BEHAVIOR (post-activation): Task 1 flipped 15 method-activation
- * records to `state: "active"` (all 7 Liuyao; Bazi climate-adjustment/
- * strength-balancing/ziping-structure; Ziwei domain-analysis/four-
- * transformations/global-star-system/life-body-axis/palace-network). This
- * function's loop body now genuinely runs, every time, against those 15
+ * records to `state: "active"`, and Task 6's fix round 2 reverted three of
+ * them (`bazi.method.climate-adjustment.v1`, `bazi.method.ziping-structure.v1`,
+ * `ziwei.method.palace-network.v1`) back to `unavailable` because their
+ * `requires` entries could never be satisfied from a prepared evidence index
+ * — see `test/standards/method-prerequisite-satisfiability.test.ts`. Twelve
+ * records are active today (all 7 Liuyao; Bazi strength-balancing; Ziwei
+ * domain-analysis/four-transformations/global-star-system/life-body-axis).
+ * This function's loop body now genuinely runs, every time, against those
  * records' claim rules. Deleting or emptying `standards/reviews/` today DOES
  * make `check:omds` fail: `loadClaimRuleReviews` returns `[]`, no
  * `methodCardId`::`claimRuleId` key resolves, and this function throws
