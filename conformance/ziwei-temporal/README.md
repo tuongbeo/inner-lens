@@ -4,9 +4,14 @@ Independent oracle for Inner Lens's own Zi Wei Dou Shu (Purple Star Astrology) t
 calculator (long-cycle/annual/monthly/daily; Tasks 3/4 of this plan). This directory covers all
 five steps of the Task 5 brief: pinning a genuinely independent oracle, a manifest-independence
 test, boundary/differential cases, and (Step 5) the actual differential comparison against the
-production `calculateZiweiTemporalProfile`/`ZiweiCalculator` engine, run on every
+production calculator's constituent primitives -- `ZiweiCalculator`,
+`buildZiweiAstrolabeForHoroscope`, `resolveCivilAge`/`resolveTraditionalAge`,
+`longCycleWindowTable`, `resolveHoroscopeTransformations` -- run on every
 `npm run check:ziwei-temporal-oracle` (wired into CI, `.github/workflows/conformance.yml`) via
-`scripts/check-ziwei-temporal-oracle.ts`'s `runZiweiTemporalDifferentialCheck`. Every one of the
+`scripts/check-ziwei-temporal-oracle.ts`'s `runZiweiTemporalDifferentialCheck`. The differential
+calls these primitives directly rather than `calculateZiweiTemporalProfile` itself (Task 4's own
+end-to-end entry point, exercised instead by `test/ziwei/temporal-calculator.test.ts` against the
+same fixtures). Every one of the
 16 committed cases is either an exact match or one of the two pre-registered, fully-investigated
 `KNOWN_DISCREPANCIES` documented below (assumptions #2 and #3); any other mismatch fails the check
 non-zero, per the Task 5 brief: "A mismatch is a release blocker, not a tolerated variance." See
@@ -457,3 +462,20 @@ does not invoke `RedSC1/ziwei_core` (per `oracle-manifest.json`'s `secondaryCros
 of CI; that cross-check remains a manually-reproduced review-time exercise, as it was before Step
 5 (see "Reproducing this cross-check" above) -- automating it would mean a Dart toolchain in CI,
 a separate concern from wiring the already-implemented TypeScript differential this step adds.
+
+Two further gaps in what this differential actually covers, disclosed explicitly rather than left
+implicit:
+
+- **No monthly or daily fixture exists.** All 16 committed cases are natal/long-cycle/age-boundary/
+  boundary-pair/annual/ziwei-placement; none exercises the monthly or daily occurrence layers Task
+  4 added to `calculateZiweiTemporalProfile`. Those layers are exercised by
+  `test/ziwei/temporal-calculator.test.ts`'s own unit tests (not against this independent oracle),
+  but this differential makes no claim about them at all.
+- **The long-cycle direction fixtures verify arithmetic, not end-to-end determination.** The
+  `acceptance-1991-02-01-{male,female}-long-cycle` cases confirm `longCycleWindowTable`/
+  `palaceForCycle` produce the correct palace sequence GIVEN a `direction` ("forward"/"backward"),
+  but that direction is supplied by the fixture, not derived by production code from the natal
+  chart -- `ZiweiProfile` does not yet carry a canonical bureau/direction field for a caller (or
+  this differential) to read it from. So "both direction branches" above means both branches of
+  `palaceForCycle`'s arithmetic are exact-matched, not that this differential has independently
+  confirmed production correctly *determines* which direction applies to a given chart.

@@ -241,8 +241,14 @@ const KNOWN_DISCREPANCIES: ReadonlyArray<{ readonly caseId: string; readonly fie
   },
   {
     caseId: "leap-month-1990-05-10-boundary",
+    // shenGongPalaceId is deliberately NOT listed: it was checked (like every other field) with no
+    // pre-assumption of divergence, and it turns out to coincidentally agree with the oracle for
+    // this specific chart even though the month-index convention differs -- a genuine fact about
+    // this one birth, not a systematic invariant. Registering it here would silently swallow a
+    // real shenGongPalaceId regression for this case (see task-5-step5-report.md's Important-1
+    // reconciliation).
     fields: new Set([
-      "mingGongBranchId", "mingGongStemId", "shenGongPalaceId",
+      "mingGongBranchId", "mingGongStemId",
       "fiveElementBureau.number", "palaceStars", "birthYearTransformations",
     ]),
     reason:
@@ -551,21 +557,38 @@ interface AnnualFacts {
   readonly targetLocalDateTime: string;
 }
 
-/** Reproduces one `kind: "annual"` oracle case at its exact recorded `targetLocalDateTime` by
- *  calling the pinned Zhongzhou astrolabe's own `.horoscope()` method directly -- the same
- *  mechanism `calculateZiweiTemporalProfile` uses internally, at full datetime precision (a bare
- *  `TargetPeriodV2` cannot express the two exact-minute Lunar-New-Year boundary fixtures; see
- *  `test/ziwei/temporal-calculator.test.ts`'s identical-mechanism regression test). */
+/** Reproduces one `kind: "annual"` oracle case at its exact recorded `targetLocalDateTime` --
+ *  both the calendar date AND the fixture's own recorded clock hour (not a hardcoded time of day)
+ *  feed into `.horoscope()`, so this exercises the full precision that API itself accepts (a civil
+ *  date plus a 2-hour `timeIndex` bucket; iztro's `.horoscope()` has no finer time-of-day
+ *  parameter, so "full precision" here does not mean true minute-level resolution). Calls the
+ *  pinned Zhongzhou astrolabe's own `.horoscope()` method directly -- the same mechanism
+ *  `calculateZiweiTemporalProfile` uses internally (a bare `TargetPeriodV2` cannot express the two
+ *  exact-minute Lunar-New-Year boundary fixtures' target instant on its own; see
+ *  `test/ziwei/temporal-calculator.test.ts`'s identical-mechanism regression test). For these two
+ *  fixtures specifically it is the DATE (2026-02-16 vs 2026-02-17) that drives the differing
+ *  result, not the `timeIndex` bucket: `.horoscope()`'s `yearly` output is verified identical for
+ *  a given date regardless of which `timeIndex` is passed (23:59 -> bucket 12, 00:01 -> bucket 0 --
+ *  genuinely different buckets, yet `yearly.index`/`yearly.mutagen` are unaffected either way).
+ *  Passing the fixture's real hour rather than a hardcoded noon is still correct -- other layers
+ *  this same mechanism could exercise (daily, in particular) DO depend on `timeIndex` -- it just
+ *  happens not to change the result for these two annual fixtures specifically. */
 function checkAnnualCase(entry: OracleEntry, natal: ZiweiProfile): DifferentialCaseResult {
   const facts = entry.facts as unknown as AnnualFacts;
   const checker = new CaseChecker(entry.caseId);
-  const { year, month, day } = splitLocalDateTime(facts.targetLocalDateTime);
+  const { year, month, day, hour } = splitLocalDateTime(facts.targetLocalDateTime);
 
   const chart = buildZiweiAstrolabeForHoroscope({
     chartDate: "1991-02-01", timeIndex: hourToTimeIndex(19), gender: "M", dayBoundaryConvention: "civil-midnight",
   });
   const targetDateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-  const horoscope = chart.horoscope(targetDateStr, hourToTimeIndex(12));
+  // Use the fixture's own recorded clock hour (not a hardcoded noon) -- two of the four annual
+  // fixtures are exact-minute Lunar-New-Year boundary cases (23:59 vs 00:01) specifically testing
+  // that the DATE this resolves to (already handled by targetDateStr above) is the only thing that
+  // actually needs to differ for those two; passing the real hour here is what makes the comparison
+  // genuinely full-datetime-precision rather than merely date-precision with a coincidentally
+  // uninvolved time-of-day.
+  const horoscope = chart.horoscope(targetDateStr, hourToTimeIndex(hour));
   const selfPalaceName = chart.palaces[horoscope.yearly.index]!.name;
   const transformations = resolveHoroscopeTransformations({ selfPalaceName, mutagenStarNames: horoscope.yearly.mutagen }, natal);
 
@@ -584,15 +607,19 @@ function checkAnnualCase(entry: OracleEntry, natal: ZiweiProfile): DifferentialC
 /**
  * Verified (chartDate, timeIndex) civil-solar birth vectors that reproduce each (bureau, day) pair
  * the `ziwei-placement-day-less-than-bureau-regression` oracle case exercises, found by an offline
- * brute-force search over `buildZiweiAstrolabeForHoroscope` (see task-5-step5-report.md for the
- * search method). Deliberately solar-date vectors, not `calendar: "lunar"` birth requests: the
- * production `ZiweiCalculator`'s lunar-calendar birth path currently throws `"birthDate must be a
- * complete ISO date"` for EVERY input (iztro's own `astro.byLunar` returns an unpadded
- * `chart.solarDate`, e.g. `"1990-7-2"`, which fails `ziwei-calculator.ts`'s strict
- * `parseDate` regex) -- a real, pre-existing bug in a code path unrelated to Task 5's scope (see
- * task-5-step5-report.md's "Additional finding" and the accompanying spawned follow-up task).
- * `buildZiweiAstrolabeForHoroscope` (solar-only, already exported for Task 4's own use) sidesteps
- * that unrelated bug entirely while still exercising the exact same pinned Zhongzhou algorithm.
+ * brute-force search directly over `buildZiweiAstrolabeForHoroscope` (see task-5-step5-report.md
+ * for the search method). These vectors are synthetic (arbitrary early-1900s dates picked purely to
+ * hit each `(bureau, day)` pair), not real subject data, so `buildZiweiAstrolabeForHoroscope`
+ * (solar-only, no gender/timezone semantics needed here, already exported for Task 4's own use) is
+ * the simplest way to exercise them directly, without inventing a plausible timezone for a
+ * `calendar: "lunar"` `ZiweiCalculator.calculate` request. (Separately, a genuine bug exists in
+ * `ZiweiCalculator` when a `calendar: "lunar"` request OMITS `timezone` -- iztro's own
+ * `astro.byLunar` returns an unpadded `chart.solarDate`, e.g. `"1990-7-2"`, which fails
+ * `ziwei-calculator.ts`'s strict `parseDate` regex -- but that branch is not reachable from the
+ * user-facing MCP `profile` tool, which requires `timezone` unconditionally
+ * (`src/tools/profile.ts`'s `timezoneField`/explicit `!input.timezone` guard); with a timezone
+ * present, a lunar birth date converts to solar civil time before ever reaching the broken branch.
+ * See task-5-step5-report.md's "Additional finding" and the accompanying spawned follow-up task.)
  */
 const ZIWEI_PLACEMENT_VECTORS: ReadonlyArray<{ readonly bureau: number; readonly day: number; readonly chartDate: string; readonly timeIndex: number }> = [
   { bureau: 2, day: 1, chartDate: "1900-01-31", timeIndex: 5 },
