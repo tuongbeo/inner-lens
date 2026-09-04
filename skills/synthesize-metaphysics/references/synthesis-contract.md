@@ -1,6 +1,6 @@
 # Validated source synthesis contract
 
-The report-v2 contract is system-owned. This procedure compares already validated per-system reports without creating a new report, claim, recommendation, or validation result. Plan 5 owns validated-only cross-method synthesis: `buildCrossMethodEvidenceView` turns reports validated under one release bundle into a bounded `overlap`/`divergence`/`limitation` evidence view.
+The report-v2 contract is system-owned. This procedure compares already validated per-system reports without creating a new report, claim, recommendation, or validation result. Plan 5 owns validated-only cross-method synthesis: the registered `get_cross_method_evidence` tool (backed by `buildCrossMethodEvidenceView`) turns reports validated under one release bundle into a bounded `overlap`/`divergence`/`limitation` evidence view.
 
 ## Complete source gate
 
@@ -16,7 +16,7 @@ For each explicit requested domain that two or three systems each contribute a c
 
 ## Terminal boundaries
 
-- Do not call calculation, preparation, validation, chart, or export tools.
+- Call only `get_cross_method_evidence` to produce the comparison itself. Do not call calculation, preparation, validation, chart, or export tools.
 - Do not submit a fabricated cross-method system or report to a system validator.
 - Do not treat a fallback or unvalidated draft as a validated report, and never cite raw model prose in place of one.
 - Do not issue a compatibility verdict, score, probability, prediction, recommendation, professional guidance, or guaranteed outcome.

@@ -9,24 +9,30 @@ import type { CanonicalId } from "../../standards/canonical-id.js";
 import type { SupportLevel } from "../../reports/types.js";
 
 const COMPARABLE_SYSTEMS: readonly InsightSystem[] = ["liuyao", "bazi", "ziwei"];
-const RELEASE_BUNDLE_SCHEMA_VERSION = "inner-lens.release-bundle.v1";
 
 /**
- * The structural identity `InnerLensReleaseBundleV1` (`../../release/release-bundle.js`) carries,
- * redeclared locally rather than imported. This module is reachable from the stateless Worker
+ * A release bundle is accepted as an opaque `unknown` value rather than as
+ * `InnerLensReleaseBundleV1` (`../../release/release-bundle.js`), deliberately not imported here
+ * even by type: this module is reachable from the stateless Worker
  * (`src/tools/cross-method-overlap.ts` -> `src/server/create-server.ts` -> `src/index.ts`), and
  * `scripts/check-plugin-package.ts` walks every import specifier it finds as a real dependency edge
  * -- including a type-only `import type` -- so importing `release-bundle.ts` at all would pull its
  * `node:fs`-based `loadReleaseBundle()` and the private, review-process-only content it reads
  * (`standards/method-activation.ts`, generated manifests) into the Worker's content-boundary scan.
- * A real `InnerLensReleaseBundleV1` value is structurally assignable here without any import, since
- * this interface only names the fields this module actually inspects.
+ *
+ * Review round 1 finding: an earlier version of this module redeclared a *narrow* local type
+ * naming only 3 of the real bundle's 8 top-level fields (`schemaVersion`, `releaseVersion`,
+ * `runtimeManifestDigest`), and checked equality over only those fields. That silently ignored
+ * `omdsVersion`, `interpretationContextVersion`, `reportVersion`, `widgetDigest`, `systems`
+ * (oracle-fixture digests, active claim rules), and `skills` (per-Skill content digest) --
+ * precisely the fields that move when an oracle source revision, a Skill's content, the widget
+ * contract, or the OMDS catalog drifts, with no compile-time link tying the duplicate to the real
+ * type. `unknown` closes that gap structurally: nothing about this module's own types can name (and
+ * therefore cannot silently omit) a subset of the real bundle's fields, because it never names any
+ * of them. The equality check below always hashes the *entire* value a caller supplies, whatever
+ * shape it has.
  */
-export interface ReleaseBundleIdentityV1 {
-  schemaVersion: "inner-lens.release-bundle.v1";
-  releaseVersion: string;
-  runtimeManifestDigest: string;
-}
+export type ReleaseBundleV1 = unknown;
 
 /**
  * One release-bundle-bound source report, exactly as produced by the existing
@@ -34,11 +40,12 @@ export interface ReleaseBundleIdentityV1 {
  * `InnerLensReleaseBundleV1` (Task 1, `../../release/release-bundle.js`) it was validated under.
  * This module never re-derives or re-validates the report's own schema, evidence paths, or claim
  * ownership -- that already happened upstream. Its only added obligation is the release-bundle
- * binding: every source must carry the exact same bundle as every other source in the set.
+ * binding: every source must carry the exact same bundle, compared over its complete content, as
+ * every other source in the set.
  */
 export interface CrossMethodSourceV1 {
   report: InterpretationReportV2;
-  releaseBundle: ReleaseBundleIdentityV1;
+  releaseBundle: ReleaseBundleV1;
 }
 
 export interface BuildCrossMethodEvidenceViewInputV1 {
@@ -61,6 +68,24 @@ function stableStringify(value: unknown): string {
       .map(([key, child]) => [key, sortKeys(child)]));
   };
   return JSON.stringify(sortKeys(value));
+}
+
+/**
+ * A short, deterministic, non-cryptographic fingerprint of a release bundle's complete stable
+ * serialization (FNV-1a, 32-bit) -- for display/traceability in the returned evidence view only,
+ * never for the actual "same bundle" gate below, which always compares full `stableStringify`
+ * output directly so a hash collision could never turn two different bundles into a false match.
+ * Deliberately not labeled `sha256:...` like Task 1's real digests, to avoid implying cryptographic
+ * strength this Worker-safe, dependency-free implementation does not have.
+ */
+function fingerprint(value: unknown): string {
+  const serialized = stableStringify(value);
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < serialized.length; index += 1) {
+    hash ^= serialized.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return `fnv1a32:${(hash >>> 0).toString(16).padStart(8, "0")}`;
 }
 
 export type CrossMethodSectionKind = "overlap" | "divergence" | "limitation";
@@ -92,9 +117,12 @@ export interface CrossMethodSectionV1 {
 
 export interface CrossMethodEvidenceViewV1 {
   schemaVersion: "inner-lens.cross-method-evidence-view.v1";
-  /** Pinned from the shared, verified release bundle -- not a new bundle identity. */
-  releaseVersion: string;
-  runtimeManifestDigest: string;
+  /**
+   * Non-cryptographic fingerprint (see `fingerprint()`) of the exact, complete release bundle every
+   * source shared -- traceability only. The actual same-bundle enforcement already happened in
+   * `assertSameReleaseBundle` before this view was built, over the bundles' full content.
+   */
+  releaseBundleFingerprint: string;
   systems: readonly InsightSystem[];
   sections: readonly CrossMethodSectionV1[];
   limitations: readonly string[];
@@ -128,21 +156,27 @@ function assertSourceGate(sources: readonly CrossMethodSourceV1[]): void {
 
 /**
  * Rejects a stale, mismatched, or fabricated release bundle rather than letting it be laundered
- * into a "these systems agree" conclusion. Every source must carry a well-formed
- * `InnerLensReleaseBundleV1` (the exact bundle identity `loadReleaseBundle()` composes and
- * `verifyReleaseBundle()` checks upstream, before a report and its bundle ever reach this
- * function), and every source in the set must carry the exact same bundle as every other -- a
- * report validated under a different, older, or fabricated bundle than its co-sources fails this
- * check even though this Worker-safe module cannot itself re-read the live checkout to confirm
- * which bundle is current.
+ * into a "these systems agree" conclusion. Every source must carry a release bundle object (the
+ * exact bundle identity `loadReleaseBundle()` composes and `verifyReleaseBundle()` checks upstream,
+ * before a report and its bundle ever reach this function), and every source in the set must carry
+ * the exact same bundle, over its *complete* content, as every other -- a report validated under a
+ * different, older, or fabricated bundle than its co-sources fails this check even though this
+ * Worker-safe module cannot itself re-read the live checkout to confirm which bundle is current.
+ *
+ * Deliberately does not name or check any individual bundle field: doing so (Task 2 review round 1)
+ * previously meant only 3 of the real bundle's 8 top-level fields were actually being compared,
+ * silently blind to drift in the other 5 -- exactly the fields most likely to matter for an
+ * interpretive product (oracle-source revisions, Skill content, the widget contract, the OMDS
+ * catalog). Comparing the complete `stableStringify` output makes that class of gap structurally
+ * impossible: whatever fields a real bundle has, all of them are covered, with nothing to widen or
+ * keep in sync by hand.
  */
 function assertSameReleaseBundle(sources: readonly CrossMethodSourceV1[]): void {
   for (const { report, releaseBundle } of sources) {
-    if (releaseBundle?.schemaVersion !== RELEASE_BUNDLE_SCHEMA_VERSION) {
+    if (typeof releaseBundle !== "object" || releaseBundle === null) {
       throw new Error(
-        `Cross-method synthesis requires every report to carry a well-formed release bundle: `
-          + `${report.system} report's release bundle has schemaVersion "${releaseBundle?.schemaVersion}", `
-          + `expected "${RELEASE_BUNDLE_SCHEMA_VERSION}".`,
+        `Cross-method synthesis requires every report to carry a release bundle object; `
+          + `the ${report.system} report's release bundle is not an object.`,
       );
     }
   }
@@ -252,8 +286,7 @@ export function buildCrossMethodEvidenceView(
 
   return {
     schemaVersion: "inner-lens.cross-method-evidence-view.v1",
-    releaseVersion: sources[0]!.releaseBundle.releaseVersion,
-    runtimeManifestDigest: sources[0]!.releaseBundle.runtimeManifestDigest,
+    releaseBundleFingerprint: fingerprint(sources[0]!.releaseBundle),
     systems: distinctSorted(sources.map(({ report }) => report.system)) as InsightSystem[],
     sections: [...domainSections(sources), standingLimitationSection(sources)],
     limitations: distinctSorted(sources.flatMap(({ report }) => report.limitations)),

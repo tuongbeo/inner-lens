@@ -424,11 +424,17 @@ describe("Plan 2 validated-report synthesis Skill", () => {
     const skill = readFileSync(skillPath, "utf8");
     const contract = readFileSync(contractPath, "utf8");
     expect(skill).toMatch(/same exact current release bundle|exact same current release bundle/i);
-    expect(skill).toContain("buildCrossMethodEvidenceView");
     expect(skill).toMatch(/never cite raw model prose, an invalid report, or a report validated under a different release bundle/i);
-    expect(contract).toMatch(/buildCrossMethodEvidenceView/);
     expect(contract).toMatch(/validated under the exact same current release bundle/i);
     expect(contract).toMatch(/report validated under a different release bundle/i);
+  });
+
+  it("routes the comparison itself through a real registered tool, not a bare function name", () => {
+    const skill = readFileSync(skillPath, "utf8");
+    const contract = readFileSync(contractPath, "utf8");
+    expect(skill).toContain("Call the registered `get_cross_method_evidence` tool");
+    expect(contract).toContain("`get_cross_method_evidence` tool");
+    expect(contract).toMatch(/backed by `buildCrossMethodEvidenceView`/);
   });
 
   it("labels overlap and divergence without treating shared wording as confirmation", () => {

@@ -895,7 +895,7 @@ Require separate canonical calculation and validation for each selected system b
 
 1. Read [the complete synthesis contract](references/synthesis-contract.md).
 2. Never treat a facts-only \`fallback\`, a \`repair-once\` result, or an unvalidated draft as a validated source. Never cite raw model prose, an invalid report, or a report validated under a different release bundle. Never use remembered traditional meaning or a source from another conversation.
-3. Call \`buildCrossMethodEvidenceView\` with the exact validated reports and the release bundle each was validated under. Present only its bounded \`overlap\`, \`divergence\`, and \`limitation\` sections, already linked to source claim IDs, evidence, and limitations. Preserve the source system, school, reading contract, target period, claim IDs, evidence references, counter-evidence, and limitations without reinterpretation.
+3. Call the registered \`get_cross_method_evidence\` tool with the exact validated reports and the release bundle each was validated under. Present only its returned bounded \`overlap\`, \`divergence\`, and \`limitation\` sections, already linked to source claim IDs, evidence, and limitations. Preserve the source system, school, reading contract, target period, claim IDs, evidence references, counter-evidence, and limitations without reinterpretation.
 4. Do not call \`prepare_interpretation\` or \`validate_interpretation_report\` for synthesis, and do not call calculation, chart, or export tools. The report-v2 contract is system-owned; this Skill does not produce its own validated cross-method report v2.
 5. No compatibility verdict, score, prediction, recommendation, or remembered traditional meaning. Do not vote, rank, merge conflicting claims, invent a bridge, or claim overlap across systems as independent confirmation.
 
@@ -906,7 +906,7 @@ Plan 5 owns validated-only cross-method synthesis: a bounded, release-bundle-bou
 function renderSynthesisReference(): string {
   return `# Validated source synthesis contract
 
-The report-v2 contract is system-owned. This procedure compares already validated per-system reports without creating a new report, claim, recommendation, or validation result. Plan 5 owns validated-only cross-method synthesis: \`buildCrossMethodEvidenceView\` turns reports validated under one release bundle into a bounded \`overlap\`/\`divergence\`/\`limitation\` evidence view.
+The report-v2 contract is system-owned. This procedure compares already validated per-system reports without creating a new report, claim, recommendation, or validation result. Plan 5 owns validated-only cross-method synthesis: the registered \`get_cross_method_evidence\` tool (backed by \`buildCrossMethodEvidenceView\`) turns reports validated under one release bundle into a bounded \`overlap\`/\`divergence\`/\`limitation\` evidence view.
 
 ## Complete source gate
 
@@ -922,7 +922,7 @@ For each explicit requested domain that two or three systems each contribute a c
 
 ## Terminal boundaries
 
-- Do not call calculation, preparation, validation, chart, or export tools.
+- Call only \`get_cross_method_evidence\` to produce the comparison itself. Do not call calculation, preparation, validation, chart, or export tools.
 - Do not submit a fabricated cross-method system or report to a system validator.
 - Do not treat a fallback or unvalidated draft as a validated report, and never cite raw model prose in place of one.
 - Do not issue a compatibility verdict, score, probability, prediction, recommendation, professional guidance, or guaranteed outcome.

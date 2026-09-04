@@ -39,7 +39,14 @@ import { SERVER_INSTRUCTIONS, profileToolGuidance, toolGuidance } from "../polic
 import { CHART_APP_URI, renderChartAppHtml } from "../presentation/chart-app.js";
 import { REPORT_APP_URI, renderReportAppHtml } from "../presentation/report-app.js";
 import { DOMAIN_TAXONOMY, METHOD_ROUTER } from "../interpretation/domain-taxonomy.js";
-import { crossMethodOverlapInputSchema, crossMethodOverlapOutputSchema, getCrossMethodOverlap } from "../tools/cross-method-overlap.js";
+import {
+  crossMethodOverlapInputSchema,
+  crossMethodOverlapOutputSchema,
+  getCrossMethodOverlap,
+  getValidatedCrossMethodEvidence,
+  validatedCrossMethodEvidenceInputSchema,
+  validatedCrossMethodEvidenceOutputSchema,
+} from "../tools/cross-method-overlap.js";
 import {
   prepareInterpretationInputSchema,
   prepareInterpretationOutputSchema,
@@ -237,6 +244,17 @@ export function createServer() {
   );
 
   server.registerTool(
+    "get_cross_method_evidence",
+    {
+      description: "Validated-only cross-method synthesis. Pass two or three per-system inner-lens.interpretation-report.v2 validatedReport payloads from validate_interpretation_report in this current conversation, each paired with the exact release bundle it was validated under; a report validated under a different, malformed, or stale bundle than the others is rejected. Returns a bounded overlap/divergence/limitation evidence view over the sources' own claims, evidence, and limitations -- never a compatibility verdict, score, prediction, recommendation, or new divination conclusion. Never call with a repair-once result, a facts-only fallback, an unvalidated draft, or raw model prose in place of a validatedReport.",
+      inputSchema: validatedCrossMethodEvidenceInputSchema,
+      outputSchema: validatedCrossMethodEvidenceOutputSchema,
+      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
+    },
+    getValidatedCrossMethodEvidence,
+  );
+
+  server.registerTool(
     "prepare_interpretation",
     {
       description: "Prepare an exact canonical Inner Lens result for the active validated interpretation pipeline. Pass only the exact canonical result from this current conversation, never reconstructed, display-only, remembered, or cross-conversation data. Follow the matching generated Inner Lens Skill, complete its ordered method pack, draft report v2, and call validate_interpretation_report. Current production methods are unavailable, so normal prepared reports are limitations-only.",
@@ -269,7 +287,7 @@ export function createServer() {
     async () => {
       const capabilities = {
         available: ["personal_profile:bazi", "personal_profile:ziwei", "chart:liuyao", "life_cycle_context:bazi", "temporal_profile:bazi", "temporal_profile:ziwei", "compatibility_context:bazi", "chart_widget:svg", "chart:ziwei-svg"],
-        callableTools: ["cast_liuyao", "calculate_liuyao_chart", "calculate_bazi_temporal_profile", "calculate_ziwei_temporal_profile", "export_chart_widget", "export_ziwei_chart", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_cross_method_overlap", "prepare_interpretation", "validate_interpretation_report", "get_service_capabilities", "confirm_birth_details", "confirm_casting_details"],
+        callableTools: ["cast_liuyao", "calculate_liuyao_chart", "calculate_bazi_temporal_profile", "calculate_ziwei_temporal_profile", "export_chart_widget", "export_ziwei_chart", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_cross_method_overlap", "get_cross_method_evidence", "prepare_interpretation", "validate_interpretation_report", "get_service_capabilities", "confirm_birth_details", "confirm_casting_details"],
         planned: [],
         state: "bazi-ziwei-and-liuyao-calculation-active",
         persistence: "none",

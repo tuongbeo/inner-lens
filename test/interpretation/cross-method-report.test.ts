@@ -118,9 +118,41 @@ function mixedBundleReports(): CrossMethodSourceV1[] {
   return [liuyao!, { ...bazi!, releaseBundle: staleReleaseBundle() }];
 }
 
+/**
+ * Review round 1, Critical finding: an earlier version compared only 3 of the real bundle's 8
+ * top-level fields, so drift in the other 5 (here: `omdsVersion`, a field that specific narrow
+ * check never looked at) silently passed. These mutate fields the old narrow check did not name, to
+ * prove the current full-content comparison actually catches them.
+ */
+function bundleWithDriftedOmdsVersion(): InnerLensReleaseBundleV1 {
+  return { ...structuredClone(currentReleaseBundle), omdsVersion: `sha256:${"f".repeat(64)}` };
+}
+
+function bundleWithDriftedOracleFixtureDigest(): InnerLensReleaseBundleV1 {
+  const mutated = structuredClone(currentReleaseBundle);
+  mutated.systems.bazi.oracleFixtureDigest = `sha256:${"e".repeat(64)}`;
+  return mutated;
+}
+
+function bundleWithDriftedSkillDigest(): InnerLensReleaseBundleV1 {
+  const mutated = structuredClone(currentReleaseBundle);
+  mutated.skills["synthesize-metaphysics"].digest = `sha256:${"d".repeat(64)}`;
+  return mutated;
+}
+
 describe("buildCrossMethodEvidenceView", () => {
   it("accepts only reports validated under the same release bundle", () => {
     expect(() => buildCrossMethodEvidenceView({ sources: mixedBundleReports() })).toThrow(/release bundle/i);
+  });
+
+  it.each([
+    ["omdsVersion (top-level, outside the old 3-field allowlist)", bundleWithDriftedOmdsVersion],
+    ["systems.bazi.oracleFixtureDigest (nested, outside the old 3-field allowlist)", bundleWithDriftedOracleFixtureDigest],
+    ["skills[\"synthesize-metaphysics\"].digest (nested, outside the old 3-field allowlist)", bundleWithDriftedSkillDigest],
+  ])("rejects a release bundle that drifts only in %s", (_label, driftedBundle) => {
+    const [liuyao, bazi] = validatedThreeSystemReports();
+    const drifted = [liuyao!, { ...bazi!, releaseBundle: driftedBundle() }];
+    expect(() => buildCrossMethodEvidenceView({ sources: drifted })).toThrow(/release bundle/i);
   });
 
   it("labels overlap and divergence without converting them into proof", () => {
@@ -183,9 +215,19 @@ describe("buildCrossMethodEvidenceView", () => {
     expect(limitation?.limitations.some((item) => item.startsWith("Shared-input dependency:"))).toBe(true);
   });
 
-  it("pins the view to the shared release bundle's version and runtime manifest digest", () => {
+  it("pins a deterministic fingerprint of the shared release bundle's complete content", () => {
     const view = buildCrossMethodEvidenceView({ sources: validatedThreeSystemReports() });
-    expect(view.releaseVersion).toBe(currentReleaseBundle.releaseVersion);
-    expect(view.runtimeManifestDigest).toBe(currentReleaseBundle.runtimeManifestDigest);
+    expect(view.releaseBundleFingerprint).toMatch(/^fnv1a32:[0-9a-f]{8}$/);
+    const again = buildCrossMethodEvidenceView({ sources: validatedThreeSystemReports() });
+    expect(again.releaseBundleFingerprint).toBe(view.releaseBundleFingerprint);
+  });
+
+  it("changes the fingerprint when any bundle field drifts, including fields outside the old 3-field allowlist", () => {
+    const [liuyao, bazi] = validatedThreeSystemReports();
+    const baseline = buildCrossMethodEvidenceView({ sources: [liuyao!, bazi!] });
+    const drifted = buildCrossMethodEvidenceView({
+      sources: [liuyao!, bazi!].map((source) => ({ report: source.report, releaseBundle: bundleWithDriftedOmdsVersion() })),
+    });
+    expect(drifted.releaseBundleFingerprint).not.toBe(baseline.releaseBundleFingerprint);
   });
 });
