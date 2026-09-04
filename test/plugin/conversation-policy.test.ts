@@ -49,9 +49,10 @@ const unchangedContractHashes = {
 describe("MCP conversation policy", () => {
   // Task 6 finding M-3: the phrase assertions below used to require the *stale* claims
   // ("limitations-only", "facts and explicit limitations only") that told the model all
-  // interpretation was unavailable. Fifteen method cards are active, so those claims are false and
-  // were removed; the length bounds, the pipeline vocabulary, and every safety prohibition stay
-  // exactly as they were, and the accurate posture is asserted in their place.
+  // interpretation was unavailable. Twelve method cards are active (7 Liuyao, 1 Bazi, 4 Ziwei), so
+  // those claims are false and were removed; the length bounds, the pipeline vocabulary, and every
+  // safety prohibition stay exactly as they were, and the accurate posture is asserted in their
+  // place.
   it("is bounded guidance for the active report-v2 pipeline", () => {
     expect(conversationPolicy.length).toBeLessThan(1_200);
     expect(reportContractHint).toBe("inner-lens.interpretation-report.v2");

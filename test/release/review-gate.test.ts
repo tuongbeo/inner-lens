@@ -76,12 +76,20 @@ describe("release review gate", () => {
     expect(byType.security).toBeDefined();
   });
 
-  it("documents why the gate is currently red: both records are still drafts sharing the placeholder commitSha", () => {
+  it("never lets a review record be a half-filled mixture of the draft and approved states", () => {
     for (const review of releaseReviews) {
-      expect(review.decision).toBe("draft");
-      expect(review.commitSha).toBe(DRAFT_COMMIT_SHA_PLACEHOLDER);
-      expect(review.reviewer).toBeNull();
-      expect(review.date).toBeNull();
+      if (review.decision === "draft") {
+        expect(review.commitSha).toBe(DRAFT_COMMIT_SHA_PLACEHOLDER);
+        expect(review.reviewer).toBeNull();
+        expect(review.date).toBeNull();
+      } else {
+        expect(review.decision).toBe("approved");
+        expect(review.commitSha).toMatch(/^[0-9a-f]{40}$/);
+        expect(typeof review.reviewer).toBe("string");
+        expect((review.reviewer as string).length).toBeGreaterThan(0);
+        expect(typeof review.date).toBe("string");
+        expect((review.date as string).length).toBeGreaterThan(0);
+      }
     }
   });
 

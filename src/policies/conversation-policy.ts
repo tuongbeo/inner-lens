@@ -26,8 +26,8 @@ export const reportContractHint = "inner-lens.interpretation-report.v2" as const
  *
  * What stays deliberately unavailable, and is stated as such: every forecast temporal layer
  * (`long-cycle`, `annual`, `monthly`, `daily`) for all three systems, the rich temporal schemas
- * (`compatibilityManifest.temporalSchemas`, still all `unavailable`), and the seven method cards
- * still carrying `state: unavailable`.
+ * (`compatibilityManifest.temporalSchemas`, still all `unavailable`), and the ten method cards
+ * (of the twenty-two total) still carrying `state: unavailable` -- twelve are `active`.
  */
 const FORECAST_TEMPORAL_LAYERS = ["long-cycle", "annual", "monthly", "daily"] as const;
 
