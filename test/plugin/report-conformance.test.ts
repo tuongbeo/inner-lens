@@ -4,15 +4,18 @@ import baziReport from "../../conformance/reports/valid-bazi-report.json";
 import baziReportV2 from "../../conformance/reports/valid-bazi-report-v2.json";
 import crossMethodReport from "../../conformance/reports/valid-cross-method-report.json";
 import liuyaoReportV2 from "../../conformance/reports/valid-liuyao-report-v2.json";
+import ziweiFullCapabilityValid from "../../conformance/reports/ziwei-full-capability.valid.json";
 import ziweiReport from "../../conformance/reports/valid-ziwei-report.json";
 import { BaziCalculator } from "../../src/calculators/bazi-calculator.js";
 import { LiuyaoCalculator } from "../../src/calculators/liuyao-calculator.js";
 import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
-import { buildEvidenceIndex } from "../../src/interpretation/runtime/evidence-index.js";
+import {
+  assertCanonicalConformanceV2,
+  evidenceRefsV2,
+} from "../../src/interpretation/runtime/report-conformance-v2.js";
 import { validateInterpretationReport } from "../../src/reports/validate-report.js";
 import { validateInterpretationReportV2 } from "../../src/reports/validate-report-v2.js";
 import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
-import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
 
 type JsonRecord = Record<string, unknown>;
 
@@ -88,7 +91,8 @@ async function natalFacts(): Promise<Record<string, unknown>> {
   return { bazi, ziwei };
 }
 
-// --- v2 report conformance (Task 8: Liuyao/Bazi structural demonstration fixtures) ---
+// --- v2 report conformance (Task 8: Liuyao/Bazi structural demonstration fixtures; Task 7
+// extended this to Ziwei) ---
 //
 // These fixtures exercise the shared v2 report schema plus the same
 // structural-fact/canonical-ID/method-ownership conformance the v1 fixtures
@@ -100,13 +104,20 @@ async function natalFacts(): Promise<Record<string, unknown>> {
 // activation-gated runtime pipeline (`validate_interpretation_report`) is
 // exercised separately in `test/e2e-liuyao-bazi-interpretation.test.ts`,
 // including the fail-closed negative cases.
+//
+// `assertCanonicalConformanceV2`/`evidenceRefsV2` now live in
+// `src/interpretation/runtime/report-conformance-v2.ts` (extracted during Plan 4 Task 7's
+// review fix round) so every caller — this file's Bazi/Liuyao/Ziwei fixtures and
+// `test/skills/ziwei-full-capability.test.ts` — shares one hardened implementation,
+// including its `EVIDENCE_OCCURRENCE_DUPLICATE`-class check, instead of drifting copies.
 const v2Reports = {
   bazi: baziReportV2,
   liuyao: liuyaoReportV2,
+  ziwei: ziweiFullCapabilityValid,
 } as const;
 
 async function v2SystemFacts(): Promise<Record<string, unknown>> {
-  const [bazi, liuyao] = await Promise.all([
+  const [bazi, liuyao, ziwei] = await Promise.all([
     new BaziCalculator().calculate({
       system: "bazi",
       birth: { birthDate: "1991-02-01", birthTime: "19:45", gender: "M" },
@@ -120,89 +131,12 @@ async function v2SystemFacts(): Promise<Record<string, unknown>> {
         timezone: "Asia/Ho_Chi_Minh",
       },
     }),
+    new ZiweiCalculator().calculate({
+      system: "ziwei",
+      birth: { birthDate: "1991-02-01", birthTime: "19:45", gender: "M" },
+    }),
   ]);
-  return { bazi, liuyao };
-}
-
-function evidenceRefsV2(report: JsonRecord): JsonRecord[] {
-  return ["structuralDiagnosis", "domainAnalysis"].flatMap((section) => (
-    (report[section] as JsonRecord[]).flatMap((block) => [
-      ...(block.supportingEvidence as JsonRecord[]),
-      ...(block.counterEvidence as JsonRecord[]),
-    ])
-  ));
-}
-
-function materialBlocksV2(report: JsonRecord): JsonRecord[] {
-  return ["structuralDiagnosis", "domainAnalysis"].flatMap((section) => report[section] as JsonRecord[]);
-}
-
-function assertCanonicalConformanceV2(report: JsonRecord, factsBySystem: Record<string, unknown>): void {
-  const knownIds = new Set([
-    ...omdsCatalogData.definitions.map(({ id }) => id),
-    ...omdsCatalogData.schools.map(({ id }) => id),
-    ...omdsCatalogData.methodCards.map(({ id }) => id),
-  ]);
-  for (const schoolId of report.schoolProfileIds as string[]) {
-    if (!omdsCatalogData.schools.some(({ id }) => id === schoolId)) throw new Error(`Unknown school ${schoolId}`);
-  }
-  // Real, production-computed evidence index (the same one prepare_interpretation binds
-  // reports against) is the authority for provenanceRef, not a hand-rolled lookup — this
-  // is what caught a wrong provenanceRef slipping through an otherwise-passing fixture.
-  const evidenceIndexBySystem = new Map<string, ReturnType<typeof buildEvidenceIndex>>();
-  function evidenceIndexFor(system: string): ReturnType<typeof buildEvidenceIndex> {
-    const cached = evidenceIndexBySystem.get(system);
-    if (cached) return cached;
-    const built = buildEvidenceIndex(system as "bazi" | "liuyao" | "ziwei", factsBySystem[system]);
-    evidenceIndexBySystem.set(system, built);
-    return built;
-  }
-  for (const block of materialBlocksV2(report)) {
-    const blockClaimRuleId = block.claimRuleId as string;
-    for (const evidence of evidenceRefsV2({ structuralDiagnosis: [block], domainAnalysis: [] } as unknown as JsonRecord)) {
-      const methodCardId = evidence.methodCardId as string;
-      const card = omdsCatalogData.methodCards.find(({ id }) => id === methodCardId);
-      if (!card) throw new Error(`Unknown method ${methodCardId}`);
-      if (card.system !== report.system) throw new Error(`Method/system mismatch ${methodCardId}`);
-      if (!(report.schoolProfileIds as string[]).includes(card.schoolProfileId)) {
-        throw new Error(`Method/school mismatch ${methodCardId}`);
-      }
-      for (const id of evidence.canonicalIds as string[]) {
-        if (!knownIds.has(id)) throw new Error(`Unknown canonical ID ${id}`);
-      }
-      const system = methodCardId.split(".")[0]!;
-      const resolved = resolveFactPath(factsBySystem[system], evidence.factPath as string);
-      if (resolved === undefined) throw new Error(`Unresolved fact path ${evidence.factPath}`);
-      for (const id of evidence.canonicalIds as string[]) {
-        const values = Array.isArray(resolved) ? resolved : [resolved];
-        if (!values.includes(id)) throw new Error(`Fact path ${evidence.factPath} does not contain ${id}`);
-      }
-
-      const indexedEntry = evidenceIndexFor(system).find(({ factPath }) => factPath === evidence.factPath);
-      if (!indexedEntry) {
-        throw new Error(`Fact path ${evidence.factPath} does not resolve in the real evidence index`);
-      }
-      if (indexedEntry.provenanceRef !== evidence.provenanceRef) {
-        throw new Error(
-          `Evidence provenanceRef ${evidence.provenanceRef} for ${evidence.factPath} does not match the real `
-            + `provenance record ${indexedEntry.provenanceRef}`,
-        );
-      }
-
-      const claimRuleId = evidence.claimRuleId as string;
-      const owner = runtimeValidationManifest.claimRuleOwner[claimRuleId as never];
-      const claim = runtimeValidationManifest.claimRules[claimRuleId as never];
-      if (owner === undefined || claim === undefined || owner !== methodCardId) {
-        throw new Error(`Claim rule ${claimRuleId} is not owned by ${methodCardId}`);
-      }
-      if (blockClaimRuleId !== claimRuleId) {
-        throw new Error(`Evidence claim rule ${claimRuleId} does not match block claim rule ${blockClaimRuleId}`);
-      }
-      if (!claim.temporalLayers.includes(evidence.temporalLayer as never)) {
-        throw new Error(`Claim rule ${claimRuleId} does not cover temporal layer ${evidence.temporalLayer}`);
-      }
-    }
-  }
+  return { bazi, liuyao, ziwei };
 }
 
 describe("structural report conformance (v2)", () => {
@@ -228,6 +162,17 @@ describe("structural report conformance (v2)", () => {
       block.claimRuleId = "bazi.claim.ten-god-unsourced.v1";
       (block.supportingEvidence as JsonRecord[])[0]!.claimRuleId = "bazi.claim.ten-god-unsourced.v1";
     }, /is not owned by/],
+    // Regression coverage for a Plan 4 Task 7 review finding: two evidence references citing
+    // two fields of the very same canonical occurrence (here, the same tenGodIds[3] entry) must
+    // be rejected exactly like the real, activation-gated validator's own
+    // `EVIDENCE_OCCURRENCE_DUPLICATE` rule (`validate-runtime-report.ts`'s
+    // `validateMethodObligations`, same `canonicalOccurrenceGroup` + methodCardId + temporalLayer
+    // scope) — not silently accepted as two independent facts.
+    ["duplicate canonical occurrence cited as two independent facts", (report: JsonRecord) => {
+      const block = (report.structuralDiagnosis as JsonRecord[])[0]!;
+      const supporting = (block.supportingEvidence as JsonRecord[])[0]!;
+      (block.counterEvidence as JsonRecord[])[0] = { ...supporting };
+    }, /cited more than once|EVIDENCE_OCCURRENCE_DUPLICATE/],
   ])("rejects %s beyond JSON Schema", async (_name, mutate, expected) => {
     const report = structuredClone(baziReportV2) as JsonRecord;
     mutate(report);

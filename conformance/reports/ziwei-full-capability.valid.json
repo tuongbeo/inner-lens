@@ -17,7 +17,7 @@
       "claimId": "ziwei-natal-global-star-system-1",
       "claimRuleId": "ziwei.claim.global-star-system.v1",
       "domain": "global-star-system",
-      "centralFinding": "This synthetic example keeps the Life palace's Tai Yin star identity and its own non-null natal transformation as two separate whole-chart occurrence fields on the same star fact, without resolving either into a single structural meaning.",
+      "centralFinding": "This synthetic example keeps the Life palace's Tai Yin and Zuo Fu star identities as two independently inventoried whole-chart occurrences, without resolving either into a single structural meaning.",
       "supportingEvidence": [
         {
           "evidenceId": "ziwei:palaces[1].stars[0].starId:ziwei.star.tai-yin",
@@ -31,22 +31,22 @@
       ],
       "counterEvidence": [
         {
-          "evidenceId": "ziwei:palaces[1].stars[0].transformationId:ziwei.transformation.ke",
-          "factPath": "palaces[1].stars[0].transformationId",
-          "canonicalIds": ["ziwei.transformation.ke"],
+          "evidenceId": "ziwei:palaces[1].stars[1].starId:ziwei.star.zuo-fu",
+          "factPath": "palaces[1].stars[1].starId",
+          "canonicalIds": ["ziwei.star.zuo-fu"],
           "methodCardId": "ziwei.method.global-star-system.v1",
           "claimRuleId": "ziwei.claim.global-star-system.v1",
           "temporalLayer": "natal",
           "provenanceRef": "provenance[0]"
         }
       ],
-      "mechanism": "The example keeps the star identity and its own recorded transformation as two distinct whole-chart occurrence fields on the same star fact; neither field resolves the other into a single supported conclusion.",
+      "mechanism": "The example keeps two distinct star occurrences in the same palace -- Tai Yin and Zuo Fu -- as separate whole-chart facts; neither occurrence resolves the other into a single supported conclusion.",
       "favorableExpression": "The Tai Yin star identity remains available as one whole-chart occurrence candidate.",
-      "adverseExpression": "The recorded transformation remains visible as a distinct occurrence field, not a confirming second signal for the star identity.",
-      "activationConditions": ["Both cited fact fields remain unchanged on the same star occurrence in the calculation result."],
-      "observableSignals": ["Both cited fact paths resolve to their stated canonical IDs on the same occurrence."],
+      "adverseExpression": "The Zuo Fu star identity remains visible as a distinct occurrence in the same palace, not a confirming second signal for the first.",
+      "activationConditions": ["Both cited star occurrences remain unchanged in the calculation result."],
+      "observableSignals": ["Both cited fact paths resolve to their stated canonical IDs on two distinct star occurrences."],
       "supportLevel": "moderate-support",
-      "limitations": ["This demonstration does not assert a star meaning, personality trait, or life-domain outcome from this occurrence."]
+      "limitations": ["This demonstration does not assert a star meaning, personality trait, or life-domain outcome from either occurrence."]
     },
     {
       "claimId": "ziwei-natal-life-body-axis-1",
