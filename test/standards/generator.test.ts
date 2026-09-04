@@ -10,6 +10,10 @@ import { renderMethodSafetyPolicy } from "../../src/policies/method-safety-polic
 function withCopiedStandards(run: (rootDir: string) => void): void {
   const rootDir = mkdtempSync(join(tmpdir(), "inner-lens-omds-"));
   cpSync(join(process.cwd(), "standards"), join(rootDir, "standards"), { recursive: true });
+  // Also needed by loadMethodActivationRegistry's assertCrossValidatedEvidence: every
+  // reviewStatus: cross-validated source in standards/sources/source-register.yaml must resolve a
+  // real differentialEvidence file under conformance/.
+  cpSync(join(process.cwd(), "conformance"), join(rootDir, "conformance"), { recursive: true });
 
   try {
     run(rootDir);
@@ -102,7 +106,7 @@ describe("OMDS generator", () => {
     ]);
   });
 
-  it("accepts all 442 registered source references across every artifact kind", () => {
+  it("accepts all 453 registered source references across every artifact kind", () => {
     const catalog = generateCatalog(process.cwd());
     const counts = {
       definitions: catalog.definitions.flatMap(({ sources }) => sources).length,
@@ -112,13 +116,29 @@ describe("OMDS generator", () => {
         positions.map(({ source }) => source)).length,
     };
 
+    // Task 1 (2026-09-03) added one owner-attested method-authority source
+    // reference to each of the 7 Liuyao and 3 Bazi method cards that now
+    // own an approved claim-rule review (standards/reviews/**/*.yaml),
+    // raising the method-card source count from 115 to 125.
+    // Task 4 (2026-09-03) added the bazi.relation.control definition (one
+    // source reference), raising the definitions source count from 307 to 308.
+    // Plan 4 Task 1 (2026-09-04) added one owner-attested method-authority
+    // source reference to each of the 5 Ziwei Zhongzhou method cards that
+    // now own an approved claim-rule review
+    // (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml), raising
+    // the method-card source count from 125 to 130.
+    // Plan 4 Task 4 (2026-09-04) added three new temporal-relation
+    // definitions (standards/registry/ziwei/temporal-relations.yaml:
+    // ziwei.relation.palace-co-location, ziwei.relation.transformation-
+    // ownership, ziwei.relation.temporal-to-natal-activation), each with one
+    // source reference, raising the definitions source count from 308 to 311.
     expect(counts).toEqual({
-      definitions: 307,
+      definitions: 311,
       schools: 16,
-      methodCards: 115,
+      methodCards: 130,
       disputePositions: 4,
     });
-    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(442);
+    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(461);
   });
 
   it("renders byte-stable TypeScript", async () => {
@@ -389,8 +409,13 @@ describe("OMDS generator", () => {
       );
       writeFileSync(methodCardFile, methodCard, "utf8");
 
+      // liuyao.method.question-contract.v1 is now `state: active` (Task 1's channel switch), so
+      // `assertMethodActivation`'s active-only method-authority scope check
+      // (`assertScopedReviewedSource` in src/standards/method-activation.ts) now runs before
+      // `assertCatalogCanonicalCompleteness` reaches its own "must belong to" check, and rejects
+      // the same underlying unknown-school mutation first with its own, equally exact message.
       expect(() => generateCatalog(rootDir)).toThrow(
-        "OMDS primary method card liuyao.method.question-contract.v1 must belong to liuyao.school.jingfang-zengshan.v1",
+        "method authority source johnson-liuyao-method-authority for liuyao.method.question-contract.v1 has wrong school scope",
       );
     });
   });

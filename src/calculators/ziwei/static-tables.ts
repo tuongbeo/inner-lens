@@ -212,6 +212,25 @@ const palaceRelations = [
   identity("ziwei.palace-relation.trine", "palace-relation", "三方", "三方", "Tam Phương", "Trine"),
 ] as const;
 
+/**
+ * Age conventions Task 3 (`src/calculators/ziwei/age-convention.ts`) resolves against. Only one
+ * is implemented today: nominal (虚岁) age, bumped at each Lunar New Year, grounded in iztro's own
+ * already-in-production `ageDivide: "normal"` behavior (see `age-convention.ts`'s module
+ * docstring for the full grounding investigation, including why this diverges from
+ * `conformance/ziwei-temporal/approved-cases.json`'s independent-oracle `cycle-boundary` fixture,
+ * which assumed an unconfirmed birthday-anniversary convention instead).
+ */
+const ageConventions = [
+  identity(
+    "ziwei.age-convention.zhongzhou-nominal-decade.v1",
+    "age-convention",
+    "虚岁大限",
+    "虛歲大限",
+    "Đại Hạn theo tuổi mụ",
+    "Nominal-age decade",
+  ),
+] as const;
+
 function deepFreeze<T>(value: T, seen: WeakSet<object> = new WeakSet()): T {
   if (typeof value !== "object" || value === null) return value;
   if (seen.has(value)) return value;
@@ -287,4 +306,5 @@ export const ziweiStaticTables = deepFreeze({
   starTypes,
   scopes,
   palaceRelations,
+  ageConventions,
 });

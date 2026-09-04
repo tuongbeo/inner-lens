@@ -92,6 +92,7 @@ outputSections:
   - proposed-source-gap-relations
   - relation-counterchecks
   - conditional-natal-synthesis
+requiresCountercheck: true
 sources:
   - sourceId: jinchenma94-bazi-skill
     locator: references/wuxing-tables.md#L53-L64

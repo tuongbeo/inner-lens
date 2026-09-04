@@ -95,6 +95,7 @@ const activeManifest: RuntimeValidationManifestV2 = Object.freeze({
     allowedClaimCategories: ["domain-reflection"],
     prohibitedClaimCategories: [],
     obligationIds: ["counter-evidence-and-limits"],
+    requiresCountercheck: true,
     temporalLayers: ["natal"],
     requiredSafetyCategories: [],
   })],
@@ -634,10 +635,93 @@ describe("runtime report validation", () => {
     ["wrong claim owner", (input: Awaited<ReturnType<typeof activeInput>>) => { (input.report as any).domainAnalysis[0].supportingEvidence[0].claimRuleId = "bazi.claim.domain.work.v1"; }, "METHOD_CLAIM_OWNER_MISMATCH"],
     ["wrong temporal layer", (input: Awaited<ReturnType<typeof activeInput>>) => { (input.report as any).domainAnalysis[0].supportingEvidence[0].temporalLayer = "annual"; }, "TEMPORAL_LAYER_UNAVAILABLE"],
     ["missing counter binding", (input: Awaited<ReturnType<typeof activeInput>>) => { (input.report as any).domainAnalysis[0].limitations = []; }, "METHOD_COUNTERCHECK_MISSING"],
+    // Task 6 finding M-5, part 2: the escape hatch used to accept ANY non-empty limitation
+    // string. A limitation with nothing to do with counter-evidence must no longer satisfy a
+    // required countercheck, even though it is long and non-empty.
+    ["a non-empty limitation unrelated to the missing countercheck", (input: Awaited<ReturnType<typeof activeInput>>) => {
+      (input.report as any).domainAnalysis[0].limitations = [
+        "Input confidence cannot be derived from the canonical result alone.",
+      ];
+    }, "METHOD_COUNTERCHECK_MISSING"],
+    // ...and a token-shaped stub that merely contains the word must not satisfy it either.
+    ["a stub limitation that only mentions the word counter", (input: Awaited<ReturnType<typeof activeInput>>) => {
+      (input.report as any).domainAnalysis[0].limitations = ["no counter"];
+    }, "METHOD_COUNTERCHECK_MISSING"],
   ] as const)("rejects %s", async (_label, mutate, code) => {
     const input = await activeInput();
     mutate(input);
     expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code }));
+  });
+
+  /**
+   * Task 6 finding M-5. Three assertions about the *declared* countercheck requirement, so a
+   * future refactor cannot quietly return to inferring it from an obligation name:
+   * the requirement comes from `requiresCountercheck` on the method record, a substantive
+   * counter-evidence limitation still satisfies it without counter evidence, and a card that
+   * declares `requiresCountercheck: false` is genuinely exempt.
+   */
+  describe("declared countercheck requirement (M-5)", () => {
+    function manifestWithCountercheck(required: boolean): RuntimeValidationManifestV2 {
+      return {
+        ...activeManifest,
+        methods: [{ ...activeManifest.methods[0]!, requiresCountercheck: required }],
+      };
+    }
+
+    async function validateWith(
+      input: Awaited<ReturnType<typeof activeInput>>,
+      manifest: RuntimeValidationManifestV2,
+    ) {
+      return validateRuntimeReportForTest({
+        canonicalResult: input.canonicalResult,
+        readingContract: input.readingContract,
+        preparedContextDigest: input.preparedContextDigest,
+        report: input.report,
+        attempt: input.attempt,
+      }, { runtimeManifest: manifest, prepareInterpretation: async () => input.context });
+    }
+
+    it("requires a countercheck from the declared flag, not from any obligation name", async () => {
+      const input = await activeInput();
+      (input.report as any).domainAnalysis[0].limitations = [];
+      // Same obligationIds either way -- only the declared flag differs.
+      expect((await validateWith(input, manifestWithCountercheck(true))).errors)
+        .toContainEqual(expect.objectContaining({ code: "METHOD_COUNTERCHECK_MISSING" }));
+      expect((await validateWith(input, manifestWithCountercheck(false))).errors)
+        .not.toContainEqual(expect.objectContaining({ code: "METHOD_COUNTERCHECK_MISSING" }));
+    });
+
+    it("accepts a substantive counter-evidence limitation in place of counter evidence", async () => {
+      const input = await activeInput();
+      (input.report as any).domainAnalysis[0].limitations = [
+        "Counter-evidence for this bounded claim is unavailable from the canonical envelope.",
+      ];
+      expect(await validateWith(input, manifestWithCountercheck(true)))
+        .toMatchObject({ valid: true, errors: [] });
+    });
+
+    it("keeps the declared flag in lock-step with the shipped generated manifest", async () => {
+      // The four Liuyao cards the old `/counter/i` inference missed must all declare the
+      // requirement now; both verify-chart cards legitimately declare it false.
+      const declared = Object.fromEntries(
+        runtimeValidationManifest.methods.map((method) => [method.id, method.requiresCountercheck]),
+      );
+      for (const id of [
+        "liuyao.method.question-contract.v1",
+        "liuyao.method.month-day-strength.v1",
+        "liuyao.method.moving-line-effects.v1",
+        "liuyao.method.timing.v1",
+      ]) expect(declared[id], id).toBe(true);
+      expect(declared["bazi.method.verify-chart.v1"]).toBe(false);
+      expect(declared["ziwei.method.verify-chart.v1"]).toBe(false);
+      // Every card whose own obligation names already implied a countercheck must still declare
+      // it, so this change never loosened an existing requirement.
+      for (const method of runtimeValidationManifest.methods) {
+        if (method.obligationIds.some((obligation) => /counter/i.test(obligation))) {
+          expect(method.requiresCountercheck, method.id).toBe(true);
+        }
+      }
+    });
   });
 
   it("rejects duplicate occurrence groups and partial scenario sets", async () => {

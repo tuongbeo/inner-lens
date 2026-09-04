@@ -118,6 +118,7 @@ outputSections:
   - year-activation-candidates
   - proposed-source-gap-evidence
   - counter-indicators-and-limits
+requiresCountercheck: true
 sources:
   - sourceId: jinchenma94-bazi-skill
     locator: references/dayun-rules.md#L64-L79

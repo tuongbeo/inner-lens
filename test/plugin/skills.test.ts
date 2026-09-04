@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import { renderMethodSafetyPolicy } from "../../src/policies/method-safety-policy.js";
+import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
 import {
   assertMethodReferenceFidelity,
   assertLocalMarkdownLinks,
@@ -138,12 +139,21 @@ describe("Skill method-pack boundaries", () => {
     }
   });
 
+  /**
+   * Plan 5 final-review finding C-2. This case used to assert the opposite default
+   * (`bazi.school.ziping-structure.v1`). After Task 6 reverted `ziping-structure` and
+   * `climate-adjustment` to `unavailable`, that school owned zero active cards, so a default Bazi
+   * reading could never carry a validated claim while the release published Bazi as active. The
+   * packaged Skill now defaults to the one Bazi school the manifest activates, and says explicitly
+   * that this follows activation state rather than resolving the useful-god dispute.
+   */
   it("packages one runtime-selectable Bazi Skill without a fixed-selected contradiction", () => {
     const packaged = renderPackagedSystemSkill("bazi");
-    expect(packaged.skillMarkdown).toContain("When no supported override is explicit, select `bazi.school.ziping-structure.v1`");
-    expect(packaged.skillMarkdown).toContain("When `bazi.school.strength-balancing.v1` or `bazi.school.climate-adjustment.v1` is explicit, select exactly that profile for this turn");
+    expect(packaged.skillMarkdown).toContain("When no supported override is explicit, select `bazi.school.strength-balancing.v1`");
+    expect(packaged.skillMarkdown).toContain("When `bazi.school.ziping-structure.v1` or `bazi.school.climate-adjustment.v1` is explicit, select exactly that profile for this turn");
+    expect(packaged.skillMarkdown).toContain("resolves nothing in the unresolved `bazi.dispute.useful-god-concepts`");
     expect(packaged.skillMarkdown).not.toContain("Selected method school:");
-    expect(packaged.skillMarkdown).not.toContain("Use `bazi.school.ziping-structure.v1` as the selected method school");
+    expect(packaged.skillMarkdown).not.toContain("Use `bazi.school.strength-balancing.v1` as the selected method school");
     expect(packaged.referenceMarkdown).toContain("# Runtime-selectable profiles");
     expect(packaged.referenceMarkdown).toContain("# Default profile when no explicit override");
     expect(packaged.referenceMarkdown.match(/^# Explicit override profile:/gm)).toHaveLength(2);
@@ -183,7 +193,58 @@ describe("Skill method-pack boundaries", () => {
     expect(ziwei.skillMarkdown).toContain("global system and palace network before local symbols");
   });
 
-  it("derives default and opt-in Skill selection from the catalog school roles", () => {
+  /**
+   * Plan 5 final-review finding C-2: the Skill's declared default must be a school that can
+   * actually produce a validated claim. Every Skill's declared default owns at least one
+   * `state: active` method card in the current manifest -- checked mechanically against the
+   * generated runtime manifest, so a future activation change that empties a default school fails
+   * here instead of silently shipping a default reading that can never carry a claim.
+   */
+  it("declares only default schools that own at least one active method card", () => {
+    const outputs = renderPluginSkills();
+    for (const system of ["liuyao", "bazi", "ziwei"] as const) {
+      const entrypoint = outputs.get(`skills/interpret-${system}/SKILL.md`)!;
+      const declared = entrypoint.match(
+        /(?:The system default is|When no supported override is explicit, select) `([^`]+)`/,
+      )?.[1];
+      expect(declared, `interpret-${system} declares no default school`).toBeDefined();
+      const activeCards = runtimeValidationManifest.methods.filter(
+        (method) => method.schoolProfileId === declared && method.state === "active",
+      );
+      expect(
+        activeCards.length,
+        `interpret-${system}'s default school ${declared} owns no active method card`,
+      ).toBeGreaterThan(0);
+      // The default must also be a real executable profile of that same system.
+      expect(omdsCatalogData.schools.find(({ id }) => id === declared)).toMatchObject({
+        system,
+        selectionRole: expect.not.stringMatching(/^deferred$/),
+      });
+    }
+  });
+
+  it("prefers the catalog-declared default when that school owns an active card", () => {
+    const outputs = renderPluginSkills();
+    for (const system of ["liuyao", "ziwei"] as const) {
+      const declaredByCatalog = omdsCatalogData.schools
+        .find((school) => school.system === system && school.selectionRole === "default")!.id;
+      expect(outputs.get(`skills/interpret-${system}/SKILL.md`))
+        .toContain(`The system default is \`${declaredByCatalog}\``);
+    }
+    // Bazi is the case the finding is about: the catalog still declares ziping-structure the
+    // default school, but the manifest activates none of its cards, so the Skill must not send a
+    // no-override Bazi reading there.
+    const baziCatalogDefault = omdsCatalogData.schools
+      .find((school) => school.system === "bazi" && school.selectionRole === "default")!.id;
+    expect(baziCatalogDefault).toBe("bazi.school.ziping-structure.v1");
+    expect(runtimeValidationManifest.methods.filter(
+      (method) => method.schoolProfileId === baziCatalogDefault && method.state === "active",
+    )).toEqual([]);
+    expect(outputs.get("skills/interpret-bazi/SKILL.md"))
+      .toContain("When no supported override is explicit, select `bazi.school.strength-balancing.v1`");
+  });
+
+  it("derives default and override Skill selection from the catalog school roles", () => {
     const catalog = cloneCatalog();
     catalog.schools.find(({ id }) => id === "bazi.school.ziping-structure.v1")!
       .selectionRole = "opt-in";

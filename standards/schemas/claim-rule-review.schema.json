@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inner.lens/omds/schemas/claim-rule-review.schema.json",
+  "$defs": {
+    "canonicalId": {
+      "type": "string",
+      "pattern": "^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$"
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "role": { "enum": ["normalization-safety-review"] },
+        "reviewer": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string", "minLength": 1 },
+        "decision": { "enum": ["approved", "rejected"] }
+      },
+      "required": ["role", "reviewer", "revision", "decision"],
+      "additionalProperties": false
+    },
+    "claimRuleReview": {
+      "type": "object",
+      "properties": {
+        "claimRuleId": { "$ref": "#/$defs/canonicalId" },
+        "methodCardId": { "$ref": "#/$defs/canonicalId" },
+        "schoolProfileId": { "$ref": "#/$defs/canonicalId" },
+        "domain": { "type": "string", "minLength": 1 },
+        "allowedObservation": { "type": "string", "minLength": 1 },
+        "requiredEvidenceGroups": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "counterChecks": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "prohibitedConclusions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "https://inner.lens/omds/schemas/source-ref.schema.json" }
+        },
+        "reviews": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/review" }
+        }
+      },
+      "required": [
+        "claimRuleId",
+        "methodCardId",
+        "schoolProfileId",
+        "domain",
+        "allowedObservation",
+        "requiredEvidenceGroups",
+        "counterChecks",
+        "prohibitedConclusions",
+        "sourceRefs",
+        "reviews"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "version": { "const": 1 },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/claimRuleReview" }
+    }
+  },
+  "required": ["version", "records"],
+  "additionalProperties": false
+}

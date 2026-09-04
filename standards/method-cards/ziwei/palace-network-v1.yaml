@@ -17,6 +17,7 @@ workflow:
   - "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. The grouping is not statistical independence; target plus opposite does not count twice when both observations derive from the same star occurrence or unsupported meaning."
   - "Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. A target, trine, or opposite group with both statuses stays visible as conflict and does not qualify as support."
   - "Emit target selection, the four-member canonical network, per-member evidence, overlap, supporting and counter-evidence, conflicts, and unavailable fields. Pass these facts to transformation analysis without a single-palace or single-star conclusion."
+  - "This workflow implements ziwei.claim.palace-network.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml)."
 supportingIndicators: []
 counterIndicators: []
 safetyPolicy:
@@ -92,6 +93,7 @@ outputSections:
   - per-palace-evidence
   - supporting-and-counter-evidence
   - overlap-conflicts-and-limits
+requiresCountercheck: true
 sources:
   - sourceId: linden-ziwei-doushu-skill
     locator: SKILL.md#L151-L168
@@ -105,3 +107,7 @@ sources:
     locator: references/gongwei.md#L257-L264
     revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
     note: The non-isolation instruction supports checking the entire emitted network; unsupported layer priority, age rules, and auxiliary schools remain unavailable.
+  - sourceId: linden-ziwei-method-authority
+    locator: references/gongwei.md#L26-L46
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Owner-attested method authority backing ziwei.claim.palace-network.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).

@@ -30,6 +30,7 @@ workflow:
   - "Also counter-check the release element through CONTROL_CYCLE common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood; an opposing branch is not presumed supportive."
   - "When a moving line changes to its TOMB_MAP branch, record a conditional changed-tomb transition and cross-check liuyao.state.void, liuyao.state.month-broken, and liuyao.state.day-clashed facts."
   - "Return tomb candidates, entry sources, strength context, release counter-effects, and missing evidence without assigning a result."
+  - "This workflow implements liuyao.claim.tomb-storage.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
 supportingIndicators:
   - liuyao.state.month-supported
   - liuyao.state.day-supported
@@ -110,6 +111,7 @@ outputSections:
   - strength-context
   - void-and-release-counterchecks
   - unresolved-conditions
+requiresCountercheck: true
 sources:
   - sourceId: johnson-liuyao-divination
     locator: references/04-动静暗破.md#L10-L22
@@ -135,3 +137,7 @@ sources:
     locator: references/07-墓库论.md#L86-L98
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
     note: The summary is used only as a candidate checklist, never as a result template.
+  - sourceId: johnson-liuyao-method-authority
+    locator: references/07-墓库论.md#L5-L24
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Owner-attested method authority backing liuyao.claim.tomb-storage.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).

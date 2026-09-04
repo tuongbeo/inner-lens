@@ -48,3 +48,10 @@ definitions:
     aliases: { zh-Hant: [三合], zh-Hans: [三合], vi: [], en: [Trine] }
     status: source-checked
     sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#三合局, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: The adapter emits a trine only when all three source-listed branches occur; it does not promote half-combinations. }]
+  - id: bazi.relation.control
+    system: bazi
+    kind: stem-relation
+    labels: { zh-Hant: 相剋, zh-Hans: 相克, vi: Tương Khắc, en: Control }
+    aliases: { zh-Hant: [五行相剋], zh-Hans: [五行相克], vi: [], en: [Five-Element Control] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#五行生克, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: "The exact five-element control cycle supplies a directional controller/controlled stem pair for occurrence-aware temporal matching only; it carries no favorable, adverse, or event meaning and never yields a transformed element." }]

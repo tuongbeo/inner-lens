@@ -40,6 +40,7 @@ workflow:
   - "Relative to the selected focus elementId, record a generator-line candidate only when another line's elementId points to the focus through GENERATION_CYCLE, and record a controller-line candidate only when it points to the focus through CONTROL_CYCLE; record an indirect-line candidate only when its element controls the generator element and generates the controller element. These are procedural candidates, not emitted four-spirit role IDs."
   - "For every generator-line candidate, controller-line candidate, and indirect-line candidate, record changing and the exact liuyao.state.month-supported, liuyao.state.day-supported, liuyao.state.month-broken, liuyao.state.day-clashed, and liuyao.state.void markers present; when changed.elementId exists, rerun both cycles for that changed element. Preserve mixed evidence and do not manufacture an effectiveness score."
   - "Return the focus basis, visible and hidden candidates, structural role cross-check, element-relation candidates, emitted counterchecks, and unresolved inputs without a narrative conclusion."
+  - "This workflow implements liuyao.claim.use-spirit-selection.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
 supportingIndicators: []
 counterIndicators: []
 safetyPolicy:
@@ -113,6 +114,7 @@ outputSections:
   - selected-focus-or-clarification
   - element-relation-candidates
   - candidate-state-counterchecks
+requiresCountercheck: true
 sources:
   - sourceId: johnson-liuyao-divination
     locator: references/02-用神取用.md#L5-L14
@@ -162,3 +164,7 @@ sources:
     locator: references/09-四神与有力无力.md#L63-L66
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
     note: The indirect chain is retained only as an element-cycle candidate with no asserted force or domain meaning.
+  - sourceId: johnson-liuyao-method-authority
+    locator: references/02-用神取用.md#L5-L14
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Owner-attested method authority backing liuyao.claim.use-spirit-selection.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).

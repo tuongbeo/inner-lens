@@ -229,6 +229,7 @@ describe("OMDS JSON Schemas", () => {
       supportingIndicators: [],
       counterIndicators: [],
       outputSections: ["evidence-and-limits"],
+      requiresCountercheck: true,
       sources: [{ sourceId: "fixture", locator: "fixture#schema", revision: "1", note: "Fixture." }],
       safetyPolicy: {
         version: 1,
@@ -254,6 +255,16 @@ describe("OMDS JSON Schemas", () => {
     };
 
     expect(validate!(card)).toBe(true);
+
+    // Task 6 finding M-5: `requiresCountercheck` is a required, explicitly declared boolean on
+    // every method card -- runtime countercheck enforcement must never fall back to inferring the
+    // requirement from an `outputSections` name.
+    const withoutCounterCheckDeclaration = structuredClone(card) as Record<string, unknown>;
+    delete withoutCounterCheckDeclaration.requiresCountercheck;
+    expect(validate!(withoutCounterCheckDeclaration)).toBe(false);
+    const nonBooleanCounterCheckDeclaration = structuredClone(card) as Record<string, unknown>;
+    nonBooleanCounterCheckDeclaration.requiresCountercheck = "yes";
+    expect(validate!(nonBooleanCounterCheckDeclaration)).toBe(false);
 
     const duplicateRequiredCategory = structuredClone(card);
     duplicateRequiredCategory.safetyPolicy.requiredCategories.push("numeric-outcome-score");

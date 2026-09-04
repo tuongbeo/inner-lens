@@ -2,6 +2,17 @@
 
 Pinned repository revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`.
 
+## Provenance boundary
+
+The complete pinned repository content at the revision above is owner-attested repository content: the repository owner has privately confirmed its origin and rights.
+
+This attestation does not attest Inner Lens normalization. Every
+adopt-mechanical/adapt-procedure/separate-school/exclude-safety decision recorded in the table
+below is Inner Lens's own editorial judgment about how that owner-attested repository content is
+retained, converted, or excluded when building method cards, and each such decision requires
+independent review before it can back an active method. No owner name or private evidence is
+recorded here or elsewhere in this register.
+
 Every line of every inspected repository reference is covered exactly once below. A row records one review decision for that precise range. `adopt-mechanical` retains identities or deterministic tables, `adapt-procedure` converts source material into bounded evidence handling, `separate-school` preserves a disputed or non-selected position without activating it, and `exclude-safety` permits only an explicit prohibition or quarantine.
 
 | upstream locator | decision | consuming target | concrete reason |

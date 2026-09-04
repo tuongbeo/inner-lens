@@ -39,19 +39,34 @@ describe("INTERPRETATION_RULE", () => {
 });
 
 describe("TEMPORAL_AND_SCENARIO_RULE", () => {
-  it("does not infer timing or scenarios while rich temporal schemas are unavailable", () => {
+  // Task 6 finding M-3: this used to require the phrase "timing and domain conclusions"
+  // (from "timing and domain conclusions remain unavailable until reviewed methods and temporal
+  // oracles are activated"), which is no longer true — five Ziwei domain-reflection cards and one
+  // Liuyao timing-reflection card are active. What must still hold, and is asserted instead, is
+  // the boundary that genuinely remains: no forecast layer, no rich temporal schema, and no
+  // calendar-dated conclusion.
+  it("keeps every forecast layer and the rich temporal schemas unavailable, with no dated conclusion", () => {
     expect(TEMPORAL_AND_SCENARIO_RULE).toContain("current clock");
     expect(TEMPORAL_AND_SCENARIO_RULE).toContain("display values");
     expect(TEMPORAL_AND_SCENARIO_RULE).toContain("unavailable");
     expect(TEMPORAL_AND_SCENARIO_RULE).toMatch(/rich temporal schemas/i);
-    expect(TEMPORAL_AND_SCENARIO_RULE).toContain("timing and domain conclusions");
+    expect(TEMPORAL_AND_SCENARIO_RULE).toMatch(/forecast layers \(long-cycle\/annual\/monthly\/daily\)/i);
+    expect(TEMPORAL_AND_SCENARIO_RULE).toContain("no calendar-dated forecast");
+    expect(TEMPORAL_AND_SCENARIO_RULE).toContain("never a dated conclusion");
+    expect(TEMPORAL_AND_SCENARIO_RULE).toContain("timing-reflection card");
   });
 });
 
 describe("RECOMMENDATION_CATEGORY_RULE", () => {
-  it("forbids manufactured actions while interpretation is unavailable", () => {
-    expect(RECOMMENDATION_CATEGORY_RULE).toContain("Do not manufacture action points");
+  // Task 6 finding M-3: "Do not manufacture action points while interpretation methods are
+  // unavailable" was conditioned on a premise that is no longer true. The prohibition itself is
+  // kept — and tightened to bind each action point to a claim that actually validated.
+  it("forbids manufactured actions and binds every action point to a validated claim", () => {
+    expect(RECOMMENDATION_CATEGORY_RULE).toContain("Never manufacture an action point");
     expect(RECOMMENDATION_CATEGORY_RULE).toContain("unavailable");
+    expect(RECOMMENDATION_CATEGORY_RULE).toContain("active reviewed obligation");
+    expect(RECOMMENDATION_CATEGORY_RULE).toContain("must link to a material claim that itself validated");
+    expect(RECOMMENDATION_CATEGORY_RULE).toContain("never a remedy, prescription, ritual, purchase, or guaranteed outcome");
   });
 });
 

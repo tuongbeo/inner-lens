@@ -331,14 +331,33 @@ function timeCase(input: {
   binary: string;
   coverage: readonly string[];
 }): LiuyaoOracleCase {
+  return exactTimeCase({
+    caseId: input.caseId,
+    description: input.description,
+    castAt: `${input.date}T14:30:00+08:00`,
+    timezone: "Asia/Shanghai",
+    binary: input.binary,
+    coverage: input.coverage,
+  });
+}
+
+/** Like `timeCase`, but for a boundary landmark pinned to an exact instant, not just a date. */
+function exactTimeCase(input: {
+  caseId: string;
+  description: string;
+  castAt: string;
+  timezone: string;
+  binary: string;
+  coverage: readonly string[];
+}): LiuyaoOracleCase {
   return {
     caseId: input.caseId,
     kind: "landmark",
     description: input.description,
     lines: valuesForBinary(input.binary),
     movingPositions: [],
-    castAt: `${input.date}T14:30:00+08:00`,
-    timezone: "Asia/Shanghai",
+    castAt: input.castAt,
+    timezone: input.timezone,
     coverage: [...input.coverage],
     oracleFactSubsets: {
       [BOPO_SOURCE_ID]: BOPO_TIME_SUBSETS,
@@ -416,8 +435,76 @@ export function buildExpectedCases(): LiuyaoOracleCase[] {
     coverage: ["ganzhi", "six-spirits", `void-pair-${pair}`, "strength-boundaries"],
   }));
 
-  return [...staticCases, ...movingCases, ...spiritCases, ...voidCases]
-    .sort((left, right) => compareText(left.caseId, right.caseId));
+  // Task 7 boundary landmarks: Liuyao's actual day/hour rollover is pinned to local Zi-hour
+  // start (23:00), not civil midnight -- these two exact instants straddle that boundary one
+  // second apart, so day AND hour pillars, Six Spirits, and strength states all shift together.
+  const dayBoundaryCases = [
+    exactTimeCase({
+      caseId: "landmark-day-boundary-before-zi",
+      description: "One second before the local Zi-hour day/hour-pillar rollover",
+      castAt: "2026-06-29T22:59:59+08:00",
+      timezone: "Asia/Shanghai",
+      binary: "101010",
+      coverage: ["ganzhi", "six-spirits", "day-boundary", "strength-boundaries"],
+    }),
+    exactTimeCase({
+      caseId: "landmark-day-boundary-at-zi",
+      description: "Exactly at the local Zi-hour day/hour-pillar rollover",
+      castAt: "2026-06-29T23:00:00+08:00",
+      timezone: "Asia/Shanghai",
+      binary: "010101",
+      coverage: ["ganzhi", "six-spirits", "day-boundary", "strength-boundaries"],
+    }),
+  ];
+
+  // Month-pillar boundary independent of the pinned 2026 Li Chun year-boundary dispute: Jing
+  // Zhe (惊蛰) 2026 changes only the month pillar, leaving year, day, and hour pillars fixed.
+  const monthBoundaryCases = [
+    exactTimeCase({
+      caseId: "landmark-month-boundary-before-jingzhe",
+      description: "One second before the Jing Zhe 2026 month-pillar boundary",
+      castAt: "2026-03-05T21:58:59+08:00",
+      timezone: "Asia/Shanghai",
+      binary: "001100",
+      coverage: ["ganzhi", "six-spirits", "month-boundary", "strength-boundaries"],
+    }),
+    exactTimeCase({
+      caseId: "landmark-month-boundary-at-jingzhe",
+      description: "Exactly at the Jing Zhe 2026 month-pillar boundary",
+      castAt: "2026-03-05T21:59:00+08:00",
+      timezone: "Asia/Shanghai",
+      binary: "110011",
+      coverage: ["ganzhi", "six-spirits", "month-boundary", "strength-boundaries"],
+    }),
+  ];
+
+  // Civil vs. apparent-solar time-basis selection: the same nominal casting instant resolves to
+  // two different exact instants once equation-of-time and longitude correction are applied,
+  // here far enough apart to cross the local Zi-hour boundary and shift day, hour, Six Spirits,
+  // and strength states together.
+  const timeBasisCases = [
+    exactTimeCase({
+      caseId: "landmark-timebasis-civil",
+      description: "Civil-time-basis casting instant before equation-of-time and longitude correction",
+      castAt: "2026-11-03T22:44:00+08:00",
+      timezone: "Asia/Shanghai",
+      binary: "011010",
+      coverage: ["ganzhi", "six-spirits", "time-basis-selection", "strength-boundaries"],
+    }),
+    exactTimeCase({
+      caseId: "landmark-timebasis-apparent-solar",
+      description: "Apparent-solar-time-basis casting instant after equation-of-time and longitude correction",
+      castAt: "2026-11-03T23:32:21+08:00",
+      timezone: "Asia/Shanghai",
+      binary: "101101",
+      coverage: ["ganzhi", "six-spirits", "time-basis-selection", "strength-boundaries"],
+    }),
+  ];
+
+  return [
+    ...staticCases, ...movingCases, ...spiritCases, ...voidCases,
+    ...dayBoundaryCases, ...monthBoundaryCases, ...timeBasisCases,
+  ].sort((left, right) => compareText(left.caseId, right.caseId));
 }
 
 type PlainRecord = Record<string, unknown>;
@@ -1033,6 +1120,71 @@ const RESOLVED_CHANGED_RELATION_OBSERVATIONS = new Map([
   ["landmark-dispute-qian-moving-6", "liuyao.relation.siblings"],
 ]);
 
+// Task 7 boundary landmarks fall into two distinct, independently-verified root causes -- do not
+// conflate them. The discriminator: does truncating the cast time to the whole hour actually
+// change which pillar would be computed for that specific instant?
+//
+// (1) Genuine hour-TRUNCATION (2 fields, both at landmark-month-boundary-at-jingzhe): Bopo's najia
+//     CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before
+//     deriving Ganzhi (najia.py:70). The Jing Zhe boundary falls inside the final minute of an
+//     hour, so Bopo's "before" and "after" probes both truncate to the identical wall-clock value
+//     and it cannot see the transition. This is a fixed mechanical precision limitation.
+//
+// (2) A late-Zi (子時) day-boundary CONVENTION difference (10 fields, at landmark-day-boundary-at-zi
+//     and landmark-timebasis-apparent-solar): landmark-day-boundary-at-zi is cast at exactly
+//     23:00:00 -- truncation to the whole hour is a mathematical no-op there -- yet Bopo still
+//     reports the prior civil day's pillar while its own recorded hour pillar (丙子) proves it saw
+//     the full, untruncated hour. Root cause, verified by reading lunar_python==1.3.2's own source:
+//     Bopo's najia CLI calls lunar_python's `Lunar.getBaZi()` through a freshly constructed
+//     `EightChar`, and never calls `EightChar.setSect(...)`, so it inherits lunar_python's default
+//     `sect=2` ("晚子时日柱算当天" -- late-Zi hours stay on the current civil day). Inner Lens's
+//     ganzhi.ts (via lunar-typescript) and Yaomancy both instead roll late-Zi hours to the next day
+//     (lunar_python's `sect=1`, "晚子时日柱算明天"). This is a genuine, currently-open two-schools
+//     calendar-authority question in classical Bazi/Liuyao practice -- not a tooling or precision
+//     defect -- and which sect is authoritative is not decided by this record. Separately: Inner
+//     Lens's ganzhi.ts currently applies the sect-1-equivalent rollover unconditionally for every
+//     Liuyao cast, independent of the `dayBoundaryConvention` setting exposed elsewhere for
+//     Bazi/Ziwei (which defaults to civil-midnight); that ganzhi.ts/dayBoundaryConvention
+//     inconsistency is itself a known open question, tracked for a future task, and is not resolved
+//     here either.
+const HOUR_TRUNCATION_RESOLUTION_RATIONALE =
+  "Bopo's najia CLI truncates the casting instant to the whole hour (dropping minutes and seconds) before deriving Ganzhi, so at a transition inside the final minute of an hour it reports the prior month pillar. Inner Lens uses the full-precision instant, matching Yaomancy here; Bopo's coarser value is retained as an independent source observation, not a product boundary.";
+const HOUR_TRUNCATION_INNER_LENS_TEST =
+  "test/liuyao/differential.test.ts:keeps every Bopo hour-truncation divergence while testing full-precision boundary instants";
+const HOUR_TRUNCATION_SOURCE_NOTES = Object.freeze({
+  innerLens: "src/calculators/liuyao/ganzhi.ts:236-268 computes month Ganzhi from the full-precision casting instant.",
+  yaomancy: `git:${ORACLE_PROVENANCE[YAOMANCY_SOURCE_ID].revision}/liuyao/calendar.py:116-163 projects Ganzhi from the exact supplied minute and second.`,
+  bopo: `git:${ORACLE_PROVENANCE[BOPO_SOURCE_ID].revision}/najia/najia.py:70 passes date.hour with minute and second forced to 0 into lunar_python.Solar.fromYmdHms before deriving month Ganzhi.`,
+});
+const HOUR_TRUNCATION_FIELD = /^facts\.ganzhi\.month\.(stemId|branchId)$/u;
+const RESOLVED_HOUR_TRUNCATION_OBSERVATIONS = new Map<string, { innerLens: string; yaomancy: string; bopo: string }>([
+  ["landmark-month-boundary-at-jingzhe::facts.ganzhi.month.branchId", { innerLens: "common.branch.mao", yaomancy: "common.branch.mao", bopo: "common.branch.yin" }],
+  ["landmark-month-boundary-at-jingzhe::facts.ganzhi.month.stemId", { innerLens: "common.stem.xin", yaomancy: "common.stem.xin", bopo: "common.stem.geng" }],
+]);
+
+const LATE_ZI_CONVENTION_RESOLUTION_RATIONALE =
+  "This is a late-Zi (子時, 23:00-23:59) day-boundary CONVENTION difference between two recognized Bazi/Liuyao schools, not a truncation or precision artifact: landmark-day-boundary-at-zi is cast at exactly 23:00:00, where truncating to the whole hour is a mathematical no-op, yet Bopo still reports the prior civil day's pillar -- and Bopo's own recorded hour pillar (丙子) proves it saw the full, untruncated hour. Bopo's najia CLI calls lunar_python's Lunar.getBaZi() through a freshly constructed EightChar and never calls setSect, so it inherits lunar_python's default sect=2 (\"晚子时日柱算当天\": late-Zi hours stay on the current civil day). Inner Lens's ganzhi.ts and Yaomancy both instead roll late-Zi hours to the next day (lunar_python's sect=1, \"晚子时日柱算明天\"). Which sect is authoritative for classical Liuyao practice is a genuine, currently open two-schools question and is not decided by this record. Separately, Inner Lens's ganzhi.ts currently applies the sect-1-equivalent rollover unconditionally for every Liuyao cast, independent of the dayBoundaryConvention setting exposed elsewhere for Bazi/Ziwei (which defaults to civil-midnight) -- that inconsistency is itself a known open question, tracked for a future task, and is not resolved here either. Bopo's differing (sect-2) day pillar, and its downstream Six-Spirit rotation, are retained here as an independent source observation.";
+const LATE_ZI_CONVENTION_INNER_LENS_TEST =
+  "test/liuyao/differential.test.ts:keeps every late-Zi day-boundary convention divergence honestly attributed, not as a truncation artifact";
+const LATE_ZI_CONVENTION_SOURCE_NOTES = Object.freeze({
+  innerLens: "src/calculators/liuyao/ganzhi.ts:236-268 computes the day pillar via lunar-typescript's exact day-Ganzhi engine, which rolls late-Zi hours (23:00-23:59) to the next traditional day.",
+  yaomancy: `git:${ORACLE_PROVENANCE[YAOMANCY_SOURCE_ID].revision}/liuyao/calendar.py:116-163 projects the local-wall day/hour rollover; late-Zi hours roll to the next day, matching Inner Lens.`,
+  bopo: `git:${ORACLE_PROVENANCE[BOPO_SOURCE_ID].revision}/najia/najia.py:58-73 calls lunar_python.Lunar.getBaZi() (via a fresh EightChar) without ever calling setSect; pypi:lunar-python==1.3.2/lunar_python/EightChar.py:28,110-114,194-199 and Lunar.py:146-170 default to sect=2 ("晚子时日柱算当天"), keeping late-Zi hours on the current civil day.`,
+});
+const LATE_ZI_CONVENTION_FIELD = /^facts\.ganzhi\.day\.(stemId|branchId)$|^facts\.lines\[(\d+)\]\.spiritId$/u;
+const RESOLVED_LATE_ZI_CONVENTION_OBSERVATIONS = new Map<string, { innerLens: string; yaomancy: string; bopo: string }>([
+  ["landmark-day-boundary-at-zi::facts.ganzhi.day.branchId", { innerLens: "common.branch.hai", yaomancy: "common.branch.hai", bopo: "common.branch.xu" }],
+  ["landmark-day-boundary-at-zi::facts.ganzhi.day.stemId", { innerLens: "common.stem.yi", yaomancy: "common.stem.yi", bopo: "common.stem.jia" }],
+  ["landmark-timebasis-apparent-solar::facts.ganzhi.day.branchId", { innerLens: "common.branch.wu", yaomancy: "common.branch.wu", bopo: "common.branch.si" }],
+  ["landmark-timebasis-apparent-solar::facts.ganzhi.day.stemId", { innerLens: "common.stem.ren", yaomancy: "common.stem.ren", bopo: "common.stem.xin" }],
+  ["landmark-timebasis-apparent-solar::facts.lines[0].spiritId", { innerLens: "liuyao.spirit.xuanwu", yaomancy: "liuyao.spirit.xuanwu", bopo: "liuyao.spirit.baihu" }],
+  ["landmark-timebasis-apparent-solar::facts.lines[1].spiritId", { innerLens: "liuyao.spirit.qinglong", yaomancy: "liuyao.spirit.qinglong", bopo: "liuyao.spirit.xuanwu" }],
+  ["landmark-timebasis-apparent-solar::facts.lines[2].spiritId", { innerLens: "liuyao.spirit.zhuque", yaomancy: "liuyao.spirit.zhuque", bopo: "liuyao.spirit.qinglong" }],
+  ["landmark-timebasis-apparent-solar::facts.lines[3].spiritId", { innerLens: "liuyao.spirit.gouchen", yaomancy: "liuyao.spirit.gouchen", bopo: "liuyao.spirit.zhuque" }],
+  ["landmark-timebasis-apparent-solar::facts.lines[4].spiritId", { innerLens: "liuyao.spirit.tengshe", yaomancy: "liuyao.spirit.tengshe", bopo: "liuyao.spirit.gouchen" }],
+  ["landmark-timebasis-apparent-solar::facts.lines[5].spiritId", { innerLens: "liuyao.spirit.baihu", yaomancy: "liuyao.spirit.baihu", bopo: "liuyao.spirit.tengshe" }],
+]);
+
 function strictJsonValue(value: unknown, label: string): unknown {
   if (value === null || typeof value === "string" || typeof value === "boolean") return value;
   if (typeof value === "number" && Number.isFinite(value)) return value;
@@ -1134,25 +1286,39 @@ export function validateDisputes(value: unknown): StoredOracleDispute[] {
     }
     const caseId = stringValue(field(row, "caseId", label), `${label}.caseId`);
     const disputeField = stringValue(field(row, "field", label), `${label}.field`);
-    const fieldMatch = /^facts\.changed\.lines\[(\d+)\]\.relationId$/u.exec(disputeField);
     const testCase = buildExpectedCases().find((candidate) => candidate.caseId === caseId);
-    const changedIndex = fieldMatch ? Number(fieldMatch[1]) : -1;
-    if (!testCase || !fieldMatch || !Number.isSafeInteger(changedIndex)
-      || changedIndex < 0 || changedIndex >= testCase.movingPositions.length) {
-      throw new Error(`${label} field is not an allowlisted changed-line relation observation`);
+    if (!testCase) throw new Error(`${label} references an unknown case`);
+
+    const changedRelationMatch = /^facts\.changed\.lines\[(\d+)\]\.relationId$/u.exec(disputeField);
+    const changedIndex = changedRelationMatch ? Number(changedRelationMatch[1]) : -1;
+    const isChangedRelation = changedRelationMatch !== null && Number.isSafeInteger(changedIndex)
+      && changedIndex >= 0 && changedIndex < testCase.movingPositions.length;
+    const boundaryKey = `${caseId}::${disputeField}`;
+    const isHourTruncation = HOUR_TRUNCATION_FIELD.test(disputeField)
+      && RESOLVED_HOUR_TRUNCATION_OBSERVATIONS.has(boundaryKey);
+    const isLateZiConvention = LATE_ZI_CONVENTION_FIELD.test(disputeField)
+      && RESOLVED_LATE_ZI_CONVENTION_OBSERVATIONS.has(boundaryKey);
+    if (!isChangedRelation && !isHourTruncation && !isLateZiConvention) {
+      throw new Error(`${label} field is not an allowlisted dispute observation`);
     }
+
     const innerLens = strictJsonValue(field(row, "innerLens", label), `${label}.innerLens`);
     const yaomancy = strictJsonValue(field(row, "yaomancy", label), `${label}.yaomancy`);
     const bopo = strictJsonValue(field(row, "bopo", label), `${label}.bopo`);
+    const observationDomain = isChangedRelation
+      ? RELATION_ID_DOMAIN
+      : disputeField.startsWith("facts.lines")
+        ? SPIRIT_ID_DOMAIN
+        : disputeField.endsWith(".stemId") ? STEM_ID_DOMAIN : BRANCH_ID_DOMAIN;
     for (const [source, observation] of [
       ["innerLens", innerLens],
       ["yaomancy", yaomancy],
       ["bopo", bopo],
     ] as const) {
       if (typeof observation !== "string") {
-        throw new Error(`${label}.${source} must be a canonical relation ID`);
+        throw new Error(`${label}.${source} must be a canonical ID`);
       }
-      assertCanonicalDomain(observation, RELATION_ID_DOMAIN, `${label}.${source}`);
+      assertCanonicalDomain(observation, observationDomain, `${label}.${source}`);
     }
     const resolutionRationale = field(row, "resolutionRationale", label);
     const innerLensTest = field(row, "innerLensTest", label);
@@ -1167,15 +1333,39 @@ export function validateDisputes(value: unknown): StoredOracleDispute[] {
         innerLensTest,
         `${label}.innerLensTest`,
       );
-      const expectedYaomancy = RESOLVED_CHANGED_RELATION_OBSERVATIONS.get(caseId);
-      const evidenceMatches = expectedYaomancy !== undefined
-        && disputeField === "facts.changed.lines[0].relationId"
-        && innerLens === "liuyao.relation.parents"
-        && bopo === "liuyao.relation.parents"
-        && yaomancy === expectedYaomancy
-        && JSON.stringify(sourceNotes) === JSON.stringify(CHANGED_RELATION_SOURCE_NOTES)
-        && resolvedRationale === CHANGED_RELATION_RESOLUTION_RATIONALE
-        && resolvedInnerLensTest === CHANGED_RELATION_INNER_LENS_TEST;
+      const evidenceMatches = isChangedRelation
+        ? (() => {
+          const expectedYaomancy = RESOLVED_CHANGED_RELATION_OBSERVATIONS.get(caseId);
+          return expectedYaomancy !== undefined
+            && disputeField === "facts.changed.lines[0].relationId"
+            && innerLens === "liuyao.relation.parents"
+            && bopo === "liuyao.relation.parents"
+            && yaomancy === expectedYaomancy
+            && JSON.stringify(sourceNotes) === JSON.stringify(CHANGED_RELATION_SOURCE_NOTES)
+            && resolvedRationale === CHANGED_RELATION_RESOLUTION_RATIONALE
+            && resolvedInnerLensTest === CHANGED_RELATION_INNER_LENS_TEST;
+        })()
+        : isHourTruncation
+          ? (() => {
+            const expected = RESOLVED_HOUR_TRUNCATION_OBSERVATIONS.get(boundaryKey);
+            return expected !== undefined
+              && innerLens === expected.innerLens
+              && yaomancy === expected.yaomancy
+              && bopo === expected.bopo
+              && JSON.stringify(sourceNotes) === JSON.stringify(HOUR_TRUNCATION_SOURCE_NOTES)
+              && resolvedRationale === HOUR_TRUNCATION_RESOLUTION_RATIONALE
+              && resolvedInnerLensTest === HOUR_TRUNCATION_INNER_LENS_TEST;
+          })()
+          : (() => {
+            const expected = RESOLVED_LATE_ZI_CONVENTION_OBSERVATIONS.get(boundaryKey);
+            return expected !== undefined
+              && innerLens === expected.innerLens
+              && yaomancy === expected.yaomancy
+              && bopo === expected.bopo
+              && JSON.stringify(sourceNotes) === JSON.stringify(LATE_ZI_CONVENTION_SOURCE_NOTES)
+              && resolvedRationale === LATE_ZI_CONVENTION_RESOLUTION_RATIONALE
+              && resolvedInnerLensTest === LATE_ZI_CONVENTION_INNER_LENS_TEST;
+          })();
       if (!evidenceMatches) {
         throw new Error(
           `${label} resolved dispute requires source-backed rationale and an allowlisted Inner Lens behavior test`,

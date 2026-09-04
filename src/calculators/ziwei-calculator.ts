@@ -4,7 +4,7 @@ import { Solar } from "lunar-typescript";
 import type { CalculationRequest, CalculatorPort } from "../core/contracts.js";
 import type { SourceRef } from "../standards/types.js";
 import { resolveBirthCivilDateTime } from "../time/birth-civil-time.js";
-import type { CivilDateTimeParts } from "../time/contracts.js";
+import type { CivilDateTimeParts, DayBoundaryConvention } from "../time/contracts.js";
 import { normalizeSolarTime } from "../time/solar-time-normalizer.js";
 import { buildBoundarySensitivity, traditionalTimeIndex } from "../time/traditional-boundary.js";
 import { withIztroDayDivide } from "./iztro-adapter.js";
@@ -23,7 +23,7 @@ if (
   throw new Error("Pinned iztro early/late Rat time-index mapping changed.");
 }
 
-function hourToTimeIndex(hour: number): number {
+export function hourToTimeIndex(hour: number): number {
   if (hour === 0) return EARLY_RAT_TIME_INDEX;
   if (hour === 23) return LATE_RAT_TIME_INDEX;
   return Math.floor((hour + 1) / 2);
@@ -83,6 +83,35 @@ function configurePinnedIztroDefaults(): void {
   });
 }
 
+/**
+ * Rebuilds the pinned Zhongzhou iztro astrolabe (chart) object for a solar civil date/time/gender
+ * already known to be correct -- i.e. exactly the `chartDate`/`timeIndex`/`gender` a natal
+ * `calculate()` call already used, or an equivalent civil date derived from the same *corrected*
+ * birth instant that produced a `ZiweiProfile`. Reused by Task 4's temporal calculator
+ * (`src/calculators/ziwei/temporal-calculator.ts`) so it can call the rebuilt chart's own
+ * `.horoscope(targetDateStr, timeIndex)` method for annual/monthly/daily facts -- iztro's own
+ * already-pinned, already-approved Zhongzhou runtime computation, per the same
+ * `configurePinnedIztroDefaults` this module already applies to every Ziwei chart -- without
+ * duplicating this config/day-divide/restore dance a second time. Never re-derives true-solar-time
+ * or civil-time correction itself: the caller supplies an already-resolved `chartDate`/`timeIndex`.
+ */
+export function buildZiweiAstrolabeForHoroscope(params: {
+  readonly chartDate: string;
+  readonly timeIndex: number;
+  readonly gender: "M" | "F";
+  readonly dayBoundaryConvention: DayBoundaryConvention;
+}): ReturnType<typeof astro.bySolar> {
+  const previousConfig = astro.getConfig();
+  configurePinnedIztroDefaults();
+  try {
+    const dayDivide = params.dayBoundaryConvention === "zi-hour-start" ? "forward" : "current";
+    return withIztroDayDivide(dayDivide, () =>
+      astro.bySolar(params.chartDate, params.timeIndex, params.gender === "M" ? "male" : "female", true, "zh-CN"));
+  } finally {
+    astro.config(previousConfig as unknown as Parameters<typeof astro.config>[0]);
+  }
+}
+
 const PROVENANCE: readonly SourceRef[] = [{
   sourceId: "iztro",
   locator: "tag:2.5.8@9d39f1743bf31c2b3c635c9b9556215d9c90ee2c/src/{astro/astro,data/{constants,stars,heavenlyStems},star/{majorStar,minorStar,adjectiveStar},i18n/locales/{zh-CN,zh-TW,vi-VN}}.ts; tag:2.5.8/src/data/types/general.ts; npm:iztro@2.5.8/dist/iztro.min.js.map; npm:iztro@2.5.8/lib/data/types/general.d.ts",
@@ -133,7 +162,10 @@ export class ZiweiCalculator implements CalculatorPort {
           true,
           "zh-CN",
         )
-        : astro.bySolar(chartDate, timeIndex, gender === "M" ? "male" : "female", true, "zh-CN"));
+        // Solar-date charts go through the shared, exported builder (also used by Task 4's
+        // temporal calculator for annual/monthly/daily `.horoscope()` calls) so both paths can
+        // never drift on the pinned config/day-divide dance.
+        : buildZiweiAstrolabeForHoroscope({ chartDate, timeIndex, gender, dayBoundaryConvention }));
     } finally {
       astro.config(previousConfig as unknown as Parameters<typeof astro.config>[0]);
     }

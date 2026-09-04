@@ -197,7 +197,7 @@ describe("HTTP worker", () => {
     expect(chart).toMatchObject({
       system: "liuyao",
       schemaVersion: "omds.liuyao-reading.v1",
-      context: { castAt: "2026-11-03T23:45:00+07:00", timezone: "Asia/Ho_Chi_Minh" },
+      context: { castAt: "2026-11-04T00:04:41+07:00", timezone: "Asia/Ho_Chi_Minh" },
       viewModel: { castingSummary: expect.stringContaining("2026-11-04 00:04:41") },
     });
     expect(chart.ganzhi).not.toBeNull();
@@ -262,7 +262,7 @@ describe("HTTP worker", () => {
     expect(capabilities.methodRouter.length).toBeGreaterThan(0);
   });
 
-  it("exposes the current twelve-tool inventory and confirmation-aware descriptions", async () => {
+  it("exposes the current full tool inventory and confirmation-aware descriptions", async () => {
     const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
@@ -277,12 +277,18 @@ describe("HTTP worker", () => {
     expect(byName.cast_liuyao.description).toContain("Call confirm_casting_details first");
     expect(byName.cast_liuyao.description).toContain("prepare_interpretation");
     expect(byName.cast_liuyao.description).toContain("matching generated Skill");
-    expect(byName.cast_liuyao.description).toContain("limitations-only");
+    // Task 6 findings M-3/I1: this used to require "limitations-only" in the tool description,
+    // which became false once seven Liuyao method cards were activated. The description now
+    // states the real posture; `test/policies/instruction-accuracy.test.ts` is the standing gate.
+    expect(byName.cast_liuyao.description).toContain("reviewed method cards are active at casting-moment");
+    expect(byName.cast_liuyao.description).toContain("No forecast layer or rich temporal schema is available");
     expect(byName.calculate_liuyao_chart.description).toContain("existing six-line Liuyao cast");
     expect(byName.generate_personal_profile.description).toContain("Call confirm_birth_details");
     expect(byName.generate_personal_profile.description).toContain("prepare_interpretation");
     expect(byName.generate_personal_profile.description).toContain("matching generated Skill");
-    expect(byName.generate_personal_profile.description).toContain("limitations-only");
+    // Task 6 findings M-3/I1, same correction as cast_liuyao above.
+    expect(byName.generate_personal_profile.description).toContain("Active reviewed natal cards");
+    expect(byName.generate_personal_profile.description).toContain("No forecast layer or rich temporal schema is available");
     expect(byName.export_ziwei_chart.description).toContain("complete twelve-palace SVG and text alternative");
     expect(byName.confirm_birth_details.description).toContain("confirmationToken");
     expect(byName.confirm_casting_details.description).toContain("confirmationToken");
@@ -294,10 +300,13 @@ describe("HTTP worker", () => {
     expect(byName.prepare_interpretation.description).toContain("validate_interpretation_report");
     expect(byName.validate_interpretation_report.description).toContain("literal attempt");
     expect(byName.validate_interpretation_report.description).toContain("generated Skills enforce at most one repair");
-    for (const name of ["cast_liuyao", "calculate_liuyao_chart", "generate_personal_profile", "prepare_interpretation", "validate_interpretation_report"]) {
+    expect(byName.calculate_ziwei_temporal_profile.description).toContain("exact canonical Ziwei profile");
+    expect(byName.calculate_ziwei_temporal_profile.description).toContain("prepare_interpretation");
+    expect(byName.calculate_ziwei_temporal_profile.description).toContain("Reviewed Ziwei interpretation methods are active on this release channel at the natal layer only");
+    for (const name of ["cast_liuyao", "calculate_liuyao_chart", "generate_personal_profile", "prepare_interpretation", "validate_interpretation_report", "calculate_ziwei_temporal_profile"]) {
       expect(byName[name].description).not.toMatch(/future|later validator|when .* released/i);
     }
-    for (const name of ["export_ziwei_chart", "get_bazi_life_cycle_context", "get_bazi_compatibility_context"]) {
+    for (const name of ["export_ziwei_chart", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "calculate_ziwei_temporal_profile"]) {
       expect(byName[name].description).toContain("exact");
       expect(byName[name].description).not.toContain("rawProfile");
     }

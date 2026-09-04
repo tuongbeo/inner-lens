@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inner.lens/omds/schemas/liuyao-temporal-context.schema.json",
+  "title": "Inner Lens Liuyao temporal context v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "granularity",
+    "castingInstant",
+    "timeBasis",
+    "timezone",
+    "effectiveTraditionalDate",
+    "monthPillar",
+    "dayPillar",
+    "sixSpirits",
+    "voidBranchIds",
+    "strengthStateProvenance",
+    "questionHorizon"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "omds.liuyao-temporal-context.v1" },
+    "granularity": {
+      "const": "casting-moment",
+      "$comment": "Liuyao is always bound to one casting instant; it never carries a multi-layer natal timeline."
+    },
+    "castingInstant": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }] },
+    "timeBasis": { "anyOf": [{ "enum": ["civil", "local-mean-solar", "apparent-solar"] }, { "type": "null" }] },
+    "timezone": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }] },
+    "effectiveTraditionalDate": {
+      "anyOf": [{ "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }, { "type": "null" }]
+    },
+    "monthPillar": { "anyOf": [{ "$ref": "#/$defs/pillar" }, { "type": "null" }] },
+    "dayPillar": { "anyOf": [{ "$ref": "#/$defs/pillar" }, { "type": "null" }] },
+    "sixSpirits": {
+      "anyOf": [
+        { "type": "array", "items": { "$ref": "#/$defs/spiritId" }, "minItems": 6, "maxItems": 6 },
+        { "type": "null" }
+      ]
+    },
+    "voidBranchIds": {
+      "anyOf": [
+        { "type": "array", "items": { "$ref": "#/$defs/branchId" }, "minItems": 2, "maxItems": 2 },
+        { "type": "null" }
+      ]
+    },
+    "strengthStateProvenance": {
+      "type": "array",
+      "items": { "$ref": "https://inner.lens/omds/schemas/source-ref.schema.json" },
+      "$comment": "Empty for a timeless manual chart; the exact strength-state source set otherwise."
+    },
+    "questionHorizon": {
+      "enum": [
+        "same-day",
+        "within-one-week",
+        "within-one-month",
+        "within-three-months",
+        "within-one-year",
+        "beyond-one-year",
+        "unspecified"
+      ],
+      "$comment": "A normalized descriptive bucket for the confirmed question's stated time horizon only. It never triggers a calculation of a future natal-style month/day pillar overlay."
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "stemId": {
+      "type": "string",
+      "pattern": "^common\\.stem\\.[a-z]+(?:-[a-z]+)*$"
+    },
+    "branchId": {
+      "type": "string",
+      "pattern": "^common\\.branch\\.[a-z]+(?:-[a-z]+)*$"
+    },
+    "spiritId": {
+      "type": "string",
+      "pattern": "^liuyao\\.spirit\\.[a-z]+(?:-[a-z]+)*$"
+    },
+    "pillar": {
+      "type": "object",
+      "required": ["stemId", "branchId"],
+      "properties": {
+        "stemId": { "$ref": "#/$defs/stemId" },
+        "branchId": { "$ref": "#/$defs/branchId" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

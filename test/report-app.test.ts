@@ -443,7 +443,8 @@ describe("authoritative report app", () => {
     expect(root.textContent).toContain("Cơ sở và giới hạn");
     expect(root.querySelectorAll("[data-claim-id]")).toHaveLength(2);
     expect(root.querySelectorAll("[data-section='actions'] article")).toHaveLength(3);
-    expect(root.querySelectorAll("details[data-evidence-id]")).toHaveLength(3);
+    expect(root.querySelectorAll("[data-evidence-ref]")).toHaveLength(3);
+    expect(root.querySelectorAll("button.evidence-toggle")).toHaveLength(3);
     expect(root.querySelector("[data-section='structural-diagnosis']")).not.toBeNull();
     expect(root.querySelector("[data-section='domain-analysis']")).not.toBeNull();
     expect(root.querySelector("[data-section='timeline']")).not.toBeNull();

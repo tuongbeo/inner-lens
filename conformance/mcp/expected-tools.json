@@ -1,5 +1,7 @@
 [
+  "calculate_bazi_temporal_profile",
   "calculate_liuyao_chart",
+  "calculate_ziwei_temporal_profile",
   "cast_liuyao",
   "confirm_birth_details",
   "confirm_casting_details",
@@ -8,6 +10,7 @@
   "generate_personal_profile",
   "get_bazi_compatibility_context",
   "get_bazi_life_cycle_context",
+  "get_cross_method_evidence",
   "get_cross_method_overlap",
   "get_service_capabilities",
   "prepare_interpretation",

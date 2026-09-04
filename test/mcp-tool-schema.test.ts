@@ -103,6 +103,26 @@ describe("MCP tool publication", () => {
     expect(tool.description).not.toMatch(/future|when .* released/i);
   });
 
+  it("publishes calculate_ziwei_temporal_profile with a strict, single-instant target schema", async () => {
+    const response = await mcpRequest("tools/list", {}, 210);
+    const tool = response.result.tools.find((candidate: { name: string }) => candidate.name === "calculate_ziwei_temporal_profile");
+
+    expect(tool).toMatchObject({
+      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
+    });
+    expect(tool.inputSchema.additionalProperties).toBe(false);
+    expect(tool.inputSchema.required).toEqual(["ziweiProfile", "targetPeriod"]);
+    expect(tool.inputSchema.properties.ziweiProfile).toMatchObject({ type: "object" });
+    expect(tool.inputSchema.properties.targetPeriod.properties.granularity).toMatchObject({
+      enum: ["long-cycle", "annual", "monthly", "daily", "casting-moment"],
+    });
+    expect(tool.outputSchema.properties.schemaVersion).toMatchObject({ const: "omds.ziwei-temporal-profile.v1" });
+    expect(tool.outputSchema.properties.schoolProfileId).toMatchObject({ const: "ziwei.school.zhongzhou.v1" });
+    expect(tool.description).toContain("exact canonical Ziwei profile");
+    expect(tool.description).toContain("prepare_interpretation");
+    expect(tool.description).not.toContain("rawProfile");
+  });
+
   it("advertises the dedicated Ziwei chart exporter as a portable export, not the automatic widget trigger", async () => {
     const response = await mcpRequest("tools/list", {}, 201);
     const exporter = response.result.tools.find((tool: { name: string }) => tool.name === "export_ziwei_chart");

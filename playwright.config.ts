@@ -15,6 +15,14 @@ export default defineConfig({
     contextOptions: { reducedMotion: "reduce" },
     locale: "vi-VN",
     trace: "retain-on-failure",
+    // This environment pre-installs a Chromium build under a revision that
+    // doesn't match this pinned @playwright/test version's expected download
+    // revision (browser downloads are disabled here) -- point launches at the
+    // pre-installed binary instead of the revision Playwright would otherwise
+    // look for under PLAYWRIGHT_BROWSERS_PATH.
+    launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+      ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE }
+      : {},
   },
   webServer: {
     command: "npm run build && npx wrangler dev --port 8787",
@@ -22,5 +30,18 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
-  projects: [{ name: "chromium", use: { browserName: "chromium" } }],
+  projects: [
+    { name: "chromium", use: { browserName: "chromium" }, testIgnore: /report-widget/ },
+    {
+      // Task 3 (Plan 5): the report-widget suites store their deterministic
+      // screenshots under a fixed `e2e/__screenshots__/report-widget/`
+      // directory rather than the site suites' per-file `-snapshots/` layout,
+      // since these screenshots cover one shared widget resource fetched
+      // directly from the Worker (not a routed site page).
+      name: "report-widget",
+      use: { browserName: "chromium" },
+      testMatch: /report-widget/,
+      snapshotPathTemplate: "e2e/__screenshots__/report-widget/{arg}{ext}",
+    },
+  ],
 });

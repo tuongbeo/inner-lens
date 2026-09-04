@@ -19,6 +19,7 @@ workflow:
   - "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. The groups are not statistical independence; two transformation occurrences alone remain one transformation group, and missing counter-evidence makes a major claim insufficient."
   - "Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. Transformation prominence inside a conflict group remains disclosed but cannot turn that group into qualifying support."
   - "Emit the natal transformation inventory, same-palace facts, supported brightness, network placement, counter-evidence, conflicts, and unavailable dynamic operations. Do not compute a second chart or import Feixing or Qintian rules into Zhongzhou."
+  - "This workflow implements ziwei.claim.four-transformations.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml)."
 supportingIndicators: []
 counterIndicators: []
 safetyPolicy:
@@ -94,6 +95,7 @@ outputSections:
   - brightness-and-network-placement
   - supporting-and-counter-evidence
   - unavailable-dynamics-and-limits
+requiresCountercheck: true
 sources:
   - sourceId: linden-ziwei-doushu-skill
     locator: SKILL.md#L173-L190
@@ -103,3 +105,7 @@ sources:
     locator: references/xingyao.md#L617-L626
     revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
     note: Per-star brightness and transformation inspection is adapted as fact inventory only, with whole-chart context and no positive star or transformation interpretation.
+  - sourceId: linden-ziwei-method-authority
+    locator: SKILL.md#L173-L190
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Owner-attested method authority backing ziwei.claim.four-transformations.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).

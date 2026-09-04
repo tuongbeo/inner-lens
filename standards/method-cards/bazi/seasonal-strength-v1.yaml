@@ -120,6 +120,7 @@ outputSections:
   - visible-and-hidden-evidence
   - relation-counterchecks
   - unresolved-strength-evidence
+requiresCountercheck: true
 sources:
   - sourceId: jinchenma94-bazi-skill
     locator: references/wuxing-tables.md#L14-L33

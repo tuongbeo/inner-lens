@@ -8,11 +8,18 @@ import { SERVICE_VERSION } from "../../src/version.js";
 import {
   assertCompatibleArtifactSet,
   assertFoundationPrivateBetaPolicy,
+  assertFullInterpretationPolicy,
+  assertReleasePolicy,
   compatibilityManifest,
 } from "../../src/standards/generated/compatibility-manifest.js";
 import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
 import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
-import { assertSchoolProfileCompatibility } from "../../scripts/generate-compatibility-manifest.js";
+import {
+  assertFoundationPrivateBetaPolicy as sourceAssertFoundationPrivateBetaPolicy,
+  assertFullInterpretationPolicy as sourceAssertFullInterpretationPolicy,
+  assertReleasePolicy as sourceAssertReleasePolicy,
+  assertSchoolProfileCompatibility,
+} from "../../scripts/generate-compatibility-manifest.js";
 
 const temporaryDirectories: string[] = [];
 
@@ -25,7 +32,7 @@ afterEach(() => {
 function createCompatibilityFixture(): string {
   const rootDir = mkdtempSync(join(tmpdir(), "inner-lens-compatibility-"));
   temporaryDirectories.push(rootDir);
-  for (const relativePath of ["compatibility", "standards", "skills", ".codex-plugin", "src"]) {
+  for (const relativePath of ["compatibility", "standards", "skills", ".codex-plugin", "src", "conformance"]) {
     cpSync(join(process.cwd(), relativePath), join(rootDir, relativePath), { recursive: true });
   }
   cpSync(join(process.cwd(), "package.json"), join(rootDir, "package.json"));
@@ -53,10 +60,40 @@ function checkCompatibilityFixture(rootDir: string) {
   );
 }
 
-function manifestWithActiveMethod() {
-  const manifest = structuredClone(compatibilityManifest) as {
-    methods: Record<string, { state: "active" | "unavailable"; impact: string; version?: number | string }>;
+type MutableManifest = {
+  releasePolicy: {
+    channel: "foundation-private-beta" | "full-interpretation";
+    interpretationAvailability: "limitations-only" | "domain-rich";
+    requiredSystems: readonly ["liuyao", "bazi", "ziwei"];
+    requireAllMethodsUnavailable: boolean;
+    requireAllTemporalSchemasUnavailable: boolean;
   };
+  methods: Record<string, { state: "active" | "unavailable"; impact: string; version?: number | string }>;
+  temporalSchemas: Record<string, { state: "active" | "unavailable"; impact: string; version?: number | string }>;
+};
+
+function cloneManifest(): MutableManifest {
+  return structuredClone(compatibilityManifest) as unknown as MutableManifest;
+}
+
+/** A beta-shaped fixture (independent of the live, now full-interpretation, manifest). */
+function foundationPrivateBetaFixture(): MutableManifest {
+  const manifest = cloneManifest();
+  manifest.releasePolicy = {
+    channel: "foundation-private-beta",
+    interpretationAvailability: "limitations-only",
+    requiredSystems: ["liuyao", "bazi", "ziwei"],
+    requireAllMethodsUnavailable: true,
+    requireAllTemporalSchemasUnavailable: true,
+  };
+  for (const methodId of Object.keys(manifest.methods)) {
+    manifest.methods[methodId] = { ...manifest.methods[methodId]!, state: "unavailable" };
+  }
+  return manifest;
+}
+
+function manifestWithActiveMethod() {
+  const manifest = foundationPrivateBetaFixture();
   manifest.methods["bazi.method.climate-adjustment.v1"] = {
     ...manifest.methods["bazi.method.climate-adjustment.v1"]!,
     state: "active",
@@ -64,13 +101,105 @@ function manifestWithActiveMethod() {
   return manifest;
 }
 
+/**
+ * Task 1 review fix round 1, finding 5: `assertFullInterpretationPolicy`/`assertReleasePolicy`
+ * exist in two independently-maintained copies -- the script source
+ * (`scripts/generate-compatibility-manifest.ts`) and its own re-emitted string literal baked into
+ * the generated runtime file (`renderCompatibilityManifestModule`) -- and those two copies had
+ * already drifted once (`isDeepStrictEqual` in the source vs `JSON.stringify` in the re-emitted
+ * copy, for comparing `requiredSystems`). This asserts the two copies behave *identically* --
+ * same throw/no-throw outcome -- across a representative set of valid and invalid manifests, so
+ * any future edit to one copy without the other is caught here rather than discovered as a
+ * runtime/generation-time behavior split.
+ */
+function throws(fn: (manifest: unknown) => void, manifest: unknown): boolean {
+  try {
+    fn(manifest);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+function assertIdenticalBehavior(
+  label: string,
+  sourceFn: (manifest: unknown) => void,
+  runtimeFn: (manifest: unknown) => void,
+  manifest: unknown,
+): void {
+  const sourceThrew = throws(sourceFn, manifest);
+  const runtimeThrew = throws(runtimeFn, manifest);
+  expect(runtimeThrew, `${label}: source threw ${sourceThrew}, runtime threw ${runtimeThrew}`).toBe(sourceThrew);
+}
+
 describe("compatibility manifest", () => {
-  it("pins the limitations-only foundation release", () => {
+  it("keeps the generator source and re-emitted runtime policy functions behaviorally identical", () => {
+    const manifests: Array<[string, unknown]> = [
+      ["live full-interpretation manifest", compatibilityManifest],
+      ["beta-shaped fixture", foundationPrivateBetaFixture()],
+      ["beta fixture with one active method", manifestWithActiveMethod()],
+      ["full-interpretation missing an active Bazi method", (() => {
+        const m = cloneManifest();
+        for (const id of Object.keys(m.methods)) {
+          if (id.startsWith("bazi.method.")) m.methods[id] = { ...m.methods[id]!, state: "unavailable" };
+        }
+        return m;
+      })()],
+      ["full-interpretation with an active temporal schema", (() => {
+        const m = cloneManifest();
+        m.temporalSchemas["liuyao.temporal"] = { ...m.temporalSchemas["liuyao.temporal"]!, state: "active" };
+        return m;
+      })()],
+      ["full-interpretation not domain-rich", (() => {
+        const m = cloneManifest();
+        m.releasePolicy = { ...m.releasePolicy, interpretationAvailability: "limitations-only" };
+        return m;
+      })()],
+      ["full-interpretation with reordered requiredSystems", (() => {
+        const m = cloneManifest();
+        (m.releasePolicy as { requiredSystems: unknown }).requiredSystems = ["bazi", "liuyao", "ziwei"];
+        return m;
+      })()],
+      ["full-interpretation with a duplicated requiredSystems entry", (() => {
+        const m = cloneManifest();
+        (m.releasePolicy as { requiredSystems: unknown }).requiredSystems = ["liuyao", "liuyao", "bazi"];
+        return m;
+      })()],
+      ["unknown release channel", (() => {
+        const m = cloneManifest();
+        (m.releasePolicy as { channel: string }).channel = "some-other-channel";
+        return m;
+      })()],
+    ];
+
+    for (const [label, manifest] of manifests) {
+      assertIdenticalBehavior(
+        `assertFullInterpretationPolicy(${label})`,
+        sourceAssertFullInterpretationPolicy as (m: unknown) => void,
+        assertFullInterpretationPolicy as (m: unknown) => void,
+        manifest,
+      );
+      assertIdenticalBehavior(
+        `assertFoundationPrivateBetaPolicy(${label})`,
+        sourceAssertFoundationPrivateBetaPolicy as (m: unknown) => void,
+        assertFoundationPrivateBetaPolicy as (m: unknown) => void,
+        manifest,
+      );
+      assertIdenticalBehavior(
+        `assertReleasePolicy(${label})`,
+        sourceAssertReleasePolicy as (m: unknown) => void,
+        assertReleasePolicy as (m: unknown) => void,
+        manifest,
+      );
+    }
+  });
+
+  it("pins the domain-rich full-interpretation release", () => {
     expect(compatibilityManifest.releasePolicy).toEqual({
-      channel: "foundation-private-beta",
-      interpretationAvailability: "limitations-only",
+      channel: "full-interpretation",
+      interpretationAvailability: "domain-rich",
       requiredSystems: ["liuyao", "bazi", "ziwei"],
-      requireAllMethodsUnavailable: true,
+      requireAllMethodsUnavailable: false,
       requireAllTemporalSchemasUnavailable: true,
     });
   });
@@ -78,6 +207,40 @@ describe("compatibility manifest", () => {
   it("rejects any active method in the foundation channel", () => {
     expect(() => assertFoundationPrivateBetaPolicy(manifestWithActiveMethod()))
       .toThrow(/foundation-private-beta.*method.*unavailable/i);
+  });
+
+  it("rejects a full-interpretation manifest that is not domain-rich", () => {
+    const manifest = cloneManifest();
+    manifest.releasePolicy = { ...manifest.releasePolicy, interpretationAvailability: "limitations-only" };
+    expect(() => assertFullInterpretationPolicy(manifest))
+      .toThrow(/full-interpretation.*domain-rich/i);
+  });
+
+  it("rejects a full-interpretation manifest missing an active method for a required system", () => {
+    const manifest = cloneManifest();
+    for (const methodId of Object.keys(manifest.methods)) {
+      if (methodId.startsWith("liuyao.method.")) {
+        manifest.methods[methodId] = { ...manifest.methods[methodId]!, state: "unavailable" };
+      }
+    }
+    expect(() => assertFullInterpretationPolicy(manifest))
+      .toThrow(/full-interpretation.*active method for liuyao/i);
+  });
+
+  it("rejects a full-interpretation manifest with an active temporal schema", () => {
+    const manifest = cloneManifest();
+    manifest.temporalSchemas["bazi.temporal"] = { ...manifest.temporalSchemas["bazi.temporal"]!, state: "active" };
+    expect(() => assertFullInterpretationPolicy(manifest))
+      .toThrow(/temporal schema/i);
+  });
+
+  it("dispatches by channel and rejects an unknown channel", () => {
+    expect(() => assertReleasePolicy(compatibilityManifest)).not.toThrow();
+    expect(() => assertReleasePolicy(foundationPrivateBetaFixture())).not.toThrow();
+
+    const manifest = cloneManifest();
+    (manifest.releasePolicy as { channel: string }).channel = "some-other-channel";
+    expect(() => assertReleasePolicy(manifest)).toThrow(/unknown release channel/i);
   });
 
   it("detects compatibility, report-schema, and runtime school-profile drift", () => {

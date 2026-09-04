@@ -1,11 +1,16 @@
 import { validateBaziProfile } from "../../calculators/bazi/runtime-contract.js";
+import { parseBaziTemporalProfile, type BaziTemporalProfileV1 } from "../../calculators/bazi/temporal-types.js";
 import { validateLiuyaoReading } from "../../calculators/liuyao/runtime-contract.js";
 import type { LiuyaoReading } from "../../calculators/liuyao/types.js";
 import { validateZiweiProfile } from "../../calculators/ziwei/runtime-contract.js";
+import { parseZiweiTemporalProfile, type ZiweiTemporalProfileV1 } from "../../calculators/ziwei/temporal-types.js";
 import type { CanonicalCalculationResult, InsightSystem } from "../../core/contracts.js";
-import type { ReadingContractV2, TemporalLayerV2 } from "../../reports/v2-types.js";
+import type { ReadingContractV2, TargetPeriodV2, TemporalLayerV2 } from "../../reports/v2-types.js";
 import type { CanonicalId } from "../../standards/canonical-id.js";
-import { compatibilityManifest } from "../../standards/generated/compatibility-manifest.js";
+import {
+  assertReleasePolicy,
+  compatibilityManifest,
+} from "../../standards/generated/compatibility-manifest.js";
 import {
   runtimeValidationManifest,
   type RuntimeMethodRecord,
@@ -20,7 +25,7 @@ import {
   type MethodPlanEntry,
   type TemporalAvailability,
 } from "./contracts.js";
-import { buildEvidenceIndex } from "./evidence-index.js";
+import { buildBaziTemporalEvidenceIndex, buildEvidenceIndex, buildZiweiTemporalEvidenceIndex } from "./evidence-index.js";
 import { assertJsonSafe } from "./json-path.js";
 import { buildReportScaffold } from "./report-scaffold.js";
 import { isActiveSchoolProfileForSystem } from "./school-profile-policy.js";
@@ -124,25 +129,239 @@ function resolveRuntimeMethodPlan(
     }));
 }
 
-function resolveTemporalAvailability(contract: ReadingContractV2): TemporalAvailability {
+/** Reads the exact time basis the natal calculation used, from the calculator's own display audit -- never from user input. */
+function baziNatalTimeBasis(canonical: Record<string, unknown>): string | undefined {
+  const display = canonical.display;
+  if (typeof display !== "object" || display === null) return undefined;
+  const input = (display as Record<string, unknown>).input;
+  if (typeof input !== "object" || input === null) return undefined;
+  const timeAudit = (input as Record<string, unknown>).timeAudit;
+  if (typeof timeAudit !== "object" || timeAudit === null) return undefined;
+  const timeBasis = (timeAudit as Record<string, unknown>).timeBasis;
+  return typeof timeBasis === "string" ? timeBasis : undefined;
+}
+
+function sameTargetPeriod(left: TargetPeriodV2, right: TargetPeriodV2): boolean {
+  return left.start === right.start && left.end === right.end && left.granularity === right.granularity;
+}
+
+/**
+ * Reads the exact time basis the natal calculation used, from the calculator's own display audit
+ * -- never from user input. Unlike Bazi's `baziNatalTimeBasis` (which must reach into
+ * `display.input.timeAudit.timeBasis` because Bazi's calculator only records `timeBasis` at all
+ * when a confirmed timezone produced a real `timeAudit`), Ziwei's calculator
+ * (`ziwei-calculator.ts`) always records `display.input.timeBasis` directly, independent of
+ * whether `timeAudit` is present.
+ */
+function ziweiNatalTimeBasis(canonical: Record<string, unknown>): string | undefined {
+  const display = canonical.display;
+  if (typeof display !== "object" || display === null) return undefined;
+  const input = (display as Record<string, unknown>).input;
+  if (typeof input !== "object" || input === null) return undefined;
+  const timeBasis = (input as Record<string, unknown>).timeBasis;
+  return typeof timeBasis === "string" ? timeBasis : undefined;
+}
+
+/**
+ * Validates and binds an optional exact Bazi temporal result (`omds.bazi-temporal-profile.v1`)
+ * to the natal calculation being prepared. Only meaningful for `system === "bazi"` with a
+ * reading-contract target period; every other system returns `null` here and is left to its own
+ * binder (Ziwei's `bindZiweiTemporalResult` below) or, for Liuyao, stays entirely unused.
+ *
+ * Every check fails closed: a caller must never be able to smuggle in a temporal result
+ * computed against a different school, time basis, target period, natal calculation, or a
+ * schema version the oracle-approved compatibility manifest does not pin
+ * (`compatibilityManifest.schemas["bazi-temporal-profile"]`) than the one actually being
+ * interpreted here, and the still-`"unavailable"` `bazi.temporal` release policy must keep
+ * holding while doing so.
+ */
+function bindBaziTemporalResult(
+  system: InsightSystem,
+  contract: ReadingContractV2,
+  canonical: CanonicalResultForSystem,
+  calculationDigestValue: string,
+  temporalResult: unknown,
+): BaziTemporalProfileV1 | null {
+  if (temporalResult === undefined || system !== "bazi") return null;
+  if (contract.targetPeriod === null) {
+    throw new Error("temporalResult requires a reading contract target period.");
+  }
+  // Checked against the oracle-approved compatibility manifest before the full strict shape
+  // parse below, so a stale or invented schema version is rejected on its own distinct manifest
+  // mismatch, rather than surfacing only as a generic shape-validation failure.
+  const pinnedSchemaVersion = compatibilityManifest.schemas["bazi-temporal-profile"].version;
+  const suppliedSchemaVersion = typeof temporalResult === "object" && temporalResult !== null
+    ? (temporalResult as Record<string, unknown>).schemaVersion
+    : undefined;
+  if (suppliedSchemaVersion !== pinnedSchemaVersion) {
+    throw new Error(`temporalResult schema version does not match the oracle-approved compatibility manifest: expected ${pinnedSchemaVersion}.`);
+  }
+  const temporal = parseBaziTemporalProfile(temporalResult);
+  // Mirrors `assertSchoolMatchesSystemAndCalculationConvention`'s Bazi exemption: Bazi's
+  // calculation is school-invariant (`canonical-adapter.ts` always stamps
+  // `bazi.school.ziping-structure.v1` as the calculation-convention school regardless of which
+  // school the reading contract selects for interpretation), so `BaziTemporalProfileV1
+  // .schoolProfileId` -- copied straight from that same natal profile in
+  // `calculateBaziTemporalProfile` -- is compared against `canonical.schoolProfileId` (the
+  // calculation-convention school), never against `contract.schoolProfileId` (the user-selected
+  // method school). Requiring the latter would make a temporal reading structurally impossible
+  // for every non-ziping-structure Bazi school (`strength-balancing`, `climate-adjustment`),
+  // since their natal calculation still always reports the ziping-structure convention.
+  if (temporal.schoolProfileId !== canonical.schoolProfileId) {
+    throw new Error("temporalResult school profile does not match the natal calculation's calculation-convention school profile.");
+  }
+  const naturalTimeBasis = baziNatalTimeBasis(canonical as unknown as Record<string, unknown>);
+  if (naturalTimeBasis === undefined || temporal.timeBasis !== naturalTimeBasis) {
+    throw new Error("temporalResult time basis does not match the natal calculation's confirmed time basis.");
+  }
+  if (!sameTargetPeriod(temporal.target, contract.targetPeriod)) {
+    throw new Error("temporalResult target period does not match the reading contract target period.");
+  }
+  if (temporal.natalCalculationDigest !== calculationDigestValue) {
+    throw new Error("temporalResult natal calculation digest does not match the prepared canonical result.");
+  }
+  // Defense in depth: temporal facts are exposed here, but temporal *interpretation* stays
+  // unavailable in every release channel -- `assertReleasePolicy` dispatches on
+  // `compatibilityManifest.releasePolicy.channel` and both known channels still require every
+  // `temporalSchemas` entry to be `unavailable`. If a future manifest edit ever weakened that
+  // requirement (in either channel), fail closed here rather than silently proceeding to index
+  // temporal evidence under it.
+  assertReleasePolicy(compatibilityManifest);
+  return temporal;
+}
+
+/**
+ * Validates and binds an optional exact Ziwei temporal result (`omds.ziwei-temporal-profile.v1`)
+ * to the natal calculation being prepared. Only meaningful for `system === "ziwei"` with a
+ * reading-contract target period; every other combination is left exactly as before this task
+ * (silently unused), never activating anything. Mirrors `bindBaziTemporalResult`'s checks
+ * (pinned compatibility-manifest schema version, school, time basis, target period, natal
+ * calculation digest, and the still-`"unavailable"` release policy) but simplified: Ziwei has only
+ * one school (`ziwei.school.zhongzhou.v1`, per this plan's Global Constraints), and
+ * `assertSchoolMatchesSystemAndCalculationConvention` already requires
+ * `canonical.schoolProfileId === contract.schoolProfileId` for every non-Bazi system -- so, unlike
+ * Bazi (whose natal calculation always stamps one fixed calculation-convention school regardless
+ * of which of its three schools the reading contract selects), there is no calculation-convention
+ * exemption to make here: the temporal result's school is compared directly against the reading
+ * contract's own (already natal-verified) school.
+ *
+ * Every check fails closed: a caller must never be able to smuggle in a temporal result computed
+ * against a different school, time basis, target period, natal calculation, or a schema version
+ * the oracle-approved compatibility manifest does not pin
+ * (`compatibilityManifest.schemas["ziwei-temporal-profile"]`) than the one actually being
+ * interpreted here.
+ */
+function bindZiweiTemporalResult(
+  system: InsightSystem,
+  contract: ReadingContractV2,
+  canonical: CanonicalResultForSystem,
+  calculationDigestValue: string,
+  temporalResult: unknown,
+): ZiweiTemporalProfileV1 | null {
+  if (temporalResult === undefined || system !== "ziwei") return null;
+  if (contract.targetPeriod === null) {
+    throw new Error("temporalResult requires a reading contract target period.");
+  }
+  // Checked against the oracle-approved compatibility manifest before the full strict shape parse
+  // below, so a stale or invented schema version is rejected on its own distinct manifest
+  // mismatch, rather than surfacing only as a generic shape-validation failure.
+  const pinnedSchemaVersion = compatibilityManifest.schemas["ziwei-temporal-profile"].version;
+  const suppliedSchemaVersion = typeof temporalResult === "object" && temporalResult !== null
+    ? (temporalResult as Record<string, unknown>).schemaVersion
+    : undefined;
+  if (suppliedSchemaVersion !== pinnedSchemaVersion) {
+    throw new Error(`temporalResult schema version does not match the oracle-approved compatibility manifest: expected ${pinnedSchemaVersion}.`);
+  }
+  const temporal = parseZiweiTemporalProfile(temporalResult);
+  if (temporal.schoolProfileId !== contract.schoolProfileId) {
+    throw new Error("temporalResult school profile does not match the reading contract's school profile.");
+  }
+  const naturalTimeBasis = ziweiNatalTimeBasis(canonical as unknown as Record<string, unknown>);
+  if (naturalTimeBasis === undefined || temporal.timeBasis !== naturalTimeBasis) {
+    throw new Error("temporalResult time basis does not match the natal calculation's confirmed time basis.");
+  }
+  if (!sameTargetPeriod(temporal.target, contract.targetPeriod)) {
+    throw new Error("temporalResult target period does not match the reading contract target period.");
+  }
+  if (temporal.natalCalculationDigest !== calculationDigestValue) {
+    throw new Error("temporalResult natal calculation digest does not match the prepared canonical result.");
+  }
+  // Defense in depth: temporal facts are exposed here, but temporal *interpretation* stays
+  // unavailable in every release channel -- `assertReleasePolicy` dispatches on
+  // `compatibilityManifest.releasePolicy.channel` and both known channels still require every
+  // `temporalSchemas` entry to be `unavailable`. If a future manifest edit ever weakened that
+  // requirement (in either channel), fail closed here rather than silently proceeding to index
+  // temporal evidence under it.
+  assertReleasePolicy(compatibilityManifest);
+  return temporal;
+}
+
+/**
+ * The one canonical temporal layer every system's *foundational* calculation always produces, and
+ * which `buildEvidenceIndex` therefore always indexes its canonical envelope facts under.
+ *
+ * For Bazi and Ziwei that layer is `natal`: the birth chart is the foundational event and every
+ * canonical fact in the envelope is a fact of it. For Liuyao it is `casting-moment`: a hexagram has
+ * no birth chart at all -- the cast *is* the foundational event, and every canonical fact in a
+ * Liuyao envelope (the hexagram pair, the six lines and their Na Jia stems/branches/relations/
+ * spirits/states, and the cast's own Ganzhi and void branches) is a fact of that single casting
+ * instant. `TEMPORAL_LAYERS_BY_SYSTEM.liuyao` (`src/standards/method-activation.ts`) reflects that:
+ * `casting-moment` is the *only* layer a Liuyao claim rule is permitted to declare, and all seven
+ * activated Liuyao claim rules declare it.
+ *
+ * This is deliberately not the same axis as *forecast* temporal layers. `long-cycle`, `annual`,
+ * `monthly` and `daily` stay unavailable for every system: they require a bound temporal result and
+ * a reviewed temporal claim rule, and no claim rule for them is activated on this release channel
+ * (the compatibility manifest's `temporalSchemas` entries all remain `unavailable`, which
+ * `assertReleasePolicy` still enforces). Marking Liuyao's `casting-moment` available does not open
+ * a forecasting layer -- it makes the foundational layer of a Liuyao reading reachable at all,
+ * which is what the release's Liuyao activation already certifies.
+ */
+const FOUNDATIONAL_TEMPORAL_LAYER = {
+  liuyao: "casting-moment",
+  bazi: "natal",
+  ziwei: "natal",
+} as const satisfies Record<InsightSystem, TemporalLayerV2>;
+
+function unavailableTemporalReason(
+  system: InsightSystem,
+  layer: TemporalLayerV2,
+  requestedLayer: TargetPeriodV2["granularity"] | undefined,
+): string {
+  if (layer === "natal") {
+    return `A ${system} reading has no natal layer; ${FOUNDATIONAL_TEMPORAL_LAYER[system]} is its foundational canonical layer.`;
+  }
+  return requestedLayer === undefined
+    ? `No target period was requested for ${layer}.`
+    : `No compatible canonical temporal layer is active for ${layer}.`;
+}
+
+function resolveTemporalAvailability(
+  system: InsightSystem,
+  contract: ReadingContractV2,
+): TemporalAvailability {
   const requestedLayer = contract.targetPeriod?.granularity;
+  const foundationalLayer: TemporalLayerV2 = FOUNDATIONAL_TEMPORAL_LAYER[system];
   return Object.fromEntries(ALL_TEMPORAL_LAYERS.map((layer) => [
     layer,
-    layer === "natal"
+    layer === foundationalLayer
       ? { available: true, reason: null }
-      : {
-        available: false,
-        reason: requestedLayer === undefined
-          ? `No target period was requested for ${layer}.`
-          : `No compatible canonical temporal layer is active for ${layer}.`,
-      },
+      : { available: false, reason: unavailableTemporalReason(system, layer, requestedLayer) },
   ])) as TemporalAvailability;
 }
 
 /**
- * Prepares a closed-world, prose-free interpretation context from an exact
- * canonical calculator result. Temporal input is safety-checked only: no
- * current temporal compatibility artifact is active, so shape never activates it.
+ * Prepares a closed-world, prose-free interpretation context from an exact canonical calculator
+ * result. An optional exact Bazi or Ziwei temporal result is bound and indexed as calculated
+ * evidence (`bindBaziTemporalResult`/`buildBaziTemporalEvidenceIndex`,
+ * `bindZiweiTemporalResult`/`buildZiweiTemporalEvidenceIndex`) when the reading contract has a
+ * target period; Liuyao's temporal input remains safety-checked shape only.
+ *
+ * No *forecast* temporal-layer availability is ever activated by any of this:
+ * `temporalAvailability` stays exactly as `resolveTemporalAvailability` computes it from the system
+ * and the reading contract alone, which marks only each system's foundational canonical layer
+ * available (`FOUNDATIONAL_TEMPORAL_LAYER` -- `natal` for Bazi/Ziwei, `casting-moment` for Liuyao)
+ * and leaves `long-cycle`/`annual`/`monthly`/`daily` unavailable for every system.
  */
 export async function prepareInterpretation(input: PrepareInterpretationInputV1): Promise<InterpretationContextV1> {
   assertJsonSafe(input);
@@ -151,10 +370,16 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
   const targetCompatibilityIssue = systemTargetPeriodCompatibilityIssue(input.system, contract.targetPeriod);
   if (targetCompatibilityIssue !== null) throw new Error(targetCompatibilityIssue);
   assertSchoolMatchesSystemAndCalculationConvention(contract, input.system, canonical);
-  const evidenceIndex = buildEvidenceIndex(input.system, canonical);
-  const methodPlan = resolveRuntimeMethodPlan(input.system, contract.schoolProfileId, evidenceIndex);
-  const temporalAvailability = resolveTemporalAvailability(contract);
   const digest = await calculationDigest(canonical);
+  const baziTemporal = bindBaziTemporalResult(input.system, contract, canonical, digest, input.temporalResult);
+  const ziweiTemporal = bindZiweiTemporalResult(input.system, contract, canonical, digest, input.temporalResult);
+  const evidenceIndex = [
+    ...buildEvidenceIndex(input.system, canonical),
+    ...(baziTemporal === null ? [] : buildBaziTemporalEvidenceIndex(baziTemporal)),
+    ...(ziweiTemporal === null ? [] : buildZiweiTemporalEvidenceIndex(ziweiTemporal)),
+  ];
+  const methodPlan = resolveRuntimeMethodPlan(input.system, contract.schoolProfileId, evidenceIndex);
+  const temporalAvailability = resolveTemporalAvailability(input.system, contract);
   const schoolProfile = {
     id: contract.schoolProfileId,
     version: String(compatibilityManifest.schools[contract.schoolProfileId]!.version),

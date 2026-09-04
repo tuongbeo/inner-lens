@@ -46,6 +46,7 @@ workflow:
   - "For each trigger, use BRANCH_ELEMENT_MAP with GENERATION_CYCLE and CONTROL_CYCLE to record its element relation to the focus and other selected lines, plus any exact opposition, combination, break, void, or competing condition it introduces."
   - "Intersect independent prerequisites when more than one gate is present; retain conflicting windows instead of choosing one favorable trigger."
   - "Label every candidate as fact-backed, conditional, or unavailable according to emitted inputs and return the evidence boundary without certainty language."
+  - "This workflow implements liuyao.claim.timing.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
 supportingIndicators:
   - liuyao.state.month-supported
   - liuyao.state.day-supported
@@ -127,6 +128,7 @@ outputSections:
   - state-and-transition-classes
   - competing-effects
   - evidence-boundary
+requiresCountercheck: true
 sources:
   - sourceId: johnson-liuyao-divination
     locator: references/04-动静暗破.md#L10-L22
@@ -160,3 +162,7 @@ sources:
     locator: references/08-断卦步骤.md#L135-L137
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
     note: "The safety boundary is retained: method output is reflective procedure, not factual prediction or professional advice."
+  - sourceId: johnson-liuyao-method-authority
+    locator: references/08-断卦步骤.md#L94-L123
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Owner-attested method authority backing liuyao.claim.timing.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).

@@ -11,6 +11,11 @@ import { liuyaoReadingProvenance } from "./reading-provenance.js";
 import { deriveRelation } from "./relations.js";
 import { spiritSequence } from "./six-spirits.js";
 import { deriveStrengthStates } from "./strength.js";
+import {
+  buildLiuyaoTemporalContext,
+  LIUYAO_QUESTION_HORIZONS,
+  LIUYAO_TEMPORAL_CONTEXT_SCHEMA_VERSION,
+} from "./temporal-context.js";
 import type {
   HexagramFact,
   LiuyaoHexagramDisplay,
@@ -191,6 +196,26 @@ const ganzhiSchema = z.object({
 }).strict();
 
 const timezoneSchema = z.string().min(1);
+
+const timeBasisSchema = z.enum(["civil", "local-mean-solar", "apparent-solar"]);
+const questionHorizonSchema = z.enum(LIUYAO_QUESTION_HORIZONS);
+const traditionalDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
+
+const temporalContextSchema = z.object({
+  schemaVersion: z.literal(LIUYAO_TEMPORAL_CONTEXT_SCHEMA_VERSION),
+  granularity: z.literal("casting-moment"),
+  castingInstant: z.string().min(1).nullable(),
+  timeBasis: timeBasisSchema.nullable(),
+  timezone: timezoneSchema.nullable(),
+  effectiveTraditionalDate: traditionalDateSchema.nullable(),
+  monthPillar: pillarSchema.nullable(),
+  dayPillar: pillarSchema.nullable(),
+  sixSpirits: z.array(spiritIdSchema).length(6).nullable(),
+  voidBranchIds: z.tuple([branchIdSchema, branchIdSchema]).nullable(),
+  strengthStateProvenance: z.array(sourceRefSchema),
+  questionHorizon: questionHorizonSchema,
+}).strict();
+
 const requestContextSchema = z.object({
   question: z.string().min(1).max(500).optional(),
   subjectName: z.string().min(1).max(120).optional(),
@@ -255,6 +280,18 @@ const assumptionsSchema = z.tuple([
 const metadataSchema = z.object({
   castingMethod: z.literal("three-coins:web-crypto"),
 }).strict();
+
+/** Key-order-independent structural stringify, used where a nested value's field order may
+ * legitimately differ between a freshly-authored literal and one already round-tripped
+ * through a Zod object schema (whose output orders keys by the schema's own shape). */
+function stableStringify(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    const keys = Object.keys(value as Record<string, unknown>).sort();
+    return `{${keys.map((key) => `${JSON.stringify(key)}:${stableStringify((value as Record<string, unknown>)[key])}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
 
 function issue(context: z.RefinementCtx, path: Array<string | number>, message: string): void {
   context.addIssue({ code: z.ZodIssueCode.custom, path, message });
@@ -341,6 +378,7 @@ const readingObjectSchema = z.object({
   ganzhi: ganzhiSchema.nullable(),
   provenance: z.array(sourceRefSchema).min(1),
   context: requestContextSchema,
+  temporalContext: temporalContextSchema,
   display: transitionalDisplaySchema,
   assumptions: assumptionsSchema,
   metadata: metadataSchema.optional(),
@@ -477,6 +515,26 @@ const readingObjectSchema = z.object({
     : "Ganzhi, Six Spirits, and strength states are absent because no explicit casting instant and timezone were supplied.";
   if (reading.assumptions[3] !== expectedTemporalAssumption) {
     issue(context, ["assumptions", 3], "Temporal assumption must match explicit input completeness");
+  }
+
+  // Rebuild every temporal-context field except questionHorizon (whose free-text source is
+  // intentionally never persisted on the reading) from castAt/timezone/ganzhi and compare
+  // exactly. The rebuild feeds the already-recorded timeBasis back in as an opaque given fact,
+  // so this only checks that everything DERIVED from it (dates, pillars, spirits, void
+  // branches, provenance) stays internally consistent with the emitted Ganzhi context.
+  const { questionHorizon: _actualQuestionHorizon, ...actualTemporalRest } = reading.temporalContext;
+  try {
+    const { questionHorizon: _rebuiltQuestionHorizon, ...rebuiltTemporalRest } = buildLiuyaoTemporalContext({
+      castAt: reading.context.castAt,
+      timezone: reading.context.timezone,
+      timeBasis: reading.temporalContext.timeBasis ?? undefined,
+      ganzhi: reading.ganzhi,
+    });
+    if (stableStringify(actualTemporalRest) !== stableStringify(rebuiltTemporalRest)) {
+      issue(context, ["temporalContext"], "Temporal context must exactly match the explicit casting instant, timezone, and Ganzhi context");
+    }
+  } catch {
+    issue(context, ["temporalContext"], "Temporal context could not be rebuilt from the casting instant and timezone");
   }
 });
 

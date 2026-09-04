@@ -1,16 +1,120 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import {
+  cpSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 
 import { parse } from "yaml";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 const root = process.cwd();
 const canonicalReadOnlyGate = [
   "npm ci",
-  "npm run check:conformance",
-  "npx tsx scripts/sync-liuyao-oracles.ts --check",
-  "git diff --exit-code",
+  "npx tsx scripts/check-private-owner-attestations.ts",
+  "npm run check:full-release",
 ] as const;
+const temporaryDirectories: string[] = [];
+
+afterEach(() => {
+  for (const directory of temporaryDirectories.splice(0)) {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+const DRIFT_OLD_REVISION = "53291663a4c733c4cbdfa174a8d3075475c07fd3";
+const DRIFT_NEW_REVISION = "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef";
+
+function walkFilesRecursive(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    return entry.isDirectory() ? walkFilesRecursive(path) : [path];
+  });
+}
+
+/**
+ * Copies the real standards tree, then bumps every pinned reference to one
+ * upstream source's revision — everywhere except the private owner
+ * attestation register, which is left pinned to the old revision. This
+ * mirrors a real upstream revision bump that the source register and its
+ * consumers all picked up consistently but nobody re-attested, so the
+ * attestation gate is the only check that can catch the drift.
+ */
+function fixtureWithUpstreamRevisionDrift(): string {
+  const directory = mkdtempSync(join(tmpdir(), "inner-lens-attestation-drift-"));
+  temporaryDirectories.push(directory);
+  cpSync(resolve(root, "standards"), join(directory, "standards"), { recursive: true });
+  // Also needed by loadMethodActivationRegistry's assertCrossValidatedEvidence: every
+  // reviewStatus: cross-validated source must resolve a real differentialEvidence file under
+  // conformance/.
+  cpSync(resolve(root, "conformance"), join(directory, "conformance"), { recursive: true });
+
+  const attestationsPath = join(directory, "standards/sources/private-owner-attestations.yaml");
+  for (const file of walkFilesRecursive(join(directory, "standards"))) {
+    if (file === attestationsPath) continue;
+    const content = readFileSync(file, "utf8");
+    if (content.includes(DRIFT_OLD_REVISION)) {
+      writeFileSync(file, content.split(DRIFT_OLD_REVISION).join(DRIFT_NEW_REVISION));
+    }
+  }
+
+  return directory;
+}
+
+/**
+ * Copies the real standards tree, then bumps only the *derived*
+ * `johnson-liuyao-method-authority` record's own `revision` field in
+ * `source-register.yaml` — leaving the base `johnson-liuyao-divination`
+ * record and the attestation register untouched. Both records share the
+ * same commit hash in the real data, so a whole-file string replace (as
+ * `fixtureWithUpstreamRevisionDrift` does) would bump both at once and the
+ * base-record check alone would already catch the drift. This fixture
+ * isolates the gap `assertOwnerAttestedSourcesMatchAttestations` closes: a
+ * derived method-authority record whose own revision no longer matches its
+ * attestation, while its base record still matches.
+ */
+function fixtureWithDerivedMethodAuthorityRevisionDrift(): string {
+  const directory = mkdtempSync(join(tmpdir(), "inner-lens-derived-attestation-drift-"));
+  temporaryDirectories.push(directory);
+  cpSync(resolve(root, "standards"), join(directory, "standards"), { recursive: true });
+  // Also needed by loadMethodActivationRegistry's assertCrossValidatedEvidence: every
+  // reviewStatus: cross-validated source must resolve a real differentialEvidence file under
+  // conformance/.
+  cpSync(resolve(root, "conformance"), join(directory, "conformance"), { recursive: true });
+
+  const sourceRegisterPath = join(directory, "standards/sources/source-register.yaml");
+  const content = readFileSync(sourceRegisterPath, "utf8");
+  const derivedRevisionLine = /(  - sourceId: johnson-liuyao-method-authority\n(?:.*\n)*?    revision: )[0-9a-f]{40}/;
+  if (!derivedRevisionLine.test(content)) {
+    throw new Error("Fixture setup could not find johnson-liuyao-method-authority's revision line");
+  }
+  writeFileSync(sourceRegisterPath, content.replace(derivedRevisionLine, `$1${DRIFT_NEW_REVISION}`));
+
+  return directory;
+}
+
+/**
+ * Runs OMDS generation against a fixture rootDir with `--write`, not
+ * `--check`: `--check` would also fail on a fresh fixture that has no
+ * pre-existing generated catalog to compare against (a false positive
+ * unrelated to attestation drift), masking whether the attestation gate
+ * itself caught anything. `--write` still runs the identical
+ * `generateCatalog()` validation path and fails for the same reason;
+ * it only additionally succeeds-and-writes when generation is clean.
+ */
+function runConformance(fixtureDir: string): { exitCode: number } {
+  const result = spawnSync(
+    resolve(root, "node_modules/.bin/tsx"),
+    [resolve(root, "scripts/generate-omds.ts"), "--write"],
+    { cwd: fixtureDir, encoding: "utf8" },
+  );
+  return { exitCode: result.status ?? 1 };
+}
 
 function shellBlockUnder(markdown: string, heading: string): string[] {
   const escapedHeading = heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -33,10 +137,41 @@ describe("plugin conformance CI", () => {
     expect(packageJson.scripts["test:interpretation-pipeline"]).toBe(
       "vitest run test/e2e-interpretation-pipeline.test.ts",
     );
+    // check:foundation-release is deliberately NOT chained into check:conformance right now: its
+    // checked-in release record is pinned to the retired foundation-private-beta channel by
+    // literal schema `const`s, and the live compatibility channel is full-interpretation as of
+    // Task 1 of the integration-release plan -- see test/standards/tooling.test.ts for the full
+    // reasoning. check:foundation-release stays directly runnable and independently tested.
     expect(packageJson.scripts["check:conformance"]).toBe(
-      "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run check:foundation-release && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
+      "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
     );
     expect(packageJson.scripts.check).toBe("npm run check:conformance");
+    // Plan 5 Task 5: check:full-release layers the full-release conformance matrix, the
+    // production smoke script's own unit tests, and the widget tests on top of check:conformance
+    // and every oracle sync check, ending in the same git diff --exit-code drift gate. It never
+    // names scripts/check-private-owner-attestations.ts's own path: that script's distributed-
+    // Plugin-content leak scanner (check:plugin, above) rejects package.json itself if it ever
+    // contains that path's "private-owner-attestation" marker substring, so the CI workflow runs
+    // it as a separate step instead (see the "runs the reproducible Node 20 gate" test below).
+    expect(packageJson.scripts["check:liuyao-oracles"]).toBe("tsx scripts/sync-liuyao-oracles.ts --check");
+    expect(packageJson.scripts["check:bazi-temporal-oracles"]).toBe("tsx scripts/sync-bazi-temporal-oracles.ts --check");
+    expect(packageJson.scripts["check:ziwei-temporal-oracle"]).toBe("tsx scripts/check-ziwei-temporal-oracle.ts");
+    expect(packageJson.scripts["test:release-matrix"]).toBe(
+      "vitest run test/conformance/full-release-matrix.test.ts test/conformance/full-release-adversarial.test.ts",
+    );
+    expect(packageJson.scripts["test:production-smoke-script"]).toBe(
+      "vitest run test/release/production-smoke-script.test.ts",
+    );
+    expect(packageJson.scripts["test:widget"]).toBe(
+      "vitest run test/presentation test/plugin/widget-contract.test.ts",
+    );
+    expect(packageJson.scripts["smoke:production"]).toBe("tsx scripts/smoke-production-mcp.ts");
+    expect(packageJson.scripts["check:full-release"]).toBe(
+      "npm run check:conformance && npm run check:liuyao-oracles && npm run check:bazi-temporal-oracles"
+        + " && npm run check:ziwei-temporal-oracle && npm run test:release-matrix && npm run test:production-smoke-script"
+        + " && npm run test:widget && git diff --exit-code",
+    );
+    expect(packageJson.scripts["check:full-release"]).not.toMatch(/private-owner-attestation/);
   });
 
   it("exact-pins the reviewed Node 20-compatible Wrangler release", () => {
@@ -83,9 +218,8 @@ describe("plugin conformance CI", () => {
         with: { "node-version": 20, cache: "npm" },
       },
       { run: "npm ci" },
-      { run: "npm run check:conformance" },
-      { run: "npx tsx scripts/sync-liuyao-oracles.ts --check" },
-      { run: "git diff --exit-code" },
+      { run: "npx tsx scripts/check-private-owner-attestations.ts" },
+      { run: "npm run check:full-release" },
     ]);
     expect(workflowText).not.toMatch(/\bsecrets\b|api[_-]?key|authorization|bearer/i);
   });
@@ -120,5 +254,25 @@ describe("plugin conformance CI", () => {
     const markdown = readFileSync(resolve(root, relativePath), "utf8");
     expect(shellBlockUnder(markdown, "Generated-artifact maintenance")).toEqual(commands);
     expect(markdown).toMatch(/does not prove|cannot prove/i);
+  });
+
+  it("fails when a source revision changes without a new attestation", () => {
+    expect(runConformance(fixtureWithUpstreamRevisionDrift())).toMatchObject({ exitCode: 1 });
+  });
+
+  it("fails when only a derived method-authority record's revision drifts from its attestation", () => {
+    expect(runConformance(fixtureWithDerivedMethodAuthorityRevisionDrift())).toMatchObject({ exitCode: 1 });
+  });
+
+  it("passes generation on an undrifted copy of the same standards fixture", () => {
+    const directory = mkdtempSync(join(tmpdir(), "inner-lens-attestation-clean-"));
+    temporaryDirectories.push(directory);
+    cpSync(resolve(root, "standards"), join(directory, "standards"), { recursive: true });
+  // Also needed by loadMethodActivationRegistry's assertCrossValidatedEvidence: every
+  // reviewStatus: cross-validated source must resolve a real differentialEvidence file under
+  // conformance/.
+  cpSync(resolve(root, "conformance"), join(directory, "conformance"), { recursive: true });
+
+    expect(runConformance(directory)).toMatchObject({ exitCode: 0 });
   });
 });

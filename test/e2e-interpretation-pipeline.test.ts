@@ -1,6 +1,8 @@
 import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
 
+import { calculateBaziTemporalProfile } from "../src/calculators/bazi/temporal-calculator.js";
+import { calculateZiweiTemporalProfile } from "../src/calculators/ziwei/temporal-calculator.js";
 import worker from "../src/index.js";
 import { runtimeValidationManifest } from "../src/standards/generated/runtime-validation-manifest.js";
 
@@ -19,7 +21,15 @@ type SystemFixture = {
   calculation: ToolResult;
   canonicalResult: Record<string, any>;
   readingContract: Record<string, unknown>;
-  unavailableTemporalLayer: "annual" | "casting-moment";
+  /**
+   * The one canonical temporal layer this system's foundational calculation always produces, and
+   * therefore the only layer `prepare_interpretation` marks available (Task 6 finding M-2:
+   * `natal` for Bazi/Ziwei, `casting-moment` for Liuyao -- a hexagram cast has no natal chart, and
+   * `casting-moment` is the only layer any Liuyao claim rule may declare).
+   */
+  foundationalTemporalLayer: "natal" | "casting-moment";
+  /** A layer that must stay unavailable on this release channel for every system. */
+  unavailableTemporalLayer: "annual";
 };
 
 let requestId = 700;
@@ -87,6 +97,7 @@ async function birthFixture(system: "bazi" | "ziwei"): Promise<SystemFixture> {
         ? "bazi.school.ziping-structure.v1"
         : "ziwei.school.zhongzhou.v1",
     },
+    foundationalTemporalLayer: "natal",
     unavailableTemporalLayer: "annual",
   };
 }
@@ -120,8 +131,28 @@ async function liuyaoFixture(): Promise<SystemFixture> {
       language: "en",
       schoolProfileId: "liuyao.school.jingfang-zengshan.v1",
     },
-    unavailableTemporalLayer: "casting-moment",
+    foundationalTemporalLayer: "casting-moment",
+    unavailableTemporalLayer: "annual",
   };
+}
+
+/**
+ * Exact expected `{ methodCardId: status }` for a system/school, straight from the same
+ * generated runtime manifest `prepare_interpretation` itself reads -- so this stays correct
+ * however many method cards a future task activates or leaves unavailable, rather than assuming
+ * (as this suite did before Task 1 of the integration-release plan) that every method is always
+ * `unavailable`.
+ */
+function expectedMethodStatuses(system: string, schoolProfileId: string): Record<string, string> {
+  return Object.fromEntries(
+    runtimeValidationManifest.methods
+      .filter((method) => method.system === system && method.schoolProfileId === schoolProfileId)
+      .map((method) => [method.id, method.state]),
+  );
+}
+
+function actualMethodStatuses(methodPlan: readonly { methodCardId: string; status: string }[]): Record<string, string> {
+  return Object.fromEntries(methodPlan.map(({ methodCardId, status }) => [methodCardId, status]));
 }
 
 function renderPublishedResource(html: string, toolOutput: unknown) {
@@ -175,7 +206,7 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
       expect(context.reportScaffold.schoolProfileIds).toEqual([schoolProfileId]);
       expect(context.methodPlan.map(({ methodCardId }: { methodCardId: string }) => methodCardId))
         .toEqual(expectedMethods.map(({ id }) => id));
-      expect(context.methodPlan.every(({ status }: { status: string }) => status === "unavailable")).toBe(true);
+      expect(actualMethodStatuses(context.methodPlan)).toEqual(expectedMethodStatuses("bazi", schoolProfileId));
       digests.add(context.calculationDigest);
 
       const validation = await callTool("validate_interpretation_report", {
@@ -285,10 +316,41 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
     ["liuyao", liuyaoFixture],
   ] as const)("calculates, prepares, validates, and renders an honest %s report", async (_system, fixtureFactory) => {
     const fixture = await fixtureFactory();
-    const temporalResult = {
-      transportMarker: `exact-${fixture.system}-temporal-result`,
-      nested: { unavailableUntilLaterPlan: true },
-    };
+    // Bazi and Ziwei's temporalResult are now actually validated and bound by
+    // prepare_interpretation (Bazi's earlier task, Ziwei's this task), so each must be a genuine,
+    // matching TemporalProfileV1 for its exact natal calculation, school, time basis, and target
+    // period. Liuyao has no such wiring yet, so its temporalResult stays the arbitrary opaque
+    // placeholder it always was: shape safety-checked only, never activated, never even inspected.
+    // The shared `birthFixture` birth (1991-02-01 19:45 Asia/Ho_Chi_Minh, male) is also this Ziwei
+    // temporal-calculator's own oracle-approved acceptance chart -- five-element bureau 5,
+    // forward long-cycle direction (`test/ziwei/temporal-calculator.test.ts`,
+    // `test/ziwei/long-cycle.test.ts`).
+    const temporalResult = fixture.system === "bazi"
+      ? await calculateBaziTemporalProfile({
+        natal: fixture.canonicalResult as any,
+        birthInstant: (fixture.canonicalResult as any).display.input.timeAudit.utcInstant,
+        gender: "M",
+        timezone: "Asia/Ho_Chi_Minh",
+        dayBoundaryConvention: "civil-midnight",
+        timeBasis: (fixture.canonicalResult as any).display.input.timeAudit.timeBasis,
+        target: fixture.readingContract.targetPeriod as never,
+      })
+      : fixture.system === "ziwei"
+        ? await calculateZiweiTemporalProfile({
+          natal: fixture.canonicalResult as any,
+          birthInstant: (fixture.canonicalResult as any).display.input.timeAudit.utcInstant,
+          gender: "M",
+          timezone: "Asia/Ho_Chi_Minh",
+          dayBoundaryConvention: "civil-midnight",
+          timeBasis: (fixture.canonicalResult as any).display.input.timeBasis,
+          fiveElementBureau: 5,
+          longCycleDirection: "forward",
+          target: fixture.readingContract.targetPeriod as never,
+        })
+        : {
+          transportMarker: `exact-${fixture.system}-temporal-result`,
+          nested: { unavailableUntilLaterPlan: true },
+        };
     const resourceRead = await mcpRequest("resources/read", { uri: REPORT_APP_URI });
     const reportHtml = resourceRead.contents[0].text as string;
     const outputs: unknown[] = [fixture.calculation];
@@ -318,10 +380,17 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
       compatibility: { schemaVersion: "omds.compatibility-manifest.v4" },
     });
     expect(context.methodPlan.length).toBeGreaterThan(0);
-    expect(context.methodPlan.every(({ status }: { status: string }) => status === "unavailable")).toBe(true);
+    expect(actualMethodStatuses(context.methodPlan)).toEqual(
+      expectedMethodStatuses(fixture.system, fixture.readingContract.schoolProfileId as string),
+    );
     expect(context.temporalAvailability[fixture.unavailableTemporalLayer]).toMatchObject({ available: false });
+    // Exactly one layer is available -- this system's own foundational canonical layer -- and every
+    // forecast layer (long-cycle/annual/monthly/daily) stays unavailable for every system even when
+    // an exact temporalResult is bound, which is what keeps timing interpretation off on this
+    // channel (Task 6 finding M-2).
+    expect(context.temporalAvailability[fixture.foundationalTemporalLayer]).toMatchObject({ available: true });
     expect(Object.entries(context.temporalAvailability)
-      .filter(([layer]) => layer !== "natal")
+      .filter(([layer]) => layer !== fixture.foundationalTemporalLayer)
       .every(([, availability]: [string, any]) => availability.available === false)).toBe(true);
     expect(context.reportScaffold).toMatchObject({
       schemaVersion: "inner-lens.interpretation-report.v2",

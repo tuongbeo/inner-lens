@@ -32,6 +32,7 @@ workflow:
   - "At the required phase inspect climate adjustment and bridging as separate lenses by reporting status only, not executing either lens: climate adjustment is inactive here and executable only through bazi.school.climate-adjustment.v1; bridging is unresolved, non-selectable, and has no school or card. Do not derive their candidates, import their mappings, or let the calling Skill override prohibitedMixing."
   - "Counter-check each retained candidate against the full month-hidden inventory, exact visible exposure occurrences, the candidate-specific STRUCTURE_CONDITION_MAP, relationFacts, missing time-basis facts, and bazi.dispute.useful-god-concepts. The pinned source gives no precedence rule among multiple eligible exposed candidates, so a winner remains unavailable unless a future reviewed source adds an explicit rule."
   - "Return the ordered month-hidden inventory, eligible ordinary candidates or unavailable status, exact exposure evidence, mapped support and counter occurrences or unavailable fields, inactive/prohibited/unavailable lens statuses, missing prerequisites, and unresolved precedence and dispute positions. Do not emit a server-calculated structure, balance, climate, bridging, useful-god, personality, domain, or event conclusion."
+  - "This workflow implements bazi.claim.ziping-structure-candidates.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/bazi/ziping-domain-claim-rules.yaml)."
 supportingIndicators: []
 counterIndicators: []
 safetyPolicy:
@@ -100,6 +101,7 @@ outputSections:
   - mapped-support-and-counter-occurrences
   - inactive-and-prohibited-useful-god-lenses
   - unresolved-disputes-and-limits
+requiresCountercheck: true
 sources:
   - sourceId: jinchenma94-bazi-skill
     locator: references/classical-texts.md#L39-L45
@@ -117,3 +119,7 @@ sources:
     locator: references/classical-texts.md#L89-L93
     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
     note: The source separately lists balance, climate adjustment, and bridging; structure is separately sourced at references/classical-texts.md#L130-L149, while following tendency remains unavailable with no selectable school or executable card.
+  - sourceId: jinchenma94-bazi-method-authority
+    locator: references/classical-texts.md#L39-L45
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Owner-attested method authority backing bazi.claim.ziping-structure-candidates.v1 (standards/reviews/bazi/ziping-domain-claim-rules.yaml).

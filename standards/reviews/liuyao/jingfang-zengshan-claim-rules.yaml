@@ -1,0 +1,356 @@
+version: 1
+records:
+  - claimRuleId: liuyao.claim.question-contract-scope.v1
+    methodCardId: liuyao.method.question-contract.v1
+    schoolProfileId: liuyao.school.jingfang-zengshan.v1
+    domain: question-contract
+    allowedObservation: "Có thể ghi lại nguyên văn context.question, đối tượng quyết định tường minh, hai vai trò cấu trúc Thế (liuyao.role.world) và Ứng (liuyao.role.response), khung thời gian đã nêu, và các phương án còn bỏ ngỏ; khi câu hỏi có thể quy về nhiều quan hệ lục thân khác nhau, phải giữ nguyên toàn bộ khả năng đó thay vì tự chọn một quan hệ, và phải phân biệt vai trò cấu trúc Thế/Ứng với năm nhóm quan hệ lục thân (liuyao.relation.*)."
+    requiredEvidenceGroups:
+      - "context.question phải tồn tại và không rỗng trước khi phân loại phạm vi"
+      - "đối tượng/quan hệ được nêu tường minh trong câu hỏi"
+      - "vị trí hào liuyao.role.world và liuyao.role.response do LiuyaoReading phát ra"
+    counterChecks:
+      - "Liệt kê mọi đầu vào còn thiếu (đối tượng chưa nêu tên, đối phương mơ hồ, khung thời gian vắng mặt) trước khi bàn giao sang bước chọn dụng thần"
+      - "Khi câu hỏi phù hợp với nhiều hơn một nhóm quan hệ lục thân, giữ nguyên tính mơ hồ thay vì tự chọn một quan hệ"
+    prohibitedConclusions:
+      - "Không suy diễn động cơ, tính cách hay lịch sử cá nhân của người hỏi ngoài nội dung câu hỏi"
+      - "Không dùng hợp đồng câu hỏi để đưa ra phán đoán y tế, pháp lý, tài chính hoặc lời khuyên chuyên môn"
+      - "Không đưa ra kết luận sự kiện thực tế hay dự đoán chắc chắn từ hợp đồng câu hỏi"
+    sourceRefs:
+      - sourceId: johnson-liuyao-method-authority
+        locator: "skill/liuyao-divination/SKILL.md#L14-L19"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Retains the Liuyao scope test; excludes prediction requests and professional-domain examples as decision authority.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/02-用神取用.md#L54-L63"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Retains question-first selection, relation-role separation, and an explicit ambiguity branch before later analysis.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "skill/liuyao-divination/SKILL.md#L201-L203"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Retains the non-prediction and professional-advice boundary as an explicit prohibited inference.
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
+
+  - claimRuleId: liuyao.claim.use-spirit-selection.v1
+    methodCardId: liuyao.method.use-spirit-selection.v1
+    schoolProfileId: liuyao.school.jingfang-zengshan.v1
+    domain: use-spirit-selection
+    allowedObservation: "Với đối tượng tường minh đã ghi trong hợp đồng câu hỏi, có thể liệt kê (các) hào ứng cử thuộc năm nhóm quan hệ lục thân (Phụ mẫu/Huynh đệ/Tử tôn/Thê tài/Quan quỷ) theo đúng bảng ánh xạ đối tượng→quan hệ, tra hào ẩn (phục thần) khi không có hào hiện, đối chiếu với vai trò cấu trúc Thế/Ứng, và liệt kê ứng cử viên hào-sinh (elementId sinh ra dụng thần theo chu kỳ ngũ hành), ứng cử viên hào-khắc (elementId khắc chế dụng thần theo chu kỳ ngũ hành), và ứng cử viên hào gián tiếp, theo đúng chu kỳ ngũ hành lấy dụng thần đã chọn làm gốc, cùng các dấu hiệu nguyệt/nhật phù trợ, nguyệt phá, nhật xung, tuần không đã phát sinh cho từng ứng cử viên đó."
+    requiredEvidenceGroups:
+      - "context.question và đối tượng tường minh của bước chọn dụng thần"
+      - "hào hiện có relationId khớp ứng cử viên, hoặc hào ẩn (hiddenLine.relationId) khi không có hào hiện"
+      - "dụng thần đã chọn duy nhất (focus element) làm gốc cho phép so sánh ứng cử viên hào-sinh/hào-khắc/hào gián tiếp"
+      - "các trạng thái liuyao.state.month-supported/month-broken/day-supported/day-clashed/void đã phát sinh cho từng hào ứng cử"
+    counterChecks:
+      - "Không gộp vai trò Thế/Ứng với relationId; giữ hai khái niệm tách biệt khi đối chiếu"
+      - "Với ứng cử viên hào-sinh và hào-khắc, giữ lại bằng chứng trái chiều (hưu tù, nguyệt phá, nhật xung, tuần không, hóa thoái) thay vì đưa ra kết luận có lực hay vô lực cuối cùng"
+      - "Chỉ khi câu hỏi và bằng chứng cấu trúc đồng thuận mới chọn một dụng thần duy nhất; ngược lại trả về tập ứng cử và yêu cầu làm rõ"
+    prohibitedConclusions:
+      - "Không tự suy diễn giới tính, danh tính hay vai trò của người hỏi khi chọn quan hệ vợ chồng hay người yêu"
+      - "Không ánh xạ triệu chứng, chẩn đoán, điều trị, giá trị pháp lý, khuyến nghị đầu tư, trạng thái thời tiết hay nhãn lao dịch qua bảng đối tượng quan hệ"
+      - "Không tự động suy ra hướng cát hay hung từ quan hệ sinh khắc giữa dụng thần và Thế"
+      - "Không khẳng định dụng thần có gốc, khả thi, hay có kết quả cuối cùng từ hào gián tiếp"
+    sourceRefs:
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/02-用神取用.md#L5-L14"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Object-to-relation mappings are conditionalized on explicit wording; diagnosis and gender assumptions are excluded.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/02-用神取用.md#L33-L43"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: World and response are retained as structural cross-checks without favorable or adverse result claims.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/02-用神取用.md#L44-L53"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Hidden-line lookup is retained as missing-visible-candidate procedure; asserted implications are excluded.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/09-四神与有力无力.md#L7-L19"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Four-spirit definitions are reduced to exact element-cycle candidates because LiuyaoReading emits no four-spirit role IDs.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/09-四神与有力无力.md#L20-L38"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Generator support and counter-condition tests use only emitted state markers and changed element facts, without an effectiveness verdict.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/09-四神与有力无力.md#L39-L56"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Controller candidates and their counterchecks use the exact control cycle and preserve mixed or missing evidence rather than an effect verdict.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/09-四神与有力无力.md#L57-L62"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: A resolved focus element is retained as a hard prerequisite; root, viability, and outcome claims are excluded.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/09-四神与有力无力.md#L63-L66"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: The indirect chain is retained only as an element-cycle candidate with no asserted force or domain meaning.
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
+
+  - claimRuleId: liuyao.claim.month-day-strength.v1
+    methodCardId: liuyao.method.month-day-strength.v1
+    schoolProfileId: liuyao.school.jingfang-zengshan.v1
+    domain: month-day-strength
+    allowedObservation: "Với hào tiêu điểm (dụng thần, Thế, hoặc Ứng) đã chọn, có thể ghi nhận riêng biệt các dấu hiệu nguyệt sinh hoặc phù trợ (liuyao.state.month-supported), nguyệt phá (liuyao.state.month-broken), nhật sinh hoặc phù trợ (liuyao.state.day-supported), nhật xung (liuyao.state.day-clashed) và tuần không (liuyao.state.void) đã phát sinh, đối chiếu với ganzhi.voidBranchIds, và kiểm kê số nguồn khắc chế độc lập tính từ ganzhi.month, hào động và hào biến tác động lên hào tiêu điểm theo đúng chu kỳ ngũ hành khắc, mà không gộp các dấu hiệu này thành một điểm số hay một phán quyết vượng suy duy nhất."
+    requiredEvidenceGroups:
+      - "ganzhi.month và ganzhi.day không rỗng"
+      - "branchId, elementId và các trạng thái month-supported/month-broken/day-supported/day-clashed/void của hào tiêu điểm, Thế, Ứng"
+      - "danh sách nguồn khắc chế độc lập tính từ ganzhi.month.branchId, elementId của mọi hào động, và elementId biến khi có"
+    counterChecks:
+      - "Đánh giá month-supported và month-broken độc lập, giữ nguyên cả hai khi cùng phát sinh, không suy ra khắc chế, tiết khí, hao tổn hay hợp từ hai dấu hiệu này"
+      - "Đánh giá day-supported và day-clashed độc lập, không gộp thành một nhãn vượng suy duy nhất"
+      - "Không suy ra miễn trừ khi branchId tiêu điểm trùng ganzhi.day hoặc ganzhi.month; chỉ ghi nguồn khắc chế bội khi có ít nhất hai nguồn riêng biệt, và không gán phán quyết tổn hại hay ưu quyền"
+    prohibitedConclusions:
+      - "Không quy đổi các dấu hiệu vượng suy nguyệt nhật thành một điểm số hay xếp hạng sức mạnh tổng hợp"
+      - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ bằng chứng vượng suy nguyệt nhật"
+      - "Không suy diễn quan hệ khắc, tiết, hao hay hợp ngoài các dấu hiệu month-broken hoặc day-clashed đã phát sinh"
+    sourceRefs:
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/03-旺衰月日.md#L7-L12"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Month and day are retained as separate context inputs rather than a certainty rule.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/03-旺衰月日.md#L50-L62"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Only emitted support, break, and clash markers are retained; control, drain, expenditure, and combination claims are excluded.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/03-旺衰月日.md#L63-L69"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Aggregate strength language is replaced by an ordered comparison that preserves conflicting emitted states.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/03-旺衰月日.md#L88-L101"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: A distinct multiple-control inventory is implemented while categorical privilege, immunity, and damage claims are excluded.
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
+
+  - claimRuleId: liuyao.claim.moving-line-effects.v1
+    methodCardId: liuyao.method.moving-line-effects.v1
+    schoolProfileId: liuyao.school.jingfang-zengshan.v1
+    domain: moving-line-effects
+    allowedObservation: "Có thể phân loại mỗi hào theo changing bằng true hoặc false; với hào tĩnh bị nhật xung, ghi nhận ứng cử viên ám động (hào tĩnh phát lực ngầm) chỉ khi có month-supported hoặc day-supported và không có month-broken hoặc void, ngược lại ghi nhận ứng cử viên nhật phá chỉ khi không có dấu hiệu phù trợ nào và có month-broken hoặc void; với mỗi hào động, so sánh polarity, branchId, elementId, relationId giữa hào gốc và hào biến, phân loại hóa tiến thần hoặc hóa thoái thần theo đúng cặp địa chi cùng ngũ hành, hoặc hồi đầu sinh hay hồi đầu khắc theo đúng chu kỳ ngũ hành khi ngũ hành khác nhau; kiểm tra hào biến có rơi vào tuần không, nguyệt phá, nhật phá hay mộ khố hay không chỉ từ các dữ kiện ganzhi đã phát sinh; và ghi nhận ứng cử viên phản ngâm hoặc phục ngâm chỉ khi đủ điều kiện đối lập hay trùng khớp địa chi tường minh ở toàn bộ vị trí liên quan, cùng so sánh ngũ hành cung quái làm tín hiệu phụ."
+    requiredEvidenceGroups:
+      - "danh sách hào với changing true hoặc false tường minh"
+      - "với hào tĩnh: liuyao.state.day-clashed cùng month-supported, month-broken, day-supported, void"
+      - "với hào động: polarityId, branchId, elementId, relationId gốc và biến"
+      - "ganzhi.voidBranchIds để đối chiếu tuần không của hào biến"
+    counterChecks:
+      - "Không suy ra ứng cử viên ám động hay nhật phá khi bằng chứng phù trợ, phá, hoặc không lẫn lộn; giữ nguyên trạng thái chưa xác định"
+      - "Chỉ phân loại hóa tiến thần hoặc hóa thoái thần theo đúng bảng cặp địa chi cùng ngũ hành đã nêu; các chuyển đổi khác giữ trạng thái chưa phân loại"
+      - "Yêu cầu đủ sáu vị trí so sánh trước khi ghi nhận phục ngâm; phản ngâm chỉ ghi khi mọi hào động có hào biến là đúng đối xung của hào gốc"
+    prohibitedConclusions:
+      - "Không gán ý nghĩa tường thuật, cát hung tuyệt đối hay kết quả sự kiện cho trạng thái động tĩnh, hóa tiến, hóa thoái, hồi đầu sinh khắc, phản ngâm hay phục ngâm"
+      - "Không tổng hợp các ứng cử viên biến hào thành một điểm số sức mạnh hay phán quyết cát hung duy nhất"
+      - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ hiệu ứng động hào"
+      - "Không bỏ qua bằng chứng trái chiều khi ghi nhận bất kỳ ứng cử viên nào ở trên"
+    sourceRefs:
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/04-动静暗破.md#L5-L9"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Explicit changing status is retained; narrative meanings of movement are excluded.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/04-动静暗破.md#L10-L22"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: The exact six opposition pairs are retained for branch checks while month-break outcome meanings are excluded.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/04-动静暗破.md#L23-L51"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Day-clash distinctions are converted into conditional checks using emitted facts and counter evidence.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/04-动静暗破.md#L52-L79"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Void distinctions are retained only when ganzhi and changed branch facts support the conditional check.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/05-进退神化.md#L5-L25"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Exact same-element branch direction pairs are retained while directional result claims are excluded.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/05-进退神化.md#L26-L38"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Changed-to-primary element relations are retained as conditional structural comparisons, not outcomes.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/05-进退神化.md#L39-L48"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Changed branch void, break, and tomb checks are retained only when derivable from emitted ganzhi facts.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/05-进退神化.md#L49-L59"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: The ordered transition questions are retained as procedure with a required counter-evidence pass.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/10-卦变反伏.md#L7-L21"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Palace element comparison is retained as an auxiliary pattern; absolute favorable and adverse claims are excluded.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/10-卦变反伏.md#L22-L30"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Reversal is conditionalized to exact emitted branch transitions; narrative domain outcomes are excluded.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/10-卦变反伏.md#L31-L39"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Repetition is conditionalized to complete emitted branch comparisons; narrative domain outcomes are excluded.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/10-卦变反伏.md#L40-L46"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: The distinction checklist is retained only as an evidence test with unresolved status when incomplete.
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
+
+  - claimRuleId: liuyao.claim.combinations.v1
+    methodCardId: liuyao.method.combinations.v1
+    schoolProfileId: liuyao.school.jingfang-zengshan.v1
+    domain: combinations
+    allowedObservation: "Có thể kiểm kê địa chi từ hào gốc, hào biến, ganzhi.month và ganzhi.day; nhận diện ứng cử viên tam hợp cục theo đúng bốn bộ tam hợp cố định (Thân-Tý-Thìn, Hợi-Mão-Mùi, Dần-Ngọ-Tuất, Tị-Dậu-Sửu, mỗi bộ có chi giữa xác định) chỉ khi đạt ngưỡng ít nhất hai nguồn tham gia chủ động và chi giữa có month-supported hoặc day-supported; và nhận diện ứng cử viên lục hợp theo đúng sáu cặp địa chi cố định, giữ việc hợp trói hay hợp khởi là hai khả năng chưa xác định cần thêm bằng chứng, cùng đối chiếu song phương với các cặp lục xung cố định và các dấu hiệu nguyệt phá, nhật xung, tuần không trên từng hào tham gia."
+    requiredEvidenceGroups:
+      - "địa chi từ mọi hào gốc, hào biến khi có, ganzhi.month, ganzhi.day"
+      - "trạng thái changing và các dấu hiệu month-supported/month-broken/day-supported/day-clashed/void trên từng hào tham gia tam hợp hoặc lục hợp"
+      - "với ứng cử viên tam hợp: đúng chi giữa của bộ tam hợp mang month-supported hoặc day-supported"
+    counterChecks:
+      - "Không suy tam hợp cục thực sự chỉ từ việc cùng elementId; phải khớp đúng ba địa chi cố định của một trong bốn bộ tam hợp"
+      - "Không công nhận cục đã thành khi chỉ có một hoặc không có nguồn tham gia chủ động theo tiêu chuẩn ba hào cùng động hoặc hai động một tĩnh của nguồn; trường hợp dưới ngưỡng chỉ ghi nhận hợp hờ đợi dùng, không phải cục thực"
+      - "Đối chiếu mọi cặp hay cục ứng cử với các địa chi đối xung cố định và với month-broken, day-clashed, void trên các hào tham gia trước khi giữ lại ứng cử viên"
+    prohibitedConclusions:
+      - "Không gán lực ngũ hành kết quả hay ý nghĩa cát hung hoặc tình cảm cho bất kỳ cục tam hợp hay lục hợp nào"
+      - "Không khẳng định một cục đã thành và hợp hóa sinh Thế hay khắc Thế khi chưa đạt ngưỡng tham gia chủ động theo nguồn"
+      - "Không kết luận y tế, pháp lý, tài chính, sinh tử, giam giữ hay quan hệ tình cảm quyết định từ bằng chứng hợp hay xung"
+      - "Không tự động hủy một ứng cử viên chỉ vì có một dấu hiệu đối lập đơn lẻ"
+    sourceRefs:
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/04-动静暗破.md#L10-L22"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: The exact opposition table is retained only for bilateral checks; predicted month-break effects are excluded.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/06-三合六合.md#L5-L42"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Triad sets use a local supported and unbroken dark-movement derivation plus a two-active-source threshold; asserted meanings are excluded.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/06-三合六合.md#L43-L65"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Exact branch pairs are retained with binding and activation treated as alternatives requiring facts.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/06-三合六合.md#L66-L77"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Clash interactions are retained as counter-checks without favorable or adverse outcome labels.
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
+
+  - claimRuleId: liuyao.claim.tomb-storage.v1
+    methodCardId: liuyao.method.tomb-storage.v1
+    schoolProfileId: liuyao.school.jingfang-zengshan.v1
+    domain: tomb-storage
+    allowedObservation: "Có thể tra mộ khố tương ứng ngũ hành của hào tiêu điểm theo đúng bảng cố định (mộc mộ tại Mùi, hỏa mộ tại Tuất, kim mộ tại Sửu, thủy và thổ mộ tại Thìn), xác định nguồn nhập mộ (nguyệt kiến, nhật thần, hào động, hoặc hào biến tự hóa mộ) chỉ khi địa chi mộ khố tương ứng thực sự xuất hiện ở vị trí đó, đối chiếu month-supported hoặc day-supported cùng month-broken hoặc day-clashed trước khi phân biệt giả thuyết kiểu kho chứa và giả thuyết kiểu bị chế ước là hai khả năng riêng biệt chưa xác định, kiểm tra địa chi mộ khố có rơi vào tuần không hay không, và ghi nhận ứng cử viên chi xung khố giải phóng theo đúng bảng cố định chỉ khi chi giải phóng đó xuất hiện tường minh ở nguyệt, nhật, hào động hoặc hào biến, cùng đối chiếu ngũ hành thổ của chi giải phóng đó qua chu kỳ sinh và khắc đối với hào tiêu điểm."
+    requiredEvidenceGroups:
+      - "elementId của hào tiêu điểm để tra bảng mộ khố"
+      - "địa chi tại ganzhi.month, ganzhi.day, hào động và hào biến để xác định nguồn nhập mộ"
+      - "month-supported/month-broken/day-supported/day-clashed/void trên hào mang mộ khố"
+    counterChecks:
+      - "Không giả định hào nhập mộ chỉ vì cùng ngũ hành; phải khớp đúng địa chi mộ khố cố định tại một vị trí thực tế phát sinh"
+      - "Giữ giả thuyết kiểu kho chứa và giả thuyết kiểu bị chế ước là hai khả năng riêng biệt, chỉ phân biệt được khi có bằng chứng vượng suy độc lập từ nguyệt nhật, không gán nhãn còn lực hay mất lực trước khi có bằng chứng đó"
+      - "Khi địa chi mộ khố rơi vào tuần không, chỉ ghi nhận điều kiện phản chứng mộ hư dễ thoát chứ không tự suy ra sẽ giải phóng hay tiếp diễn"
+      - "Chỉ ghi nhận chi giải phóng khi nó xuất hiện tường minh; không tự suy đoán thời điểm giải phóng nếu chi đó vắng mặt"
+    prohibitedConclusions:
+      - "Không gán kết quả cát hung tuyệt đối cho trạng thái nhập mộ hay ra mộ"
+      - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ bằng chứng mộ khố"
+      - "Không suy diễn một thời điểm lịch dương cụ thể hay lời hứa sẽ giải phóng vào lúc nào từ ứng cử viên xung khố"
+      - "Không bỏ qua bằng chứng phản chứng, gồm tuần không, nguyệt phá, nhật xung, khi giữ lại một ứng cử viên mộ khố hay giải phóng"
+    sourceRefs:
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/04-动静暗破.md#L10-L22"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: The exact opposition pairs are reused only to identify release candidates, not to import month-break meanings.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/07-墓库论.md#L5-L24"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Element-to-tomb mapping is retained as a deterministic candidate lookup without narrative meaning.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/07-墓库论.md#L25-L35"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Entry locations are retained only when the corresponding month, day, moving, or changed branch is emitted.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/07-墓库论.md#L36-L44"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Storage and constraint alternatives are conditionalized on independent strength markers, not assumed.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/07-墓库论.md#L45-L74"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Void and opposing-branch effects are retained as bilateral counter-checks; asserted outcomes are excluded.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/07-墓库论.md#L86-L98"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: The summary is used only as a candidate checklist, never as a result template.
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
+
+  - claimRuleId: liuyao.claim.timing.v1
+    methodCardId: liuyao.method.timing.v1
+    schoolProfileId: liuyao.school.jingfang-zengshan.v1
+    domain: timing
+    allowedObservation: "Với hào tiêu điểm đã chọn và khung thời gian tường minh trong câu hỏi, có thể liệt kê các ứng cử viên trigger địa chi có điều kiện: với hào tĩnh dùng đúng địa chi đối xung của hào tiêu điểm; với hào động dùng đúng địa chi hợp lục khi không khớp cặp hóa tiến hoặc hóa thoái, hoặc dùng đúng điểm mốc hiện tại khi đã khớp tiến thần, hay điểm mốc biến cộng đối xung khi đã khớp thoái thần; khi có month-broken dùng đúng địa chi hợp làm ứng cử viên; khi có void dùng đúng địa chi đối xung làm ứng cử viên; và khi có ứng cử viên mộ khố trước đó, chỉ dùng đúng chi giải phóng cố định tương ứng; mỗi ứng cử viên phải được gắn nhãn có bằng chứng, có điều kiện, hay chưa sẵn có, và không được gộp các cổng tiên quyết độc lập thành một cửa sổ thuận lợi duy nhất."
+    requiredEvidenceGroups:
+      - "khung thời gian tường minh từ hợp đồng câu hỏi, hào tiêu điểm đã chọn duy nhất, ganzhi không rỗng"
+      - "branchId, elementId, changing của hào tiêu điểm cùng month-supported/day-supported/month-broken/day-clashed/void và changed.branchId khi có"
+      - "kết quả hóa tiến hoặc hóa thoái đã khớp nếu có, và ứng cử viên mộ khố trước đó nếu có"
+    counterChecks:
+      - "Không tự tạo ứng cử viên quá vượng hay áp dụng quy tắc mộ hoặc xung cấp trên vì LiuyaoReading không phát ra độ lớn sức mạnh hay bậc trường sinh"
+      - "Giao các cổng tiên quyết độc lập khi có nhiều hơn một; giữ lại các cửa sổ mâu thuẫn thay vì chọn một trigger thuận lợi"
+      - "Chỉ ghi ứng cử viên chỉ có phản chứng khi không có month-supported lẫn day-supported và có ít nhất một dấu hiệu phản chứng"
+    prohibitedConclusions:
+      - "Không bịa ra một ngày dương lịch cụ thể từ biểu tượng địa chi"
+      - "Không gán nhãn cát hung hay lời hứa sự kiện cho bất kỳ ứng cử viên trigger nào"
+      - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ ứng cử viên thời điểm"
+      - "Không bỏ qua bằng chứng cạnh tranh hay trái chiều khi trả về ranh giới bằng chứng"
+    sourceRefs:
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/04-动静暗破.md#L10-L22"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: The exact opposition table is used for conditional trigger lookup only; month-break consequence claims are excluded.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/04-动静暗破.md#L52-L79"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Void state membership remains separate from value-fill and opposition trigger candidates; asserted effects are excluded.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/05-进退神化.md#L5-L25"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Exact progression and retreat pairs gate candidate triggers without importing direction or outcome meanings.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/06-三合六合.md#L43-L65"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Exact combine pairs support conditional pair-trigger lookup; binding and activation meanings remain unresolved.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/06-三合六合.md#L66-L77"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Combination-opposition interaction is retained only as a competing-trigger countercheck without valence.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/07-墓库论.md#L45-L74"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Tomb release branches and their bilateral element effects are retained as candidates, never promised windows.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/08-断卦步骤.md#L94-L123"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Selected rows become conditional candidates; progression uses current only, while retreat uses changed plus opposition, with counterchecks.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/08-断卦步骤.md#L135-L137"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: "The safety boundary is retained: method output is reflective procedure, not factual prediction or professional advice."
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved

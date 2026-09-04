@@ -15,6 +15,7 @@ workflow:
   - "Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. Keep every supporting and counter occurrence inside a conflict group for audit, but never count that group toward the gate."
   - "Produce a whole-chart inventory and a neutral map of supporting, countering, conflicting, and unavailable evidence before selecting any requested palace or domain. No source prose may supply a missing star fact, relation, strength, pattern, or outcome."
   - "Pass only canonical occurrence groups, provenance, conflicts, and unavailable evidence to the Life-Body card. Do not issue a personality, profession, destiny, domain, or event conclusion from one star, one palace, a raw count, or a remembered pattern."
+  - "This workflow implements ziwei.claim.global-star-system.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml)."
 supportingIndicators: []
 counterIndicators: []
 safetyPolicy:
@@ -90,6 +91,7 @@ outputSections:
   - brightness-and-transformations
   - supporting-and-counter-evidence
   - conflicts-and-unavailable-evidence
+requiresCountercheck: true
 sources:
   - sourceId: linden-ziwei-doushu-skill
     locator: SKILL.md#L130-L150
@@ -99,3 +101,7 @@ sources:
     locator: references/xingyao.md#L617-L626
     revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
     note: Interaction principles are narrowed to whole-chart evidence retrieval, per-star brightness preservation, and non-isolated analysis without adopting positive star meanings.
+  - sourceId: linden-ziwei-method-authority
+    locator: SKILL.md#L130-L150
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Owner-attested method authority backing ziwei.claim.global-star-system.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).

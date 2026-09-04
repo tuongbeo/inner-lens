@@ -94,6 +94,8 @@ const CALCULATION_CONTRACTS = {
 } as const;
 const REPORT_SCHEMA = join("standards", "schemas", "interpretation-report-v2.schema.json");
 const TEMPORAL_ENVELOPE_SCHEMA = join("standards", "schemas", "temporal-envelope.schema.json");
+const BAZI_TEMPORAL_PROFILE_SCHEMA = join("standards", "schemas", "bazi-temporal-profile.schema.json");
+const ZIWEI_TEMPORAL_PROFILE_SCHEMA = join("standards", "schemas", "ziwei-temporal-profile.schema.json");
 const GENERATED_RUNTIME_MANIFEST = join("src", "standards", "generated", "runtime-validation-manifest.ts");
 const CHART_WIDGET_RENDERER = {
   filename: join("src", "presentation", "chart-app.ts"),
@@ -221,6 +223,72 @@ export function assertFoundationPrivateBetaPolicy(manifest: CompatibilityManifes
   }
 }
 
+/**
+ * Validates the `full-interpretation` release channel: the first channel under which any
+ * method card is genuinely allowed to be `active`. Mirrors `assertFoundationPrivateBetaPolicy`'s
+ * structure and shares its unconditional invariants (every calculator active, all four Skills
+ * active) but inverts the beta channel's blanket "every method unavailable" rule: instead it
+ * requires only that each of the three required systems has *at least one* active method (so the
+ * release genuinely delivers domain-rich interpretation everywhere it claims to, without forcing
+ * every method card to be active -- a method with no reviewed, claim-rule-backed content stays
+ * `unavailable` even under this channel). Temporal schemas remain required to be fully
+ * `unavailable`: this task's activation batch is scoped to natal/casting-moment claim rules only,
+ * and every Bazi/Ziwei temporal-interpretation gap Plans 3/4 tracked (Bazi timing's occurrence-key
+ * vocabulary mismatch, Ziwei timing's absent temporal claim rules) is deliberately left exactly as
+ * it was -- `bindBaziTemporalResult`/`bindZiweiTemporalResult` in
+ * `src/interpretation/runtime/prepare-interpretation.ts` still call this same defense-in-depth gate
+ * (via `assertReleasePolicy`) on every temporal binding attempt.
+ */
+export function assertFullInterpretationPolicy(manifest: CompatibilityManifestV4): void {
+  const { releasePolicy } = manifest;
+  if (releasePolicy.channel !== "full-interpretation"
+    || releasePolicy.interpretationAvailability !== "domain-rich"
+    || !isDeepStrictEqual(releasePolicy.requiredSystems, ["liuyao", "bazi", "ziwei"])
+    || releasePolicy.requireAllMethodsUnavailable !== false
+    || releasePolicy.requireAllTemporalSchemasUnavailable !== true) {
+    throw new Error("full-interpretation policy must declare domain-rich release requirements");
+  }
+  if (Object.values(manifest.calculators).some((record) => record.state !== "active")) {
+    throw new Error("full-interpretation policy requires every calculator to be active");
+  }
+  if (Object.values(manifest.temporalSchemas).some((record) => record.state !== "unavailable")) {
+    throw new Error("full-interpretation policy requires every temporal schema to remain unavailable");
+  }
+  for (const system of releasePolicy.requiredSystems) {
+    const hasActiveMethod = Object.entries(manifest.methods).some(
+      ([methodId, record]) => record.state === "active" && methodId.startsWith(`${system}.method.`),
+    );
+    if (!hasActiveMethod) {
+      throw new Error(`full-interpretation policy requires at least one active method for ${system}`);
+    }
+  }
+  for (const skill of REQUIRED_SKILLS) {
+    if (manifest.skills[skill]?.state !== "active") {
+      throw new Error("full-interpretation policy requires all four Skills to be active");
+    }
+  }
+}
+
+/**
+ * Channel-aware dispatch used at both the generation-time call site
+ * (`assertCurrentArtifactSet` below) and the generated runtime file's re-emitted copy (consumed
+ * as defense-in-depth by `bindBaziTemporalResult`/`bindZiweiTemporalResult` in
+ * `src/interpretation/runtime/prepare-interpretation.ts`). Replaces the old unconditional call to
+ * `assertFoundationPrivateBetaPolicy`, which threw for any non-beta channel -- including a
+ * legitimate `full-interpretation` release -- on its very first condition.
+ */
+export function assertReleasePolicy(manifest: CompatibilityManifestV4): void {
+  if (manifest.releasePolicy.channel === "foundation-private-beta") {
+    assertFoundationPrivateBetaPolicy(manifest);
+    return;
+  }
+  if (manifest.releasePolicy.channel === "full-interpretation") {
+    assertFullInterpretationPolicy(manifest);
+    return;
+  }
+  throw new Error(`Unknown release channel: ${String((manifest.releasePolicy as { channel: unknown }).channel)}`);
+}
+
 function stringEnumAt(root: JsonObject, path: readonly string[]): string[] {
   let value: unknown = root;
   for (const segment of path) {
@@ -343,10 +411,16 @@ function assertCurrentArtifactSet(rootDir: string, manifest: CompatibilityManife
       impact: SYSTEM_IMPACT[system]!,
     }, `${system} calculator schema`);
   }
-  assertExactKeys(manifest.schemas, ["temporal-envelope"], "shared schema");
+  assertExactKeys(manifest.schemas, ["temporal-envelope", "bazi-temporal-profile", "ziwei-temporal-profile"], "shared schema");
   assertPinnedRecord(manifest.schemas["temporal-envelope"], {
     state: "active", version: readSchemaVersion(rootDir, TEMPORAL_ENVELOPE_SCHEMA), impact: "shared",
   }, "temporal envelope schema");
+  assertPinnedRecord(manifest.schemas["bazi-temporal-profile"], {
+    state: "active", version: readSchemaVersion(rootDir, BAZI_TEMPORAL_PROFILE_SCHEMA), impact: "bazi",
+  }, "Bazi temporal profile schema");
+  assertPinnedRecord(manifest.schemas["ziwei-temporal-profile"], {
+    state: "active", version: readSchemaVersion(rootDir, ZIWEI_TEMPORAL_PROFILE_SCHEMA), impact: "ziwei",
+  }, "Ziwei temporal profile schema");
 
   const temporalSystems = ["bazi", "liuyao", "ziwei"] as const;
   assertExactKeys(manifest.temporalSchemas, temporalSystems.map((system) => `${system}.temporal`), "system temporal schema");
@@ -400,7 +474,7 @@ function assertCurrentArtifactSet(rootDir: string, manifest: CompatibilityManife
     }, `Skill ${skill}`);
   }
 
-  assertFoundationPrivateBetaPolicy(manifest);
+  assertReleasePolicy(manifest);
 }
 
 function recursivelySortKeys(value: unknown): unknown {
@@ -493,6 +567,8 @@ export function renderCompatibilityManifestModule(
     "  readonly calculators: Readonly<Record<\"bazi\" | \"liuyao\" | \"ziwei\", ActiveArtifactRecord<string>>>;",
     "  readonly schemas: Readonly<{",
     "    readonly \"temporal-envelope\": ActiveArtifactRecord<string, \"shared\">;",
+    "    readonly \"bazi-temporal-profile\": ActiveArtifactRecord<string, \"bazi\">;",
+    "    readonly \"ziwei-temporal-profile\": ActiveArtifactRecord<string, \"ziwei\">;",
     "  }>;",
     "  readonly temporalSchemas: Readonly<{",
     "    readonly \"bazi.temporal\": UnavailableArtifactRecord<\"bazi\">;",
@@ -545,6 +621,48 @@ export function renderCompatibilityManifestModule(
     "      throw new Error(\"foundation-private-beta policy requires all four Skills to be active\");",
     "    }",
     "  }",
+    "}",
+    "",
+    "export function assertFullInterpretationPolicy(manifest: CompatibilityManifestV4): void {",
+    "  const { releasePolicy } = manifest;",
+    "  if (releasePolicy.channel !== \"full-interpretation\"",
+    "    || releasePolicy.interpretationAvailability !== \"domain-rich\"",
+    "    || JSON.stringify(releasePolicy.requiredSystems) !== JSON.stringify([\"liuyao\", \"bazi\", \"ziwei\"])",
+    "    || releasePolicy.requireAllMethodsUnavailable !== false",
+    "    || releasePolicy.requireAllTemporalSchemasUnavailable !== true) {",
+    "    throw new Error(\"full-interpretation policy must declare domain-rich release requirements\");",
+    "  }",
+    "  if (Object.values(manifest.calculators).some((record) => record.state !== \"active\")) {",
+    "    throw new Error(\"full-interpretation policy requires every calculator to be active\");",
+    "  }",
+    "  if (Object.values(manifest.temporalSchemas).some((record) => record.state !== \"unavailable\")) {",
+    "    throw new Error(\"full-interpretation policy requires every temporal schema to remain unavailable\");",
+    "  }",
+    "  for (const system of releasePolicy.requiredSystems) {",
+    "    const hasActiveMethod = Object.entries(manifest.methods).some(",
+    "      ([methodId, record]) => record.state === \"active\" && methodId.startsWith(`${system}.method.`),",
+    "    );",
+    "    if (!hasActiveMethod) {",
+    "      throw new Error(`full-interpretation policy requires at least one active method for ${system}`);",
+    "    }",
+    "  }",
+    "  for (const skill of [\"interpret-bazi\", \"interpret-liuyao\", \"interpret-ziwei\", \"synthesize-metaphysics\"] as const) {",
+    "    if (manifest.skills[skill]?.state !== \"active\") {",
+    "      throw new Error(\"full-interpretation policy requires all four Skills to be active\");",
+    "    }",
+    "  }",
+    "}",
+    "",
+    "export function assertReleasePolicy(manifest: CompatibilityManifestV4): void {",
+    "  if (manifest.releasePolicy.channel === \"foundation-private-beta\") {",
+    "    assertFoundationPrivateBetaPolicy(manifest);",
+    "    return;",
+    "  }",
+    "  if (manifest.releasePolicy.channel === \"full-interpretation\") {",
+    "    assertFullInterpretationPolicy(manifest);",
+    "    return;",
+    "  }",
+    "  throw new Error(`Unknown release channel: ${String((manifest.releasePolicy as { channel: unknown }).channel)}`);",
     "}",
     "",
     "export function assertCompatibleArtifactSet(actual: unknown): asserts actual is CompatibilityManifestV4 {",

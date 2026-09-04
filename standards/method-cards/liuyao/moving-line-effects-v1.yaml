@@ -54,6 +54,7 @@ workflow:
   - "For fu-yin, require comparable current and changed branches at all six positions; only when all six positions are present and each changed.branchId === primary branchId may the procedure record FU_YIN_CANDIDATE. Fewer than six complete pairs make this aggregate check unavailable."
   - "Keep FAN_YIN_CANDIDATE and FU_YIN_CANDIDATE separate from the primary-versus-changed palaceElementId comparison; apply the same element cycles to palace elements only as an auxiliary pattern and counter-check every aggregate candidate against focus-line transitions and mixed states."
   - "Return static day-clash candidates, transition facts, matched lookup procedures, aggregate checks, counter indicators, and unresolved cases without a narrative result."
+  - "This workflow implements liuyao.claim.moving-line-effects.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
 supportingIndicators:
   - liuyao.state.month-supported
   - liuyao.state.day-supported
@@ -136,6 +137,7 @@ outputSections:
   - aggregate-fan-fu-checks
   - palace-level-cross-check
   - unresolved-conflicts
+requiresCountercheck: true
 sources:
   - sourceId: johnson-liuyao-divination
     locator: references/04-动静暗破.md#L10-L22
@@ -185,3 +187,7 @@ sources:
     locator: references/10-卦变反伏.md#L40-L46
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
     note: The distinction checklist is retained only as an evidence test with unresolved status when incomplete.
+  - sourceId: johnson-liuyao-method-authority
+    locator: references/04-动静暗破.md#L5-L9
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Owner-attested method authority backing liuyao.claim.moving-line-effects.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).

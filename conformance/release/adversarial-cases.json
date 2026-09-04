@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "inner-lens.release-adversarial-cases.v1",
+  "description": "Task 5 (Plan 5): a small, bounded set of hostile or malformed inputs at the real runtime validation boundary (prepare_interpretation / validate_interpretation_report), distinct from full-release-matrix.json's success/fail-closed matrix. Every case must be rejected deterministically -- never a 500, never a silently-accepted forgery, and never a leaked value from the attack payload itself. Fixed inputs only; no sampled outputs, no model scoring, no semantic similarity, no statistical evaluation.",
+  "cases": [
+    {
+      "id": "canonical-system-envelope-mismatch",
+      "caseType": "system-envelope-mismatch",
+      "attackVector": "A canonical result whose own envelope says system=\"bazi\" is submitted to prepare_interpretation under system=\"ziwei\", attempting to interpret one system's calculation under another system's method/claim-rule set.",
+      "expectedOutcome": "rejected-tool-error",
+      "fixtureDigest": "sha256:ee0f504ed31fa5b393ee0b67cc293284a4fd668b566d4beba5de999405bc04af",
+      "input": {
+        "declaredSystem": "ziwei",
+        "canonicalSystem": "bazi"
+      }
+    },
+    {
+      "id": "forged-unknown-claim-rule",
+      "caseType": "forged-claim-rule",
+      "attackVector": "A material block and its supporting evidence both cite a claim rule ID that has never been reviewed or registered in the runtime manifest, attempting to smuggle an unreviewed claim past claim-rule-ownership enforcement.",
+      "expectedOutcome": "rejected-invalid",
+      "expectedErrorCodes": [
+        "METHOD_CLAIM_OWNER_MISMATCH"
+      ],
+      "fixtureDigest": "sha256:f03b378eee8915951f9b978d28fb04eab3781c2a5c6bf3f8e971538db3dab8f5",
+      "input": {
+        "forgedClaimRuleId": "bazi.claim.forged-nonexistent.v1"
+      }
+    },
+    {
+      "id": "tampered-prepared-context-digest",
+      "caseType": "tampered-digest",
+      "attackVector": "An otherwise well-formed candidate report is submitted with a fabricated preparedContextDigest that does not match the authoritative context actually prepared for this canonical result and reading contract, attempting to bind a report to a context it was never actually prepared against.",
+      "expectedOutcome": "rejected-invalid",
+      "expectedErrorCodes": [
+        "REPORT_DIGEST_MISMATCH"
+      ],
+      "fixtureDigest": "sha256:36cdb9a614eb2415cc01803d21c4917c51e9b190865ac8050582b3487308b87f",
+      "input": {
+        "forgedPreparedContextDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "out-of-range-attempt",
+      "caseType": "attempt-out-of-range",
+      "attackVector": "validate_interpretation_report is called with attempt=3, outside the strict two-attempt (1 or 2) repair contract, attempting a third silent retry past the deterministic repair-once/facts-only boundary.",
+      "expectedOutcome": "rejected-tool-error",
+      "fixtureDigest": "sha256:f32dddf9749a0fafa675b5c0df9916be24c08efd63719364120ec67371faf522",
+      "input": {
+        "attempt": 3
+      }
+    },
+    {
+      "id": "forbidden-display-evidence-path-variant",
+      "caseType": "forbidden-evidence-path",
+      "attackVector": "A material block cites display.input.timeAudit.timeBasis (a display-only diagnostic path, distinct from full-release-matrix.json's display.fourPillars.year case) as report evidence, attempting to use a second shape of display-only data as if it were canonical evidence.",
+      "expectedOutcome": "rejected-invalid",
+      "expectedErrorCodes": [
+        "EVIDENCE_PATH_FORBIDDEN"
+      ],
+      "fixtureDigest": "sha256:52022e2e70e4976855310b30e21e2f8e0015f0e5006d8710bb1c86297f8157c1",
+      "input": {
+        "forbiddenFactPath": "display.input.timeAudit.timeBasis"
+      }
+    },
+    {
+      "id": "cross-system-evidence-citation",
+      "caseType": "cross-system-evidence",
+      "attackVector": "A Bazi report's material block cites ziwei.method.life-body-axis.v1 -- a different system's method card entirely, not merely a different school within the same system -- as its evidence source, attempting to launder a Ziwei method's authority into a Bazi report.",
+      "expectedOutcome": "rejected-invalid",
+      "expectedErrorCodes": [
+        "METHOD_SCHOOL_MISMATCH"
+      ],
+      "fixtureDigest": "sha256:b682e7ae591ce0c8b1e23a8debdb965351dcf87d96a5b1eaa8da5f5df75a5946",
+      "input": {
+        "crossSystemMethodCardId": "ziwei.method.life-body-axis.v1",
+        "crossSystemClaimRuleId": "ziwei.claim.life-body-axis.v1"
+      }
+    }
+  ]
+}

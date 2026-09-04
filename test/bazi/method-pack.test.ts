@@ -6,6 +6,17 @@ import { describe, expect, it } from "vitest";
 import { BaziCalculator } from "../../src/calculators/bazi-calculator.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import { omdsCatalog } from "../../src/standards/catalog.js";
+import { loadClaimRuleReviews } from "../../src/standards/claim-rule-review.js";
+
+// Task 8 workflow clauses cite their approved claim-rule ID directly (e.g.
+// `bazi.claim.ziping-structure-candidates.v1`); such an ID is real once it
+// resolves to an approved record in `standards/reviews/**`, even though it
+// is never a definition, school profile, method card, or dispute topic.
+const approvedClaimRuleIds = new Set(
+  loadClaimRuleReviews(process.cwd())
+    .filter((record) => record.reviews.some(({ decision }) => decision === "approved"))
+    .map((record) => record.claimRuleId as string),
+);
 
 const REVISION = "112a5d84cd1a001a0038cafca3be68d93e4c0cc9";
 const ZIPING_SCHOOL_ID = parseCanonicalId("bazi.school.ziping-structure.v1");
@@ -49,6 +60,7 @@ const SOURCE_HASHES = {
 
 function resolvesInCatalog(value: string): boolean {
   const id = parseCanonicalId(value);
+  if (approvedClaimRuleIds.has(id)) return true;
   for (const lookup of [
     () => omdsCatalog.getDefinition(id),
     () => omdsCatalog.getSchoolProfile(id),

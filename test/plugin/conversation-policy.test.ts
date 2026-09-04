@@ -28,9 +28,10 @@ async function mcpRequest(body: unknown): Promise<Record<string, any>> {
 }
 
 const unchangedContractHashes = {
-  cast_liuyao: "d4ce4cf884ccbe1ca0c3314bae2b3554037e6c8793fb9777390d6fe721413b59",
+  calculate_bazi_temporal_profile: "d03a952262084a8c86956b0ecc05036c4d2c1fd9d281da3ffaffb8e66441da81",
+  cast_liuyao: "ca6ea29a4b3fc17867c9bd71469b6fbde39bcd01784ae960beae868c80b0d790",
   export_ziwei_chart: "86debd07f078107c2667c4e14577ee50a2d14ae7122554a69721504c1b07532a",
-  calculate_liuyao_chart: "cb72fdf5a5e075d3b64e499e70eaa673c81473d01723449cb612cffe9b84d583",
+  calculate_liuyao_chart: "f329afcb89835c5b18a96d7cbe44ebd563304a11121949d9fc9cd3074b492894",
   export_chart_widget: "34d8a9c0c9df3f9a0d3b30f391dd9bb54a76bd8305b6de8a4004c722a8434e02",
   confirm_birth_details: "cc69879638051fa89e46653d553032097077fc11352eebae4803f1d461f35a51",
   confirm_casting_details: "69e02364447ab89cae8f43556dbc69cf22aa1d569d228c1524ab5ac3e489f013",
@@ -38,13 +39,21 @@ const unchangedContractHashes = {
   get_bazi_life_cycle_context: "e9f183027add9ca5cda257f5f115fc4215fa612400d6326f0a6179edd0712130",
   get_bazi_compatibility_context: "6cf51e3eb35b85288fd86ca46fa38afd3096a2208cec1590320ebf7984dc4108",
   get_cross_method_overlap: "a11bf35416b1a84ed161e92518802f17d1155dae6fbc1df70b5180a016acd3cf",
+  get_cross_method_evidence: "e1e871e7da13ac4a9349cf6a69fee031911a10c7ab70bb1e7db89796664f4c1a",
   get_service_capabilities: "6776b68da01c6178a80623aab803402065e8d055e494ba8c2d3927da0efa8761",
   prepare_interpretation: "698bec399451fa52de7408e6128c71879e645312bfccf53685cd7bae9fab3216",
   validate_interpretation_report: "61312c35b43e1fba4cb3e472b6677ba916994c4a514dca75696a5a5b336b710c",
+  calculate_ziwei_temporal_profile: "357a26ddff9fc1b1adb4435cd1788725c22ea43d7cfbe025f9c421a98d54b60b",
 } as const;
 
 describe("MCP conversation policy", () => {
-  it("is bounded guidance for the active limitations-only report-v2 pipeline", () => {
+  // Task 6 finding M-3: the phrase assertions below used to require the *stale* claims
+  // ("limitations-only", "facts and explicit limitations only") that told the model all
+  // interpretation was unavailable. Twelve method cards are active (7 Liuyao, 1 Bazi, 4 Ziwei), so
+  // those claims are false and were removed; the length bounds, the pipeline vocabulary, and every
+  // safety prohibition stay exactly as they were, and the accurate posture is asserted in their
+  // place.
+  it("is bounded guidance for the active report-v2 pipeline", () => {
     expect(conversationPolicy.length).toBeLessThan(1_200);
     expect(reportContractHint).toBe("inner-lens.interpretation-report.v2");
     for (const phrase of [
@@ -54,7 +63,6 @@ describe("MCP conversation policy", () => {
       "registered prepare_interpretation",
       "validate_interpretation_report",
       "matching generated Skill",
-      "limitations-only",
       "report widget",
       "Do not interpret directly from overview",
       "current clock",
@@ -64,7 +72,9 @@ describe("MCP conversation policy", () => {
       "remedies",
       "guarantee outcomes",
       reportContractHint,
-      "facts and explicit limitations only",
+      "Reviewed interpretation is active",
+      "rich temporal schemas stay unavailable",
+      "keep every other boundary an explicit limitation",
     ]) {
       expect(conversationPolicy).toContain(phrase);
     }
@@ -94,6 +104,8 @@ describe("MCP conversation policy", () => {
   });
 
   it("returns deterministic, bounded, system-specific active pipeline guidance", () => {
+    // Same M-3 correction: per-system guidance now states that system's real active posture
+    // instead of asserting its result is limitations-only.
     for (const system of ["liuyao", "bazi", "ziwei"] as const) {
       const first = toolGuidance(system);
       expect(first).toBe(toolGuidance(system));
@@ -103,20 +115,22 @@ describe("MCP conversation policy", () => {
       expect(first).toContain("registered");
       expect(first).toContain("matching generated Skill");
       expect(first).toContain("validate_interpretation_report");
-      expect(first).toContain("limitations-only");
+      expect(first).toContain("reviewed method cards are active at");
+      expect(first).toContain("No forecast layer or rich temporal schema is available");
       expect(first).toContain(reportContractHint);
       expect(first).not.toMatch(/future|later validator|when .* released/i);
     }
   });
 
-  it("routes the mixed profile through the active limitations-only pipeline", () => {
+  it("routes the mixed profile through the active report-v2 pipeline", () => {
     expect(profileToolGuidance.length).toBeLessThan(500);
     expect(profileToolGuidance).toContain("request.system=bazi");
     expect(profileToolGuidance).toContain("prepare_interpretation");
     expect(profileToolGuidance).toContain("registered");
     expect(profileToolGuidance).toContain("matching generated Skill");
     expect(profileToolGuidance).toContain("validate_interpretation_report");
-    expect(profileToolGuidance).toContain("limitations-only");
+    expect(profileToolGuidance).toContain("Active reviewed natal cards");
+    expect(profileToolGuidance).toContain("No forecast layer or rich temporal schema is available");
     expect(profileToolGuidance).not.toMatch(/future|later validator|when .* released/i);
     for (const sharedClause of [
       "structuredContent",
@@ -145,7 +159,9 @@ describe("MCP policy wiring", () => {
     expect(message.result.instructions).toContain("CASTING TIME CONFIRMATION");
     expect(message.result.instructions).toContain("complete the ordered method pack");
     expect(message.result.instructions).toContain("attempt 2 becomes facts-only");
-    expect(message.result.instructions).toContain("timing and domain conclusions remain unavailable");
+    expect(message.result.instructions).toContain("Reviewed interpretation is active");
+    expect(message.result.instructions).toContain("rich temporal schemas stay unavailable");
+    expect(message.result.instructions).toContain("no calendar-dated forecast");
     expect(message.result.instructions).not.toMatch(/future|later validator|when .* released/i);
   });
 

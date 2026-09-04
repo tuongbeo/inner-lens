@@ -1,6 +1,256 @@
 {
-  "casesHash": "fca91ed5f1da7e6da89b004abe7f18083005521e87bb0f7dfc8644526d60f664",
+  "casesHash": "6e7961519c655dbea3d54ec817c6b8e87aa5d49e3b5e3c210a19a72bfd19d5b1",
   "entries": [
+    {
+      "caseId": "landmark-day-boundary-at-zi",
+      "factSubset": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "facts": {
+        "ganzhi": {
+          "day": {
+            "branchId": "common.branch.xu",
+            "stemId": "common.stem.jia"
+          },
+          "hour": {
+            "branchId": "common.branch.zi",
+            "stemId": "common.stem.bing"
+          },
+          "month": {
+            "branchId": "common.branch.wu",
+            "stemId": "common.stem.jia"
+          },
+          "voidBranchIds": [
+            "common.branch.shen",
+            "common.branch.you"
+          ],
+          "year": {
+            "branchId": "common.branch.wu",
+            "stemId": "common.stem.bing"
+          }
+        },
+        "lines": [
+          {
+            "branchId": "common.branch.yin",
+            "elementId": "common.element.wood",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yin",
+            "position": 1,
+            "relationId": "liuyao.relation.parents",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.qinglong",
+            "stemId": "common.stem.wu"
+          },
+          {
+            "branchId": "common.branch.chen",
+            "elementId": "common.element.earth",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yang",
+            "position": 2,
+            "relationId": "liuyao.relation.offspring",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.zhuque",
+            "stemId": "common.stem.wu"
+          },
+          {
+            "branchId": "common.branch.wu",
+            "elementId": "common.element.fire",
+            "hiddenLine": {
+              "branchId": "common.branch.hai",
+              "elementId": "common.element.water",
+              "relationId": "liuyao.relation.official-ghost",
+              "sourcePosition": 3,
+              "stemId": "common.stem.ji"
+            },
+            "polarityId": "liuyao.polarity.yin",
+            "position": 3,
+            "relationId": "liuyao.relation.siblings",
+            "roleIds": [
+              "liuyao.role.world"
+            ],
+            "spiritId": "liuyao.spirit.gouchen",
+            "stemId": "common.stem.wu"
+          },
+          {
+            "branchId": "common.branch.you",
+            "elementId": "common.element.metal",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yang",
+            "position": 4,
+            "relationId": "liuyao.relation.wealth",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.tengshe",
+            "stemId": "common.stem.ji"
+          },
+          {
+            "branchId": "common.branch.wei",
+            "elementId": "common.element.earth",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yin",
+            "position": 5,
+            "relationId": "liuyao.relation.offspring",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.baihu",
+            "stemId": "common.stem.ji"
+          },
+          {
+            "branchId": "common.branch.si",
+            "elementId": "common.element.fire",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yang",
+            "position": 6,
+            "relationId": "liuyao.relation.siblings",
+            "roleIds": [
+              "liuyao.role.response"
+            ],
+            "spiritId": "liuyao.spirit.xuanwu",
+            "stemId": "common.stem.ji"
+          }
+        ],
+        "primary": {
+          "binary": "010101",
+          "generationId": "liuyao.generation.third-generation",
+          "hexagramId": "liuyao.hexagram.64",
+          "palaceElementId": "common.element.fire",
+          "palaceId": "liuyao.palace.li",
+          "responseLine": 6,
+          "worldLine": 3
+        }
+      },
+      "factsHash": "620e17a1e0f62e69423d6bad30ede8848cd89e919a3744e838df6a73b8e7b74d",
+      "generatedAt": "2023-05-07T08:29:08.000Z",
+      "revision": "9cf119169d7eb8e48febc05274aebf3f7106d647",
+      "sourceId": "bopo-najia"
+    },
+    {
+      "caseId": "landmark-day-boundary-before-zi",
+      "factSubset": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "facts": {
+        "ganzhi": {
+          "day": {
+            "branchId": "common.branch.xu",
+            "stemId": "common.stem.jia"
+          },
+          "hour": {
+            "branchId": "common.branch.hai",
+            "stemId": "common.stem.yi"
+          },
+          "month": {
+            "branchId": "common.branch.wu",
+            "stemId": "common.stem.jia"
+          },
+          "voidBranchIds": [
+            "common.branch.shen",
+            "common.branch.you"
+          ],
+          "year": {
+            "branchId": "common.branch.wu",
+            "stemId": "common.stem.bing"
+          }
+        },
+        "lines": [
+          {
+            "branchId": "common.branch.mao",
+            "elementId": "common.element.wood",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yang",
+            "position": 1,
+            "relationId": "liuyao.relation.offspring",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.qinglong",
+            "stemId": "common.stem.ji"
+          },
+          {
+            "branchId": "common.branch.chou",
+            "elementId": "common.element.earth",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yin",
+            "position": 2,
+            "relationId": "liuyao.relation.official-ghost",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.zhuque",
+            "stemId": "common.stem.ji"
+          },
+          {
+            "branchId": "common.branch.hai",
+            "elementId": "common.element.water",
+            "hiddenLine": {
+              "branchId": "common.branch.wu",
+              "elementId": "common.element.fire",
+              "relationId": "liuyao.relation.wealth",
+              "sourcePosition": 3,
+              "stemId": "common.stem.wu"
+            },
+            "polarityId": "liuyao.polarity.yang",
+            "position": 3,
+            "relationId": "liuyao.relation.siblings",
+            "roleIds": [
+              "liuyao.role.world"
+            ],
+            "spiritId": "liuyao.spirit.gouchen",
+            "stemId": "common.stem.ji"
+          },
+          {
+            "branchId": "common.branch.shen",
+            "elementId": "common.element.metal",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yin",
+            "position": 4,
+            "relationId": "liuyao.relation.parents",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.tengshe",
+            "stemId": "common.stem.wu"
+          },
+          {
+            "branchId": "common.branch.xu",
+            "elementId": "common.element.earth",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yang",
+            "position": 5,
+            "relationId": "liuyao.relation.official-ghost",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.baihu",
+            "stemId": "common.stem.wu"
+          },
+          {
+            "branchId": "common.branch.zi",
+            "elementId": "common.element.water",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yin",
+            "position": 6,
+            "relationId": "liuyao.relation.siblings",
+            "roleIds": [
+              "liuyao.role.response"
+            ],
+            "spiritId": "liuyao.spirit.xuanwu",
+            "stemId": "common.stem.wu"
+          }
+        ],
+        "primary": {
+          "binary": "101010",
+          "generationId": "liuyao.generation.third-generation",
+          "hexagramId": "liuyao.hexagram.63",
+          "palaceElementId": "common.element.water",
+          "palaceId": "liuyao.palace.kan",
+          "responseLine": 6,
+          "worldLine": 3
+        }
+      },
+      "factsHash": "64d11febcf7dcef328c32b19181fd0dabee9034223e4cccfcbfe68c618e95893",
+      "generatedAt": "2023-05-07T08:29:08.000Z",
+      "revision": "9cf119169d7eb8e48febc05274aebf3f7106d647",
+      "sourceId": "bopo-najia"
+    },
     {
       "caseId": "landmark-dispute-qian-moving-2",
       "factSubset": [
@@ -421,6 +671,268 @@
         }
       },
       "factsHash": "53eeec4b529c1d6f7986ee752c1fe9984c58e418cd1b7d5b10be749c8f06e2f9",
+      "generatedAt": "2023-05-07T08:29:08.000Z",
+      "revision": "9cf119169d7eb8e48febc05274aebf3f7106d647",
+      "sourceId": "bopo-najia"
+    },
+    {
+      "caseId": "landmark-month-boundary-at-jingzhe",
+      "factSubset": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "facts": {
+        "ganzhi": {
+          "day": {
+            "branchId": "common.branch.yin",
+            "stemId": "common.stem.wu"
+          },
+          "hour": {
+            "branchId": "common.branch.hai",
+            "stemId": "common.stem.gui"
+          },
+          "month": {
+            "branchId": "common.branch.yin",
+            "stemId": "common.stem.geng"
+          },
+          "voidBranchIds": [
+            "common.branch.shen",
+            "common.branch.you"
+          ],
+          "year": {
+            "branchId": "common.branch.wu",
+            "stemId": "common.stem.bing"
+          }
+        },
+        "lines": [
+          {
+            "branchId": "common.branch.si",
+            "elementId": "common.element.fire",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yang",
+            "position": 1,
+            "relationId": "liuyao.relation.parents",
+            "roleIds": [
+              "liuyao.role.response"
+            ],
+            "spiritId": "liuyao.spirit.gouchen",
+            "stemId": "common.stem.ding"
+          },
+          {
+            "branchId": "common.branch.mao",
+            "elementId": "common.element.wood",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yang",
+            "position": 2,
+            "relationId": "liuyao.relation.official-ghost",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.tengshe",
+            "stemId": "common.stem.ding"
+          },
+          {
+            "branchId": "common.branch.chou",
+            "elementId": "common.element.earth",
+            "hiddenLine": {
+              "branchId": "common.branch.shen",
+              "elementId": "common.element.metal",
+              "relationId": "liuyao.relation.offspring",
+              "sourcePosition": 3,
+              "stemId": "common.stem.bing"
+            },
+            "polarityId": "liuyao.polarity.yin",
+            "position": 3,
+            "relationId": "liuyao.relation.siblings",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.baihu",
+            "stemId": "common.stem.ding"
+          },
+          {
+            "branchId": "common.branch.wei",
+            "elementId": "common.element.earth",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yin",
+            "position": 4,
+            "relationId": "liuyao.relation.siblings",
+            "roleIds": [
+              "liuyao.role.world"
+            ],
+            "spiritId": "liuyao.spirit.xuanwu",
+            "stemId": "common.stem.xin"
+          },
+          {
+            "branchId": "common.branch.si",
+            "elementId": "common.element.fire",
+            "hiddenLine": {
+              "branchId": "common.branch.zi",
+              "elementId": "common.element.water",
+              "relationId": "liuyao.relation.wealth",
+              "sourcePosition": 5,
+              "stemId": "common.stem.bing"
+            },
+            "polarityId": "liuyao.polarity.yang",
+            "position": 5,
+            "relationId": "liuyao.relation.parents",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.qinglong",
+            "stemId": "common.stem.xin"
+          },
+          {
+            "branchId": "common.branch.mao",
+            "elementId": "common.element.wood",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yang",
+            "position": 6,
+            "relationId": "liuyao.relation.official-ghost",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.zhuque",
+            "stemId": "common.stem.xin"
+          }
+        ],
+        "primary": {
+          "binary": "110011",
+          "generationId": "liuyao.generation.wandering-soul",
+          "hexagramId": "liuyao.hexagram.61",
+          "palaceElementId": "common.element.earth",
+          "palaceId": "liuyao.palace.gen",
+          "responseLine": 1,
+          "worldLine": 4
+        }
+      },
+      "factsHash": "1b79f17142574af4f44b79f0dcb5c53c809e9416c50a4a1cb19a1e891990a3e2",
+      "generatedAt": "2023-05-07T08:29:08.000Z",
+      "revision": "9cf119169d7eb8e48febc05274aebf3f7106d647",
+      "sourceId": "bopo-najia"
+    },
+    {
+      "caseId": "landmark-month-boundary-before-jingzhe",
+      "factSubset": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "facts": {
+        "ganzhi": {
+          "day": {
+            "branchId": "common.branch.yin",
+            "stemId": "common.stem.wu"
+          },
+          "hour": {
+            "branchId": "common.branch.hai",
+            "stemId": "common.stem.gui"
+          },
+          "month": {
+            "branchId": "common.branch.yin",
+            "stemId": "common.stem.geng"
+          },
+          "voidBranchIds": [
+            "common.branch.shen",
+            "common.branch.you"
+          ],
+          "year": {
+            "branchId": "common.branch.wu",
+            "stemId": "common.stem.bing"
+          }
+        },
+        "lines": [
+          {
+            "branchId": "common.branch.chen",
+            "elementId": "common.element.earth",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yin",
+            "position": 1,
+            "relationId": "liuyao.relation.parents",
+            "roleIds": [
+              "liuyao.role.response"
+            ],
+            "spiritId": "liuyao.spirit.gouchen",
+            "stemId": "common.stem.bing"
+          },
+          {
+            "branchId": "common.branch.wu",
+            "elementId": "common.element.fire",
+            "hiddenLine": {
+              "branchId": "common.branch.mao",
+              "elementId": "common.element.wood",
+              "relationId": "liuyao.relation.wealth",
+              "sourcePosition": 2,
+              "stemId": "common.stem.ding"
+            },
+            "polarityId": "liuyao.polarity.yin",
+            "position": 2,
+            "relationId": "liuyao.relation.official-ghost",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.tengshe",
+            "stemId": "common.stem.bing"
+          },
+          {
+            "branchId": "common.branch.shen",
+            "elementId": "common.element.metal",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yang",
+            "position": 3,
+            "relationId": "liuyao.relation.siblings",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.baihu",
+            "stemId": "common.stem.bing"
+          },
+          {
+            "branchId": "common.branch.wu",
+            "elementId": "common.element.fire",
+            "hiddenLine": {
+              "branchId": "common.branch.hai",
+              "elementId": "common.element.water",
+              "relationId": "liuyao.relation.offspring",
+              "sourcePosition": 4,
+              "stemId": "common.stem.ding"
+            },
+            "polarityId": "liuyao.polarity.yang",
+            "position": 4,
+            "relationId": "liuyao.relation.official-ghost",
+            "roleIds": [
+              "liuyao.role.world"
+            ],
+            "spiritId": "liuyao.spirit.xuanwu",
+            "stemId": "common.stem.geng"
+          },
+          {
+            "branchId": "common.branch.shen",
+            "elementId": "common.element.metal",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yin",
+            "position": 5,
+            "relationId": "liuyao.relation.siblings",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.qinglong",
+            "stemId": "common.stem.geng"
+          },
+          {
+            "branchId": "common.branch.xu",
+            "elementId": "common.element.earth",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yin",
+            "position": 6,
+            "relationId": "liuyao.relation.parents",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.zhuque",
+            "stemId": "common.stem.geng"
+          }
+        ],
+        "primary": {
+          "binary": "001100",
+          "generationId": "liuyao.generation.wandering-soul",
+          "hexagramId": "liuyao.hexagram.62",
+          "palaceElementId": "common.element.metal",
+          "palaceId": "liuyao.palace.dui",
+          "responseLine": 1,
+          "worldLine": 4
+        }
+      },
+      "factsHash": "8178294fd879fafe04f16dbe16e185c9f554b5656020b05ed60921293aa6d352",
       "generatedAt": "2023-05-07T08:29:08.000Z",
       "revision": "9cf119169d7eb8e48febc05274aebf3f7106d647",
       "sourceId": "bopo-najia"
@@ -2325,6 +2837,256 @@
         }
       },
       "factsHash": "6687cf17d997292107b92db6c25b152eff5b03bce197037492b51ca05961c6d4",
+      "generatedAt": "2023-05-07T08:29:08.000Z",
+      "revision": "9cf119169d7eb8e48febc05274aebf3f7106d647",
+      "sourceId": "bopo-najia"
+    },
+    {
+      "caseId": "landmark-timebasis-apparent-solar",
+      "factSubset": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "facts": {
+        "ganzhi": {
+          "day": {
+            "branchId": "common.branch.si",
+            "stemId": "common.stem.xin"
+          },
+          "hour": {
+            "branchId": "common.branch.zi",
+            "stemId": "common.stem.geng"
+          },
+          "month": {
+            "branchId": "common.branch.xu",
+            "stemId": "common.stem.wu"
+          },
+          "voidBranchIds": [
+            "common.branch.shen",
+            "common.branch.you"
+          ],
+          "year": {
+            "branchId": "common.branch.wu",
+            "stemId": "common.stem.bing"
+          }
+        },
+        "lines": [
+          {
+            "branchId": "common.branch.mao",
+            "elementId": "common.element.wood",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yang",
+            "position": 1,
+            "relationId": "liuyao.relation.parents",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.baihu",
+            "stemId": "common.stem.ji"
+          },
+          {
+            "branchId": "common.branch.chou",
+            "elementId": "common.element.earth",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yin",
+            "position": 2,
+            "relationId": "liuyao.relation.offspring",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.xuanwu",
+            "stemId": "common.stem.ji"
+          },
+          {
+            "branchId": "common.branch.hai",
+            "elementId": "common.element.water",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yang",
+            "position": 3,
+            "relationId": "liuyao.relation.official-ghost",
+            "roleIds": [
+              "liuyao.role.response"
+            ],
+            "spiritId": "liuyao.spirit.qinglong",
+            "stemId": "common.stem.ji"
+          },
+          {
+            "branchId": "common.branch.you",
+            "elementId": "common.element.metal",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yang",
+            "position": 4,
+            "relationId": "liuyao.relation.wealth",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.zhuque",
+            "stemId": "common.stem.ji"
+          },
+          {
+            "branchId": "common.branch.wei",
+            "elementId": "common.element.earth",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yin",
+            "position": 5,
+            "relationId": "liuyao.relation.offspring",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.gouchen",
+            "stemId": "common.stem.ji"
+          },
+          {
+            "branchId": "common.branch.si",
+            "elementId": "common.element.fire",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yang",
+            "position": 6,
+            "relationId": "liuyao.relation.siblings",
+            "roleIds": [
+              "liuyao.role.world"
+            ],
+            "spiritId": "liuyao.spirit.tengshe",
+            "stemId": "common.stem.ji"
+          }
+        ],
+        "primary": {
+          "binary": "101101",
+          "generationId": "liuyao.generation.native",
+          "hexagramId": "liuyao.hexagram.30",
+          "palaceElementId": "common.element.fire",
+          "palaceId": "liuyao.palace.li",
+          "responseLine": 3,
+          "worldLine": 6
+        }
+      },
+      "factsHash": "029b4976d337bcd78a599c49f7ccaa04640d09081a63578573f3903ec5d4c8fa",
+      "generatedAt": "2023-05-07T08:29:08.000Z",
+      "revision": "9cf119169d7eb8e48febc05274aebf3f7106d647",
+      "sourceId": "bopo-najia"
+    },
+    {
+      "caseId": "landmark-timebasis-civil",
+      "factSubset": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "facts": {
+        "ganzhi": {
+          "day": {
+            "branchId": "common.branch.si",
+            "stemId": "common.stem.xin"
+          },
+          "hour": {
+            "branchId": "common.branch.hai",
+            "stemId": "common.stem.ji"
+          },
+          "month": {
+            "branchId": "common.branch.xu",
+            "stemId": "common.stem.wu"
+          },
+          "voidBranchIds": [
+            "common.branch.shen",
+            "common.branch.you"
+          ],
+          "year": {
+            "branchId": "common.branch.wu",
+            "stemId": "common.stem.bing"
+          }
+        },
+        "lines": [
+          {
+            "branchId": "common.branch.chou",
+            "elementId": "common.element.earth",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yin",
+            "position": 1,
+            "relationId": "liuyao.relation.wealth",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.baihu",
+            "stemId": "common.stem.xin"
+          },
+          {
+            "branchId": "common.branch.hai",
+            "elementId": "common.element.water",
+            "hiddenLine": {
+              "branchId": "common.branch.yin",
+              "elementId": "common.element.wood",
+              "relationId": "liuyao.relation.siblings",
+              "sourcePosition": 2,
+              "stemId": "common.stem.geng"
+            },
+            "polarityId": "liuyao.polarity.yang",
+            "position": 2,
+            "relationId": "liuyao.relation.parents",
+            "roleIds": [
+              "liuyao.role.response"
+            ],
+            "spiritId": "liuyao.spirit.xuanwu",
+            "stemId": "common.stem.xin"
+          },
+          {
+            "branchId": "common.branch.you",
+            "elementId": "common.element.metal",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yang",
+            "position": 3,
+            "relationId": "liuyao.relation.official-ghost",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.qinglong",
+            "stemId": "common.stem.xin"
+          },
+          {
+            "branchId": "common.branch.shen",
+            "elementId": "common.element.metal",
+            "hiddenLine": {
+              "branchId": "common.branch.wu",
+              "elementId": "common.element.fire",
+              "relationId": "liuyao.relation.offspring",
+              "sourcePosition": 4,
+              "stemId": "common.stem.geng"
+            },
+            "polarityId": "liuyao.polarity.yin",
+            "position": 4,
+            "relationId": "liuyao.relation.official-ghost",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.zhuque",
+            "stemId": "common.stem.wu"
+          },
+          {
+            "branchId": "common.branch.xu",
+            "elementId": "common.element.earth",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yang",
+            "position": 5,
+            "relationId": "liuyao.relation.wealth",
+            "roleIds": [
+              "liuyao.role.world"
+            ],
+            "spiritId": "liuyao.spirit.gouchen",
+            "stemId": "common.stem.wu"
+          },
+          {
+            "branchId": "common.branch.zi",
+            "elementId": "common.element.water",
+            "hiddenLine": null,
+            "polarityId": "liuyao.polarity.yin",
+            "position": 6,
+            "relationId": "liuyao.relation.parents",
+            "roleIds": [],
+            "spiritId": "liuyao.spirit.tengshe",
+            "stemId": "common.stem.wu"
+          }
+        ],
+        "primary": {
+          "binary": "011010",
+          "generationId": "liuyao.generation.fifth-generation",
+          "hexagramId": "liuyao.hexagram.48",
+          "palaceElementId": "common.element.wood",
+          "palaceId": "liuyao.palace.zhen",
+          "responseLine": 2,
+          "worldLine": 5
+        }
+      },
+      "factsHash": "e1b352e35554b3b2e0c3a0b66819c9fda0a6ccee45990ffd310ff51ef08e6b8b",
       "generatedAt": "2023-05-07T08:29:08.000Z",
       "revision": "9cf119169d7eb8e48febc05274aebf3f7106d647",
       "sourceId": "bopo-najia"
@@ -9131,7 +9893,7 @@
     "mode": "detached-pinned-upstream-python",
     "python": "3.11"
   },
-  "fixtureHash": "8ab982be104be80d5a15a7490f280084b614a74ed2db71d63cff6762da59b617",
+  "fixtureHash": "70ff9022e122b7eeda2a68148921c1a43298eb9aa58ab6f141cdba4cd71c6b6f",
   "generatedAt": "2023-05-07T08:29:08.000Z",
   "revision": "9cf119169d7eb8e48febc05274aebf3f7106d647",
   "schemaVersion": "inner-lens.liuyao-oracle-fixture.v1",

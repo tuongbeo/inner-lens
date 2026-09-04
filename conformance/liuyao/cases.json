@@ -1,5 +1,83 @@
 [
   {
+    "caseId": "landmark-day-boundary-at-zi",
+    "castAt": "2026-06-29T23:00:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "day-boundary",
+      "strength-boundaries"
+    ],
+    "description": "Exactly at the local Zi-hour day/hour-pillar rollover",
+    "kind": "landmark",
+    "lines": [
+      8,
+      7,
+      8,
+      7,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-day-boundary-before-zi",
+    "castAt": "2026-06-29T22:59:59+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "day-boundary",
+      "strength-boundaries"
+    ],
+    "description": "One second before the local Zi-hour day/hour-pillar rollover",
+    "kind": "landmark",
+    "lines": [
+      7,
+      8,
+      7,
+      8,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
     "caseId": "landmark-dispute-qian-moving-2",
     "coverage": [
       "changed-relations",
@@ -154,6 +232,84 @@
         "changed-structure"
       ]
     }
+  },
+  {
+    "caseId": "landmark-month-boundary-at-jingzhe",
+    "castAt": "2026-03-05T21:59:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "month-boundary",
+      "strength-boundaries"
+    ],
+    "description": "Exactly at the Jing Zhe 2026 month-pillar boundary",
+    "kind": "landmark",
+    "lines": [
+      7,
+      7,
+      8,
+      8,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-month-boundary-before-jingzhe",
+    "castAt": "2026-03-05T21:58:59+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "month-boundary",
+      "strength-boundaries"
+    ],
+    "description": "One second before the Jing Zhe 2026 month-pillar boundary",
+    "kind": "landmark",
+    "lines": [
+      8,
+      8,
+      7,
+      7,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
   },
   {
     "caseId": "landmark-moving-1",
@@ -742,6 +898,84 @@
       7,
       8,
       7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-timebasis-apparent-solar",
+    "castAt": "2026-11-03T23:32:21+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "time-basis-selection",
+      "strength-boundaries"
+    ],
+    "description": "Apparent-solar-time-basis casting instant after equation-of-time and longitude correction",
+    "kind": "landmark",
+    "lines": [
+      7,
+      8,
+      7,
+      7,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-timebasis-civil",
+    "castAt": "2026-11-03T22:44:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "time-basis-selection",
+      "strength-boundaries"
+    ],
+    "description": "Civil-time-basis casting instant before equation-of-time and longitude correction",
+    "kind": "landmark",
+    "lines": [
+      8,
+      7,
+      7,
+      8,
+      7,
+      8
     ],
     "movingPositions": [],
     "oracleFactSubsets": {

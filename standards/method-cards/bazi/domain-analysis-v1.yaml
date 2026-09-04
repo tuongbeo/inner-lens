@@ -94,6 +94,7 @@ outputSections:
   - supporting-and-counter-conditions
   - unresolved-alternatives
   - safety-boundary-and-reflection
+requiresCountercheck: true
 sources:
   - sourceId: jinchenma94-bazi-skill
     locator: references/wuxing-tables.md#L100-L112

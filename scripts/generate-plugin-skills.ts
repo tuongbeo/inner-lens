@@ -7,6 +7,14 @@ import { isDeepStrictEqual } from "node:util";
 import { omdsCatalogData } from "../src/standards/generated/omds-catalog.js";
 import { renderMethodSafetyPolicy } from "../src/policies/method-safety-policy.js";
 import { parseCanonicalId, type CanonicalId } from "../src/standards/canonical-id.js";
+// Activation state is not part of the OMDS catalog: it lives in
+// `standards/activation/method-activation.yaml` and reaches consumers through the generated
+// runtime validation manifest. This generator reads it from exactly the same generated artifact
+// the Worker's own model-facing instruction surface reads it from
+// (`activationPosture()` in `src/policies/conversation-policy.ts`), so a Skill instruction and a
+// tool description can never disagree about which cards this release actually activated.
+// `check:runtime-manifest` regenerates that manifest before `check:skills` runs.
+import { runtimeValidationManifest } from "../src/standards/generated/runtime-validation-manifest.js";
 import type { GeneratedMethodCard, OmdsCatalogData, SchoolProfile } from "../src/standards/types.js";
 
 type System = "liuyao" | "bazi" | "ziwei";
@@ -263,6 +271,67 @@ function defaultProfile(catalog: SkillRenderCatalog, system: System): SystemConf
   return defaults[0]!;
 }
 
+/** Method cards this release actually activated for one system, in prepared method-plan order. */
+function activeCardIds(system: System): CanonicalId[] {
+  return runtimeValidationManifest.methods
+    .filter((method) => method.system === system && method.state === "active")
+    .sort((left, right) => left.order - right.order)
+    .map(({ id }) => id);
+}
+
+function systemCardCount(system: System): number {
+  return runtimeValidationManifest.methods.filter((method) => method.system === system).length;
+}
+
+function profileOwnsActiveCard(profileId: CanonicalId): boolean {
+  return runtimeValidationManifest.methods.some(
+    (method) => method.schoolProfileId === profileId && method.state === "active",
+  );
+}
+
+/**
+ * Plan 5 final-review finding C-2. The Skill's declared default school is the school a reading
+ * with no explicit override actually selects, so it must be a school that can produce a validated
+ * claim. Task 6 reverted `bazi.method.ziping-structure.v1` and
+ * `bazi.method.climate-adjustment.v1` to `unavailable`, which left the OMDS-declared default Bazi
+ * school (`bazi.school.ziping-structure.v1`) with zero active cards: a default Bazi reading could
+ * never carry a claim while the release published `systems.bazi.status: "active"`.
+ *
+ * This resolves the *runtime selection* the Skill instructs, never the OMDS standards data: the
+ * reviewed school profiles keep their declared `selectionRole`, and the reviewed dispute waiver in
+ * `standards/activation/method-activation.yaml` keeps its position that
+ * `bazi.school.strength-balancing.v1` is one of four still-proposed, separately selectable lenses.
+ * Preferring it here is an activation-state consequence, not a ruling on
+ * `bazi.dispute.useful-god-concepts`; the generated Skill and method pack say so explicitly, and
+ * `test/plugin/skills.test.ts` asserts every declared default owns at least one active card, so
+ * this cannot silently rot if activation state changes again.
+ */
+function skillDefaultProfileId(catalog: SkillRenderCatalog, system: System): CanonicalId {
+  const declared = defaultProfile(catalog, system).id;
+  if (profileOwnsActiveCard(declared)) return declared;
+  const withActiveCard = SYSTEM_CONFIG[system].expectedProfiles.find((expected) => (
+    requiredProfile(catalog, expected.id).selectionRole !== "deferred"
+    && profileOwnsActiveCard(expected.id)
+  ));
+  // With no active card anywhere in the system, the declared default stands and the drafting
+  // instruction below states the facts-and-limitations posture instead of inventing capability.
+  return withActiveCard?.id ?? declared;
+}
+
+/** Every executable profile a reading may explicitly select instead of the declared default. */
+function selectableOverrideIds(
+  catalog: SkillRenderCatalog,
+  system: System,
+  defaultProfileId: CanonicalId,
+): CanonicalId[] {
+  return SYSTEM_CONFIG[system].expectedProfiles
+    .filter((expected) => (
+      requiredProfile(catalog, expected.id).selectionRole !== "deferred"
+      && expected.id !== defaultProfileId
+    ))
+    .map(({ id }) => id);
+}
+
 function requiredCard(catalog: SkillRenderCatalog, cardId: CanonicalId): GeneratedMethodCard {
   const matches = catalog.methodCards.filter(({ id: candidate }) => candidate === cardId);
   if (matches.length !== 1) throw new Error(`Expected one OMDS method card ${cardId}`);
@@ -434,7 +503,7 @@ function renderMethodReference(system: System, selectedProfileId: CanonicalId, c
       profile,
       profile.id === selectedProfileId
         ? "Selected profile"
-        : requiredProfile(catalog, profile.id).selectionRole === "default"
+        : profile.id === skillDefaultProfileId(catalog, system)
           ? "Separately selectable default profile"
           : "Separately selectable opt-in profile",
     )),
@@ -453,6 +522,8 @@ function renderPackagedBaziReference(catalog: SkillRenderCatalog): string {
   const config = SYSTEM_CONFIG.bazi;
   const executable = config.expectedProfiles.filter((expected) =>
     requiredProfile(catalog, expected.id).selectionRole !== "deferred");
+  const defaultProfileId = skillDefaultProfileId(catalog, "bazi");
+  const overrideIds = selectableOverrideIds(catalog, "bazi", defaultProfileId);
   return [
     "# BAZI method pack",
     "",
@@ -460,12 +531,12 @@ function renderPackagedBaziReference(catalog: SkillRenderCatalog): string {
     "",
     "# Runtime-selectable profiles",
     "",
-    "Select exactly one section from the reading contract. Zi Ping is the default only when no supported override is explicit. An explicit strength-balancing or climate-adjustment override selects only that isolated section for the turn.",
+    `Select exactly one section from the reading contract. \`${defaultProfileId}\` is the default only when no supported override is explicit: it is the one Bazi school whose method card the current manifest activates, which is an activation-state fact and not a resolution of the unresolved \`bazi.dispute.useful-god-concepts\`. An explicit ${overrideIds.map((profileId) => `\`${profileId}\``).join(" or ")} override selects only that isolated section for the turn; the current manifest activates no card in those sections, so such a turn keeps every one of their obligations an explicit limitation.`,
     "",
     ...executable.map((profile) => renderProfileSection(
       catalog,
       profile,
-      requiredProfile(catalog, profile.id).selectionRole === "default"
+      profile.id === defaultProfileId
         ? "Default profile when no explicit override"
         : "Explicit override profile",
     )),
@@ -599,12 +670,12 @@ export function assertMethodReferenceFidelity(
   }
 }
 
-function systemBoundary(system: System): string {
+function systemBoundary(system: System, defaultProfileId: CanonicalId): string {
   if (system === "liuyao") {
     return "Treat Liuyao as question- and casting-moment-specific. Never turn it into a natal personality profile.";
   }
   if (system === "bazi") {
-    return "Keep structure, strength balancing, climate adjustment, and bridging as separate unresolved positions. The default Zi Ping profile must not silently activate an opt-in lens; bridging has no executable pack and remains unavailable.";
+    return `Keep structure, strength balancing, climate adjustment, and bridging as separate unresolved positions. The default \`${defaultProfileId}\` profile must not silently activate another lens; bridging has no executable pack and remains unavailable.`;
   }
   return "Read the global system and palace network before local symbols. Sanhe, Feixing, and Qintian Sihua are deferred and cannot be selected as executable packs.";
 }
@@ -623,13 +694,49 @@ function calculationInstruction(system: System): string {
   return `${call} Use only the exact nested \`structuredContent.canonicalResult\` from that calculator tool result in the current conversation. Never pass the whole enriched \`structuredContent\`, display data, or reconstructed data, and never use stale, other-conversation, or remembered facts.`;
 }
 
+/**
+ * Plan 5 final-review finding C-1. This step used to end, unconditionally, with "Draft a
+ * limitations-only report because all production methods are unavailable in the current manifest"
+ * -- true only of the retired `foundation-private-beta` channel, where every card was
+ * `unavailable`. Task 1 activated method cards across all three systems and Task 6 proved, through
+ * the real pipeline, that they carry content (the `content-bearing-report` cases in
+ * `conformance/release/full-release-matrix.json`), so the model-facing instruction was telling the
+ * model not to attempt the very capability the release certifies.
+ *
+ * The replacement branches on the current per-system activation state and adds no capability: it
+ * still admits only claims an active reviewed claim rule owns and the prepared evidence index
+ * supports, still requires every prepared limitation, and still forbids fabricating a block to
+ * fill an obligation. What changes is that an active card is now something to attempt rather than
+ * something to skip, and "limitations" is the answer for a specific unsatisfied card, obligation,
+ * or layer rather than for the whole report.
+ */
+function draftInstruction(system: System): string {
+  const active = activeCardIds(system);
+  const total = systemCardCount(system);
+  const unavailable = total - active.length;
+  const remaining = unavailable === 0
+    ? "every temporal layer the prepared context reports as unavailable"
+    : `the remaining ${unavailable} \`${system}\` card${unavailable === 1 ? "" : "s"} the manifest does not activate and every temporal layer the prepared context reports as unavailable`;
+  const attempt = active.length === 0
+    ? ` No reviewed \`${system}\` method card is active in the current manifest, so the only report available is the prepared scaffold's own facts and prepared limitations; add no material block, timeline entry, scenario, or recommendation.`
+    : ` The current manifest activates ${active.length} of ${total} \`${system}\` method cards (${active.map((cardId) => `\`${cardId}\``).join(", ")}): attempt a real interpretation with ${active.length === 1 ? "it" : "them"}. For every \`active\` card in the prepared \`methodPlan\`, emit a material block only where that card's own reviewed claim rule and the prepared evidence index genuinely support one, citing the exact \`evidenceId\`, \`factPath\`, \`canonicalIds\`, \`methodCardId\`, \`claimRuleId\`, \`temporalLayer\`, and \`provenanceRef\` the prepared context returned, with real supporting and counter evidence. Where an active card's claim rule is not satisfied by the prepared evidence, keep that obligation an explicit limitation instead of a block -- exactly as for ${remaining}.`;
+  return "5. **draft_report_v2** Outside the Worker, draft `inner-lens.interpretation-report.v2`"
+    + " from the returned `reportScaffold` and [the active shared report contract](../../references/report-contract.md),"
+    + " using only active claim rules and evidence from the prepared context."
+    + " Set `report.calculationDigest` to the exact prepared `calculationDigest`."
+    + " Every exact entry in `reportScaffold.limitations` is required; additional schema-valid bounded limitations are allowed, and order is not semantic."
+    + " Preserve unavailable or disputed methods and layers as limitations."
+    + attempt
+    + " Never fabricate a material claim, timeline, scenario, or recommendation to fill the schema.";
+}
+
 function runtimeSequence(system: System, calculationSchemaVersion: string): string[] {
   return [
     `1. **confirm** ${confirmationInstruction(system)}`,
     `2. **calculate** ${calculationInstruction(system)} Require its \`system\` to be \`${system}\` and its \`schemaVersion\` to be exactly \`${calculationSchemaVersion}\`; on mismatch stop as unavailable rather than repairing or recalculating it.`,
     "3. **prepare_interpretation** Call `prepare_interpretation` with the confirmed `system`, that exact `canonicalResult`, the same optional exact `temporalResult`, and the same confirmed `readingContract`. Retain both returned digests—`calculationDigest` and `preparedContextDigest`—plus `reportScaffold`, complete ordered `methodPlan`, evidence index, temporal availability, and limitations without editing them. The `reportScaffold` field `calculationDigest` must equal the returned `calculationDigest` exactly; `preparedContextDigest` is a separate validator input and must never be copied into the report.",
     "4. **read_complete_method_pack** Read the complete packaged method pack [from its first heading through every `**End method card:**` marker](references/method-pack.md). Follow the prepared `methodPlan` order and statuses exactly: execute only `active` cards and preserve every `unavailable` or `disputed` card, prerequisite, obligation, and temporal layer as a limitation. Never use a partial reference or source narrative. Never use remembered traditional meanings.",
-    "5. **draft_report_v2** Outside the Worker, draft `inner-lens.interpretation-report.v2` from the returned `reportScaffold` and [the active shared report contract](../../references/report-contract.md), using only active claim rules and evidence from the prepared context. Set `report.calculationDigest` to the exact prepared `calculationDigest`. Every exact entry in `reportScaffold.limitations` is required; additional schema-valid bounded limitations are allowed, and order is not semantic. Preserve unavailable or disputed methods and layers as limitations. Draft a limitations-only report because all production methods are unavailable in the current manifest. Never fabricate a material claim, timeline, scenario, or recommendation to fill the schema.",
+    draftInstruction(system),
     "6. **validate_interpretation_report** Retain both returned digests. Call `validate_interpretation_report` with the exact current-conversation `canonicalResult`, the same optional exact `temporalResult`, the same `readingContract`, and the returned `preparedContextDigest` exactly as `preparedContextDigest`; never substitute `calculationDigest`. Pass the candidate `report` and `attempt: 1`. If it returns `repair-once`, apply only its static errors to the same report once and call the validator exactly once with `attempt: 2`; the maximum is one repair. Never resend `attempt: 1`, never create `attempt: 3`, never replace the report with remembered prose, and never bypass the validator.",
     "7. **render_widget** Stop after the validator result. The attached report widget renders automatically, using only a returned `validatedReport` or the attempt-two facts-only `fallback`. Never render an invalid draft or summarize claims absent from `validatedReport`. Never substitute a chart or export tool for this report widget.",
   ];
@@ -641,8 +748,8 @@ function renderEntrypoint(
   catalog: SkillRenderCatalog,
 ): string {
   const config = SYSTEM_CONFIG[system];
-  const defaultProfileId = defaultProfile(catalog, system).id;
-  const supportedOverrides = expectedProfilesWithRole(catalog, system, "opt-in").map(({ id }) => id);
+  const defaultProfileId = skillDefaultProfileId(catalog, system);
+  const supportedOverrides = selectableOverrideIds(catalog, system, defaultProfileId);
   const overrideText = supportedOverrides.length === 0
     ? "No alternate executable school is available."
     : `An override is supported only when the user explicitly selects one of: ${supportedOverrides.map((profileId) => `\`${profileId}\``).join(", ")}.`;
@@ -660,14 +767,14 @@ function renderEntrypoint(
     "",
     `Method school boundary: Use \`${selectedProfileId}\` as the selected method school for this rendered package. The system default is \`${defaultProfileId}\`. ${overrideText} A profile selection changes the method pack only, never the returned calculation facts.`,
     "",
-    systemBoundary(system),
+    systemBoundary(system, defaultProfileId),
     "",
   ].join("\n");
 }
 
 function renderPackagedBaziEntrypoint(catalog: SkillRenderCatalog): string {
-  const defaultProfileId = defaultProfile(catalog, "bazi").id;
-  const supportedOverrides = expectedProfilesWithRole(catalog, "bazi", "opt-in").map(({ id }) => id);
+  const defaultProfileId = skillDefaultProfileId(catalog, "bazi");
+  const supportedOverrides = selectableOverrideIds(catalog, "bazi", defaultProfileId);
   const overrideIds = supportedOverrides.map((profileId) => `\`${profileId}\``).join(" or ");
   return [
     "---",
@@ -679,7 +786,7 @@ function renderPackagedBaziEntrypoint(catalog: SkillRenderCatalog): string {
     "",
     ...runtimeSequence("bazi", SYSTEM_CONFIG.bazi.calculationSchemaVersion),
     "",
-    `Method school boundary: Resolve method selection from the reading contract before loading cards. When no supported override is explicit, select \`${defaultProfileId}\`. When ${overrideIds} is explicit, select exactly that profile for this turn. Reject any other override as unavailable. Selection changes only the method pack, never returned calculation facts, and profiles never mix.`,
+    `Method school boundary: Resolve method selection from the reading contract before loading cards. When no supported override is explicit, select \`${defaultProfileId}\` -- the one Bazi school whose method card the current manifest activates. That default follows activation state only; it resolves nothing in the unresolved \`bazi.dispute.useful-god-concepts\` and never overrules another position. When ${overrideIds} is explicit, select exactly that profile for this turn; the current manifest activates no card in either, so that turn keeps their obligations explicit limitations. Reject any other override as unavailable. Selection changes only the method pack, never returned calculation facts, and profiles never mix.`,
     "",
     "Keep structure, strength balancing, climate adjustment, and bridging as separate unresolved positions. The selected profile cannot silently activate another lens; bridging has no executable pack and remains unavailable.",
     "",
@@ -886,49 +993,49 @@ ${historical}`;
 function renderSynthesisEntrypoint(): string {
   return `---
 name: synthesize-metaphysics
-description: Compare already validated Inner Lens system reports when a user requests a bounded, traceable cross-method evidence view.
+description: Compare validated Inner Lens system reports, bound to one release bundle, when a user requests a bounded, traceable cross-method evidence view.
 ---
 
 # Synthesize validated Inner Lens reports
 
-Use this Skill only with two or three per-system \`validatedReport\` payloads returned by \`validate_interpretation_report\` in the same current conversation. Each source must be \`valid: true\`, have \`nextAction: render-validated\`, and represent a distinct system among Liuyao, Bazi, and Ziwei. If fewer than two qualifying sources remain, stop with an explicit limitation.
+Require separate canonical calculation and validation for each selected system before synthesis: use this Skill only with two or three per-system \`validatedReport\` payloads returned by \`validate_interpretation_report\` in the same current conversation. Each source must be \`valid: true\`, have \`nextAction: render-validated\`, represent a distinct system among Liuyao, Bazi, and Ziwei, and be validated under the exact same current release bundle. If fewer than two qualifying sources remain, stop with an explicit limitation.
 
 1. Read [the complete synthesis contract](references/synthesis-contract.md).
-2. Never treat a facts-only \`fallback\`, a \`repair-once\` result, or an unvalidated draft as a validated source. Never use remembered traditional meaning or a source from another conversation.
-3. Present only bounded overlaps and differences already linked to source claim IDs, evidence, and limitations. Preserve the source system, school, reading contract, target period, claim IDs, evidence references, counter-evidence, and limitations without reinterpretation.
-4. Do not call \`prepare_interpretation\` or \`validate_interpretation_report\` for synthesis, and do not call calculation, chart, or export tools. The report-v2 validator is system-owned; this Plan 2 Skill does not produce its own validated cross-method report v2.
-5. No compatibility verdict, score, prediction, recommendation, or remembered traditional meaning. Do not vote, rank, merge conflicting claims, invent a bridge, or claim independent confirmation from shared inputs.
+2. Never treat a facts-only \`fallback\`, a \`repair-once\` result, or an unvalidated draft as a validated source. Never cite raw model prose, an invalid report, or a report validated under a different release bundle. Never use remembered traditional meaning or a source from another conversation.
+3. Call the registered \`get_cross_method_evidence\` tool with the exact validated reports and the release bundle each was validated under. Present only its returned bounded \`overlap\`, \`divergence\`, and \`limitation\` sections, already linked to source claim IDs, evidence, and limitations. Preserve the source system, school, reading contract, target period, claim IDs, evidence references, counter-evidence, and limitations without reinterpretation.
+4. Do not call \`prepare_interpretation\` or \`validate_interpretation_report\` for synthesis, and do not call calculation, chart, or export tools. The report-v2 contract is system-owned; this Skill does not produce its own validated cross-method report v2.
+5. No compatibility verdict, score, prediction, recommendation, or remembered traditional meaning. Do not vote, rank, merge conflicting claims, invent a bridge, or claim overlap across systems as independent confirmation.
 
-Plan 5 owns validated-only cross-method synthesis. Until then, this Skill is a metadata and evidence view over already validated system reports only.
+Plan 5 owns validated-only cross-method synthesis: a bounded, release-bundle-bound evidence view over already validated system reports, never a new divination conclusion.
 `;
 }
 
 function renderSynthesisReference(): string {
   return `# Validated source synthesis contract
 
-The report-v2 contract is system-owned. Plan 2 has no standalone cross-method report schema or validator, so this procedure compares already validated per-system reports without creating a new report, claim, recommendation, or validation result. Plan 5 owns validated-only cross-method synthesis.
+The report-v2 contract is system-owned. This procedure compares already validated per-system reports without creating a new report, claim, recommendation, or validation result. Plan 5 owns validated-only cross-method synthesis: the registered \`get_cross_method_evidence\` tool (backed by \`buildCrossMethodEvidenceView\`) turns reports validated under one release bundle into a bounded \`overlap\`/\`divergence\`/\`limitation\` evidence view.
 
 ## Complete source gate
 
-Accept exactly two or three source validation results from the same current conversation. Every accepted source must have \`schemaVersion: omds.interpretation-validation.v1\`, \`valid: true\`, \`nextAction: render-validated\`, a complete \`validatedReport\`, and a distinct report system among \`liuyao\`, \`bazi\`, and \`ziwei\`. The validated report must remain byte-for-byte attributable to that validation result.
+Accept exactly two or three source validation results from the same current conversation. Every accepted source must have \`schemaVersion: omds.interpretation-validation.v1\`, \`valid: true\`, \`nextAction: render-validated\`, a complete \`validatedReport\`, and a distinct report system among \`liuyao\`, \`bazi\`, and \`ziwei\`. The validated report must remain byte-for-byte attributable to that validation result, and every source must be validated under the exact same current release bundle -- checked the same way \`verifyReleaseBundle\` checks any release bundle, never merely assumed from a matching version string.
 
-Reject a source set when any candidate is a facts-only \`fallback\`, an attempt-one \`repair-once\` result, an unvalidated draft, remembered content, cross-conversation content, a duplicate system, or a report whose validation-result envelope is absent. If fewer than two sources survive, stop with an explicit limitation and no comparison.
+Reject a source set when any candidate is a facts-only \`fallback\`, an attempt-one \`repair-once\` result, an unvalidated draft, raw model prose, remembered content, cross-conversation content, a duplicate system, a report validated under a different release bundle, or a report whose validation-result envelope is absent. If fewer than two sources survive, stop with an explicit limitation and no comparison.
 
 ## Bounded comparison
 
 Compare only source-owned material that already shares a bounded question or request type, requested domain, compatible target period and temporal layer, and compatible input/time-basis assumptions. A missing or incompatible boundary is a difference or limitation, never an invitation to infer a bridge.
 
-For each bounded overlap or difference, preserve the source systems and schools, exact source claim IDs, evidence and counter-evidence references, target and temporal layer, support level, and limitations. Describe only what the validated source reports already establish. Make no new method claim, chart fact, canonical ID, evidence path, causal explanation, action, or outcome.
+For each explicit requested domain that two or three systems each contribute a claim to, preserve the source systems and schools, exact source claim IDs, evidence and counter-evidence references, target and temporal layer, support level, and limitations. Label an identical central finding \`overlap\` and a differing one \`divergence\`; a domain only one system addressed joins neither. Overlap describes shared wording only: it is not proof, independent confirmation, or a combined conclusion, and it never raises any source claim's own support level. Describe only what the validated source reports already establish. Make no new method claim, chart fact, canonical ID, evidence path, causal explanation, action, or outcome.
 
 ## Terminal boundaries
 
-- Do not call calculation, preparation, validation, chart, or export tools.
+- Call only \`get_cross_method_evidence\` to produce the comparison itself. Do not call calculation, preparation, validation, chart, or export tools.
 - Do not submit a fabricated cross-method system or report to a system validator.
-- Do not treat a fallback or unvalidated draft as a validated report.
+- Do not treat a fallback or unvalidated draft as a validated report, and never cite raw model prose in place of one.
 - Do not issue a compatibility verdict, score, probability, prediction, recommendation, professional guidance, or guaranteed outcome.
 - Do not use remembered traditional meanings, vote across systems, rank them, suppress disagreements, or treat shared inputs as independent evidence.
 
-Return a bounded metadata/evidence view or an explicit not-comparable limitation. Do not claim that the output is a validated report or authoritative report widget.
+Return the bounded evidence view -- its \`overlap\`, \`divergence\`, and standing \`limitation\` sections -- or an explicit not-comparable limitation when fewer than two sources qualify. Do not claim that the output is a validated report or authoritative report widget.
 `;
 }
 

@@ -141,6 +141,40 @@ describe("interpretation runtime contracts", () => {
     })).toThrow(/start must be before or equal to end/);
   });
 
+  it("accepts a 20-year annual span (the maximum allowed for a single request)", () => {
+    expect(parseReadingContract({
+      requestType: "natal",
+      domains: ["career"],
+      targetPeriod: { start: "2010", end: "2029", granularity: "annual" },
+      language: "vi",
+      schoolProfileId: "bazi.school.ziping-structure.v1",
+    })).toMatchObject({
+      targetPeriod: { start: "2010", end: "2029", granularity: "annual" },
+    });
+  });
+
+  it("rejects an annual span wider than the 20-year maximum with a specific, non-generic error", () => {
+    // A pathological unbounded span like {start: "1000", end: "9999"} would otherwise reach
+    // `deriveTemporalRelations` (cubic in occurrence count) and `collectWindows` (whose 4000-
+    // window cap alone allows ~1e10 combinations for a span this wide) -- this must be rejected
+    // here, before any calculation starts.
+    expect(() => parseReadingContract({
+      requestType: "natal",
+      domains: ["career"],
+      targetPeriod: { start: "1000", end: "9999", granularity: "annual" },
+      language: "vi",
+      schoolProfileId: "bazi.school.ziping-structure.v1",
+    })).toThrow(/annual target period spans 9000 years, exceeding the 20-year maximum for a single request/);
+
+    expect(() => parseReadingContract({
+      requestType: "natal",
+      domains: ["career"],
+      targetPeriod: { start: "2010", end: "2030", granularity: "annual" },
+      language: "vi",
+      schoolProfileId: "bazi.school.ziping-structure.v1",
+    })).toThrow(/annual target period spans 21 years, exceeding the 20-year maximum for a single request/);
+  });
+
   it("accepts a complete Liuyao casting-moment envelope", () => {
     expect(parseTemporalEnvelope({
       schemaVersion: "omds.temporal-envelope.v1",

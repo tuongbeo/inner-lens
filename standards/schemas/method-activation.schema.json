@@ -9,12 +9,30 @@
     "review": {
       "type": "object",
       "properties": {
-        "role": { "enum": ["domain-owner", "independent-method-review"] },
+        "role": { "enum": ["normalization-safety-review"] },
         "reviewer": { "type": "string", "minLength": 1 },
         "revision": { "type": "string", "minLength": 1 },
         "decision": { "enum": ["approved", "rejected"] }
       },
       "required": ["role", "reviewer", "revision", "decision"],
+      "additionalProperties": false
+    },
+    "disputeWaiver": {
+      "type": "object",
+      "description": "An explicit, recorded waiver permitting this method card to activate even though its school profile is a declared position in an unresolved methodology dispute. Required by assertMethodActivation: without a waiver naming the exact dispute, activation is refused.",
+      "properties": {
+        "disputeId": { "$ref": "#/$defs/canonicalId" },
+        "reviewer": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string", "minLength": 1 },
+        "compensatingControls": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "rationale": { "type": "string", "minLength": 1 }
+      },
+      "required": ["disputeId", "reviewer", "revision", "compensatingControls", "rationale"],
       "additionalProperties": false
     },
     "claimRule": {
@@ -46,9 +64,10 @@
         "state": { "enum": ["active", "unavailable", "disputed"] },
         "claimRules": { "type": "array", "items": { "$ref": "#/$defs/claimRule" } },
         "oracleRefs": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
-        "reviews": { "type": "array", "items": { "$ref": "#/$defs/review" } }
+        "reviews": { "type": "array", "items": { "$ref": "#/$defs/review" } },
+        "disputeWaivers": { "type": "array", "items": { "$ref": "#/$defs/disputeWaiver" } }
       },
-      "required": ["methodCardId", "methodVersion", "state", "claimRules", "oracleRefs", "reviews"],
+      "required": ["methodCardId", "methodVersion", "state", "claimRules", "oracleRefs", "reviews", "disputeWaivers"],
       "allOf": [
         {
           "if": { "properties": { "state": { "const": "active" } }, "required": ["state"] },

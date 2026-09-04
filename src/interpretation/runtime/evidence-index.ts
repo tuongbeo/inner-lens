@@ -1,3 +1,5 @@
+import type { BaziTemporalProfileV1 } from "../../calculators/bazi/temporal-types.js";
+import type { ZiweiTemporalProfileV1 } from "../../calculators/ziwei/temporal-types.js";
 import type { InsightSystem } from "../../core/contracts.js";
 import { isCanonicalId, type CanonicalId } from "../../standards/canonical-id.js";
 import type { EvidenceIndexEntry } from "./contracts.js";
@@ -41,7 +43,7 @@ const SHAPES: Record<InsightSystem, Record<string, readonly string[]>> = {
     "provenance[]": ["sourceId", "locator", "revision", "note"],
   },
   liuyao: {
-    "": ["system", "schemaVersion", "schoolProfileId", "lineOrder", "primary", "changed", "lines", "ganzhi", "context", "metadata", "display", "provenance", "assumptions", ...PRESENTATION],
+    "": ["system", "schemaVersion", "schoolProfileId", "lineOrder", "primary", "changed", "lines", "ganzhi", "context", "temporalContext", "metadata", "display", "provenance", "assumptions", ...PRESENTATION],
     primary: ["id", "kingWenNumber", "binary", "lowerTrigramId", "upperTrigramId", "palaceId", "palaceElementId", "generationId", "worldLine", "responseLine"],
     changed: ["id", "kingWenNumber", "binary", "lowerTrigramId", "upperTrigramId", "palaceId", "palaceElementId", "generationId", "worldLine", "responseLine"],
     "lines[]": ["position", "value", "polarityId", "changing", "stemId", "branchId", "elementId", "relationId", "spiritId", "roleIds", "stateIds", "hiddenLine", "changed"],
@@ -82,6 +84,32 @@ const OWNERS: Record<InsightSystem, Record<string, SourceOwnership>> = {
     "lines[].changed.polarityId": LIUYAO.polarity, "lines[].changed.stemId": LIUYAO.stem, "lines[].changed.branchId": LIUYAO.branch, "lines[].changed.elementId": LIUYAO.branch, "lines[].changed.relationId": LIUYAO.relation,
     "ganzhi.year.stemId": LIUYAO.ganzhi, "ganzhi.year.branchId": LIUYAO.ganzhi, "ganzhi.month.stemId": LIUYAO.ganzhi, "ganzhi.month.branchId": LIUYAO.ganzhi, "ganzhi.day.stemId": LIUYAO.ganzhi, "ganzhi.day.branchId": LIUYAO.ganzhi, "ganzhi.hour.stemId": LIUYAO.ganzhi, "ganzhi.hour.branchId": LIUYAO.ganzhi, "ganzhi.voidBranchIds[]": LIUYAO.void,
   },
+};
+
+/**
+ * The temporal layer every canonical *envelope* fact belongs to, per system. It must stay in exact
+ * lock-step with `FOUNDATIONAL_TEMPORAL_LAYER` in `prepare-interpretation.ts` (which decides which
+ * layer is `available`) and with `TEMPORAL_LAYERS_BY_SYSTEM` in
+ * `src/standards/method-activation.ts` (which decides which layer a claim rule may declare):
+ * `validateTemporalAvailability` requires the indexed occurrence's layer, the method plan's layer,
+ * the cited method card's layers, and the claim rule's layers to all agree *and* that layer to be
+ * available, so a disagreement between the three tables makes the affected system's evidence
+ * permanently uncitable.
+ *
+ * Bazi and Ziwei envelopes describe a birth chart, so their facts are `natal`. A Liuyao envelope
+ * describes one cast -- the hexagram pair, the six lines' Na Jia stems/branches/elements/relations/
+ * spirits/roles/states, and the cast's own Ganzhi and void branches are all facts of that single
+ * casting instant, and Liuyao has no natal chart at all -- so its facts are `casting-moment`, the
+ * only layer a Liuyao claim rule is permitted to declare.
+ *
+ * Non-natal *forecast* occurrences never come from an envelope: they are indexed separately, under
+ * their own exact layer, by `buildBaziTemporalEvidenceIndex`/`buildZiweiTemporalEvidenceIndex`
+ * from an already-bound temporal profile.
+ */
+const ENVELOPE_TEMPORAL_LAYER: Record<InsightSystem, EvidenceIndexEntry["temporalLayer"]> = {
+  bazi: "natal",
+  ziwei: "natal",
+  liuyao: "casting-moment",
 };
 
 function normalizedPath(path: string): string {
@@ -140,7 +168,7 @@ function addEntry(system: InsightSystem, root: JsonRecord, sources: readonly Jso
     evidenceId: `${system}:${path}:${canonicalId}`,
     factPath: path,
     canonicalIds: [canonicalId],
-    temporalLayer: "natal",
+    temporalLayer: ENVELOPE_TEMPORAL_LAYER[system],
     provenanceRef: provenanceRef(sources, owner, path),
     availability: "available",
   });
@@ -163,7 +191,7 @@ function validateEnvelope(system: InsightSystem, value: unknown, path: string): 
       if (path === "" && OPTIONAL_ROOT_PROPERTIES.has(property)) continue;
       throw new Error(`Missing canonical envelope property at ${path ? `${path}.` : ""}${property}`);
     }
-    if (path === "" && (PRESENTATION.has(property) || property === "assumptions" || property === "context" || property === "metadata" || property === "provenance")) continue;
+    if (path === "" && (PRESENTATION.has(property) || property === "assumptions" || property === "context" || property === "temporalContext" || property === "metadata" || property === "provenance")) continue;
     validateEnvelope(system, object[property], path === "" ? property : `${path}.${property}`);
   }
 }
@@ -189,7 +217,7 @@ function walkEnvelope(system: InsightSystem, root: JsonRecord, sources: readonly
       if (path === "" && OPTIONAL_ROOT_PROPERTIES.has(property)) continue;
       throw new Error(`Missing canonical envelope property at ${path ? `${path}.` : ""}${property}`);
     }
-    if (path === "" && (PRESENTATION.has(property) || property === "assumptions" || property === "context" || property === "metadata" || property === "provenance")) continue;
+    if (path === "" && (PRESENTATION.has(property) || property === "assumptions" || property === "context" || property === "temporalContext" || property === "metadata" || property === "provenance")) continue;
     walkEnvelope(system, root, sources, object[property], path === "" ? property : `${path}.${property}`, entries);
   }
 }
@@ -208,5 +236,142 @@ export function buildEvidenceIndex(system: InsightSystem, canonicalResult: unkno
     if (evidenceIds.has(entry.evidenceId)) throw new Error(`Duplicate evidenceId: ${entry.evidenceId}`);
     evidenceIds.add(entry.evidenceId);
   }
+  return entries.sort((left, right) => left.factPath.localeCompare(right.factPath) || left.canonicalIds[0]!.localeCompare(right.canonicalIds[0]!));
+}
+
+/**
+ * Evidence for a validated `BaziTemporalProfileV1`'s non-natal occurrences and relation facts,
+ * indexed under their own exact temporal layer (`long-cycle`/`annual`/`monthly`/`daily`), one
+ * entry per canonical ID -- mirroring `buildEvidenceIndex`'s natal granularity exactly.
+ *
+ * The temporal profile's single `natal` occurrence is deliberately never re-indexed here: it
+ * duplicates the day pillar already indexed from the canonical natal envelope (`pillars[2]...`)
+ * by `buildEvidenceIndex`, under the `natal` layer, from the same provenance records.
+ *
+ * `temporal.provenance` is always the natal calculation's own `provenance` array, copied
+ * verbatim by `calculateBaziTemporalProfile` -- so its `lunar-typescript-calendar` (occurrence
+ * stem/branch identities) and `jinchenma94-bazi-skill` (relation tables) source records resolve
+ * exactly like the natal evidence's, without needing the canonical envelope's provenance array
+ * separately.
+ *
+ * Callers (`prepare-interpretation.ts`) must already have validated the temporal profile's
+ * shape, school, time basis, target, and natal-digest binding before calling this -- this
+ * function only ever walks a profile already known to belong to the natal result being prepared.
+ */
+export function buildBaziTemporalEvidenceIndex(temporal: BaziTemporalProfileV1): EvidenceIndexEntry[] {
+  assertJsonSafe(temporal);
+  const sources = temporal.provenance as unknown as JsonRecord[];
+  const entries: EvidenceIndexEntry[] = [];
+
+  function pushEntry(
+    factPath: string,
+    canonicalId: CanonicalId,
+    temporalLayer: EvidenceIndexEntry["temporalLayer"],
+    owner: SourceOwnership,
+  ): void {
+    if (!isCanonicalId(canonicalId)) throw new Error(`Invalid canonical fact at temporal.${factPath}`);
+    const namespace = canonicalId.split(".", 1)[0];
+    if (namespace !== "common" && namespace !== "bazi") {
+      throw new Error(`Wrong-system canonical ID at temporal.${factPath}: ${canonicalId}`);
+    }
+    entries.push({
+      evidenceId: `bazi:temporal.${factPath}:${canonicalId}`,
+      factPath: `temporal.${factPath}`,
+      canonicalIds: [canonicalId],
+      temporalLayer,
+      provenanceRef: provenanceRef(sources, owner, factPath),
+      availability: "available",
+    });
+  }
+
+  temporal.occurrences.forEach((occurrence, index) => {
+    if (occurrence.layer === "natal") return;
+    pushEntry(`occurrences[${index}].stemId`, occurrence.stemId, occurrence.layer, BAZI_CALCULATOR);
+    pushEntry(`occurrences[${index}].branchId`, occurrence.branchId, occurrence.layer, BAZI_CALCULATOR);
+  });
+
+  temporal.relationFacts.forEach((relation, index) => {
+    pushEntry(`relationFacts[${index}].relationId`, relation.relationId, relation.activationLayer, BAZI_STATIC);
+    relation.participantIds.forEach((participantId, participantIndex) => {
+      pushEntry(`relationFacts[${index}].participantIds[${participantIndex}]`, participantId, relation.activationLayer, BAZI_STATIC);
+    });
+    if (relation.associatedElementId !== null) {
+      pushEntry(`relationFacts[${index}].associatedElementId`, relation.associatedElementId, relation.activationLayer, BAZI_STATIC);
+    }
+  });
+
+  return entries.sort((left, right) => left.factPath.localeCompare(right.factPath) || left.canonicalIds[0]!.localeCompare(right.canonicalIds[0]!));
+}
+
+/**
+ * Evidence for a validated `ZiweiTemporalProfileV1`'s non-natal occurrences and relation facts,
+ * indexed under their own exact temporal layer (`long-cycle`/`annual`/`monthly`/`daily`), one
+ * entry per canonical ID -- mirroring `buildBaziTemporalEvidenceIndex` exactly, adapted for
+ * Ziwei's occurrence/relation shape (optional `starId`/`transformationId` on an occurrence,
+ * `scopeIds[]`, and a nullable `transformationId` on a relation fact rather than Bazi's
+ * `associatedElementId`).
+ *
+ * The single `natal` occurrence (`natal-life-palace`) is deliberately never re-indexed here: it
+ * duplicates the natal envelope's own `lifePalaceId`/palace facts, already indexed by
+ * `buildEvidenceIndex` under the `natal` layer, from the same provenance record.
+ *
+ * `temporal.provenance` is always the natal calculation's own `provenance` array, copied verbatim
+ * by `calculateZiweiTemporalProfile` -- a single `iztro` source record, matching the `ZIWEI` owner
+ * every natal Ziwei fact already resolves against, so every temporal fact below resolves against
+ * that same single provenance entry.
+ *
+ * Callers (`prepare-interpretation.ts`) must already have validated the temporal profile's shape,
+ * school, time basis, target, and natal-digest binding before calling this -- this function only
+ * ever walks a profile already known to belong to the natal result being prepared.
+ */
+export function buildZiweiTemporalEvidenceIndex(temporal: ZiweiTemporalProfileV1): EvidenceIndexEntry[] {
+  assertJsonSafe(temporal);
+  const sources = temporal.provenance as unknown as JsonRecord[];
+  const entries: EvidenceIndexEntry[] = [];
+
+  function pushEntry(
+    factPath: string,
+    canonicalId: CanonicalId,
+    temporalLayer: EvidenceIndexEntry["temporalLayer"],
+  ): void {
+    if (!isCanonicalId(canonicalId)) throw new Error(`Invalid canonical fact at temporal.${factPath}`);
+    const namespace = canonicalId.split(".", 1)[0];
+    if (namespace !== "common" && namespace !== "ziwei") {
+      throw new Error(`Wrong-system canonical ID at temporal.${factPath}: ${canonicalId}`);
+    }
+    entries.push({
+      evidenceId: `ziwei:temporal.${factPath}:${canonicalId}`,
+      factPath: `temporal.${factPath}`,
+      canonicalIds: [canonicalId],
+      temporalLayer,
+      provenanceRef: provenanceRef(sources, ZIWEI, factPath),
+      availability: "available",
+    });
+  }
+
+  temporal.occurrences.forEach((occurrence, index) => {
+    if (occurrence.layer === "natal") return;
+    pushEntry(`occurrences[${index}].palaceId`, occurrence.palaceId, occurrence.layer);
+    if (occurrence.starId !== undefined) {
+      pushEntry(`occurrences[${index}].starId`, occurrence.starId, occurrence.layer);
+    }
+    if (occurrence.transformationId !== undefined) {
+      pushEntry(`occurrences[${index}].transformationId`, occurrence.transformationId, occurrence.layer);
+    }
+    occurrence.scopeIds.forEach((scopeId, scopeIndex) => {
+      pushEntry(`occurrences[${index}].scopeIds[${scopeIndex}]`, scopeId, occurrence.layer);
+    });
+  });
+
+  temporal.relationFacts.forEach((relation, index) => {
+    pushEntry(`relationFacts[${index}].relationId`, relation.relationId, relation.activationLayer);
+    relation.participantIds.forEach((participantId, participantIndex) => {
+      pushEntry(`relationFacts[${index}].participantIds[${participantIndex}]`, participantId, relation.activationLayer);
+    });
+    if (relation.transformationId !== null) {
+      pushEntry(`relationFacts[${index}].transformationId`, relation.transformationId, relation.activationLayer);
+    }
+  });
+
   return entries.sort((left, right) => left.factPath.localeCompare(right.factPath) || left.canonicalIds[0]!.localeCompare(right.canonicalIds[0]!));
 }

@@ -4,9 +4,9 @@ This procedure-only reference is generated from reviewed OMDS school profiles an
 
 # Runtime-selectable profiles
 
-Select exactly one section from the reading contract. Zi Ping is the default only when no supported override is explicit. An explicit strength-balancing or climate-adjustment override selects only that isolated section for the turn.
+Select exactly one section from the reading contract. `bazi.school.strength-balancing.v1` is the default only when no supported override is explicit: it is the one Bazi school whose method card the current manifest activates, which is an activation-state fact and not a resolution of the unresolved `bazi.dispute.useful-god-concepts`. An explicit `bazi.school.ziping-structure.v1` or `bazi.school.climate-adjustment.v1` override selects only that isolated section for the turn; the current manifest activates no card in those sections, so such a turn keeps every one of their obligations an explicit limitation.
 
-# Default profile when no explicit override: `bazi.school.ziping-structure.v1`
+# Explicit override profile: `bazi.school.ziping-structure.v1`
 
 Apply these cards in the declared order below only when this profile is selected. This default profile is isolated; do not merge cards from another profile.
 
@@ -295,6 +295,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 8. At the required phase inspect climate adjustment and bridging as separate lenses by reporting status only, not executing either lens: climate adjustment is inactive here and executable only through bazi.school.climate-adjustment.v1; bridging is unresolved, non-selectable, and has no school or card. Do not derive their candidates, import their mappings, or let the calling Skill override prohibitedMixing.
 9. Counter-check each retained candidate against the full month-hidden inventory, exact visible exposure occurrences, the candidate-specific STRUCTURE_CONDITION_MAP, relationFacts, missing time-basis facts, and bazi.dispute.useful-god-concepts. The pinned source gives no precedence rule among multiple eligible exposed candidates, so a winner remains unavailable unless a future reviewed source adds an explicit rule.
 10. Return the ordered month-hidden inventory, eligible ordinary candidates or unavailable status, exact exposure evidence, mapped support and counter occurrences or unavailable fields, inactive/prohibited/unavailable lens statuses, missing prerequisites, and unresolved precedence and dispute positions. Do not emit a server-calculated structure, balance, climate, bridging, useful-god, personality, domain, or event conclusion.
+11. This workflow implements bazi.claim.ziping-structure-candidates.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/bazi/ziping-domain-claim-rules.yaml).
 
 ### Supporting indicators
 
@@ -357,6 +358,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/classical-texts.md#L89-L93`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: The source separately lists balance, climate adjustment, and bridging; structure is separately sourced at references/classical-texts.md#L130-L149, while following tendency remains unavailable with no selectable school or executable card.
+- Source `jinchenma94-bazi-method-authority`
+  - Locator: `references/classical-texts.md#L39-L45`
+  - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
+  - Normalization note: Owner-attested method authority backing bazi.claim.ziping-structure-candidates.v1 (standards/reviews/bazi/ziping-domain-claim-rules.yaml).
 
 **End method card:** `bazi.method.ziping-structure.v1`
 
@@ -714,7 +719,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 **End method card:** `bazi.method.timing.v1`
 
-# Explicit override profile: `bazi.school.strength-balancing.v1`
+# Default profile when no explicit override: `bazi.school.strength-balancing.v1`
 
 Apply these cards in the declared order below only when this profile is selected. This opt-in profile is isolated; do not merge cards from another profile.
 
@@ -761,6 +766,7 @@ Apply these cards in the declared order below only when this profile is selected
 6. Do not infer an ordinary strong, weak, balanced, or mixed category in this card: ordinary or mixed evidence=>unresolved. Activation requires a condition established by a separate reviewed method rather than occurrence counts or an invented threshold. Encode the only pinned extreme cases exactly: EXTREME_STRONG_CONDITION:=separately-established-reviewed; EXTREME_STRONG=>OUTPUT_DRAIN and explicitly not CONTROL_PRESSURE. EXTREME_WEAK_CONDITION:=separately-established-reviewed; EXTREME_WEAK=>SUPPORT_RESOURCE and explicitly not SUPPORT_PEER. If neither exact condition is established, return no balance candidate.
 7. Counter-check the candidate against the month branch, every visible stem, every hidden stem, duplicated occurrences, separate assistance evidence, ROOT_STATUS:=unavailable, relationFacts with shared participants, time-basis assumptions, missing hour confidence, and the unresolved useful-god dispute. Associated relation elements and transformedElementId === null cannot manufacture support, root status, or transformation.
 8. Return the verified calculation-and-selection gate, occurrence ledger, day-master hidden occurrences, peer/resource assistance occurrences, unavailable root status, qualitative support-versus-drain inventory, separately established extreme-condition status or unresolved status, exact permitted candidate if any, counter-evidence, prohibited alternative lenses, sources, and limits. ChatGPT may explain this school procedure reflectively, but neither this card nor the server emits or derives root status, a strength threshold, useful-god, personality, domain, or event conclusion.
+9. This workflow implements bazi.claim.strength-balancing-evidence.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/bazi/strength-balancing-claim-rules.yaml).
 
 ### Supporting indicators
 
@@ -831,6 +837,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/wuxing-tables.md#L157-L173`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Hidden-stem identity and order support exact occurrence records only, not root status; the following approximate percentage weights are excluded from the method.
+- Source `jinchenma94-bazi-method-authority.strength-balancing`
+  - Locator: `references/classical-texts.md#L61-L67`
+  - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
+  - Normalization note: Owner-attested method authority backing bazi.claim.strength-balancing-evidence.v1 (standards/reviews/bazi/strength-balancing-claim-rules.yaml).
 
 **End method card:** `bazi.method.strength-balancing.v1`
 
@@ -898,6 +908,7 @@ Apply these cards in the declared order below only when this profile is selected
 6. For every other day-stem and month-branch pair, record mapping unavailable and do not extrapolate a twelve-month table, interpolate from element cycles, substitute a similar season, or use an LLM's remembered rule. Absence of a listed stem is an evidence status, not a recommendation to add, buy, wear, name, locate, or ritually remedy anything.
 7. Apply only bazi.method.useful-god.climate-adjustment. Keep structure, strength balancing, and bridging as prohibited parallel positions in the unresolved dispute; do not combine their candidates, count agreement, rank the four positions, or claim that this opt-in school is default truth.
 8. Counter-check exact input basis, source coverage, visible and hidden candidate occurrence, relationFacts, transformedElementId === null, missing time details, and competing source conditions. Return the profile gate, season lookup, exact matched rule or mapping unavailable, candidate occurrence evidence, counter-evidence, dispute status, provenance, and limits without a climate, useful-god, domain, or event conclusion.
+9. This workflow implements bazi.claim.climate-adjustment-lookup.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/bazi/climate-adjustment-claim-rules.yaml).
 
 ### Supporting indicators
 
@@ -960,5 +971,9 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/classical-texts.md#L25-L31`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Three examples become closed exact lookup cases; promised outcomes, medicinal metaphors, and a fabricated complete table are excluded.
+- Source `jinchenma94-bazi-method-authority.climate-adjustment`
+  - Locator: `references/wuxing-tables.md#L14-L33`
+  - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
+  - Normalization note: Owner-attested method authority backing bazi.claim.climate-adjustment-lookup.v1 (standards/reviews/bazi/climate-adjustment-claim-rules.yaml).
 
 **End method card:** `bazi.method.climate-adjustment.v1`

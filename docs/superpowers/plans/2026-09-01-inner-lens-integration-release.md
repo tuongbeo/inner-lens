@@ -25,7 +25,7 @@
 ## Dependencies
 
 - Consumes all outputs and green gates from Plans 1–4.
-- This is the sole public release plan; Plans 1–4 may be merged behind unavailable flags but must not be advertised as the full upgrade before this plan passes.
+- This is the first `full-interpretation` release plan; Plans 1–4 may be merged behind unavailable flags but must not be advertised as the full upgrade before this plan passes. The `0.3.0` Foundation Private Beta (`foundation-private-beta` channel) is a rollback-compatible predecessor, not proof that any method or temporal capability is active.
 - Produces the release tag, Cloudflare deployment, personal marketplace package, selected-App transcripts, and rollback record.
 
 ---
@@ -86,7 +86,7 @@ export interface InnerLensReleaseBundleV1 {
 }
 ```
 
-Derive the actual next semantic version from the repository's current released tag; because report v2 and the runtime workflow are breaking contracts, apply the appropriate major increment. Set that same version in `package.json`, `package-lock.json`, `.codex-plugin/plugin.json`, and the compatibility manifest before computing the bundle. The generator computes digests from canonical serialized content and rejects missing systems, inactive required profiles, unsupported temporal layers, missing two-review records, stale oracle digests, stale Skill output, or report-v1 runtime wiring.
+Derive the actual next semantic version from the repository's current released tag; because report v2 and the runtime workflow are breaking contracts, apply the appropriate major increment. Set that same version in `package.json`, `package-lock.json`, `.codex-plugin/plugin.json`, and the compatibility manifest before computing the bundle. The generator computes digests from canonical serialized content and rejects missing systems, inactive required profiles, unsupported temporal layers, missing owner-attested authority or normalization-safety-review records, stale oracle digests, stale Skill output, or report-v1 runtime wiring.
 
 - [ ] **Step 4: Regenerate twice and prove idempotence**
 

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   existsSync,
   lstatSync,
@@ -13,6 +14,11 @@ import { parse } from "yaml";
 
 import { assertLocalMarkdownLinks, renderPluginSkills } from "./generate-plugin-skills.js";
 import { omdsCatalogData } from "../src/standards/generated/omds-catalog.js";
+import {
+  loadReleaseBundle,
+  stableStringify,
+  type InnerLensReleaseBundleV1,
+} from "../src/release/release-bundle.js";
 
 type JsonObject = Record<string, unknown>;
 
@@ -76,6 +82,22 @@ const APPROVED_PACKAGE_FILES = new Set([
   "skills/synthesize-metaphysics/references/synthesis-contract.md",
 ]);
 
+/**
+ * `loadReleaseBundle()` composes its release contract from the full standards source graph
+ * (`standards/activation/`, `standards/sources/`) plus each Skill directory's live content, all
+ * read relative to the passed-in `rootDir` -- see `src/release/release-bundle.ts`. That source
+ * graph is deliberately never part of the distributed Plugin package (see
+ * `STANDARDS_SURFACE_CATEGORIES`/`PROHIBITED_WORKER_PATH_TOKENS` above), so a package-only
+ * fixture (the shape unit tests exercise, and the shape actually shipped to users) can never
+ * build a release bundle. This file marks its presence: when absent, release-bundle
+ * cross-checking below is not applicable and is skipped, exactly like `validateWorkerChunks`
+ * skips when `WORKER_ENTRYPOINT` is absent from a package-only fixture.
+ */
+const RELEASE_BUNDLE_SOURCE_GATE = join("standards", "activation", "method-activation.yaml");
+const RELEASE_BUNDLE_SCHEMA_VERSION = "inner-lens.release-bundle.v1";
+const RELEASE_BUNDLE_REPORT_VERSION = "inner-lens.interpretation-report.v2";
+const RELEASE_BUNDLE_SYSTEMS = ["liuyao", "bazi", "ziwei"] as const;
+
 const PACKAGE_DIRECTORY_ROOTS = [".codex-plugin", "skills", "references"] as const;
 const REQUIRED_ROOT_FILES = [".app.json", ".mcp.json", "package.json", "package-lock.json"] as const;
 const EXPECTED_APP_MANIFEST = {
@@ -119,6 +141,25 @@ const GENERATED_STANDARDS_DIRECTORY = "src/standards/generated/";
 const STATIC_IMPORT = /\b(?:import|export)(?:\s+type)?(?:\s+[\s\S]*?\s+from)?\s*["']([^"']+)["']/g;
 const DYNAMIC_IMPORT = /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
 const METHOD_CARD_WORKFLOW_TEXT = new Set(omdsCatalogData.methodCards.flatMap((card) => card.workflow));
+/**
+ * The private owner attestation register and its schema (Task 1) are
+ * metadata-only and never contain private data, but they still must never
+ * ship inside the distributed Plugin: the register exists to gate authority
+ * review, not to be redistributed. Checked by exact path, independent of
+ * the generic `standards/schemas/` allowance below, which otherwise permits
+ * shared runtime/compatibility schemas into Worker chunks.
+ */
+const PROHIBITED_ATTESTATION_PATHS = new Set([
+  "standards/sources/private-owner-attestations.yaml",
+  "standards/schemas/private-owner-attestation.schema.json",
+]);
+/** Field/assertion/ID-prefix strings unique to a private owner attestation record; their presence anywhere in distributed content signals a leak. */
+const ATTESTATION_LEAK_MARKERS = [
+  "evidenceCustodian",
+  "repository-content-owner-confirmed",
+  "attestorRole",
+  "private-owner-attestation",
+] as const;
 const STANDARDS_SURFACE_CATEGORIES = new Map<string, string>([
   ["activation", "method activation governance"],
   ["disputes", "methodology dispute narratives"],
@@ -219,6 +260,9 @@ function workerImportSpecifiers(source: string): string[] {
 }
 
 function workerPathCategory(relativePath: string): string | undefined {
+  if (PROHIBITED_ATTESTATION_PATHS.has(relativePath)) {
+    return "private owner attestation material";
+  }
   if (
     relativePath === GENERATED_RUNTIME_MANIFEST
     || relativePath === GENERATED_COMPATIBILITY_MANIFEST
@@ -268,6 +312,11 @@ function validateWorkerChunks(rootDir: string, errors: string[]): void {
     for (const [pathToken, pathCategory] of PROHIBITED_WORKER_PATH_TOKENS) {
       if (content.includes(pathToken)) {
         errors.push(`Worker chunk #${ordinal} contains prohibited ${pathCategory}`);
+      }
+    }
+    for (const marker of ATTESTATION_LEAK_MARKERS) {
+      if (content.includes(marker)) {
+        errors.push(`Worker chunk #${ordinal} contains private owner attestation field ${marker}`);
       }
     }
 
@@ -467,6 +516,63 @@ function validateSkills(
   }
 }
 
+/**
+ * Recomputes a packaged Skill's content digest using exactly `skillDirectoryDigest`'s algorithm
+ * (`src/release/release-bundle.ts`: sorted `{ path, content }` records, `stableStringify`,
+ * sha256), but sourced from this checker's own already symlink-confined, allowlist-filtered
+ * `contents` map instead of an independent filesystem walk. Any divergence from the release
+ * bundle's own `skillDigest` therefore means the release bundle's view of a Skill (what other
+ * tools, e.g. `get_cross_method_evidence`'s "same release" gate, treat as canonical) has drifted
+ * from what this exact package surface actually ships -- for example an extra file present on
+ * disk that this checker's allowlist rejected and excluded from `contents`.
+ */
+function packagedSkillDigest(contents: ReadonlyMap<string, string>, skillId: string): string {
+  const prefix = `skills/${skillId}/`;
+  const files = [...contents]
+    .filter(([relativePath]) => relativePath.startsWith(prefix))
+    .map(([relativePath, content]) => ({ path: relativePath.slice(prefix.length), content }))
+    .sort((left, right) => left.path.localeCompare(right.path));
+  return `sha256:${createHash("sha256").update(stableStringify(files)).digest("hex")}`;
+}
+
+function validateReleaseBundleDigests(
+  rootDir: string,
+  contents: ReadonlyMap<string, string>,
+  errors: string[],
+): void {
+  if (!existsSync(resolve(rootDir, RELEASE_BUNDLE_SOURCE_GATE))) return;
+
+  let bundle: InnerLensReleaseBundleV1;
+  try {
+    bundle = loadReleaseBundle(rootDir);
+  } catch (error) {
+    errors.push(`Release bundle failed to build for the packaged surface: ${error instanceof Error ? error.message : "unknown error"}`);
+    return;
+  }
+
+  if (bundle.schemaVersion !== RELEASE_BUNDLE_SCHEMA_VERSION) {
+    errors.push(`Release bundle schemaVersion must equal ${RELEASE_BUNDLE_SCHEMA_VERSION}`);
+  }
+  if (bundle.reportVersion !== RELEASE_BUNDLE_REPORT_VERSION) {
+    errors.push(`Release bundle reportVersion must equal ${RELEASE_BUNDLE_REPORT_VERSION}`);
+  }
+  for (const system of RELEASE_BUNDLE_SYSTEMS) {
+    if (bundle.systems[system]?.status !== "active") {
+      errors.push(`Release bundle must declare system ${system} active for a completed release`);
+    }
+  }
+  for (const skillName of EXPECTED_SKILLS) {
+    const expectedDigest = bundle.skills[skillName]?.digest;
+    if (expectedDigest === undefined) {
+      errors.push(`Release bundle is missing a digest for Skill ${skillName}`);
+      continue;
+    }
+    if (packagedSkillDigest(contents, skillName) !== expectedDigest) {
+      errors.push(`Release bundle digest for Skill ${skillName} does not match the packaged Skill content`);
+    }
+  }
+}
+
 function isCredentialKey(key: string): boolean {
   const canonicalKey = key
     .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
@@ -525,6 +631,19 @@ function validateNoSecrets(
     }
     if (SECRET_VALUE.test(content)) {
       errors.push(`Plugin package must not contain credential or secret content in ${relativePath}`);
+    }
+  }
+}
+
+function validateNoAttestationLeak(
+  contents: ReadonlyMap<string, string>,
+  errors: string[],
+): void {
+  for (const [relativePath, content] of contents) {
+    for (const marker of ATTESTATION_LEAK_MARKERS) {
+      if (content.includes(marker)) {
+        errors.push(`Plugin package must not contain private owner attestation field ${marker} in ${relativePath}`);
+      }
     }
   }
 }
@@ -638,6 +757,7 @@ export async function checkPluginPackage(rootDirectory: string): Promise<string[
   validateMcpManifest(mcp, errors);
   validateAppManifest(app, errors);
   validateSkills(rootDir, contents, errors);
+  validateReleaseBundleDigests(rootDir, contents, errors);
   validateWorkerChunks(rootDir, errors);
   validateRuntimeDependencies(packageJson, packageLock, errors);
   validateNoSecrets([
@@ -647,6 +767,7 @@ export async function checkPluginPackage(rootDirectory: string): Promise<string[
     ["package.json", packageJson],
     ["package-lock.json", packageLock],
   ], contents, errors);
+  validateNoAttestationLeak(contents, errors);
   return [...new Set(errors)].sort();
 }
 

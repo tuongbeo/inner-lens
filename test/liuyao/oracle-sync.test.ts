@@ -955,10 +955,10 @@ describe("offline Liuyao oracle check", () => {
     process.env.PATH = "/definitely-no-executables-during-oracle-check";
     try {
       await expect(checkOracleFixtures(process.cwd())).resolves.toEqual({
-        caseCount: 90,
+        caseCount: 96,
         staticCaseCount: 64,
-        landmarkCaseCount: 26,
-        disputeCount: 5,
+        landmarkCaseCount: 32,
+        disputeCount: 17,
       });
     } finally {
       process.env.PATH = originalPath;

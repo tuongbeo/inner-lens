@@ -8,6 +8,7 @@ import {
 } from "../../src/presentation/chart-app.js";
 import {
   REPORT_APP_URI,
+  renderInterpretationReport,
   REPORT_WIDGET_RENDERER_VERSION,
 } from "../../src/presentation/report-app.js";
 
@@ -59,5 +60,37 @@ describe("report widget publication", () => {
       if (name !== "validate_interpretation_report") expect(template).not.toBe(REPORT_APP_URI);
     }
     expect(renderChartAppHtml()).toBe(before);
+  });
+
+  // Plan 4 Task 8: Ziwei's own calculation-only tools follow the exact same rule as Bazi's
+  // (calculate_bazi_temporal_profile) and prepare_interpretation above -- a tool that returns
+  // deterministic facts for another tool to consume next, not a widget-rendered result, carries no
+  // "openai/outputTemplate" at all. generate_personal_profile (already asserted above as
+  // CHART_APP_URI) is the one Ziwei tool that does render a widget, since it is the same shared
+  // natal-chart entry point Bazi uses -- there is no separate Ziwei-only chart tool to add here.
+  it("attaches no output template to Ziwei's temporal-calculation or export tools", async () => {
+    const tools = (await mcpRequest("tools/list", {}, 505)).result.tools as Array<{
+      name: string;
+      _meta?: Record<string, unknown>;
+    }>;
+    const templates = Object.fromEntries(tools.map((tool) => [tool.name, tool._meta?.["openai/outputTemplate"]]));
+
+    expect(templates.calculate_ziwei_temporal_profile).toBeUndefined();
+    expect(templates.export_ziwei_chart).toBeUndefined();
+  });
+
+  // Task 3 (Plan 5): `renderInterpretationReport` is the authoritative bilingual
+  // renderer this widget resource is built around. It is exported alongside the
+  // resource identity/version so both halves of the widget's contract -- "what
+  // URI does the host attach" and "what does the authoritative renderer produce
+  // for that URI's content" -- are pinned together in one place.
+  it("exposes the authoritative bilingual renderer this widget resource is built around", () => {
+    for (const locale of ["vi", "en"] as const) {
+      const html = renderInterpretationReport({ nextAction: "repair-once" }, locale);
+      expect(html).toContain("<main");
+      expect(html).toContain(`lang="${locale}"`);
+      expect(html).not.toContain("innerHTML");
+      expect(html).not.toContain("fetch(");
+    }
   });
 });

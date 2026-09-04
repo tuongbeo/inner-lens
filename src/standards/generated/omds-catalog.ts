@@ -1,5 +1,6 @@
 import type { OmdsCatalogData } from "../types.js";
 
+export const OMDS_CATALOG_DIGEST = "sha256:4822494923304ea375508d0bee25f602128359e637957eed8ebaf6f9a7362c33";
 export const omdsCatalogData = {
   "definitions": [
     {
@@ -1295,6 +1296,38 @@ export const omdsCatalogData = {
         {
           "locator": "references/wuxing-tables.md#六合",
           "note": "Relation identity only; 午未 transformation remains null because the pinned source records an unresolved Fire-versus-Earth dispute.",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-skill"
+        }
+      ],
+      "status": "source-checked",
+      "system": "bazi"
+    },
+    {
+      "aliases": {
+        "en": [
+          "Five-Element Control"
+        ],
+        "vi": [],
+        "zh-Hans": [
+          "五行相克"
+        ],
+        "zh-Hant": [
+          "五行相剋"
+        ]
+      },
+      "id": "bazi.relation.control",
+      "kind": "stem-relation",
+      "labels": {
+        "en": "Control",
+        "vi": "Tương Khắc",
+        "zh-Hans": "相克",
+        "zh-Hant": "相剋"
+      },
+      "sources": [
+        {
+          "locator": "references/wuxing-tables.md#五行生克",
+          "note": "The exact five-element control cycle supplies a directional controller/controlled stem pair for occurrence-aware temporal matching only; it carries no favorable, adverse, or event meaning and never yields a transformed element.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
         }
@@ -5334,6 +5367,84 @@ export const omdsCatalogData = {
         "zh-Hans": [],
         "zh-Hant": []
       },
+      "id": "ziwei.relation.palace-co-location",
+      "kind": "temporal-relation",
+      "labels": {
+        "en": "Palace Co-location",
+        "vi": "Đồng Cung",
+        "zh-Hans": "同宫",
+        "zh-Hant": "同宮"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/astro/{FunctionalAstrolabe,palace}.ts (Horoscope.yearly|monthly|daily.index identifies the same fixed natal palace array position a natal/long-cycle occurrence already names); Inner Lens OMDS temporal occurrence-relation contract",
+          "note": "Structural identity only -- two temporal occurrences (any layers) sharing the exact same canonical palaceId occupy the same physical chart position. This is Inner Lens's own occurrence-relation bookkeeping category, not a separately named classical technique, so it is kept proposed pending a future method-card activation review rather than claimed source-checked.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "proposed",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.relation.temporal-to-natal-activation",
+      "kind": "temporal-relation",
+      "labels": {
+        "en": "Temporal-to-Natal Activation",
+        "vi": "Kích Hoạt Bản Mệnh",
+        "zh-Hans": "引动本命",
+        "zh-Hant": "引動本命"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/astro/FunctionalAstrolabe.ts (Horoscope.decadal|yearly|monthly|daily.index designates which fixed natal palace serves as that layer's own life-equivalent starting point); Inner Lens OMDS temporal occurrence-relation contract",
+          "note": "Binds a long-cycle/annual/monthly/daily layer's own life-equivalent occurrence to the bare natal palace occurrence at the same canonical palaceId, recording which natal palace that period activates as its own starting point. Carries no transformation and no favorable/adverse meaning. Kept proposed pending a future method-card activation review.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "proposed",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.relation.transformation-ownership",
+      "kind": "temporal-relation",
+      "labels": {
+        "en": "Transformation Ownership",
+        "vi": "Quy Thuộc Tứ Hóa",
+        "zh-Hans": "四化归属",
+        "zh-Hant": "四化歸屬"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/astro/FunctionalAstrolabe.ts (Horoscope.yearly|monthly|daily.mutagen -- the exact four Sihua stars for that layer's own stem, already pinned via the natal calculator's ten-stem Sihua table); Inner Lens OMDS temporal occurrence-relation contract",
+          "note": "Binds one temporal layer's own life-equivalent occurrence to each of the four stars its own active stem transforms this period, recording which star/palace/transformation triple that layer owns. The underlying Sihua table is already pinned elsewhere; this relation category itself is Inner Lens's occurrence-relation bookkeeping, kept proposed pending a future method-card activation review.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "proposed",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
       "id": "ziwei.star-scope.daily",
       "kind": "star-scope",
       "labels": {
@@ -7727,6 +7838,7 @@ export const omdsCatalogData = {
         "common.branch.xu",
         "common.branch.hai"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -7847,6 +7959,12 @@ export const omdsCatalogData = {
           "note": "Three examples become closed exact lookup cases; promised outcomes, medicinal metaphors, and a fabricated complete table are excluded.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/wuxing-tables.md#L14-L33",
+          "note": "Owner-attested method authority backing bazi.claim.climate-adjustment-lookup.v1 (standards/reviews/bazi/climate-adjustment-claim-rules.yaml).",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-method-authority.climate-adjustment"
         }
       ],
       "status": "school-specific",
@@ -7862,7 +7980,8 @@ export const omdsCatalogData = {
         "Use SOURCE_BACKED_EXAMPLES exactly and only when dayMasterId plus month branch match: common.stem.jia+common.branch.yin=>common.stem.bing then common.stem.gui; common.stem.jia+common.branch.you=>common.stem.ding then common.stem.bing; common.stem.geng+common.branch.zi=>common.stem.bing then common.stem.jia then common.stem.ding. Preserve listed order as source order, then mark each candidate present-visible, present-hidden, absent, or conflicted from the evidence inventory.",
         "For every other day-stem and month-branch pair, record mapping unavailable and do not extrapolate a twelve-month table, interpolate from element cycles, substitute a similar season, or use an LLM's remembered rule. Absence of a listed stem is an evidence status, not a recommendation to add, buy, wear, name, locate, or ritually remedy anything.",
         "Apply only bazi.method.useful-god.climate-adjustment. Keep structure, strength balancing, and bridging as prohibited parallel positions in the unresolved dispute; do not combine their candidates, count agreement, rank the four positions, or claim that this opt-in school is default truth.",
-        "Counter-check exact input basis, source coverage, visible and hidden candidate occurrence, relationFacts, transformedElementId === null, missing time details, and competing source conditions. Return the profile gate, season lookup, exact matched rule or mapping unavailable, candidate occurrence evidence, counter-evidence, dispute status, provenance, and limits without a climate, useful-god, domain, or event conclusion."
+        "Counter-check exact input basis, source coverage, visible and hidden candidate occurrence, relationFacts, transformedElementId === null, missing time details, and competing source conditions. Return the profile gate, season lookup, exact matched rule or mapping unavailable, candidate occurrence evidence, counter-evidence, dispute status, provenance, and limits without a climate, useful-god, domain, or event conclusion.",
+        "This workflow implements bazi.claim.climate-adjustment-lookup.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/bazi/climate-adjustment-claim-rules.yaml)."
       ]
     },
     {
@@ -7901,6 +8020,7 @@ export const omdsCatalogData = {
         "bazi.ten-god.indirect-resource",
         "bazi.ten-god.direct-resource"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -8062,6 +8182,7 @@ export const omdsCatalogData = {
         "bazi.relation.stem-combination",
         "bazi.relation.branch-trine"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -8282,6 +8403,7 @@ export const omdsCatalogData = {
         "bazi.ten-god.indirect-resource",
         "bazi.ten-god.direct-resource"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -8476,6 +8598,7 @@ export const omdsCatalogData = {
         "bazi.ten-god.indirect-resource",
         "bazi.ten-god.direct-resource"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -8602,6 +8725,12 @@ export const omdsCatalogData = {
           "note": "Hidden-stem identity and order support exact occurrence records only, not root status; the following approximate percentage weights are excluded from the method.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/classical-texts.md#L61-L67",
+          "note": "Owner-attested method authority backing bazi.claim.strength-balancing-evidence.v1 (standards/reviews/bazi/strength-balancing-claim-rules.yaml).",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-method-authority.strength-balancing"
         }
       ],
       "status": "school-specific",
@@ -8617,7 +8746,8 @@ export const omdsCatalogData = {
         "Apply only bazi.method.useful-god.balance in this profile. Compare SUPPORT_RESOURCE plus SUPPORT_PEER beside OUTPUT_DRAIN, CONTROL_PRESSURE, and CONTROLLED_WEALTH qualitatively as an evidence inventory, not as a classifier or threshold. Structure, climate adjustment, and bridging are prohibited alternative positions, not confirming votes or fallback procedures.",
         "Do not infer an ordinary strong, weak, balanced, or mixed category in this card: ordinary or mixed evidence=>unresolved. Activation requires a condition established by a separate reviewed method rather than occurrence counts or an invented threshold. Encode the only pinned extreme cases exactly: EXTREME_STRONG_CONDITION:=separately-established-reviewed; EXTREME_STRONG=>OUTPUT_DRAIN and explicitly not CONTROL_PRESSURE. EXTREME_WEAK_CONDITION:=separately-established-reviewed; EXTREME_WEAK=>SUPPORT_RESOURCE and explicitly not SUPPORT_PEER. If neither exact condition is established, return no balance candidate.",
         "Counter-check the candidate against the month branch, every visible stem, every hidden stem, duplicated occurrences, separate assistance evidence, ROOT_STATUS:=unavailable, relationFacts with shared participants, time-basis assumptions, missing hour confidence, and the unresolved useful-god dispute. Associated relation elements and transformedElementId === null cannot manufacture support, root status, or transformation.",
-        "Return the verified calculation-and-selection gate, occurrence ledger, day-master hidden occurrences, peer/resource assistance occurrences, unavailable root status, qualitative support-versus-drain inventory, separately established extreme-condition status or unresolved status, exact permitted candidate if any, counter-evidence, prohibited alternative lenses, sources, and limits. ChatGPT may explain this school procedure reflectively, but neither this card nor the server emits or derives root status, a strength threshold, useful-god, personality, domain, or event conclusion."
+        "Return the verified calculation-and-selection gate, occurrence ledger, day-master hidden occurrences, peer/resource assistance occurrences, unavailable root status, qualitative support-versus-drain inventory, separately established extreme-condition status or unresolved status, exact permitted candidate if any, counter-evidence, prohibited alternative lenses, sources, and limits. ChatGPT may explain this school procedure reflectively, but neither this card nor the server emits or derives root status, a strength threshold, useful-god, personality, domain, or event conclusion.",
+        "This workflow implements bazi.claim.strength-balancing-evidence.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/bazi/strength-balancing-claim-rules.yaml)."
       ]
     },
     {
@@ -8674,6 +8804,7 @@ export const omdsCatalogData = {
         "common.branch.xu",
         "common.branch.hai"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -8893,6 +9024,7 @@ export const omdsCatalogData = {
       "requires": [
         "bazi.school.ziping-structure.v1"
       ],
+      "requiresCountercheck": false,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -9090,6 +9222,7 @@ export const omdsCatalogData = {
         "bazi.ten-god.indirect-resource",
         "bazi.ten-god.direct-resource"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -9210,6 +9343,12 @@ export const omdsCatalogData = {
           "note": "The source separately lists balance, climate adjustment, and bridging; structure is separately sourced at references/classical-texts.md#L130-L149, while following tendency remains unavailable with no selectable school or executable card.",
           "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
           "sourceId": "jinchenma94-bazi-skill"
+        },
+        {
+          "locator": "references/classical-texts.md#L39-L45",
+          "note": "Owner-attested method authority backing bazi.claim.ziping-structure-candidates.v1 (standards/reviews/bazi/ziping-domain-claim-rules.yaml).",
+          "revision": "112a5d84cd1a001a0038cafca3be68d93e4c0cc9",
+          "sourceId": "jinchenma94-bazi-method-authority"
         }
       ],
       "status": "school-specific",
@@ -9227,7 +9366,8 @@ export const omdsCatalogData = {
         "Keep bazi.method.useful-god.structure as this profile's only active lens. Record bazi.method.useful-god.balance=>prohibited-in-this-profile, bazi.method.useful-god.climate-adjustment=>prohibited-in-this-profile, and bazi.method.useful-god.bridging=>prohibited-and-no-selectable-school-profile. They remain parallel proposed dispute positions, never supporting votes, fallback rules, or implicit defaults.",
         "At the required phase inspect climate adjustment and bridging as separate lenses by reporting status only, not executing either lens: climate adjustment is inactive here and executable only through bazi.school.climate-adjustment.v1; bridging is unresolved, non-selectable, and has no school or card. Do not derive their candidates, import their mappings, or let the calling Skill override prohibitedMixing.",
         "Counter-check each retained candidate against the full month-hidden inventory, exact visible exposure occurrences, the candidate-specific STRUCTURE_CONDITION_MAP, relationFacts, missing time-basis facts, and bazi.dispute.useful-god-concepts. The pinned source gives no precedence rule among multiple eligible exposed candidates, so a winner remains unavailable unless a future reviewed source adds an explicit rule.",
-        "Return the ordered month-hidden inventory, eligible ordinary candidates or unavailable status, exact exposure evidence, mapped support and counter occurrences or unavailable fields, inactive/prohibited/unavailable lens statuses, missing prerequisites, and unresolved precedence and dispute positions. Do not emit a server-calculated structure, balance, climate, bridging, useful-god, personality, domain, or event conclusion."
+        "Return the ordered month-hidden inventory, eligible ordinary candidates or unavailable status, exact exposure evidence, mapped support and counter occurrences or unavailable fields, inactive/prohibited/unavailable lens statuses, missing prerequisites, and unresolved precedence and dispute positions. Do not emit a server-calculated structure, balance, climate, bridging, useful-god, personality, domain, or event conclusion.",
+        "This workflow implements bazi.claim.ziping-structure-candidates.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/bazi/ziping-domain-claim-rules.yaml)."
       ]
     },
     {
@@ -9277,6 +9417,7 @@ export const omdsCatalogData = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -9409,6 +9550,12 @@ export const omdsCatalogData = {
           "note": "Clash interactions are retained as counter-checks without favorable or adverse outcome labels.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/06-三合六合.md#L5-L42",
+          "note": "Owner-attested method authority backing liuyao.claim.combinations.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-method-authority"
         }
       ],
       "status": "school-specific",
@@ -9431,7 +9578,8 @@ export const omdsCatalogData = {
         "Use OPPOSITION_PAIRS exactly: common.branch.zi<>common.branch.wu, common.branch.chou<>common.branch.wei, common.branch.yin<>common.branch.shen, common.branch.mao<>common.branch.you, common.branch.chen<>common.branch.xu, common.branch.si<>common.branch.hai.",
         "Counter-check every pair or triad against exact opposing participants and against liuyao.state.month-broken, liuyao.state.day-clashed, and liuyao.state.void on participating lines; a single marker does not automatically cancel a candidate.",
         "Do not assign a resultant element force unless the realization conditions and supporting markers are explicit; preserve competing combination candidates.",
-        "Output the branch evidence, classification test, counter-checks, and unresolved conditions as structured procedure results."
+        "Output the branch evidence, classification test, counter-checks, and unresolved conditions as structured procedure results.",
+        "This workflow implements liuyao.claim.combinations.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
       ]
     },
     {
@@ -9485,6 +9633,7 @@ export const omdsCatalogData = {
         "common.branch.xu",
         "common.branch.hai"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -9605,6 +9754,12 @@ export const omdsCatalogData = {
           "note": "A distinct multiple-control inventory is implemented while categorical privilege, immunity, and damage claims are excluded.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/03-旺衰月日.md#L7-L12",
+          "note": "Owner-attested method authority backing liuyao.claim.month-day-strength.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-method-authority"
         }
       ],
       "status": "school-specific",
@@ -9625,7 +9780,8 @@ export const omdsCatalogData = {
         "Use CONTROL_CYCLE only in these directions: common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood.",
         "For the selected focus, inventory distinct control-source candidates from ganzhi.month.branchId, every changing line's elementId, and each present changed.elementId; count a source only when its mapped element points to the focus element through CONTROL_CYCLE.",
         "When the focus branchId exactly equals ganzhi.day.branchId or ganzhi.month.branchId, do not infer immunity. Record MULTIPLE_CONTROL_CANDIDATE only when at least two distinct control sources were found, keep all emitted support and counter markers beside the count, and withhold any damage or override verdict.",
-        "Compare the fact matrix line by line; keep mixed month-day evidence unresolved, do not replace it with a numeric score, and pass only facts and conditional control-source counts to later cards."
+        "Compare the fact matrix line by line; keep mixed month-day evidence unresolved, do not replace it with a numeric score, and pass only facts and conditional control-source counts to later cards.",
+        "This workflow implements liuyao.claim.month-day-strength.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
       ]
     },
     {
@@ -9690,6 +9846,7 @@ export const omdsCatalogData = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -9870,6 +10027,12 @@ export const omdsCatalogData = {
           "note": "The distinction checklist is retained only as an evidence test with unresolved status when incomplete.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/04-动静暗破.md#L5-L9",
+          "note": "Owner-attested method authority backing liuyao.claim.moving-line-effects.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-method-authority"
         }
       ],
       "status": "school-specific",
@@ -9898,7 +10061,8 @@ export const omdsCatalogData = {
         "When at least one moving line exists and every changing line has a changed.branchId that is the exact opposition partner of its primary branchId, record FAN_YIN_CANDIDATE as the source's limited sufficient pattern; incomplete or nonmatching comparisons do not establish absence.",
         "For fu-yin, require comparable current and changed branches at all six positions; only when all six positions are present and each changed.branchId === primary branchId may the procedure record FU_YIN_CANDIDATE. Fewer than six complete pairs make this aggregate check unavailable.",
         "Keep FAN_YIN_CANDIDATE and FU_YIN_CANDIDATE separate from the primary-versus-changed palaceElementId comparison; apply the same element cycles to palace elements only as an auxiliary pattern and counter-check every aggregate candidate against focus-line transitions and mixed states.",
-        "Return static day-clash candidates, transition facts, matched lookup procedures, aggregate checks, counter indicators, and unresolved cases without a narrative result."
+        "Return static day-clash candidates, transition facts, matched lookup procedures, aggregate checks, counter indicators, and unresolved cases without a narrative result.",
+        "This workflow implements liuyao.claim.moving-line-effects.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
       ]
     },
     {
@@ -9935,6 +10099,7 @@ export const omdsCatalogData = {
         "liuyao.relation.wealth",
         "liuyao.relation.official-ghost"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -10055,6 +10220,12 @@ export const omdsCatalogData = {
           "note": "Professional-advice and factual-prediction boundaries are retained as prohibited inferences.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "skill/liuyao-divination/SKILL.md#L14-L19",
+          "note": "Owner-attested method authority backing liuyao.claim.question-contract-scope.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-method-authority"
         }
       ],
       "status": "core",
@@ -10068,7 +10239,8 @@ export const omdsCatalogData = {
         "Classify whether the request concerns a Liuyao decision object; preserve ambiguity when the text could refer to more than one object or relation category.",
         "Use liuyao.role.world and liuyao.role.response only as structural self and counterpart positions, keeping those roles separate from the five relationId categories.",
         "List missing inputs that would change relation selection, especially an unnamed object, ambiguous counterpart, or absent time horizon.",
-        "Hand the explicit object and every unresolved alternative to use-spirit selection without evaluating strength, timing, or result."
+        "Hand the explicit object and every unresolved alternative to use-spirit selection without evaluating strength, timing, or result.",
+        "This workflow implements liuyao.claim.question-contract-scope.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
       ]
     },
     {
@@ -10125,6 +10297,7 @@ export const omdsCatalogData = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -10281,6 +10454,12 @@ export const omdsCatalogData = {
           "note": "The safety boundary is retained: method output is reflective procedure, not factual prediction or professional advice.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/08-断卦步骤.md#L94-L123",
+          "note": "Owner-attested method authority backing liuyao.claim.timing.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-method-authority"
         }
       ],
       "status": "school-specific",
@@ -10308,7 +10487,8 @@ export const omdsCatalogData = {
         "Express candidates as canonical branch triggers and relative month, day, or stated-horizon units; do not manufacture a Gregorian date from branch symbolism.",
         "For each trigger, use BRANCH_ELEMENT_MAP with GENERATION_CYCLE and CONTROL_CYCLE to record its element relation to the focus and other selected lines, plus any exact opposition, combination, break, void, or competing condition it introduces.",
         "Intersect independent prerequisites when more than one gate is present; retain conflicting windows instead of choosing one favorable trigger.",
-        "Label every candidate as fact-backed, conditional, or unavailable according to emitted inputs and return the evidence boundary without certainty language."
+        "Label every candidate as fact-backed, conditional, or unavailable according to emitted inputs and return the evidence boundary without certainty language.",
+        "This workflow implements liuyao.claim.timing.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
       ]
     },
     {
@@ -10356,6 +10536,7 @@ export const omdsCatalogData = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -10500,6 +10681,12 @@ export const omdsCatalogData = {
           "note": "The summary is used only as a candidate checklist, never as a result template.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/07-墓库论.md#L5-L24",
+          "note": "Owner-attested method authority backing liuyao.claim.tomb-storage.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-method-authority"
         }
       ],
       "status": "school-specific",
@@ -10519,7 +10706,8 @@ export const omdsCatalogData = {
         "Treat a mapped release branch as a candidate only when it appears in month, day, a changing line, or changed.branchId; these four release branches map to common.element.earth, so test common.element.earth against every selected focus through GENERATION_CYCLE common.element.wood->common.element.fire, common.element.fire->common.element.earth, common.element.earth->common.element.metal, common.element.metal->common.element.water, common.element.water->common.element.wood.",
         "Also counter-check the release element through CONTROL_CYCLE common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood; an opposing branch is not presumed supportive.",
         "When a moving line changes to its TOMB_MAP branch, record a conditional changed-tomb transition and cross-check liuyao.state.void, liuyao.state.month-broken, and liuyao.state.day-clashed facts.",
-        "Return tomb candidates, entry sources, strength context, release counter-effects, and missing evidence without assigning a result."
+        "Return tomb candidates, entry sources, strength context, release counter-effects, and missing evidence without assigning a result.",
+        "This workflow implements liuyao.claim.tomb-storage.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
       ]
     },
     {
@@ -10567,6 +10755,7 @@ export const omdsCatalogData = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -10741,6 +10930,12 @@ export const omdsCatalogData = {
           "note": "The indirect chain is retained only as an element-cycle candidate with no asserted force or domain meaning.",
           "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
           "sourceId": "johnson-liuyao-divination"
+        },
+        {
+          "locator": "references/02-用神取用.md#L5-L14",
+          "note": "Owner-attested method authority backing liuyao.claim.use-spirit-selection.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).",
+          "revision": "1a5a78b513c0e7b46dfb29f74043bcf978c32a3e",
+          "sourceId": "johnson-liuyao-method-authority"
         }
       ],
       "status": "school-specific",
@@ -10764,7 +10959,8 @@ export const omdsCatalogData = {
         "Use CONTROL_CYCLE exactly as directional pairs: common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood.",
         "Relative to the selected focus elementId, record a generator-line candidate only when another line's elementId points to the focus through GENERATION_CYCLE, and record a controller-line candidate only when it points to the focus through CONTROL_CYCLE; record an indirect-line candidate only when its element controls the generator element and generates the controller element. These are procedural candidates, not emitted four-spirit role IDs.",
         "For every generator-line candidate, controller-line candidate, and indirect-line candidate, record changing and the exact liuyao.state.month-supported, liuyao.state.day-supported, liuyao.state.month-broken, liuyao.state.day-clashed, and liuyao.state.void markers present; when changed.elementId exists, rerun both cycles for that changed element. Preserve mixed evidence and do not manufacture an effectiveness score.",
-        "Return the focus basis, visible and hidden candidates, structural role cross-check, element-relation candidates, emitted counterchecks, and unresolved inputs without a narrative conclusion."
+        "Return the focus basis, visible and hidden candidates, structural role cross-check, element-relation candidates, emitted counterchecks, and unresolved inputs without a narrative conclusion.",
+        "This workflow implements liuyao.claim.use-spirit-selection.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
       ]
     },
     {
@@ -10795,6 +10991,7 @@ export const omdsCatalogData = {
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -10933,6 +11130,12 @@ export const omdsCatalogData = {
           "note": "Same-palace, trine, opposite, brightness, transformation, pair, and whole-chart procedures are narrowed to source-keyed structural classification without interpretation.",
           "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
           "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "README.md#L69-L78",
+          "note": "Owner-attested method authority backing ziwei.claim.domain-analysis.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-method-authority"
         }
       ],
       "status": "school-specific",
@@ -10957,7 +11160,8 @@ export const omdsCatalogData = {
         "Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. Retain both sides of every conflict for provenance and reflection, but count only resolved supporting groups toward the major structural observation gate.",
         "Synthesize only bounded reflective questions and conditional observations, keeping canonical fact, school procedure, inference, and user-provided context separate. Never turn an observation into a verdict about identity, aptitude, compatibility, wellbeing, professional merit, or future outcome.",
         "Emit the requested domain, target selection or unavailable status, evidence groups, supporting and counter-evidence, overlap, conflicts, unavailable mappings, provenance, and reflection questions. Then pass no conclusion to timing unless the user supplied a target period and separate canonical layer facts exist.",
-        "Apply REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping. Structural groups may be classified, but every person-level or life-domain analysis remains explicitly unavailable until a separately reviewed canonical mapping exists; never imply that structural classification supplies that mapping."
+        "Apply REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping. Structural groups may be classified, but every person-level or life-domain analysis remains explicitly unavailable until a separately reviewed canonical mapping exists; never imply that structural classification supplies that mapping.",
+        "This workflow implements ziwei.claim.domain-analysis.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml)."
       ]
     },
     {
@@ -10989,6 +11193,7 @@ export const omdsCatalogData = {
         "ziwei.transformation.ke",
         "ziwei.transformation.ji"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -11109,6 +11314,12 @@ export const omdsCatalogData = {
           "note": "Per-star brightness and transformation inspection is adapted as fact inventory only, with whole-chart context and no positive star or transformation interpretation.",
           "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
           "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "SKILL.md#L173-L190",
+          "note": "Owner-attested method authority backing ziwei.claim.four-transformations.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-method-authority"
         }
       ],
       "status": "school-specific",
@@ -11124,7 +11335,8 @@ export const omdsCatalogData = {
         "ZiweiProfile emits natal star transformations but no canonical palace-stem flying path, self-transformation direction, chain, or alternate-school transformation layer. Therefore do not derive flying paths or self-transformations; mark each requested unsupported operation unavailable.",
         "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. The groups are not statistical independence; two transformation occurrences alone remain one transformation group, and missing counter-evidence makes a major claim insufficient.",
         "Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. Transformation prominence inside a conflict group remains disclosed but cannot turn that group into qualifying support.",
-        "Emit the natal transformation inventory, same-palace facts, supported brightness, network placement, counter-evidence, conflicts, and unavailable dynamic operations. Do not compute a second chart or import Feixing or Qintian rules into Zhongzhou."
+        "Emit the natal transformation inventory, same-palace facts, supported brightness, network placement, counter-evidence, conflicts, and unavailable dynamic operations. Do not compute a second chart or import Feixing or Qintian rules into Zhongzhou.",
+        "This workflow implements ziwei.claim.four-transformations.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml)."
       ]
     },
     {
@@ -11152,6 +11364,7 @@ export const omdsCatalogData = {
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -11272,6 +11485,12 @@ export const omdsCatalogData = {
           "note": "Interaction principles are narrowed to whole-chart evidence retrieval, per-star brightness preservation, and non-isolated analysis without adopting positive star meanings.",
           "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
           "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "SKILL.md#L130-L150",
+          "note": "Owner-attested method authority backing ziwei.claim.global-star-system.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-method-authority"
         }
       ],
       "status": "school-specific",
@@ -11287,7 +11506,8 @@ export const omdsCatalogData = {
         "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. The groups are not statistical independence; two stars in the same palace configuration remain one group, and conflicts or unavailable groups cannot be silently counted as support.",
         "Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. Keep every supporting and counter occurrence inside a conflict group for audit, but never count that group toward the gate.",
         "Produce a whole-chart inventory and a neutral map of supporting, countering, conflicting, and unavailable evidence before selecting any requested palace or domain. No source prose may supply a missing star fact, relation, strength, pattern, or outcome.",
-        "Pass only canonical occurrence groups, provenance, conflicts, and unavailable evidence to the Life-Body card. Do not issue a personality, profession, destiny, domain, or event conclusion from one star, one palace, a raw count, or a remembered pattern."
+        "Pass only canonical occurrence groups, provenance, conflicts, and unavailable evidence to the Life-Body card. Do not issue a personality, profession, destiny, domain, or event conclusion from one star, one palace, a raw count, or a remembered pattern.",
+        "This workflow implements ziwei.claim.global-star-system.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml)."
       ]
     },
     {
@@ -11316,6 +11536,7 @@ export const omdsCatalogData = {
         "ziwei.school.zhongzhou.v1",
         "ziwei.palace.life"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -11436,6 +11657,12 @@ export const omdsCatalogData = {
           "note": "The non-isolation principle is adapted to require palace-network evidence; age, causality, ranking, and unavailable palace theories in the same range are not adopted.",
           "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
           "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "SKILL.md#L130-L150",
+          "note": "Owner-attested method authority backing ziwei.claim.life-body-axis.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-method-authority"
         }
       ],
       "status": "school-specific",
@@ -11451,7 +11678,8 @@ export const omdsCatalogData = {
         "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. This is not statistical independence; overlapping facts cannot satisfy two groups, and conflict, missing axis facts, or unavailable counter-evidence keeps synthesis insufficient.",
         "Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. Preserve conflict occurrences across the axis, but only a resolved supporting group may qualify for the threshold.",
         "Compare supporting and counter-indicators across the axis without collapsing disagreement. Record which exact canonical occurrences support, counter, conflict with, or leave unavailable any bounded observation; never infer from palace or star names alone.",
-        "Emit axis integrity, Life palace evidence, Body palace evidence, overlap disclosure, supporting and counter-evidence, and limits. Then pass the resolved target candidates to palace-network analysis without forming a person-level verdict."
+        "Emit axis integrity, Life palace evidence, Body palace evidence, overlap disclosure, supporting and counter-evidence, and limits. Then pass the resolved target candidates to palace-network analysis without forming a person-level verdict.",
+        "This workflow implements ziwei.claim.life-body-axis.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml)."
       ]
     },
     {
@@ -11481,6 +11709,7 @@ export const omdsCatalogData = {
         "ziwei.palace-relation.opposite",
         "ziwei.palace-relation.trine"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -11607,6 +11836,12 @@ export const omdsCatalogData = {
           "note": "The non-isolation instruction supports checking the entire emitted network; unsupported layer priority, age rules, and auxiliary schools remain unavailable.",
           "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
           "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "references/gongwei.md#L26-L46",
+          "note": "Owner-attested method authority backing ziwei.claim.palace-network.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-method-authority"
         }
       ],
       "status": "school-specific",
@@ -11622,7 +11857,8 @@ export const omdsCatalogData = {
         "Compare same-palace evidence with opposite and trine evidence as methodological groups, then retrieve explicit counter-evidence from every network member. Contradictory occurrences remain side by side; absence of a star or transformation is not automatically a counter-indicator.",
         "Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. The grouping is not statistical independence; target plus opposite does not count twice when both observations derive from the same star occurrence or unsupported meaning.",
         "Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. A target, trine, or opposite group with both statuses stays visible as conflict and does not qualify as support.",
-        "Emit target selection, the four-member canonical network, per-member evidence, overlap, supporting and counter-evidence, conflicts, and unavailable fields. Pass these facts to transformation analysis without a single-palace or single-star conclusion."
+        "Emit target selection, the four-member canonical network, per-member evidence, overlap, supporting and counter-evidence, conflicts, and unavailable fields. Pass these facts to transformation analysis without a single-palace or single-star conclusion.",
+        "This workflow implements ziwei.claim.palace-network.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml)."
       ]
     },
     {
@@ -11650,6 +11886,7 @@ export const omdsCatalogData = {
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -11814,6 +12051,7 @@ export const omdsCatalogData = {
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
+      "requiresCountercheck": false,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [

@@ -24,7 +24,24 @@ const targetPrecisionPatterns = Object.fromEntries(
 
 export type TargetPeriodSemanticIssue =
   | "granularity does not match target precision"
-  | "start must be before or equal to end";
+  | "start must be before or equal to end"
+  | `annual target period spans ${number} years, exceeding the ${number}-year maximum for a single request`;
+
+/**
+ * `annual` is the only granularity that lets a caller request a genuine multi-year span (every
+ * other granularity requires `start === end`; see `hasExactPrecision` below), and
+ * `deriveTemporalRelations` (`calculators/bazi/temporal-relations.ts`) is cubic in the number of
+ * occurrences that span produces -- an unbounded annual span (e.g. `{start: "1000", end:
+ * "9999"}`) is a genuine denial-of-service surface reachable today through the
+ * `calculate_bazi_temporal_profile` MCP tool (`tools/bazi-temporal.ts`, whose `targetPeriod`
+ * input is exactly `targetPeriodSchema`, built on `targetPeriodSemanticIssues` below), well
+ * before relation derivation even starts -- `calculateBaziTemporalProfile`'s `collectWindows`
+ * window cap alone allows on the order of 1e10 window combinations for a span that wide. 20
+ * years is a generous ceiling for real Bazi practice -- a reading looks at a single year, a
+ * luck-pillar decade, or a short multi-year window around now, never a span measured in
+ * centuries -- while keeping worst-case relation-derivation cost bounded to well under a second.
+ */
+export const MAX_ANNUAL_TARGET_SPAN_YEARS = 20;
 
 function isCalendarDate(value: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
@@ -59,6 +76,16 @@ export function targetPeriodSemanticIssues(target: TargetPeriodV2): TargetPeriod
 
   if (!hasExactPrecision) issues.push("granularity does not match target precision");
   if (target.start > target.end) issues.push("start must be before or equal to end");
+
+  if (target.granularity === "annual" && pattern.test(target.start) && pattern.test(target.end)) {
+    const spanYears = Number(target.end) - Number(target.start) + 1;
+    if (spanYears > MAX_ANNUAL_TARGET_SPAN_YEARS) {
+      issues.push(
+        `annual target period spans ${spanYears} years, exceeding the ${MAX_ANNUAL_TARGET_SPAN_YEARS}-year maximum for a single request`,
+      );
+    }
+  }
+
   return issues;
 }
 

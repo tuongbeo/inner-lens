@@ -143,13 +143,13 @@ describe.skipIf(process.env.INNER_LENS_COMPOSED_GATE_CHILD === "1")(
       const activationDirectory = createCleanCommittedFixture();
       const activationPath = join(activationDirectory, "standards/activation/method-activation.yaml");
       const activationBaseline = readFileSync(activationPath, "utf8");
-      const inactiveRecord = `  - methodCardId: bazi.method.climate-adjustment.v1
+      const inactiveRecord = `  - methodCardId: bazi.method.domain-analysis.v1
     methodVersion: 1
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []`;
-      const oneReviewRecord = `  - methodCardId: bazi.method.climate-adjustment.v1
+      const oneReviewRecord = `  - methodCardId: bazi.method.domain-analysis.v1
     methodVersion: 1
     state: active
     claimRules:
@@ -159,16 +159,16 @@ describe.skipIf(process.env.INNER_LENS_COMPOSED_GATE_CHILD === "1")(
         sourceIds: [linden-ziwei-doushu-skill]
     oracleRefs: []
     reviews:
-      - role: domain-owner
+      - role: normalization-safety-review
         reviewer: ${oneReviewMarker}
         revision: composed-gate-revision
-        decision: approved`;
+        decision: rejected`;
       expect(activationBaseline).toContain(inactiveRecord);
       writeFileSync(activationPath, activationBaseline.replace(inactiveRecord, oneReviewRecord));
       commitMutation(activationDirectory, "adversarial one-review activation mutation");
       expectConformanceRejection(
         activationDirectory,
-        "requires approved independent-method-review",
+        "cannot include a rejected review",
         oneReviewMarker,
       );
 

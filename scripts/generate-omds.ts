@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -21,9 +22,19 @@ import {
 } from "../src/standards/canonical-completeness.js";
 import { parseCanonicalId } from "../src/standards/canonical-id.js";
 import {
+  assertClaimRuleReviews,
+  loadClaimRuleReviews,
+} from "../src/standards/claim-rule-review.js";
+import {
+  assertClaimRuleActivationLinkage,
   assertMethodActivation,
   loadMethodActivationRegistry,
 } from "../src/standards/method-activation.js";
+import {
+  assertOwnerAttestedSourcesMatchAttestations,
+  assertPrivateOwnerAttestations,
+  loadPrivateOwnerAttestations,
+} from "../src/standards/private-owner-attestation.js";
 import type {
   DefinitionRecord,
   GeneratedMethodCard,
@@ -291,13 +302,46 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
   validateArtifact(validators.sourceRegister, sourceRegister, sourceRegisterPath);
 
   const sourceRevisions = new Map<string, string>();
+  const ownerAttestedSourceCandidates: Array<{
+    sourceId: string;
+    repository: string;
+    revision: string;
+    reviewStatus: string;
+    attestationIds?: readonly string[];
+  }> = [];
   for (const source of sourceRegister.sources as JsonObject[]) {
     const sourceId = source.sourceId as string;
     if (sourceRevisions.has(sourceId)) {
       throw new Error(`Duplicate sourceId ${sourceId} in ${sourceRegisterPath}`);
     }
     sourceRevisions.set(sourceId, source.revision as string);
+    ownerAttestedSourceCandidates.push({
+      sourceId,
+      repository: source.repository as string,
+      revision: source.revision as string,
+      reviewStatus: source.reviewStatus as string,
+      attestationIds: source.attestationIds as readonly string[] | undefined,
+    });
   }
+
+  // Fail generation immediately on upstream revision drift: every private
+  // owner attestation must still name a currently-registered source pinned
+  // at the exact revision it was attested against. This runs before any
+  // source/method catalog generation so a stale attestation can never
+  // silently carry forward into a bumped source revision.
+  const privateOwnerAttestations = loadPrivateOwnerAttestations(rootDir);
+  assertPrivateOwnerAttestations(
+    privateOwnerAttestations,
+    [...sourceRevisions.entries()].map(([sourceId, revision]) => ({ sourceId, revision })),
+  );
+
+  // Extend the same generation-time gate to every *derived* owner-attested
+  // record (e.g. `*-method-authority` sources), not just the base records
+  // the attestations' own `sourceId`s name above: each must still resolve
+  // to a linked attestation matching both its exact revision and its
+  // attested source's repository. See `assertOwnerAttestedSourcesMatchAttestations`
+  // for why this is a separate check from `assertPrivateOwnerAttestations`.
+  assertOwnerAttestedSourcesMatchAttestations(privateOwnerAttestations, ownerAttestedSourceCandidates);
 
   const definitions = walkFiles(join(standardsDirectory, "registry"), (filename) =>
     filename.endsWith(".yaml"),
@@ -353,7 +397,8 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
     methodCards: orderedMethodCards,
   };
   assertRegisteredSourceRefs(catalog, sourceRevisions);
-  assertMethodActivation(catalog, loadMethodActivationRegistry(rootDir));
+  const activationRegistry = loadMethodActivationRegistry(rootDir);
+  assertMethodActivation(catalog, activationRegistry);
   const methodIdentityRegistry = createMethodIdentityRegistry(catalog);
   for (const card of orderedMethodCards) {
     try {
@@ -366,6 +411,15 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
     }
   }
   assertCatalogCanonicalCompleteness(catalog);
+  const claimRuleReviews = loadClaimRuleReviews(rootDir);
+  assertClaimRuleReviews(
+    claimRuleReviews,
+    catalog,
+    sourceRevisions,
+    activationRegistry.sourceRecords,
+    activationRegistry.attestations,
+  );
+  assertClaimRuleActivationLinkage(activationRegistry, claimRuleReviews);
   const generatedMethodCards: GeneratedMethodCard[] = orderedMethodCards.map((card) => ({
     ...card,
     renderedSafetyPolicy: [...renderMethodSafetyPolicy(card)],
@@ -393,9 +447,17 @@ function recursivelySortKeys(value: unknown): unknown {
 
 export function renderCatalogModule(data: OmdsCatalogData): string {
   const stableJson = JSON.stringify(recursivelySortKeys(data), null, 2);
+  // A `sha256:` digest of the catalog's own canonical serialized content -- the same
+  // `recursivelySortKeys` + stable `JSON.stringify` this generator already uses to produce
+  // `stableJson`, so the digest changes exactly when the rendered module's data would. Consumed
+  // by `src/release/release-bundle.ts` (`InnerLensReleaseBundleV1.omdsVersion`) to pin the exact
+  // OMDS catalog content a release bundle was composed against, independent of the separate
+  // runtime-validation-manifest digest.
+  const omdsCatalogDigest = `sha256:${createHash("sha256").update(stableJson).digest("hex")}`;
   return [
     'import type { OmdsCatalogData } from "../types.js";',
     "",
+    `export const OMDS_CATALOG_DIGEST = ${JSON.stringify(omdsCatalogDigest)};`,
     `export const omdsCatalogData = ${stableJson} as unknown as OmdsCatalogData;`,
     "",
   ].join("\n");

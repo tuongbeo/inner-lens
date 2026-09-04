@@ -17,6 +17,17 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - run: npm run check:conformance
-      - run: npx tsx scripts/sync-liuyao-oracles.ts --check
-      - run: git diff --exit-code
+      # Run directly (not via a package.json script): scripts/check-plugin-package.ts scans the
+      # distributed Plugin package -- package.json included -- for any leaked private-owner
+      # attestation marker string, so package.json itself must never name this script's own path.
+      - run: npx tsx scripts/check-private-owner-attestations.ts
+      # check:full-release (Plan 5 Task 5) is the rest of the complete local release gate: the
+      # OMDS/Skill/plugin generation checks and build/typecheck/tests already in check:conformance,
+      # every oracle sync check (Liuyao, Bazi temporal, Ziwei temporal), the deterministic
+      # full-release conformance matrix and adversarial cases, the production smoke-script's own
+      # unit tests (never a real network call -- see test/release/production-smoke-script.test.ts),
+      # the widget tests, and a final `git diff --exit-code` confirming no generated artifact
+      # drifted. This CI job never runs `npm run smoke:production` itself and never uploads any
+      # artifact, so no birth data or candidate-report prose is ever produced or persisted by this
+      # workflow.
+      - run: npm run check:full-release

@@ -20,6 +20,7 @@ workflow:
   - "Synthesize only bounded reflective questions and conditional observations, keeping canonical fact, school procedure, inference, and user-provided context separate. Never turn an observation into a verdict about identity, aptitude, compatibility, wellbeing, professional merit, or future outcome."
   - "Emit the requested domain, target selection or unavailable status, evidence groups, supporting and counter-evidence, overlap, conflicts, unavailable mappings, provenance, and reflection questions. Then pass no conclusion to timing unless the user supplied a target period and separate canonical layer facts exist."
   - "Apply REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping. Structural groups may be classified, but every person-level or life-domain analysis remains explicitly unavailable until a separately reviewed canonical mapping exists; never imply that structural classification supplies that mapping."
+  - "This workflow implements ziwei.claim.domain-analysis.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml)."
 supportingIndicators:
   - ziwei.brightness.miao
   - ziwei.brightness.wang
@@ -100,6 +101,7 @@ outputSections:
   - supporting-and-counter-evidence
   - overlap-conflicts-and-unavailable
   - provenance-and-reflection
+requiresCountercheck: true
 sources:
   - sourceId: linden-ziwei-doushu-skill
     locator: README.md#L69-L78
@@ -121,3 +123,7 @@ sources:
     locator: references/xingyao.md#L617-L626
     revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
     note: Same-palace, trine, opposite, brightness, transformation, pair, and whole-chart procedures are narrowed to source-keyed structural classification without interpretation.
+  - sourceId: linden-ziwei-method-authority
+    locator: README.md#L69-L78
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Owner-attested method authority backing ziwei.claim.domain-analysis.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).

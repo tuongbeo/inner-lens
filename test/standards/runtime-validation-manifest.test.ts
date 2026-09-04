@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -35,6 +37,36 @@ describe("runtime validation manifest", () => {
     expect(serialized).not.toContain("traditional");
   });
 
+  it("contains only activation state and claim ownership, never attestation metadata or reviewer identity", () => {
+    const generatedModulePath = join(
+      rootDir,
+      "src",
+      "standards",
+      "generated",
+      "runtime-validation-manifest.ts",
+    );
+    const renderedModule = readFileSync(generatedModulePath, "utf8");
+    const forbiddenSubstrings = [
+      "attestationId",
+      "attestationIds",
+      "evidenceCustodian",
+      "repository-content-owner-confirmed",
+      "owner-attested",
+      "reviewer",
+      "normalization-safety-review",
+      "attestorRole",
+      "repository-owner",
+      "inner-lens-independent-reviewer",
+    ];
+
+    for (const forbidden of forbiddenSubstrings) {
+      expect(renderedModule).not.toContain(forbidden);
+    }
+    for (const forbidden of forbiddenSubstrings) {
+      expect(JSON.stringify(runtimeValidationManifest)).not.toContain(forbidden);
+    }
+  });
+
   it("contains only canonical claim-rule ownership", () => {
     for (const method of runtimeValidationManifest.methods) {
       for (const claimRuleId of method.claimRuleIds) {
@@ -44,16 +76,26 @@ describe("runtime validation manifest", () => {
   });
 
   it("resolves a generated method by canonical ID", () => {
+    // Task 1 of the integration-release plan (full-interpretation channel switch) activated
+    // ziwei.method.domain-analysis.v1 -- one of the 15 reviewed, claim-rule-backed method cards.
     expect(getRuntimeMethod("ziwei.method.domain-analysis.v1")).toMatchObject({
       id: "ziwei.method.domain-analysis.v1",
-      state: "unavailable",
+      state: "active",
     });
     expect(getRuntimeMethod("ziwei.method.unknown.v1")).toBeUndefined();
   });
 
   it("preserves primary and optional membership order for every executable profile", () => {
     expect(runtimeValidationManifest.version).toBe(2);
-    expect(runtimeValidationManifest.methods.every((method) => method.state === "unavailable")).toBe(true);
+    // Exact per-method state, straight from the same method-activation registry
+    // `assertMethodActivation`/`buildRuntimeValidationManifest` already validated -- not a
+    // blanket "every method unavailable" assumption, which stopped holding once Task 1 of the
+    // integration-release plan activated 15 reviewed, claim-rule-backed method cards.
+    const registry = loadMethodActivationRegistry(rootDir);
+    const expectedStateByMethodId = new Map(registry.records.map((record) => [record.methodCardId, record.state]));
+    for (const method of runtimeValidationManifest.methods) {
+      expect(method.state).toBe(expectedStateByMethodId.get(method.id));
+    }
 
     for (const profileId of executableProfileIds) {
       const profile = omdsCatalogData.schools.find(({ id }) => id === profileId)!;

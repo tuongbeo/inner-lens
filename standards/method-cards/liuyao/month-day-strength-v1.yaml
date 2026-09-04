@@ -39,6 +39,7 @@ workflow:
   - "For the selected focus, inventory distinct control-source candidates from ganzhi.month.branchId, every changing line's elementId, and each present changed.elementId; count a source only when its mapped element points to the focus element through CONTROL_CYCLE."
   - "When the focus branchId exactly equals ganzhi.day.branchId or ganzhi.month.branchId, do not infer immunity. Record MULTIPLE_CONTROL_CANDIDATE only when at least two distinct control sources were found, keep all emitted support and counter markers beside the count, and withhold any damage or override verdict."
   - "Compare the fact matrix line by line; keep mixed month-day evidence unresolved, do not replace it with a numeric score, and pass only facts and conditional control-source counts to later cards."
+  - "This workflow implements liuyao.claim.month-day-strength.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
 supportingIndicators:
   - liuyao.state.month-supported
   - liuyao.state.day-supported
@@ -111,6 +112,7 @@ outputSections:
   - day-markers
   - void-cross-check
   - unresolved-conflicts
+requiresCountercheck: true
 sources:
   - sourceId: johnson-liuyao-divination
     locator: references/03-旺衰月日.md#L7-L12
@@ -128,3 +130,7 @@ sources:
     locator: references/03-旺衰月日.md#L88-L101
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
     note: A distinct multiple-control inventory is implemented while categorical privilege, immunity, and damage claims are excluded.
+  - sourceId: johnson-liuyao-method-authority
+    locator: references/03-旺衰月日.md#L7-L12
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Owner-attested method authority backing liuyao.claim.month-day-strength.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).

@@ -2,133 +2,295 @@ version: 1
 records:
   - methodCardId: bazi.method.climate-adjustment.v1
     methodVersion: 1
+    # Task 6 fix round 2. Reverted to `unavailable`: every ID in this card's `requires` is treated
+    # by `prerequisiteStatus` (src/interpretation/runtime/prepare-interpretation.ts) as a per-chart
+    # canonical fact that must appear in the prepared evidence index, but this card requires
+    # abstract vocabulary IDs that no evidence-bearing fact path for its own natal layer ever
+    # emits. It could therefore never support a validated claim -- the same defect class as
+    # finding M-2 -- while being advertised as active. Re-activating it requires either extracting
+    # those facts into the canonical evidence index or narrowing the card's `requires`, and is a
+    # new capability decision, not part of this fix round. Its claim rule stays reviewed and
+    # approved under standards/reviews/; it is simply not activated.
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []
+    disputeWaivers: []
   - methodCardId: bazi.method.domain-analysis.v1
     methodVersion: 1
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []
+    disputeWaivers: []
   - methodCardId: bazi.method.relations.v1
     methodVersion: 1
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []
+    disputeWaivers: []
   - methodCardId: bazi.method.seasonal-strength.v1
     methodVersion: 1
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []
+    disputeWaivers: []
   - methodCardId: bazi.method.strength-balancing.v1
     methodVersion: 1
-    state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    state: active
+    claimRules:
+      - id: bazi.claim.strength-balancing-evidence.v1
+        claimType: structural
+        temporalLayers: [natal]
+        sourceIds: [jinchenma94-bazi-method-authority.strength-balancing]
+    oracleRefs: [sxtwl-astronomical-calendar.strength-balancing]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
+    disputeWaivers:
+      - disputeId: bazi.dispute.useful-god-concepts
+        reviewer: inner-lens-independent-reviewer
+        revision: task-6-dispute-waiver.2026-09-04
+        compensatingControls:
+          - runtime-single-school-report-header
+          - method-card-prohibited-practice.cross-school-mixing
+          - claim-rule-prohibited-conclusions.cross-school-mixing
+          - method-card-output-section.unresolved-dispute-disclosure
+        rationale: >-
+          The bazi.method.useful-god.balance position is one of four parallel, still-proposed positions in the
+          unresolved bazi.dispute.useful-god-concepts. It is activated as a separately
+          selectable school lens, never as a resolution of that dispute: the runtime admits
+          exactly one schoolProfileId per report header, every card in this school declares
+          cross-school-mixing as a prohibited practice, every reviewed claim rule forbids
+          combining schools in its prohibitedConclusions, and the card discloses the open
+          dispute in its own output sections. No claim rule activated here asserts a winner
+          among the four positions.
   - methodCardId: bazi.method.timing.v1
     methodVersion: 1
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []
+    disputeWaivers: []
   - methodCardId: bazi.method.verify-chart.v1
     methodVersion: 1
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []
+    disputeWaivers: []
   - methodCardId: bazi.method.ziping-structure.v1
     methodVersion: 1
+    # Task 6 fix round 2. Reverted to `unavailable`: every ID in this card's `requires` is treated
+    # by `prerequisiteStatus` (src/interpretation/runtime/prepare-interpretation.ts) as a per-chart
+    # canonical fact that must appear in the prepared evidence index, but this card requires
+    # abstract vocabulary IDs that no evidence-bearing fact path for its own natal layer ever
+    # emits. It could therefore never support a validated claim -- the same defect class as
+    # finding M-2 -- while being advertised as active. Re-activating it requires either extracting
+    # those facts into the canonical evidence index or narrowing the card's `requires`, and is a
+    # new capability decision, not part of this fix round. Its claim rule stays reviewed and
+    # approved under standards/reviews/; it is simply not activated.
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []
+    disputeWaivers: []
   - methodCardId: liuyao.method.question-contract.v1
     methodVersion: 1
-    state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    state: active
+    claimRules:
+      - id: liuyao.claim.question-contract-scope.v1
+        claimType: structural
+        temporalLayers: [casting-moment]
+        sourceIds: [johnson-liuyao-method-authority]
+    oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
+    disputeWaivers: []
   - methodCardId: liuyao.method.combinations.v1
     methodVersion: 1
-    state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    state: active
+    claimRules:
+      - id: liuyao.claim.combinations.v1
+        claimType: structural
+        temporalLayers: [casting-moment]
+        sourceIds: [johnson-liuyao-method-authority]
+    oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
+    disputeWaivers: []
   - methodCardId: liuyao.method.month-day-strength.v1
     methodVersion: 1
-    state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    state: active
+    claimRules:
+      - id: liuyao.claim.month-day-strength.v1
+        claimType: structural
+        temporalLayers: [casting-moment]
+        sourceIds: [johnson-liuyao-method-authority]
+    oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
+    disputeWaivers: []
   - methodCardId: liuyao.method.moving-line-effects.v1
     methodVersion: 1
-    state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    state: active
+    claimRules:
+      - id: liuyao.claim.moving-line-effects.v1
+        claimType: structural
+        temporalLayers: [casting-moment]
+        sourceIds: [johnson-liuyao-method-authority]
+    oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
+    disputeWaivers: []
   - methodCardId: liuyao.method.timing.v1
     methodVersion: 1
-    state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    state: active
+    claimRules:
+      - id: liuyao.claim.timing.v1
+        claimType: timing-reflection
+        temporalLayers: [casting-moment]
+        sourceIds: [johnson-liuyao-method-authority]
+    oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
+    disputeWaivers: []
   - methodCardId: liuyao.method.tomb-storage.v1
     methodVersion: 1
-    state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    state: active
+    claimRules:
+      - id: liuyao.claim.tomb-storage.v1
+        claimType: structural
+        temporalLayers: [casting-moment]
+        sourceIds: [johnson-liuyao-method-authority]
+    oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
+    disputeWaivers: []
   - methodCardId: liuyao.method.use-spirit-selection.v1
     methodVersion: 1
-    state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    state: active
+    claimRules:
+      - id: liuyao.claim.use-spirit-selection.v1
+        claimType: structural
+        temporalLayers: [casting-moment]
+        sourceIds: [johnson-liuyao-method-authority]
+    oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
+    disputeWaivers: []
   - methodCardId: ziwei.method.domain-analysis.v1
     methodVersion: 1
-    state: unavailable
-    claimRules: []
+    state: active
+    claimRules:
+      - id: ziwei.claim.domain-analysis.v1
+        claimType: domain-reflection
+        temporalLayers: [natal]
+        sourceIds: [linden-ziwei-method-authority]
     oracleRefs: []
-    reviews: []
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-04
+        decision: approved
+    disputeWaivers: []
   - methodCardId: ziwei.method.four-transformations.v1
     methodVersion: 1
-    state: unavailable
-    claimRules: []
+    state: active
+    claimRules:
+      - id: ziwei.claim.four-transformations.v1
+        claimType: domain-reflection
+        temporalLayers: [natal]
+        sourceIds: [linden-ziwei-method-authority]
     oracleRefs: []
-    reviews: []
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-04
+        decision: approved
+    disputeWaivers: []
   - methodCardId: ziwei.method.global-star-system.v1
     methodVersion: 1
-    state: unavailable
-    claimRules: []
+    state: active
+    claimRules:
+      - id: ziwei.claim.global-star-system.v1
+        claimType: domain-reflection
+        temporalLayers: [natal]
+        sourceIds: [linden-ziwei-method-authority]
     oracleRefs: []
-    reviews: []
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-04
+        decision: approved
+    disputeWaivers: []
   - methodCardId: ziwei.method.life-body-axis.v1
     methodVersion: 1
-    state: unavailable
-    claimRules: []
+    state: active
+    claimRules:
+      - id: ziwei.claim.life-body-axis.v1
+        claimType: domain-reflection
+        temporalLayers: [natal]
+        sourceIds: [linden-ziwei-method-authority]
     oracleRefs: []
-    reviews: []
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-04
+        decision: approved
+    disputeWaivers: []
   - methodCardId: ziwei.method.palace-network.v1
     methodVersion: 1
+    # Task 6 fix round 2. Reverted to `unavailable`: every ID in this card's `requires` is treated
+    # by `prerequisiteStatus` (src/interpretation/runtime/prepare-interpretation.ts) as a per-chart
+    # canonical fact that must appear in the prepared evidence index, but this card requires
+    # abstract vocabulary IDs that no evidence-bearing fact path for its own natal layer ever
+    # emits. It could therefore never support a validated claim -- the same defect class as
+    # finding M-2 -- while being advertised as active. Re-activating it requires either extracting
+    # those facts into the canonical evidence index or narrowing the card's `requires`, and is a
+    # new capability decision, not part of this fix round. Its claim rule stays reviewed and
+    # approved under standards/reviews/; it is simply not activated.
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []
+    disputeWaivers: []
   - methodCardId: ziwei.method.timing.v1
     methodVersion: 1
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []
+    disputeWaivers: []
   - methodCardId: ziwei.method.verify-chart.v1
     methodVersion: 1
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []
+    disputeWaivers: []

@@ -15,7 +15,7 @@
 - Complete Plans 1 and 2 before this plan; consume their report v2, runtime contracts, evidence index, validator, widget, and compatibility manifest unchanged.
 - Use only `ziwei.school.zhongzhou.v1`; do not silently import another school's palace, transformation, age, or timing rules.
 - The current Linden normalization is methodology guidance with quarantined interpretation content; do not activate quarantined meanings as authority.
-- Every domain claim requires a method-authority source, a domain-owner approval, and an independent-review approval.
+- Every domain claim requires an exact owner-attested method-authority source citation plus one approved independent `normalization-safety-review`.
 - Every temporal layer requires exact boundaries, canonical occurrence IDs, provenance, and a differential oracle that does not call `iztro` or import Inner Lens calculation code.
 - If a source decision, school rule, or oracle result is unresolved, mark the capability unavailable and stop the plan rather than selecting a rule by preference.
 - Keep health, wealth, relationship, career, and event language reflective and non-deterministic; never emit diagnosis, lifespan, guaranteed outcome, or professional advice.
@@ -38,23 +38,31 @@
 - Modify: `standards/sources/source-register.yaml`
 - Modify: `standards/activation/method-activation.yaml`
 - Modify: `scripts/generate-omds.ts`
+- Modify: `standards/method-cards/ziwei/` (add each claim rule's owner-attested method-authority source to the consuming method card's own `sources[]`)
 
 **Interfaces:**
-- Consumes: `claim-rule-review.schema.json`, current Ziwei method cards, source register, school profile, disputes, and two-review activation rules from Plan 1.
+- Consumes: `claim-rule-review.schema.json`, current Ziwei method cards, source register, school profile, disputes, and owner-attested-authority-plus-normalization-safety-review activation rules from Plan 1.
 - Produces: approved `ClaimRuleReviewRecord[]` and active claim-rule IDs owned by `ziwei.school.zhongzhou.v1`.
 
 - [ ] **Step 1: Write failing review-completeness tests**
 
 ```ts
-it("activates only claim rules with authority and two distinct approvals", () => {
+it("activates only claim rules with an owner-attested authority and an approved safety review", () => {
   const records = claimRuleReviewsFor("ziwei.school.zhongzhou.v1");
   expect(records.length).toBeGreaterThan(0);
   for (const record of records) {
-    expect(record.sourceRefs.some(({ sourceId }) => sourceRole(sourceId) === "method-authority")).toBe(true);
-    expect(new Set(record.reviews.map(({ reviewer }) => reviewer)).size).toBe(2);
-    expect(new Set(record.reviews.map(({ role }) => role))).toEqual(
-      new Set(["domain-owner", "independent-method-review"]),
-    );
+    const authority = record.sourceRefs
+      .map(({ sourceId }) => sourceRegistry.sourceRecords.get(sourceId))
+      .find((source) => source?.role === "method-authority");
+    expect(authority?.reviewStatus).toBe("owner-attested");
+    expect(
+      (authority?.attestationIds ?? []).some(
+        (attestationId) => sourceRegistry.attestations.get(attestationId)?.revision === authority?.revision,
+      ),
+    ).toBe(true);
+    expect(
+      record.reviews.some(({ role, decision }) => role === "normalization-safety-review" && decision === "approved"),
+    ).toBe(true);
     expect(record.reviews.every(({ decision }) => decision === "approved")).toBe(true);
   }
 });
@@ -76,13 +84,15 @@ Expected: FAIL because reviewed Zhongzhou claim rules are not registered.
 
 Domain candidates are limited to source-supported relationships among canonical palace, main/supporting star, status, transformation, body-palace, opposite-palace, and three-directions/four-rectifications facts. Temporal candidates are limited to source-supported long-cycle, annual, monthly, and daily activation relationships. Each accepted rule records `allowedObservation`, `requiredEvidenceGroups`, `counterChecks`, `prohibitedConclusions`, exact source locator, source revision, reviewer identities, review revisions, and decisions.
 
-- [ ] **Step 4: Conduct the two real reviews**
+- [ ] **Step 4: Cite the owner-attested authority and record one independent review**
 
-The domain owner must cite a registered Zhongzhou method authority. The independent reviewer must separately verify school fidelity, prerequisites, counter-evidence, domain safety, and wording bounds. Do not invent reviewers, citations, meanings, or approval dates. If a candidate lacks authority or either approval, omit it from the active rule set and record the affected method card as unavailable.
+Cite the exact owner-attested `linden-ziwei-method-authority` source already registered in `source-register.yaml` for `ziwei.school.zhongzhou.v1`, by source ID and exact pinned revision. One independent reviewer, role `normalization-safety-review`, separately verifies school fidelity, prerequisites, counter-evidence, domain safety, and wording bounds against that exact citation. Do not invent reviewers, citations, meanings, or approval dates. If a candidate lacks an owner-attested authority citation or the approved safety review, omit it from the active rule set and record the affected method card as unavailable.
+
+Citing the authority in the claim rule is not enough by itself: `assertCardOwnsAuthoritySource` in `src/standards/method-activation.ts` additionally requires that the consuming method card's OWN `sources[]` array (in `standards/method-cards/ziwei/`, separate from the claim rule's `sourceIds`) also lists `linden-ziwei-method-authority` at the identical pinned revision. Add that source ref to each method card a claim rule activates through — e.g. `sources: [{ sourceId: "linden-ziwei-method-authority", revision: "<pinned>", locator: "...", note: "..." }]` alongside the card's existing `linden-ziwei-doushu-skill` reference — in the same commit as the claim rule. Skipping this produces a runtime error like `Method authority source linden-ziwei-method-authority is not owned by ziwei.method.X.v1` at Step 5.
 
 - [ ] **Step 5: Enforce activation and regenerate OMDS**
 
-Make `generate-omds.ts` fail on unknown sources, same-person dual review, unresolved dispute, non-Zhongzhou ownership, missing counterchecks, or a quarantined source. Update `method-activation.yaml` only for records that pass every condition.
+Make `generate-omds.ts` fail on unknown sources, an unattested or revision-mismatched method authority, unresolved dispute, non-Zhongzhou ownership, missing counterchecks, or a quarantined source. Update `method-activation.yaml` only for records that pass every condition.
 
 Run: `npm run check:omds && npx vitest run test/standards/ziwei-claim-review.test.ts test/standards/method-activation.test.ts`
 
@@ -91,7 +101,7 @@ Expected: PASS. If no domain and temporal rules can be approved, stop this plan 
 - [ ] **Step 6: Commit**
 
 ```bash
-git add standards/reviews/ziwei standards/sources/source-register.yaml standards/activation/method-activation.yaml scripts/generate-omds.ts test/standards/ziwei-claim-review.test.ts
+git add standards/reviews/ziwei standards/sources/source-register.yaml standards/activation/method-activation.yaml standards/method-cards/ziwei scripts/generate-omds.ts test/standards/ziwei-claim-review.test.ts
 git commit -m "docs: approve Zhongzhou Ziwei claim rules"
 ```
 
@@ -328,7 +338,7 @@ Expected: FAIL because no approved independent oracle is pinned.
 
 - [ ] **Step 3: Approve and pin the oracle before writing fixtures**
 
-The domain owner and independent reviewer confirm that the oracle implements the same Zhongzhou rules and time conventions. The extractor must run in an isolated environment and may write only normalized JSON to stdout. If no independent implementation can cover a temporal layer, mark that layer unavailable and stop this plan; do not use `iztro` twice as both implementation and oracle.
+Independent review confirms that the oracle implements the same Zhongzhou rules and time conventions. The extractor must run in an isolated environment and may write only normalized JSON to stdout. If no independent implementation can cover a temporal layer, mark that layer unavailable and stop this plan; do not use `iztro` twice as both implementation and oracle.
 
 - [ ] **Step 4: Generate boundary and differential cases**
 

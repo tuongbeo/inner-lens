@@ -1,5 +1,6 @@
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -9,7 +10,7 @@ import {
 } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -94,9 +95,146 @@ function expectCategory(errors: string[], category: string): void {
   expect(errors.some((error) => error.includes(category)), errors.join("\n")).toBe(true);
 }
 
+// Mirrors STATIC_IMPORT/DYNAMIC_IMPORT and workerModulePath/workerImportSpecifiers in
+// scripts/check-plugin-package.ts (the real import-walking logic under test here). Keep
+// this regex pair and resolution logic in sync if that file's import-walking changes.
+const BUNDLE_STATIC_IMPORT = /\b(?:import|export)(?:\s+type)?(?:\s+[\s\S]*?\s+from)?\s*["']([^"']+)["']/g;
+const BUNDLE_DYNAMIC_IMPORT = /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
+
+function bundleImportSpecifiers(source: string): string[] {
+  const specifiers = new Set<string>();
+  for (const expression of [BUNDLE_STATIC_IMPORT, BUNDLE_DYNAMIC_IMPORT]) {
+    expression.lastIndex = 0;
+    for (const match of source.matchAll(expression)) specifiers.add(match[1]!);
+  }
+  return [...specifiers];
+}
+
+function bundleModulePath(currentPath: string, specifier: string): string | undefined {
+  if (!specifier.startsWith(".")) return undefined;
+  const imported = resolve(dirname(currentPath), specifier);
+  const candidates = specifier.endsWith(".js")
+    ? [`${imported.slice(0, -3)}.ts`, imported]
+    : [imported, `${imported}.ts`, join(imported, "index.ts")];
+  return candidates.find((candidate) => existsSync(candidate));
+}
+
+/** Concatenates the real Worker entrypoint's transitive import graph, matching what check-plugin-package.ts's Worker-chunk walk considers "the Worker bundle". */
+function workerBundleText(): string {
+  const pending = [join(root, "src/index.ts")];
+  const visited = new Set<string>();
+  const chunks: string[] = [];
+  while (pending.length > 0) {
+    const chunk = pending.pop()!;
+    if (visited.has(chunk)) continue;
+    visited.add(chunk);
+    const content = readFileSync(chunk, "utf8");
+    chunks.push(content);
+    for (const specifier of bundleImportSpecifiers(content)) {
+      const imported = bundleModulePath(chunk, specifier);
+      if (imported !== undefined) pending.push(imported);
+    }
+  }
+  return chunks.join("\n");
+}
+
+function generatedSkillText(): string {
+  return approvedMarkdownPaths
+    .filter((relativePath) => relativePath.startsWith("skills/"))
+    .map((relativePath) => readFileSync(join(root, relativePath), "utf8"))
+    .join("\n");
+}
+
+/**
+ * `validateReleaseBundleDigests` (scripts/check-plugin-package.ts) only applies once the full
+ * standards source graph `loadReleaseBundle()` needs (`standards/activation/`,
+ * `standards/sources/`) is present under the checked root -- that graph is deliberately never
+ * part of the distributed Plugin package (see `PROHIBITED_ATTESTATION_PATHS` and
+ * `STANDARDS_SURFACE_CATEGORIES` in the script under test), so `createPackageFixture()` alone
+ * never exercises it. This helper opts a fixture in.
+ */
+function addReleaseBundleSourceGraph(directory: string): void {
+  cpSync(join(root, "standards/activation"), join(directory, "standards/activation"), { recursive: true });
+  cpSync(join(root, "standards/sources"), join(directory, "standards/sources"), { recursive: true });
+  // `assertCrossValidatedEvidence` resolves each cross-validated source's differential-evidence
+  // fixture(s) relative to rootDir under conformance/, independent of standards/.
+  cpSync(join(root, "conformance"), join(directory, "conformance"), { recursive: true });
+}
+
 describe("plugin package", () => {
   it("contains only referenced, valid release surfaces", async () => {
     expect(await checkPluginPackage(process.cwd())).toEqual([]);
+  });
+
+  it("passes a package-only fixture with no release-bundle source graph (the shape actually shipped)", async () => {
+    expect(await checkPluginPackage(createPackageFixture())).toEqual([]);
+  });
+
+  it("cross-checks real release-bundle digests once the full standards source graph is present", async () => {
+    const directory = createPackageFixture();
+    addReleaseBundleSourceGraph(directory);
+
+    expect(await checkPluginPackage(directory)).toEqual([]);
+  });
+
+  it("rejects a release-bundle Skill digest mismatch caused by an unapproved extra file in the packaged Skill", async () => {
+    const directory = createPackageFixture();
+    addReleaseBundleSourceGraph(directory);
+    writeFileSync(join(directory, "skills/interpret-bazi/references/extra.md"), "unreviewed extra content\n");
+
+    const errors = await checkPluginPackage(directory);
+    expectCategory(errors, "contains unapproved regular file");
+    expectError(errors, /Release bundle digest for Skill interpret-bazi does not match the packaged Skill content/i);
+  });
+
+  it("reports a release-bundle build failure rather than silently skipping validation", async () => {
+    const directory = createPackageFixture();
+    cpSync(join(root, "standards/activation"), join(directory, "standards/activation"), { recursive: true });
+    // Deliberately omit standards/sources: loadMethodActivationRegistry must fail closed.
+
+    const errors = await checkPluginPackage(directory);
+    expectError(errors, /Release bundle failed to build for the packaged surface/i);
+  });
+
+  it("keeps attestation metadata out of Worker and Plugin generated output", () => {
+    expect(workerBundleText()).not.toMatch(/evidenceCustodian|repository-content-owner-confirmed/);
+    expect(generatedSkillText()).not.toMatch(/evidenceCustodian|repository-content-owner-confirmed/);
+  });
+
+  it.each([
+    ["private owner attestation register", "../../standards/sources/private-owner-attestations.yaml"],
+    ["private owner attestation schema", "../../standards/schemas/private-owner-attestation.schema.json"],
+  ])("rejects a Worker chunk that imports the %s", async (_label, specifier) => {
+    const directory = createWorkerFixture();
+    cpSync(join(root, "standards/sources"), join(directory, "standards/sources"), { recursive: true });
+    const marker = "attestation-worker-import-marker";
+    addNestedWorkerChunk(directory, specifier, marker);
+
+    const errors = await checkPluginPackage(directory);
+    expectError(errors, /private owner attestation material/i);
+    expect(errors.join("\n")).not.toContain(marker);
+  });
+
+  it("rejects a private owner attestation field name embedded directly in a Worker chunk", async () => {
+    const directory = createWorkerFixture();
+    const entrypoint = join(directory, "src/index.ts");
+    writeFileSync(
+      entrypoint,
+      `${readFileSync(entrypoint, "utf8")}\nconst leakedAttestationField = "evidenceCustodian";\n`,
+    );
+
+    expectError(await checkPluginPackage(directory), /private owner attestation field evidenceCustodian/i);
+  });
+
+  it("rejects a private owner attestation field name leaked into approved Plugin content", async () => {
+    const directory = createPackageFixture();
+    const referencePath = join(directory, "skills/interpret-bazi/references/method-pack.md");
+    writeFileSync(referencePath, `${readFileSync(referencePath, "utf8")}\nevidenceCustodian: leaked\n`);
+
+    expectError(
+      await checkPluginPackage(directory),
+      /private owner attestation field evidenceCustodian in skills\/interpret-bazi\/references\/method-pack\.md/i,
+    );
   });
 
   it("allows exactly the generated runtime and compatibility manifests in the Worker standards graph", async () => {

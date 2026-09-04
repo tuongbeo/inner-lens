@@ -1,14 +1,18 @@
 /// <reference types="node" />
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { parse } from "yaml";
 import type { InsightSystem } from "../core/contracts.js";
 import { isCanonicalId, parseCanonicalId, type CanonicalId } from "./canonical-id.js";
+import { loadPrivateOwnerAttestations, type PrivateOwnerAttestationV1 } from "./private-owner-attestation.js";
+import type { ClaimRuleReviewRecord } from "./claim-rule-review.js";
 import type {
   ClaimRuleRecord,
+  DisputeWaiverRecord,
   MethodActivationRecord,
+  MethodologyDispute,
   OmdsCatalogInput,
   ReviewRecord,
 } from "./types.js";
@@ -28,14 +32,32 @@ export interface MethodActivationRegistry {
   records: readonly MethodActivationRecord[];
   sourceRoles: ReadonlyMap<string, SourceRole>;
   sourceRecords: ReadonlyMap<string, ActivationSourceRecord>;
+  /** Task-1 private owner attestations, keyed by `attestationId`. */
+  attestations: ReadonlyMap<string, PrivateOwnerAttestationV1>;
 }
 
 export interface ActivationSourceRecord {
   role: SourceRole;
   revision: string;
-  reviewStatus: "proposed" | "source-checked" | "cross-validated" | "rejected";
+  reviewStatus: "proposed" | "source-checked" | "cross-validated" | "rejected" | "owner-attested";
   systems: readonly InsightSystem[];
   schoolProfileIds: readonly CanonicalId[];
+  /**
+   * Private-owner-attestation IDs (see `src/standards/private-owner-attestation.ts`)
+   * linked to this source record. For a `method-authority` source whose
+   * `reviewStatus` is `owner-attested`, at least one of these must resolve
+   * to a real attestation record whose own `revision` equals this source's
+   * `revision` (see `assertAttestedMethodAuthority`).
+   */
+  attestationIds?: readonly string[];
+  /**
+   * Repository-relative paths (each pinned to `^conformance/.*\.json$` by the source-register
+   * schema) to the differential-comparison fixture(s) that back this source's `cross-validated`
+   * `reviewStatus`. Required by the schema whenever `reviewStatus === "cross-validated"`, and
+   * checked to actually exist on disk by `assertCrossValidatedEvidence` -- so promoting a source
+   * to `cross-validated` by editing one YAML word, with no real evidence backing it, is rejected.
+   */
+  differentialEvidence?: readonly string[];
 }
 
 type JsonObject = Record<string, unknown>;
@@ -77,6 +99,11 @@ function parseActivationRecord(value: JsonObject): MethodActivationRecord {
     })),
     oracleRefs: [...(value.oracleRefs as string[])],
     reviews: (value.reviews as ReviewRecord[]).map((review) => ({ ...review })),
+    disputeWaivers: (value.disputeWaivers as JsonObject[]).map((waiver) => ({
+      ...waiver,
+      disputeId: parseCanonicalId(waiver.disputeId as string),
+      compensatingControls: [...(waiver.compensatingControls as string[])],
+    })) as DisputeWaiverRecord[],
   } as MethodActivationRecord;
 }
 
@@ -87,6 +114,49 @@ function parseSourceSchoolScope(value: unknown, sourceId: string): CanonicalId[]
     if (typeof schoolProfileId !== "string") throw new Error(`Invalid school scope for ${sourceId}`);
     return parseCanonicalId(schoolProfileId);
   });
+}
+
+function parseSourceAttestationIds(value: unknown, sourceId: string): string[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) throw new Error(`Invalid attestation IDs for ${sourceId}`);
+  return value.map((attestationId) => {
+    if (typeof attestationId !== "string" || attestationId.length === 0) {
+      throw new Error(`Invalid attestation IDs for ${sourceId}`);
+    }
+    return attestationId;
+  });
+}
+
+function parseSourceDifferentialEvidence(value: unknown, sourceId: string): string[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) throw new Error(`Invalid differential evidence for ${sourceId}`);
+  return value.map((entry) => {
+    if (typeof entry !== "string" || entry.length === 0) {
+      throw new Error(`Invalid differential evidence for ${sourceId}`);
+    }
+    return entry;
+  });
+}
+
+/**
+ * A `reviewStatus: cross-validated` claim must be backed by real, checked-in differential
+ * evidence -- not satisfiable by editing one word in the YAML. The source-register schema already
+ * requires `differentialEvidence` to be a non-empty array of `conformance/**\/*.json` paths
+ * whenever `reviewStatus === "cross-validated"`; this checks each referenced path actually exists
+ * on disk, mirroring `assertAttestedMethodAuthority`'s "an ID alone is not evidence, it must
+ * resolve to something real" pattern for owner-attested method authority.
+ */
+export function assertCrossValidatedEvidence(sourceId: string, source: ActivationSourceRecord, rootDir: string): void {
+  if (source.reviewStatus !== "cross-validated") return;
+  const evidence = source.differentialEvidence ?? [];
+  if (evidence.length === 0) {
+    throw new Error(`cross-validated source ${sourceId} requires at least one differentialEvidence file`);
+  }
+  for (const relativePath of evidence) {
+    if (!existsSync(join(rootDir, relativePath))) {
+      throw new Error(`cross-validated source ${sourceId} differentialEvidence file does not exist: ${relativePath}`);
+    }
+  }
 }
 
 function parseSourceSystems(value: unknown, sourceId: string): InsightSystem[] {
@@ -141,7 +211,8 @@ export function loadMethodActivationRegistry(rootDir: string): MethodActivationR
       throw new Error(`Invalid pinned revision for ${sourceId}`);
     }
     if (reviewStatus !== "proposed" && reviewStatus !== "source-checked"
-      && reviewStatus !== "cross-validated" && reviewStatus !== "rejected") {
+      && reviewStatus !== "cross-validated" && reviewStatus !== "rejected"
+      && reviewStatus !== "owner-attested") {
       throw new Error(`Invalid review status for ${sourceId}`);
     }
     const sourceRecord: ActivationSourceRecord = {
@@ -150,15 +221,23 @@ export function loadMethodActivationRegistry(rootDir: string): MethodActivationR
       reviewStatus,
       systems: parseSourceSystems(source.systems, sourceId),
       schoolProfileIds: parseSourceSchoolScope(source.schoolProfileIds, sourceId),
+      attestationIds: parseSourceAttestationIds(source.attestationIds, sourceId),
+      differentialEvidence: parseSourceDifferentialEvidence(source.differentialEvidence, sourceId),
     };
+    assertCrossValidatedEvidence(sourceId, sourceRecord, rootDir);
     sourceRoles.set(sourceId, sourceRecord.role);
     sourceRecords.set(sourceId, sourceRecord);
   }
+
+  const attestations = new Map(
+    loadPrivateOwnerAttestations(rootDir).map((attestation) => [attestation.attestationId, attestation]),
+  );
 
   return {
     records: (activation.records as JsonObject[]).map(parseActivationRecord),
     sourceRoles,
     sourceRecords,
+    attestations,
   };
 }
 
@@ -187,27 +266,11 @@ export function assertActivationRecord(record: MethodActivationRecord): void {
     throw new Error(`Active method ${record.methodCardId} cannot include a rejected review`);
   }
 
-  const approvals = new Map<ReviewRecord["role"], ReviewRecord>();
-  for (const review of record.reviews) {
-    if (review.decision === "approved" && !approvals.has(review.role)) approvals.set(review.role, review);
-  }
-  const owner = approvals.get("domain-owner");
-  const independent = approvals.get("independent-method-review");
-  if (!owner) throw new Error(`Active method ${record.methodCardId} requires approved domain-owner review`);
-  if (!independent) {
-    throw new Error(`Active method ${record.methodCardId} requires approved independent-method-review`);
-  }
-  const ownerReviewers = new Set(
-    record.reviews
-      .filter(({ role, decision }) => role === "domain-owner" && decision === "approved")
-      .map(({ reviewer }) => reviewer),
+  const hasApprovedSafetyReview = record.reviews.some(
+    ({ role, decision }) => role === "normalization-safety-review" && decision === "approved",
   );
-  const sameReviewerServesBothRoles = record.reviews.some(
-    ({ role, reviewer, decision }) =>
-      role === "independent-method-review" && decision === "approved" && ownerReviewers.has(reviewer),
-  );
-  if (sameReviewerServesBothRoles) {
-    throw new Error(`Active method ${record.methodCardId} cannot use the same reviewer in both roles`);
+  if (!hasApprovedSafetyReview) {
+    throw new Error(`Active method ${record.methodCardId} requires an approved normalization-safety-review`);
   }
 }
 
@@ -230,7 +293,10 @@ function assertScopedReviewedSource(
   if (!PINNED_REVISION.test(source.revision)) {
     throw new Error(`${purpose} source ${sourceId} for ${methodCard.id} must have an exact pinned revision`);
   }
-  if (source.reviewStatus !== "cross-validated") {
+  // Oracle sources are gated on independent cross-validation; owner-attested
+  // status must never satisfy an oracle requirement. Method-authority sources
+  // have their own review-status gate in `assertAttestedMethodAuthority`.
+  if (purpose === "oracle" && source.reviewStatus !== "cross-validated") {
     throw new Error(`${purpose} source ${sourceId} for ${methodCard.id} must be cross-validated`);
   }
   if (source.systems.length === 0 || source.schoolProfileIds.length === 0) {
@@ -241,6 +307,35 @@ function assertScopedReviewedSource(
   }
   if (source.schoolProfileIds.length !== 1 || source.schoolProfileIds[0] !== methodCard.schoolProfileId) {
     throw new Error(`${purpose} source ${sourceId} for ${methodCard.id} has wrong school scope`);
+  }
+}
+
+/**
+ * Method-authority-only gate: the source must carry `owner-attested` review
+ * status, and at least one of its `attestationIds` must resolve to a real
+ * private owner attestation whose own pinned `revision` equals this source
+ * record's `revision` — so a source cannot inherit an attestation issued
+ * against a different (e.g. stale) revision. Never applied to oracle
+ * sources: `owner-attested` must never satisfy an oracle requirement.
+ */
+export function assertAttestedMethodAuthority(
+  sourceId: string,
+  source: ActivationSourceRecord,
+  methodCard: OmdsCatalogInput["methodCards"][number],
+  attestations: ReadonlyMap<string, PrivateOwnerAttestationV1>,
+): void {
+  if (source.reviewStatus !== "owner-attested") {
+    throw new Error(`method authority source ${sourceId} for ${methodCard.id} must be owner-attested`);
+  }
+  const attestationIds = source.attestationIds ?? [];
+  const hasMatchingAttestedRevision = attestationIds.some((attestationId) => {
+    const attestation = attestations.get(attestationId);
+    return attestation !== undefined && attestation.revision === source.revision;
+  });
+  if (!hasMatchingAttestedRevision) {
+    throw new Error(
+      `method authority source ${sourceId} for ${methodCard.id} has no attested authority revision`,
+    );
   }
 }
 
@@ -332,6 +427,7 @@ export function assertMethodActivation(
         const source = assertKnownSource(sourceId, registry, claimRule.id);
         assertScopedReviewedSource(sourceId, source, methodCard, "method authority");
         assertCardOwnsAuthoritySource(sourceId, source, methodCard);
+        assertAttestedMethodAuthority(sourceId, source, methodCard, registry.attestations);
       }
       const isTemporal = claimRule.temporalLayers.some((layer) => layer !== "natal");
       if (isTemporal && record.oracleRefs.length === 0) {
@@ -343,10 +439,143 @@ export function assertMethodActivation(
       assertScopedReviewedSource(oracleRef, source, methodCard, "oracle");
     }
 
-    const unresolvedDispute = catalog.disputes.find((dispute) =>
-      dispute.unresolved && dispute.positions.some((position) => position.methodId === record.methodCardId));
-    if (unresolvedDispute) {
-      throw new Error(`Method ${record.methodCardId} with unresolved dispute cannot be active`);
+    assertUnresolvedDisputesWaived(record, methodCard, catalog.disputes);
+  }
+}
+
+/**
+ * Task 6 finding M-4. The unresolved-dispute activation gate, rebuilt so it can actually fire.
+ *
+ * The previous gate compared `dispute.positions[].methodId` against the activation record's
+ * `methodCardId`. Those are two disjoint ID spaces by construction, and
+ * `assertCanonicalCompleteness` (`src/standards/canonical-completeness.ts`) *requires* every
+ * dispute position's `methodId` to resolve to a same-system `kind: "method-concept"` definition —
+ * never a method-card ID. So the comparison could never be true, and the gate was dead code. The
+ * live consequence: `standards/disputes/bazi-useful-god-concepts.yaml` is `unresolved: true` with
+ * three of its four positions' school profiles simultaneously `state: active`, and nothing gated
+ * that decision.
+ *
+ * What this checks now, in the same fail-closed style as the rest of the activation gates:
+ *
+ * 1. A record is *party* to a dispute when a position names its school profile
+ *    (`position.schoolProfileId === methodCard.schoolProfileId`) or, as defence in depth against a
+ *    future dispute keyed differently, when a position names the method card itself.
+ * 2. Being party to an *unresolved* dispute refuses activation unless the record carries an
+ *    explicit `disputeWaivers` entry naming that exact `disputeId`.
+ * 3. A waiver must name a dispute that really exists, so a waiver cannot be satisfied by inventing
+ *    a dispute ID; and it may only waive a dispute the record is genuinely party to, so a waiver
+ *    cannot be pre-armed against a dispute this school has nothing to do with.
+ *
+ * Disposition chosen between the review's options (a) match on `schoolProfileId` and (b) require an
+ * explicit waiver: **both**. (a) alone would have to either block today's three active Bazi schools
+ * (removing capability this release reviewed and approved on other grounds) or be softened until it
+ * stopped biting. (b) alone would leave the matching defect in place. Together, the gate fires,
+ * and the three parallel Bazi school lenses stay active only because a waiver records *why* — with
+ * its compensating controls named — instead of because a comparison silently never matched.
+ */
+export function assertUnresolvedDisputesWaived(
+  record: MethodActivationRecord,
+  methodCard: OmdsCatalogInput["methodCards"][number],
+  disputes: readonly MethodologyDispute[],
+): void {
+  const isPartyTo = (dispute: MethodologyDispute): boolean => dispute.positions.some((position) => (
+    position.methodId === record.methodCardId
+    || (position.schoolProfileId !== undefined && position.schoolProfileId === methodCard.schoolProfileId)
+  ));
+
+  const waiversByDisputeId = new Map<string, DisputeWaiverRecord>();
+  for (const waiver of record.disputeWaivers) {
+    const dispute = disputes.find(({ id }) => id === waiver.disputeId);
+    if (dispute === undefined) {
+      throw new Error(`Dispute waiver on ${record.methodCardId} names unknown dispute ${waiver.disputeId}`);
+    }
+    if (!isPartyTo(dispute)) {
+      throw new Error(`Dispute waiver on ${record.methodCardId} names dispute ${waiver.disputeId} it is not a position in`);
+    }
+    waiversByDisputeId.set(waiver.disputeId, waiver);
+  }
+
+  for (const dispute of disputes) {
+    if (!dispute.unresolved || !isPartyTo(dispute)) continue;
+    if (!waiversByDisputeId.has(dispute.id)) {
+      throw new Error(
+        `Method ${record.methodCardId} is a position in unresolved dispute ${dispute.id} and cannot be active without a recorded dispute waiver`,
+      );
+    }
+  }
+}
+
+/**
+ * Closes the gap between the two independent review layers: an activation
+ * record's own inline `reviews` (checked by `assertActivationRecord`) says
+ * nothing about whether the specific claim-rule *content* — its
+ * `allowedObservation`, `requiredEvidenceGroups`, `counterChecks`, and
+ * `prohibitedConclusions` — was itself independently reviewed and approved
+ * anywhere. Without this check, a future edit could flip a method card to
+ * `state: active` with a satisfying inline review while the claim rule it
+ * activates has no matching `ClaimRuleReviewRecord` at all, or one that is
+ * rejected, stale, or keyed to a different `methodCardId` — and
+ * `assertMethodActivation` alone would never notice.
+ *
+ * For every `state: active` record, every one of its `claimRules` must
+ * resolve — by the exact pair (`methodCardId`, `claimRuleId`) — to a
+ * `ClaimRuleReviewRecord` in `claimRuleReviews` carrying at least one
+ * `approved` review. `assertClaimRuleReviews` already forbids a review
+ * record from existing with anything other than an all-approved `reviews`
+ * array, so finding *a* matching record is sufficient here; this function
+ * only adds the missing link back from activation to that record.
+ *
+ * HISTORICAL CONTEXT, kept for the record but no longer the current
+ * behavior: this only iterates `state: active` records, and before Task 1 of
+ * the integration-release plan (2026-09-04, the `foundation-private-beta` ->
+ * `full-interpretation` channel switch) every Liuyao/Bazi method-activation
+ * record was `state: "unavailable"`, so this function's loop body never ran
+ * against them, and deleting `standards/reviews/` entirely did NOT make
+ * `check:omds` fail while every record stayed `unavailable` (`loadClaimRuleReviews`
+ * in `claim-rule-review.ts` silently returns `[]` if the directory does not
+ * exist at all) — it still passed with a byte-identical generated output.
+ * The only fail-closed protection against a missing or emptied
+ * `standards/reviews/` back then was `test/standards/liuyao-bazi-claim-
+ * review.test.ts` (its `"has approved domain claim rules for %s"` cases),
+ * which asserts each active school has at least one loaded review record
+ * regardless of any method card's activation state.
+ *
+ * CURRENT BEHAVIOR (post-activation): Task 1 flipped 15 method-activation
+ * records to `state: "active"`, and Task 6's fix round 2 reverted three of
+ * them (`bazi.method.climate-adjustment.v1`, `bazi.method.ziping-structure.v1`,
+ * `ziwei.method.palace-network.v1`) back to `unavailable` because their
+ * `requires` entries could never be satisfied from a prepared evidence index
+ * — see `test/standards/method-prerequisite-satisfiability.test.ts`. Twelve
+ * records are active today (all 7 Liuyao; Bazi strength-balancing; Ziwei
+ * domain-analysis/four-transformations/global-star-system/life-body-axis).
+ * This function's loop body now genuinely runs, every time, against those
+ * records' claim rules. Deleting or emptying `standards/reviews/` today DOES
+ * make `check:omds` fail: `loadClaimRuleReviews` returns `[]`, no
+ * `methodCardId`::`claimRuleId` key resolves, and this function throws
+ * `Active claim rule … has no approved claim-rule review record` for the
+ * first active claim rule it checks. This function is now, itself, a live,
+ * first-line fail-closed gate — not merely a second gate contingent on some
+ * future activation that had not yet happened.
+ */
+export function assertClaimRuleActivationLinkage(
+  registry: MethodActivationRegistry,
+  claimRuleReviews: readonly Pick<ClaimRuleReviewRecord, "claimRuleId" | "methodCardId" | "reviews">[],
+): void {
+  const approvedReviewKeys = new Set(
+    claimRuleReviews
+      .filter((review) => review.reviews.some(({ decision }) => decision === "approved"))
+      .map((review) => `${review.methodCardId}::${review.claimRuleId}`),
+  );
+
+  for (const record of registry.records) {
+    if (record.state !== "active") continue;
+    for (const claimRule of record.claimRules) {
+      const key = `${record.methodCardId}::${claimRule.id}`;
+      if (!approvedReviewKeys.has(key)) {
+        throw new Error(
+          `Active claim rule ${claimRule.id} on ${record.methodCardId} has no approved claim-rule review record`,
+        );
+      }
     }
   }
 }

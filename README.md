@@ -29,9 +29,11 @@ npm run dev
 
 Run verification with `npm run check`.
 
-## Private-beta package
+## Release package
 
-The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to the four packaged Skills, `.mcp.json` pins the production endpoint, and `.app.json` maps `inner-lens` to the reviewed App ID `plugin_asdk_app_6a8cf17622b081919d6a8b27deed4004`. That packaged mapping proves only the repository contract: release proof still requires real Liuyao, Bazi, and Ziwei tool results from separate new ChatGPT conversations with the production App selected. Local development overrides the endpoint only in the consuming client. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
+The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to the four packaged Skills, `.mcp.json` pins the production endpoint, and `.app.json` maps `inner-lens` to the reviewed App ID `plugin_asdk_app_6a8cf17622b081919d6a8b27deed4004`. Install it into a personal plugin marketplace by pointing the loader at this checkout — see [Connect to ChatGPT](docs/connect-chatgpt.md#install-the-personal-plugin-from-a-marketplace) for the exact manifest references and the required post-install check. That packaged mapping proves only the repository contract: release proof still requires real Liuyao, Bazi, and Ziwei tool results from separate new ChatGPT conversations with the production App selected. Local development overrides the endpoint only in the consuming client. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
+
+The committed package is version `1.0.0` on the **full-interpretation** channel. `standards/activation/method-activation.yaml` is the authoritative activation record: it activates 12 reviewed method cards — all 7 Liuyao cards at the casting moment, 1 Bazi card (`bazi.method.strength-balancing.v1`, which makes `bazi.school.strength-balancing.v1` the school a Bazi reading with no explicit override selects), and 4 Ziwei cards at the natal layer. A validated report can therefore carry real claims, each owned by a reviewed claim rule and cited to canonical evidence. Every remaining method card, every forecast layer (long-cycle, annual, monthly, daily), and the rich temporal schemas stay unavailable and are reported as explicit limitations rather than filled in.
 
 ### Release verification
 
@@ -39,12 +41,13 @@ From a clean checkout, use the same read-only sequence as CI:
 
 ```bash
 npm ci
-npm run check:conformance
-npx tsx scripts/sync-liuyao-oracles.ts --check
-git diff --exit-code
+npx tsx scripts/check-private-owner-attestations.ts
+npm run check:full-release
 ```
 
-An optional `git diff --check` can additionally lint whitespace, but it does not replace `git diff --exit-code`. Repository conformance is not release proof. The Foundation Private Beta additionally requires an authorized unpromoted preview, body-free transport smoke through calculation, limitations-only preparation, and report validation for all three systems, separate authorization to promote that exact accepted version, and three real production selected-App/new-chat results.
+`check:full-release` composes `check:conformance` (the OMDS/Skill/plugin-package generation checks, the build, `typecheck:contracts`, and the interpretation-pipeline and unit/integration tests) with every oracle sync check (Liuyao, Bazi temporal, Ziwei temporal), the deterministic full-release conformance matrix and adversarial cases (`conformance/release/full-release-matrix.json`, `conformance/release/adversarial-cases.json`), the production smoke script's own unit tests, the report/chart widget tests, and a final `git diff --exit-code`. `npx tsx scripts/check-private-owner-attestations.ts` runs as its own step because `check:plugin`'s distributed-package scan rejects `package.json` if it names that script's own path.
+
+An optional `git diff --check` can additionally lint whitespace, but it does not replace `git diff --exit-code`. Repository conformance is not release proof. Releasing additionally requires an authorized unpromoted preview, body-free transport smoke through calculation, preparation, and report validation for all three systems, separate authorization to promote that exact accepted version, and three real production selected-App/new-chat results — each of which must show a validated report whose claims are owned by an active reviewed claim rule and cited to canonical evidence, with explicit limitations for whatever the manifest leaves unavailable (see [Connect to ChatGPT](docs/connect-chatgpt.md#selected-app-proof-three-separate-systems)). Promoting to production separately requires `npm run smoke:production` (or `npx tsx scripts/smoke-production-mcp.ts <endpoint>`) to pass against the accepted preview version before promotion, and again against the live production endpoint after promotion — never run automatically by CI or by any generated-artifact check, since it dials a real endpoint.
 
 ### Generated-artifact maintenance
 
@@ -60,7 +63,7 @@ Write-mode generation can change repository contents and therefore does not prov
 ## Documents
 
 - [Architecture](docs/architecture.md)
-- [Private beta implementation status](docs/private-beta-implementation-status.md)
+- [Private beta implementation status](docs/private-beta-implementation-status.md) — historical record of the `0.3.0` Foundation Private Beta; superseded for current state by `standards/activation/method-activation.yaml` and the reviews under `docs/reviews/`
 - [Migration analysis](docs/migration/mcp-tianji-analysis.md)
 - [Connect to ChatGPT](docs/connect-chatgpt.md)
 - [Deploy with Cloudflare](docs/deploy-cloudflare.md)

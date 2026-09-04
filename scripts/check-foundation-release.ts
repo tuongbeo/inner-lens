@@ -385,8 +385,35 @@ export function resolveFoundationReleasePhase(record: FoundationReleaseRecordV1)
   return record.preview.status === "pending" ? "candidate" : "preview";
 }
 
+/**
+ * This checked-in record (`standards/releases/foundation-private-beta-0.3.0.yaml`) tracks exactly
+ * one specific past release: its own `releaseVersion`/`channel` are pinned as literal `const`
+ * values by `standards/schemas/foundation-release-record.schema.json`, and its whole point --
+ * including `scripts/smoke-foundation-release.ts`'s live transport smoke test -- is to verify that
+ * *that* release's `foundation-private-beta` promise (every method capability stays unavailable)
+ * held. Once the live compatibility manifest's release channel has moved to a different channel
+ * (as Task 1 of the integration-release plan does, to `full-interpretation`), a newer release has
+ * superseded this one -- and it was superseded before ever reaching `preview` or `production`
+ * (this checked-in record's own evidence stays entirely `pending`). This record's evidence remains
+ * a frozen, valid historical artifact of that past (never-deployed) beta candidate, but it no
+ * longer describes what "the current release" is, so `--phase current` must stop treating a
+ * version/channel mismatch against it as a release regression. Explicit `--phase
+ * candidate|preview|production` invocations (auditing this specific historical record directly)
+ * are completely unaffected and still validate its evidence exactly as before.
+ */
+export function isFoundationReleaseChannelRetired(rootDir: string, record: FoundationReleaseRecordV1): boolean {
+  const compatibility = parse(readFileSync(join(rootDir, COMPATIBILITY_SOURCE), "utf8")) as unknown;
+  if (!isObject(compatibility) || !isObject(compatibility.releasePolicy)) {
+    throw new Error("Foundation release compatibility manifest is invalid");
+  }
+  return compatibility.releasePolicy.channel !== record.channel;
+}
+
 export function checkFoundationRelease(rootDir: string, phase: FoundationReleaseCheckPhase): FoundationReleaseRecordV1 {
   const record = loadFoundationReleaseRecord(rootDir);
+  if (phase === "current" && isFoundationReleaseChannelRetired(rootDir, record)) {
+    return record;
+  }
   const resolvedPhase = phase === "current" ? resolveFoundationReleasePhase(record) : phase;
   assertFoundationReleaseRecord(record, resolvedPhase);
   assertLocalReleasePins(rootDir, record, resolvedPhase);
@@ -400,6 +427,13 @@ function runCli(args: string[]): void {
   }
   const phase = args[1] as FoundationReleaseCheckPhase;
   const record = checkFoundationRelease(process.cwd(), phase);
+  if (phase === "current" && isFoundationReleaseChannelRetired(process.cwd(), record)) {
+    console.log(
+      `Foundation release ${record.releaseVersion} (${record.channel}) is retired; `
+      + "the live compatibility manifest has moved to a different release channel.",
+    );
+    return;
+  }
   const resolvedPhase = phase === "current" ? resolveFoundationReleasePhase(record) : phase;
   console.log(`Foundation release ${resolvedPhase} evidence: PASS`);
 }

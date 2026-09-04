@@ -36,6 +36,7 @@ workflow:
   - "Counter-check every pair or triad against exact opposing participants and against liuyao.state.month-broken, liuyao.state.day-clashed, and liuyao.state.void on participating lines; a single marker does not automatically cancel a candidate."
   - "Do not assign a resultant element force unless the realization conditions and supporting markers are explicit; preserve competing combination candidates."
   - "Output the branch evidence, classification test, counter-checks, and unresolved conditions as structured procedure results."
+  - "This workflow implements liuyao.claim.combinations.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
 supportingIndicators:
   - liuyao.state.month-supported
   - liuyao.state.day-supported
@@ -116,6 +117,7 @@ outputSections:
   - realization-test
   - clash-and-void-counterchecks
   - unresolved-conditions
+requiresCountercheck: true
 sources:
   - sourceId: johnson-liuyao-divination
     locator: references/04-动静暗破.md#L10-L22
@@ -133,3 +135,7 @@ sources:
     locator: references/06-三合六合.md#L66-L77
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
     note: Clash interactions are retained as counter-checks without favorable or adverse outcome labels.
+  - sourceId: johnson-liuyao-method-authority
+    locator: references/06-三合六合.md#L5-L42
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Owner-attested method authority backing liuyao.claim.combinations.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).

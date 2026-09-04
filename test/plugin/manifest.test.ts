@@ -83,13 +83,13 @@ describe("Inner Lens release manifests", () => {
     expect(mcp.mcpServers["inner-lens"].url).toBe("https://inner.lens.io.vn/mcp");
   });
 
-  it("pins version 0.3.0 across package, plugin, and compatibility", () => {
+  it("pins version 1.0.0 across package, plugin, and compatibility", () => {
     expect(new Set([
       packageJson.version,
       plugin.version,
       compatibility.worker.version,
       compatibility.plugin.version,
-    ])).toEqual(new Set(["0.3.0"]));
+    ])).toEqual(new Set(["1.0.0"]));
   });
 
   it("advertises the active generated-Skill report pipeline with honest current limitations", () => {
@@ -100,7 +100,11 @@ describe("Inner Lens release manifests", () => {
       expect(prompt.length).toBeLessThanOrEqual(128);
       expect(prompt).toMatch(/generated Skill/i);
       expect(prompt).toMatch(/report-v2 validator/i);
-      expect(prompt).toMatch(/authoritative limitations-only widget/i);
+      // Plan 5 final-review finding I-1: this required "authoritative limitations-only widget",
+      // the retired foundation-private-beta copy. The widget renders a validated report on this
+      // channel, so a limitations-only prompt understated what the release actually does.
+      expect(prompt).toMatch(/authoritative validated report widget/i);
+      expect(prompt).not.toMatch(/limitations-only/i);
       expect(prompt).not.toMatch(/future|unreleased|until .* released|interpretation unavailable|pipeline unavailable/i);
     }
     expect(plugin.interface.defaultPrompt[0]).toMatch(/Liuyao/i);
@@ -120,9 +124,17 @@ describe("Inner Lens release manifests", () => {
     expect(presentation).toMatch(/report v2/i);
     expect(presentation).toMatch(/validator/i);
     expect(presentation).toMatch(/authoritative widget/i);
-    expect(presentation).toMatch(/production interpretation methods/i);
+    // Plan 5 final-review finding I-1. These three used to require the manifest to say "All
+    // production interpretation methods and rich temporal schemas are unavailable, so current
+    // outputs are limitations-only" -- the retired `foundation-private-beta` copy, left untouched
+    // by Task 1's version bump. The presentation must now state the channel and the real active
+    // capability, while still stating what stays unavailable.
+    expect(presentation).toMatch(/full-interpretation/i);
+    expect(presentation).toMatch(/reviewed method cards are active/i);
     expect(presentation).toMatch(/rich temporal schemas/i);
-    expect(presentation).toMatch(/limitations-only/i);
+    expect(presentation).toMatch(/stay unavailable/i);
+    expect(presentation).not.toMatch(/limitations-only/i);
+    expect(presentation).not.toMatch(/Foundation Private Beta/i);
     expect(presentation).not.toMatch(/future|unreleased|until .* released|interpretation unavailable|pipeline unavailable/i);
     expect(presentation).toMatch(/non-guaranteed/i);
     expect(presentation).toMatch(/non-professional/i);
