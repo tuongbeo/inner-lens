@@ -103,3 +103,7 @@ sources:
     locator: references/xingyao.md#L617-L626
     revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
     note: Per-star brightness and transformation inspection is adapted as fact inventory only, with whole-chart context and no positive star or transformation interpretation.
+  - sourceId: linden-ziwei-method-authority
+    locator: SKILL.md#L173-L190
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Owner-attested method authority backing ziwei.claim.four-transformations.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).

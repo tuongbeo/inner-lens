@@ -100,3 +100,7 @@ sources:
     locator: references/gongwei.md#L257-L264
     revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
     note: The non-isolation principle is adapted to require palace-network evidence; age, causality, ranking, and unavailable palace theories in the same range are not adopted.
+  - sourceId: linden-ziwei-method-authority
+    locator: SKILL.md#L130-L150
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Owner-attested method authority backing ziwei.claim.life-body-axis.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).

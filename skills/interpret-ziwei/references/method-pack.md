@@ -168,6 +168,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/xingyao.md#L617-L626`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Interaction principles are narrowed to whole-chart evidence retrieval, per-star brightness preservation, and non-isolated analysis without adopting positive star meanings.
+- Source `linden-ziwei-method-authority`
+  - Locator: `SKILL.md#L130-L150`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Owner-attested method authority backing ziwei.claim.global-star-system.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 
 **End method card:** `ziwei.method.global-star-system.v1`
 
@@ -246,6 +250,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/gongwei.md#L257-L264`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The non-isolation principle is adapted to require palace-network evidence; age, causality, ranking, and unavailable palace theories in the same range are not adopted.
+- Source `linden-ziwei-method-authority`
+  - Locator: `SKILL.md#L130-L150`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Owner-attested method authority backing ziwei.claim.life-body-axis.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 
 **End method card:** `ziwei.method.life-body-axis.v1`
 
@@ -329,6 +337,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/gongwei.md#L257-L264`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The non-isolation instruction supports checking the entire emitted network; unsupported layer priority, age rules, and auxiliary schools remain unavailable.
+- Source `linden-ziwei-method-authority`
+  - Locator: `references/gongwei.md#L26-L46`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Owner-attested method authority backing ziwei.claim.palace-network.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 
 **End method card:** `ziwei.method.palace-network.v1`
 
@@ -410,6 +422,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/xingyao.md#L617-L626`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Per-star brightness and transformation inspection is adapted as fact inventory only, with whole-chart context and no positive star or transformation interpretation.
+- Source `linden-ziwei-method-authority`
+  - Locator: `SKILL.md#L173-L190`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Owner-attested method authority backing ziwei.claim.four-transformations.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 
 **End method card:** `ziwei.method.four-transformations.v1`
 
@@ -507,6 +523,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `references/xingyao.md#L617-L626`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Same-palace, trine, opposite, brightness, transformation, pair, and whole-chart procedures are narrowed to source-keyed structural classification without interpretation.
+- Source `linden-ziwei-method-authority`
+  - Locator: `README.md#L69-L78`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Owner-attested method authority backing ziwei.claim.domain-analysis.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 
 **End method card:** `ziwei.method.domain-analysis.v1`
 

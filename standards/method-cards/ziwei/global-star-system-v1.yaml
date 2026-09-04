@@ -99,3 +99,7 @@ sources:
     locator: references/xingyao.md#L617-L626
     revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
     note: Interaction principles are narrowed to whole-chart evidence retrieval, per-star brightness preservation, and non-isolated analysis without adopting positive star meanings.
+  - sourceId: linden-ziwei-method-authority
+    locator: SKILL.md#L130-L150
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Owner-attested method authority backing ziwei.claim.global-star-system.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).

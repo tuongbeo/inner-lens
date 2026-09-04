@@ -105,3 +105,7 @@ sources:
     locator: references/gongwei.md#L257-L264
     revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
     note: The non-isolation instruction supports checking the entire emitted network; unsupported layer priority, age rules, and auxiliary schools remain unavailable.
+  - sourceId: linden-ziwei-method-authority
+    locator: references/gongwei.md#L26-L46
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Owner-attested method authority backing ziwei.claim.palace-network.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).

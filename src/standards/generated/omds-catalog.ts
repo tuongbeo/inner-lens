@@ -11035,6 +11035,12 @@ export const omdsCatalogData = {
           "note": "Same-palace, trine, opposite, brightness, transformation, pair, and whole-chart procedures are narrowed to source-keyed structural classification without interpretation.",
           "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
           "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "README.md#L69-L78",
+          "note": "Owner-attested method authority backing ziwei.claim.domain-analysis.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-method-authority"
         }
       ],
       "status": "school-specific",
@@ -11211,6 +11217,12 @@ export const omdsCatalogData = {
           "note": "Per-star brightness and transformation inspection is adapted as fact inventory only, with whole-chart context and no positive star or transformation interpretation.",
           "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
           "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "SKILL.md#L173-L190",
+          "note": "Owner-attested method authority backing ziwei.claim.four-transformations.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-method-authority"
         }
       ],
       "status": "school-specific",
@@ -11374,6 +11386,12 @@ export const omdsCatalogData = {
           "note": "Interaction principles are narrowed to whole-chart evidence retrieval, per-star brightness preservation, and non-isolated analysis without adopting positive star meanings.",
           "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
           "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "SKILL.md#L130-L150",
+          "note": "Owner-attested method authority backing ziwei.claim.global-star-system.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-method-authority"
         }
       ],
       "status": "school-specific",
@@ -11538,6 +11556,12 @@ export const omdsCatalogData = {
           "note": "The non-isolation principle is adapted to require palace-network evidence; age, causality, ranking, and unavailable palace theories in the same range are not adopted.",
           "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
           "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "SKILL.md#L130-L150",
+          "note": "Owner-attested method authority backing ziwei.claim.life-body-axis.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-method-authority"
         }
       ],
       "status": "school-specific",
@@ -11709,6 +11733,12 @@ export const omdsCatalogData = {
           "note": "The non-isolation instruction supports checking the entire emitted network; unsupported layer priority, age rules, and auxiliary schools remain unavailable.",
           "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
           "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "references/gongwei.md#L26-L46",
+          "note": "Owner-attested method authority backing ziwei.claim.palace-network.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-method-authority"
         }
       ],
       "status": "school-specific",

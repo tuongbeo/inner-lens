@@ -118,13 +118,18 @@ describe("OMDS generator", () => {
     // raising the method-card source count from 115 to 125.
     // Task 4 (2026-09-03) added the bazi.relation.control definition (one
     // source reference), raising the definitions source count from 307 to 308.
+    // Plan 4 Task 1 (2026-09-04) added one owner-attested method-authority
+    // source reference to each of the 5 Ziwei Zhongzhou method cards that
+    // now own an approved claim-rule review
+    // (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml), raising
+    // the method-card source count from 125 to 130.
     expect(counts).toEqual({
       definitions: 308,
       schools: 16,
-      methodCards: 125,
+      methodCards: 130,
       disputePositions: 4,
     });
-    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(453);
+    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(458);
   });
 
   it("renders byte-stable TypeScript", async () => {

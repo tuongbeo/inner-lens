@@ -173,33 +173,73 @@ records:
   - methodCardId: ziwei.method.domain-analysis.v1
     methodVersion: 1
     state: unavailable
-    claimRules: []
+    claimRules:
+      - id: ziwei.claim.domain-analysis.v1
+        claimType: domain-reflection
+        temporalLayers: [natal]
+        sourceIds: [linden-ziwei-method-authority]
     oracleRefs: []
-    reviews: []
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-04
+        decision: approved
   - methodCardId: ziwei.method.four-transformations.v1
     methodVersion: 1
     state: unavailable
-    claimRules: []
+    claimRules:
+      - id: ziwei.claim.four-transformations.v1
+        claimType: domain-reflection
+        temporalLayers: [natal]
+        sourceIds: [linden-ziwei-method-authority]
     oracleRefs: []
-    reviews: []
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-04
+        decision: approved
   - methodCardId: ziwei.method.global-star-system.v1
     methodVersion: 1
     state: unavailable
-    claimRules: []
+    claimRules:
+      - id: ziwei.claim.global-star-system.v1
+        claimType: domain-reflection
+        temporalLayers: [natal]
+        sourceIds: [linden-ziwei-method-authority]
     oracleRefs: []
-    reviews: []
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-04
+        decision: approved
   - methodCardId: ziwei.method.life-body-axis.v1
     methodVersion: 1
     state: unavailable
-    claimRules: []
+    claimRules:
+      - id: ziwei.claim.life-body-axis.v1
+        claimType: domain-reflection
+        temporalLayers: [natal]
+        sourceIds: [linden-ziwei-method-authority]
     oracleRefs: []
-    reviews: []
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-04
+        decision: approved
   - methodCardId: ziwei.method.palace-network.v1
     methodVersion: 1
     state: unavailable
-    claimRules: []
+    claimRules:
+      - id: ziwei.claim.palace-network.v1
+        claimType: domain-reflection
+        temporalLayers: [natal]
+        sourceIds: [linden-ziwei-method-authority]
     oracleRefs: []
-    reviews: []
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-04
+        decision: approved
   - methodCardId: ziwei.method.timing.v1
     methodVersion: 1
     state: unavailable
