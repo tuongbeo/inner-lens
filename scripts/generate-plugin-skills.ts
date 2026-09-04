@@ -886,49 +886,49 @@ ${historical}`;
 function renderSynthesisEntrypoint(): string {
   return `---
 name: synthesize-metaphysics
-description: Compare already validated Inner Lens system reports when a user requests a bounded, traceable cross-method evidence view.
+description: Compare validated Inner Lens system reports, bound to one release bundle, when a user requests a bounded, traceable cross-method evidence view.
 ---
 
 # Synthesize validated Inner Lens reports
 
-Use this Skill only with two or three per-system \`validatedReport\` payloads returned by \`validate_interpretation_report\` in the same current conversation. Each source must be \`valid: true\`, have \`nextAction: render-validated\`, and represent a distinct system among Liuyao, Bazi, and Ziwei. If fewer than two qualifying sources remain, stop with an explicit limitation.
+Require separate canonical calculation and validation for each selected system before synthesis: use this Skill only with two or three per-system \`validatedReport\` payloads returned by \`validate_interpretation_report\` in the same current conversation. Each source must be \`valid: true\`, have \`nextAction: render-validated\`, represent a distinct system among Liuyao, Bazi, and Ziwei, and be validated under the exact same current release bundle. If fewer than two qualifying sources remain, stop with an explicit limitation.
 
 1. Read [the complete synthesis contract](references/synthesis-contract.md).
-2. Never treat a facts-only \`fallback\`, a \`repair-once\` result, or an unvalidated draft as a validated source. Never use remembered traditional meaning or a source from another conversation.
-3. Present only bounded overlaps and differences already linked to source claim IDs, evidence, and limitations. Preserve the source system, school, reading contract, target period, claim IDs, evidence references, counter-evidence, and limitations without reinterpretation.
-4. Do not call \`prepare_interpretation\` or \`validate_interpretation_report\` for synthesis, and do not call calculation, chart, or export tools. The report-v2 validator is system-owned; this Plan 2 Skill does not produce its own validated cross-method report v2.
-5. No compatibility verdict, score, prediction, recommendation, or remembered traditional meaning. Do not vote, rank, merge conflicting claims, invent a bridge, or claim independent confirmation from shared inputs.
+2. Never treat a facts-only \`fallback\`, a \`repair-once\` result, or an unvalidated draft as a validated source. Never cite raw model prose, an invalid report, or a report validated under a different release bundle. Never use remembered traditional meaning or a source from another conversation.
+3. Call \`buildCrossMethodEvidenceView\` with the exact validated reports and the release bundle each was validated under. Present only its bounded \`overlap\`, \`divergence\`, and \`limitation\` sections, already linked to source claim IDs, evidence, and limitations. Preserve the source system, school, reading contract, target period, claim IDs, evidence references, counter-evidence, and limitations without reinterpretation.
+4. Do not call \`prepare_interpretation\` or \`validate_interpretation_report\` for synthesis, and do not call calculation, chart, or export tools. The report-v2 contract is system-owned; this Skill does not produce its own validated cross-method report v2.
+5. No compatibility verdict, score, prediction, recommendation, or remembered traditional meaning. Do not vote, rank, merge conflicting claims, invent a bridge, or claim overlap across systems as independent confirmation.
 
-Plan 5 owns validated-only cross-method synthesis. Until then, this Skill is a metadata and evidence view over already validated system reports only.
+Plan 5 owns validated-only cross-method synthesis: a bounded, release-bundle-bound evidence view over already validated system reports, never a new divination conclusion.
 `;
 }
 
 function renderSynthesisReference(): string {
   return `# Validated source synthesis contract
 
-The report-v2 contract is system-owned. Plan 2 has no standalone cross-method report schema or validator, so this procedure compares already validated per-system reports without creating a new report, claim, recommendation, or validation result. Plan 5 owns validated-only cross-method synthesis.
+The report-v2 contract is system-owned. This procedure compares already validated per-system reports without creating a new report, claim, recommendation, or validation result. Plan 5 owns validated-only cross-method synthesis: \`buildCrossMethodEvidenceView\` turns reports validated under one release bundle into a bounded \`overlap\`/\`divergence\`/\`limitation\` evidence view.
 
 ## Complete source gate
 
-Accept exactly two or three source validation results from the same current conversation. Every accepted source must have \`schemaVersion: omds.interpretation-validation.v1\`, \`valid: true\`, \`nextAction: render-validated\`, a complete \`validatedReport\`, and a distinct report system among \`liuyao\`, \`bazi\`, and \`ziwei\`. The validated report must remain byte-for-byte attributable to that validation result.
+Accept exactly two or three source validation results from the same current conversation. Every accepted source must have \`schemaVersion: omds.interpretation-validation.v1\`, \`valid: true\`, \`nextAction: render-validated\`, a complete \`validatedReport\`, and a distinct report system among \`liuyao\`, \`bazi\`, and \`ziwei\`. The validated report must remain byte-for-byte attributable to that validation result, and every source must be validated under the exact same current release bundle -- checked the same way \`verifyReleaseBundle\` checks any release bundle, never merely assumed from a matching version string.
 
-Reject a source set when any candidate is a facts-only \`fallback\`, an attempt-one \`repair-once\` result, an unvalidated draft, remembered content, cross-conversation content, a duplicate system, or a report whose validation-result envelope is absent. If fewer than two sources survive, stop with an explicit limitation and no comparison.
+Reject a source set when any candidate is a facts-only \`fallback\`, an attempt-one \`repair-once\` result, an unvalidated draft, raw model prose, remembered content, cross-conversation content, a duplicate system, a report validated under a different release bundle, or a report whose validation-result envelope is absent. If fewer than two sources survive, stop with an explicit limitation and no comparison.
 
 ## Bounded comparison
 
 Compare only source-owned material that already shares a bounded question or request type, requested domain, compatible target period and temporal layer, and compatible input/time-basis assumptions. A missing or incompatible boundary is a difference or limitation, never an invitation to infer a bridge.
 
-For each bounded overlap or difference, preserve the source systems and schools, exact source claim IDs, evidence and counter-evidence references, target and temporal layer, support level, and limitations. Describe only what the validated source reports already establish. Make no new method claim, chart fact, canonical ID, evidence path, causal explanation, action, or outcome.
+For each explicit requested domain that two or three systems each contribute a claim to, preserve the source systems and schools, exact source claim IDs, evidence and counter-evidence references, target and temporal layer, support level, and limitations. Label an identical central finding \`overlap\` and a differing one \`divergence\`; a domain only one system addressed joins neither. Overlap describes shared wording only: it is not proof, independent confirmation, or a combined conclusion, and it never raises any source claim's own support level. Describe only what the validated source reports already establish. Make no new method claim, chart fact, canonical ID, evidence path, causal explanation, action, or outcome.
 
 ## Terminal boundaries
 
 - Do not call calculation, preparation, validation, chart, or export tools.
 - Do not submit a fabricated cross-method system or report to a system validator.
-- Do not treat a fallback or unvalidated draft as a validated report.
+- Do not treat a fallback or unvalidated draft as a validated report, and never cite raw model prose in place of one.
 - Do not issue a compatibility verdict, score, probability, prediction, recommendation, professional guidance, or guaranteed outcome.
 - Do not use remembered traditional meanings, vote across systems, rank them, suppress disagreements, or treat shared inputs as independent evidence.
 
-Return a bounded metadata/evidence view or an explicit not-comparable limitation. Do not claim that the output is a validated report or authoritative report widget.
+Return the bounded evidence view -- its \`overlap\`, \`divergence\`, and standing \`limitation\` sections -- or an explicit not-comparable limitation when fewer than two sources qualify. Do not claim that the output is a validated report or authoritative report widget.
 `;
 }
 

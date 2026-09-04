@@ -419,6 +419,24 @@ describe("Plan 2 validated-report synthesis Skill", () => {
     expect(contract).toMatch(/source claim IDs.*evidence.*limitations/i);
     expect(contract).toMatch(/no new method claim/i);
   });
+
+  it("binds synthesis to reports validated under the same current release bundle", () => {
+    const skill = readFileSync(skillPath, "utf8");
+    const contract = readFileSync(contractPath, "utf8");
+    expect(skill).toMatch(/same exact current release bundle|exact same current release bundle/i);
+    expect(skill).toContain("buildCrossMethodEvidenceView");
+    expect(skill).toMatch(/never cite raw model prose, an invalid report, or a report validated under a different release bundle/i);
+    expect(contract).toMatch(/buildCrossMethodEvidenceView/);
+    expect(contract).toMatch(/validated under the exact same current release bundle/i);
+    expect(contract).toMatch(/report validated under a different release bundle/i);
+  });
+
+  it("labels overlap and divergence without treating shared wording as confirmation", () => {
+    const contract = readFileSync(contractPath, "utf8");
+    expect(contract).toMatch(/label an identical central finding `overlap` and a differing one `divergence`/i);
+    expect(contract).toMatch(/not proof, independent confirmation, or a combined conclusion/i);
+    expect(contract).toMatch(/never raises any source claim's own support level/i);
+  });
 });
 
 describe("historical v1 cross-method fixture validation", () => {
