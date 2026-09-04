@@ -116,7 +116,7 @@ describe("Liuyao differential conformance", () => {
       expect(dispute.sourceNotes.bopo).toContain("lunar-python==1.3.2");
       expect(dispute.sourceNotes.bopo).toContain("sect");
       expect(dispute.innerLensTest).toBe(
-        "test/liuyao/differential.test.ts:keeps every late-Zi day-boundary convention divergence while testing full-precision boundary instants",
+        "test/liuyao/differential.test.ts:keeps every late-Zi day-boundary convention divergence honestly attributed, not as a truncation artifact",
       );
       const testCase = cases.find(({ caseId }) => caseId === dispute.caseId)!;
       await expect(compareOracleCaseObservations(testCase, { yaomancy, bopo })).resolves.toContainEqual(

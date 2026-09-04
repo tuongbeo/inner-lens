@@ -356,16 +356,46 @@ describe("deterministic interpretation preparation", () => {
       })).rejects.toThrow(/target period/i);
     });
 
-    it("rejects a temporal result whose school profile does not match the reading contract", async () => {
+    it("accepts a legitimate temporal result under a reading contract for a different active Bazi school (calculation is school-invariant)", async () => {
+      // Bazi's calculation convention is always `ziping-structure` (`canonical-adapter.ts` stamps
+      // it on every natal profile regardless of the user's selected interpretation school), and
+      // `BaziTemporalProfileV1.schoolProfileId` is copied straight from that same natal profile --
+      // so a `strength-balancing` (or `climate-adjustment`) reading contract must be able to bind
+      // the exact same temporal result a `ziping-structure` contract would, mirroring
+      // `assertSchoolMatchesSystemAndCalculationConvention`'s existing Bazi exemption for the
+      // natal path.
       const natal = await canonicalBaziProfileWithTimezone();
       const temporalResult = await matchingBaziTemporalResult(natal);
 
-      await expect(prepareInterpretation({
+      const context = await prepareInterpretation({
         system: "bazi",
         canonicalResult: natal,
         temporalResult,
         readingContract: annualContract("bazi.school.strength-balancing.v1", "2026"),
-      })).rejects.toThrow(/school/i);
+      });
+
+      expect(context.schoolProfile.id).toBe("bazi.school.strength-balancing.v1");
+      const temporalEntries = context.evidenceIndex.filter(({ factPath }) => factPath.startsWith("temporal."));
+      expect(temporalEntries.length).toBeGreaterThan(0);
+      expect(temporalEntries.every(({ availability }) => availability === "available")).toBe(true);
+    });
+
+    it("rejects a temporal result whose school profile does not match the natal calculation's calculation-convention school", async () => {
+      // The real rejection case: a temporal result stamped with a school different from what the
+      // natal calculation actually used, regardless of what the reading contract requests. Every
+      // real Bazi natal calculation always stamps `ziping-structure`, so any other (even
+      // schema-valid) Bazi school string here is a genuine calculation-convention mismatch, not a
+      // legitimate cross-school binding.
+      const natal = await canonicalBaziProfileWithTimezone();
+      const temporalResult = await matchingBaziTemporalResult(natal);
+      const foreignSchoolTemporal = { ...temporalResult, schoolProfileId: "bazi.school.strength-balancing.v1" };
+
+      await expect(prepareInterpretation({
+        system: "bazi",
+        canonicalResult: natal,
+        temporalResult: foreignSchoolTemporal,
+        readingContract: annualContract("bazi.school.ziping-structure.v1", "2026"),
+      })).rejects.toThrow(/calculation-convention school profile/i);
     });
 
     it("rejects a temporal result whose schema version does not match the oracle-approved compatibility manifest", async () => {

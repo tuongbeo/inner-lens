@@ -127,13 +127,12 @@ type JsonObject = Record<string, unknown>;
 
 const SCHEMA_ID = "https://inner.lens/omds/schemas/liuyao-temporal-context.schema.json";
 
-// Unlike `parseBaziTemporalProfile`'s per-call `buildValidator` in `bazi/temporal-types.ts` (fine
-// there since a Bazi temporal profile is built once per request), `buildLiuyaoTemporalContext` runs
-// on every Liuyao reading, including inside tight per-case conformance loops (dozens of readings
-// per test). Compiling a fresh Ajv2020 instance on every call made those loops slow enough to trip
-// vitest's default per-test timeout, so the compiled validator is cached module-wide instead --
-// the schema and its $ref are both static, checked-in files, so there is no cross-call state to
-// leak by reusing the compiled function.
+// `buildLiuyaoTemporalContext` runs on every Liuyao reading, including inside tight per-case
+// conformance loops (dozens of readings per test). Compiling a fresh Ajv2020 instance on every
+// call made those loops slow enough to trip vitest's default per-test timeout, so the compiled
+// validator is cached module-wide instead -- the schema and its $ref are both static, checked-in
+// files, so there is no cross-call state to leak by reusing the compiled function. `bazi/temporal-
+// types.ts`'s `parseBaziTemporalProfile` mirrors this same cached-validator pattern.
 let cachedValidate: ValidateFunction | undefined;
 function buildValidator(): ValidateFunction {
   if (cachedValidate) return cachedValidate;

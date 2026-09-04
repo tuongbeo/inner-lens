@@ -33,6 +33,30 @@ function userSafeErrorResult(message: string) {
   return { content: [{ type: "text" as const, text: message }], isError: true as const };
 }
 
+const GENERIC_INPUT_SHAPE_ERROR = "Invalid input: baziProfile (the exact current-conversation canonical Bazi profile) and targetPeriod (start, end, granularity matching precision) are required.";
+
+/**
+ * Zod's `custom` issues (from `targetPeriodSchema`'s `targetPeriodSemanticIssues` refinement --
+ * e.g. the annual-span cap, or a reversed range) already carry a specific, user-legible reason.
+ * Surfacing that reason instead of the generic input-shape message matters here specifically
+ * because it is the only feedback a caller of `calculate_bazi_temporal_profile` gets for why an
+ * oversized `annual` target period (a genuine denial-of-service surface -- see
+ * `target-period.ts`'s `MAX_ANNUAL_TARGET_SPAN_YEARS`) was rejected. A structurally malformed
+ * request (a missing/mistyped field) has no such custom issue and keeps the friendly generic
+ * message, since "Required" alone is not a helpful stand-alone error.
+ */
+function requestValidationErrorMessage(error: unknown): string {
+  if (error instanceof z.ZodError) {
+    const customMessages = error.issues
+      .filter((issue) => issue.code === "custom")
+      .map((issue) => issue.message);
+    if (customMessages.length > 0) {
+      return `Invalid input: ${customMessages.join("; ")}`;
+    }
+  }
+  return GENERIC_INPUT_SHAPE_ERROR;
+}
+
 /**
  * Recovers the exact birth-time inputs `calculateBaziTemporalProfile` needs
  * (birthInstant/gender/timezone/dayBoundaryConvention/timeBasis) from the already-computed Bazi
@@ -97,8 +121,8 @@ export async function calculateBaziTemporalProfileTool(input: unknown) {
   let validated: z.output<typeof baziTemporalRequestSchema>;
   try {
     validated = baziTemporalRequestSchema.parse(input);
-  } catch {
-    return userSafeErrorResult("Invalid input: baziProfile (the exact current-conversation canonical Bazi profile) and targetPeriod (start, end, granularity matching precision) are required.");
+  } catch (error) {
+    return userSafeErrorResult(requestValidationErrorMessage(error));
   }
   try {
     const calculationInput = extractTemporalCalculationInput(validated.baziProfile, validated.targetPeriod);

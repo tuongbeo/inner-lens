@@ -79,6 +79,45 @@ describe("calculate_bazi_temporal_profile tool", () => {
     expect(result.content[0]!.text.length).toBeGreaterThan(0);
   });
 
+  it("accepts a 20-year annual span (the maximum allowed for a single request)", async () => {
+    const result = await calculateBaziTemporalProfileTool({
+      baziProfile: await canonicalBaziProfile(),
+      targetPeriod: { start: "2010", end: "2029", granularity: "annual" },
+    });
+    expect(result.isError).toBeUndefined();
+    // Li-Chun-anchored annual windows don't align with calendar-year boundaries, so a 20
+    // calendar-year span can carry one extra edge window (mirrors the `>=` pattern
+    // `temporal-calculator.test.ts` already uses for a 5-year span) -- the point of this test is
+    // that a reasonable span is accepted at all, not the exact edge-window count.
+    const annualCount = (result.structuredContent as { occurrences: Array<{ layer: string }> })
+      .occurrences.filter(({ layer }) => layer === "annual").length;
+    expect(annualCount).toBeGreaterThanOrEqual(20);
+  });
+
+  it("rejects an oversized annual span with a specific, non-generic error rather than hanging or attempting the calculation", async () => {
+    // Pathological unbounded spans like {start: "1000", end: "9999"} must be rejected before
+    // `calculateBaziTemporalProfile` ever runs -- otherwise `collectWindows`'s 4000-window cap
+    // alone allows ~1e10 window combinations, and `deriveTemporalRelations` is cubic in the
+    // resulting occurrence count.
+    const result = await calculateBaziTemporalProfileTool({
+      baziProfile: await canonicalBaziProfile(),
+      targetPeriod: { start: "1000", end: "9999", granularity: "annual" },
+    });
+    expect(result.isError).toBe(true);
+    expect(result.content[0]!.text).toMatch(
+      /annual target period spans 9000 years, exceeding the 20-year maximum for a single request/,
+    );
+
+    const justOverLimit = await calculateBaziTemporalProfileTool({
+      baziProfile: await canonicalBaziProfile(),
+      targetPeriod: { start: "2010", end: "2030", granularity: "annual" },
+    });
+    expect(justOverLimit.isError).toBe(true);
+    expect(justOverLimit.content[0]!.text).toMatch(
+      /annual target period spans 21 years, exceeding the 20-year maximum for a single request/,
+    );
+  });
+
   it("rejects a casting-moment target period (Liuyao-only granularity)", async () => {
     const result = await calculateBaziTemporalProfileTool({
       baziProfile: await canonicalBaziProfile(),

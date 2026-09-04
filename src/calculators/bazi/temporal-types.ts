@@ -85,7 +85,14 @@ function isObject(value: unknown): value is JsonObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+// Compiled once and cached module-wide, mirroring `buildLiuyaoTemporalContext`'s validator cache
+// in `liuyao/temporal-context.ts`: `parseBaziTemporalProfile` runs on this codebase's hottest
+// temporal-validation path (every `calculate_bazi_temporal_profile` MCP call, plus every
+// per-case conformance/differential loop), and both schemas here are static, checked-in files,
+// so there is no cross-call state to leak by reusing the compiled function.
+let cachedValidate: ValidateFunction | undefined;
 function buildValidator(): ValidateFunction {
+  if (cachedValidate) return cachedValidate;
   const ajv = new Ajv2020({ allErrors: true, strict: true });
   addFormats(ajv);
   registerInnerLensTargetPeriodKeyword(ajv);
@@ -93,6 +100,7 @@ function buildValidator(): ValidateFunction {
   ajv.addSchema(baziTemporalProfileSchema as JsonObject);
   const validate = ajv.getSchema(SCHEMA_ID);
   if (!validate) throw new Error(`Missing Bazi temporal profile schema ${SCHEMA_ID}`);
+  cachedValidate = validate;
   return validate;
 }
 

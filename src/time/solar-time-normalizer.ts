@@ -1,6 +1,6 @@
 import { Temporal } from "@js-temporal/polyfill";
 
-import type { CivilDateTimeParts, SolarTimeAudit, SolarTimeInput } from "./contracts.js";
+import type { CivilDateTimeParts, RepeatedTimeDisambiguation, SolarTimeAudit, SolarTimeInput } from "./contracts.js";
 import { equationOfTimeMinutes } from "./equation-of-time.js";
 import { traditionalTimeIndex } from "./traditional-boundary.js";
 
@@ -130,28 +130,51 @@ export function offsetDateTimeInZone(instant: string, timezone: string): string 
  * hour a civil reading maps to under the chosen time basis), not a shift in the underlying
  * instant, so this re-resolves it through the same IANA zone rather than shifting `utcInstant`.
  *
- * Uses `disambiguation: "reject"` deliberately: if the correction pushes the wall-clock reading
- * into a DST spring-forward gap (nonexistent local time) or a fall-back repeat (ambiguous local
- * time), silently accepting the polyfill's default "compatible" resolution there would let the
- * chart-basis instant quietly diverge from whatever the casting summary already told the user in
- * `correctedLocalDateTime` -- the exact class of summary/chart inconsistency this correction step
- * exists to close. Failing closed instead means the caller must choose how to handle it explicitly
- * rather than proceeding on a silently guessed instant. For any wall time that is not gap/ambiguous
- * (the overwhelming majority of real corrections), "reject" and "compatible" resolve identically.
+ * Tries `disambiguation: "reject"` first, which resolves identically to any other disambiguation
+ * for the overwhelming majority of real corrections (any wall time that isn't a genuine DST
+ * gap/repeat). When that fails with a nonexistent-or-ambiguous `RangeError`, the two cases are
+ * told apart before deciding what to do, exactly as `resolveZonedDateTime` above does for the
+ * original (uncorrected) local time: resolve the caller's `repeatedTimeDisambiguation` preference
+ * and check whether the resulting instant actually round-trips back to `correctedLocalDateTime`.
+ *
+ * - A genuine fall-back REPEAT (the wall time occurs twice, at two different real instants) always
+ *   round-trips for both "earlier" and "later" -- so when a caller has explicitly declared a
+ *   preference, it is honored here instead of failing closed.
+ * - A spring-forward GAP (the wall time never occurs at all) never round-trips for either
+ *   disambiguation -- Temporal instead shifts the wall clock by the gap's width to manufacture a
+ *   valid instant, which is exactly the "silently guessed instant" this function must never
+ *   return. That case (and any repeat with no caller preference declared) keeps failing closed:
+ *   silently accepting the polyfill's default "compatible" resolution there would let the
+ *   chart-basis instant quietly diverge from whatever the casting summary already told the user in
+ *   `correctedLocalDateTime` -- the exact class of summary/chart inconsistency this correction step
+ *   exists to close, and the fail-closed behavior Task 7 fixed here.
  */
-export function correctedInstant(audit: SolarTimeAudit, timezone: string): string {
+export function correctedInstant(
+  audit: SolarTimeAudit,
+  timezone: string,
+  repeatedTimeDisambiguation?: RepeatedTimeDisambiguation,
+): string {
   if (audit.correctedLocalDateTime === audit.inputLocalDateTime) return audit.utcInstant;
+  const item = { timeZone: timezone, ...audit.corrected };
   try {
-    return Temporal.ZonedDateTime.from(
-      { timeZone: timezone, ...audit.corrected },
-      { disambiguation: "reject" },
-    ).toInstant().toString();
+    return Temporal.ZonedDateTime.from(item, { disambiguation: "reject" }).toInstant().toString();
   } catch (error) {
-    if (error instanceof RangeError) {
-      throw new Error(
-        `solar-time correction resolves to a nonexistent or ambiguous local time (${audit.correctedLocalDateTime}) in IANA timezone ${timezone}; the corrected instant cannot be resolved without silently guessing across a DST transition`,
-      );
+    if (!(error instanceof RangeError)) {
+      throw new Error(`unable to resolve corrected local datetime in IANA timezone: ${timezone}`);
     }
-    throw new Error(`unable to resolve corrected local datetime in IANA timezone: ${timezone}`);
+    if (repeatedTimeDisambiguation !== undefined) {
+      let candidate: Temporal.ZonedDateTime;
+      try {
+        candidate = Temporal.ZonedDateTime.from(item, { disambiguation: repeatedTimeDisambiguation });
+      } catch {
+        throw new Error(`unable to resolve corrected local datetime in IANA timezone: ${timezone}`);
+      }
+      if (toIso(fromPlain(candidate.toPlainDateTime())) === audit.correctedLocalDateTime) {
+        return candidate.toInstant().toString();
+      }
+    }
+    throw new Error(
+      `solar-time correction resolves to a nonexistent or ambiguous local time (${audit.correctedLocalDateTime}) in IANA timezone ${timezone}; the corrected instant cannot be resolved without silently guessing across a DST transition`,
+    );
   }
 }

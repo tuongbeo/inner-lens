@@ -417,6 +417,23 @@ export function assertMethodActivation(
  * record from existing with anything other than an all-approved `reviews`
  * array, so finding *a* matching record is sufficient here; this function
  * only adds the missing link back from activation to that record.
+ *
+ * IMPORTANT — what this does NOT protect against: this only iterates
+ * `state: active` records, and every Liuyao/Bazi method-activation record is
+ * currently `state: "unavailable"` (the `foundation-private-beta` release
+ * policy), so this function's loop body never runs against them today, and
+ * `loadClaimRuleReviews` (`claim-rule-review.ts`) silently returns `[]` if
+ * `standards/reviews/` does not exist at all. Concretely: deleting
+ * `standards/reviews/` entirely does NOT make `check:omds` (this function,
+ * via `generate-omds.ts`) fail while every record stays `unavailable` — it
+ * still passes with a byte-identical generated output. The actual, current
+ * fail-closed protection against a missing or emptied `standards/reviews/`
+ * is `test/standards/liuyao-bazi-claim-review.test.ts` (its `"has approved
+ * domain claim rules for %s"` cases, run via `npm test`/`check:conformance`),
+ * which asserts each active school has at least one loaded review record
+ * regardless of any method card's activation state. This function's linkage
+ * check becomes a second, additional gate only once a record's `state` is
+ * actually flipped to `"active"`.
  */
 export function assertClaimRuleActivationLinkage(
   registry: MethodActivationRegistry,

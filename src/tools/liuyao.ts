@@ -228,7 +228,10 @@ export async function calculateLiuyao(input: ManualLiuyaoToolInput) {
         ...(validated.subjectName === undefined ? {} : { subjectName: validated.subjectName }),
         ...(validated.classification?.timeHorizon === undefined ? {} : { timeHorizon: validated.classification.timeHorizon }),
         ...(timeAudit === null ? {} : {
-          castAt: offsetDateTimeInZone(correctedInstant(timeAudit, validated.timezone!), validated.timezone!),
+          castAt: offsetDateTimeInZone(
+            correctedInstant(timeAudit, validated.timezone!, validated.repeatedTimeDisambiguation),
+            validated.timezone!,
+          ),
           timezone: validated.timezone,
           timeBasis,
         }),

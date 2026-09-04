@@ -180,8 +180,18 @@ function bindBaziTemporalResult(
     throw new Error(`temporalResult schema version does not match the oracle-approved compatibility manifest: expected ${pinnedSchemaVersion}.`);
   }
   const temporal = parseBaziTemporalProfile(temporalResult);
-  if (temporal.schoolProfileId !== contract.schoolProfileId) {
-    throw new Error("temporalResult school profile does not match the reading contract school profile.");
+  // Mirrors `assertSchoolMatchesSystemAndCalculationConvention`'s Bazi exemption: Bazi's
+  // calculation is school-invariant (`canonical-adapter.ts` always stamps
+  // `bazi.school.ziping-structure.v1` as the calculation-convention school regardless of which
+  // school the reading contract selects for interpretation), so `BaziTemporalProfileV1
+  // .schoolProfileId` -- copied straight from that same natal profile in
+  // `calculateBaziTemporalProfile` -- is compared against `canonical.schoolProfileId` (the
+  // calculation-convention school), never against `contract.schoolProfileId` (the user-selected
+  // method school). Requiring the latter would make a temporal reading structurally impossible
+  // for every non-ziping-structure Bazi school (`strength-balancing`, `climate-adjustment`),
+  // since their natal calculation still always reports the ziping-structure convention.
+  if (temporal.schoolProfileId !== canonical.schoolProfileId) {
+    throw new Error("temporalResult school profile does not match the natal calculation's calculation-convention school profile.");
   }
   const naturalTimeBasis = baziNatalTimeBasis(canonical as unknown as Record<string, unknown>);
   if (naturalTimeBasis === undefined || temporal.timeBasis !== naturalTimeBasis) {

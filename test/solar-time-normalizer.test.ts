@@ -1,3 +1,4 @@
+import { Temporal } from "@js-temporal/polyfill";
 import { describe, expect, it } from "vitest";
 
 import { correctedInstant, normalizeSolarTime, offsetDateTimeInZone, parseLocalDateTime } from "../src/time/solar-time-normalizer.js";
@@ -187,6 +188,47 @@ describe("correctedInstant", () => {
     });
     expect(audit.correctedLocalDateTime.slice(11, 13)).toBe("01");
     expect(() => correctedInstant(audit, "America/New_York")).toThrow(
+      /nonexistent or ambiguous local time/,
+    );
+  });
+
+  it("honors an explicit repeatedTimeDisambiguation preference for a genuine DST fall-back repeat", () => {
+    // Same genuine fall-back-repeat correction as above (2024-11-03 America/New_York repeats
+    // 01:00-01:59:59 twice), but this time the caller has already declared a preference -- it
+    // must be honored instead of failing closed, resolving to one of the two real, an-hour-apart
+    // instants that wall time genuinely denotes.
+    const audit = normalizeSolarTime({
+      civilDateTime: parseLocalDateTime("2024-11-03T00:50:00"),
+      timezone: "America/New_York",
+      longitude: -50,
+      timeBasis: "apparent-solar",
+    });
+    expect(audit.correctedLocalDateTime).toBe("2024-11-03T01:46:22");
+
+    const earlier = correctedInstant(audit, "America/New_York", "earlier");
+    const later = correctedInstant(audit, "America/New_York", "later");
+    expect(earlier).toBe("2024-11-03T05:46:22Z");
+    expect(later).toBe("2024-11-03T06:46:22Z");
+    // The two honored instants are exactly one hour apart -- the DST fall-back offset -- and both
+    // round-trip back to the same declared wall-clock reading.
+    expect(Temporal.Instant.from(later).since(Temporal.Instant.from(earlier)).total("hours")).toBe(1);
+  });
+
+  it("still fails closed for a DST spring-forward gap even when a repeatedTimeDisambiguation preference is supplied", () => {
+    // A caller's fall-back-repeat preference must never paper over a genuine spring-forward GAP
+    // (no valid instant exists at all) -- that fail-closed behavior is Task 7's actual fix and
+    // must not regress. Same gap correction as the earlier gap test, with a preference supplied.
+    const audit = normalizeSolarTime({
+      civilDateTime: parseLocalDateTime("2024-03-10T01:40:00"),
+      timezone: "America/New_York",
+      longitude: -60,
+      timeBasis: "apparent-solar",
+    });
+    expect(audit.correctedLocalDateTime).toBe("2024-03-10T02:29:07");
+    expect(() => correctedInstant(audit, "America/New_York", "earlier")).toThrow(
+      /nonexistent or ambiguous local time/,
+    );
+    expect(() => correctedInstant(audit, "America/New_York", "later")).toThrow(
       /nonexistent or ambiguous local time/,
     );
   });
