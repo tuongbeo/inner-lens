@@ -96,6 +96,7 @@ outputSections:
   - qualitative-evidence-inventory
   - extreme-condition-and-candidate-or-unresolved
   - counter-evidence-and-limits
+requiresCountercheck: true
 sources:
   - sourceId: jinchenma94-bazi-skill
     locator: references/classical-texts.md#L61-L67

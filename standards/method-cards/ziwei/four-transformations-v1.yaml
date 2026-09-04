@@ -95,6 +95,7 @@ outputSections:
   - brightness-and-network-placement
   - supporting-and-counter-evidence
   - unavailable-dynamics-and-limits
+requiresCountercheck: true
 sources:
   - sourceId: linden-ziwei-doushu-skill
     locator: SKILL.md#L173-L190

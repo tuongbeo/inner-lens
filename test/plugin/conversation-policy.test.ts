@@ -47,7 +47,12 @@ const unchangedContractHashes = {
 } as const;
 
 describe("MCP conversation policy", () => {
-  it("is bounded guidance for the active limitations-only report-v2 pipeline", () => {
+  // Task 6 finding M-3: the phrase assertions below used to require the *stale* claims
+  // ("limitations-only", "facts and explicit limitations only") that told the model all
+  // interpretation was unavailable. Fifteen method cards are active, so those claims are false and
+  // were removed; the length bounds, the pipeline vocabulary, and every safety prohibition stay
+  // exactly as they were, and the accurate posture is asserted in their place.
+  it("is bounded guidance for the active report-v2 pipeline", () => {
     expect(conversationPolicy.length).toBeLessThan(1_200);
     expect(reportContractHint).toBe("inner-lens.interpretation-report.v2");
     for (const phrase of [
@@ -57,7 +62,6 @@ describe("MCP conversation policy", () => {
       "registered prepare_interpretation",
       "validate_interpretation_report",
       "matching generated Skill",
-      "limitations-only",
       "report widget",
       "Do not interpret directly from overview",
       "current clock",
@@ -67,7 +71,9 @@ describe("MCP conversation policy", () => {
       "remedies",
       "guarantee outcomes",
       reportContractHint,
-      "facts and explicit limitations only",
+      "Reviewed interpretation is active",
+      "rich temporal schemas stay unavailable",
+      "keep every other boundary an explicit limitation",
     ]) {
       expect(conversationPolicy).toContain(phrase);
     }
@@ -97,6 +103,8 @@ describe("MCP conversation policy", () => {
   });
 
   it("returns deterministic, bounded, system-specific active pipeline guidance", () => {
+    // Same M-3 correction: per-system guidance now states that system's real active posture
+    // instead of asserting its result is limitations-only.
     for (const system of ["liuyao", "bazi", "ziwei"] as const) {
       const first = toolGuidance(system);
       expect(first).toBe(toolGuidance(system));
@@ -106,20 +114,22 @@ describe("MCP conversation policy", () => {
       expect(first).toContain("registered");
       expect(first).toContain("matching generated Skill");
       expect(first).toContain("validate_interpretation_report");
-      expect(first).toContain("limitations-only");
+      expect(first).toContain("reviewed method cards are active at");
+      expect(first).toContain("No forecast layer or rich temporal schema is available");
       expect(first).toContain(reportContractHint);
       expect(first).not.toMatch(/future|later validator|when .* released/i);
     }
   });
 
-  it("routes the mixed profile through the active limitations-only pipeline", () => {
+  it("routes the mixed profile through the active report-v2 pipeline", () => {
     expect(profileToolGuidance.length).toBeLessThan(500);
     expect(profileToolGuidance).toContain("request.system=bazi");
     expect(profileToolGuidance).toContain("prepare_interpretation");
     expect(profileToolGuidance).toContain("registered");
     expect(profileToolGuidance).toContain("matching generated Skill");
     expect(profileToolGuidance).toContain("validate_interpretation_report");
-    expect(profileToolGuidance).toContain("limitations-only");
+    expect(profileToolGuidance).toContain("Active reviewed natal cards");
+    expect(profileToolGuidance).toContain("No forecast layer or rich temporal schema is available");
     expect(profileToolGuidance).not.toMatch(/future|later validator|when .* released/i);
     for (const sharedClause of [
       "structuredContent",
@@ -148,7 +158,9 @@ describe("MCP policy wiring", () => {
     expect(message.result.instructions).toContain("CASTING TIME CONFIRMATION");
     expect(message.result.instructions).toContain("complete the ordered method pack");
     expect(message.result.instructions).toContain("attempt 2 becomes facts-only");
-    expect(message.result.instructions).toContain("timing and domain conclusions remain unavailable");
+    expect(message.result.instructions).toContain("Reviewed interpretation is active");
+    expect(message.result.instructions).toContain("rich temporal schemas stay unavailable");
+    expect(message.result.instructions).toContain("no calendar-dated forecast");
     expect(message.result.instructions).not.toMatch(/future|later validator|when .* released/i);
   });
 

@@ -83,6 +83,7 @@ outputSections:
   - luck-pillar-integrity
   - provenance
   - conflicts-and-limits
+requiresCountercheck: false
 sources:
   - sourceId: jinchenma94-bazi-skill
     locator: SKILL.md#L131-L142

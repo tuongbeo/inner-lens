@@ -33,6 +33,58 @@
       }
     },
     {
+      "id": "liuyao-question-content-bearing-success",
+      "system": "liuyao",
+      "caseType": "content-bearing-report",
+      "expectedMode": "validated-report",
+      "description": "Task 6 finding M-12: the positive path activation exists to enable. A real material block -- owned by an activated claim rule (liuyao.claim.question-contract-scope.v1 on liuyao.method.question-contract.v1), citing one real canonical supporting occurrence and one real canonical counter occurrence from the freshly built casting-moment evidence index -- is driven through the real prepare_interpretation -> validate_interpretation_report pipeline and validates cleanly at attempt 1. This is the only Liuyao case in the matrix that proves a Liuyao claim can validate at all; before M-2 it was structurally impossible.",
+      "fixtureDigest": "sha256:fc13fd0289757d440c2d570dd9b55d417df6a8d364ae37aebcc31ad73fcd603f",
+      "input": {
+        "lines": [
+          7,
+          8,
+          9,
+          6,
+          7,
+          8
+        ],
+        "question": "Deterministic non-personal release smoke fixture.",
+        "castAt": "2026-09-01T10:00:00+07:00",
+        "timezone": "Asia/Ho_Chi_Minh",
+        "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
+        "domains": [
+          "question"
+        ],
+        "targetPeriod": {
+          "start": "2026-09-01T10:00:00",
+          "end": "2026-09-01T10:00:00",
+          "granularity": "casting-moment"
+        },
+        "claim": {
+          "section": "structuralDiagnosis",
+          "claimId": "liuyao-question-contract-1",
+          "claimRuleId": "liuyao.claim.question-contract-scope.v1",
+          "methodCardId": "liuyao.method.question-contract.v1",
+          "domain": "question",
+          "supportingFactPath": "lines[2].roleIds[0]",
+          "counterFactPath": "lines[1].relationId",
+          "centralFinding": "The cast carries an explicit world-line role on line three, so the question's own structural party is identifiable from the recorded facts alone.",
+          "mechanism": "The world-line role marks which line the question contract treats as the asking party; the official-ghost relation on line two is retained beside it as a separate, competing structural party rather than folded into the same reading.",
+          "favorableExpression": "While the world-line role remains present on this cast, the question's asking party stays structurally identifiable for the selection step that follows.",
+          "adverseExpression": "The competing official-ghost relation on another line remains visible as a reason the question's scope may need narrowing before any focus is selected.",
+          "activationConditions": [
+            "The cited world-line role remains present on line three of this recorded cast."
+          ],
+          "observableSignals": [
+            "Both cited fact paths resolve to their stated canonical IDs on the recorded cast."
+          ],
+          "limitations": [
+            "This block scopes the question only; it selects no focus line, asserts no timing window, and predicts no outcome. Counter-evidence for liuyao.method.question-contract.v1 is limited to the single competing relation cited above."
+          ]
+        }
+      }
+    },
+    {
       "id": "liuyao-unsupported-target-annual",
       "system": "liuyao",
       "caseType": "unsupported-target",
@@ -67,13 +119,11 @@
       "system": "liuyao",
       "caseType": "repair-attempt",
       "expectedMode": "repair-requested",
-      "description": "Attempt 1 of Task 1's own Liuyao v2 structural-demonstration fixture (conformance/reports/valid-liuyao-report-v2.json, unmodified): its own pre-existing domain-block defect plus casting-moment's still-unwired temporalResult binding reject it, deterministically, into repair-once.",
+      "description": "Attempt 1 of Task 1's own Liuyao v2 structural-demonstration fixture (conformance/reports/valid-liuyao-report-v2.json, unmodified): its own pre-existing defects -- an uncited exploratory domain block, and the timing card's unsatisfied canonical prerequisites for this cast -- reject it, deterministically, into repair-once. Task 6 finding M-2 removed the two TEMPORAL_LAYER_UNAVAILABLE codes this case previously recorded: casting-moment is now correctly the foundational available layer for Liuyao.",
       "fixtureDigest": "sha256:46fd48276c1ea6cfa0184bc5d4e2c02abcf23dd10b450c04e1b725879cfc8ee2",
       "expectedErrorCodes": [
         "EVIDENCE_MATERIAL_BLOCK_UNCITED",
-        "METHOD_PREREQUISITE_UNSATISFIED",
-        "TEMPORAL_LAYER_UNAVAILABLE",
-        "TEMPORAL_LAYER_UNAVAILABLE"
+        "METHOD_PREREQUISITE_UNSATISFIED"
       ],
       "input": {
         "fixture": "liuyao-v2",
@@ -131,6 +181,46 @@
           "start": "2026",
           "end": "2026",
           "granularity": "annual"
+        }
+      }
+    },
+    {
+      "id": "bazi-natal-content-bearing-success",
+      "system": "bazi",
+      "caseType": "content-bearing-report",
+      "expectedMode": "validated-report",
+      "description": "Task 6 finding M-12, Bazi: a real material block owned by an activated claim rule (bazi.claim.strength-balancing-evidence.v1 on bazi.method.strength-balancing.v1), citing one real canonical supporting Ten God occurrence and one real canonical counter occurrence, validates cleanly at attempt 1 through the real pipeline. The fixed birth input is chosen so every canonical prerequisite the strength-balancing card declares is genuinely present in this chart's evidence index.",
+      "fixtureDigest": "sha256:58757b562ae8ac31ae5c151486ddbb197d5341dab039efc26f913ef5c1e2f723",
+      "input": {
+        "birthDate": "1964-07-07",
+        "birthTime": "15:40",
+        "gender": "M",
+        "schoolProfileId": "bazi.school.strength-balancing.v1",
+        "domains": [
+          "career"
+        ],
+        "targetPeriod": null,
+        "claim": {
+          "section": "structuralDiagnosis",
+          "claimId": "bazi-strength-balancing-1",
+          "claimRuleId": "bazi.claim.strength-balancing-evidence.v1",
+          "methodCardId": "bazi.method.strength-balancing.v1",
+          "domain": "career",
+          "supportingFactPath": "pillars[1].tenGodIds[0]",
+          "counterFactPath": "pillars[3].tenGodIds[0]",
+          "centralFinding": "The visible Ten God occurrences on the month and hour pillars are recorded as a qualitative inventory only; no strength verdict is available from them.",
+          "mechanism": "The month pillar's visible indirect-wealth occurrence is an output-side occurrence for this day master, while the hour pillar's visible hurting-officer occurrence pulls in a different direction; the card records both without deriving a threshold.",
+          "favorableExpression": "While both cited occurrences remain present, the inventory stays complete enough for a later reviewed condition to test an extreme case.",
+          "adverseExpression": "Because the two cited occurrences point in different directions, no ordinary strength candidate is available and the balance question stays unresolved.",
+          "activationConditions": [
+            "Both cited visible Ten God occurrences remain present on this exact chart."
+          ],
+          "observableSignals": [
+            "Both cited fact paths resolve to their stated canonical IDs on this exact chart."
+          ],
+          "limitations": [
+            "The pinned source supplies no ordinary threshold, so a strength verdict remains unavailable. Counter-evidence for bazi.method.strength-balancing.v1 is limited to the single opposing visible occurrence cited above; root status is unavailable from this envelope."
+          ]
         }
       }
     },
@@ -258,6 +348,46 @@
           "start": "2026",
           "end": "2026",
           "granularity": "annual"
+        }
+      }
+    },
+    {
+      "id": "ziwei-natal-content-bearing-success",
+      "system": "ziwei",
+      "caseType": "content-bearing-report",
+      "expectedMode": "validated-report",
+      "description": "Task 6 finding M-12, Ziwei: a real domain-analysis material block owned by an activated domain-reflection claim rule (ziwei.claim.life-body-axis.v1 on ziwei.method.life-body-axis.v1), citing one real canonical supporting palace occurrence and one real canonical counter occurrence, validates cleanly at attempt 1 through the real pipeline.",
+      "fixtureDigest": "sha256:64f04d926be1947a00ada86a4a1b272efe33d3ee7b6523df6acbb7deeb19a80a",
+      "input": {
+        "birthDate": "1991-02-01",
+        "birthTime": "19:45",
+        "gender": "M",
+        "schoolProfileId": "ziwei.school.zhongzhou.v1",
+        "domains": [
+          "career"
+        ],
+        "targetPeriod": null,
+        "claim": {
+          "section": "domainAnalysis",
+          "claimId": "ziwei-life-body-axis-1",
+          "claimRuleId": "ziwei.claim.life-body-axis.v1",
+          "methodCardId": "ziwei.method.life-body-axis.v1",
+          "domain": "career",
+          "supportingFactPath": "lifePalaceId",
+          "counterFactPath": "bodyPalaceId",
+          "centralFinding": "The life palace and the body palace fall in different palaces on this chart, so the axis is split rather than co-located for the requested career domain.",
+          "mechanism": "The axis is read from the two canonical palace identities only: the life palace anchors the requested reflection, and the separately placed body palace is retained as the competing anchor instead of being merged into it.",
+          "favorableExpression": "While the two anchors stay distinct, the career reflection can be framed against either anchor separately rather than against one blended reading.",
+          "adverseExpression": "Because the anchors are split, a single career emphasis is not available from the axis alone and the reflection stays conditional.",
+          "activationConditions": [
+            "Both cited palace identities remain as recorded on this exact chart."
+          ],
+          "observableSignals": [
+            "Both cited fact paths resolve to their stated canonical IDs on this exact chart."
+          ],
+          "limitations": [
+            "This is a bounded structural reflection, not a career prediction, ranking, or recommendation. Counter-evidence for ziwei.method.life-body-axis.v1 is limited to the single competing palace anchor cited above; no temporal dynamics are available on this channel."
+          ]
         }
       }
     },

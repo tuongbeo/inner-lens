@@ -86,6 +86,32 @@ const OWNERS: Record<InsightSystem, Record<string, SourceOwnership>> = {
   },
 };
 
+/**
+ * The temporal layer every canonical *envelope* fact belongs to, per system. It must stay in exact
+ * lock-step with `FOUNDATIONAL_TEMPORAL_LAYER` in `prepare-interpretation.ts` (which decides which
+ * layer is `available`) and with `TEMPORAL_LAYERS_BY_SYSTEM` in
+ * `src/standards/method-activation.ts` (which decides which layer a claim rule may declare):
+ * `validateTemporalAvailability` requires the indexed occurrence's layer, the method plan's layer,
+ * the cited method card's layers, and the claim rule's layers to all agree *and* that layer to be
+ * available, so a disagreement between the three tables makes the affected system's evidence
+ * permanently uncitable.
+ *
+ * Bazi and Ziwei envelopes describe a birth chart, so their facts are `natal`. A Liuyao envelope
+ * describes one cast -- the hexagram pair, the six lines' Na Jia stems/branches/elements/relations/
+ * spirits/roles/states, and the cast's own Ganzhi and void branches are all facts of that single
+ * casting instant, and Liuyao has no natal chart at all -- so its facts are `casting-moment`, the
+ * only layer a Liuyao claim rule is permitted to declare.
+ *
+ * Non-natal *forecast* occurrences never come from an envelope: they are indexed separately, under
+ * their own exact layer, by `buildBaziTemporalEvidenceIndex`/`buildZiweiTemporalEvidenceIndex`
+ * from an already-bound temporal profile.
+ */
+const ENVELOPE_TEMPORAL_LAYER: Record<InsightSystem, EvidenceIndexEntry["temporalLayer"]> = {
+  bazi: "natal",
+  ziwei: "natal",
+  liuyao: "casting-moment",
+};
+
 function normalizedPath(path: string): string {
   return path.replace(/\[\d+\]/g, "[]");
 }
@@ -142,7 +168,7 @@ function addEntry(system: InsightSystem, root: JsonRecord, sources: readonly Jso
     evidenceId: `${system}:${path}:${canonicalId}`,
     factPath: path,
     canonicalIds: [canonicalId],
-    temporalLayer: "natal",
+    temporalLayer: ENVELOPE_TEMPORAL_LAYER[system],
     provenanceRef: provenanceRef(sources, owner, path),
     availability: "available",
   });

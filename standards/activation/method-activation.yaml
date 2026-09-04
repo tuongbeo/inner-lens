@@ -14,24 +14,45 @@ records:
         reviewer: inner-lens-independent-reviewer
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved
+    disputeWaivers:
+      - disputeId: bazi.dispute.useful-god-concepts
+        reviewer: inner-lens-independent-reviewer
+        revision: task-6-dispute-waiver.2026-09-04
+        compensatingControls:
+          - runtime-single-school-report-header
+          - method-card-prohibited-practice.cross-school-mixing
+          - claim-rule-prohibited-conclusions.cross-school-mixing
+          - method-card-output-section.unresolved-dispute-disclosure
+        rationale: >-
+          The bazi.method.useful-god.climate-adjustment position is one of four parallel, still-proposed positions in the
+          unresolved bazi.dispute.useful-god-concepts. It is activated as a separately
+          selectable school lens, never as a resolution of that dispute: the runtime admits
+          exactly one schoolProfileId per report header, every card in this school declares
+          cross-school-mixing as a prohibited practice, every reviewed claim rule forbids
+          combining schools in its prohibitedConclusions, and the card discloses the open
+          dispute in its own output sections. No claim rule activated here asserts a winner
+          among the four positions.
   - methodCardId: bazi.method.domain-analysis.v1
     methodVersion: 1
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []
+    disputeWaivers: []
   - methodCardId: bazi.method.relations.v1
     methodVersion: 1
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []
+    disputeWaivers: []
   - methodCardId: bazi.method.seasonal-strength.v1
     methodVersion: 1
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []
+    disputeWaivers: []
   - methodCardId: bazi.method.strength-balancing.v1
     methodVersion: 1
     state: active
@@ -46,18 +67,38 @@ records:
         reviewer: inner-lens-independent-reviewer
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved
+    disputeWaivers:
+      - disputeId: bazi.dispute.useful-god-concepts
+        reviewer: inner-lens-independent-reviewer
+        revision: task-6-dispute-waiver.2026-09-04
+        compensatingControls:
+          - runtime-single-school-report-header
+          - method-card-prohibited-practice.cross-school-mixing
+          - claim-rule-prohibited-conclusions.cross-school-mixing
+          - method-card-output-section.unresolved-dispute-disclosure
+        rationale: >-
+          The bazi.method.useful-god.balance position is one of four parallel, still-proposed positions in the
+          unresolved bazi.dispute.useful-god-concepts. It is activated as a separately
+          selectable school lens, never as a resolution of that dispute: the runtime admits
+          exactly one schoolProfileId per report header, every card in this school declares
+          cross-school-mixing as a prohibited practice, every reviewed claim rule forbids
+          combining schools in its prohibitedConclusions, and the card discloses the open
+          dispute in its own output sections. No claim rule activated here asserts a winner
+          among the four positions.
   - methodCardId: bazi.method.timing.v1
     methodVersion: 1
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []
+    disputeWaivers: []
   - methodCardId: bazi.method.verify-chart.v1
     methodVersion: 1
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []
+    disputeWaivers: []
   - methodCardId: bazi.method.ziping-structure.v1
     methodVersion: 1
     state: active
@@ -72,6 +113,24 @@ records:
         reviewer: inner-lens-independent-reviewer
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved
+    disputeWaivers:
+      - disputeId: bazi.dispute.useful-god-concepts
+        reviewer: inner-lens-independent-reviewer
+        revision: task-6-dispute-waiver.2026-09-04
+        compensatingControls:
+          - runtime-single-school-report-header
+          - method-card-prohibited-practice.cross-school-mixing
+          - claim-rule-prohibited-conclusions.cross-school-mixing
+          - method-card-output-section.unresolved-dispute-disclosure
+        rationale: >-
+          The bazi.method.useful-god.structure position is one of four parallel, still-proposed positions in the
+          unresolved bazi.dispute.useful-god-concepts. It is activated as a separately
+          selectable school lens, never as a resolution of that dispute: the runtime admits
+          exactly one schoolProfileId per report header, every card in this school declares
+          cross-school-mixing as a prohibited practice, every reviewed claim rule forbids
+          combining schools in its prohibitedConclusions, and the card discloses the open
+          dispute in its own output sections. No claim rule activated here asserts a winner
+          among the four positions.
   - methodCardId: liuyao.method.question-contract.v1
     methodVersion: 1
     state: active
@@ -86,6 +145,7 @@ records:
         reviewer: inner-lens-independent-reviewer
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved
+    disputeWaivers: []
   - methodCardId: liuyao.method.combinations.v1
     methodVersion: 1
     state: active
@@ -100,6 +160,7 @@ records:
         reviewer: inner-lens-independent-reviewer
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved
+    disputeWaivers: []
   - methodCardId: liuyao.method.month-day-strength.v1
     methodVersion: 1
     state: active
@@ -114,6 +175,7 @@ records:
         reviewer: inner-lens-independent-reviewer
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved
+    disputeWaivers: []
   - methodCardId: liuyao.method.moving-line-effects.v1
     methodVersion: 1
     state: active
@@ -128,6 +190,7 @@ records:
         reviewer: inner-lens-independent-reviewer
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved
+    disputeWaivers: []
   - methodCardId: liuyao.method.timing.v1
     methodVersion: 1
     state: active
@@ -142,6 +205,7 @@ records:
         reviewer: inner-lens-independent-reviewer
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved
+    disputeWaivers: []
   - methodCardId: liuyao.method.tomb-storage.v1
     methodVersion: 1
     state: active
@@ -156,6 +220,7 @@ records:
         reviewer: inner-lens-independent-reviewer
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved
+    disputeWaivers: []
   - methodCardId: liuyao.method.use-spirit-selection.v1
     methodVersion: 1
     state: active
@@ -170,6 +235,7 @@ records:
         reviewer: inner-lens-independent-reviewer
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved
+    disputeWaivers: []
   - methodCardId: ziwei.method.domain-analysis.v1
     methodVersion: 1
     state: active
@@ -184,6 +250,7 @@ records:
         reviewer: inner-lens-independent-reviewer
         revision: task-1-claim-rule-review.2026-09-04
         decision: approved
+    disputeWaivers: []
   - methodCardId: ziwei.method.four-transformations.v1
     methodVersion: 1
     state: active
@@ -198,6 +265,7 @@ records:
         reviewer: inner-lens-independent-reviewer
         revision: task-1-claim-rule-review.2026-09-04
         decision: approved
+    disputeWaivers: []
   - methodCardId: ziwei.method.global-star-system.v1
     methodVersion: 1
     state: active
@@ -212,6 +280,7 @@ records:
         reviewer: inner-lens-independent-reviewer
         revision: task-1-claim-rule-review.2026-09-04
         decision: approved
+    disputeWaivers: []
   - methodCardId: ziwei.method.life-body-axis.v1
     methodVersion: 1
     state: active
@@ -226,6 +295,7 @@ records:
         reviewer: inner-lens-independent-reviewer
         revision: task-1-claim-rule-review.2026-09-04
         decision: approved
+    disputeWaivers: []
   - methodCardId: ziwei.method.palace-network.v1
     methodVersion: 1
     state: active
@@ -240,15 +310,18 @@ records:
         reviewer: inner-lens-independent-reviewer
         revision: task-1-claim-rule-review.2026-09-04
         decision: approved
+    disputeWaivers: []
   - methodCardId: ziwei.method.timing.v1
     methodVersion: 1
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []
+    disputeWaivers: []
   - methodCardId: ziwei.method.verify-chart.v1
     methodVersion: 1
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []
+    disputeWaivers: []

@@ -101,6 +101,7 @@ outputSections:
   - supporting-and-counter-evidence
   - overlap-conflicts-and-unavailable
   - provenance-and-reflection
+requiresCountercheck: true
 sources:
   - sourceId: linden-ziwei-doushu-skill
     locator: README.md#L69-L78

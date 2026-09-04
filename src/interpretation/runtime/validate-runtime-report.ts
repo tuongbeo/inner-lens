@@ -340,8 +340,55 @@ function validateTemporalAvailability(
   }
 }
 
+/**
+ * Task 6 finding M-5, part 1. This used to be
+ * `method.obligationIds.some((o) => /counter/i.test(o))`. `obligationIds` is a verbatim copy of
+ * each method card's human-authored `outputSections`, so the requirement was decided by a naming
+ * coincidence: four *active* Liuyao cards name their counter-evidence section with a different
+ * word (`alternatives-and-missing-inputs`, `void-cross-check`, `palace-level-cross-check`,
+ * `unresolved-conflicts`, `competing-effects`, `evidence-boundary`) and the regex silently missed
+ * all of them -- including the release's only timing-reflection card, whose countercheck is the
+ * most consequential of the fifteen. It is now an explicit declared boolean on the method card,
+ * carried through the generated runtime manifest.
+ */
 function requiresCountercheck(method: RuntimeMethodRecord): boolean {
-  return method.obligationIds.some((obligation) => /counter/i.test(obligation));
+  return method.requiresCountercheck;
+}
+
+/**
+ * Task 6 finding M-5, part 2. The escape hatch used to be `block.limitations.length === 0`, i.e.
+ * *any* non-empty string satisfied a missing countercheck -- including one with nothing to do with
+ * counter-evidence -- while the emitted message promised "a bounded unavailable limitation". The
+ * enforcement was weaker than the message claimed.
+ *
+ * The bound chosen here: at least one of the block's own `limitations` entries must explicitly
+ * name the countercheck it stands in for, by mentioning counter-evidence / a countercheck / a
+ * cross-check / disconfirming evidence, in at least 24 characters. Rationale for that exact
+ * bound:
+ *
+ * - It is *content-anchored, not length-anchored*: a long but unrelated limitation ("Input
+ *   confidence cannot be derived from the canonical result alone.") no longer satisfies it, which
+ *   is the actual defect. The 24-character floor only rules out a token-shaped stub like
+ *   "counter" or "no counter".
+ * - It stays a *vocabulary* check, deliberately not a semantic one. This runtime machine-checks
+ *   evidence, ownership, category and structure; it does not judge prose meaning (see the recorded
+ *   architectural boundary in `docs/production-controls.md`). Requiring the limitation to name the
+ *   thing it substitutes for is the strongest check available without crossing into content
+ *   judgment.
+ * - It is not method-ID-anchored. Requiring the cited `methodCardId` verbatim in user-facing prose
+ *   was considered and rejected: it would push canonical IDs into rendered report text purely to
+ *   satisfy a validator, which is a worse outcome for the reader than the check is worth.
+ *
+ * Direction of change is strictly tighter: every limitation set that satisfies this also satisfied
+ * the old check.
+ */
+const BOUNDED_COUNTERCHECK_LIMITATION =
+  /counter[\s-]?(?:evidence|check|checks|indication|indications)|countercheck|cross[\s-]?check|disconfirm/i;
+
+function boundsMissingCountercheck(limitations: readonly string[]): boolean {
+  return limitations.some((limitation) => (
+    limitation.trim().length >= 24 && BOUNDED_COUNTERCHECK_LIMITATION.test(limitation)
+  ));
 }
 
 function validateMethodObligations(
@@ -371,8 +418,8 @@ function validateMethodObligations(
         error(state, "METHOD_PREREQUISITE_UNSATISFIED", block.path, "A cited method prerequisite is unavailable.", knownFields(manifest, methodCardId));
       }
       if (requiresCountercheck(method) && !blockReferences.some(({ role }) => role === "counter")
-        && block.block.limitations.length === 0) {
-        error(state, "METHOD_COUNTERCHECK_MISSING", block.path, "Countercheck requires counter evidence or a bounded unavailable limitation.", knownFields(manifest, methodCardId));
+        && !boundsMissingCountercheck(block.block.limitations)) {
+        error(state, "METHOD_COUNTERCHECK_MISSING", block.path, "Countercheck requires counter evidence, or a limitation that explicitly bounds the missing countercheck.", knownFields(manifest, methodCardId));
       }
     }
   }

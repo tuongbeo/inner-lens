@@ -118,6 +118,20 @@ export interface MethodCard {
   counterIndicators: CanonicalId[];
   safetyPolicy: MethodSafetyPolicy;
   outputSections: string[];
+  /**
+   * Task 6 finding M-5. Declared, per card, whether a rendered material block citing this card
+   * must carry counter evidence (or an explicitly bounded countercheck limitation) --
+   * `METHOD_COUNTERCHECK_MISSING` in `src/interpretation/runtime/validate-runtime-report.ts`.
+   *
+   * Runtime enforcement previously *inferred* this with `/counter/i` over `obligationIds`, which
+   * are copied verbatim from the human-authored `outputSections`. Four active Liuyao cards name
+   * their counter-evidence section with a different word (`void-cross-check`,
+   * `palace-level-cross-check`, `unresolved-conflicts`, `competing-effects`,
+   * `evidence-boundary`, `alternatives-and-missing-inputs`), so the regex silently missed them --
+   * including `liuyao.method.timing.v1`, the release's only timing-reflection card. Making it an
+   * explicit boolean removes the naming coincidence: a card that needs a countercheck says so.
+   */
+  requiresCountercheck: boolean;
   sources: SourceRef[];
 }
 
@@ -140,6 +154,22 @@ export interface ClaimRuleRecord {
   sourceIds: string[];
 }
 
+/**
+ * Task 6 finding M-4. An explicit, recorded waiver permitting one method card to activate even
+ * though its school profile is a declared position in a still-unresolved methodology dispute.
+ * `assertMethodActivation` refuses to activate a card party to an unresolved dispute unless a
+ * waiver naming that exact dispute is recorded here — so "three mutually-contradicting schools
+ * are simultaneously active" becomes a decision someone had to write down, with its compensating
+ * controls named, rather than a gate that silently could not fire.
+ */
+export interface DisputeWaiverRecord {
+  disputeId: CanonicalId;
+  reviewer: string;
+  revision: string;
+  compensatingControls: string[];
+  rationale: string;
+}
+
 export interface MethodActivationRecord {
   methodCardId: CanonicalId;
   methodVersion: number;
@@ -147,6 +177,7 @@ export interface MethodActivationRecord {
   claimRules: ClaimRuleRecord[];
   oracleRefs: string[];
   reviews: ReviewRecord[];
+  disputeWaivers: DisputeWaiverRecord[];
 }
 
 export interface MethodologyDisputePosition {

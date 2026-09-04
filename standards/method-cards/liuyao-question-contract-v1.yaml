@@ -93,6 +93,7 @@ outputSections:
   - time-horizon
   - alternatives-and-missing-inputs
   - selection-handoff
+requiresCountercheck: true
 sources:
   - sourceId: johnson-liuyao-divination
     locator: skill/liuyao-divination/SKILL.md#L14-L19

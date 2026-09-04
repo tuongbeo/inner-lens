@@ -1,6 +1,6 @@
 import type { OmdsCatalogData } from "../types.js";
 
-export const OMDS_CATALOG_DIGEST = "sha256:3b28511fb3b686453f9b071de96fbb086b4d71d82802832804158497d344daf2";
+export const OMDS_CATALOG_DIGEST = "sha256:4822494923304ea375508d0bee25f602128359e637957eed8ebaf6f9a7362c33";
 export const omdsCatalogData = {
   "definitions": [
     {
@@ -7838,6 +7838,7 @@ export const omdsCatalogData = {
         "common.branch.xu",
         "common.branch.hai"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -8019,6 +8020,7 @@ export const omdsCatalogData = {
         "bazi.ten-god.indirect-resource",
         "bazi.ten-god.direct-resource"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -8180,6 +8182,7 @@ export const omdsCatalogData = {
         "bazi.relation.stem-combination",
         "bazi.relation.branch-trine"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -8400,6 +8403,7 @@ export const omdsCatalogData = {
         "bazi.ten-god.indirect-resource",
         "bazi.ten-god.direct-resource"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -8594,6 +8598,7 @@ export const omdsCatalogData = {
         "bazi.ten-god.indirect-resource",
         "bazi.ten-god.direct-resource"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -8799,6 +8804,7 @@ export const omdsCatalogData = {
         "common.branch.xu",
         "common.branch.hai"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -9018,6 +9024,7 @@ export const omdsCatalogData = {
       "requires": [
         "bazi.school.ziping-structure.v1"
       ],
+      "requiresCountercheck": false,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -9215,6 +9222,7 @@ export const omdsCatalogData = {
         "bazi.ten-god.indirect-resource",
         "bazi.ten-god.direct-resource"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -9409,6 +9417,7 @@ export const omdsCatalogData = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -9624,6 +9633,7 @@ export const omdsCatalogData = {
         "common.branch.xu",
         "common.branch.hai"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -9836,6 +9846,7 @@ export const omdsCatalogData = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -10088,6 +10099,7 @@ export const omdsCatalogData = {
         "liuyao.relation.wealth",
         "liuyao.relation.official-ghost"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -10285,6 +10297,7 @@ export const omdsCatalogData = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -10523,6 +10536,7 @@ export const omdsCatalogData = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -10741,6 +10755,7 @@ export const omdsCatalogData = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -10976,6 +10991,7 @@ export const omdsCatalogData = {
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -11177,6 +11193,7 @@ export const omdsCatalogData = {
         "ziwei.transformation.ke",
         "ziwei.transformation.ji"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -11347,6 +11364,7 @@ export const omdsCatalogData = {
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -11518,6 +11536,7 @@ export const omdsCatalogData = {
         "ziwei.school.zhongzhou.v1",
         "ziwei.palace.life"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -11690,6 +11709,7 @@ export const omdsCatalogData = {
         "ziwei.palace-relation.opposite",
         "ziwei.palace-relation.trine"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -11866,6 +11886,7 @@ export const omdsCatalogData = {
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
+      "requiresCountercheck": true,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [
@@ -12030,6 +12051,7 @@ export const omdsCatalogData = {
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
+      "requiresCountercheck": false,
       "safetyPolicy": {
         "methodologyActions": [],
         "prohibitedPractices": [

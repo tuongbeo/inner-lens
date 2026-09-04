@@ -112,6 +112,7 @@ outputSections:
   - day-markers
   - void-cross-check
   - unresolved-conflicts
+requiresCountercheck: true
 sources:
   - sourceId: johnson-liuyao-divination
     locator: references/03-旺衰月日.md#L7-L12

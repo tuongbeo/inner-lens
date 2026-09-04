@@ -296,18 +296,57 @@ function bindZiweiTemporalResult(
   return temporal;
 }
 
-function resolveTemporalAvailability(contract: ReadingContractV2): TemporalAvailability {
+/**
+ * The one canonical temporal layer every system's *foundational* calculation always produces, and
+ * which `buildEvidenceIndex` therefore always indexes its canonical envelope facts under.
+ *
+ * For Bazi and Ziwei that layer is `natal`: the birth chart is the foundational event and every
+ * canonical fact in the envelope is a fact of it. For Liuyao it is `casting-moment`: a hexagram has
+ * no birth chart at all -- the cast *is* the foundational event, and every canonical fact in a
+ * Liuyao envelope (the hexagram pair, the six lines and their Na Jia stems/branches/relations/
+ * spirits/states, and the cast's own Ganzhi and void branches) is a fact of that single casting
+ * instant. `TEMPORAL_LAYERS_BY_SYSTEM.liuyao` (`src/standards/method-activation.ts`) reflects that:
+ * `casting-moment` is the *only* layer a Liuyao claim rule is permitted to declare, and all seven
+ * activated Liuyao claim rules declare it.
+ *
+ * This is deliberately not the same axis as *forecast* temporal layers. `long-cycle`, `annual`,
+ * `monthly` and `daily` stay unavailable for every system: they require a bound temporal result and
+ * a reviewed temporal claim rule, and no claim rule for them is activated on this release channel
+ * (the compatibility manifest's `temporalSchemas` entries all remain `unavailable`, which
+ * `assertReleasePolicy` still enforces). Marking Liuyao's `casting-moment` available does not open
+ * a forecasting layer -- it makes the foundational layer of a Liuyao reading reachable at all,
+ * which is what the release's Liuyao activation already certifies.
+ */
+const FOUNDATIONAL_TEMPORAL_LAYER = {
+  liuyao: "casting-moment",
+  bazi: "natal",
+  ziwei: "natal",
+} as const satisfies Record<InsightSystem, TemporalLayerV2>;
+
+function unavailableTemporalReason(
+  system: InsightSystem,
+  layer: TemporalLayerV2,
+  requestedLayer: TargetPeriodV2["granularity"] | undefined,
+): string {
+  if (layer === "natal") {
+    return `A ${system} reading has no natal layer; ${FOUNDATIONAL_TEMPORAL_LAYER[system]} is its foundational canonical layer.`;
+  }
+  return requestedLayer === undefined
+    ? `No target period was requested for ${layer}.`
+    : `No compatible canonical temporal layer is active for ${layer}.`;
+}
+
+function resolveTemporalAvailability(
+  system: InsightSystem,
+  contract: ReadingContractV2,
+): TemporalAvailability {
   const requestedLayer = contract.targetPeriod?.granularity;
+  const foundationalLayer: TemporalLayerV2 = FOUNDATIONAL_TEMPORAL_LAYER[system];
   return Object.fromEntries(ALL_TEMPORAL_LAYERS.map((layer) => [
     layer,
-    layer === "natal"
+    layer === foundationalLayer
       ? { available: true, reason: null }
-      : {
-        available: false,
-        reason: requestedLayer === undefined
-          ? `No target period was requested for ${layer}.`
-          : `No compatible canonical temporal layer is active for ${layer}.`,
-      },
+      : { available: false, reason: unavailableTemporalReason(system, layer, requestedLayer) },
   ])) as TemporalAvailability;
 }
 
@@ -316,10 +355,13 @@ function resolveTemporalAvailability(contract: ReadingContractV2): TemporalAvail
  * result. An optional exact Bazi or Ziwei temporal result is bound and indexed as calculated
  * evidence (`bindBaziTemporalResult`/`buildBaziTemporalEvidenceIndex`,
  * `bindZiweiTemporalResult`/`buildZiweiTemporalEvidenceIndex`) when the reading contract has a
- * target period; Liuyao's temporal input remains safety-checked shape only, per the
- * `foundation-private-beta` release policy: no interpretation temporal-layer availability is
- * ever activated by any of this (`temporalAvailability` stays exactly as `resolveTemporalAvailability`
- * computes it from the reading contract alone).
+ * target period; Liuyao's temporal input remains safety-checked shape only.
+ *
+ * No *forecast* temporal-layer availability is ever activated by any of this:
+ * `temporalAvailability` stays exactly as `resolveTemporalAvailability` computes it from the system
+ * and the reading contract alone, which marks only each system's foundational canonical layer
+ * available (`FOUNDATIONAL_TEMPORAL_LAYER` -- `natal` for Bazi/Ziwei, `casting-moment` for Liuyao)
+ * and leaves `long-cycle`/`annual`/`monthly`/`daily` unavailable for every system.
  */
 export async function prepareInterpretation(input: PrepareInterpretationInputV1): Promise<InterpretationContextV1> {
   assertJsonSafe(input);
@@ -337,7 +379,7 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
     ...(ziweiTemporal === null ? [] : buildZiweiTemporalEvidenceIndex(ziweiTemporal)),
   ];
   const methodPlan = resolveRuntimeMethodPlan(input.system, contract.schoolProfileId, evidenceIndex);
-  const temporalAvailability = resolveTemporalAvailability(contract);
+  const temporalAvailability = resolveTemporalAvailability(input.system, contract);
   const schoolProfile = {
     id: contract.schoolProfileId,
     version: String(compatibilityManifest.schools[contract.schoolProfileId]!.version),

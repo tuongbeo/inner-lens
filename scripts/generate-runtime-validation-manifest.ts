@@ -49,6 +49,8 @@ export interface RuntimeMethodRecord {
   allowedClaimCategories: RuntimeClaimCategory[];
   prohibitedClaimCategories: ProhibitedPracticeCategory[];
   obligationIds: string[];
+  /** Declared on the method card (Task 6 finding M-5), never inferred from an obligation name. */
+  requiresCountercheck: boolean;
   temporalLayers: TemporalLayerV2[];
   requiredSafetyCategories: ProhibitedPracticeCategory[];
 }
@@ -235,6 +237,7 @@ export function buildRuntimeValidationManifest(
       allowedClaimCategories: [...new Set(activation.claimRules.map(({ claimType }) => claimType))],
       prohibitedClaimCategories: [...card.safetyPolicy.requiredCategories],
       obligationIds: [...card.outputSections],
+      requiresCountercheck: card.requiresCountercheck,
       temporalLayers: [...new Set(activation.claimRules.flatMap(({ temporalLayers }) => temporalLayers))],
       requiredSafetyCategories: [...card.safetyPolicy.requiredCategories],
     } satisfies RuntimeMethodRecord;
@@ -293,6 +296,8 @@ export function renderRuntimeValidationManifestModule(data: RuntimeValidationMan
     "  allowedClaimCategories: RuntimeClaimCategory[];",
     "  prohibitedClaimCategories: ProhibitedPracticeCategory[];",
     "  obligationIds: string[];",
+    "  /** Declared on the method card (Task 6 finding M-5), never inferred from an obligation name. */",
+    "  requiresCountercheck: boolean;",
     "  temporalLayers: TemporalLayerV2[];",
     "  requiredSafetyCategories: ProhibitedPracticeCategory[];",
     "}",

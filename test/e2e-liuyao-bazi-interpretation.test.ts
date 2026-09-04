@@ -179,17 +179,21 @@ describe("Liuyao/Bazi v2 interpretation — real end-to-end validation gates", (
     // Same reasoning as the Bazi case (all 7 Liuyao method cards, including
     // liuyao.method.timing.v1 this fixture cites, are active as of Task 1 of the
     // integration-release plan; the METHOD_CARD_UNAVAILABLE codes this assertion recorded before
-    // that activation are gone), plus one TEMPORAL_LAYER_UNAVAILABLE per evidence reference:
-    // Liuyao's casting-moment layer has no temporalResult wiring yet (per
-    // test/e2e-interpretation-pipeline.test.ts's own comment — Ziwei and Liuyao have none), so
-    // the authoritative context never marks casting-moment available even though the reading
-    // contract requests it. This is a separate, still-genuinely-true concern -- unrelated to
-    // method activation -- deliberately left exactly as it was.
+    // that activation are gone).
+    //
+    // Task 6 finding M-2 (2026-09-04): this assertion also used to record one
+    // TEMPORAL_LAYER_UNAVAILABLE per evidence reference, because `resolveTemporalAvailability`
+    // hard-coded every layer except `natal` to unavailable -- including `casting-moment`, the only
+    // layer any Liuyao claim rule may declare -- and `buildEvidenceIndex` indexed Liuyao envelope
+    // facts under `natal`. Together those made every Liuyao evidence reference permanently
+    // uncitable while the release bundle certified Liuyao interpretation as active. Both are fixed:
+    // Liuyao's foundational canonical layer is now `casting-moment` in the availability table and
+    // in the evidence index, so those two codes are correctly gone. What remains is the fixture's
+    // own pre-existing defect (an uncited exploratory domain block, plus the timing card's
+    // unsatisfied canonical prerequisites for this particular cast).
     expect(sortedErrorCodes(result)).toEqual([
       "EVIDENCE_MATERIAL_BLOCK_UNCITED",
       "METHOD_PREREQUISITE_UNSATISFIED",
-      "TEMPORAL_LAYER_UNAVAILABLE",
-      "TEMPORAL_LAYER_UNAVAILABLE",
     ]);
   });
 

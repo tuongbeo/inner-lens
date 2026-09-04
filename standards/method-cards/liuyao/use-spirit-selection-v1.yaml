@@ -114,6 +114,7 @@ outputSections:
   - selected-focus-or-clarification
   - element-relation-candidates
   - candidate-state-counterchecks
+requiresCountercheck: true
 sources:
   - sourceId: johnson-liuyao-divination
     locator: references/02-用神取用.md#L5-L14

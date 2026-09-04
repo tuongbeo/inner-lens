@@ -137,6 +137,7 @@ outputSections:
   - aggregate-fan-fu-checks
   - palace-level-cross-check
   - unresolved-conflicts
+requiresCountercheck: true
 sources:
   - sourceId: johnson-liuyao-divination
     locator: references/04-动静暗破.md#L10-L22

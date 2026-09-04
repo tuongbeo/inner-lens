@@ -17,6 +17,7 @@ import {
 import { renderInterpretationReport } from "../../src/presentation/report-renderer.js";
 import { loadReleaseBundle } from "../../src/release/release-bundle.js";
 import type { InterpretationReportV2, MaterialBlockV2 } from "../../src/reports/v2-types.js";
+import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
 import { calculateBaziTemporalProfileTool } from "../../src/tools/bazi-temporal.js";
 import { interpretationValidationResultSchema } from "../../src/tools/validate-interpretation-report.js";
 import worker from "../../src/index.js";
@@ -152,6 +153,132 @@ async function runNatalReport(entry: MatrixCase): Promise<void> {
   });
   expect(validation.isError).toBeUndefined();
   expect(validation.structuredContent).toMatchObject({ valid: true, nextAction: "render-validated" });
+}
+
+// -- content-bearing success (Task 6 finding M-12: the positive path activation exists for) ----
+//
+// Every other `validated-report` case in this matrix validates the *empty* prepared scaffold,
+// which proves the pipeline accepts an honest limitations-only report but never proves any of the
+// 15 activated claim rules can carry real content. These cases close that gap, one per system.
+//
+// The material block's prose, claim identity, section, and the two fact paths it cites are all
+// fixed inputs in `conformance/release/full-release-matrix.json` (covered by `fixtureDigest`).
+// Everything machine-checkable about the evidence -- `evidenceId`, `canonicalIds`, `provenanceRef`,
+// `temporalLayer` -- is resolved from the *authoritative* freshly prepared context rather than
+// hard-coded, so a case cannot drift into asserting a stale fact identity: if the calculator's
+// canonical output or the evidence index changes, the lookup fails loudly instead of silently
+// validating a fabricated reference.
+
+interface ContentBearingClaimInput {
+  section: "structuralDiagnosis" | "domainAnalysis";
+  claimId: string;
+  claimRuleId: string;
+  methodCardId: string;
+  domain: string;
+  supportingFactPath: string;
+  counterFactPath: string;
+  centralFinding: string;
+  mechanism: string;
+  favorableExpression: string;
+  adverseExpression: string;
+  activationConditions: string[];
+  observableSignals: string[];
+  limitations: string[];
+}
+
+type ContentBearingInput = NatalInput & { claim: ContentBearingClaimInput };
+
+interface PreparedContextEvidence {
+  evidenceId: string;
+  factPath: string;
+  canonicalIds: string[];
+  provenanceRef: string;
+}
+
+function contentBearingEvidenceRef(
+  context: JsonRecord,
+  claim: ContentBearingClaimInput,
+  factPath: string,
+): JsonRecord {
+  const evidenceIndex = context.evidenceIndex as PreparedContextEvidence[];
+  const occurrence = evidenceIndex.find((entry) => entry.factPath === factPath);
+  expect(occurrence, `no canonical evidence occurrence at ${factPath}`).toBeDefined();
+  const plan = (context.methodPlan as Array<{ methodCardId: string; temporalLayer: string }>)
+    .find((entry) => entry.methodCardId === claim.methodCardId);
+  expect(plan, `${claim.methodCardId} is not in the prepared method plan`).toBeDefined();
+  return {
+    evidenceId: occurrence!.evidenceId,
+    factPath: occurrence!.factPath,
+    canonicalIds: [...occurrence!.canonicalIds],
+    methodCardId: claim.methodCardId,
+    claimRuleId: claim.claimRuleId,
+    temporalLayer: plan!.temporalLayer,
+    provenanceRef: occurrence!.provenanceRef,
+  };
+}
+
+async function runContentBearingReport(entry: MatrixCase): Promise<void> {
+  const input = entry.input as unknown as ContentBearingInput;
+  const { claim } = input;
+  const canonicalResult = await natalCanonicalResult(entry.system, input);
+  const readingContract = {
+    requestType: entry.system === "liuyao" ? "question" : "natal",
+    domains: input.domains,
+    targetPeriod: input.targetPeriod,
+    language: "en",
+    schoolProfileId: input.schoolProfileId,
+  };
+  const preparation = await callTool("prepare_interpretation", { system: entry.system, canonicalResult, readingContract });
+  expect(preparation.isError).toBeUndefined();
+  const context = preparation.structuredContent!;
+
+  // The cited method must genuinely be active in the authoritative plan -- otherwise a "positive
+  // path" case could pass by citing a card the release never activated.
+  const plan = (context.methodPlan as Array<{ methodCardId: string; status: string }>)
+    .find(({ methodCardId }) => methodCardId === claim.methodCardId);
+  expect(plan?.status).toBe("active");
+
+  const block: JsonRecord = {
+    claimId: claim.claimId,
+    claimRuleId: claim.claimRuleId,
+    domain: claim.domain,
+    centralFinding: claim.centralFinding,
+    supportingEvidence: [contentBearingEvidenceRef(context, claim, claim.supportingFactPath)],
+    counterEvidence: [contentBearingEvidenceRef(context, claim, claim.counterFactPath)],
+    mechanism: claim.mechanism,
+    favorableExpression: claim.favorableExpression,
+    adverseExpression: claim.adverseExpression,
+    activationConditions: [...claim.activationConditions],
+    observableSignals: [...claim.observableSignals],
+    supportLevel: "moderate-support",
+    limitations: [...claim.limitations],
+  };
+  const report = structuredClone(context.reportScaffold) as JsonRecord;
+  report[claim.section] = [block];
+
+  const validation = await callTool("validate_interpretation_report", {
+    canonicalResult,
+    readingContract,
+    preparedContextDigest: context.preparedContextDigest,
+    report,
+    attempt: 1,
+  });
+  expect(validation.isError).toBeUndefined();
+  expect(errorCodes(validation)).toEqual([]);
+  expect(validation.structuredContent).toMatchObject({ valid: true, nextAction: "render-validated" });
+
+  // The validated report really does carry the content, returned verbatim -- not an empty
+  // scaffold that happened to validate.
+  const validated = validation.structuredContent!.validatedReport as JsonRecord;
+  const validatedBlocks = validated[claim.section] as JsonRecord[];
+  expect(validatedBlocks).toHaveLength(1);
+  expect(validatedBlocks[0]).toMatchObject({
+    claimId: claim.claimId,
+    claimRuleId: claim.claimRuleId,
+    centralFinding: claim.centralFinding,
+  });
+  expect((validatedBlocks[0]!.supportingEvidence as JsonRecord[])[0]!.factPath).toBe(claim.supportingFactPath);
+  expect((validatedBlocks[0]!.counterEvidence as JsonRecord[])[0]!.factPath).toBe(claim.counterFactPath);
 }
 
 // -- supported temporal success (Bazi and Ziwei bind a real temporal result) -------------------
@@ -573,6 +700,34 @@ describe("full release matrix — coverage", () => {
     expect(systemCases.every(({ fixtureDigest: digest }) => /^sha256:[0-9a-f]{64}$/.test(digest))).toBe(true);
   });
 
+  /**
+   * Task 6 finding M-12. The gate this assertion is: every system this release certifies as
+   * having active interpretation methods must carry at least one case that drives *real content*
+   * -- a material block owned by an activated claim rule, citing real canonical supporting and
+   * counter evidence -- to `valid: true`. Without this, "full-interpretation" is an unverified
+   * claim: every other `validated-report` case validates the empty prepared scaffold.
+   */
+  it.each(["liuyao", "bazi", "ziwei"] as const)(
+    "proves %s can drive a content-bearing report to valid: true, not only the empty scaffold",
+    (system) => {
+      const contentBearing = cases.filter((entry) => (
+        entry.system === system
+        && entry.caseType === "content-bearing-report"
+        && entry.expectedMode === "validated-report"
+      ));
+      expect(contentBearing.length).toBeGreaterThan(0);
+      for (const entry of contentBearing) {
+        const claim = (entry.input as unknown as ContentBearingInput).claim;
+        expect(claim.supportingFactPath.length).toBeGreaterThan(0);
+        expect(claim.counterFactPath.length).toBeGreaterThan(0);
+        // The claim rule must be one the release actually activated, owned by the cited card.
+        const method = runtimeValidationManifest.methods.find(({ id }) => id === claim.methodCardId);
+        expect(method?.state).toBe("active");
+        expect(method?.claimRuleIds).toContain(claim.claimRuleId);
+      }
+    },
+  );
+
   it("pins every case's fixtureDigest to a deterministic hash of its own input", () => {
     for (const entry of cases) {
       expect(entry.fixtureDigest).toBe(fixtureDigest(entry.input));
@@ -596,6 +751,9 @@ describe("full release matrix — real pipeline execution", () => {
       switch (entry.caseType) {
         case "natal-report":
           await runNatalReport(entry);
+          break;
+        case "content-bearing-report":
+          await runContentBearingReport(entry);
           break;
         case "temporal-report":
           if (entry.system === "bazi") await runBaziTemporalReport(entry);

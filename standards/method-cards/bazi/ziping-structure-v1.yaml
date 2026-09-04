@@ -101,6 +101,7 @@ outputSections:
   - mapped-support-and-counter-occurrences
   - inactive-and-prohibited-useful-god-lenses
   - unresolved-disputes-and-limits
+requiresCountercheck: true
 sources:
   - sourceId: jinchenma94-bazi-skill
     locator: references/classical-texts.md#L39-L45

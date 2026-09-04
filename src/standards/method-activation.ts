@@ -10,7 +10,9 @@ import { loadPrivateOwnerAttestations, type PrivateOwnerAttestationV1 } from "./
 import type { ClaimRuleReviewRecord } from "./claim-rule-review.js";
 import type {
   ClaimRuleRecord,
+  DisputeWaiverRecord,
   MethodActivationRecord,
+  MethodologyDispute,
   OmdsCatalogInput,
   ReviewRecord,
 } from "./types.js";
@@ -97,6 +99,11 @@ function parseActivationRecord(value: JsonObject): MethodActivationRecord {
     })),
     oracleRefs: [...(value.oracleRefs as string[])],
     reviews: (value.reviews as ReviewRecord[]).map((review) => ({ ...review })),
+    disputeWaivers: (value.disputeWaivers as JsonObject[]).map((waiver) => ({
+      ...waiver,
+      disputeId: parseCanonicalId(waiver.disputeId as string),
+      compensatingControls: [...(waiver.compensatingControls as string[])],
+    })) as DisputeWaiverRecord[],
   } as MethodActivationRecord;
 }
 
@@ -432,10 +439,68 @@ export function assertMethodActivation(
       assertScopedReviewedSource(oracleRef, source, methodCard, "oracle");
     }
 
-    const unresolvedDispute = catalog.disputes.find((dispute) =>
-      dispute.unresolved && dispute.positions.some((position) => position.methodId === record.methodCardId));
-    if (unresolvedDispute) {
-      throw new Error(`Method ${record.methodCardId} with unresolved dispute cannot be active`);
+    assertUnresolvedDisputesWaived(record, methodCard, catalog.disputes);
+  }
+}
+
+/**
+ * Task 6 finding M-4. The unresolved-dispute activation gate, rebuilt so it can actually fire.
+ *
+ * The previous gate compared `dispute.positions[].methodId` against the activation record's
+ * `methodCardId`. Those are two disjoint ID spaces by construction, and
+ * `assertCanonicalCompleteness` (`src/standards/canonical-completeness.ts`) *requires* every
+ * dispute position's `methodId` to resolve to a same-system `kind: "method-concept"` definition —
+ * never a method-card ID. So the comparison could never be true, and the gate was dead code. The
+ * live consequence: `standards/disputes/bazi-useful-god-concepts.yaml` is `unresolved: true` with
+ * three of its four positions' school profiles simultaneously `state: active`, and nothing gated
+ * that decision.
+ *
+ * What this checks now, in the same fail-closed style as the rest of the activation gates:
+ *
+ * 1. A record is *party* to a dispute when a position names its school profile
+ *    (`position.schoolProfileId === methodCard.schoolProfileId`) or, as defence in depth against a
+ *    future dispute keyed differently, when a position names the method card itself.
+ * 2. Being party to an *unresolved* dispute refuses activation unless the record carries an
+ *    explicit `disputeWaivers` entry naming that exact `disputeId`.
+ * 3. A waiver must name a dispute that really exists, so a waiver cannot be satisfied by inventing
+ *    a dispute ID; and it may only waive a dispute the record is genuinely party to, so a waiver
+ *    cannot be pre-armed against a dispute this school has nothing to do with.
+ *
+ * Disposition chosen between the review's options (a) match on `schoolProfileId` and (b) require an
+ * explicit waiver: **both**. (a) alone would have to either block today's three active Bazi schools
+ * (removing capability this release reviewed and approved on other grounds) or be softened until it
+ * stopped biting. (b) alone would leave the matching defect in place. Together, the gate fires,
+ * and the three parallel Bazi school lenses stay active only because a waiver records *why* — with
+ * its compensating controls named — instead of because a comparison silently never matched.
+ */
+export function assertUnresolvedDisputesWaived(
+  record: MethodActivationRecord,
+  methodCard: OmdsCatalogInput["methodCards"][number],
+  disputes: readonly MethodologyDispute[],
+): void {
+  const isPartyTo = (dispute: MethodologyDispute): boolean => dispute.positions.some((position) => (
+    position.methodId === record.methodCardId
+    || (position.schoolProfileId !== undefined && position.schoolProfileId === methodCard.schoolProfileId)
+  ));
+
+  const waiversByDisputeId = new Map<string, DisputeWaiverRecord>();
+  for (const waiver of record.disputeWaivers) {
+    const dispute = disputes.find(({ id }) => id === waiver.disputeId);
+    if (dispute === undefined) {
+      throw new Error(`Dispute waiver on ${record.methodCardId} names unknown dispute ${waiver.disputeId}`);
+    }
+    if (!isPartyTo(dispute)) {
+      throw new Error(`Dispute waiver on ${record.methodCardId} names dispute ${waiver.disputeId} it is not a position in`);
+    }
+    waiversByDisputeId.set(waiver.disputeId, waiver);
+  }
+
+  for (const dispute of disputes) {
+    if (!dispute.unresolved || !isPartyTo(dispute)) continue;
+    if (!waiversByDisputeId.has(dispute.id)) {
+      throw new Error(
+        `Method ${record.methodCardId} is a position in unresolved dispute ${dispute.id} and cannot be active without a recorded dispute waiver`,
+      );
     }
   }
 }

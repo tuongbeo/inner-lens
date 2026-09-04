@@ -91,6 +91,10 @@
       "items": { "type": "string" },
       "minItems": 1
     },
+    "requiresCountercheck": {
+      "type": "boolean",
+      "description": "Whether a rendered material block citing this card must carry counter evidence (or an explicitly bounded countercheck limitation). Declared per card so runtime enforcement never has to infer it from an outputSections name."
+    },
     "sources": {
       "type": "array",
       "items": { "$ref": "https://inner.lens/omds/schemas/source-ref.schema.json" },
@@ -110,6 +114,7 @@
     "counterIndicators",
     "safetyPolicy",
     "outputSections",
+    "requiresCountercheck",
     "sources"
   ],
   "additionalProperties": false

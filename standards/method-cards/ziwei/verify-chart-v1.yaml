@@ -90,6 +90,7 @@ outputSections:
   - time-basis
   - provenance
   - conflicts-and-limits
+requiresCountercheck: false
 sources:
   - sourceId: linden-ziwei-doushu-skill
     locator: SKILL.md#L83-L99

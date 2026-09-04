@@ -14,6 +14,7 @@ import {
   type MethodActivationRegistry,
   type SourceRole,
 } from "../../src/standards/method-activation.js";
+import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
 import type { MethodCard, OmdsCatalogInput } from "../../src/standards/types.js";
 
 const methodCardId = parseCanonicalId("ziwei.method.domain-analysis.v1");
@@ -78,6 +79,7 @@ function activation(overrides: Partial<MethodActivationRecord> = {}): MethodActi
     }],
     oracleRefs: [],
     reviews: reviews.map((review) => ({ ...review })),
+    disputeWaivers: [],
     ...overrides,
   } as MethodActivationRecord;
 }
@@ -437,8 +439,11 @@ describe("method activation", () => {
       }],
     };
 
+    // Task 6 finding M-4 kept the original card-ID comparison as defence in depth (a future
+    // dispute could be keyed to a card) and added the school-profile match plus the waiver
+    // requirement, so this case still fires — only the message is now waiver-specific.
     expect(() => assertMethodActivation(catalogWithUnresolvedDispute, registry([activation()])))
-      .toThrow(/unresolved dispute cannot be active/);
+      .toThrow(/unresolved dispute .* without a recorded dispute waiver/);
   });
 
   it("does not let migration-only methodology references authorize an active claim rule", () => {
@@ -677,5 +682,127 @@ describe("assertClaimRuleActivationLinkage", () => {
         [],
       ),
     ).not.toThrow();
+  });
+});
+
+/**
+ * Task 6 finding M-4. The unresolved-dispute activation gate used to compare a dispute position's
+ * `methodId` (always a `method-concept` ID, enforced by `assertCanonicalCompleteness`) against a
+ * method-*card* ID. Those spaces are disjoint, so the gate was dead code — and three parties to
+ * the still-unresolved `bazi.dispute.useful-god-concepts` were simultaneously active with nothing
+ * gating that decision. These cases prove the gate now fires on the real ID space (the school
+ * profile), that an explicit recorded waiver is the only thing that lets a genuinely disputed
+ * school through, and that the checked-in registry satisfies it for the right reason.
+ */
+describe("unresolved-dispute activation gate (M-4)", () => {
+  const DISPUTE_ID = parseCanonicalId("bazi.dispute.useful-god-concepts");
+  const OTHER_DISPUTE_ID = parseCanonicalId("bazi.dispute.unrelated-topic");
+
+  function dispute(overrides: { unresolved?: boolean; schoolProfileId?: string; id?: string } = {}) {
+    return {
+      id: parseCanonicalId(overrides.id ?? DISPUTE_ID),
+      system: "ziwei" as const,
+      status: "proposed" as const,
+      unresolved: overrides.unresolved ?? true,
+      positions: [{
+        // A method-*concept* ID, exactly as canonical completeness requires — never a card ID.
+        methodId: parseCanonicalId("ziwei.method-concept.disputed-lens"),
+        schoolProfileId: parseCanonicalId(overrides.schoolProfileId ?? ZIWEI_SCHOOL_ID),
+        status: "proposed" as const,
+        procedure: "One of several parallel positions.",
+        source: {
+          sourceId: "approved-method-authority",
+          locator: "method-authority#1",
+          revision: PINNED_AUTHORITY_REVISION,
+          note: "Fixture.",
+        },
+      }],
+    };
+  }
+
+  const waiver = {
+    disputeId: DISPUTE_ID,
+    reviewer: "inner-lens-independent-reviewer",
+    revision: "fixture-dispute-waiver",
+    compensatingControls: ["runtime-single-school-report-header"],
+    rationale: "Activated as one selectable lens, never as a resolution of the dispute.",
+  };
+
+  function catalogWithDisputes(disputes: ReturnType<typeof dispute>[]): OmdsCatalogInput {
+    return { ...catalog, disputes } as unknown as OmdsCatalogInput;
+  }
+
+  it("blocks a school that is a position in an unresolved dispute, with no waiver", () => {
+    expect(() => assertMethodActivation(
+      catalogWithDisputes([dispute()]),
+      registry([activation()]),
+    )).toThrow(/is a position in unresolved dispute .* without a recorded dispute waiver/);
+  });
+
+  it("lets that same school activate once an explicit waiver names the dispute", () => {
+    expect(() => assertMethodActivation(
+      catalogWithDisputes([dispute()]),
+      registry([activation({ disputeWaivers: [waiver] })]),
+    )).not.toThrow();
+  });
+
+  it("does not accept a waiver for a different dispute as cover", () => {
+    expect(() => assertMethodActivation(
+      catalogWithDisputes([dispute()]),
+      registry([activation({
+        disputeWaivers: [{ ...waiver, disputeId: OTHER_DISPUTE_ID }],
+      })]),
+    )).toThrow(/names unknown dispute/);
+  });
+
+  it("rejects a waiver pre-armed against a dispute this school is not a position in", () => {
+    expect(() => assertMethodActivation(
+      catalogWithDisputes([dispute({ schoolProfileId: BAZI_SCHOOL_ID, unresolved: false })]),
+      registry([activation({ disputeWaivers: [waiver] })]),
+    )).toThrow(/it is not a position in/);
+  });
+
+  it("needs no waiver once the dispute is resolved", () => {
+    expect(() => assertMethodActivation(
+      catalogWithDisputes([dispute({ unresolved: false })]),
+      registry([activation()]),
+    )).not.toThrow();
+  });
+
+  it("leaves an unavailable record alone even while its school is genuinely disputed", () => {
+    expect(() => assertMethodActivation(
+      catalogWithDisputes([dispute()]),
+      registry([activation({ state: "unavailable", claimRules: [], oracleRefs: [], reviews: [] })]),
+    )).not.toThrow();
+  });
+
+  it("shows the checked-in registry passes because the three disputed Bazi schools carry real waivers, not because the gate cannot fire", () => {
+    const { records } = loadMethodActivationRegistry(process.cwd());
+    const waivedSchoolCards = records
+      .filter(({ state, disputeWaivers }) => state === "active" && disputeWaivers.length > 0)
+      .map(({ methodCardId: id }) => id)
+      .sort();
+    expect(waivedSchoolCards).toEqual([
+      "bazi.method.climate-adjustment.v1",
+      "bazi.method.strength-balancing.v1",
+      "bazi.method.ziping-structure.v1",
+    ]);
+    for (const record of records) {
+      for (const recorded of record.disputeWaivers) {
+        expect(recorded.disputeId).toBe("bazi.dispute.useful-god-concepts");
+        expect(recorded.compensatingControls.length).toBeGreaterThan(0);
+        expect(recorded.rationale.length).toBeGreaterThan(80);
+      }
+    }
+    // And the gate genuinely bites: dropping one waiver from the real registry blocks it.
+    const stripped = records.map((record) => (
+      record.methodCardId === "bazi.method.ziping-structure.v1"
+        ? { ...record, disputeWaivers: [] }
+        : record
+    ));
+    expect(() => assertMethodActivation(
+      omdsCatalogData,
+      { ...loadMethodActivationRegistry(process.cwd()), records: stripped },
+    )).toThrow(/bazi\.method\.ziping-structure\.v1 is a position in unresolved dispute/);
   });
 });

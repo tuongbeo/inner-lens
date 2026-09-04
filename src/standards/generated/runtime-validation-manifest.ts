@@ -26,6 +26,8 @@ export interface RuntimeMethodRecord {
   allowedClaimCategories: RuntimeClaimCategory[];
   prohibitedClaimCategories: ProhibitedPracticeCategory[];
   obligationIds: string[];
+  /** Declared on the method card (Task 6 finding M-5), never inferred from an obligation name. */
+  requiresCountercheck: boolean;
   temporalLayers: TemporalLayerV2[];
   requiredSafetyCategories: ProhibitedPracticeCategory[];
 }
@@ -246,6 +248,7 @@ export const runtimeValidationManifest = {
         "common.branch.xu",
         "common.branch.hai"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "bazi.school.climate-adjustment.v1",
       "state": "active",
       "system": "bazi",
@@ -307,6 +310,7 @@ export const runtimeValidationManifest = {
         "bazi.ten-god.indirect-resource",
         "bazi.ten-god.direct-resource"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "bazi.school.strength-balancing.v1",
       "state": "active",
       "system": "bazi",
@@ -352,6 +356,7 @@ export const runtimeValidationManifest = {
       "requires": [
         "bazi.school.ziping-structure.v1"
       ],
+      "requiresCountercheck": false,
       "schoolProfileId": "bazi.school.ziping-structure.v1",
       "state": "unavailable",
       "system": "bazi",
@@ -432,6 +437,7 @@ export const runtimeValidationManifest = {
         "bazi.ten-god.indirect-resource",
         "bazi.ten-god.direct-resource"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "bazi.school.ziping-structure.v1",
       "state": "unavailable",
       "system": "bazi",
@@ -494,6 +500,7 @@ export const runtimeValidationManifest = {
         "bazi.ten-god.indirect-resource",
         "bazi.ten-god.direct-resource"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "bazi.school.ziping-structure.v1",
       "state": "active",
       "system": "bazi",
@@ -547,6 +554,7 @@ export const runtimeValidationManifest = {
         "bazi.relation.stem-combination",
         "bazi.relation.branch-trine"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "bazi.school.ziping-structure.v1",
       "state": "unavailable",
       "system": "bazi",
@@ -600,6 +608,7 @@ export const runtimeValidationManifest = {
         "bazi.ten-god.indirect-resource",
         "bazi.ten-god.direct-resource"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "bazi.school.ziping-structure.v1",
       "state": "unavailable",
       "system": "bazi",
@@ -671,6 +680,7 @@ export const runtimeValidationManifest = {
         "common.branch.xu",
         "common.branch.hai"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "bazi.school.ziping-structure.v1",
       "state": "unavailable",
       "system": "bazi",
@@ -727,6 +737,7 @@ export const runtimeValidationManifest = {
         "liuyao.relation.wealth",
         "liuyao.relation.official-ghost"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "state": "active",
       "system": "liuyao",
@@ -796,6 +807,7 @@ export const runtimeValidationManifest = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "state": "active",
       "system": "liuyao",
@@ -866,6 +878,7 @@ export const runtimeValidationManifest = {
         "common.branch.xu",
         "common.branch.hai"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "state": "active",
       "system": "liuyao",
@@ -949,6 +962,7 @@ export const runtimeValidationManifest = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "state": "active",
       "system": "liuyao",
@@ -1016,6 +1030,7 @@ export const runtimeValidationManifest = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "state": "active",
       "system": "liuyao",
@@ -1082,6 +1097,7 @@ export const runtimeValidationManifest = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "state": "active",
       "system": "liuyao",
@@ -1157,6 +1173,7 @@ export const runtimeValidationManifest = {
         "liuyao.state.day-clashed",
         "liuyao.state.void"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "state": "active",
       "system": "liuyao",
@@ -1201,6 +1218,7 @@ export const runtimeValidationManifest = {
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
+      "requiresCountercheck": false,
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
       "state": "unavailable",
       "system": "ziwei",
@@ -1247,6 +1265,7 @@ export const runtimeValidationManifest = {
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
       "state": "active",
       "system": "ziwei",
@@ -1296,6 +1315,7 @@ export const runtimeValidationManifest = {
         "ziwei.school.zhongzhou.v1",
         "ziwei.palace.life"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
       "state": "active",
       "system": "ziwei",
@@ -1346,6 +1366,7 @@ export const runtimeValidationManifest = {
         "ziwei.palace-relation.opposite",
         "ziwei.palace-relation.trine"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
       "state": "active",
       "system": "ziwei",
@@ -1398,6 +1419,7 @@ export const runtimeValidationManifest = {
         "ziwei.transformation.ke",
         "ziwei.transformation.ji"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
       "state": "active",
       "system": "ziwei",
@@ -1446,6 +1468,7 @@ export const runtimeValidationManifest = {
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
       "state": "active",
       "system": "ziwei",
@@ -1490,6 +1513,7 @@ export const runtimeValidationManifest = {
       "requires": [
         "ziwei.school.zhongzhou.v1"
       ],
+      "requiresCountercheck": true,
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
       "state": "unavailable",
       "system": "ziwei",

@@ -21,7 +21,15 @@ type SystemFixture = {
   calculation: ToolResult;
   canonicalResult: Record<string, any>;
   readingContract: Record<string, unknown>;
-  unavailableTemporalLayer: "annual" | "casting-moment";
+  /**
+   * The one canonical temporal layer this system's foundational calculation always produces, and
+   * therefore the only layer `prepare_interpretation` marks available (Task 6 finding M-2:
+   * `natal` for Bazi/Ziwei, `casting-moment` for Liuyao -- a hexagram cast has no natal chart, and
+   * `casting-moment` is the only layer any Liuyao claim rule may declare).
+   */
+  foundationalTemporalLayer: "natal" | "casting-moment";
+  /** A layer that must stay unavailable on this release channel for every system. */
+  unavailableTemporalLayer: "annual";
 };
 
 let requestId = 700;
@@ -89,6 +97,7 @@ async function birthFixture(system: "bazi" | "ziwei"): Promise<SystemFixture> {
         ? "bazi.school.ziping-structure.v1"
         : "ziwei.school.zhongzhou.v1",
     },
+    foundationalTemporalLayer: "natal",
     unavailableTemporalLayer: "annual",
   };
 }
@@ -122,7 +131,8 @@ async function liuyaoFixture(): Promise<SystemFixture> {
       language: "en",
       schoolProfileId: "liuyao.school.jingfang-zengshan.v1",
     },
-    unavailableTemporalLayer: "casting-moment",
+    foundationalTemporalLayer: "casting-moment",
+    unavailableTemporalLayer: "annual",
   };
 }
 
@@ -374,8 +384,13 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
       expectedMethodStatuses(fixture.system, fixture.readingContract.schoolProfileId as string),
     );
     expect(context.temporalAvailability[fixture.unavailableTemporalLayer]).toMatchObject({ available: false });
+    // Exactly one layer is available -- this system's own foundational canonical layer -- and every
+    // forecast layer (long-cycle/annual/monthly/daily) stays unavailable for every system even when
+    // an exact temporalResult is bound, which is what keeps timing interpretation off on this
+    // channel (Task 6 finding M-2).
+    expect(context.temporalAvailability[fixture.foundationalTemporalLayer]).toMatchObject({ available: true });
     expect(Object.entries(context.temporalAvailability)
-      .filter(([layer]) => layer !== "natal")
+      .filter(([layer]) => layer !== fixture.foundationalTemporalLayer)
       .every(([, availability]: [string, any]) => availability.available === false)).toBe(true);
     expect(context.reportScaffold).toMatchObject({
       schemaVersion: "inner-lens.interpretation-report.v2",

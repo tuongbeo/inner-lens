@@ -92,6 +92,7 @@ outputSections:
   - body-palace-evidence
   - overlap-and-dependencies
   - supporting-counter-and-limits
+requiresCountercheck: true
 sources:
   - sourceId: linden-ziwei-doushu-skill
     locator: SKILL.md#L130-L150

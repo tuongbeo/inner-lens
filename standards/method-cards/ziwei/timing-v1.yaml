@@ -91,6 +91,7 @@ outputSections:
   - decade-layer-or-unavailable
   - annual-layer-or-unavailable
   - counter-indicators-conflicts-and-limits
+requiresCountercheck: true
 sources:
   - sourceId: linden-ziwei-doushu-skill
     locator: SKILL.md#L192-L205

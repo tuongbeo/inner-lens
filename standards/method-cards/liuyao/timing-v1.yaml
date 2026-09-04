@@ -128,6 +128,7 @@ outputSections:
   - state-and-transition-classes
   - competing-effects
   - evidence-boundary
+requiresCountercheck: true
 sources:
   - sourceId: johnson-liuyao-divination
     locator: references/04-动静暗破.md#L10-L22

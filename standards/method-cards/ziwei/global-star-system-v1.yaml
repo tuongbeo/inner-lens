@@ -91,6 +91,7 @@ outputSections:
   - brightness-and-transformations
   - supporting-and-counter-evidence
   - conflicts-and-unavailable-evidence
+requiresCountercheck: true
 sources:
   - sourceId: linden-ziwei-doushu-skill
     locator: SKILL.md#L130-L150

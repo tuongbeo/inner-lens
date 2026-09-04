@@ -93,6 +93,7 @@ outputSections:
   - per-palace-evidence
   - supporting-and-counter-evidence
   - overlap-conflicts-and-limits
+requiresCountercheck: true
 sources:
   - sourceId: linden-ziwei-doushu-skill
     locator: SKILL.md#L151-L168

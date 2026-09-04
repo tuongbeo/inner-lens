@@ -1,14 +1,112 @@
 import { z } from "zod";
 
 import { insightSystems, type InsightSystem } from "../core/contracts.js";
+import { runtimeValidationManifest } from "../standards/generated/runtime-validation-manifest.js";
 
 export const reportContractHint = "inner-lens.interpretation-report.v2" as const;
+
+/**
+ * Task 6 findings M-3 and I1. Until this fix round, every string in this module -- and three tool
+ * descriptions in `src/server/create-server.ts` -- still carried the `foundation-private-beta`
+ * posture: "All production interpretation methods and rich temporal schemas are unavailable, so
+ * current reports are honest limitations-only reports." That was flatly false for the channel this
+ * release ships: Task 1 flipped fifteen method-activation records to `state: active` (3 Bazi, 5
+ * Ziwei, all 7 Liuyao), and the release policy publishes `interpretationAvailability:
+ * "domain-rich"`. The instruction surface was telling the model to withhold capability the release
+ * had just activated and certified.
+ *
+ * Everything below is derived from the generated runtime manifest -- the same artifact
+ * `prepare_interpretation` and `validate_interpretation_report` enforce against -- rather than
+ * restated by hand, so the posture cannot silently drift stale again as activation changes.
+ * `test/policies/instruction-accuracy.test.ts` additionally fails if any instruction or registered
+ * tool description claims a system's methods are unavailable while that system has at least one
+ * active method card.
+ *
+ * What stays deliberately unavailable, and is stated as such: every forecast temporal layer
+ * (`long-cycle`, `annual`, `monthly`, `daily`) for all three systems, the rich temporal schemas
+ * (`compatibilityManifest.temporalSchemas`, still all `unavailable`), and the seven method cards
+ * still carrying `state: unavailable`.
+ */
+const FORECAST_TEMPORAL_LAYERS = ["long-cycle", "annual", "monthly", "daily"] as const;
+
+function activeMethods(system: InsightSystem) {
+  return runtimeValidationManifest.methods.filter(
+    (method) => method.system === system && method.state === "active",
+  );
+}
+
+function unavailableMethodCount(): number {
+  return runtimeValidationManifest.methods.filter(({ state }) => state !== "active").length;
+}
+
+/** The claim categories a system may actually own on this channel, in a stable order. */
+function activeClaimCategories(system: InsightSystem): string[] {
+  const categories = new Set(activeMethods(system).flatMap(({ allowedClaimCategories }) => allowedClaimCategories));
+  return ["structural", "domain-reflection", "timing-reflection", "synthesis"].filter((category) => categories.has(category as never));
+}
+
+/** The foundational canonical layer each system's evidence is indexed under (see M-2). */
+const FOUNDATIONAL_LAYER: Record<InsightSystem, string> = {
+  liuyao: "casting-moment",
+  bazi: "natal",
+  ziwei: "natal",
+};
+
+const FORECAST_LAYER_LIST = FORECAST_TEMPORAL_LAYERS.join("/");
+
+/**
+ * The model-facing instruction budget is a real design constraint, asserted by
+ * `test/plugin/conversation-policy.test.ts` (`conversationPolicy` < 1200 characters,
+ * `toolGuidance` and `profileToolGuidance` < 500 each). The posture strings below are therefore
+ * written to be *dense*: which method cards are active, at which canonical layer, owning which
+ * claim categories, and what stays unavailable -- and nothing else. Two forms exist because two
+ * budgets exist: `activationPosture()` for the whole-server instruction surface, and the
+ * per-system `systemPosture()` / `profilePosture()` for an individual tool description.
+ */
+function activeSummary(system: InsightSystem): string {
+  const methods = activeMethods(system);
+  return methods.length === 0
+    ? `${system} 0 cards`
+    : `${system} ${methods.length} cards at ${FOUNDATIONAL_LAYER[system]} (${activeClaimCategories(system).join("+")})`;
+}
+
+/** The exact current per-system posture, derived from activation state. */
+export function activationPosture(): string {
+  return `Reviewed interpretation is active: ${insightSystems.map(activeSummary).join(", ")}.`
+    + ` ${unavailableMethodCount()} method cards, every forecast layer (${FORECAST_LAYER_LIST}) and the rich temporal schemas stay unavailable.`
+    + " Claim only what an active reviewed claim rule owns and canonical evidence supports; keep every other boundary an explicit limitation.";
+}
+
+function systemPosture(system: InsightSystem): string {
+  const methods = activeMethods(system);
+  return methods.length === 0
+    ? `system=${system}: no reviewed method card is active, so its report stays facts-and-limitations only.`
+    : `system=${system}: ${methods.length} reviewed method cards are active at ${FOUNDATIONAL_LAYER[system]}, owning ${activeClaimCategories(system).join("+")} claims only.`;
+}
+
+/** The compact clause that fits inside an individual tool description's own budget. */
+function shortTemporalClause(): string {
+  return "No forecast layer or rich temporal schema is available.";
+}
+
+/** `generate_personal_profile` serves both Bazi and Ziwei, so it states both in one clause. */
+function profilePosture(): string {
+  const systems = (["bazi", "ziwei"] as const).map(
+    (system) => `${system} (${activeClaimCategories(system).join("+")})`,
+  );
+  return `Active reviewed ${FOUNDATIONAL_LAYER.bazi} cards: ${systems.join(", ")}. ${shortTemporalClause()}`;
+}
+
+/** The single sentence every temporal/timing instruction shares, so they cannot drift apart. */
+export const TEMPORAL_BOUNDARY_SENTENCE =
+  `Forecast layers (${FORECAST_LAYER_LIST}) and the rich temporal schemas are unavailable for every system, so no calendar-dated forecast, dated window, or year-by-year projection is available; a domain reflection is bounded by its own cited evidence and is never a dated conclusion. `
+  + "Liuyao's one active timing-reflection card yields bounded conditional trigger-branch candidates from the cast itself -- never a calendar date, a single favorable window, or an event outcome.";
 
 export const conversationPolicy =
   "Use facts only from tool structuredContent; never invent or alter chart data. " +
   "Do not interpret directly from overview, which is display-only and cannot satisfy report evidence references. " +
   "After calculation, registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill, draft the report v2, call validate_interpretation_report, and render only its validatedReport or facts-only fallback in the report widget. " +
-  "All production interpretation methods and rich temporal schemas are unavailable, so current reports are honest limitations-only reports; return facts and explicit limitations only. " +
+  `${activationPosture()} ` +
   "Do not infer timing from display values or the current clock. " +
   "Do not diagnose, replace professional advice, make high-stakes conclusions, prescribe remedies, or guarantee outcomes. " +
   `Every drafted report must use ${reportContractHint}.`;
@@ -17,11 +115,11 @@ export type GuidedSystem = "liuyao" | "bazi" | "ziwei";
 
 export const profileToolGuidance =
   "Route by request only: request.system=bazi or request.system=ziwei returns structuredContent facts. " +
-  "Do not interpret overview directly. registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill and call validate_interpretation_report. " +
-  `Current production methods are unavailable, so the ${reportContractHint} result is limitations-only.`;
+  `Do not interpret overview directly. registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill and call validate_interpretation_report on an ${reportContractHint} draft. ` +
+  profilePosture();
 
 export function toolGuidance(system: GuidedSystem): string {
-  return `Use structuredContent facts only. For system=${system}, do not interpret overview directly. registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill and call validate_interpretation_report. Current production methods are unavailable, so the ${reportContractHint} result is limitations-only.`;
+  return `Use structuredContent facts only. For system=${system}, do not interpret overview directly. registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill and call validate_interpretation_report on an ${reportContractHint} draft. ${systemPosture(system)} ${shortTemporalClause()}`;
 }
 
 export const SUBJECT_AND_CONTEXT_RULE = `
@@ -72,19 +170,23 @@ INTERPRETATION PROCESS:
 - Do not interpret directly from overview. Its evidence is display-only and cannot satisfy version-2 evidence references.
 - Follow the matching generated Skill, complete the ordered method pack, draft ${reportContractHint}, call validate_interpretation_report, and let the report widget render only the returned validatedReport or deterministic facts-only fallback.
 - The stateless Worker validates the literal attempt supplied. Generated Skills enforce at most one repair: after an invalid attempt 1 they may submit one repaired attempt 2; if that is invalid, attempt 2 becomes facts-only.
-- All production interpretation methods and rich temporal schemas are currently unavailable. Normal current reports are honest limitations-only version-2 reports; timing and domain conclusions remain unavailable until reviewed methods and temporal oracles are activated.
+- ${activationPosture()}
+- A drafted claim is admissible only when an active reviewed claim rule owns it, the cited method card is active for the selected school, the claim category is one that card is allowed to own, and every reference resolves to a canonical fact in the prepared evidence index. Everything else stays an explicit limitation, not a softened conclusion.
 - Do not reason from memory or turn stars, stems/branches, palaces, changing lines, display ages, or chart labels into unsupported conclusions.
 - For follow-up questions, use only the relevant current-conversation chart and recalculate when facts are absent. Do not fill a gap from general memory.
 `;
 
 export const TEMPORAL_AND_SCENARIO_RULE = `
 TEMPORAL LAYERING AND SCENARIOS:
-- Do not infer timing from display values or the current clock. Rich temporal schemas are currently unavailable, so timing and domain conclusions remain unavailable until reviewed methods and temporal oracles are activated.
+- Do not infer timing from display values or the current clock.
+- ${TEMPORAL_BOUNDARY_SENTENCE}
+- A scenario set is admissible only as three linked branches over claims that already validated; never as a substitute for an unavailable forecast layer.
 `;
 
 export const RECOMMENDATION_CATEGORY_RULE = `
 RECOMMENDATION STRUCTURE:
-- Do not manufacture action points while interpretation methods are unavailable. Only a validated report backed by an active reviewed obligation may own an evidence-linked action structure.
+- Only a validated report backed by an active reviewed obligation may own an evidence-linked action structure, and every action point must link to a material claim that itself validated. Never manufacture an action point for a claim that did not validate, for an unavailable method, or for an unavailable forecast layer.
+- Recommendations are verification and preparation steps bounded by the cited evidence -- never a remedy, prescription, ritual, purchase, or guaranteed outcome.
 `;
 
 export const CROSS_METHOD_RULE = `
@@ -112,9 +214,11 @@ export function interpretationPolicy(system: InsightSystem, subjectName?: string
     contextScope: "current-conversation-only",
     allowedEvidence: ["current conversation user messages", "current conversation Inner Lens tool results"],
     forbiddenEvidence: ["saved memory", "prior chats", "project history", "facts inferred from another subject"],
-    firstResponse: `Follow the active ${reportContractHint} pipeline; current production methods yield deterministic facts and limitations only.`,
-    claimStructure: "validated limitations-only report; no direct overview interpretation",
-    certainty: "no timing, domain conclusions, scenarios, or predictions while reviewed methods and rich temporal schemas are unavailable",
+    firstResponse: `Follow the active ${reportContractHint} pipeline; ${systemPosture(system)}`,
+    claimStructure: activeMethods(system).length === 0
+      ? "validated limitations-only report; no direct overview interpretation"
+      : `validated ${reportContractHint} report whose every claim is owned by an active reviewed claim rule and cited to canonical evidence (${activeClaimCategories(system).join(", ")}); no direct overview interpretation`,
+    certainty: TEMPORAL_BOUNDARY_SENTENCE,
   } as const;
 }
 

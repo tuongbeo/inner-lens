@@ -111,6 +111,7 @@ outputSections:
   - candidate-occurrence-evidence
   - unresolved-dispute
   - counter-evidence-and-limits
+requiresCountercheck: true
 sources:
   - sourceId: jinchenma94-bazi-skill
     locator: references/wuxing-tables.md#L14-L33

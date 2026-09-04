@@ -5,7 +5,14 @@ import {
   buildCrossMethodEvidenceView,
   type CrossMethodSourceV1,
 } from "../interpretation/runtime/cross-method-report.js";
-import type { InterpretationReportV2 } from "../reports/v2-types.js";
+import { isForbiddenEvidencePath } from "../interpretation/runtime/report-evidence.js";
+// `isRuntimeReportV2` is the shared report-v2 structural boundary re-exported by
+// `validate-runtime-report.ts` precisely so a second caller does not import a second validator.
+// `test/plugin/report-schema.test.ts` enforces that only that module may import a report
+// validator directly, so this tool re-uses its guard rather than adding a parallel import.
+import { isRuntimeReportV2 } from "../interpretation/runtime/validate-runtime-report.js";
+import type { InterpretationReportV2, MaterialBlockV2 } from "../reports/v2-types.js";
+import { runtimeValidationManifest } from "../standards/generated/runtime-validation-manifest.js";
 
 const overviewSectionSchema = z.object({
   domain: z.string(),
@@ -122,12 +129,88 @@ export const validatedCrossMethodEvidenceOutputSchema = {
  */
 const validatedCrossMethodEvidenceOutputParser = z.object(validatedCrossMethodEvidenceOutputSchema);
 
+/**
+ * Task 6 finding M-6. This boundary used to accept each source `report` as
+ * `z.record(z.unknown())` and cast it straight through to `buildCrossMethodEvidenceView`, whose
+ * own docstring states it "never re-derives or re-validates the report's own schema, evidence
+ * paths, or claim ownership -- that already happened upstream." But "upstream" is the *caller's*
+ * claim: the MCP tool receives whatever is passed. A well-formed but fabricated report -- invented
+ * `centralFinding` prose, arbitrary `claimRuleId` strings -- was synthesised into a cross-method
+ * evidence view labelled with those claim-rule IDs, which is the most authoritative-looking
+ * artifact this server produces ("these systems agree"). Every other boundary here fails closed;
+ * this one trusted the caller.
+ *
+ * What is enforced now, before any source reaches the builder:
+ *
+ * 1. **Schema**: each `report` must satisfy the shared `inner-lens.interpretation-report.v2`
+ *    schema, checked through `isRuntimeReportV2` -- the same single structural boundary
+ *    `validate_interpretation_report` itself uses, never a second validator.
+ * 2. **Claim ownership against the generated runtime manifest**: every material block's
+ *    `claimRuleId` must be a real activated claim rule, owned by a method card that is `state:
+ *    active` and belongs to the report's own declared system and school; every evidence reference
+ *    in that block must cite that same claim rule and that same owning card, at a temporal layer
+ *    the claim rule actually declares, on a non-display fact path.
+ * 3. **Citation**: a material block with no evidence reference at all is refused, mirroring
+ *    `EVIDENCE_MATERIAL_BLOCK_UNCITED`.
+ *
+ * What it deliberately does *not* claim to do: it cannot re-derive the canonical evidence index or
+ * the calculation digest, because this tool receives no canonical result to re-prepare from — so
+ * it cannot prove a source really passed `validate_interpretation_report`. Digest-binding to
+ * `validateRuntimeReport`'s own output was considered and is not implementable without either a
+ * server-side secret (none exists — see the confirmation-token decision in
+ * `docs/production-controls.md`) or making the caller re-supply all three canonical results and
+ * reading contracts, which is a materially different tool. What it does close is the gap the
+ * review identified: an arbitrary claim-rule ID and a fabricated claim shape no longer pass.
+ *
+ * Error messages interpolate no caller-supplied value (only the source's ordinal), so a rejection
+ * cannot echo fabricated prose or an unbounded string back out.
+ */
+function assertReportIsValidatedShape(report: Record<string, unknown>, ordinal: number): InterpretationReportV2 {
+  if (!isRuntimeReportV2(report)) {
+    throw new Error(`Cross-method source ${ordinal} is not a well-formed inner-lens.interpretation-report.v2 payload.`);
+  }
+  const typed = report as unknown as InterpretationReportV2;
+  const methods = new Map(runtimeValidationManifest.methods.map((method) => [method.id, method]));
+  const schoolProfileId = typed.schoolProfileIds[0];
+  const blocks: MaterialBlockV2[] = [...typed.structuralDiagnosis, ...typed.domainAnalysis];
+
+  for (const block of blocks) {
+    const claim = runtimeValidationManifest.claimRules[block.claimRuleId];
+    const owner = claim === undefined ? undefined : methods.get(claim.owner);
+    if (claim === undefined || owner === undefined
+      || runtimeValidationManifest.claimRuleOwner[claim.id] !== owner.id
+      || !owner.claimRuleIds.includes(claim.id)
+      || owner.state !== "active"
+      || owner.system !== typed.system
+      || owner.schoolProfileId !== schoolProfileId) {
+      throw new Error(
+        `Cross-method source ${ordinal} cites a claim rule that is not owned by an active method card in this release's own school.`,
+      );
+    }
+    const references = [...block.supportingEvidence, ...block.counterEvidence];
+    if (references.length === 0) {
+      throw new Error(`Cross-method source ${ordinal} carries a material claim with no canonical evidence reference.`);
+    }
+    for (const reference of references) {
+      if (reference.claimRuleId !== block.claimRuleId
+        || reference.methodCardId !== owner.id
+        || !claim.temporalLayers.includes(reference.temporalLayer)
+        || isForbiddenEvidencePath(reference.factPath)) {
+        throw new Error(
+          `Cross-method source ${ordinal} carries an evidence reference that does not bind to its own claim rule, method card, and temporal layer.`,
+        );
+      }
+    }
+  }
+  return typed;
+}
+
 export async function getValidatedCrossMethodEvidence(input: {
   sources: Array<{ report: Record<string, unknown>; releaseBundle: unknown }>;
 }) {
   try {
-    const sources: CrossMethodSourceV1[] = input.sources.map((source) => ({
-      report: source.report as unknown as InterpretationReportV2,
+    const sources: CrossMethodSourceV1[] = input.sources.map((source, index) => ({
+      report: assertReportIsValidatedShape(source.report, index + 1),
       releaseBundle: source.releaseBundle,
     }));
     const view = buildCrossMethodEvidenceView({ sources });

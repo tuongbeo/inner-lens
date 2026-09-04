@@ -75,20 +75,13 @@
   "recommendations": [],
   "limitations": [
     "This conformance fixture has no truth label, historical outcome, or event forecast.",
-    "No production Liuyao method is active; this report demonstrates schema and evidence-path conformance only, not an authoritative interpretation.",
-    "Timeline, scenarios, and recommendations are empty because no method is active to support them.",
+    "This report demonstrates schema and evidence-path conformance only, not an authoritative interpretation.",
+    "Timeline, scenarios, and recommendations are empty because this fixture asserts no timing window, scenario branch, or action structure.",
     "Input confidence cannot be derived from the canonical result alone.",
-    "Method liuyao.method.question-contract.v1 is unavailable.",
-    "Method liuyao.method.use-spirit-selection.v1 is unavailable.",
-    "Method liuyao.method.month-day-strength.v1 is unavailable.",
-    "Method liuyao.method.moving-line-effects.v1 is unavailable.",
-    "Method liuyao.method.combinations.v1 is unavailable.",
-    "Method liuyao.method.tomb-storage.v1 is unavailable.",
-    "Method liuyao.method.timing.v1 is unavailable.",
+    "A liuyao reading has no natal layer; casting-moment is its foundational canonical layer.",
     "No compatible canonical temporal layer is active for long-cycle.",
     "No compatible canonical temporal layer is active for annual.",
     "No compatible canonical temporal layer is active for monthly.",
-    "No compatible canonical temporal layer is active for daily.",
-    "No compatible canonical temporal layer is active for casting-moment."
+    "No compatible canonical temporal layer is active for daily."
   ]
 }

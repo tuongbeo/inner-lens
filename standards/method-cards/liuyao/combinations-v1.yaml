@@ -117,6 +117,7 @@ outputSections:
   - realization-test
   - clash-and-void-counterchecks
   - unresolved-conditions
+requiresCountercheck: true
 sources:
   - sourceId: johnson-liuyao-divination
     locator: references/04-动静暗破.md#L10-L22
