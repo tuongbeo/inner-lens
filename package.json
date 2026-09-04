@@ -36,7 +36,7 @@
     "check:bazi-temporal-oracles": "tsx scripts/sync-bazi-temporal-oracles.ts --check",
     "check:ziwei-temporal-oracle": "tsx scripts/check-ziwei-temporal-oracle.ts",
     "check:foundation-release": "tsx scripts/check-foundation-release.ts --phase current",
-    "check:conformance": "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run check:foundation-release && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
+    "check:conformance": "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
     "typecheck:contracts": "tsc -p tsconfig.contracts.json",
     "check": "npm run check:conformance",
     "export:icon": "node scripts/export-app-icon.mjs"

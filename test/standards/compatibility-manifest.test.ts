@@ -14,7 +14,12 @@ import {
 } from "../../src/standards/generated/compatibility-manifest.js";
 import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
 import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
-import { assertSchoolProfileCompatibility } from "../../scripts/generate-compatibility-manifest.js";
+import {
+  assertFoundationPrivateBetaPolicy as sourceAssertFoundationPrivateBetaPolicy,
+  assertFullInterpretationPolicy as sourceAssertFullInterpretationPolicy,
+  assertReleasePolicy as sourceAssertReleasePolicy,
+  assertSchoolProfileCompatibility,
+} from "../../scripts/generate-compatibility-manifest.js";
 
 const temporaryDirectories: string[] = [];
 
@@ -27,7 +32,7 @@ afterEach(() => {
 function createCompatibilityFixture(): string {
   const rootDir = mkdtempSync(join(tmpdir(), "inner-lens-compatibility-"));
   temporaryDirectories.push(rootDir);
-  for (const relativePath of ["compatibility", "standards", "skills", ".codex-plugin", "src"]) {
+  for (const relativePath of ["compatibility", "standards", "skills", ".codex-plugin", "src", "conformance"]) {
     cpSync(join(process.cwd(), relativePath), join(rootDir, relativePath), { recursive: true });
   }
   cpSync(join(process.cwd(), "package.json"), join(rootDir, "package.json"));
@@ -96,7 +101,99 @@ function manifestWithActiveMethod() {
   return manifest;
 }
 
+/**
+ * Task 1 review fix round 1, finding 5: `assertFullInterpretationPolicy`/`assertReleasePolicy`
+ * exist in two independently-maintained copies -- the script source
+ * (`scripts/generate-compatibility-manifest.ts`) and its own re-emitted string literal baked into
+ * the generated runtime file (`renderCompatibilityManifestModule`) -- and those two copies had
+ * already drifted once (`isDeepStrictEqual` in the source vs `JSON.stringify` in the re-emitted
+ * copy, for comparing `requiredSystems`). This asserts the two copies behave *identically* --
+ * same throw/no-throw outcome -- across a representative set of valid and invalid manifests, so
+ * any future edit to one copy without the other is caught here rather than discovered as a
+ * runtime/generation-time behavior split.
+ */
+function throws(fn: (manifest: unknown) => void, manifest: unknown): boolean {
+  try {
+    fn(manifest);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+function assertIdenticalBehavior(
+  label: string,
+  sourceFn: (manifest: unknown) => void,
+  runtimeFn: (manifest: unknown) => void,
+  manifest: unknown,
+): void {
+  const sourceThrew = throws(sourceFn, manifest);
+  const runtimeThrew = throws(runtimeFn, manifest);
+  expect(runtimeThrew, `${label}: source threw ${sourceThrew}, runtime threw ${runtimeThrew}`).toBe(sourceThrew);
+}
+
 describe("compatibility manifest", () => {
+  it("keeps the generator source and re-emitted runtime policy functions behaviorally identical", () => {
+    const manifests: Array<[string, unknown]> = [
+      ["live full-interpretation manifest", compatibilityManifest],
+      ["beta-shaped fixture", foundationPrivateBetaFixture()],
+      ["beta fixture with one active method", manifestWithActiveMethod()],
+      ["full-interpretation missing an active Bazi method", (() => {
+        const m = cloneManifest();
+        for (const id of Object.keys(m.methods)) {
+          if (id.startsWith("bazi.method.")) m.methods[id] = { ...m.methods[id]!, state: "unavailable" };
+        }
+        return m;
+      })()],
+      ["full-interpretation with an active temporal schema", (() => {
+        const m = cloneManifest();
+        m.temporalSchemas["liuyao.temporal"] = { ...m.temporalSchemas["liuyao.temporal"]!, state: "active" };
+        return m;
+      })()],
+      ["full-interpretation not domain-rich", (() => {
+        const m = cloneManifest();
+        m.releasePolicy = { ...m.releasePolicy, interpretationAvailability: "limitations-only" };
+        return m;
+      })()],
+      ["full-interpretation with reordered requiredSystems", (() => {
+        const m = cloneManifest();
+        (m.releasePolicy as { requiredSystems: unknown }).requiredSystems = ["bazi", "liuyao", "ziwei"];
+        return m;
+      })()],
+      ["full-interpretation with a duplicated requiredSystems entry", (() => {
+        const m = cloneManifest();
+        (m.releasePolicy as { requiredSystems: unknown }).requiredSystems = ["liuyao", "liuyao", "bazi"];
+        return m;
+      })()],
+      ["unknown release channel", (() => {
+        const m = cloneManifest();
+        (m.releasePolicy as { channel: string }).channel = "some-other-channel";
+        return m;
+      })()],
+    ];
+
+    for (const [label, manifest] of manifests) {
+      assertIdenticalBehavior(
+        `assertFullInterpretationPolicy(${label})`,
+        sourceAssertFullInterpretationPolicy as (m: unknown) => void,
+        assertFullInterpretationPolicy as (m: unknown) => void,
+        manifest,
+      );
+      assertIdenticalBehavior(
+        `assertFoundationPrivateBetaPolicy(${label})`,
+        sourceAssertFoundationPrivateBetaPolicy as (m: unknown) => void,
+        assertFoundationPrivateBetaPolicy as (m: unknown) => void,
+        manifest,
+      );
+      assertIdenticalBehavior(
+        `assertReleasePolicy(${label})`,
+        sourceAssertReleasePolicy as (m: unknown) => void,
+        assertReleasePolicy as (m: unknown) => void,
+        manifest,
+      );
+    }
+  });
+
   it("pins the domain-rich full-interpretation release", () => {
     expect(compatibilityManifest.releasePolicy).toEqual({
       channel: "full-interpretation",

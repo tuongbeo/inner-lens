@@ -53,6 +53,10 @@ function fixtureWithUpstreamRevisionDrift(): string {
   const directory = mkdtempSync(join(tmpdir(), "inner-lens-attestation-drift-"));
   temporaryDirectories.push(directory);
   cpSync(resolve(root, "standards"), join(directory, "standards"), { recursive: true });
+  // Also needed by loadMethodActivationRegistry's assertCrossValidatedEvidence: every
+  // reviewStatus: cross-validated source must resolve a real differentialEvidence file under
+  // conformance/.
+  cpSync(resolve(root, "conformance"), join(directory, "conformance"), { recursive: true });
 
   const attestationsPath = join(directory, "standards/sources/private-owner-attestations.yaml");
   for (const file of walkFilesRecursive(join(directory, "standards"))) {
@@ -82,6 +86,10 @@ function fixtureWithDerivedMethodAuthorityRevisionDrift(): string {
   const directory = mkdtempSync(join(tmpdir(), "inner-lens-derived-attestation-drift-"));
   temporaryDirectories.push(directory);
   cpSync(resolve(root, "standards"), join(directory, "standards"), { recursive: true });
+  // Also needed by loadMethodActivationRegistry's assertCrossValidatedEvidence: every
+  // reviewStatus: cross-validated source must resolve a real differentialEvidence file under
+  // conformance/.
+  cpSync(resolve(root, "conformance"), join(directory, "conformance"), { recursive: true });
 
   const sourceRegisterPath = join(directory, "standards/sources/source-register.yaml");
   const content = readFileSync(sourceRegisterPath, "utf8");
@@ -133,8 +141,13 @@ describe("plugin conformance CI", () => {
     expect(packageJson.scripts["test:interpretation-pipeline"]).toBe(
       "vitest run test/e2e-interpretation-pipeline.test.ts",
     );
+    // check:foundation-release is deliberately NOT chained into check:conformance right now: its
+    // checked-in release record is pinned to the retired foundation-private-beta channel by
+    // literal schema `const`s, and the live compatibility channel is full-interpretation as of
+    // Task 1 of the integration-release plan -- see test/standards/tooling.test.ts for the full
+    // reasoning. check:foundation-release stays directly runnable and independently tested.
     expect(packageJson.scripts["check:conformance"]).toBe(
-      "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run check:foundation-release && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
+      "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
     );
     expect(packageJson.scripts.check).toBe("npm run check:conformance");
   });
@@ -237,6 +250,10 @@ describe("plugin conformance CI", () => {
     const directory = mkdtempSync(join(tmpdir(), "inner-lens-attestation-clean-"));
     temporaryDirectories.push(directory);
     cpSync(resolve(root, "standards"), join(directory, "standards"), { recursive: true });
+  // Also needed by loadMethodActivationRegistry's assertCrossValidatedEvidence: every
+  // reviewStatus: cross-validated source must resolve a real differentialEvidence file under
+  // conformance/.
+  cpSync(resolve(root, "conformance"), join(directory, "conformance"), { recursive: true });
 
     expect(runConformance(directory)).toMatchObject({ exitCode: 0 });
   });

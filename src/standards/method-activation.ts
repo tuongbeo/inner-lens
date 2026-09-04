@@ -1,6 +1,6 @@
 /// <reference types="node" />
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { parse } from "yaml";
@@ -48,6 +48,14 @@ export interface ActivationSourceRecord {
    * `revision` (see `assertAttestedMethodAuthority`).
    */
   attestationIds?: readonly string[];
+  /**
+   * Repository-relative paths (each pinned to `^conformance/.*\.json$` by the source-register
+   * schema) to the differential-comparison fixture(s) that back this source's `cross-validated`
+   * `reviewStatus`. Required by the schema whenever `reviewStatus === "cross-validated"`, and
+   * checked to actually exist on disk by `assertCrossValidatedEvidence` -- so promoting a source
+   * to `cross-validated` by editing one YAML word, with no real evidence backing it, is rejected.
+   */
+  differentialEvidence?: readonly string[];
 }
 
 type JsonObject = Record<string, unknown>;
@@ -110,6 +118,38 @@ function parseSourceAttestationIds(value: unknown, sourceId: string): string[] |
     }
     return attestationId;
   });
+}
+
+function parseSourceDifferentialEvidence(value: unknown, sourceId: string): string[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) throw new Error(`Invalid differential evidence for ${sourceId}`);
+  return value.map((entry) => {
+    if (typeof entry !== "string" || entry.length === 0) {
+      throw new Error(`Invalid differential evidence for ${sourceId}`);
+    }
+    return entry;
+  });
+}
+
+/**
+ * A `reviewStatus: cross-validated` claim must be backed by real, checked-in differential
+ * evidence -- not satisfiable by editing one word in the YAML. The source-register schema already
+ * requires `differentialEvidence` to be a non-empty array of `conformance/**\/*.json` paths
+ * whenever `reviewStatus === "cross-validated"`; this checks each referenced path actually exists
+ * on disk, mirroring `assertAttestedMethodAuthority`'s "an ID alone is not evidence, it must
+ * resolve to something real" pattern for owner-attested method authority.
+ */
+export function assertCrossValidatedEvidence(sourceId: string, source: ActivationSourceRecord, rootDir: string): void {
+  if (source.reviewStatus !== "cross-validated") return;
+  const evidence = source.differentialEvidence ?? [];
+  if (evidence.length === 0) {
+    throw new Error(`cross-validated source ${sourceId} requires at least one differentialEvidence file`);
+  }
+  for (const relativePath of evidence) {
+    if (!existsSync(join(rootDir, relativePath))) {
+      throw new Error(`cross-validated source ${sourceId} differentialEvidence file does not exist: ${relativePath}`);
+    }
+  }
 }
 
 function parseSourceSystems(value: unknown, sourceId: string): InsightSystem[] {
@@ -175,7 +215,9 @@ export function loadMethodActivationRegistry(rootDir: string): MethodActivationR
       systems: parseSourceSystems(source.systems, sourceId),
       schoolProfileIds: parseSourceSchoolScope(source.schoolProfileIds, sourceId),
       attestationIds: parseSourceAttestationIds(source.attestationIds, sourceId),
+      differentialEvidence: parseSourceDifferentialEvidence(source.differentialEvidence, sourceId),
     };
+    assertCrossValidatedEvidence(sourceId, sourceRecord, rootDir);
     sourceRoles.set(sourceId, sourceRecord.role);
     sourceRecords.set(sourceId, sourceRecord);
   }
@@ -418,22 +460,33 @@ export function assertMethodActivation(
  * array, so finding *a* matching record is sufficient here; this function
  * only adds the missing link back from activation to that record.
  *
- * IMPORTANT — what this does NOT protect against: this only iterates
- * `state: active` records, and every Liuyao/Bazi method-activation record is
- * currently `state: "unavailable"` (the `foundation-private-beta` release
- * policy), so this function's loop body never runs against them today, and
- * `loadClaimRuleReviews` (`claim-rule-review.ts`) silently returns `[]` if
- * `standards/reviews/` does not exist at all. Concretely: deleting
- * `standards/reviews/` entirely does NOT make `check:omds` (this function,
- * via `generate-omds.ts`) fail while every record stays `unavailable` — it
- * still passes with a byte-identical generated output. The actual, current
- * fail-closed protection against a missing or emptied `standards/reviews/`
- * is `test/standards/liuyao-bazi-claim-review.test.ts` (its `"has approved
- * domain claim rules for %s"` cases, run via `npm test`/`check:conformance`),
+ * HISTORICAL CONTEXT, kept for the record but no longer the current
+ * behavior: this only iterates `state: active` records, and before Task 1 of
+ * the integration-release plan (2026-09-04, the `foundation-private-beta` ->
+ * `full-interpretation` channel switch) every Liuyao/Bazi method-activation
+ * record was `state: "unavailable"`, so this function's loop body never ran
+ * against them, and deleting `standards/reviews/` entirely did NOT make
+ * `check:omds` fail while every record stayed `unavailable` (`loadClaimRuleReviews`
+ * in `claim-rule-review.ts` silently returns `[]` if the directory does not
+ * exist at all) — it still passed with a byte-identical generated output.
+ * The only fail-closed protection against a missing or emptied
+ * `standards/reviews/` back then was `test/standards/liuyao-bazi-claim-
+ * review.test.ts` (its `"has approved domain claim rules for %s"` cases),
  * which asserts each active school has at least one loaded review record
- * regardless of any method card's activation state. This function's linkage
- * check becomes a second, additional gate only once a record's `state` is
- * actually flipped to `"active"`.
+ * regardless of any method card's activation state.
+ *
+ * CURRENT BEHAVIOR (post-activation): Task 1 flipped 15 method-activation
+ * records to `state: "active"` (all 7 Liuyao; Bazi climate-adjustment/
+ * strength-balancing/ziping-structure; Ziwei domain-analysis/four-
+ * transformations/global-star-system/life-body-axis/palace-network). This
+ * function's loop body now genuinely runs, every time, against those 15
+ * records' claim rules. Deleting or emptying `standards/reviews/` today DOES
+ * make `check:omds` fail: `loadClaimRuleReviews` returns `[]`, no
+ * `methodCardId`::`claimRuleId` key resolves, and this function throws
+ * `Active claim rule … has no approved claim-rule review record` for the
+ * first active claim rule it checks. This function is now, itself, a live,
+ * first-line fail-closed gate — not merely a second gate contingent on some
+ * future activation that had not yet happened.
  */
 export function assertClaimRuleActivationLinkage(
   registry: MethodActivationRegistry,

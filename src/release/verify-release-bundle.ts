@@ -1,4 +1,4 @@
-import { loadReleaseBundle, type InnerLensReleaseBundleV1, type ReleaseSystem } from "./release-bundle.js";
+import { loadReleaseBundle, stableStringify, type InnerLensReleaseBundleV1, type ReleaseSystem } from "./release-bundle.js";
 
 const REQUIRED_SYSTEMS = ["liuyao", "bazi", "ziwei"] as const;
 
@@ -22,8 +22,14 @@ export interface ReleaseBundleVerification {
   errors: readonly ReleaseBundleVerificationError[];
 }
 
+/**
+ * Key-order-independent content comparison (via `stableStringify`, not raw `JSON.stringify`): a
+ * candidate bundle "may already be independently shape-valid" per this module's own doc comment
+ * below -- i.e. it may come from outside this codebase's own stable-serialization conventions --
+ * so two objects with the same fields in a different key order must compare equal, not diverge.
+ */
 function fieldsDiffer(left: unknown, right: unknown): boolean {
-  return JSON.stringify(left) !== JSON.stringify(right);
+  return stableStringify(left) !== stableStringify(right);
 }
 
 /**

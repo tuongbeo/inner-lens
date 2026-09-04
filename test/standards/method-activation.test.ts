@@ -6,8 +6,10 @@ import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import {
   assertActivationRecord,
   assertClaimRuleActivationLinkage,
+  assertCrossValidatedEvidence,
   assertMethodActivation,
   loadMethodActivationRegistry,
+  type ActivationSourceRecord,
   type MethodActivationRecord,
   type MethodActivationRegistry,
   type SourceRole,
@@ -556,6 +558,71 @@ describe("method activation", () => {
       expect(text).toMatch(/owner-attested repository content/i);
       expect(text).toMatch(/does not attest Inner Lens normalization/i);
     }
+  });
+});
+
+/**
+ * Task 1 review fix round 1, finding 4: a `reviewStatus: cross-validated` claim must be backed by
+ * real, checked-in evidence, not satisfiable by editing one word in the YAML.
+ */
+describe("assertCrossValidatedEvidence", () => {
+  function crossValidatedSource(overrides: Partial<ActivationSourceRecord> = {}): ActivationSourceRecord {
+    return {
+      role: "differential-oracle",
+      revision: PINNED_ORACLE_REVISION,
+      reviewStatus: "cross-validated",
+      systems: ["liuyao"],
+      schoolProfileIds: [parseCanonicalId("liuyao.school.jingfang-zengshan.v1")],
+      differentialEvidence: ["conformance/liuyao/oracles/bopo-9cf11916.json"],
+      ...overrides,
+    };
+  }
+
+  it("ignores a source that is not cross-validated, even with no differentialEvidence", () => {
+    const source = crossValidatedSource({ reviewStatus: "proposed", differentialEvidence: undefined });
+    expect(() => assertCrossValidatedEvidence("some-source", source, process.cwd())).not.toThrow();
+  });
+
+  it("rejects a cross-validated source with no differentialEvidence at all", () => {
+    const source = crossValidatedSource({ differentialEvidence: undefined });
+    expect(() => assertCrossValidatedEvidence("some-source", source, process.cwd()))
+      .toThrow(/requires at least one differentialEvidence file/);
+  });
+
+  it("rejects a cross-validated source with an empty differentialEvidence array", () => {
+    const source = crossValidatedSource({ differentialEvidence: [] });
+    expect(() => assertCrossValidatedEvidence("some-source", source, process.cwd()))
+      .toThrow(/requires at least one differentialEvidence file/);
+  });
+
+  it("rejects a cross-validated source whose differentialEvidence file does not exist on disk", () => {
+    const source = crossValidatedSource({ differentialEvidence: ["conformance/liuyao/oracles/does-not-exist.json"] });
+    expect(() => assertCrossValidatedEvidence("some-source", source, process.cwd()))
+      .toThrow(/differentialEvidence file does not exist: conformance\/liuyao\/oracles\/does-not-exist\.json/);
+  });
+
+  it("accepts a cross-validated source whose differentialEvidence file genuinely exists", () => {
+    const source = crossValidatedSource();
+    expect(() => assertCrossValidatedEvidence("bopo-najia", source, process.cwd())).not.toThrow();
+  });
+
+  it("requires every one of multiple differentialEvidence files to exist, not just the first", () => {
+    const source = crossValidatedSource({
+      differentialEvidence: [
+        "conformance/liuyao/oracles/bopo-9cf11916.json",
+        "conformance/liuyao/oracles/does-not-exist.json",
+      ],
+    });
+    expect(() => assertCrossValidatedEvidence("some-source", source, process.cwd()))
+      .toThrow(/does-not-exist\.json/);
+  });
+
+  it("loads the real checked-in source register, whose every cross-validated source resolves real evidence", () => {
+    // End-to-end: loadMethodActivationRegistry calls assertCrossValidatedEvidence for every parsed
+    // source, so this alone proves the checked-in source-register.yaml's five cross-validated
+    // entries (sxtwl-astronomical-calendar x3, yaomancy-liuyao-engine, bopo-najia) each resolve a
+    // real, existing differentialEvidence file.
+    expect(() => loadMethodActivationRegistry(process.cwd())).not.toThrow();
   });
 });
 

@@ -1,11 +1,15 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import expectedTools from "../../conformance/mcp/expected-tools.json";
 
 import {
   assertFoundationReleaseRecord,
+  checkFoundationRelease,
+  isFoundationReleaseChannelRetired,
   loadFoundationReleaseRecord,
   type FoundationReleaseRecordV1,
 } from "../../scripts/check-foundation-release.js";
@@ -224,6 +228,67 @@ describe("foundation private beta release record", () => {
     (record.selectedApp as Record<string, unknown>).results = "";
     expect(() => assertFoundationReleaseRecord(record as unknown as FoundationReleaseRecordV1, "candidate"))
       .toThrow(/schema.*results.*array/i);
+  });
+});
+
+/**
+ * Task 1 review fix round 1, finding 3: the checked-in `foundation-private-beta-0.3.0` release
+ * record is pinned (by literal schema `const`s) to a channel the live compatibility manifest has
+ * since moved past (`full-interpretation`). `checkFoundationRelease`'s `--phase current` path
+ * treats that mismatch as the record being *retired* -- it returns the record without asserting
+ * its local version/plugin/compatibility pins at all, rather than failing on a stale comparison
+ * against a channel that is no longer current. This must trigger ONLY on that specific mismatch:
+ * a matching channel must still run full, real validation, and an explicit `--phase
+ * candidate|preview|production` invocation (auditing the record's own historical evidence
+ * directly) must never be short-circuited by it, even when the live channel has moved on.
+ */
+describe("foundation release channel retirement", () => {
+  const temporaryDirectories: string[] = [];
+
+  afterEach(() => {
+    for (const directory of temporaryDirectories.splice(0)) {
+      rmSync(directory, { force: true, recursive: true });
+    }
+  });
+
+  function compatibilityFixture(channel: string): string {
+    const rootDir = mkdtempSync(join(tmpdir(), "inner-lens-foundation-retirement-"));
+    temporaryDirectories.push(rootDir);
+    mkdirSync(join(rootDir, "compatibility"), { recursive: true });
+    writeFileSync(
+      join(rootDir, "compatibility", "inner-lens-compatibility.yaml"),
+      `releasePolicy:\n  channel: ${channel}\n`,
+      "utf8",
+    );
+    return rootDir;
+  }
+
+  it("is not retired when the live compatibility channel matches the record's own channel", () => {
+    const rootDir = compatibilityFixture("foundation-private-beta");
+    expect(isFoundationReleaseChannelRetired(rootDir, candidateRecord())).toBe(false);
+  });
+
+  it("is retired only when the live compatibility channel differs from the record's own channel", () => {
+    const rootDir = compatibilityFixture("full-interpretation");
+    expect(isFoundationReleaseChannelRetired(rootDir, candidateRecord())).toBe(true);
+  });
+
+  it("--phase current short-circuits (skips local pin validation) against the real repository, which is retired", () => {
+    // The real checked-in state: the live channel (full-interpretation, as of Task 1 of the
+    // integration-release plan) already differs from the checked-in record's own channel
+    // (foundation-private-beta), and package.json's version (1.0.0) would fail
+    // assertLocalReleasePins if that check ran. Confirms `current` recognizes the retirement and
+    // does not fail on that stale comparison.
+    expect(() => checkFoundationRelease(process.cwd(), "current")).not.toThrow();
+  });
+
+  it("still validates --phase candidate|preview|production in full against the real repository, unaffected by channel retirement", () => {
+    // Same real repository state as above, but an explicit phase must never be short-circuited by
+    // channel retirement -- it must reach assertLocalReleasePins and fail on the genuine
+    // version-pin mismatch (package.json is 1.0.0; the checked-in record still says 0.3.0).
+    expect(() => checkFoundationRelease(process.cwd(), "candidate")).toThrow(
+      /version is not pinned across package, Plugin, and compatibility/i,
+    );
   });
 });
 

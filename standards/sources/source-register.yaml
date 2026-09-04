@@ -8,6 +8,8 @@ sources:
     scope: independent solar-term (Jie/Qi) boundary instants and stem/branch pillar computation for Bazi temporal boundary differential testing, scoped to the Ziping-structure school
     upstreamStatus: maintained
     reviewStatus: cross-validated
+    differentialEvidence:
+      - conformance/bazi-temporal/oracles/sxtwl-approved.json
     systems:
       - bazi
     schoolProfileIds:
@@ -20,6 +22,8 @@ sources:
     scope: independent solar-term (Jie/Qi) boundary instants and stem/branch pillar computation for Bazi temporal boundary differential testing, scoped to the Strength-balancing school
     upstreamStatus: maintained
     reviewStatus: cross-validated
+    differentialEvidence:
+      - conformance/bazi-temporal/oracles/sxtwl-approved.json
     systems:
       - bazi
     schoolProfileIds:
@@ -32,6 +36,8 @@ sources:
     scope: independent solar-term (Jie/Qi) boundary instants and stem/branch pillar computation for Bazi temporal boundary differential testing, scoped to the Climate-adjustment school
     upstreamStatus: maintained
     reviewStatus: cross-validated
+    differentialEvidence:
+      - conformance/bazi-temporal/oracles/sxtwl-approved.json
     systems:
       - bazi
     schoolProfileIds:
@@ -49,6 +55,8 @@ sources:
     # `unavailable` and this code path was never exercised (see the historical-context comment on
     # `assertClaimRuleActivationLinkage` in src/standards/method-activation.ts).
     reviewStatus: cross-validated
+    differentialEvidence:
+      - conformance/liuyao/oracles/yaomancy-53291663.json
     systems:
       - liuyao
     schoolProfileIds:
@@ -84,6 +92,8 @@ sources:
     # Cross-validated in substance by test/liuyao/differential.test.ts against
     # yaomancy-liuyao-engine -- see the identical note on yaomancy-liuyao-engine above.
     reviewStatus: cross-validated
+    differentialEvidence:
+      - conformance/liuyao/oracles/bopo-9cf11916.json
     systems:
       - liuyao
     schoolProfileIds:

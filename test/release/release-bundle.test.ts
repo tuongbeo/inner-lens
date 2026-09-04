@@ -168,4 +168,25 @@ describe("release bundle", () => {
       expect.objectContaining({ code: "BUNDLE_DIGEST_MISMATCH" }),
     );
   });
+
+  it("does not report a false mismatch for a candidate bundle whose object keys are merely reordered", () => {
+    // Task 1 review fix round 1, finding 6: a candidate bundle "may already be independently
+    // shape-valid" (this module's own doc comment) -- i.e. it may not follow this codebase's own
+    // stable-serialization key ordering. Round-tripping through JSON.parse(JSON.stringify(...))
+    // with reversed key insertion order proves the comparison is content-based, not
+    // raw-JSON.stringify key-order-sensitive.
+    function reverseKeyOrder(value: unknown): unknown {
+      if (Array.isArray(value)) return value.map(reverseKeyOrder);
+      if (typeof value !== "object" || value === null) return value;
+      const entries = Object.entries(value as Record<string, unknown>).reverse();
+      return Object.fromEntries(entries.map(([key, child]) => [key, reverseKeyOrder(child)]));
+    }
+
+    const reordered = JSON.parse(JSON.stringify(reverseKeyOrder(releaseBundle))) as InnerLensReleaseBundleV1;
+    // Confirm the round-trip actually changed key order (not a no-op assertion).
+    expect(Object.keys(reordered)).not.toEqual(Object.keys(releaseBundle));
+    expect(Object.keys(reordered).sort()).toEqual(Object.keys(releaseBundle).sort());
+
+    expect(verifyReleaseBundle(reordered)).toEqual({ ok: true, errors: [] });
+  });
 });

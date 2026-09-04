@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
 
@@ -118,6 +118,35 @@ describe("OMDS source register", () => {
       resolved: "https://registry.npmjs.org/lunar-typescript/-/lunar-typescript-1.8.6.tgz",
       integrity: "sha512-5Eo4T/cnuXfrgO4k5LCpOGHIUOuz5hCF/IfNv0T29WY2shR36Hiz+ecN9WjnUuxUKhql9gbOkPaQoqLFKtPRNA==",
     });
+  });
+
+  it("backs every cross-validated source with a real, existing differentialEvidence file (not just a YAML word)", () => {
+    const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8")) as {
+      sources: Array<Record<string, unknown>>;
+    };
+    const crossValidated = register.sources.filter((entry) => entry.reviewStatus === "cross-validated");
+    expect(crossValidated.length).toBeGreaterThan(0);
+    for (const entry of crossValidated) {
+      const evidence = entry.differentialEvidence as string[] | undefined;
+      expect(evidence, `${entry.sourceId} differentialEvidence`).toBeDefined();
+      expect(evidence!.length).toBeGreaterThan(0);
+      for (const relativePath of evidence!) {
+        expect(relativePath).toMatch(/^conformance\/.*\.json$/);
+        expect(existsSync(relativePath), `${entry.sourceId}: ${relativePath}`).toBe(true);
+      }
+    }
+  });
+
+  it("requires the source-register schema to demand differentialEvidence for any cross-validated source", () => {
+    const schema = JSON.parse(readFileSync("standards/schemas/source-register.schema.json", "utf8"));
+    const conditions = schema.properties.sources.items.allOf as Array<{
+      if: { properties: { reviewStatus?: { const?: string } } };
+      then: { required: string[] };
+    }>;
+    const crossValidatedCondition = conditions.find(
+      ({ if: condition }) => condition.properties.reviewStatus?.const === "cross-validated",
+    );
+    expect(crossValidatedCondition?.then.required).toEqual(["differentialEvidence"]);
   });
 
   it("retains methodology-reference only as a migration role while admitting the activation roles", () => {

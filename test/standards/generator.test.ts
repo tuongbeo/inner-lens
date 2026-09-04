@@ -10,6 +10,10 @@ import { renderMethodSafetyPolicy } from "../../src/policies/method-safety-polic
 function withCopiedStandards(run: (rootDir: string) => void): void {
   const rootDir = mkdtempSync(join(tmpdir(), "inner-lens-omds-"));
   cpSync(join(process.cwd(), "standards"), join(rootDir, "standards"), { recursive: true });
+  // Also needed by loadMethodActivationRegistry's assertCrossValidatedEvidence: every
+  // reviewStatus: cross-validated source in standards/sources/source-register.yaml must resolve a
+  // real differentialEvidence file under conformance/.
+  cpSync(join(process.cwd(), "conformance"), join(rootDir, "conformance"), { recursive: true });
 
   try {
     run(rootDir);

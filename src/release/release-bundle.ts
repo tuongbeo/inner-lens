@@ -84,8 +84,15 @@ function assertObject(value: unknown, description: string): asserts value is Jso
   }
 }
 
-/** Matches `scripts/generate-compatibility-manifest.ts` and `scripts/generate-omds.ts`'s own local copies of this helper. */
-function recursivelySortKeys(value: unknown): unknown {
+/**
+ * Matches `scripts/generate-compatibility-manifest.ts` and `scripts/generate-omds.ts`'s own local
+ * copies of this helper. Exported so `verify-release-bundle.ts` can compare two bundles by
+ * content rather than by raw, key-order-sensitive `JSON.stringify` -- a bundle this module
+ * verifies "may already be independently shape-valid" per its own module doc, i.e. it may come
+ * from outside this codebase's own stable-serialization conventions, so key order is never
+ * guaranteed.
+ */
+export function recursivelySortKeys(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(recursivelySortKeys);
   if (typeof value !== "object" || value === null) return value;
   return Object.fromEntries(Object.entries(value as JsonObject)
@@ -93,9 +100,14 @@ function recursivelySortKeys(value: unknown): unknown {
     .map(([key, child]) => [key, recursivelySortKeys(child)]));
 }
 
+/** Key-order-independent JSON serialization, built on `recursivelySortKeys`. */
+export function stableStringify(value: unknown): string {
+  return JSON.stringify(recursivelySortKeys(value));
+}
+
 function stableSha256(value: unknown): string {
   return `sha256:${createHash("sha256")
-    .update(JSON.stringify(recursivelySortKeys(value)))
+    .update(stableStringify(value))
     .digest("hex")}`;
 }
 
