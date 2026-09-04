@@ -123,13 +123,18 @@ describe("OMDS generator", () => {
     // now own an approved claim-rule review
     // (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml), raising
     // the method-card source count from 125 to 130.
+    // Plan 4 Task 4 (2026-09-04) added three new temporal-relation
+    // definitions (standards/registry/ziwei/temporal-relations.yaml:
+    // ziwei.relation.palace-co-location, ziwei.relation.transformation-
+    // ownership, ziwei.relation.temporal-to-natal-activation), each with one
+    // source reference, raising the definitions source count from 308 to 311.
     expect(counts).toEqual({
-      definitions: 308,
+      definitions: 311,
       schools: 16,
       methodCards: 130,
       disputePositions: 4,
     });
-    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(458);
+    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(461);
   });
 
   it("renders byte-stable TypeScript", async () => {

@@ -5366,6 +5366,84 @@ export const omdsCatalogData = {
         "zh-Hans": [],
         "zh-Hant": []
       },
+      "id": "ziwei.relation.palace-co-location",
+      "kind": "temporal-relation",
+      "labels": {
+        "en": "Palace Co-location",
+        "vi": "Đồng Cung",
+        "zh-Hans": "同宫",
+        "zh-Hant": "同宮"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/astro/{FunctionalAstrolabe,palace}.ts (Horoscope.yearly|monthly|daily.index identifies the same fixed natal palace array position a natal/long-cycle occurrence already names); Inner Lens OMDS temporal occurrence-relation contract",
+          "note": "Structural identity only -- two temporal occurrences (any layers) sharing the exact same canonical palaceId occupy the same physical chart position. This is Inner Lens's own occurrence-relation bookkeeping category, not a separately named classical technique, so it is kept proposed pending a future method-card activation review rather than claimed source-checked.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "proposed",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.relation.temporal-to-natal-activation",
+      "kind": "temporal-relation",
+      "labels": {
+        "en": "Temporal-to-Natal Activation",
+        "vi": "Kích Hoạt Bản Mệnh",
+        "zh-Hans": "引动本命",
+        "zh-Hant": "引動本命"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/astro/FunctionalAstrolabe.ts (Horoscope.decadal|yearly|monthly|daily.index designates which fixed natal palace serves as that layer's own life-equivalent starting point); Inner Lens OMDS temporal occurrence-relation contract",
+          "note": "Binds a long-cycle/annual/monthly/daily layer's own life-equivalent occurrence to the bare natal palace occurrence at the same canonical palaceId, recording which natal palace that period activates as its own starting point. Carries no transformation and no favorable/adverse meaning. Kept proposed pending a future method-card activation review.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "proposed",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
+      "id": "ziwei.relation.transformation-ownership",
+      "kind": "temporal-relation",
+      "labels": {
+        "en": "Transformation Ownership",
+        "vi": "Quy Thuộc Tứ Hóa",
+        "zh-Hans": "四化归属",
+        "zh-Hant": "四化歸屬"
+      },
+      "sources": [
+        {
+          "locator": "tag:2.5.8/src/astro/FunctionalAstrolabe.ts (Horoscope.yearly|monthly|daily.mutagen -- the exact four Sihua stars for that layer's own stem, already pinned via the natal calculator's ten-stem Sihua table); Inner Lens OMDS temporal occurrence-relation contract",
+          "note": "Binds one temporal layer's own life-equivalent occurrence to each of the four stars its own active stem transforms this period, recording which star/palace/transformation triple that layer owns. The underlying Sihua table is already pinned elsewhere; this relation category itself is Inner Lens's occurrence-relation bookkeeping, kept proposed pending a future method-card activation review.",
+          "revision": "9d39f1743bf31c2b3c635c9b9556215d9c90ee2c",
+          "sourceId": "iztro"
+        }
+      ],
+      "status": "proposed",
+      "system": "ziwei"
+    },
+    {
+      "aliases": {
+        "en": [],
+        "vi": [],
+        "zh-Hans": [],
+        "zh-Hant": []
+      },
       "id": "ziwei.star-scope.daily",
       "kind": "star-scope",
       "labels": {
