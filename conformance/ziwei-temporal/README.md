@@ -320,6 +320,23 @@ an actual approved Zhongzhou source, rather than silently inheriting an assumpti
    not the exact clock time of birth). Some schools instead transition at the following Lunar New
    Year after the birthday. The `acceptance-1991-cycle-boundary-age-15` case demonstrates the
    chosen convention; it is *not* yet confirmed against an approved Zhongzhou temporal source.
+
+   **Task 3 update (see `.superpowers/sdd/2026-09-01-inner-lens-ziwei-full-capability/
+   task-3-report.md`)**: Task 3 has since investigated this specific point against `iztro`'s own,
+   already-in-production behavior -- the pinned `iztro@2.5.8` tag revision's
+   `_getHoroscopeBySolarDate` (`src/astro/FunctionalAstrolabe.ts`), run under the exact
+   `ageDivide: "normal"` config `src/calculators/ziwei-calculator.ts`'s
+   `configurePinnedIztroDefaults` already applies to every Inner Lens Ziwei chart -- and found the
+   real convention is **nominal (虚岁) age bumped at each Lunar New Year**, not this oracle's
+   birthday-anniversary-at-civil-midnight assumption. `src/calculators/ziwei/age-convention.ts` and
+   `src/calculators/ziwei/long-cycle.ts` implement the Lunar-New-Year convention on this basis and
+   deliberately do not reproduce this fixture's `atBoundary.instant` (see their test files' explicit
+   "documented convention divergence" cases). This is new information for whoever picks up Task 5's
+   deferred Step 5 (the full differential against the production calculator, once Task 4 also
+   exists): that step should treat iztro's real, already-active behavior -- not this oracle's
+   original assumption -- as the point of comparison for this specific fixture, or else escalate the
+   conflict if an actual approved Zhongzhou source is later found to disagree with both. This
+   fixture (`approved-cases.json`) is left unchanged; only this note has been added.
 4. **Annual (流年) life palace**: the palace occupying the branch matching the target year's own
    Ganzhi branch (太岁), where "the target year" is the *lunar* year the target instant falls
    in (not the Gregorian calendar year) -- see the `acceptance-1991-annual-2026-january-
