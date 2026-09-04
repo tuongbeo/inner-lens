@@ -7900,7 +7900,8 @@ export const omdsCatalogData = {
         "Use SOURCE_BACKED_EXAMPLES exactly and only when dayMasterId plus month branch match: common.stem.jia+common.branch.yin=>common.stem.bing then common.stem.gui; common.stem.jia+common.branch.you=>common.stem.ding then common.stem.bing; common.stem.geng+common.branch.zi=>common.stem.bing then common.stem.jia then common.stem.ding. Preserve listed order as source order, then mark each candidate present-visible, present-hidden, absent, or conflicted from the evidence inventory.",
         "For every other day-stem and month-branch pair, record mapping unavailable and do not extrapolate a twelve-month table, interpolate from element cycles, substitute a similar season, or use an LLM's remembered rule. Absence of a listed stem is an evidence status, not a recommendation to add, buy, wear, name, locate, or ritually remedy anything.",
         "Apply only bazi.method.useful-god.climate-adjustment. Keep structure, strength balancing, and bridging as prohibited parallel positions in the unresolved dispute; do not combine their candidates, count agreement, rank the four positions, or claim that this opt-in school is default truth.",
-        "Counter-check exact input basis, source coverage, visible and hidden candidate occurrence, relationFacts, transformedElementId === null, missing time details, and competing source conditions. Return the profile gate, season lookup, exact matched rule or mapping unavailable, candidate occurrence evidence, counter-evidence, dispute status, provenance, and limits without a climate, useful-god, domain, or event conclusion."
+        "Counter-check exact input basis, source coverage, visible and hidden candidate occurrence, relationFacts, transformedElementId === null, missing time details, and competing source conditions. Return the profile gate, season lookup, exact matched rule or mapping unavailable, candidate occurrence evidence, counter-evidence, dispute status, provenance, and limits without a climate, useful-god, domain, or event conclusion.",
+        "This workflow implements bazi.claim.climate-adjustment-lookup.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/bazi/climate-adjustment-claim-rules.yaml)."
       ]
     },
     {
@@ -8661,7 +8662,8 @@ export const omdsCatalogData = {
         "Apply only bazi.method.useful-god.balance in this profile. Compare SUPPORT_RESOURCE plus SUPPORT_PEER beside OUTPUT_DRAIN, CONTROL_PRESSURE, and CONTROLLED_WEALTH qualitatively as an evidence inventory, not as a classifier or threshold. Structure, climate adjustment, and bridging are prohibited alternative positions, not confirming votes or fallback procedures.",
         "Do not infer an ordinary strong, weak, balanced, or mixed category in this card: ordinary or mixed evidence=>unresolved. Activation requires a condition established by a separate reviewed method rather than occurrence counts or an invented threshold. Encode the only pinned extreme cases exactly: EXTREME_STRONG_CONDITION:=separately-established-reviewed; EXTREME_STRONG=>OUTPUT_DRAIN and explicitly not CONTROL_PRESSURE. EXTREME_WEAK_CONDITION:=separately-established-reviewed; EXTREME_WEAK=>SUPPORT_RESOURCE and explicitly not SUPPORT_PEER. If neither exact condition is established, return no balance candidate.",
         "Counter-check the candidate against the month branch, every visible stem, every hidden stem, duplicated occurrences, separate assistance evidence, ROOT_STATUS:=unavailable, relationFacts with shared participants, time-basis assumptions, missing hour confidence, and the unresolved useful-god dispute. Associated relation elements and transformedElementId === null cannot manufacture support, root status, or transformation.",
-        "Return the verified calculation-and-selection gate, occurrence ledger, day-master hidden occurrences, peer/resource assistance occurrences, unavailable root status, qualitative support-versus-drain inventory, separately established extreme-condition status or unresolved status, exact permitted candidate if any, counter-evidence, prohibited alternative lenses, sources, and limits. ChatGPT may explain this school procedure reflectively, but neither this card nor the server emits or derives root status, a strength threshold, useful-god, personality, domain, or event conclusion."
+        "Return the verified calculation-and-selection gate, occurrence ledger, day-master hidden occurrences, peer/resource assistance occurrences, unavailable root status, qualitative support-versus-drain inventory, separately established extreme-condition status or unresolved status, exact permitted candidate if any, counter-evidence, prohibited alternative lenses, sources, and limits. ChatGPT may explain this school procedure reflectively, but neither this card nor the server emits or derives root status, a strength threshold, useful-god, personality, domain, or event conclusion.",
+        "This workflow implements bazi.claim.strength-balancing-evidence.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/bazi/strength-balancing-claim-rules.yaml)."
       ]
     },
     {
@@ -9277,7 +9279,8 @@ export const omdsCatalogData = {
         "Keep bazi.method.useful-god.structure as this profile's only active lens. Record bazi.method.useful-god.balance=>prohibited-in-this-profile, bazi.method.useful-god.climate-adjustment=>prohibited-in-this-profile, and bazi.method.useful-god.bridging=>prohibited-and-no-selectable-school-profile. They remain parallel proposed dispute positions, never supporting votes, fallback rules, or implicit defaults.",
         "At the required phase inspect climate adjustment and bridging as separate lenses by reporting status only, not executing either lens: climate adjustment is inactive here and executable only through bazi.school.climate-adjustment.v1; bridging is unresolved, non-selectable, and has no school or card. Do not derive their candidates, import their mappings, or let the calling Skill override prohibitedMixing.",
         "Counter-check each retained candidate against the full month-hidden inventory, exact visible exposure occurrences, the candidate-specific STRUCTURE_CONDITION_MAP, relationFacts, missing time-basis facts, and bazi.dispute.useful-god-concepts. The pinned source gives no precedence rule among multiple eligible exposed candidates, so a winner remains unavailable unless a future reviewed source adds an explicit rule.",
-        "Return the ordered month-hidden inventory, eligible ordinary candidates or unavailable status, exact exposure evidence, mapped support and counter occurrences or unavailable fields, inactive/prohibited/unavailable lens statuses, missing prerequisites, and unresolved precedence and dispute positions. Do not emit a server-calculated structure, balance, climate, bridging, useful-god, personality, domain, or event conclusion."
+        "Return the ordered month-hidden inventory, eligible ordinary candidates or unavailable status, exact exposure evidence, mapped support and counter occurrences or unavailable fields, inactive/prohibited/unavailable lens statuses, missing prerequisites, and unresolved precedence and dispute positions. Do not emit a server-calculated structure, balance, climate, bridging, useful-god, personality, domain, or event conclusion.",
+        "This workflow implements bazi.claim.ziping-structure-candidates.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/bazi/ziping-domain-claim-rules.yaml)."
       ]
     },
     {
@@ -9487,7 +9490,8 @@ export const omdsCatalogData = {
         "Use OPPOSITION_PAIRS exactly: common.branch.zi<>common.branch.wu, common.branch.chou<>common.branch.wei, common.branch.yin<>common.branch.shen, common.branch.mao<>common.branch.you, common.branch.chen<>common.branch.xu, common.branch.si<>common.branch.hai.",
         "Counter-check every pair or triad against exact opposing participants and against liuyao.state.month-broken, liuyao.state.day-clashed, and liuyao.state.void on participating lines; a single marker does not automatically cancel a candidate.",
         "Do not assign a resultant element force unless the realization conditions and supporting markers are explicit; preserve competing combination candidates.",
-        "Output the branch evidence, classification test, counter-checks, and unresolved conditions as structured procedure results."
+        "Output the branch evidence, classification test, counter-checks, and unresolved conditions as structured procedure results.",
+        "This workflow implements liuyao.claim.combinations.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
       ]
     },
     {
@@ -9687,7 +9691,8 @@ export const omdsCatalogData = {
         "Use CONTROL_CYCLE only in these directions: common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood.",
         "For the selected focus, inventory distinct control-source candidates from ganzhi.month.branchId, every changing line's elementId, and each present changed.elementId; count a source only when its mapped element points to the focus element through CONTROL_CYCLE.",
         "When the focus branchId exactly equals ganzhi.day.branchId or ganzhi.month.branchId, do not infer immunity. Record MULTIPLE_CONTROL_CANDIDATE only when at least two distinct control sources were found, keep all emitted support and counter markers beside the count, and withhold any damage or override verdict.",
-        "Compare the fact matrix line by line; keep mixed month-day evidence unresolved, do not replace it with a numeric score, and pass only facts and conditional control-source counts to later cards."
+        "Compare the fact matrix line by line; keep mixed month-day evidence unresolved, do not replace it with a numeric score, and pass only facts and conditional control-source counts to later cards.",
+        "This workflow implements liuyao.claim.month-day-strength.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
       ]
     },
     {
@@ -9966,7 +9971,8 @@ export const omdsCatalogData = {
         "When at least one moving line exists and every changing line has a changed.branchId that is the exact opposition partner of its primary branchId, record FAN_YIN_CANDIDATE as the source's limited sufficient pattern; incomplete or nonmatching comparisons do not establish absence.",
         "For fu-yin, require comparable current and changed branches at all six positions; only when all six positions are present and each changed.branchId === primary branchId may the procedure record FU_YIN_CANDIDATE. Fewer than six complete pairs make this aggregate check unavailable.",
         "Keep FAN_YIN_CANDIDATE and FU_YIN_CANDIDATE separate from the primary-versus-changed palaceElementId comparison; apply the same element cycles to palace elements only as an auxiliary pattern and counter-check every aggregate candidate against focus-line transitions and mixed states.",
-        "Return static day-clash candidates, transition facts, matched lookup procedures, aggregate checks, counter indicators, and unresolved cases without a narrative result."
+        "Return static day-clash candidates, transition facts, matched lookup procedures, aggregate checks, counter indicators, and unresolved cases without a narrative result.",
+        "This workflow implements liuyao.claim.moving-line-effects.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
       ]
     },
     {
@@ -10142,7 +10148,8 @@ export const omdsCatalogData = {
         "Classify whether the request concerns a Liuyao decision object; preserve ambiguity when the text could refer to more than one object or relation category.",
         "Use liuyao.role.world and liuyao.role.response only as structural self and counterpart positions, keeping those roles separate from the five relationId categories.",
         "List missing inputs that would change relation selection, especially an unnamed object, ambiguous counterpart, or absent time horizon.",
-        "Hand the explicit object and every unresolved alternative to use-spirit selection without evaluating strength, timing, or result."
+        "Hand the explicit object and every unresolved alternative to use-spirit selection without evaluating strength, timing, or result.",
+        "This workflow implements liuyao.claim.question-contract-scope.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
       ]
     },
     {
@@ -10388,7 +10395,8 @@ export const omdsCatalogData = {
         "Express candidates as canonical branch triggers and relative month, day, or stated-horizon units; do not manufacture a Gregorian date from branch symbolism.",
         "For each trigger, use BRANCH_ELEMENT_MAP with GENERATION_CYCLE and CONTROL_CYCLE to record its element relation to the focus and other selected lines, plus any exact opposition, combination, break, void, or competing condition it introduces.",
         "Intersect independent prerequisites when more than one gate is present; retain conflicting windows instead of choosing one favorable trigger.",
-        "Label every candidate as fact-backed, conditional, or unavailable according to emitted inputs and return the evidence boundary without certainty language."
+        "Label every candidate as fact-backed, conditional, or unavailable according to emitted inputs and return the evidence boundary without certainty language.",
+        "This workflow implements liuyao.claim.timing.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
       ]
     },
     {
@@ -10605,7 +10613,8 @@ export const omdsCatalogData = {
         "Treat a mapped release branch as a candidate only when it appears in month, day, a changing line, or changed.branchId; these four release branches map to common.element.earth, so test common.element.earth against every selected focus through GENERATION_CYCLE common.element.wood->common.element.fire, common.element.fire->common.element.earth, common.element.earth->common.element.metal, common.element.metal->common.element.water, common.element.water->common.element.wood.",
         "Also counter-check the release element through CONTROL_CYCLE common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood; an opposing branch is not presumed supportive.",
         "When a moving line changes to its TOMB_MAP branch, record a conditional changed-tomb transition and cross-check liuyao.state.void, liuyao.state.month-broken, and liuyao.state.day-clashed facts.",
-        "Return tomb candidates, entry sources, strength context, release counter-effects, and missing evidence without assigning a result."
+        "Return tomb candidates, entry sources, strength context, release counter-effects, and missing evidence without assigning a result.",
+        "This workflow implements liuyao.claim.tomb-storage.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
       ]
     },
     {
@@ -10856,7 +10865,8 @@ export const omdsCatalogData = {
         "Use CONTROL_CYCLE exactly as directional pairs: common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood.",
         "Relative to the selected focus elementId, record a generator-line candidate only when another line's elementId points to the focus through GENERATION_CYCLE, and record a controller-line candidate only when it points to the focus through CONTROL_CYCLE; record an indirect-line candidate only when its element controls the generator element and generates the controller element. These are procedural candidates, not emitted four-spirit role IDs.",
         "For every generator-line candidate, controller-line candidate, and indirect-line candidate, record changing and the exact liuyao.state.month-supported, liuyao.state.day-supported, liuyao.state.month-broken, liuyao.state.day-clashed, and liuyao.state.void markers present; when changed.elementId exists, rerun both cycles for that changed element. Preserve mixed evidence and do not manufacture an effectiveness score.",
-        "Return the focus basis, visible and hidden candidates, structural role cross-check, element-relation candidates, emitted counterchecks, and unresolved inputs without a narrative conclusion."
+        "Return the focus basis, visible and hidden candidates, structural role cross-check, element-relation candidates, emitted counterchecks, and unresolved inputs without a narrative conclusion.",
+        "This workflow implements liuyao.claim.use-spirit-selection.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
       ]
     },
     {

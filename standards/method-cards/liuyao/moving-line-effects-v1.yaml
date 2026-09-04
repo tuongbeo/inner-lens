@@ -54,6 +54,7 @@ workflow:
   - "For fu-yin, require comparable current and changed branches at all six positions; only when all six positions are present and each changed.branchId === primary branchId may the procedure record FU_YIN_CANDIDATE. Fewer than six complete pairs make this aggregate check unavailable."
   - "Keep FAN_YIN_CANDIDATE and FU_YIN_CANDIDATE separate from the primary-versus-changed palaceElementId comparison; apply the same element cycles to palace elements only as an auxiliary pattern and counter-check every aggregate candidate against focus-line transitions and mixed states."
   - "Return static day-clash candidates, transition facts, matched lookup procedures, aggregate checks, counter indicators, and unresolved cases without a narrative result."
+  - "This workflow implements liuyao.claim.moving-line-effects.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
 supportingIndicators:
   - liuyao.state.month-supported
   - liuyao.state.day-supported

@@ -143,13 +143,13 @@ describe.skipIf(process.env.INNER_LENS_COMPOSED_GATE_CHILD === "1")(
       const activationDirectory = createCleanCommittedFixture();
       const activationPath = join(activationDirectory, "standards/activation/method-activation.yaml");
       const activationBaseline = readFileSync(activationPath, "utf8");
-      const inactiveRecord = `  - methodCardId: bazi.method.climate-adjustment.v1
+      const inactiveRecord = `  - methodCardId: bazi.method.domain-analysis.v1
     methodVersion: 1
     state: unavailable
     claimRules: []
     oracleRefs: []
     reviews: []`;
-      const oneReviewRecord = `  - methodCardId: bazi.method.climate-adjustment.v1
+      const oneReviewRecord = `  - methodCardId: bazi.method.domain-analysis.v1
     methodVersion: 1
     state: active
     claimRules:

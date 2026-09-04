@@ -159,6 +159,7 @@ describe("OMDS seed artifacts", () => {
       "Use liuyao.role.world and liuyao.role.response only as structural self and counterpart positions, keeping those roles separate from the five relationId categories.",
       "List missing inputs that would change relation selection, especially an unnamed object, ambiguous counterpart, or absent time horizon.",
       "Hand the explicit object and every unresolved alternative to use-spirit selection without evaluating strength, timing, or result.",
+      "This workflow implements liuyao.claim.question-contract-scope.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).",
     ]);
     expect(methodCard.safetyPolicy).toMatchObject({ version: 1 });
     expect(methodCard).not.toHaveProperty("prohibitedInferences");

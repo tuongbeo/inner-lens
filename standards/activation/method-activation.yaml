@@ -3,9 +3,17 @@ records:
   - methodCardId: bazi.method.climate-adjustment.v1
     methodVersion: 1
     state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    claimRules:
+      - id: bazi.claim.climate-adjustment-lookup.v1
+        claimType: structural
+        temporalLayers: [natal]
+        sourceIds: [jinchenma94-bazi-method-authority.climate-adjustment]
+    oracleRefs: [sxtwl-astronomical-calendar]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
   - methodCardId: bazi.method.domain-analysis.v1
     methodVersion: 1
     state: unavailable
@@ -27,9 +35,17 @@ records:
   - methodCardId: bazi.method.strength-balancing.v1
     methodVersion: 1
     state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    claimRules:
+      - id: bazi.claim.strength-balancing-evidence.v1
+        claimType: structural
+        temporalLayers: [natal]
+        sourceIds: [jinchenma94-bazi-method-authority.strength-balancing]
+    oracleRefs: [sxtwl-astronomical-calendar]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
   - methodCardId: bazi.method.timing.v1
     methodVersion: 1
     state: unavailable
@@ -45,51 +61,115 @@ records:
   - methodCardId: bazi.method.ziping-structure.v1
     methodVersion: 1
     state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    claimRules:
+      - id: bazi.claim.ziping-structure-candidates.v1
+        claimType: structural
+        temporalLayers: [natal]
+        sourceIds: [jinchenma94-bazi-method-authority]
+    oracleRefs: [sxtwl-astronomical-calendar]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
   - methodCardId: liuyao.method.question-contract.v1
     methodVersion: 1
     state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    claimRules:
+      - id: liuyao.claim.question-contract-scope.v1
+        claimType: structural
+        temporalLayers: [casting-moment]
+        sourceIds: [johnson-liuyao-method-authority]
+    oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
   - methodCardId: liuyao.method.combinations.v1
     methodVersion: 1
     state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    claimRules:
+      - id: liuyao.claim.combinations.v1
+        claimType: structural
+        temporalLayers: [casting-moment]
+        sourceIds: [johnson-liuyao-method-authority]
+    oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
   - methodCardId: liuyao.method.month-day-strength.v1
     methodVersion: 1
     state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    claimRules:
+      - id: liuyao.claim.month-day-strength.v1
+        claimType: structural
+        temporalLayers: [casting-moment]
+        sourceIds: [johnson-liuyao-method-authority]
+    oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
   - methodCardId: liuyao.method.moving-line-effects.v1
     methodVersion: 1
     state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    claimRules:
+      - id: liuyao.claim.moving-line-effects.v1
+        claimType: structural
+        temporalLayers: [casting-moment]
+        sourceIds: [johnson-liuyao-method-authority]
+    oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
   - methodCardId: liuyao.method.timing.v1
     methodVersion: 1
     state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    claimRules:
+      - id: liuyao.claim.timing.v1
+        claimType: timing-reflection
+        temporalLayers: [casting-moment]
+        sourceIds: [johnson-liuyao-method-authority]
+    oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
   - methodCardId: liuyao.method.tomb-storage.v1
     methodVersion: 1
     state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    claimRules:
+      - id: liuyao.claim.tomb-storage.v1
+        claimType: structural
+        temporalLayers: [casting-moment]
+        sourceIds: [johnson-liuyao-method-authority]
+    oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
   - methodCardId: liuyao.method.use-spirit-selection.v1
     methodVersion: 1
     state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
+    claimRules:
+      - id: liuyao.claim.use-spirit-selection.v1
+        claimType: structural
+        temporalLayers: [casting-moment]
+        sourceIds: [johnson-liuyao-method-authority]
+    oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: inner-lens-independent-reviewer
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
   - methodCardId: ziwei.method.domain-analysis.v1
     methodVersion: 1
     state: unavailable

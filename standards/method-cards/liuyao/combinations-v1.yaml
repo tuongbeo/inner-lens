@@ -36,6 +36,7 @@ workflow:
   - "Counter-check every pair or triad against exact opposing participants and against liuyao.state.month-broken, liuyao.state.day-clashed, and liuyao.state.void on participating lines; a single marker does not automatically cancel a candidate."
   - "Do not assign a resultant element force unless the realization conditions and supporting markers are explicit; preserve competing combination candidates."
   - "Output the branch evidence, classification test, counter-checks, and unresolved conditions as structured procedure results."
+  - "This workflow implements liuyao.claim.combinations.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
 supportingIndicators:
   - liuyao.state.month-supported
   - liuyao.state.day-supported

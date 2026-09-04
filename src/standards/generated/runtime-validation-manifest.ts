@@ -38,12 +38,108 @@ export interface RuntimeValidationManifestV2 {
 }
 
 export const runtimeValidationManifest = {
-  "claimRuleOwner": {},
-  "claimRules": {},
+  "claimRuleOwner": {
+    "bazi.claim.climate-adjustment-lookup.v1": "bazi.method.climate-adjustment.v1",
+    "bazi.claim.strength-balancing-evidence.v1": "bazi.method.strength-balancing.v1",
+    "bazi.claim.ziping-structure-candidates.v1": "bazi.method.ziping-structure.v1",
+    "liuyao.claim.combinations.v1": "liuyao.method.combinations.v1",
+    "liuyao.claim.month-day-strength.v1": "liuyao.method.month-day-strength.v1",
+    "liuyao.claim.moving-line-effects.v1": "liuyao.method.moving-line-effects.v1",
+    "liuyao.claim.question-contract-scope.v1": "liuyao.method.question-contract.v1",
+    "liuyao.claim.timing.v1": "liuyao.method.timing.v1",
+    "liuyao.claim.tomb-storage.v1": "liuyao.method.tomb-storage.v1",
+    "liuyao.claim.use-spirit-selection.v1": "liuyao.method.use-spirit-selection.v1"
+  },
+  "claimRules": {
+    "bazi.claim.climate-adjustment-lookup.v1": {
+      "claimType": "structural",
+      "id": "bazi.claim.climate-adjustment-lookup.v1",
+      "owner": "bazi.method.climate-adjustment.v1",
+      "temporalLayers": [
+        "natal"
+      ]
+    },
+    "bazi.claim.strength-balancing-evidence.v1": {
+      "claimType": "structural",
+      "id": "bazi.claim.strength-balancing-evidence.v1",
+      "owner": "bazi.method.strength-balancing.v1",
+      "temporalLayers": [
+        "natal"
+      ]
+    },
+    "bazi.claim.ziping-structure-candidates.v1": {
+      "claimType": "structural",
+      "id": "bazi.claim.ziping-structure-candidates.v1",
+      "owner": "bazi.method.ziping-structure.v1",
+      "temporalLayers": [
+        "natal"
+      ]
+    },
+    "liuyao.claim.combinations.v1": {
+      "claimType": "structural",
+      "id": "liuyao.claim.combinations.v1",
+      "owner": "liuyao.method.combinations.v1",
+      "temporalLayers": [
+        "casting-moment"
+      ]
+    },
+    "liuyao.claim.month-day-strength.v1": {
+      "claimType": "structural",
+      "id": "liuyao.claim.month-day-strength.v1",
+      "owner": "liuyao.method.month-day-strength.v1",
+      "temporalLayers": [
+        "casting-moment"
+      ]
+    },
+    "liuyao.claim.moving-line-effects.v1": {
+      "claimType": "structural",
+      "id": "liuyao.claim.moving-line-effects.v1",
+      "owner": "liuyao.method.moving-line-effects.v1",
+      "temporalLayers": [
+        "casting-moment"
+      ]
+    },
+    "liuyao.claim.question-contract-scope.v1": {
+      "claimType": "structural",
+      "id": "liuyao.claim.question-contract-scope.v1",
+      "owner": "liuyao.method.question-contract.v1",
+      "temporalLayers": [
+        "casting-moment"
+      ]
+    },
+    "liuyao.claim.timing.v1": {
+      "claimType": "timing-reflection",
+      "id": "liuyao.claim.timing.v1",
+      "owner": "liuyao.method.timing.v1",
+      "temporalLayers": [
+        "casting-moment"
+      ]
+    },
+    "liuyao.claim.tomb-storage.v1": {
+      "claimType": "structural",
+      "id": "liuyao.claim.tomb-storage.v1",
+      "owner": "liuyao.method.tomb-storage.v1",
+      "temporalLayers": [
+        "casting-moment"
+      ]
+    },
+    "liuyao.claim.use-spirit-selection.v1": {
+      "claimType": "structural",
+      "id": "liuyao.claim.use-spirit-selection.v1",
+      "owner": "liuyao.method.use-spirit-selection.v1",
+      "temporalLayers": [
+        "casting-moment"
+      ]
+    }
+  },
   "methods": [
     {
-      "allowedClaimCategories": [],
-      "claimRuleIds": [],
+      "allowedClaimCategories": [
+        "structural"
+      ],
+      "claimRuleIds": [
+        "bazi.claim.climate-adjustment-lookup.v1"
+      ],
       "classification": "primary",
       "id": "bazi.method.climate-adjustment.v1",
       "obligationIds": [
@@ -108,12 +204,18 @@ export const runtimeValidationManifest = {
       "schoolProfileId": "bazi.school.climate-adjustment.v1",
       "state": "unavailable",
       "system": "bazi",
-      "temporalLayers": [],
+      "temporalLayers": [
+        "natal"
+      ],
       "version": 1
     },
     {
-      "allowedClaimCategories": [],
-      "claimRuleIds": [],
+      "allowedClaimCategories": [
+        "structural"
+      ],
+      "claimRuleIds": [
+        "bazi.claim.strength-balancing-evidence.v1"
+      ],
       "classification": "primary",
       "id": "bazi.method.strength-balancing.v1",
       "obligationIds": [
@@ -163,7 +265,9 @@ export const runtimeValidationManifest = {
       "schoolProfileId": "bazi.school.strength-balancing.v1",
       "state": "unavailable",
       "system": "bazi",
-      "temporalLayers": [],
+      "temporalLayers": [
+        "natal"
+      ],
       "version": 1
     },
     {
@@ -290,8 +394,12 @@ export const runtimeValidationManifest = {
       "version": 1
     },
     {
-      "allowedClaimCategories": [],
-      "claimRuleIds": [],
+      "allowedClaimCategories": [
+        "structural"
+      ],
+      "claimRuleIds": [
+        "bazi.claim.ziping-structure-candidates.v1"
+      ],
       "classification": "primary",
       "id": "bazi.method.ziping-structure.v1",
       "obligationIds": [
@@ -344,7 +452,9 @@ export const runtimeValidationManifest = {
       "schoolProfileId": "bazi.school.ziping-structure.v1",
       "state": "unavailable",
       "system": "bazi",
-      "temporalLayers": [],
+      "temporalLayers": [
+        "natal"
+      ],
       "version": 1
     },
     {
@@ -523,8 +633,12 @@ export const runtimeValidationManifest = {
       "version": 1
     },
     {
-      "allowedClaimCategories": [],
-      "claimRuleIds": [],
+      "allowedClaimCategories": [
+        "structural"
+      ],
+      "claimRuleIds": [
+        "liuyao.claim.question-contract-scope.v1"
+      ],
       "classification": "primary",
       "id": "liuyao.method.question-contract.v1",
       "obligationIds": [
@@ -571,12 +685,18 @@ export const runtimeValidationManifest = {
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "state": "unavailable",
       "system": "liuyao",
-      "temporalLayers": [],
+      "temporalLayers": [
+        "casting-moment"
+      ],
       "version": 1
     },
     {
-      "allowedClaimCategories": [],
-      "claimRuleIds": [],
+      "allowedClaimCategories": [
+        "structural"
+      ],
+      "claimRuleIds": [
+        "liuyao.claim.use-spirit-selection.v1"
+      ],
       "classification": "primary",
       "id": "liuyao.method.use-spirit-selection.v1",
       "obligationIds": [
@@ -634,12 +754,18 @@ export const runtimeValidationManifest = {
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "state": "unavailable",
       "system": "liuyao",
-      "temporalLayers": [],
+      "temporalLayers": [
+        "casting-moment"
+      ],
       "version": 1
     },
     {
-      "allowedClaimCategories": [],
-      "claimRuleIds": [],
+      "allowedClaimCategories": [
+        "structural"
+      ],
+      "claimRuleIds": [
+        "liuyao.claim.month-day-strength.v1"
+      ],
       "classification": "primary",
       "id": "liuyao.method.month-day-strength.v1",
       "obligationIds": [
@@ -698,12 +824,18 @@ export const runtimeValidationManifest = {
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "state": "unavailable",
       "system": "liuyao",
-      "temporalLayers": [],
+      "temporalLayers": [
+        "casting-moment"
+      ],
       "version": 1
     },
     {
-      "allowedClaimCategories": [],
-      "claimRuleIds": [],
+      "allowedClaimCategories": [
+        "structural"
+      ],
+      "claimRuleIds": [
+        "liuyao.claim.moving-line-effects.v1"
+      ],
       "classification": "primary",
       "id": "liuyao.method.moving-line-effects.v1",
       "obligationIds": [
@@ -775,12 +907,18 @@ export const runtimeValidationManifest = {
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "state": "unavailable",
       "system": "liuyao",
-      "temporalLayers": [],
+      "temporalLayers": [
+        "casting-moment"
+      ],
       "version": 1
     },
     {
-      "allowedClaimCategories": [],
-      "claimRuleIds": [],
+      "allowedClaimCategories": [
+        "structural"
+      ],
+      "claimRuleIds": [
+        "liuyao.claim.combinations.v1"
+      ],
       "classification": "primary",
       "id": "liuyao.method.combinations.v1",
       "obligationIds": [
@@ -836,12 +974,18 @@ export const runtimeValidationManifest = {
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "state": "unavailable",
       "system": "liuyao",
-      "temporalLayers": [],
+      "temporalLayers": [
+        "casting-moment"
+      ],
       "version": 1
     },
     {
-      "allowedClaimCategories": [],
-      "claimRuleIds": [],
+      "allowedClaimCategories": [
+        "structural"
+      ],
+      "claimRuleIds": [
+        "liuyao.claim.tomb-storage.v1"
+      ],
       "classification": "primary",
       "id": "liuyao.method.tomb-storage.v1",
       "obligationIds": [
@@ -896,12 +1040,18 @@ export const runtimeValidationManifest = {
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "state": "unavailable",
       "system": "liuyao",
-      "temporalLayers": [],
+      "temporalLayers": [
+        "casting-moment"
+      ],
       "version": 1
     },
     {
-      "allowedClaimCategories": [],
-      "claimRuleIds": [],
+      "allowedClaimCategories": [
+        "timing-reflection"
+      ],
+      "claimRuleIds": [
+        "liuyao.claim.timing.v1"
+      ],
       "classification": "primary",
       "id": "liuyao.method.timing.v1",
       "obligationIds": [
@@ -965,7 +1115,9 @@ export const runtimeValidationManifest = {
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
       "state": "unavailable",
       "system": "liuyao",
-      "temporalLayers": [],
+      "temporalLayers": [
+        "casting-moment"
+      ],
       "version": 1
     },
     {

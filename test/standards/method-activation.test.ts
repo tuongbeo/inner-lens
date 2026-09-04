@@ -242,9 +242,14 @@ describe("method activation", () => {
     withCopiedStandards((rootDir) => {
       const activationFile = join(rootDir, "standards", "activation", "method-activation.yaml");
       const original = readFileSync(activationFile, "utf8");
+      // Target a record that still has an empty claimRules array (Task 8 populated
+      // claimRules on the reviewed Bazi/Liuyao method cards, so a generic first-match
+      // replace could land on one of those instead of an empty one).
+      const target = "methodCardId: bazi.method.domain-analysis.v1\n    methodVersion: 1\n    state: unavailable";
+      expect(original).toContain(target);
       writeFileSync(
         activationFile,
-        original.replace("state: unavailable", "state: active"),
+        original.replace(target, target.replace("state: unavailable", "state: active")),
         "utf8",
       );
 

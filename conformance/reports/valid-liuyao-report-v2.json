@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "inner-lens.interpretation-report.v2",
+  "calculationDigest": "conformance-fixture-digest.v2.liuyao-casting-moment-demo",
+  "calculationSchemaVersion": "omds.liuyao-reading.v1",
+  "system": "liuyao",
+  "schoolProfileIds": ["liuyao.school.jingfang-zengshan.v1"],
+  "inputConfidence": "B",
+  "readingContract": {
+    "requestType": "question",
+    "domains": ["question"],
+    "targetPeriod": {
+      "start": "2026-09-01T10:00:00",
+      "end": "2026-09-01T10:00:00",
+      "granularity": "casting-moment"
+    },
+    "language": "en",
+    "schoolProfileId": "liuyao.school.jingfang-zengshan.v1"
+  },
+  "structuralDiagnosis": [
+    {
+      "claimId": "liuyao-timing-1",
+      "claimRuleId": "liuyao.claim.timing.v1",
+      "domain": "timing",
+      "centralFinding": "This synthetic example keeps a month-supported marker on the casting's focus line beside its own void marker as separate structural facts, without resolving a single timing window.",
+      "supportingEvidence": [
+        {
+          "evidenceId": "liuyao:lines[3].stateIds[0]:liuyao.state.month-supported",
+          "factPath": "lines[3].stateIds[0]",
+          "canonicalIds": ["liuyao.state.month-supported"],
+          "methodCardId": "liuyao.method.timing.v1",
+          "claimRuleId": "liuyao.claim.timing.v1",
+          "temporalLayer": "casting-moment",
+          "provenanceRef": "provenance[11]"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "evidenceId": "liuyao:lines[3].stateIds[2]:liuyao.state.void",
+          "factPath": "lines[3].stateIds[2]",
+          "canonicalIds": ["liuyao.state.void"],
+          "methodCardId": "liuyao.method.timing.v1",
+          "claimRuleId": "liuyao.claim.timing.v1",
+          "temporalLayer": "casting-moment",
+          "provenanceRef": "provenance[9]"
+        }
+      ],
+      "mechanism": "The example preserves the emitted month-supported and void markers on the same focus line as competing timing evidence without manufacturing a single trigger window.",
+      "favorableExpression": "A fact-backed month-supported marker remains available as one candidate condition for later timing review.",
+      "adverseExpression": "The void marker remains visible as competing evidence against treating the month-supported marker alone as decisive.",
+      "activationConditions": ["Both cited state markers remain present on the same cast's focus line."],
+      "observableSignals": ["Both cited fact paths resolve to their stated canonical IDs on the recorded cast."],
+      "supportLevel": "moderate-support",
+      "limitations": ["This demonstration does not assert a fact-backed timing window, a calendar date, or an event outcome."]
+    }
+  ],
+  "domainAnalysis": [
+    {
+      "claimId": "liuyao-domain-1",
+      "claimRuleId": "liuyao.claim.timing.v1",
+      "domain": "question",
+      "centralFinding": "No additional domain conclusion is asserted by this example.",
+      "supportingEvidence": [],
+      "counterEvidence": [],
+      "mechanism": "The example leaves unsupported domain interpretation open.",
+      "favorableExpression": "A later reading may add a bounded domain observation when evidence exists.",
+      "adverseExpression": "A later reading may remain unresolved when evidence is missing.",
+      "activationConditions": [],
+      "observableSignals": [],
+      "supportLevel": "exploratory",
+      "limitations": ["No supporting evidence is supplied for this exploratory block."]
+    }
+  ],
+  "timeline": [],
+  "scenarios": [],
+  "recommendations": [],
+  "limitations": [
+    "This conformance fixture has no truth label, historical outcome, or event forecast.",
+    "No production Liuyao method is active; this report demonstrates schema and evidence-path conformance only, not an authoritative interpretation.",
+    "Timeline, scenarios, and recommendations are empty because no method is active to support them."
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "inner-lens.interpretation-report.v2",
+  "calculationDigest": "conformance-fixture-digest.v2.bazi-natal-demo",
+  "calculationSchemaVersion": "omds.bazi-profile.v1",
+  "system": "bazi",
+  "schoolProfileIds": ["bazi.school.ziping-structure.v1"],
+  "inputConfidence": "B",
+  "readingContract": {
+    "requestType": "natal",
+    "domains": ["career"],
+    "targetPeriod": null,
+    "language": "en",
+    "schoolProfileId": "bazi.school.ziping-structure.v1"
+  },
+  "structuralDiagnosis": [
+    {
+      "claimId": "bazi-natal-structure-1",
+      "claimRuleId": "bazi.claim.ziping-structure-candidates.v1",
+      "domain": "ziping-structure",
+      "centralFinding": "This synthetic example keeps two exposed month-hidden Ten God occurrences as parallel structural candidates instead of resolving a single structure.",
+      "supportingEvidence": [
+        {
+          "evidenceId": "bazi:pillars[1].tenGodIds[3]:bazi.ten-god.direct-resource",
+          "factPath": "pillars[1].tenGodIds[3]",
+          "canonicalIds": ["bazi.ten-god.direct-resource"],
+          "methodCardId": "bazi.method.ziping-structure.v1",
+          "claimRuleId": "bazi.claim.ziping-structure-candidates.v1",
+          "temporalLayer": "natal",
+          "provenanceRef": "provenance[1]"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "evidenceId": "bazi:pillars[1].tenGodIds[2]:bazi.ten-god.rob-wealth",
+          "factPath": "pillars[1].tenGodIds[2]",
+          "canonicalIds": ["bazi.ten-god.rob-wealth"],
+          "methodCardId": "bazi.method.ziping-structure.v1",
+          "claimRuleId": "bazi.claim.ziping-structure-candidates.v1",
+          "temporalLayer": "natal",
+          "provenanceRef": "provenance[1]"
+        }
+      ],
+      "mechanism": "The example keeps both exposed month-hidden Ten God occurrences as parallel structural candidates without ranking or resolving a single winning structure.",
+      "favorableExpression": "The Direct Resource occurrence remains available as one exposed structural candidate.",
+      "adverseExpression": "The Rob Wealth occurrence remains visible as a competing candidate against a one-sided description.",
+      "activationConditions": ["Both cited month-hidden exposures remain unchanged in the calculation result."],
+      "observableSignals": ["Both cited fact paths resolve to their stated canonical IDs."],
+      "supportLevel": "moderate-support",
+      "limitations": ["This demonstration does not establish a resolved structure, useful god, strength, personality, or event outcome."]
+    }
+  ],
+  "domainAnalysis": [
+    {
+      "claimId": "bazi-natal-domain-1",
+      "claimRuleId": "bazi.claim.ziping-structure-candidates.v1",
+      "domain": "career",
+      "centralFinding": "No person-level domain conclusion is supplied by this fixture.",
+      "supportingEvidence": [],
+      "counterEvidence": [],
+      "mechanism": "The structural facts are not converted into an unsupported domain mapping.",
+      "favorableExpression": "A later reading may remain bounded to verified facts.",
+      "adverseExpression": "A person-level conclusion remains unavailable without reviewed evidence.",
+      "activationConditions": [],
+      "observableSignals": [],
+      "supportLevel": "exploratory",
+      "limitations": ["No reviewed canonical mapping supports a person-level domain conclusion here."]
+    }
+  ],
+  "timeline": [],
+  "scenarios": [],
+  "recommendations": [],
+  "limitations": [
+    "This is synthetic demonstration prose for structural conformance, not a truth label, forecast, or quality rating.",
+    "True solar time was not applied because longitude and standardLongitude were not supplied.",
+    "No production Bazi method is active; this report demonstrates schema and evidence-path conformance only, not an authoritative interpretation.",
+    "Timeline, scenarios, and recommendations are empty because no method is active to support them."
+  ]
+}

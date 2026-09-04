@@ -56,6 +56,7 @@ Apply these cards in the declared order below only when this profile is selected
 4. Use liuyao.role.world and liuyao.role.response only as structural self and counterpart positions, keeping those roles separate from the five relationId categories.
 5. List missing inputs that would change relation selection, especially an unnamed object, ambiguous counterpart, or absent time horizon.
 6. Hand the explicit object and every unresolved alternative to use-spirit selection without evaluating strength, timing, or result.
+7. This workflow implements liuyao.claim.question-contract-scope.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
 ### Supporting indicators
 
@@ -169,6 +170,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 14. Relative to the selected focus elementId, record a generator-line candidate only when another line's elementId points to the focus through GENERATION_CYCLE, and record a controller-line candidate only when it points to the focus through CONTROL_CYCLE; record an indirect-line candidate only when its element controls the generator element and generates the controller element. These are procedural candidates, not emitted four-spirit role IDs.
 15. For every generator-line candidate, controller-line candidate, and indirect-line candidate, record changing and the exact liuyao.state.month-supported, liuyao.state.day-supported, liuyao.state.month-broken, liuyao.state.day-clashed, and liuyao.state.void markers present; when changed.elementId exists, rerun both cycles for that changed element. Preserve mixed evidence and do not manufacture an effectiveness score.
 16. Return the focus basis, visible and hidden candidates, structural role cross-check, element-relation candidates, emitted counterchecks, and unresolved inputs without a narrative conclusion.
+17. This workflow implements liuyao.claim.use-spirit-selection.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
 ### Supporting indicators
 
@@ -319,6 +321,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 8. For the selected focus, inventory distinct control-source candidates from ganzhi.month.branchId, every changing line's elementId, and each present changed.elementId; count a source only when its mapped element points to the focus element through CONTROL_CYCLE.
 9. When the focus branchId exactly equals ganzhi.day.branchId or ganzhi.month.branchId, do not infer immunity. Record MULTIPLE_CONTROL_CANDIDATE only when at least two distinct control sources were found, keep all emitted support and counter markers beside the count, and withhold any damage or override verdict.
 10. Compare the fact matrix line by line; keep mixed month-day evidence unresolved, do not replace it with a numeric score, and pass only facts and conditional control-source counts to later cards.
+11. This workflow implements liuyao.claim.month-day-strength.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
 ### Supporting indicators
 
@@ -450,6 +453,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 16. For fu-yin, require comparable current and changed branches at all six positions; only when all six positions are present and each changed.branchId === primary branchId may the procedure record FU_YIN_CANDIDATE. Fewer than six complete pairs make this aggregate check unavailable.
 17. Keep FAN_YIN_CANDIDATE and FU_YIN_CANDIDATE separate from the primary-versus-changed palaceElementId comparison; apply the same element cycles to palace elements only as an auxiliary pattern and counter-check every aggregate candidate against focus-line transitions and mixed states.
 18. Return static day-clash candidates, transition facts, matched lookup procedures, aggregate checks, counter indicators, and unresolved cases without a narrative result.
+19. This workflow implements liuyao.claim.moving-line-effects.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
 ### Supporting indicators
 
@@ -601,6 +605,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 10. Counter-check every pair or triad against exact opposing participants and against liuyao.state.month-broken, liuyao.state.day-clashed, and liuyao.state.void on participating lines; a single marker does not automatically cancel a candidate.
 11. Do not assign a resultant element force unless the realization conditions and supporting markers are explicit; preserve competing combination candidates.
 12. Output the branch evidence, classification test, counter-checks, and unresolved conditions as structured procedure results.
+13. This workflow implements liuyao.claim.combinations.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
 ### Supporting indicators
 
@@ -709,6 +714,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 7. Also counter-check the release element through CONTROL_CYCLE common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood; an opposing branch is not presumed supportive.
 8. When a moving line changes to its TOMB_MAP branch, record a conditional changed-tomb transition and cross-check liuyao.state.void, liuyao.state.month-broken, and liuyao.state.day-clashed facts.
 9. Return tomb candidates, entry sources, strength context, release counter-effects, and missing evidence without assigning a result.
+10. This workflow implements liuyao.claim.tomb-storage.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
 ### Supporting indicators
 
@@ -842,6 +848,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 15. For each trigger, use BRANCH_ELEMENT_MAP with GENERATION_CYCLE and CONTROL_CYCLE to record its element relation to the focus and other selected lines, plus any exact opposition, combination, break, void, or competing condition it introduces.
 16. Intersect independent prerequisites when more than one gate is present; retain conflicting windows instead of choosing one favorable trigger.
 17. Label every candidate as fact-backed, conditional, or unavailable according to emitted inputs and return the evidence boundary without certainty language.
+18. This workflow implements liuyao.claim.timing.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
 ### Supporting indicators
 
