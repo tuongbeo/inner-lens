@@ -49,20 +49,22 @@ test.describe("report widget: accessibility", () => {
 });
 
 test.describe("report widget: keyboard traversal and expandable evidence", () => {
-  test("evidence disclosures are keyboard-reachable, native-toggle, and show a visible focus ring", async ({ page }) => {
+  test("evidence disclosures are keyboard-reachable, real buttons, and show a visible focus ring", async ({ page }) => {
     await loadReportWidget(page, evidenceBearingValidatedOutput());
 
-    const firstSummary = page.locator("details[data-evidence-id] summary").first();
-    await firstSummary.focus();
-    await expect(firstSummary).toBeFocused();
+    const firstToggle = page.locator("[data-evidence-ref] button.evidence-toggle").first();
+    await firstToggle.focus();
+    await expect(firstToggle).toBeFocused();
+    await expect(firstToggle).toHaveAttribute("aria-expanded", "false");
 
-    const outline = await firstSummary.evaluate((node) => getComputedStyle(node).outlineStyle);
+    const outline = await firstToggle.evaluate((node) => getComputedStyle(node).outlineStyle);
     expect(outline).not.toBe("none");
 
-    const details = page.locator("details[data-evidence-id]").first();
-    await expect(details).not.toHaveAttribute("open", "");
+    const panel = page.locator("[data-evidence-ref]").first().locator(".evidence-panel");
+    await expect(panel).toBeHidden();
     await page.keyboard.press("Enter");
-    await expect(details).toHaveAttribute("open", "");
+    await expect(firstToggle).toHaveAttribute("aria-expanded", "true");
+    await expect(panel).toBeVisible();
   });
 
   test("Tab reaches the skip link first and it targets the report root", async ({ page }) => {
@@ -143,7 +145,7 @@ test.describe("report widget: locale parity and states", () => {
     await loadReportWidget(page, evidenceBearingValidatedOutput());
     await expect(page.locator("body")).not.toContainText("Report unavailable");
     await expect(page.locator("[data-claim-id]").first()).toBeVisible();
-    await expect(page.locator("details[data-evidence-id]").first()).toBeVisible();
+    await expect(page.locator("[data-evidence-ref]").first()).toBeVisible();
   });
 
   test("reduced motion is honored: transition/animation durations collapse to effectively zero", async ({ page }) => {

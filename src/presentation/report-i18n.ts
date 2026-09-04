@@ -1,8 +1,10 @@
 /**
  * Shared bilingual (vi/en) label table and HTML-escaping primitive for the
- * authoritative interpretation report renderer (`renderInterpretationReport`
- * in `./report-app.ts`). Only UI chrome lives here -- canonical IDs, source
- * locators, and user-supplied names always flow through untranslated.
+ * authoritative interpretation report renderer
+ * (`src/presentation/report-renderer.ts`, consumed both by the live MCP
+ * widget resource and by the standalone `renderInterpretationReport`
+ * export). Only UI chrome lives here -- canonical IDs, source locators, and
+ * user-supplied names always flow through untranslated.
  */
 
 export type ReportLocale = "vi" | "en";
@@ -13,13 +15,13 @@ export interface ReportLabels {
   skipLink: string;
   title: string;
   factsOnlyTitle: string;
+  verifiedFactsBanner: string;
   repairTitle: string;
   repairNote: string;
   unavailableTitle: string;
   unavailableNote: string;
   status: string;
   statusValidated: string;
-  statusFactsOnly: string;
   digest: string;
   schema: string;
   system: string;
@@ -47,9 +49,7 @@ export interface ReportLabels {
   conditions: string;
   signals: string;
   limits: string;
-  supportingEvidence: string;
-  counterEvidence: string;
-  evidenceToggle: string;
+  audit: string;
   claimIds: string;
 }
 
@@ -58,16 +58,16 @@ const vi: ReportLabels = {
   brand: "內 · Inner Lens",
   skipLink: "Đi tới nội dung báo cáo",
   title: "Báo cáo diễn giải đã xác thực",
+  factsOnlyTitle: "Chỉ hiển thị dữ kiện đã tính",
   // Exact safety-banner text: never touch a rejected candidate, show only verified facts.
-  factsOnlyTitle: "Chỉ hiển thị dữ kiện đã xác minh",
+  verifiedFactsBanner: "Chỉ hiển thị dữ kiện đã xác minh",
   repairTitle: "Báo cáo cần được sửa một lần",
   repairNote: "Chưa có báo cáo hoặc dữ kiện thay thế để hiển thị.",
   unavailableTitle: "Báo cáo không khả dụng",
   unavailableNote: "Không thể xác thực báo cáo cho dữ liệu này.",
   status: "Trạng thái xác thực",
   statusValidated: "Đã xác thực",
-  statusFactsOnly: "Chỉ dữ kiện",
-  digest: "Mã kiểm chứng tính toán",
+  digest: "Mã kiểm chứng",
   schema: "Phiên bản báo cáo",
   system: "Hệ thống",
   calculation: "Phiên bản tính toán",
@@ -94,9 +94,7 @@ const vi: ReportLabels = {
   conditions: "Điều kiện kích hoạt",
   signals: "Tín hiệu quan sát",
   limits: "Giới hạn",
-  supportingEvidence: "Bằng chứng ủng hộ",
-  counterEvidence: "Bằng chứng phản biện",
-  evidenceToggle: "Xem chi tiết kiểm chứng",
+  audit: "Chi tiết kiểm chứng",
   claimIds: "Mã tuyên bố liên kết",
 };
 
@@ -105,14 +103,14 @@ const en: ReportLabels = {
   brand: "內 · Inner Lens",
   skipLink: "Skip to report content",
   title: "Validated interpretation report",
-  factsOnlyTitle: "Only verified facts are shown.",
+  factsOnlyTitle: "Calculated facts only",
+  verifiedFactsBanner: "Only verified facts are shown.",
   repairTitle: "The report needs one repair",
   repairNote: "No report or fallback facts are available to display.",
   unavailableTitle: "Report unavailable",
   unavailableNote: "This report could not be validated.",
   status: "Validation status",
   statusValidated: "Validated",
-  statusFactsOnly: "Facts only",
   digest: "Calculation digest",
   schema: "Report version",
   system: "System",
@@ -140,9 +138,7 @@ const en: ReportLabels = {
   conditions: "Activation conditions",
   signals: "Observable signals",
   limits: "Limitations",
-  supportingEvidence: "Supporting evidence",
-  counterEvidence: "Counter evidence",
-  evidenceToggle: "View audit details",
+  audit: "Audit details",
   claimIds: "Linked claim IDs",
 };
 

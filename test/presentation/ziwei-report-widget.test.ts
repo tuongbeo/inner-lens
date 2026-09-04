@@ -13,12 +13,16 @@ import type { InterpretationValidationResultV1 } from "../../src/interpretation/
  * a genuinely evidence-cited, claim-bearing Ziwei report exactly once it is wrapped as a validated
  * `InterpretationValidationResultV1`, and still fails closed for adversarial or incomplete content.
  *
- * The DOM contract exercised here is the widget's *real* one (`src/presentation/report-app.ts`):
- * `[data-claim-id]` per material block and `details[data-evidence-id]` per evidence reference, each
- * carrying its `claimRuleId` as plain audit text -- not the `[data-claim-rule-id]` attribute or the
- * "Bằng chứng" string the brief's illustrative Step 1 test names (that string does not exist in the
- * shipped renderer's Vietnamese or English label tables). Same corrected-filename posture this plan
- * has taken throughout: follow what the code actually does, note the mismatch, move on.
+ * The DOM contract exercised here is the widget's *real* one, produced by the single authoritative
+ * renderer (`src/presentation/report-renderer.ts`'s `renderReportBodyHtml`, bundled into
+ * `src/presentation/report-app.ts`'s live widget resource as of Task 3 fix round 1 -- there is no
+ * second, independently-maintained rendering path): `[data-claim-id]` per material block and
+ * `[data-evidence-ref]` (a real `<button class="evidence-toggle">` disclosure, not the earlier
+ * `details[data-evidence-id]`) per evidence reference, each carrying its `claimRuleId` as plain audit
+ * text -- not the `[data-claim-rule-id]` attribute or the "Bằng chứng" string the brief's illustrative
+ * Step 1 test names (that string does not exist in the shipped renderer's Vietnamese or English label
+ * tables). Same corrected-filename posture this plan has taken throughout: follow what the code
+ * actually does, note the mismatch, move on.
  */
 
 const forbiddenCandidateSentence = (ziweiUnsupportedClaimInvalid as { diagnosisConclusion: string })
@@ -106,11 +110,12 @@ describe("Ziwei report widget", () => {
       "ziwei-natal-life-body-axis-1",
     ]);
 
-    const evidenceEls = root.querySelectorAll("details[data-evidence-id]");
+    const evidenceEls = root.querySelectorAll("[data-evidence-ref]");
     expect(evidenceEls.length).toBeGreaterThan(0);
-    for (const details of evidenceEls) {
-      expect(details.textContent).toMatch(/claimRuleId: ziwei\.claim\.[a-z-]+\.v1/);
-      expect(details.textContent).toMatch(/methodCardId: ziwei\.method\.[a-z-]+\.v1/);
+    for (const evidence of evidenceEls) {
+      expect(evidence.querySelector("button.evidence-toggle")).not.toBeNull();
+      expect(evidence.textContent).toMatch(/claimRuleId: ziwei\.claim\.[a-z-]+\.v1/);
+      expect(evidence.textContent).toMatch(/methodCardId: ziwei\.method\.[a-z-]+\.v1/);
     }
     expect(root.querySelector("[data-section='domain-analysis'] .badge.limit")?.textContent).toBe("Unavailable");
     expect(root.textContent).not.toContain(forbiddenCandidateSentence);
