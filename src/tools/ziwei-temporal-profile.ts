@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { canonicalZiweiStem } from "../calculators/ziwei/canonical-adapter.js";
 import { validateZiweiProfile } from "../calculators/ziwei/runtime-contract.js";
 import {
   calculateZiweiTemporalProfile,
@@ -61,12 +60,38 @@ export const ziweiTemporalOutputSchema = {
   provenance: z.array(z.record(z.unknown())),
 };
 
+/**
+ * Machine-readable error codes this tool returns, per the plan's Step 3. Embedded as a `"CODE:
+ * message"` prefix on the returned `content[0].text` -- mirroring `prepare-interpretation.ts`'s
+ * established `PREPARATION_UNAVAILABLE: ...` precedent for this exact envelope shape -- rather
+ * than adding a separate structured field only error results would carry.
+ *
+ * - `ZIWEI_TEMPORAL_INPUT_INVALID`: the request itself (`ziweiProfile`/`targetPeriod` shape,
+ *   granularity, precision, or range) failed schema validation before anything was read from the
+ *   supplied profile.
+ * - `ZIWEI_TEMPORAL_ORACLE_MISSING`: the schema-valid request was read, but the supplied natal
+ *   profile itself does not carry the oracle-backed data this calculation requires -- an invalid
+ *   canonical envelope, a missing confirmed birth instant/gender/timezone/day-boundary-convention/
+ *   time-basis, or a natal decade table that disagrees with itself (see
+ *   `assertConsistentFiveElementBureau` below).
+ * - `ZIWEI_TEMPORAL_UNAVAILABLE`: extraction succeeded (the derived inputs looked internally
+ *   consistent), but `calculateZiweiTemporalProfile` itself could not produce a temporal profile
+ *   from them (e.g. the rebuilt astrolabe's Life palace does not match the supplied natal profile).
+ */
+export const ZIWEI_TEMPORAL_INPUT_INVALID = "ZIWEI_TEMPORAL_INPUT_INVALID";
+export const ZIWEI_TEMPORAL_ORACLE_MISSING = "ZIWEI_TEMPORAL_ORACLE_MISSING";
+export const ZIWEI_TEMPORAL_UNAVAILABLE = "ZIWEI_TEMPORAL_UNAVAILABLE";
+type ZiweiTemporalErrorCode =
+  | typeof ZIWEI_TEMPORAL_INPUT_INVALID
+  | typeof ZIWEI_TEMPORAL_ORACLE_MISSING
+  | typeof ZIWEI_TEMPORAL_UNAVAILABLE;
+
 /** User-safe: never leaks a raw stack trace or internal exception detail to the MCP client. */
-function userSafeErrorResult(message: string) {
-  return { content: [{ type: "text" as const, text: message }], isError: true as const };
+function userSafeErrorResult(code: ZiweiTemporalErrorCode, message: string) {
+  return { content: [{ type: "text" as const, text: `${code}: ${message}` }], isError: true as const };
 }
 
-const GENERIC_INPUT_SHAPE_ERROR = "Invalid input: ziweiProfile (the exact current-conversation canonical Ziwei profile) and targetPeriod (start, end, granularity matching precision) are required.";
+const GENERIC_INPUT_SHAPE_ERROR = "ziweiProfile (the exact current-conversation canonical Ziwei profile) and targetPeriod (start, end, granularity matching precision) are required.";
 
 /**
  * Mirrors `bazi-temporal.ts`'s identical helper: `targetPeriodSchema`'s `superRefine` issues
@@ -83,7 +108,7 @@ function requestValidationErrorMessage(error: unknown): string {
       return `Invalid input: ${customMessages.join("; ")}`;
     }
   }
-  return GENERIC_INPUT_SHAPE_ERROR;
+  return `Invalid input: ${GENERIC_INPUT_SHAPE_ERROR}`;
 }
 
 /**
@@ -92,7 +117,9 @@ function requestValidationErrorMessage(error: unknown): string {
  * `"zh-CN"` locale) -- confirmed against iztro@2.5.8's own pinned
  * `src/i18n/locales/zh-CN/fiveElementsClass.ts` source. Not read from `iztro`'s public runtime
  * exports because that table is internal to its i18n layer; mirrors `canonical-adapter.ts`'s own
- * hardcoded `STEM_IDS`/`BRANCH_IDS` Chinese-label maps for the same reason.
+ * hardcoded `STEM_IDS`/`BRANCH_IDS` Chinese-label maps for the same reason. Used only as a
+ * secondary cross-check below (`assertConsistentFiveElementBureau`) -- the primary, authoritative
+ * source of `fiveElementBureau` is the natal chart's own decade table, never this label alone.
  */
 const FIVE_ELEMENT_BUREAU_BY_LABEL: Readonly<Record<string, number>> = {
   "水二局": 2,
@@ -102,11 +129,6 @@ const FIVE_ELEMENT_BUREAU_BY_LABEL: Readonly<Record<string, number>> = {
   "火六局": 6,
 };
 
-/** The five canonical stem IDs whose Ganzhi parity is yang (甲丙戊庚壬), per the fixed, source-independent yin/yang definition of the Heavenly Stems. */
-const YANG_STEM_IDS: ReadonlySet<string> = new Set([
-  "common.stem.jia", "common.stem.bing", "common.stem.wu", "common.stem.geng", "common.stem.ren",
-]);
-
 function fiveElementBureauFromLabel(label: unknown): number {
   if (typeof label !== "string" || !Object.hasOwn(FIVE_ELEMENT_BUREAU_BY_LABEL, label)) {
     throw new Error("This Ziwei profile is missing its confirmed five-element bureau.");
@@ -114,42 +136,121 @@ function fiveElementBureauFromLabel(label: unknown): number {
   return FIVE_ELEMENT_BUREAU_BY_LABEL[label]!;
 }
 
+/** One `natal.display.palaces[]` entry's decade-table facts, narrowed from the loosely-typed
+ *  display envelope: which physical palace position it is (`index`, 0-11), whether it is the Life
+ *  palace, and the first nominal age its own decade window starts at
+ *  (`decadal.range[0]` -- see `canonical-adapter.ts#displayPalace`). */
+interface NatalDecadalEntry {
+  readonly index: number;
+  readonly isSoulPalace: boolean;
+  readonly decadalRangeStart: number;
+}
+
 /**
- * Derives the natal chart's long-cycle (decade) direction from its own recorded four-pillar
- * Chinese date and gender: yang year + male, or yin year + female, cycles forward (順); every
- * other combination cycles backward (逆) -- the fixed, school-independent 陽男陰女順/陰男陽女逆
- * convention `long-cycle.ts`'s own docstring cites as iztro's actual `getHoroscope` rule. The year
- * stem is read from `display.dates.chinese` (`chart.chineseDate`, the first two characters of its
- * space-separated four-pillar string) rather than recomputed from the birth date, so this never
- * disagrees with whichever year-boundary convention iztro's own pinned `yearDivide: "normal"`
- * config already used to produce `natal` itself. Cross-checked end to end against the plan's own
- * 1991-02-01 acceptance fixture, which pairs this exact chart's yang year stem (庚) with `forward`
- * for the male fixture and `backward` for the female one
- * (`conformance/ziwei-temporal/approved-cases.json`'s `acceptance-1991-02-01-{male,female}-long-cycle`).
+ * Reads the natal chart's own already-computed decade table from `display.palaces[]` -- the exact
+ * per-palace `decadal.range` values `generate_personal_profile` produced (via iztro's pinned
+ * `algorithm: "zhongzhou"` chart, `canonical-adapter.ts#displayPalace`) when it first calculated
+ * this natal chart. This is a *structural fact already present in the originating result*, not a
+ * value re-derived independently -- `fiveElementBureauFromNatalDecadalTable` and
+ * `longCycleDirectionFromNatalDecadalTable` below read `fiveElementBureau`/`longCycleDirection`
+ * directly off of it, per this plan family's load-bearing principle: read structural facts from
+ * the originating result, never re-derive them independently.
  */
-function longCycleDirectionFromChineseDate(chineseDate: unknown, gender: "M" | "F"): ZiweiLongCycleDirection {
-  if (typeof chineseDate !== "string" || chineseDate.length === 0) {
-    throw new Error("This Ziwei profile is missing its confirmed four-pillar Chinese date.");
+function extractNatalDecadalTable(natal: ZiweiProfile): NatalDecadalEntry[] {
+  const display = natal.display as Record<string, unknown> | undefined;
+  const palaces = display?.palaces;
+  if (!Array.isArray(palaces) || palaces.length !== 12) {
+    throw new Error("This Ziwei profile is missing its confirmed natal decade table.");
   }
-  const yearStemChar = chineseDate.split(" ")[0]?.[0];
-  if (yearStemChar === undefined) {
-    throw new Error("This Ziwei profile's four-pillar Chinese date is malformed.");
+  return palaces.map((raw, position) => {
+    const palace = raw as Record<string, unknown>;
+    const index = palace.index;
+    const isSoulPalace = palace.isSoulPalace;
+    const decadal = palace.decadal as Record<string, unknown> | undefined;
+    const range = decadal?.range;
+    if (
+      typeof index !== "number" || typeof isSoulPalace !== "boolean"
+      || !Array.isArray(range) || typeof range[0] !== "number"
+    ) {
+      throw new Error(`This Ziwei profile's natal decade table entry at position ${position} is malformed.`);
+    }
+    return { index, isSoulPalace, decadalRangeStart: range[0] };
+  });
+}
+
+function lifeEntryOf(table: readonly NatalDecadalEntry[]): NatalDecadalEntry {
+  const lifeEntry = table.find((entry) => entry.isSoulPalace);
+  if (!lifeEntry) throw new Error("This Ziwei profile's natal decade table has no Life palace entry.");
+  return lifeEntry;
+}
+
+/**
+ * The natal chart's five-element bureau (2-6), read directly off its own decade table: the Life
+ * palace's own decade window always starts at nominal age `fiveElementBureau` (cycle 0 -- see
+ * `age-convention.ts#ZiweiAgeConventionInput.fiveElementBureau` and `long-cycle.ts`'s
+ * `longCycleWindowTable`; confirmed by inspection against real natal charts). This is the
+ * authoritative source; `fiveElementBureauFromLabel`'s zh-CN label parse is only ever used to
+ * cross-check it, never to override it.
+ */
+function fiveElementBureauFromNatalDecadalTable(table: readonly NatalDecadalEntry[]): number {
+  const bureau = lifeEntryOf(table).decadalRangeStart;
+  if (!Number.isInteger(bureau) || bureau < 2 || bureau > 6) {
+    throw new Error("This Ziwei profile's natal decade table has an invalid five-element bureau.");
   }
-  const yearStemId = canonicalZiweiStem(yearStemChar);
-  const isYangYear = YANG_STEM_IDS.has(yearStemId);
-  const isMale = gender === "M";
-  return isYangYear === isMale ? "forward" : "backward";
+  return bureau;
+}
+
+/**
+ * Fails closed when the natal chart's own decade table disagrees with its recorded
+ * five-element-bureau label -- a genuine internal inconsistency in the supplied profile (a future
+ * iztro locale change, a label-table drift, or a corrupted/hand-edited profile) that must never be
+ * silently trusted, since `calculateZiweiTemporalProfile`'s long-cycle windows are only guaranteed
+ * consistent with the exact natal calculation when both derivations agree.
+ */
+function assertConsistentFiveElementBureau(labelBureau: number, tableBureau: number): void {
+  if (labelBureau !== tableBureau) {
+    throw new Error(
+      `This Ziwei profile's five-element-bureau label (${labelBureau}) does not match its own natal `
+        + `decade table (${tableBureau}); the profile may be corrupted or from an incompatible calculation.`,
+    );
+  }
+}
+
+/**
+ * Derives the natal chart's long-cycle (decade) direction directly from its own decade table's
+ * physical ordering, rather than re-implementing the yin/yang-year/gender convention independently:
+ * the decade immediately following the Life palace's own (cycle 0, starting at `bureau`) is cycle
+ * 1 (starting at `bureau + 10`) at exactly one of the two palaces physically adjacent to Life --
+ * the next physical index if the chart cycles forward (順), the previous one if it cycles backward
+ * (逆). Reading this off the already-computed table can never disagree with whichever internal
+ * convention iztro's own pinned `algorithm: "zhongzhou"` chart actually used to produce `natal`,
+ * unlike re-deriving it from the year stem's yin/yang parity independently. Cross-checked against
+ * the plan's own 1991-02-01 acceptance fixture for both genders in this tool's test file (bureau 5:
+ * forward for the male chart, backward for the female one).
+ */
+function longCycleDirectionFromNatalDecadalTable(
+  table: readonly NatalDecadalEntry[],
+  bureau: number,
+): ZiweiLongCycleDirection {
+  const life = lifeEntryOf(table);
+  const secondCycleStart = bureau + 10;
+  const nextIndex = (life.index + 1) % 12;
+  const previousIndex = (life.index + 11) % 12;
+  const nextEntry = table.find((entry) => entry.index === nextIndex);
+  const previousEntry = table.find((entry) => entry.index === previousIndex);
+  if (nextEntry?.decadalRangeStart === secondCycleStart) return "forward";
+  if (previousEntry?.decadalRangeStart === secondCycleStart) return "backward";
+  throw new Error("This Ziwei profile's natal decade table does not encode a recognizable long-cycle direction.");
 }
 
 /**
  * Recovers the exact birth-time and natal-derivation inputs `calculateZiweiTemporalProfile` needs
  * (birthInstant/gender/timezone/dayBoundaryConvention/timeBasis/fiveElementBureau/
- * longCycleDirection) from the already-computed Ziwei profile's own display audit -- the same
- * `SolarTimeAudit`, five-element-bureau label, and four-pillar Chinese date
- * `generate_personal_profile` already produced when it first calculated this natal chart. Never
- * re-derives them from user-supplied birth fields: this tool consumes only the exact prior result,
- * per its "current-conversation profile" contract, mirroring `bazi-temporal.ts`'s identical
- * pattern.
+ * longCycleDirection) from the already-computed Ziwei profile's own display audit and decade table
+ * -- the same `SolarTimeAudit` and per-palace `decadal` facts `generate_personal_profile` already
+ * produced when it first calculated this natal chart. Never re-derives them from user-supplied
+ * birth fields: this tool consumes only the exact prior result, per its "current-conversation
+ * profile" contract, mirroring `bazi-temporal.ts`'s identical pattern.
  */
 function extractTemporalCalculationInput(
   rawProfile: unknown,
@@ -159,7 +260,6 @@ function extractTemporalCalculationInput(
   const display = natal.display as Record<string, unknown> | undefined;
   const input = display?.input as Record<string, unknown> | undefined;
   const identity = display?.identity as Record<string, unknown> | undefined;
-  const dates = display?.dates as Record<string, unknown> | undefined;
   const timeAudit = input?.timeAudit as Record<string, unknown> | undefined;
   const utcInstant = timeAudit?.utcInstant;
   const timeBasis = input?.timeBasis;
@@ -183,8 +283,11 @@ function extractTemporalCalculationInput(
     throw new Error("This Ziwei profile is missing its confirmed day-boundary convention.");
   }
 
-  const fiveElementBureau = fiveElementBureauFromLabel(identity?.fiveElementsClass);
-  const longCycleDirection = longCycleDirectionFromChineseDate(dates?.chinese, gender);
+  const decadalTable = extractNatalDecadalTable(natal);
+  const labelBureau = fiveElementBureauFromLabel(identity?.fiveElementsClass);
+  const tableBureau = fiveElementBureauFromNatalDecadalTable(decadalTable);
+  assertConsistentFiveElementBureau(labelBureau, tableBureau);
+  const longCycleDirection = longCycleDirectionFromNatalDecadalTable(decadalTable, tableBureau);
 
   return {
     natal,
@@ -193,7 +296,7 @@ function extractTemporalCalculationInput(
     timezone,
     dayBoundaryConvention: dayBoundaryConvention as DayBoundaryConvention,
     timeBasis: timeBasis as TimeBasis,
-    fiveElementBureau,
+    fiveElementBureau: tableBureau,
     longCycleDirection,
     target: targetPeriod,
   };
@@ -214,10 +317,20 @@ export async function calculateZiweiTemporalProfileTool(input: unknown) {
   try {
     validated = ziweiTemporalRequestSchema.parse(input);
   } catch (error) {
-    return userSafeErrorResult(requestValidationErrorMessage(error));
+    return userSafeErrorResult(ZIWEI_TEMPORAL_INPUT_INVALID, requestValidationErrorMessage(error));
   }
+
+  let calculationInput: ZiweiTemporalCalculationInput;
   try {
-    const calculationInput = extractTemporalCalculationInput(validated.ziweiProfile, validated.targetPeriod);
+    calculationInput = extractTemporalCalculationInput(validated.ziweiProfile, validated.targetPeriod);
+  } catch (error) {
+    const message = error instanceof Error
+      ? error.message
+      : "The supplied Ziwei profile is missing data this calculation requires.";
+    return userSafeErrorResult(ZIWEI_TEMPORAL_ORACLE_MISSING, message);
+  }
+
+  try {
     const profile = await calculateZiweiTemporalProfile(calculationInput);
     return {
       content: [{ type: "text" as const, text: JSON.stringify(profile) }],
@@ -225,6 +338,6 @@ export async function calculateZiweiTemporalProfileTool(input: unknown) {
     };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to calculate the requested Ziwei temporal profile.";
-    return userSafeErrorResult(message);
+    return userSafeErrorResult(ZIWEI_TEMPORAL_UNAVAILABLE, message);
   }
 }
