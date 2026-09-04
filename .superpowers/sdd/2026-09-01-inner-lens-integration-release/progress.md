@@ -121,3 +121,11 @@ Parked for final review (non-blocking): `test/e2e/ziwei-interpretation-flow.test
 ## Task 4: dispatched
 
 BASE `6bbd0fc`. Implementer (`afade09950ff51304`, sonnet) dispatched: create `.app.json` binding to `plugin_asdk_app_6a8cf17622b081919d6a8b27deed4004`, wire into `.codex-plugin/plugin.json`, strengthen `check-plugin-package.ts` (App ID, HTTPS URL, 4 Skill entrypoints, release-bundle digests, no secrets/symlink-escape/missing-Skill-refs/stale-generated-files), update docs without overclaiming local checks prove the App actually works (that's Task 8, out of this session's scope).
+
+## Task 4: implementer report + review
+
+DONE. Commit `cc7a84f`, pushed. Implementer discovered most brief requirements (`.app.json`, `apps` wiring, `.mcp.json`, App-manifest validation) already existed on this branch from an earlier commit `53f85a9`, predating this plan — verified this rather than assuming, then built only the genuinely missing piece: `validateReleaseBundleDigests()` in `scripts/check-plugin-package.ts`. `check:conformance` PASS (122/122 files, 2168 tests, 14/14 site).
+
+Review (sonnet, `add7f323bd28935bd`): **Approved**, no Critical/Important findings. Independently re-derived the "already existed" claim from `git log`/`git diff` rather than trusting the report — confirmed `git diff 6bbd0fc..cc7a84f -- .mcp.json test/plugin/manifest.test.ts .app.json .codex-plugin/plugin.json` is empty (proof, not inference). Verified the new digest-validation logic is correctly wired into the checker's main path, algorithmically sound (mirrors `release-bundle.ts`'s own digest computation), and tested against a real mismatch scenario, not just the happy path. Verified docs don't overclaim (guard test at `test/plugin/manifest.test.ts:195` still passes). Two Minor, non-blocking: 2 untested defensive branches in the new checker (one confirmed unreachable dead code by construction, low risk); the source-graph presence gate is a coarse proxy (acceptable, fail-closed fallback covers it).
+
+**Task 4: complete.** No fix round needed. Commit: `cc7a84f`. Proceeding to Task 5.
