@@ -55,3 +55,11 @@ Reviewer independently verified the reviewStatus promotion (concern #1) rather t
 Minor findings parked (not blocking): status-assertion multiset-vs-map looseness in 4 test spots; duplicate YAML re-parse in check-foundation-release.ts; verifyReleaseBundle(loadReleaseBundle()) is ok-by-construction so the real invariant lives only in the test, not a shipped assertion; bundle omits temporal-schema state/unavailable-method-ids/claim-rule revisions; private-beta-implementation-status.md needs the same superseded banner; pre-existing bazi-useful-god-concepts.yaml dispute methodId linkage bug (harmless today, latent risk for a future task).
 
 Dispatching fix round 1 (resume implementer `a3b2fd8b09627772c`) for the 6 Important findings.
+
+## Task 1: fix round 1 + re-review
+
+Implementer fixed all 6 Important findings, commit `26d16a4` (base `4c5ff32`), pushed. `check:conformance` independently re-confirmed PASS before accepting the round: 120/120 test files, 2132/2132 worker tests, 152/152 site tests.
+
+Scoped re-review (sonnet, `a1f01ebb188ad1f76`): **all 6 findings ADDRESSED**, no new Critical/Important breakage (one purely cosmetic indentation inconsistency noted, no functional impact). Re-reviewer independently verified the two highest-risk fixes rather than trusting the report: (a) removing `check:foundation-release` from `check:conformance` (finding #2) does not lose real coverage — that step was already a decorative no-op under the current permanent repo state, its actual pin/schema logic stays exercised via `npm run test`; (b) the new `differentialEvidence`/`assertCrossValidatedEvidence` mechanism (finding #4) is a genuine existence+path-shape check tied to real conformance fixtures, not a cosmetic rubber stamp — matches the "minimal mechanism" the finding itself asked for.
+
+**Task 1: complete.** Commits: `4c5ff32` (implementation), `26d16a4` (fix round 1). Proceeding to Task 2.
