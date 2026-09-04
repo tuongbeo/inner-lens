@@ -89,3 +89,7 @@ Implementer fixed all 3 findings, commit `63bde4b` (base `c2880a9`), pushed. Cri
 Scoped re-review (sonnet, `af0d3b339c7cbc658`): **all 3 findings ADDRESSED**, no new breakage. Independently verified the Critical fix's regression tests actually drift fields the OLD narrow check didn't see (`omdsVersion`, an oracle fixture digest, a Skill digest) and confirmed the check now rejects on each; confirmed the new tool is registered with real schemas and pinned in the contract-hash test (not a hand-typed placeholder); spot-checked the extra TS2345 workaround (parsing through the zod output schema) is the same genuine pattern already used in `prepare-interpretation.ts`, with the schema's field set exhaustively matching the real return type (no silent field-dropping).
 
 **Task 2: complete.** Commits: `c2880a9` (implementation), `63bde4b` (fix round 1). Proceeding to Task 3.
+
+## Task 3: dispatched
+
+BASE `d9efee8`. Implementer (`a6b040cc234815289`, sonnet) dispatched: finish the authoritative bilingual (vi/en) HTML report widget (`renderInterpretationReport`), facts-only fallback safety property (never interpolate raw candidate JSON), accessibility/responsive/visual-regression tests via Playwright (Chromium pre-installed in this env). Instructed to run both `check:conformance` and the Playwright suite in the foreground exactly once each.
