@@ -229,3 +229,17 @@ DONE. Commit `5f87d11` (base `8338f3d`), pushed. `check:full-release` PASS (2277
 - **I-5**: both cross-method matrix cases now route through the real registered `get_cross_method_evidence` tool (not the internal builder directly) with `bazi.method.strength-balancing.v1` citations instead of the reverted `ziping-structure`; added a case proving the boundary rejects a citation of the reverted card.
 
 Self-disclosed: 5 other docs (`architecture.md`, `deploy-cloudflare.md`, `site-release-checklist.md`, `test-plan-three-systems.md`, `report-contract.md`) still carry foundation-private-beta prose — same defect class as I-2/I-4, not in the original finding list, left for Task 8's doc sweep. Dispatched re-review to the same final-review reviewer, including a request for a clear recommendation on whether these 5 docs can legitimately wait for Task 8 or need fixing now.
+
+## Plan 5 final re-review: APPROVED; closing the 2 remaining non-blocking recommendations
+
+Final whole-branch re-review came back **APPROVED**. Both review docs (`docs/reviews/full-release-{methodology,security}-review.md`) remain pinned to `commitSha: f174135441fb4cd9d38deba5994ace5deab7525e`, `decision: approved`.
+
+This session closed the re-review's two non-blocking recommendations:
+
+1. **`docs/site-release-checklist.md`, `docs/deploy-cloudflare.md`, `docs/test-plan-three-systems.md`** — the 3 of the 5 self-disclosed stale docs deemed worth fixing now rather than deferring to Task 8 (`architecture.md` and `report-contract.md` were left for Task 8, out of this session's scope) — each given the same superseded-banner treatment already established in `docs/private-beta-implementation-status.md` and applied to `docs/connect-chatgpt.md`/README in the prior fix round. `site-release-checklist.md`'s banner additionally calls out that its "Selected-App proof after production" section's acceptance of "the foundation limitations-only or calculated-facts-only behavior" is now a gate FAILURE for a system with active cards, matching the corrected criterion in `connect-chatgpt.md`. No rewrite of any file's body — that remains Task 8's job.
+
+2. **Post-approval drift check**: verified `git diff f174135..HEAD -- src/ standards/`. One `src/` file *is* touched — `src/policies/conversation-policy.ts` — but the diff is a JSDoc comment-only edit (from Task 6's gate-mechanism fix, commit `e3d65ac`: "seven"/"fifteen" corrected to "ten unavailable (of twenty-two total)"/"twelve active"), zero logic change. No `standards/` files touched at all. Every other file in `f174135..HEAD` is documentation, generated Skill instruction text (`skills/*/SKILL.md`, `scripts/generate-plugin-skills.ts` output), the two review docs' own approval frontmatter, or test/conformance fixtures (`test/**`, `conformance/release/full-release-matrix.json`). So: the reviewed Worker behavior is unchanged since the pinned, approved SHA.
+
+   The re-reviewer's optional suggestion — hardening `test/release/review-gate.test.ts` to assert the certified `commitSha` is an ancestor of HEAD with an empty `git diff <sha>..HEAD -- src/` — was **not implemented this round**. Recorded here as a future hardening idea for the test suite, not required for this release (the manual check above stands in for it this time).
+
+Commit closing this: see the corresponding git log entry immediately following this note. `check:full-release` re-run clean (doc-only diff, unaffected).

@@ -1,5 +1,32 @@
 # Inner Lens Foundation Private Beta release checklist
 
+> **Superseded as of 2026-09-04 (Plan 5, branch
+> `claude/superpowers-subagent-development-e7p29g`).** Everything below
+> describes the `0.3.0` **foundation-private-beta** candidate, where every
+> method card was deliberately `unavailable` and a limitations-only result was
+> the expected pass. That is no longer the current state. This branch moved
+> the release to version `1.0.0` on the **full-interpretation** channel
+> (`releasePolicy.interpretationAvailability: domain-rich`) with **12 active
+> reviewed method cards**: all 7 Liuyao cards at the casting moment, 1 Bazi
+> card (`bazi.method.strength-balancing.v1`) and 4 Ziwei cards at the natal
+> layer. In particular, the "Selected-App proof after production" section
+> below still accepts "the foundation limitations-only or calculated-facts-only
+> behavior" as a pass — for a system whose cards are active, a claim-free or
+> limitations-only result is now a **gate FAILURE, not a pass**, matching the
+> corrected acceptance criterion in
+> [connect-chatgpt.md](connect-chatgpt.md#selected-app-proof-three-separate-systems).
+>
+> For the authoritative current state, read
+> `standards/activation/method-activation.yaml` (the activation record itself),
+> `compatibility/inner-lens-compatibility.yaml` (the release policy), and the
+> two approved reviews of that release,
+> [methodology](reviews/full-release-methodology-review.md) and
+> [security](reviews/full-release-security-review.md). Do not treat any
+> availability, channel, version, or method-state statement below as current.
+> This file is retained as the historical record of the `0.3.0` release
+> boundary and is scheduled for a full rewrite when the real deployment work
+> runs.
+
 Release: `0.3.0`
 Channel: `foundation-private-beta`
 Interpretation availability: `limitations-only`
