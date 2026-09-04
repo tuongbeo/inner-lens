@@ -1,0 +1,815 @@
+{
+  "entries": [
+    {
+      "caseId": "acceptance-1991-02-01-male",
+      "facts": {
+        "birthLocalDateTime": "1991-02-01T19:45:00",
+        "birthYearTransformations": [
+          {
+            "palaceId": "ziwei.palace.wealth",
+            "starId": "ziwei.star.tai-yang",
+            "transformationId": "ziwei.transformation.lu"
+          },
+          {
+            "palaceId": "ziwei.palace.health",
+            "starId": "ziwei.star.wu-qu",
+            "transformationId": "ziwei.transformation.quan"
+          },
+          {
+            "palaceId": "ziwei.palace.life",
+            "starId": "ziwei.star.tai-yin",
+            "transformationId": "ziwei.transformation.ke"
+          },
+          {
+            "palaceId": "ziwei.palace.travel",
+            "starId": "ziwei.star.tian-tong",
+            "transformationId": "ziwei.transformation.ji"
+          }
+        ],
+        "fiveElementBureau": {
+          "id": "tu-wu-ju",
+          "number": 5
+        },
+        "gender": "male",
+        "hourBranchId": "common.branch.xu",
+        "longCycleDirection": "forward",
+        "lunarDate": {
+          "day": 17,
+          "effectiveMonth": 12,
+          "isLeapMonth": false,
+          "month": 12,
+          "year": 1990
+        },
+        "mingGongBranchId": "common.branch.mao",
+        "mingGongPalaceId": "ziwei.palace.life",
+        "mingGongStemId": "common.stem.ji",
+        "palaceStars": {
+          "ziwei.palace.career": [
+            "ziwei.star.tian-liang"
+          ],
+          "ziwei.palace.children": [
+            "ziwei.star.po-jun",
+            "ziwei.star.wen-chang"
+          ],
+          "ziwei.palace.fortune": [
+            "ziwei.star.ju-men"
+          ],
+          "ziwei.palace.friends": [
+            "ziwei.star.qi-sha"
+          ],
+          "ziwei.palace.health": [
+            "ziwei.star.wu-qu"
+          ],
+          "ziwei.palace.life": [
+            "ziwei.star.tai-yin",
+            "ziwei.star.zuo-fu"
+          ],
+          "ziwei.palace.parents": [
+            "ziwei.star.tan-lang"
+          ],
+          "ziwei.palace.property": [
+            "ziwei.star.lian-zhen",
+            "ziwei.star.tian-xiang"
+          ],
+          "ziwei.palace.siblings": [
+            "ziwei.star.zi-wei",
+            "ziwei.star.tian-fu",
+            "ziwei.star.wen-qu"
+          ],
+          "ziwei.palace.spouse": [
+            "ziwei.star.tian-ji"
+          ],
+          "ziwei.palace.travel": [
+            "ziwei.star.tian-tong"
+          ],
+          "ziwei.palace.wealth": [
+            "ziwei.star.tai-yang",
+            "ziwei.star.you-bi"
+          ]
+        },
+        "shenGongPalaceId": "ziwei.palace.wealth",
+        "yearGanzhi": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.geng"
+        }
+      },
+      "kind": "natal"
+    },
+    {
+      "caseId": "acceptance-1991-02-01-female-direction",
+      "facts": {
+        "birthLocalDateTime": "1991-02-01T19:45:00",
+        "birthYearTransformations": [
+          {
+            "palaceId": "ziwei.palace.wealth",
+            "starId": "ziwei.star.tai-yang",
+            "transformationId": "ziwei.transformation.lu"
+          },
+          {
+            "palaceId": "ziwei.palace.health",
+            "starId": "ziwei.star.wu-qu",
+            "transformationId": "ziwei.transformation.quan"
+          },
+          {
+            "palaceId": "ziwei.palace.life",
+            "starId": "ziwei.star.tai-yin",
+            "transformationId": "ziwei.transformation.ke"
+          },
+          {
+            "palaceId": "ziwei.palace.travel",
+            "starId": "ziwei.star.tian-tong",
+            "transformationId": "ziwei.transformation.ji"
+          }
+        ],
+        "fiveElementBureau": {
+          "id": "tu-wu-ju",
+          "number": 5
+        },
+        "gender": "female",
+        "hourBranchId": "common.branch.xu",
+        "longCycleDirection": "backward",
+        "lunarDate": {
+          "day": 17,
+          "effectiveMonth": 12,
+          "isLeapMonth": false,
+          "month": 12,
+          "year": 1990
+        },
+        "mingGongBranchId": "common.branch.mao",
+        "mingGongPalaceId": "ziwei.palace.life",
+        "mingGongStemId": "common.stem.ji",
+        "palaceStars": {
+          "ziwei.palace.career": [
+            "ziwei.star.tian-liang"
+          ],
+          "ziwei.palace.children": [
+            "ziwei.star.po-jun",
+            "ziwei.star.wen-chang"
+          ],
+          "ziwei.palace.fortune": [
+            "ziwei.star.ju-men"
+          ],
+          "ziwei.palace.friends": [
+            "ziwei.star.qi-sha"
+          ],
+          "ziwei.palace.health": [
+            "ziwei.star.wu-qu"
+          ],
+          "ziwei.palace.life": [
+            "ziwei.star.tai-yin",
+            "ziwei.star.zuo-fu"
+          ],
+          "ziwei.palace.parents": [
+            "ziwei.star.tan-lang"
+          ],
+          "ziwei.palace.property": [
+            "ziwei.star.lian-zhen",
+            "ziwei.star.tian-xiang"
+          ],
+          "ziwei.palace.siblings": [
+            "ziwei.star.zi-wei",
+            "ziwei.star.tian-fu",
+            "ziwei.star.wen-qu"
+          ],
+          "ziwei.palace.spouse": [
+            "ziwei.star.tian-ji"
+          ],
+          "ziwei.palace.travel": [
+            "ziwei.star.tian-tong"
+          ],
+          "ziwei.palace.wealth": [
+            "ziwei.star.tai-yang",
+            "ziwei.star.you-bi"
+          ]
+        },
+        "shenGongPalaceId": "ziwei.palace.wealth",
+        "yearGanzhi": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.geng"
+        }
+      },
+      "kind": "natal"
+    },
+    {
+      "caseId": "acceptance-1991-02-01-male-long-cycle",
+      "facts": {
+        "fiveElementBureau": {
+          "id": "tu-wu-ju",
+          "number": 5
+        },
+        "gender": "male",
+        "longCycleDirection": "forward",
+        "windows": [
+          {
+            "ageEnd": 14,
+            "ageStart": 5,
+            "cycleIndex": 0,
+            "palaceId": "ziwei.palace.life"
+          },
+          {
+            "ageEnd": 24,
+            "ageStart": 15,
+            "cycleIndex": 1,
+            "palaceId": "ziwei.palace.parents"
+          },
+          {
+            "ageEnd": 34,
+            "ageStart": 25,
+            "cycleIndex": 2,
+            "palaceId": "ziwei.palace.fortune"
+          },
+          {
+            "ageEnd": 44,
+            "ageStart": 35,
+            "cycleIndex": 3,
+            "palaceId": "ziwei.palace.property"
+          },
+          {
+            "ageEnd": 54,
+            "ageStart": 45,
+            "cycleIndex": 4,
+            "palaceId": "ziwei.palace.career"
+          },
+          {
+            "ageEnd": 64,
+            "ageStart": 55,
+            "cycleIndex": 5,
+            "palaceId": "ziwei.palace.friends"
+          },
+          {
+            "ageEnd": 74,
+            "ageStart": 65,
+            "cycleIndex": 6,
+            "palaceId": "ziwei.palace.travel"
+          },
+          {
+            "ageEnd": 84,
+            "ageStart": 75,
+            "cycleIndex": 7,
+            "palaceId": "ziwei.palace.health"
+          },
+          {
+            "ageEnd": 94,
+            "ageStart": 85,
+            "cycleIndex": 8,
+            "palaceId": "ziwei.palace.wealth"
+          },
+          {
+            "ageEnd": 104,
+            "ageStart": 95,
+            "cycleIndex": 9,
+            "palaceId": "ziwei.palace.children"
+          }
+        ]
+      },
+      "kind": "long-cycle"
+    },
+    {
+      "caseId": "acceptance-1991-02-01-female-long-cycle",
+      "facts": {
+        "fiveElementBureau": {
+          "id": "tu-wu-ju",
+          "number": 5
+        },
+        "gender": "female",
+        "longCycleDirection": "backward",
+        "windows": [
+          {
+            "ageEnd": 14,
+            "ageStart": 5,
+            "cycleIndex": 0,
+            "palaceId": "ziwei.palace.life"
+          },
+          {
+            "ageEnd": 24,
+            "ageStart": 15,
+            "cycleIndex": 1,
+            "palaceId": "ziwei.palace.siblings"
+          },
+          {
+            "ageEnd": 34,
+            "ageStart": 25,
+            "cycleIndex": 2,
+            "palaceId": "ziwei.palace.spouse"
+          },
+          {
+            "ageEnd": 44,
+            "ageStart": 35,
+            "cycleIndex": 3,
+            "palaceId": "ziwei.palace.children"
+          },
+          {
+            "ageEnd": 54,
+            "ageStart": 45,
+            "cycleIndex": 4,
+            "palaceId": "ziwei.palace.wealth"
+          },
+          {
+            "ageEnd": 64,
+            "ageStart": 55,
+            "cycleIndex": 5,
+            "palaceId": "ziwei.palace.health"
+          },
+          {
+            "ageEnd": 74,
+            "ageStart": 65,
+            "cycleIndex": 6,
+            "palaceId": "ziwei.palace.travel"
+          },
+          {
+            "ageEnd": 84,
+            "ageStart": 75,
+            "cycleIndex": 7,
+            "palaceId": "ziwei.palace.friends"
+          },
+          {
+            "ageEnd": 94,
+            "ageStart": 85,
+            "cycleIndex": 8,
+            "palaceId": "ziwei.palace.career"
+          },
+          {
+            "ageEnd": 104,
+            "ageStart": 95,
+            "cycleIndex": 9,
+            "palaceId": "ziwei.palace.property"
+          }
+        ]
+      },
+      "kind": "long-cycle"
+    },
+    {
+      "caseId": "acceptance-1991-cycle-boundary-age-15",
+      "facts": {
+        "afterBoundary": {
+          "civilAge": 15,
+          "cycleIndex": 1,
+          "instant": "2006-02-01T00:01:00",
+          "palaceId": "ziwei.palace.parents"
+        },
+        "atBoundary": {
+          "civilAge": 15,
+          "cycleIndex": 1,
+          "instant": "2006-02-01T00:00:00",
+          "palaceId": "ziwei.palace.parents"
+        },
+        "beforeBoundary": {
+          "civilAge": 14,
+          "cycleIndex": 0,
+          "instant": "2006-01-31T23:59:00",
+          "palaceId": "ziwei.palace.life"
+        },
+        "windows": [
+          {
+            "ageEnd": 14,
+            "ageStart": 5,
+            "cycleIndex": 0,
+            "palaceId": "ziwei.palace.life"
+          },
+          {
+            "ageEnd": 24,
+            "ageStart": 15,
+            "cycleIndex": 1,
+            "palaceId": "ziwei.palace.parents"
+          },
+          {
+            "ageEnd": 34,
+            "ageStart": 25,
+            "cycleIndex": 2,
+            "palaceId": "ziwei.palace.fortune"
+          },
+          {
+            "ageEnd": 44,
+            "ageStart": 35,
+            "cycleIndex": 3,
+            "palaceId": "ziwei.palace.property"
+          },
+          {
+            "ageEnd": 54,
+            "ageStart": 45,
+            "cycleIndex": 4,
+            "palaceId": "ziwei.palace.career"
+          },
+          {
+            "ageEnd": 64,
+            "ageStart": 55,
+            "cycleIndex": 5,
+            "palaceId": "ziwei.palace.friends"
+          },
+          {
+            "ageEnd": 74,
+            "ageStart": 65,
+            "cycleIndex": 6,
+            "palaceId": "ziwei.palace.travel"
+          },
+          {
+            "ageEnd": 84,
+            "ageStart": 75,
+            "cycleIndex": 7,
+            "palaceId": "ziwei.palace.health"
+          },
+          {
+            "ageEnd": 94,
+            "ageStart": 85,
+            "cycleIndex": 8,
+            "palaceId": "ziwei.palace.wealth"
+          },
+          {
+            "ageEnd": 104,
+            "ageStart": 95,
+            "cycleIndex": 9,
+            "palaceId": "ziwei.palace.children"
+          }
+        ]
+      },
+      "kind": "cycle-boundary"
+    },
+    {
+      "caseId": "acceptance-1991-civil-age-birthday-boundary",
+      "facts": {
+        "after": {
+          "civilAge": 35,
+          "instant": "2026-02-02T00:01:00",
+          "nominalAge": 36
+        },
+        "at": {
+          "civilAge": 35,
+          "instant": "2026-02-01T19:45:00",
+          "nominalAge": 36
+        },
+        "before": {
+          "civilAge": 34,
+          "instant": "2026-01-31T23:59:00",
+          "nominalAge": 36
+        }
+      },
+      "kind": "age-boundary"
+    },
+    {
+      "caseId": "acceptance-1991-nominal-age-lunar-new-year-boundary",
+      "facts": {
+        "after": {
+          "civilAge": 35,
+          "instant": "2026-02-17T00:01:00",
+          "nominalAge": 37
+        },
+        "at": {
+          "civilAge": 35,
+          "instant": "2026-02-17T00:00:00",
+          "nominalAge": 37
+        },
+        "before": {
+          "civilAge": 35,
+          "instant": "2026-02-16T23:59:00",
+          "nominalAge": 36
+        }
+      },
+      "kind": "age-boundary"
+    },
+    {
+      "caseId": "leap-month-1990-05-10-boundary",
+      "facts": {
+        "birthLocalDateTime": "1990-07-02T10:00:00",
+        "birthYearTransformations": [
+          {
+            "palaceId": "ziwei.palace.spouse",
+            "starId": "ziwei.star.tai-yang",
+            "transformationId": "ziwei.transformation.lu"
+          },
+          {
+            "palaceId": "ziwei.palace.children",
+            "starId": "ziwei.star.wu-qu",
+            "transformationId": "ziwei.transformation.quan"
+          },
+          {
+            "palaceId": "ziwei.palace.life",
+            "starId": "ziwei.star.tai-yin",
+            "transformationId": "ziwei.transformation.ke"
+          },
+          {
+            "palaceId": "ziwei.palace.wealth",
+            "starId": "ziwei.star.tian-tong",
+            "transformationId": "ziwei.transformation.ji"
+          }
+        ],
+        "fiveElementBureau": {
+          "id": "tu-wu-ju",
+          "number": 5
+        },
+        "gender": "male",
+        "hourBranchId": "common.branch.si",
+        "longCycleDirection": "forward",
+        "lunarDate": {
+          "day": 10,
+          "effectiveMonth": 6,
+          "isLeapMonth": true,
+          "month": 5,
+          "year": 1990
+        },
+        "mingGongBranchId": "common.branch.yin",
+        "mingGongPalaceId": "ziwei.palace.life",
+        "mingGongStemId": "common.stem.wu",
+        "palaceStars": {
+          "ziwei.palace.career": [
+            "ziwei.star.tian-liang"
+          ],
+          "ziwei.palace.children": [
+            "ziwei.star.wu-qu",
+            "ziwei.star.po-jun"
+          ],
+          "ziwei.palace.fortune": [
+            "ziwei.star.ju-men"
+          ],
+          "ziwei.palace.friends": [
+            "ziwei.star.lian-zhen",
+            "ziwei.star.qi-sha"
+          ],
+          "ziwei.palace.health": [
+            "ziwei.star.zuo-fu",
+            "ziwei.star.wen-qu"
+          ],
+          "ziwei.palace.life": [
+            "ziwei.star.tian-ji",
+            "ziwei.star.tai-yin"
+          ],
+          "ziwei.palace.parents": [
+            "ziwei.star.zi-wei",
+            "ziwei.star.tan-lang"
+          ],
+          "ziwei.palace.property": [
+            "ziwei.star.tian-xiang",
+            "ziwei.star.you-bi",
+            "ziwei.star.wen-chang"
+          ],
+          "ziwei.palace.siblings": [
+            "ziwei.star.tian-fu"
+          ],
+          "ziwei.palace.spouse": [
+            "ziwei.star.tai-yang"
+          ],
+          "ziwei.palace.travel": [],
+          "ziwei.palace.wealth": [
+            "ziwei.star.tian-tong"
+          ]
+        },
+        "shenGongPalaceId": "ziwei.palace.spouse",
+        "yearGanzhi": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.geng"
+        }
+      },
+      "kind": "natal"
+    },
+    {
+      "caseId": "gregorian-year-boundary-asia-ho-chi-minh",
+      "facts": {
+        "after": {
+          "hourBranchId": "common.branch.zi",
+          "instant": "2026-01-01T00:01:00",
+          "lunarDate": {
+            "day": 13,
+            "isLeapMonth": false,
+            "month": 11,
+            "year": 2025
+          },
+          "yearGanzhi": {
+            "branchId": "common.branch.si",
+            "stemId": "common.stem.yi"
+          }
+        },
+        "before": {
+          "hourBranchId": "common.branch.zi",
+          "instant": "2025-12-31T23:59:00",
+          "lunarDate": {
+            "day": 12,
+            "isLeapMonth": false,
+            "month": 11,
+            "year": 2025
+          },
+          "yearGanzhi": {
+            "branchId": "common.branch.si",
+            "stemId": "common.stem.yi"
+          }
+        }
+      },
+      "kind": "boundary-pair"
+    },
+    {
+      "caseId": "gregorian-month-boundary-asia-ho-chi-minh",
+      "facts": {
+        "after": {
+          "hourBranchId": "common.branch.zi",
+          "instant": "2026-02-01T00:01:00",
+          "lunarDate": {
+            "day": 14,
+            "isLeapMonth": false,
+            "month": 12,
+            "year": 2025
+          },
+          "yearGanzhi": {
+            "branchId": "common.branch.si",
+            "stemId": "common.stem.yi"
+          }
+        },
+        "before": {
+          "hourBranchId": "common.branch.zi",
+          "instant": "2026-01-31T23:59:00",
+          "lunarDate": {
+            "day": 13,
+            "isLeapMonth": false,
+            "month": 12,
+            "year": 2025
+          },
+          "yearGanzhi": {
+            "branchId": "common.branch.si",
+            "stemId": "common.stem.yi"
+          }
+        }
+      },
+      "kind": "boundary-pair"
+    },
+    {
+      "caseId": "civil-midnight-day-boundary-within-zi-hour",
+      "facts": {
+        "after": {
+          "hourBranchId": "common.branch.zi",
+          "instant": "1991-02-02T00:10:00",
+          "lunarDate": {
+            "day": 18,
+            "isLeapMonth": false,
+            "month": 12,
+            "year": 1990
+          },
+          "yearGanzhi": {
+            "branchId": "common.branch.wu",
+            "stemId": "common.stem.geng"
+          }
+        },
+        "before": {
+          "hourBranchId": "common.branch.zi",
+          "instant": "1991-02-01T23:50:00",
+          "lunarDate": {
+            "day": 17,
+            "isLeapMonth": false,
+            "month": 12,
+            "year": 1990
+          },
+          "yearGanzhi": {
+            "branchId": "common.branch.wu",
+            "stemId": "common.stem.geng"
+          }
+        }
+      },
+      "kind": "boundary-pair"
+    },
+    {
+      "caseId": "acceptance-1991-annual-2026-same-lunar-year-as-gregorian",
+      "facts": {
+        "annualLifePalaceId": "ziwei.palace.property",
+        "annualTransformations": [
+          {
+            "palaceId": "ziwei.palace.travel",
+            "starId": "ziwei.star.tian-tong",
+            "transformationId": "ziwei.transformation.lu"
+          },
+          {
+            "palaceId": "ziwei.palace.spouse",
+            "starId": "ziwei.star.tian-ji",
+            "transformationId": "ziwei.transformation.quan"
+          },
+          {
+            "palaceId": "ziwei.palace.children",
+            "starId": "ziwei.star.wen-chang",
+            "transformationId": "ziwei.transformation.ke"
+          },
+          {
+            "palaceId": "ziwei.palace.property",
+            "starId": "ziwei.star.lian-zhen",
+            "transformationId": "ziwei.transformation.ji"
+          }
+        ],
+        "targetLocalDateTime": "2026-06-15T12:00:00",
+        "targetLunarYear": 2026,
+        "targetYearGanzhi": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "kind": "annual"
+    },
+    {
+      "caseId": "acceptance-1991-annual-2026-january-before-lunar-new-year",
+      "facts": {
+        "annualLifePalaceId": "ziwei.palace.fortune",
+        "annualTransformations": [
+          {
+            "palaceId": "ziwei.palace.spouse",
+            "starId": "ziwei.star.tian-ji",
+            "transformationId": "ziwei.transformation.lu"
+          },
+          {
+            "palaceId": "ziwei.palace.career",
+            "starId": "ziwei.star.tian-liang",
+            "transformationId": "ziwei.transformation.quan"
+          },
+          {
+            "palaceId": "ziwei.palace.siblings",
+            "starId": "ziwei.star.zi-wei",
+            "transformationId": "ziwei.transformation.ke"
+          },
+          {
+            "palaceId": "ziwei.palace.life",
+            "starId": "ziwei.star.tai-yin",
+            "transformationId": "ziwei.transformation.ji"
+          }
+        ],
+        "targetLocalDateTime": "2026-01-15T12:00:00",
+        "targetLunarYear": 2025,
+        "targetYearGanzhi": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.yi"
+        }
+      },
+      "kind": "annual"
+    },
+    {
+      "caseId": "acceptance-1991-annual-2026-lunar-new-year-boundary-before",
+      "facts": {
+        "annualLifePalaceId": "ziwei.palace.fortune",
+        "annualTransformations": [
+          {
+            "palaceId": "ziwei.palace.spouse",
+            "starId": "ziwei.star.tian-ji",
+            "transformationId": "ziwei.transformation.lu"
+          },
+          {
+            "palaceId": "ziwei.palace.career",
+            "starId": "ziwei.star.tian-liang",
+            "transformationId": "ziwei.transformation.quan"
+          },
+          {
+            "palaceId": "ziwei.palace.siblings",
+            "starId": "ziwei.star.zi-wei",
+            "transformationId": "ziwei.transformation.ke"
+          },
+          {
+            "palaceId": "ziwei.palace.life",
+            "starId": "ziwei.star.tai-yin",
+            "transformationId": "ziwei.transformation.ji"
+          }
+        ],
+        "targetLocalDateTime": "2026-02-16T23:59:00",
+        "targetLunarYear": 2025,
+        "targetYearGanzhi": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.yi"
+        }
+      },
+      "kind": "annual"
+    },
+    {
+      "caseId": "acceptance-1991-annual-2026-lunar-new-year-boundary-after",
+      "facts": {
+        "annualLifePalaceId": "ziwei.palace.property",
+        "annualTransformations": [
+          {
+            "palaceId": "ziwei.palace.travel",
+            "starId": "ziwei.star.tian-tong",
+            "transformationId": "ziwei.transformation.lu"
+          },
+          {
+            "palaceId": "ziwei.palace.spouse",
+            "starId": "ziwei.star.tian-ji",
+            "transformationId": "ziwei.transformation.quan"
+          },
+          {
+            "palaceId": "ziwei.palace.children",
+            "starId": "ziwei.star.wen-chang",
+            "transformationId": "ziwei.transformation.ke"
+          },
+          {
+            "palaceId": "ziwei.palace.property",
+            "starId": "ziwei.star.lian-zhen",
+            "transformationId": "ziwei.transformation.ji"
+          }
+        ],
+        "targetLocalDateTime": "2026-02-17T00:01:00",
+        "targetLunarYear": 2026,
+        "targetYearGanzhi": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "kind": "annual"
+    }
+  ],
+  "entriesSha256": "25540e609fc62b07886716ef88b880a8982bebcc28086c051c375fe165da8670",
+  "extractor": {
+    "calendarSubstrate": {
+      "package": "sxtwl",
+      "version": "2.0.7"
+    },
+    "command": "python3 scripts/oracles/extract-ziwei-temporal.py"
+  },
+  "schemaVersion": "ziwei-temporal-oracle.approved-cases.v1"
+}

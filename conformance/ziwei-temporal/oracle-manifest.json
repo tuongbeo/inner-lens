@@ -1,0 +1,39 @@
+{
+  "primaryCalculator": "extract-ziwei-temporal.py",
+  "description": "Original, from-scratch implementation of classical Zi Wei Dou Shu (Purple Star Astrology) chart-construction and temporal-boundary rules, authored directly from independently located classical mnemonics (see README.md). Not iztro, not a port of iztro (e.g. iztro-py/py-iztro), not validated-against-iztro tables, and not Inner Lens calculation code. The extractor script itself is checked into this repository at scripts/oracles/extract-ziwei-temporal.py (a companion artifact, exactly as scripts/bazi-temporal-oracle-extractor.py is for the Bazi plan's independent oracle) -- the `repository`/`revision` fields below pin this oracle's one external dependency, the calendar substrate, per the source-register.yaml package-source pattern; the Zi Wei Dou Shu-specific algorithm itself has no external repository to pin because it was authored fresh for this oracle (see algorithmProvenance below).",
+  "repository": "https://github.com/yuangu/sxtwl_cpp",
+  "revision": "9c89b820b6fbf4edde6b5f9134962dd81a4a8a68",
+  "command": "python3 scripts/oracles/extract-ziwei-temporal.py",
+  "schoolProfileId": "ziwei.school.zhongzhou.v1",
+  "invocation": {
+    "runtime": "python3 (CPython 3.11)",
+    "isolation": "Run inside a throwaway virtualenv holding only the pinned calendarSubstrate dependency below; no other packages, no network access at run time, no filesystem access beyond importing that dependency.",
+    "input": "None -- all cases are embedded as the CASES constant inside the script itself.",
+    "output": "A single normalized JSON object written to stdout only; no other side effects."
+  },
+  "calendarSubstrate": {
+    "note": "The only external dependency. A general-purpose Gregorian<->lunar/Ganzhi calendar library with zero Zi Wei Dou Shu content -- reused, not newly reviewed, from the independent oracle already pinned for this repository's Bazi temporal plan (standards/sources/source-register.yaml, sourceId sxtwl-astronomical-calendar). See README.md \"Why sxtwl does not compromise independence\".",
+    "sourceId": "sxtwl-astronomical-calendar",
+    "repository": "https://github.com/yuangu/sxtwl_cpp",
+    "revision": "9c89b820b6fbf4edde6b5f9134962dd81a4a8a68",
+    "package": {
+      "name": "sxtwl",
+      "version": "2.0.7"
+    }
+  },
+  "algorithmProvenance": {
+    "note": "The Zi Wei Dou Shu-specific rules (Ming/Shen palace, five-element bureau, Ziwei-star placement, star-group offsets, minor-star placement, Sihua table, decade direction) are original code authored from the classical mnemonics cited inline in scripts/oracles/extract-ziwei-temporal.py and documented in full, with search queries and worked-example cross-checks, in README.md. No repository or package is pinned for this part because none was used as a dependency -- it is this oracle's own contribution, not a reused implementation.",
+    "rejectedCandidates": [
+      { "name": "iztro-py", "reason": "Described by its own author/listing as a pure Python port/reimplementation of iztro -- same algorithm and tables, different language. Rejected: using it would be iztro twice under a different name." },
+      { "name": "py-iztro", "reason": "Same class of iztro port as iztro-py. Rejected for the same reason." },
+      { "name": "Wolke/ziwei-doushu (scripts/ziwei_calc.py)", "reason": "Its own source comments state its WUXING_JU_TABLE, ZIWEI_POS_TABLE, and ZIWEI_TO_TIANFU lookup tables were \"generated/collected from verification against the iztro-py open-source library\" (根据 iztro-py 开源库验证生成 / 从 iztro-py 验证). That is the disqualifying pattern (b) from the dispatch brief: the core placement tables were reverse-engineered by fitting to iztro-py's output, not derived from primary methodology. Its auxiliary-star formulas (e.g. Zuo Fu/You Bi keyed off hour instead of month) also do not match the classical rule this oracle verified independently, confirming it is not a reliable reference. Rejected on independence grounds and on correctness grounds." },
+      { "name": "Renhuai123/ziwei-doushu", "reason": "Its own documentation states its star-sorting algorithm is \"based on iztro + lunar-javascript\". Rejected: directly derived from iztro." },
+      { "name": "ziweiknows/ziwei-chart", "reason": "Its own description states chart calculation is based on the iztro library. Rejected: directly derived from iztro." },
+      { "name": "RedSC1/ziwei_core", "reason": "A serious, MIT-licensed, config-driven Dart engine with well-documented design and no iztro-derivation claim found in its own repository (a search-result snippet claiming \"field-for-field parity with iztro v2.5.8, 716,314 golden cases\" could not be corroborated in the repository's own README, developer's note, or docs, and is presumed to be an unrelated/incorrect search summary). Its published star-offset configuration independently corroborates the classical mnemonics this oracle also verified. Not selected as the oracle itself only because it is Dart (this plan's Step 1 pins an exact python3, no-argument command), not for an independence concern; see README.md for the corroboration this repository's config provided." }
+    ]
+  },
+  "fixtureLicense": {
+    "cases": "conformance/ziwei-temporal/approved-cases.json is generated output of the from-scratch script above (birth-data inputs and computed structural facts: palace/star/transformation IDs, ages, cycle indices, dates). It contains no narrative interpretation content (no personality, profession, health, relationship, or outcome text) and no text copied from any third-party source; it is original work product of this plan committed under this repository's own license.",
+    "thirdPartySources": "No third-party dataset, table, or text file is vendored or committed by this oracle. The classical mnemonics cited in scripts/oracles/extract-ziwei-temporal.py and README.md are quoted short-form (a few words to one line each) for attribution/documentation purposes only, as commonly-repeated centuries-old public-domain mnemonic verses appearing near-identically across dozens of independent, mutually unrelated sources -- see README.md's \"Sources consulted\" table for the specific pages searched."
+  }
+}
