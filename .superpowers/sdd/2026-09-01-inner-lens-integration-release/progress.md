@@ -63,3 +63,7 @@ Implementer fixed all 6 Important findings, commit `26d16a4` (base `4c5ff32`), p
 Scoped re-review (sonnet, `a1f01ebb188ad1f76`): **all 6 findings ADDRESSED**, no new Critical/Important breakage (one purely cosmetic indentation inconsistency noted, no functional impact). Re-reviewer independently verified the two highest-risk fixes rather than trusting the report: (a) removing `check:foundation-release` from `check:conformance` (finding #2) does not lose real coverage — that step was already a decorative no-op under the current permanent repo state, its actual pin/schema logic stays exercised via `npm run test`; (b) the new `differentialEvidence`/`assertCrossValidatedEvidence` mechanism (finding #4) is a genuine existence+path-shape check tied to real conformance fixtures, not a cosmetic rubber stamp — matches the "minimal mechanism" the finding itself asked for.
 
 **Task 1: complete.** Commits: `4c5ff32` (implementation), `26d16a4` (fix round 1). Proceeding to Task 2.
+
+## Task 2: dispatched
+
+BASE `d58e160`. Implementer (`ab46d2507a2726730`, sonnet) dispatched: bind `src/tools/cross-method-overlap.ts` synthesis to reports validated under the same Task-1 release bundle, produce `buildCrossMethodEvidenceView` labeling overlap/divergence/limitation without manufacturing cross-system confidence, regenerate `skills/synthesize-metaphysics/` via the approved generator. Instructed explicitly to run `check:conformance` in the foreground exactly once (the recurring background-detach-and-wait pattern caused two race conditions during Task 1).
