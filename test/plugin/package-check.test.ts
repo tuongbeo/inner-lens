@@ -145,9 +145,55 @@ function generatedSkillText(): string {
     .join("\n");
 }
 
+/**
+ * `validateReleaseBundleDigests` (scripts/check-plugin-package.ts) only applies once the full
+ * standards source graph `loadReleaseBundle()` needs (`standards/activation/`,
+ * `standards/sources/`) is present under the checked root -- that graph is deliberately never
+ * part of the distributed Plugin package (see `PROHIBITED_ATTESTATION_PATHS` and
+ * `STANDARDS_SURFACE_CATEGORIES` in the script under test), so `createPackageFixture()` alone
+ * never exercises it. This helper opts a fixture in.
+ */
+function addReleaseBundleSourceGraph(directory: string): void {
+  cpSync(join(root, "standards/activation"), join(directory, "standards/activation"), { recursive: true });
+  cpSync(join(root, "standards/sources"), join(directory, "standards/sources"), { recursive: true });
+  // `assertCrossValidatedEvidence` resolves each cross-validated source's differential-evidence
+  // fixture(s) relative to rootDir under conformance/, independent of standards/.
+  cpSync(join(root, "conformance"), join(directory, "conformance"), { recursive: true });
+}
+
 describe("plugin package", () => {
   it("contains only referenced, valid release surfaces", async () => {
     expect(await checkPluginPackage(process.cwd())).toEqual([]);
+  });
+
+  it("passes a package-only fixture with no release-bundle source graph (the shape actually shipped)", async () => {
+    expect(await checkPluginPackage(createPackageFixture())).toEqual([]);
+  });
+
+  it("cross-checks real release-bundle digests once the full standards source graph is present", async () => {
+    const directory = createPackageFixture();
+    addReleaseBundleSourceGraph(directory);
+
+    expect(await checkPluginPackage(directory)).toEqual([]);
+  });
+
+  it("rejects a release-bundle Skill digest mismatch caused by an unapproved extra file in the packaged Skill", async () => {
+    const directory = createPackageFixture();
+    addReleaseBundleSourceGraph(directory);
+    writeFileSync(join(directory, "skills/interpret-bazi/references/extra.md"), "unreviewed extra content\n");
+
+    const errors = await checkPluginPackage(directory);
+    expectCategory(errors, "contains unapproved regular file");
+    expectError(errors, /Release bundle digest for Skill interpret-bazi does not match the packaged Skill content/i);
+  });
+
+  it("reports a release-bundle build failure rather than silently skipping validation", async () => {
+    const directory = createPackageFixture();
+    cpSync(join(root, "standards/activation"), join(directory, "standards/activation"), { recursive: true });
+    // Deliberately omit standards/sources: loadMethodActivationRegistry must fail closed.
+
+    const errors = await checkPluginPackage(directory);
+    expectError(errors, /Release bundle failed to build for the packaged surface/i);
   });
 
   it("keeps attestation metadata out of Worker and Plugin generated output", () => {

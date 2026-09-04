@@ -31,7 +31,7 @@ Run verification with `npm run check`.
 
 ## Private-beta package
 
-The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to the four packaged Skills, `.mcp.json` pins the production endpoint, and `.app.json` maps `inner-lens` to the reviewed App ID `plugin_asdk_app_6a8cf17622b081919d6a8b27deed4004`. That packaged mapping proves only the repository contract: release proof still requires real Liuyao, Bazi, and Ziwei tool results from separate new ChatGPT conversations with the production App selected. Local development overrides the endpoint only in the consuming client. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
+The repository root is the distributable plugin package. `.codex-plugin/plugin.json` points to the four packaged Skills, `.mcp.json` pins the production endpoint, and `.app.json` maps `inner-lens` to the reviewed App ID `plugin_asdk_app_6a8cf17622b081919d6a8b27deed4004`. Install it into a personal plugin marketplace by pointing the loader at this checkout — see [Connect to ChatGPT](docs/connect-chatgpt.md#install-the-personal-plugin-from-a-marketplace) for the exact manifest references and the required post-install check. That packaged mapping proves only the repository contract: release proof still requires real Liuyao, Bazi, and Ziwei tool results from separate new ChatGPT conversations with the production App selected. Local development overrides the endpoint only in the consuming client. The service is stateless; production CORS allowlisting and rate limiting remain edge deployment responsibilities.
 
 ### Release verification
 

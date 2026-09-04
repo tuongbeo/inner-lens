@@ -29,6 +29,27 @@ timing, or unreviewed mappings from facts, labels, or a packaged Skill. A future
 activation requires its own reviewed method and temporal schema work; it is not
 enabled by this package or by passing local checks.
 
+## Install the personal plugin from a marketplace
+
+The repository root is the installable package. Point a personal plugin
+marketplace loader (or a Codex-compatible personal-plugin installer) at this
+checkout; it reads `.codex-plugin/plugin.json`, which in turn resolves three
+companion files relative to the repository root:
+
+- `skills` → `./skills/`, the four packaged Skills
+  (`interpret-liuyao`, `interpret-bazi`, `interpret-ziwei`,
+  `synthesize-metaphysics`).
+- `mcpServers` → `./.mcp.json`, pinning the production endpoint
+  `https://inner.lens.io.vn/mcp`.
+- `apps` → `./.app.json`, mapping `inner-lens` to the registered App ID
+  `plugin_asdk_app_6a8cf17622b081919d6a8b27deed4004`.
+
+After installation, confirm the loader displays the `Inner Lens` plugin, its
+four Skills, and the mapped App connection. That display is a packaging fact
+only: it shows the loader parsed and accepted the manifests, not that ChatGPT
+selected the App or executed a real tool call. Proceed to "Selected-App
+proof" below before treating anything as verified.
+
 ## Automated repository gate
 
 Run the exact candidate gate from a clean checkout:
