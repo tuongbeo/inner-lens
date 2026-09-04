@@ -42,6 +42,19 @@ function parseDate(value: string) {
   return { year, month, day };
 }
 
+/**
+ * iztro's `astro.byLunar` echoes its own Gregorian conversion into
+ * `chart.solarDate` without zero-padding (e.g. "1990-7-2"), unlike the
+ * solar-birth path where the caller's already zero-padded date is echoed
+ * back unchanged. Normalize before handing it to the strict `parseDate`.
+ */
+function normalizeIsoDate(value: string): string {
+  const match = /^(\d{1,4})-(\d{1,2})-(\d{1,2})$/.exec(value);
+  if (!match) throw new Error(`Unexpected date format: ${value}`);
+  const [, year, month, day] = match;
+  return `${year!.padStart(4, "0")}-${month!.padStart(2, "0")}-${day!.padStart(2, "0")}`;
+}
+
 function parseHour(value: string | undefined) {
   const match = value === undefined ? null : /^(\d{2}):(\d{2})$/.exec(value);
   if (!match) {
@@ -137,7 +150,8 @@ export class ZiweiCalculator implements CalculatorPort {
     } finally {
       astro.config(previousConfig as unknown as Parameters<typeof astro.config>[0]);
     }
-    const chartSolar = parseDate(chart.solarDate);
+    const chartSolar = parseDate(normalizeIsoDate(chart.solarDate));
+    const chartSolarDate = `${chartSolar.year}-${String(chartSolar.month).padStart(2, "0")}-${String(chartSolar.day).padStart(2, "0")}`;
     const chartClock = corrected ?? { ...chartSolar, hour, minute: 0, second: 0 };
     const mingNaYin = Solar.fromYmdHms(
       chartClock.year, chartClock.month, chartClock.day,
@@ -159,7 +173,7 @@ export class ZiweiCalculator implements CalculatorPort {
         input: {
           ...(request.birth.subjectName === undefined ? {} : { subjectName: request.birth.subjectName }),
           localDate: sourceDate,
-          chartSolarDate: chartDate,
+          chartSolarDate,
           timeIndex,
           calendar: request.birth.calendar ?? "gregorian",
           sourceCalendar: request.birth.calendar ?? "gregorian",
