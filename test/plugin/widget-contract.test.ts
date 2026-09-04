@@ -60,4 +60,21 @@ describe("report widget publication", () => {
     }
     expect(renderChartAppHtml()).toBe(before);
   });
+
+  // Plan 4 Task 8: Ziwei's own calculation-only tools follow the exact same rule as Bazi's
+  // (calculate_bazi_temporal_profile) and prepare_interpretation above -- a tool that returns
+  // deterministic facts for another tool to consume next, not a widget-rendered result, carries no
+  // "openai/outputTemplate" at all. generate_personal_profile (already asserted above as
+  // CHART_APP_URI) is the one Ziwei tool that does render a widget, since it is the same shared
+  // natal-chart entry point Bazi uses -- there is no separate Ziwei-only chart tool to add here.
+  it("attaches no output template to Ziwei's temporal-calculation or export tools", async () => {
+    const tools = (await mcpRequest("tools/list", {}, 505)).result.tools as Array<{
+      name: string;
+      _meta?: Record<string, unknown>;
+    }>;
+    const templates = Object.fromEntries(tools.map((tool) => [tool.name, tool._meta?.["openai/outputTemplate"]]));
+
+    expect(templates.calculate_ziwei_temporal_profile).toBeUndefined();
+    expect(templates.export_ziwei_chart).toBeUndefined();
+  });
 });

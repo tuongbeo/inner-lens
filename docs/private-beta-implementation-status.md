@@ -1,6 +1,6 @@
 # Foundation Private Beta implementation status
 
-Last reviewed: 2026-09-02
+Last reviewed: 2026-09-04
 Candidate scope: Inner Lens `0.3.0` `foundation-private-beta`
 
 This document records the release boundary for the Foundation Private Beta. It
@@ -56,6 +56,64 @@ a temporal schema. Every record in
 `standards/activation/method-activation.yaml` remains `state: unavailable`,
 and activation additionally requires the claim-rule and normalization-safety
 review work described in Plan 3/4 before any method can move to `active`.
+
+## Plan 4 (Ziwei full capability) measured evidence
+
+Plan 4 built and independently verified a complete Ziwei temporal capability
+(claim rules, a temporal contract/calculator/oracle/MCP tool, and the
+Zhongzhou Skill's content) end to end, and this task (Task 8, Plan 4's final
+task) proved the full interpretation flow -- calculate, confirm, temporal
+calculation, `prepare_interpretation`, `validate_interpretation_report`, and
+the published report widget -- over the real MCP transport, using genuine
+Ziwei natal/temporal calculations and the Task 7 conformance fixtures. **This
+delivers a fully-built, oracle-verified, independently-reviewed Ziwei
+temporal capability with all content wired and ready, sitting behind the
+`foundation-private-beta` channel gate. It does not make Ziwei an active
+capability**: every Ziwei method in
+`standards/activation/method-activation.yaml` still carries `state:
+unavailable`, unchanged by this task, matching the exact same posture Plan 3
+left Liuyao/Bazi in and Plan 4's own Tasks 1-7 already established for
+Ziwei.
+
+- Exact test command and passing count (2026-09-04, this candidate):
+  `npm run check:conformance` -- passed, including `npm run
+  test:interpretation-pipeline` (1 file, 6 tests), `npm run test:worker`
+  (119 files, 2093 tests, includes this task's
+  `test/e2e/ziwei-interpretation-flow.test.ts`,
+  `test/presentation/ziwei-report-widget.test.ts`, and the extended
+  `test/plugin/widget-contract.test.ts`), and `npm run test:site` (14
+  files, 152 tests). `npm run check:ziwei-temporal-oracle` -- passed
+  separately: 16 differential cases, 14 exact match, 2 known/documented
+  discrepancies (pre-existing, from Plan 4 Tasks 3 and 5 -- the long-cycle
+  boundary-instant convention and one leap-month-split fixture case; both
+  already reconciled in `conformance/ziwei-temporal/README.md` and
+  `test/ziwei/age-convention.test.ts`), 0 unexplained mismatches.
+- Ziwei temporal oracle revision: independent calendar substrate `sxtwl_cpp`
+  pinned at `9c89b820b6fbf4edde6b5f9134962dd81a4a8a68`
+  (`conformance/ziwei-temporal/oracle-manifest.json`), the same independent
+  dependency already reused, not newly reviewed, from the Bazi temporal
+  plan's own oracle.
+- Reviewed school: `ziwei.school.zhongzhou.v1` (its claim rules were
+  reviewed and approved in Plan 4 Task 1; its Skill content was activated in
+  Task 7). **Active school: none** -- the release-channel policy keeps
+  every method `unavailable`, so no school is active for rendered
+  interpretation.
+- Calculated (not active) temporal granularities: natal, long-cycle,
+  annual, monthly, and daily Ziwei temporal facts are all deterministically
+  calculable and oracle-verified (Plan 4 Tasks 3-6); Ziwei has no
+  `casting-moment` granularity. **Active temporal granularities for
+  interpretation: none** -- `prepare_interpretation`'s real
+  `temporalAvailability` reports every non-natal layer as unavailable for
+  every request, and `validate_interpretation_report` always returns an
+  honestly empty `structuralDiagnosis`/`domainAnalysis` for a genuine
+  request while the channel holds (verified live in
+  `test/e2e/ziwei-interpretation-flow.test.ts`).
+- Still-unavailable claim categories (mirrors
+  `conformance/reports/ziwei-full-capability.valid.json`'s own limitations):
+  `ziwei.method.verify-chart.v1`, `ziwei.method.global-star-system.v1`,
+  `ziwei.method.life-body-axis.v1`, `ziwei.method.palace-network.v1`,
+  `ziwei.method.four-transformations.v1`, `ziwei.method.domain-analysis.v1`,
+  and `ziwei.method.timing.v1` -- every Ziwei production method card.
 
 ## What the candidate does not activate
 
