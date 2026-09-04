@@ -1,5 +1,18 @@
 schemaVersion: omds.compatibility-manifest.v4
 version: 4
+# TODO(Plan 5 Task 6): once both docs/reviews/full-release-*.md records carry
+# decision: approved on a shared commitSha (see src/release/release-reviews.ts
+# and test/release/review-gate.test.ts), this manifest may need a field that
+# pins that same approved commitSha (e.g. under releasePolicy, or a sibling
+# top-level releaseReviewPin block) so the compatibility manifest itself can
+# assert the release it describes has passed independent review. Left as a
+# comment rather than a new field here: this file's shape is strictly
+# schema-validated (standards/schemas/compatibility-manifest.schema.json,
+# additionalProperties: false) and machine-checked by check:compatibility, so
+# adding a real field requires updating that schema and the generator
+# (scripts/generate-compatibility-manifest.ts) in the same change — deferred
+# to whoever pins the final approved SHA (Task 6 brief Step 5), not invented
+# here as scaffolding.
 releasePolicy:
   channel: full-interpretation
   interpretationAvailability: domain-rich
