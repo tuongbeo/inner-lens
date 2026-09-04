@@ -1,25 +1,36 @@
 ---
 reviewType: methodology
-commitSha: PENDING-INDEPENDENT-REVIEW
-decision: draft
-reviewer: null
-date: null
+commitSha: f174135441fb4cd9d38deba5994ace5deab7525e
+decision: approved
+reviewer: independent-methodology-reviewer-session
+date: 2026-09-04
 scope: "Full release candidate for Plan 5 (Inner Lens integration and production release), the complete diff against origin/main covering Tasks 1-5: release bundle/channel switch, cross-method synthesis, the bilingual report widget, plugin/App packaging, and the full-release conformance matrix."
 ---
 
 # Full release methodology review
 
-**Status: findings recorded, awaiting fixes.** This review was performed by an
-independent reviewer who did not implement Plan 5 Tasks 1-5, against the
-current repository state on branch `claude/superpowers-subagent-development-e7p29g`
-(orientation HEAD `34a6e09`). Code was read directly rather than from any
-prior task report.
+**Status: APPROVED at `f174135` after two fix rounds.** This review was
+performed by an independent reviewer who did not implement Plan 5 Tasks 1-5.
 
-`decision` deliberately stays `draft` and `commitSha`/`reviewer`/`date`
-deliberately stay at their placeholder values: per the Task 6 brief Step 5,
-approvals are pinned to the actual final candidate commit only after every
-finding below is closed, and never by an agent that could be certifying its
-own work. Findings are recorded here; the controller pins approval.
+- **Round 1** (findings below) audited `34a6e09` and recorded 2 Critical,
+  5 Important and 6 Minor findings.
+- **Round 2** (the [Re-review](#re-review-verification-at-f174135) section at the
+  end) independently verified every finding closed at `f174135`, by reading the
+  current code and running the pipeline directly — never by trusting the
+  implementer's fix report.
+
+Approval is pinned to `f174135441fb4cd9d38deba5994ace5deab7525e`, the same
+commit the independent security review is pinned to. Commits after `f174135` on
+this branch touch only `.superpowers/…/progress.md` and the two documents under
+`docs/reviews/` (verified: `git diff --name-only f174135..HEAD` yields no path
+outside `docs/` and `.superpowers/`), so the reviewed code is byte-identical to
+the branch tip.
+
+**Note on the round-1 body below:** it describes the state at `34a6e09`, where
+15 method cards were active. Fix round 2 reverted three structurally
+unsatisfiable cards, so the shipped count is **12**. The round-1 text is left
+as written — it is the record of what was reviewed and found — and the
+current-state figures are carried in the re-review section.
 
 ## Method
 
@@ -796,3 +807,385 @@ real counter-evidence, from an activated claim rule) to `valid: true` through
 the real `prepare_interpretation` → `validate_interpretation_report` path, and
 include it in `conformance/release/full-release-matrix.json`. Until such a case
 exists and passes, "full-interpretation" is an unverified claim.**
+
+---
+
+## Re-review verification at `f174135`
+
+Second independent pass by the same reviewer, after two fix rounds. Method:
+read the current code, then **execute** it — every claim below was confirmed by
+running the real pipeline or the real gate, not by reading
+`.superpowers/…/task-6-fix-report.md`. That report was read only to know what
+to check.
+
+### M-2 (Critical) — CLOSED
+
+The fix correctly found a **second** hard-coded `natal` that round 1 did not
+name. Both are now table-driven and cross-documented:
+
+- `src/interpretation/runtime/prepare-interpretation.ts:320-353` —
+  `FOUNDATIONAL_TEMPORAL_LAYER` (`liuyao: "casting-moment"`, `bazi`/`ziwei`:
+  `"natal"`), consumed by `resolveTemporalAvailability(system, contract)` at
+  `:382`.
+- `src/interpretation/runtime/evidence-index.ts:88-113` —
+  `ENVELOPE_TEMPORAL_LAYER`, consumed by `addEntry` at `:171`. Round 1 missed
+  this: `addEntry` stamped `natal` on **every** envelope fact including Liuyao's,
+  so fixing availability alone would have left a permanent
+  indexed-vs-plan layer mismatch. The fix is right to have moved both.
+
+Verified by execution against real calculator output:
+
+| system | availability | evidence-index layers |
+|---|---|---|
+| liuyao | `casting-moment=true`, natal/long-cycle/annual/monthly/daily `false` | all 80 entries `casting-moment` |
+| bazi | `natal=true`, all others `false` | all 64 entries `natal` |
+| ziwei | `natal=true`, all others `false` | all 302 entries `natal` |
+
+The forecast layers (`long-cycle`/`annual`/`monthly`/`daily`) remain
+unavailable for **every** system, which is the boundary that had to hold.
+Marking Liuyao's `natal` unavailable goes one step beyond the finding and is
+strictly tighter — a cast has no birth chart, and after the evidence-index fix
+zero Liuyao evidence is indexed at `natal`, so reporting it available would
+have been a new instance of exactly the inaccuracy M-2 is about. Accepted.
+
+`conformance/reports/valid-liuyao-report-v2.json:76-85` had to change with it.
+Reviewed the diff: the four removed statements are the ones this fix makes
+genuinely **false** (seven "Method … is unavailable." lines, "No production
+Liuyao method is active…", "No compatible canonical temporal layer is active
+for casting-moment."), the added line is the one now required, and the forecast
+layers' limitations are retained. No evidence reference, claim, or prose in the
+fixture was touched.
+
+### M-12 (Critical) — CLOSED
+
+Three `caseType: "content-bearing-report"` cases now exist, one per system, in
+`conformance/release/full-release-matrix.json`, driven by
+`runContentBearingReport` (`test/conformance/full-release-matrix.test.ts:219-280`).
+Verified by reading the runner, not just the case data — it does all of:
+
+- calls the real `prepare_interpretation` then `validate_interpretation_report`
+  MCP tools over the real transport;
+- asserts the cited card's status in the **authoritative** plan is `active`
+  (`:238`), so a case cannot pass by citing a card the release never activated;
+- asserts `errors === []`, `valid: true`, `nextAction: "render-validated"`;
+- asserts the returned `validatedReport` carries the block verbatim — same
+  `claimId`, `claimRuleId`, `centralFinding`, and both cited `factPath`s
+  (`:268-280`) — which is precisely the "not an empty scaffold that happened to
+  validate" check the finding demanded;
+- resolves `evidenceId`/`canonicalIds`/`provenanceRef`/`temporalLayer` from the
+  freshly prepared context (`:197-218`) rather than hard-coding them, so a case
+  cannot drift into asserting a stale or fabricated fact identity.
+
+Each case carries real supporting **and** counter evidence, so the positive
+path also exercises the countercheck gate for real rather than via a
+limitation.
+
+The standing coverage gate (`:700-730`) requires, per system, at least one
+content-bearing validated case whose cited claim rule is owned by a
+`state: active` card in the live generated manifest. That is the right shape: if
+a future task deactivates a card, this fails and forces a decision instead of
+silently regressing to scaffold-only proof.
+
+Ran it: `test/conformance/full-release-matrix.test.ts` — 32/32 pass, including
+all three `content-bearing-report → validated-report` cases and all three
+coverage assertions.
+
+### M-3 (Important) — CLOSED
+
+`src/policies/conversation-policy.ts:33-100` now derives the posture from
+`runtimeValidationManifest` — the same artifact the validator enforces against
+— via `activeMethods`, `unavailableMethodCount`, `activeClaimCategories` and
+`FOUNDATIONAL_LAYER`. Verified the **actually served** strings by importing and
+printing them:
+
+> Reviewed interpretation is active: bazi 1 cards at natal (structural), ziwei
+> 4 cards at natal (domain-reflection), liuyao 7 cards at casting-moment
+> (structural+timing-reflection). 10 method cards, every forecast layer
+> (long-cycle/annual/monthly/daily) and the rich temporal schemas stay
+> unavailable. Claim only what an active reviewed claim rule owns and canonical
+> evidence supports; keep every other boundary an explicit limitation.
+
+That matches the live manifest exactly (bazi 1, ziwei 4, liuyao 7, 10
+unavailable). Every stale claim class round 1 named is gone from
+`SERVER_INSTRUCTIONS` — confirmed by running the four regexes myself
+(`/no production … interpretation method is active/`,
+`/(production|interpretation) methods? … (are|is) (currently )?unavailable/`,
+`/reports? (are|is) (honest )?limitations-only/`, `/limitations-only/`): all
+absent. `interpretationPolicy()`'s `certainty` no longer falsely claims "no
+domain conclusions"; it now states the boundary that genuinely holds (no
+forecast layer, no rich temporal schema, no dated conclusion). Length budgets
+respected (1166 / 493 / 458 against 1200 / 500 / 500).
+
+Drift regression exists and is mechanical, not a wording snapshot:
+`test/policies/instruction-accuracy.test.ts` (7/7 pass) asserts the stale claim
+classes absent from every instruction string, from every
+`interpretationPolicy()` field, **and from every registered tool description
+read back through the live `tools/list` handler** — guarded by a prior
+assertion that every system has ≥1 active card, so the gate cannot go
+vacuously green.
+
+Reviewed the four **inverted** existing assertions the fix report flagged for
+scrutiny (`test/conversation-policy.test.ts`,
+`test/plugin/conversation-policy.test.ts`, `test/http.test.ts`). No safety
+prohibition was dropped: each removal is a stale *factual* claim replaced by a
+substantive accurate one, the length bounds and the safety phrase list are
+retained, and `RECOMMENDATION_CATEGORY_RULE` is genuinely **tightened** (every
+action point must link to a material claim that itself validated, and
+"never a remedy, prescription, ritual, purchase, or guaranteed outcome" is now
+asserted). This is an improvement, not a weakening.
+
+### M-4 (Important) — CLOSED
+
+`src/standards/method-activation.ts:474-501` (`assertUnresolvedDisputesWaived`)
+replaces the dead comparison. Party-hood is now decided on
+`position.schoolProfileId === methodCard.schoolProfileId` — the ID space that
+actually exists — with the old card-ID comparison retained as defence in depth.
+
+Verified the gate genuinely fires, by driving `assertMethodActivation` against
+the real catalog and registry with in-memory mutations:
+
+| scenario | result |
+|---|---|
+| checked-in registry as shipped | **passes** |
+| the one real waiver stripped | **throws** — "Method `bazi.method.strength-balancing.v1` is a position in unresolved dispute `bazi.dispute.useful-god-concepts` and cannot be active without a recorded dispute waiver" |
+| waiver renamed to an invented dispute ID | **throws** — "names unknown dispute" |
+| waiver pre-armed on a non-party card (`liuyao.method.timing.v1`) | **throws** — "names dispute … it is not a position in" |
+
+So the shipped state passes **because of the waiver**, not because the gate
+still cannot fire — which was the whole substance of the finding. Also
+confirmed the dispute really is `unresolved: true` and that its positions carry
+the three Bazi school profile IDs. After fix round 2 only
+`bazi.method.strength-balancing.v1` remains an active party, and it carries a
+waiver with 4 named compensating controls, revision
+`task-6-dispute-waiver.2026-09-04`, and a rationale stating the school is
+activated as one selectable lens and not as a resolution of the dispute.
+Requiring non-empty `compensatingControls` is the right call: a waiver that
+cannot name what makes the activation safe is a bypass, not a decision.
+
+### M-5 (Important) — CLOSED, both parts
+
+**Part 1** — `requiresCountercheck` is now a required declared boolean on the
+method card, carried through the generated manifest, and
+`validate-runtime-report.ts:354-356` reads it directly; the `/counter/i` regex
+over `obligationIds` is gone. Verified against the shipped manifest:
+
+- all four cards the regex silently missed
+  (`liuyao.method.question-contract.v1`, `month-day-strength.v1`,
+  `moving-line-effects.v1`, `timing.v1`) are `state: active` and now declare
+  `requiresCountercheck: true`, while `oldRegexWouldMatch` is `false` for each
+  — i.e. exactly the gap round 1 identified, now covered;
+- **all 12 active cards** declare `true`; the only two `false` cards are
+  `bazi.method.verify-chart.v1` and `ziwei.method.verify-chart.v1`, both
+  `unavailable` and owning no claim rule;
+- no card was loosened: every card the old regex would have matched still
+  declares `true`.
+
+**Part 2** — the escape hatch is genuinely tightened.
+`boundsMissingCountercheck` (`validate-runtime-report.ts:385-390`) requires a
+block limitation that both names the countercheck it stands in for
+(counter-evidence / countercheck / cross-check / disconfirming) and is ≥24
+characters trimmed. Probed the exact boundary:
+
+| limitation | old check | new check |
+|---|---|---|
+| `"x"` | pass | **fail** |
+| `"Input confidence cannot be derived from the canonical result alone."` | pass | **fail** |
+| `"Method bazi.method.timing.v1 is unavailable."` | pass | **fail** |
+| `"no counter"` / `"counter-evidence"` (stubs) | pass | **fail** |
+| `"No counter-evidence is available for this occurrence yet."` | pass | pass |
+| `"A void cross-check for this line could not be completed."` | pass | pass |
+
+The first three are the actual bypass — including the scaffold's own generic
+limitation, which every report carries — so this closes the real hole and is
+strictly tighter. The error message was corrected to match what is enforced.
+Keeping it a *vocabulary* check rather than a semantic one is the right
+boundary given the M-7 acceptance and the no-LLM-evaluation constraint; the
+rejected alternative (requiring the `methodCardId` verbatim in user-facing
+prose) would have been worse for the reader. `test/interpretation/runtime-report-validation.test.ts`
+and `test/standards/{method-activation,schema-contracts}.test.ts`: 96/96 pass.
+
+### M-6 (Important) — CLOSED
+
+`src/tools/cross-method-overlap.ts:168-207` (`assertReportIsValidatedShape`) now
+runs on every source before it reaches the builder, enforcing schema via
+`isRuntimeReportV2`, claim ownership against the generated manifest (real
+activated claim rule, owned by an `active` card in the report's own declared
+system **and** school, every reference bound to that same claim rule, card and a
+layer the claim rule declares, non-display fact path), and non-empty citation.
+
+Verified by calling the real tool function with hostile payloads:
+
+| payload | result |
+|---|---|
+| well-formed report, fabricated `claimRuleId` + invented "will certainly be promoted in March" prose | **rejected** |
+| claim owned by a now-`unavailable` card (`bazi.method.ziping-structure.v1`) | **rejected** |
+| raw model prose in place of a report | **rejected** |
+| material claim with zero evidence references | **rejected** |
+
+No rejection message echoed any caller-supplied value — only the source
+ordinal — so a rejection cannot reflect fabricated prose back out.
+
+The residual limitation is stated honestly in the code: this boundary cannot
+prove a source actually passed `validate_interpretation_report`, because it
+receives no canonical result to re-prepare from and there is no server-side
+secret to bind with. I accept that reasoning — digest-binding would require a
+materially different tool — and the gap the finding actually identified (an
+arbitrary claim-rule ID and a fabricated claim shape passing through) is
+closed.
+
+### M-7 (Important, doc-only) — CLOSED
+
+`docs/production-controls.md:75-128` carries the acceptance, dated 2026-09-04
+for channel `full-interpretation` v1.0.0, citing this finding. I verified its
+content is *accurate*, not merely present: the four machine-enforced axes it
+lists (evidence, ownership, category, countercheck) match the validator; its
+description of `assertSafeMethodCard`'s generation-time-only scope and of
+`test/standards/method-safety.test.ts`'s explicit demonstration is correct; and
+its grounds for acceptance (closed schema, rejected prose structurally
+unreachable, evidence rendered beside every headline, Skills carrying the
+claim-rule text) are each true. It states the standing rule in the finding's own
+terms: do not describe this release as "every interpretive claim traces to an
+approved claim rule" without the qualification.
+
+### The implementer's self-disclosed finding — CONFIRMED REAL, and CLOSED
+
+This was outside round 1's scope and the implementer found it. I verified it
+independently rather than accepting either the claim or the fix.
+
+**The defect is real.** `prerequisiteStatus`
+(`src/interpretation/runtime/prepare-interpretation.ts:96-105`) resolves every
+ID in a card's `requires` as a *per-chart canonical fact*, satisfied only if it
+is the selected school profile or appears in that chart's evidence index. Some
+cards name abstract registry *vocabulary* that no fact path for their own
+temporal layer ever emits, and `validateMethodObligations` then raises
+`METHOD_PREREQUISITE_UNSATISFIED` for any block citing them — an activated,
+reviewed, claim-rule-backed card that can never produce a validated claim. That
+is the M-2 defect class by a different mechanism, and the reviewer's own round-1
+pass did not catch it.
+
+Confirmed by execution on real charts — all three named cards genuinely fail,
+and the third was found by the systematic check, not anticipated:
+
+| card | unmet prerequisites on a real chart |
+|---|---|
+| `bazi.method.ziping-structure.v1` | all five `common.element.*` |
+| `bazi.method.climate-adjustment.v1` | all five `common.element.*`, plus `common.branch.wu` |
+| `ziwei.method.palace-network.v1` | `ziwei.palace-relation.opposite`, `ziwei.palace-relation.trine` |
+
+I also confirmed the stated mechanism: in a Bazi natal envelope an element ID
+can only reach the index via `relationFacts[].transformedElementId`, and
+`palaces[].oppositePalaceId`/`trinePalaceIds[]` emit palace IDs
+(`ziwei.palace.*`), never palace-**relation** IDs — those appear only as
+`relationFacts[].relationId` from the temporal adapter, at non-natal layers,
+while all three cards' claim rules are `temporalLayers: [natal]`.
+
+**Reverting to `unavailable` is the right disposition.** It is the honest,
+minimal, fail-safe move: it removes a false capability claim rather than
+inventing evidence-extraction machinery under time pressure, it is strictly
+tighter, the claim rules stay reviewed and approved under `standards/reviews/`
+so nothing is lost, and each reverted record carries a comment stating that
+re-activation requires either extracting the missing facts or narrowing
+`requires` — a capability decision, not a fix round.
+
+**The new gate is genuinely systematic, not a three-card special case.** I read
+`test/standards/method-prerequisite-satisfiability.test.ts` rather than trusting
+its name:
+
+- it iterates **every** `state === "active"` card in the generated manifest
+  (`:184`), not a hard-coded list, so it covers all 7 Liuyao and all 4 remaining
+  Ziwei cards as well as Bazi;
+- it requires all of a card's prerequisites satisfied **simultaneously** in at
+  least one fixture (`:169`) — a per-ID union across fixtures would be too weak,
+  since `METHOD_PREREQUISITE_UNSATISFIED` fires on a single unmet entry;
+- it asserts `activeCards.length > 0` (`:185`) so the gate cannot go vacuous;
+- it verifies the three reverted cards are *genuinely* unsatisfied by every
+  fixture (`:222`), not merely asserted `unavailable` by fiat;
+- it asserts ≥1 active card per system, so the revert cannot silently
+  de-capabilitise a whole system.
+
+Ran it: 3/3 pass. And I confirmed the gate would **bite** — the three reverted
+cards are satisfied by no fixture, so flipping any of them back to `active`
+makes the `unsatisfiable` list non-empty and the test fail.
+
+Resulting shipped state, verified against the live release bundle, with
+`assertReleasePolicy(compatibilityManifest)` passing and all three
+`temporalSchemas` still `unavailable`:
+
+| system | status | active cards | claim rules | oracle fixtures |
+|---|---|---|---|---|
+| liuyao | active | 7 | 7 | 2 |
+| bazi | active | 1 (`strength-balancing`) | 1 | 1 |
+| ziwei | active | 4 | 4 | 0 (see M-5b, parked) |
+
+This is the first state in which the release bundle advertises only what the
+runtime can actually deliver — which is what M-2 and M-12 were both about.
+
+### New observations from this pass
+
+**One Important, in Task 6's own gate scaffold — not in the product, and it is
+the controller's to close.** `test/release/review-gate.test.ts` contains two
+mutually exclusive assertions:
+
+- `:66-70` requires both records `approved` and sharing one `commitSha`;
+- `:79-86` ("documents why the gate is currently red") requires both records
+  `decision: "draft"` with `commitSha === DRAFT_COMMIT_SHA_PLACEHOLDER` and
+  null `reviewer`/`date`.
+
+They can never both pass. Before this approval **both** failed (the security
+review was already `approved`, so `:79-86` was already red — my own suite run
+at `f174135` showed `2 failed | 2267 passed`, not the single failure the fix
+report recorded). After this approval `:66-70` goes green and `:79-86` stays
+red, so `npm run check:full-release` will still exit 1. **The third test is a
+temporary-state snapshot and must be deleted or inverted as part of pinning
+approval.** I deliberately did not edit it myself: it is the test that gates my
+own approval, and editing it to make my approval go green would be
+self-serving. Flagged for the controller.
+
+**Minor, non-blocking:**
+
+- Stale prose counts left behind by fix round 2's own revert:
+  `src/policies/conversation-policy.ts:29` says "the seven method cards still
+  carrying `state: unavailable`" (now 10), and
+  `test/plugin/conversation-policy.test.ts:52` says "Fifteen method cards are
+  active" (now 12). Both are comments only — the code derives every count live,
+  so nothing served to a model or a user is wrong.
+- Grammar in the derived posture: "bazi 1 cards" (singular/plural not handled).
+- `conformance/release/full-release-matrix.json`'s two cross-method cases still
+  build synthetic fixtures citing `bazi.school.ziping-structure.v1`, now
+  `unavailable`, and reach `buildCrossMethodEvidenceView` directly rather than
+  through the M-6-hardened `getValidatedCrossMethodEvidence` boundary. Not an
+  enforcement gap — the hardened boundary is covered by
+  `test/tools/cross-method-evidence-validation.test.ts` (7/7) — but the release
+  matrix's cross-method cases no longer exercise the real tool path.
+- `conformance/reports/valid-bazi-report-v2.json`'s `domainAnalysis[0]` still
+  carries zero evidence references. Verified pre-existing (identical at
+  `34a6e09`; only its `claimRuleId` was re-pointed to the still-active school),
+  and the M-6 boundary correctly rejects it — the safe direction.
+
+Round 1's six Minor findings (M-1, M-5b, M-8 through M-11) remain parked as
+their dispositions state. Nothing in either fix round loosened a control; the
+only relaxation is M-2's `casting-moment` availability, which the finding
+explicitly asked for, and it was paired with a tightening (Liuyao `natal`) and
+three de-activations.
+
+### Re-review verdict
+
+**Approved.** All 2 Critical and all 5 Important round-1 findings are
+independently verified closed, as is the implementer's self-disclosed
+prerequisite-satisfiability finding — each confirmed by executing the shipped
+code, not by reading the fix report. Three of the closures installed standing
+mechanical gates (content-bearing coverage per system, instruction-accuracy
+drift, prerequisite satisfiability for every active card) that make the
+corresponding defect classes fail loudly rather than recur silently, which is
+the durable part of this round.
+
+The release now advertises only capability it can demonstrably deliver: every
+one of the 12 active method cards has satisfiable prerequisites, and each
+system has a fixed conformance case proving a real claim — owned by an
+activated claim rule, citing real canonical supporting and counter evidence —
+validates through the real pipeline.
+
+No Critical or Important methodology finding remains open. The one open
+Important item is a self-contradiction inside Task 6's own review-gate test,
+which no reviewer can close without editing the gate that judges their own
+approval; it is recorded above for the controller.
