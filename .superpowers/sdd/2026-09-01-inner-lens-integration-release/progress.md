@@ -93,3 +93,17 @@ Scoped re-review (sonnet, `af0d3b339c7cbc658`): **all 3 findings ADDRESSED**, no
 ## Task 3: dispatched
 
 BASE `d9efee8`. Implementer (`a6b040cc234815289`, sonnet) dispatched: finish the authoritative bilingual (vi/en) HTML report widget (`renderInterpretationReport`), facts-only fallback safety property (never interpolate raw candidate JSON), accessibility/responsive/visual-regression tests via Playwright (Chromium pre-installed in this env). Instructed to run both `check:conformance` and the Playwright suite in the foreground exactly once each.
+
+## Task 3: implementer report
+
+DONE. Commit `b6ce369`, pushed. `check:conformance` 122/122 files/2164 tests + 14/14 site/152 tests; Playwright 28/28. Self-disclosed: the new `renderInterpretationReport(output, locale)` does NOT power the live MCP resource `ui://widget/inner-lens-report.html` — that's still served by the pre-existing `renderReportAppHtml()`, left disconnected "to avoid rewriting ~30+ pinned assertions across 4 existing test files." Also: only 3/11 freshly-generated Playwright visual baselines were human-reviewed by the implementer.
+
+## Task 3: review (sonnet, `a7f954e711c1680c5`)
+
+**Verdict: Needs fixes.** Independently traced `src/server/create-server.ts:40,98,130,141` and confirmed: the MCP resource handler calls `renderReportAppHtml()`, not the new function; `grep` across the repo found zero production callers of `renderInterpretationReport` anywhere. Confirmed via diff context that `renderReportAppHtml()`'s script was already bilingual and already safe against raw-candidate leakage *before this task* (unchanged in the diff) — so the task's actual new contribution to the live-served widget is limited to a skip link, focus/reduced-motion CSS, and one real `.badge` contrast fix. The new renderer's genuinely more capable design (an explicit host-negotiated `locale` param independent of the report's embedded language) never reaches the shipped product.
+
+**Critical**: the brief's combined Interfaces requirement ("renderInterpretationReport... **and** the MCP resource") is met as two disconnected halves, not one. For a task titled "Finish the authoritative bilingual report widget," this is the titular deliverable left unfinished in the shipped product.
+
+**Important**: duplicate, independently-maintained rendering logic (two label tables, two CSS naming schemes, two stylesheets) — direct DRY/drift cost of shipping the new renderer disconnected; the badge-contrast fix only reached the old `.badge` rule, not the new `.r-badge` (currently fine by luck, not by shared source).
+
+**Ruling**: fix round 1 wires `renderInterpretationReport` as the actual source of truth for `ui://widget/inner-lens-report.html`, replacing (not duplicating) `renderReportAppHtml()`'s rendering path — accept the cost of rewriting the ~30 pinned DOM-contract assertions the implementer flagged, same as Task 1's precedent for updating tests that pinned behavior superseded by an intentional, reviewed change. Cost if this ruling is wrong: rework on the ~30 pinned tests is the same cost either way (they pin the old renderer's exact DOM shape, which was never going to survive a real "finish the widget" task); the alternative of leaving two renderers permanently is the worse outcome (confirmed drift risk). Dispatching fix round 1 (resume implementer `a6b040cc234815289`).
