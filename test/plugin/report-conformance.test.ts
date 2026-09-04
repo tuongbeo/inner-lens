@@ -12,7 +12,7 @@ import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
 import {
   assertCanonicalConformanceV2,
   evidenceRefsV2,
-} from "../../src/interpretation/runtime/report-conformance-v2.js";
+} from "../support/report-conformance-v2.js";
 import { validateInterpretationReport } from "../../src/reports/validate-report.js";
 import { validateInterpretationReportV2 } from "../../src/reports/validate-report-v2.js";
 import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
@@ -106,7 +106,7 @@ async function natalFacts(): Promise<Record<string, unknown>> {
 // including the fail-closed negative cases.
 //
 // `assertCanonicalConformanceV2`/`evidenceRefsV2` now live in
-// `src/interpretation/runtime/report-conformance-v2.ts` (extracted during Plan 4 Task 7's
+// `test/support/report-conformance-v2.ts` (extracted during Plan 4 Task 7's
 // review fix round) so every caller — this file's Bazi/Liuyao/Ziwei fixtures and
 // `test/skills/ziwei-full-capability.test.ts` — shares one hardened implementation,
 // including its `EVIDENCE_OCCURRENCE_DUPLICATE`-class check, instead of drifting copies.

@@ -9,7 +9,7 @@ import {
   assertCanonicalConformanceV2,
   evidenceRefsV2,
   materialBlocksV2,
-} from "../../src/interpretation/runtime/report-conformance-v2.js";
+} from "../support/report-conformance-v2.js";
 import { validateInterpretationReportV2 } from "../../src/reports/validate-report-v2.js";
 
 /**
@@ -22,8 +22,8 @@ import { validateInterpretationReportV2 } from "../../src/reports/validate-repor
  * plan's).
  *
  * The review fix round for this task extracted `assertCanonicalConformanceV2`
- * (originally a Ziwei-only, weaker local copy here) into
- * `src/interpretation/runtime/report-conformance-v2.ts`, the same hardened
+ * (originally a Ziwei-only, weaker local copy here) into a test-scoped shared
+ * module, `test/support/report-conformance-v2.ts`, the same hardened
  * checker `test/plugin/report-conformance.test.ts` now uses for Bazi, Liuyao,
  * and Ziwei alike -- real fact-path resolution against actually-computed
  * calculator output, real evidence-index `provenanceRef` matching, claim-rule
