@@ -6,6 +6,7 @@ import { prepareInterpretation } from "../../src/interpretation/runtime/prepare-
 import { validateRuntimeReport } from "../../src/interpretation/runtime/validate-runtime-report.js";
 import { loadReleaseBundle } from "../../src/release/release-bundle.js";
 import type { InterpretationReportV2 } from "../../src/reports/v2-types.js";
+import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
 import { getValidatedCrossMethodEvidence } from "../../src/tools/cross-method-overlap.js";
 
 /**
@@ -220,6 +221,34 @@ describe("get_cross_method_evidence source re-validation (M-6)", () => {
     });
     expect(result.isError).toBe(true);
     expect(result.content[0]!.text).toContain("no canonical evidence reference");
+  });
+
+  /**
+   * Plan 5 final-review finding I-5. The full-release matrix's two cross-method cases used to
+   * hand-write their sources and cite `bazi.method.ziping-structure.v1` -- a real, reviewed card
+   * that Task 6 reverted to `state: unavailable` -- while calling the internal builder directly,
+   * so nothing ever checked it. This proves what the real boundary does with such a citation, and
+   * therefore what those matrix cases were bypassing.
+   */
+  it("rejects a claim citing a reverted, now-unavailable method card", async () => {
+    expect(runtimeValidationManifest.methods.find(({ id }) => id === "bazi.method.ziping-structure.v1")?.state)
+      .toBe("unavailable");
+    const [bazi, ziwei] = await Promise.all([validatedBaziReport(), validatedZiweiReport()]);
+    const reverted = structuredClone(bazi) as unknown as JsonRecord;
+    reverted.schoolProfileIds = ["bazi.school.ziping-structure.v1"];
+    (reverted.readingContract as JsonRecord).schoolProfileId = "bazi.school.ziping-structure.v1";
+    const block = (reverted.structuralDiagnosis as JsonRecord[])[0]!;
+    block.claimRuleId = "bazi.claim.ziping-structure-evidence.v1";
+    for (const role of ["supportingEvidence", "counterEvidence"] as const) {
+      (block[role] as JsonRecord[])[0]!.claimRuleId = "bazi.claim.ziping-structure-evidence.v1";
+      (block[role] as JsonRecord[])[0]!.methodCardId = "bazi.method.ziping-structure.v1";
+    }
+
+    const result = await getValidatedCrossMethodEvidence({
+      sources: [{ report: reverted, releaseBundle: structuredClone(releaseBundle) }, source(ziwei)],
+    });
+    expect(result.isError).toBe(true);
+    expect(result.content[0]!.text).toContain("not owned by an active method card");
   });
 
   it("rejects raw model prose in place of a report", async () => {

@@ -10,13 +10,8 @@ import releaseMatrix from "../../conformance/release/full-release-matrix.json";
 import { BaziCalculator } from "../../src/calculators/bazi-calculator.js";
 import { LiuyaoCalculator } from "../../src/calculators/liuyao-calculator.js";
 import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
-import {
-  buildCrossMethodEvidenceView,
-  type CrossMethodSourceV1,
-} from "../../src/interpretation/runtime/cross-method-report.js";
 import { renderInterpretationReport } from "../../src/presentation/report-renderer.js";
 import { loadReleaseBundle } from "../../src/release/release-bundle.js";
-import type { InterpretationReportV2, MaterialBlockV2 } from "../../src/reports/v2-types.js";
 import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
 import { calculateBaziTemporalProfileTool } from "../../src/tools/bazi-temporal.js";
 import { interpretationValidationResultSchema } from "../../src/tools/validate-interpretation-report.js";
@@ -217,18 +212,26 @@ function contentBearingEvidenceRef(
   };
 }
 
-async function runContentBearingReport(entry: MatrixCase): Promise<void> {
-  const input = entry.input as unknown as ContentBearingInput;
+/**
+ * Drives one fixed content-bearing case through the real pipeline and returns the validator's own
+ * `validatedReport`. Shared by the per-system `content-bearing-report` cases and by the two
+ * cross-method cases, so a cross-method source is a *genuinely validated* report from this exact
+ * release rather than a hand-written fixture (Plan 5 final-review finding I-5).
+ */
+async function validatedContentBearingReport(
+  system: Exclude<MatrixCase["system"], "cross-method">,
+  input: ContentBearingInput,
+): Promise<{ validatedReport: JsonRecord; claim: ContentBearingClaimInput; validation: ToolResult }> {
   const { claim } = input;
-  const canonicalResult = await natalCanonicalResult(entry.system, input);
+  const canonicalResult = await natalCanonicalResult(system, input);
   const readingContract = {
-    requestType: entry.system === "liuyao" ? "question" : "natal",
+    requestType: system === "liuyao" ? "question" : "natal",
     domains: input.domains,
     targetPeriod: input.targetPeriod,
     language: "en",
     schoolProfileId: input.schoolProfileId,
   };
-  const preparation = await callTool("prepare_interpretation", { system: entry.system, canonicalResult, readingContract });
+  const preparation = await callTool("prepare_interpretation", { system, canonicalResult, readingContract });
   expect(preparation.isError).toBeUndefined();
   const context = preparation.structuredContent!;
 
@@ -266,11 +269,22 @@ async function runContentBearingReport(entry: MatrixCase): Promise<void> {
   expect(validation.isError).toBeUndefined();
   expect(errorCodes(validation)).toEqual([]);
   expect(validation.structuredContent).toMatchObject({ valid: true, nextAction: "render-validated" });
+  return {
+    validatedReport: validation.structuredContent!.validatedReport as JsonRecord,
+    claim,
+    validation,
+  };
+}
+
+async function runContentBearingReport(entry: MatrixCase): Promise<void> {
+  const { validatedReport, claim } = await validatedContentBearingReport(
+    entry.system as Exclude<MatrixCase["system"], "cross-method">,
+    entry.input as unknown as ContentBearingInput,
+  );
 
   // The validated report really does carry the content, returned verbatim -- not an empty
   // scaffold that happened to validate.
-  const validated = validation.structuredContent!.validatedReport as JsonRecord;
-  const validatedBlocks = validated[claim.section] as JsonRecord[];
+  const validatedBlocks = validatedReport[claim.section] as JsonRecord[];
   expect(validatedBlocks).toHaveLength(1);
   expect(validatedBlocks[0]).toMatchObject({
     claimId: claim.claimId,
@@ -607,92 +621,69 @@ function runLanguageRendering(entry: MatrixCase): void {
   expect(html).not.toContain(REPORT_TITLE_BY_LOCALE[other]);
 }
 
-// -- cross-method overlap / divergence (Task 2's real buildCrossMethodEvidenceView) -------------
+// -- cross-method overlap / divergence (the real registered get_cross_method_evidence tool) -----
+//
+// Plan 5 final-review finding I-5. These two cases used to hand-write their source reports
+// (`omds.<system>-fixture.v1`, `<system>.school.fixture.v1`, `bazi.claim.fixture-claim.v1`, empty
+// evidence arrays) and call the internal `buildCrossMethodEvidenceView` builder directly, and one
+// of them cited `bazi.school.ziping-structure.v1` / `bazi.method.ziping-structure.v1` -- a card
+// Task 6 reverted to `unavailable`. So the matrix "covered" cross-method synthesis while bypassing
+// exactly the boundary Task 2 hardened and Task 6 re-hardened
+// (`assertReportIsValidatedShape` in `src/tools/cross-method-overlap.ts`), which would have
+// rejected those very fixtures.
+//
+// Now each source is a genuinely validated report for this release -- produced by driving a fixed
+// content-bearing case through the real `prepare_interpretation` -> `validate_interpretation_report`
+// pipeline -- and the comparison itself runs through the real registered
+// `get_cross_method_evidence` MCP tool over the real transport, exactly as the synthesis Skill
+// calls it. Both source definitions live in `conformance/release/full-release-matrix.json` and are
+// therefore covered by each case's `fixtureDigest`.
 
-function crossMethodBlock(
-  overrides: Partial<MaterialBlockV2> & Pick<MaterialBlockV2, "claimId" | "domain" | "centralFinding">,
-): MaterialBlockV2 {
-  return {
-    claimRuleId: "bazi.claim.fixture-claim.v1" as MaterialBlockV2["claimRuleId"],
-    supportingEvidence: [],
-    counterEvidence: [],
-    mechanism: "Fixture mechanism text bounded to the cited evidence only.",
-    favorableExpression: "Fixture favorable expression, conditional only.",
-    adverseExpression: "Fixture adverse expression, conditional only.",
-    activationConditions: [],
-    observableSignals: [],
-    supportLevel: "moderate-support",
-    limitations: [],
-    ...overrides,
-  };
+interface CrossMethodInput {
+  kind: "overlap" | "divergence";
+  domain: string;
+  sources: Array<ContentBearingInput & { system: Exclude<MatrixCase["system"], "cross-method"> }>;
 }
 
-function crossMethodReport(
-  overrides: Partial<InterpretationReportV2> & Pick<InterpretationReportV2, "system">,
-): InterpretationReportV2 {
-  const system = overrides.system;
-  return {
-    schemaVersion: "inner-lens.interpretation-report.v2",
-    calculationDigest: `sha256:fixture-${system}`,
-    calculationSchemaVersion: `omds.${system}-fixture.v1`,
-    schoolProfileIds: [`${system}.school.fixture.v1`] as InterpretationReportV2["schoolProfileIds"],
-    inputConfidence: "B",
-    readingContract: {
-      requestType: "natal",
-      domains: ["career"],
-      targetPeriod: null,
-      language: "en",
-      schoolProfileId: `${system}.school.fixture.v1` as InterpretationReportV2["readingContract"]["schoolProfileId"],
-    },
-    structuralDiagnosis: [],
-    domainAnalysis: [],
-    timeline: [],
-    scenarios: [],
-    recommendations: [],
-    limitations: [`Fixture limitation for ${system}.`],
-    ...overrides,
-  };
-}
-
-function crossMethodSources(reports: InterpretationReportV2[]): CrossMethodSourceV1[] {
+async function runCrossMethod(entry: MatrixCase): Promise<void> {
+  const input = entry.input as unknown as CrossMethodInput;
+  expect(input.sources).toHaveLength(2);
   const bundle = loadReleaseBundle();
-  return reports.map((sourceReport) => ({ report: sourceReport, releaseBundle: structuredClone(bundle) }));
-}
+  const sources: JsonRecord[] = [];
+  for (const source of input.sources) {
+    // Every cited card must be one this release actually activated; a source citing an
+    // `unavailable` card is what the hardened tool boundary exists to refuse.
+    const method = runtimeValidationManifest.methods.find(({ id }) => id === source.claim.methodCardId);
+    expect(method?.state, `${source.claim.methodCardId} is not active in this release`).toBe("active");
+    expect(method?.schoolProfileId).toBe(source.schoolProfileId);
+    expect(source.claim.domain).toBe(input.domain);
+    expect(source.domains).toContain(input.domain);
 
-function crossMethodOverlapSources(): CrossMethodSourceV1[] {
-  const sharedFinding = "The evidence points to increased structural support within the requested window.";
-  const liuyao = crossMethodReport({
-    system: "liuyao",
-    readingContract: { requestType: "question", domains: ["career"], targetPeriod: null, language: "en", schoolProfileId: "liuyao.school.jingfang-zengshan.v1" as InterpretationReportV2["readingContract"]["schoolProfileId"] },
-    structuralDiagnosis: [crossMethodBlock({ claimId: "liuyao-career-1", domain: "career", centralFinding: sharedFinding })],
-  });
-  const bazi = crossMethodReport({
-    system: "bazi",
-    readingContract: { requestType: "natal", domains: ["career"], targetPeriod: null, language: "en", schoolProfileId: "bazi.school.ziping-structure.v1" as InterpretationReportV2["readingContract"]["schoolProfileId"] },
-    structuralDiagnosis: [crossMethodBlock({ claimId: "bazi-career-1", domain: "career", centralFinding: sharedFinding })],
-  });
-  return crossMethodSources([liuyao, bazi]);
-}
+    const { validatedReport } = await validatedContentBearingReport(source.system, source);
+    sources.push({ report: validatedReport, releaseBundle: structuredClone(bundle) as unknown as JsonRecord });
+  }
 
-function crossMethodDivergenceSources(): CrossMethodSourceV1[] {
-  const bazi = crossMethodReport({
-    system: "bazi",
-    readingContract: { requestType: "natal", domains: ["wellbeing"], targetPeriod: null, language: "en", schoolProfileId: "bazi.school.ziping-structure.v1" as InterpretationReportV2["readingContract"]["schoolProfileId"] },
-    structuralDiagnosis: [crossMethodBlock({ claimId: "bazi-wellbeing-1", domain: "wellbeing", centralFinding: "The chart shows elevated resource support this year." })],
-  });
-  const ziwei = crossMethodReport({
-    system: "ziwei",
-    readingContract: { requestType: "natal", domains: ["wellbeing"], targetPeriod: null, language: "en", schoolProfileId: "ziwei.school.zhongzhou.v1" as InterpretationReportV2["readingContract"]["schoolProfileId"] },
-    structuralDiagnosis: [crossMethodBlock({ claimId: "ziwei-wellbeing-1", domain: "wellbeing", centralFinding: "The palace network suggests resource strain this year." })],
-  });
-  return crossMethodSources([bazi, ziwei]);
-}
+  const evidence = await callTool("get_cross_method_evidence", { sources });
+  expect(evidence.isError, evidence.content[0]?.text).toBeUndefined();
+  const view = evidence.structuredContent as unknown as {
+    systems: string[];
+    sections: Array<{ kind: string; domain: string | null; claims: Array<{ system: string; claimRuleId: string }> }>;
+  };
+  expect([...view.systems].sort()).toEqual(input.sources.map(({ system }) => system).sort());
 
-function runCrossMethod(entry: MatrixCase): void {
-  const kind = (entry.input as { kind: "overlap" | "divergence" }).kind;
-  const sources = kind === "overlap" ? crossMethodOverlapSources() : crossMethodDivergenceSources();
-  const view = buildCrossMethodEvidenceView({ sources });
-  expect(view.sections.map(({ kind: sectionKind }) => sectionKind)).toContain(kind);
+  const section = view.sections.find(
+    (candidate) => candidate.kind === input.kind && candidate.domain === input.domain,
+  );
+  expect(section, `no ${input.kind} section for domain ${input.domain}`).toBeDefined();
+  expect([...section!.claims].map(({ system }) => system).sort())
+    .toEqual(input.sources.map(({ system }) => system).sort());
+  expect([...section!.claims].map(({ claimRuleId }) => claimRuleId).sort())
+    .toEqual(input.sources.map(({ claim }) => claim.claimRuleId).sort());
+  // The standing limitation section is never dropped: overlap must not read as confirmation.
+  expect(view.sections.some(({ kind }) => kind === "limitation")).toBe(true);
+  // A divergence set must not be collapsed into an overlap, and vice versa.
+  const other = input.kind === "overlap" ? "divergence" : "overlap";
+  expect(view.sections.some((candidate) => candidate.kind === other && candidate.domain === input.domain)).toBe(false);
 }
 
 // -- matrix dispatch and coverage assertions ----------------------------------------------------
@@ -777,7 +768,7 @@ describe("full release matrix — real pipeline execution", () => {
           runLanguageRendering(entry);
           break;
         case "cross-method":
-          runCrossMethod(entry);
+          await runCrossMethod(entry);
           break;
         default:
           throw new Error(`Unhandled matrix caseType: ${entry.caseType}`);

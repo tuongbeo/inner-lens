@@ -1,6 +1,6 @@
 {
   "schemaVersion": "inner-lens.full-release-matrix.v1",
-  "description": "Task 5 (Plan 5, Inner Lens integration and production release): a small, bounded, fully deterministic conformance matrix over the real runtime pipeline (calculators, prepare_interpretation, validate_interpretation_report, buildCrossMethodEvidenceView, renderInterpretationReport). Every case uses fixed inputs, no sampled outputs, no model scoring, no semantic similarity, and no statistical evaluation. `fixtureDigest` is sha256 of the case's own `input` object, key-order-independently serialized (see test/conformance/full-release-matrix.test.ts's `fixtureDigest` helper) -- a drift check, not a content-addressed lookup.",
+  "description": "Task 5 (Plan 5, Inner Lens integration and production release): a small, bounded, fully deterministic conformance matrix over the real runtime pipeline (calculators, prepare_interpretation, validate_interpretation_report, get_cross_method_evidence, renderInterpretationReport). Every case uses fixed inputs, no sampled outputs, no model scoring, no semantic similarity, and no statistical evaluation. `fixtureDigest` is sha256 of the case's own `input` object, key-order-independently serialized (see test/conformance/full-release-matrix.test.ts's `fixtureDigest` helper) -- a drift check, not a content-addressed lookup.",
   "cases": [
     {
       "id": "liuyao-question-natal-success",
@@ -447,10 +447,91 @@
       "system": "cross-method",
       "caseType": "cross-method",
       "expectedMode": "cross-method-overlap",
-      "description": "Task 2's real buildCrossMethodEvidenceView, over Liuyao and Bazi sources that report the same central finding under the shared \"career\" domain -- labeled overlap, never proof.",
-      "fixtureDigest": "sha256:02bdc9d2672a01cf647e895ff71787939b2694bd9bedb4252eab118811f57a3f",
+      "description": "Plan 5 final-review finding I-5: the real registered get_cross_method_evidence tool boundary (assertReportIsValidatedShape -> buildCrossMethodEvidenceView), over two genuinely validated source reports -- one Liuyao and one Bazi, each produced by driving a fixed content-bearing block through the real prepare_interpretation -> validate_interpretation_report pipeline -- that report the same central finding under the shared \"career\" domain. Labeled overlap, never proof. Both sources cite only method cards this release activates; the Bazi source uses bazi.school.strength-balancing.v1, the one Bazi school with an active card.",
+      "fixtureDigest": "sha256:6c71ff86a0761ebcecde1fb814970b3a19f51b5a44ae4bbacbc1405268b8a040",
       "input": {
-        "kind": "overlap"
+        "kind": "overlap",
+        "domain": "career",
+        "sources": [
+          {
+            "system": "liuyao",
+            "lines": [
+              7,
+              8,
+              9,
+              6,
+              7,
+              8
+            ],
+            "question": "Deterministic non-personal release smoke fixture.",
+            "castAt": "2026-09-01T10:00:00+07:00",
+            "timezone": "Asia/Ho_Chi_Minh",
+            "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
+            "domains": [
+              "career"
+            ],
+            "targetPeriod": {
+              "start": "2026-09-01T10:00:00",
+              "end": "2026-09-01T10:00:00",
+              "granularity": "casting-moment"
+            },
+            "claim": {
+              "section": "structuralDiagnosis",
+              "claimId": "liuyao-career-1",
+              "claimRuleId": "liuyao.claim.question-contract-scope.v1",
+              "methodCardId": "liuyao.method.question-contract.v1",
+              "domain": "career",
+              "supportingFactPath": "lines[2].roleIds[0]",
+              "counterFactPath": "lines[1].relationId",
+              "centralFinding": "For the requested career domain, the recorded facts support only a bounded structural reflection; no dated outcome follows from them.",
+              "mechanism": "The world-line role marks which line the question contract treats as the asking party for the requested career domain; the official-ghost relation on line two is retained beside it as a separate, competing structural party rather than folded into the same reading.",
+              "favorableExpression": "While the world-line role remains present on this cast, the career question's asking party stays structurally identifiable for the selection step that follows.",
+              "adverseExpression": "The competing official-ghost relation on another line remains visible as a reason the career question's scope may need narrowing before any focus is selected.",
+              "activationConditions": [
+                "The cited world-line role remains present on line three of this recorded cast."
+              ],
+              "observableSignals": [
+                "Both cited fact paths resolve to their stated canonical IDs on the recorded cast."
+              ],
+              "limitations": [
+                "This block scopes the career question only; it selects no focus line, asserts no timing window, and predicts no outcome. Counter-evidence for liuyao.method.question-contract.v1 is limited to the single competing relation cited above."
+              ]
+            }
+          },
+          {
+            "system": "bazi",
+            "birthDate": "1964-07-07",
+            "birthTime": "15:40",
+            "gender": "M",
+            "schoolProfileId": "bazi.school.strength-balancing.v1",
+            "domains": [
+              "career"
+            ],
+            "targetPeriod": null,
+            "claim": {
+              "section": "structuralDiagnosis",
+              "claimId": "bazi-career-1",
+              "claimRuleId": "bazi.claim.strength-balancing-evidence.v1",
+              "methodCardId": "bazi.method.strength-balancing.v1",
+              "domain": "career",
+              "supportingFactPath": "pillars[1].tenGodIds[0]",
+              "counterFactPath": "pillars[3].tenGodIds[0]",
+              "centralFinding": "For the requested career domain, the recorded facts support only a bounded structural reflection; no dated outcome follows from them.",
+              "mechanism": "The month pillar's visible indirect-wealth occurrence is an output-side occurrence for this day master, while the hour pillar's visible hurting-officer occurrence pulls in a different direction; the card records both without deriving a threshold.",
+              "favorableExpression": "While both cited occurrences remain present, the inventory stays complete enough for a later reviewed condition to test an extreme case.",
+              "adverseExpression": "Because the two cited occurrences point in different directions, no ordinary strength candidate is available and the balance question stays unresolved.",
+              "activationConditions": [
+                "Both cited visible Ten God occurrences remain present on this exact chart."
+              ],
+              "observableSignals": [
+                "Both cited fact paths resolve to their stated canonical IDs on this exact chart."
+              ],
+              "limitations": [
+                "The pinned source supplies no ordinary threshold, so a strength verdict remains unavailable. Counter-evidence for bazi.method.strength-balancing.v1 is limited to the single opposing visible occurrence cited above; root status is unavailable from this envelope."
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -458,10 +539,79 @@
       "system": "cross-method",
       "caseType": "cross-method",
       "expectedMode": "cross-method-divergence",
-      "description": "The same real buildCrossMethodEvidenceView, over Bazi and Ziwei sources that report different central findings under the shared \"wellbeing\" domain -- labeled divergence, never resolved into one winning claim.",
-      "fixtureDigest": "sha256:31d0ac12d21d0d76e4a446e04cf219e210c318a336aa565a48da819a5c6004cd",
+      "description": "The same real get_cross_method_evidence tool boundary, over two genuinely validated source reports -- one Bazi and one Ziwei, each produced through the real prepare_interpretation -> validate_interpretation_report pipeline -- that report different central findings under the shared \"wellbeing\" domain. Labeled divergence, never resolved into one winning claim.",
+      "fixtureDigest": "sha256:634664634925642bb7ae50f04b1b24175ce5f3452ed2440e65af8b7b9cebf0dc",
       "input": {
-        "kind": "divergence"
+        "kind": "divergence",
+        "domain": "wellbeing",
+        "sources": [
+          {
+            "system": "bazi",
+            "birthDate": "1964-07-07",
+            "birthTime": "15:40",
+            "gender": "M",
+            "schoolProfileId": "bazi.school.strength-balancing.v1",
+            "domains": [
+              "wellbeing"
+            ],
+            "targetPeriod": null,
+            "claim": {
+              "section": "structuralDiagnosis",
+              "claimId": "bazi-wellbeing-1",
+              "claimRuleId": "bazi.claim.strength-balancing-evidence.v1",
+              "methodCardId": "bazi.method.strength-balancing.v1",
+              "domain": "wellbeing",
+              "supportingFactPath": "pillars[1].tenGodIds[0]",
+              "counterFactPath": "pillars[3].tenGodIds[0]",
+              "centralFinding": "The visible Ten God occurrences on the month and hour pillars are recorded as a qualitative inventory only, so no wellbeing emphasis follows from them.",
+              "mechanism": "The month pillar's visible indirect-wealth occurrence is an output-side occurrence for this day master, while the hour pillar's visible hurting-officer occurrence pulls in a different direction; the card records both without deriving a threshold.",
+              "favorableExpression": "While both cited occurrences remain present, the inventory stays complete enough for a later reviewed condition to test an extreme case.",
+              "adverseExpression": "Because the two cited occurrences point in different directions, no ordinary strength candidate is available and the balance question stays unresolved.",
+              "activationConditions": [
+                "Both cited visible Ten God occurrences remain present on this exact chart."
+              ],
+              "observableSignals": [
+                "Both cited fact paths resolve to their stated canonical IDs on this exact chart."
+              ],
+              "limitations": [
+                "The pinned source supplies no ordinary threshold, so a strength verdict remains unavailable. Counter-evidence for bazi.method.strength-balancing.v1 is limited to the single opposing visible occurrence cited above; root status is unavailable from this envelope."
+              ]
+            }
+          },
+          {
+            "system": "ziwei",
+            "birthDate": "1991-02-01",
+            "birthTime": "19:45",
+            "gender": "M",
+            "schoolProfileId": "ziwei.school.zhongzhou.v1",
+            "domains": [
+              "wellbeing"
+            ],
+            "targetPeriod": null,
+            "claim": {
+              "section": "domainAnalysis",
+              "claimId": "ziwei-wellbeing-1",
+              "claimRuleId": "ziwei.claim.life-body-axis.v1",
+              "methodCardId": "ziwei.method.life-body-axis.v1",
+              "domain": "wellbeing",
+              "supportingFactPath": "lifePalaceId",
+              "counterFactPath": "bodyPalaceId",
+              "centralFinding": "The life palace and the body palace fall in different palaces on this chart, so the requested wellbeing reflection has two separate anchors rather than one.",
+              "mechanism": "The axis is read from the two canonical palace identities only: the life palace anchors the requested reflection, and the separately placed body palace is retained as the competing anchor instead of being merged into it.",
+              "favorableExpression": "While the two anchors stay distinct, the wellbeing reflection can be framed against either anchor separately rather than against one blended reading.",
+              "adverseExpression": "Because the anchors are split, a single wellbeing emphasis is not available from the axis alone and the reflection stays conditional.",
+              "activationConditions": [
+                "Both cited palace identities remain as recorded on this exact chart."
+              ],
+              "observableSignals": [
+                "Both cited fact paths resolve to their stated canonical IDs on this exact chart."
+              ],
+              "limitations": [
+                "This is a bounded structural reflection, not a wellbeing prediction, ranking, or recommendation. Counter-evidence for ziwei.method.life-body-axis.v1 is limited to the single competing palace anchor cited above; no temporal dynamics are available on this channel."
+              ]
+            }
+          }
+        ]
       }
     }
   ]

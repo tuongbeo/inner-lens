@@ -13,14 +13,14 @@
   "interface": {
     "displayName": "Inner Lens",
     "shortDescription": "Deterministic facts through the active validated report pipeline.",
-    "longDescription": "Foundation Private Beta provides read-only, stateless deterministic facts, generated Skills, and report v2 validation for Bazi, Ziwei Doushu, and Liuyao. The report-v2 validator permits one repair, and the authoritative widget renders only validated reports or a facts-only fallback. All production interpretation methods and rich temporal schemas are unavailable, so current outputs are limitations-only. Outputs are non-guaranteed, non-professional, and not predictions.",
+    "longDescription": "The full-interpretation channel provides read-only, stateless deterministic facts, generated Skills, and report v2 validation for Bazi, Ziwei Doushu, and Liuyao. 12 reviewed method cards are active (7 Liuyao, 1 Bazi, 4 Ziwei), so a report can carry real claims, each owned by a reviewed claim rule and cited to canonical evidence. Every remaining method card, every forecast layer, and the rich temporal schemas stay unavailable and are reported as explicit limitations rather than filled in. The report-v2 validator permits one repair, and the authoritative widget renders only validated reports or a facts-only fallback. Outputs are non-guaranteed, non-professional, and not predictions.",
     "developerName": "Inner Lens",
     "category": "Lifestyle",
     "capabilities": ["Read"],
     "defaultPrompt": [
-      "Calculate Liuyao for my question; use its generated Skill, report-v2 validator, and authoritative limitations-only widget.",
-      "Calculate Bazi for my birth details; use its generated Skill, report-v2 validator, and authoritative limitations-only widget.",
-      "Calculate Ziwei Doushu for me; use its generated Skill, report-v2 validator, and authoritative limitations-only widget."
+      "Read Liuyao for my question; use its generated Skill, report-v2 validator, and authoritative validated report widget.",
+      "Read Bazi for my birth details; use its generated Skill, report-v2 validator, and authoritative validated report widget.",
+      "Read Ziwei Doushu for me; use its generated Skill, report-v2 validator, and authoritative validated report widget."
     ]
   }
 }

@@ -1,3 +1,6 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -34,6 +37,19 @@ import { runtimeValidationManifest } from "../../src/standards/generated/runtime
  * description may assert that that system's interpretation methods are unavailable or that its
  * reports are limitations-only. It bites on the *class* of stale claim, so the surface cannot
  * silently drift back as activation changes.
+ *
+ * Plan 5's final whole-branch review then found the same defect class surviving on two
+ * model-/user-facing surfaces this gate did not reach, because neither Task 6 reviewer's scope
+ * covered them (findings C-1 and I-1):
+ *
+ * - the generated Skill instructions (`skills/<name>/SKILL.md`), whose drafting step still said
+ *   "Draft a limitations-only report because all production methods are unavailable in the current
+ *   manifest" -- instructing the model not to attempt the capability the release certifies;
+ * - `.codex-plugin/plugin.json`'s user-facing copy, whose `longDescription` and all three
+ *   `defaultPrompt` entries still advertised the retired Foundation Private Beta.
+ *
+ * Both are now covered here, as *shipped artifacts read from disk* (not generator output), so the
+ * checked-in files themselves cannot drift back.
  */
 
 /** Phrases that assert interpretation is unavailable / limitations-only. */
@@ -51,6 +67,48 @@ function activeSystems(): string[] {
   return insightSystems.filter((system) => runtimeValidationManifest.methods.some(
     (method) => method.system === system && method.state === "active",
   ));
+}
+
+const root = process.cwd();
+
+function activeCardIds(system: string): string[] {
+  return runtimeValidationManifest.methods
+    .filter((method) => method.system === system && method.state === "active")
+    .sort((left, right) => left.order - right.order)
+    .map(({ id }) => id);
+}
+
+function systemCardCount(system: string): number {
+  return runtimeValidationManifest.methods.filter((method) => method.system === system).length;
+}
+
+/** Every packaged Skill instruction file, exactly as shipped. */
+function packagedSkills(): Array<{ name: string; markdown: string }> {
+  return readdirSync(resolve(root, "skills"), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => ({
+      name,
+      markdown: readFileSync(resolve(root, `skills/${name}/SKILL.md`), "utf8"),
+    }));
+}
+
+const pluginManifest = JSON.parse(
+  readFileSync(resolve(root, ".codex-plugin/plugin.json"), "utf8"),
+) as {
+  description: string;
+  interface: { shortDescription: string; longDescription: string; defaultPrompt: string[] };
+};
+
+/** The user-facing plugin copy: everything a reader sees before any tool runs. */
+function pluginCopy(): Array<[string, string]> {
+  return [
+    ["plugin.description", pluginManifest.description],
+    ["plugin.interface.shortDescription", pluginManifest.interface.shortDescription],
+    ["plugin.interface.longDescription", pluginManifest.interface.longDescription],
+    ...pluginManifest.interface.defaultPrompt.map(
+      (prompt, index) => [`plugin.interface.defaultPrompt[${index}]`, prompt] as [string, string],
+    ),
+  ];
 }
 
 async function registeredToolDescriptions(): Promise<Array<{ name: string; description: string }>> {
@@ -147,6 +205,74 @@ describe("model-facing instruction accuracy (M-3 / I1)", () => {
     }
     expect(posture).not.toMatch(/\bpredict(?:s|ion|ions)? (?:are|is) (?:now )?available\b/i);
     expect(posture).not.toMatch(/\bforecast(?:s|ing)? (?:are|is) (?:now )?available\b/i);
+  });
+
+  it("never claims interpretation is unavailable or limitations-only in any packaged Skill (C-1)", () => {
+    const skills = packagedSkills();
+    expect(skills.map(({ name }) => name).sort()).toEqual([
+      "interpret-bazi", "interpret-liuyao", "interpret-ziwei", "synthesize-metaphysics",
+    ]);
+    for (const { name, markdown } of skills) {
+      for (const claim of UNAVAILABILITY_CLAIMS) {
+        expect(claim.test(markdown), `skills/${name}/SKILL.md still asserts interpretation is unavailable: ${claim}`).toBe(false);
+      }
+    }
+  });
+
+  it("states each system Skill's real active method count and names every active card (C-1)", () => {
+    for (const system of activeSystems()) {
+      const markdown = readFileSync(resolve(root, `skills/interpret-${system}/SKILL.md`), "utf8");
+      const active = activeCardIds(system);
+      expect(markdown).toContain(
+        `The current manifest activates ${active.length} of ${systemCardCount(system)} \`${system}\` method cards`,
+      );
+      for (const cardId of active) expect(markdown).toContain(`\`${cardId}\``);
+      expect(markdown).toMatch(/attempt a real interpretation/i);
+      // Accuracy must not be bought by dropping the per-card limitation duty.
+      expect(markdown).toMatch(/keep that obligation an explicit limitation instead of a block/i);
+      expect(markdown).toMatch(/never fabricate a material claim/i);
+    }
+  });
+
+  it("declares only Skill default schools that own an active method card (C-2)", () => {
+    for (const system of activeSystems()) {
+      const markdown = readFileSync(resolve(root, `skills/interpret-${system}/SKILL.md`), "utf8");
+      const declared = markdown.match(
+        /(?:The system default is|When no supported override is explicit, select) `([^`]+)`/,
+      )?.[1];
+      expect(declared, `interpret-${system} declares no default school`).toBeDefined();
+      expect(
+        runtimeValidationManifest.methods.filter(
+          (method) => method.schoolProfileId === declared && method.state === "active",
+        ).length,
+        `interpret-${system}'s default school ${declared} owns no active method card, so a default reading could never carry a claim`,
+      ).toBeGreaterThan(0);
+    }
+  });
+
+  it("never advertises the retired limitations-only posture in the plugin manifest copy (I-1)", () => {
+    for (const [label, text] of pluginCopy()) {
+      for (const claim of UNAVAILABILITY_CLAIMS) {
+        expect(claim.test(text), `${label} still asserts interpretation is unavailable: ${claim}`).toBe(false);
+      }
+      expect(/foundation private beta/i.test(text), `${label} still advertises the retired channel`).toBe(false);
+    }
+  });
+
+  it("states the real active method counts in the plugin manifest copy (I-1)", () => {
+    const stated = pluginManifest.interface.longDescription.match(
+      /(\d+) reviewed method cards are active \((\d+) Liuyao, (\d+) Bazi, (\d+) Ziwei\)/,
+    );
+    expect(stated, "plugin longDescription no longer states the per-system active counts").not.toBeNull();
+    const [total, liuyao, bazi, ziwei] = stated!.slice(1).map(Number);
+    expect(liuyao).toBe(activeCardIds("liuyao").length);
+    expect(bazi).toBe(activeCardIds("bazi").length);
+    expect(ziwei).toBe(activeCardIds("ziwei").length);
+    expect(total).toBe(liuyao! + bazi! + ziwei!);
+    expect(total).toBe(runtimeValidationManifest.methods.filter(({ state }) => state === "active").length);
+    // It must still say what remains unavailable, so an accurate count cannot become overselling.
+    expect(pluginManifest.interface.longDescription).toMatch(/rich temporal schemas/);
+    expect(pluginManifest.interface.longDescription).toMatch(/stay unavailable/);
   });
 
   it("keeps every pre-existing safety prohibition in the instruction surface", () => {

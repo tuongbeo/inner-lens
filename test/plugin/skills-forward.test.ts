@@ -10,7 +10,20 @@ import type { CalculationRequest } from "../../src/core/contracts.js";
 import type { InterpretationReportV1 } from "../../src/reports/types.js";
 import { validateInterpretationReport } from "../../src/reports/validate-report.js";
 import { omdsCatalog } from "../../src/standards/catalog.js";
+import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
 import { outputObligationReportField, renderPluginSkills } from "../../scripts/generate-plugin-skills.js";
+
+/** The release's real activation state, never a value pinned in this test. */
+function activeMethodCards(system: "liuyao" | "bazi" | "ziwei"): string[] {
+  return runtimeValidationManifest.methods
+    .filter((method) => method.system === system && method.state === "active")
+    .sort((left, right) => left.order - right.order)
+    .map(({ id }) => id);
+}
+
+function systemMethodCards(system: "liuyao" | "bazi" | "ziwei"): number {
+  return runtimeValidationManifest.methods.filter((method) => method.system === system).length;
+}
 
 const birthRequest = (system: "bazi" | "ziwei"): CalculationRequest => ({
   system,
@@ -235,7 +248,34 @@ function assertRuntimeSystemFlow(entry: RuntimeSystemFlowCase, markdown: string)
     /`report\.calculationDigest`.*exact prepared `calculationDigest`/i.test(draft),
     "draft report digest binding missing",
   );
-  requireForward(/limitations-only report.*all production methods are unavailable/i.test(draft), "current limitations-only behavior missing");
+  // Plan 5 final-review finding C-1. This used to require the opposite: the draft step had to say
+  // "Draft a limitations-only report because all production methods are unavailable in the current
+  // manifest". That was the retired `foundation-private-beta` posture. With cards active in every
+  // system, the forward contract now requires the step to (a) state the *real* active/total counts
+  // and name every active card, both read from the generated runtime manifest rather than pinned
+  // here, (b) instruct a real interpretation attempt, and (c) no longer instruct a whole-report
+  // limitations-only draft. The per-card, per-obligation limitation duty is asserted separately
+  // above, so accuracy cannot be bought by dropping honesty.
+  const active = activeMethodCards(entry.system);
+  const total = systemMethodCards(entry.system);
+  requireForward(active.length > 0, `no active ${entry.system} method card to instruct on`);
+  requireForward(
+    draft.includes(`The current manifest activates ${active.length} of ${total} \`${entry.system}\` method cards`),
+    "real per-system activation count missing",
+  );
+  for (const cardId of active) {
+    requireForward(draft.includes(`\`${cardId}\``), `active card not named in the drafting step: ${cardId}`);
+  }
+  requireForward(/attempt a real interpretation/i.test(draft), "real interpretation attempt missing");
+  requireForward(
+    /emit a material block only where that card's own reviewed claim rule and the prepared evidence index genuinely support one/i.test(draft),
+    "claim-rule and prepared-evidence gate on a material block missing",
+  );
+  requireForward(
+    /keep that obligation an explicit limitation instead of a block/i.test(draft),
+    "per-obligation limitation duty missing",
+  );
+  requireForward(!/limitations-only report/i.test(draft), "stale whole-report limitations-only instruction is still present");
   requireForward(/never fabricate a material claim/i.test(draft), "unavailable-method claim fabrication is not forbidden");
   requireForward(validate.includes("`validate_interpretation_report`"), "validator tool missing");
   for (const field of ["canonicalResult", "readingContract", "preparedContextDigest", "report"]) {
