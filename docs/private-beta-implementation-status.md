@@ -66,8 +66,8 @@ task) proved the full interpretation flow -- calculate, confirm, temporal
 calculation, `prepare_interpretation`, `validate_interpretation_report`, and
 the published report widget -- over the real MCP transport, using genuine
 Ziwei natal/temporal calculations and the Task 7 conformance fixtures. **This
-delivers a fully-built, oracle-verified, independently-reviewed Ziwei
-temporal capability with all content wired and ready, sitting behind the
+delivers a fully-built, independently-reviewed Ziwei temporal capability
+with all content wired and ready, sitting behind the
 `foundation-private-beta` channel gate. It does not make Ziwei an active
 capability**: every Ziwei method in
 `standards/activation/method-activation.yaml` still carries `state:
@@ -100,14 +100,73 @@ Ziwei.
   interpretation.
 - Calculated (not active) temporal granularities: natal, long-cycle,
   annual, monthly, and daily Ziwei temporal facts are all deterministically
-  calculable and oracle-verified (Plan 4 Tasks 3-6); Ziwei has no
-  `casting-moment` granularity. **Active temporal granularities for
-  interpretation: none** -- `prepare_interpretation`'s real
-  `temporalAvailability` reports every non-natal layer as unavailable for
-  every request, and `validate_interpretation_report` always returns an
-  honestly empty `structuralDiagnosis`/`domainAnalysis` for a genuine
-  request while the channel holds (verified live in
+  calculable (Plan 4 Tasks 3-6); Ziwei has no `casting-moment` granularity.
+  **Oracle verification is narrower than "every granularity" would imply.**
+  Three disclosed gaps remain (full detail in
+  `conformance/ziwei-temporal/README.md`'s "Still open" section and
+  "Documented assumptions"); all three are pre-existing `iztro` behaviors
+  that Plan 4's differential work surfaced, not defects Plan 4 introduced,
+  and closing them is follow-up work, not resolved here:
+  - No monthly or daily oracle fixture exists at all. All 16 committed
+    oracle cases are natal/long-cycle/age-boundary/boundary-pair/annual/
+    placement kinds; only the shared content-generation mechanism (the
+    `.horoscope()` call path) inherits confidence from the annual case --
+    the monthly/daily-specific window-boundary functions have zero fixture
+    coverage.
+  - Monthly/daily window-*boundary* logic specifically (`lunarMonthWindow`/
+    `civilDayWindow` in `src/calculators/ziwei/temporal-calculator.ts`) is
+    separately unverified from the content-generation path it bounds -- see
+    that file's docstrings on those functions for the precise scope of what
+    is and is not covered.
+  - Leap-month chart construction has zero independent verification in
+    production. For the `leap-month-1990-05-10-boundary` oracle case, the
+    entire Ziwei layer (palace stems/branches, five-element bureau, all
+    palace stars, birth-year transformations) is a registered
+    `KNOWN_DISCREPANCIES` entry in `scripts/check-ziwei-temporal-oracle.ts`
+    -- production's leap-month behavior is corroborated only by reading
+    `iztro`'s own source comment, not cross-checked against anything
+    independent. Leap lunar years occur roughly 7 times per 19 years, and
+    getting this wrong produces a wholly different chart.
+
+  **Active temporal granularities for interpretation: none** --
+  `prepare_interpretation`'s real `temporalAvailability` reports every
+  non-natal layer as unavailable for every request, and
+  `validate_interpretation_report` always returns an honestly empty
+  `structuralDiagnosis`/`domainAnalysis` for a genuine request while the
+  channel holds (verified live in
   `test/e2e/ziwei-interpretation-flow.test.ts`).
+- **Prerequisites for activating Ziwei temporal interpretation** (Ziwei
+  temporal *calculation* is fully built and verified; this is about
+  *interpretation* only): three independent reasons currently keep the
+  entire Task 2-6 temporal stack unreachable from every interpretation
+  path, plus one related architectural limitation to fix alongside them --
+  recorded here as named blockers for whichever future task activates this
+  capability, not resolved by this note:
+  1. No generated Skill step ever calls
+     `calculate_ziwei_temporal_profile`. `test/skills/
+     ziwei-full-capability.test.ts` locks the exact `confirm` / `calculate`
+     / `prepare_interpretation` / `read_complete_method_pack` /
+     `draft_report_v2` / `validate_interpretation_report` / `render_widget`
+     workflow sequence, which has no temporal-calculation step in it.
+  2. Zero approved Ziwei claim rules permit any non-natal temporal layer --
+     `standards/reviews/ziwei/` holds only domain claim rules. This was
+     Task 1's correct-at-the-time decision (no canonical temporal envelope
+     existed yet when Task 1 ran), but that rationale expired once Task 2
+     shipped the temporal contract; nobody has since authored the temporal
+     claim rules.
+  3. `resolveTemporalAvailability`
+     (`src/interpretation/runtime/prepare-interpretation.ts`) reports every
+     non-natal temporal layer as unavailable for every request,
+     independent of the two reasons above.
+  4. Related architectural limitation, to fix alongside #2 above (both
+     touch the same schema/contract layer): the temporal contract's schema
+     currently allows only one natal/self occurrence per layer -- there is
+     no natal exemption on the same-layer-overlap check, unlike a sibling
+     check that does have one. This limits structural temporal-relation
+     derivation to what can be expressed between the Life palace and a
+     temporal layer; an arbitrary other natal palace or star cannot
+     currently anchor such a relation. The underlying evidence remains
+     separately citable via the evidence index regardless.
 - Still-unavailable claim categories (mirrors
   `conformance/reports/ziwei-full-capability.valid.json`'s own limitations):
   `ziwei.method.verify-chart.v1`, `ziwei.method.global-star-system.v1`,

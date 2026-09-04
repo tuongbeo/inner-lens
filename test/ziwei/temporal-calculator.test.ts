@@ -142,10 +142,12 @@ describe("calculateZiweiTemporalProfile", () => {
 
   it(
     "reproduces all four approved oracle annual-transformation fixtures at their exact "
-      + "targetLocalDateTime, including the two exact-minute Lunar-New-Year boundary-crossing "
-      + "cases (2026-02-16T23:59 vs 2026-02-17T00:01) a bare `TargetPeriodV2` annual target can "
-      + "never express -- confirms the underlying iztro horoscope()-adapter mechanism itself at "
-      + "full datetime precision, complementing the end-to-end lunar-year test above",
+      + "targetLocalDateTime's civil DATE (this drives `.horoscope()` with a hardcoded noon "
+      + "timeIndex, not the fixture's actual time-of-day), including the two date-adjacent "
+      + "Lunar-New-Year boundary-crossing cases (2026-02-16 vs 2026-02-17) a bare `TargetPeriodV2` "
+      + "annual target can never express -- confirms the underlying iztro horoscope()-adapter "
+      + "mechanism itself at date-level precision, complementing the end-to-end lunar-year test "
+      + "above",
     async () => {
       const cases = [
         "acceptance-1991-annual-2026-same-lunar-year-as-gregorian",

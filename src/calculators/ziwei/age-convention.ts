@@ -92,9 +92,10 @@ export interface ZiweiAgeResult {
  * Per the Task 3 brief's Step 4, this is a correct, expected outcome for ages before the first
  * decade (童限, "childhood span") -- iztro computes those via an entirely separate palace-sequence
  * rule (`财帛/疾厄/夫妻/福德/官禄` in fixed order, keyed by raw nominal age 1-6) that this module
- * does not attempt to independently verify/ground (see the module docstring's "Scope: childhood
- * span (童限) is out of scope" section), and for ages past the tenth decade (回头大限, "returning
- * cycle"), which is a distinct, separately-disputed convention this module also does not model.
+ * does not attempt to independently verify/ground (out of scope for this module; see
+ * `MAX_MODELED_CYCLES` and the age range it bounds), and for ages past the tenth decade (回头大限,
+ * "returning cycle"), which is a distinct, separately-disputed convention this module also does
+ * not model.
  */
 export class ZiweiAgeConventionUnavailableError extends Error {
   readonly code = "ZIWEI_AGE_CONVENTION_UNAVAILABLE" as const;
