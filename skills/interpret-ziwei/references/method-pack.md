@@ -116,6 +116,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 6. Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. Keep every supporting and counter occurrence inside a conflict group for audit, but never count that group toward the gate.
 7. Produce a whole-chart inventory and a neutral map of supporting, countering, conflicting, and unavailable evidence before selecting any requested palace or domain. No source prose may supply a missing star fact, relation, strength, pattern, or outcome.
 8. Pass only canonical occurrence groups, provenance, conflicts, and unavailable evidence to the Life-Body card. Do not issue a personality, profession, destiny, domain, or event conclusion from one star, one palace, a raw count, or a remembered pattern.
+9. This workflow implements ziwei.claim.global-star-system.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 
 ### Supporting indicators
 
@@ -198,6 +199,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 6. Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. Preserve conflict occurrences across the axis, but only a resolved supporting group may qualify for the threshold.
 7. Compare supporting and counter-indicators across the axis without collapsing disagreement. Record which exact canonical occurrences support, counter, conflict with, or leave unavailable any bounded observation; never infer from palace or star names alone.
 8. Emit axis integrity, Life palace evidence, Body palace evidence, overlap disclosure, supporting and counter-evidence, and limits. Then pass the resolved target candidates to palace-network analysis without forming a person-level verdict.
+9. This workflow implements ziwei.claim.life-body-axis.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 
 ### Supporting indicators
 
@@ -281,6 +283,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 6. Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. The grouping is not statistical independence; target plus opposite does not count twice when both observations derive from the same star occurrence or unsupported meaning.
 7. Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. A target, trine, or opposite group with both statuses stays visible as conflict and does not qualify as support.
 8. Emit target selection, the four-member canonical network, per-member evidence, overlap, supporting and counter-evidence, conflicts, and unavailable fields. Pass these facts to transformation analysis without a single-palace or single-star conclusion.
+9. This workflow implements ziwei.claim.palace-network.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 
 ### Supporting indicators
 
@@ -370,6 +373,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 6. Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. The groups are not statistical independence; two transformation occurrences alone remain one transformation group, and missing counter-evidence makes a major claim insufficient.
 7. Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. Transformation prominence inside a conflict group remains disclosed but cannot turn that group into qualifying support.
 8. Emit the natal transformation inventory, same-palace facts, supported brightness, network placement, counter-evidence, conflicts, and unavailable dynamic operations. Do not compute a second chart or import Feixing or Qintian rules into Zhongzhou.
+9. This workflow implements ziwei.claim.four-transformations.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 
 ### Supporting indicators
 
@@ -456,6 +460,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 11. Synthesize only bounded reflective questions and conditional observations, keeping canonical fact, school procedure, inference, and user-provided context separate. Never turn an observation into a verdict about identity, aptitude, compatibility, wellbeing, professional merit, or future outcome.
 12. Emit the requested domain, target selection or unavailable status, evidence groups, supporting and counter-evidence, overlap, conflicts, unavailable mappings, provenance, and reflection questions. Then pass no conclusion to timing unless the user supplied a target period and separate canonical layer facts exist.
 13. Apply REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping. Structural groups may be classified, but every person-level or life-domain analysis remains explicitly unavailable until a separately reviewed canonical mapping exists; never imply that structural classification supplies that mapping.
+14. This workflow implements ziwei.claim.domain-analysis.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 
 ### Supporting indicators
 

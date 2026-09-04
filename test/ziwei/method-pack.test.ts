@@ -6,7 +6,18 @@ import { describe, expect, it } from "vitest";
 import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import { omdsCatalog } from "../../src/standards/catalog.js";
+import { loadClaimRuleReviews } from "../../src/standards/claim-rule-review.js";
 import { classifyZiweiStructuralEvidence } from "../../src/standards/ziwei-structural-evidence.js";
+
+// Task 7 workflow clauses cite their approved claim-rule ID directly (e.g.
+// `ziwei.claim.global-star-system.v1`); such an ID is real once it resolves
+// to an approved record in `standards/reviews/**`, even though it is never a
+// definition, school profile, method card, or dispute topic.
+const approvedClaimRuleIds = new Set(
+  loadClaimRuleReviews(process.cwd())
+    .filter((record) => record.reviews.some(({ decision }) => decision === "approved"))
+    .map((record) => record.claimRuleId as string),
+);
 
 const REVISION = "a842dd65dabdc4ce42ec9688b88ae876858a9977";
 const ZHONGZHOU_SCHOOL_ID = parseCanonicalId("ziwei.school.zhongzhou.v1");
@@ -57,6 +68,7 @@ function card(id: (typeof METHOD_IDS)[number]) {
 
 function resolvesInCatalog(value: string): boolean {
   const id = parseCanonicalId(value);
+  if (approvedClaimRuleIds.has(id)) return true;
   for (const lookup of [
     () => omdsCatalog.getDefinition(id),
     () => omdsCatalog.getSchoolProfile(id),
