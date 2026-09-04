@@ -25,6 +25,11 @@ import {
   baziTemporalOutputSchema,
   calculateBaziTemporalProfileTool,
 } from "../tools/bazi-temporal.js";
+import {
+  calculateZiweiTemporalProfileTool,
+  ziweiTemporalInputSchema,
+  ziweiTemporalOutputSchema,
+} from "../tools/ziwei-temporal-profile.js";
 import { chartWidgetInputSchema, chartWidgetOutputSchema, exportChartWidget } from "../tools/chart-widget.js";
 import { exportZiweiChart, ziweiChartInputSchema, ziweiChartOutputSchema } from "../tools/ziwei-chart.js";
 import { confirmBirthDetails, confirmBirthDetailsInputSchema, confirmBirthDetailsOutputSchema } from "../tools/confirm-birth-details.js";
@@ -199,6 +204,17 @@ export function createServer() {
   );
 
   server.registerTool(
+    "calculate_ziwei_temporal_profile",
+    {
+      description: "Use this for an exact long-cycle (decade), annual, monthly, or daily Ziwei temporal calculation. Pass the exact canonical Ziwei profile returned by generate_personal_profile for system=ziwei in this current conversation (never rebuilt from memory or another chat) and an exact requested target instant -- the enclosing long-cycle window is always computed automatically alongside it. Returns instant-bounded palace/star/transformation occurrences and occurrence-aware relation facts (palace co-location, opposition, approved three-directions/four-rectifications membership, transformation ownership, temporal-to-natal activation) only -- deterministic facts, never favorable, adverse, force, or outcome claims. Pass the result to prepare_interpretation as temporalResult, alongside the exact same canonicalResult and a reading contract with a matching target period, when a target period is part of the request; no production Ziwei interpretation method is active on this release channel.",
+      inputSchema: ziweiTemporalInputSchema,
+      outputSchema: ziweiTemporalOutputSchema,
+      annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },
+    },
+    calculateZiweiTemporalProfileTool,
+  );
+
+  server.registerTool(
     "get_bazi_compatibility_context",
     {
       description: `Use this only after both subjects' Bazi profiles were calculated and confirmed in this conversation. Pass both exact calculator profiles and name both subjects in the response. It compares deterministic branch structure only. ${toolGuidance("bazi")}`,
@@ -252,8 +268,8 @@ export function createServer() {
     },
     async () => {
       const capabilities = {
-        available: ["personal_profile:bazi", "personal_profile:ziwei", "chart:liuyao", "life_cycle_context:bazi", "temporal_profile:bazi", "compatibility_context:bazi", "chart_widget:svg", "chart:ziwei-svg"],
-        callableTools: ["cast_liuyao", "calculate_liuyao_chart", "calculate_bazi_temporal_profile", "export_chart_widget", "export_ziwei_chart", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_cross_method_overlap", "prepare_interpretation", "validate_interpretation_report", "get_service_capabilities", "confirm_birth_details", "confirm_casting_details"],
+        available: ["personal_profile:bazi", "personal_profile:ziwei", "chart:liuyao", "life_cycle_context:bazi", "temporal_profile:bazi", "temporal_profile:ziwei", "compatibility_context:bazi", "chart_widget:svg", "chart:ziwei-svg"],
+        callableTools: ["cast_liuyao", "calculate_liuyao_chart", "calculate_bazi_temporal_profile", "calculate_ziwei_temporal_profile", "export_chart_widget", "export_ziwei_chart", "generate_personal_profile", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "get_cross_method_overlap", "prepare_interpretation", "validate_interpretation_report", "get_service_capabilities", "confirm_birth_details", "confirm_casting_details"],
         planned: [],
         state: "bazi-ziwei-and-liuyao-calculation-active",
         persistence: "none",

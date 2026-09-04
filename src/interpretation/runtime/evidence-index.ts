@@ -1,4 +1,5 @@
 import type { BaziTemporalProfileV1 } from "../../calculators/bazi/temporal-types.js";
+import type { ZiweiTemporalProfileV1 } from "../../calculators/ziwei/temporal-types.js";
 import type { InsightSystem } from "../../core/contracts.js";
 import { isCanonicalId, type CanonicalId } from "../../standards/canonical-id.js";
 import type { EvidenceIndexEntry } from "./contracts.js";
@@ -270,6 +271,79 @@ export function buildBaziTemporalEvidenceIndex(temporal: BaziTemporalProfileV1):
     });
     if (relation.associatedElementId !== null) {
       pushEntry(`relationFacts[${index}].associatedElementId`, relation.associatedElementId, relation.activationLayer, BAZI_STATIC);
+    }
+  });
+
+  return entries.sort((left, right) => left.factPath.localeCompare(right.factPath) || left.canonicalIds[0]!.localeCompare(right.canonicalIds[0]!));
+}
+
+/**
+ * Evidence for a validated `ZiweiTemporalProfileV1`'s non-natal occurrences and relation facts,
+ * indexed under their own exact temporal layer (`long-cycle`/`annual`/`monthly`/`daily`), one
+ * entry per canonical ID -- mirroring `buildBaziTemporalEvidenceIndex` exactly, adapted for
+ * Ziwei's occurrence/relation shape (optional `starId`/`transformationId` on an occurrence,
+ * `scopeIds[]`, and a nullable `transformationId` on a relation fact rather than Bazi's
+ * `associatedElementId`).
+ *
+ * The single `natal` occurrence (`natal-life-palace`) is deliberately never re-indexed here: it
+ * duplicates the natal envelope's own `lifePalaceId`/palace facts, already indexed by
+ * `buildEvidenceIndex` under the `natal` layer, from the same provenance record.
+ *
+ * `temporal.provenance` is always the natal calculation's own `provenance` array, copied verbatim
+ * by `calculateZiweiTemporalProfile` -- a single `iztro` source record, matching the `ZIWEI` owner
+ * every natal Ziwei fact already resolves against, so every temporal fact below resolves against
+ * that same single provenance entry.
+ *
+ * Callers (`prepare-interpretation.ts`) must already have validated the temporal profile's shape,
+ * school, time basis, target, and natal-digest binding before calling this -- this function only
+ * ever walks a profile already known to belong to the natal result being prepared.
+ */
+export function buildZiweiTemporalEvidenceIndex(temporal: ZiweiTemporalProfileV1): EvidenceIndexEntry[] {
+  assertJsonSafe(temporal);
+  const sources = temporal.provenance as unknown as JsonRecord[];
+  const entries: EvidenceIndexEntry[] = [];
+
+  function pushEntry(
+    factPath: string,
+    canonicalId: CanonicalId,
+    temporalLayer: EvidenceIndexEntry["temporalLayer"],
+  ): void {
+    if (!isCanonicalId(canonicalId)) throw new Error(`Invalid canonical fact at temporal.${factPath}`);
+    const namespace = canonicalId.split(".", 1)[0];
+    if (namespace !== "common" && namespace !== "ziwei") {
+      throw new Error(`Wrong-system canonical ID at temporal.${factPath}: ${canonicalId}`);
+    }
+    entries.push({
+      evidenceId: `ziwei:temporal.${factPath}:${canonicalId}`,
+      factPath: `temporal.${factPath}`,
+      canonicalIds: [canonicalId],
+      temporalLayer,
+      provenanceRef: provenanceRef(sources, ZIWEI, factPath),
+      availability: "available",
+    });
+  }
+
+  temporal.occurrences.forEach((occurrence, index) => {
+    if (occurrence.layer === "natal") return;
+    pushEntry(`occurrences[${index}].palaceId`, occurrence.palaceId, occurrence.layer);
+    if (occurrence.starId !== undefined) {
+      pushEntry(`occurrences[${index}].starId`, occurrence.starId, occurrence.layer);
+    }
+    if (occurrence.transformationId !== undefined) {
+      pushEntry(`occurrences[${index}].transformationId`, occurrence.transformationId, occurrence.layer);
+    }
+    occurrence.scopeIds.forEach((scopeId, scopeIndex) => {
+      pushEntry(`occurrences[${index}].scopeIds[${scopeIndex}]`, scopeId, occurrence.layer);
+    });
+  });
+
+  temporal.relationFacts.forEach((relation, index) => {
+    pushEntry(`relationFacts[${index}].relationId`, relation.relationId, relation.activationLayer);
+    relation.participantIds.forEach((participantId, participantIndex) => {
+      pushEntry(`relationFacts[${index}].participantIds[${participantIndex}]`, participantId, relation.activationLayer);
+    });
+    if (relation.transformationId !== null) {
+      pushEntry(`relationFacts[${index}].transformationId`, relation.transformationId, relation.activationLayer);
     }
   });
 

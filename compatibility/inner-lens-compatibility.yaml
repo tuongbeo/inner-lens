@@ -73,6 +73,10 @@ schemas:
     state: active
     version: omds.bazi-temporal-profile.v1
     impact: bazi
+  ziwei-temporal-profile:
+    state: active
+    version: omds.ziwei-temporal-profile.v1
+    impact: ziwei
 temporalSchemas:
   bazi.temporal:
     state: unavailable

@@ -5,6 +5,10 @@ import type { BaziProfile } from "../../src/calculators/bazi/types.js";
 import { calculateBaziTemporalProfile } from "../../src/calculators/bazi/temporal-calculator.js";
 import { LiuyaoCalculator } from "../../src/calculators/liuyao-calculator.js";
 import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
+import { calculateZiweiTemporalProfile } from "../../src/calculators/ziwei/temporal-calculator.js";
+import type { ZiweiProfile } from "../../src/calculators/ziwei/types.js";
+import { correctedInstant, normalizeSolarTime } from "../../src/time/solar-time-normalizer.js";
+import { resolveBirthCivilDateTime } from "../../src/time/birth-civil-time.js";
 import { calculationDigest } from "../../src/interpretation/runtime/calculation-digest.js";
 import { buildEvidenceIndex } from "../../src/interpretation/runtime/evidence-index.js";
 import { prepareInterpretation } from "../../src/interpretation/runtime/prepare-interpretation.js";
@@ -90,6 +94,39 @@ async function matchingBaziTemporalResult(
     timezone: TEMPORAL_BIRTH.timezone,
     dayBoundaryConvention: "civil-midnight",
     timeBasis: "civil",
+    target,
+  });
+}
+
+/** The plan's 1991 acceptance chart (male, `Asia/Ho_Chi_Minh`; five-element bureau 5, forward) --
+ *  shared by `test/ziwei/temporal-calculator.test.ts` and `test/ziwei/long-cycle.test.ts`. */
+const ZIWEI_TEMPORAL_BIRTH = {
+  birthDate: "1991-02-01",
+  birthTime: "19:45",
+  timezone: "Asia/Ho_Chi_Minh",
+  gender: "M" as const,
+};
+
+/** A canonical Ziwei profile with a confirmed timezone, so its display carries a real time audit. */
+async function canonicalZiweiProfileWithTimezone(): Promise<ZiweiProfile> {
+  return (await new ZiweiCalculator().calculate({ system: "ziwei", birth: ZIWEI_TEMPORAL_BIRTH })) as ZiweiProfile;
+}
+
+async function matchingZiweiTemporalResult(
+  natal: ZiweiProfile,
+  target = { start: "2026", end: "2026", granularity: "annual" as const },
+) {
+  const civil = resolveBirthCivilDateTime(ZIWEI_TEMPORAL_BIRTH);
+  const audit = normalizeSolarTime({ civilDateTime: civil, timezone: ZIWEI_TEMPORAL_BIRTH.timezone, timeBasis: "civil" });
+  return calculateZiweiTemporalProfile({
+    natal,
+    birthInstant: correctedInstant(audit, ZIWEI_TEMPORAL_BIRTH.timezone),
+    gender: ZIWEI_TEMPORAL_BIRTH.gender,
+    timezone: ZIWEI_TEMPORAL_BIRTH.timezone,
+    dayBoundaryConvention: "civil-midnight",
+    timeBasis: "civil",
+    fiveElementBureau: 5,
+    longCycleDirection: "forward",
     target,
   });
 }
@@ -223,8 +260,13 @@ describe("deterministic interpretation preparation", () => {
     expect(JSON.stringify(context.reportScaffold)).not.toMatch(/suggested finding|traditional|source narrative/i);
   });
 
-  it("keeps Ziwei timing unavailable even when supplied a shape-valid temporal envelope", async () => {
-    const context = await prepareInterpretation({
+  it("rejects a stale generic temporal-envelope shape as a Ziwei temporalResult (superseded by the real ZiweiTemporalProfileV1 binding below)", async () => {
+    // Before this task, any system's temporalResult other than Bazi's was left completely
+    // unvalidated (silently ignored) -- this generic `temporal-envelope.v1` shape was the
+    // regression guard for that. Now that `bindZiweiTemporalResult` genuinely validates a
+    // supplied Ziwei temporalResult, this stale, non-`ZiweiTemporalProfileV1` shape is rejected on
+    // its schema-version mismatch rather than silently ignored.
+    await expect(prepareInterpretation({
       system: "ziwei",
       canonicalResult: await canonicalZiweiProfile(),
       temporalResult: {
@@ -237,6 +279,14 @@ describe("deterministic interpretation preparation", () => {
         layers: [{}],
         provenance: [{}],
       },
+      readingContract: annualContract("ziwei.school.zhongzhou.v1"),
+    })).rejects.toThrow(/schema version.*compatibility manifest/i);
+  });
+
+  it("keeps Ziwei timing unavailable for interpretation even when no temporalResult is supplied", async () => {
+    const context = await prepareInterpretation({
+      system: "ziwei",
+      canonicalResult: await canonicalZiweiProfile(),
       readingContract: annualContract("ziwei.school.zhongzhou.v1"),
     });
 
@@ -480,6 +530,171 @@ describe("deterministic interpretation preparation", () => {
         prepareInterpretation({ system: "bazi", canonicalResult: natal, temporalResult, readingContract: contract }),
         prepareInterpretation({ system: "bazi", canonicalResult: natal, temporalResult, readingContract: contract }),
         prepareInterpretation({ system: "bazi", canonicalResult: natal, readingContract: contract }),
+      ]);
+
+      expect(withTemporalFirst.preparedContextDigest).toBe(withTemporalSecond.preparedContextDigest);
+      expect(withTemporalFirst.preparedContextDigest).not.toBe(withoutTemporal.preparedContextDigest);
+      expect(withTemporalFirst.calculationDigest).toBe(withoutTemporal.calculationDigest);
+      expect(withTemporalFirst.calculationDigest).toBe(await calculationDigest(natal));
+    });
+  });
+
+  describe("binding an exact Ziwei temporal result", () => {
+    it("indexes matching non-natal occurrences and relation facts under their exact temporal layers", async () => {
+      const natal = await canonicalZiweiProfileWithTimezone();
+      const target = { start: "2026", end: "2026", granularity: "annual" as const };
+      const temporalResult = await matchingZiweiTemporalResult(natal, target);
+
+      const context = await prepareInterpretation({
+        system: "ziwei",
+        canonicalResult: natal,
+        temporalResult,
+        readingContract: annualContract("ziwei.school.zhongzhou.v1", "2026"),
+      });
+
+      const temporalEntries = context.evidenceIndex.filter(({ factPath }) => factPath.startsWith("temporal."));
+      expect(temporalEntries.length).toBeGreaterThan(0);
+      expect(temporalEntries.every(({ temporalLayer }) => temporalLayer !== "natal")).toBe(true);
+      expect(temporalEntries.every(({ availability }) => availability === "available")).toBe(true);
+      expect(new Set(temporalEntries.map(({ temporalLayer }) => temporalLayer))).toEqual(new Set(["long-cycle", "annual"]));
+      // Temporal evidence never activates interpretation: methods stay unavailable and the
+      // temporal layers stay marked unavailable for interpretation regardless of indexed facts.
+      expect(context.methodPlan.every(({ status }) => status === "unavailable")).toBe(true);
+      expect(context.temporalAvailability["long-cycle"]).toMatchObject({ available: false });
+      expect(context.temporalAvailability.annual).toMatchObject({ available: false });
+    });
+
+    it("requires a reading-contract target period before accepting a temporalResult", async () => {
+      const natal = await canonicalZiweiProfileWithTimezone();
+      const temporalResult = await matchingZiweiTemporalResult(natal);
+
+      await expect(prepareInterpretation({
+        system: "ziwei",
+        canonicalResult: natal,
+        temporalResult,
+        readingContract: natalContract("ziwei.school.zhongzhou.v1"),
+      })).rejects.toThrow(/target period/i);
+    });
+
+    it("rejects a temporal result stamped with a foreign school (Ziwei has only one active school, so the schema itself pins it)", async () => {
+      // Ziwei has only one active school (`ziwei.school.zhongzhou.v1`), and
+      // `ziwei-temporal-profile.schema.json` pins `schoolProfileId` as a JSON Schema `const` on
+      // that one value -- so a foreign school string is already rejected by
+      // `parseZiweiTemporalProfile`'s shape parse before `bindZiweiTemporalResult`'s own
+      // `temporal.schoolProfileId !== contract.schoolProfileId` check ever runs. That check still
+      // exists as defense in depth (unlike Bazi, which genuinely needs a calculation-convention
+      // exemption here because it has three schools sharing one calculation-convention school),
+      // but is unreachable for any *schema-valid* Ziwei temporal result today.
+      const natal = await canonicalZiweiProfileWithTimezone();
+      const temporalResult = await matchingZiweiTemporalResult(natal);
+      const foreignSchoolTemporal = { ...temporalResult, schoolProfileId: "bazi.school.strength-balancing.v1" };
+
+      await expect(prepareInterpretation({
+        system: "ziwei",
+        canonicalResult: natal,
+        temporalResult: foreignSchoolTemporal,
+        readingContract: annualContract("ziwei.school.zhongzhou.v1", "2026"),
+      })).rejects.toThrow(/school/i);
+    });
+
+    it("rejects a temporal result whose schema version does not match the oracle-approved compatibility manifest", async () => {
+      const natal = await canonicalZiweiProfileWithTimezone();
+      const temporalResult = await matchingZiweiTemporalResult(natal);
+      const staleVersion = { ...temporalResult, schemaVersion: "omds.ziwei-temporal-profile.v0" };
+
+      await expect(prepareInterpretation({
+        system: "ziwei",
+        canonicalResult: natal,
+        temporalResult: staleVersion,
+        readingContract: annualContract("ziwei.school.zhongzhou.v1", "2026"),
+      })).rejects.toThrow(/schema version.*compatibility manifest/i);
+    });
+
+    it("rejects a temporal result whose time basis does not match the natal calculation", async () => {
+      const natal = await canonicalZiweiProfileWithTimezone();
+      const civil = resolveBirthCivilDateTime(ZIWEI_TEMPORAL_BIRTH);
+      const audit = normalizeSolarTime({ civilDateTime: civil, timezone: ZIWEI_TEMPORAL_BIRTH.timezone, timeBasis: "civil" });
+      const mismatched = await calculateZiweiTemporalProfile({
+        natal,
+        birthInstant: correctedInstant(audit, ZIWEI_TEMPORAL_BIRTH.timezone),
+        gender: ZIWEI_TEMPORAL_BIRTH.gender,
+        timezone: ZIWEI_TEMPORAL_BIRTH.timezone,
+        dayBoundaryConvention: "civil-midnight",
+        timeBasis: "apparent-solar",
+        fiveElementBureau: 5,
+        longCycleDirection: "forward",
+        target: { start: "2026", end: "2026", granularity: "annual" },
+      });
+
+      await expect(prepareInterpretation({
+        system: "ziwei",
+        canonicalResult: natal,
+        temporalResult: mismatched,
+        readingContract: annualContract("ziwei.school.zhongzhou.v1", "2026"),
+      })).rejects.toThrow(/time basis/i);
+    });
+
+    it("rejects a temporal result whose target period does not match the reading contract", async () => {
+      const natal = await canonicalZiweiProfileWithTimezone();
+      const temporalResult = await matchingZiweiTemporalResult(natal, { start: "2027", end: "2027", granularity: "annual" });
+
+      await expect(prepareInterpretation({
+        system: "ziwei",
+        canonicalResult: natal,
+        temporalResult,
+        readingContract: annualContract("ziwei.school.zhongzhou.v1", "2026"),
+      })).rejects.toThrow(/target period/i);
+    });
+
+    it("rejects a temporal result computed against a different natal calculation (digest mismatch)", async () => {
+      const natal = await canonicalZiweiProfileWithTimezone();
+      const otherNatal = (await new ZiweiCalculator().calculate({
+        system: "ziwei",
+        birth: { ...ZIWEI_TEMPORAL_BIRTH, birthDate: "1985-05-05" },
+      })) as ZiweiProfile;
+      const civil = resolveBirthCivilDateTime({ ...ZIWEI_TEMPORAL_BIRTH, birthDate: "1985-05-05" });
+      const audit = normalizeSolarTime({ civilDateTime: civil, timezone: ZIWEI_TEMPORAL_BIRTH.timezone, timeBasis: "civil" });
+      const temporalFromOtherNatal = await calculateZiweiTemporalProfile({
+        natal: otherNatal,
+        birthInstant: correctedInstant(audit, ZIWEI_TEMPORAL_BIRTH.timezone),
+        gender: ZIWEI_TEMPORAL_BIRTH.gender,
+        timezone: ZIWEI_TEMPORAL_BIRTH.timezone,
+        dayBoundaryConvention: "civil-midnight",
+        timeBasis: "civil",
+        fiveElementBureau: 5,
+        longCycleDirection: "forward",
+        target: { start: "2026", end: "2026", granularity: "annual" },
+      });
+
+      await expect(prepareInterpretation({
+        system: "ziwei",
+        canonicalResult: natal,
+        temporalResult: temporalFromOtherNatal,
+        readingContract: annualContract("ziwei.school.zhongzhou.v1", "2026"),
+      })).rejects.toThrow(/natal calculation digest/i);
+    });
+
+    it("rejects a malformed temporal result shape instead of silently ignoring it", async () => {
+      const natal = await canonicalZiweiProfileWithTimezone();
+
+      await expect(prepareInterpretation({
+        system: "ziwei",
+        canonicalResult: natal,
+        temporalResult: { schemaVersion: "omds.ziwei-temporal-profile.v1" },
+        readingContract: annualContract("ziwei.school.zhongzhou.v1", "2026"),
+      })).rejects.toThrow();
+    });
+
+    it("produces a stable, digest-affecting binding: identical temporal input yields identical preparedContextDigest, and differs from omitting it", async () => {
+      const natal = await canonicalZiweiProfileWithTimezone();
+      const target = { start: "2026", end: "2026", granularity: "annual" as const };
+      const temporalResult = await matchingZiweiTemporalResult(natal, target);
+      const contract = annualContract("ziwei.school.zhongzhou.v1", "2026");
+
+      const [withTemporalFirst, withTemporalSecond, withoutTemporal] = await Promise.all([
+        prepareInterpretation({ system: "ziwei", canonicalResult: natal, temporalResult, readingContract: contract }),
+        prepareInterpretation({ system: "ziwei", canonicalResult: natal, temporalResult, readingContract: contract }),
+        prepareInterpretation({ system: "ziwei", canonicalResult: natal, readingContract: contract }),
       ]);
 
       expect(withTemporalFirst.preparedContextDigest).toBe(withTemporalSecond.preparedContextDigest);

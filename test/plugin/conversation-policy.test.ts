@@ -42,6 +42,7 @@ const unchangedContractHashes = {
   get_service_capabilities: "6776b68da01c6178a80623aab803402065e8d055e494ba8c2d3927da0efa8761",
   prepare_interpretation: "698bec399451fa52de7408e6128c71879e645312bfccf53685cd7bae9fab3216",
   validate_interpretation_report: "61312c35b43e1fba4cb3e472b6677ba916994c4a514dca75696a5a5b336b710c",
+  calculate_ziwei_temporal_profile: "357a26ddff9fc1b1adb4435cd1788725c22ea43d7cfbe025f9c421a98d54b60b",
 } as const;
 
 describe("MCP conversation policy", () => {

@@ -2,6 +2,7 @@ import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
 
 import { calculateBaziTemporalProfile } from "../src/calculators/bazi/temporal-calculator.js";
+import { calculateZiweiTemporalProfile } from "../src/calculators/ziwei/temporal-calculator.js";
 import worker from "../src/index.js";
 import { runtimeValidationManifest } from "../src/standards/generated/runtime-validation-manifest.js";
 
@@ -286,11 +287,15 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
     ["liuyao", liuyaoFixture],
   ] as const)("calculates, prepares, validates, and renders an honest %s report", async (_system, fixtureFactory) => {
     const fixture = await fixtureFactory();
-    // Bazi's temporalResult is now actually validated and bound by prepare_interpretation (this
-    // task), so it must be a genuine, matching BaziTemporalProfileV1 for this exact natal
-    // calculation, school, time basis, and target period. Ziwei and Liuyao have no such wiring
-    // yet, so their temporalResult stays the arbitrary opaque placeholder it always was: shape
-    // safety-checked only, never activated, never even inspected.
+    // Bazi and Ziwei's temporalResult are now actually validated and bound by
+    // prepare_interpretation (Bazi's earlier task, Ziwei's this task), so each must be a genuine,
+    // matching TemporalProfileV1 for its exact natal calculation, school, time basis, and target
+    // period. Liuyao has no such wiring yet, so its temporalResult stays the arbitrary opaque
+    // placeholder it always was: shape safety-checked only, never activated, never even inspected.
+    // The shared `birthFixture` birth (1991-02-01 19:45 Asia/Ho_Chi_Minh, male) is also this Ziwei
+    // temporal-calculator's own oracle-approved acceptance chart -- five-element bureau 5,
+    // forward long-cycle direction (`test/ziwei/temporal-calculator.test.ts`,
+    // `test/ziwei/long-cycle.test.ts`).
     const temporalResult = fixture.system === "bazi"
       ? await calculateBaziTemporalProfile({
         natal: fixture.canonicalResult as any,
@@ -301,10 +306,22 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
         timeBasis: (fixture.canonicalResult as any).display.input.timeAudit.timeBasis,
         target: fixture.readingContract.targetPeriod as never,
       })
-      : {
-        transportMarker: `exact-${fixture.system}-temporal-result`,
-        nested: { unavailableUntilLaterPlan: true },
-      };
+      : fixture.system === "ziwei"
+        ? await calculateZiweiTemporalProfile({
+          natal: fixture.canonicalResult as any,
+          birthInstant: (fixture.canonicalResult as any).display.input.timeAudit.utcInstant,
+          gender: "M",
+          timezone: "Asia/Ho_Chi_Minh",
+          dayBoundaryConvention: "civil-midnight",
+          timeBasis: (fixture.canonicalResult as any).display.input.timeBasis,
+          fiveElementBureau: 5,
+          longCycleDirection: "forward",
+          target: fixture.readingContract.targetPeriod as never,
+        })
+        : {
+          transportMarker: `exact-${fixture.system}-temporal-result`,
+          nested: { unavailableUntilLaterPlan: true },
+        };
     const resourceRead = await mcpRequest("resources/read", { uri: REPORT_APP_URI });
     const reportHtml = resourceRead.contents[0].text as string;
     const outputs: unknown[] = [fixture.calculation];

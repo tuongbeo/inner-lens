@@ -262,7 +262,7 @@ describe("HTTP worker", () => {
     expect(capabilities.methodRouter.length).toBeGreaterThan(0);
   });
 
-  it("exposes the current thirteen-tool inventory and confirmation-aware descriptions", async () => {
+  it("exposes the current full tool inventory and confirmation-aware descriptions", async () => {
     const response = await fetchWorker(new Request("https://inner-lens.test/mcp", {
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
@@ -294,10 +294,13 @@ describe("HTTP worker", () => {
     expect(byName.prepare_interpretation.description).toContain("validate_interpretation_report");
     expect(byName.validate_interpretation_report.description).toContain("literal attempt");
     expect(byName.validate_interpretation_report.description).toContain("generated Skills enforce at most one repair");
-    for (const name of ["cast_liuyao", "calculate_liuyao_chart", "generate_personal_profile", "prepare_interpretation", "validate_interpretation_report"]) {
+    expect(byName.calculate_ziwei_temporal_profile.description).toContain("exact canonical Ziwei profile");
+    expect(byName.calculate_ziwei_temporal_profile.description).toContain("prepare_interpretation");
+    expect(byName.calculate_ziwei_temporal_profile.description).toContain("no production Ziwei interpretation method is active");
+    for (const name of ["cast_liuyao", "calculate_liuyao_chart", "generate_personal_profile", "prepare_interpretation", "validate_interpretation_report", "calculate_ziwei_temporal_profile"]) {
       expect(byName[name].description).not.toMatch(/future|later validator|when .* released/i);
     }
-    for (const name of ["export_ziwei_chart", "get_bazi_life_cycle_context", "get_bazi_compatibility_context"]) {
+    for (const name of ["export_ziwei_chart", "get_bazi_life_cycle_context", "get_bazi_compatibility_context", "calculate_ziwei_temporal_profile"]) {
       expect(byName[name].description).toContain("exact");
       expect(byName[name].description).not.toContain("rawProfile");
     }

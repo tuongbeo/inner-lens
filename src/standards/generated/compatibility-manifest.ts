@@ -36,6 +36,7 @@ export interface CompatibilityManifestV4 {
   readonly schemas: Readonly<{
     readonly "temporal-envelope": ActiveArtifactRecord<string, "shared">;
     readonly "bazi-temporal-profile": ActiveArtifactRecord<string, "bazi">;
+    readonly "ziwei-temporal-profile": ActiveArtifactRecord<string, "ziwei">;
   }>;
   readonly temporalSchemas: Readonly<{
     readonly "bazi.temporal": UnavailableArtifactRecord<"bazi">;
@@ -263,6 +264,11 @@ const canonicalCompatibilityManifest = deepFreeze({
       "impact": "shared",
       "state": "active",
       "version": "omds.temporal-envelope.v1"
+    },
+    "ziwei-temporal-profile": {
+      "impact": "ziwei",
+      "state": "active",
+      "version": "omds.ziwei-temporal-profile.v1"
     }
   },
   "schemaVersion": "omds.compatibility-manifest.v4",
