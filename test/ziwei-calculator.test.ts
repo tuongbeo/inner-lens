@@ -54,4 +54,37 @@ describe("ZiweiCalculator", () => {
       });
     }
   });
+
+  it("resolves a non-leap lunar birth without throwing and reports a zero-padded solar date", async () => {
+    const result = await new ZiweiCalculator().calculate({
+      system: "ziwei",
+      birth: { birthDate: "1990-05-10", birthTime: "10:00", gender: "M", calendar: "lunar" },
+    });
+
+    expect(result.display.input).toMatchObject({
+      calendar: "lunar",
+      sourceCalendar: "lunar",
+      sourceCalendarDate: "1990-05-10",
+      chartSolarDate: "1990-06-02",
+    });
+    expect(result.palaces).toHaveLength(12);
+  });
+
+  it("resolves a leap-month lunar birth without throwing and reports a zero-padded solar date", async () => {
+    const result = await new ZiweiCalculator().calculate({
+      system: "ziwei",
+      birth: {
+        birthDate: "2023-02-15", birthTime: "08:30", gender: "F",
+        calendar: "lunar", isLeapMonth: true,
+      },
+    });
+
+    expect(result.display.input).toMatchObject({
+      calendar: "lunar",
+      sourceCalendar: "lunar",
+      sourceCalendarDate: "2023-02-15",
+      chartSolarDate: "2023-04-05",
+    });
+    expect(result.palaces).toHaveLength(12);
+  });
 });
