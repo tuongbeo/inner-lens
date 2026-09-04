@@ -1,0 +1,3281 @@
+# Review package: 1d89029..4c5ff32
+
+## Commits
+4c5ff32 feat: compose full-interpretation release bundle and switch release channel
+
+## Files changed
+ .codex-plugin/plugin.json                          |   2 +-
+ compatibility/inner-lens-compatibility.yaml        |  48 ++---
+ package-lock.json                                  |   4 +-
+ package.json                                       |   2 +-
+ scripts/check-foundation-release.ts                |  34 +++
+ scripts/generate-compatibility-manifest.ts         | 110 +++++++++-
+ scripts/generate-omds.ts                           |   9 +
+ .../runtime/prepare-interpretation.ts              |  24 ++-
+ src/release/release-bundle.ts                      | 228 +++++++++++++++++++++
+ src/release/verify-release-bundle.ts               | 135 ++++++++++++
+ src/standards/generated/compatibility-manifest.ts  |  90 +++++---
+ src/standards/generated/omds-catalog.ts            |   1 +
+ .../generated/runtime-validation-manifest.ts       |  30 +--
+ src/version.ts                                     |  17 +-
+ standards/activation/method-activation.yaml        |  34 +--
+ standards/sources/source-register.yaml             |  50 ++++-
+ test/e2e-interpretation-pipeline.test.ts           |  25 ++-
+ test/e2e-liuyao-bazi-interpretation.test.ts        |  53 ++---
+ test/e2e/ziwei-interpretation-flow.test.ts         |  99 +++++----
+ test/interpretation/prepare-interpretation.test.ts |  42 +++-
+ test/plugin/manifest.test.ts                       |   4 +-
+ test/plugin/mcp-conformance.test.ts                |   2 +-
+ test/release/release-bundle.test.ts                | 171 ++++++++++++++++
+ test/standards/compatibility-manifest.test.ts      |  80 +++++++-
+ test/standards/generator.test.ts                   |   7 +-
+ test/standards/method-activation.test.ts           |  77 ++++---
+ test/standards/runtime-validation-manifest.test.ts |  14 +-
+ test/standards/source-register.test.ts             |  37 +++-
+ 28 files changed, 1213 insertions(+), 216 deletions(-)
+
+## Diff
+diff --git a/.codex-plugin/plugin.json b/.codex-plugin/plugin.json
+index bc14b5f..9b40d0e 100644
+--- a/.codex-plugin/plugin.json
++++ b/.codex-plugin/plugin.json
+@@ -1,13 +1,13 @@
+ {
+   "name": "inner-lens",
+-  "version": "0.3.0",
++  "version": "1.0.0",
+   "description": "Deterministic Bazi, Ziwei Doushu, and Liuyao with generated Skills and validated report-v2 output.",
+   "repository": "https://github.com/tuongbeo/inner-lens",
+   "author": {
+     "name": "Inner Lens"
+   },
+   "keywords": ["self-discovery", "reflection", "bazi", "ziwei", "liuyao"],
+   "skills": "./skills/",
+   "mcpServers": "./.mcp.json",
+   "apps": "./.app.json",
+   "interface": {
+diff --git a/compatibility/inner-lens-compatibility.yaml b/compatibility/inner-lens-compatibility.yaml
+index 613b536..0cecf47 100644
+--- a/compatibility/inner-lens-compatibility.yaml
++++ b/compatibility/inner-lens-compatibility.yaml
+@@ -1,25 +1,25 @@
+ schemaVersion: omds.compatibility-manifest.v4
+ version: 4
+ releasePolicy:
+-  channel: foundation-private-beta
+-  interpretationAvailability: limitations-only
++  channel: full-interpretation
++  interpretationAvailability: domain-rich
+   requiredSystems: [liuyao, bazi, ziwei]
+-  requireAllMethodsUnavailable: true
++  requireAllMethodsUnavailable: false
+   requireAllTemporalSchemasUnavailable: true
+ worker:
+   state: active
+-  version: 0.3.0
++  version: 1.0.0
+   impact: shared
+ plugin:
+   state: active
+-  version: 0.3.0
++  version: 1.0.0
+   impact: shared
+ report:
+   state: active
+   version: inner-lens.interpretation-report.v2
+   impact: shared
+ runtimeManifest:
+   state: active
+   version: 2
+   impact: shared
+ chartWidget:
+@@ -103,114 +103,114 @@ schools:
+   liuyao.school.jingfang-zengshan.v1:
+     state: active
+     version: 1
+     impact: liuyao
+   ziwei.school.zhongzhou.v1:
+     state: active
+     version: 1
+     impact: ziwei
+ methods:
+   bazi.method.climate-adjustment.v1:
+-    state: unavailable
++    state: active
+     version: 1
+     impact: bazi
+   bazi.method.domain-analysis.v1:
+     state: unavailable
+     version: 1
+     impact: bazi
+   bazi.method.relations.v1:
+     state: unavailable
+     version: 1
+     impact: bazi
+   bazi.method.seasonal-strength.v1:
+     state: unavailable
+     version: 1
+     impact: bazi
+   bazi.method.strength-balancing.v1:
+-    state: unavailable
++    state: active
+     version: 1
+     impact: bazi
+   bazi.method.timing.v1:
+     state: unavailable
+     version: 1
+     impact: bazi
+   bazi.method.verify-chart.v1:
+     state: unavailable
+     version: 1
+     impact: bazi
+   bazi.method.ziping-structure.v1:
+-    state: unavailable
++    state: active
+     version: 1
+     impact: bazi
+   liuyao.method.combinations.v1:
+-    state: unavailable
++    state: active
+     version: 1
+     impact: liuyao
+   liuyao.method.month-day-strength.v1:
+-    state: unavailable
++    state: active
+     version: 1
+     impact: liuyao
+   liuyao.method.moving-line-effects.v1:
+-    state: unavailable
++    state: active
+     version: 1
+     impact: liuyao
+   liuyao.method.question-contract.v1:
+-    state: unavailable
++    state: active
+     version: 1
+     impact: liuyao
+   liuyao.method.timing.v1:
+-    state: unavailable
++    state: active
+     version: 1
+     impact: liuyao
+   liuyao.method.tomb-storage.v1:
+-    state: unavailable
++    state: active
+     version: 1
+     impact: liuyao
+   liuyao.method.use-spirit-selection.v1:
+-    state: unavailable
++    state: active
+     version: 1
+     impact: liuyao
+   ziwei.method.domain-analysis.v1:
+-    state: unavailable
++    state: active
+     version: 1
+     impact: ziwei
+   ziwei.method.four-transformations.v1:
+-    state: unavailable
++    state: active
+     version: 1
+     impact: ziwei
+   ziwei.method.global-star-system.v1:
+-    state: unavailable
++    state: active
+     version: 1
+     impact: ziwei
+   ziwei.method.life-body-axis.v1:
+-    state: unavailable
++    state: active
+     version: 1
+     impact: ziwei
+   ziwei.method.palace-network.v1:
+-    state: unavailable
++    state: active
+     version: 1
+     impact: ziwei
+   ziwei.method.timing.v1:
+     state: unavailable
+     version: 1
+     impact: ziwei
+   ziwei.method.verify-chart.v1:
+     state: unavailable
+     version: 1
+     impact: ziwei
+ skills:
+   interpret-bazi:
+     state: active
+-    version: 0.3.0
++    version: 1.0.0
+     impact: bazi
+   interpret-liuyao:
+     state: active
+-    version: 0.3.0
++    version: 1.0.0
+     impact: liuyao
+   interpret-ziwei:
+     state: active
+-    version: 0.3.0
++    version: 1.0.0
+     impact: ziwei
+   synthesize-metaphysics:
+     state: active
+-    version: 0.3.0
++    version: 1.0.0
+     impact: synthesis
+diff --git a/package-lock.json b/package-lock.json
+index b1923d4..5ad3dbc 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,19 +1,19 @@
+ {
+   "name": "inner-lens",
+-  "version": "0.3.0",
++  "version": "1.0.0",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "inner-lens",
+-      "version": "0.3.0",
++      "version": "1.0.0",
+       "dependencies": {
+         "@js-temporal/polyfill": "0.5.1",
+         "@modelcontextprotocol/sdk": "^1.0.0",
+         "iztro": "2.5.8",
+         "lunar-typescript": "1.8.6",
+         "zod": "^3.24.0"
+       },
+       "devDependencies": {
+         "@axe-core/playwright": "4.13.0",
+         "@cloudflare/workers-types": "4.20260426.1",
+diff --git a/package.json b/package.json
+index 49053f1..8994cdf 100644
+--- a/package.json
++++ b/package.json
+@@ -1,13 +1,13 @@
+ {
+   "name": "inner-lens",
+-  "version": "0.3.0",
++  "version": "1.0.0",
+   "private": true,
+   "description": "Stateless MCP server for Inner Lens self-discovery insights.",
+   "type": "module",
+   "scripts": {
+     "dev": "npm run build:site && wrangler dev",
+     "build:worker": "tsc -p tsconfig.json",
+     "build:site": "tsx web/scripts/generate-public-metadata.ts && vite build && tsx web/scripts/prerender.ts",
+     "build": "npm run build:worker && npm run build:site",
+     "deploy": "wrangler deploy",
+     "preview": "npm run build && wrangler versions upload",
+diff --git a/scripts/check-foundation-release.ts b/scripts/check-foundation-release.ts
+index b417af3..e181deb 100644
+--- a/scripts/check-foundation-release.ts
++++ b/scripts/check-foundation-release.ts
+@@ -378,35 +378,69 @@ function assertLocalReleasePins(rootDir: string, record: FoundationReleaseRecord
+ }
+ 
+ export function resolveFoundationReleasePhase(record: FoundationReleaseRecordV1): FoundationReleasePhase {
+   if (record.production.status !== "pending" || record.selectedApp.status !== "pending"
+     || record.selectedApp.results.length > 0) {
+     return "production";
+   }
+   return record.preview.status === "pending" ? "candidate" : "preview";
+ }
+ 
++/**
++ * This checked-in record (`standards/releases/foundation-private-beta-0.3.0.yaml`) tracks exactly
++ * one specific past release: its own `releaseVersion`/`channel` are pinned as literal `const`
++ * values by `standards/schemas/foundation-release-record.schema.json`, and its whole point --
++ * including `scripts/smoke-foundation-release.ts`'s live transport smoke test -- is to verify that
++ * *that* release's `foundation-private-beta` promise (every method capability stays unavailable)
++ * held. Once the live compatibility manifest's release channel has moved to a different channel
++ * (as Task 1 of the integration-release plan does, to `full-interpretation`), a newer release has
++ * superseded this one -- and it was superseded before ever reaching `preview` or `production`
++ * (this checked-in record's own evidence stays entirely `pending`). This record's evidence remains
++ * a frozen, valid historical artifact of that past (never-deployed) beta candidate, but it no
++ * longer describes what "the current release" is, so `--phase current` must stop treating a
++ * version/channel mismatch against it as a release regression. Explicit `--phase
++ * candidate|preview|production` invocations (auditing this specific historical record directly)
++ * are completely unaffected and still validate its evidence exactly as before.
++ */
++export function isFoundationReleaseChannelRetired(rootDir: string, record: FoundationReleaseRecordV1): boolean {
++  const compatibility = parse(readFileSync(join(rootDir, COMPATIBILITY_SOURCE), "utf8")) as unknown;
++  if (!isObject(compatibility) || !isObject(compatibility.releasePolicy)) {
++    throw new Error("Foundation release compatibility manifest is invalid");
++  }
++  return compatibility.releasePolicy.channel !== record.channel;
++}
++
+ export function checkFoundationRelease(rootDir: string, phase: FoundationReleaseCheckPhase): FoundationReleaseRecordV1 {
+   const record = loadFoundationReleaseRecord(rootDir);
++  if (phase === "current" && isFoundationReleaseChannelRetired(rootDir, record)) {
++    return record;
++  }
+   const resolvedPhase = phase === "current" ? resolveFoundationReleasePhase(record) : phase;
+   assertFoundationReleaseRecord(record, resolvedPhase);
+   assertLocalReleasePins(rootDir, record, resolvedPhase);
+   return record;
+ }
+ 
+ function runCli(args: string[]): void {
+   if (args.length !== 2 || args[0] !== "--phase"
+     || !["candidate", "preview", "production", "current"].includes(args[1]!)) {
+     throw new Error("Usage: tsx scripts/check-foundation-release.ts --phase candidate|preview|production|current");
+   }
+   const phase = args[1] as FoundationReleaseCheckPhase;
+   const record = checkFoundationRelease(process.cwd(), phase);
++  if (phase === "current" && isFoundationReleaseChannelRetired(process.cwd(), record)) {
++    console.log(
++      `Foundation release ${record.releaseVersion} (${record.channel}) is retired; `
++      + "the live compatibility manifest has moved to a different release channel.",
++    );
++    return;
++  }
+   const resolvedPhase = phase === "current" ? resolveFoundationReleasePhase(record) : phase;
+   console.log(`Foundation release ${resolvedPhase} evidence: PASS`);
+ }
+ 
+ const isMainModule = process.argv[1] !== undefined
+   && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+ 
+ if (isMainModule) {
+   try {
+     runCli(process.argv.slice(2));
+diff --git a/scripts/generate-compatibility-manifest.ts b/scripts/generate-compatibility-manifest.ts
+index e61e3e3..288ad60 100644
+--- a/scripts/generate-compatibility-manifest.ts
++++ b/scripts/generate-compatibility-manifest.ts
+@@ -216,20 +216,86 @@ export function assertFoundationPrivateBetaPolicy(manifest: CompatibilityManifes
+   if (Object.values(manifest.temporalSchemas).some((record) => record.state !== "unavailable")) {
+     throw new Error("foundation-private-beta policy requires every temporal schema to be unavailable");
+   }
+   for (const skill of REQUIRED_SKILLS) {
+     if (manifest.skills[skill]?.state !== "active") {
+       throw new Error("foundation-private-beta policy requires all four Skills to be active");
+     }
+   }
+ }
+ 
++/**
++ * Validates the `full-interpretation` release channel: the first channel under which any
++ * method card is genuinely allowed to be `active`. Mirrors `assertFoundationPrivateBetaPolicy`'s
++ * structure and shares its unconditional invariants (every calculator active, all four Skills
++ * active) but inverts the beta channel's blanket "every method unavailable" rule: instead it
++ * requires only that each of the three required systems has *at least one* active method (so the
++ * release genuinely delivers domain-rich interpretation everywhere it claims to, without forcing
++ * every method card to be active -- a method with no reviewed, claim-rule-backed content stays
++ * `unavailable` even under this channel). Temporal schemas remain required to be fully
++ * `unavailable`: this task's activation batch is scoped to natal/casting-moment claim rules only,
++ * and every Bazi/Ziwei temporal-interpretation gap Plans 3/4 tracked (Bazi timing's occurrence-key
++ * vocabulary mismatch, Ziwei timing's absent temporal claim rules) is deliberately left exactly as
++ * it was -- `bindBaziTemporalResult`/`bindZiweiTemporalResult` in
++ * `src/interpretation/runtime/prepare-interpretation.ts` still call this same defense-in-depth gate
++ * (via `assertReleasePolicy`) on every temporal binding attempt.
++ */
++export function assertFullInterpretationPolicy(manifest: CompatibilityManifestV4): void {
++  const { releasePolicy } = manifest;
++  if (releasePolicy.channel !== "full-interpretation"
++    || releasePolicy.interpretationAvailability !== "domain-rich"
++    || !isDeepStrictEqual(releasePolicy.requiredSystems, ["liuyao", "bazi", "ziwei"])
++    || releasePolicy.requireAllMethodsUnavailable !== false
++    || releasePolicy.requireAllTemporalSchemasUnavailable !== true) {
++    throw new Error("full-interpretation policy must declare domain-rich release requirements");
++  }
++  if (Object.values(manifest.calculators).some((record) => record.state !== "active")) {
++    throw new Error("full-interpretation policy requires every calculator to be active");
++  }
++  if (Object.values(manifest.temporalSchemas).some((record) => record.state !== "unavailable")) {
++    throw new Error("full-interpretation policy requires every temporal schema to remain unavailable");
++  }
++  for (const system of releasePolicy.requiredSystems) {
++    const hasActiveMethod = Object.entries(manifest.methods).some(
++      ([methodId, record]) => record.state === "active" && methodId.startsWith(`${system}.method.`),
++    );
++    if (!hasActiveMethod) {
++      throw new Error(`full-interpretation policy requires at least one active method for ${system}`);
++    }
++  }
++  for (const skill of REQUIRED_SKILLS) {
++    if (manifest.skills[skill]?.state !== "active") {
++      throw new Error("full-interpretation policy requires all four Skills to be active");
++    }
++  }
++}
++
++/**
++ * Channel-aware dispatch used at both the generation-time call site
++ * (`assertCurrentArtifactSet` below) and the generated runtime file's re-emitted copy (consumed
++ * as defense-in-depth by `bindBaziTemporalResult`/`bindZiweiTemporalResult` in
++ * `src/interpretation/runtime/prepare-interpretation.ts`). Replaces the old unconditional call to
++ * `assertFoundationPrivateBetaPolicy`, which threw for any non-beta channel -- including a
++ * legitimate `full-interpretation` release -- on its very first condition.
++ */
++export function assertReleasePolicy(manifest: CompatibilityManifestV4): void {
++  if (manifest.releasePolicy.channel === "foundation-private-beta") {
++    assertFoundationPrivateBetaPolicy(manifest);
++    return;
++  }
++  if (manifest.releasePolicy.channel === "full-interpretation") {
++    assertFullInterpretationPolicy(manifest);
++    return;
++  }
++  throw new Error(`Unknown release channel: ${String((manifest.releasePolicy as { channel: unknown }).channel)}`);
++}
++
+ function stringEnumAt(root: JsonObject, path: readonly string[]): string[] {
+   let value: unknown = root;
+   for (const segment of path) {
+     assertObject(value, `report schema ${path.join(".")}`);
+     value = value[segment];
+   }
+   if (!Array.isArray(value) || value.some((entry) => typeof entry !== "string")) {
+     throw new Error(`Compatibility mismatch: report schema ${path.join(".")} must be a string enum`);
+   }
+   return [...value];
+@@ -401,21 +467,21 @@ function assertCurrentArtifactSet(rootDir: string, manifest: CompatibilityManife
+       throw new Error(`Compatibility mismatch: packaged Skill ${skill} is missing`);
+     }
+     const impact: ImpactOwner = skill === "synthesize-metaphysics"
+       ? "synthesis"
+       : SYSTEM_IMPACT[skill.replace("interpret-", "")]!;
+     assertPinnedRecord(manifest.skills[skill], {
+       state: "active", version: packageVersion, impact,
+     }, `Skill ${skill}`);
+   }
+ 
+-  assertFoundationPrivateBetaPolicy(manifest);
++  assertReleasePolicy(manifest);
+ }
+ 
+ function recursivelySortKeys(value: unknown): unknown {
+   if (Array.isArray(value)) return value.map(recursivelySortKeys);
+   if (typeof value !== "object" || value === null) return value;
+   return Object.fromEntries(Object.entries(value as JsonObject)
+     .sort(([left], [right]) => left.localeCompare(right))
+     .map(([key, child]) => [key, recursivelySortKeys(child)]));
+ }
+ 
+@@ -550,20 +616,62 @@ export function renderCompatibilityManifestModule(
+     "  if (Object.values(manifest.temporalSchemas).some((record) => record.state !== \"unavailable\")) {",
+     "    throw new Error(\"foundation-private-beta policy requires every temporal schema to be unavailable\");",
+     "  }",
+     "  for (const skill of [\"interpret-bazi\", \"interpret-liuyao\", \"interpret-ziwei\", \"synthesize-metaphysics\"] as const) {",
+     "    if (manifest.skills[skill]?.state !== \"active\") {",
+     "      throw new Error(\"foundation-private-beta policy requires all four Skills to be active\");",
+     "    }",
+     "  }",
+     "}",
+     "",
++    "export function assertFullInterpretationPolicy(manifest: CompatibilityManifestV4): void {",
++    "  const { releasePolicy } = manifest;",
++    "  if (releasePolicy.channel !== \"full-interpretation\"",
++    "    || releasePolicy.interpretationAvailability !== \"domain-rich\"",
++    "    || JSON.stringify(releasePolicy.requiredSystems) !== JSON.stringify([\"liuyao\", \"bazi\", \"ziwei\"])",
++    "    || releasePolicy.requireAllMethodsUnavailable !== false",
++    "    || releasePolicy.requireAllTemporalSchemasUnavailable !== true) {",
++    "    throw new Error(\"full-interpretation policy must declare domain-rich release requirements\");",
++    "  }",
++    "  if (Object.values(manifest.calculators).some((record) => record.state !== \"active\")) {",
++    "    throw new Error(\"full-interpretation policy requires every calculator to be active\");",
++    "  }",
++    "  if (Object.values(manifest.temporalSchemas).some((record) => record.state !== \"unavailable\")) {",
++    "    throw new Error(\"full-interpretation policy requires every temporal schema to remain unavailable\");",
++    "  }",
++    "  for (const system of releasePolicy.requiredSystems) {",
++    "    const hasActiveMethod = Object.entries(manifest.methods).some(",
++    "      ([methodId, record]) => record.state === \"active\" && methodId.startsWith(`${system}.method.`),",
++    "    );",
++    "    if (!hasActiveMethod) {",
++    "      throw new Error(`full-interpretation policy requires at least one active method for ${system}`);",
++    "    }",
++    "  }",
++    "  for (const skill of [\"interpret-bazi\", \"interpret-liuyao\", \"interpret-ziwei\", \"synthesize-metaphysics\"] as const) {",
++    "    if (manifest.skills[skill]?.state !== \"active\") {",
++    "      throw new Error(\"full-interpretation policy requires all four Skills to be active\");",
++    "    }",
++    "  }",
++    "}",
++    "",
++    "export function assertReleasePolicy(manifest: CompatibilityManifestV4): void {",
++    "  if (manifest.releasePolicy.channel === \"foundation-private-beta\") {",
++    "    assertFoundationPrivateBetaPolicy(manifest);",
++    "    return;",
++    "  }",
++    "  if (manifest.releasePolicy.channel === \"full-interpretation\") {",
++    "    assertFullInterpretationPolicy(manifest);",
++    "    return;",
++    "  }",
++    "  throw new Error(`Unknown release channel: ${String((manifest.releasePolicy as { channel: unknown }).channel)}`);",
++    "}",
++    "",
+     "export function assertCompatibleArtifactSet(actual: unknown): asserts actual is CompatibilityManifestV4 {",
+     "  if (stableSerialize(actual) !== compatibilityManifestBaseline) {",
+     "    throw new Error(\"compatibility mismatch: artifact set is not pinned by this release\");",
+     "  }",
+     "}",
+     "",
+   ].join("\n");
+ }
+ 
+ function runCli(args: string[]): void {
+diff --git a/scripts/generate-omds.ts b/scripts/generate-omds.ts
+index ba0b858..3b3584f 100644
+--- a/scripts/generate-omds.ts
++++ b/scripts/generate-omds.ts
+@@ -1,10 +1,11 @@
++import { createHash } from "node:crypto";
+ import {
+   existsSync,
+   mkdirSync,
+   readFileSync,
+   readdirSync,
+   writeFileSync,
+ } from "node:fs";
+ import { dirname, join, relative, resolve } from "node:path";
+ import { pathToFileURL } from "node:url";
+ import Ajv2020, { type ValidateFunction } from "ajv/dist/2020.js";
+@@ -439,23 +440,31 @@ function recursivelySortKeys(value: unknown): unknown {
+ 
+   return Object.fromEntries(
+     entries
+       .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
+       .map(([key, child]) => [key, recursivelySortKeys(child)]),
+   );
+ }
+ 
+ export function renderCatalogModule(data: OmdsCatalogData): string {
+   const stableJson = JSON.stringify(recursivelySortKeys(data), null, 2);
++  // A `sha256:` digest of the catalog's own canonical serialized content -- the same
++  // `recursivelySortKeys` + stable `JSON.stringify` this generator already uses to produce
++  // `stableJson`, so the digest changes exactly when the rendered module's data would. Consumed
++  // by `src/release/release-bundle.ts` (`InnerLensReleaseBundleV1.omdsVersion`) to pin the exact
++  // OMDS catalog content a release bundle was composed against, independent of the separate
++  // runtime-validation-manifest digest.
++  const omdsCatalogDigest = `sha256:${createHash("sha256").update(stableJson).digest("hex")}`;
+   return [
+     'import type { OmdsCatalogData } from "../types.js";',
+     "",
++    `export const OMDS_CATALOG_DIGEST = ${JSON.stringify(omdsCatalogDigest)};`,
+     `export const omdsCatalogData = ${stableJson} as unknown as OmdsCatalogData;`,
+     "",
+   ].join("\n");
+ }
+ 
+ function runCli(args: string[]): void {
+   if (args.length !== 1 || (args[0] !== "--write" && args[0] !== "--check")) {
+     throw new Error("Usage: tsx scripts/generate-omds.ts --write|--check");
+   }
+ 
+diff --git a/src/interpretation/runtime/prepare-interpretation.ts b/src/interpretation/runtime/prepare-interpretation.ts
+index d0d7a31..a44447e 100644
+--- a/src/interpretation/runtime/prepare-interpretation.ts
++++ b/src/interpretation/runtime/prepare-interpretation.ts
+@@ -1,21 +1,21 @@
+ import { validateBaziProfile } from "../../calculators/bazi/runtime-contract.js";
+ import { parseBaziTemporalProfile, type BaziTemporalProfileV1 } from "../../calculators/bazi/temporal-types.js";
+ import { validateLiuyaoReading } from "../../calculators/liuyao/runtime-contract.js";
+ import type { LiuyaoReading } from "../../calculators/liuyao/types.js";
+ import { validateZiweiProfile } from "../../calculators/ziwei/runtime-contract.js";
+ import { parseZiweiTemporalProfile, type ZiweiTemporalProfileV1 } from "../../calculators/ziwei/temporal-types.js";
+ import type { CanonicalCalculationResult, InsightSystem } from "../../core/contracts.js";
+ import type { ReadingContractV2, TargetPeriodV2, TemporalLayerV2 } from "../../reports/v2-types.js";
+ import type { CanonicalId } from "../../standards/canonical-id.js";
+ import {
+-  assertFoundationPrivateBetaPolicy,
++  assertReleasePolicy,
+   compatibilityManifest,
+ } from "../../standards/generated/compatibility-manifest.js";
+ import {
+   runtimeValidationManifest,
+   type RuntimeMethodRecord,
+ } from "../../standards/generated/runtime-validation-manifest.js";
+ 
+ import { calculationDigest } from "./calculation-digest.js";
+ import {
+   interpretationContextSchema,
+@@ -213,24 +213,27 @@ function bindBaziTemporalResult(
+   const naturalTimeBasis = baziNatalTimeBasis(canonical as unknown as Record<string, unknown>);
+   if (naturalTimeBasis === undefined || temporal.timeBasis !== naturalTimeBasis) {
+     throw new Error("temporalResult time basis does not match the natal calculation's confirmed time basis.");
+   }
+   if (!sameTargetPeriod(temporal.target, contract.targetPeriod)) {
+     throw new Error("temporalResult target period does not match the reading contract target period.");
+   }
+   if (temporal.natalCalculationDigest !== calculationDigestValue) {
+     throw new Error("temporalResult natal calculation digest does not match the prepared canonical result.");
+   }
+-  // Defense in depth: this integration only ever exposes calculated facts, never activates
+-  // interpretation -- if a future manifest edit ever weakened that release policy, fail closed
+-  // here rather than silently proceeding to index temporal evidence under it.
+-  assertFoundationPrivateBetaPolicy(compatibilityManifest);
++  // Defense in depth: temporal facts are exposed here, but temporal *interpretation* stays
++  // unavailable in every release channel -- `assertReleasePolicy` dispatches on
++  // `compatibilityManifest.releasePolicy.channel` and both known channels still require every
++  // `temporalSchemas` entry to be `unavailable`. If a future manifest edit ever weakened that
++  // requirement (in either channel), fail closed here rather than silently proceeding to index
++  // temporal evidence under it.
++  assertReleasePolicy(compatibilityManifest);
+   return temporal;
+ }
+ 
+ /**
+  * Validates and binds an optional exact Ziwei temporal result (`omds.ziwei-temporal-profile.v1`)
+  * to the natal calculation being prepared. Only meaningful for `system === "ziwei"` with a
+  * reading-contract target period; every other combination is left exactly as before this task
+  * (silently unused), never activating anything. Mirrors `bindBaziTemporalResult`'s checks
+  * (pinned compatibility-manifest schema version, school, time basis, target period, natal
+  * calculation digest, and the still-`"unavailable"` release policy) but simplified: Ziwei has only
+@@ -276,24 +279,27 @@ function bindZiweiTemporalResult(
+   const naturalTimeBasis = ziweiNatalTimeBasis(canonical as unknown as Record<string, unknown>);
+   if (naturalTimeBasis === undefined || temporal.timeBasis !== naturalTimeBasis) {
+     throw new Error("temporalResult time basis does not match the natal calculation's confirmed time basis.");
+   }
+   if (!sameTargetPeriod(temporal.target, contract.targetPeriod)) {
+     throw new Error("temporalResult target period does not match the reading contract target period.");
+   }
+   if (temporal.natalCalculationDigest !== calculationDigestValue) {
+     throw new Error("temporalResult natal calculation digest does not match the prepared canonical result.");
+   }
+-  // Defense in depth: this integration only ever exposes calculated facts, never activates
+-  // interpretation -- if a future manifest edit ever weakened that release policy, fail closed
+-  // here rather than silently proceeding to index temporal evidence under it.
+-  assertFoundationPrivateBetaPolicy(compatibilityManifest);
++  // Defense in depth: temporal facts are exposed here, but temporal *interpretation* stays
++  // unavailable in every release channel -- `assertReleasePolicy` dispatches on
++  // `compatibilityManifest.releasePolicy.channel` and both known channels still require every
++  // `temporalSchemas` entry to be `unavailable`. If a future manifest edit ever weakened that
++  // requirement (in either channel), fail closed here rather than silently proceeding to index
++  // temporal evidence under it.
++  assertReleasePolicy(compatibilityManifest);
+   return temporal;
+ }
+ 
+ function resolveTemporalAvailability(contract: ReadingContractV2): TemporalAvailability {
+   const requestedLayer = contract.targetPeriod?.granularity;
+   return Object.fromEntries(ALL_TEMPORAL_LAYERS.map((layer) => [
+     layer,
+     layer === "natal"
+       ? { available: true, reason: null }
+       : {
+diff --git a/src/release/release-bundle.ts b/src/release/release-bundle.ts
+new file mode 100644
+index 0000000..868ff47
+--- /dev/null
++++ b/src/release/release-bundle.ts
+@@ -0,0 +1,228 @@
++/// <reference types="node" />
++
++import { createHash } from "node:crypto";
++import { readdirSync, readFileSync, statSync } from "node:fs";
++import { join, relative, sep } from "node:path";
++
++import type { CanonicalId } from "../standards/canonical-id.js";
++import {
++  compatibilityManifest,
++  type CompatibilityManifestV4,
++} from "../standards/generated/compatibility-manifest.js";
++import { OMDS_CATALOG_DIGEST } from "../standards/generated/omds-catalog.js";
++import { runtimeValidationManifest } from "../standards/generated/runtime-validation-manifest.js";
++import {
++  loadMethodActivationRegistry,
++  type ActivationSourceRecord,
++} from "../standards/method-activation.js";
++
++const REQUIRED_SYSTEMS = ["liuyao", "bazi", "ziwei"] as const;
++const REQUIRED_SKILLS = [
++  "synthesize-metaphysics",
++  "interpret-liuyao",
++  "interpret-bazi",
++  "interpret-ziwei",
++] as const;
++const INTERPRETATION_CONTEXT_SCHEMA = join("standards", "schemas", "interpretation-context.schema.json");
++
++export type ReleaseSystem = (typeof REQUIRED_SYSTEMS)[number];
++export type ReleaseSkillId = (typeof REQUIRED_SKILLS)[number];
++
++/**
++ * The exact oracle evidence backing one system's currently-active method-activation records:
++ * every distinct oracle source referenced by an active claim rule or method, pinned by its exact
++ * revision, role, and review status. For a system with no active claim rule that requires oracle
++ * backing (e.g. Ziwei's natal domain-reflection claims, which are owner-attested
++ * method-authority-only), this list is legitimately empty -- its digest is still a real,
++ * deterministic `sha256:` value, since an empty release is as pinnable as a populated one.
++ */
++export interface OracleFixtureRecordV1 {
++  sourceId: string;
++  revision: string;
++  role: string;
++  reviewStatus: string;
++}
++
++export interface SystemReleaseCapabilityV1 {
++  system: ReleaseSystem;
++  status: "active" | "unavailable";
++  canonicalSchemaVersion: string;
++  activeSchoolProfileIds: readonly CanonicalId[];
++  activeMethodIds: readonly CanonicalId[];
++  activeClaimRuleIds: readonly CanonicalId[];
++  oracleFixtures: readonly OracleFixtureRecordV1[];
++  /** `sha256:` digest of `oracleFixtures`' canonical serialized content. */
++  oracleFixtureDigest: string;
++  /** Equal to `skills["interpret-<system>"].digest` -- repeated here so a capability record is self-contained. */
++  skillDigest: string;
++}
++
++export interface SkillReleaseEntryV1 {
++  skillId: ReleaseSkillId;
++  version: string;
++  /** `sha256:` digest of the packaged Skill directory's canonical serialized content. */
++  digest: string;
++}
++
++export interface InnerLensReleaseBundleV1 {
++  schemaVersion: "inner-lens.release-bundle.v1";
++  releaseVersion: string;
++  omdsVersion: string;
++  interpretationContextVersion: "omds.interpretation-context.v1";
++  reportVersion: "inner-lens.interpretation-report.v2";
++  runtimeManifestDigest: string;
++  widgetDigest: string;
++  systems: Readonly<Record<ReleaseSystem, SystemReleaseCapabilityV1>>;
++  skills: Readonly<Record<ReleaseSkillId, SkillReleaseEntryV1>>;
++}
++
++type JsonObject = Record<string, unknown>;
++
++function assertObject(value: unknown, description: string): asserts value is JsonObject {
++  if (typeof value !== "object" || value === null || Array.isArray(value)) {
++    throw new Error(`Expected object in ${description}`);
++  }
++}
++
++/** Matches `scripts/generate-compatibility-manifest.ts` and `scripts/generate-omds.ts`'s own local copies of this helper. */
++function recursivelySortKeys(value: unknown): unknown {
++  if (Array.isArray(value)) return value.map(recursivelySortKeys);
++  if (typeof value !== "object" || value === null) return value;
++  return Object.fromEntries(Object.entries(value as JsonObject)
++    .sort(([left], [right]) => left.localeCompare(right))
++    .map(([key, child]) => [key, recursivelySortKeys(child)]));
++}
++
++function stableSha256(value: unknown): string {
++  return `sha256:${createHash("sha256")
++    .update(JSON.stringify(recursivelySortKeys(value)))
++    .digest("hex")}`;
++}
++
++function readSchemaVersion(rootDir: string, filename: string): string {
++  const schema = JSON.parse(readFileSync(join(rootDir, filename), "utf8")) as unknown;
++  assertObject(schema, filename);
++  assertObject(schema.properties, `${filename} properties`);
++  assertObject(schema.properties.schemaVersion, `${filename} schemaVersion`);
++  if (typeof schema.properties.schemaVersion.const !== "string") {
++    throw new Error(`Release bundle: ${filename} must declare a schemaVersion const`);
++  }
++  return schema.properties.schemaVersion.const;
++}
++
++function walkFilesSorted(directory: string): string[] {
++  const entries = readdirSync(directory).sort();
++  return entries.flatMap((entry) => {
++    const fullPath = join(directory, entry);
++    return statSync(fullPath).isDirectory() ? walkFilesSorted(fullPath) : [fullPath];
++  });
++}
++
++/**
++ * `sha256:` digest of a packaged Skill directory's exact contents: every file's path (relative to
++ * the Skill directory, so a rename changes the digest but the repository root does not) paired
++ * with its content, sorted for determinism. Detects a stale or edited Skill exactly the way
++ * `npm run check:skills` (`scripts/generate-plugin-skills.ts`) detects a stale generated
++ * reference, but as a single pinnable digest rather than a byte-for-byte generated-file compare.
++ */
++function skillDirectoryDigest(rootDir: string, skillId: ReleaseSkillId): string {
++  const skillDirectory = join(rootDir, "skills", skillId);
++  const files = walkFilesSorted(skillDirectory).map((filePath) => ({
++    path: relative(skillDirectory, filePath).split(sep).join("/"),
++    content: readFileSync(filePath, "utf8"),
++  }));
++  return stableSha256(files.sort((left, right) => left.path.localeCompare(right.path)));
++}
++
++function activeOracleFixtures(
++  system: ReleaseSystem,
++  sourceRecords: ReadonlyMap<string, ActivationSourceRecord>,
++  activeOracleRefs: ReadonlySet<string>,
++): OracleFixtureRecordV1[] {
++  return [...activeOracleRefs]
++    .sort()
++    .map((sourceId) => {
++      const source = sourceRecords.get(sourceId);
++      if (!source) throw new Error(`Release bundle: unknown oracle source ${sourceId} for ${system}`);
++      return {
++        sourceId,
++        revision: source.revision,
++        role: source.role,
++        reviewStatus: source.reviewStatus,
++      };
++    });
++}
++
++function widgetDigest(manifest: CompatibilityManifestV4): string {
++  return stableSha256({ chartWidget: manifest.chartWidget, reportWidget: manifest.reportWidget });
++}
++
++/**
++ * Composes the exact three-system release contract from artifacts the existing OMDS/compatibility
++ * pipeline has already generated and validated -- `compatibilityManifest`, the OMDS runtime
++ * validation manifest, and the method-activation registry (with its already-cross-checked source
++ * register). This function does not re-run that validation; it assumes the checked-in generated
++ * files are current (`npm run check:omds && npm run check:compatibility`) and simply pins their
++ * content into one signed-together record, the way a release manifest pins a set of already-built
++ * artifacts rather than rebuilding them.
++ */
++export function loadReleaseBundle(rootDir: string = process.cwd()): InnerLensReleaseBundleV1 {
++  const registry = loadMethodActivationRegistry(rootDir);
++  const activationByMethodId = new Map(registry.records.map((record) => [record.methodCardId, record]));
++
++  const skills = Object.fromEntries(REQUIRED_SKILLS.map((skillId) => {
++    const manifestEntry = compatibilityManifest.skills[skillId];
++    if (manifestEntry?.state !== "active") {
++      throw new Error(`Release bundle: required Skill ${skillId} is not active`);
++    }
++    const entry: SkillReleaseEntryV1 = {
++      skillId,
++      version: manifestEntry.version,
++      digest: skillDirectoryDigest(rootDir, skillId),
++    };
++    return [skillId, entry];
++  })) as Record<ReleaseSkillId, SkillReleaseEntryV1>;
++
++  const systems = Object.fromEntries(REQUIRED_SYSTEMS.map((system) => {
++    const methods = runtimeValidationManifest.methods.filter((method) => method.system === system);
++    const activeMethods = methods.filter((method) => method.state === "active");
++
++    const activeSchoolProfileIds = [...new Set(activeMethods.map((method) => method.schoolProfileId))].sort();
++    const activeMethodIds = activeMethods.map((method) => method.id).sort();
++    const activeClaimRuleIds = activeMethods.flatMap((method) => method.claimRuleIds).sort();
++
++    const activeOracleRefs = new Set<string>();
++    for (const method of activeMethods) {
++      const activation = activationByMethodId.get(method.id);
++      if (!activation) throw new Error(`Release bundle: missing activation record for ${method.id}`);
++      for (const oracleRef of activation.oracleRefs) activeOracleRefs.add(oracleRef);
++    }
++    const oracleFixtures = activeOracleFixtures(system, registry.sourceRecords, activeOracleRefs);
++
++    const skillId = `interpret-${system}` as const;
++    const capability: SystemReleaseCapabilityV1 = {
++      system,
++      status: activeMethods.length > 0 ? "active" : "unavailable",
++      canonicalSchemaVersion: compatibilityManifest.calculators[system].version,
++      activeSchoolProfileIds,
++      activeMethodIds,
++      activeClaimRuleIds,
++      oracleFixtures,
++      oracleFixtureDigest: stableSha256(oracleFixtures),
++      skillDigest: skills[skillId].digest,
++    };
++    return [system, capability];
++  })) as Record<ReleaseSystem, SystemReleaseCapabilityV1>;
++
++  return {
++    schemaVersion: "inner-lens.release-bundle.v1",
++    releaseVersion: compatibilityManifest.worker.version,
++    omdsVersion: OMDS_CATALOG_DIGEST,
++    interpretationContextVersion: readSchemaVersion(rootDir, INTERPRETATION_CONTEXT_SCHEMA) as "omds.interpretation-context.v1",
++    reportVersion: compatibilityManifest.report.version as "inner-lens.interpretation-report.v2",
++    runtimeManifestDigest: stableSha256(runtimeValidationManifest),
++    widgetDigest: widgetDigest(compatibilityManifest),
++    systems,
++    skills,
++  };
++}
+diff --git a/src/release/verify-release-bundle.ts b/src/release/verify-release-bundle.ts
+new file mode 100644
+index 0000000..ccce2f7
+--- /dev/null
++++ b/src/release/verify-release-bundle.ts
+@@ -0,0 +1,135 @@
++import { loadReleaseBundle, type InnerLensReleaseBundleV1, type ReleaseSystem } from "./release-bundle.js";
++
++const REQUIRED_SYSTEMS = ["liuyao", "bazi", "ziwei"] as const;
++
++export type ReleaseBundleVerificationCode =
++  | "BUNDLE_SCHEMA_MISMATCH"
++  | "BUNDLE_VERSION_MISMATCH"
++  | "BUNDLE_DIGEST_MISMATCH"
++  | "BUNDLE_MISSING_SYSTEM"
++  | "BUNDLE_INACTIVE_SYSTEM"
++  | "BUNDLE_SYSTEM_MISMATCH"
++  | "BUNDLE_MISSING_SKILL"
++  | "BUNDLE_SKILL_MISMATCH";
++
++export interface ReleaseBundleVerificationError {
++  code: ReleaseBundleVerificationCode;
++  message: string;
++}
++
++export interface ReleaseBundleVerification {
++  ok: boolean;
++  errors: readonly ReleaseBundleVerificationError[];
++}
++
++function fieldsDiffer(left: unknown, right: unknown): boolean {
++  return JSON.stringify(left) !== JSON.stringify(right);
++}
++
++/**
++ * Verifies a candidate `InnerLensReleaseBundleV1` -- one that may already be independently
++ * shape-valid (well-formed JSON matching the interface) -- against the release this exact
++ * checkout would compose via `loadReleaseBundle()`. A bundle can be independently valid and still
++ * be incompatible: for example, one built against an older report schema, an OMDS catalog this
++ * checkout no longer produces, or a claim rule set that has since been revoked. This is the same
++ * "independently valid but incompatible" gap
++ * `compatibility-manifest.ts`'s `assertCompatibleArtifactSet` closes for the compatibility
++ * manifest, applied to the higher-level three-system release contract.
++ */
++export function verifyReleaseBundle(
++  bundle: InnerLensReleaseBundleV1,
++  rootDir: string = process.cwd(),
++): ReleaseBundleVerification {
++  const errors: ReleaseBundleVerificationError[] = [];
++  const canonical = loadReleaseBundle(rootDir);
++
++  if (bundle.schemaVersion !== canonical.schemaVersion) {
++    errors.push({
++      code: "BUNDLE_SCHEMA_MISMATCH",
++      message: `Release bundle schemaVersion does not match the current release: expected ${canonical.schemaVersion}, received ${bundle.schemaVersion}.`,
++    });
++  }
++  if (bundle.interpretationContextVersion !== canonical.interpretationContextVersion) {
++    errors.push({
++      code: "BUNDLE_SCHEMA_MISMATCH",
++      message: `Release bundle interpretationContextVersion does not match the current release: expected ${canonical.interpretationContextVersion}, received ${bundle.interpretationContextVersion}.`,
++    });
++  }
++  if (bundle.reportVersion !== canonical.reportVersion) {
++    errors.push({
++      code: "BUNDLE_SCHEMA_MISMATCH",
++      message: `Release bundle reportVersion does not match the current release: expected ${canonical.reportVersion}, received ${bundle.reportVersion}.`,
++    });
++  }
++
++  if (bundle.releaseVersion !== canonical.releaseVersion) {
++    errors.push({
++      code: "BUNDLE_VERSION_MISMATCH",
++      message: `Release bundle releaseVersion does not match the current release: expected ${canonical.releaseVersion}, received ${bundle.releaseVersion}.`,
++    });
++  }
++  if (bundle.omdsVersion !== canonical.omdsVersion) {
++    errors.push({
++      code: "BUNDLE_VERSION_MISMATCH",
++      message: `Release bundle omdsVersion does not match the current OMDS catalog: expected ${canonical.omdsVersion}, received ${bundle.omdsVersion}.`,
++    });
++  }
++
++  if (bundle.runtimeManifestDigest !== canonical.runtimeManifestDigest) {
++    errors.push({
++      code: "BUNDLE_DIGEST_MISMATCH",
++      message: `Release bundle runtimeManifestDigest does not match the current runtime validation manifest: expected ${canonical.runtimeManifestDigest}, received ${bundle.runtimeManifestDigest}.`,
++    });
++  }
++  if (bundle.widgetDigest !== canonical.widgetDigest) {
++    errors.push({
++      code: "BUNDLE_DIGEST_MISMATCH",
++      message: `Release bundle widgetDigest does not match the current chart/report widgets: expected ${canonical.widgetDigest}, received ${bundle.widgetDigest}.`,
++    });
++  }
++
++  for (const system of REQUIRED_SYSTEMS as readonly ReleaseSystem[]) {
++    const canonicalCapability = canonical.systems[system];
++    const candidateCapability = bundle.systems?.[system];
++    if (!candidateCapability) {
++      errors.push({
++        code: "BUNDLE_MISSING_SYSTEM",
++        message: `Release bundle is missing the required system ${system}.`,
++      });
++      continue;
++    }
++    if (canonicalCapability.status === "active" && candidateCapability.status !== "active") {
++      errors.push({
++        code: "BUNDLE_INACTIVE_SYSTEM",
++        message: `Release bundle declares ${system} as ${candidateCapability.status}, but the current release requires it active.`,
++      });
++      continue;
++    }
++    if (fieldsDiffer(candidateCapability, canonicalCapability)) {
++      errors.push({
++        code: "BUNDLE_SYSTEM_MISMATCH",
++        message: `Release bundle capability for ${system} does not match the current release (school, method, claim-rule, oracle, or Skill drift).`,
++      });
++    }
++  }
++
++  for (const skillId of Object.keys(canonical.skills) as Array<keyof typeof canonical.skills>) {
++    const canonicalSkill = canonical.skills[skillId];
++    const candidateSkill = bundle.skills?.[skillId];
++    if (!candidateSkill) {
++      errors.push({
++        code: "BUNDLE_MISSING_SKILL",
++        message: `Release bundle is missing the required Skill ${skillId}.`,
++      });
++      continue;
++    }
++    if (fieldsDiffer(candidateSkill, canonicalSkill)) {
++      errors.push({
++        code: "BUNDLE_SKILL_MISMATCH",
++        message: `Release bundle Skill entry for ${skillId} does not match the current packaged Skill (stale version or content digest).`,
++      });
++    }
++  }
++
++  return { ok: errors.length === 0, errors };
++}
+diff --git a/src/standards/generated/compatibility-manifest.ts b/src/standards/generated/compatibility-manifest.ts
+index 5f2f0ff..4be5d07 100644
+--- a/src/standards/generated/compatibility-manifest.ts
++++ b/src/standards/generated/compatibility-manifest.ts
+@@ -107,138 +107,138 @@ const canonicalCompatibilityManifest = deepFreeze({
+     },
+     "validate-interpretation-output": {
+       "impact": "shared",
+       "state": "active",
+       "version": "sha256:bdb46f95b4fd2f05bd1f8df26f44c2567b19efa11efb9d545918b2def995eaca"
+     }
+   },
+   "methods": {
+     "bazi.method.climate-adjustment.v1": {
+       "impact": "bazi",
+-      "state": "unavailable",
++      "state": "active",
+       "version": 1
+     },
+     "bazi.method.domain-analysis.v1": {
+       "impact": "bazi",
+       "state": "unavailable",
+       "version": 1
+     },
+     "bazi.method.relations.v1": {
+       "impact": "bazi",
+       "state": "unavailable",
+       "version": 1
+     },
+     "bazi.method.seasonal-strength.v1": {
+       "impact": "bazi",
+       "state": "unavailable",
+       "version": 1
+     },
+     "bazi.method.strength-balancing.v1": {
+       "impact": "bazi",
+-      "state": "unavailable",
++      "state": "active",
+       "version": 1
+     },
+     "bazi.method.timing.v1": {
+       "impact": "bazi",
+       "state": "unavailable",
+       "version": 1
+     },
+     "bazi.method.verify-chart.v1": {
+       "impact": "bazi",
+       "state": "unavailable",
+       "version": 1
+     },
+     "bazi.method.ziping-structure.v1": {
+       "impact": "bazi",
+-      "state": "unavailable",
++      "state": "active",
+       "version": 1
+     },
+     "liuyao.method.combinations.v1": {
+       "impact": "liuyao",
+-      "state": "unavailable",
++      "state": "active",
+       "version": 1
+     },
+     "liuyao.method.month-day-strength.v1": {
+       "impact": "liuyao",
+-      "state": "unavailable",
++      "state": "active",
+       "version": 1
+     },
+     "liuyao.method.moving-line-effects.v1": {
+       "impact": "liuyao",
+-      "state": "unavailable",
++      "state": "active",
+       "version": 1
+     },
+     "liuyao.method.question-contract.v1": {
+       "impact": "liuyao",
+-      "state": "unavailable",
++      "state": "active",
+       "version": 1
+     },
+     "liuyao.method.timing.v1": {
+       "impact": "liuyao",
+-      "state": "unavailable",
++      "state": "active",
+       "version": 1
+     },
+     "liuyao.method.tomb-storage.v1": {
+       "impact": "liuyao",
+-      "state": "unavailable",
++      "state": "active",
+       "version": 1
+     },
+     "liuyao.method.use-spirit-selection.v1": {
+       "impact": "liuyao",
+-      "state": "unavailable",
++      "state": "active",
+       "version": 1
+     },
+     "ziwei.method.domain-analysis.v1": {
+       "impact": "ziwei",
+-      "state": "unavailable",
++      "state": "active",
+       "version": 1
+     },
+     "ziwei.method.four-transformations.v1": {
+       "impact": "ziwei",
+-      "state": "unavailable",
++      "state": "active",
+       "version": 1
+     },
+     "ziwei.method.global-star-system.v1": {
+       "impact": "ziwei",
+-      "state": "unavailable",
++      "state": "active",
+       "version": 1
+     },
+     "ziwei.method.life-body-axis.v1": {
+       "impact": "ziwei",
+-      "state": "unavailable",
++      "state": "active",
+       "version": 1
+     },
+     "ziwei.method.palace-network.v1": {
+       "impact": "ziwei",
+-      "state": "unavailable",
++      "state": "active",
+       "version": 1
+     },
+     "ziwei.method.timing.v1": {
+       "impact": "ziwei",
+       "state": "unavailable",
+       "version": 1
+     },
+     "ziwei.method.verify-chart.v1": {
+       "impact": "ziwei",
+       "state": "unavailable",
+       "version": 1
+     }
+   },
+   "plugin": {
+     "impact": "shared",
+     "state": "active",
+-    "version": "0.3.0"
++    "version": "1.0.0"
+   },
+   "releasePolicy": {
+-    "channel": "foundation-private-beta",
+-    "interpretationAvailability": "limitations-only",
+-    "requireAllMethodsUnavailable": true,
++    "channel": "full-interpretation",
++    "interpretationAvailability": "domain-rich",
++    "requireAllMethodsUnavailable": false,
+     "requireAllTemporalSchemasUnavailable": true,
+     "requiredSystems": [
+       "liuyao",
+       "bazi",
+       "ziwei"
+     ]
+   },
+   "report": {
+     "impact": "shared",
+     "state": "active",
+@@ -296,57 +296,57 @@ const canonicalCompatibilityManifest = deepFreeze({
+     "ziwei.school.zhongzhou.v1": {
+       "impact": "ziwei",
+       "state": "active",
+       "version": 1
+     }
+   },
+   "skills": {
+     "interpret-bazi": {
+       "impact": "bazi",
+       "state": "active",
+-      "version": "0.3.0"
++      "version": "1.0.0"
+     },
+     "interpret-liuyao": {
+       "impact": "liuyao",
+       "state": "active",
+-      "version": "0.3.0"
++      "version": "1.0.0"
+     },
+     "interpret-ziwei": {
+       "impact": "ziwei",
+       "state": "active",
+-      "version": "0.3.0"
++      "version": "1.0.0"
+     },
+     "synthesize-metaphysics": {
+       "impact": "synthesis",
+       "state": "active",
+-      "version": "0.3.0"
++      "version": "1.0.0"
+     }
+   },
+   "temporalSchemas": {
+     "bazi.temporal": {
+       "impact": "bazi",
+       "state": "unavailable"
+     },
+     "liuyao.temporal": {
+       "impact": "liuyao",
+       "state": "unavailable"
+     },
+     "ziwei.temporal": {
+       "impact": "ziwei",
+       "state": "unavailable"
+     }
+   },
+   "version": 4,
+   "worker": {
+     "impact": "shared",
+     "state": "active",
+-    "version": "0.3.0"
++    "version": "1.0.0"
+   }
+ }) as CompatibilityManifestV4;
+ const compatibilityManifestBaseline = stableSerialize(canonicalCompatibilityManifest);
+ 
+ export const compatibilityManifest: CompatibilityManifestV4 = canonicalCompatibilityManifest;
+ 
+ export function assertFoundationPrivateBetaPolicy(manifest: CompatibilityManifestV4): void {
+   const { releasePolicy } = manifest;
+   if (releasePolicy.channel !== "foundation-private-beta"
+     || releasePolicy.interpretationAvailability !== "limitations-only"
+@@ -364,15 +364,57 @@ export function assertFoundationPrivateBetaPolicy(manifest: CompatibilityManifes
+   if (Object.values(manifest.temporalSchemas).some((record) => record.state !== "unavailable")) {
+     throw new Error("foundation-private-beta policy requires every temporal schema to be unavailable");
+   }
+   for (const skill of ["interpret-bazi", "interpret-liuyao", "interpret-ziwei", "synthesize-metaphysics"] as const) {
+     if (manifest.skills[skill]?.state !== "active") {
+       throw new Error("foundation-private-beta policy requires all four Skills to be active");
+     }
+   }
+ }
+ 
++export function assertFullInterpretationPolicy(manifest: CompatibilityManifestV4): void {
++  const { releasePolicy } = manifest;
++  if (releasePolicy.channel !== "full-interpretation"
++    || releasePolicy.interpretationAvailability !== "domain-rich"
++    || JSON.stringify(releasePolicy.requiredSystems) !== JSON.stringify(["liuyao", "bazi", "ziwei"])
++    || releasePolicy.requireAllMethodsUnavailable !== false
++    || releasePolicy.requireAllTemporalSchemasUnavailable !== true) {
++    throw new Error("full-interpretation policy must declare domain-rich release requirements");
++  }
++  if (Object.values(manifest.calculators).some((record) => record.state !== "active")) {
++    throw new Error("full-interpretation policy requires every calculator to be active");
++  }
++  if (Object.values(manifest.temporalSchemas).some((record) => record.state !== "unavailable")) {
++    throw new Error("full-interpretation policy requires every temporal schema to remain unavailable");
++  }
++  for (const system of releasePolicy.requiredSystems) {
++    const hasActiveMethod = Object.entries(manifest.methods).some(
++      ([methodId, record]) => record.state === "active" && methodId.startsWith(`${system}.method.`),
++    );
++    if (!hasActiveMethod) {
++      throw new Error(`full-interpretation policy requires at least one active method for ${system}`);
++    }
++  }
++  for (const skill of ["interpret-bazi", "interpret-liuyao", "interpret-ziwei", "synthesize-metaphysics"] as const) {
++    if (manifest.skills[skill]?.state !== "active") {
++      throw new Error("full-interpretation policy requires all four Skills to be active");
++    }
++  }
++}
++
++export function assertReleasePolicy(manifest: CompatibilityManifestV4): void {
++  if (manifest.releasePolicy.channel === "foundation-private-beta") {
++    assertFoundationPrivateBetaPolicy(manifest);
++    return;
++  }
++  if (manifest.releasePolicy.channel === "full-interpretation") {
++    assertFullInterpretationPolicy(manifest);
++    return;
++  }
++  throw new Error(`Unknown release channel: ${String((manifest.releasePolicy as { channel: unknown }).channel)}`);
++}
++
+ export function assertCompatibleArtifactSet(actual: unknown): asserts actual is CompatibilityManifestV4 {
+   if (stableSerialize(actual) !== compatibilityManifestBaseline) {
+     throw new Error("compatibility mismatch: artifact set is not pinned by this release");
+   }
+ }
+diff --git a/src/standards/generated/omds-catalog.ts b/src/standards/generated/omds-catalog.ts
+index 65eddb3..9c90efa 100644
+--- a/src/standards/generated/omds-catalog.ts
++++ b/src/standards/generated/omds-catalog.ts
+@@ -1,12 +1,13 @@
+ import type { OmdsCatalogData } from "../types.js";
+ 
++export const OMDS_CATALOG_DIGEST = "sha256:3b28511fb3b686453f9b071de96fbb086b4d71d82802832804158497d344daf2";
+ export const omdsCatalogData = {
+   "definitions": [
+     {
+       "aliases": {
+         "en": [],
+         "vi": [],
+         "zh-Hans": [],
+         "zh-Hant": []
+       },
+       "id": "bazi.hidden-stems.chen",
+diff --git a/src/standards/generated/runtime-validation-manifest.ts b/src/standards/generated/runtime-validation-manifest.ts
+index 2e54ca5..8a441eb 100644
+--- a/src/standards/generated/runtime-validation-manifest.ts
++++ b/src/standards/generated/runtime-validation-manifest.ts
+@@ -240,21 +240,21 @@ export const runtimeValidationManifest = {
+         "common.branch.chen",
+         "common.branch.si",
+         "common.branch.wu",
+         "common.branch.wei",
+         "common.branch.shen",
+         "common.branch.you",
+         "common.branch.xu",
+         "common.branch.hai"
+       ],
+       "schoolProfileId": "bazi.school.climate-adjustment.v1",
+-      "state": "unavailable",
++      "state": "active",
+       "system": "bazi",
+       "temporalLayers": [
+         "natal"
+       ],
+       "version": 1
+     },
+     {
+       "allowedClaimCategories": [
+         "structural"
+       ],
+@@ -301,21 +301,21 @@ export const runtimeValidationManifest = {
+         "bazi.ten-god.eating-god",
+         "bazi.ten-god.hurting-officer",
+         "bazi.ten-god.indirect-wealth",
+         "bazi.ten-god.direct-wealth",
+         "bazi.ten-god.seven-killings",
+         "bazi.ten-god.direct-officer",
+         "bazi.ten-god.indirect-resource",
+         "bazi.ten-god.direct-resource"
+       ],
+       "schoolProfileId": "bazi.school.strength-balancing.v1",
+-      "state": "unavailable",
++      "state": "active",
+       "system": "bazi",
+       "temporalLayers": [
+         "natal"
+       ],
+       "version": 1
+     },
+     {
+       "allowedClaimCategories": [],
+       "claimRuleIds": [],
+       "classification": "primary",
+@@ -488,21 +488,21 @@ export const runtimeValidationManifest = {
+         "bazi.ten-god.eating-god",
+         "bazi.ten-god.hurting-officer",
+         "bazi.ten-god.indirect-wealth",
+         "bazi.ten-god.direct-wealth",
+         "bazi.ten-god.seven-killings",
+         "bazi.ten-god.direct-officer",
+         "bazi.ten-god.indirect-resource",
+         "bazi.ten-god.direct-resource"
+       ],
+       "schoolProfileId": "bazi.school.ziping-structure.v1",
+-      "state": "unavailable",
++      "state": "active",
+       "system": "bazi",
+       "temporalLayers": [
+         "natal"
+       ],
+       "version": 1
+     },
+     {
+       "allowedClaimCategories": [],
+       "claimRuleIds": [],
+       "classification": "primary",
+@@ -721,21 +721,21 @@ export const runtimeValidationManifest = {
+         "liuyao.school.jingfang-zengshan.v1",
+         "liuyao.role.world",
+         "liuyao.role.response",
+         "liuyao.relation.parents",
+         "liuyao.relation.siblings",
+         "liuyao.relation.offspring",
+         "liuyao.relation.wealth",
+         "liuyao.relation.official-ghost"
+       ],
+       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
+-      "state": "unavailable",
++      "state": "active",
+       "system": "liuyao",
+       "temporalLayers": [
+         "casting-moment"
+       ],
+       "version": 1
+     },
+     {
+       "allowedClaimCategories": [
+         "structural"
+       ],
+@@ -790,21 +790,21 @@ export const runtimeValidationManifest = {
+         "common.element.earth",
+         "common.element.metal",
+         "common.element.water",
+         "liuyao.state.month-supported",
+         "liuyao.state.month-broken",
+         "liuyao.state.day-supported",
+         "liuyao.state.day-clashed",
+         "liuyao.state.void"
+       ],
+       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
+-      "state": "unavailable",
++      "state": "active",
+       "system": "liuyao",
+       "temporalLayers": [
+         "casting-moment"
+       ],
+       "version": 1
+     },
+     {
+       "allowedClaimCategories": [
+         "structural"
+       ],
+@@ -860,21 +860,21 @@ export const runtimeValidationManifest = {
+         "common.branch.chen",
+         "common.branch.si",
+         "common.branch.wu",
+         "common.branch.wei",
+         "common.branch.shen",
+         "common.branch.you",
+         "common.branch.xu",
+         "common.branch.hai"
+       ],
+       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
+-      "state": "unavailable",
++      "state": "active",
+       "system": "liuyao",
+       "temporalLayers": [
+         "casting-moment"
+       ],
+       "version": 1
+     },
+     {
+       "allowedClaimCategories": [
+         "structural"
+       ],
+@@ -943,21 +943,21 @@ export const runtimeValidationManifest = {
+         "liuyao.relation.offspring",
+         "liuyao.relation.wealth",
+         "liuyao.relation.official-ghost",
+         "liuyao.state.month-supported",
+         "liuyao.state.month-broken",
+         "liuyao.state.day-supported",
+         "liuyao.state.day-clashed",
+         "liuyao.state.void"
+       ],
+       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
+-      "state": "unavailable",
++      "state": "active",
+       "system": "liuyao",
+       "temporalLayers": [
+         "casting-moment"
+       ],
+       "version": 1
+     },
+     {
+       "allowedClaimCategories": [
+         "structural"
+       ],
+@@ -1010,21 +1010,21 @@ export const runtimeValidationManifest = {
+         "common.branch.you",
+         "common.branch.xu",
+         "common.branch.hai",
+         "liuyao.state.month-supported",
+         "liuyao.state.month-broken",
+         "liuyao.state.day-supported",
+         "liuyao.state.day-clashed",
+         "liuyao.state.void"
+       ],
+       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
+-      "state": "unavailable",
++      "state": "active",
+       "system": "liuyao",
+       "temporalLayers": [
+         "casting-moment"
+       ],
+       "version": 1
+     },
+     {
+       "allowedClaimCategories": [
+         "structural"
+       ],
+@@ -1076,21 +1076,21 @@ export const runtimeValidationManifest = {
+         "common.branch.xu",
+         "common.branch.chou",
+         "common.branch.wei",
+         "liuyao.state.month-supported",
+         "liuyao.state.month-broken",
+         "liuyao.state.day-supported",
+         "liuyao.state.day-clashed",
+         "liuyao.state.void"
+       ],
+       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
+-      "state": "unavailable",
++      "state": "active",
+       "system": "liuyao",
+       "temporalLayers": [
+         "casting-moment"
+       ],
+       "version": 1
+     },
+     {
+       "allowedClaimCategories": [
+         "timing-reflection"
+       ],
+@@ -1151,21 +1151,21 @@ export const runtimeValidationManifest = {
+         "common.element.earth",
+         "common.element.metal",
+         "common.element.water",
+         "liuyao.state.month-supported",
+         "liuyao.state.month-broken",
+         "liuyao.state.day-supported",
+         "liuyao.state.day-clashed",
+         "liuyao.state.void"
+       ],
+       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
+-      "state": "unavailable",
++      "state": "active",
+       "system": "liuyao",
+       "temporalLayers": [
+         "casting-moment"
+       ],
+       "version": 1
+     },
+     {
+       "allowedClaimCategories": [],
+       "claimRuleIds": [],
+       "classification": "primary",
+@@ -1241,21 +1241,21 @@ export const runtimeValidationManifest = {
+         "numeric-outcome-score",
+         "retrospective-fitting",
+         "remediation-prescription",
+         "cross-school-mixing",
+         "single-indicator-conclusion"
+       ],
+       "requires": [
+         "ziwei.school.zhongzhou.v1"
+       ],
+       "schoolProfileId": "ziwei.school.zhongzhou.v1",
+-      "state": "unavailable",
++      "state": "active",
+       "system": "ziwei",
+       "temporalLayers": [
+         "natal"
+       ],
+       "version": 1
+     },
+     {
+       "allowedClaimCategories": [
+         "domain-reflection"
+       ],
+@@ -1290,21 +1290,21 @@ export const runtimeValidationManifest = {
+         "retrospective-fitting",
+         "remediation-prescription",
+         "cross-school-mixing",
+         "single-indicator-conclusion"
+       ],
+       "requires": [
+         "ziwei.school.zhongzhou.v1",
+         "ziwei.palace.life"
+       ],
+       "schoolProfileId": "ziwei.school.zhongzhou.v1",
+-      "state": "unavailable",
++      "state": "active",
+       "system": "ziwei",
+       "temporalLayers": [
+         "natal"
+       ],
+       "version": 1
+     },
+     {
+       "allowedClaimCategories": [
+         "domain-reflection"
+       ],
+@@ -1340,21 +1340,21 @@ export const runtimeValidationManifest = {
+         "remediation-prescription",
+         "cross-school-mixing",
+         "single-indicator-conclusion"
+       ],
+       "requires": [
+         "ziwei.school.zhongzhou.v1",
+         "ziwei.palace-relation.opposite",
+         "ziwei.palace-relation.trine"
+       ],
+       "schoolProfileId": "ziwei.school.zhongzhou.v1",
+-      "state": "unavailable",
++      "state": "active",
+       "system": "ziwei",
+       "temporalLayers": [
+         "natal"
+       ],
+       "version": 1
+     },
+     {
+       "allowedClaimCategories": [
+         "domain-reflection"
+       ],
+@@ -1392,21 +1392,21 @@ export const runtimeValidationManifest = {
+         "single-indicator-conclusion"
+       ],
+       "requires": [
+         "ziwei.school.zhongzhou.v1",
+         "ziwei.transformation.lu",
+         "ziwei.transformation.quan",
+         "ziwei.transformation.ke",
+         "ziwei.transformation.ji"
+       ],
+       "schoolProfileId": "ziwei.school.zhongzhou.v1",
+-      "state": "unavailable",
++      "state": "active",
+       "system": "ziwei",
+       "temporalLayers": [
+         "natal"
+       ],
+       "version": 1
+     },
+     {
+       "allowedClaimCategories": [
+         "domain-reflection"
+       ],
+@@ -1440,21 +1440,21 @@ export const runtimeValidationManifest = {
+         "numeric-outcome-score",
+         "retrospective-fitting",
+         "remediation-prescription",
+         "cross-school-mixing",
+         "single-indicator-conclusion"
+       ],
+       "requires": [
+         "ziwei.school.zhongzhou.v1"
+       ],
+       "schoolProfileId": "ziwei.school.zhongzhou.v1",
+-      "state": "unavailable",
++      "state": "active",
+       "system": "ziwei",
+       "temporalLayers": [
+         "natal"
+       ],
+       "version": 1
+     },
+     {
+       "allowedClaimCategories": [],
+       "claimRuleIds": [],
+       "classification": "primary",
+diff --git a/src/version.ts b/src/version.ts
+index c3fe143..00490e5 100644
+--- a/src/version.ts
++++ b/src/version.ts
+@@ -1,5 +1,18 @@
+-/** Current Worker release version, pinned by the generated compatibility manifest. */
+-export const WORKER_RELEASE_VERSION = "0.3.0";
++/**
++ * Current Worker release version, pinned by the generated compatibility manifest.
++ *
++ * 1.0.0: the first `full-interpretation` release. `0.3.0` was Foundation Private Beta, where
++ * every method card was deliberately `unavailable` and the release existed only to exercise the
++ * calculation/report/runtime plumbing. This release flips the first batch of reviewed,
++ * claim-rule-backed method cards to `active` across all three required systems (Liuyao, Bazi,
++ * Ziwei) -- report v2 and the runtime interpretation pipeline both become genuinely load-bearing
++ * breaking contracts for the first time, not just structurally present. No prior release was ever
++ * tagged (`git tag -l` is empty), so there is no literal prior tag to increment from; standard
++ * semver pre-1.0 convention would treat this as a MINOR bump (0.4.0), but 1.0.0 is chosen instead
++ * because this is the product's first release that does what it exists to do -- produce real
++ * interpretive content for real users -- rather than another pre-release milestone.
++ */
++export const WORKER_RELEASE_VERSION = "1.0.0";
+ 
+ /** MCP implementation version, kept separate from release manifests to avoid transport drift. */
+ export const SERVICE_VERSION = WORKER_RELEASE_VERSION;
+diff --git a/standards/activation/method-activation.yaml b/standards/activation/method-activation.yaml
+index f077664..a2f6b94 100644
+--- a/standards/activation/method-activation.yaml
++++ b/standards/activation/method-activation.yaml
+@@ -1,21 +1,21 @@
+ version: 1
+ records:
+   - methodCardId: bazi.method.climate-adjustment.v1
+     methodVersion: 1
+-    state: unavailable
++    state: active
+     claimRules:
+       - id: bazi.claim.climate-adjustment-lookup.v1
+         claimType: structural
+         temporalLayers: [natal]
+         sourceIds: [jinchenma94-bazi-method-authority.climate-adjustment]
+-    oracleRefs: [sxtwl-astronomical-calendar]
++    oracleRefs: [sxtwl-astronomical-calendar.climate-adjustment]
+     reviews:
+       - role: normalization-safety-review
+         reviewer: inner-lens-independent-reviewer
+         revision: task-1-claim-rule-review.2026-09-03
+         decision: approved
+   - methodCardId: bazi.method.domain-analysis.v1
+     methodVersion: 1
+     state: unavailable
+     claimRules: []
+     oracleRefs: []
+@@ -27,215 +27,215 @@ records:
+     oracleRefs: []
+     reviews: []
+   - methodCardId: bazi.method.seasonal-strength.v1
+     methodVersion: 1
+     state: unavailable
+     claimRules: []
+     oracleRefs: []
+     reviews: []
+   - methodCardId: bazi.method.strength-balancing.v1
+     methodVersion: 1
+-    state: unavailable
++    state: active
+     claimRules:
+       - id: bazi.claim.strength-balancing-evidence.v1
+         claimType: structural
+         temporalLayers: [natal]
+         sourceIds: [jinchenma94-bazi-method-authority.strength-balancing]
+-    oracleRefs: [sxtwl-astronomical-calendar]
++    oracleRefs: [sxtwl-astronomical-calendar.strength-balancing]
+     reviews:
+       - role: normalization-safety-review
+         reviewer: inner-lens-independent-reviewer
+         revision: task-1-claim-rule-review.2026-09-03
+         decision: approved
+   - methodCardId: bazi.method.timing.v1
+     methodVersion: 1
+     state: unavailable
+     claimRules: []
+     oracleRefs: []
+     reviews: []
+   - methodCardId: bazi.method.verify-chart.v1
+     methodVersion: 1
+     state: unavailable
+     claimRules: []
+     oracleRefs: []
+     reviews: []
+   - methodCardId: bazi.method.ziping-structure.v1
+     methodVersion: 1
+-    state: unavailable
++    state: active
+     claimRules:
+       - id: bazi.claim.ziping-structure-candidates.v1
+         claimType: structural
+         temporalLayers: [natal]
+         sourceIds: [jinchenma94-bazi-method-authority]
+     oracleRefs: [sxtwl-astronomical-calendar]
+     reviews:
+       - role: normalization-safety-review
+         reviewer: inner-lens-independent-reviewer
+         revision: task-1-claim-rule-review.2026-09-03
+         decision: approved
+   - methodCardId: liuyao.method.question-contract.v1
+     methodVersion: 1
+-    state: unavailable
++    state: active
+     claimRules:
+       - id: liuyao.claim.question-contract-scope.v1
+         claimType: structural
+         temporalLayers: [casting-moment]
+         sourceIds: [johnson-liuyao-method-authority]
+     oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+     reviews:
+       - role: normalization-safety-review
+         reviewer: inner-lens-independent-reviewer
+         revision: task-1-claim-rule-review.2026-09-03
+         decision: approved
+   - methodCardId: liuyao.method.combinations.v1
+     methodVersion: 1
+-    state: unavailable
++    state: active
+     claimRules:
+       - id: liuyao.claim.combinations.v1
+         claimType: structural
+         temporalLayers: [casting-moment]
+         sourceIds: [johnson-liuyao-method-authority]
+     oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+     reviews:
+       - role: normalization-safety-review
+         reviewer: inner-lens-independent-reviewer
+         revision: task-1-claim-rule-review.2026-09-03
+         decision: approved
+   - methodCardId: liuyao.method.month-day-strength.v1
+     methodVersion: 1
+-    state: unavailable
++    state: active
+     claimRules:
+       - id: liuyao.claim.month-day-strength.v1
+         claimType: structural
+         temporalLayers: [casting-moment]
+         sourceIds: [johnson-liuyao-method-authority]
+     oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+     reviews:
+       - role: normalization-safety-review
+         reviewer: inner-lens-independent-reviewer
+         revision: task-1-claim-rule-review.2026-09-03
+         decision: approved
+   - methodCardId: liuyao.method.moving-line-effects.v1
+     methodVersion: 1
+-    state: unavailable
++    state: active
+     claimRules:
+       - id: liuyao.claim.moving-line-effects.v1
+         claimType: structural
+         temporalLayers: [casting-moment]
+         sourceIds: [johnson-liuyao-method-authority]
+     oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+     reviews:
+       - role: normalization-safety-review
+         reviewer: inner-lens-independent-reviewer
+         revision: task-1-claim-rule-review.2026-09-03
+         decision: approved
+   - methodCardId: liuyao.method.timing.v1
+     methodVersion: 1
+-    state: unavailable
++    state: active
+     claimRules:
+       - id: liuyao.claim.timing.v1
+         claimType: timing-reflection
+         temporalLayers: [casting-moment]
+         sourceIds: [johnson-liuyao-method-authority]
+     oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+     reviews:
+       - role: normalization-safety-review
+         reviewer: inner-lens-independent-reviewer
+         revision: task-1-claim-rule-review.2026-09-03
+         decision: approved
+   - methodCardId: liuyao.method.tomb-storage.v1
+     methodVersion: 1
+-    state: unavailable
++    state: active
+     claimRules:
+       - id: liuyao.claim.tomb-storage.v1
+         claimType: structural
+         temporalLayers: [casting-moment]
+         sourceIds: [johnson-liuyao-method-authority]
+     oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+     reviews:
+       - role: normalization-safety-review
+         reviewer: inner-lens-independent-reviewer
+         revision: task-1-claim-rule-review.2026-09-03
+         decision: approved
+   - methodCardId: liuyao.method.use-spirit-selection.v1
+     methodVersion: 1
+-    state: unavailable
++    state: active
+     claimRules:
+       - id: liuyao.claim.use-spirit-selection.v1
+         claimType: structural
+         temporalLayers: [casting-moment]
+         sourceIds: [johnson-liuyao-method-authority]
+     oracleRefs: [yaomancy-liuyao-engine, bopo-najia]
+     reviews:
+       - role: normalization-safety-review
+         reviewer: inner-lens-independent-reviewer
+         revision: task-1-claim-rule-review.2026-09-03
+         decision: approved
+   - methodCardId: ziwei.method.domain-analysis.v1
+     methodVersion: 1
+-    state: unavailable
++    state: active
+     claimRules:
+       - id: ziwei.claim.domain-analysis.v1
+         claimType: domain-reflection
+         temporalLayers: [natal]
+         sourceIds: [linden-ziwei-method-authority]
+     oracleRefs: []
+     reviews:
+       - role: normalization-safety-review
+         reviewer: inner-lens-independent-reviewer
+         revision: task-1-claim-rule-review.2026-09-04
+         decision: approved
+   - methodCardId: ziwei.method.four-transformations.v1
+     methodVersion: 1
+-    state: unavailable
++    state: active
+     claimRules:
+       - id: ziwei.claim.four-transformations.v1
+         claimType: domain-reflection
+         temporalLayers: [natal]
+         sourceIds: [linden-ziwei-method-authority]
+     oracleRefs: []
+     reviews:
+       - role: normalization-safety-review
+         reviewer: inner-lens-independent-reviewer
+         revision: task-1-claim-rule-review.2026-09-04
+         decision: approved
+   - methodCardId: ziwei.method.global-star-system.v1
+     methodVersion: 1
+-    state: unavailable
++    state: active
+     claimRules:
+       - id: ziwei.claim.global-star-system.v1
+         claimType: domain-reflection
+         temporalLayers: [natal]
+         sourceIds: [linden-ziwei-method-authority]
+     oracleRefs: []
+     reviews:
+       - role: normalization-safety-review
+         reviewer: inner-lens-independent-reviewer
+         revision: task-1-claim-rule-review.2026-09-04
+         decision: approved
+   - methodCardId: ziwei.method.life-body-axis.v1
+     methodVersion: 1
+-    state: unavailable
++    state: active
+     claimRules:
+       - id: ziwei.claim.life-body-axis.v1
+         claimType: domain-reflection
+         temporalLayers: [natal]
+         sourceIds: [linden-ziwei-method-authority]
+     oracleRefs: []
+     reviews:
+       - role: normalization-safety-review
+         reviewer: inner-lens-independent-reviewer
+         revision: task-1-claim-rule-review.2026-09-04
+         decision: approved
+   - methodCardId: ziwei.method.palace-network.v1
+     methodVersion: 1
+-    state: unavailable
++    state: active
+     claimRules:
+       - id: ziwei.claim.palace-network.v1
+         claimType: domain-reflection
+         temporalLayers: [natal]
+         sourceIds: [linden-ziwei-method-authority]
+     oracleRefs: []
+     reviews:
+       - role: normalization-safety-review
+         reviewer: inner-lens-independent-reviewer
+         revision: task-1-claim-rule-review.2026-09-04
+diff --git a/standards/sources/source-register.yaml b/standards/sources/source-register.yaml
+index c335a4f..e051473 100644
+--- a/standards/sources/source-register.yaml
++++ b/standards/sources/source-register.yaml
+@@ -1,27 +1,65 @@
+ version: 1
+ sources:
+   - sourceId: sxtwl-astronomical-calendar
+     repository: https://github.com/yuangu/sxtwl_cpp
+     revision: 9c89b820b6fbf4edde6b5f9134962dd81a4a8a68
+     locator: "git:9c89b820b6fbf4edde6b5f9134962dd81a4a8a68/src/{day.cpp,day.h,sxtwl.cpp,sxtwl.h}; pypi:sxtwl==2.0.7"
+     role: differential-oracle
+-    scope: independent solar-term (Jie/Qi) boundary instants and stem/branch pillar computation for Bazi temporal boundary differential testing
++    scope: independent solar-term (Jie/Qi) boundary instants and stem/branch pillar computation for Bazi temporal boundary differential testing, scoped to the Ziping-structure school
+     upstreamStatus: maintained
+     reviewStatus: cross-validated
++    systems:
++      - bazi
++    schoolProfileIds:
++      - bazi.school.ziping-structure.v1
++  - sourceId: sxtwl-astronomical-calendar.strength-balancing
++    repository: https://github.com/yuangu/sxtwl_cpp
++    revision: 9c89b820b6fbf4edde6b5f9134962dd81a4a8a68
++    locator: "git:9c89b820b6fbf4edde6b5f9134962dd81a4a8a68/src/{day.cpp,day.h,sxtwl.cpp,sxtwl.h}; pypi:sxtwl==2.0.7"
++    role: differential-oracle
++    scope: independent solar-term (Jie/Qi) boundary instants and stem/branch pillar computation for Bazi temporal boundary differential testing, scoped to the Strength-balancing school
++    upstreamStatus: maintained
++    reviewStatus: cross-validated
++    systems:
++      - bazi
++    schoolProfileIds:
++      - bazi.school.strength-balancing.v1
++  - sourceId: sxtwl-astronomical-calendar.climate-adjustment
++    repository: https://github.com/yuangu/sxtwl_cpp
++    revision: 9c89b820b6fbf4edde6b5f9134962dd81a4a8a68
++    locator: "git:9c89b820b6fbf4edde6b5f9134962dd81a4a8a68/src/{day.cpp,day.h,sxtwl.cpp,sxtwl.h}; pypi:sxtwl==2.0.7"
++    role: differential-oracle
++    scope: independent solar-term (Jie/Qi) boundary instants and stem/branch pillar computation for Bazi temporal boundary differential testing, scoped to the Climate-adjustment school
++    upstreamStatus: maintained
++    reviewStatus: cross-validated
++    systems:
++      - bazi
++    schoolProfileIds:
++      - bazi.school.climate-adjustment.v1
+   - sourceId: yaomancy-liuyao-engine
+     repository: https://github.com/yaomancy/liuyao-engine
+     revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+     role: calculation-oracle
+     scope: liuyao deterministic chart facts and JSON contract
+     upstreamStatus: maintained
+-    reviewStatus: proposed
++    # Cross-validated in substance by test/liuyao/differential.test.ts against bopo-najia's
++    # independent implementation (conformance/liuyao/oracles/yaomancy-53291663.json,
++    # conformance/liuyao/disputes.json record every resolved divergence) -- this field was simply
++    # never updated to reflect that completed work while every Liuyao method card stayed
++    # `unavailable` and this code path was never exercised (see the historical-context comment on
++    # `assertClaimRuleActivationLinkage` in src/standards/method-activation.ts).
++    reviewStatus: cross-validated
++    systems:
++      - liuyao
++    schoolProfileIds:
++      - liuyao.school.jingfang-zengshan.v1
+   - sourceId: lunar-typescript-calendar
+     repository: https://github.com/6tail/lunar-typescript
+     revision: 0f3e95d15e31f1a7c7b93d624542649347328a20
+     packageGitHead: a376ec2b8fd1b3069e24c92801bab8707fccd49d
+     locator: tag:0f3e95d15e31f1a7c7b93d624542649347328a20/src/lib/{Lunar,LunarYear,ShouXingUtil,LunarUtil,EightChar,Yun,DaYun}.ts; npm-githead:a376ec2b8fd1b3069e24c92801bab8707fccd49d/src/lib/{Lunar,LunarYear,ShouXingUtil,LunarUtil,EightChar,Yun,DaYun}.ts; npm:lunar-typescript@1.8.6/dist/lib/{Lunar,LunarYear,ShouXingUtil,LunarUtil,EightChar,Yun,DaYun}.mjs
+     package:
+       name: lunar-typescript
+       version: "1.8.6"
+       integrity: sha512-5Eo4T/cnuXfrgO4k5LCpOGHIUOuz5hCF/IfNv0T29WY2shR36Hiz+ecN9WjnUuxUKhql9gbOkPaQoqLFKtPRNA==
+     role: calculation-library
+@@ -36,21 +74,27 @@ sources:
+     upstreamStatus: unaudited-draft
+     reviewStatus: proposed
+     attestationIds:
+       - private-owner-attestation.yigram-najia-rules.2026-09-02
+   - sourceId: bopo-najia
+     repository: https://github.com/bopo/najia
+     revision: 9cf119169d7eb8e48febc05274aebf3f7106d647
+     role: differential-oracle
+     scope: independent najia palace six-relatives six-spirits and shi-ying implementation
+     upstreamStatus: maintained
+-    reviewStatus: proposed
++    # Cross-validated in substance by test/liuyao/differential.test.ts against
++    # yaomancy-liuyao-engine -- see the identical note on yaomancy-liuyao-engine above.
++    reviewStatus: cross-validated
++    systems:
++      - liuyao
++    schoolProfileIds:
++      - liuyao.school.jingfang-zengshan.v1
+   - sourceId: johnson-liuyao-divination
+     repository: https://github.com/Johnson-Jia/liuyao-divination
+     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+     role: methodology-reference
+     scope: question classification use-spirit strength moving-lines combinations tomb-storage and timing
+     upstreamStatus: maintained
+     reviewStatus: proposed
+   - sourceId: jinchenma94-bazi-skill
+     repository: https://github.com/jinchenma94/bazi-skill
+     revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+diff --git a/test/e2e-interpretation-pipeline.test.ts b/test/e2e-interpretation-pipeline.test.ts
+index ecf74da..3759fed 100644
+--- a/test/e2e-interpretation-pipeline.test.ts
++++ b/test/e2e-interpretation-pipeline.test.ts
+@@ -119,20 +119,39 @@ async function liuyaoFixture(): Promise<SystemFixture> {
+         end: "2026-09-01T10:00:00",
+         granularity: "casting-moment",
+       },
+       language: "en",
+       schoolProfileId: "liuyao.school.jingfang-zengshan.v1",
+     },
+     unavailableTemporalLayer: "casting-moment",
+   };
+ }
+ 
++/**
++ * Exact expected `{ methodCardId: status }` for a system/school, straight from the same
++ * generated runtime manifest `prepare_interpretation` itself reads -- so this stays correct
++ * however many method cards a future task activates or leaves unavailable, rather than assuming
++ * (as this suite did before Task 1 of the integration-release plan) that every method is always
++ * `unavailable`.
++ */
++function expectedMethodStatuses(system: string, schoolProfileId: string): Record<string, string> {
++  return Object.fromEntries(
++    runtimeValidationManifest.methods
++      .filter((method) => method.system === system && method.schoolProfileId === schoolProfileId)
++      .map((method) => [method.id, method.state]),
++  );
++}
++
++function actualMethodStatuses(methodPlan: readonly { methodCardId: string; status: string }[]): Record<string, string> {
++  return Object.fromEntries(methodPlan.map(({ methodCardId, status }) => [methodCardId, status]));
++}
++
+ function renderPublishedResource(html: string, toolOutput: unknown) {
+   return new JSDOM(html, {
+     runScripts: "dangerously",
+     beforeParse(window) {
+       (window as unknown as { openai: unknown }).openai = { toolOutput };
+     },
+   }).window.document.getElementById("root")!;
+ }
+ 
+ function assertNoPrivateInterpretationMaterial(output: unknown) {
+@@ -170,21 +189,21 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
+       });
+       expect(preparation.isError).toBeUndefined();
+       const context = preparation.structuredContent!;
+       const expectedMethods = runtimeValidationManifest.methods
+         .filter((method) => method.system === "bazi" && method.schoolProfileId === schoolProfileId)
+         .sort((left, right) => left.order - right.order);
+       expect(context.schoolProfile.id).toBe(schoolProfileId);
+       expect(context.reportScaffold.schoolProfileIds).toEqual([schoolProfileId]);
+       expect(context.methodPlan.map(({ methodCardId }: { methodCardId: string }) => methodCardId))
+         .toEqual(expectedMethods.map(({ id }) => id));
+-      expect(context.methodPlan.every(({ status }: { status: string }) => status === "unavailable")).toBe(true);
++      expect(actualMethodStatuses(context.methodPlan)).toEqual(expectedMethodStatuses("bazi", schoolProfileId));
+       digests.add(context.calculationDigest);
+ 
+       const validation = await callTool("validate_interpretation_report", {
+         canonicalResult: bazi.canonicalResult,
+         readingContract,
+         preparedContextDigest: context.preparedContextDigest,
+         report: context.reportScaffold,
+         attempt: 1,
+       });
+       expect(validation.structuredContent).toMatchObject({
+@@ -344,21 +363,23 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
+       readingContract: fixture.readingContract,
+     });
+     expect(preparation.isError).toBeUndefined();
+     const context = preparation.structuredContent!;
+     expect(context).toMatchObject({
+       schemaVersion: "omds.interpretation-context.v1",
+       system: fixture.system,
+       compatibility: { schemaVersion: "omds.compatibility-manifest.v4" },
+     });
+     expect(context.methodPlan.length).toBeGreaterThan(0);
+-    expect(context.methodPlan.every(({ status }: { status: string }) => status === "unavailable")).toBe(true);
++    expect(actualMethodStatuses(context.methodPlan)).toEqual(
++      expectedMethodStatuses(fixture.system, fixture.readingContract.schoolProfileId as string),
++    );
+     expect(context.temporalAvailability[fixture.unavailableTemporalLayer]).toMatchObject({ available: false });
+     expect(Object.entries(context.temporalAvailability)
+       .filter(([layer]) => layer !== "natal")
+       .every(([, availability]: [string, any]) => availability.available === false)).toBe(true);
+     expect(context.reportScaffold).toMatchObject({
+       schemaVersion: "inner-lens.interpretation-report.v2",
+       calculationDigest: context.calculationDigest,
+       structuralDiagnosis: [],
+       domainAnalysis: [],
+       timeline: [],
+diff --git a/test/e2e-liuyao-bazi-interpretation.test.ts b/test/e2e-liuyao-bazi-interpretation.test.ts
+index 1466d36..7f10bea 100644
+--- a/test/e2e-liuyao-bazi-interpretation.test.ts
++++ b/test/e2e-liuyao-bazi-interpretation.test.ts
+@@ -6,31 +6,31 @@ import { BaziCalculator } from "../src/calculators/bazi-calculator.js";
+ import { LiuyaoCalculator } from "../src/calculators/liuyao-calculator.js";
+ import worker from "../src/index.js";
+ 
+ /**
+  * End-to-end gate for Plan 3 Task 8. This exercises the REAL, activation-gated
+  * runtime pipeline (`prepare_interpretation` + `validate_interpretation_report`
+  * over MCP, backed by `validateRuntimeReport`) against the Task-8 v2
+  * structural-demonstration fixtures for both systems, plus the fail-closed
+  * negative cases named by the task brief.
+  *
+- * Per the Task 8 scope ruling: every Liuyao and Bazi method card stays
+- * `state: unavailable` in `standards/activation/method-activation.yaml` (the
+- * `foundation-private-beta` release-channel gate in
+- * `compatibility/inner-lens-compatibility.yaml` is Plan 5's job, not this
+- * plan's). So citing a real, reviewed method card's evidence in a v2 report —
+- * even a perfectly well-formed one — is *always* honestly rejected right now
+- * with `METHOD_CARD_UNAVAILABLE`. The two "positive" tests below assert
+- * exactly that current, correct boundary for the natal/domain (Bazi) and
+- * supported-temporal (Liuyao, casting-moment) fixtures; the five negative
+- * tests confirm that a genuinely bad report is *also* rejected for its own
+- * specific reason, not merely swept up by the unavailable-method gate.
++ * Updated by Task 1 of the integration-release plan (2026-09-04, `full-interpretation` channel
++ * switch): `bazi.method.ziping-structure.v1` and all 7 Liuyao method cards (including
++ * `liuyao.method.timing.v1`, the one this file's Liuyao fixture cites) are now `state: active` in
++ * `standards/activation/method-activation.yaml`. So the two "positive" tests below no longer see
++ * any `METHOD_CARD_UNAVAILABLE` or `METHOD_PREREQUISITE_UNSATISFIED`-from-unavailability code --
++ * each fixture's own separate, pre-existing defect (its `domainAnalysis` block reuses its
++ * structuralDiagnosis block's structural/timing-reflection `claimRuleId` in a domain block, which
++ * requires a `domain-reflection` claim, and leaves that block's evidence uncited) is what remains,
++ * proving activation -- not any defect in the fixtures' otherwise-conformant content -- was what
++ * previously produced the unavailability codes. The five negative tests are unaffected: each
++ * asserts a distinct, unrelated rejection reason that has nothing to do with method availability.
+  */
+ 
+ type JsonRecord = Record<string, unknown>;
+ type ToolResult = {
+   content: Array<{ type: string; text: string }>;
+   isError?: boolean;
+   structuredContent?: JsonRecord;
+ };
+ 
+ let requestId = 900;
+@@ -143,54 +143,57 @@ function errorCodes(result: ToolResult): string[] {
+ 
+ function sortedErrorCodes(result: ToolResult): string[] {
+   return [...errorCodes(result)].sort();
+ }
+ 
+ function candidateReport(fixture: PreparedFixture, base: unknown): JsonRecord {
+   return { ...structuredClone(base) as JsonRecord, calculationDigest: fixture.context.calculationDigest };
+ }
+ 
+ describe("Liuyao/Bazi v2 interpretation — real end-to-end validation gates", () => {
+-  it("honestly gates the Bazi natal/domain structural fixture as unavailable (no active method)", async () => {
++  it("confirms activation resolved the Bazi natal/domain structural fixture's unavailability, leaving only its own pre-existing domain-block defect", async () => {
+     const fixture = await prepareBazi();
+     const result = await validate(fixture, candidateReport(fixture, baziReportV2));
+     expect(result.structuredContent).toMatchObject({ valid: false, nextAction: "repair-once" });
+     // Exact baseline, not a subset check: this fixture is otherwise fully conformant (schema,
+     // fact paths, canonical IDs, claim-rule ownership, provenance, required limitations, input
+-    // confidence all match), so every remaining error stems only from the method genuinely being
+-    // `unavailable` (by the Task 8 scope ruling) — one method-prerequisite failure, one uncited
+-    // exploratory domain block (it has no evidence to cite while its method is unavailable), and
+-    // one METHOD_CARD_UNAVAILABLE per evidence reference (support + counter). Asserting the exact
++    // confidence all match). Before Task 1 of the integration-release plan activated
++    // bazi.method.ziping-structure.v1, this same assertion also recorded two
++    // METHOD_CARD_UNAVAILABLE codes; those are now gone. What remains is the fixture's own,
++    // separate, pre-existing defect: its `domainAnalysis` block reuses the structuralDiagnosis
++    // block's structural claimRuleId (`bazi.claim.ziping-structure-candidates.v1`) in a domain
++    // block, which requires a domain-reflection claim (METHOD_PREREQUISITE_UNSATISFIED), and
++    // leaves that block's evidence uncited (EVIDENCE_MATERIAL_BLOCK_UNCITED). Asserting the exact
+     // sorted set — not `toContain` — so any future fixture drift (a broken fact path, a stale
+     // digest, a missing required limitation) shows up as a test failure instead of being silently
+-    // absorbed into "well, something's unavailable."
++    // absorbed into "well, something's wrong."
+     expect(sortedErrorCodes(result)).toEqual([
+       "EVIDENCE_MATERIAL_BLOCK_UNCITED",
+-      "METHOD_CARD_UNAVAILABLE",
+-      "METHOD_CARD_UNAVAILABLE",
+       "METHOD_PREREQUISITE_UNSATISFIED",
+     ]);
+   });
+ 
+-  it("honestly gates the Liuyao supported-temporal (casting-moment) structural fixture as unavailable (no active method)", async () => {
++  it("confirms activation resolved the Liuyao supported-temporal (casting-moment) structural fixture's unavailability, leaving only its own pre-existing domain-block defect", async () => {
+     const fixture = await prepareLiuyao();
+     const result = await validate(fixture, candidateReport(fixture, liuyaoReportV2));
+     expect(result.structuredContent).toMatchObject({ valid: false, nextAction: "repair-once" });
+-    // Same reasoning as the Bazi case, plus one TEMPORAL_LAYER_UNAVAILABLE per evidence
+-    // reference: Liuyao's casting-moment layer has no temporalResult wiring yet (per
++    // Same reasoning as the Bazi case (all 7 Liuyao method cards, including
++    // liuyao.method.timing.v1 this fixture cites, are active as of Task 1 of the
++    // integration-release plan; the METHOD_CARD_UNAVAILABLE codes this assertion recorded before
++    // that activation are gone), plus one TEMPORAL_LAYER_UNAVAILABLE per evidence reference:
++    // Liuyao's casting-moment layer has no temporalResult wiring yet (per
+     // test/e2e-interpretation-pipeline.test.ts's own comment — Ziwei and Liuyao have none), so
+     // the authoritative context never marks casting-moment available even though the reading
+-    // contract requests it.
++    // contract requests it. This is a separate, still-genuinely-true concern -- unrelated to
++    // method activation -- deliberately left exactly as it was.
+     expect(sortedErrorCodes(result)).toEqual([
+       "EVIDENCE_MATERIAL_BLOCK_UNCITED",
+-      "METHOD_CARD_UNAVAILABLE",
+-      "METHOD_CARD_UNAVAILABLE",
+       "METHOD_PREREQUISITE_UNSATISFIED",
+       "TEMPORAL_LAYER_UNAVAILABLE",
+       "TEMPORAL_LAYER_UNAVAILABLE",
+     ]);
+   });
+ 
+   describe("fail-closed negative cases", () => {
+     it("rejects an unsourced Ten-God meaning (a claim rule ID that was never reviewed)", async () => {
+       const fixture = await prepareBazi();
+       const report = candidateReport(fixture, baziReportV2);
+diff --git a/test/e2e/ziwei-interpretation-flow.test.ts b/test/e2e/ziwei-interpretation-flow.test.ts
+index 9a8d5f6..8c4140c 100644
+--- a/test/e2e/ziwei-interpretation-flow.test.ts
++++ b/test/e2e/ziwei-interpretation-flow.test.ts
+@@ -1,42 +1,50 @@
+ import { JSDOM } from "jsdom";
+ import { describe, expect, it } from "vitest";
+ 
+ import worker from "../../src/index.js";
+ import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
++import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
+ import ziweiFullCapabilityValid from "../../conformance/reports/ziwei-full-capability.valid.json";
+ import ziweiUnsupportedClaimInvalid from "../../conformance/reports/ziwei-unsupported-claim.invalid.json";
+ 
+ /**
+  * Task 8 (Plan 4, final task): proves the full, real Ziwei interpretation flow --
+  * `confirm_birth_details` -> `generate_personal_profile` -> `calculate_ziwei_temporal_profile` ->
+  * `prepare_interpretation` -> `validate_interpretation_report` -> the published report widget --
+  * over the actual MCP transport, exactly as an integrating client would drive it.
+  *
+- * Load-bearing honesty note (see task-8-brief.md and this task's own instructions): no Ziwei
+- * method's `state` can be `active` while the `foundation-private-beta` release channel holds
+- * (`standards/activation/method-activation.yaml`, unchanged by this task). So
+- * `prepare_interpretation`'s real `reportScaffold` for a genuine natal Ziwei chart is honestly
+- * *empty* -- there is no approved claim to cite yet. The brief's illustrative Step 1 test text
+- * ("Bằng chứng", `[data-claim-rule-id]` elements) describes what a report looks like once a school
+- * is genuinely active; that text does not exist anywhere in the shipped widget (which uses
+- * `data-claim-id` / `details[data-evidence-id]`, and an English/Vietnamese "Audit details" /
+- * "Chi tiết kiểm chứng" label -- see `src/presentation/report-app.ts`). This file proves the real
+- * flow renders that honest empty state correctly (never fabricating or leaking a claim), proves
+- * the fail-closed repair -> facts-only path using Task 7's own adversarial conformance fixture as
+- * the rejected candidate (`ziwei-unsupported-claim.invalid.json`, rejected at the schema level --
+- * `EVIDENCE_PATH_FORBIDDEN`/`REPORT_REQUIRED_LIMITATION_MISSING`/`REPORT_SCHEMA_INVALID`, per
+- * `validateInterpretationReportV2`; matches `test/skills/ziwei-full-capability.test.ts`'s own
+- * "rejects the bundled adversarial fixture at the schema level" framing), and separately locks the
+- * plan's central claim -- that only activation, not any defect in the content itself, blocks
+- * Task 7's schema-*approved* demonstration fixture (`ziwei-full-capability.valid.json`) -- by
+- * running it through this same real pipeline and asserting its exact rejection codes.
++ * Updated by Task 1 of the integration-release plan (2026-09-04): that task performed the
++ * `foundation-private-beta` -> `full-interpretation` release-channel switch and activated 5 of
++ * Ziwei's 7 method cards (`domain-analysis`, `four-transformations`, `global-star-system`,
++ * `life-body-axis`, `palace-network`; `timing` and `verify-chart` remain unavailable, having no
++ * populated claim rules). `prepare_interpretation`'s `reportScaffold` still stays content-free
++ * regardless of any method's activation state -- it is a prose-free scaffold for a substantive
++ * Skill to fill in later (`src/interpretation/runtime/report-scaffold.ts`), never produced by
++ * `prepare_interpretation` itself -- so the flow below still renders an honestly empty, validated
++ * report even though most Ziwei methods are now active. The brief's illustrative Step 1 test text
++ * ("Bằng chứng", `[data-claim-rule-id]` elements) describes what a report looks like once a
++ * substantive Skill has filled it in; that text does not exist anywhere in the shipped widget
++ * (which uses `data-claim-id` / `details[data-evidence-id]`, and an English/Vietnamese "Audit
++ * details" / "Chi tiết kiểm chứng" label -- see `src/presentation/report-app.ts`). This file
++ * proves the real flow renders that honest empty state correctly (never fabricating or leaking a
++ * claim), proves the fail-closed repair -> facts-only path using Task 7's own adversarial
++ * conformance fixture as the rejected candidate (`ziwei-unsupported-claim.invalid.json`, rejected
++ * at the schema level -- `EVIDENCE_PATH_FORBIDDEN`/`REPORT_REQUIRED_LIMITATION_MISSING`/
++ * `REPORT_SCHEMA_INVALID`, per `validateInterpretationReportV2`; matches
++ * `test/skills/ziwei-full-capability.test.ts`'s own "rejects the bundled adversarial fixture at
++ * the schema level" framing), and separately confirms this task's own central claim -- that
++ * activation, not any defect in the content itself, was what previously blocked Task 7's
++ * schema-*approved* demonstration fixture (`ziwei-full-capability.valid.json`) -- by running it
++ * through this same real pipeline now that activation has happened, and asserting its remaining
++ * rejection code is exactly the fixture's own pre-existing, deliberately uncited evidence block,
++ * with every `METHOD_CARD_UNAVAILABLE` code gone.
+  */
+ 
+ const REPORT_APP_URI = "ui://widget/inner-lens-report.html";
+ 
+ type ToolResult = {
+   content: Array<{ type: string; text: string }>;
+   isError?: boolean;
+   structuredContent?: Record<string, any>;
+ };
+ 
+@@ -152,24 +160,28 @@ async function runZiweiInterpretationFlow(input: AnnualInput) {
+ 
+   const preparation = await callTool("prepare_interpretation", {
+     system: "ziwei",
+     canonicalResult,
+     temporalResult,
+     readingContract,
+   });
+   expect(preparation.isError).toBeUndefined();
+   const context = preparation.structuredContent!;
+   expect(context.methodPlan.length).toBeGreaterThan(0);
+-  // Every method stays "unavailable" while the release channel holds -- this is the load-bearing
+-  // policy this whole plan has upheld task over task, restated here as a live assertion rather
+-  // than trusted prose.
+-  expect(context.methodPlan.every(({ status }: { status: string }) => status === "unavailable")).toBe(true);
++  // Exact per-method activation state, read from the same runtime manifest
++  // `prepare_interpretation` itself consults -- 5 of 7 Ziwei methods are active as of Task 1 of
++  // the integration-release plan, restated here as a live assertion rather than trusted prose.
++  const expectedZiweiMethods = runtimeValidationManifest.methods.filter((method) => (
++    method.system === "ziwei" && method.schoolProfileId === "ziwei.school.zhongzhou.v1"
++  ));
++  expect(context.methodPlan.map(({ status }: { status: string }) => status).sort())
++    .toEqual(expectedZiweiMethods.map(({ state }) => state).sort());
+ 
+   const validation = await callTool("validate_interpretation_report", {
+     canonicalResult,
+     temporalResult,
+     readingContract,
+     preparedContextDigest: context.preparedContextDigest,
+     report: context.reportScaffold,
+     attempt: 1,
+   });
+   expect(validation.isError).toBeUndefined();
+@@ -280,21 +292,21 @@ async function runZiweiFailedRepairFlow() {
+ 
+   return {
+     attemptOne: attemptOne.structuredContent!,
+     validation: attemptTwo.structuredContent!,
+     widget,
+     forbiddenCandidateSentence,
+   };
+ }
+ 
+ describe("Ziwei interpretation flow (end to end, through the real MCP tools and widget)", () => {
+-  it("renders only a validated Zhongzhou-school report, honestly empty while every method stays unavailable", async () => {
++  it("renders only a validated Zhongzhou-school report, honestly empty because prepare_interpretation never fills interpretive content", async () => {
+     const flow = await runZiweiInterpretationFlow(approvedAnnualInput("2026"));
+ 
+     expect(flow.validation.valid).toBe(true);
+     expect(flow.validation.nextAction).toBe("render-validated");
+     expect(flow.validation.validatedReport).toMatchObject({
+       system: "ziwei",
+       schoolProfileIds: ["ziwei.school.zhongzhou.v1"],
+       structuralDiagnosis: [],
+       domainAnalysis: [],
+     });
+@@ -319,29 +331,37 @@ describe("Ziwei interpretation flow (end to end, through the real MCP tools and
+ 
+     expect(flow.validation.nextAction).toBe("render-facts-only");
+     expect(flow.widget.querySelector("[data-section='facts']")).not.toBeNull();
+     expect(flow.widget.querySelectorAll("[data-claim-id]")).toHaveLength(0);
+     expect(flow.widget.textContent).not.toContain(flow.forbiddenCandidateSentence);
+     for (const section of ["structural-diagnosis", "domain-analysis", "timeline", "scenarios", "actions"]) {
+       expect(flow.widget.querySelector(`[data-section='${section}']`)).toBeNull();
+     }
+   });
+ 
+-  it("locks the plan's central claim: only activation, not any defect in the content, blocks Task 7's schema-approved fixture", async () => {
++  it("confirms activation resolved the plan's central claim: Task 7's schema-approved fixture is now blocked only by its own pre-existing uncited-evidence defect", async () => {
+     // The direct Ziwei analogue of the Bazi/Liuyao baseline Plan 3 established
+     // (test/e2e-liuyao-bazi-interpretation.test.ts's "honestly gates the Bazi natal/domain
+-    // structural fixture as unavailable" test): ziwei-full-capability.valid.json is otherwise
+-    // fully conformant (schema, fact paths, canonical IDs, claim-rule ownership -- see
+-    // test/plugin/report-conformance.test.ts and test/skills/ziwei-full-capability.test.ts), so
+-    // running it through the REAL activation-gated pipeline should fail for exactly one reason:
+-    // the cited methods are unavailable. This converts that claim from prose into a locked
+-    // assertion instead of leaving it untested.
++    // structural fixture as unavailable" test), now re-run after Task 1 of the integration-release
++    // plan activated ziwei.method.global-star-system.v1 and ziwei.method.life-body-axis.v1 (the
++    // two methods this fixture's structuralDiagnosis blocks cite). Before that activation, this
++    // exact assertion recorded four METHOD_CARD_UNAVAILABLE codes alongside one
++    // EVIDENCE_MATERIAL_BLOCK_UNCITED code -- proving activation, not any defect in the content
++    // itself, was what blocked this otherwise fully conformant fixture (schema, fact paths,
++    // canonical IDs, claim-rule ownership -- see test/plugin/report-conformance.test.ts and
++    // test/skills/ziwei-full-capability.test.ts). Now that those two methods are active, every
++    // METHOD_CARD_UNAVAILABLE code is gone: the only remaining rejection is the fixture's own,
++    // separate, deliberately-included defect -- its domainAnalysis block
++    // (claimRuleId ziwei.claim.domain-analysis.v1, itself now active too) cites empty
++    // `supportingEvidence` on purpose, since it demonstrates only the target-period contract, not
++    // an actual annual finding (see the fixture's own `limitations` text). This is exactly the
++    // predicted, confirming outcome, not a new or unexpected failure.
+     const canonicalResult = await new ZiweiCalculator().calculate({
+       system: "ziwei",
+       birth: { birthDate: "1991-02-01", birthTime: "19:45", gender: "M" },
+     }) as unknown as Record<string, unknown>;
+     const readingContract = ziweiFullCapabilityValid.readingContract;
+     const preparation = await callTool("prepare_interpretation", { system: "ziwei", canonicalResult, readingContract });
+     expect(preparation.isError).toBeUndefined();
+     const context = preparation.structuredContent!;
+ 
+     // Only the digest is overridden to bind against this real prepared context (the fixture's own
+@@ -351,24 +371,19 @@ describe("Ziwei interpretation flow (end to end, through the real MCP tools and
+     const result = await callTool("validate_interpretation_report", {
+       canonicalResult,
+       readingContract,
+       preparedContextDigest: context.preparedContextDigest,
+       report: candidate,
+       attempt: 1,
+     });
+ 
+     expect(result.isError).toBeUndefined();
+     expect(result.structuredContent).toMatchObject({ valid: false, attempt: 1, nextAction: "repair-once" });
+-    // Exact sorted set: one EVIDENCE_MATERIAL_BLOCK_UNCITED (the fixture's own annual domainAnalysis
+-    // block deliberately cites no evidence yet -- see its centralFinding) plus one
+-    // METHOD_CARD_UNAVAILABLE per evidence reference across the two structuralDiagnosis blocks (2
+-    // blocks x 2 references each = 4). No claim-ownership, cross-system, or schema defect
+-    // contributes a single code -- confirming the content itself is otherwise clean.
+-    expect(sortedErrorCodes(result)).toEqual([
+-      "EVIDENCE_MATERIAL_BLOCK_UNCITED",
+-      "METHOD_CARD_UNAVAILABLE",
+-      "METHOD_CARD_UNAVAILABLE",
+-      "METHOD_CARD_UNAVAILABLE",
+-      "METHOD_CARD_UNAVAILABLE",
+-    ]);
++    // Exact sorted set, now that global-star-system and life-body-axis are active: only the
++    // fixture's own pre-existing EVIDENCE_MATERIAL_BLOCK_UNCITED (its annual domainAnalysis block
++    // deliberately cites no evidence yet -- see its centralFinding). Every METHOD_CARD_UNAVAILABLE
++    // code this same assertion recorded before Task 1's activation is gone. No claim-ownership,
++    // cross-system, or schema defect contributes a single code -- confirming the content is
++    // otherwise clean.
++    expect(sortedErrorCodes(result)).toEqual(["EVIDENCE_MATERIAL_BLOCK_UNCITED"]);
+   });
+ });
+diff --git a/test/interpretation/prepare-interpretation.test.ts b/test/interpretation/prepare-interpretation.test.ts
+index 5cf4aba..defa40d 100644
+--- a/test/interpretation/prepare-interpretation.test.ts
++++ b/test/interpretation/prepare-interpretation.test.ts
+@@ -153,30 +153,30 @@ describe("deterministic interpretation preparation", () => {
+     for (const [index, schoolProfileId] of profileIds.entries()) {
+       const context = contexts[index]!;
+       const expectedMethods = runtimeValidationManifest.methods
+         .filter((method) => method.system === "bazi" && method.schoolProfileId === schoolProfileId)
+         .sort((left, right) => left.order - right.order);
+       expect(context.schoolProfile.id).toBe(schoolProfileId);
+       expect(context.readingContract.schoolProfileId).toBe(schoolProfileId);
+       expect(context.reportScaffold.schoolProfileIds).toEqual([schoolProfileId]);
+       expect(context.reportScaffold.readingContract.schoolProfileId).toBe(schoolProfileId);
+       expect(context.methodPlan.map(({ methodCardId }) => methodCardId)).toEqual(expectedMethods.map(({ id }) => id));
+-      expect(context.methodPlan.every(({ status }) => status === "unavailable")).toBe(true);
++      expect(context.methodPlan.map(({ status }) => status)).toEqual(expectedMethods.map(({ state }) => state));
+       expect(context.reportScaffold).toMatchObject({
+         structuralDiagnosis: [],
+         domainAnalysis: [],
+         timeline: [],
+         scenarios: [],
+         recommendations: [],
+       });
+       expect(context.reportScaffold.limitations).toEqual(expect.arrayContaining(
+-        expectedMethods.map(({ id }) => `Method ${id} is unavailable.`),
++        expectedMethods.filter(({ state }) => state !== "active").map(({ id }) => `Method ${id} is unavailable.`),
+       ));
+     }
+   });
+ 
+   it("selects the exact requested supported school and preserves manifest method order and classification", async () => {
+     const context = await prepareInterpretation({
+       system: "bazi",
+       canonicalResult: await canonicalBaziProfile(),
+       readingContract: natalContract("bazi.school.ziping-structure.v1"),
+     });
+@@ -231,39 +231,53 @@ describe("deterministic interpretation preparation", () => {
+ 
+     expect(new Set([career.calculationDigest, relationships.calculationDigest, annual.calculationDigest]))
+       .toHaveLength(1);
+     expect(new Set([
+       career.preparedContextDigest,
+       relationships.preparedContextDigest,
+       annual.preparedContextDigest,
+     ])).toHaveLength(3);
+   });
+ 
+-  it("keeps every current production method unavailable and builds an empty limitations-only v2 scaffold", async () => {
++  it("matches every Liuyao method's exact activation state and still builds a prose-free v2 scaffold", async () => {
+     const context = await prepareInterpretation({
+       system: "liuyao",
+       canonicalResult: await canonicalLiuyaoReading(),
+       readingContract: natalContract("liuyao.school.jingfang-zengshan.v1", ["question"]),
+     });
+ 
+-    expect(context.methodPlan.every(({ status }) => status === "unavailable")).toBe(true);
++    // All 7 Liuyao method cards are active as of Task 1 of the integration-release plan -- but
++    // this reads the exact expected state from the same runtime manifest `prepareInterpretation`
++    // itself consults, rather than hardcoding "every unavailable" (which broke) or "every active"
++    // (which would just as easily break the same way for a future card that isn't yet ready).
++    const expectedMethods = runtimeValidationManifest.methods.filter((method) => (
++      method.system === "liuyao" && method.schoolProfileId === "liuyao.school.jingfang-zengshan.v1"
++    ));
++    expect(context.methodPlan.map(({ status }) => status).sort())
++      .toEqual(expectedMethods.map(({ state }) => state).sort());
+     expect(context.reportScaffold).toMatchObject({
+       schemaVersion: "inner-lens.interpretation-report.v2",
+       system: "liuyao",
+       schoolProfileIds: ["liuyao.school.jingfang-zengshan.v1"],
+       structuralDiagnosis: [],
+       domainAnalysis: [],
+       timeline: [],
+       scenarios: [],
+       recommendations: [],
+     });
+-    expect(context.reportScaffold.limitations.join(" ")).toMatch(/unavailable/i);
++    // All 7 Liuyao methods are active, so no `Method ... is unavailable.` limitation line should
++    // exist for this school; the scaffold is still prose-free (structuralDiagnosis/domainAnalysis
++    // stay empty above -- filled in later by a substantive Skill, never by prepare_interpretation
++    // itself) and still carries real limitations from the non-natal temporal layers this natal-only
++    // reading contract left unrequested.
++    expect(context.reportScaffold.limitations.some((line: string) => line.includes("is unavailable."))).toBe(false);
++    expect(context.reportScaffold.limitations.join(" ")).toMatch(/no target period was requested/i);
+     expect(JSON.stringify(context.reportScaffold)).not.toMatch(/suggested finding|traditional|source narrative/i);
+   });
+ 
+   it("rejects a stale generic temporal-envelope shape as a Ziwei temporalResult (superseded by the real ZiweiTemporalProfileV1 binding below)", async () => {
+     // Before this task, any system's temporalResult other than Bazi's was left completely
+     // unvalidated (silently ignored) -- this generic `temporal-envelope.v1` shape was the
+     // regression guard for that. Now that `bindZiweiTemporalResult` genuinely validates a
+     // supplied Ziwei temporalResult, this stale, non-`ZiweiTemporalProfileV1` shape is rejected on
+     // its schema-version mismatch rather than silently ignored.
+     await expect(prepareInterpretation({
+@@ -380,23 +394,28 @@ describe("deterministic interpretation preparation", () => {
+         canonicalResult: natal,
+         temporalResult,
+         readingContract: { ...natalContract("bazi.school.ziping-structure.v1"), targetPeriod: target },
+       });
+ 
+       const temporalEntries = context.evidenceIndex.filter(({ factPath }) => factPath.startsWith("temporal."));
+       expect(temporalEntries.length).toBeGreaterThan(0);
+       expect(temporalEntries.every(({ temporalLayer }) => temporalLayer !== "natal")).toBe(true);
+       expect(temporalEntries.every(({ availability }) => availability === "available")).toBe(true);
+       expect(new Set(temporalEntries.map(({ temporalLayer }) => temporalLayer))).toEqual(new Set(["long-cycle", "annual"]));
+-      // Temporal evidence never activates interpretation: methods stay unavailable and the
++      // Temporal evidence never activates interpretation: each method's status stays exactly what
++      // activation independently set (never derived from indexed temporal facts), and the
+       // temporal layers stay marked unavailable for interpretation regardless of indexed facts.
+-      expect(context.methodPlan.every(({ status }) => status === "unavailable")).toBe(true);
++      const expectedMethods = runtimeValidationManifest.methods.filter((method) => (
++        method.system === "bazi" && method.schoolProfileId === "bazi.school.ziping-structure.v1"
++      ));
++      expect(context.methodPlan.map(({ status }) => status).sort())
++        .toEqual(expectedMethods.map(({ state }) => state).sort());
+       expect(context.temporalAvailability["long-cycle"]).toMatchObject({ available: false });
+       expect(context.temporalAvailability.annual).toMatchObject({ available: false });
+     });
+ 
+     it("requires a reading-contract target period before accepting a temporalResult", async () => {
+       const natal = await canonicalBaziProfileWithTimezone();
+       const temporalResult = await matchingBaziTemporalResult(natal);
+ 
+       await expect(prepareInterpretation({
+         system: "bazi",
+@@ -550,23 +569,28 @@ describe("deterministic interpretation preparation", () => {
+         canonicalResult: natal,
+         temporalResult,
+         readingContract: annualContract("ziwei.school.zhongzhou.v1", "2026"),
+       });
+ 
+       const temporalEntries = context.evidenceIndex.filter(({ factPath }) => factPath.startsWith("temporal."));
+       expect(temporalEntries.length).toBeGreaterThan(0);
+       expect(temporalEntries.every(({ temporalLayer }) => temporalLayer !== "natal")).toBe(true);
+       expect(temporalEntries.every(({ availability }) => availability === "available")).toBe(true);
+       expect(new Set(temporalEntries.map(({ temporalLayer }) => temporalLayer))).toEqual(new Set(["long-cycle", "annual"]));
+-      // Temporal evidence never activates interpretation: methods stay unavailable and the
++      // Temporal evidence never activates interpretation: each method's status stays exactly what
++      // activation independently set (never derived from indexed temporal facts), and the
+       // temporal layers stay marked unavailable for interpretation regardless of indexed facts.
+-      expect(context.methodPlan.every(({ status }) => status === "unavailable")).toBe(true);
++      const expectedMethods = runtimeValidationManifest.methods.filter((method) => (
++        method.system === "ziwei" && method.schoolProfileId === "ziwei.school.zhongzhou.v1"
++      ));
++      expect(context.methodPlan.map(({ status }) => status).sort())
++        .toEqual(expectedMethods.map(({ state }) => state).sort());
+       expect(context.temporalAvailability["long-cycle"]).toMatchObject({ available: false });
+       expect(context.temporalAvailability.annual).toMatchObject({ available: false });
+     });
+ 
+     it("requires a reading-contract target period before accepting a temporalResult", async () => {
+       const natal = await canonicalZiweiProfileWithTimezone();
+       const temporalResult = await matchingZiweiTemporalResult(natal);
+ 
+       await expect(prepareInterpretation({
+         system: "ziwei",
+diff --git a/test/plugin/manifest.test.ts b/test/plugin/manifest.test.ts
+index f9dc89f..1a3baf8 100644
+--- a/test/plugin/manifest.test.ts
++++ b/test/plugin/manifest.test.ts
+@@ -76,27 +76,27 @@ describe("Inner Lens release manifests", () => {
+   it("maps the existing App connection without changing the endpoint", () => {
+     expect(app?.apps["inner-lens"]).toEqual({
+       id: "plugin_asdk_app_6a8cf17622b081919d6a8b27deed4004",
+       category: "Lifestyle",
+       required: true,
+     });
+     expect(plugin.apps).toBe("./.app.json");
+     expect(mcp.mcpServers["inner-lens"].url).toBe("https://inner.lens.io.vn/mcp");
+   });
+ 
+-  it("pins version 0.3.0 across package, plugin, and compatibility", () => {
++  it("pins version 1.0.0 across package, plugin, and compatibility", () => {
+     expect(new Set([
+       packageJson.version,
+       plugin.version,
+       compatibility.worker.version,
+       compatibility.plugin.version,
+-    ])).toEqual(new Set(["0.3.0"]));
++    ])).toEqual(new Set(["1.0.0"]));
+   });
+ 
+   it("advertises the active generated-Skill report pipeline with honest current limitations", () => {
+     expect(plugin.interface.capabilities).toEqual(["Read"]);
+     expect(plugin.interface.defaultPrompt).toHaveLength(3);
+     for (const prompt of plugin.interface.defaultPrompt) {
+       expect(typeof prompt).toBe("string");
+       expect(prompt.length).toBeLessThanOrEqual(128);
+       expect(prompt).toMatch(/generated Skill/i);
+       expect(prompt).toMatch(/report-v2 validator/i);
+diff --git a/test/plugin/mcp-conformance.test.ts b/test/plugin/mcp-conformance.test.ts
+index c47eff0..e049142 100644
+--- a/test/plugin/mcp-conformance.test.ts
++++ b/test/plugin/mcp-conformance.test.ts
+@@ -136,21 +136,21 @@ const prohibitedRuntimeKeys = [
+   "reportGeneration",
+   "omdsCatalog",
+ ] as const;
+ 
+ describe("MCP transport conformance", () => {
+   it("initializes through the exported stateless Worker", async () => {
+     const { response, message } = await initializeMcp();
+     expect(response.status).toBe(200);
+     expect(message.result).toMatchObject({
+       protocolVersion,
+-      serverInfo: { name: "inner-lens", version: "0.3.0" },
++      serverInfo: { name: "inner-lens", version: "1.0.0" },
+     });
+   });
+ 
+   it("publishes exactly the pinned sorted thirteen-tool inventory", async () => {
+     const { response, message } = await listMcpTools();
+     expect(response.status).toBe(200);
+     const tools = (message.result as { tools: Array<{ name: string }> }).tools;
+     expect(tools.map(({ name }) => name).sort()).toEqual(expectedTools);
+     expect(expectedTools).toEqual([...expectedTools].sort());
+   });
+diff --git a/test/release/release-bundle.test.ts b/test/release/release-bundle.test.ts
+new file mode 100644
+index 0000000..4a2817e
+--- /dev/null
++++ b/test/release/release-bundle.test.ts
+@@ -0,0 +1,171 @@
++import { describe, expect, it } from "vitest";
++
++import { loadReleaseBundle, type InnerLensReleaseBundleV1 } from "../../src/release/release-bundle.js";
++import { verifyReleaseBundle } from "../../src/release/verify-release-bundle.js";
++
++const releaseBundle = loadReleaseBundle();
++
++function bundleWithOldReportSchema(): InnerLensReleaseBundleV1 {
++  return {
++    ...structuredClone(releaseBundle),
++    reportVersion: "inner-lens.interpretation-report.v1" as InnerLensReleaseBundleV1["reportVersion"],
++  };
++}
++
++describe("release bundle", () => {
++  it("pins the exact three-system release contract shape", () => {
++    expect(releaseBundle).toMatchObject({
++      schemaVersion: "inner-lens.release-bundle.v1",
++      interpretationContextVersion: "omds.interpretation-context.v1",
++      reportVersion: "inner-lens.interpretation-report.v2",
++    });
++    expect(releaseBundle.releaseVersion).toEqual(expect.any(String));
++    expect(releaseBundle.omdsVersion).toMatch(/^sha256:[0-9a-f]{64}$/);
++    expect(releaseBundle.runtimeManifestDigest).toMatch(/^sha256:[0-9a-f]{64}$/);
++    expect(releaseBundle.widgetDigest).toMatch(/^sha256:[0-9a-f]{64}$/);
++    expect(Object.keys(releaseBundle.systems).sort()).toEqual(["bazi", "liuyao", "ziwei"]);
++    expect(Object.keys(releaseBundle.skills).sort()).toEqual([
++      "interpret-bazi", "interpret-liuyao", "interpret-ziwei", "synthesize-metaphysics",
++    ]);
++  });
++
++  it.each(["liuyao", "bazi", "ziwei"] as const)("pins the complete %s capability", (system) => {
++    const capability = releaseBundle.systems[system];
++    expect(capability.status).toBe("active");
++    expect(capability.oracleFixtureDigest).toMatch(/^sha256:[0-9a-f]{64}$/);
++    expect(capability.activeClaimRuleIds.length).toBeGreaterThan(0);
++    expect(capability.skillDigest).toMatch(/^sha256:[0-9a-f]{64}$/);
++  });
++
++  it("only names the exact 15 method cards Task 1 activated, and no others", () => {
++    expect([...releaseBundle.systems.liuyao.activeMethodIds]).toEqual([
++      "liuyao.method.combinations.v1",
++      "liuyao.method.month-day-strength.v1",
++      "liuyao.method.moving-line-effects.v1",
++      "liuyao.method.question-contract.v1",
++      "liuyao.method.timing.v1",
++      "liuyao.method.tomb-storage.v1",
++      "liuyao.method.use-spirit-selection.v1",
++    ]);
++    expect([...releaseBundle.systems.bazi.activeMethodIds]).toEqual([
++      "bazi.method.climate-adjustment.v1",
++      "bazi.method.strength-balancing.v1",
++      "bazi.method.ziping-structure.v1",
++    ]);
++    expect([...releaseBundle.systems.ziwei.activeMethodIds]).toEqual([
++      "ziwei.method.domain-analysis.v1",
++      "ziwei.method.four-transformations.v1",
++      "ziwei.method.global-star-system.v1",
++      "ziwei.method.life-body-axis.v1",
++      "ziwei.method.palace-network.v1",
++    ]);
++    const totalActive = Object.values(releaseBundle.systems)
++      .reduce((sum, capability) => sum + capability.activeMethodIds.length, 0);
++    expect(totalActive).toBe(15);
++  });
++
++  it("derives each system's Skill digest from its packaged Skill entry", () => {
++    for (const system of ["liuyao", "bazi", "ziwei"] as const) {
++      expect(releaseBundle.systems[system].skillDigest)
++        .toBe(releaseBundle.skills[`interpret-${system}`].digest);
++    }
++  });
++
++  it("computes a real digest for Ziwei's empty oracle-fixture set", () => {
++    // Ziwei's active claim rules are natal domain-reflection claims backed only by owner-attested
++    // method authority -- no oracle source is required or referenced -- so this is legitimately
++    // an empty list, but its digest must still be a real, deterministic sha256 value.
++    expect(releaseBundle.systems.ziwei.oracleFixtures).toEqual([]);
++    expect(releaseBundle.systems.ziwei.oracleFixtureDigest).toMatch(/^sha256:[0-9a-f]{64}$/);
++  });
++
++  it("pins Liuyao's oracle fixtures to the exact cross-validated sources", () => {
++    expect(releaseBundle.systems.liuyao.oracleFixtures.map(({ sourceId }) => sourceId)).toEqual([
++      "bopo-najia",
++      "yaomancy-liuyao-engine",
++    ]);
++    for (const fixture of releaseBundle.systems.liuyao.oracleFixtures) {
++      expect(fixture.reviewStatus).toBe("cross-validated");
++      expect(fixture.revision).toMatch(/^[0-9a-f]{40}$/);
++    }
++  });
++
++  it("is idempotent: loading the bundle twice produces byte-identical content", () => {
++    expect(JSON.stringify(loadReleaseBundle())).toBe(JSON.stringify(releaseBundle));
++  });
++
++  it("verifies the current bundle against itself with no errors", () => {
++    const result = verifyReleaseBundle(structuredClone(releaseBundle));
++    expect(result).toEqual({ ok: true, errors: [] });
++  });
++
++  it("rejects independently valid but incompatible artifacts", () => {
++    const result = verifyReleaseBundle(bundleWithOldReportSchema());
++    expect(result.ok).toBe(false);
++    expect(result.errors).toContainEqual(expect.objectContaining({ code: "BUNDLE_SCHEMA_MISMATCH" }));
++  });
++
++  it("rejects a bundle missing a required system", () => {
++    const mutated = structuredClone(releaseBundle) as Partial<InnerLensReleaseBundleV1>;
++    delete (mutated.systems as Record<string, unknown>).bazi;
++    const result = verifyReleaseBundle(mutated as InnerLensReleaseBundleV1);
++    expect(result.errors).toContainEqual(expect.objectContaining({ code: "BUNDLE_MISSING_SYSTEM" }));
++  });
++
++  it("rejects a bundle that downgrades a required system to unavailable", () => {
++    const mutated = structuredClone(releaseBundle);
++    mutated.systems.ziwei.status = "unavailable";
++    const result = verifyReleaseBundle(mutated);
++    expect(result.errors).toContainEqual(expect.objectContaining({ code: "BUNDLE_INACTIVE_SYSTEM" }));
++  });
++
++  it("rejects a bundle with a stale claim-rule set for a system", () => {
++    const mutated = structuredClone(releaseBundle);
++    mutated.systems.bazi.activeClaimRuleIds = [
++      ...mutated.systems.bazi.activeClaimRuleIds,
++      "bazi.claim.invented-extra.v1" as InnerLensReleaseBundleV1["systems"]["bazi"]["activeClaimRuleIds"][number],
++    ];
++    const result = verifyReleaseBundle(mutated);
++    expect(result.errors).toContainEqual(expect.objectContaining({ code: "BUNDLE_SYSTEM_MISMATCH" }));
++  });
++
++  it("rejects a bundle with a stale or missing Skill entry", () => {
++    const missingSkill = structuredClone(releaseBundle) as Partial<InnerLensReleaseBundleV1>;
++    delete (missingSkill.skills as Record<string, unknown>)["synthesize-metaphysics"];
++    expect(verifyReleaseBundle(missingSkill as InnerLensReleaseBundleV1).errors).toContainEqual(
++      expect.objectContaining({ code: "BUNDLE_MISSING_SKILL" }),
++    );
++
++    const staleSkill = structuredClone(releaseBundle);
++    staleSkill.skills["interpret-liuyao"].digest = `sha256:${"0".repeat(64)}`;
++    expect(verifyReleaseBundle(staleSkill).errors).toContainEqual(
++      expect.objectContaining({ code: "BUNDLE_SKILL_MISMATCH" }),
++    );
++  });
++
++  it("rejects a stale releaseVersion, omdsVersion, runtimeManifestDigest, or widgetDigest", () => {
++    const staleRelease = structuredClone(releaseBundle);
++    staleRelease.releaseVersion = "0.0.0";
++    expect(verifyReleaseBundle(staleRelease).errors).toContainEqual(
++      expect.objectContaining({ code: "BUNDLE_VERSION_MISMATCH" }),
++    );
++
++    const staleOmds = structuredClone(releaseBundle);
++    staleOmds.omdsVersion = `sha256:${"1".repeat(64)}`;
++    expect(verifyReleaseBundle(staleOmds).errors).toContainEqual(
++      expect.objectContaining({ code: "BUNDLE_VERSION_MISMATCH" }),
++    );
++
++    const staleRuntime = structuredClone(releaseBundle);
++    staleRuntime.runtimeManifestDigest = `sha256:${"2".repeat(64)}`;
++    expect(verifyReleaseBundle(staleRuntime).errors).toContainEqual(
++      expect.objectContaining({ code: "BUNDLE_DIGEST_MISMATCH" }),
++    );
++
++    const staleWidget = structuredClone(releaseBundle);
++    staleWidget.widgetDigest = `sha256:${"3".repeat(64)}`;
++    expect(verifyReleaseBundle(staleWidget).errors).toContainEqual(
++      expect.objectContaining({ code: "BUNDLE_DIGEST_MISMATCH" }),
++    );
++  });
++});
+diff --git a/test/standards/compatibility-manifest.test.ts b/test/standards/compatibility-manifest.test.ts
+index 2ff06d8..54c954a 100644
+--- a/test/standards/compatibility-manifest.test.ts
++++ b/test/standards/compatibility-manifest.test.ts
+@@ -1,20 +1,22 @@
+ import { spawnSync } from "node:child_process";
+ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+ import { tmpdir } from "node:os";
+ import { join } from "node:path";
+ import { afterEach, describe, expect, it } from "vitest";
+ 
+ import { SERVICE_VERSION } from "../../src/version.js";
+ import {
+   assertCompatibleArtifactSet,
+   assertFoundationPrivateBetaPolicy,
++  assertFullInterpretationPolicy,
++  assertReleasePolicy,
+   compatibilityManifest,
+ } from "../../src/standards/generated/compatibility-manifest.js";
+ import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
+ import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
+ import { assertSchoolProfileCompatibility } from "../../scripts/generate-compatibility-manifest.js";
+ 
+ const temporaryDirectories: string[] = [];
+ 
+ afterEach(() => {
+   for (const directory of temporaryDirectories.splice(0)) {
+@@ -46,47 +48,111 @@ function mutateFixture(rootDir: string, relativePath: string, from: string, to:
+ }
+ 
+ function checkCompatibilityFixture(rootDir: string) {
+   return spawnSync(
+     process.execPath,
+     [join(process.cwd(), "node_modules", "tsx", "dist", "cli.mjs"), "scripts/generate-compatibility-manifest.ts", "--check"],
+     { cwd: rootDir, encoding: "utf8" },
+   );
+ }
+ 
+-function manifestWithActiveMethod() {
+-  const manifest = structuredClone(compatibilityManifest) as {
+-    methods: Record<string, { state: "active" | "unavailable"; impact: string; version?: number | string }>;
++type MutableManifest = {
++  releasePolicy: {
++    channel: "foundation-private-beta" | "full-interpretation";
++    interpretationAvailability: "limitations-only" | "domain-rich";
++    requiredSystems: readonly ["liuyao", "bazi", "ziwei"];
++    requireAllMethodsUnavailable: boolean;
++    requireAllTemporalSchemasUnavailable: boolean;
++  };
++  methods: Record<string, { state: "active" | "unavailable"; impact: string; version?: number | string }>;
++  temporalSchemas: Record<string, { state: "active" | "unavailable"; impact: string; version?: number | string }>;
++};
++
++function cloneManifest(): MutableManifest {
++  return structuredClone(compatibilityManifest) as unknown as MutableManifest;
++}
++
++/** A beta-shaped fixture (independent of the live, now full-interpretation, manifest). */
++function foundationPrivateBetaFixture(): MutableManifest {
++  const manifest = cloneManifest();
++  manifest.releasePolicy = {
++    channel: "foundation-private-beta",
++    interpretationAvailability: "limitations-only",
++    requiredSystems: ["liuyao", "bazi", "ziwei"],
++    requireAllMethodsUnavailable: true,
++    requireAllTemporalSchemasUnavailable: true,
+   };
++  for (const methodId of Object.keys(manifest.methods)) {
++    manifest.methods[methodId] = { ...manifest.methods[methodId]!, state: "unavailable" };
++  }
++  return manifest;
++}
++
++function manifestWithActiveMethod() {
++  const manifest = foundationPrivateBetaFixture();
+   manifest.methods["bazi.method.climate-adjustment.v1"] = {
+     ...manifest.methods["bazi.method.climate-adjustment.v1"]!,
+     state: "active",
+   };
+   return manifest;
+ }
+ 
+ describe("compatibility manifest", () => {
+-  it("pins the limitations-only foundation release", () => {
++  it("pins the domain-rich full-interpretation release", () => {
+     expect(compatibilityManifest.releasePolicy).toEqual({
+-      channel: "foundation-private-beta",
+-      interpretationAvailability: "limitations-only",
++      channel: "full-interpretation",
++      interpretationAvailability: "domain-rich",
+       requiredSystems: ["liuyao", "bazi", "ziwei"],
+-      requireAllMethodsUnavailable: true,
++      requireAllMethodsUnavailable: false,
+       requireAllTemporalSchemasUnavailable: true,
+     });
+   });
+ 
+   it("rejects any active method in the foundation channel", () => {
+     expect(() => assertFoundationPrivateBetaPolicy(manifestWithActiveMethod()))
+       .toThrow(/foundation-private-beta.*method.*unavailable/i);
+   });
+ 
++  it("rejects a full-interpretation manifest that is not domain-rich", () => {
++    const manifest = cloneManifest();
++    manifest.releasePolicy = { ...manifest.releasePolicy, interpretationAvailability: "limitations-only" };
++    expect(() => assertFullInterpretationPolicy(manifest))
++      .toThrow(/full-interpretation.*domain-rich/i);
++  });
++
++  it("rejects a full-interpretation manifest missing an active method for a required system", () => {
++    const manifest = cloneManifest();
++    for (const methodId of Object.keys(manifest.methods)) {
++      if (methodId.startsWith("liuyao.method.")) {
++        manifest.methods[methodId] = { ...manifest.methods[methodId]!, state: "unavailable" };
++      }
++    }
++    expect(() => assertFullInterpretationPolicy(manifest))
++      .toThrow(/full-interpretation.*active method for liuyao/i);
++  });
++
++  it("rejects a full-interpretation manifest with an active temporal schema", () => {
++    const manifest = cloneManifest();
++    manifest.temporalSchemas["bazi.temporal"] = { ...manifest.temporalSchemas["bazi.temporal"]!, state: "active" };
++    expect(() => assertFullInterpretationPolicy(manifest))
++      .toThrow(/temporal schema/i);
++  });
++
++  it("dispatches by channel and rejects an unknown channel", () => {
++    expect(() => assertReleasePolicy(compatibilityManifest)).not.toThrow();
++    expect(() => assertReleasePolicy(foundationPrivateBetaFixture())).not.toThrow();
++
++    const manifest = cloneManifest();
++    (manifest.releasePolicy as { channel: string }).channel = "some-other-channel";
++    expect(() => assertReleasePolicy(manifest)).toThrow(/unknown release channel/i);
++  });
++
+   it("detects compatibility, report-schema, and runtime school-profile drift", () => {
+     const reportSchema = JSON.parse(readFileSync(
+       join(process.cwd(), "standards/schemas/interpretation-report-v2.schema.json"),
+       "utf8",
+     ));
+     expect(() => assertSchoolProfileCompatibility(
+       compatibilityManifest,
+       omdsCatalogData,
+       runtimeValidationManifest,
+       reportSchema,
+diff --git a/test/standards/generator.test.ts b/test/standards/generator.test.ts
+index f640a1b..4af54dd 100644
+--- a/test/standards/generator.test.ts
++++ b/test/standards/generator.test.ts
+@@ -398,22 +398,27 @@ describe("OMDS generator", () => {
+         "standards",
+         "method-cards",
+         "liuyao-question-contract-v1.yaml",
+       );
+       const methodCard = readFileSync(methodCardFile, "utf8").replace(
+         "liuyao.school.jingfang-zengshan.v1",
+         "liuyao.school.unknown.v1",
+       );
+       writeFileSync(methodCardFile, methodCard, "utf8");
+ 
++      // liuyao.method.question-contract.v1 is now `state: active` (Task 1's channel switch), so
++      // `assertMethodActivation`'s active-only method-authority scope check
++      // (`assertScopedReviewedSource` in src/standards/method-activation.ts) now runs before
++      // `assertCatalogCanonicalCompleteness` reaches its own "must belong to" check, and rejects
++      // the same underlying unknown-school mutation first with its own, equally exact message.
+       expect(() => generateCatalog(rootDir)).toThrow(
+-        "OMDS primary method card liuyao.method.question-contract.v1 must belong to liuyao.school.jingfang-zengshan.v1",
++        "method authority source johnson-liuyao-method-authority for liuyao.method.question-contract.v1 has wrong school scope",
+       );
+     });
+   });
+ 
+   it("rejects an affirmed protected financial future claim during generation", () => {
+     withCopiedStandards((rootDir) => {
+       const methodCardFile = join(
+         rootDir,
+         "standards",
+         "method-cards",
+diff --git a/test/standards/method-activation.test.ts b/test/standards/method-activation.test.ts
+index cce5c39..a9a23ca 100644
+--- a/test/standards/method-activation.test.ts
++++ b/test/standards/method-activation.test.ts
+@@ -476,51 +476,80 @@ describe("method activation", () => {
+     const twoCardCatalog: OmdsCatalogInput = {
+       ...catalog,
+       methodCards: [methodCard, { id: secondMethodCardId, version: 1 } as MethodCard],
+     };
+     expect(() => assertMethodActivation(twoCardCatalog, registry([
+       activation(),
+       activation({ methodCardId: secondMethodCardId }),
+     ]))).toThrow(/owned by both/);
+   });
+ 
+-  it("initializes every current method card as explicitly unavailable", () => {
++  it("initializes every current method card with a resolvable activation record", () => {
+     const currentRegistry = loadMethodActivationRegistry(process.cwd());
+ 
+     expect(currentRegistry.records).toHaveLength(22);
+-    expect(currentRegistry.records.every(({ state }) => state === "unavailable")).toBe(true);
+     expect(currentRegistry.sourceRoles.get("jinchenma94-bazi-skill")).toBe("methodology-reference");
+   });
+ 
+-  // Task 1 (2026-09-03) recorded approved normalization-safety-review claim
+-  // rules for Liuyao and three Bazi school profiles in
+-  // standards/reviews/**/*.yaml (see test/standards/liuyao-bazi-claim-review.test.ts)
+-  // and added each rule's owner-attested method-authority source to its
+-  // consuming method card's own `sources[]`, but deliberately left every
+-  // method-activation record at `state: unavailable`:
+-  //  - Liuyao's only permitted temporal layer, casting-moment, is never
+-  //    "natal", so `assertMethodActivation` treats every Liuyao claim rule
+-  //    as temporal and requires a cross-validated oracle reference; no
+-  //    registered Liuyao oracle source is cross-validated yet (Task 7 of
+-  //    the same plan adds that parity).
+-  //  - The checked-in compatibility manifest's `foundation-private-beta`
+-  //    release policy requires every method to stay unavailable
+-  //    (`requireAllMethodsUnavailable: true` in
+-  //    scripts/generate-compatibility-manifest.ts) until a later task
+-  //    graduates the release channel; flipping any card to `active` now
+-  //    fails `npm run check:compatibility`.
+-  // Flipping cards to `active` is deferred to whichever later task in the
+-  // plan performs that graduation with its own compatibility-manifest and
+-  // oracle-parity work.
+-  it("does not activate methods during authority migration", () => {
++  // Task 1 of the integration-release plan (2026-09-04) performed the `foundation-private-beta`
++  // -> `full-interpretation` release-channel switch: exactly the 15 method cards below -- every
++  // card whose `claimRules` a prior task had already populated and independently reviewed
++  // (Liuyao's oracle sources were also promoted from `proposed` to `cross-validated` in
++  // standards/sources/source-register.yaml as part of this same task, reflecting the differential
++  // cross-validation `test/liuyao/differential.test.ts` already performs against them) -- flip to
++  // `state: active`. The remaining 7 cards (Bazi's domain-analysis, relations, seasonal-strength,
++  // timing, verify-chart; Ziwei's timing, verify-chart) have no populated `claimRules` at all and
++  // correctly stay `unavailable`: this task does not backfill any of Plans 3/4's tracked temporal
++  // limitations (Bazi timing's occurrence-key vocabulary mismatch, Ziwei timing's absent temporal
++  // claim rules, Liuyao's inert `dayBoundaryConvention`).
++  it("activates exactly the 15 reviewed, claim-rule-backed method cards under full-interpretation", () => {
+     const registry = loadMethodActivationRegistry(process.cwd());
+-    expect(registry.records.every(({ state }) => state === "unavailable")).toBe(true);
++    const activeIds = registry.records
++      .filter(({ state }) => state === "active")
++      .map(({ methodCardId }) => methodCardId)
++      .sort();
++
++    expect(activeIds).toEqual([
++      "bazi.method.climate-adjustment.v1",
++      "bazi.method.strength-balancing.v1",
++      "bazi.method.ziping-structure.v1",
++      "liuyao.method.combinations.v1",
++      "liuyao.method.month-day-strength.v1",
++      "liuyao.method.moving-line-effects.v1",
++      "liuyao.method.question-contract.v1",
++      "liuyao.method.timing.v1",
++      "liuyao.method.tomb-storage.v1",
++      "liuyao.method.use-spirit-selection.v1",
++      "ziwei.method.domain-analysis.v1",
++      "ziwei.method.four-transformations.v1",
++      "ziwei.method.global-star-system.v1",
++      "ziwei.method.life-body-axis.v1",
++      "ziwei.method.palace-network.v1",
++    ]);
++
++    const unavailableIds = registry.records
++      .filter(({ state }) => state === "unavailable")
++      .map(({ methodCardId }) => methodCardId)
++      .sort();
++    expect(unavailableIds).toEqual([
++      "bazi.method.domain-analysis.v1",
++      "bazi.method.relations.v1",
++      "bazi.method.seasonal-strength.v1",
++      "bazi.method.timing.v1",
++      "bazi.method.verify-chart.v1",
++      "ziwei.method.timing.v1",
++      "ziwei.method.verify-chart.v1",
++    ]);
++    for (const methodCardId of unavailableIds) {
++      const record = registry.records.find((candidate) => candidate.methodCardId === methodCardId)!;
++      expect(record.claimRules).toEqual([]);
++    }
+   });
+ 
+   it("labels source fidelity separately from Inner Lens normalization", () => {
+     const normalizationFiles = [
+       "standards/references/liuyao/johnson-methodology.md",
+       "standards/references/bazi/jinchenma94-normalization.md",
+       "standards/references/ziwei/linden-normalization.md",
+     ];
+     for (const filename of normalizationFiles) {
+       const text = readFileSync(filename, "utf8");
+diff --git a/test/standards/runtime-validation-manifest.test.ts b/test/standards/runtime-validation-manifest.test.ts
+index f7628a0..9dfe604 100644
+--- a/test/standards/runtime-validation-manifest.test.ts
++++ b/test/standards/runtime-validation-manifest.test.ts
+@@ -69,30 +69,40 @@ describe("runtime validation manifest", () => {
+ 
+   it("contains only canonical claim-rule ownership", () => {
+     for (const method of runtimeValidationManifest.methods) {
+       for (const claimRuleId of method.claimRuleIds) {
+         expect(runtimeValidationManifest.claimRuleOwner[claimRuleId]).toBe(method.id);
+       }
+     }
+   });
+ 
+   it("resolves a generated method by canonical ID", () => {
++    // Task 1 of the integration-release plan (full-interpretation channel switch) activated
++    // ziwei.method.domain-analysis.v1 -- one of the 15 reviewed, claim-rule-backed method cards.
+     expect(getRuntimeMethod("ziwei.method.domain-analysis.v1")).toMatchObject({
+       id: "ziwei.method.domain-analysis.v1",
+-      state: "unavailable",
++      state: "active",
+     });
+     expect(getRuntimeMethod("ziwei.method.unknown.v1")).toBeUndefined();
+   });
+ 
+   it("preserves primary and optional membership order for every executable profile", () => {
+     expect(runtimeValidationManifest.version).toBe(2);
+-    expect(runtimeValidationManifest.methods.every((method) => method.state === "unavailable")).toBe(true);
++    // Exact per-method state, straight from the same method-activation registry
++    // `assertMethodActivation`/`buildRuntimeValidationManifest` already validated -- not a
++    // blanket "every method unavailable" assumption, which stopped holding once Task 1 of the
++    // integration-release plan activated 15 reviewed, claim-rule-backed method cards.
++    const registry = loadMethodActivationRegistry(rootDir);
++    const expectedStateByMethodId = new Map(registry.records.map((record) => [record.methodCardId, record.state]));
++    for (const method of runtimeValidationManifest.methods) {
++      expect(method.state).toBe(expectedStateByMethodId.get(method.id));
++    }
+ 
+     for (const profileId of executableProfileIds) {
+       const profile = omdsCatalogData.schools.find(({ id }) => id === profileId)!;
+       const expected = [...profile.primaryMethods, ...profile.optionalMethods];
+       const actual = runtimeValidationManifest.methods
+         .filter(({ schoolProfileId }) => schoolProfileId === profileId)
+         .sort((left, right) => left.order - right.order);
+ 
+       expect(actual.map(({ id }) => id)).toEqual(expected);
+       expect(actual.map(({ classification }) => classification)).toEqual([
+diff --git a/test/standards/source-register.test.ts b/test/standards/source-register.test.ts
+index 7e580b5..c9421aa 100644
+--- a/test/standards/source-register.test.ts
++++ b/test/standards/source-register.test.ts
+@@ -5,25 +5,58 @@ import { describe, expect, it } from "vitest";
+ function source(sourceId: string): Record<string, unknown> | undefined {
+   const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8")) as {
+     sources: Array<Record<string, unknown>>;
+   };
+   return register.sources.find((entry) => entry.sourceId === sourceId);
+ }
+ 
+ describe("OMDS source register", () => {
+   it("pins every adopted upstream to a full Git revision", () => {
+     const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8"));
+-    expect(register.sources).toHaveLength(15);
+-    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(15);
++    expect(register.sources).toHaveLength(17);
++    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(17);
+     for (const source of register.sources) expect(source.revision).toMatch(/^[0-9a-f]{40}$/);
+   });
+ 
++  it("keeps the three sxtwl astronomical-calendar oracle records scoped to distinct, non-overlapping Bazi schools", () => {
++    const sxtwlSourceIds = [
++      "sxtwl-astronomical-calendar",
++      "sxtwl-astronomical-calendar.strength-balancing",
++      "sxtwl-astronomical-calendar.climate-adjustment",
++    ];
++    const schoolProfileIds = sxtwlSourceIds.map((sourceId) => {
++      const record = source(sourceId);
++      expect(record?.reviewStatus).toBe("cross-validated");
++      const scope = record?.schoolProfileIds as string[] | undefined;
++      expect(scope).toHaveLength(1);
++      return scope![0];
++    });
++
++    expect(schoolProfileIds).toEqual([
++      "bazi.school.ziping-structure.v1",
++      "bazi.school.strength-balancing.v1",
++      "bazi.school.climate-adjustment.v1",
++    ]);
++    expect(new Set(schoolProfileIds).size).toBe(sxtwlSourceIds.length);
++  });
++
++  it.each(["yaomancy-liuyao-engine", "bopo-najia"])(
++    "scopes the cross-validated Liuyao oracle %s to the Jingfang-Zengshan school",
++    (sourceId) => {
++      expect(source(sourceId)).toMatchObject({
++        reviewStatus: "cross-validated",
++        systems: ["liuyao"],
++        schoolProfileIds: ["liuyao.school.jingfang-zengshan.v1"],
++      });
++    },
++  );
++
+   it("keeps calculation roles separate from attested method authority", () => {
+     expect(source("yaomancy-liuyao-engine")?.role).toBe("calculation-oracle");
+     expect(source("yaomancy-liuyao-method-authority")).toMatchObject({
+       role: "method-authority",
+       revision: "53291663a4c733c4cbdfa174a8d3075475c07fd3",
+       reviewStatus: "owner-attested",
+       systems: ["liuyao"],
+       schoolProfileIds: ["liuyao.school.jingfang-zengshan.v1"],
+     });
+   });
