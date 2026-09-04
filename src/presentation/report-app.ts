@@ -2,6 +2,13 @@ import {
   REPORT_BROWSER_TARGET_VALIDATOR_SOURCE,
   REPORT_BROWSER_VALIDATOR_SOURCE,
 } from "./generated/report-browser-contract.js";
+import {
+  escapeHtml,
+  REPORT_LABELS,
+  resolveReportLocale,
+  type ReportLabels,
+  type ReportLocale,
+} from "./report-i18n.js";
 
 export const REPORT_APP_URI = "ui://widget/inner-lens-report.html";
 
@@ -18,8 +25,9 @@ export function renderReportAppHtml(): string {
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Inner Lens · Interpretation report</title>
 <style>
-:root{color-scheme:light dark;--bg:#f7f3eb;--panel:#fffdf8;--ink:#29251f;--muted:#70685e;--line:#d7cdbf;--accent:#72413c;--soft:#eee5d8;--badge:#e7ddd0}*{box-sizing:border-box}html,body,.app,#root,.app *{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,sans-serif}.app{max-width:980px;margin:auto;padding:clamp(14px,3vw,28px)}.brand{font:700 20px Georgia,serif;margin-bottom:16px}.status{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px}.hero,.section{margin-bottom:18px}.hero{border-bottom:1px solid var(--line);padding-bottom:16px}h1{font:700 clamp(25px,5vw,40px) Georgia,serif;margin:0 0 8px}h2{font:700 21px Georgia,serif;margin:0 0 10px}h3{font-size:16px;margin:0 0 8px}.sub,.meta,.audit{color:var(--muted)}.meta-grid,.card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.meta,.card,.claim,.scenario,.action,.fact-group{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px}.label{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;background:var(--badge);padding:3px 8px;margin:2px 5px 2px 0;font-size:12px}.badge.limit{border-style:dashed}.claim{margin:10px 0}.claim ul,.section ul{padding-left:20px}.expressions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.audit{overflow-wrap:anywhere}details{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}summary{cursor:pointer;font-weight:650}.facts{display:grid;gap:10px}.fact{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.empty{color:var(--muted);font-style:italic}@media(max-width:680px){.meta-grid,.card-grid,.expressions{grid-template-columns:1fr}.app{padding:12px}}@media(prefers-color-scheme:dark){:root{--bg:#181613;--panel:#24201c;--ink:#f5eee4;--muted:#c2b7aa;--line:#50473c;--accent:#e7aaa2;--soft:#342d25;--badge:#3a3229}}
-</style></head><body><main class="app"><div class="brand">內 · Inner Lens</div><section id="root" aria-live="polite"><div class="status">Preparing report…</div></section></main>
+:root{color-scheme:light dark;--bg:#f7f3eb;--panel:#fffdf8;--ink:#29251f;--muted:#70685e;--line:#d7cdbf;--accent:#72413c;--soft:#eee5d8;--badge:#e7ddd0}*{box-sizing:border-box}html,body,.app,#root,.app *{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,sans-serif}.app{max-width:980px;margin:auto;padding:clamp(14px,3vw,28px)}.brand{font:700 20px Georgia,serif;margin-bottom:16px}.status{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px}.hero,.section{margin-bottom:18px}.hero{border-bottom:1px solid var(--line);padding-bottom:16px}h1{font:700 clamp(25px,5vw,40px) Georgia,serif;margin:0 0 8px}h2{font:700 21px Georgia,serif;margin:0 0 10px}h3{font-size:16px;margin:0 0 8px}.sub,.meta,.audit{color:var(--muted)}.meta-grid,.card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.meta,.card,.claim,.scenario,.action,.fact-group{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px}.label{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;background:var(--badge);color:var(--ink);padding:3px 8px;margin:2px 5px 2px 0;font-size:12px}.badge.limit{border-style:dashed}.claim{margin:10px 0}.claim ul,.section ul{padding-left:20px}.expressions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.audit{overflow-wrap:anywhere}details{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}summary{cursor:pointer;font-weight:650}.facts{display:grid;gap:10px}.fact{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.empty{color:var(--muted);font-style:italic}@media(max-width:680px){.meta-grid,.card-grid,.expressions{grid-template-columns:1fr}.app{padding:12px}}@media(prefers-color-scheme:dark){:root{--bg:#181613;--panel:#24201c;--ink:#f5eee4;--muted:#c2b7aa;--line:#50473c;--accent:#e7aaa2;--soft:#342d25;--badge:#3a3229}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.skip-link{position:absolute;left:8px;top:-48px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;z-index:10;transition:top .15s ease}.skip-link:focus{top:8px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style></head><body><a class="skip-link" href="#root">Đi tới nội dung báo cáo · Skip to report content</a><main class="app"><div class="brand">內 · Inner Lens</div><section id="root" aria-live="polite"><div class="status">Preparing report…</div></section></main>
 <script>
 (()=>{const equal=(left,right)=>{if(left===right)return true;if(!left||!right||typeof left!=='object'||typeof right!=='object'||Array.isArray(left)!==Array.isArray(right))return false;const leftKeys=Object.keys(left),rightKeys=Object.keys(right);return leftKeys.length===rightKeys.length&&leftKeys.every(key=>Object.prototype.hasOwnProperty.call(right,key)&&equal(left[key],right[key]))};const ucs2length=value=>Array.from(value).length;const require=id=>{if(id==='ajv/dist/runtime/equal')return{default:equal};if(id==='ajv/dist/runtime/ucs2length')return{default:ucs2length};throw new Error('Unsupported validator runtime.')};const module={exports:{}};${REPORT_BROWSER_VALIDATOR_SOURCE};const validateContract=module.exports;const sharedTargetPeriodValidator=${REPORT_BROWSER_TARGET_VALIDATOR_SOURCE};const root=document.getElementById('root');const own=(v,k)=>Object.prototype.hasOwnProperty.call(v,k);const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);const arr=Array.isArray;const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n};const add=(p,c)=>{p.appendChild(c);return c};
 const labels={vi:{title:'Báo cáo diễn giải đã xác thực',basis:'Cơ sở và giới hạn',structure:'Chẩn đoán cấu trúc',domains:'Phân tích lĩnh vực',timeline:'Dòng thời gian',scenarios:'Các kịch bản',actions:'Ba hành động phản tư',audit:'Chi tiết kiểm chứng',support:'Mức hỗ trợ',mechanism:'Cơ chế được báo cáo',favorable:'Biểu hiện thuận',adverse:'Biểu hiện nghịch',conditions:'Điều kiện kích hoạt',signals:'Tín hiệu quan sát',limits:'Giới hạn',facts:'Chỉ hiển thị dữ kiện đã tính',factGroups:'Nhóm dữ kiện chuẩn',repair:'Báo cáo cần được sửa một lần',repairNote:'Chưa có báo cáo hoặc dữ kiện thay thế để hiển thị.',unavailable:'Không khả dụng',calculation:'Phiên bản tính toán',school:'Trường phái',confidence:'Độ tin cậy đầu vào',system:'Hệ thống',subject:'Đương số',timeBasis:'Cơ sở thời gian',digest:'Mã kiểm chứng',schema:'Phiên bản báo cáo',request:'Loại yêu cầu',target:'Mục tiêu thời gian',language:'Ngôn ngữ',noTarget:'Không có mục tiêu thời gian'},en:{title:'Validated interpretation report',basis:'Basis and limitations',structure:'Structural diagnosis',domains:'Domain analysis',timeline:'Timeline',scenarios:'Scenarios',actions:'Three reflective actions',audit:'Audit details',support:'Support level',mechanism:'Reported mechanism',favorable:'Favorable expression',adverse:'Adverse expression',conditions:'Activation conditions',signals:'Observable signals',limits:'Limitations',facts:'Calculated facts only',factGroups:'Canonical fact groups',repair:'The report needs one repair',repairNote:'No report or fallback facts are available to display.',unavailable:'Unavailable',calculation:'Calculation version',school:'School',confidence:'Input confidence',system:'System',subject:'Subject',timeBasis:'Time basis',digest:'Audit digest',schema:'Report version',request:'Request type',target:'Time target',language:'Language',noTarget:'No time target'}};
@@ -40,4 +48,264 @@ function authoritative(result){try{if(validateContract(result)!==true)return fal
 function render(payload){root.replaceChildren();const wrapped=obj(payload)&&own(payload,'structuredContent');const result=wrapped&&Object.keys(payload).length===1?payload.structuredContent:payload;if(!obj(result)||!authoritative(result)){add(root,el('div','status','Report unavailable.'));return}if(result.nextAction==='render-validated'){renderValidated(result);return}if(result.nextAction==='render-facts-only'){renderFacts(result);return}const card=add(root,el('article','status'));card.dataset.state='repair';add(card,el('h1','','Báo cáo cần được sửa một lần · The report needs one repair'));add(card,el('p','sub','Chưa có báo cáo hoặc dữ kiện thay thế để hiển thị. · No report or fallback facts are available to display.'))}
 render(window.openai&&window.openai.toolOutput);window.addEventListener('openai:set_globals',event=>{const globals=event.detail&&event.detail.globals;render(globals&&own(globals,'toolOutput')?globals.toolOutput:null)})})();
 </script></body></html>`;
+}
+
+// ---------------------------------------------------------------------------
+// renderInterpretationReport: the authoritative, dependency-free, pure HTML
+// renderer for a single already-validated interpretation output. It never
+// depends on zod/contracts modules (kept out of `report-app.ts`'s import
+// graph on purpose, so `renderReportAppHtml()`'s bundled widget payload above
+// is completely unaffected) and it never reads any field of `output` other
+// than `nextAction`, `calculationDigest`, `validatedReport`, or `fallback` --
+// a rejected candidate report is never part of that set, so it can never
+// reach the returned markup even if a caller's payload carries one.
+// ---------------------------------------------------------------------------
+
+type UnknownRecord = Record<string, unknown>;
+
+function isRecord(value: unknown): value is UnknownRecord {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function stringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.map((item) => String(item ?? "")) : [];
+}
+
+function idAttr(value: unknown, fallbackIndex: number): string {
+  const raw = value === null || value === undefined || value === "" ? `item-${fallbackIndex}` : String(value);
+  const slug = raw.replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
+  return slug.length > 0 ? slug : `item-${fallbackIndex}`;
+}
+
+function metaRow(label: string, value: unknown): string {
+  return `<div class="r-meta"><div class="r-meta-label">${escapeHtml(label)}</div><div class="r-meta-value">${escapeHtml(value)}</div></div>`;
+}
+
+function textList(values: readonly string[]): string {
+  if (values.length === 0) return `<p class="r-empty">—</p>`;
+  return `<ul>${values.map((value) => `<li>${escapeHtml(value)}</li>`).join("")}</ul>`;
+}
+
+function badgeList(values: readonly string[], className = "r-badge"): string {
+  return values.map((value) => `<span class="${className}">${escapeHtml(value)}</span>`).join("");
+}
+
+function evidenceGroup(
+  refs: unknown,
+  roleLabel: string,
+  idPrefix: string,
+): string {
+  if (!Array.isArray(refs) || refs.length === 0) return "";
+  return refs.map((ref, index) => {
+    if (!isRecord(ref)) return "";
+    const evidenceId = String(ref.evidenceId ?? `evidence-${index}`);
+    const panelId = `${idPrefix}-${idAttr(evidenceId, index)}`;
+    const rows: Array<[string, unknown]> = [
+      ["factPath", ref.factPath],
+      ["canonicalIds", Array.isArray(ref.canonicalIds) ? ref.canonicalIds.map((id) => String(id)).join(", ") : ""],
+      ["methodCardId", ref.methodCardId],
+      ["claimRuleId", ref.claimRuleId],
+      ["temporalLayer", ref.temporalLayer],
+      ["provenanceRef", ref.provenanceRef],
+    ];
+    return `<div class="r-evidence" data-evidence-ref="${escapeHtml(evidenceId)}">` +
+      `<button type="button" class="r-evidence-toggle" aria-expanded="false" aria-controls="${escapeHtml(panelId)}">` +
+      `${escapeHtml(roleLabel)} · ${escapeHtml(evidenceId)}</button>` +
+      `<div id="${escapeHtml(panelId)}" class="r-evidence-panel" hidden>` +
+      rows.map(([key, value]) => `<div>${escapeHtml(key)}: ${escapeHtml(value)}</div>`).join("") +
+      `</div></div>`;
+  }).join("");
+}
+
+function materialBlock(block: unknown, index: number, L: ReportLabels): string {
+  if (!isRecord(block)) return "";
+  const claimId = String(block.claimId ?? `claim-${index}`);
+  return `<article class="r-claim" data-claim-id="${escapeHtml(claimId)}">` +
+    `<div class="r-claim-head">${badgeList([String(block.domain ?? "")])}${badgeList([`${L.support}: ${String(block.supportLevel ?? "")}`])}</div>` +
+    `<h3>${escapeHtml(block.centralFinding)}</h3>` +
+    `<div class="r-label">${escapeHtml(L.mechanism)}</div><p>${escapeHtml(block.mechanism)}</p>` +
+    `<div class="r-expressions">` +
+    `<div><div class="r-label">${escapeHtml(L.favorable)}</div><p>${escapeHtml(block.favorableExpression)}</p></div>` +
+    `<div><div class="r-label">${escapeHtml(L.adverse)}</div><p>${escapeHtml(block.adverseExpression)}</p></div>` +
+    `</div>` +
+    `<div class="r-label">${escapeHtml(L.conditions)}</div>${textList(stringArray(block.activationConditions))}` +
+    `<div class="r-label">${escapeHtml(L.signals)}</div>${textList(stringArray(block.observableSignals))}` +
+    `<div class="r-label">${escapeHtml(L.limits)}</div>${textList(stringArray(block.limitations))}` +
+    evidenceGroup(block.supportingEvidence, L.supportingEvidence, `${claimId}-support`) +
+    evidenceGroup(block.counterEvidence, L.counterEvidence, `${claimId}-counter`) +
+    `</article>`;
+}
+
+function materialSection(title: string, sectionKey: string, blocks: unknown, L: ReportLabels): string {
+  const list = Array.isArray(blocks) ? blocks : [];
+  const body = list.length === 0
+    ? `<span class="r-badge r-badge-limit">${escapeHtml(L.unavailableValue)}</span>`
+    : list.map((block, index) => materialBlock(block, index, L)).join("");
+  return `<section class="r-section" data-section="${escapeHtml(sectionKey)}"><h2>${escapeHtml(title)}</h2>${body}</section>`;
+}
+
+function readingContractHeader(report: UnknownRecord, L: ReportLabels): string {
+  const readingContract = isRecord(report.readingContract) ? report.readingContract : {};
+  const domains = stringArray(readingContract.domains);
+  const target = readingContract.targetPeriod;
+  const targetText = isRecord(target)
+    ? `${String(target.start ?? "")} – ${String(target.end ?? "")} · ${String(target.granularity ?? "")}`
+    : L.noTarget;
+  return `<header class="r-hero"><h1>${escapeHtml(L.title)}</h1>` +
+    `<p class="r-sub">${escapeHtml(domains.join(" · "))}</p>` +
+    `<div class="r-meta-grid">` +
+    metaRow(L.schema, report.schemaVersion) +
+    metaRow(L.system, report.system) +
+    metaRow(L.calculation, report.calculationSchemaVersion) +
+    metaRow(L.school, Array.isArray(report.schoolProfileIds) ? report.schoolProfileIds.join(", ") : "") +
+    metaRow(L.confidence, report.inputConfidence) +
+    metaRow(L.request, readingContract.requestType) +
+    metaRow(L.language, readingContract.language) +
+    metaRow(L.target, targetText) +
+    `</div></header>`;
+}
+
+function timelineSection(entries: unknown, L: ReportLabels): string {
+  const list = Array.isArray(entries) ? entries : [];
+  const body = list.length === 0
+    ? `<span class="r-badge r-badge-limit">${escapeHtml(L.unavailableValue)}</span>`
+    : list.map((item) => {
+      if (!isRecord(item)) return "";
+      return `<article class="r-card">` +
+        `<h3>${escapeHtml(item.window)}</h3>` +
+        badgeList([String(item.layer ?? ""), String(item.clarity ?? "")]) +
+        textList(stringArray(item.themes)) +
+        textList(stringArray(item.conditions)) +
+        `<p class="r-audit">${escapeHtml(L.claimIds)}: ${escapeHtml(stringArray(item.evidenceClaimIds).join(", "))}</p>` +
+        `</article>`;
+    }).join("");
+  return `<section class="r-section" data-section="timeline"><h2>${escapeHtml(L.timeline)}</h2>${body}</section>`;
+}
+
+function scenariosSection(entries: unknown, L: ReportLabels): string {
+  const list = Array.isArray(entries) ? entries : [];
+  const body = list.length === 0
+    ? `<span class="r-badge r-badge-limit">${escapeHtml(L.unavailableValue)}</span>`
+    : list.map((item) => {
+      if (!isRecord(item)) return "";
+      return `<article class="r-card">` +
+        `<h3>${escapeHtml(item.branch)}</h3>` +
+        textList(stringArray(item.triggers)) +
+        textList(stringArray(item.signals)) +
+        `<p>${escapeHtml(item.consequence)}</p><p>${escapeHtml(item.mitigation)}</p>` +
+        `<p class="r-audit">${escapeHtml(L.claimIds)}: ${escapeHtml(stringArray(item.evidenceClaimIds).join(", "))}</p>` +
+        `</article>`;
+    }).join("");
+  return `<section class="r-section" data-section="scenarios"><h2>${escapeHtml(L.scenarios)}</h2>${body}</section>`;
+}
+
+function actionsSection(entries: unknown, L: ReportLabels): string {
+  const list = Array.isArray(entries) ? entries : [];
+  const body = list.length === 0
+    ? `<span class="r-badge r-badge-limit">${escapeHtml(L.unavailableValue)}</span>`
+    : list.map((item) => {
+      if (!isRecord(item)) return "";
+      return `<article class="r-action">` +
+        badgeList([String(item.kind ?? "")]) +
+        `<p>${escapeHtml(item.text)}</p>` +
+        `<p class="r-audit">${escapeHtml(L.claimIds)}: ${escapeHtml(stringArray(item.evidenceClaimIds).join(", "))}</p>` +
+        `</article>`;
+    }).join("");
+  return `<section class="r-section" data-section="actions"><h2>${escapeHtml(L.actions)}</h2>${body}</section>`;
+}
+
+function limitationsSection(values: unknown, digest: unknown, L: ReportLabels): string {
+  return `<section class="r-section" data-section="limitations"><h2>${escapeHtml(L.limitations)}</h2>` +
+    badgeList(stringArray(values), "r-badge r-badge-limit") +
+    metaRow(L.digest, digest) +
+    `</section>`;
+}
+
+function renderValidatedBody(report: UnknownRecord, digest: unknown, L: ReportLabels): string {
+  return readingContractHeader(report, L) +
+    materialSection(L.structuralDiagnosis, "structural-diagnosis", report.structuralDiagnosis, L) +
+    materialSection(L.domainAnalysis, "domain-analysis", report.domainAnalysis, L) +
+    timelineSection(report.timeline, L) +
+    scenariosSection(report.scenarios, L) +
+    actionsSection(report.recommendations, L) +
+    limitationsSection(report.limitations, digest, L);
+}
+
+function renderFactsOnlyBody(fallback: UnknownRecord, digest: unknown, L: ReportLabels): string {
+  const groups = Array.isArray(fallback.canonicalFactGroups) ? fallback.canonicalFactGroups : [];
+  const factsBody = groups.map((group) => {
+    if (!isRecord(group)) return "";
+    const facts = Array.isArray(group.facts) ? group.facts : [];
+    return `<article class="r-fact-group"><h3>${escapeHtml(group.temporalLayer)}</h3>` +
+      facts.map((fact) => {
+        if (!isRecord(fact)) return "";
+        const evidenceId = String(fact.evidenceId ?? "");
+        return `<div class="r-fact" data-evidence-ref="${escapeHtml(evidenceId)}">` +
+          `<div>${escapeHtml(fact.factPath)}</div>` +
+          `<div class="r-audit">evidenceId: ${escapeHtml(evidenceId)}</div>` +
+          `<div class="r-audit">canonicalIds: ${escapeHtml(Array.isArray(fact.canonicalIds) ? fact.canonicalIds.join(", ") : "")}</div>` +
+          `<div class="r-audit">provenanceRef: ${escapeHtml(fact.provenanceRef)}</div>` +
+          `</div>`;
+      }).join("") +
+      `</article>`;
+  }).join("");
+  return `<header class="r-hero"><h1>${escapeHtml(L.factsOnlyTitle)}</h1>` +
+    `<span class="r-badge r-badge-limit">${escapeHtml(L.statusFactsOnly)}</span>` +
+    `<div class="r-meta-grid">` +
+    metaRow(L.schema, fallback.schemaVersion) +
+    metaRow(L.subject, fallback.subjectLabel) +
+    metaRow(L.system, fallback.system) +
+    metaRow(L.calculation, fallback.calculationSchemaVersion) +
+    metaRow(L.school, fallback.schoolProfileId) +
+    metaRow(L.confidence, fallback.inputConfidence) +
+    metaRow(L.timeBasis, fallback.timeBasis === null || fallback.timeBasis === undefined ? L.unavailableValue : fallback.timeBasis) +
+    `</div></header>` +
+    `<section class="r-section" data-section="facts"><h2>${escapeHtml(L.factGroups)}</h2>${factsBody}</section>` +
+    limitationsSection(fallback.validationLimitations, digest, L);
+}
+
+const REPORT_DOCUMENT_STYLE = `:root{color-scheme:light dark;--r-bg:#f7f3eb;--r-panel:#fffdf8;--r-ink:#29251f;--r-muted:#70685e;--r-line:#d7cdbf;--r-accent:#72413c;--r-badge:#e7ddd0}*{box-sizing:border-box}html,body,main,main *{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}body{margin:0;background:var(--r-bg);color:var(--r-ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,sans-serif}main{max-width:960px;margin:auto;padding:clamp(14px,3vw,28px)}.r-hero{border-bottom:1px solid var(--r-line);margin-bottom:18px;padding-bottom:16px}h1{font-size:clamp(24px,5vw,36px);margin:0 0 8px}h2{font-size:21px;margin:0 0 10px}h3{font-size:16px;margin:0 0 8px}.r-sub{color:var(--r-muted)}.r-meta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.r-meta,.r-claim,.r-card,.r-action,.r-fact-group{border:1px solid var(--r-line);border-radius:12px;background:var(--r-panel);padding:12px}.r-meta-label,.r-label{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--r-muted)}.r-badge{display:inline-block;border:1px solid var(--r-line);border-radius:999px;background:var(--r-badge);padding:3px 8px;margin:2px 5px 2px 0;font-size:12px}.r-badge-limit{border-style:dashed}.r-section{margin-bottom:18px}.r-claim{margin:10px 0}.r-expressions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.r-evidence{border-top:1px solid var(--r-line);margin-top:8px;padding-top:8px}.r-evidence-toggle{font:inherit;cursor:pointer;background:var(--r-panel);border:1px solid var(--r-line);border-radius:8px;padding:6px 10px}.r-evidence-panel{margin-top:6px;color:var(--r-muted);overflow-wrap:anywhere}.r-empty{color:var(--r-muted);font-style:italic}.r-audit{color:var(--r-muted);overflow-wrap:anywhere}.skip-link{position:absolute;left:8px;top:-48px;background:var(--r-panel);color:var(--r-ink);border:1px solid var(--r-line);border-radius:8px;padding:8px 12px;z-index:10}.skip-link:focus{top:8px}:focus-visible{outline:3px solid var(--r-accent);outline-offset:2px}@media(max-width:680px){.r-meta-grid,.r-expressions{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}@media(prefers-color-scheme:dark){:root{--r-bg:#181613;--r-panel:#24201c;--r-ink:#f5eee4;--r-muted:#c2b7aa;--r-line:#50473c;--r-accent:#e7aaa2;--r-badge:#3a3229}}`;
+
+const REPORT_DOCUMENT_SCRIPT = `document.querySelectorAll('.r-evidence-toggle').forEach(function(btn){btn.addEventListener('click',function(){var expanded=btn.getAttribute('aria-expanded')==='true';btn.setAttribute('aria-expanded',String(!expanded));var panel=document.getElementById(btn.getAttribute('aria-controls'));if(panel)panel.hidden=expanded;});});`;
+
+/**
+ * Renders one already-validated interpretation output (a validated report,
+ * a facts-only fallback, an unrepaired candidate, or an unavailable/invalid
+ * payload) as a complete, self-contained, accessible HTML document.
+ *
+ * `locale` controls UI chrome only -- canonical IDs, source locators, and
+ * user-supplied names (e.g. `subjectLabel`) are always emitted exactly as
+ * given, HTML-escaped but never translated or reworded. The function reads
+ * only `nextAction`, `calculationDigest`, `validatedReport`, and `fallback`
+ * from `output`: a rejected candidate report is never part of that set, so
+ * it can never reach the returned markup even if a caller's payload
+ * (mistakenly or maliciously) carries one under another key.
+ */
+export function renderInterpretationReport(output: unknown, locale: ReportLocale | string): string {
+  const L = REPORT_LABELS[resolveReportLocale(locale)];
+  const chromeLang = resolveReportLocale(locale);
+  const record = isRecord(output) ? output : {};
+  const digest = record.calculationDigest;
+  const nextAction = record.nextAction;
+
+  let bodyHtml: string;
+  if (nextAction === "render-validated" && isRecord(record.validatedReport)) {
+    bodyHtml = `<div class="r-status">${escapeHtml(L.status)}: ${escapeHtml(L.statusValidated)}</div>` +
+      renderValidatedBody(record.validatedReport, digest, L);
+  } else if (nextAction === "render-facts-only" && isRecord(record.fallback)) {
+    bodyHtml = renderFactsOnlyBody(record.fallback, digest, L);
+  } else if (nextAction === "repair-once") {
+    bodyHtml = `<div class="r-status" data-state="repair"><h1>${escapeHtml(L.repairTitle)}</h1><p>${escapeHtml(L.repairNote)}</p></div>`;
+  } else {
+    bodyHtml = `<div class="r-status" data-state="unavailable"><h1>${escapeHtml(L.unavailableTitle)}</h1><p>${escapeHtml(L.unavailableNote)}</p></div>`;
+  }
+
+  return `<!doctype html>
+<html lang="${escapeHtml(chromeLang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(L.documentTitle)}</title>
+<style>${REPORT_DOCUMENT_STYLE}</style></head>
+<body><a class="skip-link" href="#r-root">${escapeHtml(L.skipLink)}</a>
+<main id="r-root"><div class="r-brand">${escapeHtml(L.brand)}</div>${bodyHtml}</main>
+<script>${REPORT_DOCUMENT_SCRIPT}</script>
+</body></html>`;
 }

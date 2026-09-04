@@ -8,6 +8,7 @@ import {
 } from "../../src/presentation/chart-app.js";
 import {
   REPORT_APP_URI,
+  renderInterpretationReport,
   REPORT_WIDGET_RENDERER_VERSION,
 } from "../../src/presentation/report-app.js";
 
@@ -76,5 +77,20 @@ describe("report widget publication", () => {
 
     expect(templates.calculate_ziwei_temporal_profile).toBeUndefined();
     expect(templates.export_ziwei_chart).toBeUndefined();
+  });
+
+  // Task 3 (Plan 5): `renderInterpretationReport` is the authoritative bilingual
+  // renderer this widget resource is built around. It is exported alongside the
+  // resource identity/version so both halves of the widget's contract -- "what
+  // URI does the host attach" and "what does the authoritative renderer produce
+  // for that URI's content" -- are pinned together in one place.
+  it("exposes the authoritative bilingual renderer this widget resource is built around", () => {
+    for (const locale of ["vi", "en"] as const) {
+      const html = renderInterpretationReport({ nextAction: "repair-once" }, locale);
+      expect(html).toContain("<main");
+      expect(html).toContain(`lang="${locale}"`);
+      expect(html).not.toContain("innerHTML");
+      expect(html).not.toContain("fetch(");
+    }
   });
 });
