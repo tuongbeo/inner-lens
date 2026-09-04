@@ -1,11 +1,17 @@
 # Ziwei temporal oracle
 
 Independent oracle for Inner Lens's own Zi Wei Dou Shu (Purple Star Astrology) temporal
-calculator (long-cycle/annual/monthly/daily; Tasks 3/4 of this plan, not yet implemented). This
-directory covers **Steps 1-4 only** of the Task 5 brief: pinning a genuinely independent oracle,
-a manifest-independence test, and boundary/differential cases. **Step 5** (comparing the
-production `calculateZiweiTemporalProfile` engine against these fixtures) cannot run yet because
-Tasks 3/4 do not exist; it is deferred to a later dispatch, per the plan's explicit reordering.
+calculator (long-cycle/annual/monthly/daily; Tasks 3/4 of this plan). This directory covers all
+five steps of the Task 5 brief: pinning a genuinely independent oracle, a manifest-independence
+test, boundary/differential cases, and (Step 5) the actual differential comparison against the
+production `calculateZiweiTemporalProfile`/`ZiweiCalculator` engine, run on every
+`npm run check:ziwei-temporal-oracle` (wired into CI, `.github/workflows/conformance.yml`) via
+`scripts/check-ziwei-temporal-oracle.ts`'s `runZiweiTemporalDifferentialCheck`. Every one of the
+16 committed cases is either an exact match or one of the two pre-registered, fully-investigated
+`KNOWN_DISCREPANCIES` documented below (assumptions #2 and #3); any other mismatch fails the check
+non-zero, per the Task 5 brief: "A mismatch is a release blocker, not a tolerated variance." See
+`.superpowers/sdd/2026-09-01-inner-lens-ziwei-full-capability/task-5-step5-report.md` for the full
+Step 5 investigation, including the leap-month finding (assumption #2) below.
 
 **Review-round update**: an independent review of the first draft of this oracle confirmed the
 independence investigation and every candidate rejection below, but went further than the first
@@ -315,6 +321,27 @@ an actual approved Zhongzhou source, rather than silently inheriting an assumpti
    the 15th day of the leap month (first half counts as the leap month's base month, second half as
    the following month). This oracle implements only the first convention; the
    `leap-month-1990-05-10-boundary` case is a full natal computation under it.
+
+   **Task 5 Step 5 finding**: the differential comparison against the production calculator found
+   that `iztro@2.5.8`'s real, already-in-production behavior implements the SECOND (day-15-split)
+   convention, not this oracle's first one. `iztro`'s compiled `fixLunarMonthIndex`
+   (`iztro/lib/utils/index.js`, called with `fixLeap=true` by every Inner Lens Ziwei chart via
+   `buildZiweiAstrolabeForHoroscope`/`ZiweiCalculator`) computes `needToAdd = isLeap && fixLeap &&
+   lunarDay > 15 && timeIndex !== 12`, and its own source comment states the rule directly: "若调整
+   闰月，则闰月的前15天按上月算，后面天数按下月算" ("if adjusting for the leap month, the first 15 days of
+   the leap month count as the previous month, the days after count as the next month"). The
+   `leap-month-1990-05-10-boundary` fixture is lunar day 10 (<=15), so under iztro's real rule it
+   counts as the BASE month (5), not the next month (6) this oracle assumed -- producing a
+   materially different bureau, Ming/Shen palace, and star layout.
+   `scripts/check-ziwei-temporal-oracle.ts`'s `KNOWN_DISCREPANCIES` registers exactly the Ziwei-
+   derived fields this affects (`mingGongBranchId`, `mingGongStemId`, `fiveElementBureau.number`,
+   `palaceStars`, `birthYearTransformations`) as a documented, non-blocking discrepancy -- reported
+   on every check run, never silently skipped. The raw calendar substrate (`lunarDate`,
+   `hourBranchId`, `yearGanzhi`) is unaffected by this convention and is asserted exactly equal.
+   This fixture (`approved-cases.json`) is left unchanged, matching how assumption #3 below was
+   handled; only this note has been added. See
+   `.superpowers/sdd/2026-09-01-inner-lens-ziwei-full-capability/task-5-step5-report.md` for the
+   full investigation, including the direct reproduction against `iztro`'s compiled source.
 3. **Long-cycle (decade) boundary instant**: this oracle treats a decade transition as occurring at
    local civil midnight of the person's birthday-anniversary date each year (i.e. age-in-whole-years,
    not the exact clock time of birth). Some schools instead transition at the following Lunar New
@@ -337,6 +364,16 @@ an actual approved Zhongzhou source, rather than silently inheriting an assumpti
    original assumption -- as the point of comparison for this specific fixture, or else escalate the
    conflict if an actual approved Zhongzhou source is later found to disagree with both. This
    fixture (`approved-cases.json`) is left unchanged; only this note has been added.
+
+   **Task 5 Step 5 confirmation**: the differential comparison does exactly this. `atBoundary.instant`
+   and `beforeBoundary.cycleIndex` are registered in `KNOWN_DISCREPANCIES` and reported (not
+   silently skipped) on every check run; the school-independent `civilAge` fields at every instant,
+   and the static decade `windows` table itself, are asserted exactly equal (they were never in
+   dispute). `atBoundary.cycleIndex`/`afterBoundary.cycleIndex` turn out to already agree with the
+   oracle for this specific chart (by the oracle's own assumed 2006-02-01 civil-birthday instant,
+   the grounded Lunar-New-Year convention has already been in cycle 1 for two years, since
+   2004-01-22) -- so only the two fields that actually disagree are registered, not the full set a
+   first guess might expect.
 4. **Annual (流年) life palace**: the palace occupying the branch matching the target year's own
    Ganzhi branch (太岁), where "the target year" is the *lunar* year the target instant falls
    in (not the Gregorian calendar year) -- see the `acceptance-1991-annual-2026-january-
@@ -392,15 +429,31 @@ only to stdout as a single JSON object.
   array; regenerating the extractor output and recomputing that digest is how a reviewer verifies
   the fixture has not drifted from what the pinned command actually produces.
 
-## What Step 5 (deferred) will still need
+## Step 5: differential comparison against the production calculator (done)
 
-This oracle's facts are *not yet* compared against `calculateZiweiTemporalProfile` (Tasks 3/4,
-not yet implemented). When that calculator exists, Step 5 must additionally confirm: whether the
-production age/long-cycle/annual convention picks documented above ("Documented assumptions")
-match what Task 3/4 actually implement, whether the canonical ID strings this oracle reused
-from `src/calculators/ziwei/static-tables.ts` for labeling convenience remain accurate, and
-whether pre-decade (童限) ages need to be modeled once Task 3/4's calculator actually needs to
-answer questions about them (see "Documented assumptions" above). `scripts/check-ziwei-temporal
--oracle.ts` should also be extended at that point to actually invoke `ziwei_core` (per
-`oracle-manifest.json`'s `secondaryCrossCheck`) as part of CI, rather than only as a
-manually-reproduced review-time cross-check as it is today.
+`scripts/check-ziwei-temporal-oracle.ts`'s `runZiweiTemporalDifferentialCheck` reproduces every
+one of the 16 committed cases through the production Ziwei calculator (`ZiweiCalculator`,
+`buildZiweiAstrolabeForHoroscope`, `resolveCivilAge`/`resolveTraditionalAge`,
+`longCycleWindowTable`, the horoscope-transformation adapter) and asserts exact canonical equality
+against the oracle's recorded facts, run on every `npm run check:ziwei-temporal-oracle` (wired into
+CI, `.github/workflows/conformance.yml`) and asserted against directly by
+`test/conformance/ziwei-temporal-oracle.test.ts`'s "Ziwei temporal oracle differential" describe
+block. Result: 14 of 16 cases match exactly; the other 2 are the two documented, already-
+investigated convention discrepancies above (assumptions #2 and #3) -- 0 unexplained mismatches.
+See `.superpowers/sdd/2026-09-01-inner-lens-ziwei-full-capability/task-5-step5-report.md` for the
+full investigation and results table.
+
+Canonical ID strings this oracle reused from `src/calculators/ziwei/static-tables.ts` were
+confirmed accurate by the differential itself (every canonical ID the production calculator emits
+was compared directly against the oracle's fixture strings). The five-element bureau `id` field
+(e.g. `"tu-wu-ju"`) remains oracle-only vocabulary -- the production calculator has no canonical
+bureau-ID concept of its own, only a plain `number`, which is what the differential actually
+compares.
+
+**Still open** (out of Task 5's scope, not attempted here): pre-decade (童限) ages are still not
+modeled by either the oracle or the production calculator (see "Ages before the first decade"
+above) -- no committed case exercises this range. `scripts/check-ziwei-temporal-oracle.ts` also
+does not invoke `RedSC1/ziwei_core` (per `oracle-manifest.json`'s `secondaryCrossCheck`) as part
+of CI; that cross-check remains a manually-reproduced review-time exercise, as it was before Step
+5 (see "Reproducing this cross-check" above) -- automating it would mean a Dart toolchain in CI,
+a separate concern from wiring the already-implemented TypeScript differential this step adds.

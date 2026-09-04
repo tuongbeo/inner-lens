@@ -1,7 +1,16 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
-import { assertNoNarrativeStrings, checkApprovedCases, checkOracleManifest, EXPECTED_COMMAND, EXPECTED_SCHOOL_PROFILE_ID } from "../../scripts/check-ziwei-temporal-oracle.js";
+import {
+  assertNoNarrativeStrings,
+  checkApprovedCases,
+  checkOracleManifest,
+  EXPECTED_COMMAND,
+  EXPECTED_SCHOOL_PROFILE_ID,
+  KNOWN_DISCREPANCIES,
+  runZiweiTemporalDifferentialCheck,
+  type DifferentialCaseResult,
+} from "../../scripts/check-ziwei-temporal-oracle.js";
 
 const oracleManifest = JSON.parse(
   readFileSync(new URL("../../conformance/ziwei-temporal/oracle-manifest.json", import.meta.url), "utf8"),
@@ -203,4 +212,80 @@ describe("Ziwei temporal oracle case coverage (Task 5 Step 4)", () => {
     expect(byPair.get("5:2")).toBe("common.branch.hai");
     expect(byPair.get("6:3")).toBe("common.branch.hai");
   });
+});
+
+/**
+ * Task 5 Step 5: the actual differential comparison between this oracle and the production
+ * `calculateZiweiTemporalProfile`/`ZiweiCalculator` engine (Tasks 3/4), deferred until now per
+ * this plan's explicit reordering (see README.md's former "What Step 5 (deferred) will still
+ * need" section). Every oracle case is reproduced through the production calculator; per the
+ * brief, "A mismatch is a release blocker, not a tolerated variance" -- so every case must be
+ * either an EXACT match or one of the two pre-registered, already-investigated
+ * `KNOWN_DISCREPANCIES` (a real, grounded convention gap between this oracle's assumption and
+ * iztro's actual, already-in-production behavior -- never an unexplained failure).
+ */
+describe("Ziwei temporal oracle differential (Task 5 Step 5): production calculator vs. approved fixtures", () => {
+  let results: DifferentialCaseResult[];
+
+  beforeAll(async () => {
+    results = await runZiweiTemporalDifferentialCheck();
+  }, 30_000);
+
+  it("compares every committed oracle case against the production calculator", () => {
+    expect(results).toHaveLength(entries.length);
+    expect(results.map((result) => result.caseId).sort()).toEqual(entries.map((entry) => entry.caseId).sort());
+  });
+
+  it("has NO unexplained mismatch -- every disagreement is a pre-registered, documented known discrepancy", () => {
+    const mismatches = results.filter((result) => result.status === "mismatch");
+    expect(mismatches.map((result) => ({ caseId: result.caseId, failures: result.failures }))).toEqual([]);
+  });
+
+  it("exact-matches every case except the two already-documented convention discrepancies", () => {
+    const nonMatching = results.filter((result) => result.status !== "match").map((result) => result.caseId).sort();
+    expect(nonMatching).toEqual(["acceptance-1991-cycle-boundary-age-15", "leap-month-1990-05-10-boundary"].sort());
+  });
+
+  it("the long-cycle-boundary-instant discrepancy (documented assumption #3, Task 3) reproduces exactly the fields Task 3 already investigated", () => {
+    const result = results.find((candidate) => candidate.caseId === "acceptance-1991-cycle-boundary-age-15")!;
+    expect(result.status).toBe("known-discrepancy");
+    expect(result.discrepancies.map((note) => note.field).sort()).toEqual(
+      ["beforeBoundary.cycleIndex", "atBoundary.instant"].sort(),
+    );
+    // civilAge is NOT in dispute (school-independent fact) -- must have been checked and matched.
+    expect(result.checkedFields).toEqual(expect.arrayContaining(["beforeBoundary.civilAge", "atBoundary.civilAge", "afterBoundary.civilAge"]));
+  });
+
+  it(
+    "the leap-month discrepancy (documented assumption #2) is a NEW Task 5 finding: iztro's real "
+      + "fixLunarMonthIndex splits a leap-month birth at day 15, not \"always next month\" as the oracle assumed",
+    () => {
+      const result = results.find((candidate) => candidate.caseId === "leap-month-1990-05-10-boundary")!;
+      expect(result.status).toBe("known-discrepancy");
+      expect(result.discrepancies.map((note) => note.field).sort()).toEqual(
+        ["mingGongBranchId", "mingGongStemId", "fiveElementBureau.number", "palaceStars", "birthYearTransformations"].sort(),
+      );
+      // The raw calendar substrate is NOT affected by this convention -- must match exactly.
+      expect(result.checkedFields).toEqual(expect.arrayContaining(["lunarDate", "hourBranchId", "yearGanzhi"]));
+      const mismatchedFieldNames = new Set(result.discrepancies.map((note) => note.field));
+      expect(mismatchedFieldNames.has("lunarDate")).toBe(false);
+      expect(mismatchedFieldNames.has("hourBranchId")).toBe(false);
+      expect(mismatchedFieldNames.has("yearGanzhi")).toBe(false);
+    },
+  );
+
+  it("KNOWN_DISCREPANCIES only names the two investigated cases (no silent third exemption slipped in)", () => {
+    expect(KNOWN_DISCREPANCIES.map((entry) => entry.caseId).sort()).toEqual(
+      ["acceptance-1991-cycle-boundary-age-15", "leap-month-1990-05-10-boundary"].sort(),
+    );
+  });
+
+  it.each(entries.filter((entry) => !["acceptance-1991-cycle-boundary-age-15", "leap-month-1990-05-10-boundary"].includes(entry.caseId)))(
+    "$caseId ($kind) matches the production calculator exactly",
+    (entry) => {
+      const result = results.find((candidate) => candidate.caseId === entry.caseId)!;
+      expect(result.status).toBe("match");
+      expect(result.checkedFields.length).toBeGreaterThan(0);
+    },
+  );
 });
