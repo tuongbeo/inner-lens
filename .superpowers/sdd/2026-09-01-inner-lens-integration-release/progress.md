@@ -243,3 +243,19 @@ This session closed the re-review's two non-blocking recommendations:
    The re-reviewer's optional suggestion — hardening `test/release/review-gate.test.ts` to assert the certified `commitSha` is an ancestor of HEAD with an empty `git diff <sha>..HEAD -- src/` — was **not implemented this round**. Recorded here as a future hardening idea for the test suite, not required for this release (the manual check above stands in for it this time).
 
 Commit closing this: see the corresponding git log entry immediately following this note. `check:full-release` re-run clean (doc-only diff, unaffected).
+
+## Plan 5 (Tasks 1-6): complete
+
+Every task in this session's authorized scope is done, independently reviewed, and (where findings existed) fixed and re-verified by the same independent reviewer rather than trusted on report alone:
+
+- Task 1 (release bundle + channel switch): implementation `4c5ff32` + fix round `26d16a4`. Approved.
+- Task 2 (validated-only cross-method synthesis): implementation `c2880a9` + fix round `63bde4b`. Approved.
+- Task 3 (bilingual report widget): implementation `b6ce369` + fix round `a776b00`. Approved.
+- Task 4 (plugin packaging + App mapping): implementation `cc7a84f`. Approved with no fix round.
+- Task 5 (full-release conformance matrix): implementation `1448875`. Approved with no fix round.
+- Task 6 (independent security + methodology reviews): fix rounds `a5a204a`, `f174135`, `e3d65ac`. Both reviews APPROVED at `f174135`.
+- Plan 5 final whole-branch review: fix round `5f87d11`, closing banners `dfa8ee9`. APPROVED.
+
+Current HEAD: `dfa8ee9`. `npm run check:full-release` passes completely clean, including the final `git diff --exit-code`. Release state: channel `full-interpretation`, version `1.0.0`, 12 active method cards (7 Liuyao, 1 Bazi = strength-balancing, 4 Ziwei), the remaining 10 cards genuinely blocked by multiple independent runtime gates, no corpus/LLM/statistical evaluation anywhere, no code path capable of a real outbound network call other than the Worker's own inbound handler.
+
+**Stopping here per the user's explicit scope decision.** Tasks 7-9 (Cloudflare production deploy, real ChatGPT selected-App verification, release tag + push) remain out of this session's authorized scope and were not started. Two housekeeping items deferred to whoever picks up Task 8, both already flagged in-repo rather than silently carried: `docs/architecture.md` and `docs/report-contract.md` still carry some `foundation-private-beta`-era prose (lower-risk, developer-facing only, not operator-executed); `test/release/review-gate.test.ts` could optionally be hardened to assert the approved reviews' pinned SHA is an ancestor of HEAD.
