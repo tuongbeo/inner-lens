@@ -405,8 +405,13 @@ describe("OMDS generator", () => {
       );
       writeFileSync(methodCardFile, methodCard, "utf8");
 
+      // liuyao.method.question-contract.v1 is now `state: active` (Task 1's channel switch), so
+      // `assertMethodActivation`'s active-only method-authority scope check
+      // (`assertScopedReviewedSource` in src/standards/method-activation.ts) now runs before
+      // `assertCatalogCanonicalCompleteness` reaches its own "must belong to" check, and rejects
+      // the same underlying unknown-school mutation first with its own, equally exact message.
       expect(() => generateCatalog(rootDir)).toThrow(
-        "OMDS primary method card liuyao.method.question-contract.v1 must belong to liuyao.school.jingfang-zengshan.v1",
+        "method authority source johnson-liuyao-method-authority for liuyao.method.question-contract.v1 has wrong school scope",
       );
     });
   });

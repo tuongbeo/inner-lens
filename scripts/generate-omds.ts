@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -446,9 +447,17 @@ function recursivelySortKeys(value: unknown): unknown {
 
 export function renderCatalogModule(data: OmdsCatalogData): string {
   const stableJson = JSON.stringify(recursivelySortKeys(data), null, 2);
+  // A `sha256:` digest of the catalog's own canonical serialized content -- the same
+  // `recursivelySortKeys` + stable `JSON.stringify` this generator already uses to produce
+  // `stableJson`, so the digest changes exactly when the rendered module's data would. Consumed
+  // by `src/release/release-bundle.ts` (`InnerLensReleaseBundleV1.omdsVersion`) to pin the exact
+  // OMDS catalog content a release bundle was composed against, independent of the separate
+  // runtime-validation-manifest digest.
+  const omdsCatalogDigest = `sha256:${createHash("sha256").update(stableJson).digest("hex")}`;
   return [
     'import type { OmdsCatalogData } from "../types.js";',
     "",
+    `export const OMDS_CATALOG_DIGEST = ${JSON.stringify(omdsCatalogDigest)};`,
     `export const omdsCatalogData = ${stableJson} as unknown as OmdsCatalogData;`,
     "",
   ].join("\n");

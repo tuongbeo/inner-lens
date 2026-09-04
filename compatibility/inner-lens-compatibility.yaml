@@ -1,18 +1,18 @@
 schemaVersion: omds.compatibility-manifest.v4
 version: 4
 releasePolicy:
-  channel: foundation-private-beta
-  interpretationAvailability: limitations-only
+  channel: full-interpretation
+  interpretationAvailability: domain-rich
   requiredSystems: [liuyao, bazi, ziwei]
-  requireAllMethodsUnavailable: true
+  requireAllMethodsUnavailable: false
   requireAllTemporalSchemasUnavailable: true
 worker:
   state: active
-  version: 0.3.0
+  version: 1.0.0
   impact: shared
 plugin:
   state: active
-  version: 0.3.0
+  version: 1.0.0
   impact: shared
 report:
   state: active
@@ -110,7 +110,7 @@ schools:
     impact: ziwei
 methods:
   bazi.method.climate-adjustment.v1:
-    state: unavailable
+    state: active
     version: 1
     impact: bazi
   bazi.method.domain-analysis.v1:
@@ -126,7 +126,7 @@ methods:
     version: 1
     impact: bazi
   bazi.method.strength-balancing.v1:
-    state: unavailable
+    state: active
     version: 1
     impact: bazi
   bazi.method.timing.v1:
@@ -138,55 +138,55 @@ methods:
     version: 1
     impact: bazi
   bazi.method.ziping-structure.v1:
-    state: unavailable
+    state: active
     version: 1
     impact: bazi
   liuyao.method.combinations.v1:
-    state: unavailable
+    state: active
     version: 1
     impact: liuyao
   liuyao.method.month-day-strength.v1:
-    state: unavailable
+    state: active
     version: 1
     impact: liuyao
   liuyao.method.moving-line-effects.v1:
-    state: unavailable
+    state: active
     version: 1
     impact: liuyao
   liuyao.method.question-contract.v1:
-    state: unavailable
+    state: active
     version: 1
     impact: liuyao
   liuyao.method.timing.v1:
-    state: unavailable
+    state: active
     version: 1
     impact: liuyao
   liuyao.method.tomb-storage.v1:
-    state: unavailable
+    state: active
     version: 1
     impact: liuyao
   liuyao.method.use-spirit-selection.v1:
-    state: unavailable
+    state: active
     version: 1
     impact: liuyao
   ziwei.method.domain-analysis.v1:
-    state: unavailable
+    state: active
     version: 1
     impact: ziwei
   ziwei.method.four-transformations.v1:
-    state: unavailable
+    state: active
     version: 1
     impact: ziwei
   ziwei.method.global-star-system.v1:
-    state: unavailable
+    state: active
     version: 1
     impact: ziwei
   ziwei.method.life-body-axis.v1:
-    state: unavailable
+    state: active
     version: 1
     impact: ziwei
   ziwei.method.palace-network.v1:
-    state: unavailable
+    state: active
     version: 1
     impact: ziwei
   ziwei.method.timing.v1:
@@ -200,17 +200,17 @@ methods:
 skills:
   interpret-bazi:
     state: active
-    version: 0.3.0
+    version: 1.0.0
     impact: bazi
   interpret-liuyao:
     state: active
-    version: 0.3.0
+    version: 1.0.0
     impact: liuyao
   interpret-ziwei:
     state: active
-    version: 0.3.0
+    version: 1.0.0
     impact: ziwei
   synthesize-metaphysics:
     state: active
-    version: 0.3.0
+    version: 1.0.0
     impact: synthesis

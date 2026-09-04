@@ -8,7 +8,7 @@ import type { CanonicalCalculationResult, InsightSystem } from "../../core/contr
 import type { ReadingContractV2, TargetPeriodV2, TemporalLayerV2 } from "../../reports/v2-types.js";
 import type { CanonicalId } from "../../standards/canonical-id.js";
 import {
-  assertFoundationPrivateBetaPolicy,
+  assertReleasePolicy,
   compatibilityManifest,
 } from "../../standards/generated/compatibility-manifest.js";
 import {
@@ -220,10 +220,13 @@ function bindBaziTemporalResult(
   if (temporal.natalCalculationDigest !== calculationDigestValue) {
     throw new Error("temporalResult natal calculation digest does not match the prepared canonical result.");
   }
-  // Defense in depth: this integration only ever exposes calculated facts, never activates
-  // interpretation -- if a future manifest edit ever weakened that release policy, fail closed
-  // here rather than silently proceeding to index temporal evidence under it.
-  assertFoundationPrivateBetaPolicy(compatibilityManifest);
+  // Defense in depth: temporal facts are exposed here, but temporal *interpretation* stays
+  // unavailable in every release channel -- `assertReleasePolicy` dispatches on
+  // `compatibilityManifest.releasePolicy.channel` and both known channels still require every
+  // `temporalSchemas` entry to be `unavailable`. If a future manifest edit ever weakened that
+  // requirement (in either channel), fail closed here rather than silently proceeding to index
+  // temporal evidence under it.
+  assertReleasePolicy(compatibilityManifest);
   return temporal;
 }
 
@@ -283,10 +286,13 @@ function bindZiweiTemporalResult(
   if (temporal.natalCalculationDigest !== calculationDigestValue) {
     throw new Error("temporalResult natal calculation digest does not match the prepared canonical result.");
   }
-  // Defense in depth: this integration only ever exposes calculated facts, never activates
-  // interpretation -- if a future manifest edit ever weakened that release policy, fail closed
-  // here rather than silently proceeding to index temporal evidence under it.
-  assertFoundationPrivateBetaPolicy(compatibilityManifest);
+  // Defense in depth: temporal facts are exposed here, but temporal *interpretation* stays
+  // unavailable in every release channel -- `assertReleasePolicy` dispatches on
+  // `compatibilityManifest.releasePolicy.channel` and both known channels still require every
+  // `temporalSchemas` entry to be `unavailable`. If a future manifest edit ever weakened that
+  // requirement (in either channel), fail closed here rather than silently proceeding to index
+  // temporal evidence under it.
+  assertReleasePolicy(compatibilityManifest);
   return temporal;
 }
 

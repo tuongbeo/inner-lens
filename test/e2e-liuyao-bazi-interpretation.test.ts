@@ -13,17 +13,17 @@ import worker from "../src/index.js";
  * structural-demonstration fixtures for both systems, plus the fail-closed
  * negative cases named by the task brief.
  *
- * Per the Task 8 scope ruling: every Liuyao and Bazi method card stays
- * `state: unavailable` in `standards/activation/method-activation.yaml` (the
- * `foundation-private-beta` release-channel gate in
- * `compatibility/inner-lens-compatibility.yaml` is Plan 5's job, not this
- * plan's). So citing a real, reviewed method card's evidence in a v2 report —
- * even a perfectly well-formed one — is *always* honestly rejected right now
- * with `METHOD_CARD_UNAVAILABLE`. The two "positive" tests below assert
- * exactly that current, correct boundary for the natal/domain (Bazi) and
- * supported-temporal (Liuyao, casting-moment) fixtures; the five negative
- * tests confirm that a genuinely bad report is *also* rejected for its own
- * specific reason, not merely swept up by the unavailable-method gate.
+ * Updated by Task 1 of the integration-release plan (2026-09-04, `full-interpretation` channel
+ * switch): `bazi.method.ziping-structure.v1` and all 7 Liuyao method cards (including
+ * `liuyao.method.timing.v1`, the one this file's Liuyao fixture cites) are now `state: active` in
+ * `standards/activation/method-activation.yaml`. So the two "positive" tests below no longer see
+ * any `METHOD_CARD_UNAVAILABLE` or `METHOD_PREREQUISITE_UNSATISFIED`-from-unavailability code --
+ * each fixture's own separate, pre-existing defect (its `domainAnalysis` block reuses its
+ * structuralDiagnosis block's structural/timing-reflection `claimRuleId` in a domain block, which
+ * requires a `domain-reflection` claim, and leaves that block's evidence uncited) is what remains,
+ * proving activation -- not any defect in the fixtures' otherwise-conformant content -- was what
+ * previously produced the unavailability codes. The five negative tests are unaffected: each
+ * asserts a distinct, unrelated rejection reason that has nothing to do with method availability.
  */
 
 type JsonRecord = Record<string, unknown>;
@@ -150,40 +150,43 @@ function candidateReport(fixture: PreparedFixture, base: unknown): JsonRecord {
 }
 
 describe("Liuyao/Bazi v2 interpretation — real end-to-end validation gates", () => {
-  it("honestly gates the Bazi natal/domain structural fixture as unavailable (no active method)", async () => {
+  it("confirms activation resolved the Bazi natal/domain structural fixture's unavailability, leaving only its own pre-existing domain-block defect", async () => {
     const fixture = await prepareBazi();
     const result = await validate(fixture, candidateReport(fixture, baziReportV2));
     expect(result.structuredContent).toMatchObject({ valid: false, nextAction: "repair-once" });
     // Exact baseline, not a subset check: this fixture is otherwise fully conformant (schema,
     // fact paths, canonical IDs, claim-rule ownership, provenance, required limitations, input
-    // confidence all match), so every remaining error stems only from the method genuinely being
-    // `unavailable` (by the Task 8 scope ruling) — one method-prerequisite failure, one uncited
-    // exploratory domain block (it has no evidence to cite while its method is unavailable), and
-    // one METHOD_CARD_UNAVAILABLE per evidence reference (support + counter). Asserting the exact
+    // confidence all match). Before Task 1 of the integration-release plan activated
+    // bazi.method.ziping-structure.v1, this same assertion also recorded two
+    // METHOD_CARD_UNAVAILABLE codes; those are now gone. What remains is the fixture's own,
+    // separate, pre-existing defect: its `domainAnalysis` block reuses the structuralDiagnosis
+    // block's structural claimRuleId (`bazi.claim.ziping-structure-candidates.v1`) in a domain
+    // block, which requires a domain-reflection claim (METHOD_PREREQUISITE_UNSATISFIED), and
+    // leaves that block's evidence uncited (EVIDENCE_MATERIAL_BLOCK_UNCITED). Asserting the exact
     // sorted set — not `toContain` — so any future fixture drift (a broken fact path, a stale
     // digest, a missing required limitation) shows up as a test failure instead of being silently
-    // absorbed into "well, something's unavailable."
+    // absorbed into "well, something's wrong."
     expect(sortedErrorCodes(result)).toEqual([
       "EVIDENCE_MATERIAL_BLOCK_UNCITED",
-      "METHOD_CARD_UNAVAILABLE",
-      "METHOD_CARD_UNAVAILABLE",
       "METHOD_PREREQUISITE_UNSATISFIED",
     ]);
   });
 
-  it("honestly gates the Liuyao supported-temporal (casting-moment) structural fixture as unavailable (no active method)", async () => {
+  it("confirms activation resolved the Liuyao supported-temporal (casting-moment) structural fixture's unavailability, leaving only its own pre-existing domain-block defect", async () => {
     const fixture = await prepareLiuyao();
     const result = await validate(fixture, candidateReport(fixture, liuyaoReportV2));
     expect(result.structuredContent).toMatchObject({ valid: false, nextAction: "repair-once" });
-    // Same reasoning as the Bazi case, plus one TEMPORAL_LAYER_UNAVAILABLE per evidence
-    // reference: Liuyao's casting-moment layer has no temporalResult wiring yet (per
+    // Same reasoning as the Bazi case (all 7 Liuyao method cards, including
+    // liuyao.method.timing.v1 this fixture cites, are active as of Task 1 of the
+    // integration-release plan; the METHOD_CARD_UNAVAILABLE codes this assertion recorded before
+    // that activation are gone), plus one TEMPORAL_LAYER_UNAVAILABLE per evidence reference:
+    // Liuyao's casting-moment layer has no temporalResult wiring yet (per
     // test/e2e-interpretation-pipeline.test.ts's own comment — Ziwei and Liuyao have none), so
     // the authoritative context never marks casting-moment available even though the reading
-    // contract requests it.
+    // contract requests it. This is a separate, still-genuinely-true concern -- unrelated to
+    // method activation -- deliberately left exactly as it was.
     expect(sortedErrorCodes(result)).toEqual([
       "EVIDENCE_MATERIAL_BLOCK_UNCITED",
-      "METHOD_CARD_UNAVAILABLE",
-      "METHOD_CARD_UNAVAILABLE",
       "METHOD_PREREQUISITE_UNSATISFIED",
       "TEMPORAL_LAYER_UNAVAILABLE",
       "TEMPORAL_LAYER_UNAVAILABLE",

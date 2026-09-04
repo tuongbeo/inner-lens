@@ -1,6 +1,6 @@
 {
   "name": "inner-lens",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Stateless MCP server for Inner Lens self-discovery insights.",
   "type": "module",

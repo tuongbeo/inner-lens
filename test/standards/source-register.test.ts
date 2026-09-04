@@ -12,10 +12,43 @@ function source(sourceId: string): Record<string, unknown> | undefined {
 describe("OMDS source register", () => {
   it("pins every adopted upstream to a full Git revision", () => {
     const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8"));
-    expect(register.sources).toHaveLength(15);
-    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(15);
+    expect(register.sources).toHaveLength(17);
+    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(17);
     for (const source of register.sources) expect(source.revision).toMatch(/^[0-9a-f]{40}$/);
   });
+
+  it("keeps the three sxtwl astronomical-calendar oracle records scoped to distinct, non-overlapping Bazi schools", () => {
+    const sxtwlSourceIds = [
+      "sxtwl-astronomical-calendar",
+      "sxtwl-astronomical-calendar.strength-balancing",
+      "sxtwl-astronomical-calendar.climate-adjustment",
+    ];
+    const schoolProfileIds = sxtwlSourceIds.map((sourceId) => {
+      const record = source(sourceId);
+      expect(record?.reviewStatus).toBe("cross-validated");
+      const scope = record?.schoolProfileIds as string[] | undefined;
+      expect(scope).toHaveLength(1);
+      return scope![0];
+    });
+
+    expect(schoolProfileIds).toEqual([
+      "bazi.school.ziping-structure.v1",
+      "bazi.school.strength-balancing.v1",
+      "bazi.school.climate-adjustment.v1",
+    ]);
+    expect(new Set(schoolProfileIds).size).toBe(sxtwlSourceIds.length);
+  });
+
+  it.each(["yaomancy-liuyao-engine", "bopo-najia"])(
+    "scopes the cross-validated Liuyao oracle %s to the Jingfang-Zengshan school",
+    (sourceId) => {
+      expect(source(sourceId)).toMatchObject({
+        reviewStatus: "cross-validated",
+        systems: ["liuyao"],
+        schoolProfileIds: ["liuyao.school.jingfang-zengshan.v1"],
+      });
+    },
+  );
 
   it("keeps calculation roles separate from attested method authority", () => {
     expect(source("yaomancy-liuyao-engine")?.role).toBe("calculation-oracle");

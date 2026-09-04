@@ -5,16 +5,54 @@ sources:
     revision: 9c89b820b6fbf4edde6b5f9134962dd81a4a8a68
     locator: "git:9c89b820b6fbf4edde6b5f9134962dd81a4a8a68/src/{day.cpp,day.h,sxtwl.cpp,sxtwl.h}; pypi:sxtwl==2.0.7"
     role: differential-oracle
-    scope: independent solar-term (Jie/Qi) boundary instants and stem/branch pillar computation for Bazi temporal boundary differential testing
+    scope: independent solar-term (Jie/Qi) boundary instants and stem/branch pillar computation for Bazi temporal boundary differential testing, scoped to the Ziping-structure school
     upstreamStatus: maintained
     reviewStatus: cross-validated
+    systems:
+      - bazi
+    schoolProfileIds:
+      - bazi.school.ziping-structure.v1
+  - sourceId: sxtwl-astronomical-calendar.strength-balancing
+    repository: https://github.com/yuangu/sxtwl_cpp
+    revision: 9c89b820b6fbf4edde6b5f9134962dd81a4a8a68
+    locator: "git:9c89b820b6fbf4edde6b5f9134962dd81a4a8a68/src/{day.cpp,day.h,sxtwl.cpp,sxtwl.h}; pypi:sxtwl==2.0.7"
+    role: differential-oracle
+    scope: independent solar-term (Jie/Qi) boundary instants and stem/branch pillar computation for Bazi temporal boundary differential testing, scoped to the Strength-balancing school
+    upstreamStatus: maintained
+    reviewStatus: cross-validated
+    systems:
+      - bazi
+    schoolProfileIds:
+      - bazi.school.strength-balancing.v1
+  - sourceId: sxtwl-astronomical-calendar.climate-adjustment
+    repository: https://github.com/yuangu/sxtwl_cpp
+    revision: 9c89b820b6fbf4edde6b5f9134962dd81a4a8a68
+    locator: "git:9c89b820b6fbf4edde6b5f9134962dd81a4a8a68/src/{day.cpp,day.h,sxtwl.cpp,sxtwl.h}; pypi:sxtwl==2.0.7"
+    role: differential-oracle
+    scope: independent solar-term (Jie/Qi) boundary instants and stem/branch pillar computation for Bazi temporal boundary differential testing, scoped to the Climate-adjustment school
+    upstreamStatus: maintained
+    reviewStatus: cross-validated
+    systems:
+      - bazi
+    schoolProfileIds:
+      - bazi.school.climate-adjustment.v1
   - sourceId: yaomancy-liuyao-engine
     repository: https://github.com/yaomancy/liuyao-engine
     revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
     role: calculation-oracle
     scope: liuyao deterministic chart facts and JSON contract
     upstreamStatus: maintained
-    reviewStatus: proposed
+    # Cross-validated in substance by test/liuyao/differential.test.ts against bopo-najia's
+    # independent implementation (conformance/liuyao/oracles/yaomancy-53291663.json,
+    # conformance/liuyao/disputes.json record every resolved divergence) -- this field was simply
+    # never updated to reflect that completed work while every Liuyao method card stayed
+    # `unavailable` and this code path was never exercised (see the historical-context comment on
+    # `assertClaimRuleActivationLinkage` in src/standards/method-activation.ts).
+    reviewStatus: cross-validated
+    systems:
+      - liuyao
+    schoolProfileIds:
+      - liuyao.school.jingfang-zengshan.v1
   - sourceId: lunar-typescript-calendar
     repository: https://github.com/6tail/lunar-typescript
     revision: 0f3e95d15e31f1a7c7b93d624542649347328a20
@@ -43,7 +81,13 @@ sources:
     role: differential-oracle
     scope: independent najia palace six-relatives six-spirits and shi-ying implementation
     upstreamStatus: maintained
-    reviewStatus: proposed
+    # Cross-validated in substance by test/liuyao/differential.test.ts against
+    # yaomancy-liuyao-engine -- see the identical note on yaomancy-liuyao-engine above.
+    reviewStatus: cross-validated
+    systems:
+      - liuyao
+    schoolProfileIds:
+      - liuyao.school.jingfang-zengshan.v1
   - sourceId: johnson-liuyao-divination
     repository: https://github.com/Johnson-Jia/liuyao-divination
     revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e

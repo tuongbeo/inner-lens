@@ -126,6 +126,25 @@ async function liuyaoFixture(): Promise<SystemFixture> {
   };
 }
 
+/**
+ * Exact expected `{ methodCardId: status }` for a system/school, straight from the same
+ * generated runtime manifest `prepare_interpretation` itself reads -- so this stays correct
+ * however many method cards a future task activates or leaves unavailable, rather than assuming
+ * (as this suite did before Task 1 of the integration-release plan) that every method is always
+ * `unavailable`.
+ */
+function expectedMethodStatuses(system: string, schoolProfileId: string): Record<string, string> {
+  return Object.fromEntries(
+    runtimeValidationManifest.methods
+      .filter((method) => method.system === system && method.schoolProfileId === schoolProfileId)
+      .map((method) => [method.id, method.state]),
+  );
+}
+
+function actualMethodStatuses(methodPlan: readonly { methodCardId: string; status: string }[]): Record<string, string> {
+  return Object.fromEntries(methodPlan.map(({ methodCardId, status }) => [methodCardId, status]));
+}
+
 function renderPublishedResource(html: string, toolOutput: unknown) {
   return new JSDOM(html, {
     runScripts: "dangerously",
@@ -177,7 +196,7 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
       expect(context.reportScaffold.schoolProfileIds).toEqual([schoolProfileId]);
       expect(context.methodPlan.map(({ methodCardId }: { methodCardId: string }) => methodCardId))
         .toEqual(expectedMethods.map(({ id }) => id));
-      expect(context.methodPlan.every(({ status }: { status: string }) => status === "unavailable")).toBe(true);
+      expect(actualMethodStatuses(context.methodPlan)).toEqual(expectedMethodStatuses("bazi", schoolProfileId));
       digests.add(context.calculationDigest);
 
       const validation = await callTool("validate_interpretation_report", {
@@ -351,7 +370,9 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
       compatibility: { schemaVersion: "omds.compatibility-manifest.v4" },
     });
     expect(context.methodPlan.length).toBeGreaterThan(0);
-    expect(context.methodPlan.every(({ status }: { status: string }) => status === "unavailable")).toBe(true);
+    expect(actualMethodStatuses(context.methodPlan)).toEqual(
+      expectedMethodStatuses(fixture.system, fixture.readingContract.schoolProfileId as string),
+    );
     expect(context.temporalAvailability[fixture.unavailableTemporalLayer]).toMatchObject({ available: false });
     expect(Object.entries(context.temporalAvailability)
       .filter(([layer]) => layer !== "natal")

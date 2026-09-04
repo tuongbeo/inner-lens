@@ -247,7 +247,7 @@ export const runtimeValidationManifest = {
         "common.branch.hai"
       ],
       "schoolProfileId": "bazi.school.climate-adjustment.v1",
-      "state": "unavailable",
+      "state": "active",
       "system": "bazi",
       "temporalLayers": [
         "natal"
@@ -308,7 +308,7 @@ export const runtimeValidationManifest = {
         "bazi.ten-god.direct-resource"
       ],
       "schoolProfileId": "bazi.school.strength-balancing.v1",
-      "state": "unavailable",
+      "state": "active",
       "system": "bazi",
       "temporalLayers": [
         "natal"
@@ -495,7 +495,7 @@ export const runtimeValidationManifest = {
         "bazi.ten-god.direct-resource"
       ],
       "schoolProfileId": "bazi.school.ziping-structure.v1",
-      "state": "unavailable",
+      "state": "active",
       "system": "bazi",
       "temporalLayers": [
         "natal"
@@ -728,7 +728,7 @@ export const runtimeValidationManifest = {
         "liuyao.relation.official-ghost"
       ],
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
-      "state": "unavailable",
+      "state": "active",
       "system": "liuyao",
       "temporalLayers": [
         "casting-moment"
@@ -797,7 +797,7 @@ export const runtimeValidationManifest = {
         "liuyao.state.void"
       ],
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
-      "state": "unavailable",
+      "state": "active",
       "system": "liuyao",
       "temporalLayers": [
         "casting-moment"
@@ -867,7 +867,7 @@ export const runtimeValidationManifest = {
         "common.branch.hai"
       ],
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
-      "state": "unavailable",
+      "state": "active",
       "system": "liuyao",
       "temporalLayers": [
         "casting-moment"
@@ -950,7 +950,7 @@ export const runtimeValidationManifest = {
         "liuyao.state.void"
       ],
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
-      "state": "unavailable",
+      "state": "active",
       "system": "liuyao",
       "temporalLayers": [
         "casting-moment"
@@ -1017,7 +1017,7 @@ export const runtimeValidationManifest = {
         "liuyao.state.void"
       ],
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
-      "state": "unavailable",
+      "state": "active",
       "system": "liuyao",
       "temporalLayers": [
         "casting-moment"
@@ -1083,7 +1083,7 @@ export const runtimeValidationManifest = {
         "liuyao.state.void"
       ],
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
-      "state": "unavailable",
+      "state": "active",
       "system": "liuyao",
       "temporalLayers": [
         "casting-moment"
@@ -1158,7 +1158,7 @@ export const runtimeValidationManifest = {
         "liuyao.state.void"
       ],
       "schoolProfileId": "liuyao.school.jingfang-zengshan.v1",
-      "state": "unavailable",
+      "state": "active",
       "system": "liuyao",
       "temporalLayers": [
         "casting-moment"
@@ -1248,7 +1248,7 @@ export const runtimeValidationManifest = {
         "ziwei.school.zhongzhou.v1"
       ],
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
-      "state": "unavailable",
+      "state": "active",
       "system": "ziwei",
       "temporalLayers": [
         "natal"
@@ -1297,7 +1297,7 @@ export const runtimeValidationManifest = {
         "ziwei.palace.life"
       ],
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
-      "state": "unavailable",
+      "state": "active",
       "system": "ziwei",
       "temporalLayers": [
         "natal"
@@ -1347,7 +1347,7 @@ export const runtimeValidationManifest = {
         "ziwei.palace-relation.trine"
       ],
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
-      "state": "unavailable",
+      "state": "active",
       "system": "ziwei",
       "temporalLayers": [
         "natal"
@@ -1399,7 +1399,7 @@ export const runtimeValidationManifest = {
         "ziwei.transformation.ji"
       ],
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
-      "state": "unavailable",
+      "state": "active",
       "system": "ziwei",
       "temporalLayers": [
         "natal"
@@ -1447,7 +1447,7 @@ export const runtimeValidationManifest = {
         "ziwei.school.zhongzhou.v1"
       ],
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
-      "state": "unavailable",
+      "state": "active",
       "system": "ziwei",
       "temporalLayers": [
         "natal"

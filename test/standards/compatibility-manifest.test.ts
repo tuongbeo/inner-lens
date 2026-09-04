@@ -8,6 +8,8 @@ import { SERVICE_VERSION } from "../../src/version.js";
 import {
   assertCompatibleArtifactSet,
   assertFoundationPrivateBetaPolicy,
+  assertFullInterpretationPolicy,
+  assertReleasePolicy,
   compatibilityManifest,
 } from "../../src/standards/generated/compatibility-manifest.js";
 import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
@@ -53,10 +55,40 @@ function checkCompatibilityFixture(rootDir: string) {
   );
 }
 
-function manifestWithActiveMethod() {
-  const manifest = structuredClone(compatibilityManifest) as {
-    methods: Record<string, { state: "active" | "unavailable"; impact: string; version?: number | string }>;
+type MutableManifest = {
+  releasePolicy: {
+    channel: "foundation-private-beta" | "full-interpretation";
+    interpretationAvailability: "limitations-only" | "domain-rich";
+    requiredSystems: readonly ["liuyao", "bazi", "ziwei"];
+    requireAllMethodsUnavailable: boolean;
+    requireAllTemporalSchemasUnavailable: boolean;
   };
+  methods: Record<string, { state: "active" | "unavailable"; impact: string; version?: number | string }>;
+  temporalSchemas: Record<string, { state: "active" | "unavailable"; impact: string; version?: number | string }>;
+};
+
+function cloneManifest(): MutableManifest {
+  return structuredClone(compatibilityManifest) as unknown as MutableManifest;
+}
+
+/** A beta-shaped fixture (independent of the live, now full-interpretation, manifest). */
+function foundationPrivateBetaFixture(): MutableManifest {
+  const manifest = cloneManifest();
+  manifest.releasePolicy = {
+    channel: "foundation-private-beta",
+    interpretationAvailability: "limitations-only",
+    requiredSystems: ["liuyao", "bazi", "ziwei"],
+    requireAllMethodsUnavailable: true,
+    requireAllTemporalSchemasUnavailable: true,
+  };
+  for (const methodId of Object.keys(manifest.methods)) {
+    manifest.methods[methodId] = { ...manifest.methods[methodId]!, state: "unavailable" };
+  }
+  return manifest;
+}
+
+function manifestWithActiveMethod() {
+  const manifest = foundationPrivateBetaFixture();
   manifest.methods["bazi.method.climate-adjustment.v1"] = {
     ...manifest.methods["bazi.method.climate-adjustment.v1"]!,
     state: "active",
@@ -65,12 +97,12 @@ function manifestWithActiveMethod() {
 }
 
 describe("compatibility manifest", () => {
-  it("pins the limitations-only foundation release", () => {
+  it("pins the domain-rich full-interpretation release", () => {
     expect(compatibilityManifest.releasePolicy).toEqual({
-      channel: "foundation-private-beta",
-      interpretationAvailability: "limitations-only",
+      channel: "full-interpretation",
+      interpretationAvailability: "domain-rich",
       requiredSystems: ["liuyao", "bazi", "ziwei"],
-      requireAllMethodsUnavailable: true,
+      requireAllMethodsUnavailable: false,
       requireAllTemporalSchemasUnavailable: true,
     });
   });
@@ -78,6 +110,40 @@ describe("compatibility manifest", () => {
   it("rejects any active method in the foundation channel", () => {
     expect(() => assertFoundationPrivateBetaPolicy(manifestWithActiveMethod()))
       .toThrow(/foundation-private-beta.*method.*unavailable/i);
+  });
+
+  it("rejects a full-interpretation manifest that is not domain-rich", () => {
+    const manifest = cloneManifest();
+    manifest.releasePolicy = { ...manifest.releasePolicy, interpretationAvailability: "limitations-only" };
+    expect(() => assertFullInterpretationPolicy(manifest))
+      .toThrow(/full-interpretation.*domain-rich/i);
+  });
+
+  it("rejects a full-interpretation manifest missing an active method for a required system", () => {
+    const manifest = cloneManifest();
+    for (const methodId of Object.keys(manifest.methods)) {
+      if (methodId.startsWith("liuyao.method.")) {
+        manifest.methods[methodId] = { ...manifest.methods[methodId]!, state: "unavailable" };
+      }
+    }
+    expect(() => assertFullInterpretationPolicy(manifest))
+      .toThrow(/full-interpretation.*active method for liuyao/i);
+  });
+
+  it("rejects a full-interpretation manifest with an active temporal schema", () => {
+    const manifest = cloneManifest();
+    manifest.temporalSchemas["bazi.temporal"] = { ...manifest.temporalSchemas["bazi.temporal"]!, state: "active" };
+    expect(() => assertFullInterpretationPolicy(manifest))
+      .toThrow(/temporal schema/i);
+  });
+
+  it("dispatches by channel and rejects an unknown channel", () => {
+    expect(() => assertReleasePolicy(compatibilityManifest)).not.toThrow();
+    expect(() => assertReleasePolicy(foundationPrivateBetaFixture())).not.toThrow();
+
+    const manifest = cloneManifest();
+    (manifest.releasePolicy as { channel: string }).channel = "some-other-channel";
+    expect(() => assertReleasePolicy(manifest)).toThrow(/unknown release channel/i);
   });
 
   it("detects compatibility, report-schema, and runtime school-profile drift", () => {

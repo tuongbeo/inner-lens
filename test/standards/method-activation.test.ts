@@ -483,37 +483,66 @@ describe("method activation", () => {
     ]))).toThrow(/owned by both/);
   });
 
-  it("initializes every current method card as explicitly unavailable", () => {
+  it("initializes every current method card with a resolvable activation record", () => {
     const currentRegistry = loadMethodActivationRegistry(process.cwd());
 
     expect(currentRegistry.records).toHaveLength(22);
-    expect(currentRegistry.records.every(({ state }) => state === "unavailable")).toBe(true);
     expect(currentRegistry.sourceRoles.get("jinchenma94-bazi-skill")).toBe("methodology-reference");
   });
 
-  // Task 1 (2026-09-03) recorded approved normalization-safety-review claim
-  // rules for Liuyao and three Bazi school profiles in
-  // standards/reviews/**/*.yaml (see test/standards/liuyao-bazi-claim-review.test.ts)
-  // and added each rule's owner-attested method-authority source to its
-  // consuming method card's own `sources[]`, but deliberately left every
-  // method-activation record at `state: unavailable`:
-  //  - Liuyao's only permitted temporal layer, casting-moment, is never
-  //    "natal", so `assertMethodActivation` treats every Liuyao claim rule
-  //    as temporal and requires a cross-validated oracle reference; no
-  //    registered Liuyao oracle source is cross-validated yet (Task 7 of
-  //    the same plan adds that parity).
-  //  - The checked-in compatibility manifest's `foundation-private-beta`
-  //    release policy requires every method to stay unavailable
-  //    (`requireAllMethodsUnavailable: true` in
-  //    scripts/generate-compatibility-manifest.ts) until a later task
-  //    graduates the release channel; flipping any card to `active` now
-  //    fails `npm run check:compatibility`.
-  // Flipping cards to `active` is deferred to whichever later task in the
-  // plan performs that graduation with its own compatibility-manifest and
-  // oracle-parity work.
-  it("does not activate methods during authority migration", () => {
+  // Task 1 of the integration-release plan (2026-09-04) performed the `foundation-private-beta`
+  // -> `full-interpretation` release-channel switch: exactly the 15 method cards below -- every
+  // card whose `claimRules` a prior task had already populated and independently reviewed
+  // (Liuyao's oracle sources were also promoted from `proposed` to `cross-validated` in
+  // standards/sources/source-register.yaml as part of this same task, reflecting the differential
+  // cross-validation `test/liuyao/differential.test.ts` already performs against them) -- flip to
+  // `state: active`. The remaining 7 cards (Bazi's domain-analysis, relations, seasonal-strength,
+  // timing, verify-chart; Ziwei's timing, verify-chart) have no populated `claimRules` at all and
+  // correctly stay `unavailable`: this task does not backfill any of Plans 3/4's tracked temporal
+  // limitations (Bazi timing's occurrence-key vocabulary mismatch, Ziwei timing's absent temporal
+  // claim rules, Liuyao's inert `dayBoundaryConvention`).
+  it("activates exactly the 15 reviewed, claim-rule-backed method cards under full-interpretation", () => {
     const registry = loadMethodActivationRegistry(process.cwd());
-    expect(registry.records.every(({ state }) => state === "unavailable")).toBe(true);
+    const activeIds = registry.records
+      .filter(({ state }) => state === "active")
+      .map(({ methodCardId }) => methodCardId)
+      .sort();
+
+    expect(activeIds).toEqual([
+      "bazi.method.climate-adjustment.v1",
+      "bazi.method.strength-balancing.v1",
+      "bazi.method.ziping-structure.v1",
+      "liuyao.method.combinations.v1",
+      "liuyao.method.month-day-strength.v1",
+      "liuyao.method.moving-line-effects.v1",
+      "liuyao.method.question-contract.v1",
+      "liuyao.method.timing.v1",
+      "liuyao.method.tomb-storage.v1",
+      "liuyao.method.use-spirit-selection.v1",
+      "ziwei.method.domain-analysis.v1",
+      "ziwei.method.four-transformations.v1",
+      "ziwei.method.global-star-system.v1",
+      "ziwei.method.life-body-axis.v1",
+      "ziwei.method.palace-network.v1",
+    ]);
+
+    const unavailableIds = registry.records
+      .filter(({ state }) => state === "unavailable")
+      .map(({ methodCardId }) => methodCardId)
+      .sort();
+    expect(unavailableIds).toEqual([
+      "bazi.method.domain-analysis.v1",
+      "bazi.method.relations.v1",
+      "bazi.method.seasonal-strength.v1",
+      "bazi.method.timing.v1",
+      "bazi.method.verify-chart.v1",
+      "ziwei.method.timing.v1",
+      "ziwei.method.verify-chart.v1",
+    ]);
+    for (const methodCardId of unavailableIds) {
+      const record = registry.records.find((candidate) => candidate.methodCardId === methodCardId)!;
+      expect(record.claimRules).toEqual([]);
+    }
   });
 
   it("labels source fidelity separately from Inner Lens normalization", () => {

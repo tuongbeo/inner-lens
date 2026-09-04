@@ -114,7 +114,7 @@ const canonicalCompatibilityManifest = deepFreeze({
   "methods": {
     "bazi.method.climate-adjustment.v1": {
       "impact": "bazi",
-      "state": "unavailable",
+      "state": "active",
       "version": 1
     },
     "bazi.method.domain-analysis.v1": {
@@ -134,7 +134,7 @@ const canonicalCompatibilityManifest = deepFreeze({
     },
     "bazi.method.strength-balancing.v1": {
       "impact": "bazi",
-      "state": "unavailable",
+      "state": "active",
       "version": 1
     },
     "bazi.method.timing.v1": {
@@ -149,67 +149,67 @@ const canonicalCompatibilityManifest = deepFreeze({
     },
     "bazi.method.ziping-structure.v1": {
       "impact": "bazi",
-      "state": "unavailable",
+      "state": "active",
       "version": 1
     },
     "liuyao.method.combinations.v1": {
       "impact": "liuyao",
-      "state": "unavailable",
+      "state": "active",
       "version": 1
     },
     "liuyao.method.month-day-strength.v1": {
       "impact": "liuyao",
-      "state": "unavailable",
+      "state": "active",
       "version": 1
     },
     "liuyao.method.moving-line-effects.v1": {
       "impact": "liuyao",
-      "state": "unavailable",
+      "state": "active",
       "version": 1
     },
     "liuyao.method.question-contract.v1": {
       "impact": "liuyao",
-      "state": "unavailable",
+      "state": "active",
       "version": 1
     },
     "liuyao.method.timing.v1": {
       "impact": "liuyao",
-      "state": "unavailable",
+      "state": "active",
       "version": 1
     },
     "liuyao.method.tomb-storage.v1": {
       "impact": "liuyao",
-      "state": "unavailable",
+      "state": "active",
       "version": 1
     },
     "liuyao.method.use-spirit-selection.v1": {
       "impact": "liuyao",
-      "state": "unavailable",
+      "state": "active",
       "version": 1
     },
     "ziwei.method.domain-analysis.v1": {
       "impact": "ziwei",
-      "state": "unavailable",
+      "state": "active",
       "version": 1
     },
     "ziwei.method.four-transformations.v1": {
       "impact": "ziwei",
-      "state": "unavailable",
+      "state": "active",
       "version": 1
     },
     "ziwei.method.global-star-system.v1": {
       "impact": "ziwei",
-      "state": "unavailable",
+      "state": "active",
       "version": 1
     },
     "ziwei.method.life-body-axis.v1": {
       "impact": "ziwei",
-      "state": "unavailable",
+      "state": "active",
       "version": 1
     },
     "ziwei.method.palace-network.v1": {
       "impact": "ziwei",
-      "state": "unavailable",
+      "state": "active",
       "version": 1
     },
     "ziwei.method.timing.v1": {
@@ -226,12 +226,12 @@ const canonicalCompatibilityManifest = deepFreeze({
   "plugin": {
     "impact": "shared",
     "state": "active",
-    "version": "0.3.0"
+    "version": "1.0.0"
   },
   "releasePolicy": {
-    "channel": "foundation-private-beta",
-    "interpretationAvailability": "limitations-only",
-    "requireAllMethodsUnavailable": true,
+    "channel": "full-interpretation",
+    "interpretationAvailability": "domain-rich",
+    "requireAllMethodsUnavailable": false,
     "requireAllTemporalSchemasUnavailable": true,
     "requiredSystems": [
       "liuyao",
@@ -303,22 +303,22 @@ const canonicalCompatibilityManifest = deepFreeze({
     "interpret-bazi": {
       "impact": "bazi",
       "state": "active",
-      "version": "0.3.0"
+      "version": "1.0.0"
     },
     "interpret-liuyao": {
       "impact": "liuyao",
       "state": "active",
-      "version": "0.3.0"
+      "version": "1.0.0"
     },
     "interpret-ziwei": {
       "impact": "ziwei",
       "state": "active",
-      "version": "0.3.0"
+      "version": "1.0.0"
     },
     "synthesize-metaphysics": {
       "impact": "synthesis",
       "state": "active",
-      "version": "0.3.0"
+      "version": "1.0.0"
     }
   },
   "temporalSchemas": {
@@ -339,7 +339,7 @@ const canonicalCompatibilityManifest = deepFreeze({
   "worker": {
     "impact": "shared",
     "state": "active",
-    "version": "0.3.0"
+    "version": "1.0.0"
   }
 }) as CompatibilityManifestV4;
 const compatibilityManifestBaseline = stableSerialize(canonicalCompatibilityManifest);
@@ -369,6 +369,48 @@ export function assertFoundationPrivateBetaPolicy(manifest: CompatibilityManifes
       throw new Error("foundation-private-beta policy requires all four Skills to be active");
     }
   }
+}
+
+export function assertFullInterpretationPolicy(manifest: CompatibilityManifestV4): void {
+  const { releasePolicy } = manifest;
+  if (releasePolicy.channel !== "full-interpretation"
+    || releasePolicy.interpretationAvailability !== "domain-rich"
+    || JSON.stringify(releasePolicy.requiredSystems) !== JSON.stringify(["liuyao", "bazi", "ziwei"])
+    || releasePolicy.requireAllMethodsUnavailable !== false
+    || releasePolicy.requireAllTemporalSchemasUnavailable !== true) {
+    throw new Error("full-interpretation policy must declare domain-rich release requirements");
+  }
+  if (Object.values(manifest.calculators).some((record) => record.state !== "active")) {
+    throw new Error("full-interpretation policy requires every calculator to be active");
+  }
+  if (Object.values(manifest.temporalSchemas).some((record) => record.state !== "unavailable")) {
+    throw new Error("full-interpretation policy requires every temporal schema to remain unavailable");
+  }
+  for (const system of releasePolicy.requiredSystems) {
+    const hasActiveMethod = Object.entries(manifest.methods).some(
+      ([methodId, record]) => record.state === "active" && methodId.startsWith(`${system}.method.`),
+    );
+    if (!hasActiveMethod) {
+      throw new Error(`full-interpretation policy requires at least one active method for ${system}`);
+    }
+  }
+  for (const skill of ["interpret-bazi", "interpret-liuyao", "interpret-ziwei", "synthesize-metaphysics"] as const) {
+    if (manifest.skills[skill]?.state !== "active") {
+      throw new Error("full-interpretation policy requires all four Skills to be active");
+    }
+  }
+}
+
+export function assertReleasePolicy(manifest: CompatibilityManifestV4): void {
+  if (manifest.releasePolicy.channel === "foundation-private-beta") {
+    assertFoundationPrivateBetaPolicy(manifest);
+    return;
+  }
+  if (manifest.releasePolicy.channel === "full-interpretation") {
+    assertFullInterpretationPolicy(manifest);
+    return;
+  }
+  throw new Error(`Unknown release channel: ${String((manifest.releasePolicy as { channel: unknown }).channel)}`);
 }
 
 export function assertCompatibleArtifactSet(actual: unknown): asserts actual is CompatibilityManifestV4 {

@@ -1,5 +1,6 @@
 import type { OmdsCatalogData } from "../types.js";
 
+export const OMDS_CATALOG_DIGEST = "sha256:3b28511fb3b686453f9b071de96fbb086b4d71d82802832804158497d344daf2";
 export const omdsCatalogData = {
   "definitions": [
     {

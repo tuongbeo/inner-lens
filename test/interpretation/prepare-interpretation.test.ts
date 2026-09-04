@@ -160,7 +160,7 @@ describe("deterministic interpretation preparation", () => {
       expect(context.reportScaffold.schoolProfileIds).toEqual([schoolProfileId]);
       expect(context.reportScaffold.readingContract.schoolProfileId).toBe(schoolProfileId);
       expect(context.methodPlan.map(({ methodCardId }) => methodCardId)).toEqual(expectedMethods.map(({ id }) => id));
-      expect(context.methodPlan.every(({ status }) => status === "unavailable")).toBe(true);
+      expect(context.methodPlan.map(({ status }) => status)).toEqual(expectedMethods.map(({ state }) => state));
       expect(context.reportScaffold).toMatchObject({
         structuralDiagnosis: [],
         domainAnalysis: [],
@@ -169,7 +169,7 @@ describe("deterministic interpretation preparation", () => {
         recommendations: [],
       });
       expect(context.reportScaffold.limitations).toEqual(expect.arrayContaining(
-        expectedMethods.map(({ id }) => `Method ${id} is unavailable.`),
+        expectedMethods.filter(({ state }) => state !== "active").map(({ id }) => `Method ${id} is unavailable.`),
       ));
     }
   });
@@ -238,14 +238,22 @@ describe("deterministic interpretation preparation", () => {
     ])).toHaveLength(3);
   });
 
-  it("keeps every current production method unavailable and builds an empty limitations-only v2 scaffold", async () => {
+  it("matches every Liuyao method's exact activation state and still builds a prose-free v2 scaffold", async () => {
     const context = await prepareInterpretation({
       system: "liuyao",
       canonicalResult: await canonicalLiuyaoReading(),
       readingContract: natalContract("liuyao.school.jingfang-zengshan.v1", ["question"]),
     });
 
-    expect(context.methodPlan.every(({ status }) => status === "unavailable")).toBe(true);
+    // All 7 Liuyao method cards are active as of Task 1 of the integration-release plan -- but
+    // this reads the exact expected state from the same runtime manifest `prepareInterpretation`
+    // itself consults, rather than hardcoding "every unavailable" (which broke) or "every active"
+    // (which would just as easily break the same way for a future card that isn't yet ready).
+    const expectedMethods = runtimeValidationManifest.methods.filter((method) => (
+      method.system === "liuyao" && method.schoolProfileId === "liuyao.school.jingfang-zengshan.v1"
+    ));
+    expect(context.methodPlan.map(({ status }) => status).sort())
+      .toEqual(expectedMethods.map(({ state }) => state).sort());
     expect(context.reportScaffold).toMatchObject({
       schemaVersion: "inner-lens.interpretation-report.v2",
       system: "liuyao",
@@ -256,7 +264,13 @@ describe("deterministic interpretation preparation", () => {
       scenarios: [],
       recommendations: [],
     });
-    expect(context.reportScaffold.limitations.join(" ")).toMatch(/unavailable/i);
+    // All 7 Liuyao methods are active, so no `Method ... is unavailable.` limitation line should
+    // exist for this school; the scaffold is still prose-free (structuralDiagnosis/domainAnalysis
+    // stay empty above -- filled in later by a substantive Skill, never by prepare_interpretation
+    // itself) and still carries real limitations from the non-natal temporal layers this natal-only
+    // reading contract left unrequested.
+    expect(context.reportScaffold.limitations.some((line: string) => line.includes("is unavailable."))).toBe(false);
+    expect(context.reportScaffold.limitations.join(" ")).toMatch(/no target period was requested/i);
     expect(JSON.stringify(context.reportScaffold)).not.toMatch(/suggested finding|traditional|source narrative/i);
   });
 
@@ -387,9 +401,14 @@ describe("deterministic interpretation preparation", () => {
       expect(temporalEntries.every(({ temporalLayer }) => temporalLayer !== "natal")).toBe(true);
       expect(temporalEntries.every(({ availability }) => availability === "available")).toBe(true);
       expect(new Set(temporalEntries.map(({ temporalLayer }) => temporalLayer))).toEqual(new Set(["long-cycle", "annual"]));
-      // Temporal evidence never activates interpretation: methods stay unavailable and the
+      // Temporal evidence never activates interpretation: each method's status stays exactly what
+      // activation independently set (never derived from indexed temporal facts), and the
       // temporal layers stay marked unavailable for interpretation regardless of indexed facts.
-      expect(context.methodPlan.every(({ status }) => status === "unavailable")).toBe(true);
+      const expectedMethods = runtimeValidationManifest.methods.filter((method) => (
+        method.system === "bazi" && method.schoolProfileId === "bazi.school.ziping-structure.v1"
+      ));
+      expect(context.methodPlan.map(({ status }) => status).sort())
+        .toEqual(expectedMethods.map(({ state }) => state).sort());
       expect(context.temporalAvailability["long-cycle"]).toMatchObject({ available: false });
       expect(context.temporalAvailability.annual).toMatchObject({ available: false });
     });
@@ -557,9 +576,14 @@ describe("deterministic interpretation preparation", () => {
       expect(temporalEntries.every(({ temporalLayer }) => temporalLayer !== "natal")).toBe(true);
       expect(temporalEntries.every(({ availability }) => availability === "available")).toBe(true);
       expect(new Set(temporalEntries.map(({ temporalLayer }) => temporalLayer))).toEqual(new Set(["long-cycle", "annual"]));
-      // Temporal evidence never activates interpretation: methods stay unavailable and the
+      // Temporal evidence never activates interpretation: each method's status stays exactly what
+      // activation independently set (never derived from indexed temporal facts), and the
       // temporal layers stay marked unavailable for interpretation regardless of indexed facts.
-      expect(context.methodPlan.every(({ status }) => status === "unavailable")).toBe(true);
+      const expectedMethods = runtimeValidationManifest.methods.filter((method) => (
+        method.system === "ziwei" && method.schoolProfileId === "ziwei.school.zhongzhou.v1"
+      ));
+      expect(context.methodPlan.map(({ status }) => status).sort())
+        .toEqual(expectedMethods.map(({ state }) => state).sort());
       expect(context.temporalAvailability["long-cycle"]).toMatchObject({ available: false });
       expect(context.temporalAvailability.annual).toMatchObject({ available: false });
     });
