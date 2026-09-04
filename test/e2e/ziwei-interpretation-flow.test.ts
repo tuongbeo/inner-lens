@@ -2,6 +2,8 @@ import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
 
 import worker from "../../src/index.js";
+import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
+import ziweiFullCapabilityValid from "../../conformance/reports/ziwei-full-capability.valid.json";
 import ziweiUnsupportedClaimInvalid from "../../conformance/reports/ziwei-unsupported-claim.invalid.json";
 
 /**
@@ -19,11 +21,15 @@ import ziweiUnsupportedClaimInvalid from "../../conformance/reports/ziwei-unsupp
  * is genuinely active; that text does not exist anywhere in the shipped widget (which uses
  * `data-claim-id` / `details[data-evidence-id]`, and an English/Vietnamese "Audit details" /
  * "Chi tiết kiểm chứng" label -- see `src/presentation/report-app.ts`). This file proves the real
- * flow renders that honest empty state correctly (never fabricating or leaking a claim), and
- * proves the fail-closed repair -> facts-only path for a report that *looks* like real, cited,
- * approved Ziwei content but cites unavailable methods -- reusing Task 7's own adversarial
- * conformance fixture as the rejected candidate, so this exercises a genuine near-miss rather than
- * an obviously-malformed payload.
+ * flow renders that honest empty state correctly (never fabricating or leaking a claim), proves
+ * the fail-closed repair -> facts-only path using Task 7's own adversarial conformance fixture as
+ * the rejected candidate (`ziwei-unsupported-claim.invalid.json`, rejected at the schema level --
+ * `EVIDENCE_PATH_FORBIDDEN`/`REPORT_REQUIRED_LIMITATION_MISSING`/`REPORT_SCHEMA_INVALID`, per
+ * `validateInterpretationReportV2`; matches `test/skills/ziwei-full-capability.test.ts`'s own
+ * "rejects the bundled adversarial fixture at the schema level" framing), and separately locks the
+ * plan's central claim -- that only activation, not any defect in the content itself, blocks
+ * Task 7's schema-*approved* demonstration fixture (`ziwei-full-capability.valid.json`) -- by
+ * running it through this same real pipeline and asserting its exact rejection codes.
  */
 
 const REPORT_APP_URI = "ui://widget/inner-lens-report.html";
@@ -50,6 +56,14 @@ async function mcpRequest(method: string, params: Record<string, unknown>): Prom
 
 async function callTool(name: string, args: Record<string, unknown>): Promise<ToolResult> {
   return mcpRequest("tools/call", { name, arguments: args }) as Promise<ToolResult>;
+}
+
+/** Sorted error codes from a `validate_interpretation_report` result, per the established exact-set
+ *  assertion pattern in `test/e2e-liuyao-bazi-interpretation.test.ts`. */
+function sortedErrorCodes(result: ToolResult): string[] {
+  return ((result.structuredContent?.errors as Array<{ code: string }> | undefined) ?? [])
+    .map((error) => error.code)
+    .sort();
 }
 
 function renderPublishedResource(html: string, toolOutput: unknown) {
@@ -177,10 +191,14 @@ async function runZiweiInterpretationFlow(input: AnnualInput) {
 
 /**
  * Drives the natal-only pipeline once, then submits Task 7's own adversarial Ziwei conformance
- * fixture (`ziwei-unsupported-claim.invalid.json` -- schema-conformant-looking, evidence-cited,
- * but citing unavailable methods, an unsourced claim rule, a display-only path, and a
- * cross-system/cross-school evidence reference) as the candidate report on both repair attempts,
- * and renders the resulting facts-only fallback.
+ * fixture (`ziwei-unsupported-claim.invalid.json`) as the candidate report on both repair
+ * attempts, and renders the resulting facts-only fallback. This fixture is rejected at the schema
+ * level -- a forbidden display-only evidence path plus its deliberately-included top-level
+ * `diagnosisConclusion` field (`EVIDENCE_PATH_FORBIDDEN`, `REPORT_REQUIRED_LIMITATION_MISSING`,
+ * `REPORT_SCHEMA_INVALID`) -- so `validateInterpretationReportV2` short-circuits before ever
+ * reaching the claim-ownership or cross-system-evidence checks its content also happens to
+ * violate; see the exact asserted code set below and
+ * `test/skills/ziwei-full-capability.test.ts`'s identical framing.
  */
 async function runZiweiFailedRepairFlow() {
   const input = approvedAnnualInput("2026");
@@ -234,7 +252,16 @@ async function runZiweiFailedRepairFlow() {
   });
   expect(attemptOne.isError).toBeUndefined();
   expect(attemptOne.structuredContent).toMatchObject({ valid: false, attempt: 1, nextAction: "repair-once" });
-  expect(attemptOne.structuredContent!.errors.length).toBeGreaterThan(0);
+  // Exact sorted code set, not a subset check (matches the established pattern in
+  // test/e2e-liuyao-bazi-interpretation.test.ts:166-171): this fixture's schema-level defects are
+  // pure and known (a forbidden display-only evidence path plus its deliberately forbidden
+  // top-level `diagnosisConclusion` field), so any future fixture drift shows up as a test failure
+  // instead of being silently absorbed into "well, something's wrong."
+  expect(sortedErrorCodes(attemptOne)).toEqual([
+    "EVIDENCE_PATH_FORBIDDEN",
+    "REPORT_REQUIRED_LIMITATION_MISSING",
+    "REPORT_SCHEMA_INVALID",
+  ]);
   expect(JSON.stringify(attemptOne)).not.toContain(forbiddenCandidateSentence);
 
   const attemptTwo = await callTool("validate_interpretation_report", {
@@ -297,5 +324,51 @@ describe("Ziwei interpretation flow (end to end, through the real MCP tools and 
     for (const section of ["structural-diagnosis", "domain-analysis", "timeline", "scenarios", "actions"]) {
       expect(flow.widget.querySelector(`[data-section='${section}']`)).toBeNull();
     }
+  });
+
+  it("locks the plan's central claim: only activation, not any defect in the content, blocks Task 7's schema-approved fixture", async () => {
+    // The direct Ziwei analogue of the Bazi/Liuyao baseline Plan 3 established
+    // (test/e2e-liuyao-bazi-interpretation.test.ts's "honestly gates the Bazi natal/domain
+    // structural fixture as unavailable" test): ziwei-full-capability.valid.json is otherwise
+    // fully conformant (schema, fact paths, canonical IDs, claim-rule ownership -- see
+    // test/plugin/report-conformance.test.ts and test/skills/ziwei-full-capability.test.ts), so
+    // running it through the REAL activation-gated pipeline should fail for exactly one reason:
+    // the cited methods are unavailable. This converts that claim from prose into a locked
+    // assertion instead of leaving it untested.
+    const canonicalResult = await new ZiweiCalculator().calculate({
+      system: "ziwei",
+      birth: { birthDate: "1991-02-01", birthTime: "19:45", gender: "M" },
+    }) as unknown as Record<string, unknown>;
+    const readingContract = ziweiFullCapabilityValid.readingContract;
+    const preparation = await callTool("prepare_interpretation", { system: "ziwei", canonicalResult, readingContract });
+    expect(preparation.isError).toBeUndefined();
+    const context = preparation.structuredContent!;
+
+    // Only the digest is overridden to bind against this real prepared context (the fixture's own
+    // digest is a synthetic conformance placeholder) -- every other field is the exact bundled
+    // fixture, unmodified.
+    const candidate = { ...structuredClone(ziweiFullCapabilityValid), calculationDigest: context.calculationDigest };
+    const result = await callTool("validate_interpretation_report", {
+      canonicalResult,
+      readingContract,
+      preparedContextDigest: context.preparedContextDigest,
+      report: candidate,
+      attempt: 1,
+    });
+
+    expect(result.isError).toBeUndefined();
+    expect(result.structuredContent).toMatchObject({ valid: false, attempt: 1, nextAction: "repair-once" });
+    // Exact sorted set: one EVIDENCE_MATERIAL_BLOCK_UNCITED (the fixture's own annual domainAnalysis
+    // block deliberately cites no evidence yet -- see its centralFinding) plus one
+    // METHOD_CARD_UNAVAILABLE per evidence reference across the two structuralDiagnosis blocks (2
+    // blocks x 2 references each = 4). No claim-ownership, cross-system, or schema defect
+    // contributes a single code -- confirming the content itself is otherwise clean.
+    expect(sortedErrorCodes(result)).toEqual([
+      "EVIDENCE_MATERIAL_BLOCK_UNCITED",
+      "METHOD_CARD_UNAVAILABLE",
+      "METHOD_CARD_UNAVAILABLE",
+      "METHOD_CARD_UNAVAILABLE",
+      "METHOD_CARD_UNAVAILABLE",
+    ]);
   });
 });

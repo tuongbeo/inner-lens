@@ -130,12 +130,14 @@ describe("Ziwei report widget", () => {
 
   it("fails closed at the widget layer for Task 7's adversarial Ziwei fixture, even if a caller mislabeled it valid", async () => {
     // ziwei-unsupported-claim.invalid.json is already rejected upstream by the real,
-    // activation-gated validator (unowned claim rule, display-only evidence path, cross-system
-    // evidence, and the deliberately forbidden `diagnosisConclusion` field -- see
-    // test/e2e/ziwei-interpretation-flow.test.ts). This proves the widget's own independent
-    // semantic self-check refuses it too, defense in depth, even if it somehow arrived wrapped as
-    // "valid" -- so it is passed through raw here, bypassing the server-side schema.parse a
-    // genuinely valid result would go through.
+    // activation-gated validator -- purely at the schema level (a forbidden display-only evidence
+    // path plus its deliberately forbidden top-level `diagnosisConclusion` field: exactly
+    // EVIDENCE_PATH_FORBIDDEN, REPORT_REQUIRED_LIMITATION_MISSING, REPORT_SCHEMA_INVALID, per
+    // test/e2e/ziwei-interpretation-flow.test.ts's locked assertion), which short-circuits before
+    // the claim-ownership/cross-system content it also happens to carry is ever reached. This
+    // proves the widget's own independent semantic self-check refuses it too, defense in depth,
+    // even if it somehow arrived wrapped as "valid" -- so it is passed through raw here, bypassing
+    // the server-side schema.parse a genuinely valid result would go through.
     const hostileWrapped = {
       schemaVersion: "omds.interpretation-validation.v1",
       valid: true,
