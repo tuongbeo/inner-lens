@@ -28,9 +28,26 @@
       { "name": "py-iztro", "reason": "Same class of iztro port as iztro-py. Rejected for the same reason." },
       { "name": "Wolke/ziwei-doushu (scripts/ziwei_calc.py)", "reason": "Its own source comments state its WUXING_JU_TABLE, ZIWEI_POS_TABLE, and ZIWEI_TO_TIANFU lookup tables were \"generated/collected from verification against the iztro-py open-source library\" (根据 iztro-py 开源库验证生成 / 从 iztro-py 验证). That is the disqualifying pattern (b) from the dispatch brief: the core placement tables were reverse-engineered by fitting to iztro-py's output, not derived from primary methodology. Its auxiliary-star formulas (e.g. Zuo Fu/You Bi keyed off hour instead of month) also do not match the classical rule this oracle verified independently, confirming it is not a reliable reference. Rejected on independence grounds and on correctness grounds." },
       { "name": "Renhuai123/ziwei-doushu", "reason": "Its own documentation states its star-sorting algorithm is \"based on iztro + lunar-javascript\". Rejected: directly derived from iztro." },
-      { "name": "ziweiknows/ziwei-chart", "reason": "Its own description states chart calculation is based on the iztro library. Rejected: directly derived from iztro." },
-      { "name": "RedSC1/ziwei_core", "reason": "A serious, MIT-licensed, config-driven Dart engine with well-documented design and no iztro-derivation claim found in its own repository (a search-result snippet claiming \"field-for-field parity with iztro v2.5.8, 716,314 golden cases\" could not be corroborated in the repository's own README, developer's note, or docs, and is presumed to be an unrelated/incorrect search summary). Its published star-offset configuration independently corroborates the classical mnemonics this oracle also verified. Not selected as the oracle itself only because it is Dart (this plan's Step 1 pins an exact python3, no-argument command), not for an independence concern; see README.md for the corroboration this repository's config provided." }
+      { "name": "ziweiknows/ziwei-chart", "reason": "Its own description states chart calculation is based on the iztro library. Rejected: directly derived from iztro." }
     ]
+  },
+  "secondaryCrossCheck": {
+    "note": "RedSC1/ziwei_core is NOT the primary oracle (this plan's Step 1 pins an exact, argument-free python3 command for the primary oracle) but IS pinned here as a genuine, independently-implemented second cross-check that this oracle's from-scratch algorithm was actually run against and compared to -- not merely investigated once and set aside. See README.md \"Second independent cross-check\" for the full result table and how to reproduce it.",
+    "name": "RedSC1/ziwei_core",
+    "repository": "https://github.com/RedSC1/ziwei_core",
+    "revision": "11983ed25e01d480db3c649b69910ef204a2078e",
+    "license": "MIT",
+    "package": {
+      "name": "ziwei_core",
+      "version": "0.13.0",
+      "ecosystem": "pub.dev"
+    },
+    "invocation": {
+      "runtime": "Dart SDK 3.13.3",
+      "command": "dart run bin/ziwei_diff.dart (a small local harness depending on the pinned commit above via a `ziwei_core` path/git dependency, calling ZiweiAndTianfuPlacer.placeZiweiAndTianfu directly for the exhaustive placement differential, and ZiweiEngine.calculate / Decade.fromIndex for the full natal-chart and decade-window cross-checks)",
+      "configuration": "ConfigLoader.overrideWith(ConfigLoader.getDefault(), mainRulesJson: '{\"calendar\":{\"rat_hour_mode\":\"noSplit\",\"leap_month_strategy\":\"as_next\",\"wu_hu_dun_boundary\":\"lunar\",\"sihua_boundary\":\"lunar\",\"childhood_decade\":\"skip\",\"flowLimit_boundary\":\"lunar\",\"enable_historical\":true}}'); ZiweiDate.fromLunar(..., useTrueSolarTime: false) to bypass the (Beijing-anchored) calendar substrate entirely and feed the identical lunar year/month/day/hour this oracle's own sxtwl conversion already produced, isolating the comparison to the Ziwei-specific rules."
+    },
+    "resultSummary": "0 mismatches across all comparisons run: the exhaustive 150-case (bureau 2-6 x day 1-30) ZiweiAndTianfuPlacer differential; full natal-chart comparison (Ming/Shen palace, five-element bureau, year Ganzhi, all 14 major stars, all 4 checkable minor stars, all 4 birth-year Sihua star/palace assignments) for the male, female-direction, and leap-month cases; and all 10 decade windows (ages, palace, direction) for both genders. Also confirmed by direct file comparison: all 40 sihua.json entries, all 14 major-star anchor_offset rules and all 4 relevant minor-star rules in stars.json, and the PalaceRole enum's fixed palace order and role.getIndex() formula."
   },
   "fixtureLicense": {
     "cases": "conformance/ziwei-temporal/approved-cases.json is generated output of the from-scratch script above (birth-data inputs and computed structural facts: palace/star/transformation IDs, ages, cycle indices, dates). It contains no narrative interpretation content (no personality, profession, health, relationship, or outcome text) and no text copied from any third-party source; it is original work product of this plan committed under this repository's own license.",

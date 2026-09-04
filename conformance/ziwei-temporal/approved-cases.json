@@ -434,7 +434,7 @@
         },
         "at": {
           "civilAge": 35,
-          "instant": "2026-02-01T19:45:00",
+          "instant": "2026-02-01T00:00:00",
           "nominalAge": 36
         },
         "before": {
@@ -801,9 +801,59 @@
         }
       },
       "kind": "annual"
+    },
+    {
+      "caseId": "ziwei-placement-day-less-than-bureau-regression",
+      "facts": {
+        "results": [
+          {
+            "bureau": 2,
+            "day": 1,
+            "tianfuBranchId": "common.branch.mao",
+            "ziweiBranchId": "common.branch.chou"
+          },
+          {
+            "bureau": 3,
+            "day": 1,
+            "tianfuBranchId": "common.branch.zi",
+            "ziweiBranchId": "common.branch.chen"
+          },
+          {
+            "bureau": 4,
+            "day": 1,
+            "tianfuBranchId": "common.branch.si",
+            "ziweiBranchId": "common.branch.hai"
+          },
+          {
+            "bureau": 5,
+            "day": 1,
+            "tianfuBranchId": "common.branch.xu",
+            "ziweiBranchId": "common.branch.wu"
+          },
+          {
+            "bureau": 6,
+            "day": 1,
+            "tianfuBranchId": "common.branch.wei",
+            "ziweiBranchId": "common.branch.you"
+          },
+          {
+            "bureau": 5,
+            "day": 2,
+            "tianfuBranchId": "common.branch.si",
+            "ziweiBranchId": "common.branch.hai"
+          },
+          {
+            "bureau": 6,
+            "day": 3,
+            "tianfuBranchId": "common.branch.si",
+            "ziweiBranchId": "common.branch.hai"
+          }
+        ]
+      },
+      "kind": "ziwei-placement"
     }
   ],
-  "entriesSha256": "25540e609fc62b07886716ef88b880a8982bebcc28086c051c375fe165da8670",
+  "entriesSha256": "ce55106a0566591c6837110ffdb89e06b65c524f8c63fd42cfe4d0ee9b387f16",
   "extractor": {
     "calendarSubstrate": {
       "package": "sxtwl",

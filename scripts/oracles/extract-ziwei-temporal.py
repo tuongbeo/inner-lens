@@ -208,13 +208,23 @@ def five_element_bureau(year_stem_idx: int, ming_branch_idx: int) -> tuple[int, 
 
 
 def ziwei_branch(bureau: int, lunar_day: int) -> int:
-    """安紫微诀 quotient/remainder placement. Classical mnemonic and three independently
-    located worked examples (verified to reproduce all three exactly before this algorithm was
-    ever run against any Ziwei-specific fixture -- see README):
-    "六五四三二,酉午亥辰丑,局数除日数,商数宫前走,若见数无余,便要起虎口,日数小于局,径直宫中守."
+    """安紫微诀 quotient/remainder placement. Classical mnemonic (independently located, not from
+    iztro): "六五四三二,酉午亥辰丑,局数除日数,商数宫前走,若见数无余,便要起虎口,日数小于局,径直
+    宫中守."
+
+    IMPORTANT (see conformance/ziwei-temporal/README.md "Critical fix" note): an earlier version
+    of this function special-cased `lunar_day < bureau` to return `YIN_INDEX + (lunar_day - 1)`
+    (reading "日数小于局,径直宫中守" as "count the day directly from Yin"). That reading was
+    WRONG and produced an incorrect chart for ~9% of birth-day/bureau combinations -- an
+    independent 150-case (bureau 2-6 x day 1-30) differential against RedSC1/ziwei_core (see
+    README.md "Second independent cross-check") caught 14 mismatches, all inside that branch.
+    There is in fact no separate case to handle: the single quotient/remainder computation below
+    (with no `lunar_day < bureau` short-circuit) reproduces the mnemonic's own day-1 answer key
+    for every bureau (6->酉, 5->午, 4->亥, 3->辰, 2->丑) AND is provably identical, term for term,
+    to RedSC1/ziwei_core's independently-implemented `ZiweiAndTianfuPlacer.placeZiweiAndTianfu`
+    (lib/src/core/placer.dart) for every quotient/remainder branch -- confirmed by exhaustive
+    differential across all 150 (bureau, day) combinations, not merely the three examples below.
     """
-    if lunar_day < bureau:
-        return (YIN_INDEX + (lunar_day - 1)) % 12
     quotient = -(-lunar_day // bureau)  # ceil(lunar_day / bureau)
     intermediate = (YIN_INDEX + (quotient - 1)) % 12
     remainder = quotient * bureau - lunar_day
@@ -379,7 +389,10 @@ CASES: list[dict[str, Any]] = [
         "caseId": "acceptance-1991-civil-age-birthday-boundary",
         "kind": "age-boundary",
         "birth": "1991-02-01T19:45:00",
-        "before": "2026-01-31T23:59:00", "at": "2026-02-01T19:45:00", "after": "2026-02-02T00:01:00",
+        # "at" is local midnight of the birthday-anniversary date, not the exact birth clock time
+        # (19:45): civil_age() below compares (month, day) only, so the age transition genuinely
+        # occurs at local midnight of the anniversary date, and this instant should say so exactly.
+        "before": "2026-01-31T23:59:00", "at": "2026-02-01T00:00:00", "after": "2026-02-02T00:01:00",
     },
     {
         "caseId": "acceptance-1991-nominal-age-lunar-new-year-boundary",
@@ -390,17 +403,17 @@ CASES: list[dict[str, Any]] = [
     {"caseId": "leap-month-1990-05-10-boundary", "kind": "natal", "birth": "1990-07-02T10:00:00", "gender": "male"},
     {
         "caseId": "gregorian-year-boundary-asia-ho-chi-minh",
-        "kind": "boundary-pair", "gender": "male",
+        "kind": "boundary-pair",
         "before": "2025-12-31T23:59:00", "after": "2026-01-01T00:01:00",
     },
     {
         "caseId": "gregorian-month-boundary-asia-ho-chi-minh",
-        "kind": "boundary-pair", "gender": "male",
+        "kind": "boundary-pair",
         "before": "2026-01-31T23:59:00", "after": "2026-02-01T00:01:00",
     },
     {
         "caseId": "civil-midnight-day-boundary-within-zi-hour",
-        "kind": "boundary-pair", "gender": "male",
+        "kind": "boundary-pair",
         "before": "1991-02-01T23:50:00", "after": "1991-02-02T00:10:00",
     },
     {
@@ -422,6 +435,18 @@ CASES: list[dict[str, Any]] = [
         "caseId": "acceptance-1991-annual-2026-lunar-new-year-boundary-after",
         "kind": "annual",
         "birth": "1991-02-01T19:45:00", "gender": "male", "target": "2026-02-17T00:01:00",
+    },
+    {
+        # Regression guard for the `lunar_day < bureau` bug: an earlier version of ziwei_branch()
+        # special-cased this region and returned the wrong palace for every one of these pairs
+        # (e.g. bureau 6/day 1 returned 寅 instead of 酉). These are the mnemonic's own day-1
+        # answer key for all five bureaus ("六五四三二,酉午亥辰丑") plus two more day<bureau
+        # pairs, independently confirmed against RedSC1/ziwei_core's
+        # ZiweiAndTianfuPlacer.placeZiweiAndTianfu -- see README.md "Critical fix: the
+        # lunar_day < bureau region".
+        "caseId": "ziwei-placement-day-less-than-bureau-regression",
+        "kind": "ziwei-placement",
+        "pairs": [[2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [5, 2], [6, 3]],
     },
 ]
 
@@ -451,7 +476,18 @@ def compute_case(case: dict[str, Any]) -> dict[str, Any]:
         def window_for(instant_iso: str) -> dict[str, Any]:
             at = local_datetime(instant_iso)
             age = civil_age(birth, at)
-            window = next(w for w in windows if w["ageStart"] <= age <= w["ageEnd"])
+            window = next((w for w in windows if w["ageStart"] <= age <= w["ageEnd"]), None)
+            if window is None:
+                # Ages below the first decade's ageStart fall in the pre-decade ("童限"/childhood)
+                # span this oracle does not model (RedSC1/ziwei_core assigns a distinct palace
+                # here via a separate skip-pattern lookup table -- see README.md "Documented
+                # assumptions" -- which this oracle does not attempt to independently verify).
+                # Raise a clear, diagnosed error rather than let a bare StopIteration propagate.
+                raise ValueError(
+                    f"No long-cycle window covers civil age {age} at {instant_iso}: ages before "
+                    f"the first decade (ageStart={windows[0]['ageStart']}) are the pre-decade "
+                    "childhood span, which this oracle does not model -- see README.md."
+                )
             return {"instant": instant_iso, "civilAge": age, "cycleIndex": window["cycleIndex"], "palaceId": window["palaceId"]}
 
         return {
@@ -492,6 +528,18 @@ def compute_case(case: dict[str, Any]) -> dict[str, Any]:
     if kind == "annual":
         chart = natal_chart(case["birth"], case["gender"])
         return {"caseId": case["caseId"], "kind": kind, "facts": annual_layer(chart, case["target"])}
+
+    if kind == "ziwei-placement":
+        results = []
+        for bureau, day in case["pairs"]:
+            branch = ziwei_branch(bureau, day)
+            results.append({
+                "bureau": bureau,
+                "day": day,
+                "ziweiBranchId": f"common.branch.{BRANCH_PINYIN[branch]}",
+                "tianfuBranchId": f"common.branch.{BRANCH_PINYIN[(4 - branch) % 12]}",
+            })
+        return {"caseId": case["caseId"], "kind": kind, "facts": {"results": results}}
 
     raise ValueError(f"Unknown case kind: {kind}")
 

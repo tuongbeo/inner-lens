@@ -28,7 +28,7 @@ const EXTRACTOR_FILE = resolve(ROOT_DIR, "scripts/oracles/extract-ziwei-temporal
 export const EXPECTED_COMMAND = "python3 scripts/oracles/extract-ziwei-temporal.py";
 export const EXPECTED_SCHOOL_PROFILE_ID = "ziwei.school.zhongzhou.v1";
 const KNOWN_CASE_KINDS = new Set([
-  "natal", "long-cycle", "cycle-boundary", "age-boundary", "boundary-pair", "annual",
+  "natal", "long-cycle", "cycle-boundary", "age-boundary", "boundary-pair", "annual", "ziwei-placement",
 ]);
 
 type JsonObject = Record<string, unknown>;
@@ -54,14 +54,27 @@ function digestEntries(entries: unknown): string {
   return createHash("sha256").update(stableJson(entries), "utf8").digest("hex");
 }
 
-/** Recursively asserts no string value anywhere in `value` contains a space character --
- * every fact this oracle emits (canonical-style IDs, ISO instants, enum-like kind/gender/caseId
- * strings) is space-free by construction, so a space is a strong signal of accidentally
- * committed narrative/interpretation prose. */
-function assertNoNarrativeStrings(value: unknown, path: string): void {
+// Every fact this oracle emits is one of exactly two shapes: a naive-local ISO-8601 instant
+// (no timezone suffix -- see `local_datetime` in extract-ziwei-temporal.py) or a lowercase
+// kebab/dotted identifier (a canonical-style ID such as "ziwei.palace.life"/"common.stem.geng",
+// a bureau id such as "tu-wu-ju", or an enum-like value such as a caseId, "kind", "male"/
+// "female", or "forward"/"backward"). Neither shape contains a space, non-ASCII characters, or
+// runs longer than a short identifier -- so a value that fails BOTH patterns, contains a space,
+// or contains a non-ASCII character is a strong signal of accidentally committed narrative/
+// interpretation prose (this catches space-free CJK prose too, unlike a bare space check).
+export const ISO_INSTANT_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/;
+export const IDENTIFIER_PATTERN = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/;
+export const MAX_IDENTIFIER_LENGTH = 64;
+
+export function assertNoNarrativeStrings(value: unknown, path: string): void {
   if (typeof value === "string") {
-    if (value.includes(" ")) {
-      throw new Error(`Ziwei temporal oracle fixture has a space-containing string at ${path} (possible narrative content): ${JSON.stringify(value)}`);
+    const isInstant = ISO_INSTANT_PATTERN.test(value);
+    const isIdentifier = value.length <= MAX_IDENTIFIER_LENGTH && IDENTIFIER_PATTERN.test(value);
+    if (!isInstant && !isIdentifier) {
+      throw new Error(
+        `Ziwei temporal oracle fixture has a string at ${path} that is neither an ISO instant nor a short lowercase identifier `
+          + `(possible narrative content): ${JSON.stringify(value)}`,
+      );
     }
     return;
   }

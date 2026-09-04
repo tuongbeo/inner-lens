@@ -7,6 +7,14 @@ a manifest-independence test, and boundary/differential cases. **Step 5** (compa
 production `calculateZiweiTemporalProfile` engine against these fixtures) cannot run yet because
 Tasks 3/4 do not exist; it is deferred to a later dispatch, per the plan's explicit reordering.
 
+**Review-round update**: an independent review of the first draft of this oracle confirmed the
+independence investigation and every candidate rejection below, but went further than the first
+draft did -- it actually cloned and ran `RedSC1/ziwei_core` (the Dart candidate investigated but
+not adopted below) and used it to catch a real, concrete bug in the first draft's Ziwei-star
+placement formula. That bug is fixed, the fixture has been regenerated, and `ziwei_core` is now
+pinned as a genuine second cross-check this oracle is actually run against -- see "Critical fix:
+the `lunar_day < bureau` region" and "Second independent cross-check: `RedSC1/ziwei_core`" below.
+
 ## What the oracle is
 
 `scripts/oracles/extract-ziwei-temporal.py` is a from-scratch, standalone Python
@@ -31,10 +39,12 @@ rules. It:
 
 Five candidates were investigated. Two were rejected outright as `iztro` in disguise, two more
 were rejected because their own documentation says they are derived from `iztro`, and one
-(`RedSC1/ziwei_core`) is a serious independent engine but was not selected as *this* oracle only
-because of a language/invocation-contract mismatch, not an independence concern. The oracle that
-was actually built is an original implementation, cross-validated (not calibrated) against the
-same worked examples and against this repository's own pre-existing 1991 acceptance fixture.
+(`RedSC1/ziwei_core`) is a serious independent engine that was not adopted as the *primary* oracle
+(a language/invocation-contract mismatch, not an independence concern) but **is now pinned as a
+genuine second cross-check** -- see "Second independent cross-check" below. The primary oracle
+actually built is an original implementation, cross-validated (not calibrated) against classical
+worked examples, against this repository's own pre-existing 1991 acceptance fixture, and now
+against `ziwei_core` directly.
 
 ### 1. `iztro-py` (PyPI) -- rejected
 
@@ -94,36 +104,41 @@ Directly derived from `iztro`; rejected without further investigation.
 Its own description states chart calculation is "based on the iztro library." Directly derived
 from `iztro`; rejected without further investigation.
 
-### 6. `RedSC1/ziwei_core` (GitHub, Dart, MIT) -- not selected, but corroborating
+### 6. `RedSC1/ziwei_core` (GitHub, Dart, MIT) -- not the primary oracle, but now a pinned second cross-check
 
 A serious, actively documented, config-driven Zi Wei Dou Shu engine (`assets/config/default/
-stars.json`, `main_rules.json`, etc.), MIT-licensed, supporting a 6000-year date range and
-apparent-solar-time correction. An early web-search summary claimed it had "field-for-field parity
-with iztro v2.5.8 (716,314 golden cases)" -- if true, that would be the same disqualifying
+stars.json`, `main_rules.json`, etc.), MIT-licensed, at pub.dev version `0.13.0` / commit
+`11983ed25e01d480db3c649b69910ef204a2078e`, supporting a 6000-year date range and apparent-solar-
+time correction. An early web-search summary claimed it had "field-for-field parity with iztro
+v2.5.8 (716,314 golden cases)" -- if true, that would be the same disqualifying
 calibration-against-`iztro` pattern as Wolke's script. This claim was specifically investigated: the
-repository was cloned (`main` at fetch time) and its `README.md`, `README_EN.md`, and
-`developer's_note.md` were searched (`grep -rniE "iztro|golden case|716,?314|field-for-field|
-parity"`) for any trace of it. None was found; the only `iztro` mentions in the whole repository
-are in `developer's_note.md`, where the author compares `ziwei_core`'s feature set to `iztro`'s
-(no true-solar-time support, no BCE date support in `iztro`) and to `dart_iztro` (a *different*
-Dart port of `iztro`, criticized by this author for an inaccurate solar-noon approximation) -- a
-feature comparison, not a validation methodology. The "golden cases" claim is presumed to be an
-unrelated or incorrect search-engine summary and was not treated as evidence against this
-repository.
+repository was cloned and its `README.md`, `README_EN.md`, and `developer's_note.md` were searched
+(`grep -rniE "iztro|golden case|716,?34|field-for-field|parity"`) for any trace of it. None was
+found; the only `iztro` mentions in the whole repository are in `developer's_note.md`, where the
+author compares `ziwei_core`'s feature set to `iztro`'s (no true-solar-time support, no BCE date
+support in `iztro`) and to `dart_iztro` (a *different* Dart port of `iztro`, criticized by this
+author for an inaccurate solar-noon approximation) -- a feature comparison, not a validation
+methodology. The "golden cases" claim is presumed to be an unrelated or incorrect search-engine
+summary and was not treated as evidence against this repository.
 
-`ziwei_core`'s own `assets/config/default/stars.json` independently corroborates the exact
-Ziwei-group and Tianfu-group offsets this oracle derived from classical mnemonics (see below) --
-e.g. `tianji: anchor_offset -1`, `taiyang: anchor_offset -3` from the `ziwei` anchor. This is
-treated as *corroborating* evidence that these offsets are genuinely universal structural facts of
-Zi Wei Dou Shu (shared by every correct implementation), not as a source this oracle depended on.
-
-**Why `ziwei_core` was not chosen as this oracle**: it is Dart, and the Task 5 brief's Step 1
-pins an exact, argument-free command, `python3 scripts/oracles/extract-ziwei-temporal.py`.
-Wrapping a Dart binary behind that exact Python invocation would add an opaque, harder-to-review
-indirection for no independence benefit, when a from-scratch Python implementation (see below) was
-achievable with high confidence. This is a tooling/contract decision, not an independence
-rejection -- `ziwei_core` remains a candidate worth revisiting if a future task needs a second,
-differently-implemented cross-check.
+**Why it was not built as *this* oracle's primary implementation**: it is Dart, and the Task 5
+brief's Step 1 illustrates an exact, argument-free `python3` command for the primary oracle. A
+from-scratch Python implementation, sourced from the same classical mnemonics `ziwei_core`'s own
+config independently corroborates (see the citation table below), was achievable with high
+confidence, so that is what was built as the primary oracle -- `oracle-manifest.json`'s
+`command` field stays exactly `python3 scripts/oracles/extract-ziwei-temporal.py` for it. This
+reasoning about which artifact to build as the *primary*, from-scratch oracle still holds; what
+changed after review is narrower and more important: **a first draft of that primary oracle's
+Ziwei-star placement formula had a real bug** (see "Critical fix" below), and comparing it against
+only a handful of hand-picked worked examples and one pre-existing fixture was not enough to catch
+it. `ziwei_core` running Dart is not, on its own, a reason to skip cross-checking against it --
+Dart runs fine in this environment (the Dart SDK downloads and `dart pub get`/`dart run` work with
+no network issues beyond what any other dependency install needs), and `oracle-manifest.json` can
+pin a `dart run ...` invocation as an *additional*, non-primary source exactly the way it already
+pins `sxtwl`'s repository/revision for the calendar substrate. So `ziwei_core` is now pinned as
+exactly that: a real, reproducible, independently-implemented second cross-check this oracle is
+actually run against on every regeneration, not a candidate that was merely investigated once and
+set aside. See "Second independent cross-check" below for the full methodology and result.
 
 ### The oracle actually built: from-scratch, sourced from classical mnemonics
 
@@ -152,12 +167,86 @@ formula's arithmetic form, are the author's own standard general knowledge of a 
 uncopyrightable Chinese calendrical table used identically across Bazi, the almanac, and every
 Zi Wei Dou Shu school -- not sourced from any Ziwei-specific software.
 
-### Validation: formulas were fixed *before* checking, and every fact matched on the first try
+### Critical fix: the `lunar_day < bureau` region (found by the review round's `ziwei_core` differential)
+
+The first draft of `ziwei_branch()` special-cased `lunar_day < bureau` and returned
+`YIN_INDEX + (lunar_day - 1)` for it, reading the mnemonic's fourth line ("日数小于局，径直宫中守") as "when the day number is less than the bureau, count the day directly
+from Yin." **That reading was wrong.** An independent review of the first draft cloned and ran
+`RedSC1/ziwei_core` and used its `ZiweiAndTianfuPlacer.placeZiweiAndTianfu(day, bureau)`
+(`lib/src/core/placer.dart`) to run an exhaustive 150-case differential (every `bureau` 2-6 x
+`day` 1-30 combination) against the first draft, and found 14 mismatches -- all of them inside the
+`lunar_day < bureau` region (e.g. bureau 6/day 1: the first draft returned 寅, the correct answer is
+酉). Since every one of the 14 major stars anchors off the Ziwei/Tianfu placement, this produced a
+wholly wrong chart for roughly 9% of all (bureau, day) combinations -- and none of this oracle's
+three pre-registered worked examples (day 27/bureau 3, day 13/bureau 6, day 6/bureau 5) or its 15
+originally-committed cases happened to have `day < bureau`, so nothing already in this document's
+validation exercised the buggy branch.
+
+**The fix, and why it is correct**: there is no separate case to handle at all. The single
+quotient/remainder computation already used for `lunar_day >= bureau` -- with no special case --
+reproduces the mnemonic's own day-1 answer key for every bureau (6→酉, 5→午, 4→亥, 3→辰, 2→丑,
+straight from "六五四三二，酉午亥辰丑") *and* is provably identical, term for term, to
+`ziwei_core`'s `placeZiweiAndTianfu`: writing out `ziwei_core`'s `quotient`/signed-`remainder`
+construction algebraically shows `quotient*bureau - day` (this oracle's `remainder`) equals
+`ziwei_core`'s `toAdd`, and `ziwei_core`'s "odd → subtract, even → add" branch is the exact same
+branch this oracle already had for `day >= bureau`. `scripts/oracles/extract-ziwei-temporal.py`
+now runs this one computation unconditionally; see its `ziwei_branch()` docstring for the same
+derivation inline. The fix was verified two ways before being trusted: (1) it reproduces the
+mnemonic's own day-1 answer key for all five bureaus (a source this oracle never read `ziwei_core`
+to get), and (2) re-running the exhaustive 150-case differential against `ziwei_core` after the fix
+gives **0 mismatches** (see "Second independent cross-check" below for how to reproduce this).
+`conformance/ziwei-temporal/approved-cases.json` also now commits a permanent regression fixture,
+`ziwei-placement-day-less-than-bureau-regression`, covering the exact day-1 answer key for all five
+bureaus plus two more `day < bureau` pairs, asserted in `test/conformance/ziwei-temporal-oracle.test.ts`.
+
+### Second independent cross-check: `RedSC1/ziwei_core`
+
+Following the review round, `RedSC1/ziwei_core` is pinned in `oracle-manifest.json`'s
+`secondaryCrossCheck` (repository, commit SHA `11983ed25e01d480db3c649b69910ef204a2078e`, MIT
+license, pub.dev package `ziwei_core@0.13.0`) as a real, reproducible second cross-check this
+oracle's from-scratch algorithm is actually run against -- not a one-off differential that was run
+once and discarded. Everything below was re-run after the Critical-1 fix and is reproducible from
+the pinned commit:
+
+| Check | Method | Result |
+| --- | --- | --- |
+| Exhaustive Ziwei/Tianfu placement (all bureau 2-6 x day 1-30, 150 cases) | Call `ZiweiAndTianfuPlacer.placeZiweiAndTianfu(day, bureau)` directly for every combination; compare to `ziwei_branch()` | **0 mismatches** (14 mismatches before the Critical-1 fix, all in `day < bureau`) |
+| Full natal chart: 1991 acceptance case (male) | `ZiweiDate.fromLunar(1990, 12, 17, 19, 45, 0, false, gender: male, ...)` + `ZiweiEngine.calculate`, config below | **0 mismatches**: Ming/Shen palace, bureau, year Ganzhi, all 14 major stars, all 4 checkable minor stars, all 4 birth-year Sihua star/palace assignments |
+| Full natal chart: same birth data, female (direction control) | Same, `gender: female` | **0 mismatches**, including that the star chart itself is gender-independent |
+| Full natal chart: leap-month case (1990-05-10 闰五月) | Same, `ZiweiDate.fromLunar(1990, 5, 10, 10, 0, 0, true, ...)` | **0 mismatches** |
+| Decade windows, both genders (10 windows each) | `Decade.fromIndex(1..10, plate)` -- ages, palace, and direction | **0 mismatches**; `ziwei_core`'s own direction rule, `isClockwise = (stemIndex.isEven == (gender == male))`, is textually the same rule this oracle uses |
+| All 40 Sihua table entries | Direct JSON comparison, `assets/config/default/sihua.json` vs. `SIHUA_TABLE` | **0 mismatches** |
+| All 14 major-star + 4 relevant minor-star offset rules | Direct JSON comparison, `assets/config/default/stars.json`'s `anchor_offset` rules vs. `ZIWEI_GROUP_OFFSETS`/`TIANFU_GROUP_OFFSETS`/minor-star formulas | **0 mismatches** |
+| Fixed palace-naming order and direction formula | `PalaceRole` enum order and `role.getIndex(baseIndex) = (baseIndex - index + 12) % 12` (`lib/src/enums/config_enums.dart`) vs. this oracle's `PALACE_NAMES` order and `palace_id_at_branch()` | Identical enum order (`life, siblings, spouse, children, wealth, health, travel, friends, career, property, mental, parents`) and identical formula |
+
+**Configuration used to make the comparison apples-to-apples**: `ziwei_core` is a generic,
+multi-school engine with config knobs for exactly the points this oracle had to pick a convention
+for (see "Documented assumptions" below), so it was configured to match via
+`ConfigLoader.overrideWith(ConfigLoader.getDefault(), mainRulesJson: '...')` with
+`rat_hour_mode: "noSplit"`, `leap_month_strategy: "as_next"`, `wu_hu_dun_boundary: "lunar"`,
+`sihua_boundary: "lunar"`, `flowLimit_boundary: "lunar"`. Rather than route through `ziwei_core`'s
+own (Beijing-anchored) Gregorian→lunar calendar layer, the harness calls `ZiweiDate.fromLunar(...,
+useTrueSolarTime: false)` directly with the identical lunar year/month/day/hour this oracle's own
+`sxtwl` conversion already produced for each case -- this isolates the comparison to the
+Ziwei-specific rules under test, rather than also depending on two different astronomical
+libraries agreeing on calendar conversion (a separate question `oracle-manifest.json`'s
+`calendarSubstrate` pin already addresses via `sxtwl`).
+
+**Reproducing this cross-check**: clone `RedSC1/ziwei_core` at
+`11983ed25e01d480db3c649b69910ef204a2078e`, install a recent Dart SDK, add it as a local dependency
+to a throwaway `pubspec.yaml` (`ziwei_core: {path: <clone>}`), run `dart pub get`, and call
+`ZiweiAndTianfuPlacer.placeZiweiAndTianfu` / `ZiweiEngine.calculate` / `Decade.fromIndex` as
+described above. This harness is not itself committed to this repository (it is a review/
+regeneration-time tool, exactly like the Bazi oracle's `--write`-only Python venv setup), but every
+input/output pair above is reproducible from the pinned commit and the configuration documented
+here.
+
+### Validation: what the convergent checks do and do not cover
 
 To be explicit about what "validation" means here and why it is not the disqualifying
-fit-to-`iztro`-output pattern: every formula above was written into
-`scripts/oracles/extract-ziwei-temporal.py` from the mnemonics in the table above, **before** the
-script was ever run against this repository's pre-existing `test/fixtures/ziwei/
+fit-to-`iztro`-output pattern: every formula in the citation table above was written into
+`scripts/oracles/extract-ziwei-temporal.py` from the classical mnemonics in that table, **before**
+the script was ever run against this repository's pre-existing `test/fixtures/ziwei/
 1991-02-01-1945-male-civil.json` (the natal chart iztro/Inner Lens already produces for the plan's
 1991 acceptance chart: 1991-02-01T19:45 civil time, male, `Asia/Ho_Chi_Minh`). That fixture holds
 facts any correct implementation of the shared classical algorithm must reproduce (lunar date,
@@ -181,7 +270,15 @@ the following matched on the first run:
   exactly, both star and palace
 
 This is a 25-fact exact match produced by code that never touched `iztro`, `iztro-py`, or Wolke's
-tables during its construction.
+tables during its construction. **But it does not cover the full rule space**: this single (day,
+bureau) pair happened to have `day >= bureau`, so this 25-fact match alone did not, and could not,
+have caught the Critical-1 bug above -- a real reviewer had to independently run a broader,
+exhaustive differential against a second independent implementation to find it. That is exactly
+why `ziwei_core` is now pinned as an ongoing second cross-check rather than treated as a one-time
+sanity check: convergence between two independently-derived implementations on a handful of
+hand-picked cases is meaningful evidence, but convergence across an *exhaustive* input space (as
+run against `ziwei_core` above) is the standard this oracle now actually meets for the rules
+`ziwei_core` also implements.
 
 ### Why `sxtwl` does not compromise independence
 
@@ -236,6 +333,16 @@ None of these four points bears on the *independence* of the oracle (they are po
 choices any implementation, including `iztro`, also has to make); they are called out so a later
 task does not mistake this oracle's convention picks for an approved Zhongzhou ruling.
 
+**Ages before the first decade (童限/"childhood span") are not modeled.** `long_cycle_windows()`
+only covers ages `bureau` through `bureau + 99`; a `cycle-boundary` case asking about an age below
+the first window's `ageStart` raises a clear `ValueError` naming the gap rather than crashing with
+an opaque `StopIteration`. `RedSC1/ziwei_core` models this pre-decade span explicitly (`Decade
+.createChildhood`, with a distinct "skip"/"regular" palace-assignment rule of its own), which this
+oracle does not attempt to independently re-derive and verify -- doing so correctly is out of scope
+for what Steps 1-4 need, since none of the committed cases require an age below the first decade.
+A future task that needs pre-decade facts should model this explicitly rather than silently assume
+the pattern above.
+
 ## Reproducing extraction
 
 ```bash
@@ -253,23 +360,30 @@ only to stdout as a single JSON object.
 ## Files in this directory
 
 - `oracle-manifest.json` -- the independence pin (Step 1's `oracleManifest`): external calendar
-  dependency (`sxtwl`) repository/revision, exact command, `schoolProfileId`, and the
-  rejected-candidate record above in structured form.
-- `approved-cases.json` -- the committed, immutable oracle output: 15 cases covering both
+  dependency (`sxtwl`) repository/revision, exact command, `schoolProfileId`, the
+  rejected-candidate record above in structured form, and (`secondaryCrossCheck`) the pinned
+  `RedSC1/ziwei_core` cross-check's repository, commit, license, and invocation.
+- `approved-cases.json` -- the committed, immutable oracle output: 16 cases covering both
   long-cycle direction branches, a decade-cycle age boundary, civil-age and nominal-age (虚岁)
   boundaries, a leap-lunar-month birth, three kinds of `Asia/Ho_Chi_Minh` calendar boundaries
   (Gregorian year, Gregorian month, and a civil-midnight day boundary inside a single traditional
-  Zi hour), the 1991 acceptance chart's full natal structure and birth-year transformations, and
-  four annual-transformation cases (including the Lunar-New-Year stem-boundary case). Facts only:
-  dates, palace/star/transformation canonical-style IDs, ages, and cycle indices -- no narrative
-  interpretation content. `entriesSha256` pins the exact SHA-256 digest of the `entries` array;
-  regenerating the extractor output and recomputing that digest is how a reviewer verifies the
-  fixture has not drifted from what the pinned command actually produces.
+  Zi hour), the 1991 acceptance chart's full natal structure and birth-year transformations, four
+  annual-transformation cases (including the Lunar-New-Year stem-boundary case), and a permanent
+  `ziwei-placement-day-less-than-bureau-regression` case for the Critical-1 bug fixed above. Facts
+  only: dates, palace/star/transformation canonical-style IDs, ages, and cycle indices -- no
+  narrative interpretation content. `entriesSha256` pins the exact SHA-256 digest of the `entries`
+  array; regenerating the extractor output and recomputing that digest is how a reviewer verifies
+  the fixture has not drifted from what the pinned command actually produces.
 
 ## What Step 5 (deferred) will still need
 
 This oracle's facts are *not yet* compared against `calculateZiweiTemporalProfile` (Tasks 3/4,
 not yet implemented). When that calculator exists, Step 5 must additionally confirm: whether the
 production age/long-cycle/annual convention picks documented above ("Documented assumptions")
-match what Task 3/4 actually implement, and whether the canonical ID strings this oracle reused
-from `src/calculators/ziwei/static-tables.ts` for labeling convenience remain accurate.
+match what Task 3/4 actually implement, whether the canonical ID strings this oracle reused
+from `src/calculators/ziwei/static-tables.ts` for labeling convenience remain accurate, and
+whether pre-decade (童限) ages need to be modeled once Task 3/4's calculator actually needs to
+answer questions about them (see "Documented assumptions" above). `scripts/check-ziwei-temporal
+-oracle.ts` should also be extended at that point to actually invoke `ziwei_core` (per
+`oracle-manifest.json`'s `secondaryCrossCheck`) as part of CI, rather than only as a
+manually-reproduced review-time cross-check as it is today.

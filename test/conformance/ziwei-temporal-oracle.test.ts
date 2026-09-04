@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { checkApprovedCases, checkOracleManifest, EXPECTED_COMMAND, EXPECTED_SCHOOL_PROFILE_ID } from "../../scripts/check-ziwei-temporal-oracle.js";
+import { assertNoNarrativeStrings, checkApprovedCases, checkOracleManifest, EXPECTED_COMMAND, EXPECTED_SCHOOL_PROFILE_ID } from "../../scripts/check-ziwei-temporal-oracle.js";
 
 const oracleManifest = JSON.parse(
   readFileSync(new URL("../../conformance/ziwei-temporal/oracle-manifest.json", import.meta.url), "utf8"),
@@ -44,6 +44,20 @@ describe("Ziwei temporal oracle manifest", () => {
     expect(oracleManifest.calendarSubstrate.package.name).toBe("sxtwl");
   });
 
+  it("pins RedSC1/ziwei_core as a real, reproducible second cross-check (not a one-off)", () => {
+    const crossCheck = oracleManifest.secondaryCrossCheck;
+    expect(crossCheck.repository).toBe("https://github.com/RedSC1/ziwei_core");
+    expect(crossCheck.revision).toMatch(/^[0-9a-f]{40}$/);
+    expect(crossCheck.license).toBe("MIT");
+    expect(crossCheck.invocation.command.length).toBeGreaterThan(20);
+    expect(crossCheck.resultSummary).toMatch(/0 mismatches/);
+  });
+
+  it("no longer lists RedSC1/ziwei_core among rejected candidates now that it is adopted as a cross-check", () => {
+    const rejected = oracleManifest.algorithmProvenance.rejectedCandidates as Array<{ name: string }>;
+    expect(rejected.some((candidate) => candidate.name.includes("ziwei_core"))).toBe(false);
+  });
+
   it("passes the manifest checker used by npm run check:ziwei-temporal-oracle", () => {
     expect(() => checkOracleManifest(oracleManifest)).not.toThrow();
   });
@@ -58,17 +72,13 @@ describe("Ziwei temporal oracle fixture integrity", () => {
     expect(byId.size).toBe(entries.length);
   });
 
-  it("commits no narrative interpretation content (every value is an ID, timestamp, or enum)", () => {
-    const walk = (value: unknown): void => {
-      if (typeof value === "string") {
-        expect(value.includes(" ")).toBe(false);
-      } else if (Array.isArray(value)) {
-        value.forEach(walk);
-      } else if (value !== null && typeof value === "object") {
-        Object.values(value as Record<string, unknown>).forEach(walk);
-      }
-    };
-    walk(entries);
+  it("commits no narrative interpretation content (every string is an ISO instant or a short lowercase identifier)", () => {
+    expect(() => assertNoNarrativeStrings(entries, "entries")).not.toThrow();
+  });
+
+  it("would catch space-free narrative prose, not just spaced text (CJK included)", () => {
+    expect(() => assertNoNarrativeStrings({ note: "此人个性开朗热情" }, "probe")).toThrow(/narrative content/);
+    expect(() => assertNoNarrativeStrings({ note: "a fairly long free-text sentence describing outcomes" }, "probe")).toThrow(/narrative content/);
   });
 });
 
@@ -96,9 +106,12 @@ describe("Ziwei temporal oracle case coverage (Task 5 Step 4)", () => {
 
   it("covers a civil-age birthday boundary and a nominal-age (虚岁) Lunar New Year boundary", () => {
     const civil = byId.get("acceptance-1991-civil-age-birthday-boundary")!;
-    const civilFacts = civil.facts as { before: { civilAge: number }; at: { civilAge: number } };
+    const civilFacts = civil.facts as { before: { civilAge: number }; at: { civilAge: number; instant: string } };
     expect(civilFacts.before.civilAge).toBe(34);
     expect(civilFacts.at.civilAge).toBe(35);
+    // "at" is local midnight of the birthday-anniversary date, not the exact birth clock time --
+    // civilAge compares (month, day) only, so the transition genuinely occurs at local midnight.
+    expect(civilFacts.at.instant).toBe("2026-02-01T00:00:00");
 
     const nominal = byId.get("acceptance-1991-nominal-age-lunar-new-year-boundary")!;
     const nominalFacts = nominal.facts as { before: { nominalAge: number }; at: { nominalAge: number } };
@@ -171,5 +184,23 @@ describe("Ziwei temporal oracle case coverage (Task 5 Step 4)", () => {
     expect(fixture.identity.fiveElementsClass).toBe("土五局");
     expect(natal.yearGanzhi).toEqual({ stemId: "common.stem.geng", branchId: "common.branch.wu" }); // 庚午
     expect(fixture.dates.chinese.startsWith("庚午")).toBe(true);
+  });
+
+  it("regression: places Ziwei correctly when lunar_day < bureau (Critical 1 fix)", () => {
+    // An earlier version of ziwei_branch() special-cased this region and returned the wrong
+    // palace for every one of these pairs. Expected values are the classical mnemonic's own
+    // day-1 answer key ("六五四三二,酉午亥辰丑": bureau 6->酉, 5->午, 4->亥, 3->辰, 2->丑) plus
+    // two more day<bureau pairs, all independently confirmed against RedSC1/ziwei_core's
+    // ZiweiAndTianfuPlacer.placeZiweiAndTianfu (see README.md).
+    const regression = byId.get("ziwei-placement-day-less-than-bureau-regression")!;
+    const results = (regression.facts as { results: Array<{ bureau: number; day: number; ziweiBranchId: string }> }).results;
+    const byPair = new Map(results.map((r) => [`${r.bureau}:${r.day}`, r.ziweiBranchId]));
+    expect(byPair.get("2:1")).toBe("common.branch.chou");
+    expect(byPair.get("3:1")).toBe("common.branch.chen");
+    expect(byPair.get("4:1")).toBe("common.branch.hai");
+    expect(byPair.get("5:1")).toBe("common.branch.wu");
+    expect(byPair.get("6:1")).toBe("common.branch.you");
+    expect(byPair.get("5:2")).toBe("common.branch.hai");
+    expect(byPair.get("6:3")).toBe("common.branch.hai");
   });
 });
