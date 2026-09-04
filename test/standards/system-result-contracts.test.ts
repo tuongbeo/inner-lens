@@ -9,6 +9,11 @@ import type {
 } from "../../src/calculators/bazi/temporal-types.js";
 import type { LiuyaoReading } from "../../src/calculators/liuyao/types.js";
 import type { ZiweiPalaceFact, ZiweiProfile, ZiweiStarFact } from "../../src/calculators/ziwei/types.js";
+import type {
+  ZiweiTemporalOccurrence,
+  ZiweiTemporalProfileV1,
+  ZiweiTemporalRelationFact,
+} from "../../src/calculators/ziwei/temporal-types.js";
 import type { CanonicalCalculationResult } from "../../src/core/contracts.js";
 import type { CanonicalId } from "../../src/standards/canonical-id.js";
 import type { SourceRef } from "../../src/standards/types.js";
@@ -83,5 +88,36 @@ describe("canonical natal result contracts", () => {
       "long-cycle" | "annual" | "monthly" | "daily"
     >();
     expectTypeOf<BaziTemporalRelationFact["transformedElementId"]>().toEqualTypeOf<null>();
+  });
+
+  it("keeps the Ziwei temporal profile a distinct versioned envelope from the natal profile", () => {
+    expectTypeOf<ZiweiTemporalProfileV1["schemaVersion"]>().toEqualTypeOf<"omds.ziwei-temporal-profile.v1">();
+    expectTypeOf<ZiweiTemporalProfileV1["system"]>().toEqualTypeOf<"ziwei">();
+    expectTypeOf<ZiweiTemporalProfileV1["schoolProfileId"]>().toEqualTypeOf<"ziwei.school.zhongzhou.v1">();
+    expectTypeOf<ZiweiTemporalProfileV1["provenance"]>().toEqualTypeOf<SourceRef[]>();
+
+    const natalSchemaVersion: ZiweiProfile["schemaVersion"] = "omds.ziwei-profile.v1";
+    const temporalSchemaVersion: ZiweiTemporalProfileV1["schemaVersion"] = "omds.ziwei-temporal-profile.v1";
+    expect(temporalSchemaVersion).not.toBe(natalSchemaVersion);
+  });
+
+  it("requires canonical palace IDs and half-open boundaries on every Ziwei temporal occurrence", () => {
+    expectTypeOf<ZiweiTemporalOccurrence["palaceId"]>().toEqualTypeOf<CanonicalId>();
+    expectTypeOf<ZiweiTemporalOccurrence["starId"]>().toEqualTypeOf<CanonicalId | undefined>();
+    expectTypeOf<ZiweiTemporalOccurrence["transformationId"]>().toEqualTypeOf<CanonicalId | undefined>();
+    expectTypeOf<ZiweiTemporalOccurrence["scopeIds"]>().toEqualTypeOf<CanonicalId[]>();
+    expectTypeOf<ZiweiTemporalOccurrence["startInstant"]>().toEqualTypeOf<string>();
+    expectTypeOf<ZiweiTemporalOccurrence["endInstant"]>().toEqualTypeOf<string>();
+    expectTypeOf<ZiweiTemporalOccurrence["layer"]>().toEqualTypeOf<
+      "natal" | "long-cycle" | "annual" | "monthly" | "daily"
+    >();
+  });
+
+  it("shares the Task 4 authoritative ZiweiTemporalRelationFact shape", () => {
+    expectTypeOf<ZiweiTemporalProfileV1["relationFacts"]>().toEqualTypeOf<ZiweiTemporalRelationFact[]>();
+    expectTypeOf<ZiweiTemporalRelationFact["activationLayer"]>().toEqualTypeOf<
+      "long-cycle" | "annual" | "monthly" | "daily"
+    >();
+    expectTypeOf<ZiweiTemporalRelationFact["transformationId"]>().toEqualTypeOf<CanonicalId | null>();
   });
 });
