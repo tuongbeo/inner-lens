@@ -5,8 +5,13 @@ import {
   deriveZiweiTemporalRelations,
   type ZiweiTemporalTransformationFact,
 } from "../../src/calculators/ziwei/temporal-adapter.js";
+import { calculateZiweiTemporalProfile } from "../../src/calculators/ziwei/temporal-calculator.js";
 import type { ZiweiTemporalOccurrence } from "../../src/calculators/ziwei/temporal-types.js";
+import type { ZiweiProfile } from "../../src/calculators/ziwei/types.js";
+import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
+import { resolveBirthCivilDateTime } from "../../src/time/birth-civil-time.js";
+import { correctedInstant, normalizeSolarTime } from "../../src/time/solar-time-normalizer.js";
 
 /**
  * Task 4 Step 4: pure structural-relation derivation over hand-built occurrence fixtures (no
@@ -248,5 +253,47 @@ describe("deriveZiweiTemporalRelations", () => {
     expect(performance.now() - start).toBeLessThan(200);
     expect(structuralFacts.length).toBeLessThan(occurrences.length * occurrences.length);
     expect(ownershipFacts).toHaveLength(4);
+  });
+
+  /**
+   * Important 2 (fix round): the tests above all exercise `deriveZiweiTemporalRelations`/
+   * `buildTransformationOwnershipFacts` directly against hand-built occurrence fixtures the real
+   * calculator can never actually produce (multiple simultaneous natal palaces, natal occurrences
+   * carrying a `starId` -- neither of which `buildNatalOccurrences` emits, per Task 2's
+   * one-occurrence-per-layer schema constraint). This test instead runs the real
+   * `calculateZiweiTemporalProfile` against the plan's 1991 acceptance chart and asserts its
+   * actual `relationFacts`, so a future regression in what relations the real pipeline produces is
+   * caught here, not just in hand-built unit fixtures. (See also
+   * `temporal-calculator.test.ts`'s own "emits the exact relationFacts" test, which asserts the
+   * same shape from the calculator-module side.)
+   */
+  it("asserts the exact relationFacts calculateZiweiTemporalProfile emits for a real chart (end to end)", async () => {
+    const timezone = "Asia/Ho_Chi_Minh";
+    const birth = { birthDate: "1991-02-01", birthTime: "19:45", gender: "M" as const, timezone };
+    const natal = (await new ZiweiCalculator().calculate({ system: "ziwei", birth })) as ZiweiProfile;
+    const civil = resolveBirthCivilDateTime(birth);
+    const audit = normalizeSolarTime({ civilDateTime: civil, timezone, timeBasis: "civil" });
+    const birthInstant = correctedInstant(audit, timezone);
+
+    const result = await calculateZiweiTemporalProfile({
+      natal,
+      birthInstant,
+      gender: "M",
+      timezone,
+      dayBoundaryConvention: "civil-midnight",
+      timeBasis: "civil",
+      fiveElementBureau: 5,
+      longCycleDirection: "forward",
+      target: { start: "2026", end: "2026", granularity: "annual" },
+    });
+
+    expect(result.relationFacts.map((fact) => fact.relationId).sort()).toEqual([
+      "ziwei.relation.palace-co-location",
+      "ziwei.relation.transformation-ownership",
+      "ziwei.relation.transformation-ownership",
+      "ziwei.relation.transformation-ownership",
+      "ziwei.relation.transformation-ownership",
+    ]);
+    expect(result.relationFacts.every(({ occurrenceKeys }) => occurrenceKeys.length >= 2)).toBe(true);
   });
 });
