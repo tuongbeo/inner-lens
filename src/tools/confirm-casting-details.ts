@@ -26,6 +26,7 @@ export const confirmCastingDetailsInputSchema = {
 
 export const confirmCastingDetailsOutputSchema = {
   confirmationToken: z.string(),
+  confirmationSummary: z.string().min(1).describe("Vietnamese confirmation summary. Relay verbatim and wait for explicit user agreement before using the token."),
   resolvedFields: z.object({ timezone: z.string(), longitude: z.number().optional() }),
 };
 
@@ -119,6 +120,7 @@ export function confirmCastingDetails(input: ConfirmCastingDetailsInput) {
   return {
     content: [{ type: "text" as const, text: lines.join("\n") }],
     structuredContent: {
+      confirmationSummary: lines.join("\n"),
       confirmationToken: encodeConfirmationToken(payload, Date.now()),
       resolvedFields: { timezone: resolvedTimezone, longitude: resolvedLongitude },
     },
