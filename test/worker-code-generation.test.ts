@@ -3,6 +3,30 @@ import { build } from "esbuild";
 import { runInNewContext } from "node:vm";
 import { createContext, runInContext } from "node:vm";
 import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+
+test("Liuyao validator stays byte-stable in relocated checkouts with linked dependencies", () => {
+  const root = process.cwd();
+  const fixture = mkdtempSync(join(tmpdir(), "inner-lens-validator-relocated-"));
+  const artifact = "src/calculators/liuyao/generated/temporal-validator.ts";
+  try {
+    for (const path of ["scripts/generate-liuyao-validator.mjs", "standards/schemas/source-ref.schema.json", "standards/schemas/liuyao-temporal-context.schema.json", artifact]) {
+      mkdirSync(dirname(join(fixture, path)), { recursive: true });
+      cpSync(join(root, path), join(fixture, path));
+    }
+    symlinkSync(join(root, "node_modules"), join(fixture, "node_modules"), "dir");
+    const before = readFileSync(join(fixture, artifact), "utf8");
+    for (const cwd of [fixture, tmpdir()]) {
+      const result = spawnSync(process.execPath, [join(fixture, "scripts/generate-liuyao-validator.mjs"), "--check"], { cwd, encoding: "utf8" });
+      expect(result.status, result.stderr).toBe(0);
+      expect(readFileSync(join(fixture, artifact), "utf8")).toBe(before);
+    }
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});
 
 test("standalone Liuyao validator loads as native ESM without runtime code generation", () => {
   const result = spawnSync(process.execPath, ["--disallow-code-generation-from-strings", "--input-type=module", "--eval", `

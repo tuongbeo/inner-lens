@@ -12,6 +12,8 @@ const validate = ajv.getSchema("https://inner.lens/omds/schemas/liuyao-temporal-
 // AJV's esm option changes exports but runtime helpers still use require().
 // Inline those helpers at generation time so native ESM and Workers need no loader or eval.
 const bundle = await build({
+  absWorkingDir: fileURLToPath(new URL("..", import.meta.url)),
+  preserveSymlinks: true,
   stdin: {
     contents: standaloneCode(ajv, validate),
     resolveDir: fileURLToPath(new URL("..", import.meta.url)),
