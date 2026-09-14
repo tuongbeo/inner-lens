@@ -103,12 +103,13 @@ function toResult(place: VietnamPlace, matchType: "exact" | "partial"): PlaceLoo
 
 export function lookupVietnamPlace(input: string): PlaceLookupResult | null {
   const normalizedInput = normalizePlaceName(input);
+  const aliasInput = normalizePlaceName(input.replace(/,\s*(?:Vietnam|Việt Nam)\s*$/iu, ""));
   if (!normalizedInput) return null;
 
-  const aliasTarget = ALIASES[normalizedInput];
+  const aliasTarget = ALIASES[aliasInput];
   if (aliasTarget) {
     const place = VIETNAM_PROVINCES.find((candidate) => candidate.canonicalName === aliasTarget);
-    if (place) return toResult(place, "exact");
+    if (place) return toResult(place, aliasInput === normalizedInput ? "exact" : "partial");
   }
 
   for (const place of VIETNAM_PROVINCES) {

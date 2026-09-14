@@ -37,7 +37,7 @@
     "check:bazi-temporal-oracles": "tsx scripts/sync-bazi-temporal-oracles.ts --check",
     "check:ziwei-temporal-oracle": "tsx scripts/check-ziwei-temporal-oracle.ts",
     "check:foundation-release": "tsx scripts/check-foundation-release.ts --phase current",
-    "check:conformance": "npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
+    "check:conformance": "npm run check:liuyao-validator && npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
     "typecheck:contracts": "tsc -p tsconfig.contracts.json",
     "check": "npm run check:conformance",
     "test:release-matrix": "vitest run test/conformance/full-release-matrix.test.ts test/conformance/full-release-adversarial.test.ts",
@@ -45,7 +45,10 @@
     "test:widget": "vitest run test/presentation test/plugin/widget-contract.test.ts",
     "smoke:production": "tsx scripts/smoke-production-mcp.ts",
     "check:full-release": "npm run check:conformance && npm run check:liuyao-oracles && npm run check:bazi-temporal-oracles && npm run check:ziwei-temporal-oracle && npm run test:release-matrix && npm run test:production-smoke-script && npm run test:widget && git diff --exit-code",
-    "export:icon": "node scripts/export-app-icon.mjs"
+    "export:icon": "node scripts/export-app-icon.mjs",
+    "generate:liuyao-validator": "node scripts/generate-liuyao-validator.mjs",
+    "check:liuyao-validator": "node scripts/generate-liuyao-validator.mjs --check",
+    "test:resubmit": "vitest run test/resubmit-positive.test.ts test/resubmit-confirmation.test.ts test/resubmit-routing.test.ts test/resubmit-reproduction.test.ts test/worker-code-generation.test.ts"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

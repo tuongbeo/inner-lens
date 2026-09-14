@@ -1,7 +1,6 @@
-import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
+import type { ErrorObject, ValidateFunction } from "ajv/dist/2020.js";
+import generatedValidate from "./generated/temporal-validator.js";
 
-import liuyaoTemporalContextSchema from "../../../standards/schemas/liuyao-temporal-context.schema.json" with { type: "json" };
-import sourceRefSchema from "../../../standards/schemas/source-ref.schema.json" with { type: "json" };
 
 import type { CanonicalId } from "../../standards/canonical-id.js";
 import type { SourceRef } from "../../standards/types.js";
@@ -57,7 +56,7 @@ const KEYWORD_HORIZONS: ReadonlyArray<{ pattern: RegExp; horizon: LiuyaoQuestion
   { pattern: /\b(today|tonight|hôm nay|tối nay)\b/, horizon: "same-day" },
   { pattern: /\b(this week|next week|trong tuần|tuần này|tuần tới|tuần sau)\b/, horizon: "within-one-week" },
   { pattern: /\b(this month|next month|tháng này|tháng tới|tháng sau)\b/, horizon: "within-one-month" },
-  { pattern: /\b(this quarter|next quarter|a few months|few months|vài tháng|quý này|quý tới)\b/, horizon: "within-three-months" },
+  { pattern: /\b(three months|this quarter|next quarter|a few months|few months|vài tháng|quý này|quý tới)\b/, horizon: "within-three-months" },
   { pattern: /\b(this year|next year|năm nay|năm tới|năm sau)\b/, horizon: "within-one-year" },
   { pattern: /\b(long[- ]term|long run|many years|years to come|lâu dài|nhiều năm|dài hạn)\b/, horizon: "beyond-one-year" },
 ];
@@ -123,26 +122,9 @@ export interface BuildLiuyaoTemporalContextInput {
   timeHorizon?: string;
 }
 
-type JsonObject = Record<string, unknown>;
-
-const SCHEMA_ID = "https://inner.lens/omds/schemas/liuyao-temporal-context.schema.json";
-
-// `buildLiuyaoTemporalContext` runs on every Liuyao reading, including inside tight per-case
-// conformance loops (dozens of readings per test). Compiling a fresh Ajv2020 instance on every
-// call made those loops slow enough to trip vitest's default per-test timeout, so the compiled
-// validator is cached module-wide instead -- the schema and its $ref are both static, checked-in
-// files, so there is no cross-call state to leak by reusing the compiled function. `bazi/temporal-
-// types.ts`'s `parseBaziTemporalProfile` mirrors this same cached-validator pattern.
-let cachedValidate: ValidateFunction | undefined;
+// Compile at build time: Workers disallow AJV runtime string code generation.
 function buildValidator(): ValidateFunction {
-  if (cachedValidate) return cachedValidate;
-  const ajv = new Ajv2020({ allErrors: true, strict: true });
-  ajv.addSchema(sourceRefSchema as JsonObject);
-  ajv.addSchema(liuyaoTemporalContextSchema as JsonObject);
-  const validate = ajv.getSchema(SCHEMA_ID);
-  if (!validate) throw new Error(`Missing Liuyao temporal context schema ${SCHEMA_ID}`);
-  cachedValidate = validate;
-  return validate;
+  return generatedValidate as ValidateFunction;
 }
 
 function schemaErrorDetails(errors: ErrorObject[] | null | undefined): string {

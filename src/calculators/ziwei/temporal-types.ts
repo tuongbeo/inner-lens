@@ -128,6 +128,10 @@ function buildValidator(): ValidateFunction {
   return validate;
 }
 
+// The configured Worker compatibility date permits eval during startup only.
+// Resolve the cached schema now, before the first request invokes this parser.
+buildValidator();
+
 function schemaErrorDetails(errors: ErrorObject[] | null | undefined): string {
   return (errors ?? [])
     .map((error) => {

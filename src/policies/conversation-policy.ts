@@ -3,6 +3,8 @@ import { z } from "zod";
 import { insightSystems, type InsightSystem } from "../core/contracts.js";
 import { runtimeValidationManifest } from "../standards/generated/runtime-validation-manifest.js";
 
+export const UNSUPPORTED_SYSTEMS_RULE = "Do not call Inner Lens tools for Western astrology (Sun/Moon/Rising or planetary aspects), Tarot, or Numerology. These systems are outside scope; do not substitute Bazi, Ziwei, or Liuyao unless the user explicitly requests one.";
+
 export const reportContractHint = "inner-lens.interpretation-report.v2" as const;
 
 /**
@@ -115,13 +117,13 @@ export const conversationPolicy =
 
 export type GuidedSystem = "liuyao" | "bazi" | "ziwei";
 
-export const profileToolGuidance =
+export const profileToolGuidance = UNSUPPORTED_SYSTEMS_RULE + " " +
   "Route by request only: request.system=bazi or request.system=ziwei returns structuredContent facts. " +
   `Do not interpret overview directly. registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill and call validate_interpretation_report on an ${reportContractHint} draft. ` +
   profilePosture();
 
 export function toolGuidance(system: GuidedSystem): string {
-  return `Use structuredContent facts only. For system=${system}, do not interpret overview directly. registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill and call validate_interpretation_report on an ${reportContractHint} draft. ${systemPosture(system)} ${shortTemporalClause()}`;
+  return `${UNSUPPORTED_SYSTEMS_RULE} Use structuredContent facts only. For system=${system}, do not interpret overview directly. registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill and call validate_interpretation_report on an ${reportContractHint} draft. ${systemPosture(system)} ${shortTemporalClause()}`;
 }
 
 export const SUBJECT_AND_CONTEXT_RULE = `
@@ -197,6 +199,7 @@ CROSS-METHOD COMBINATION:
 `;
 
 export const SERVER_INSTRUCTIONS = [
+  UNSUPPORTED_SYSTEMS_RULE,
   "Inner Lens is a stateless, tool-only MCP service for deterministic Bazi, Ziwei, and Liuyao calculations. ChatGPT provides the interpretation.",
   conversationPolicy,
   SUBJECT_AND_CONTEXT_RULE,

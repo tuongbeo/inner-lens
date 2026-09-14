@@ -172,13 +172,13 @@ export function createServer() {
 
   server.registerTool(
     "confirm_birth_details",
-    { description: "Call this before the first generate_personal_profile call for a subject (and again if any birth detail changes). Pass the exact birth details as stated in the conversation; if timezone is omitted, place is resolved against a bundled Vietnam province/city table when possible. Returns a Vietnamese-language summary to relay to the user verbatim and a confirmationToken to pass into generate_personal_profile once the user agrees — never display, quote, or mention the token itself to the user.", inputSchema: confirmBirthDetailsInputSchema, outputSchema: confirmBirthDetailsOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false } },
+    { description: "Call this before the first generate_personal_profile call for a subject (and again if any birth detail changes). Pass the exact birth details as stated in the conversation; if timezone is omitted, place is resolved against a bundled Vietnam province/city table when possible. Returns structuredContent.confirmationSummary, a Vietnamese-language summary to relay to the user verbatim and a confirmationToken to pass into generate_personal_profile once the user agrees — never display, quote, or mention the token itself to the user.", inputSchema: confirmBirthDetailsInputSchema, outputSchema: confirmBirthDetailsOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false } },
     confirmBirthDetails,
   );
 
   server.registerTool(
     "confirm_casting_details",
-    { description: "Call this before cast_liuyao whenever a casting time is being confirmed for the first time (or it changes). Pass the exact casting details as stated in the conversation; if timezone is omitted, place is resolved against a bundled Vietnam province/city table when possible. Returns a Vietnamese-language summary to relay to the user verbatim and a confirmationToken to pass into cast_liuyao once the user agrees — never display, quote, or mention the token itself to the user.", inputSchema: confirmCastingDetailsInputSchema, outputSchema: confirmCastingDetailsOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false } },
+    { description: "Call this before cast_liuyao whenever a casting time is being confirmed for the first time (or it changes). Pass the exact casting details as stated in the conversation; if timezone is omitted, place is resolved against a bundled Vietnam province/city table when possible. Returns structuredContent.confirmationSummary, a Vietnamese-language summary to relay to the user verbatim and a confirmationToken to pass into cast_liuyao once the user agrees — never display, quote, or mention the token itself to the user.", inputSchema: confirmCastingDetailsInputSchema, outputSchema: confirmCastingDetailsOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false } },
     confirmCastingDetails,
   );
 
@@ -300,8 +300,8 @@ export function createServer() {
         },
         liuyaoCalendricalFeatures: {
           lucThu: "calculated-when-casting-time-supplied",
-          monthDayStrength: "not-yet-calculated",
-          voidBranches: "not-yet-calculated",
+          monthDayStrength: "calculated-when-casting-time-supplied",
+          voidBranches: "calculated-when-casting-time-supplied",
         },
         domainTaxonomy: DOMAIN_TAXONOMY,
         methodRouter: METHOD_ROUTER,
