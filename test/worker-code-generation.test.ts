@@ -2,6 +2,27 @@ import { expect, test } from "vitest";
 import { build } from "esbuild";
 import { runInNewContext } from "node:vm";
 import { createContext, runInContext } from "node:vm";
+import { spawnSync } from "node:child_process";
+
+test("standalone Liuyao validator loads as native ESM without runtime code generation", () => {
+  const result = spawnSync(process.execPath, ["--disallow-code-generation-from-strings", "--input-type=module", "--eval", `
+    import { readFileSync } from "node:fs";
+    import assert from "node:assert/strict";
+    const source = readFileSync("src/calculators/liuyao/generated/temporal-validator.ts", "utf8");
+    const { default: validate } = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
+    const context = {
+      schemaVersion: "omds.liuyao-temporal-context.v1", granularity: "casting-moment",
+      castingInstant: null, timeBasis: null, timezone: null, effectiveTraditionalDate: null,
+      monthPillar: null, dayPillar: null, sixSpirits: null, voidBranchIds: null,
+      strengthStateProvenance: [], questionHorizon: "within-three-months"
+    };
+    assert.equal(validate(context), true);
+    assert.equal(validate({ ...context, timezone: "Asia/Ho_Chi_Minh" }), true);
+    assert.equal(validate({ ...context, timezone: "" }), false);
+    assert.equal(validate({ ...context, questionHorizon: "invalid" }), false);
+  `], { encoding: "utf8", maxBuffer: 1024 * 1024 });
+  expect(result.status, result.stderr).toBe(0);
+});
 
 test("Liuyao calculator runs where string code generation is disabled", async () => {
   const bundle = await build({ entryPoints: ["src/calculators/liuyao-calculator.ts"], bundle: true, write: false, platform: "node", format: "cjs" });
