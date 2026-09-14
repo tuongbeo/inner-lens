@@ -248,8 +248,8 @@ describe("HTTP worker", () => {
     });
     expect(capabilities.liuyaoCalendricalFeatures).toEqual({
       lucThu: "calculated-when-casting-time-supplied",
-      monthDayStrength: "not-yet-calculated",
-      voidBranches: "not-yet-calculated",
+      monthDayStrength: "calculated-when-casting-time-supplied",
+      voidBranches: "calculated-when-casting-time-supplied",
     });
   });
 

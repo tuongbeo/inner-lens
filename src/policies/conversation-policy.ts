@@ -117,13 +117,18 @@ export const conversationPolicy =
 
 export type GuidedSystem = "liuyao" | "bazi" | "ziwei";
 
-export const profileToolGuidance = UNSUPPORTED_SYSTEMS_RULE + " " +
-  "Route by request only: request.system=bazi or request.system=ziwei returns structuredContent facts. " +
-  `Do not interpret overview directly. registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill and call validate_interpretation_report on an ${reportContractHint} draft. ` +
+// Keep the full routing explanation in SERVER_INSTRUCTIONS and a compact rule on each tool.
+const compactToolPipeline =
+  "Do not call Inner Lens tools for Western astrology, Tarot, or Numerology. " +
+  "Use structuredContent; never interpret overview. Pass exact current-conversation nested canonicalResult to registered prepare_interpretation; " +
+  `follow matching generated Skill; validate_interpretation_report (${reportContractHint}). `;
+
+export const profileToolGuidance = compactToolPipeline +
+  "request.system=bazi or request.system=ziwei. " +
   profilePosture();
 
 export function toolGuidance(system: GuidedSystem): string {
-  return `${UNSUPPORTED_SYSTEMS_RULE} Use structuredContent facts only. For system=${system}, do not interpret overview directly. registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill and call validate_interpretation_report on an ${reportContractHint} draft. ${systemPosture(system)} ${shortTemporalClause()}`;
+  return `${compactToolPipeline}${systemPosture(system)} ${shortTemporalClause()}`;
 }
 
 export const SUBJECT_AND_CONTEXT_RULE = `

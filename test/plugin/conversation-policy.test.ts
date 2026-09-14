@@ -33,11 +33,14 @@ const unchangedContractHashes = {
   export_ziwei_chart: "86debd07f078107c2667c4e14577ee50a2d14ae7122554a69721504c1b07532a",
   calculate_liuyao_chart: "f329afcb89835c5b18a96d7cbe44ebd563304a11121949d9fc9cd3074b492894",
   export_chart_widget: "34d8a9c0c9df3f9a0d3b30f391dd9bb54a76bd8305b6de8a4004c722a8434e02",
-  confirm_birth_details: "cc69879638051fa89e46653d553032097077fc11352eebae4803f1d461f35a51",
-  confirm_casting_details: "69e02364447ab89cae8f43556dbc69cf22aa1d569d228c1524ab5ac3e489f013",
+  // PR #46 adds required confirmationSummary to these two output schemas.
+  // Removing that property and its required entry reproduces the previous pins exactly.
+  confirm_birth_details: "3306237fb531df45a104426a76550d6ce91648a011097e6647b3a407c4fc50c8",
+  confirm_casting_details: "02a2c9d67a6755a20e47b986b18d1fb0a8a149e6eb10dcffd6faf4562e3c263f",
   generate_personal_profile: "72247429c95948fd4ff75cbb3d7c01dbe64d568226574c5b929f522b2fc62302",
-  get_bazi_life_cycle_context: "e9f183027add9ca5cda257f5f115fc4215fa612400d6326f0a6179edd0712130",
-  get_bazi_compatibility_context: "6cf51e3eb35b85288fd86ca46fa38afd3096a2208cec1590320ebf7984dc4108",
+  // PR #46 clarifies these input descriptions to require structuredContent.canonicalResult.
+  get_bazi_life_cycle_context: "9ed8d8c5a2310602331c858e19086c484e1350a6025dee8700b6f9e2d7b38a55",
+  get_bazi_compatibility_context: "751f141af6c79d426961a279f01909548ea7f295053c9802c8ed71e9f60a7633",
   get_cross_method_overlap: "a11bf35416b1a84ed161e92518802f17d1155dae6fbc1df70b5180a016acd3cf",
   get_cross_method_evidence: "e1e871e7da13ac4a9349cf6a69fee031911a10c7ab70bb1e7db89796664f4c1a",
   get_service_capabilities: "6776b68da01c6178a80623aab803402065e8d055e494ba8c2d3927da0efa8761",
