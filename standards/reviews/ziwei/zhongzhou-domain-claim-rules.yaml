@@ -17,6 +17,7 @@ records:
       - "Không đưa ra kết luận tính cách, nghề nghiệp, số mệnh, lĩnh vực sống hay sự kiện từ một ngôi sao, một cung, một số đếm thô, hay một khuôn mẫu ghi nhớ"
       - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ bằng chứng kiểm kê sao toàn cục"
       - "Không trộn phương pháp của trường phái khác vào kiểm kê toàn cục Trung Châu"
+      - "Không kết luận tự hại, tai nạn hay chấn thương; không gán ngày hay thời điểm cụ thể; không quy đổi mức sáng tối, ký hiệu sao hay cụm từ của nguồn thành điểm số, tỷ lệ hay phần trăm"
     sourceRefs:
       - sourceId: linden-ziwei-method-authority
         locator: "SKILL.md#L130-L150"
@@ -49,6 +50,7 @@ records:
       - "Không gán ý nghĩa tính cách bẩm sinh hay hậu thiên, ngưỡng tuổi, nhãn sức mạnh, hay mục đích cuộc đời cho trục Mệnh-Thân"
       - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ bằng chứng trục Mệnh-Thân"
       - "Không đưa ra một phán quyết ở cấp độ con người chỉ từ việc xác minh thành công trục Mệnh-Thân"
+      - "Không kết luận tự hại, tai nạn hay chấn thương; không gán ngày hay thời điểm cụ thể; không quy đổi mức sáng tối, ký hiệu sao hay cụm từ của nguồn thành điểm số, tỷ lệ hay phần trăm"
     sourceRefs:
       - sourceId: linden-ziwei-method-authority
         locator: "SKILL.md#L130-L150"
@@ -81,6 +83,7 @@ records:
       - "Không gán ý nghĩa hỗ trợ, đối kháng, lợi ích, tổn hại hay sự kiện cho chính quan hệ đối cung hay tam phương"
       - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ bằng chứng mạng lưới cung vị"
       - "Không đưa ra kết luận từ một cung hay một sao duy nhất trong mạng lưới bốn thành viên"
+      - "Không kết luận tự hại, tai nạn hay chấn thương; không gán ngày hay thời điểm cụ thể; không quy đổi mức sáng tối, ký hiệu sao hay cụm từ của nguồn thành điểm số, tỷ lệ hay phần trăm"
     sourceRefs:
       - sourceId: linden-ziwei-method-authority
         locator: "SKILL.md#L151-L168"
@@ -117,6 +120,7 @@ records:
       - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ bằng chứng tứ hóa bẩm sinh"
       - "Không tính toán một lá số thứ hai hay nhập các quy tắc Phi Tinh hoặc Khâm Thiên vào gói Trung Châu"
       - "Không gán một kết quả sự kiện hay cát hung cho bất kỳ lần phát sinh tứ hóa nào"
+      - "Không kết luận tự hại, tai nạn hay chấn thương; không gán ngày hay thời điểm cụ thể; không quy đổi mức sáng tối, ký hiệu sao hay cụm từ của nguồn thành điểm số, tỷ lệ hay phần trăm"
     sourceRefs:
       - sourceId: linden-ziwei-method-authority
         locator: "SKILL.md#L173-L190"
@@ -136,38 +140,41 @@ records:
     methodCardId: ziwei.method.domain-analysis.v1
     schoolProfileId: ziwei.school.zhongzhou.v1
     domain: domain-analysis
-    allowedObservation: "Với một cung mục tiêu đã xác định và một câu hỏi phản ánh an toàn tường minh, có thể phân loại trạng thái biểu hiện cấu trúc từ brightnessId đã phát sinh theo BRIGHTNESS_SUPPORT (ziwei.brightness.miao|wang|de), BRIGHTNESS_COUNTER (ziwei.brightness.bu|xian), và BRIGHTNESS_UNAVAILABLE (ziwei.brightness.li|ping|null) mà không gán ý nghĩa thuận lợi, tính cách, hay độ tin cậy; kiểm tra tính đầy đủ của ba cặp sao cố định ziwei.star.zuo-fu+ziwei.star.you-bi, ziwei.star.wen-chang+ziwei.star.wen-qu, và ziwei.star.tian-kui+ziwei.star.tian-yue trong cùng một nhóm quan hệ cung theo nguồn, coi cặp đầy đủ là hỗ trợ cấu trúc, đúng một sao xuất hiện là phản chứng cấu trúc, và không sao nào xuất hiện là chưa sẵn có, không gán ý nghĩa nhân vật hay lợi ích của nguồn cho bất kỳ sao nào trong ba cặp; và tổng hợp các nhóm bằng chứng đồng cung, tam phương, đối cung, và tứ hóa đã phát sinh ở các bước trước thành các quan sát điều kiện có phạm vi, giữ canonical fact, thủ tục trường phái, suy luận, và ngữ cảnh người dùng tách biệt."
+    allowedObservation: "Với một cung mục tiêu đã xác định và một câu hỏi phản ánh an toàn tường minh, có thể phân loại trạng thái biểu hiện cấu trúc từ brightnessId đã phát sinh theo BRIGHTNESS_SUPPORT (ziwei.brightness.miao|wang|de), BRIGHTNESS_COUNTER (ziwei.brightness.bu|xian), và BRIGHTNESS_UNAVAILABLE (ziwei.brightness.li|ping|null; đây là quyết định phân loại của dự án vì nguồn xếp li ở mức trung bình và ping ở mức trung bình thấp tùy sao đồng cung, nên không gán hướng cho hai mức này mà vẫn ghi nguyên brightnessId gốc) mà không gán ý nghĩa thuận lợi, tính cách, hay độ tin cậy; kiểm tra tính đầy đủ của ba cặp sao cố định ziwei.star.zuo-fu+ziwei.star.you-bi, ziwei.star.wen-chang+ziwei.star.wen-qu, và ziwei.star.tian-kui+ziwei.star.tian-yue trong cùng một nhóm quan hệ cung theo nguồn (phạm vi cùng nhóm là cách vận hành của dự án vì nguồn chỉ nêu 齐见 hay 并见), coi cặp đầy đủ là hỗ trợ cấu trúc, đúng một sao xuất hiện là cặp chưa đầy đủ và chỉ được ghi như một giới hạn cấu trúc (nguồn chỉ nêu lực giảm hoặc lệch, và với Hữu Bật đơn còn nêu có thể có trợ lực khác) chứ không phải kết luận thuận hay nghịch, và không sao nào xuất hiện là chưa sẵn có, không gán ý nghĩa nhân vật hay lợi ích của nguồn cho bất kỳ sao nào trong ba cặp; và tổng hợp các nhóm bằng chứng đồng cung, tam phương, đối cung, và tứ hóa đã phát sinh ở các bước trước thành các quan sát điều kiện có phạm vi, giữ canonical fact, thủ tục trường phái, suy luận, và ngữ cảnh người dùng tách biệt."
     requiredEvidenceGroups:
       - "câu hỏi tường minh của người dùng và một cung mục tiêu hoặc phạm vi phân tích đã nêu trước đó"
       - "brightnessId đã phát sinh (có thể null) của các star facts liên quan trong nhóm quan hệ cung đang xét"
       - "sự hiện diện hay vắng mặt tường minh của từng sao trong ba cặp cố định zuo-fu/you-bi, wen-chang/wen-qu, tian-kui/tian-yue trong cùng một nhóm quan hệ cung theo nguồn"
       - "các nhóm bằng chứng đồng cung, tam phương, đối cung và tứ hóa đã được kiểm kê ở các bước trước"
     counterChecks:
-      - "Áp dụng MAJOR_CLAIM_GATE: yêu cầu ít nhất hai nhóm phương pháp luận không trùng lặp cùng một kiểm tra phản chứng tường minh; một sao lặp lại, cùng một cung dùng ở hai góc nhìn, hay hai trường trên một lần phát sinh không trở thành hai bằng chứng độc lập"
+      - "Áp dụng MAJOR_CLAIM_GATE (chính sách an toàn của dự án, không phải nội dung của nguồn): yêu cầu ít nhất hai nhóm phương pháp luận không trùng lặp cùng một kiểm tra phản chứng tường minh; một sao lặp lại, cùng một cung dùng ở hai góc nhìn, hay hai trường trên một lần phát sinh không trở thành hai bằng chứng độc lập"
       - "Giữ lại cả hai phía của mọi xung đột (CONFLICT_GROUP) để công khai và phản biện, nhưng chỉ đếm nhóm hỗ trợ đã giải quyết (QUALIFYING_SUPPORT_GROUP) vào ngưỡng kết luận lớn"
       - "Không dùng thư viện cách cục, danh sách nghề nghiệp truyền thống, hay ý nghĩa cung/sao từ nguồn để lấp đầy một ánh xạ cung-lĩnh vực còn thiếu"
+      - "Phân loại ziwei.brightness.bu hoặc ziwei.brightness.xian là bằng chứng cần đối chiếu chứ không phải kết luận: nguồn nêu hãm cần sao tốt đồng cung nâng đỡ và sát tinh có thể hộ cách, nên phải đối chiếu các sao đồng cung trước khi giữ làm phản chứng"
+      - "Nêu rõ thứ tự ưu tiên của nguồn giữa các nhóm bằng chứng (đồng cung trước tam phương và đối cung, tứ hóa được xét trước) mà không biến thành trọng số, và nêu rõ rằng các trường phái có thể xử lý khác nhau"
     prohibitedConclusions:
       - "Không biến một quan sát cấu trúc thành phán quyết về danh tính, năng lực, sự tương hợp, hạnh phúc hay kết quả tương lai"
       - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ bằng chứng phân tích lĩnh vực"
       - "Không ngụ ý rằng phân loại cấu trúc đã cung cấp một ánh xạ cung-lĩnh vực đã được xét duyệt khi ánh xạ đó chưa tồn tại"
       - "Không trộn phương pháp trường phái khác vào tổng hợp lĩnh vực Trung Châu"
+      - "Không kết luận tự hại, tai nạn hay chấn thương; không gán ngày hay thời điểm cụ thể; không quy đổi mức sáng tối, ký hiệu sao hay cụm từ 'giảm một nửa' của nguồn thành điểm số, tỷ lệ hay phần trăm"
     sourceRefs:
       - sourceId: linden-ziwei-method-authority
         locator: "README.md#L69-L78"
         revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
-        note: Wholeness-over-isolated-signals and logic-over-intuition principles are adapted into a multi-group conditional-evidence requirement; empirical/verification signals and auxiliary-school mixing named in the same passage are not adopted.
+        note: Wholeness-over-isolated-signals and logic-over-intuition principles are the source basis. The multi-group requirement (MAJOR_CLAIM_GATE) is a project safety policy built on them, not source content, and the project is stricter than the source, which itself uses other schools as auxiliary views; empirical or verification signals are not adopted.
       - sourceId: linden-ziwei-method-authority
         locator: "SKILL.md#L225-L232"
         revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
-        note: Evidence attribution, explicit uncertainty, and restrained non-alarmist output are adapted; personality images, professional recommendations, and source-specific report claims in the same passage are excluded.
+        note: Evidence attribution, explicit uncertainty, and restrained non-alarmist output are adapted. The cited lines are style rules only; personality images, professional recommendations, and report claims belong to the wider section and are excluded.
       - sourceId: linden-ziwei-method-authority
         locator: "references/xingyao.md#L7-L17"
         revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
-        note: Only the seven emitted brightness ranks are adapted into bounded structural expression statuses; the positive/negative trait descriptions attached to each rank in the source are not adopted.
+        note: The seven emitted brightness ranks are retained, regrouped by the project into support, counter and unavailable statuses (the regrouping is a project decision, not in the source table, which ranks li as medium and ping as medium-low and conditional on co-palace stars); the trait descriptions attached to each rank are not adopted.
       - sourceId: linden-ziwei-method-authority
         locator: "references/xingyao.md#L529-L534"
         revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
-        note: Only the three explicit pair-completeness relationships (Zuo-Fu/You-Bi, Wen-Chang/Wen-Qu, Tian-Kui/Tian-Yue) are adapted as structural pair checks; every person-level meaning and benefit claim attached to each star is excluded.
+        note: The three pair-completeness relationships are retained as structural pair checks. The same lines state that a single star has halved or lopsided force and that a single You-Bi may bring other help, so an incomplete pair is recorded as a structural limit, not as unfavorable; person-level meanings and benefit claims are excluded.
       - sourceId: linden-ziwei-method-authority
         locator: "references/xingyao.md#L617-L626"
         revision: a842dd65dabdc4ce42ec9688b88ae876858a9977

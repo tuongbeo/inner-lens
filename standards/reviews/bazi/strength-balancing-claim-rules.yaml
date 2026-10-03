@@ -12,13 +12,14 @@ records:
     counterChecks:
       - "Trạng thái có gốc luôn không sẵn có vì BaziProfile không phát ra dữ kiện trường sinh hay gốc đã duyệt; không được gán lại bằng chứng hỗ trợ Ấn hoặc Tỷ Kiếp thành có gốc"
       - "Bằng chứng thông thường hoặc hỗn hợp, không rơi đúng vào điều kiện cực vượng đã nêu, luôn giữ ở trạng thái chưa xác định, không suy ra ngưỡng thông thường nào; trường hợp cực nhược không bao giờ sinh ứng cử viên"
-      - "Đối chiếu ứng cử viên với địa chi tháng, mọi can hiện và ẩn, quan hệ có chung thành phần, giả định thời gian và tranh chấp thần hữu dụng chưa giải quyết trước khi giữ lại kết quả"
+      - "Nêu rõ giới hạn: nguồn xếp đắc lệnh (nguyệt lệnh) là yếu tố quan trọng nhất trong ba điều đắc, còn thẻ này không kiểm kê đắc lệnh, nên kho bằng chứng không đầy đủ theo thiết kế và không được dùng để suy ra cân bằng; đối chiếu ứng cử viên với địa chi tháng, mọi can hiện và ẩn, quan hệ có chung thành phần, giả định thời gian và tranh chấp thần hữu dụng chưa giải quyết trước khi giữ lại kết quả"
     prohibitedConclusions:
       - "Không đưa ra kết luận thần hữu dụng hay phán quyết ngũ hành nào thuận lợi hoặc bất lợi cho người xem, kể cả ở trường hợp cực vượng đã nêu; thẻ này chỉ tạo bằng chứng, không thực thi lựa chọn thần hữu dụng"
       - "Không suy ra một phân loại vượng, nhược, hay cân bằng thông thường nào ngoài điều kiện cực vượng tường minh đã có quy tắc riêng xác lập"
       - "Không gán cấp bậc, tính cách, hay kết quả đời sống cho bằng chứng cân bằng"
       - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ bằng chứng cân bằng vượng suy"
       - "Không trộn trường phái: không kết hợp, dùng để xác nhận hay thay thế bằng kết quả của trường phái cấu trúc, điều hậu hay thông quan; mỗi báo cáo chỉ dùng bazi.school.strength-balancing.v1 đã được chọn"
+      - "Không gán ngày lịch hay thời điểm cụ thể, và không đưa ra điểm số hay phần trăm sức mạnh, từ bằng chứng của thẻ này"
     sourceRefs:
       - sourceId: jinchenma94-bazi-method-authority.strength-balancing
         locator: "references/classical-texts.md#L61-L67"
