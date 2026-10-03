@@ -18,7 +18,7 @@ releasePolicy:
   interpretationAvailability: domain-rich
   requiredSystems: [liuyao, bazi, ziwei]
   requireAllMethodsUnavailable: false
-  requireAllTemporalSchemasUnavailable: true
+  activeTemporalSchemas: [ziwei.temporal]
 worker:
   state: active
   version: 1.0.0
@@ -98,7 +98,8 @@ temporalSchemas:
     state: unavailable
     impact: liuyao
   ziwei.temporal:
-    state: unavailable
+    state: active
+    version: omds.ziwei-temporal-profile.v1
     impact: ziwei
 schools:
   bazi.school.climate-adjustment.v1:
@@ -204,6 +205,10 @@ methods:
     impact: ziwei
   ziwei.method.timing.v1:
     state: unavailable
+    version: 1
+    impact: ziwei
+  ziwei.method.long-cycle.v1:
+    state: active
     version: 1
     impact: ziwei
   ziwei.method.verify-chart.v1:

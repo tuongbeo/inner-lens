@@ -48,14 +48,18 @@
           "items": false
         },
         "requireAllMethodsUnavailable": { "type": "boolean" },
-        "requireAllTemporalSchemasUnavailable": { "type": "boolean" }
+        "activeTemporalSchemas": {
+          "type": "array",
+          "items": { "enum": ["ziwei.temporal"] },
+          "uniqueItems": true
+        }
       },
       "required": [
         "channel",
         "interpretationAvailability",
         "requiredSystems",
         "requireAllMethodsUnavailable",
-        "requireAllTemporalSchemasUnavailable"
+        "activeTemporalSchemas"
       ],
       "additionalProperties": false
     }

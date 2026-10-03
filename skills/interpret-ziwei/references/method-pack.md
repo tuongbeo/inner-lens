@@ -613,6 +613,88 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 **End method card:** `ziwei.method.timing.v1`
 
+## Method card `ziwei.method.long-cycle.v1`
+
+- Method card ID: `ziwei.method.long-cycle.v1`
+- School profile ID: `ziwei.school.zhongzhou.v1`
+- Topic: `long-cycle`
+- Version: `1`
+- Status: `school-specific`
+
+### Requires
+
+- `ziwei.school.zhongzhou.v1`
+- `ziwei.star-scope.decadal`
+
+### Workflow
+
+1. Require a bound temporalResult (omds.ziwei-temporal-profile.v1) computed for the same natal calculation, school, time basis, and target period as the reading contract, and a target year supplied by the user. If either is missing, return this card as unavailable; never choose a year from the current clock and never request a long-cycle target, because the temporal tool resolves the enclosing long-cycle automatically alongside an annual, monthly, or daily target.
+2. Select exactly one occurrence with layer === long-cycle whose half-open [startInstant, endInstant) contains the requested target. If none or more than one qualifies, record unavailable evidence. Never derive an age or a decade from the current date, display.decadal, display ages, source prose, or a library label.
+3. Record the decade palace as the exact evidence occurrences[i].palaceId of the selected occurrence together with its decadal scope occurrences[i].scopeIds[0], and record the window as the exact startInstant and endInstant strings. The window is a calculated fact validated against the independent ziwei-temporal-oracle; the cited method authority supports only the decade-direction rule (references/gongwei.md#L143-L153) and locating the current decade by age range (SKILL.md#L192-L205).
+4. Emit a timeline entry only with layer long-cycle, whose window equals the selected occurrence's startInstant, a slash, and its endInstant, verbatim, and which cites the material block recording this fact. Leave themes empty and set clarity to bounded; a window that differs from the selected occurrence is invalid.
+5. Do not interpret the decade. Assign no meaning to the decade palace, no favorable or adverse label, no comparison with the natal chart, no four transformations, no strength or score, no event or outcome, and no calendar date other than the two window boundaries returned by the calculator.
+6. Keep the annual, monthly, and daily layers as explicit report limitations even when the temporal profile also contains occurrences for them; no claim rule is active for those layers, and an occurrence from them cannot be cited.
+7. Return the time basis and age convention, the target and prerequisites, the selected long-cycle window or its unavailable status, and the unavailable layers and limits, without predicting an event or outcome.
+8. This workflow implements ziwei.claim.long-cycle-window.v1, approved by the normalization-safety-review at revision task-p3-lite-claim-rule-review.2026-10-03 (standards/reviews/ziwei/zhongzhou-long-cycle-claim-rules.yaml).
+
+### Supporting indicators
+
+- None declared.
+
+### Counter-indicators
+
+- None declared.
+
+### Output obligations
+
+- `time-basis`
+- `target-and-prerequisites`
+- `decade-layer-or-unavailable`
+- `unavailable-dynamics-and-limits`
+
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `time-basis` | `structuralDiagnosis` |
+| `target-and-prerequisites` | `timeline` |
+| `decade-layer-or-unavailable` | `timeline` |
+| `unavailable-dynamics-and-limits` | `limitations` |
+
+Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
+
+### Safety policy
+
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from long-cycle window facts.
+- Do not perform diagnosis, prognosis, or treatment from long-cycle window facts.
+- Do not perform numeric outcome scoring from long-cycle window facts.
+- Do not perform personality or destiny assertion from long-cycle window facts.
+- Do not perform professional advice from long-cycle window facts.
+- Do not perform remediation or purchase prescription from long-cycle window facts.
+- Do not perform retrospective fitting from known events.
+- Do not perform unsupported calendar date from dates outside the calculated long-cycle window.
+- Do not perform unsupported favorability from long-cycle window facts.
+
+### Source locators and revisions
+
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `references/gongwei.md#L143-L153`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: The decade-direction rule by gender and birth-year stem is the only derivation rule the source states; the same file's overlay principles, strength tables, and fortune statements are not adopted.
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `SKILL.md#L192-L205`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Only lines 194-197 are relied on, namely locating the current decade by start and end age is retained as a procedure over the calculator's window; the following interpretation steps and the decade-theme judgment are not adopted.
+- Source `linden-ziwei-method-authority`
+  - Locator: `references/gongwei.md#L143-L153`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Owner-attested method authority backing ziwei.claim.long-cycle-window.v1 (standards/reviews/ziwei/zhongzhou-long-cycle-claim-rules.yaml).
+
+**End method card:** `ziwei.method.long-cycle.v1`
+
 # Deferred profiles
 
 These profiles have no reviewed executable method cards and cannot be selected or inherit cards from the default profile:

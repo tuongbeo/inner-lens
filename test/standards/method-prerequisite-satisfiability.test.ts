@@ -3,6 +3,10 @@ import { describe, expect, it } from "vitest";
 import { BaziCalculator } from "../../src/calculators/bazi-calculator.js";
 import { LiuyaoCalculator } from "../../src/calculators/liuyao-calculator.js";
 import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
+import { calculateZiweiTemporalProfile } from "../../src/calculators/ziwei/temporal-calculator.js";
+import type { ZiweiProfile } from "../../src/calculators/ziwei/types.js";
+import { resolveBirthCivilDateTime } from "../../src/time/birth-civil-time.js";
+import { correctedInstant, normalizeSolarTime } from "../../src/time/solar-time-normalizer.js";
 import { prepareInterpretation } from "../../src/interpretation/runtime/prepare-interpretation.js";
 import type { InterpretationContextV1 } from "../../src/interpretation/runtime/contracts.js";
 import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
@@ -113,6 +117,47 @@ function ziweiFixture(): Fixture {
   };
 }
 
+/**
+ * P3-lite: `ziwei.method.long-cycle.v1` requires `ziwei.star-scope.decadal`, which only exists in
+ * the evidence index when a Ziwei temporal result is bound (as `scopeIds` of a long-cycle
+ * occurrence). The 1991 acceptance chart (male, Asia/Ho_Chi_Minh; bureau 5, forward) with a 2026
+ * annual target binds one.
+ */
+function ziweiTemporalFixture(): Fixture {
+  const birth = { birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", gender: "M" as const };
+  return {
+    id: "ziwei/1991-02-01T19:45+temporal-2026",
+    prepare: async () => {
+      const natal = await new ZiweiCalculator().calculate({ system: "ziwei", birth }) as ZiweiProfile;
+      const audit = normalizeSolarTime({ civilDateTime: resolveBirthCivilDateTime(birth), timezone: birth.timezone, timeBasis: "civil" });
+      const target = { start: "2026", end: "2026", granularity: "annual" as const };
+      const temporalResult = await calculateZiweiTemporalProfile({
+        natal,
+        birthInstant: correctedInstant(audit, birth.timezone),
+        gender: birth.gender,
+        timezone: birth.timezone,
+        dayBoundaryConvention: "civil-midnight",
+        timeBasis: "civil",
+        fiveElementBureau: 5,
+        longCycleDirection: "forward",
+        target,
+      });
+      return prepareInterpretation({
+        system: "ziwei",
+        canonicalResult: natal as unknown as JsonRecord,
+        temporalResult,
+        readingContract: {
+          requestType: "natal",
+          domains: ["career"],
+          targetPeriod: target,
+          language: "en",
+          schoolProfileId: "ziwei.school.zhongzhou.v1",
+        } as never,
+      });
+    },
+  };
+}
+
 function liuyaoFixture(lines: number[], castAt: string): Fixture {
   return {
     id: `liuyao/${lines.join("")}@${castAt}`,
@@ -141,6 +186,7 @@ const fixtures: Fixture[] = [
   baziFixture("bazi.school.ziping-structure.v1"),
   baziFixture("bazi.school.climate-adjustment.v1"),
   ziweiFixture(),
+  ziweiTemporalFixture(),
   // Four casts, together covering all seven Liuyao cards: the month/day strength markers
   // (`liuyao.state.month-broken` in particular) and the twelve `common.branch.*` IDs that six of
   // them require are cast-and-time dependent, so one cast cannot cover them all.

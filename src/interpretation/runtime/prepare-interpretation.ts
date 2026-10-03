@@ -221,10 +221,10 @@ function bindBaziTemporalResult(
     throw new Error("temporalResult natal calculation digest does not match the prepared canonical result.");
   }
   // Defense in depth: temporal facts are exposed here, but temporal *interpretation* stays
-  // unavailable in every release channel -- `assertReleasePolicy` dispatches on
-  // `compatibilityManifest.releasePolicy.channel` and both known channels still require every
-  // `temporalSchemas` entry to be `unavailable`. If a future manifest edit ever weakened that
-  // requirement (in either channel), fail closed here rather than silently proceeding to index
+  // unavailable in every release channel except the allow-listed Ziwei decade window --
+  // `assertReleasePolicy` dispatches on `compatibilityManifest.releasePolicy.channel` and requires
+  // every `temporalSchemas` entry outside the allow-list to be `unavailable`. If a future manifest
+  // edit ever weakened that requirement, fail closed here rather than silently proceeding to index
   // temporal evidence under it.
   assertReleasePolicy(compatibilityManifest);
   return temporal;
@@ -287,10 +287,10 @@ function bindZiweiTemporalResult(
     throw new Error("temporalResult natal calculation digest does not match the prepared canonical result.");
   }
   // Defense in depth: temporal facts are exposed here, but temporal *interpretation* stays
-  // unavailable in every release channel -- `assertReleasePolicy` dispatches on
-  // `compatibilityManifest.releasePolicy.channel` and both known channels still require every
-  // `temporalSchemas` entry to be `unavailable`. If a future manifest edit ever weakened that
-  // requirement (in either channel), fail closed here rather than silently proceeding to index
+  // unavailable in every release channel except the allow-listed Ziwei decade window --
+  // `assertReleasePolicy` dispatches on `compatibilityManifest.releasePolicy.channel` and requires
+  // every `temporalSchemas` entry outside the allow-list to be `unavailable`. If a future manifest
+  // edit ever weakened that requirement, fail closed here rather than silently proceeding to index
   // temporal evidence under it.
   assertReleasePolicy(compatibilityManifest);
   return temporal;
@@ -312,8 +312,8 @@ function bindZiweiTemporalResult(
  * This is deliberately not the same axis as *forecast* temporal layers. `long-cycle`, `annual`,
  * `monthly` and `daily` stay unavailable for every system: they require a bound temporal result and
  * a reviewed temporal claim rule, and no claim rule for them is activated on this release channel
- * (the compatibility manifest's `temporalSchemas` entries all remain `unavailable`, which
- * `assertReleasePolicy` still enforces). Marking Liuyao's `casting-moment` available does not open
+ * (the one exception, Ziwei's decade window under P3-lite, is gated by
+ * `isLongCycleOpen`, and `assertReleasePolicy` enforces the hard allow-list of active temporal schemas). Marking Liuyao's `casting-moment` available does not open
  * a forecasting layer -- it makes the foundational layer of a Liuyao reading reachable at all,
  * which is what the release's Liuyao activation already certifies.
  */
@@ -336,15 +336,30 @@ function unavailableTemporalReason(
     : `No compatible canonical temporal layer is active for ${layer}.`;
 }
 
+/**
+ * P3-lite: the only forecast-axis layer that can ever open. Ziwei's `long-cycle` (decade) window is
+ * a calculator-computed, oracle-validated fact, so it is available only when (a) the system is
+ * Ziwei, (b) a Ziwei temporal result was bound to this exact natal calculation, and (c) the
+ * compatibility manifest marks `ziwei.temporal` active. `annual`, `monthly`, `daily` and every
+ * Bazi/Liuyao forecast layer stay unavailable.
+ */
+function isLongCycleOpen(system: InsightSystem, ziweiTemporalBound: boolean): boolean {
+  return system === "ziwei"
+    && ziweiTemporalBound
+    && compatibilityManifest.temporalSchemas["ziwei.temporal"].state === "active";
+}
+
 function resolveTemporalAvailability(
   system: InsightSystem,
   contract: ReadingContractV2,
+  ziweiTemporalBound: boolean,
 ): TemporalAvailability {
   const requestedLayer = contract.targetPeriod?.granularity;
   const foundationalLayer: TemporalLayerV2 = FOUNDATIONAL_TEMPORAL_LAYER[system];
+  const longCycleOpen = isLongCycleOpen(system, ziweiTemporalBound);
   return Object.fromEntries(ALL_TEMPORAL_LAYERS.map((layer) => [
     layer,
-    layer === foundationalLayer
+    layer === foundationalLayer || (layer === "long-cycle" && longCycleOpen)
       ? { available: true, reason: null }
       : { available: false, reason: unavailableTemporalReason(system, layer, requestedLayer) },
   ])) as TemporalAvailability;
@@ -357,11 +372,11 @@ function resolveTemporalAvailability(
  * `bindZiweiTemporalResult`/`buildZiweiTemporalEvidenceIndex`) when the reading contract has a
  * target period; Liuyao's temporal input remains safety-checked shape only.
  *
- * No *forecast* temporal-layer availability is ever activated by any of this:
- * `temporalAvailability` stays exactly as `resolveTemporalAvailability` computes it from the system
- * and the reading contract alone, which marks only each system's foundational canonical layer
- * available (`FOUNDATIONAL_TEMPORAL_LAYER` -- `natal` for Bazi/Ziwei, `casting-moment` for Liuyao)
- * and leaves `long-cycle`/`annual`/`monthly`/`daily` unavailable for every system.
+ * `temporalAvailability` is computed by `resolveTemporalAvailability`: each system's foundational
+ * canonical layer (`FOUNDATIONAL_TEMPORAL_LAYER` -- `natal` for Bazi/Ziwei, `casting-moment` for
+ * Liuyao) is available, and Ziwei's `long-cycle` additionally opens only when a Ziwei temporal
+ * result is bound and the manifest marks `ziwei.temporal` active (P3-lite). `annual`/`monthly`/
+ * `daily` and every Bazi/Liuyao forecast layer stay unavailable.
  */
 export async function prepareInterpretation(input: PrepareInterpretationInputV1): Promise<InterpretationContextV1> {
   assertJsonSafe(input);
@@ -379,7 +394,7 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
     ...(ziweiTemporal === null ? [] : buildZiweiTemporalEvidenceIndex(ziweiTemporal)),
   ];
   const methodPlan = resolveRuntimeMethodPlan(input.system, contract.schoolProfileId, evidenceIndex);
-  const temporalAvailability = resolveTemporalAvailability(input.system, contract);
+  const temporalAvailability = resolveTemporalAvailability(input.system, contract, ziweiTemporal !== null);
   const schoolProfile = {
     id: contract.schoolProfileId,
     version: String(compatibilityManifest.schools[contract.schoolProfileId]!.version),

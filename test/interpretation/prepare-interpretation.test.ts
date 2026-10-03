@@ -411,6 +411,8 @@ describe("deterministic interpretation preparation", () => {
         .toEqual(expectedMethods.map(({ state }) => state).sort());
       expect(context.temporalAvailability["long-cycle"]).toMatchObject({ available: false });
       expect(context.temporalAvailability.annual).toMatchObject({ available: false });
+      expect(context.temporalAvailability.monthly).toMatchObject({ available: false });
+      expect(context.temporalAvailability.daily).toMatchObject({ available: false });
     });
 
     it("requires a reading-contract target period before accepting a temporalResult", async () => {
@@ -584,8 +586,12 @@ describe("deterministic interpretation preparation", () => {
       ));
       expect(context.methodPlan.map(({ status }) => status).sort())
         .toEqual(expectedMethods.map(({ state }) => state).sort());
-      expect(context.temporalAvailability["long-cycle"]).toMatchObject({ available: false });
+      // P3-lite: with a bound Ziwei temporal result and an active ziwei.temporal schema only the
+      // decade window opens; annual (and monthly/daily) stay unavailable.
+      expect(context.temporalAvailability["long-cycle"]).toMatchObject({ available: true, reason: null });
       expect(context.temporalAvailability.annual).toMatchObject({ available: false });
+      expect(context.temporalAvailability.monthly).toMatchObject({ available: false });
+      expect(context.temporalAvailability.daily).toMatchObject({ available: false });
     });
 
     it("requires a reading-contract target period before accepting a temporalResult", async () => {

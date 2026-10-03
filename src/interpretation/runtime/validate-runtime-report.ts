@@ -476,6 +476,47 @@ function validateRecommendationAndScenarioBindings(state: ValidationState): void
   }
 }
 
+/**
+ * P3-lite window-exactness gate. Instants are not canonical IDs, so they can never be evidence;
+ * a `long-cycle` timeline entry's `window` is therefore checked against the authoritative bound
+ * `temporalResult`: it must equal `"<startInstant>/<endInstant>"` of the one long-cycle occurrence
+ * that the entry's cited claims point at (via `temporal.occurrences[i].*` fact paths). This is the
+ * only thing that stops a drafted report from inventing a date window.
+ */
+function validateLongCycleWindows(state: ValidationState, input: ValidateRuntimeReportInputV1): void {
+  if (state.context === null || state.report === null) return;
+  const occurrences = (typeof input.temporalResult === "object" && input.temporalResult !== null
+    && Array.isArray((input.temporalResult as Record<string, unknown>).occurrences))
+    ? (input.temporalResult as { occurrences: unknown[] }).occurrences
+    : [];
+  const evidenceByClaimId = new Map<string, string[]>();
+  for (const reference of reportEvidenceReferences(state.report)) {
+    const list = evidenceByClaimId.get(reference.block.block.claimId) ?? [];
+    list.push(reference.evidence.factPath);
+    evidenceByClaimId.set(reference.block.block.claimId, list);
+  }
+  for (const [index, timeline] of state.report.timeline.entries()) {
+    if (timeline.layer !== "long-cycle") continue;
+    const cited = new Set<number>();
+    for (const claimId of timeline.evidenceClaimIds) {
+      for (const factPath of evidenceByClaimId.get(claimId) ?? []) {
+        const match = /^temporal\.occurrences\[(0|[1-9][0-9]*)\]\./.exec(factPath);
+        if (match !== null) cited.add(Number(match[1]));
+      }
+    }
+    const occurrence = cited.size === 1 ? occurrences[[...cited][0]!] : undefined;
+    const record = typeof occurrence === "object" && occurrence !== null
+      ? occurrence as Record<string, unknown>
+      : undefined;
+    const exact = record !== undefined && record.layer === "long-cycle"
+      && typeof record.startInstant === "string" && typeof record.endInstant === "string"
+      && timeline.window === `${record.startInstant}/${record.endInstant}`;
+    if (!exact) {
+      error(state, "TEMPORAL_WINDOW_MISMATCH", `/report/timeline/${index}/window`, "A long-cycle timeline window must equal the exact start/end instants of the single cited bound long-cycle occurrence.");
+    }
+  }
+}
+
 const phases = [
   validateReportV2Schema,
   validateCalculationDigest,
@@ -509,6 +550,7 @@ async function validateWithDependencies(
   validateTemporalAvailability(state, dependencies.runtimeManifest);
   validateMethodObligations(state, dependencies.runtimeManifest);
   validateRecommendationAndScenarioBindings(state);
+  validateLongCycleWindows(state, input);
   const errors = sorted(state.errors);
   return {
     schemaVersion: "omds.interpretation-validation.v1",

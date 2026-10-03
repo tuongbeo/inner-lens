@@ -66,7 +66,7 @@ type MutableManifest = {
     interpretationAvailability: "limitations-only" | "domain-rich";
     requiredSystems: readonly ["liuyao", "bazi", "ziwei"];
     requireAllMethodsUnavailable: boolean;
-    requireAllTemporalSchemasUnavailable: boolean;
+    activeTemporalSchemas: readonly string[];
   };
   methods: Record<string, { state: "active" | "unavailable"; impact: string; version?: number | string }>;
   temporalSchemas: Record<string, { state: "active" | "unavailable"; impact: string; version?: number | string }>;
@@ -84,8 +84,10 @@ function foundationPrivateBetaFixture(): MutableManifest {
     interpretationAvailability: "limitations-only",
     requiredSystems: ["liuyao", "bazi", "ziwei"],
     requireAllMethodsUnavailable: true,
-    requireAllTemporalSchemasUnavailable: true,
+    activeTemporalSchemas: [],
   };
+  // The beta channel never opens a temporal schema, even though the live manifest does.
+  manifest.temporalSchemas["ziwei.temporal"] = { state: "unavailable", impact: "ziwei" };
   for (const methodId of Object.keys(manifest.methods)) {
     manifest.methods[methodId] = { ...manifest.methods[methodId]!, state: "unavailable" };
   }
@@ -200,7 +202,7 @@ describe("compatibility manifest", () => {
       interpretationAvailability: "domain-rich",
       requiredSystems: ["liuyao", "bazi", "ziwei"],
       requireAllMethodsUnavailable: false,
-      requireAllTemporalSchemasUnavailable: true,
+      activeTemporalSchemas: ["ziwei.temporal"],
     });
   });
 
@@ -232,6 +234,39 @@ describe("compatibility manifest", () => {
     manifest.temporalSchemas["bazi.temporal"] = { ...manifest.temporalSchemas["bazi.temporal"]!, state: "active" };
     expect(() => assertFullInterpretationPolicy(manifest))
       .toThrow(/temporal schema/i);
+  });
+
+  it("allows only the allow-listed ziwei.temporal schema to be active (P3-lite)", () => {
+    expect(compatibilityManifest.temporalSchemas["ziwei.temporal"].state).toBe("active");
+    expect(compatibilityManifest.temporalSchemas["bazi.temporal"].state).toBe("unavailable");
+    expect(compatibilityManifest.temporalSchemas["liuyao.temporal"].state).toBe("unavailable");
+
+    for (const system of ["bazi", "liuyao"] as const) {
+      const id = `${system}.temporal`;
+      const manifest = cloneManifest();
+      manifest.temporalSchemas[id] = { ...manifest.temporalSchemas[id]!, state: "active" };
+      manifest.releasePolicy = { ...manifest.releasePolicy, activeTemporalSchemas: ["ziwei.temporal", id] };
+      expect(() => assertFullInterpretationPolicy(manifest), id).toThrow(/does not allow temporal schema/i);
+    }
+  });
+
+  it("rejects an activeTemporalSchemas declaration that disagrees with the manifest", () => {
+    const declaredButUnavailable = cloneManifest();
+    declaredButUnavailable.temporalSchemas["ziwei.temporal"] = { state: "unavailable", impact: "ziwei" };
+    expect(() => assertFullInterpretationPolicy(declaredButUnavailable))
+      .toThrow(/activeTemporalSchemas must equal/i);
+
+    const activeButUndeclared = cloneManifest();
+    activeButUndeclared.releasePolicy = { ...activeButUndeclared.releasePolicy, activeTemporalSchemas: [] };
+    expect(() => assertFullInterpretationPolicy(activeButUndeclared))
+      .toThrow(/activeTemporalSchemas must equal/i);
+  });
+
+  it("rejects an active ziwei.temporal without its active long-cycle method", () => {
+    const manifest = cloneManifest();
+    manifest.methods["ziwei.method.long-cycle.v1"] = { state: "unavailable", impact: "ziwei" };
+    expect(() => assertFullInterpretationPolicy(manifest))
+      .toThrow(/ziwei\.method\.long-cycle\.v1 to be active/i);
   });
 
   it("dispatches by channel and rejects an unknown channel", () => {

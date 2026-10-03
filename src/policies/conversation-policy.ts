@@ -27,9 +27,10 @@ export const reportContractHint = "inner-lens.interpretation-report.v2" as const
  * active method card.
  *
  * What stays deliberately unavailable, and is stated as such: every forecast temporal layer
- * (`long-cycle`, `annual`, `monthly`, `daily`) for all three systems, the rich temporal schemas
- * (`compatibilityManifest.temporalSchemas`, still all `unavailable`), and the ten method cards
- * (of the twenty-two total) still carrying `state: unavailable` -- twelve are `active`.
+ * (`long-cycle`, `annual`, `monthly`, `daily`) for all three systems except Ziwei's calculated
+ * decade window (P3-lite, derived from the manifest by `openForecastExceptions`), the rich
+ * temporal schemas other than the allow-listed `ziwei.temporal`, and every method card still
+ * carrying `state: unavailable`; counts are derived, never restated.
  */
 const FORECAST_TEMPORAL_LAYERS = ["long-cycle", "annual", "monthly", "daily"] as const;
 
@@ -43,9 +44,38 @@ function unavailableMethodCount(): number {
   return runtimeValidationManifest.methods.filter(({ state }) => state !== "active").length;
 }
 
+/**
+ * P3-lite: forecast layers a system actually has an active method for, derived from the manifest
+ * (never restated). Today that is Ziwei's `long-cycle` only -- a calculator-computed decade window.
+ */
+function openForecastLayers(system: InsightSystem): string[] {
+  const layers = new Set(activeMethods(system).flatMap(({ temporalLayers }) => temporalLayers));
+  return FORECAST_TEMPORAL_LAYERS.filter((layer) => layers.has(layer));
+}
+
+/** "ziwei long-cycle" style list of every open (system, layer) exception, empty when none. */
+function openForecastExceptions(): string[] {
+  return insightSystems.flatMap((system) => {
+    const layers = openForecastLayers(system);
+    return layers.length === 0 ? [] : [`${system} ${layers.join("/")}`];
+  });
+}
+
+const EXCEPTION_SCOPE = "calculated window only";
+
+function exceptionClause(): string {
+  const exceptions = openForecastExceptions();
+  return exceptions.length === 0 ? "" : ` except ${exceptions.join(", ")} (${EXCEPTION_SCOPE})`;
+}
+
 /** The claim categories a system may actually own on this channel, in a stable order. */
 function activeClaimCategories(system: InsightSystem): string[] {
-  const categories = new Set(activeMethods(system).flatMap(({ allowedClaimCategories }) => allowedClaimCategories));
+  const foundational = FOUNDATIONAL_LAYER[system];
+  const categories = new Set(
+    activeMethods(system)
+      .filter(({ temporalLayers }) => temporalLayers.includes(foundational as never))
+      .flatMap(({ allowedClaimCategories }) => allowedClaimCategories),
+  );
   return ["structural", "domain-reflection", "timing-reflection", "synthesis"].filter((category) => categories.has(category as never));
 }
 
@@ -77,7 +107,7 @@ function activeSummary(system: InsightSystem): string {
 /** The exact current per-system posture, derived from activation state. */
 export function activationPosture(): string {
   return `Reviewed interpretation is active: ${insightSystems.map(activeSummary).join(", ")}.`
-    + ` ${unavailableMethodCount()} method cards, every forecast layer (${FORECAST_LAYER_LIST}) and the rich temporal schemas stay unavailable.`
+    + ` ${unavailableMethodCount()} method cards, every forecast layer (${FORECAST_LAYER_LIST}) and the rich temporal schemas stay unavailable${exceptionClause()}.`
     + " Claim only what an active reviewed claim rule owns and canonical evidence supports; keep every other boundary an explicit limitation.";
 }
 
@@ -89,8 +119,12 @@ function systemPosture(system: InsightSystem): string {
 }
 
 /** The compact clause that fits inside an individual tool description's own budget. */
-function shortTemporalClause(): string {
-  return "No forecast layer or rich temporal schema is available.";
+function shortTemporalClause(system?: InsightSystem): string {
+  const exceptions = system === undefined ? openForecastExceptions() : openForecastExceptions().filter((entry) => entry.startsWith(`${system} `));
+  if (exceptions.length === 0) return "No forecast layer or rich temporal schema is available.";
+  // The mixed-profile tool has the tightest budget, so it names the exception without the scope.
+  const scope = system === undefined ? "" : ` (${EXCEPTION_SCOPE})`;
+  return `No forecast layer or rich temporal schema is available except ${exceptions.join(", ")}${scope}.`;
 }
 
 /** `generate_personal_profile` serves both Bazi and Ziwei, so it states both in one clause. */
@@ -103,12 +137,12 @@ function profilePosture(): string {
 
 /** The single sentence every temporal/timing instruction shares, so they cannot drift apart. */
 export const TEMPORAL_BOUNDARY_SENTENCE =
-  `Forecast layers (${FORECAST_LAYER_LIST}) and the rich temporal schemas are unavailable for every system, so no calendar-dated forecast, dated window, or year-by-year projection is available; a domain reflection is bounded by its own cited evidence and is never a dated conclusion. `
+  `Forecast layers (${FORECAST_LAYER_LIST}) and the rich temporal schemas are unavailable for every system${exceptionClause()}, so no calendar-dated forecast, dated window beyond a calculated window, or year-by-year projection is available; a domain reflection is bounded by its own cited evidence and is never a dated conclusion. `
   + "Liuyao's one active timing-reflection card yields bounded conditional trigger-branch candidates from the cast itself -- never a calendar date, a single favorable window, or an event outcome.";
 
 export const conversationPolicy =
   "Use facts only from tool structuredContent; never invent or alter chart data. " +
-  "Do not interpret directly from overview, which is display-only and cannot satisfy report evidence references. " +
+  "Do not interpret directly from overview, which is display-only. " +
   "After calculation, registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill, draft the report v2, call validate_interpretation_report, and render only its validatedReport or facts-only fallback in the report widget. " +
   `${activationPosture()} ` +
   "Do not infer timing from display values or the current clock. " +
@@ -119,7 +153,7 @@ export type GuidedSystem = "liuyao" | "bazi" | "ziwei";
 
 // Keep the full routing explanation in SERVER_INSTRUCTIONS and a compact rule on each tool.
 const compactToolPipeline =
-  "Do not call Inner Lens tools for Western astrology, Tarot, or Numerology. " +
+  "Not for Western astrology, Tarot, or Numerology. " +
   "Use structuredContent; never interpret overview. Pass exact current-conversation nested canonicalResult to registered prepare_interpretation; " +
   `follow matching generated Skill; validate_interpretation_report (${reportContractHint}). `;
 
@@ -128,7 +162,7 @@ export const profileToolGuidance = compactToolPipeline +
   profilePosture();
 
 export function toolGuidance(system: GuidedSystem): string {
-  return `${compactToolPipeline}${systemPosture(system)} ${shortTemporalClause()}`;
+  return `${compactToolPipeline}${systemPosture(system)} ${shortTemporalClause(system)}`;
 }
 
 export const SUBJECT_AND_CONTEXT_RULE = `

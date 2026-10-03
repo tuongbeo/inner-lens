@@ -1,6 +1,6 @@
 import type { OmdsCatalogData } from "../types.js";
 
-export const OMDS_CATALOG_DIGEST = "sha256:5b13accab8ef8a027f983d5f7c1cd86b10a522d34fcf137c6450dd0bb85bf168";
+export const OMDS_CATALOG_DIGEST = "sha256:54fa61ae2e7314555c278b55790354bdbe12eb945cb92556e16f429ed4dd74a7";
 export const omdsCatalogData = {
   "definitions": [
     {
@@ -11685,6 +11685,190 @@ export const omdsCatalogData = {
     },
     {
       "counterIndicators": [],
+      "id": "ziwei.method.long-cycle.v1",
+      "outputSections": [
+        "time-basis",
+        "target-and-prerequisites",
+        "decade-layer-or-unavailable",
+        "unavailable-dynamics-and-limits"
+      ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from long-cycle window facts.",
+        "Do not perform diagnosis, prognosis, or treatment from long-cycle window facts.",
+        "Do not perform numeric outcome scoring from long-cycle window facts.",
+        "Do not perform personality or destiny assertion from long-cycle window facts.",
+        "Do not perform professional advice from long-cycle window facts.",
+        "Do not perform remediation or purchase prescription from long-cycle window facts.",
+        "Do not perform retrospective fitting from known events.",
+        "Do not perform unsupported calendar date from dates outside the calculated long-cycle window.",
+        "Do not perform unsupported favorability from long-cycle window facts."
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1",
+        "ziwei.star-scope.decadal"
+      ],
+      "requiresCountercheck": false,
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "long-cycle window facts",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "long-cycle window facts",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "long-cycle window facts",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "dates outside the calculated long-cycle window",
+            "category": "unsupported-calendar-date",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "long-cycle window facts",
+            "category": "unsupported-favorability",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "long-cycle window facts",
+            "category": "personality-destiny-assertion",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "long-cycle window facts",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "long-cycle window facts",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "self-harm",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "accident-injury",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "unsupported-calendar-date",
+          "unsupported-favorability",
+          "personality-destiny-assertion"
+        ],
+        "version": 1
+      },
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "sources": [
+        {
+          "locator": "references/gongwei.md#L143-L153",
+          "note": "The decade-direction rule by gender and birth-year stem is the only derivation rule the source states; the same file's overlay principles, strength tables, and fortune statements are not adopted.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "SKILL.md#L192-L205",
+          "note": "Only lines 194-197 are relied on, namely locating the current decade by start and end age is retained as a procedure over the calculator's window; the following interpretation steps and the decade-theme judgment are not adopted.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "references/gongwei.md#L143-L153",
+          "note": "Owner-attested method authority backing ziwei.claim.long-cycle-window.v1 (standards/reviews/ziwei/zhongzhou-long-cycle-claim-rules.yaml).",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-method-authority"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "ziwei",
+      "topic": "long-cycle",
+      "version": 1,
+      "workflow": [
+        "Require a bound temporalResult (omds.ziwei-temporal-profile.v1) computed for the same natal calculation, school, time basis, and target period as the reading contract, and a target year supplied by the user. If either is missing, return this card as unavailable; never choose a year from the current clock and never request a long-cycle target, because the temporal tool resolves the enclosing long-cycle automatically alongside an annual, monthly, or daily target.",
+        "Select exactly one occurrence with layer === long-cycle whose half-open [startInstant, endInstant) contains the requested target. If none or more than one qualifies, record unavailable evidence. Never derive an age or a decade from the current date, display.decadal, display ages, source prose, or a library label.",
+        "Record the decade palace as the exact evidence occurrences[i].palaceId of the selected occurrence together with its decadal scope occurrences[i].scopeIds[0], and record the window as the exact startInstant and endInstant strings. The window is a calculated fact validated against the independent ziwei-temporal-oracle; the cited method authority supports only the decade-direction rule (references/gongwei.md#L143-L153) and locating the current decade by age range (SKILL.md#L192-L205).",
+        "Emit a timeline entry only with layer long-cycle, whose window equals the selected occurrence's startInstant, a slash, and its endInstant, verbatim, and which cites the material block recording this fact. Leave themes empty and set clarity to bounded; a window that differs from the selected occurrence is invalid.",
+        "Do not interpret the decade. Assign no meaning to the decade palace, no favorable or adverse label, no comparison with the natal chart, no four transformations, no strength or score, no event or outcome, and no calendar date other than the two window boundaries returned by the calculator.",
+        "Keep the annual, monthly, and daily layers as explicit report limitations even when the temporal profile also contains occurrences for them; no claim rule is active for those layers, and an occurrence from them cannot be cited.",
+        "Return the time basis and age convention, the target and prerequisites, the selected long-cycle window or its unavailable status, and the unavailable layers and limits, without predicting an event or outcome.",
+        "This workflow implements ziwei.claim.long-cycle-window.v1, approved by the normalization-safety-review at revision task-p3-lite-claim-rule-review.2026-10-03 (standards/reviews/ziwei/zhongzhou-long-cycle-claim-rules.yaml)."
+      ]
+    },
+    {
+      "counterIndicators": [],
       "id": "ziwei.method.palace-network.v1",
       "outputSections": [
         "target-selection",
@@ -12433,7 +12617,8 @@ export const omdsCatalogData = {
         "ziwei.method.palace-network.v1",
         "ziwei.method.four-transformations.v1",
         "ziwei.method.domain-analysis.v1",
-        "ziwei.method.timing.v1"
+        "ziwei.method.timing.v1",
+        "ziwei.method.long-cycle.v1"
       ],
       "prohibitedMixing": [
         "ziwei.school.sanhe.v1",

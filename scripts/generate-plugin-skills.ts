@@ -163,6 +163,7 @@ const SYSTEM_CONFIG: Record<System, SystemConfig> = {
           id("ziwei.method.four-transformations.v1"),
           id("ziwei.method.domain-analysis.v1"),
           id("ziwei.method.timing.v1"),
+          id("ziwei.method.long-cycle.v1"),
         ],
       },
       { id: id("ziwei.school.sanhe.v1"), methodIds: [] },
@@ -710,6 +711,20 @@ function calculationInstruction(system: System): string {
  * something to skip, and "limitations" is the answer for a specific unsatisfied card, obligation,
  * or layer rather than for the whole report.
  */
+const LONG_CYCLE_CARD_ID = "ziwei.method.long-cycle.v1";
+
+/**
+ * P3-lite: only when the manifest activates the Ziwei long-cycle card does the Ziwei Skill teach the
+ * year-question flow. The decade window is a calculated fact: the Skill may report the cited
+ * occurrence's palace and exact instants, never an interpretation of the decade.
+ */
+function longCycleInstruction(system: System): string {
+  if (system !== "ziwei" || !activeCardIds(system).includes(LONG_CYCLE_CARD_ID as never)) return "";
+  return " When the user asks about a specific year, call `calculate_ziwei_temporal_profile` with the exact canonical profile and that annual target, pass its result as `temporalResult` to both `prepare_interpretation` and `validate_interpretation_report` with a reading contract whose `targetPeriod` matches, and use only the `long-cycle` layer it opens:"
+    + " cite exactly one long-cycle occurrence's `palaceId` and `scopeIds[0]`, and set the timeline `window` to that occurrence's exact `startInstant`, a single slash, and its exact `endInstant` (no spaces, no reformatting) with `layer` `long-cycle`."
+    + " Keep annual, monthly, and daily occurrences as limitations, and never interpret the decade's meaning, call it favorable or adverse, score it, or date events inside it.";
+}
+
 function draftInstruction(system: System): string {
   const active = activeCardIds(system);
   const total = systemCardCount(system);
@@ -727,6 +742,7 @@ function draftInstruction(system: System): string {
     + " Every exact entry in `reportScaffold.limitations` is required; additional schema-valid bounded limitations are allowed, and order is not semantic."
     + " Preserve unavailable or disputed methods and layers as limitations."
     + attempt
+    + longCycleInstruction(system)
     + " Never fabricate a material claim, timeline, scenario, or recommendation to fill the schema.";
 }
 

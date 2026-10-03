@@ -106,7 +106,7 @@ describe("OMDS generator", () => {
     ]);
   });
 
-  it("accepts all 453 registered source references across every artifact kind", () => {
+  it("accepts all 456 registered source references across every artifact kind", () => {
     const catalog = generateCatalog(process.cwd());
     const counts = {
       definitions: catalog.definitions.flatMap(({ sources }) => sources).length,
@@ -132,13 +132,15 @@ describe("OMDS generator", () => {
     // ziwei.relation.palace-co-location, ziwei.relation.transformation-
     // ownership, ziwei.relation.temporal-to-natal-activation), each with one
     // source reference, raising the definitions source count from 308 to 311.
+    // P3-lite (2026-10-03) added ziwei.method.long-cycle.v1 with three source
+    // references, raising the method-card source count from 130 to 133.
     expect(counts).toEqual({
       definitions: 311,
       schools: 16,
-      methodCards: 130,
+      methodCards: 133,
       disputePositions: 4,
     });
-    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(461);
+    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(464);
   });
 
   it("renders byte-stable TypeScript", async () => {
