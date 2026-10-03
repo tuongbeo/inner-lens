@@ -85,7 +85,9 @@ Các rule active chủ yếu **liệt kê và gắn bằng chứng**, kèm đi�
 
 Với kế hoạch kích hoạt lớp dự báo theo thời gian: Bazi chỉ nên dùng phần tính trụ và tuổi khởi vận (`dayun-rules.md` L3-62), loại phần may rủi và hỷ kỵ (L88-100). Liuyao `timing` đã active và là rule có rủi ro triển khai cao nhất. Oracle temporal Ziwei mỏng; oracle Bazi chưa có ca quan hệ năm.
 
-## 7. Khắc phục đã thực hiện (Nhóm 1)
+## 7. Khắc phục đã thực hiện (Nhóm 1 và Nhóm 2)
+
+### Nhóm 1
 
 Phạm vi: các sửa đổi trong dữ liệu `standards/` và artifact sinh tự động; không đổi logic runtime.
 
@@ -101,13 +103,27 @@ Phạm vi: các sửa đổi trong dữ liệu `standards/` và artifact sinh t�
 
 **Điều chưa giải quyết ở mục 2 của đề xuất Nhóm 1 (thay nhãn reviewer):** nhãn reviewer mới chỉ làm cho nguồn gốc *trung thực*, chưa tạo ra thẩm định độc lập. Role `normalization-safety-review` vẫn là role duy nhất schema chấp nhận. Muốn phân biệt "kiểm chứng tự động" với "chuyên gia duyệt", cần thêm role vào schema, type và gate (chưa làm).
 
+### Nhóm 2 (đã thực hiện)
+
+| # | Thay đổi | File chính |
+|---|---|---|
+| 6 | **Liuyao `moving-line-effects`:** ám động yêu cầu nguyệt kiến phù trợ (nhật phù trợ đơn lẻ không đủ, vẫn được ghi nhận); tuần không là trạng thái chứ không phải điều kiện loại trừ; không ghi ứng cử viên nhật phá vì dữ kiện đã phát sinh không có dấu hiệu hưu tù suy nhược (nguồn định nghĩa nhật phá qua trạng thái này); so sánh ngũ hành cung quái không bị hạ trọng số; phản ngâm không khớp không chứng minh không có phản ngâm. Card `combinations` giữ định nghĩa cục bộ chặt hơn có chủ đích (hào tuần không hoặc nguyệt phá không bị đếm quá mức) | `standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml`, `standards/method-cards/liuyao/moving-line-effects-v1.yaml`, `standards/method-cards/liuyao/combinations-v1.yaml`, `test/liuyao/method-pack.test.ts` |
+| 7 | **Ziwei `domain-analysis`:** nhóm "lợi/bình" vào `UNAVAILABLE` và `MAJOR_CLAIM_GATE` được ghi rõ là quyết định/chính sách của dự án; một sao đơn là "cặp chưa đầy đủ" (giới hạn cấu trúc), không phải phản chứng; hãm/bất là bằng chứng cần đối chiếu; công bố thứ tự ưu tiên của nguồn và sự khác biệt giữa các trường phái mà không biến thành trọng số | `standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml`, `standards/method-cards/ziwei/domain-analysis-v1.yaml` |
+| 8 | **Bazi `climate-adjustment-lookup` (inactive):** bỏ bảng chi-mùa vì các dòng được trích không có cột mùa; ba ca đóng khớp trực tiếp theo can ngày và chi tháng | `standards/reviews/bazi/climate-adjustment-claim-rules.yaml`, `standards/method-cards/bazi/climate-adjustment-v1.yaml` |
+| 9 | **Bazi `strength-balancing`:** nêu rõ giới hạn "không kiểm kê đắc lệnh" (nguồn xếp là quan trọng nhất) | rule và card tương ứng |
+| 10 | **Điều cấm an toàn ở cấp rule:** Ziwei thêm tự hại, tai nạn, ngày cụ thể, điểm số/phần trăm (5 rule); Bazi thêm ngày cụ thể và điểm số (3 rule). Cấp method card đã có từ trước | `standards/reviews/**` |
+| 11 | **Ghi nhận khác biệt với nguồn** ở tài liệu chuẩn hóa của từng hệ, gồm cả lỗi bảng tam phương | `standards/references/*/…normalization.md`, `johnson-methodology.md` |
+
+**Kiểm tra lại các phát hiện của audit trước khi sửa:** phát hiện "nhật phá không áp dụng cho hào biến" của agent Liuyao **không được giữ**. Dòng `05-进退神化.md` L43-45 nêu "化破: 变爻为月破或日破", nên rule và card vẫn kiểm tra nguyệt phá và nhật phá của hào biến.
+
 ## 8. Chưa thực hiện
 
-**Nhóm 2:** sửa ba rule *Significant* còn lại (`moving-line-effects`, `domain-analysis`, `climate-adjustment-lookup`), bổ sung điều cấm còn thiếu (tự hại, tai nạn, dự đoán theo ngày, điểm số) ở cấp rule, ghi nhận khác biệt giữa rule và nguồn, thêm tiền đề "đắc lệnh" cho `strength-balancing`.
-
-**Nhóm 3:** đăng ký oracle Ziwei thành `differential-oracle`; bổ sung fixture quan hệ can chi theo năm cho Bazi.
-
-**Ngoài phạm vi audit này:** hai tài liệu review release (`full-release-methodology-review.md`, `full-release-security-review.md`) được ký bằng nhãn `…-reviewer-session`, tức là phiên làm việc, không phải người; nên được đánh giá riêng.
+- **Các rule xếp Minor** (`question-contract-scope`, `month-day-strength`, `combinations` ngoài phần ám động, `tomb-storage`, `timing`, `global-star-system`, `life-body-axis`, `four-transformations`, `ziping-structure-candidates`): các lệch ghi chú và suy diễn nhỏ vẫn còn, nhưng đã được ghi nhận ở mục 4 và ở ghi chú khác biệt.
+- **Phần còn lại của `moving-line-effects` và `domain-analysis`:** chưa xử lý ghi chú của nguồn về độ sáng của nhiều sao chồng nhau, "giáp cung" (agent báo `xingyao.md` L620 và `gongwei.md` L261, chưa tự xác minh) và ánh xạ độ sáng chi tiết theo từng sao.
+- **Nhãn mục output** `month-season-and-element-inventory` của card `climate-adjustment` giữ nguyên tên dù nội dung nay là kiểm kê chi tháng và ngũ hành, vì đổi tên kéo theo generator và fixture; nên đổi khi card được kích hoạt.
+- **Nhóm 3:** đăng ký oracle Ziwei thành `differential-oracle`; bổ sung fixture quan hệ can chi theo năm cho Bazi.
+- **Thẩm định độc lập:** nhãn reviewer mới chỉ làm nguồn gốc trung thực. Muốn tách "kiểm chứng tự động" khỏi "chuyên gia duyệt" cần thêm role vào schema, type và gate.
+- **Ngoài phạm vi audit này:** hai tài liệu review release được ký bằng nhãn `…-reviewer-session`, tức là phiên làm việc, không phải người; nên được đánh giá riêng.
 
 ## 9. Tái lập
 
