@@ -230,7 +230,7 @@ records:
         claimType: domain-reflection
         temporalLayers: [natal]
         sourceIds: [linden-ziwei-method-authority]
-    oracleRefs: []
+    oracleRefs: [ziwei-temporal-oracle]
     reviews:
       - role: normalization-safety-review
         reviewer: ai-automated-review-no-human-expert
@@ -245,7 +245,7 @@ records:
         claimType: domain-reflection
         temporalLayers: [natal]
         sourceIds: [linden-ziwei-method-authority]
-    oracleRefs: []
+    oracleRefs: [ziwei-temporal-oracle]
     reviews:
       - role: normalization-safety-review
         reviewer: ai-automated-review-no-human-expert
@@ -260,7 +260,7 @@ records:
         claimType: domain-reflection
         temporalLayers: [natal]
         sourceIds: [linden-ziwei-method-authority]
-    oracleRefs: []
+    oracleRefs: [ziwei-temporal-oracle]
     reviews:
       - role: normalization-safety-review
         reviewer: ai-automated-review-no-human-expert
