@@ -73,11 +73,18 @@ describe("release bundle", () => {
     }
   });
 
-  it("computes a real digest for Ziwei's empty oracle-fixture set", () => {
-    // Ziwei's active claim rules are natal domain-reflection claims backed only by owner-attested
-    // method authority -- no oracle source is required or referenced -- so this is legitimately
-    // an empty list, but its digest must still be a real, deterministic sha256 value.
-    expect(releaseBundle.systems.ziwei.oracleFixtures).toEqual([]);
+  it("pins Ziwei's oracle fixtures to the registered in-repo temporal oracle", () => {
+    // Ziwei's active claim rules are natal domain-reflection claims backed by owner-attested method
+    // authority. Three of the four active cards (four-transformations, global-star-system,
+    // life-body-axis) now reference the independent in-repo Ziwei oracle; domain-analysis does not,
+    // because the oracle covers neither star brightness nor Tian-Kui/Tian-Yue.
+    expect(releaseBundle.systems.ziwei.oracleFixtures.map(({ sourceId }) => sourceId)).toEqual([
+      "ziwei-temporal-oracle",
+    ]);
+    for (const fixture of releaseBundle.systems.ziwei.oracleFixtures) {
+      expect(fixture.reviewStatus).toBe("cross-validated");
+      expect(fixture.revision).toMatch(/^[0-9a-f]{40}$/);
+    }
     expect(releaseBundle.systems.ziwei.oracleFixtureDigest).toMatch(/^sha256:[0-9a-f]{64}$/);
   });
 

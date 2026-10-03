@@ -12,8 +12,8 @@ function source(sourceId: string): Record<string, unknown> | undefined {
 describe("OMDS source register", () => {
   it("pins every adopted upstream to a full Git revision", () => {
     const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8"));
-    expect(register.sources).toHaveLength(17);
-    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(17);
+    expect(register.sources).toHaveLength(18);
+    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(18);
     for (const source of register.sources) expect(source.revision).toMatch(/^[0-9a-f]{40}$/);
   });
 
@@ -147,6 +147,34 @@ describe("OMDS source register", () => {
       ({ if: condition }) => condition.properties.reviewStatus?.const === "cross-validated",
     );
     expect(crossValidatedCondition?.then.required).toEqual(["differentialEvidence"]);
+  });
+
+  it("registers the in-repo Ziwei oracle with its real coverage limits and links it only to the cards it covers", () => {
+    const oracle = source("ziwei-temporal-oracle");
+    expect(oracle?.role).toBe("differential-oracle");
+    expect(oracle?.reviewStatus).toBe("cross-validated");
+    expect(oracle?.systems).toEqual(["ziwei"]);
+    expect(oracle?.schoolProfileIds).toEqual(["ziwei.school.zhongzhou.v1"]);
+    expect(oracle?.differentialEvidence).toEqual(["conformance/ziwei-temporal/approved-cases.json"]);
+    // The scope must say what the oracle does not cover and that it has had no human expert review.
+    const scope = String(oracle?.scope);
+    expect(scope).toContain("Does NOT cover star brightness");
+    expect(scope).toContain("no human expert review");
+
+    const activation = parse(readFileSync("standards/activation/method-activation.yaml", "utf8"));
+    const refsByCard = new Map<string, string[]>(
+      activation.records.map((record: { methodCardId: string; oracleRefs: string[] }) => [
+        record.methodCardId,
+        record.oracleRefs,
+      ]),
+    );
+    for (const card of [
+      "ziwei.method.four-transformations.v1",
+      "ziwei.method.global-star-system.v1",
+      "ziwei.method.life-body-axis.v1",
+    ]) expect(refsByCard.get(card), card).toEqual(["ziwei-temporal-oracle"]);
+    // domain-analysis relies on brightness and the Tian-Kui/Tian-Yue pair, which the oracle does not cover.
+    expect(refsByCard.get("ziwei.method.domain-analysis.v1")).toEqual([]);
   });
 
   it("retains methodology-reference only as a migration role while admitting the activation roles", () => {

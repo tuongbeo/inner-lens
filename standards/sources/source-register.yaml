@@ -205,3 +205,18 @@ sources:
       - ziwei.school.zhongzhou.v1
     attestationIds:
       - private-owner-attestation.linden-ziwei-doushu-skill.2026-09-02
+
+  - sourceId: ziwei-temporal-oracle
+    repository: https://github.com/tuongbeo/inner-lens
+    revision: 81634073e5edc75e9e4ac8387e28f95823a38d2b
+    locator: "scripts/oracles/extract-ziwei-temporal.py; conformance/ziwei-temporal/approved-cases.json; conformance/ziwei-temporal/oracle-manifest.json"
+    role: differential-oracle
+    scope: "Independent from-scratch Ziwei oracle authored in this repository from classical mnemonics, never from iztro or a port of it, with sxtwl as its only calendar dependency and RedSC1/ziwei_core as a pinned second cross-check (see conformance/ziwei-temporal/README.md). It was written with AI assistance and has had no human expert review. Covers 16 cases: natal Ming-palace and Shen placement inputs, five-element bureau, palace placement of the fourteen major stars plus Zuo-Fu, You-Bi, Wen-Chang and Wen-Qu, birth-year four transformations, decade direction, long-cycle windows, age and cycle boundaries, and annual boundaries. Does NOT cover star brightness, Tian-Kui and Tian-Yue, adjective stars, or palace-network relations. Two documented convention discrepancies with the production calculator are pre-registered in the README."
+    upstreamStatus: maintained
+    reviewStatus: cross-validated
+    differentialEvidence:
+      - conformance/ziwei-temporal/approved-cases.json
+    systems:
+      - ziwei
+    schoolProfileIds:
+      - ziwei.school.zhongzhou.v1
