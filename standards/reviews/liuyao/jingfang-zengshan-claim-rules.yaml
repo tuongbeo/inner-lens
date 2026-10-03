@@ -31,7 +31,7 @@ records:
         note: Retains the non-prediction and professional-advice boundary as an explicit prohibited inference.
     reviews:
       - role: normalization-safety-review
-        reviewer: inner-lens-independent-reviewer
+        reviewer: ai-automated-review-no-human-expert
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved
 
@@ -47,7 +47,7 @@ records:
       - "các trạng thái liuyao.state.month-supported/month-broken/day-supported/day-clashed/void đã phát sinh cho từng hào ứng cử"
     counterChecks:
       - "Không gộp vai trò Thế/Ứng với relationId; giữ hai khái niệm tách biệt khi đối chiếu"
-      - "Với ứng cử viên hào-sinh và hào-khắc, giữ lại bằng chứng trái chiều (hưu tù, nguyệt phá, nhật xung, tuần không, hóa thoái) thay vì đưa ra kết luận có lực hay vô lực cuối cùng"
+      - "Với ứng cử viên hào-sinh và hào-khắc, giữ lại bằng chứng trái chiều (hưu tù, nguyệt phá, nhật xung, tuần không, hóa thoái) thay vì đưa ra kết luận có lực hay vô lực cuối cùng; riêng tuần không, chỉ ghi là bằng chứng trái chiều khi hào không đồng thời mang dấu hiệu nguyệt/nhật phù trợ và không phải hào động, vì nguồn coi hào vượng tướng lâm không là 'giả không' và nguyên thần hay kỵ thần vượng động lâm hoặc hóa không vẫn có thể có tác dụng; khi đó tuần không chỉ được giữ như một trạng thái cần đối chiếu, không phải phản chứng và không phải kết luận"
       - "Chỉ khi câu hỏi và bằng chứng cấu trúc đồng thuận mới chọn một dụng thần duy nhất; ngược lại trả về tập ứng cử và yêu cầu làm rõ"
     prohibitedConclusions:
       - "Không tự suy diễn giới tính, danh tính hay vai trò của người hỏi khi chọn quan hệ vợ chồng hay người yêu"
@@ -87,9 +87,13 @@ records:
         locator: "references/09-四神与有力无力.md#L63-L66"
         revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
         note: The indirect chain is retained only as an element-cycle candidate with no asserted force or domain meaning.
+      - sourceId: johnson-liuyao-method-authority
+        locator: "references/04-动静暗破.md#L69-L76"
+        revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+        note: Void handling is conditional, since a strong (旺相) void line is a false void and a void line may be resolved by clash or fill. Void is therefore preserved as a state and is counter-evidence only when the line is not otherwise strong or moving.
     reviews:
       - role: normalization-safety-review
-        reviewer: inner-lens-independent-reviewer
+        reviewer: ai-automated-review-no-human-expert
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved
 
@@ -129,7 +133,7 @@ records:
         note: A distinct multiple-control inventory is implemented while categorical privilege, immunity, and damage claims are excluded.
     reviews:
       - role: normalization-safety-review
-        reviewer: inner-lens-independent-reviewer
+        reviewer: ai-automated-review-no-human-expert
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved
 
@@ -203,7 +207,7 @@ records:
         note: The distinction checklist is retained only as an evidence test with unresolved status when incomplete.
     reviews:
       - role: normalization-safety-review
-        reviewer: inner-lens-independent-reviewer
+        reviewer: ai-automated-review-no-human-expert
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved
 
@@ -244,7 +248,7 @@ records:
         note: Clash interactions are retained as counter-checks without favorable or adverse outcome labels.
     reviews:
       - role: normalization-safety-review
-        reviewer: inner-lens-independent-reviewer
+        reviewer: ai-automated-review-no-human-expert
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved
 
@@ -294,7 +298,7 @@ records:
         note: The summary is used only as a candidate checklist, never as a result template.
     reviews:
       - role: normalization-safety-review
-        reviewer: inner-lens-independent-reviewer
+        reviewer: ai-automated-review-no-human-expert
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved
 
@@ -351,6 +355,6 @@ records:
         note: "The safety boundary is retained: method output is reflective procedure, not factual prediction or professional advice."
     reviews:
       - role: normalization-safety-review
-        reviewer: inner-lens-independent-reviewer
+        reviewer: ai-automated-review-no-human-expert
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved

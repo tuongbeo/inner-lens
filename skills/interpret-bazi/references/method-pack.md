@@ -763,9 +763,9 @@ Apply these cards in the declared order below only when this profile is selected
 3. Use BALANCE_GROUP_MAP exactly: SUPPORT_RESOURCE:=bazi.ten-god.direct-resource+bazi.ten-god.indirect-resource; SUPPORT_PEER:=bazi.ten-god.friend+bazi.ten-god.rob-wealth; OUTPUT_DRAIN:=bazi.ten-god.eating-god+bazi.ten-god.hurting-officer; CONTROL_PRESSURE:=bazi.ten-god.direct-officer+bazi.ten-god.seven-killings; CONTROLLED_WEALTH:=bazi.ten-god.direct-wealth+bazi.ten-god.indirect-wealth. Keep every occurrence's pillar position and visible-or-hidden origin.
 4. Build three separate evidence fields without numeric weights. DAY_MASTER_HIDDEN_OCCURRENCES:=hiddenStemId === dayMasterId records exact hidden identity and position only, never a root conclusion. PEER_RESOURCE_ASSISTANCE_OCCURRENCES:=tenGodId in SUPPORT_PEER|SUPPORT_RESOURCE records each visible or hidden assistance occurrence with origin. ROOT_STATUS:=unavailable because BaziProfile emits no reviewed root fact and the life-stage/root table is excluded. Enforce CASE_RESOURCE_ONLY_HIDDEN:=hiddenStem tenGodId in SUPPORT_RESOURCE=>assistance-evidence,not-root; the same boundary applies to peer assistance, repeated IDs, and exact day-master hidden occurrences.
 5. Apply only bazi.method.useful-god.balance in this profile. Compare SUPPORT_RESOURCE plus SUPPORT_PEER beside OUTPUT_DRAIN, CONTROL_PRESSURE, and CONTROLLED_WEALTH qualitatively as an evidence inventory, not as a classifier or threshold. Structure, climate adjustment, and bridging are prohibited alternative positions, not confirming votes or fallback procedures.
-6. Do not infer an ordinary strong, weak, balanced, or mixed category in this card: ordinary or mixed evidence=>unresolved. Activation requires a condition established by a separate reviewed method rather than occurrence counts or an invented threshold. Encode the only pinned extreme cases exactly: EXTREME_STRONG_CONDITION:=separately-established-reviewed; EXTREME_STRONG=>OUTPUT_DRAIN and explicitly not CONTROL_PRESSURE. EXTREME_WEAK_CONDITION:=separately-established-reviewed; EXTREME_WEAK=>SUPPORT_RESOURCE and explicitly not SUPPORT_PEER. If neither exact condition is established, return no balance candidate.
+6. Do not infer an ordinary strong, weak, balanced, or mixed category in this card: ordinary or mixed evidence=>unresolved. Activation requires a condition established by a separate reviewed method rather than occurrence counts or an invented threshold. Encode only the one source-supported extreme case exactly: EXTREME_STRONG_CONDITION:=separately-established-reviewed; EXTREME_STRONG=>OUTPUT_DRAIN and explicitly not CONTROL_PRESSURE. Do not encode an extreme-weak candidate: the cited source gives no mapping from its extreme-weak clause to SUPPORT_RESOURCE or SUPPORT_PEER. If the extreme-strong condition is not established, return no balance candidate.
 7. Counter-check the candidate against the month branch, every visible stem, every hidden stem, duplicated occurrences, separate assistance evidence, ROOT_STATUS:=unavailable, relationFacts with shared participants, time-basis assumptions, missing hour confidence, and the unresolved useful-god dispute. Associated relation elements and transformedElementId === null cannot manufacture support, root status, or transformation.
-8. Return the verified calculation-and-selection gate, occurrence ledger, day-master hidden occurrences, peer/resource assistance occurrences, unavailable root status, qualitative support-versus-drain inventory, separately established extreme-condition status or unresolved status, exact permitted candidate if any, counter-evidence, prohibited alternative lenses, sources, and limits. ChatGPT may explain this school procedure reflectively, but neither this card nor the server emits or derives root status, a strength threshold, useful-god, personality, domain, or event conclusion.
+8. Return the verified calculation-and-selection gate, occurrence ledger, day-master hidden occurrences, peer/resource assistance occurrences, unavailable root status, qualitative support-versus-drain inventory, separately established extreme-condition status or unresolved status, exact permitted candidate if any, the open useful-god dispute disclosure, counter-evidence, prohibited alternative lenses, sources, and limits. ChatGPT may explain this school procedure reflectively, but neither this card nor the server emits or derives root status, a strength threshold, useful-god, personality, domain, or event conclusion.
 9. This workflow implements bazi.claim.strength-balancing-evidence.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/bazi/strength-balancing-claim-rules.yaml).
 
 ### Supporting indicators
@@ -785,6 +785,7 @@ Apply these cards in the declared order below only when this profile is selected
 - `root-status-unavailable`
 - `qualitative-evidence-inventory`
 - `extreme-condition-and-candidate-or-unresolved`
+- `unresolved-dispute`
 - `counter-evidence-and-limits`
 
 ### Report mapping
@@ -798,6 +799,7 @@ Apply these cards in the declared order below only when this profile is selected
 | `root-status-unavailable` | `limitations` |
 | `qualitative-evidence-inventory` | `structuralDiagnosis` |
 | `extreme-condition-and-candidate-or-unresolved` | `structuralDiagnosis` |
+| `unresolved-dispute` | `limitations` |
 | `counter-evidence-and-limits` | `limitations` |
 
 Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
@@ -824,7 +826,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Source `jinchenma94-bazi-skill`
   - Locator: `references/classical-texts.md#L68-L71`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
-  - Normalization note: Only the source's two explicit extreme cases are retained behind separately established reviewed conditions; ordinary thresholds are not inferred and bridging remains a separate unresolved position.
+  - Normalization note: Only the extreme-strong distinction (旺极宜泄不宜克, glossed as draining through output stars) is retained behind a separately established reviewed condition. The extreme-weak clause (衰极宜扶不宜帮) is not imported because the cited lines do not map 扶 or 帮 to resource or peer groups. Ordinary thresholds are not inferred and bridging remains a separate unresolved position.
 - Source `jinchenma94-bazi-skill`
   - Locator: `references/wuxing-tables.md#L100-L112`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
