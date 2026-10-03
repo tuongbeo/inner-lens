@@ -125,3 +125,13 @@ No card contains the source's worked reading, examples, relationship or health c
 hexagram judgments, promised outcomes, calendar guarantees, retrospective fitting instructions,
 remediation purchases, or professional advice. Calculators remain the only source of deterministic
 chart facts; these cards only order comparisons over those facts and preserve counter-evidence.
+
+## Source divergences recorded by the 2026-10-03 audit
+
+These are deliberate departures of the project from the cited source, recorded so that no rule is read as a verbatim adaptation (see docs/reviews/claim-rule-source-fidelity-audit-2026-10-03.md).
+
+- Dark movement (暗动) requires month-branch support (`references/04-动静暗破.md#L28-L30`); day support alone does not qualify. Void is kept as a state, not an exclusion, because the source says a void line struck by clash is resolved (冲空).
+- Day break (日破) is not emitted: the source defines it through a weak state (休囚衰弱), which the reading does not carry. Month-broken and void are not the source's criterion.
+- Void is counter-evidence only when the line is not otherwise strong or moving: a strong void line is a false void (`04-动静暗破.md#L71`) and a strong moving generating or controlling line that is void or turns void remains effective (`09-四神与有力无力.md#L26`, `#L43`). The combinations card uses a deliberately stricter local candidate so a void or month-broken line is never over-counted.
+- The project excludes medical, legal and similar mappings and does not apply 合逢冲则散 automatically, although the source lists health and auspice questions as in scope (`skill/liuyao-divination/SKILL.md#L14-L19`) and states 合逢冲则散. These are safety-policy narrowings, not source content.
+- The source is internally inconsistent in places (the audit reports `04` L69 against `07` L56 and `08` L111; not independently verified). Rules inherit that ambiguity and keep conflicting evidence visible.

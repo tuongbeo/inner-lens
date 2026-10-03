@@ -64,3 +64,13 @@ This register covers every inspected vendored line exactly once. A source decisi
 ## Runtime boundary
 
 The vendored bytes and this register exist only for human review and build-time conformance. Calculators, MCP tools, and the Worker do not import them. The seven Zhongzhou cards contain procedure and limits only; they neither calculate new facts nor supply an interpretation corpus.
+
+## Source divergences recorded by the 2026-10-03 audit
+
+These are deliberate departures of the project from the cited source, recorded so that no rule is read as a verbatim adaptation (see docs/reviews/claim-rule-source-fidelity-audit-2026-10-03.md).
+
+- The brightness grouping (support, counter, unavailable) is a project decision. The source ranks li as medium and ping as medium-low and conditional on co-palace stars (`references/xingyao.md#L14-L15`); neither is given a direction here.
+- A single star of a pair is recorded as an incomplete pair, not as unfavorable: the source states halved or lopsided force (`xingyao.md#L529`, `#L533`, `#L623`) and that a single You-Bi may bring other help (`#L530`).
+- MAJOR_CLAIM_GATE, the independent-groups scheme, null-as-unavailable, and the rules for reusing evidence are project safety policy. They are not in any cited source line, and the project is stricter than the source, which itself uses other schools as auxiliary views (`README.md#L78`).
+- The source's evidence priority (same palace before trine and opposite, transformations first; `xingyao.md#L619`, `#L621`) is disclosed but not turned into weights.
+- The trine table at `references/gongwei.md#L26-L46` is wrong in six of twelve rows (Spouse, Children, Travel, Friends, Fortune, Parents): the trine palaces do not follow the table's own every-fourth-palace rule. `ziwei.claim.palace-network.v1` (inactive) must not adopt this table verbatim.

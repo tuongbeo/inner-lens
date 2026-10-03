@@ -141,16 +141,16 @@ records:
     methodCardId: liuyao.method.moving-line-effects.v1
     schoolProfileId: liuyao.school.jingfang-zengshan.v1
     domain: moving-line-effects
-    allowedObservation: "Có thể phân loại mỗi hào theo changing bằng true hoặc false; với hào tĩnh bị nhật xung, ghi nhận ứng cử viên ám động (hào tĩnh phát lực ngầm) chỉ khi có month-supported hoặc day-supported và không có month-broken hoặc void, ngược lại ghi nhận ứng cử viên nhật phá chỉ khi không có dấu hiệu phù trợ nào và có month-broken hoặc void; với mỗi hào động, so sánh polarity, branchId, elementId, relationId giữa hào gốc và hào biến, phân loại hóa tiến thần hoặc hóa thoái thần theo đúng cặp địa chi cùng ngũ hành, hoặc hồi đầu sinh hay hồi đầu khắc theo đúng chu kỳ ngũ hành khi ngũ hành khác nhau; kiểm tra hào biến có rơi vào tuần không, nguyệt phá, nhật phá hay mộ khố hay không chỉ từ các dữ kiện ganzhi đã phát sinh; và ghi nhận ứng cử viên phản ngâm hoặc phục ngâm chỉ khi đủ điều kiện đối lập hay trùng khớp địa chi tường minh ở toàn bộ vị trí liên quan, cùng so sánh ngũ hành cung quái làm tín hiệu phụ."
+    allowedObservation: "Có thể phân loại mỗi hào theo changing bằng true hoặc false; với hào tĩnh bị nhật xung, ghi nhận ứng cử viên ám động (theo nguồn: hào tĩnh vượng tướng nhờ nguyệt kiến bị nhật xung) chỉ khi có month-supported, trong đó tuần không được giữ như một trạng thái chứ không phải điều kiện loại trừ vì nguồn nói hào gặp xung thì không được giải; không ghi nhận ứng cử viên nhật phá, vì nguồn định nghĩa nhật phá là hào tĩnh hưu tù suy nhược bị nhật xung mà các dữ kiện đã phát sinh không có dấu hiệu hưu tù suy nhược; hào tĩnh bị nhật xung không đủ điều kiện ám động giữ ở trạng thái chưa xác định; với mỗi hào động, so sánh polarity, branchId, elementId, relationId giữa hào gốc và hào biến, phân loại hóa tiến thần hoặc hóa thoái thần theo đúng cặp địa chi cùng ngũ hành, hoặc hồi đầu sinh hay hồi đầu khắc theo đúng chu kỳ ngũ hành khi ngũ hành khác nhau; kiểm tra hào biến có rơi vào tuần không, nguyệt phá, nhật phá hay mộ khố hay không chỉ từ các dữ kiện ganzhi đã phát sinh; và ghi nhận ứng cử viên phản ngâm hoặc phục ngâm chỉ khi đủ điều kiện đối lập hay trùng khớp địa chi tường minh ở toàn bộ vị trí liên quan, cùng so sánh ngũ hành cung quái như một so sánh riêng, không gán trọng số cao hay thấp vì nguồn coi sinh khắc cung quái có thể mang tính quyết định."
     requiredEvidenceGroups:
       - "danh sách hào với changing true hoặc false tường minh"
       - "với hào tĩnh: liuyao.state.day-clashed cùng month-supported, month-broken, day-supported, void"
       - "với hào động: polarityId, branchId, elementId, relationId gốc và biến"
       - "ganzhi.voidBranchIds để đối chiếu tuần không của hào biến"
     counterChecks:
-      - "Không suy ra ứng cử viên ám động hay nhật phá khi bằng chứng phù trợ, phá, hoặc không lẫn lộn; giữ nguyên trạng thái chưa xác định"
+      - "Không suy ra ứng cử viên ám động khi thiếu month-supported hoặc khi có month-broken lẫn lộn; không bao giờ suy ra ứng cử viên nhật phá từ các dấu hiệu đã phát sinh; giữ nguyên trạng thái chưa xác định"
       - "Chỉ phân loại hóa tiến thần hoặc hóa thoái thần theo đúng bảng cặp địa chi cùng ngũ hành đã nêu; các chuyển đổi khác giữ trạng thái chưa phân loại"
-      - "Yêu cầu đủ sáu vị trí so sánh trước khi ghi nhận phục ngâm; phản ngâm chỉ ghi khi mọi hào động có hào biến là đúng đối xung của hào gốc"
+      - "Yêu cầu đủ sáu vị trí so sánh trước khi ghi nhận phục ngâm; phản ngâm chỉ ghi khi có ít nhất một hào động và mọi hào động có hào biến là đúng đối xung của hào gốc; không khớp điều kiện chặt này không chứng minh không có phản ngâm vì nguồn định nghĩa rộng hơn, gồm cả quái biến xung khắc theo nội ngoại quái"
     prohibitedConclusions:
       - "Không gán ý nghĩa tường thuật, cát hung tuyệt đối hay kết quả sự kiện cho trạng thái động tĩnh, hóa tiến, hóa thoái, hồi đầu sinh khắc, phản ngâm hay phục ngâm"
       - "Không tổng hợp các ứng cử viên biến hào thành một điểm số sức mạnh hay phán quyết cát hung duy nhất"
@@ -168,7 +168,7 @@ records:
       - sourceId: johnson-liuyao-method-authority
         locator: "references/04-动静暗破.md#L23-L51"
         revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
-        note: Day-clash distinctions are converted into conditional checks using emitted facts and counter evidence.
+        note: Only the dark-movement distinction is retained, requiring a static line with month-branch support that is struck by the day branch. The day-break distinction is not emitted because the reading carries no weak-state (休囚衰弱) marker, and void is kept as a state rather than a criterion.
       - sourceId: johnson-liuyao-method-authority
         locator: "references/04-动静暗破.md#L52-L79"
         revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e

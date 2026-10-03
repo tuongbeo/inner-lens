@@ -369,8 +369,11 @@ describe("Jingfang-Zengshan method pack", () => {
       "changed.branchId === primary branchId",
       "FU_YIN_CANDIDATE",
     ]);
-    expect(moving).toMatch(/DARK_MOVEMENT_CANDIDATE[\s\S]*month-supported[\s\S]*day-supported/i);
-    expect(moving).toMatch(/DAY_BREAK_CANDIDATE[\s\S]*month-broken[\s\S]*void/i);
+    expect(moving).toMatch(/DARK_MOVEMENT_CANDIDATE only when liuyao\.state\.month-supported is also present/i);
+    expect(moving).not.toMatch(/month-supported or liuyao\.state\.day-supported/i);
+    // The cited source defines day-break through weak state, which the reading does not emit (source-fidelity audit 2026-10-03).
+    expect(moving).toContain("Do not record DAY_BREAK_CANDIDATE from emitted markers");
+    expect(moving).not.toMatch(/record DAY_BREAK_CANDIDATE only when/i);
 
     const useSpirit = cardWorkflow("liuyao.method.use-spirit-selection.v1");
     expectTokens(useSpirit, [
@@ -427,7 +430,7 @@ describe("Jingfang-Zengshan method pack", () => {
     expectTokens(combinations, [
       "DARK_MOVEMENT_CANDIDATE := changing === false",
       "liuyao.state.day-clashed present",
-      "liuyao.state.month-supported OR liuyao.state.day-supported",
+      "liuyao.state.month-supported present",
       "liuyao.state.month-broken absent",
       "liuyao.state.void absent",
       "ACTIVE_TRIAD_PARTICIPANT := changing === true OR DARK_MOVEMENT_CANDIDATE",

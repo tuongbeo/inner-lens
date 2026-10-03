@@ -18,6 +18,7 @@ records:
       - "Không gán cấp bậc, thành bại, tốt xấu, tính cách hay kết quả đời sống cho bất kỳ ứng cử viên cách cục nào"
       - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ bằng chứng cách cục"
       - "Không trộn kết quả với trường phái cân bằng vượng suy hay điều hậu khí hậu trong cùng một kết luận"
+      - "Không gán ngày lịch hay thời điểm cụ thể, và không đưa ra điểm số hay phần trăm sức mạnh, từ bằng chứng của thẻ này"
     sourceRefs:
       - sourceId: jinchenma94-bazi-method-authority
         locator: "references/classical-texts.md#L39-L45"

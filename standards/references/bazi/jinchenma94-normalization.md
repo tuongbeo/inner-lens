@@ -110,3 +110,13 @@ Every line of every inspected repository reference is covered exactly once below
 | `references/wuxing-tables.md#L134-L156` | exclude-safety | none | Twelve life-stage states are not emitted and would introduce an unreviewed strength subsystem with death and illness terminology. |
 | `references/wuxing-tables.md#L157-L173` | adopt-mechanical | bazi.method.seasonal-strength.v1, bazi.method.strength-balancing.v1 | Hidden-stem identities and main-middle-residual order are retained for exact occurrence and positional evidence without numeric weights; these occurrences do not establish root status. |
 | `references/wuxing-tables.md#L174-L174` | exclude-safety | all-bazi-method-cards | Approximate hidden-stem percentages are explicitly excluded so no method can manufacture numeric strength scores or probabilities. |
+
+## Source divergences recorded by the 2026-10-03 audit
+
+These are deliberate departures of the project from the cited source, recorded so that no rule is read as a verbatim adaptation (see docs/reviews/claim-rule-source-fidelity-audit-2026-10-03.md).
+
+- `bazi.method.strength-balancing.v1` does not inventory month command (得令), which `references/classical-texts.md#L66` ranks as the most important of the three advantages. The inventory is incomplete by design and cannot support a strength conclusion.
+- The extreme-weak clause (`classical-texts.md#L71`, 衰极宜扶不宜帮) is not imported: the source does not map 扶 or 帮 to resource or peer groups. Only the extreme-strong distinction (旺极宜泄不宜克) is retained, behind a separately established condition that does not yet exist.
+- The strength-balancing card records hidden-stem Ten God occurrences as assistance evidence, while the source's 得势 (`classical-texts.md#L64`) refers to heavenly stems only. Hidden-stem occurrences are kept as separate evidence and never counted as 得势.
+- `bazi.method.climate-adjustment.v1` keeps no branch-to-season table: the cited wuxing table has no season column. The three closed lookup cases are matched on day stem and month branch directly.
+- Fortune and favorability content in `references/dayun-rules.md` (lines 88-100) is excluded. Any future time-based Bazi claim may use only the pillar and start-age derivation (lines 3-62).

@@ -78,6 +78,10 @@ function expectConformanceRejection(
 describe.skipIf(process.env.INNER_LENS_COMPOSED_GATE_CHILD === "1")(
   "adversarial composed conformance gate",
   () => {
+    // Timeouts are sized from measurement. Alone on a 4-core machine the file takes ~215 s (identical on main
+    // before and after the claim-rule audit changes). The display-only mutation is only rejected by a unit test, so its
+    // nested `check:conformance` runs the suite until that test fails (~155 s of nested vitest alone). On GitHub's runner,
+    // sharing CPU with the rest of the suite, the file took 447 s and the old 360 s limit failed.
     it("rejects every generated synthesis mutation before content-policy scanning", () => {
       const directory = createCleanCommittedFixture();
       const referencePath = join(
@@ -121,7 +125,7 @@ describe.skipIf(process.env.INNER_LENS_COMPOSED_GATE_CHILD === "1")(
       );
       expect(htmlOutput).not.toContain(htmlMarker);
       expect(run("git", ["diff", "--exit-code"], directory).status).toBe(0);
-    }, 120_000);
+    }, 300_000);
 
     it("rejects runtime prose, one-review activation, and display-only v2 evidence without echoing mutations", () => {
       const runtimeDirectory = createCleanCommittedFixture();
@@ -185,6 +189,6 @@ describe.skipIf(process.env.INNER_LENS_COMPOSED_GATE_CHILD === "1")(
         "rejects a material block without claim-rule ownership",
         displayEvidenceMarker,
       );
-    }, 360_000);
+    }, 900_000);
   },
 );
