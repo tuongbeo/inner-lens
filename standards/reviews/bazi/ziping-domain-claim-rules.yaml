@@ -37,6 +37,6 @@ records:
         note: The source separately lists balance, climate adjustment, and bridging as parallel unresolved positions; this structure card must not silently activate, rank, or default to any of them.
     reviews:
       - role: normalization-safety-review
-        reviewer: inner-lens-independent-reviewer
+        reviewer: ai-automated-review-no-human-expert
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved

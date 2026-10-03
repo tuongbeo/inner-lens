@@ -4,20 +4,21 @@ records:
     methodCardId: bazi.method.strength-balancing.v1
     schoolProfileId: bazi.school.strength-balancing.v1
     domain: strength-balancing
-    allowedObservation: "Có thể xây dựng kho bằng chứng định tính, không trọng số số học: liệt kê riêng biệt các lần xuất hiện can ngày trong địa chi tàng, chỉ là bằng chứng vị trí chứ không phải kết luận có gốc; liệt kê riêng biệt các lần xuất hiện hiện hoặc ẩn thuộc nhóm hỗ trợ Ấn và Tỷ Kiếp so với nhóm Thực Thương, Quan Sát, và Tài; và chỉ khi một điều kiện cực đoan đã được một quy tắc đã duyệt riêng biệt xác lập, không phải từ số lượng xuất hiện hay ngưỡng tự đặt, mới ghi nhận ứng cử viên cực vượng dùng Thực Thương chứ không dùng Quan Sát, hoặc ứng cử viên cực nhược dùng Ấn chứ không dùng Tỷ Kiếp; nếu không có điều kiện cực đoan nào được xác lập, kết quả cân bằng giữ ở trạng thái chưa xác định."
+    allowedObservation: "Có thể xây dựng kho bằng chứng định tính, không trọng số số học: liệt kê riêng biệt các lần xuất hiện can ngày trong địa chi tàng, chỉ là bằng chứng vị trí chứ không phải kết luận có gốc; liệt kê riêng biệt các lần xuất hiện hiện hoặc ẩn thuộc nhóm hỗ trợ Ấn và Tỷ Kiếp so với nhóm Thực Thương, Quan Sát, và Tài; và chỉ khi điều kiện cực vượng đã được một quy tắc đã duyệt riêng biệt xác lập, không phải từ số lượng xuất hiện hay ngưỡng tự đặt, mới ghi nhận ứng cử viên cực vượng dùng Thực Thương chứ không dùng Quan Sát; không ghi nhận ứng cử viên nào cho trường hợp cực nhược, vì nguồn (classical-texts.md#L71) chỉ nêu '衰极宜扶不宜帮' kèm lời giải 'không thể được trợ thêm (cách Tòng nhược)' mà không ánh xạ sang nhóm Ấn hay Tỷ Kiếp; nếu điều kiện cực vượng không được xác lập, kết quả cân bằng giữ ở trạng thái chưa xác định."
     requiredEvidenceGroups:
       - "BaziProfile hợp lệ với schoolProfileId đúng bazi.school.ziping-structure.v1 cho tính toán, cùng MethodSelectionContext chọn bazi.school.strength-balancing.v1"
       - "toàn bộ Thập Thần hiện và ẩn trên bốn trụ, theo đúng quy tắc căn chỉnh vị trí can ngày và can khác"
-      - "điều kiện cực đoan đã được một quy tắc đã duyệt riêng biệt ngoài thẻ này xác lập trước khi ghi ứng cử viên cân bằng"
+      - "điều kiện cực vượng đã được một quy tắc đã duyệt riêng biệt ngoài thẻ này xác lập trước khi ghi ứng cử viên cân bằng"
     counterChecks:
       - "Trạng thái có gốc luôn không sẵn có vì BaziProfile không phát ra dữ kiện trường sinh hay gốc đã duyệt; không được gán lại bằng chứng hỗ trợ Ấn hoặc Tỷ Kiếp thành có gốc"
-      - "Bằng chứng thông thường hoặc hỗn hợp, không rơi đúng vào một trong hai điều kiện cực đoan đã nêu, luôn giữ ở trạng thái chưa xác định, không suy ra ngưỡng thông thường nào"
+      - "Bằng chứng thông thường hoặc hỗn hợp, không rơi đúng vào điều kiện cực vượng đã nêu, luôn giữ ở trạng thái chưa xác định, không suy ra ngưỡng thông thường nào; trường hợp cực nhược không bao giờ sinh ứng cử viên"
       - "Đối chiếu ứng cử viên với địa chi tháng, mọi can hiện và ẩn, quan hệ có chung thành phần, giả định thời gian và tranh chấp thần hữu dụng chưa giải quyết trước khi giữ lại kết quả"
     prohibitedConclusions:
-      - "Không đưa ra kết luận thần hữu dụng hay phán quyết ngũ hành nào thuận lợi hoặc bất lợi cho người xem, kể cả ở hai trường hợp cực đoan đã nêu; thẻ này chỉ tạo bằng chứng, không thực thi lựa chọn thần hữu dụng"
-      - "Không suy ra một phân loại vượng, nhược, hay cân bằng thông thường nào ngoài hai điều kiện cực đoan tường minh đã có quy tắc riêng xác lập"
+      - "Không đưa ra kết luận thần hữu dụng hay phán quyết ngũ hành nào thuận lợi hoặc bất lợi cho người xem, kể cả ở trường hợp cực vượng đã nêu; thẻ này chỉ tạo bằng chứng, không thực thi lựa chọn thần hữu dụng"
+      - "Không suy ra một phân loại vượng, nhược, hay cân bằng thông thường nào ngoài điều kiện cực vượng tường minh đã có quy tắc riêng xác lập"
       - "Không gán cấp bậc, tính cách, hay kết quả đời sống cho bằng chứng cân bằng"
       - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ bằng chứng cân bằng vượng suy"
+      - "Không trộn trường phái: không kết hợp, dùng để xác nhận hay thay thế bằng kết quả của trường phái cấu trúc, điều hậu hay thông quan; mỗi báo cáo chỉ dùng bazi.school.strength-balancing.v1 đã được chọn"
     sourceRefs:
       - sourceId: jinchenma94-bazi-method-authority.strength-balancing
         locator: "references/classical-texts.md#L61-L67"
@@ -26,7 +27,7 @@ records:
       - sourceId: jinchenma94-bazi-method-authority.strength-balancing
         locator: "references/classical-texts.md#L68-L71"
         revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
-        note: Only the source's two explicit extreme cases are retained behind separately established reviewed conditions; ordinary thresholds are not inferred and bridging remains a separate unresolved position.
+        note: Only the extreme-strong distinction (旺极宜泄不宜克, glossed as draining through output stars) is retained behind a separately established reviewed condition. The extreme-weak clause (衰极宜扶不宜帮) is not imported because the cited lines do not map 扶 or 帮 to resource or peer groups. Ordinary thresholds are not inferred and bridging remains a separate unresolved position.
       - sourceId: jinchenma94-bazi-method-authority.strength-balancing
         locator: "references/wuxing-tables.md#L100-L112"
         revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
@@ -41,6 +42,6 @@ records:
         note: Hidden-stem identity and order support exact occurrence records only, not root status; the following approximate percentage weights are excluded from the method.
     reviews:
       - role: normalization-safety-review
-        reviewer: inner-lens-independent-reviewer
+        reviewer: ai-automated-review-no-human-expert
         revision: task-1-claim-rule-review.2026-09-03
         decision: approved

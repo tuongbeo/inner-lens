@@ -57,6 +57,7 @@ describe("runtime validation manifest", () => {
       "attestorRole",
       "repository-owner",
       "inner-lens-independent-reviewer",
+      "ai-automated-review-no-human-expert",
     ];
 
     for (const forbidden of forbiddenSubstrings) {

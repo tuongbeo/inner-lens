@@ -241,6 +241,7 @@ export const runtimeValidationManifest = {
         "root-status-unavailable",
         "qualitative-evidence-inventory",
         "extreme-condition-and-candidate-or-unresolved",
+        "unresolved-dispute",
         "counter-evidence-and-limits"
       ],
       "order": 1,

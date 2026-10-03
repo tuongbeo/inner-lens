@@ -400,10 +400,13 @@ describe("Bazi school-aware method packs", () => {
       "calculationConventionSchoolProfileId === BaziProfile.schoolProfileId",
       "EXTREME_STRONG_CONDITION:=separately-established-reviewed",
       "EXTREME_STRONG=>OUTPUT_DRAIN and explicitly not CONTROL_PRESSURE",
-      "EXTREME_WEAK_CONDITION:=separately-established-reviewed",
-      "EXTREME_WEAK=>SUPPORT_RESOURCE and explicitly not SUPPORT_PEER",
+      "Do not encode an extreme-weak candidate",
       "ordinary or mixed evidence=>unresolved",
     ]) expect(strengthWorkflow, `missing strength rule ${token}`).toContain(token);
+    // The cited source (classical-texts.md#L71) gives no mapping from its extreme-weak clause to
+    // resource or peer groups, so no extreme-weak candidate may be encoded (source-fidelity audit 2026-10-03).
+    expect(strengthWorkflow).not.toContain("EXTREME_WEAK_CONDITION");
+    expect(strengthWorkflow).not.toContain("EXTREME_WEAK=>SUPPORT_RESOURCE");
     expect(strengthWorkflow).not.toContain("predominates qualitatively");
     expect(strengthWorkflow).not.toContain(
       "BaziProfile.schoolProfileId === bazi.school.strength-balancing.v1",
