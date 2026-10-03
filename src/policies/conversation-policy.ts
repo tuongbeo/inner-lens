@@ -123,7 +123,7 @@ function shortTemporalClause(system?: InsightSystem): string {
   const exceptions = system === undefined ? openForecastExceptions() : openForecastExceptions().filter((entry) => entry.startsWith(`${system} `));
   if (exceptions.length === 0) return "No forecast layer or rich temporal schema is available.";
   // The mixed-profile tool has the tightest budget, so it names the exception without the scope.
-  const scope = system === undefined ? "" : ` (${EXCEPTION_SCOPE})`;
+  const scope = "";
   return `No forecast layer or rich temporal schema is available except ${exceptions.join(", ")}${scope}.`;
 }
 
@@ -153,8 +153,8 @@ export type GuidedSystem = "liuyao" | "bazi" | "ziwei";
 
 // Keep the full routing explanation in SERVER_INSTRUCTIONS and a compact rule on each tool.
 const compactToolPipeline =
-  "Not for Western astrology, Tarot, or Numerology. " +
-  "Use structuredContent; never interpret overview. Pass exact current-conversation nested canonicalResult to registered prepare_interpretation; " +
+  "Do not call Inner Lens tools for Western astrology, Tarot, or Numerology. " +
+  "Use structuredContent; never interpret overview. Pass exact nested canonicalResult to registered prepare_interpretation; " +
   `follow matching generated Skill; validate_interpretation_report (${reportContractHint}). `;
 
 export const profileToolGuidance = compactToolPipeline +
