@@ -178,3 +178,16 @@ describe("renderZiwei", () => {
     expect(root.querySelectorAll("[data-palace-index]").length).toBe(12);
   });
 });
+
+describe("legacy yearlyMutagens without translated names", () => {
+  it("skips items lacking starName and hides the strip when none are usable", async () => {
+    const vm = await canonicalViewModel();
+    const legacy = vm.yearlyMutagens.map(({ star, mutagen, palace, earthlyBranch }) => ({ star, mutagen, palace, earthlyBranch }));
+    const none = render({ ...vm, yearlyMutagens: legacy as never });
+    expect(none.querySelector(".birth-mutagens")).toBeNull();
+    expect(none.textContent).not.toContain("không có (không có)");
+    const mixed = render({ ...vm, yearlyMutagens: [legacy[0], vm.yearlyMutagens[1]] as never });
+    expect(mixed.querySelector(".birth-mutagens")).not.toBeNull();
+    expect(mixed.textContent).not.toContain("không có (không có)");
+  });
+});

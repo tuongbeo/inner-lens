@@ -33,3 +33,8 @@ export function displayText(value: unknown, fallback = "không có"): string {
   }
   return value === undefined || value === null || value === "" ? fallback : String(value);
 }
+
+/** ES2020-safe `Object.hasOwn` (esbuild does not polyfill ES2022 built-ins). */
+export function hasOwn(obj: unknown, key: string): boolean {
+  return obj !== null && obj !== undefined && Object.prototype.hasOwnProperty.call(obj, key);
+}

@@ -93,7 +93,8 @@ export function renderZiwei(doc: Document, vm: ZiweiViewModel): HTMLElement {
   const grid = add(wrap, el(doc, "div", "grid palaces"));
   add(grid, centerPanel(doc, vm));
   [...vm.palaces].sort((a, b) => orderRank(a) - orderRank(b)).forEach((p) => add(grid, palaceCard(doc, p)));
-  const yearly = vm.yearlyMutagens || [];
+  // Payloads created before starName/palaceName existed cannot be labelled; skip those items.
+  const yearly = (vm.yearlyMutagens || []).filter((m) => m && (m.starName as unknown) !== undefined && (m.starName as unknown) !== null && (m.starName as unknown) !== "");
   if (yearly.length) {
     const strip = add(wrap, el(doc, "div", "birth-mutagens"));
     strip.setAttribute("role", "group");

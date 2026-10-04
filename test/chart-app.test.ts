@@ -349,3 +349,44 @@ describe("chart-app Liuyao widget", () => {
     expect(descriptions.some((d) => d.includes("hào Ứng"))).toBe(true);
   });
 });
+
+describe("chart-app set_globals handling", () => {
+  async function liveDom(toolOutput: unknown, meta?: unknown) {
+    const dom = new JSDOM(renderChartAppHtml(), {
+      url: "https://chart.test/",
+      runScripts: "dangerously",
+      beforeParse(window) {
+        (window as unknown as { openai: unknown }).openai = { toolOutput, toolResponseMetadata: meta, theme: "light" };
+      },
+    });
+    const win = dom.window as unknown as { openai: Record<string, unknown>; dispatchEvent(e: Event): boolean; CustomEvent: typeof CustomEvent };
+    const fire = (globals: Record<string, unknown>) => {
+      Object.assign(win.openai, globals);
+      win.dispatchEvent(new win.CustomEvent("openai:set_globals", { detail: { globals } }));
+    };
+    return { dom, win, fire, root: dom.window.document.getElementById("root")! };
+  }
+
+  it("a theme-only event updates the theme without rebuilding the chart", async () => {
+    const viewModel = await canonicalViewModel();
+    const { dom, fire, root } = await liveDom({ viewModel });
+    const card = root.querySelector("[data-palace-index]");
+    expect(card).not.toBeNull();
+    fire({ theme: "dark" });
+    expect(dom.window.document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(root.querySelector("[data-palace-index]")).toBe(card);
+    fire({ maxHeight: 400, displayMode: "inline" });
+    expect(root.querySelector("[data-palace-index]")).toBe(card);
+  });
+
+  it("an unchanged toolOutput event does not rebuild, a changed one does", async () => {
+    const viewModel = await canonicalViewModel();
+    const { fire, root } = await liveDom({ viewModel });
+    const card = root.querySelector("[data-palace-index]");
+    fire({ toolOutput: { viewModel: JSON.parse(JSON.stringify(viewModel)) } });
+    expect(root.querySelector("[data-palace-index]")).toBe(card);
+    fire({ toolOutput: { viewModel: { ...JSON.parse(JSON.stringify(viewModel)), subject: { label: "Người Khác" } } } });
+    expect(root.querySelector("[data-palace-index]")).not.toBe(card);
+    expect(root.querySelector("[data-palace-index]")).not.toBeNull();
+  });
+});

@@ -1,6 +1,6 @@
 import type { BaziChartPresentation, ElementTag, PillarKey } from "../presentation/chart-presentation.js";
 import type { BaziDisplayPillar, BaziViewModel } from "../presentation/bazi-view-model.js";
-import { add, displayText, el } from "./dom.js";
+import { add, displayText, el, hasOwn } from "./dom.js";
 import { ELEMENT_CLASS } from "./tokens.js";
 
 const PILLARS: ReadonlyArray<{ key: PillarKey; label: string }> = [
@@ -11,7 +11,7 @@ const PILLARS: ReadonlyArray<{ key: PillarKey; label: string }> = [
 ];
 
 function elementClass(tag: ElementTag | undefined): string {
-  return tag && typeof tag.element === "string" && Object.hasOwn(ELEMENT_CLASS, tag.element)
+  return tag && typeof tag.element === "string" && hasOwn(ELEMENT_CLASS, tag.element)
     ? ELEMENT_CLASS[tag.element]
     : "";
 }
@@ -26,7 +26,7 @@ function elementText(doc: Document, text: string, tag: ElementTag | undefined, c
 
 function presentationOf(p: BaziChartPresentation | null, key: PillarKey): BaziChartPresentation["pillars"][PillarKey] | undefined {
   const pillars = p && p.pillars;
-  return pillars && Object.hasOwn(pillars, key) ? pillars[key] : undefined;
+  return pillars && hasOwn(pillars, key) ? pillars[key] : undefined;
 }
 
 function dataRow(doc: Document, table: HTMLElement, label: string, cell: (key: PillarKey) => HTMLElement): void {
@@ -102,7 +102,7 @@ function elementBars(doc: Document, vm: BaziViewModel): HTMLElement {
   const max = Math.max(1, ...items.map((e) => (Number.isFinite(e.count) ? e.count : 0)));
   items.forEach((e) => {
     const count = Number.isFinite(e.count) ? e.count : 0;
-    const cls = Object.hasOwn(ELEMENT_CLASS, e.element) ? ELEMENT_CLASS[e.element] : "";
+    const cls = hasOwn(ELEMENT_CLASS, e.element) ? ELEMENT_CLASS[e.element] : "";
     const li = add(list, el(doc, "li", ["element-chip", cls].filter(Boolean).join(" ")));
     li.style.setProperty("--w", `${Math.round((count / max) * 100)}%`);
     add(li, el(doc, "span", "element-label", `${displayText(e.label)} ${count}`));
@@ -124,7 +124,7 @@ function dayunStrip(doc: Document, vm: BaziViewModel): HTMLElement {
 
 export function renderBazi(doc: Document, vm: BaziViewModel, presentation: BaziChartPresentation | null): HTMLElement {
   const root = el(doc, "div", "bazi");
-  const missing = PILLARS.find(({ key }) => !vm.pillars || !Object.hasOwn(vm.pillars, key) || !vm.pillars[key]);
+  const missing = PILLARS.find(({ key }) => !vm.pillars || !hasOwn(vm.pillars, key) || !vm.pillars[key]);
   if (missing) {
     add(root, el(doc, "div", "empty", `Thiếu dữ liệu trụ ${missing.label}`));
     return root;

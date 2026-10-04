@@ -249,3 +249,20 @@ describe("renderLiuyao", () => {
     // the question is shown by the page title (main.ts), not by the renderer; see chart-app.test.ts
   });
 });
+
+describe("stale presentation", () => {
+  it("never fills changed-hexagram facts for a resting line even if changedLines lists it", async () => {
+    const { vm, presentation } = await fixture([9, 7, 7, 8, 8, 6]);
+    const rest = (vm as unknown as { primary: { lines: Array<{ position: number; changing: boolean }> } }).primary?.lines;
+    const resting = (rest ?? (vm as never as { lines: Array<{ position: number; changing: boolean }> }).lines).find((l) => !l.changing)!;
+    const moving = presentation.changedLines[0];
+    const stale = { ...presentation, changedLines: [...presentation.changedLines, { ...moving, position: resting.position }] };
+    const node = render(vm, stale as LiuyaoChartPresentation);
+    const rows = Array.from(node.querySelectorAll(".hex-table.changed tbody tr")).map((tr) => ({
+      text: tr.querySelector(".sr-only")?.textContent ?? "",
+      rest: Array.from(tr.querySelectorAll("td")).slice(1).map((c) => c.textContent),
+    }));
+    const row = rows.find((r) => r.text.includes(`Hào ${resting.position} `))!;
+    expect(row.rest).toEqual(["—", "—", "—"]);
+  });
+});

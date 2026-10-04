@@ -1,6 +1,6 @@
 import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
-import { displayText, el } from "../../src/ui/dom.js";
+import { displayText, el, hasOwn } from "../../src/ui/dom.js";
 
 describe("dom helpers", () => {
   it("el never parses markup", () => {
@@ -15,5 +15,15 @@ describe("dom helpers", () => {
     expect(displayText("abc")).toBe("abc");
     expect(displayText(undefined)).toBe("không có");
     expect(displayText(null, "x")).toBe("x");
+  });
+});
+
+describe("hasOwn", () => {
+  it("is an own-property check that tolerates null and ignores the prototype chain", () => {
+    expect(hasOwn({ a: 1 }, "a")).toBe(true);
+    expect(hasOwn({ a: 1 }, "toString")).toBe(false);
+    expect(hasOwn(Object.create({ a: 1 }), "a")).toBe(false);
+    expect(hasOwn(null, "a")).toBe(false);
+    expect(hasOwn(undefined, "a")).toBe(false);
   });
 });

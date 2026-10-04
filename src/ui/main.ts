@@ -51,10 +51,25 @@ function renderLiuyaoPage(viewModel: unknown, presentation: unknown): void {
   add(root, renderLiuyao(doc, vm as LiuyaoViewModel, presentation as LiuyaoChartPresentation | null));
 }
 
-function render(): void {
-  const snapshot = readHostSnapshot((window as unknown as { openai?: unknown }).openai);
+function themeFor(snapshot: ReturnType<typeof readHostSnapshot>): void {
   const prefersDark = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)").matches : null;
   applyTheme(doc, snapshot, prefersDark);
+}
+
+let lastRendered: { structured: unknown; meta: unknown; key: string } | null = null;
+
+function inputsKey(snapshot: ReturnType<typeof readHostSnapshot>): string {
+  try {
+    return JSON.stringify([snapshot.structured ?? null, snapshot.meta ?? null]);
+  } catch {
+    return "";
+  }
+}
+
+function render(): void {
+  const snapshot = readHostSnapshot((window as unknown as { openai?: unknown }).openai);
+  themeFor(snapshot);
+  lastRendered = { structured: snapshot.structured, meta: snapshot.meta, key: inputsKey(snapshot) };
   root.replaceChildren();
   try {
     const { system, viewModel, presentation } = resolveChartPayload(snapshot);
@@ -72,4 +87,23 @@ function render(): void {
 }
 
 render();
-window.addEventListener("openai:set_globals", render);
+
+/** Theme always updates; the chart is rebuilt (and re-announced by the live region) only when its inputs changed. */
+function onSetGlobals(event: Event): void {
+  const snapshot = readHostSnapshot((window as unknown as { openai?: unknown }).openai);
+  themeFor(snapshot);
+  const detail = (event as CustomEvent<Json>).detail;
+  const globals = detail && typeof detail === "object" ? detail.globals : undefined;
+  const carriesInputs = globals && typeof globals === "object"
+    && (Object.prototype.hasOwnProperty.call(globals, "toolOutput") || Object.prototype.hasOwnProperty.call(globals, "toolResponseMetadata"));
+  if (!carriesInputs) return;
+  if (lastRendered && snapshot.structured === lastRendered.structured && snapshot.meta === lastRendered.meta) return;
+  const key = inputsKey(snapshot);
+  if (lastRendered && key !== "" && key === lastRendered.key) {
+    lastRendered = { structured: snapshot.structured, meta: snapshot.meta, key };
+    return;
+  }
+  render();
+}
+
+window.addEventListener("openai:set_globals", onSetGlobals);

@@ -97,9 +97,10 @@ function changedTable(doc: Document, vm: Json, lines: Json[], presentation: Liuy
   const { wrap, body } = tableShell(doc, "hex-table changed", label, CHANGED_COLUMNS);
   add(box, wrap);
   lines.slice().reverse().forEach((line) => {
-    const moved = changedFor(presentation, line.position);
-    const row = add(body, el(doc, "tr"));
     const moving = line.changing === true;
+    // Ruling 2: only a moving primary line may carry changed-line facts, even if a stale _meta lists more.
+    const moved = moving ? changedFor(presentation, line.position) : undefined;
+    const row = add(body, el(doc, "tr"));
     const polarity = moving ? (line.polarity === "yang" ? "yin" : "yang") : line.polarity;
     const vach = add(row, el(doc, "td", "hao-cell"));
     add(vach, hexLineVisual(doc, polarity, false));
