@@ -475,7 +475,7 @@ def _minute_shift(iso_local: str, minutes: int) -> str:
 ANNUAL_NATALS = {
     "a1991m": ("1991-02-01T19:45:00", "male"),
     "b1984f": ("1984-08-15T06:30:00", "female"),
-    "c1990leapm": ("1990-07-02T10:00:00", "male"),
+    "c1990leapm": ("1990-07-12T10:00:00", "male"),
 }
 
 CASES += [

@@ -327,6 +327,12 @@ an actual approved Zhongzhou source, rather than silently inheriting an assumpti
    the following month). This oracle implements only the first convention; the
    `leap-month-1990-05-10-boundary` case is a full natal computation under it.
 
+   **Annual-case note**: the annual cases for the leap-month natal (`c1990leapm`) deliberately use
+   a birth on lunar day >= 16 of the leap 5th month of 1990 (1990-07-12 10:00, lunar leap 5/20,
+   verified with sxtwl), where iztro's day-15-split and this oracle's always-next-month convention
+   agree. The day 1-15 region is covered only by the natal case above, with its registered known
+   discrepancy.
+
    **Task 5 Step 5 finding**: the differential comparison against the production calculator found
    that `iztro@2.5.8`'s real, already-in-production behavior implements the SECOND (day-15-split)
    convention, not this oracle's first one. `iztro`'s compiled `fixLunarMonthIndex`

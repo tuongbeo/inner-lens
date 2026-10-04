@@ -1838,29 +1838,29 @@
         "annualLifePalaceId": "ziwei.palace.fortune",
         "annualTransformations": [
           {
-            "palaceId": "ziwei.palace.friends",
+            "palaceId": "ziwei.palace.health",
             "starId": "ziwei.star.lian-zhen",
             "transformationId": "ziwei.transformation.lu"
           },
           {
-            "palaceId": "ziwei.palace.children",
+            "palaceId": "ziwei.palace.health",
             "starId": "ziwei.star.po-jun",
             "transformationId": "ziwei.transformation.quan"
           },
           {
-            "palaceId": "ziwei.palace.children",
+            "palaceId": "ziwei.palace.siblings",
             "starId": "ziwei.star.wu-qu",
             "transformationId": "ziwei.transformation.ke"
           },
           {
-            "palaceId": "ziwei.palace.spouse",
+            "palaceId": "ziwei.palace.life",
             "starId": "ziwei.star.tai-yang",
             "transformationId": "ziwei.transformation.ji"
           }
         ],
         "annualWindowEndLocal": "2025-01-29T00:00:00",
         "annualWindowStartLocal": "2024-02-10T00:00:00",
-        "birthLocalDateTime": "1990-07-02T10:00:00",
+        "birthLocalDateTime": "1990-07-12T10:00:00",
         "gender": "male",
         "targetLocalDateTime": "2024-06-15T12:00:00",
         "targetLunarYear": 2024,
@@ -1878,29 +1878,29 @@
         "annualLifePalaceId": "ziwei.palace.property",
         "annualTransformations": [
           {
-            "palaceId": "ziwei.palace.life",
+            "palaceId": "ziwei.palace.fortune",
             "starId": "ziwei.star.tian-ji",
             "transformationId": "ziwei.transformation.lu"
           },
           {
-            "palaceId": "ziwei.palace.career",
+            "palaceId": "ziwei.palace.fortune",
             "starId": "ziwei.star.tian-liang",
             "transformationId": "ziwei.transformation.quan"
           },
           {
-            "palaceId": "ziwei.palace.parents",
+            "palaceId": "ziwei.palace.property",
             "starId": "ziwei.star.zi-wei",
             "transformationId": "ziwei.transformation.ke"
           },
           {
-            "palaceId": "ziwei.palace.life",
+            "palaceId": "ziwei.palace.spouse",
             "starId": "ziwei.star.tai-yin",
             "transformationId": "ziwei.transformation.ji"
           }
         ],
         "annualWindowEndLocal": "2026-02-17T00:00:00",
         "annualWindowStartLocal": "2025-01-29T00:00:00",
-        "birthLocalDateTime": "1990-07-02T10:00:00",
+        "birthLocalDateTime": "1990-07-12T10:00:00",
         "gender": "male",
         "targetLocalDateTime": "2025-06-15T12:00:00",
         "targetLunarYear": 2025,
@@ -1918,12 +1918,12 @@
         "annualLifePalaceId": "ziwei.palace.career",
         "annualTransformations": [
           {
-            "palaceId": "ziwei.palace.wealth",
+            "palaceId": "ziwei.palace.spouse",
             "starId": "ziwei.star.tian-tong",
             "transformationId": "ziwei.transformation.lu"
           },
           {
-            "palaceId": "ziwei.palace.life",
+            "palaceId": "ziwei.palace.fortune",
             "starId": "ziwei.star.tian-ji",
             "transformationId": "ziwei.transformation.quan"
           },
@@ -1933,14 +1933,14 @@
             "transformationId": "ziwei.transformation.ke"
           },
           {
-            "palaceId": "ziwei.palace.friends",
+            "palaceId": "ziwei.palace.health",
             "starId": "ziwei.star.lian-zhen",
             "transformationId": "ziwei.transformation.ji"
           }
         ],
         "annualWindowEndLocal": "2027-02-06T00:00:00",
         "annualWindowStartLocal": "2026-02-17T00:00:00",
-        "birthLocalDateTime": "1990-07-02T10:00:00",
+        "birthLocalDateTime": "1990-07-12T10:00:00",
         "gender": "male",
         "targetLocalDateTime": "2026-06-15T12:00:00",
         "targetLunarYear": 2026,
@@ -1958,29 +1958,29 @@
         "annualLifePalaceId": "ziwei.palace.friends",
         "annualTransformations": [
           {
-            "palaceId": "ziwei.palace.life",
+            "palaceId": "ziwei.palace.spouse",
             "starId": "ziwei.star.tai-yin",
             "transformationId": "ziwei.transformation.lu"
           },
           {
-            "palaceId": "ziwei.palace.wealth",
+            "palaceId": "ziwei.palace.spouse",
             "starId": "ziwei.star.tian-tong",
             "transformationId": "ziwei.transformation.quan"
           },
           {
-            "palaceId": "ziwei.palace.life",
+            "palaceId": "ziwei.palace.fortune",
             "starId": "ziwei.star.tian-ji",
             "transformationId": "ziwei.transformation.ke"
           },
           {
-            "palaceId": "ziwei.palace.fortune",
+            "palaceId": "ziwei.palace.life",
             "starId": "ziwei.star.ju-men",
             "transformationId": "ziwei.transformation.ji"
           }
         ],
         "annualWindowEndLocal": "2028-01-26T00:00:00",
         "annualWindowStartLocal": "2027-02-06T00:00:00",
-        "birthLocalDateTime": "1990-07-02T10:00:00",
+        "birthLocalDateTime": "1990-07-12T10:00:00",
         "gender": "male",
         "targetLocalDateTime": "2027-06-15T12:00:00",
         "targetLunarYear": 2027,
@@ -1998,12 +1998,12 @@
         "annualLifePalaceId": "ziwei.palace.travel",
         "annualTransformations": [
           {
-            "palaceId": "ziwei.palace.parents",
+            "palaceId": "ziwei.palace.siblings",
             "starId": "ziwei.star.tan-lang",
             "transformationId": "ziwei.transformation.lu"
           },
           {
-            "palaceId": "ziwei.palace.life",
+            "palaceId": "ziwei.palace.spouse",
             "starId": "ziwei.star.tai-yin",
             "transformationId": "ziwei.transformation.quan"
           },
@@ -2013,14 +2013,14 @@
             "transformationId": "ziwei.transformation.ke"
           },
           {
-            "palaceId": "ziwei.palace.life",
+            "palaceId": "ziwei.palace.fortune",
             "starId": "ziwei.star.tian-ji",
             "transformationId": "ziwei.transformation.ji"
           }
         ],
         "annualWindowEndLocal": "2029-02-13T00:00:00",
         "annualWindowStartLocal": "2028-01-26T00:00:00",
-        "birthLocalDateTime": "1990-07-02T10:00:00",
+        "birthLocalDateTime": "1990-07-12T10:00:00",
         "gender": "male",
         "targetLocalDateTime": "2028-06-15T12:00:00",
         "targetLunarYear": 2028,
@@ -2038,17 +2038,17 @@
         "annualLifePalaceId": "ziwei.palace.health",
         "annualTransformations": [
           {
-            "palaceId": "ziwei.palace.children",
+            "palaceId": "ziwei.palace.siblings",
             "starId": "ziwei.star.wu-qu",
             "transformationId": "ziwei.transformation.lu"
           },
           {
-            "palaceId": "ziwei.palace.parents",
+            "palaceId": "ziwei.palace.siblings",
             "starId": "ziwei.star.tan-lang",
             "transformationId": "ziwei.transformation.quan"
           },
           {
-            "palaceId": "ziwei.palace.career",
+            "palaceId": "ziwei.palace.fortune",
             "starId": "ziwei.star.tian-liang",
             "transformationId": "ziwei.transformation.ke"
           },
@@ -2060,7 +2060,7 @@
         ],
         "annualWindowEndLocal": "2030-02-03T00:00:00",
         "annualWindowStartLocal": "2029-02-13T00:00:00",
-        "birthLocalDateTime": "1990-07-02T10:00:00",
+        "birthLocalDateTime": "1990-07-12T10:00:00",
         "gender": "male",
         "targetLocalDateTime": "2029-06-15T12:00:00",
         "targetLunarYear": 2029,
@@ -2078,29 +2078,29 @@
         "annualLifePalaceId": "ziwei.palace.wealth",
         "annualTransformations": [
           {
-            "palaceId": "ziwei.palace.spouse",
+            "palaceId": "ziwei.palace.life",
             "starId": "ziwei.star.tai-yang",
             "transformationId": "ziwei.transformation.lu"
           },
           {
-            "palaceId": "ziwei.palace.children",
+            "palaceId": "ziwei.palace.siblings",
             "starId": "ziwei.star.wu-qu",
             "transformationId": "ziwei.transformation.quan"
           },
           {
-            "palaceId": "ziwei.palace.life",
+            "palaceId": "ziwei.palace.spouse",
             "starId": "ziwei.star.tai-yin",
             "transformationId": "ziwei.transformation.ke"
           },
           {
-            "palaceId": "ziwei.palace.wealth",
+            "palaceId": "ziwei.palace.spouse",
             "starId": "ziwei.star.tian-tong",
             "transformationId": "ziwei.transformation.ji"
           }
         ],
         "annualWindowEndLocal": "2031-01-23T00:00:00",
         "annualWindowStartLocal": "2030-02-03T00:00:00",
-        "birthLocalDateTime": "1990-07-02T10:00:00",
+        "birthLocalDateTime": "1990-07-12T10:00:00",
         "gender": "male",
         "targetLocalDateTime": "2030-06-15T12:00:00",
         "targetLunarYear": 2030,
@@ -2118,12 +2118,12 @@
         "annualLifePalaceId": "ziwei.palace.children",
         "annualTransformations": [
           {
-            "palaceId": "ziwei.palace.fortune",
+            "palaceId": "ziwei.palace.life",
             "starId": "ziwei.star.ju-men",
             "transformationId": "ziwei.transformation.lu"
           },
           {
-            "palaceId": "ziwei.palace.spouse",
+            "palaceId": "ziwei.palace.life",
             "starId": "ziwei.star.tai-yang",
             "transformationId": "ziwei.transformation.quan"
           },
@@ -2140,7 +2140,7 @@
         ],
         "annualWindowEndLocal": "2032-02-11T00:00:00",
         "annualWindowStartLocal": "2031-01-23T00:00:00",
-        "birthLocalDateTime": "1990-07-02T10:00:00",
+        "birthLocalDateTime": "1990-07-12T10:00:00",
         "gender": "male",
         "targetLocalDateTime": "2031-06-15T12:00:00",
         "targetLunarYear": 2031,
@@ -2158,12 +2158,12 @@
         "annualLifePalaceId": "ziwei.palace.spouse",
         "annualTransformations": [
           {
-            "palaceId": "ziwei.palace.career",
+            "palaceId": "ziwei.palace.fortune",
             "starId": "ziwei.star.tian-liang",
             "transformationId": "ziwei.transformation.lu"
           },
           {
-            "palaceId": "ziwei.palace.parents",
+            "palaceId": "ziwei.palace.property",
             "starId": "ziwei.star.zi-wei",
             "transformationId": "ziwei.transformation.quan"
           },
@@ -2173,14 +2173,14 @@
             "transformationId": "ziwei.transformation.ke"
           },
           {
-            "palaceId": "ziwei.palace.children",
+            "palaceId": "ziwei.palace.siblings",
             "starId": "ziwei.star.wu-qu",
             "transformationId": "ziwei.transformation.ji"
           }
         ],
         "annualWindowEndLocal": "2033-01-31T00:00:00",
         "annualWindowStartLocal": "2032-02-11T00:00:00",
-        "birthLocalDateTime": "1990-07-02T10:00:00",
+        "birthLocalDateTime": "1990-07-12T10:00:00",
         "gender": "male",
         "targetLocalDateTime": "2032-06-15T12:00:00",
         "targetLunarYear": 2032,
@@ -2198,29 +2198,29 @@
         "annualLifePalaceId": "ziwei.palace.siblings",
         "annualTransformations": [
           {
-            "palaceId": "ziwei.palace.children",
+            "palaceId": "ziwei.palace.health",
             "starId": "ziwei.star.po-jun",
             "transformationId": "ziwei.transformation.lu"
           },
           {
-            "palaceId": "ziwei.palace.fortune",
+            "palaceId": "ziwei.palace.life",
             "starId": "ziwei.star.ju-men",
             "transformationId": "ziwei.transformation.quan"
           },
           {
-            "palaceId": "ziwei.palace.life",
+            "palaceId": "ziwei.palace.spouse",
             "starId": "ziwei.star.tai-yin",
             "transformationId": "ziwei.transformation.ke"
           },
           {
-            "palaceId": "ziwei.palace.parents",
+            "palaceId": "ziwei.palace.siblings",
             "starId": "ziwei.star.tan-lang",
             "transformationId": "ziwei.transformation.ji"
           }
         ],
         "annualWindowEndLocal": "2034-02-19T00:00:00",
         "annualWindowStartLocal": "2033-01-31T00:00:00",
-        "birthLocalDateTime": "1990-07-02T10:00:00",
+        "birthLocalDateTime": "1990-07-12T10:00:00",
         "gender": "male",
         "targetLocalDateTime": "2033-06-15T12:00:00",
         "targetLunarYear": 2033,
@@ -2238,29 +2238,29 @@
         "annualLifePalaceId": "ziwei.palace.life",
         "annualTransformations": [
           {
-            "palaceId": "ziwei.palace.friends",
+            "palaceId": "ziwei.palace.health",
             "starId": "ziwei.star.lian-zhen",
             "transformationId": "ziwei.transformation.lu"
           },
           {
-            "palaceId": "ziwei.palace.children",
+            "palaceId": "ziwei.palace.health",
             "starId": "ziwei.star.po-jun",
             "transformationId": "ziwei.transformation.quan"
           },
           {
-            "palaceId": "ziwei.palace.children",
+            "palaceId": "ziwei.palace.siblings",
             "starId": "ziwei.star.wu-qu",
             "transformationId": "ziwei.transformation.ke"
           },
           {
-            "palaceId": "ziwei.palace.spouse",
+            "palaceId": "ziwei.palace.life",
             "starId": "ziwei.star.tai-yang",
             "transformationId": "ziwei.transformation.ji"
           }
         ],
         "annualWindowEndLocal": "2035-02-08T00:00:00",
         "annualWindowStartLocal": "2034-02-19T00:00:00",
-        "birthLocalDateTime": "1990-07-02T10:00:00",
+        "birthLocalDateTime": "1990-07-12T10:00:00",
         "gender": "male",
         "targetLocalDateTime": "2034-06-15T12:00:00",
         "targetLunarYear": 2034,
@@ -2278,29 +2278,29 @@
         "annualLifePalaceId": "ziwei.palace.parents",
         "annualTransformations": [
           {
-            "palaceId": "ziwei.palace.life",
+            "palaceId": "ziwei.palace.fortune",
             "starId": "ziwei.star.tian-ji",
             "transformationId": "ziwei.transformation.lu"
           },
           {
-            "palaceId": "ziwei.palace.career",
+            "palaceId": "ziwei.palace.fortune",
             "starId": "ziwei.star.tian-liang",
             "transformationId": "ziwei.transformation.quan"
           },
           {
-            "palaceId": "ziwei.palace.parents",
+            "palaceId": "ziwei.palace.property",
             "starId": "ziwei.star.zi-wei",
             "transformationId": "ziwei.transformation.ke"
           },
           {
-            "palaceId": "ziwei.palace.life",
+            "palaceId": "ziwei.palace.spouse",
             "starId": "ziwei.star.tai-yin",
             "transformationId": "ziwei.transformation.ji"
           }
         ],
         "annualWindowEndLocal": "2036-01-28T00:00:00",
         "annualWindowStartLocal": "2035-02-08T00:00:00",
-        "birthLocalDateTime": "1990-07-02T10:00:00",
+        "birthLocalDateTime": "1990-07-12T10:00:00",
         "gender": "male",
         "targetLocalDateTime": "2035-06-15T12:00:00",
         "targetLunarYear": 2035,
@@ -2553,7 +2553,7 @@
       "kind": "annual"
     }
   ],
-  "entriesSha256": "dfae46a977826b542667088d64597800934cb0117aff2fa4ddc4e0a830728791",
+  "entriesSha256": "da009156979640f2f4951a7e387cef65e334c19382e46e169f55f0e8a6142348",
   "extractor": {
     "calendarSubstrate": {
       "package": "sxtwl",
