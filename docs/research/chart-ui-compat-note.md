@@ -1,6 +1,6 @@
 # Compat note: widget nhúng ChatGPT (Pha 0)
 
-Trạng thái: chưa chạy. Điền theo `docs/research/chart-ui-phase0-runbook.md`. Mọi ô kết quả phải có URL hoặc ảnh; không để ô nào còn "chưa chạy" khi đóng gate.
+Trạng thái: 0b (S1–S8) đã chạy, S2/S3/S4/S6/S7/S8 mới được chủ dự án xác nhận bằng lời, chưa có báo cáo thô hay ảnh; 0a (đối chiếu tài liệu) chưa làm. Điền theo `docs/research/chart-ui-phase0-runbook.md`. Mọi ô kết quả phải có URL hoặc ảnh; không để ô nào còn "chưa chạy" khi đóng gate.
 
 Menu/UI ChatGPT thực tế dùng để thêm connector: chưa chạy
 
@@ -21,13 +21,13 @@ Menu/UI ChatGPT thực tế dùng để thêm connector: chưa chạy
 | # | Kỳ vọng | Quan sát | Ảnh/văn bản |
 |---|---|---|---|
 | S1 | `toolOutput.marker` bắt đầu `S-`, `metadata.marker` bắt đầu `M-` | Đạt. `window.openai` có mặt. `toolOutput.marker` = `S-d4d8f83f-3855-44b1-a6a2-af78adfdc0d2`, `metadata.marker` = `M-d4d8f83f-3855-44b1-a6a2-af78adfdc0d2` (cùng nonce, cùng lần gọi). Cả hai kênh tới widget, mỗi kênh `serializedLength` 63, đúng với `kb: 0`. | Báo cáo thô S1 bên dưới (chủ dự án chạy ngày 2026-10-04) |
-| S2 | `widgetState` giữ sau khi mở lại cuộc trò chuyện | chưa chạy | chưa chạy |
-| S3 | `requestDisplayMode` được chấp nhận | Một phần. `requestDisplayMode(fullscreen)` trả `{ok: true, granted: "fullscreen"}` (hai lần), `requestDisplayMode(inline)` trả `{ok: true, granted: "inline"}`. Chưa quan sát `displayMode` ở trạng thái fullscreen (báo cáo được chép sau khi đã quay lại inline) và chưa có ảnh fullscreen. | Báo cáo thô S1 bên dưới |
-| S4 | `theme` khớp màu thật ở sáng và tối | Một phần. Giao diện sáng: `theme: "light"`, `prefersDark: false`. Chưa chạy giao diện tối. | Báo cáo thô S1 bên dưới |
-| S5 | Cả hai kênh đủ độ dài tới `kb` đã thử | Một phần. `kb: 16` đạt: cả hai kênh 16447 (= 16384 filler + 63 khung). `kb: 64` đạt: cả hai kênh 65599 (= 65536 + 63), hai marker nguyên vẹn. `kb: 256` đạt: cả hai kênh 262207 (= 262144 + 63), hai marker nguyên vẹn. `kb: 512` đạt: cả hai kênh 524351 (= 524288 + 63), hai marker nguyên vẹn. Từ `kb: 64` trở lên, theo chủ dự án, phần hiển thị tool output trong cuộc trò chuyện bị cắt (truncated) nhưng widget vẫn nhận đủ cả hai kênh. Ngưỡng xác nhận lớn nhất là 512 KB mỗi kênh, cũng là mức tối đa probe cho phép (`MAX_PROBE_KB`), nên giới hạn thật của host chưa được tìm ra. | Báo cáo thô S5 (kb=16, 64, 256, 512) bên dưới |
-| S6 | `blocked: true` cho request mạng | chưa chạy | chưa chạy |
-| S7 | Hiển thị đúng ở khung hẹp | chưa chạy. Mới có số đo desktop (Chrome/macOS): `viewport 736x21962`, `dpr 2`, `safeArea` toàn 0. | chưa chạy |
-| S8 | Chữ Hán và tiếng Việt hiển thị đủ glyph | chưa chạy | chưa chạy |
+| S2 | `widgetState` giữ sau khi mở lại cuộc trò chuyện | Đạt theo chủ dự án. Chủ dự án xác nhận bằng lời "pass" (2026-10-04); chưa có báo cáo thô hay ảnh. | Chưa có |
+| S3 | `requestDisplayMode` được chấp nhận | Đạt. Đã ghi nhận từ báo cáo S1: `requestDisplayMode(fullscreen)` trả `{ok: true, granted: "fullscreen"}` (hai lần), `requestDisplayMode(inline)` trả `{ok: true, granted: "inline"}`. Chủ dự án xác nhận thêm bằng lời trạng thái fullscreen đạt; chưa có ảnh fullscreen. | Báo cáo thô S1 bên dưới |
+| S4 | `theme` khớp màu thật ở sáng và tối | Đạt theo chủ dự án. Giao diện sáng đã có số liệu: `theme: "light"`, `prefersDark: false`. Giao diện tối: Chủ dự án xác nhận bằng lời "pass" (2026-10-04); chưa có báo cáo thô hay ảnh. | Báo cáo thô S1 bên dưới (chỉ phần sáng) |
+| S5 | Cả hai kênh đủ độ dài tới `kb` đã thử | Đạt. `kb: 16` đạt: cả hai kênh 16447 (= 16384 filler + 63 khung). `kb: 64` đạt: cả hai kênh 65599 (= 65536 + 63), hai marker nguyên vẹn. `kb: 256` đạt: cả hai kênh 262207 (= 262144 + 63), hai marker nguyên vẹn. `kb: 512` đạt: cả hai kênh 524351 (= 524288 + 63), hai marker nguyên vẹn. Từ `kb: 64` trở lên, theo chủ dự án, phần hiển thị tool output trong cuộc trò chuyện bị cắt (truncated) nhưng widget vẫn nhận đủ cả hai kênh. Ngưỡng xác nhận lớn nhất là 512 KB mỗi kênh, cũng là mức tối đa probe cho phép (`MAX_PROBE_KB`), nên giới hạn thật của host chưa được tìm ra. | Báo cáo thô S5 (kb=16, 64, 256, 512) bên dưới |
+| S6 | `blocked: true` cho request mạng | Đạt theo chủ dự án. Chủ dự án xác nhận bằng lời "pass" (2026-10-04); chưa có báo cáo thô hay ảnh. | Chưa có |
+| S7 | Hiển thị đúng ở khung hẹp | Đạt theo chủ dự án. Số đo desktop có sẵn (Chrome/macOS): `dpr 2`, `safeArea` toàn 0, `innerHeight` đổi theo lần chạy. Khung hẹp/di động: Chủ dự án xác nhận bằng lời "pass" (2026-10-04); chưa có báo cáo thô hay ảnh. | Chưa có |
+| S8 | Chữ Hán và tiếng Việt hiển thị đủ glyph | Đạt theo chủ dự án. Chủ dự án xác nhận bằng lời "pass" (2026-10-04); chưa có báo cáo thô hay ảnh. | Chưa có |
 
 ## Quyết định
 
