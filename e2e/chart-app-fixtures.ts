@@ -39,10 +39,12 @@ export async function baziFixture(): Promise<ChartFixture> {
   };
 }
 
+export const LIUYAO_FIXTURE_LINES = [9, 7, 7, 8, 8, 6] as const;
+
 export async function liuyaoFixture(): Promise<ChartFixture> {
   const response = await calculateLiuyao({
     subjectName: "Nguyễn An",
-    lines: [9, 7, 7, 8, 8, 6],
+    lines: [...LIUYAO_FIXTURE_LINES],
     question: "Tôi có nên đổi việc không?",
     confirmedQuestion: true,
     castAtLocal: "2026-11-03T23:45:00",
