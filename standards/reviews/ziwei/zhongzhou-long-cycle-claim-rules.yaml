@@ -11,13 +11,13 @@ records:
       - "evidence temporal.occurrences[i].palaceId và temporal.occurrences[i].scopeIds[0] của chính occurrence đó, ở layer long-cycle"
     counterChecks:
       - "Nếu không có occurrence long-cycle hoặc có hơn một occurrence chứa mục tiêu, ghi là không sẵn có và không chọn một cách tùy ý"
-      - "Giữ annual, monthly và daily là giới hạn tường minh của báo cáo dù hồ sơ temporal có occurrence cho các layer đó; không trích dẫn occurrence của chúng"
+      - "Giữ monthly và daily là giới hạn tường minh của báo cáo dù hồ sơ temporal có occurrence cho các layer đó; không trích dẫn occurrence của chúng"
       - "Không tính tuổi hay đại hạn từ ngày hiện tại, display.decadal, tuổi hiển thị, văn bản nguồn hay nhãn thư viện"
     prohibitedConclusions:
       - "Không gán ý nghĩa cho cung đại hạn, không nêu thuận lợi hay bất lợi, không kết luận chủ đề mười năm, và không so sánh đại hạn với bản mệnh hay tứ hóa"
       - "Không đưa ra sự kiện, kết quả, ngày hay thời điểm cụ thể nào ngoài hai mốc biên của cửa sổ do calculator trả về"
       - "Không đưa ra điểm số, phần trăm hay mức mạnh yếu cho đại hạn"
-      - "Không dùng layer annual, monthly hoặc daily, và không trộn phương pháp của trường phái khác"
+      - "Không dùng layer monthly hoặc daily (annual thuộc ziwei.method.annual-cycle.v1), và không trộn phương pháp của trường phái khác"
       - "Không kết luận y tế, pháp lý, tài chính, sinh tử, giam giữ, tự hại, tai nạn hay chấn thương từ đại hạn"
       - "Không suy ra chiều đại hạn hay độ dài đại hạn ngoài những gì temporalResult nêu"
     sourceRefs:

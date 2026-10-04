@@ -46,7 +46,7 @@ function unavailableMethodCount(): number {
 
 /**
  * P3-lite: forecast layers a system actually has an active method for, derived from the manifest
- * (never restated). Today that is Ziwei's `long-cycle` only -- a calculator-computed decade window.
+ * (never restated). Today that is Ziwei's `long-cycle` and `annual` -- calculator-computed windows only.
  */
 function openForecastLayers(system: InsightSystem): string[] {
   const layers = new Set(activeMethods(system).flatMap(({ temporalLayers }) => temporalLayers));
