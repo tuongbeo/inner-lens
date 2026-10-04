@@ -68,7 +68,7 @@ function sortKeysDeep(value: unknown): unknown {
   return value;
 }
 
-function digestEntries(entries: unknown): string {
+export function digestEntries(entries: unknown): string {
   return createHash("sha256").update(stableJson(entries), "utf8").digest("hex");
 }
 
