@@ -2,7 +2,7 @@
 
 - **Ngày:** 2026-10-04
 - **Trạng thái:** bản nháp chờ chủ dự án duyệt.
-- **Quyết định của chủ dự án (phiên 2026-10-04):** làm đủ cả "đúng chuẩn hình ảnh" và "tương tác", chia pha; chọn phương án B (tách module + build thành một HTML self-contained); làm **Pha 0 trước**.
+- **Quyết định của chủ dự án (phiên 2026-10-04):** thứ tự trụ Bát Tự là Năm→Giờ trái sang phải; chấp nhận tính khoảng 10 năm lưu niên server-side ở kết quả ban đầu; làm đủ cả "đúng chuẩn hình ảnh" và "tương tác", chia pha; chọn phương án B (tách module + build thành một HTML self-contained); làm **Pha 0 trước**.
 - **Liên quan:** `docs/research/embedded-chart-ui-plan.md` (kế hoạch nền, vẫn còn hiệu lực), `docs/architecture/adr-ziwei-chatgpt-ui.md`, `docs/superpowers/specs/2026-10-04-ziwei-annual-design.md` (lớp lưu niên).
 
 ## 1. Mục tiêu và ranh giới
@@ -75,7 +75,7 @@ Quy tắc: dữ liệu cũ giữ nguyên chỗ cũ (`structuredContent.viewModel
 Mỗi ô cung: tên cung + Can Chi; sao chính in đậm kèm độ sáng (Miếu/Vượng/Đắc/Lợi/Bình/Hãm) bằng chữ nhỏ; sao phụ cỡ nhỏ; sao tạp diệu ở dòng cuối thu gọn; badge Mệnh/Thân; chân ô có đại hạn, tiểu hạn, Trường Sinh. Tứ hóa là **badge có chữ** (Lộc/Quyền/Khoa/Kỵ) với màu và kiểu nền/viền khác nhau, không phụ thuộc màu. Dải `yearlyMutagens` dưới lưới. Trung cung giữ chủ thể, ngày dương/âm, Cục, Mệnh chủ, Thân chủ, Nạp Âm.
 
 ### 5.2 Bát Tự (Pha 1)
-Bảng 4 cột với hàng có nhãn: Thập thần, Can, Chi, Tàng can (kèm thập thần), Nạp Âm, Không Vong. Can/Chi tô theo ngũ hành kèm chữ ngũ hành nhỏ. Cột Nhật Chủ có nhãn riêng. Ngũ hành thống kê là thanh ngang có số. Đại vận giữ dải cuộn ngang, đánh dấu hiện tại.
+Bảng 4 cột theo thứ tự **Năm → Tháng → Ngày → Giờ, trái sang phải** (đã chốt; thay cho dòng "right-to-left" trong kế hoạch nền), hàng có nhãn: Thập thần, Can, Chi, Tàng can (kèm thập thần), Nạp Âm, Không Vong. Can/Chi tô theo ngũ hành kèm chữ ngũ hành nhỏ. Cột Nhật Chủ có nhãn riêng. Ngũ hành thống kê là thanh ngang có số. Đại vận giữ dải cuộn ngang, đánh dấu hiện tại.
 
 ### 5.3 Lục Hào (Pha 1)
 Thanh đầu: nguyệt trụ, nhật trụ, tuần không, Cung/ngũ hành. Hai bảng cạnh nhau (quẻ chủ | quẻ biến) với cột Lục Thú, Phục Thần, vạch hào, Nạp Giáp, Lục Thân. Phục Thần nằm đúng hàng hào chứa nó. Hào động: đổi màu **và** ký hiệu ○/× **và** chữ "Động" cho screen reader. Hẹp thì xếp dọc.
@@ -91,7 +91,7 @@ Thanh đầu: nguyệt trụ, nhật trụ, tuần không, Cung/ngũ hành. Hai 
 - **Tab** Tổng quan / Lá số / Dữ liệu / Giải thích ("Dữ liệu" dùng `plainText` đã có). Tab và cung đang chọn lưu bằng `setWidgetState`.
 - **Chọn cung** mở panel chi tiết dưới lưới (không modal).
 - **Tam phương tứ chính**: SVG overlay từ `palace.relations`; client không tính hình học.
-- **Lớp vận hạn**: đại hạn (đã có) rồi lưu niên. Phụ thuộc lớp annual của Ziwei (xem `2026-10-04-ziwei-annual-design.md`): kết quả annual hiện là một năm âm lịch mỗi lần gọi `calculateZiweiTemporalProfile`, nên đưa 10 năm vào kết quả ban đầu nghĩa là 10 lần tính server-side. Việc này **chưa được chốt**; Pha 2 chỉ bắt đầu sau khi PR lớp annual được duyệt và chi phí tính/kích thước payload đã đo (câu hỏi mở 2).
+- **Lớp vận hạn**: đại hạn (đã có) rồi lưu niên. Phụ thuộc lớp annual của Ziwei (xem `2026-10-04-ziwei-annual-design.md`): kết quả annual là một năm âm lịch mỗi lần gọi `calculateZiweiTemporalProfile`, nên kết quả ban đầu chứa khoảng 10 năm lưu niên tức khoảng 10 lần tính server-side. **Đã chốt: chấp nhận.** Điều kiện: phạm vi là các năm của đại hạn hiện tại; chi phí tính và kích thước payload phải được đo (đặt ngân sách cụ thể ở kế hoạch triển khai) và nếu vượt, giảm số năm thay vì chuyển sang `callTool`. Pha 2 chỉ bắt đầu sau khi PR lớp annual được duyệt.
 - **Export SVG**: tái dùng `ziwei-svg.ts` cho Tử Vi; Bát Tự/Lục Hào chỉ có text fallback.
 - **Mở rộng**: nút gọi `requestDisplayMode('fullscreen')`; nếu host từ chối thì giữ inline.
 
@@ -140,7 +140,11 @@ Pha 1 không bắt đầu trước khi Pha 0 qua gate.
 
 ## 11. Câu hỏi mở
 
+**Còn mở**
 1. Dữ liệu mới của mục 4 đi `_meta` hay `viewModel`? (chốt ở Pha 0)
-2. Số năm lưu niên và chi phí tính server-side có chấp nhận được không? (chốt trước Pha 2)
+2. Ngân sách chi phí tính và kích thước payload cho khoảng 10 năm lưu niên. (đặt số cụ thể ở kế hoạch triển khai, đo ở Pha 2)
 3. Bát Tự Pha 1b (thần sát, Trường Sinh, Mệnh cung, Thai nguyên): có mở rộng calculator không, và theo nguồn nào? (ngoài spec này)
-4. Thứ tự hiển thị trụ Bát Tự: Năm→Giờ trái sang phải hay phải sang trái theo truyền thống Hán? Kế hoạch nền ghi "right-to-left"; code hiện tại là trái sang phải. (cần chủ dự án quyết)
+
+**Đã chốt (2026-10-04)**
+- Thứ tự trụ Bát Tự: Năm→Giờ, trái sang phải.
+- Lớp lưu niên: chấp nhận tính khoảng 10 năm server-side ở kết quả ban đầu (mục 6).
