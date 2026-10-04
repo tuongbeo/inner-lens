@@ -211,6 +211,8 @@ describe("Ziwei annual (Phase B) runtime pipeline: window gate", () => {
 
   it("rejects annual claims for a monthly target", async () => {
     const monthly = await setup({ start: "2026-03", end: "2026-03", granularity: "monthly" });
+    expect(monthly.context.temporalAvailability.annual.available).toBe(false);
+    expect(monthly.context.evidenceIndex.some((entry) => entry.temporalLayer === "annual")).toBe(false);
     const annualFixture = await setup();
     // Evidence ids come from the annual-bound context; the validator re-prepares for the monthly target.
     const report = annualWindowReport(annualFixture);
@@ -336,8 +338,8 @@ describe("Ziwei annual (Phase B) runtime pipeline: transformation-tuple gate", (
     const i = relationIndex(fixture.temporalResult, (fact) => (
       fact.relationId === "ziwei.relation.palace-co-location" && fact.activationLayer === "annual"
     ));
-    // A co-location fact carries no transformationId, so cite the two participants plus the
-    // relationId path of that same fact: the group is still not an ownership tuple.
+    // A co-location fact carries no transformationId, so only two participant paths exist: this
+    // rejection is by incompleteness. The relationId branch is isolated by the next test.
     const paths = [
       `temporal.relationFacts[${i}].participantIds[0]`,
       `temporal.relationFacts[${i}].participantIds[1]`,
@@ -346,5 +348,33 @@ describe("Ziwei annual (Phase B) runtime pipeline: transformation-tuple gate", (
     const result = await validate(fixture, tupleReport(fixture, paths));
     expect(result.valid).toBe(false);
     expect(codes(result)).toContain("TEMPORAL_TUPLE_MISMATCH");
+  });
+
+  it("rejects a complete three-path tuple whose relationFact is not an ownership relation", async () => {
+    const base = await setup();
+    const coLocation = relationIndex(base.temporalResult, (fact) => (
+      fact.relationId === "ziwei.relation.palace-co-location" && fact.activationLayer === "annual"
+    ));
+    const mutated = structuredClone(base.temporalResult) as { relationFacts: RelationFact[] };
+    mutated.relationFacts[coLocation]!.transformationId = "ziwei.transformation.lu";
+    const context = await prepareInterpretation({
+      system: "ziwei",
+      canonicalResult: base.natal,
+      temporalResult: mutated as never,
+      readingContract: base.contract,
+    });
+    const fixture: Fixture = { ...base, temporalResult: mutated as never, context };
+    const paths = tuplePaths(coLocation);
+    for (const path of paths) {
+      expect(context.evidenceIndex.some((entry) => entry.factPath === path), path).toBe(true);
+    }
+    const result = await validate(fixture, tupleReport(fixture, paths));
+    const base0 = "/report/domainAnalysis/0/supportingEvidence";
+    expect(result.errors.map(({ code, path }) => `${code}@${path}`)).toEqual([
+      `TEMPORAL_TUPLE_MISMATCH@${base0}/0`,
+      `TEMPORAL_TUPLE_MISMATCH@${base0}/1`,
+      `TEMPORAL_TUPLE_MISMATCH@${base0}/2`,
+    ]);
+    expect(result.valid).toBe(false);
   });
 });
