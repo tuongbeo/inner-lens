@@ -142,6 +142,10 @@ Exit gate: a checked-in compatibility note and automated descriptor/resource tes
 
 Exit gate: fixtures for Ziwei, Bazi, and Liuyao render completely without ChatGPT or network access.
 
+### Phase 1 status (2026-10-04)
+
+Implemented on branch `claude/zen-gauss-7hpy2e` per `docs/superpowers/specs/2026-10-04-chart-ui-fidelity-design.md` (the spec supersedes the generic phase list above for the chart UI): widget source in `src/ui`, generated bundle via `npm run generate:chart-app`, display data in `_meta.chartPresentation` (256 KB cap per channel). Phase 0 passed with owner waivers (spec section 8). **Pending, blocking merge:** real-ChatGPT acceptance on a preview build, `docs/research/chart-ui-phase1-acceptance.md`. Merging to `main` deploys to production, so do not merge first. Deferred: Liuyao full changed-hexagram column (Phase 1b), per-pillar Void for year/month/hour (Phase 1b, calculator), relations (Phase 2), Ziwei center-panel Han-character lunar date (follow-up), CI wiring of `test:chart-app:e2e` (follow-up, runners unavailable).
+
 ### Phase 2 — MCP integration
 
 - Register the verified component resource.
