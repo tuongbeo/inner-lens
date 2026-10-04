@@ -24,7 +24,7 @@ Menu/UI ChatGPT thực tế dùng để thêm connector: chưa chạy
 | S2 | `widgetState` giữ sau khi mở lại cuộc trò chuyện | chưa chạy | chưa chạy |
 | S3 | `requestDisplayMode` được chấp nhận | Một phần. `requestDisplayMode(fullscreen)` trả `{ok: true, granted: "fullscreen"}` (hai lần), `requestDisplayMode(inline)` trả `{ok: true, granted: "inline"}`. Chưa quan sát `displayMode` ở trạng thái fullscreen (báo cáo được chép sau khi đã quay lại inline) và chưa có ảnh fullscreen. | Báo cáo thô S1 bên dưới |
 | S4 | `theme` khớp màu thật ở sáng và tối | Một phần. Giao diện sáng: `theme: "light"`, `prefersDark: false`. Chưa chạy giao diện tối. | Báo cáo thô S1 bên dưới |
-| S5 | Cả hai kênh đủ độ dài tới `kb` đã thử | chưa chạy | chưa chạy |
+| S5 | Cả hai kênh đủ độ dài tới `kb` đã thử | Một phần. `kb: 16` đạt: `toolOutput.serializedLength` = `metadata.serializedLength` = 16447 (= 16384 filler + 63 khung), cả hai marker nguyên vẹn, không bị cắt. `kb: 64`, `256`, `512` chưa chạy. | Báo cáo thô S5 (kb=16) bên dưới |
 | S6 | `blocked: true` cho request mạng | chưa chạy | chưa chạy |
 | S7 | Hiển thị đúng ở khung hẹp | chưa chạy. Mới có số đo desktop (Chrome/macOS): `viewport 736x21962`, `dpr 2`, `safeArea` toàn 0. | chưa chạy |
 | S8 | Chữ Hán và tiếng Việt hiển thị đủ glyph | chưa chạy | chưa chạy |
@@ -67,8 +67,31 @@ requestDisplayMode(inline): {"ok":true,"granted":"inline"}
 
 - **`_meta` tới được widget** qua `toolResponseMetadata` (marker `M-` khớp nonce với `S-`), cùng độ dài với `structuredContent`. Đây là cơ sở cho quyết định (a), chốt khi S5 xác nhận tới `kb: 64`.
 - **`maxHeight` là `undefined`** trong lần chạy này, trong khi spec mục 3 và `docs/research/embedded-chart-ui-plan.md` giả định có `maxHeight`. Thay vào đó host cung cấp `maxWidth` (number). Thiết kế không được phụ thuộc vào `maxHeight`.
-- **`viewport` inline cao 21962 px** (`innerHeight`). Không dùng `innerHeight`, `100vh` hay chiều cao viewport để bố cục widget inline; chiều cao do nội dung quyết định (host có `notifyIntrinsicWidth`).
+- **`innerHeight` inline không ổn định:** 21962 px ở lần S1 (đo sau khi bấm fullscreen/inline) và 638 px ở lần `kb: 16`. Không dùng `innerHeight`, `100vh` hay chiều cao viewport để bố cục widget inline; chiều cao do nội dung quyết định (host có `notifyIntrinsicWidth`). Chưa xác định nguyên nhân của giá trị 21962.
 - **`widgetState` là `null` khi chưa đặt** (`typeof` ra `object`, báo cáo ghi `present=false`).
 - **API ngoài danh sách của spec** có mặt: `notifyIntrinsicWidth`, `openExternal`, `requestConnectSheet`, `requestClose`, `sendFollowUpMessage`, `hostInfo`, `view`, `widget`, `subjectId`, `isSidebarOpen`, `surfaceBackgroundColor`. Chưa đọc giá trị của `surfaceBackgroundColor`, `view`, `hostInfo`, `subjectId`; ý nghĩa của `subjectId` liên quan đến yêu cầu cô lập giữa các cuộc trò chuyện nên cần đọc tài liệu (0a) trước khi dựa vào nó.
 - **`locale`** là `en-US` dù nội dung là tiếng Việt; không suy ngôn ngữ hiển thị từ `locale`.
 - Máy đo: Chrome 154 trên macOS, `dpr 2`; chưa có số đo di động.
+
+## Báo cáo thô S5 (kb = 16, giao diện sáng, desktop)
+
+Probe marker `c57c5f01-1c95-47ab-b07d-12312a898acb`. Dữ liệu hư cấu. Phần liệt kê `api:` giống S1 nên lược bớt ở đây:
+
+```
+window.openai: present
+toolOutput.present: true
+toolOutput.marker: S-c57c5f01-1c95-47ab-b07d-12312a898acb
+toolOutput.serializedLength: 16447
+toolOutput.topKeys: marker,filler
+metadata.present: true
+metadata.marker: M-c57c5f01-1c95-47ab-b07d-12312a898acb
+metadata.serializedLength: 16447
+metadata.topKeys: marker,filler
+widgetState: present=false length=0
+theme: "light"
+displayMode: "inline"
+maxHeight: (absent)
+safeArea: {"insets":{"bottom":0,"left":0,"right":0,"top":0}}
+locale: "en-US"
+viewport: 736x638 dpr=2
+```
