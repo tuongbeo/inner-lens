@@ -1,8 +1,8 @@
 # Compat note: widget nhúng ChatGPT (Pha 0)
 
-Trạng thái: 0b (S1–S8) đã chạy, S2/S3/S4/S6/S7/S8 mới được chủ dự án xác nhận bằng lời, chưa có báo cáo thô hay ảnh; 0a (đối chiếu tài liệu) được chủ dự án miễn. Điền theo `docs/research/chart-ui-phase0-runbook.md`. Mọi ô kết quả phải có URL hoặc ảnh; không để ô nào còn "chưa chạy" khi đóng gate.
+Trạng thái: **Pha 0 hoàn tất (2026-10-04).** 0b (S1–S8) đã chạy: S1 và S5 có báo cáo thô; S2, S3 (fullscreen), S4 (giao diện tối), S6, S7, S8 được chủ dự án xác nhận bằng lời, chưa có báo cáo thô hay ảnh; 0a (đối chiếu tài liệu) được chủ dự án miễn. Mã probe đã xóa khỏi nhánh (còn trong lịch sử git, thư mục `probe/chart-ui/`, các commit `e008175` (Task 1), `ac131f4` (Task 2), `f19511e` (Task 3)); Worker probe đã xóa khỏi Cloudflare. Runbook: `docs/research/chart-ui-phase0-runbook.md`.
 
-Menu/UI ChatGPT thực tế dùng để thêm connector: chưa chạy
+Menu/UI ChatGPT thực tế dùng để thêm connector: không ghi nhận (chủ dự án không cung cấp tên menu).
 
 ## Xác thực tài liệu (0a)
 
@@ -160,3 +160,9 @@ displayMode: "inline"
 maxHeight: (absent)
 viewport: 736x638 dpr=2
 ```
+
+## Rulings của Pha 0
+
+- **0a miễn** (chủ dự án, 2026-10-04): thay bằng xác thực thực nghiệm. Rủi ro: bỏ sót ràng buộc chỉ có trong tài liệu.
+- **S2, S4 (tối), S6, S7, S8 chấp nhận bằng xác nhận bằng lời** của chủ dự án, không có báo cáo thô hay ảnh. Rủi ro: không có bằng chứng độc lập; Pha 1 lặp lại các kịch bản này với fixture hư cấu.
+- **Phạm vi đo:** ChatGPT bản web trên desktop (Chrome/macOS); chưa có số đo trên ứng dụng di động.
