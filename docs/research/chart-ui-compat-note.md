@@ -6,17 +6,17 @@ Menu/UI ChatGPT thực tế dùng để thêm connector: không ghi nhận (ch�
 
 ## Xác thực tài liệu (0a)
 
-**Ruling (2026-10-04, chủ dự án): 0a được miễn.** Lý do: các API mà Pha 1 sẽ dùng (`toolOutput`, `toolResponseMetadata`, `setWidgetState`, `requestDisplayMode`, `theme`, giới hạn payload) đã được quan sát trực tiếp trong ChatGPT thật ở S1–S8, bằng chứng thực nghiệm mạnh hơn tài liệu. Rủi ro còn lại: bỏ sót ràng buộc chỉ có trong tài liệu (ví dụ ý nghĩa của `subjectId`, hành vi trên client khác hoặc phiên bản host khác); các dòng bên dưới vì vậy ghi "miễn", không ghi "đã xác thực".
+**Ruling (2026-10-04, chủ dự án): 0a được miễn.** Lý do: các API mà Pha 1 sẽ dùng có bằng chứng thực nghiệm khác nhau về độ mạnh: `toolOutput`, `toolResponseMetadata` và `requestDisplayMode` có số liệu thô ở S1/S5 (với `requestDisplayMode` chỉ là phản hồi `granted` của API); `setWidgetState`, `theme` tối, CSP/mạng, khung hẹp và font chỉ có xác nhận bằng lời; giới hạn payload mới tìm được cận dưới 512 KB, chưa tìm ra giới hạn thật; `callTool`/`openai/widgetAccessible` và việc `_meta` ẩn với model chưa được quan sát. Rủi ro còn lại: bỏ sót ràng buộc chỉ có trong tài liệu (ví dụ ý nghĩa của `subjectId`, hành vi trên client khác hoặc phiên bản host khác); các dòng bên dưới vì vậy ghi "miễn", không ghi "đã xác thực".
 
 | Ràng buộc (spec mục 3) | Nguồn URL | Ngày | Kết quả |
 |---|---|---|---|
-| Widget chạy trong iframe sandbox, MIME `text/html+skybridge`, CSP khai báo qua `openai/widgetCSP` | miễn | miễn | Miễn 0a; xem S1–S8 |
-| `window.openai.toolOutput` mang `structuredContent` | miễn | miễn | Miễn 0a; xem S1–S8 |
-| `window.openai.toolResponseMetadata` mang `_meta` của tool result, chỉ widget thấy | miễn | miễn | Miễn 0a; xem S1–S8 |
-| `widgetState` / `setWidgetState` lưu trạng thái UI giữa các lần render | miễn | miễn | Miễn 0a; xem S1–S8 |
-| `displayMode`, `maxHeight`, `requestDisplayMode` | miễn | miễn | Miễn 0a; xem S1–S8 |
-| `theme` từ host | miễn | miễn | Miễn 0a; xem S1–S8 |
-| `callTool` cần `openai/widgetAccessible` | miễn | miễn | Miễn 0a; xem S1–S8 |
+| Widget chạy trong iframe sandbox, MIME `text/html+skybridge`, CSP khai báo qua `openai/widgetCSP` | miễn | miễn | Miễn 0a; xem S6 (chỉ xác nhận bằng lời) |
+| `window.openai.toolOutput` mang `structuredContent` | miễn | miễn | Miễn 0a; S1, S5 (số liệu thô) |
+| `window.openai.toolResponseMetadata` mang `_meta` của tool result, chỉ widget thấy | miễn | miễn | Miễn 0a; S1, S5 cho việc `_meta` tới widget (số liệu thô). Phần "chỉ widget thấy, không tốn context của model" chưa quan sát |
+| `widgetState` / `setWidgetState` lưu trạng thái UI giữa các lần render | miễn | miễn | Miễn 0a; S2 (chỉ xác nhận bằng lời) |
+| `displayMode`, `maxHeight`, `requestDisplayMode` | miễn | miễn | Miễn 0a; S1 (`requestDisplayMode` trả `granted`), S3; `maxHeight` là `undefined` trong một phiên inline trên desktop web |
+| `theme` từ host | miễn | miễn | Miễn 0a; S1 (sáng, số liệu thô), S4 (tối, chỉ xác nhận bằng lời) |
+| `callTool` cần `openai/widgetAccessible` | miễn | miễn | Miễn 0a; chưa quan sát |
 
 ## Quan sát thực tế (0b)
 
@@ -33,8 +33,8 @@ Menu/UI ChatGPT thực tế dùng để thêm connector: không ghi nhận (ch�
 
 ## Quyết định
 
-- (a) Dữ liệu mới của spec mục 4 đi `_meta` hay `viewModel`: **`_meta`**. Điều kiện của quy tắc đã đủ: ở S1 `metadata.marker` bắt đầu `M-`, và ở S5 `metadata.serializedLength` đạt kỳ vọng tới `kb: 64` (65599). Lưu ý: ở `kb: 64` phần hiển thị tool output trong chat bị cắt; chưa kiểm chứng xem model có nhận payload `structuredContent` đã bị cắt hay không, nên giữ `structuredContent` gọn (chỉ dữ kiện model cần) và đưa dữ liệu chỉ để vẽ sang `_meta`. Quy tắc: `_meta` nếu ở S1 `metadata.marker` bắt đầu `M-` và ở S5 `metadata.serializedLength` đạt kỳ vọng ít nhất tới `kb: 64`; ngược lại `viewModel`.
-- (b) Ngân sách payload mỗi kênh (KB): **256 KB** (một nửa ngưỡng lớn nhất đã xác nhận, 512 KB, theo quy tắc). Giới hạn thật của host chưa biết vì probe dừng ở 512 KB, nên 256 KB là mức thận trọng, không phải mức tối đa. Đo trên ChatGPT bản web trên desktop (Chrome/macOS); chưa đo trên di động. Dữ liệu lá số dự kiến chỉ vài chục KB, nằm xa ngân sách.
+- (a) Dữ liệu mới của spec mục 4 đi `_meta` hay `viewModel`: **`_meta`**. Điều kiện của quy tắc đã đủ: ở S1 `metadata.marker` bắt đầu `M-`, và ở S5 `metadata.serializedLength` đạt kỳ vọng tới `kb: 64` (65599). Lưu ý: ở `kb: 64` phần hiển thị tool output trong chat bị cắt (theo chủ dự án); chưa kiểm chứng xem model có nhận payload `structuredContent` đã bị cắt hay không, nên giữ `structuredContent` gọn (chỉ dữ kiện model cần) và đưa dữ liệu chỉ để vẽ sang `_meta`. Quy tắc: `_meta` nếu ở S1 `metadata.marker` bắt đầu `M-` và ở S5 `metadata.serializedLength` đạt kỳ vọng ít nhất tới `kb: 64`; ngược lại `viewModel`.
+- (b) Ngân sách payload mỗi kênh (KB): **256 KB** (một nửa ngưỡng lớn nhất đã xác nhận, 512 KB, theo quy tắc). Giới hạn thật của host chưa biết vì probe dừng ở 512 KB, nên 256 KB là mức thận trọng, không phải mức tối đa. Đo trên ChatGPT bản web trên desktop (Chrome/macOS); chưa đo trên di động. Đơn vị: byte UTF-8 của `JSON.stringify` mỗi kênh. Số đo của probe là độ dài chuỗi của filler ASCII toàn chữ `x` (nên độ dài chuỗi bằng số byte), loại dữ liệu nén rất tốt; chưa đo với tiếng Việt/Hán hay khi có nén. Ngân sách áp dụng cho `_meta`; `structuredContent` giữ dưới 64 KB. Dữ liệu lá số dự kiến chỉ vài chục KB (ước lượng, chưa đo), nằm xa ngân sách.
 
 ## Báo cáo thô S1 (kb = 0, giao diện sáng, desktop)
 
@@ -164,5 +164,5 @@ viewport: 736x638 dpr=2
 ## Rulings của Pha 0
 
 - **0a miễn** (chủ dự án, 2026-10-04): thay bằng xác thực thực nghiệm. Rủi ro: bỏ sót ràng buộc chỉ có trong tài liệu.
-- **S2, S4 (tối), S6, S7, S8 chấp nhận bằng xác nhận bằng lời** của chủ dự án, không có báo cáo thô hay ảnh. Rủi ro: không có bằng chứng độc lập; Pha 1 lặp lại các kịch bản này với fixture hư cấu.
+- **S2, S3 (fullscreen thực tế), S4 (tối), S6, S7, S8 chấp nhận bằng xác nhận bằng lời** của chủ dự án, không có báo cáo thô hay ảnh. Rủi ro: không có bằng chứng độc lập; Pha 1 lặp lại các kịch bản này với fixture hư cấu.
 - **Phạm vi đo:** ChatGPT bản web trên desktop (Chrome/macOS); chưa có số đo trên ứng dụng di động.
