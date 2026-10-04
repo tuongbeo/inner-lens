@@ -1,0 +1,71 @@
+definitions:
+  - id: bazi.ten-god.friend
+    system: bazi
+    kind: ten-god
+    labels: { zh-Hant: 比肩, zh-Hans: 比肩, vi: Tỷ Kiên, en: Friend }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [Peer] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十神定义及生克关系, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Canonical identity for the same-element and same-polarity Ten God. }]
+  - id: bazi.ten-god.rob-wealth
+    system: bazi
+    kind: ten-god
+    labels: { zh-Hant: 劫財, zh-Hans: 劫财, vi: Kiếp Tài, en: Rob Wealth }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十神定义及生克关系, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Canonical identity for the same-element and opposite-polarity Ten God. }]
+  - id: bazi.ten-god.eating-god
+    system: bazi
+    kind: ten-god
+    labels: { zh-Hant: 食神, zh-Hans: 食神, vi: Thực Thần, en: Eating God }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十神定义及生克关系, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Canonical identity for output with the same polarity. }]
+  - id: bazi.ten-god.hurting-officer
+    system: bazi
+    kind: ten-god
+    labels: { zh-Hant: 傷官, zh-Hans: 伤官, vi: Thương Quan, en: Hurting Officer }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十神定义及生克关系, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Canonical identity for output with the opposite polarity. }]
+  - id: bazi.ten-god.indirect-wealth
+    system: bazi
+    kind: ten-god
+    labels: { zh-Hant: 偏財, zh-Hans: 偏财, vi: Thiên Tài, en: Indirect Wealth }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十神定义及生克关系, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Canonical identity for controlled element with the same polarity. }]
+  - id: bazi.ten-god.direct-wealth
+    system: bazi
+    kind: ten-god
+    labels: { zh-Hant: 正財, zh-Hans: 正财, vi: Chính Tài, en: Direct Wealth }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十神定义及生克关系, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Canonical identity for controlled element with the opposite polarity. }]
+  - id: bazi.ten-god.seven-killings
+    system: bazi
+    kind: ten-god
+    labels: { zh-Hant: 七殺, zh-Hans: 七杀, vi: Thất Sát, en: Seven Killings }
+    aliases: { zh-Hant: [偏官], zh-Hans: [偏官], vi: [Thiên Quan], en: [Indirect Officer] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十神定义及生克关系, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Normalizes the pinned source aliases 偏官 and 七杀 to one identity. }]
+  - id: bazi.ten-god.direct-officer
+    system: bazi
+    kind: ten-god
+    labels: { zh-Hant: 正官, zh-Hans: 正官, vi: Chính Quan, en: Direct Officer }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十神定义及生克关系, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Canonical identity for controlling element with the opposite polarity. }]
+  - id: bazi.ten-god.indirect-resource
+    system: bazi
+    kind: ten-god
+    labels: { zh-Hant: 偏印, zh-Hans: 偏印, vi: Thiên Ấn, en: Indirect Resource }
+    aliases: { zh-Hant: [梟神], zh-Hans: [枭神], vi: [Kiêu Thần], en: [Indirect Seal] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十神定义及生克关系, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Normalizes 偏印 and 枭神 to one identity without importing narrative claims. }]
+  - id: bazi.ten-god.direct-resource
+    system: bazi
+    kind: ten-god
+    labels: { zh-Hant: 正印, zh-Hans: 正印, vi: Chính Ấn, en: Direct Resource }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [Direct Seal] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#十神定义及生克关系, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Canonical identity for generating element with the opposite polarity. }]

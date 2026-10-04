@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="brandGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+ <stop offset="0%" stop-color="#2563EB"/>
+ <stop offset="55%" stop-color="#7C3AED"/>
+ <stop offset="100%" stop-color="#8B5CF6"/>
+</linearGradient>
+</defs><circle cx="512.0" cy="512.0" r="358.4" fill="none" stroke="#0B132B" stroke-width="56.32" stroke-dasharray="189.44 66.56" transform="rotate(-90 512.0 512.0)"/><circle cx="512.0" cy="512.0" r="261.12" fill="none" stroke="#0B132B" stroke-width="17.408"/><text x="512.0" y="619.52" text-anchor="middle"
+      font-family="Noto Sans CJK TC, PingFang TC, Arial Unicode MS, sans-serif"
+      font-size="291.84" font-weight="700" fill="#0B132B">內</text>
+</svg>

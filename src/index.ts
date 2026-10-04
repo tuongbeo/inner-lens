@@ -1,6 +1,8 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 
 import { createServer } from "./server/create-server.js";
+import { installLiuyaoCallPreflight } from "./server/liuyao-call-preflight.js";
+import { installPrepareInterpretationCallPreflight } from "./server/prepare-interpretation-call-preflight.js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -20,6 +22,8 @@ async function handleMcp(request: Request) {
   const server = createServer();
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   await server.connect(transport);
+  installLiuyaoCallPreflight(transport);
+  installPrepareInterpretationCallPreflight(transport);
   return transport.handleRequest(request);
 }
 
@@ -27,6 +31,12 @@ export default {
   async fetch(request) {
     const url = new URL(request.url);
 
+    if (url.pathname === "/.well-known/openai-apps-challenge") {
+      return new Response("8QeiMVV_w3-pdDJgSCFSVJYwdBPCtv33gFrXEMRB0sQ", {
+        status: 200,
+        headers: { "content-type": "text/plain; charset=utf-8" },
+      });
+    }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
     if (url.pathname === "/health" && request.method === "GET") {
       return Response.json({ status: "ok", service: "inner-lens", persistence: "none" }, { headers: corsHeaders });

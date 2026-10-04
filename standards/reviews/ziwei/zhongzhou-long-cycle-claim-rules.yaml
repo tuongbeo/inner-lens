@@ -1,0 +1,36 @@
+version: 1
+records:
+  - claimRuleId: ziwei.claim.long-cycle-window.v1
+    methodCardId: ziwei.method.long-cycle.v1
+    schoolProfileId: ziwei.school.zhongzhou.v1
+    domain: long-cycle-window
+    allowedObservation: "Khi đã có temporalResult được bind cho cùng lá số, trường phái, cơ sở thời gian và mục tiêu, có thể ghi lại đúng một đại hạn bao quanh năm mục tiêu của người dùng: cung của đại hạn (occurrences[i].palaceId cùng phạm vi đại hạn occurrences[i].scopeIds[0]) và cửa sổ thời gian [startInstant, endInstant) nguyên văn từ occurrence layer long-cycle đã chọn, mà không gán ý nghĩa, nhãn thuận lợi hay bất lợi, tính cách, điểm số hay sự kiện cho đại hạn đó; một mục timeline layer long-cycle chỉ được ghi khi trường window bằng đúng startInstant, dấu gạch chéo, endInstant của occurrence đã chọn."
+    requiredEvidenceGroups:
+      - "temporalResult hợp lệ omds.ziwei-temporal-profile.v1 đã được bind cho cùng natalCalculationDigest, trường phái, cơ sở thời gian và mục tiêu của hợp đồng đọc"
+      - "đúng một occurrence layer long-cycle có nửa khoảng [startInstant, endInstant) chứa mục tiêu"
+      - "evidence temporal.occurrences[i].palaceId và temporal.occurrences[i].scopeIds[0] của chính occurrence đó, ở layer long-cycle"
+    counterChecks:
+      - "Nếu không có occurrence long-cycle hoặc có hơn một occurrence chứa mục tiêu, ghi là không sẵn có và không chọn một cách tùy ý"
+      - "Giữ monthly và daily là giới hạn tường minh của báo cáo dù hồ sơ temporal có occurrence cho các layer đó; không trích dẫn occurrence của chúng"
+      - "Không tính tuổi hay đại hạn từ ngày hiện tại, display.decadal, tuổi hiển thị, văn bản nguồn hay nhãn thư viện"
+    prohibitedConclusions:
+      - "Không gán ý nghĩa cho cung đại hạn, không nêu thuận lợi hay bất lợi, không kết luận chủ đề mười năm, và không so sánh đại hạn với bản mệnh hay tứ hóa"
+      - "Không đưa ra sự kiện, kết quả, ngày hay thời điểm cụ thể nào ngoài hai mốc biên của cửa sổ do calculator trả về"
+      - "Không đưa ra điểm số, phần trăm hay mức mạnh yếu cho đại hạn"
+      - "Không dùng layer monthly hoặc daily (annual thuộc ziwei.method.annual-cycle.v1), và không trộn phương pháp của trường phái khác"
+      - "Không kết luận y tế, pháp lý, tài chính, sinh tử, giam giữ, tự hại, tai nạn hay chấn thương từ đại hạn"
+      - "Không suy ra chiều đại hạn hay độ dài đại hạn ngoài những gì temporalResult nêu"
+    sourceRefs:
+      - sourceId: linden-ziwei-method-authority
+        locator: "references/gongwei.md#L143-L153"
+        revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+        note: The decade-direction rule by gender and birth-year stem is the only derivation rule the method authority states. The window values themselves are calculated facts validated against the independent ziwei-temporal-oracle (conformance/ziwei-temporal), not facts supported by this authority; the same file's overlay principles and fortune statements are excluded.
+      - sourceId: linden-ziwei-method-authority
+        locator: "SKILL.md#L192-L205"
+        revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+        note: Only lines 194-197 are relied on, namely locating the current decade by start and end age is retained only as a selection over the calculator's window; the following steps that interpret the decade palace and judge a ten-year theme are excluded.
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-p3-lite-claim-rule-review.2026-10-04
+        decision: approved

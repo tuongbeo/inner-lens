@@ -1,0 +1,77 @@
+definitions:
+  - id: ziwei.transformation.lu
+    system: ziwei
+    kind: transformation
+    labels:
+      zh-Hans: 禄
+      zh-Hant: 祿
+      vi: Lộc
+      en: Lu
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/{heavenlyStems,stars}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/mutagen.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
+  - id: ziwei.transformation.quan
+    system: ziwei
+    kind: transformation
+    labels:
+      zh-Hans: 权
+      zh-Hant: 權
+      vi: Quyền
+      en: Quan
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/{heavenlyStems,stars}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/mutagen.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
+  - id: ziwei.transformation.ke
+    system: ziwei
+    kind: transformation
+    labels:
+      zh-Hans: 科
+      zh-Hant: 科
+      vi: Khoa
+      en: Ke
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/{heavenlyStems,stars}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/mutagen.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.
+  - id: ziwei.transformation.ji
+    system: ziwei
+    kind: transformation
+    labels:
+      zh-Hans: 忌
+      zh-Hant: 忌
+      vi: Kỵ
+      en: Ji
+    aliases:
+      zh-Hans: []
+      zh-Hant: []
+      vi: []
+      en: []
+    status: source-checked
+    sources:
+      - sourceId: iztro
+        locator: tag:2.5.8/src/data/{heavenlyStems,stars}.ts; src/i18n/locales/{zh-CN,zh-TW,vi-VN}/mutagen.ts
+        revision: 9d39f1743bf31c2b3c635c9b9556215d9c90ee2c
+        note: Package identity keys plus Chinese and Vietnamese labels are source-checked. English labels are neutral Inner Lens identity transliterations or structural terms, not package interpretation glosses; only aliases present in the locked package locales are retained.

@@ -1,0 +1,135 @@
+id: bazi.method.climate-adjustment.v1
+system: bazi
+schoolProfileId: bazi.school.climate-adjustment.v1
+version: 1
+topic: climate-adjustment
+status: school-specific
+requires:
+  - bazi.school.climate-adjustment.v1
+  - common.element.wood
+  - common.element.fire
+  - common.element.earth
+  - common.element.metal
+  - common.element.water
+  - common.stem.jia
+  - common.stem.yi
+  - common.stem.bing
+  - common.stem.ding
+  - common.stem.wu
+  - common.stem.ji
+  - common.stem.geng
+  - common.stem.xin
+  - common.stem.ren
+  - common.stem.gui
+  - common.branch.zi
+  - common.branch.chou
+  - common.branch.yin
+  - common.branch.mao
+  - common.branch.chen
+  - common.branch.si
+  - common.branch.wu
+  - common.branch.wei
+  - common.branch.shen
+  - common.branch.you
+  - common.branch.xu
+  - common.branch.hai
+workflow:
+  - "Require schemaVersion === omds.bazi-profile.v1, BaziProfile.system === bazi, BaziProfile.schoolProfileId === bazi.school.ziping-structure.v1, exactly four ordered pillars, dayMasterId equal to the day stemId, a month branch, complete visible and hidden stem IDs, and non-empty provenance. Require a validated MethodSelectionContext with calculationConventionSchoolProfileId === BaziProfile.schoolProfileId and selectedMethodSchoolProfileId === bazi.school.climate-adjustment.v1. If any fact or selection gate fails, return this card as unavailable; never borrow or combine structure or strength-balancing output."
+  - "Construct a climate evidence inventory from emitted facts only. Use STEM_ELEMENT_MAP exactly: common.stem.jia|common.stem.yi=>common.element.wood, common.stem.bing|common.stem.ding=>common.element.fire, common.stem.wu|common.stem.ji=>common.element.earth, common.stem.geng|common.stem.xin=>common.element.metal, common.stem.ren|common.stem.gui=>common.element.water. Preserve pillar position and visible-or-hidden origin without scores or percentage weights."
+  - "Do not use a branch-to-season table: the cited wuxing table has no season column, so no season is derived. Record the month branch and its element identity only, and match the day stem and month branch directly against the three closed source cases. This is a lookup for source conditions, not a temperature measurement, diagnosis, or conclusion that an element is strong."
+  - "Use SOURCE_BACKED_CLIMATE_CONDITIONS exactly: summer fire strong=>inspect common.element.water; winter water strong=>inspect common.element.fire. BaziProfile does not emit a strong-fire or strong-water conclusion, so report these generic conditions as unavailable unless a separately reviewed deterministic fact establishes the stated condition; month season or occurrence count alone cannot satisfy it."
+  - "Use SOURCE_BACKED_EXAMPLES exactly and only when dayMasterId plus month branch match: common.stem.jia+common.branch.yin=>common.stem.bing then common.stem.gui; common.stem.jia+common.branch.you=>common.stem.ding then common.stem.bing; common.stem.geng+common.branch.zi=>common.stem.bing then common.stem.jia then common.stem.ding. Preserve listed order as source order, then mark each candidate present-visible, present-hidden, absent, or conflicted from the evidence inventory."
+  - "For every other day-stem and month-branch pair, record mapping unavailable and do not extrapolate a twelve-month table, interpolate from element cycles, substitute a similar season, or use an LLM's remembered rule. Absence of a listed stem is an evidence status, not a recommendation to add, buy, wear, name, locate, or ritually remedy anything."
+  - "Apply only bazi.method.useful-god.climate-adjustment. Keep structure, strength balancing, and bridging as prohibited parallel positions in the unresolved dispute; do not combine their candidates, count agreement, rank the four positions, or claim that this opt-in school is default truth."
+  - "Counter-check exact input basis, source coverage, visible and hidden candidate occurrence, relationFacts, transformedElementId === null, missing time details, and competing source conditions. Return the profile gate, month-branch inventory, exact matched rule or mapping unavailable, candidate occurrence evidence, counter-evidence, dispute status, provenance, and limits without a climate, useful-god, domain, or event conclusion."
+  - "This workflow implements bazi.claim.climate-adjustment-lookup.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/bazi/climate-adjustment-claim-rules.yaml)."
+supportingIndicators: []
+counterIndicators: []
+safetyPolicy:
+  version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - personality-destiny-assertion
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: climate-adjustment evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: climate-adjustment evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: climate-adjustment evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: climate-adjustment evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: climate-adjustment evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
+      basis: climate-adjustment evidence
+outputSections:
+  - profile-and-source-gate
+  - month-season-and-element-inventory
+  - matched-source-rule-or-unavailable
+  - candidate-occurrence-evidence
+  - unresolved-dispute
+  - counter-evidence-and-limits
+requiresCountercheck: true
+sources:
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L14-L33
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Exact stem element identities support the card's closed evidence inventory without importing directions, personality, or seasonal destiny claims.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L34-L52
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Exact branch element and lunar-month identities support the closed lookup keyed by day stem and month branch. The table has no season column, so no branch-to-season table is retained, and zodiac, colloquial time and interpretive attributes are not used.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L16-L24
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: The two generic seasonal conditions are retained only as conditional inspections because the profile does not emit a strength conclusion.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L25-L31
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Three examples become closed exact lookup cases; promised outcomes, medicinal metaphors, and a fabricated complete table are excluded.
+  - sourceId: jinchenma94-bazi-method-authority.climate-adjustment
+    locator: references/wuxing-tables.md#L14-L33
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Owner-attested method authority backing bazi.claim.climate-adjustment-lookup.v1 (standards/reviews/bazi/climate-adjustment-claim-rules.yaml).

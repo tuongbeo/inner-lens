@@ -1,0 +1,653 @@
+import type { InsightSystem } from "../../core/contracts.js";
+import { validateInterpretationReportV2 } from "../../reports/validate-report-v2.js";
+import type { InterpretationReportV2, ReadingContractV2 } from "../../reports/v2-types.js";
+import type { CanonicalId } from "../../standards/canonical-id.js";
+import {
+  runtimeValidationManifest,
+  type RuntimeMethodRecord,
+  type RuntimeValidationManifestV2,
+} from "../../standards/generated/runtime-validation-manifest.js";
+
+import type { InterpretationContextV1, MethodPlanEntry } from "./contracts.js";
+import { assertJsonSafe } from "./json-path.js";
+import { prepareInterpretation, type PrepareInterpretationInputV1 } from "./prepare-interpretation.js";
+import {
+  canonicalOccurrenceGroup,
+  isForbiddenEvidencePath,
+  reportEvidenceReferences,
+  reportMaterialBlocks,
+} from "./report-evidence.js";
+
+export interface ValidateRuntimeReportInputV1 {
+  canonicalResult: unknown;
+  temporalResult?: unknown;
+  readingContract: ReadingContractV2;
+  preparedContextDigest: string;
+  report: unknown;
+  attempt: 1 | 2;
+}
+
+export interface ValidationErrorV1 {
+  code: string;
+  path: string;
+  methodCardId?: CanonicalId;
+  claimRuleId?: CanonicalId;
+  message: string;
+}
+
+export interface RuntimeReportValidation {
+  schemaVersion: "omds.interpretation-validation.v1";
+  valid: boolean;
+  attempt: 1 | 2;
+  calculationDigest: string;
+  errors: ValidationErrorV1[];
+  validatedReport?: InterpretationReportV2;
+}
+
+type RuntimeDependencies = {
+  runtimeManifest: RuntimeValidationManifestV2;
+  prepareInterpretation: (input: PrepareInterpretationInputV1) => Promise<InterpretationContextV1>;
+};
+
+type ValidationState = {
+  context: InterpretationContextV1 | null;
+  report: InterpretationReportV2 | null;
+  candidateLimitations: string[] | null;
+  errors: ValidationErrorV1[];
+};
+
+function error(
+  state: ValidationState,
+  code: string,
+  path: string,
+  message: string,
+  fields: Pick<ValidationErrorV1, "methodCardId" | "claimRuleId"> = {},
+): void {
+  state.errors.push({ code, path, message, ...fields });
+}
+
+function sorted(errors: readonly ValidationErrorV1[]): ValidationErrorV1[] {
+  return [...errors].sort((left, right) => (
+    left.path.localeCompare(right.path) || left.code.localeCompare(right.code)
+  ));
+}
+
+function sameContract(left: ReadingContractV2, right: ReadingContractV2): boolean {
+  return left.requestType === right.requestType
+    && left.language === right.language
+    && left.schoolProfileId === right.schoolProfileId
+    && left.domains.length === right.domains.length
+    && left.domains.every((domain, index) => domain === right.domains[index])
+    && (left.targetPeriod === null || right.targetPeriod === null
+      ? left.targetPeriod === right.targetPeriod
+      : left.targetPeriod.start === right.targetPeriod.start
+        && left.targetPeriod.end === right.targetPeriod.end
+        && left.targetPeriod.granularity === right.targetPeriod.granularity);
+}
+
+function asV2Report(value: unknown): InterpretationReportV2 | null {
+  return validateInterpretationReportV2(value).valid ? value as InterpretationReportV2 : null;
+}
+
+/** Shared report-v2 boundary used by runtime result guards without a second validator import. */
+export function isRuntimeReportV2(value: unknown): value is InterpretationReportV2 {
+  return asV2Report(value) !== null;
+}
+
+function candidateContainsDisplayEvidence(value: unknown): boolean {
+  try {
+    assertJsonSafe(value);
+    const sections = ["structuralDiagnosis", "domainAnalysis"] as const;
+    if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+    return sections.some((section) => {
+      const blocks = (value as Record<string, unknown>)[section];
+      return Array.isArray(blocks) && blocks.some((block) => {
+        if (typeof block !== "object" || block === null || Array.isArray(block)) return false;
+        return ["supportingEvidence", "counterEvidence"].some((role) => {
+          const refs = (block as Record<string, unknown>)[role];
+          return Array.isArray(refs) && refs.some((ref) => (
+            typeof ref === "object" && ref !== null && !Array.isArray(ref)
+            && typeof (ref as Record<string, unknown>).factPath === "string"
+            && isForbiddenEvidencePath((ref as Record<string, unknown>).factPath as string)
+          ));
+        });
+      });
+    });
+  } catch {
+    return false;
+  }
+}
+
+function validateReportV2Schema(state: ValidationState, input: ValidateRuntimeReportInputV1): void {
+  try {
+    assertJsonSafe(input.report);
+  } catch {
+    error(state, "REPORT_SCHEMA_INVALID", "/report", "Report v2 does not satisfy the shared schema.");
+    return;
+  }
+  if (typeof input.report === "object" && input.report !== null && !Array.isArray(input.report)) {
+    const limitations = (input.report as Record<string, unknown>).limitations;
+    if (Array.isArray(limitations) && limitations.every((value) => typeof value === "string")) {
+      state.candidateLimitations = [...limitations];
+    }
+  }
+  const schema = validateInterpretationReportV2(input.report);
+  if (!schema.valid) {
+    error(state, "REPORT_SCHEMA_INVALID", "/report", "Report v2 does not satisfy the shared schema.");
+  }
+  if (candidateContainsDisplayEvidence(input.report)) {
+    error(state, "EVIDENCE_PATH_FORBIDDEN", "/report", "Display paths cannot be used as report evidence.");
+  }
+  state.report = asV2Report(input.report);
+}
+
+async function validateCalculationDigest(
+  state: ValidationState,
+  input: ValidateRuntimeReportInputV1,
+  dependencies: RuntimeDependencies,
+): Promise<void> {
+  try {
+    assertJsonSafe(input.canonicalResult);
+    assertJsonSafe(input.readingContract);
+    if (input.temporalResult !== undefined) assertJsonSafe(input.temporalResult);
+    state.context = await dependencies.prepareInterpretation({
+      system: systemFromCanonical(input.canonicalResult),
+      canonicalResult: input.canonicalResult,
+      readingContract: input.readingContract,
+      ...(input.temporalResult === undefined ? {} : { temporalResult: input.temporalResult }),
+    });
+  } catch {
+    error(state, "INPUT_PREPARATION_UNAVAILABLE", "/input", "Authoritative preparation is unavailable for this input.");
+    return;
+  }
+  if (state.context.preparedContextDigest !== input.preparedContextDigest) {
+    error(state, "REPORT_DIGEST_MISMATCH", "/preparedContextDigest", "Prepared context digest does not match the authoritative context.");
+  }
+}
+
+function systemFromCanonical(value: unknown): InsightSystem {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("Invalid canonical result.");
+  const system = (value as Record<string, unknown>).system;
+  if (system === "liuyao" || system === "bazi" || system === "ziwei") return system;
+  throw new Error("Invalid canonical system.");
+}
+
+function validateReportHeader(state: ValidationState): void {
+  if (state.context === null || state.report === null) return;
+  const { context, report } = state;
+  if (report.calculationDigest !== context.calculationDigest) {
+    error(state, "REPORT_DIGEST_MISMATCH", "/report/calculationDigest", "Report digest does not match the authoritative context.");
+  }
+  if (report.system !== context.system || report.calculationSchemaVersion !== context.calculationSchemaVersion
+    || report.schoolProfileIds.length !== 1 || report.schoolProfileIds[0] !== context.schoolProfile.id
+    || !sameContract(report.readingContract, context.readingContract)) {
+    error(state, "SCHOOL_HEADER_MISMATCH", "/report", "Report header does not match the authoritative preparation context.");
+  }
+  if (report.inputConfidence !== context.reportScaffold.inputConfidence) {
+    error(state, "REPORT_INPUT_CONFIDENCE_MISMATCH", "/report/inputConfidence", "Report input confidence does not match the authoritative preparation context.");
+  }
+}
+
+function validateRequiredLimitations(state: ValidationState): void {
+  if (state.context === null) return;
+  const candidateLimitations = new Set(state.report?.limitations ?? state.candidateLimitations ?? []);
+  if (state.context.reportScaffold.limitations.some((required) => !candidateLimitations.has(required))) {
+    error(
+      state,
+      "REPORT_REQUIRED_LIMITATION_MISSING",
+      "/report/limitations",
+      "Report limitations must include every limitation required by authoritative preparation.",
+    );
+  }
+}
+
+/** Domain opt-in applies only to the user-facing domain-analysis section. */
+function validateDomainAnalysisDomains(state: ValidationState): void {
+  if (state.report === null || state.context === null) return;
+  const allowedDomains = new Set(state.context.readingContract.domains);
+  for (const [index, block] of state.report.domainAnalysis.entries()) {
+    if (!allowedDomains.has(block.domain)) {
+      error(state, "REPORT_DOMAIN_UNREQUESTED", `/report/domainAnalysis/${index}/domain`, "Domain analysis must use a requested reading-contract domain.");
+    }
+  }
+  // Structural diagnosis is methodology-facing, not a requested subject domain.
+  // Its evidence, method, claim, and safety bindings remain enforced elsewhere.
+}
+
+function planByMethod(context: InterpretationContextV1): Map<CanonicalId, MethodPlanEntry> {
+  return new Map(context.methodPlan.map((entry) => [entry.methodCardId, entry]));
+}
+
+function methodById(manifest: RuntimeValidationManifestV2): Map<CanonicalId, RuntimeMethodRecord> {
+  return new Map(manifest.methods.map((method) => [method.id, method]));
+}
+
+function knownFields(
+  manifest: RuntimeValidationManifestV2,
+  methodCardId: CanonicalId,
+  claimRuleId?: CanonicalId,
+): Pick<ValidationErrorV1, "methodCardId" | "claimRuleId"> {
+  const method = manifest.methods.find(({ id }) => id === methodCardId);
+  const claim = claimRuleId === undefined ? undefined : manifest.claimRules[claimRuleId];
+  return {
+    ...(method === undefined ? {} : { methodCardId: method.id }),
+    ...(claim === undefined ? {} : { claimRuleId: claim.id }),
+  };
+}
+
+function validateSchoolAndMethodOwnership(
+  state: ValidationState,
+  manifest: RuntimeValidationManifestV2,
+): void {
+  if (state.context === null || state.report === null) return;
+  const plans = planByMethod(state.context);
+  const methods = methodById(manifest);
+  for (const reference of reportEvidenceReferences(state.report)) {
+    const method = methods.get(reference.evidence.methodCardId);
+    const fields = knownFields(manifest, reference.evidence.methodCardId);
+    if (method === undefined) {
+      error(state, "METHOD_CARD_UNKNOWN", reference.path, "Evidence method card is not in the runtime manifest.");
+      continue;
+    }
+    if (method.system !== state.context.system || method.schoolProfileId !== state.context.schoolProfile.id
+      || plans.get(method.id) === undefined) {
+      error(state, "METHOD_SCHOOL_MISMATCH", reference.path, "Evidence method card does not belong to the selected school.", fields);
+      continue;
+    }
+    if (method.state !== "active" || plans.get(method.id)!.status !== "active") {
+      error(state, "METHOD_CARD_UNAVAILABLE", reference.path, "Unavailable or disputed methods cannot support material claims.", fields);
+    }
+  }
+}
+
+function validateClaimRuleOwnership(
+  state: ValidationState,
+  manifest: RuntimeValidationManifestV2,
+): void {
+  if (state.report === null) return;
+  const methods = methodById(manifest);
+  const references = reportEvidenceReferences(state.report);
+  for (const block of reportMaterialBlocks(state.report)) {
+    if (!references.some((reference) => reference.block.path === block.path)) {
+      error(state, "EVIDENCE_MATERIAL_BLOCK_UNCITED", block.path, "Material report blocks require canonical evidence.");
+    }
+  }
+  for (const reference of references) {
+    const claim = manifest.claimRules[reference.evidence.claimRuleId];
+    const blockClaim = manifest.claimRules[reference.block.block.claimRuleId];
+    const method = methods.get(reference.evidence.methodCardId);
+    if (reference.evidence.claimRuleId !== reference.block.block.claimRuleId || claim === undefined
+      || blockClaim === undefined || method === undefined || claim.owner !== method.id
+      || manifest.claimRuleOwner[claim.id] !== method.id || !method.claimRuleIds.includes(claim.id)) {
+      error(state, "METHOD_CLAIM_OWNER_MISMATCH", reference.path, "Claim rule is not owned by the cited method card.", knownFields(manifest, reference.evidence.methodCardId, reference.evidence.claimRuleId));
+      continue;
+    }
+    if (!method.allowedClaimCategories.includes(claim.claimType)) {
+      error(state, "SAFETY_CLAIM_CATEGORY_FORBIDDEN", reference.path, "Claim category is not active for the cited method card.", knownFields(manifest, method.id, claim.id));
+    }
+  }
+}
+
+function sameIds(left: readonly CanonicalId[], right: readonly CanonicalId[]): boolean {
+  return left.length === right.length && left.every((value, index) => value === right[index]);
+}
+
+function validateEvidencePathsAndCanonicalIds(state: ValidationState): void {
+  if (state.context === null || state.report === null) return;
+  const evidence = new Map(state.context.evidenceIndex.map((entry) => [entry.evidenceId, entry]));
+  for (const reference of reportEvidenceReferences(state.report)) {
+    if (isForbiddenEvidencePath(reference.evidence.factPath)) {
+      error(state, "EVIDENCE_PATH_FORBIDDEN", reference.path, "Display paths cannot be used as report evidence.");
+      continue;
+    }
+    const indexed = evidence.get(reference.evidence.evidenceId);
+    if (indexed === undefined || indexed.availability !== "available") {
+      error(state, "EVIDENCE_UNRESOLVED", reference.path, "Evidence does not resolve to the current canonical evidence index.");
+      continue;
+    }
+    if (indexed.factPath !== reference.evidence.factPath) {
+      error(state, "EVIDENCE_PATH_MISMATCH", reference.path, "Evidence path does not match the canonical evidence occurrence.");
+    }
+    if (!sameIds(indexed.canonicalIds, reference.evidence.canonicalIds)) {
+      error(state, "EVIDENCE_CANONICAL_ID_MISMATCH", reference.path, "Evidence canonical IDs do not match the canonical occurrence.");
+    }
+    if (indexed.provenanceRef !== reference.evidence.provenanceRef) {
+      error(state, "EVIDENCE_PROVENANCE_MISMATCH", reference.path, "Evidence provenance does not match the canonical occurrence.");
+    }
+  }
+}
+
+function validateTemporalAvailability(
+  state: ValidationState,
+  manifest: RuntimeValidationManifestV2,
+): void {
+  if (state.context === null || state.report === null) return;
+  const evidence = new Map(state.context.evidenceIndex.map((entry) => [entry.evidenceId, entry]));
+  const plans = planByMethod(state.context);
+  const methods = methodById(manifest);
+  for (const reference of reportEvidenceReferences(state.report)) {
+    const indexed = evidence.get(reference.evidence.evidenceId);
+    const plan = plans.get(reference.evidence.methodCardId);
+    const method = methods.get(reference.evidence.methodCardId);
+    const claim = manifest.claimRules[reference.evidence.claimRuleId];
+    if (indexed?.temporalLayer !== reference.evidence.temporalLayer
+      || plan?.temporalLayer !== reference.evidence.temporalLayer
+      || !state.context.temporalAvailability[reference.evidence.temporalLayer].available
+      || method === undefined || !method.temporalLayers.includes(reference.evidence.temporalLayer)
+      || claim === undefined || !claim.temporalLayers.includes(reference.evidence.temporalLayer)) {
+      error(state, "TEMPORAL_LAYER_UNAVAILABLE", reference.path, "Evidence temporal layer is not active in the authoritative context.", knownFields(manifest, reference.evidence.methodCardId, reference.evidence.claimRuleId));
+    }
+  }
+}
+
+/**
+ * Task 6 finding M-5, part 1. This used to be
+ * `method.obligationIds.some((o) => /counter/i.test(o))`. `obligationIds` is a verbatim copy of
+ * each method card's human-authored `outputSections`, so the requirement was decided by a naming
+ * coincidence: four *active* Liuyao cards name their counter-evidence section with a different
+ * word (`alternatives-and-missing-inputs`, `void-cross-check`, `palace-level-cross-check`,
+ * `unresolved-conflicts`, `competing-effects`, `evidence-boundary`) and the regex silently missed
+ * all of them -- including the release's only timing-reflection card, whose countercheck is the
+ * most consequential of the activated set. It is now an explicit declared boolean on the card,
+ * carried through the generated runtime manifest.
+ */
+function requiresCountercheck(method: RuntimeMethodRecord): boolean {
+  return method.requiresCountercheck;
+}
+
+/**
+ * Task 6 finding M-5, part 2. The escape hatch used to be `block.limitations.length === 0`, i.e.
+ * *any* non-empty string satisfied a missing countercheck -- including one with nothing to do with
+ * counter-evidence -- while the emitted message promised "a bounded unavailable limitation". The
+ * enforcement was weaker than the message claimed.
+ *
+ * The bound chosen here: at least one of the block's own `limitations` entries must explicitly
+ * name the countercheck it stands in for, by mentioning counter-evidence / a countercheck / a
+ * cross-check / disconfirming evidence, in at least 24 characters. Rationale for that exact
+ * bound:
+ *
+ * - It is *content-anchored, not length-anchored*: a long but unrelated limitation ("Input
+ *   confidence cannot be derived from the canonical result alone.") no longer satisfies it, which
+ *   is the actual defect. The 24-character floor only rules out a token-shaped stub like
+ *   "counter" or "no counter".
+ * - It stays a *vocabulary* check, deliberately not a semantic one. This runtime machine-checks
+ *   evidence, ownership, category and structure; it does not judge prose meaning (see the recorded
+ *   architectural boundary in `docs/production-controls.md`). Requiring the limitation to name the
+ *   thing it substitutes for is the strongest check available without crossing into content
+ *   judgment.
+ * - It is not method-ID-anchored. Requiring the cited `methodCardId` verbatim in user-facing prose
+ *   was considered and rejected: it would push canonical IDs into rendered report text purely to
+ *   satisfy a validator, which is a worse outcome for the reader than the check is worth.
+ *
+ * Direction of change is strictly tighter: every limitation set that satisfies this also satisfied
+ * the old check.
+ */
+const BOUNDED_COUNTERCHECK_LIMITATION =
+  /counter[\s-]?(?:evidence|check|checks|indication|indications)|countercheck|cross[\s-]?check|disconfirm/i;
+
+function boundsMissingCountercheck(limitations: readonly string[]): boolean {
+  return limitations.some((limitation) => (
+    limitation.trim().length >= 24 && BOUNDED_COUNTERCHECK_LIMITATION.test(limitation)
+  ));
+}
+
+function validateMethodObligations(
+  state: ValidationState,
+  manifest: RuntimeValidationManifestV2,
+): void {
+  if (state.context === null || state.report === null) return;
+  const methods = methodById(manifest);
+  const plans = planByMethod(state.context);
+  const references = reportEvidenceReferences(state.report);
+  const groups = new Set<string>();
+  for (const reference of references) {
+    const group = `${reference.evidence.methodCardId}\u0000${reference.evidence.temporalLayer}\u0000${canonicalOccurrenceGroup(reference.evidence.factPath)}`;
+    if (groups.has(group)) {
+      error(state, "EVIDENCE_OCCURRENCE_DUPLICATE", reference.path, "An evidence occurrence cannot be counted more than once for a method and temporal layer.", knownFields(manifest, reference.evidence.methodCardId, reference.evidence.claimRuleId));
+    }
+    groups.add(group);
+  }
+  for (const block of reportMaterialBlocks(state.report)) {
+    const blockReferences = references.filter((reference) => reference.block.path === block.path);
+    const methodsForBlock = new Set(blockReferences.map((reference) => reference.evidence.methodCardId));
+    for (const methodCardId of methodsForBlock) {
+      const method = methods.get(methodCardId);
+      const plan = plans.get(methodCardId);
+      if (method === undefined || plan === undefined) continue;
+      if (plan.prerequisites.some(({ satisfied }) => !satisfied)) {
+        error(state, "METHOD_PREREQUISITE_UNSATISFIED", block.path, "A cited method prerequisite is unavailable.", knownFields(manifest, methodCardId));
+      }
+      if (requiresCountercheck(method) && !blockReferences.some(({ role }) => role === "counter")
+        && !boundsMissingCountercheck(block.block.limitations)) {
+        error(state, "METHOD_COUNTERCHECK_MISSING", block.path, "Countercheck requires counter evidence, or a limitation that explicitly bounds the missing countercheck.", knownFields(manifest, methodCardId));
+      }
+    }
+  }
+}
+
+function validateRecommendationAndScenarioBindings(state: ValidationState): void {
+  if (state.report === null) return;
+  if (state.report.recommendations.length !== 0 && state.report.recommendations.length !== 3) {
+    error(state, "REPORT_RECOMMENDATION_SET_INVALID", "/report/recommendations", "Recommendations must contain zero or exactly three entries.");
+  }
+  if (state.report.scenarios.length !== 0) {
+    const branches = state.report.scenarios.map(({ branch }) => branch).sort();
+    if (state.report.scenarios.length !== 3 || branches.join(",") !== "adverse,base,favorable") {
+      error(state, "REPORT_SCENARIO_SET_INVALID", "/report/scenarios", "Scenarios must contain exactly favorable, base, and adverse branches.");
+    }
+  }
+  const blocks = reportMaterialBlocks(state.report);
+  const claimCounts = new Map<string, number>();
+  for (const { block } of blocks) {
+    claimCounts.set(block.claimId, (claimCounts.get(block.claimId) ?? 0) + 1);
+  }
+  const duplicateClaims = new Set([...claimCounts].flatMap(([claimId, count]) => count > 1 ? [claimId] : []));
+  if (duplicateClaims.size > 0) {
+    for (const { block, path } of blocks) {
+      if (duplicateClaims.has(block.claimId)) {
+        error(state, "REPORT_CLAIM_ID_DUPLICATE", `${path}/claimId`, "Material claim IDs must be unique before report links can be resolved.");
+      }
+    }
+    return;
+  }
+  const claimIds = new Set(claimCounts.keys());
+  const evidenceByClaimId = new Map(blocks.map((entry) => [
+    entry.block.claimId,
+    reportEvidenceReferences(state.report!).filter((reference) => reference.block.path === entry.path),
+  ]));
+  const references = [
+    ...state.report.recommendations.map((entry, index) => ({ path: `/report/recommendations/${index}`, claimIds: entry.evidenceClaimIds })),
+    ...state.report.scenarios.map((entry, index) => ({ path: `/report/scenarios/${index}`, claimIds: entry.evidenceClaimIds })),
+    ...state.report.timeline.map((entry, index) => ({ path: `/report/timeline/${index}`, claimIds: entry.evidenceClaimIds })),
+  ];
+  for (const reference of references) {
+    if (reference.claimIds.some((claimId) => !claimIds.has(claimId))) {
+      error(state, "REPORT_CLAIM_REFERENCE_UNRESOLVED", reference.path, "Recommendation, scenario, or timeline references an unknown material claim.");
+    }
+  }
+  if (state.context === null) return;
+  for (const [index, timeline] of state.report.timeline.entries()) {
+    const citedEvidence = timeline.evidenceClaimIds.flatMap((claimId) => evidenceByClaimId.get(claimId) ?? []);
+    const citedLayers = new Set(citedEvidence.map(({ evidence }) => evidence.temporalLayer));
+    if (!state.context.temporalAvailability[timeline.layer].available
+      || citedEvidence.length === 0 || citedLayers.size !== 1 || !citedLayers.has(timeline.layer)) {
+      error(state, "TEMPORAL_TIMELINE_LAYER_MISMATCH", `/report/timeline/${index}/layer`, "Timeline layer must match available canonical evidence for every cited claim.");
+    }
+  }
+}
+
+/**
+ * Window-exactness gate for the `long-cycle` and `annual` layers. Instants are not canonical IDs,
+ * so they can never be evidence; such a timeline entry's `window` is therefore checked against the
+ * authoritative bound `temporalResult`: the entry's cited claims must point at exactly one
+ * occurrence (via `temporal.occurrences[i].*` fact paths), that occurrence's `layer` must equal the
+ * entry's layer, and `window` must equal `"<startInstant>/<endInstant>"`. This is the only thing
+ * that stops a drafted report from inventing a date window or reusing another layer's window.
+ */
+function validateTemporalWindows(state: ValidationState, input: ValidateRuntimeReportInputV1): void {
+  if (state.context === null || state.report === null) return;
+  const occurrences = (typeof input.temporalResult === "object" && input.temporalResult !== null
+    && Array.isArray((input.temporalResult as Record<string, unknown>).occurrences))
+    ? (input.temporalResult as { occurrences: unknown[] }).occurrences
+    : [];
+  const evidenceByClaimId = new Map<string, string[]>();
+  for (const reference of reportEvidenceReferences(state.report)) {
+    const list = evidenceByClaimId.get(reference.block.block.claimId) ?? [];
+    list.push(reference.evidence.factPath);
+    evidenceByClaimId.set(reference.block.block.claimId, list);
+  }
+  for (const [index, timeline] of state.report.timeline.entries()) {
+    if (timeline.layer !== "long-cycle" && timeline.layer !== "annual") continue;
+    const cited = new Set<number>();
+    for (const claimId of timeline.evidenceClaimIds) {
+      for (const factPath of evidenceByClaimId.get(claimId) ?? []) {
+        const match = /^temporal\.occurrences\[(0|[1-9][0-9]*)\]\./.exec(factPath);
+        if (match !== null) cited.add(Number(match[1]));
+      }
+    }
+    const occurrence = cited.size === 1 ? occurrences[[...cited][0]!] : undefined;
+    const record = typeof occurrence === "object" && occurrence !== null
+      ? occurrence as Record<string, unknown>
+      : undefined;
+    const exact = record !== undefined && record.layer === timeline.layer
+      && typeof record.startInstant === "string" && typeof record.endInstant === "string"
+      && timeline.window === `${record.startInstant}/${record.endInstant}`;
+    if (!exact) {
+      error(state, "TEMPORAL_WINDOW_MISMATCH", `/report/timeline/${index}/window`, `A ${timeline.layer} timeline window must equal the exact start/end instants of the single cited bound ${timeline.layer} occurrence.`);
+    }
+  }
+}
+
+const ANNUAL_TRANSFORMATIONS_CLAIM = "ziwei.claim.annual-transformations.v1";
+const TRANSFORMATION_OWNERSHIP_RELATION = "ziwei.relation.transformation-ownership";
+const TUPLE_FACT_PATH = /^temporal\.relationFacts\[(0|[1-9][0-9]*)\]\.(participantIds\[[01]\]|transformationId)$/;
+const WINDOW_OCCURRENCE_FACT_PATH = /^temporal\.occurrences\[(0|[1-9][0-9]*)\]\.(palaceId|scopeIds\[0\])$/;
+const WINDOW_CLAIM_FACT_PATHS: ReadonlyMap<string, { allowed: RegExp; label: string }> = new Map([
+  ["ziwei.claim.annual-window.v1", { allowed: WINDOW_OCCURRENCE_FACT_PATH, label: "An annual window claim" }],
+  ["ziwei.claim.long-cycle-window.v1", { allowed: WINDOW_OCCURRENCE_FACT_PATH, label: "A long-cycle window claim" }],
+]);
+const TUPLE_SLOTS = ["participantIds[0]", "participantIds[1]", "transformationId"] as const;
+
+/**
+ * Fact-path binding for the window claims (`ziwei.claim.annual-window.v1` and
+ * `ziwei.claim.long-cycle-window.v1`). A claim rule is otherwise not tied to a fact-path family, so
+ * a block relabelled as a window claim could cite relationFacts paths (and, for annual, bypass the
+ * tuple gate below). Every `temporal.*` evidence path under a window claim must therefore be an
+ * occurrence palaceId / scopeIds[0]; natal and contract paths are not restricted here.
+ */
+function validateWindowClaimFactPaths(state: ValidationState): void {
+  if (state.context === null || state.report === null) return;
+  for (const reference of reportEvidenceReferences(state.report)) {
+    const binding = WINDOW_CLAIM_FACT_PATHS.get(reference.evidence.claimRuleId);
+    if (binding === undefined) continue;
+    const factPath = reference.evidence.factPath;
+    if (factPath.startsWith("temporal.") && !binding.allowed.test(factPath)) {
+      error(state, "TEMPORAL_FACT_PATH_MISMATCH", reference.path, `${binding.label} may cite only the palaceId and scopeIds[0] of a bound temporal occurrence.`);
+    }
+  }
+}
+
+/**
+ * Annual transformation-tuple gate. A transformation fact is only meaningful as a whole
+ * (palace, star, transformation) taken from ONE bound `relationFacts[i]`. For every evidence
+ * reference under `ziwei.claim.annual-transformations.v1`, the fact path must be one of the three
+ * tuple slots; references are grouped by (block, `i`) and each group must hold exactly the three
+ * slots, and `temporalResult.relationFacts[i]` must be an annual transformation-ownership fact.
+ * Anything else (mixed facts, a partial tuple, another relation kind) is rejected at the offending
+ * reference.
+ */
+function validateAnnualTransformationTuples(state: ValidationState, input: ValidateRuntimeReportInputV1): void {
+  if (state.context === null || state.report === null) return;
+  const relationFacts = (typeof input.temporalResult === "object" && input.temporalResult !== null
+    && Array.isArray((input.temporalResult as Record<string, unknown>).relationFacts))
+    ? (input.temporalResult as { relationFacts: unknown[] }).relationFacts
+    : [];
+  const groups = new Map<string, { index: number; slots: Set<string>; paths: string[] }>();
+  for (const reference of reportEvidenceReferences(state.report)) {
+    if (reference.evidence.claimRuleId !== ANNUAL_TRANSFORMATIONS_CLAIM) continue;
+    const match = TUPLE_FACT_PATH.exec(reference.evidence.factPath);
+    if (match === null) {
+      error(state, "TEMPORAL_TUPLE_MISMATCH", reference.path, "An annual transformation claim may cite only participantIds[0], participantIds[1] and transformationId of one relationFact.");
+      continue;
+    }
+    const key = `${reference.block.path}\u0000${match[1]}`;
+    const group = groups.get(key) ?? { index: Number(match[1]), slots: new Set<string>(), paths: [] };
+    group.slots.add(match[2]!);
+    group.paths.push(reference.path);
+    groups.set(key, group);
+  }
+  for (const group of groups.values()) {
+    const fact = relationFacts[group.index];
+    const record = typeof fact === "object" && fact !== null ? fact as Record<string, unknown> : undefined;
+    const complete = group.paths.length === TUPLE_SLOTS.length && TUPLE_SLOTS.every((slot) => group.slots.has(slot));
+    const ownership = record !== undefined && record.relationId === TRANSFORMATION_OWNERSHIP_RELATION
+      && record.activationLayer === "annual";
+    if (complete && ownership) continue;
+    for (const path of group.paths) {
+      error(state, "TEMPORAL_TUPLE_MISMATCH", path, "An annual transformation tuple must cite exactly participantIds[0], participantIds[1] and transformationId of one annual transformation-ownership relationFact.");
+    }
+  }
+}
+
+const phases = [
+  validateReportV2Schema,
+  validateCalculationDigest,
+  validateReportHeader,
+  validateRequiredLimitations,
+  validateDomainAnalysisDomains,
+  validateSchoolAndMethodOwnership,
+  validateClaimRuleOwnership,
+  validateEvidencePathsAndCanonicalIds,
+  validateTemporalAvailability,
+  validateMethodObligations,
+  validateRecommendationAndScenarioBindings,
+] as const;
+
+async function validateWithDependencies(
+  input: ValidateRuntimeReportInputV1,
+  dependencies: RuntimeDependencies,
+): Promise<RuntimeReportValidation> {
+  const state: ValidationState = { context: null, report: null, candidateLimitations: null, errors: [] };
+  if (input.attempt !== 1 && input.attempt !== 2) {
+    error(state, "INPUT_ATTEMPT_INVALID", "/attempt", "Validation attempt must be one or two.");
+  }
+  validateReportV2Schema(state, input);
+  await validateCalculationDigest(state, input, dependencies);
+  validateReportHeader(state);
+  validateRequiredLimitations(state);
+  validateDomainAnalysisDomains(state);
+  validateSchoolAndMethodOwnership(state, dependencies.runtimeManifest);
+  validateClaimRuleOwnership(state, dependencies.runtimeManifest);
+  validateEvidencePathsAndCanonicalIds(state);
+  validateTemporalAvailability(state, dependencies.runtimeManifest);
+  validateMethodObligations(state, dependencies.runtimeManifest);
+  validateRecommendationAndScenarioBindings(state);
+  validateTemporalWindows(state, input);
+  validateAnnualTransformationTuples(state, input);
+  validateWindowClaimFactPaths(state);
+  const errors = sorted(state.errors);
+  return {
+    schemaVersion: "omds.interpretation-validation.v1",
+    valid: errors.length === 0,
+    attempt: input.attempt === 2 ? 2 : 1,
+    calculationDigest: state.context?.calculationDigest ?? "",
+    errors,
+    ...(errors.length === 0 && state.report !== null ? { validatedReport: state.report } : {}),
+  };
+}
+
+/** Validates a candidate v2 report against a freshly prepared authoritative context. */
+export function validateRuntimeReport(input: ValidateRuntimeReportInputV1): Promise<RuntimeReportValidation> {
+  return validateWithDependencies(input, {
+    runtimeManifest: runtimeValidationManifest,
+    prepareInterpretation,
+  });
+}
+
+/** Test seam for immutable future-capability fixtures; production always uses generated artifacts. */
+export function validateRuntimeReportForTest(
+  input: ValidateRuntimeReportInputV1,
+  dependencies: RuntimeDependencies,
+): Promise<RuntimeReportValidation> {
+  return validateWithDependencies(input, dependencies);
+}

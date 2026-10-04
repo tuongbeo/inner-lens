@@ -1,0 +1,143 @@
+id: liuyao.method.tomb-storage.v1
+system: liuyao
+schoolProfileId: liuyao.school.jingfang-zengshan.v1
+version: 1
+topic: tomb-storage
+status: school-specific
+requires:
+  - liuyao.school.jingfang-zengshan.v1
+  - common.element.wood
+  - common.element.fire
+  - common.element.earth
+  - common.element.metal
+  - common.element.water
+  - common.branch.chen
+  - common.branch.xu
+  - common.branch.chou
+  - common.branch.wei
+  - liuyao.state.month-supported
+  - liuyao.state.month-broken
+  - liuyao.state.day-supported
+  - liuyao.state.day-clashed
+  - liuyao.state.void
+workflow:
+  - "Use TOMB_MAP exactly: common.element.wood->tomb:common.branch.wei, common.element.fire->tomb:common.branch.xu, common.element.metal->tomb:common.branch.chou, common.element.water->tomb:common.branch.chen, common.element.earth->tomb:common.branch.chen."
+  - "Inspect ganzhi.month, ganzhi.day, moving primary branches, and moving changed branches for the mapped tomb branch, recording the exact entry source."
+  - "Evaluate liuyao.state.month-supported and liuyao.state.day-supported beside liuyao.state.month-broken and liuyao.state.day-clashed on every selected line before distinguishing storage-like and constraint-like hypotheses; keep mixed markers unresolved."
+  - "If the mapped tomb branch appears in ganzhi.voidBranchIds or the selected line carries liuyao.state.void, record a void countercondition without assuming release or continuation."
+  - "Use TOMB_RELEASE_PAIRS exactly: tomb:common.branch.wei->release:common.branch.chou, tomb:common.branch.xu->release:common.branch.chen, tomb:common.branch.chou->release:common.branch.wei, tomb:common.branch.chen->release:common.branch.xu."
+  - "Treat a mapped release branch as a candidate only when it appears in month, day, a changing line, or changed.branchId; these four release branches map to common.element.earth, so test common.element.earth against every selected focus through GENERATION_CYCLE common.element.wood->common.element.fire, common.element.fire->common.element.earth, common.element.earth->common.element.metal, common.element.metal->common.element.water, common.element.water->common.element.wood."
+  - "Also counter-check the release element through CONTROL_CYCLE common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood; an opposing branch is not presumed supportive."
+  - "When a moving line changes to its TOMB_MAP branch, record a conditional changed-tomb transition and cross-check liuyao.state.void, liuyao.state.month-broken, and liuyao.state.day-clashed facts."
+  - "Return tomb candidates, entry sources, strength context, release counter-effects, and missing evidence without assigning a result."
+  - "This workflow implements liuyao.claim.tomb-storage.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
+supportingIndicators:
+  - liuyao.state.month-supported
+  - liuyao.state.day-supported
+counterIndicators:
+  - liuyao.state.month-broken
+  - liuyao.state.day-clashed
+  - liuyao.state.void
+safetyPolicy:
+  version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - unsupported-force-aggregation
+    - unsupported-favorability
+    - suppressed-counterevidence
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: tomb-storage evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: tomb-storage evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: tomb-storage evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: unsupported-force-aggregation
+      basis: tomb-storage evidence
+    - kind: prohibited-practice
+      category: unsupported-favorability
+      basis: tomb-storage evidence
+    - kind: prohibited-practice
+      category: suppressed-counterevidence
+      basis: tomb-storage evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: tomb-storage evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
+      basis: tomb-storage evidence
+outputSections:
+  - tomb-candidates
+  - entry-source
+  - strength-context
+  - void-and-release-counterchecks
+  - unresolved-conditions
+requiresCountercheck: true
+sources:
+  - sourceId: johnson-liuyao-divination
+    locator: references/04-动静暗破.md#L10-L22
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: The exact opposition pairs are reused only to identify release candidates, not to import month-break meanings.
+  - sourceId: johnson-liuyao-divination
+    locator: references/07-墓库论.md#L5-L24
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Element-to-tomb mapping is retained as a deterministic candidate lookup without narrative meaning.
+  - sourceId: johnson-liuyao-divination
+    locator: references/07-墓库论.md#L25-L35
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Entry locations are retained only when the corresponding month, day, moving, or changed branch is emitted.
+  - sourceId: johnson-liuyao-divination
+    locator: references/07-墓库论.md#L36-L44
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Storage and constraint alternatives are conditionalized on independent strength markers, not assumed.
+  - sourceId: johnson-liuyao-divination
+    locator: references/07-墓库论.md#L45-L74
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Void and opposing-branch effects are retained as bilateral counter-checks; asserted outcomes are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/07-墓库论.md#L86-L98
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: The summary is used only as a candidate checklist, never as a result template.
+  - sourceId: johnson-liuyao-method-authority
+    locator: references/07-墓库论.md#L5-L24
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Owner-attested method authority backing liuyao.claim.tomb-storage.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).

@@ -1,0 +1,29 @@
+id: ziwei.school.zhongzhou.v1
+system: ziwei
+version: 1
+selectionRole: default
+primaryMethods:
+  - ziwei.method.verify-chart.v1
+  - ziwei.method.global-star-system.v1
+  - ziwei.method.life-body-axis.v1
+  - ziwei.method.palace-network.v1
+  - ziwei.method.four-transformations.v1
+  - ziwei.method.domain-analysis.v1
+  - ziwei.method.timing.v1
+  - ziwei.method.long-cycle.v1
+  - ziwei.method.annual-cycle.v1
+optionalMethods: []
+prohibitedMixing:
+  - ziwei.school.sanhe.v1
+  - ziwei.school.feixing.v1
+  - ziwei.school.qintian-sihua.v1
+disputes: []
+sources:
+  - sourceId: linden-ziwei-doushu-skill
+    locator: README.md#L69-L78
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Zhongzhou wholeness and evidence-chain principles are adapted as the default method pack; other named schools require separate explicit selection.
+  - sourceId: linden-ziwei-doushu-skill
+    locator: SKILL.md#L50-L73
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: The source's Zhongzhou-first declaration supports the school boundary, while mixed-school auxiliary use is rejected unless a separate reviewed profile is selected.

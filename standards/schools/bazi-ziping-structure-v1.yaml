@@ -1,0 +1,29 @@
+id: bazi.school.ziping-structure.v1
+system: bazi
+version: 1
+selectionRole: default
+primaryMethods:
+  - bazi.method.verify-chart.v1
+  - bazi.method.seasonal-strength.v1
+  - bazi.method.ziping-structure.v1
+  - bazi.method.relations.v1
+  - bazi.method.domain-analysis.v1
+  - bazi.method.timing.v1
+optionalMethods: []
+prohibitedMixing:
+  - bazi.method.useful-god.balance
+  - bazi.method.useful-god.climate-adjustment
+  - bazi.method.useful-god.bridging
+disputes:
+  - topic: bazi.dispute.useful-god-concepts
+    position: Apply the structure lens only in this profile; balance, climate adjustment, and bridging remain opt-in alternatives rather than supporting votes.
+    unresolved: true
+sources:
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L130-L149
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Zi Ping structure vocabulary is adapted into evidence procedures; rank, success, and adversity assertions are excluded.
+  - sourceId: jinchenma94-bazi-skill
+    locator: SKILL.md#L170-L173
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: The source's separate analysis phase is retained as provenance for the six-card workflow; unsafe downstream procedures are independently excluded.

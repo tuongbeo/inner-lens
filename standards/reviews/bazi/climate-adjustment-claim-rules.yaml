@@ -1,0 +1,43 @@
+version: 1
+records:
+  - claimRuleId: bazi.claim.climate-adjustment-lookup.v1
+    methodCardId: bazi.method.climate-adjustment.v1
+    schoolProfileId: bazi.school.climate-adjustment.v1
+    domain: climate-adjustment
+    allowedObservation: "Không dùng bảng chi-mùa vì bảng ngũ hành địa chi của nguồn không có cột mùa; chỉ khi can ngày cùng địa chi tháng khớp đúng một trong ba trường hợp đóng đã nêu của nguồn, Giáp cộng Dần dùng Bính rồi Quý, Giáp cộng Dậu dùng Đinh rồi Bính, Canh cộng Tý dùng Bính rồi Giáp rồi Đinh, mới ghi nhận từng can ứng cử theo đúng thứ tự nguồn và đánh dấu trạng thái hiện diện tường minh, hiện diện ẩn, vắng mặt, hoặc xung đột dựa trên kho bằng chứng đã phát sinh; mọi cặp can ngày và địa chi tháng khác được ghi là không có ánh xạ nguồn."
+    requiredEvidenceGroups:
+      - "BaziProfile hợp lệ với schoolProfileId đúng bazi.school.ziping-structure.v1 cho tính toán, cùng MethodSelectionContext chọn bazi.school.climate-adjustment.v1"
+      - "dayMasterId và địa chi tháng để tra bảng mùa và để khớp đúng ba trường hợp đóng đã nêu"
+      - "toàn bộ can hiện và ẩn trên bốn trụ để đánh dấu trạng thái hiện diện của từng can ứng cử"
+    counterChecks:
+      - "Với hai điều kiện khí hậu tổng quát, hạ hỏa vượng cần xét thủy và đông thủy vượng cần xét hỏa, báo cáo là không sẵn có trừ khi có một dữ kiện xác định đã duyệt riêng biệt xác lập điều kiện đó, không suy từ mùa hay số lần xuất hiện"
+      - "Với mọi cặp can ngày và địa chi tháng ngoài ba trường hợp đóng đã nêu, không ngoại suy bảng mười hai tháng, không nội suy từ chu kỳ ngũ hành, không thay bằng mùa tương tự, không dùng quy tắc ghi nhớ chung"
+      - "Đối chiếu phạm vi nguồn, quan hệ có chung thành phần, thời gian còn thiếu và các điều kiện nguồn cạnh tranh trước khi trả kết quả"
+    prohibitedConclusions:
+      - "Không đưa ra kết luận thần hữu dụng hay phán quyết khí hậu hoặc ngũ hành nào thuận lợi hoặc bất lợi cho người xem"
+      - "Không coi việc vắng mặt một can trong ba trường hợp đóng là khuyến nghị thêm, mua, đeo, đặt tên, hay hóa giải nghi lễ bất kỳ điều gì"
+      - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ bằng chứng điều hậu khí hậu"
+      - "Không trộn kết quả với trường phái cách cục hay cân bằng vượng suy trong cùng một kết luận"
+      - "Không gán ngày lịch hay thời điểm cụ thể, và không đưa ra điểm số hay phần trăm sức mạnh, từ bằng chứng của thẻ này"
+    sourceRefs:
+      - sourceId: jinchenma94-bazi-method-authority.climate-adjustment
+        locator: "references/wuxing-tables.md#L14-L33"
+        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+        note: Exact stem element identities support the card's closed evidence inventory without importing directions, personality, or seasonal destiny claims.
+      - sourceId: jinchenma94-bazi-method-authority.climate-adjustment
+        locator: "references/wuxing-tables.md#L34-L52"
+        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+        note: Exact branch element and lunar-month identities support the closed lookup keyed by day stem and month branch. The table has no season column, so no branch-to-season table is retained, and zodiac, colloquial time and interpretive attributes are not used.
+      - sourceId: jinchenma94-bazi-method-authority.climate-adjustment
+        locator: "references/classical-texts.md#L16-L24"
+        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+        note: The two generic seasonal conditions are retained only as conditional inspections because the profile does not emit a strength conclusion.
+      - sourceId: jinchenma94-bazi-method-authority.climate-adjustment
+        locator: "references/classical-texts.md#L25-L31"
+        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+        note: Three examples become closed exact lookup cases; promised outcomes, medicinal metaphors, and a fabricated complete table are excluded.
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved

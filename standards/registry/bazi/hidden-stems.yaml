@@ -1,0 +1,85 @@
+definitions:
+  - id: bazi.hidden-stems.zi
+    system: bazi
+    kind: hidden-stem-mapping
+    labels: { zh-Hant: 子藏干, zh-Hans: 子藏干, vi: Tàng Can Tý, en: Zi Hidden Stems }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#地支藏干表:子, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Mapping identity only; the exhaustive immutable runtime table maps Zi to Gui. }]
+  - id: bazi.hidden-stems.chou
+    system: bazi
+    kind: hidden-stem-mapping
+    labels: { zh-Hant: 丑藏干, zh-Hans: 丑藏干, vi: Tàng Can Sửu, en: Chou Hidden Stems }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#地支藏干表:丑, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Mapping identity only; runtime order is main middle residual Qi. }]
+  - id: bazi.hidden-stems.yin
+    system: bazi
+    kind: hidden-stem-mapping
+    labels: { zh-Hant: 寅藏干, zh-Hans: 寅藏干, vi: Tàng Can Dần, en: Yin Hidden Stems }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#地支藏干表:寅, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Mapping identity only; runtime order is main middle residual Qi. }]
+  - id: bazi.hidden-stems.mao
+    system: bazi
+    kind: hidden-stem-mapping
+    labels: { zh-Hant: 卯藏干, zh-Hans: 卯藏干, vi: Tàng Can Mão, en: Mao Hidden Stems }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#地支藏干表:卯, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Mapping identity only; the exhaustive immutable runtime table maps Mao to Yi. }]
+  - id: bazi.hidden-stems.chen
+    system: bazi
+    kind: hidden-stem-mapping
+    labels: { zh-Hant: 辰藏干, zh-Hans: 辰藏干, vi: Tàng Can Thìn, en: Chen Hidden Stems }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#地支藏干表:辰, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Mapping identity only; runtime order is main middle residual Qi. }]
+  - id: bazi.hidden-stems.si
+    system: bazi
+    kind: hidden-stem-mapping
+    labels: { zh-Hant: 巳藏干, zh-Hans: 巳藏干, vi: Tàng Can Tỵ, en: Si Hidden Stems }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#地支藏干表:巳, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Mapping identity only; runtime order is main middle residual Qi. }]
+  - id: bazi.hidden-stems.wu
+    system: bazi
+    kind: hidden-stem-mapping
+    labels: { zh-Hant: 午藏干, zh-Hans: 午藏干, vi: Tàng Can Ngọ, en: Wu Hidden Stems }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#地支藏干表:午, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Mapping identity only; runtime order is main then middle Qi. }]
+  - id: bazi.hidden-stems.wei
+    system: bazi
+    kind: hidden-stem-mapping
+    labels: { zh-Hant: 未藏干, zh-Hans: 未藏干, vi: Tàng Can Mùi, en: Wei Hidden Stems }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#地支藏干表:未, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Mapping identity only; runtime order is main middle residual Qi. }]
+  - id: bazi.hidden-stems.shen
+    system: bazi
+    kind: hidden-stem-mapping
+    labels: { zh-Hant: 申藏干, zh-Hans: 申藏干, vi: Tàng Can Thân, en: Shen Hidden Stems }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#地支藏干表:申, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Mapping identity only; runtime order is main middle residual Qi. }]
+  - id: bazi.hidden-stems.you
+    system: bazi
+    kind: hidden-stem-mapping
+    labels: { zh-Hant: 酉藏干, zh-Hans: 酉藏干, vi: Tàng Can Dậu, en: You Hidden Stems }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#地支藏干表:酉, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Mapping identity only; the exhaustive immutable runtime table maps You to Xin. }]
+  - id: bazi.hidden-stems.xu
+    system: bazi
+    kind: hidden-stem-mapping
+    labels: { zh-Hant: 戌藏干, zh-Hans: 戌藏干, vi: Tàng Can Tuất, en: Xu Hidden Stems }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#地支藏干表:戌, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Mapping identity only; runtime order is main middle residual Qi. }]
+  - id: bazi.hidden-stems.hai
+    system: bazi
+    kind: hidden-stem-mapping
+    labels: { zh-Hant: 亥藏干, zh-Hans: 亥藏干, vi: Tàng Can Hợi, en: Hai Hidden Stems }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#地支藏干表:亥, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Mapping identity only; runtime order is main then middle Qi. }]

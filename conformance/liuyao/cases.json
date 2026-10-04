@@ -1,0 +1,3154 @@
+[
+  {
+    "caseId": "landmark-day-boundary-at-zi",
+    "castAt": "2026-06-29T23:00:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "day-boundary",
+      "strength-boundaries"
+    ],
+    "description": "Exactly at the local Zi-hour day/hour-pillar rollover",
+    "kind": "landmark",
+    "lines": [
+      8,
+      7,
+      8,
+      7,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-day-boundary-before-zi",
+    "castAt": "2026-06-29T22:59:59+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "day-boundary",
+      "strength-boundaries"
+    ],
+    "description": "One second before the local Zi-hour day/hour-pillar rollover",
+    "kind": "landmark",
+    "lines": [
+      7,
+      8,
+      7,
+      8,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-dispute-qian-moving-2",
+    "coverage": [
+      "changed-relations",
+      "changed-relation-parents",
+      "moving-position-2",
+      "changed-relation-dispute"
+    ],
+    "description": "Single moving line at bottom-to-top position 2 covering parents",
+    "kind": "landmark",
+    "lines": [
+      7,
+      9,
+      7,
+      7,
+      7,
+      7
+    ],
+    "movingPositions": [
+      2
+    ],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace",
+        "changed-structure"
+      ]
+    }
+  },
+  {
+    "caseId": "landmark-dispute-qian-moving-3",
+    "coverage": [
+      "changed-relations",
+      "changed-relation-parents",
+      "moving-position-3",
+      "changed-relation-dispute"
+    ],
+    "description": "Single moving line at bottom-to-top position 3 covering parents",
+    "kind": "landmark",
+    "lines": [
+      7,
+      7,
+      9,
+      7,
+      7,
+      7
+    ],
+    "movingPositions": [
+      3
+    ],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace",
+        "changed-structure"
+      ]
+    }
+  },
+  {
+    "caseId": "landmark-dispute-qian-moving-4",
+    "coverage": [
+      "changed-relations",
+      "changed-relation-parents",
+      "moving-position-4",
+      "changed-relation-dispute"
+    ],
+    "description": "Single moving line at bottom-to-top position 4 covering parents",
+    "kind": "landmark",
+    "lines": [
+      7,
+      7,
+      7,
+      9,
+      7,
+      7
+    ],
+    "movingPositions": [
+      4
+    ],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace",
+        "changed-structure"
+      ]
+    }
+  },
+  {
+    "caseId": "landmark-dispute-qian-moving-6",
+    "coverage": [
+      "changed-relations",
+      "changed-relation-parents",
+      "moving-position-6",
+      "changed-relation-dispute"
+    ],
+    "description": "Single moving line at bottom-to-top position 6 covering parents",
+    "kind": "landmark",
+    "lines": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      9
+    ],
+    "movingPositions": [
+      6
+    ],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace",
+        "changed-structure"
+      ]
+    }
+  },
+  {
+    "caseId": "landmark-month-boundary-at-jingzhe",
+    "castAt": "2026-03-05T21:59:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "month-boundary",
+      "strength-boundaries"
+    ],
+    "description": "Exactly at the Jing Zhe 2026 month-pillar boundary",
+    "kind": "landmark",
+    "lines": [
+      7,
+      7,
+      8,
+      8,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-month-boundary-before-jingzhe",
+    "castAt": "2026-03-05T21:58:59+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "month-boundary",
+      "strength-boundaries"
+    ],
+    "description": "One second before the Jing Zhe 2026 month-pillar boundary",
+    "kind": "landmark",
+    "lines": [
+      8,
+      8,
+      7,
+      7,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-moving-1",
+    "coverage": [
+      "changed-relations",
+      "changed-relation-wealth",
+      "moving-position-1"
+    ],
+    "description": "Single moving line at bottom-to-top position 1 covering wealth",
+    "kind": "landmark",
+    "lines": [
+      6,
+      8,
+      8,
+      8,
+      8,
+      8
+    ],
+    "movingPositions": [
+      1
+    ],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace",
+        "changed-structure"
+      ]
+    }
+  },
+  {
+    "caseId": "landmark-moving-2",
+    "coverage": [
+      "changed-relations",
+      "changed-relation-offspring",
+      "moving-position-2"
+    ],
+    "description": "Single moving line at bottom-to-top position 2 covering offspring",
+    "kind": "landmark",
+    "lines": [
+      8,
+      9,
+      8,
+      7,
+      8,
+      8
+    ],
+    "movingPositions": [
+      2
+    ],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace",
+        "changed-structure"
+      ]
+    }
+  },
+  {
+    "caseId": "landmark-moving-3",
+    "coverage": [
+      "changed-relations",
+      "changed-relation-siblings",
+      "moving-position-3"
+    ],
+    "description": "Single moving line at bottom-to-top position 3 covering siblings",
+    "kind": "landmark",
+    "lines": [
+      8,
+      8,
+      6,
+      7,
+      7,
+      8
+    ],
+    "movingPositions": [
+      3
+    ],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace",
+        "changed-structure"
+      ]
+    }
+  },
+  {
+    "caseId": "landmark-moving-4",
+    "coverage": [
+      "changed-relations",
+      "changed-relation-parents",
+      "moving-position-4"
+    ],
+    "description": "Single moving line at bottom-to-top position 4 covering parents",
+    "kind": "landmark",
+    "lines": [
+      8,
+      8,
+      8,
+      9,
+      8,
+      7
+    ],
+    "movingPositions": [
+      4
+    ],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace",
+        "changed-structure"
+      ]
+    }
+  },
+  {
+    "caseId": "landmark-moving-5",
+    "coverage": [
+      "changed-relations",
+      "changed-relation-official-ghost",
+      "moving-position-5"
+    ],
+    "description": "Single moving line at bottom-to-top position 5 covering official-ghost",
+    "kind": "landmark",
+    "lines": [
+      8,
+      8,
+      8,
+      8,
+      6,
+      7
+    ],
+    "movingPositions": [
+      5
+    ],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace",
+        "changed-structure"
+      ]
+    }
+  },
+  {
+    "caseId": "landmark-moving-6",
+    "coverage": [
+      "changed-relations",
+      "changed-relation-wealth",
+      "moving-position-6"
+    ],
+    "description": "Single moving line at bottom-to-top position 6 covering wealth",
+    "kind": "landmark",
+    "lines": [
+      7,
+      8,
+      8,
+      7,
+      8,
+      9
+    ],
+    "movingPositions": [
+      6
+    ],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "changed",
+        "changed-palace",
+        "changed-structure"
+      ]
+    }
+  },
+  {
+    "caseId": "landmark-spirit-01",
+    "castAt": "2026-06-29T14:30:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "strength-boundaries"
+    ],
+    "description": "Consecutive-day Ganzhi and Six-Spirit landmark 1",
+    "kind": "landmark",
+    "lines": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-spirit-02",
+    "castAt": "2026-06-30T14:30:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "strength-boundaries"
+    ],
+    "description": "Consecutive-day Ganzhi and Six-Spirit landmark 2",
+    "kind": "landmark",
+    "lines": [
+      8,
+      8,
+      8,
+      7,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-spirit-03",
+    "castAt": "2026-07-01T14:30:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "strength-boundaries"
+    ],
+    "description": "Consecutive-day Ganzhi and Six-Spirit landmark 3",
+    "kind": "landmark",
+    "lines": [
+      8,
+      8,
+      7,
+      8,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-spirit-04",
+    "castAt": "2026-07-02T14:30:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "strength-boundaries"
+    ],
+    "description": "Consecutive-day Ganzhi and Six-Spirit landmark 4",
+    "kind": "landmark",
+    "lines": [
+      8,
+      8,
+      7,
+      7,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-spirit-05",
+    "castAt": "2026-07-03T14:30:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "strength-boundaries"
+    ],
+    "description": "Consecutive-day Ganzhi and Six-Spirit landmark 5",
+    "kind": "landmark",
+    "lines": [
+      8,
+      7,
+      8,
+      7,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-spirit-06",
+    "castAt": "2026-07-04T14:30:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "strength-boundaries"
+    ],
+    "description": "Consecutive-day Ganzhi and Six-Spirit landmark 6",
+    "kind": "landmark",
+    "lines": [
+      8,
+      7,
+      7,
+      8,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-spirit-07",
+    "castAt": "2026-07-05T14:30:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "strength-boundaries"
+    ],
+    "description": "Consecutive-day Ganzhi and Six-Spirit landmark 7",
+    "kind": "landmark",
+    "lines": [
+      8,
+      7,
+      7,
+      7,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-spirit-08",
+    "castAt": "2026-07-06T14:30:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "strength-boundaries"
+    ],
+    "description": "Consecutive-day Ganzhi and Six-Spirit landmark 8",
+    "kind": "landmark",
+    "lines": [
+      7,
+      8,
+      8,
+      8,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-spirit-09",
+    "castAt": "2026-07-07T14:30:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "strength-boundaries"
+    ],
+    "description": "Consecutive-day Ganzhi and Six-Spirit landmark 9",
+    "kind": "landmark",
+    "lines": [
+      7,
+      8,
+      7,
+      8,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-spirit-10",
+    "castAt": "2026-07-08T14:30:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "strength-boundaries"
+    ],
+    "description": "Consecutive-day Ganzhi and Six-Spirit landmark 10",
+    "kind": "landmark",
+    "lines": [
+      7,
+      8,
+      7,
+      7,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-timebasis-apparent-solar",
+    "castAt": "2026-11-03T23:32:21+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "time-basis-selection",
+      "strength-boundaries"
+    ],
+    "description": "Apparent-solar-time-basis casting instant after equation-of-time and longitude correction",
+    "kind": "landmark",
+    "lines": [
+      7,
+      8,
+      7,
+      7,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-timebasis-civil",
+    "castAt": "2026-11-03T22:44:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "time-basis-selection",
+      "strength-boundaries"
+    ],
+    "description": "Civil-time-basis casting instant before equation-of-time and longitude correction",
+    "kind": "landmark",
+    "lines": [
+      8,
+      7,
+      7,
+      8,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-void-chen-si",
+    "castAt": "2026-01-20T14:30:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "void-pair-chen-si",
+      "strength-boundaries"
+    ],
+    "description": "Jia-day void-pair and strength landmark for chen-si",
+    "kind": "landmark",
+    "lines": [
+      8,
+      7,
+      7,
+      8,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-void-shen-you",
+    "castAt": "2026-03-01T14:30:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "void-pair-shen-you",
+      "strength-boundaries"
+    ],
+    "description": "Jia-day void-pair and strength landmark for shen-you",
+    "kind": "landmark",
+    "lines": [
+      7,
+      8,
+      7,
+      8,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-void-wu-wei",
+    "castAt": "2026-01-10T14:30:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "void-pair-wu-wei",
+      "strength-boundaries"
+    ],
+    "description": "Jia-day void-pair and strength landmark for wu-wei",
+    "kind": "landmark",
+    "lines": [
+      7,
+      8,
+      8,
+      8,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-void-xu-hai",
+    "castAt": "2026-02-19T14:30:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "void-pair-xu-hai",
+      "strength-boundaries"
+    ],
+    "description": "Jia-day void-pair and strength landmark for xu-hai",
+    "kind": "landmark",
+    "lines": [
+      7,
+      7,
+      8,
+      7,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-void-yin-mao",
+    "castAt": "2026-01-30T14:30:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "void-pair-yin-mao",
+      "strength-boundaries"
+    ],
+    "description": "Jia-day void-pair and strength landmark for yin-mao",
+    "kind": "landmark",
+    "lines": [
+      8,
+      7,
+      8,
+      8,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "landmark-void-zi-chou",
+    "castAt": "2026-02-09T14:30:00+08:00",
+    "coverage": [
+      "ganzhi",
+      "six-spirits",
+      "void-pair-zi-chou",
+      "strength-boundaries"
+    ],
+    "description": "Jia-day void-pair and strength landmark for zi-chou",
+    "kind": "landmark",
+    "lines": [
+      8,
+      8,
+      8,
+      7,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines",
+        "ganzhi",
+        "spirits",
+        "strength"
+      ]
+    },
+    "timezone": "Asia/Shanghai"
+  },
+  {
+    "caseId": "static-000000",
+    "coverage": [
+      "all-64-static",
+      "binary-000000"
+    ],
+    "description": "Static bottom-to-top hexagram 000000",
+    "kind": "static",
+    "lines": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-000001",
+    "coverage": [
+      "all-64-static",
+      "binary-000001"
+    ],
+    "description": "Static bottom-to-top hexagram 000001",
+    "kind": "static",
+    "lines": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-000010",
+    "coverage": [
+      "all-64-static",
+      "binary-000010"
+    ],
+    "description": "Static bottom-to-top hexagram 000010",
+    "kind": "static",
+    "lines": [
+      8,
+      8,
+      8,
+      8,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-000011",
+    "coverage": [
+      "all-64-static",
+      "binary-000011"
+    ],
+    "description": "Static bottom-to-top hexagram 000011",
+    "kind": "static",
+    "lines": [
+      8,
+      8,
+      8,
+      8,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-000100",
+    "coverage": [
+      "all-64-static",
+      "binary-000100"
+    ],
+    "description": "Static bottom-to-top hexagram 000100",
+    "kind": "static",
+    "lines": [
+      8,
+      8,
+      8,
+      7,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-000101",
+    "coverage": [
+      "all-64-static",
+      "binary-000101"
+    ],
+    "description": "Static bottom-to-top hexagram 000101",
+    "kind": "static",
+    "lines": [
+      8,
+      8,
+      8,
+      7,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-000110",
+    "coverage": [
+      "all-64-static",
+      "binary-000110"
+    ],
+    "description": "Static bottom-to-top hexagram 000110",
+    "kind": "static",
+    "lines": [
+      8,
+      8,
+      8,
+      7,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-000111",
+    "coverage": [
+      "all-64-static",
+      "binary-000111"
+    ],
+    "description": "Static bottom-to-top hexagram 000111",
+    "kind": "static",
+    "lines": [
+      8,
+      8,
+      8,
+      7,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-001000",
+    "coverage": [
+      "all-64-static",
+      "binary-001000"
+    ],
+    "description": "Static bottom-to-top hexagram 001000",
+    "kind": "static",
+    "lines": [
+      8,
+      8,
+      7,
+      8,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-001001",
+    "coverage": [
+      "all-64-static",
+      "binary-001001"
+    ],
+    "description": "Static bottom-to-top hexagram 001001",
+    "kind": "static",
+    "lines": [
+      8,
+      8,
+      7,
+      8,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-001010",
+    "coverage": [
+      "all-64-static",
+      "binary-001010"
+    ],
+    "description": "Static bottom-to-top hexagram 001010",
+    "kind": "static",
+    "lines": [
+      8,
+      8,
+      7,
+      8,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-001011",
+    "coverage": [
+      "all-64-static",
+      "binary-001011"
+    ],
+    "description": "Static bottom-to-top hexagram 001011",
+    "kind": "static",
+    "lines": [
+      8,
+      8,
+      7,
+      8,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-001100",
+    "coverage": [
+      "all-64-static",
+      "binary-001100"
+    ],
+    "description": "Static bottom-to-top hexagram 001100",
+    "kind": "static",
+    "lines": [
+      8,
+      8,
+      7,
+      7,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-001101",
+    "coverage": [
+      "all-64-static",
+      "binary-001101"
+    ],
+    "description": "Static bottom-to-top hexagram 001101",
+    "kind": "static",
+    "lines": [
+      8,
+      8,
+      7,
+      7,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-001110",
+    "coverage": [
+      "all-64-static",
+      "binary-001110"
+    ],
+    "description": "Static bottom-to-top hexagram 001110",
+    "kind": "static",
+    "lines": [
+      8,
+      8,
+      7,
+      7,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-001111",
+    "coverage": [
+      "all-64-static",
+      "binary-001111"
+    ],
+    "description": "Static bottom-to-top hexagram 001111",
+    "kind": "static",
+    "lines": [
+      8,
+      8,
+      7,
+      7,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-010000",
+    "coverage": [
+      "all-64-static",
+      "binary-010000"
+    ],
+    "description": "Static bottom-to-top hexagram 010000",
+    "kind": "static",
+    "lines": [
+      8,
+      7,
+      8,
+      8,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-010001",
+    "coverage": [
+      "all-64-static",
+      "binary-010001"
+    ],
+    "description": "Static bottom-to-top hexagram 010001",
+    "kind": "static",
+    "lines": [
+      8,
+      7,
+      8,
+      8,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-010010",
+    "coverage": [
+      "all-64-static",
+      "binary-010010"
+    ],
+    "description": "Static bottom-to-top hexagram 010010",
+    "kind": "static",
+    "lines": [
+      8,
+      7,
+      8,
+      8,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-010011",
+    "coverage": [
+      "all-64-static",
+      "binary-010011"
+    ],
+    "description": "Static bottom-to-top hexagram 010011",
+    "kind": "static",
+    "lines": [
+      8,
+      7,
+      8,
+      8,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-010100",
+    "coverage": [
+      "all-64-static",
+      "binary-010100"
+    ],
+    "description": "Static bottom-to-top hexagram 010100",
+    "kind": "static",
+    "lines": [
+      8,
+      7,
+      8,
+      7,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-010101",
+    "coverage": [
+      "all-64-static",
+      "binary-010101"
+    ],
+    "description": "Static bottom-to-top hexagram 010101",
+    "kind": "static",
+    "lines": [
+      8,
+      7,
+      8,
+      7,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-010110",
+    "coverage": [
+      "all-64-static",
+      "binary-010110"
+    ],
+    "description": "Static bottom-to-top hexagram 010110",
+    "kind": "static",
+    "lines": [
+      8,
+      7,
+      8,
+      7,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-010111",
+    "coverage": [
+      "all-64-static",
+      "binary-010111"
+    ],
+    "description": "Static bottom-to-top hexagram 010111",
+    "kind": "static",
+    "lines": [
+      8,
+      7,
+      8,
+      7,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-011000",
+    "coverage": [
+      "all-64-static",
+      "binary-011000"
+    ],
+    "description": "Static bottom-to-top hexagram 011000",
+    "kind": "static",
+    "lines": [
+      8,
+      7,
+      7,
+      8,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-011001",
+    "coverage": [
+      "all-64-static",
+      "binary-011001"
+    ],
+    "description": "Static bottom-to-top hexagram 011001",
+    "kind": "static",
+    "lines": [
+      8,
+      7,
+      7,
+      8,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-011010",
+    "coverage": [
+      "all-64-static",
+      "binary-011010"
+    ],
+    "description": "Static bottom-to-top hexagram 011010",
+    "kind": "static",
+    "lines": [
+      8,
+      7,
+      7,
+      8,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-011011",
+    "coverage": [
+      "all-64-static",
+      "binary-011011"
+    ],
+    "description": "Static bottom-to-top hexagram 011011",
+    "kind": "static",
+    "lines": [
+      8,
+      7,
+      7,
+      8,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-011100",
+    "coverage": [
+      "all-64-static",
+      "binary-011100"
+    ],
+    "description": "Static bottom-to-top hexagram 011100",
+    "kind": "static",
+    "lines": [
+      8,
+      7,
+      7,
+      7,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-011101",
+    "coverage": [
+      "all-64-static",
+      "binary-011101"
+    ],
+    "description": "Static bottom-to-top hexagram 011101",
+    "kind": "static",
+    "lines": [
+      8,
+      7,
+      7,
+      7,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-011110",
+    "coverage": [
+      "all-64-static",
+      "binary-011110"
+    ],
+    "description": "Static bottom-to-top hexagram 011110",
+    "kind": "static",
+    "lines": [
+      8,
+      7,
+      7,
+      7,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-011111",
+    "coverage": [
+      "all-64-static",
+      "binary-011111"
+    ],
+    "description": "Static bottom-to-top hexagram 011111",
+    "kind": "static",
+    "lines": [
+      8,
+      7,
+      7,
+      7,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-100000",
+    "coverage": [
+      "all-64-static",
+      "binary-100000"
+    ],
+    "description": "Static bottom-to-top hexagram 100000",
+    "kind": "static",
+    "lines": [
+      7,
+      8,
+      8,
+      8,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-100001",
+    "coverage": [
+      "all-64-static",
+      "binary-100001"
+    ],
+    "description": "Static bottom-to-top hexagram 100001",
+    "kind": "static",
+    "lines": [
+      7,
+      8,
+      8,
+      8,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-100010",
+    "coverage": [
+      "all-64-static",
+      "binary-100010"
+    ],
+    "description": "Static bottom-to-top hexagram 100010",
+    "kind": "static",
+    "lines": [
+      7,
+      8,
+      8,
+      8,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-100011",
+    "coverage": [
+      "all-64-static",
+      "binary-100011"
+    ],
+    "description": "Static bottom-to-top hexagram 100011",
+    "kind": "static",
+    "lines": [
+      7,
+      8,
+      8,
+      8,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-100100",
+    "coverage": [
+      "all-64-static",
+      "binary-100100"
+    ],
+    "description": "Static bottom-to-top hexagram 100100",
+    "kind": "static",
+    "lines": [
+      7,
+      8,
+      8,
+      7,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-100101",
+    "coverage": [
+      "all-64-static",
+      "binary-100101"
+    ],
+    "description": "Static bottom-to-top hexagram 100101",
+    "kind": "static",
+    "lines": [
+      7,
+      8,
+      8,
+      7,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-100110",
+    "coverage": [
+      "all-64-static",
+      "binary-100110"
+    ],
+    "description": "Static bottom-to-top hexagram 100110",
+    "kind": "static",
+    "lines": [
+      7,
+      8,
+      8,
+      7,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-100111",
+    "coverage": [
+      "all-64-static",
+      "binary-100111"
+    ],
+    "description": "Static bottom-to-top hexagram 100111",
+    "kind": "static",
+    "lines": [
+      7,
+      8,
+      8,
+      7,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-101000",
+    "coverage": [
+      "all-64-static",
+      "binary-101000"
+    ],
+    "description": "Static bottom-to-top hexagram 101000",
+    "kind": "static",
+    "lines": [
+      7,
+      8,
+      7,
+      8,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-101001",
+    "coverage": [
+      "all-64-static",
+      "binary-101001"
+    ],
+    "description": "Static bottom-to-top hexagram 101001",
+    "kind": "static",
+    "lines": [
+      7,
+      8,
+      7,
+      8,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-101010",
+    "coverage": [
+      "all-64-static",
+      "binary-101010"
+    ],
+    "description": "Static bottom-to-top hexagram 101010",
+    "kind": "static",
+    "lines": [
+      7,
+      8,
+      7,
+      8,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-101011",
+    "coverage": [
+      "all-64-static",
+      "binary-101011"
+    ],
+    "description": "Static bottom-to-top hexagram 101011",
+    "kind": "static",
+    "lines": [
+      7,
+      8,
+      7,
+      8,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-101100",
+    "coverage": [
+      "all-64-static",
+      "binary-101100"
+    ],
+    "description": "Static bottom-to-top hexagram 101100",
+    "kind": "static",
+    "lines": [
+      7,
+      8,
+      7,
+      7,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-101101",
+    "coverage": [
+      "all-64-static",
+      "binary-101101"
+    ],
+    "description": "Static bottom-to-top hexagram 101101",
+    "kind": "static",
+    "lines": [
+      7,
+      8,
+      7,
+      7,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-101110",
+    "coverage": [
+      "all-64-static",
+      "binary-101110"
+    ],
+    "description": "Static bottom-to-top hexagram 101110",
+    "kind": "static",
+    "lines": [
+      7,
+      8,
+      7,
+      7,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-101111",
+    "coverage": [
+      "all-64-static",
+      "binary-101111"
+    ],
+    "description": "Static bottom-to-top hexagram 101111",
+    "kind": "static",
+    "lines": [
+      7,
+      8,
+      7,
+      7,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-110000",
+    "coverage": [
+      "all-64-static",
+      "binary-110000"
+    ],
+    "description": "Static bottom-to-top hexagram 110000",
+    "kind": "static",
+    "lines": [
+      7,
+      7,
+      8,
+      8,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-110001",
+    "coverage": [
+      "all-64-static",
+      "binary-110001"
+    ],
+    "description": "Static bottom-to-top hexagram 110001",
+    "kind": "static",
+    "lines": [
+      7,
+      7,
+      8,
+      8,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-110010",
+    "coverage": [
+      "all-64-static",
+      "binary-110010"
+    ],
+    "description": "Static bottom-to-top hexagram 110010",
+    "kind": "static",
+    "lines": [
+      7,
+      7,
+      8,
+      8,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-110011",
+    "coverage": [
+      "all-64-static",
+      "binary-110011"
+    ],
+    "description": "Static bottom-to-top hexagram 110011",
+    "kind": "static",
+    "lines": [
+      7,
+      7,
+      8,
+      8,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-110100",
+    "coverage": [
+      "all-64-static",
+      "binary-110100"
+    ],
+    "description": "Static bottom-to-top hexagram 110100",
+    "kind": "static",
+    "lines": [
+      7,
+      7,
+      8,
+      7,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-110101",
+    "coverage": [
+      "all-64-static",
+      "binary-110101"
+    ],
+    "description": "Static bottom-to-top hexagram 110101",
+    "kind": "static",
+    "lines": [
+      7,
+      7,
+      8,
+      7,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-110110",
+    "coverage": [
+      "all-64-static",
+      "binary-110110"
+    ],
+    "description": "Static bottom-to-top hexagram 110110",
+    "kind": "static",
+    "lines": [
+      7,
+      7,
+      8,
+      7,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-110111",
+    "coverage": [
+      "all-64-static",
+      "binary-110111"
+    ],
+    "description": "Static bottom-to-top hexagram 110111",
+    "kind": "static",
+    "lines": [
+      7,
+      7,
+      8,
+      7,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-111000",
+    "coverage": [
+      "all-64-static",
+      "binary-111000"
+    ],
+    "description": "Static bottom-to-top hexagram 111000",
+    "kind": "static",
+    "lines": [
+      7,
+      7,
+      7,
+      8,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-111001",
+    "coverage": [
+      "all-64-static",
+      "binary-111001"
+    ],
+    "description": "Static bottom-to-top hexagram 111001",
+    "kind": "static",
+    "lines": [
+      7,
+      7,
+      7,
+      8,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-111010",
+    "coverage": [
+      "all-64-static",
+      "binary-111010"
+    ],
+    "description": "Static bottom-to-top hexagram 111010",
+    "kind": "static",
+    "lines": [
+      7,
+      7,
+      7,
+      8,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-111011",
+    "coverage": [
+      "all-64-static",
+      "binary-111011"
+    ],
+    "description": "Static bottom-to-top hexagram 111011",
+    "kind": "static",
+    "lines": [
+      7,
+      7,
+      7,
+      8,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-111100",
+    "coverage": [
+      "all-64-static",
+      "binary-111100"
+    ],
+    "description": "Static bottom-to-top hexagram 111100",
+    "kind": "static",
+    "lines": [
+      7,
+      7,
+      7,
+      7,
+      8,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-111101",
+    "coverage": [
+      "all-64-static",
+      "binary-111101"
+    ],
+    "description": "Static bottom-to-top hexagram 111101",
+    "kind": "static",
+    "lines": [
+      7,
+      7,
+      7,
+      7,
+      8,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-111110",
+    "coverage": [
+      "all-64-static",
+      "binary-111110"
+    ],
+    "description": "Static bottom-to-top hexagram 111110",
+    "kind": "static",
+    "lines": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      8
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  },
+  {
+    "caseId": "static-111111",
+    "coverage": [
+      "all-64-static",
+      "binary-111111"
+    ],
+    "description": "Static bottom-to-top hexagram 111111",
+    "kind": "static",
+    "lines": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      7
+    ],
+    "movingPositions": [],
+    "oracleFactSubsets": {
+      "bopo-najia": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ],
+      "yaomancy-liuyao-engine": [
+        "primary",
+        "lines",
+        "hidden-lines"
+      ]
+    }
+  }
+]

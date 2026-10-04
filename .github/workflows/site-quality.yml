@@ -1,0 +1,70 @@
+name: Site quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  site-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
+      - run: npm run test:e2e
+      - run: npm run test:site:e2e
+      - run: npm run test:site:visual
+      - run: npm run test:bundle
+      - run: npm run test:lighthouse
+      - name: Check committed whitespace in the event revision range
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          readonly ZERO_SHA="0000000000000000000000000000000000000000"
+
+          is_sha() {
+            [[ "$1" =~ ^[0-9a-f]{40}$ ]]
+          }
+
+          if ! is_sha "$CURRENT_SHA"; then
+            echo "Invalid current revision" >&2
+            exit 1
+          fi
+
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            if ! is_sha "$PR_BASE_SHA"; then
+              echo "Invalid pull-request base revision" >&2
+              exit 1
+            fi
+            git diff --check "$PR_BASE_SHA...$CURRENT_SHA"
+          elif [[ "$EVENT_NAME" == "push" ]] && is_sha "$PUSH_BEFORE_SHA" && [[ "$PUSH_BEFORE_SHA" != "$ZERO_SHA" ]] && git cat-file -e "$PUSH_BEFORE_SHA^{commit}"; then
+            git diff --check "$PUSH_BEFORE_SHA..$CURRENT_SHA"
+          elif git rev-parse --verify "$CURRENT_SHA^" >/dev/null 2>&1; then
+            git diff --check "$CURRENT_SHA^..$CURRENT_SHA"
+          else
+            git show --check --format= "$CURRENT_SHA"
+          fi
+      - name: Upload Playwright failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-artifacts
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7

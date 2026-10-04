@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "inner-lens.interpretation-report.v1",
+  "calculationSchemaVersion": "omds.bazi-profile.v1",
+  "system": "bazi",
+  "schoolProfileIds": ["bazi.school.ziping-structure.v1"],
+  "inputConfidence": "B",
+  "readingContract": {
+    "requestType": "natal",
+    "domains": ["synthetic-structural-demonstration"],
+    "timeHorizon": null
+  },
+  "structuralDiagnosis": [
+    {
+      "blockId": "bazi-synthetic-evidence-balance",
+      "domain": "synthetic-structural-demonstration",
+      "centralFinding": "This synthetic example retains one emitted Resource occurrence beside one emitted Seven Killings occurrence.",
+      "supportingEvidence": [
+        {
+          "factPath": "pillars[1].tenGodIds[1]",
+          "canonicalIds": ["bazi.ten-god.indirect-resource"],
+          "methodCardId": "bazi.method.seasonal-strength.v1",
+          "temporalLayer": "natal"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "factPath": "pillars[1].tenGodIds[2]",
+          "canonicalIds": ["bazi.ten-god.seven-killings"],
+          "methodCardId": "bazi.method.seasonal-strength.v1",
+          "temporalLayer": "natal"
+        }
+      ],
+      "mechanism": "The example preserves two occurrence-aligned canonical facts without scoring, resolving, or predicting an outcome.",
+      "favorableExpression": "The Resource occurrence remains available as one support-side structural fact.",
+      "adverseExpression": "The Seven Killings occurrence remains visible as counter-evidence to a one-sided description.",
+      "activationConditions": ["The deterministic month-pillar occurrence alignment remains unchanged."],
+      "observableSignals": ["Both cited fact paths resolve to their stated canonical IDs."],
+      "recommendations": [
+        { "kind": "verify", "text": "Verify both occurrence paths before using this synthetic structure." }
+      ],
+      "supportLevel": "moderate-support",
+      "limitations": ["This demonstration does not establish strength, useful-god selection, personality, or an event outcome."]
+    }
+  ],
+  "domainAnalysis": [
+    {
+      "blockId": "bazi-synthetic-domain-unavailable",
+      "domain": "synthetic-structural-demonstration",
+      "centralFinding": "No person-level domain conclusion is supplied by this fixture.",
+      "supportingEvidence": [],
+      "counterEvidence": [],
+      "mechanism": "The structural facts are not converted into an unsupported domain mapping.",
+      "favorableExpression": "A later reading may remain bounded to verified facts.",
+      "adverseExpression": "A person-level conclusion remains unavailable without reviewed evidence.",
+      "activationConditions": [],
+      "observableSignals": [],
+      "recommendations": [{ "kind": "prepare", "text": "Keep unsupported domain analysis unresolved." }],
+      "supportLevel": "exploratory",
+      "limitations": ["No reviewed canonical mapping supports a person-level domain conclusion here."]
+    }
+  ],
+  "timeline": [],
+  "scenarios": [],
+  "limitations": [
+    "This is synthetic demonstration prose for structural conformance, not a truth label, forecast, or quality rating.",
+    "True solar time was not applied because longitude and standardLongitude were not supplied.",
+    "Timeline and scenario families are empty because no target period or event question was supplied."
+  ]
+}

@@ -1,0 +1,57 @@
+definitions:
+  - id: bazi.relation.combination
+    system: bazi
+    kind: branch-relation
+    labels: { zh-Hant: 六合, zh-Hans: 六合, vi: Lục Hợp, en: Branch Combination }
+    aliases: { zh-Hant: [合], zh-Hans: [合], vi: [], en: [Combination] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#六合, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Relation identity only; 午未 transformation remains null because the pinned source records an unresolved Fire-versus-Earth dispute. }]
+  - id: bazi.relation.clash
+    system: bazi
+    kind: branch-relation
+    labels: { zh-Hant: 六沖, zh-Hans: 六冲, vi: Lục Xung, en: Clash }
+    aliases: { zh-Hant: [沖], zh-Hans: [冲], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#六冲, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Canonical identity for the six source-listed branch clash pairs. }]
+  - id: bazi.relation.punishment
+    system: bazi
+    kind: branch-relation
+    labels: { zh-Hant: 相刑, zh-Hans: 相刑, vi: Tương Hình, en: Punishment }
+    aliases: { zh-Hant: [三刑, 自刑], zh-Hans: [三刑, 自刑], vi: [], en: [Three Punishments, Self Punishment] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#相刑, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: "Covers the two triples, Zi-Mao pair, and four self-punishment patterns enumerated by the source." }]
+  - id: bazi.relation.harm
+    system: bazi
+    kind: branch-relation
+    labels: { zh-Hant: 相害, zh-Hans: 相害, vi: Tương Hại, en: Harm }
+    aliases: { zh-Hant: [相穿], zh-Hans: [相穿], vi: [], en: [Piercing] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#相害相穿, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Canonical identity for the six source-listed harm pairs. }]
+  - id: bazi.relation.destruction
+    system: bazi
+    kind: branch-relation
+    labels: { zh-Hant: 六破, zh-Hans: 六破, vi: Lục Phá, en: Destruction }
+    aliases: { zh-Hant: [相破], zh-Hans: [相破], vi: [], en: [Break] }
+    status: proposed
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#地支关系, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: Required plan identity kept proposed because this pinned reference does not enumerate 六破; the runtime pair family is isolated and must receive separate source review before promotion. }]
+  - id: bazi.relation.stem-combination
+    system: bazi
+    kind: stem-relation
+    labels: { zh-Hant: 天干五合, zh-Hans: 天干五合, vi: Thiên Can Ngũ Hợp, en: Stem Combination }
+    aliases: { zh-Hant: [五合], zh-Hans: [五合], vi: [], en: [] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#天干五合, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: The adapter emits only the mechanical pair and associated element; it does not conclude that transformation conditions are satisfied. }]
+  - id: bazi.relation.branch-trine
+    system: bazi
+    kind: branch-relation
+    labels: { zh-Hant: 三合局, zh-Hans: 三合局, vi: Tam Hợp Cục, en: Branch Trine }
+    aliases: { zh-Hant: [三合], zh-Hans: [三合], vi: [], en: [Trine] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#三合局, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: The adapter emits a trine only when all three source-listed branches occur; it does not promote half-combinations. }]
+  - id: bazi.relation.control
+    system: bazi
+    kind: stem-relation
+    labels: { zh-Hant: 相剋, zh-Hans: 相克, vi: Tương Khắc, en: Control }
+    aliases: { zh-Hant: [五行相剋], zh-Hans: [五行相克], vi: [], en: [Five-Element Control] }
+    status: source-checked
+    sources: [{ sourceId: jinchenma94-bazi-skill, locator: references/wuxing-tables.md#五行生克, revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9, note: "The exact five-element control cycle supplies a directional controller/controlled stem pair for occurrence-aware temporal matching only; it carries no favorable, adverse, or event meaning and never yields a transformed element." }]

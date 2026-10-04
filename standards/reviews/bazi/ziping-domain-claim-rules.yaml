@@ -1,0 +1,43 @@
+version: 1
+records:
+  - claimRuleId: bazi.claim.ziping-structure-candidates.v1
+    methodCardId: bazi.method.ziping-structure.v1
+    schoolProfileId: bazi.school.ziping-structure.v1
+    domain: ziping-structure
+    allowedObservation: "Có thể kiểm kê đầy đủ và có thứ tự các Thập Thần ẩn tàng trong tháng sinh theo bản khí, trung khí, dư khí; xác định các Thập Thần đủ điều kiện làm ứng cử viên cách cục thông thường chỉ khi đúng Thập Thần đó lộ ra tường minh ở một can không phải can ngày; giữ lại toàn bộ ứng cử viên đủ điều kiện khi có nhiều hơn một, vì nguồn không cung cấp quy tắc ưu tiên; và với từng ứng cử viên được giữ lại, đối chiếu đúng các Thập Thần hỗ trợ hoặc phản đối đã liệt kê, ví dụ ứng cử viên Chính Quan dùng bằng chứng xuất hiện của Chính Ấn và Thiên Ấn làm hỗ trợ và Thương Quan làm phản đối, chỉ dựa trên sự hiện diện thực tế của các Thập Thần đó trong lá số."
+    requiredEvidenceGroups:
+      - "month.hiddenStemIds và month.tenGodIds đầy đủ, đúng thứ tự bản khí, trung khí, dư khí"
+      - "danh sách Thập Thần lộ tường minh tại các can không phải can ngày để kiểm tra điều kiện xuất lộ"
+      - "mọi lần xuất hiện Thập Thần hiện hoặc ẩn trên toàn bộ bốn trụ để đối chiếu điều kiện hỗ trợ hoặc phản đối"
+    counterChecks:
+      - "Một Thập Thần ẩn tàng trong tháng không lộ ra ở can nào ngoài can ngày chỉ được ghi là bằng chứng kiểm kê, không được nâng thành ứng cử viên cách cục"
+      - "Khi có nhiều Thập Thần đủ điều kiện xuất lộ đồng thời, giữ lại tất cả và ghi nhận thứ tự ưu tiên là chưa xác định vì nguồn không cung cấp quy tắc chọn người thắng"
+      - "Kiểm tra tranh chấp bazi.dispute.useful-god-concepts và báo cáo trạng thái cân bằng, điều hậu khí hậu và bắc cầu là các lập trường tranh chấp song song, không phải phiếu xác nhận hay quy tắc mặc định cho hồ sơ này"
+    prohibitedConclusions:
+      - "Không đưa ra kết luận về thần hữu dụng hay phán quyết ngũ hành nào thuận lợi hoặc bất lợi cho người xem; hồ sơ này chỉ giữ lại ứng cử viên cách cục, không thực thi cân bằng, điều hậu, hay bắc cầu"
+      - "Không gán cấp bậc, thành bại, tốt xấu, tính cách hay kết quả đời sống cho bất kỳ ứng cử viên cách cục nào"
+      - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ bằng chứng cách cục"
+      - "Không trộn kết quả với trường phái cân bằng vượng suy hay điều hậu khí hậu trong cùng một kết luận"
+      - "Không gán ngày lịch hay thời điểm cụ thể, và không đưa ra điểm số hay phần trăm sức mạnh, từ bằng chứng của thẻ này"
+    sourceRefs:
+      - sourceId: jinchenma94-bazi-method-authority
+        locator: "references/classical-texts.md#L39-L45"
+        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+        note: All month-hidden stems remain inventory evidence, but only an exact Ten God visibly exposed in a non-day heavenly stem is eligible; the listed candidate-specific support and counter conditions are retained without personality, rank, valence, or outcome claims.
+      - sourceId: jinchenma94-bazi-method-authority
+        locator: "references/classical-texts.md#L130-L149"
+        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+        note: The Direct Officer assistant example is bounded to Direct Resource and Indirect Resource occurrence evidence; status rank, force, favorable or adverse labels, and life outcomes are excluded.
+      - sourceId: jinchenma94-bazi-method-authority
+        locator: "references/classical-texts.md#L85-L88"
+        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+        note: Ordinary and special structure category names are retained only to bound candidate availability, without source outcome claims.
+      - sourceId: jinchenma94-bazi-method-authority
+        locator: "references/classical-texts.md#L89-L93"
+        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+        note: The source separately lists balance, climate adjustment, and bridging as parallel unresolved positions; this structure card must not silently activate, rank, or default to any of them.
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved

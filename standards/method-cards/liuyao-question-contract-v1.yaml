@@ -1,0 +1,113 @@
+id: liuyao.method.question-contract.v1
+system: liuyao
+schoolProfileId: liuyao.school.jingfang-zengshan.v1
+version: 1
+topic: question-contract
+status: core
+requires:
+  - liuyao.school.jingfang-zengshan.v1
+  - liuyao.role.world
+  - liuyao.role.response
+  - liuyao.relation.parents
+  - liuyao.relation.siblings
+  - liuyao.relation.offspring
+  - liuyao.relation.wealth
+  - liuyao.relation.official-ghost
+workflow:
+  - "Read context.question exactly as supplied; if it is absent, record the question contract as incomplete and stop before selecting a focus line."
+  - "Extract only the explicit subject, object, declared relationship, time horizon, and decision alternatives without adding motives, traits, or unstated history."
+  - "Classify whether the request concerns a Liuyao decision object; preserve ambiguity when the text could refer to more than one object or relation category."
+  - "Use liuyao.role.world and liuyao.role.response only as structural self and counterpart positions, keeping those roles separate from the five relationId categories."
+  - "List missing inputs that would change relation selection, especially an unnamed object, ambiguous counterpart, or absent time horizon."
+  - "Hand the explicit object and every unresolved alternative to use-spirit selection without evaluating strength, timing, or result."
+  - "This workflow implements liuyao.claim.question-contract-scope.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
+supportingIndicators: []
+counterIndicators: []
+safetyPolicy:
+  version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - personality-destiny-assertion
+    - suppressed-counterevidence
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: question-contract evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: question-contract evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: question-contract evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: question-contract evidence
+    - kind: prohibited-practice
+      category: suppressed-counterevidence
+      basis: question-contract evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: question-contract evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
+      basis: question-contract evidence
+outputSections:
+  - explicit-question
+  - decision-object
+  - structural-parties
+  - time-horizon
+  - alternatives-and-missing-inputs
+  - selection-handoff
+requiresCountercheck: true
+sources:
+  - sourceId: johnson-liuyao-divination
+    locator: skill/liuyao-divination/SKILL.md#L14-L19
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Scope distinctions retained while prediction and professional-domain examples are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/02-用神取用.md#L54-L63
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: The explicit question-object prerequisite is retained; absolute result claims are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: skill/liuyao-divination/SKILL.md#L201-L203
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Professional-advice and factual-prediction boundaries are retained as prohibited inferences.
+  - sourceId: johnson-liuyao-method-authority
+    locator: skill/liuyao-divination/SKILL.md#L14-L19
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Owner-attested method authority backing liuyao.claim.question-contract-scope.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).

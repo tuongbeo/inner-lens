@@ -1,0 +1,80 @@
+# Metadata-only private owner attestations.
+#
+# Each record confirms that the Inner Lens project owner privately verified
+# authorship/rights of one pinned upstream repository revision. No private
+# correspondence, names, images, or other identifying evidence is
+# recorded here or anywhere in this file: see
+# standards/schemas/private-owner-attestation.schema.json for the closed
+# (additionalProperties: false) contract that enforces this.
+version: 1
+attestations:
+  - attestationId: private-owner-attestation.yaomancy-liuyao-engine.2026-09-02
+    sourceId: yaomancy-liuyao-engine
+    revision: 53291663a4c733c4cbdfa174a8d3075475c07fd3
+    attestorRole: repository-owner
+    visibility: private
+    evidenceCustodian: project-owner
+    scope: entire-repository
+    assertion: repository-content-owner-confirmed
+    excludes:
+      - external-derivative-content
+      - inner-lens-normalization
+      - chatgpt-generated-interpretation
+      - future-unpinned-revisions
+    acceptedOn: "2026-09-02"
+  - attestationId: private-owner-attestation.yigram-najia-rules.2026-09-02
+    sourceId: yigram-najia-rules
+    revision: 0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9
+    attestorRole: repository-owner
+    visibility: private
+    evidenceCustodian: project-owner
+    scope: entire-repository
+    assertion: repository-content-owner-confirmed
+    excludes:
+      - external-derivative-content
+      - inner-lens-normalization
+      - chatgpt-generated-interpretation
+      - future-unpinned-revisions
+    acceptedOn: "2026-09-02"
+  - attestationId: private-owner-attestation.johnson-liuyao-divination.2026-09-02
+    sourceId: johnson-liuyao-divination
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    attestorRole: repository-owner
+    visibility: private
+    evidenceCustodian: project-owner
+    scope: entire-repository
+    assertion: repository-content-owner-confirmed
+    excludes:
+      - external-derivative-content
+      - inner-lens-normalization
+      - chatgpt-generated-interpretation
+      - future-unpinned-revisions
+    acceptedOn: "2026-09-02"
+  - attestationId: private-owner-attestation.jinchenma94-bazi-skill.2026-09-02
+    sourceId: jinchenma94-bazi-skill
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    attestorRole: repository-owner
+    visibility: private
+    evidenceCustodian: project-owner
+    scope: entire-repository
+    assertion: repository-content-owner-confirmed
+    excludes:
+      - external-derivative-content
+      - inner-lens-normalization
+      - chatgpt-generated-interpretation
+      - future-unpinned-revisions
+    acceptedOn: "2026-09-02"
+  - attestationId: private-owner-attestation.linden-ziwei-doushu-skill.2026-09-02
+    sourceId: linden-ziwei-doushu-skill
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    attestorRole: repository-owner
+    visibility: private
+    evidenceCustodian: project-owner
+    scope: entire-repository
+    assertion: repository-content-owner-confirmed
+    excludes:
+      - external-derivative-content
+      - inner-lens-normalization
+      - chatgpt-generated-interpretation
+      - future-unpinned-revisions
+    acceptedOn: "2026-09-02"

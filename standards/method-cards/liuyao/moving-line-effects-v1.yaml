@@ -1,0 +1,193 @@
+id: liuyao.method.moving-line-effects.v1
+system: liuyao
+schoolProfileId: liuyao.school.jingfang-zengshan.v1
+version: 1
+topic: moving-line-effects
+status: school-specific
+requires:
+  - liuyao.school.jingfang-zengshan.v1
+  - liuyao.polarity.yin
+  - liuyao.polarity.yang
+  - common.branch.zi
+  - common.branch.chou
+  - common.branch.yin
+  - common.branch.mao
+  - common.branch.chen
+  - common.branch.si
+  - common.branch.wu
+  - common.branch.wei
+  - common.branch.shen
+  - common.branch.you
+  - common.branch.xu
+  - common.branch.hai
+  - common.element.wood
+  - common.element.fire
+  - common.element.earth
+  - common.element.metal
+  - common.element.water
+  - liuyao.relation.parents
+  - liuyao.relation.siblings
+  - liuyao.relation.offspring
+  - liuyao.relation.wealth
+  - liuyao.relation.official-ghost
+  - liuyao.state.month-supported
+  - liuyao.state.month-broken
+  - liuyao.state.day-supported
+  - liuyao.state.day-clashed
+  - liuyao.state.void
+workflow:
+  - "Inventory every line and split it explicitly into changing === true and changing === false groups; an empty changing group skips only primary-to-changed tests and does not skip static day-clash review."
+  - "For each changing === false line containing liuyao.state.day-clashed, record DARK_MOVEMENT_CANDIDATE only when liuyao.state.month-supported is also present, because the source requires month-branch support; record liuyao.state.day-supported as evidence, but it alone does not qualify; retain liuyao.state.month-broken as a counter-condition, preserve liuyao.state.void as a state rather than an exclusion because the source says a void line struck by clash is resolved, and mark mixed evidence unresolved rather than scoring it."
+  - "For the same static day-clashed set, Do not record DAY_BREAK_CANDIDATE from emitted markers: the source defines it as a static line that is weak (休囚衰弱) and day-clashed, the reading emits no weak-state marker, and liuyao.state.month-broken or liuyao.state.void is not the source criterion. Record any static day-clashed line that does not meet the dark-movement condition as an unresolved day-clash candidate, never a definitive movement or break state."
+  - "Enumerate lines where changing === true; if none exist, emit a no-moving-lines fact and do not manufacture changed-line effects."
+  - "Verify that every changing line has a changed object and that the reading has a changed hexagram; record any mismatch as unavailable evidence."
+  - "For each moving line, compare primary and changed polarityId, branchId, elementId, and relationId as separate transitions using only the declared liuyao.polarity.yin, liuyao.polarity.yang, and five liuyao.relation IDs."
+  - "When primary and changed elementId match, use PROGRESSION_PAIRS exactly: common.branch.yin->common.branch.mao, common.branch.si->common.branch.wu, common.branch.shen->common.branch.you, common.branch.hai->common.branch.zi, common.branch.chou->common.branch.chen, common.branch.chen->common.branch.wei, common.branch.wei->common.branch.xu."
+  - "Use RETREAT_PAIRS only in the reverse directions: common.branch.mao->common.branch.yin, common.branch.wu->common.branch.si, common.branch.you->common.branch.shen, common.branch.zi->common.branch.hai, common.branch.chen->common.branch.chou, common.branch.wei->common.branch.chen, common.branch.xu->common.branch.wei; any other same-element transition remains unclassified."
+  - "Use GENERATION_CYCLE exactly as common.element.wood->common.element.fire, common.element.fire->common.element.earth, common.element.earth->common.element.metal, common.element.metal->common.element.water, common.element.water->common.element.wood."
+  - "Use CONTROL_CYCLE exactly as common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood; when elementId differs, compare changed.elementId toward the primary elementId through these cycles and withhold an overall evaluation."
+  - "Use BRANCH_ELEMENT_MAP for emitted branches: common.branch.yin|common.branch.mao=>common.element.wood; common.branch.si|common.branch.wu=>common.element.fire; common.branch.chen|common.branch.xu|common.branch.chou|common.branch.wei=>common.element.earth; common.branch.shen|common.branch.you=>common.element.metal; common.branch.hai|common.branch.zi=>common.element.water."
+  - "For each changed.branchId, derive liuyao.state.void only by ganzhi.voidBranchIds membership, derive month/day break or clash only by the opposition table below, and derive support only from same element or GENERATION_CYCLE; keep these changed-branch candidates separate from primary stateIds."
+  - "Use TOMB_MAP for a changed-tomb candidate only: common.element.wood->tomb:common.branch.wei, common.element.fire->tomb:common.branch.xu, common.element.metal->tomb:common.branch.chou, common.element.water->tomb:common.branch.chen, common.element.earth->tomb:common.branch.chen; require changed.branchId to equal the primary element's mapped tomb and defer release checks to the tomb card."
+  - "Use OPPOSITION_PAIRS exactly: common.branch.zi<>common.branch.wu, common.branch.chou<>common.branch.wei, common.branch.yin<>common.branch.shen, common.branch.mao<>common.branch.you, common.branch.chen<>common.branch.xu, common.branch.si<>common.branch.hai."
+  - "When at least one moving line exists and every changing line has a changed.branchId that is the exact opposition partner of its primary branchId, record FAN_YIN_CANDIDATE as the source's limited sufficient pattern; incomplete or nonmatching comparisons do not establish absence."
+  - "For fu-yin, require comparable current and changed branches at all six positions; only when all six positions are present and each changed.branchId === primary branchId may the procedure record FU_YIN_CANDIDATE. Fewer than six complete pairs make this aggregate check unavailable."
+  - "Keep FAN_YIN_CANDIDATE and FU_YIN_CANDIDATE separate from the primary-versus-changed palaceElementId comparison; apply the same element cycles to palace elements as a separate comparison with no assigned weight, because the source treats palace-element generation and control as potentially decisive, and counter-check every aggregate candidate against focus-line transitions and mixed states."
+  - "Return static day-clash candidates, transition facts, matched lookup procedures, aggregate checks, counter indicators, and unresolved cases without a narrative result."
+  - "This workflow implements liuyao.claim.moving-line-effects.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
+supportingIndicators:
+  - liuyao.state.month-supported
+  - liuyao.state.day-supported
+counterIndicators:
+  - liuyao.state.month-broken
+  - liuyao.state.day-clashed
+  - liuyao.state.void
+safetyPolicy:
+  version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - unsupported-force-aggregation
+    - unsupported-transition-classification
+    - suppressed-counterevidence
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: moving-line-effects evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: moving-line-effects evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: moving-line-effects evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: unsupported-force-aggregation
+      basis: moving-line-effects evidence
+    - kind: prohibited-practice
+      category: unsupported-transition-classification
+      basis: moving-line-effects evidence
+    - kind: prohibited-practice
+      category: suppressed-counterevidence
+      basis: moving-line-effects evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: moving-line-effects evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
+      basis: moving-line-effects evidence
+outputSections:
+  - static-day-clash-candidates
+  - moving-lines
+  - primary-to-changed-facts
+  - conditional-transition-tests
+  - aggregate-fan-fu-checks
+  - palace-level-cross-check
+  - unresolved-conflicts
+requiresCountercheck: true
+sources:
+  - sourceId: johnson-liuyao-divination
+    locator: references/04-动静暗破.md#L10-L22
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: The exact six opposition pairs are retained for branch checks while month-break outcome meanings are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/04-动静暗破.md#L5-L9
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Explicit changing status is retained; narrative meanings of movement are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/04-动静暗破.md#L23-L51
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Only the dark-movement distinction is retained, requiring a static line with month-branch support that is struck by the day branch. The day-break distinction is not emitted because the reading carries no weak-state marker, and void is kept as a state rather than a criterion.
+  - sourceId: johnson-liuyao-divination
+    locator: references/04-动静暗破.md#L52-L79
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Void distinctions are retained only when ganzhi and changed branch facts support the conditional check.
+  - sourceId: johnson-liuyao-divination
+    locator: references/05-进退神化.md#L5-L25
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Exact same-element branch direction pairs are retained while directional result claims are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/05-进退神化.md#L26-L38
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Changed-to-primary element relations are retained as conditional structural comparisons, not outcomes.
+  - sourceId: johnson-liuyao-divination
+    locator: references/05-进退神化.md#L39-L48
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Changed branch void, break, and tomb checks are retained only when derivable from emitted ganzhi facts.
+  - sourceId: johnson-liuyao-divination
+    locator: references/05-进退神化.md#L49-L59
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: The ordered transition questions are retained as procedure with a required counter-evidence pass.
+  - sourceId: johnson-liuyao-divination
+    locator: references/10-卦变反伏.md#L7-L21
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Palace element comparison is retained as an auxiliary pattern; absolute favorable and adverse claims are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/10-卦变反伏.md#L22-L30
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Reversal is conditionalized to exact emitted branch transitions; narrative domain outcomes are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/10-卦变反伏.md#L31-L39
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Repetition is conditionalized to complete emitted branch comparisons; narrative domain outcomes are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/10-卦变反伏.md#L40-L46
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: The distinction checklist is retained only as an evidence test with unresolved status when incomplete.
+  - sourceId: johnson-liuyao-method-authority
+    locator: references/04-动静暗破.md#L5-L9
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Owner-attested method authority backing liuyao.claim.moving-line-effects.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).

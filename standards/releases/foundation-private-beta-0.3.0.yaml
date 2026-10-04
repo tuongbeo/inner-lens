@@ -1,0 +1,12 @@
+schemaVersion: inner-lens.foundation-release-record.v1
+releaseVersion: 0.3.0
+channel: foundation-private-beta
+candidateCommit: pending
+compatibilityDigest: sha256:0ba78a2c8b8048c7ec6ca93af42017e85b96ba07b45576f3db0347fdb08f0438
+preview:
+  status: pending
+production:
+  status: pending
+selectedApp:
+  status: pending
+  results: []

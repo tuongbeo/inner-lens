@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inner.lens/omds/schemas/foundation-release-record.schema.json",
+  "$defs": {
+    "status": {
+      "enum": ["pending", "passed", "failed"]
+    },
+    "deploymentVersionId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "previewSmokeRef": {
+      "type": "string",
+      "pattern": "^transport-smoke:preview:sha256:[0-9a-f]{64}$"
+    },
+    "productionSmokeRef": {
+      "type": "string",
+      "pattern": "^transport-smoke:production:sha256:[0-9a-f]{64}$"
+    },
+    "selectedAppConversationRef": {
+      "type": "string",
+      "pattern": "^chatgpt:new-chat:(liuyao|bazi|ziwei):sha256:[0-9a-f]{64}$"
+    },
+    "commit": {
+      "anyOf": [
+        { "const": "pending" },
+        { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+      ]
+    },
+    "previewEvidence": {
+      "type": "object",
+      "properties": {
+        "status": { "$ref": "#/$defs/status" },
+        "versionId": { "$ref": "#/$defs/deploymentVersionId" },
+        "endpoint": { "type": "string", "format": "uri", "pattern": "^https://", "maxLength": 2048 },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "transportSmokeEvidenceRef": { "$ref": "#/$defs/previewSmokeRef" }
+      },
+      "required": ["status"],
+      "additionalProperties": false
+    },
+    "productionEvidence": {
+      "type": "object",
+      "description": "Cross-section semantics require versionId to equal preview.versionId and rollbackVersionId to differ from versionId.",
+      "properties": {
+        "status": { "$ref": "#/$defs/status" },
+        "versionId": { "$ref": "#/$defs/deploymentVersionId" },
+        "endpoint": { "const": "https://inner.lens.io.vn/mcp" },
+        "promotedAt": { "type": "string", "format": "date-time" },
+        "rollbackVersionId": { "$ref": "#/$defs/deploymentVersionId" },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "transportSmokeEvidenceRef": { "$ref": "#/$defs/productionSmokeRef" }
+      },
+      "required": ["status"],
+      "additionalProperties": false
+    },
+    "selectedAppResult": {
+      "type": "object",
+      "properties": {
+        "system": { "enum": ["liuyao", "bazi", "ziwei"] },
+        "conversationEvidenceRef": { "$ref": "#/$defs/selectedAppConversationRef" },
+        "toolName": { "enum": ["calculate_liuyao_chart", "generate_personal_profile"] },
+        "observedResultKind": { "enum": ["limitations-only", "facts-only"] },
+        "verifiedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "system",
+        "conversationEvidenceRef",
+        "toolName",
+        "observedResultKind",
+        "verifiedAt"
+      ],
+      "additionalProperties": false
+    },
+    "selectedAppEvidence": {
+      "type": "object",
+      "properties": {
+        "status": { "$ref": "#/$defs/status" },
+        "results": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/selectedAppResult" },
+          "maxItems": 3
+        }
+      },
+      "required": ["status", "results"],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schemaVersion": { "const": "inner-lens.foundation-release-record.v1" },
+    "releaseVersion": { "const": "0.3.0" },
+    "channel": { "const": "foundation-private-beta" },
+    "candidateCommit": { "$ref": "#/$defs/commit" },
+    "compatibilityDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "preview": { "$ref": "#/$defs/previewEvidence" },
+    "production": { "$ref": "#/$defs/productionEvidence" },
+    "selectedApp": { "$ref": "#/$defs/selectedAppEvidence" }
+  },
+  "required": [
+    "schemaVersion",
+    "releaseVersion",
+    "channel",
+    "candidateCommit",
+    "compatibilityDigest",
+    "preview",
+    "production",
+    "selectedApp"
+  ],
+  "additionalProperties": false
+}

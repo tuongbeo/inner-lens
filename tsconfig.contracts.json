@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": ".",
+    "types": ["@cloudflare/workers-types", "node", "vitest"]
+  },
+  "files": [
+    "src/calculators/bazi/types.ts",
+    "src/calculators/liuyao/types.ts",
+    "src/calculators/ziwei/types.ts",
+    "src/core/contracts.ts",
+    "src/reports/types.ts",
+    "src/standards/canonical-id.ts",
+    "src/standards/types.ts",
+    "test/standards/system-result-contracts.test.ts"
+  ]
+}

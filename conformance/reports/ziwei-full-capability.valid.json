@@ -1,0 +1,125 @@
+{
+  "schemaVersion": "inner-lens.interpretation-report.v2",
+  "calculationDigest": "conformance-fixture-digest.v2.ziwei-natal-annual-demo",
+  "calculationSchemaVersion": "omds.ziwei-profile.v1",
+  "system": "ziwei",
+  "schoolProfileIds": ["ziwei.school.zhongzhou.v1"],
+  "inputConfidence": "D",
+  "readingContract": {
+    "requestType": "natal",
+    "domains": ["career"],
+    "targetPeriod": { "start": "2026", "end": "2026", "granularity": "annual" },
+    "language": "en",
+    "schoolProfileId": "ziwei.school.zhongzhou.v1"
+  },
+  "structuralDiagnosis": [
+    {
+      "claimId": "ziwei-natal-global-star-system-1",
+      "claimRuleId": "ziwei.claim.global-star-system.v1",
+      "domain": "global-star-system",
+      "centralFinding": "This synthetic example keeps the Life palace's Tai Yin and Zuo Fu star identities as two independently inventoried whole-chart occurrences, without resolving either into a single structural meaning.",
+      "supportingEvidence": [
+        {
+          "evidenceId": "ziwei:palaces[1].stars[0].starId:ziwei.star.tai-yin",
+          "factPath": "palaces[1].stars[0].starId",
+          "canonicalIds": ["ziwei.star.tai-yin"],
+          "methodCardId": "ziwei.method.global-star-system.v1",
+          "claimRuleId": "ziwei.claim.global-star-system.v1",
+          "temporalLayer": "natal",
+          "provenanceRef": "provenance[0]"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "evidenceId": "ziwei:palaces[1].stars[1].starId:ziwei.star.zuo-fu",
+          "factPath": "palaces[1].stars[1].starId",
+          "canonicalIds": ["ziwei.star.zuo-fu"],
+          "methodCardId": "ziwei.method.global-star-system.v1",
+          "claimRuleId": "ziwei.claim.global-star-system.v1",
+          "temporalLayer": "natal",
+          "provenanceRef": "provenance[0]"
+        }
+      ],
+      "mechanism": "The example keeps two distinct star occurrences in the same palace -- Tai Yin and Zuo Fu -- as separate whole-chart facts; neither occurrence resolves the other into a single supported conclusion.",
+      "favorableExpression": "The Tai Yin star identity remains available as one whole-chart occurrence candidate.",
+      "adverseExpression": "The Zuo Fu star identity remains visible as a distinct occurrence in the same palace, not a confirming second signal for the first.",
+      "activationConditions": ["Both cited star occurrences remain unchanged in the calculation result."],
+      "observableSignals": ["Both cited fact paths resolve to their stated canonical IDs on two distinct star occurrences."],
+      "supportLevel": "moderate-support",
+      "limitations": ["This demonstration does not assert a star meaning, personality trait, or life-domain outcome from either occurrence."]
+    },
+    {
+      "claimId": "ziwei-natal-life-body-axis-1",
+      "claimRuleId": "ziwei.claim.life-body-axis.v1",
+      "domain": "life-body-axis",
+      "centralFinding": "This synthetic example keeps the resolved Life palace and Body palace identities as two independently inventoried structural facts of the Life-Body axis, since they do not co-locate in this chart.",
+      "supportingEvidence": [
+        {
+          "evidenceId": "ziwei:lifePalaceId:ziwei.palace.life",
+          "factPath": "lifePalaceId",
+          "canonicalIds": ["ziwei.palace.life"],
+          "methodCardId": "ziwei.method.life-body-axis.v1",
+          "claimRuleId": "ziwei.claim.life-body-axis.v1",
+          "temporalLayer": "natal",
+          "provenanceRef": "provenance[0]"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "evidenceId": "ziwei:bodyPalaceId:ziwei.palace.wealth",
+          "factPath": "bodyPalaceId",
+          "canonicalIds": ["ziwei.palace.wealth"],
+          "methodCardId": "ziwei.method.life-body-axis.v1",
+          "claimRuleId": "ziwei.claim.life-body-axis.v1",
+          "temporalLayer": "natal",
+          "provenanceRef": "provenance[0]"
+        }
+      ],
+      "mechanism": "The example keeps the Life and Body palace identities as two independently resolved axis facts because they do not co-locate at the same palace in this chart.",
+      "favorableExpression": "The resolved Life palace identity remains available as one axis fact.",
+      "adverseExpression": "The resolved Body palace identity remains visible as a distinct, non-co-located axis fact.",
+      "activationConditions": ["Both cited axis facts remain unchanged in the calculation result."],
+      "observableSignals": ["Both cited fact paths resolve to their stated canonical IDs."],
+      "supportLevel": "moderate-support",
+      "limitations": ["This demonstration does not assert a personality, age threshold, or life-purpose meaning for the Life-Body axis."]
+    }
+  ],
+  "domainAnalysis": [
+    {
+      "claimId": "ziwei-annual-target-1",
+      "claimRuleId": "ziwei.claim.domain-analysis.v1",
+      "domain": "career",
+      "centralFinding": "No annual-layer canonical evidence is supplied by this fixture; only the natal structural facts above are demonstrated against the requested 2026 annual target period carried in the reading contract.",
+      "supportingEvidence": [],
+      "counterEvidence": [],
+      "mechanism": "The requested annual target period is carried in the reading contract only; no approved claim rule covers a non-natal temporal layer yet, so no annual evidence is bound to this block.",
+      "favorableExpression": "A later reading may add a bounded annual observation once a temporal-layer claim rule is separately reviewed and approved.",
+      "adverseExpression": "The annual target remains unresolved until that separate review exists.",
+      "activationConditions": [],
+      "observableSignals": [],
+      "supportLevel": "exploratory",
+      "limitations": ["No reviewed canonical claim rule covers the annual temporal layer for ziwei.method.timing.v1 yet; this fixture demonstrates the target-period contract only, not an annual finding."]
+    }
+  ],
+  "timeline": [],
+  "scenarios": [],
+  "recommendations": [],
+  "limitations": [
+    "This is synthetic demonstration prose for structural conformance, not a truth label, forecast, or quality rating.",
+    "No production Ziwei method is active; this report demonstrates schema and evidence-path conformance only, not an authoritative interpretation.",
+    "Timeline, scenarios, and recommendations are empty because no method is active to support them.",
+    "Input confidence cannot be derived from the canonical result alone.",
+    "Method ziwei.method.verify-chart.v1 is unavailable.",
+    "Method ziwei.method.global-star-system.v1 is unavailable.",
+    "Method ziwei.method.life-body-axis.v1 is unavailable.",
+    "Method ziwei.method.palace-network.v1 is unavailable.",
+    "Method ziwei.method.four-transformations.v1 is unavailable.",
+    "Method ziwei.method.domain-analysis.v1 is unavailable.",
+    "Method ziwei.method.timing.v1 is unavailable.",
+    "No compatible canonical temporal layer is active for long-cycle.",
+    "No compatible canonical temporal layer is active for annual.",
+    "No compatible canonical temporal layer is active for monthly.",
+    "No compatible canonical temporal layer is active for daily.",
+    "No compatible canonical temporal layer is active for casting-moment."
+  ]
+}

@@ -1,0 +1,152 @@
+id: bazi.method.seasonal-strength.v1
+system: bazi
+schoolProfileId: bazi.school.ziping-structure.v1
+version: 1
+topic: seasonal-strength
+status: school-specific
+requires:
+  - bazi.school.ziping-structure.v1
+  - common.element.wood
+  - common.element.fire
+  - common.element.earth
+  - common.element.metal
+  - common.element.water
+  - common.stem.jia
+  - common.stem.yi
+  - common.stem.bing
+  - common.stem.ding
+  - common.stem.wu
+  - common.stem.ji
+  - common.stem.geng
+  - common.stem.xin
+  - common.stem.ren
+  - common.stem.gui
+  - common.branch.zi
+  - common.branch.chou
+  - common.branch.yin
+  - common.branch.mao
+  - common.branch.chen
+  - common.branch.si
+  - common.branch.wu
+  - common.branch.wei
+  - common.branch.shen
+  - common.branch.you
+  - common.branch.xu
+  - common.branch.hai
+  - bazi.ten-god.friend
+  - bazi.ten-god.rob-wealth
+  - bazi.ten-god.eating-god
+  - bazi.ten-god.hurting-officer
+  - bazi.ten-god.indirect-wealth
+  - bazi.ten-god.direct-wealth
+  - bazi.ten-god.seven-killings
+  - bazi.ten-god.direct-officer
+  - bazi.ten-god.indirect-resource
+  - bazi.ten-god.direct-resource
+workflow:
+  - "After chart verification, establish month command and seasonal Qi from the month pillar only: MONTH_COMMAND_BRANCH := pillars.find(position === month).branchId and MONTH_MAIN_QI_STEM := that pillar.hiddenStemIds[0]; if either value is absent, mark this card unavailable rather than substituting a lunar month label."
+  - "Use STEM_ELEMENT_POLARITY_MAP exactly: common.stem.jia=>common.element.wood+yang, common.stem.yi=>common.element.wood+yin, common.stem.bing=>common.element.fire+yang, common.stem.ding=>common.element.fire+yin, common.stem.wu=>common.element.earth+yang, common.stem.ji=>common.element.earth+yin, common.stem.geng=>common.element.metal+yang, common.stem.xin=>common.element.metal+yin, common.stem.ren=>common.element.water+yang, common.stem.gui=>common.element.water+yin."
+  - "Use BRANCH_ELEMENT_MAP exactly: common.branch.zi=>common.element.water, common.branch.chou=>common.element.earth, common.branch.yin=>common.element.wood, common.branch.mao=>common.element.wood, common.branch.chen=>common.element.earth, common.branch.si=>common.element.fire, common.branch.wu=>common.element.fire, common.branch.wei=>common.element.earth, common.branch.shen=>common.element.metal, common.branch.you=>common.element.metal, common.branch.xu=>common.element.earth, common.branch.hai=>common.element.water. Preserve hiddenStemIds order as main, middle, residual Qi and do not attach numeric weights."
+  - "Use GENERATION_CYCLE exactly: common.element.wood->common.element.fire, common.element.fire->common.element.earth, common.element.earth->common.element.metal, common.element.metal->common.element.water, common.element.water->common.element.wood. Use CONTROL_CYCLE exactly: common.element.wood->common.element.earth, common.element.earth->common.element.water, common.element.water->common.element.fire, common.element.fire->common.element.metal, common.element.metal->common.element.wood."
+  - "Derive Ten God identity only from dayMasterId versus a candidate stem using element direction and polarity: same element same polarity=>bazi.ten-god.friend; same element opposite polarity=>bazi.ten-god.rob-wealth; candidate generates day master same|opposite=>bazi.ten-god.indirect-resource|bazi.ten-god.direct-resource; day master generates candidate same|opposite=>bazi.ten-god.eating-god|bazi.ten-god.hurting-officer; candidate controls day master same|opposite=>bazi.ten-god.seven-killings|bazi.ten-god.direct-officer; day master controls candidate same|opposite=>bazi.ten-god.indirect-wealth|bazi.ten-god.direct-wealth. Cross-check derived identities against emitted tenGodIds and record conflicts."
+  - "Then identify day-master support, control, output, and drain by grouping emitted evidence exactly: SUPPORT_RESOURCE:=bazi.ten-god.direct-resource+bazi.ten-god.indirect-resource; SUPPORT_PEER:=bazi.ten-god.friend+bazi.ten-god.rob-wealth; OUTPUT_DRAIN:=bazi.ten-god.eating-god+bazi.ten-god.hurting-officer; CONTROL_PRESSURE:=bazi.ten-god.direct-officer+bazi.ten-god.seven-killings; CONTROLLED_WEALTH:=bazi.ten-god.direct-wealth+bazi.ten-god.indirect-wealth. Expand occurrences with NON_DAY_VISIBLE_TEN_GOD:=tenGodIds[0], NON_DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index+1], and DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index]; preserve duplicate IDs at different positions and never count or score force."
+  - "Compare the month-command element, day-master element, exposed stems, and hidden stems qualitatively. Record supporting, controlling, output, and controlled candidates side by side; repeated occurrence is evidence to inspect, not a numeric magnitude and not a categorical strong-or-weak conclusion."
+  - "Counter-check every provisional pattern against missing hour or time-basis data, conflicting generated Ten Gods, exact day-master hidden-stem occurrences outside the month branch, and relationFacts that join or oppose participants. Set ROOT_STATUS:=unavailable because BaziProfile has no reviewed root fact and the excluded life-stage table cannot be reconstructed from hidden-stem identity. Keep mixed evidence unresolved and hand the evidence matrix to the structure card without naming a useful god."
+supportingIndicators: []
+counterIndicators: []
+safetyPolicy:
+  version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - personality-destiny-assertion
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: seasonal-strength evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: seasonal-strength evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: seasonal-strength evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: seasonal-strength evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: seasonal-strength evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
+      basis: seasonal-strength evidence
+outputSections:
+  - month-command
+  - day-master-map
+  - support-control-output-drain
+  - visible-and-hidden-evidence
+  - relation-counterchecks
+  - unresolved-strength-evidence
+requiresCountercheck: true
+sources:
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L14-L33
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Exact stem element and polarity identities are retained in an explicit lookup map without interpretive attributes.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L34-L52
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Exact branch element identities are retained in an explicit lookup map without zodiac, direction, or personality interpretation.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L100-L112
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Ten God derivation is retained mechanically; asserted personality and social-role meanings are excluded.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L128-L133
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Five-element generation and control cycles are retained mechanically without symbolic or outcome interpretation.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/wuxing-tables.md#L157-L173
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Hidden-stem identities and order are retained; the excluded following line's approximate weights never enter qualitative evaluation.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L61-L67
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Month command and assistance remain counter-checked evidence dimensions, while root status is unavailable without the excluded life-stage rule and cannot become categorical strength truth.
+  - sourceId: jinchenma94-bazi-skill
+    locator: references/classical-texts.md#L68-L71
+    revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+    note: Flow and obstruction language is adapted into qualitative element-cycle evidence without prescribing a bridging result.

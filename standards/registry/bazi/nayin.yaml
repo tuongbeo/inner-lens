@@ -1,0 +1,211 @@
+definitions:
+  - id: bazi.nayin.sea-gold
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 海中金, zh-Hans: 海中金, vi: Hải Trung Kim, en: Sea Gold }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: &nayin_sources [{ sourceId: lunar-typescript-calendar, locator: "src/lib/LunarUtil.ts#NAYIN; npm:lunar-typescript@1.8.6", revision: 0f3e95d15e31f1a7c7b93d624542649347328a20, note: "Identity and 60-Jiazi pairing are locked to the exact npm artifact, tag revision, package gitHead, and integrity recorded in the source register." }]
+  - id: bazi.nayin.furnace-fire
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 爐中火, zh-Hans: 炉中火, vi: Lư Trung Hỏa, en: Furnace Fire }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.great-forest-wood
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 大林木, zh-Hans: 大林木, vi: Đại Lâm Mộc, en: Great Forest Wood }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.roadside-earth
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 路旁土, zh-Hans: 路旁土, vi: Lộ Bàng Thổ, en: Roadside Earth }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.sword-edge-gold
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 劍鋒金, zh-Hans: 剑锋金, vi: Kiếm Phong Kim, en: Sword Edge Gold }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.mountaintop-fire
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 山頭火, zh-Hans: 山头火, vi: Sơn Đầu Hỏa, en: Mountaintop Fire }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.ravine-water
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 澗下水, zh-Hans: 涧下水, vi: Giản Hạ Thủy, en: Ravine Water }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.city-wall-earth
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 城頭土, zh-Hans: 城头土, vi: Thành Đầu Thổ, en: City Wall Earth }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.white-wax-gold
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 白蠟金, zh-Hans: 白蜡金, vi: Bạch Lạp Kim, en: White Wax Gold }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.willow-wood
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 楊柳木, zh-Hans: 杨柳木, vi: Dương Liễu Mộc, en: Willow Wood }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.spring-water
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 泉中水, zh-Hans: 泉中水, vi: Tuyền Trung Thủy, en: Spring Water }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.rooftop-earth
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 屋上土, zh-Hans: 屋上土, vi: Ốc Thượng Thổ, en: Rooftop Earth }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.thunderbolt-fire
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 霹靂火, zh-Hans: 霹雳火, vi: Tích Lịch Hỏa, en: Thunderbolt Fire }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.pine-cypress-wood
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 松柏木, zh-Hans: 松柏木, vi: Tùng Bách Mộc, en: Pine Cypress Wood }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.long-flowing-water
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 長流水, zh-Hans: 长流水, vi: Trường Lưu Thủy, en: Long Flowing Water }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.sand-gold
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 沙中金, zh-Hans: 沙中金, vi: Sa Trung Kim, en: Sand Gold }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.mountain-foot-fire
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 山下火, zh-Hans: 山下火, vi: Sơn Hạ Hỏa, en: Mountain Foot Fire }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.flatland-wood
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 平地木, zh-Hans: 平地木, vi: Bình Địa Mộc, en: Flatland Wood }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.wall-earth
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 壁上土, zh-Hans: 壁上土, vi: Bích Thượng Thổ, en: Wall Earth }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.gold-foil-gold
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 金箔金, zh-Hans: 金箔金, vi: Kim Bạch Kim, en: Gold Foil Gold }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [Kim Bạc Kim], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.lamp-fire
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 覆燈火, zh-Hans: 覆灯火, vi: Phúc Đăng Hỏa, en: Lamp Fire }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.heavenly-river-water
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 天河水, zh-Hans: 天河水, vi: Thiên Hà Thủy, en: Heavenly River Water }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.courier-station-earth
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 大驛土, zh-Hans: 大驿土, vi: Đại Dịch Thổ, en: Courier Station Earth }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.hairpin-bracelet-gold
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 釵釧金, zh-Hans: 钗钏金, vi: Thoa Xuyến Kim, en: Hairpin Bracelet Gold }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.mulberry-wood
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 桑柘木, zh-Hans: 桑柘木, vi: Tang Đố Mộc, en: Mulberry Wood }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.great-stream-water
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 大溪水, zh-Hans: 大溪水, vi: Đại Khê Thủy, en: Great Stream Water }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.sand-earth
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 沙中土, zh-Hans: 沙中土, vi: Sa Trung Thổ, en: Sand Earth }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.heavenly-fire
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 天上火, zh-Hans: 天上火, vi: Thiên Thượng Hỏa, en: Heavenly Fire }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.pomegranate-wood
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 石榴木, zh-Hans: 石榴木, vi: Thạch Lựu Mộc, en: Pomegranate Wood }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources
+  - id: bazi.nayin.ocean-water
+    system: bazi
+    kind: nayin
+    labels: { zh-Hant: 大海水, zh-Hans: 大海水, vi: Đại Hải Thủy, en: Ocean Water }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [] }
+    status: source-checked
+    sources: *nayin_sources

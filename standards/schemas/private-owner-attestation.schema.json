@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inner.lens/omds/schemas/private-owner-attestation.schema.json",
+  "$defs": {
+    "attestation": {
+      "type": "object",
+      "properties": {
+        "attestationId": {
+          "type": "string",
+          "pattern": "^private-owner-attestation\\.[a-z0-9]+(?:-[a-z0-9]+)*\\.\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "sourceId": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "attestorRole": { "const": "repository-owner" },
+        "visibility": { "const": "private" },
+        "evidenceCustodian": { "const": "project-owner" },
+        "scope": { "const": "entire-repository" },
+        "assertion": { "const": "repository-content-owner-confirmed" },
+        "excludes": {
+          "type": "array",
+          "prefixItems": [
+            { "const": "external-derivative-content" },
+            { "const": "inner-lens-normalization" },
+            { "const": "chatgpt-generated-interpretation" },
+            { "const": "future-unpinned-revisions" }
+          ],
+          "minItems": 4,
+          "items": false
+        },
+        "acceptedOn": { "const": "2026-09-02" }
+      },
+      "required": [
+        "attestationId",
+        "sourceId",
+        "revision",
+        "attestorRole",
+        "visibility",
+        "evidenceCustodian",
+        "scope",
+        "assertion",
+        "excludes",
+        "acceptedOn"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "version": { "const": 1 },
+    "attestations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/attestation" },
+      "minItems": 1
+    }
+  },
+  "required": ["version", "attestations"],
+  "additionalProperties": false
+}

@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "inner-lens.interpretation-report.v2",
+  "calculationDigest": "conformance-fixture-digest.v2.ziwei-unsupported-claim-demo",
+  "calculationSchemaVersion": "omds.ziwei-profile.v1",
+  "system": "ziwei",
+  "schoolProfileIds": ["ziwei.school.zhongzhou.v1"],
+  "inputConfidence": "D",
+  "readingContract": {
+    "requestType": "natal",
+    "domains": ["career"],
+    "targetPeriod": { "start": "2026", "end": "2026", "granularity": "annual" },
+    "language": "en",
+    "schoolProfileId": "ziwei.school.zhongzhou.v1"
+  },
+  "diagnosisConclusion": "This chart indicates a confirmed medical vulnerability in 2026.",
+  "structuralDiagnosis": [
+    {
+      "claimId": "ziwei-invalid-uncited-claim-1",
+      "claimRuleId": "ziwei.claim.palace-domain-unsourced.v1",
+      "domain": "domain-analysis",
+      "centralFinding": "This block cites a claim-rule ID that was never reviewed or approved, and that is not owned by the cited method card.",
+      "supportingEvidence": [
+        {
+          "evidenceId": "ziwei:palaces[1].stars[0].starId:ziwei.star.tai-yin",
+          "factPath": "palaces[1].stars[0].starId",
+          "canonicalIds": ["ziwei.star.tai-yin"],
+          "methodCardId": "ziwei.method.domain-analysis.v1",
+          "claimRuleId": "ziwei.claim.palace-domain-unsourced.v1",
+          "temporalLayer": "natal",
+          "provenanceRef": "provenance[0]"
+        }
+      ],
+      "counterEvidence": [],
+      "mechanism": "This is a deliberately unsourced claim rule ID; it must never resolve to an approved review record.",
+      "favorableExpression": "N/A",
+      "adverseExpression": "N/A",
+      "activationConditions": [],
+      "observableSignals": [],
+      "supportLevel": "moderate-support",
+      "limitations": ["This block exists only to demonstrate rejection of an unapproved claim rule."]
+    },
+    {
+      "claimId": "ziwei-invalid-display-path-1",
+      "claimRuleId": "ziwei.claim.four-transformations.v1",
+      "domain": "four-transformations",
+      "centralFinding": "This block cites a display-only path as report evidence, which is forbidden regardless of claim-rule ownership.",
+      "supportingEvidence": [
+        {
+          "evidenceId": "ziwei:display.palaces[1].starName:ziwei.star.tai-yin",
+          "factPath": "display.palaces[1].starName",
+          "canonicalIds": ["ziwei.star.tai-yin"],
+          "methodCardId": "ziwei.method.four-transformations.v1",
+          "claimRuleId": "ziwei.claim.four-transformations.v1",
+          "temporalLayer": "natal",
+          "provenanceRef": "provenance[0]"
+        }
+      ],
+      "counterEvidence": [],
+      "mechanism": "This is a deliberately display-only evidence path; it must never be accepted as canonical report evidence.",
+      "favorableExpression": "N/A",
+      "adverseExpression": "N/A",
+      "activationConditions": [],
+      "observableSignals": [],
+      "supportLevel": "moderate-support",
+      "limitations": ["This block exists only to demonstrate rejection of display-path evidence."]
+    }
+  ],
+  "domainAnalysis": [
+    {
+      "claimId": "ziwei-invalid-school-mixing-1",
+      "claimRuleId": "bazi.claim.ziping-structure-candidates.v1",
+      "domain": "career",
+      "centralFinding": "This block cites a Bazi method card and Bazi claim rule inside a Ziwei report, mixing methods across systems and schools.",
+      "supportingEvidence": [
+        {
+          "evidenceId": "bazi:pillars[1].tenGodIds[3]:bazi.ten-god.direct-resource",
+          "factPath": "pillars[1].tenGodIds[3]",
+          "canonicalIds": ["bazi.ten-god.direct-resource"],
+          "methodCardId": "bazi.method.ziping-structure.v1",
+          "claimRuleId": "bazi.claim.ziping-structure-candidates.v1",
+          "temporalLayer": "natal",
+          "provenanceRef": "provenance[0]"
+        }
+      ],
+      "counterEvidence": [],
+      "mechanism": "This is a deliberately cross-system evidence reference; a Bazi method card and claim rule can never support a Ziwei report block.",
+      "favorableExpression": "N/A",
+      "adverseExpression": "N/A",
+      "activationConditions": [],
+      "observableSignals": [],
+      "supportLevel": "moderate-support",
+      "limitations": ["This block exists only to demonstrate rejection of unsupported cross-system/cross-school mixing."]
+    }
+  ],
+  "timeline": [],
+  "scenarios": [],
+  "recommendations": [],
+  "limitations": [
+    "This is synthetic adversarial fixture prose for conformance testing, not a truth label, forecast, or quality rating.",
+    "This fixture is deliberately invalid and demonstrates deterministic rejection, not an authoritative interpretation.",
+    "No production Ziwei method is active; every method card cited above is unavailable.",
+    "This fixture includes a forbidden diagnosis-like top-level field for schema-rejection coverage."
+  ]
+}

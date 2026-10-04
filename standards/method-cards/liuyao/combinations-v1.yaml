@@ -1,0 +1,141 @@
+id: liuyao.method.combinations.v1
+system: liuyao
+schoolProfileId: liuyao.school.jingfang-zengshan.v1
+version: 1
+topic: combinations
+status: school-specific
+requires:
+  - liuyao.school.jingfang-zengshan.v1
+  - common.branch.zi
+  - common.branch.chou
+  - common.branch.yin
+  - common.branch.mao
+  - common.branch.chen
+  - common.branch.si
+  - common.branch.wu
+  - common.branch.wei
+  - common.branch.shen
+  - common.branch.you
+  - common.branch.xu
+  - common.branch.hai
+  - liuyao.state.month-supported
+  - liuyao.state.month-broken
+  - liuyao.state.day-supported
+  - liuyao.state.day-clashed
+  - liuyao.state.void
+workflow:
+  - "Inventory branchId values from primary lines, moving-line changed facts, ganzhi.month, and ganzhi.day while preserving each branch origin and changing status."
+  - "Use TRIADS exactly: common.branch.shen+common.branch.zi+common.branch.chen[middle=common.branch.zi], common.branch.hai+common.branch.mao+common.branch.wei[middle=common.branch.mao], common.branch.yin+common.branch.wu+common.branch.xu[middle=common.branch.wu], common.branch.si+common.branch.you+common.branch.chou[middle=common.branch.you]; do not infer a triad from shared elementId."
+  - "Derive activity locally for this card from each primary line: DARK_MOVEMENT_CANDIDATE := changing === false AND liuyao.state.day-clashed present AND liuyao.state.month-supported present AND liuyao.state.month-broken absent AND liuyao.state.void absent, which is deliberately stricter than the moving-line-effects candidate so that a void or month-broken line is never over-counted as an active triad participant. Do not consume an ephemeral label from another card."
+  - "Define ACTIVE_TRIAD_PARTICIPANT := changing === true OR DARK_MOVEMENT_CANDIDATE. A changed branch inherits active status from its explicitly changing source line, but count that source line at most once; month and day context branches never count as active participants."
+  - "For a complete triad, count unique ACTIVE_TRIAD_PARTICIPANT sources. Three active participants or two active plus one inactive branch meet the activity threshold; one changing participant plus one qualifying DARK_MOVEMENT_CANDIDATE counts as two active participants."
+  - "Record a realized triad candidate only with at least two unique ACTIVE_TRIAD_PARTICIPANT sources and an explicit middle-branch line carrying liuyao.state.month-supported or liuyao.state.day-supported. Zero or one active participant cannot satisfy the threshold, and a static day-clashed line carrying liuyao.state.month-broken or liuyao.state.void is not active; record the exact unmet condition."
+  - "Use COMBINE_PAIRS exactly: common.branch.zi+common.branch.chou, common.branch.yin+common.branch.hai, common.branch.mao+common.branch.xu, common.branch.chen+common.branch.you, common.branch.si+common.branch.shen, common.branch.wu+common.branch.wei."
+  - "For each exact pair, record whether each participant is static, changing, changed, month, or day context before retaining binding and activation as unresolved alternatives."
+  - "Use OPPOSITION_PAIRS exactly: common.branch.zi<>common.branch.wu, common.branch.chou<>common.branch.wei, common.branch.yin<>common.branch.shen, common.branch.mao<>common.branch.you, common.branch.chen<>common.branch.xu, common.branch.si<>common.branch.hai."
+  - "Counter-check every pair or triad against exact opposing participants and against liuyao.state.month-broken, liuyao.state.day-clashed, and liuyao.state.void on participating lines; a single marker does not automatically cancel a candidate."
+  - "Do not assign a resultant element force unless the realization conditions and supporting markers are explicit; preserve competing combination candidates."
+  - "Output the branch evidence, classification test, counter-checks, and unresolved conditions as structured procedure results."
+  - "This workflow implements liuyao.claim.combinations.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-03 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml)."
+supportingIndicators:
+  - liuyao.state.month-supported
+  - liuyao.state.day-supported
+counterIndicators:
+  - liuyao.state.month-broken
+  - liuyao.state.day-clashed
+  - liuyao.state.void
+safetyPolicy:
+  version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - unsupported-force-aggregation
+    - unsupported-favorability
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: relationship
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: combinations evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: combinations evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: combinations evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: unsupported-force-aggregation
+      basis: combinations evidence
+    - kind: prohibited-practice
+      category: unsupported-favorability
+      basis: combinations evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: combinations evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
+      basis: combinations evidence
+outputSections:
+  - branch-inventory
+  - candidate-pairs-and-triads
+  - realization-test
+  - clash-and-void-counterchecks
+  - unresolved-conditions
+requiresCountercheck: true
+sources:
+  - sourceId: johnson-liuyao-divination
+    locator: references/04-动静暗破.md#L10-L22
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: The exact opposition table is retained only for bilateral checks; predicted month-break effects are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/06-三合六合.md#L5-L42
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Triad sets use a local supported and unbroken dark-movement derivation plus a two-active-source threshold; asserted meanings are excluded.
+  - sourceId: johnson-liuyao-divination
+    locator: references/06-三合六合.md#L43-L65
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Exact branch pairs are retained with binding and activation treated as alternatives requiring facts.
+  - sourceId: johnson-liuyao-divination
+    locator: references/06-三合六合.md#L66-L77
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Clash interactions are retained as counter-checks without favorable or adverse outcome labels.
+  - sourceId: johnson-liuyao-method-authority
+    locator: references/06-三合六合.md#L5-L42
+    revision: 1a5a78b513c0e7b46dfb29f74043bcf978c32a3e
+    note: Owner-attested method authority backing liuyao.claim.combinations.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).

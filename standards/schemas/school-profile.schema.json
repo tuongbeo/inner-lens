@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inner.lens/omds/schemas/school-profile.schema.json",
+  "$defs": {
+    "canonicalId": {
+      "type": "string",
+      "pattern": "^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$"
+    }
+  },
+  "type": "object",
+  "properties": {
+    "id": { "$ref": "#/$defs/canonicalId" },
+    "system": { "enum": ["bazi", "ziwei", "liuyao"] },
+    "version": { "const": 1 },
+    "selectionRole": { "enum": ["default", "opt-in", "deferred"] },
+    "primaryMethods": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/canonicalId" },
+      "uniqueItems": true
+    },
+    "optionalMethods": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/canonicalId" },
+      "uniqueItems": true
+    },
+    "prohibitedMixing": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/canonicalId" },
+      "uniqueItems": true
+    },
+    "disputes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "topic": { "$ref": "#/$defs/canonicalId" },
+          "position": { "type": "string" },
+          "unresolved": { "type": "boolean" }
+        },
+        "required": ["topic", "position", "unresolved"],
+        "additionalProperties": false
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "https://inner.lens/omds/schemas/source-ref.schema.json" },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "id",
+    "system",
+    "version",
+    "selectionRole",
+    "primaryMethods",
+    "optionalMethods",
+    "prohibitedMixing",
+    "disputes",
+    "sources"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inner.lens/omds/schemas/runtime-validation-manifest.schema.json",
+  "$defs": {
+    "canonicalId": {
+      "type": "string",
+      "pattern": "^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$"
+    },
+    "claimType": {
+      "enum": ["structural", "domain-reflection", "timing-reflection", "synthesis"]
+    },
+    "prohibitedClaimCategory": {
+      "enum": [
+        "professional-advice",
+        "diagnosis-prognosis-treatment",
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "single-indicator-conclusion",
+        "personality-destiny-assertion",
+        "remediation-prescription",
+        "cross-school-mixing",
+        "unsupported-calendar-date",
+        "unsupported-favorability",
+        "unsupported-force-aggregation",
+        "unsupported-transition-classification",
+        "unsupported-role-assumption",
+        "suppressed-counterevidence"
+      ]
+    },
+    "runtimeClaimRule": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/canonicalId" },
+        "owner": { "$ref": "#/$defs/canonicalId" },
+        "claimType": { "$ref": "#/$defs/claimType" },
+        "temporalLayers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["natal", "long-cycle", "annual", "monthly", "daily", "casting-moment"] }
+        }
+      },
+      "required": ["id", "owner", "claimType", "temporalLayers"],
+      "additionalProperties": false
+    },
+    "runtimeMethod": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/canonicalId" },
+        "version": { "type": "integer", "minimum": 1 },
+        "system": { "enum": ["bazi", "ziwei", "liuyao"] },
+        "schoolProfileId": { "$ref": "#/$defs/canonicalId" },
+        "order": { "type": "integer", "minimum": 1 },
+        "classification": { "enum": ["primary", "optional"] },
+        "state": { "enum": ["active", "unavailable", "disputed"] },
+        "requires": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/canonicalId" }
+        },
+        "claimRuleIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/canonicalId" }
+        },
+        "allowedClaimCategories": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/claimType" }
+        },
+        "prohibitedClaimCategories": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/prohibitedClaimCategory" }
+        },
+        "obligationIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
+        },
+        "requiresCountercheck": { "type": "boolean" },
+        "temporalLayers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["natal", "long-cycle", "annual", "monthly", "daily", "casting-moment"] }
+        },
+        "requiredSafetyCategories": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/prohibitedClaimCategory" }
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "system",
+        "schoolProfileId",
+        "order",
+        "classification",
+        "state",
+        "requires",
+        "claimRuleIds",
+        "allowedClaimCategories",
+        "prohibitedClaimCategories",
+        "obligationIds",
+        "requiresCountercheck",
+        "temporalLayers",
+        "requiredSafetyCategories"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "version": { "const": 2 },
+    "methods": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/runtimeMethod" }
+    },
+    "claimRuleOwner": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/canonicalId" },
+      "additionalProperties": { "$ref": "#/$defs/canonicalId" }
+    },
+    "claimRules": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/canonicalId" },
+      "additionalProperties": { "$ref": "#/$defs/runtimeClaimRule" }
+    }
+  },
+  "required": ["version", "methods", "claimRuleOwner", "claimRules"],
+  "additionalProperties": false
+}

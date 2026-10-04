@@ -1,0 +1,40 @@
+id: bazi.dispute.useful-god-concepts
+system: bazi
+status: proposed
+unresolved: true
+positions:
+  - methodId: bazi.method.useful-god.structure
+    schoolProfileId: bazi.school.ziping-structure.v1
+    status: proposed
+    procedure: Begin with the month command and a structure candidate, then test supporting and counter-patterns without borrowing a balance, climate, or bridging verdict.
+    source:
+      sourceId: jinchenma94-bazi-skill
+      locator: references/classical-texts.md#L130-L149
+      revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+      note: Outcome and rank language is removed; only structure-check procedure remains.
+  - methodId: bazi.method.useful-god.balance
+    schoolProfileId: bazi.school.strength-balancing.v1
+    status: proposed
+    procedure: Leave ordinary or mixed evidence unresolved; only after a separate reviewed condition establishes an extreme-strong may strong use output/drain rather than control/pressure; no extreme-weak candidate is imported because the source does not map it to resource or peer groups; no threshold is derived here.
+    source:
+      sourceId: jinchenma94-bazi-skill
+      locator: references/classical-texts.md#L68-L71
+      revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+      note: Only the explicit extreme-strong distinction is retained; no ordinary threshold, categorical destiny statement, or promised outcome is introduced.
+  - methodId: bazi.method.useful-god.climate-adjustment
+    schoolProfileId: bazi.school.climate-adjustment.v1
+    status: proposed
+    procedure: Inspect seasonal climate conditions as a separate opt-in lens and retain missing source mappings as unresolved rather than inventing prescriptions.
+    source:
+      sourceId: jinchenma94-bazi-skill
+      locator: references/classical-texts.md#L16-L24
+      revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+      note: Example-specific element prescriptions and promised outcomes are excluded.
+  - methodId: bazi.method.useful-god.bridging
+    status: proposed
+    procedure: When an explicit controlling pair exists, test the generating intermediary as a separate candidate and leave realization unresolved without an activated school profile.
+    source:
+      sourceId: jinchenma94-bazi-skill
+      locator: references/classical-texts.md#L68-L71
+      revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+      note: The source example is generalized only through the explicit five-element cycles; effectiveness remains unresolved.

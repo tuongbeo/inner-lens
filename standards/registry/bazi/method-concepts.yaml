@@ -1,0 +1,45 @@
+definitions:
+  - id: bazi.method.useful-god.structure
+    system: bazi
+    kind: method-concept
+    labels: { zh-Hant: 格局用神, zh-Hans: 格局用神, vi: Dụng thần cách cục, en: Structure Useful-God Lens }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [Structure lens] }
+    status: proposed
+    sources:
+      - sourceId: jinchenma94-bazi-skill
+        locator: references/classical-texts.md#L130-L149
+        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+        note: The pinned summary supplies a Zi Ping structure vocabulary; rank and life-outcome assertions are excluded.
+  - id: bazi.method.useful-god.balance
+    system: bazi
+    kind: method-concept
+    labels: { zh-Hant: 扶抑用神, zh-Hans: 扶抑用神, vi: Dụng thần phù ức, en: Strength-Balancing Useful-God Lens }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [Balance lens] }
+    status: proposed
+    sources:
+      - sourceId: jinchenma94-bazi-skill
+        locator: references/classical-texts.md#L89-L93
+        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+        note: Strength balancing is retained as one separately activated useful-god position, never as a universal rule.
+  - id: bazi.method.useful-god.climate-adjustment
+    system: bazi
+    kind: method-concept
+    labels: { zh-Hant: 調候用神, zh-Hans: 调候用神, vi: Dụng thần điều hậu, en: Climate-Adjustment Useful-God Lens }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [Climate lens] }
+    status: proposed
+    sources:
+      - sourceId: jinchenma94-bazi-skill
+        locator: references/classical-texts.md#L16-L24
+        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+        note: Seasonal climate questions are retained as a separate lens; categorical prescriptions and promised outcomes are excluded.
+  - id: bazi.method.useful-god.bridging
+    system: bazi
+    kind: method-concept
+    labels: { zh-Hant: 通關用神, zh-Hans: 通关用神, vi: Dụng thần thông quan, en: Bridging Useful-God Lens }
+    aliases: { zh-Hant: [], zh-Hans: [], vi: [], en: [Bridging lens] }
+    status: proposed
+    sources:
+      - sourceId: jinchenma94-bazi-skill
+        locator: references/classical-texts.md#L68-L71
+        revision: 112a5d84cd1a001a0038cafca3be68d93e4c0cc9
+        note: The generating intermediary between an explicit controlling pair is retained as a conditional bridging candidate only.

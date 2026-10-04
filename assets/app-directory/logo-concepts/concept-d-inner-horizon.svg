@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Inner Lens — Inner Horizon</title>
+  <desc id="desc">A minimal eye and horizon form an abstract capital I in the negative space.</desc>
+  <rect width="1024" height="1024" rx="224" fill="#0E1215"/>
+  <path d="M164 512C260 350 375 280 512 280s252 70 348 232C764 674 649 744 512 744S260 674 164 512Z" fill="none" stroke="#F0B35B" stroke-width="48" stroke-linejoin="round"/>
+  <path d="M276 512H748" stroke="#80B9B2" stroke-width="32" stroke-linecap="round"/>
+  <path d="M512 374V650" stroke="#F7F2E8" stroke-width="54" stroke-linecap="round"/>
+  <circle cx="512" cy="512" r="54" fill="#0E1215" stroke="#F7F2E8" stroke-width="28"/>
+</svg>

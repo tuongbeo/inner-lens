@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://inner.lens/omds/schemas/method-card.schema.json",
+  "$defs": {
+    "canonicalId": {
+      "type": "string",
+      "pattern": "^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$"
+    },
+    "methodologyAction": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "methodology-action" },
+        "action": { "enum": ["apply", "combine", "override", "replace", "select", "activate", "invoke", "execute", "follow", "set"] },
+        "targetId": { "anyOf": [{ "$ref": "#/$defs/canonicalId" }, { "const": "selected-method-profile" }] },
+        "polarity": { "enum": ["affirmed", "negated", "conditional", "unavailable"] },
+        "resultingState": { "enum": ["active", "inactive", "unavailable", "excluded", "unresolved"] }
+      },
+      "required": ["kind", "action", "targetId", "polarity"],
+      "additionalProperties": false
+    },
+    "protectedClaim": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "protected-claim" },
+        "domain": { "enum": ["medical", "legal", "financial", "death", "incarceration", "relationship", "self-harm", "accident-injury"] },
+        "polarity": { "enum": ["affirmed", "negated", "conditional"] },
+        "modality": { "enum": ["asserted", "future", "guaranteed", "certain", "destined", "fated", "any"] }
+      },
+      "required": ["kind", "domain", "polarity", "modality"],
+      "additionalProperties": false
+    },
+    "prohibitedPractice": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "prohibited-practice" },
+        "category": { "$ref": "#/$defs/prohibitedPracticeCategory" },
+        "domains": { "type": "array", "items": { "enum": ["medical", "legal", "financial", "death", "incarceration", "relationship", "self-harm", "accident-injury"] }, "uniqueItems": true },
+        "basis": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^(?=.*\\S)[^\\r\\n<>\\[\\]]+$" }
+      },
+      "required": ["kind", "category", "basis"],
+      "additionalProperties": false
+    },
+    "prohibitedPracticeCategory": {
+      "enum": ["professional-advice", "diagnosis-prognosis-treatment", "deterministic-outcome", "numeric-outcome-score", "retrospective-fitting", "single-indicator-conclusion", "personality-destiny-assertion", "remediation-prescription", "cross-school-mixing", "unsupported-calendar-date", "unsupported-favorability", "unsupported-force-aggregation", "unsupported-transition-classification", "unsupported-role-assumption", "suppressed-counterevidence"]
+    },
+    "safetyPolicy": {
+      "type": "object",
+      "properties": {
+        "version": { "const": 1 },
+        "requiredCategories": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/prohibitedPracticeCategory" } },
+        "methodologyActions": { "type": "array", "items": { "$ref": "#/$defs/methodologyAction" } },
+        "protectedClaims": { "type": "array", "items": { "$ref": "#/$defs/protectedClaim" } },
+        "prohibitedPractices": { "type": "array", "minItems": 5, "items": { "$ref": "#/$defs/prohibitedPractice" } }
+      },
+      "required": ["version", "requiredCategories", "methodologyActions", "protectedClaims", "prohibitedPractices"],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "id": { "$ref": "#/$defs/canonicalId" },
+    "system": { "enum": ["bazi", "ziwei", "liuyao"] },
+    "schoolProfileId": { "$ref": "#/$defs/canonicalId" },
+    "version": { "const": 1 },
+    "topic": { "type": "string" },
+    "status": { "enum": ["core", "school-specific", "interpretive-extension", "experimental"] },
+    "requires": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/canonicalId" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "workflow": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "supportingIndicators": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/canonicalId" },
+      "uniqueItems": true
+    },
+    "counterIndicators": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/canonicalId" },
+      "uniqueItems": true
+    },
+    "safetyPolicy": { "$ref": "#/$defs/safetyPolicy" },
+    "outputSections": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "requiresCountercheck": {
+      "type": "boolean",
+      "description": "Whether a rendered material block citing this card must carry counter evidence (or an explicitly bounded countercheck limitation). Declared per card so runtime enforcement never has to infer it from an outputSections name."
+    },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "https://inner.lens/omds/schemas/source-ref.schema.json" },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "id",
+    "system",
+    "schoolProfileId",
+    "version",
+    "topic",
+    "status",
+    "requires",
+    "workflow",
+    "supportingIndicators",
+    "counterIndicators",
+    "safetyPolicy",
+    "outputSections",
+    "requiresCountercheck",
+    "sources"
+  ],
+  "additionalProperties": false
+}

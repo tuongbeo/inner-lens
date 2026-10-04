@@ -1,0 +1,1791 @@
+{
+  "casesHash": "32d4e64e805d9d4c17eab826c7e41cc94aed2ae110228556c8a34f66f5c3d14f",
+  "entries": [
+    {
+      "caseId": "bai-lu-2024-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2024-09-07T03:11:07Z",
+        "atInstant": "2024-09-07T03:11:06Z",
+        "beforeInstant": "2024-09-07T03:11:05Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.you",
+          "stemId": "common.stem.gui"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.shen",
+          "stemId": "common.stem.ren"
+        }
+      },
+      "factsHash": "93aadf7e1d4be781c637e87334d60b93e17552574dd01f19ebca5bcb405a1c08",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "bai-lu-2024-asia-shanghai",
+      "facts": {
+        "afterInstant": "2024-09-07T03:11:07Z",
+        "atInstant": "2024-09-07T03:11:06Z",
+        "beforeInstant": "2024-09-07T03:11:05Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.you",
+          "stemId": "common.stem.gui"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.shen",
+          "stemId": "common.stem.ren"
+        }
+      },
+      "factsHash": "93aadf7e1d4be781c637e87334d60b93e17552574dd01f19ebca5bcb405a1c08",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "bai-lu-2024-utc",
+      "facts": {
+        "afterInstant": "2024-09-07T03:11:07Z",
+        "atInstant": "2024-09-07T03:11:06Z",
+        "beforeInstant": "2024-09-07T03:11:05Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.you",
+          "stemId": "common.stem.gui"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.shen",
+          "stemId": "common.stem.ren"
+        }
+      },
+      "factsHash": "93aadf7e1d4be781c637e87334d60b93e17552574dd01f19ebca5bcb405a1c08",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "bai-lu-2025-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2025-09-07T08:51:42Z",
+        "atInstant": "2025-09-07T08:51:41Z",
+        "beforeInstant": "2025-09-07T08:51:40Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.you",
+          "stemId": "common.stem.yi"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.shen",
+          "stemId": "common.stem.jia"
+        }
+      },
+      "factsHash": "a5147fb0629e8db4427c2b0c86bbf8a04cea7b2499275c39e651343000884336",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "bai-lu-2025-asia-shanghai",
+      "facts": {
+        "afterInstant": "2025-09-07T08:51:42Z",
+        "atInstant": "2025-09-07T08:51:41Z",
+        "beforeInstant": "2025-09-07T08:51:40Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.you",
+          "stemId": "common.stem.yi"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.shen",
+          "stemId": "common.stem.jia"
+        }
+      },
+      "factsHash": "a5147fb0629e8db4427c2b0c86bbf8a04cea7b2499275c39e651343000884336",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "bai-lu-2025-utc",
+      "facts": {
+        "afterInstant": "2025-09-07T08:51:42Z",
+        "atInstant": "2025-09-07T08:51:41Z",
+        "beforeInstant": "2025-09-07T08:51:40Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.you",
+          "stemId": "common.stem.yi"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.shen",
+          "stemId": "common.stem.jia"
+        }
+      },
+      "factsHash": "a5147fb0629e8db4427c2b0c86bbf8a04cea7b2499275c39e651343000884336",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "da-xue-2024-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2024-12-06T15:16:48Z",
+        "atInstant": "2024-12-06T15:16:47Z",
+        "beforeInstant": "2024-12-06T15:16:46Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.bing"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.yi"
+        }
+      },
+      "factsHash": "63dce3c8d61f361c7e4c6b2d18604dce9ab867685f5285195f608adcdd8784fe",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "da-xue-2024-asia-shanghai",
+      "facts": {
+        "afterInstant": "2024-12-06T15:16:48Z",
+        "atInstant": "2024-12-06T15:16:47Z",
+        "beforeInstant": "2024-12-06T15:16:46Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.bing"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.yi"
+        }
+      },
+      "factsHash": "63dce3c8d61f361c7e4c6b2d18604dce9ab867685f5285195f608adcdd8784fe",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "da-xue-2024-utc",
+      "facts": {
+        "afterInstant": "2024-12-06T15:16:48Z",
+        "atInstant": "2024-12-06T15:16:47Z",
+        "beforeInstant": "2024-12-06T15:16:46Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.bing"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.yi"
+        }
+      },
+      "factsHash": "63dce3c8d61f361c7e4c6b2d18604dce9ab867685f5285195f608adcdd8784fe",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "da-xue-2025-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2025-12-06T21:04:21Z",
+        "atInstant": "2025-12-06T21:04:20Z",
+        "beforeInstant": "2025-12-06T21:04:19Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.wu"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.ding"
+        }
+      },
+      "factsHash": "81053a0c0f28d913c5d281a3477041654008b1105f003687d89cf6149879aa1a",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "da-xue-2025-asia-shanghai",
+      "facts": {
+        "afterInstant": "2025-12-06T21:04:21Z",
+        "atInstant": "2025-12-06T21:04:20Z",
+        "beforeInstant": "2025-12-06T21:04:19Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.wu"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.ding"
+        }
+      },
+      "factsHash": "81053a0c0f28d913c5d281a3477041654008b1105f003687d89cf6149879aa1a",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "da-xue-2025-utc",
+      "facts": {
+        "afterInstant": "2025-12-06T21:04:21Z",
+        "atInstant": "2025-12-06T21:04:20Z",
+        "beforeInstant": "2025-12-06T21:04:19Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.wu"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.ding"
+        }
+      },
+      "factsHash": "81053a0c0f28d913c5d281a3477041654008b1105f003687d89cf6149879aa1a",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "day-boundary-2024-02-28-2330-asia-ho-chi-minh",
+      "facts": {
+        "civilMidnightDayPillar": {
+          "branchId": "common.branch.xu",
+          "stemId": "common.stem.ren"
+        },
+        "hourPillarEarlyLateZiSplit": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.ren"
+        },
+        "hourPillarSingleZi": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.geng"
+        },
+        "instant": "2024-02-28T16:30:00Z",
+        "ziHourStartDayPillar": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.gui"
+        }
+      },
+      "factsHash": "3187796a73dd56da026ac78111446eb121660f55ab986d64b9b2e268e8419355",
+      "kind": "day-boundary"
+    },
+    {
+      "caseId": "day-boundary-2024-02-28-2330-asia-shanghai",
+      "facts": {
+        "civilMidnightDayPillar": {
+          "branchId": "common.branch.xu",
+          "stemId": "common.stem.ren"
+        },
+        "hourPillarEarlyLateZiSplit": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.ren"
+        },
+        "hourPillarSingleZi": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.geng"
+        },
+        "instant": "2024-02-28T15:30:00Z",
+        "ziHourStartDayPillar": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.gui"
+        }
+      },
+      "factsHash": "b9201976d5f1e8037db7294af40604c57e9ccefe9e2690d7c05aecc6d2d56939",
+      "kind": "day-boundary"
+    },
+    {
+      "caseId": "day-boundary-2024-02-28-2330-utc",
+      "facts": {
+        "civilMidnightDayPillar": {
+          "branchId": "common.branch.xu",
+          "stemId": "common.stem.ren"
+        },
+        "hourPillarEarlyLateZiSplit": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.ren"
+        },
+        "hourPillarSingleZi": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.geng"
+        },
+        "instant": "2024-02-28T23:30:00Z",
+        "ziHourStartDayPillar": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.gui"
+        }
+      },
+      "factsHash": "e4107417eb9874c87f861fb76efff4bca10a955a25761f66d1a7f1bdb880eb36",
+      "kind": "day-boundary"
+    },
+    {
+      "caseId": "day-boundary-2024-02-29-0030-asia-ho-chi-minh",
+      "facts": {
+        "civilMidnightDayPillar": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.gui"
+        },
+        "hourPillarEarlyLateZiSplit": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.ren"
+        },
+        "hourPillarSingleZi": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.ren"
+        },
+        "instant": "2024-02-28T17:30:00Z",
+        "ziHourStartDayPillar": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.gui"
+        }
+      },
+      "factsHash": "4b3ff13bcc86cd7c0cce80607c0ee1ead419841c03edea72aa99485572828de2",
+      "kind": "day-boundary"
+    },
+    {
+      "caseId": "day-boundary-2024-02-29-0030-asia-shanghai",
+      "facts": {
+        "civilMidnightDayPillar": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.gui"
+        },
+        "hourPillarEarlyLateZiSplit": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.ren"
+        },
+        "hourPillarSingleZi": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.ren"
+        },
+        "instant": "2024-02-28T16:30:00Z",
+        "ziHourStartDayPillar": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.gui"
+        }
+      },
+      "factsHash": "888ac6b68d9e8c3c5481f6d0230604e9bf3db54b357d1a8b6569b14c3310cf35",
+      "kind": "day-boundary"
+    },
+    {
+      "caseId": "day-boundary-2024-02-29-0030-utc",
+      "facts": {
+        "civilMidnightDayPillar": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.gui"
+        },
+        "hourPillarEarlyLateZiSplit": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.ren"
+        },
+        "hourPillarSingleZi": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.ren"
+        },
+        "instant": "2024-02-29T00:30:00Z",
+        "ziHourStartDayPillar": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.gui"
+        }
+      },
+      "factsHash": "b13378cc66f31de601f6ca422ff5cf43951b85a6acade2d53073b52259531f4a",
+      "kind": "day-boundary"
+    },
+    {
+      "caseId": "day-boundary-2025-06-15-2330-asia-ho-chi-minh",
+      "facts": {
+        "civilMidnightDayPillar": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.yi"
+        },
+        "hourPillarEarlyLateZiSplit": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.wu"
+        },
+        "hourPillarSingleZi": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.bing"
+        },
+        "instant": "2025-06-15T16:30:00Z",
+        "ziHourStartDayPillar": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "factsHash": "bb55aa4e0b94ebb40fe4e7cb1c6235c34053f01cc58f23f282f7291faddaf562",
+      "kind": "day-boundary"
+    },
+    {
+      "caseId": "day-boundary-2025-06-15-2330-asia-shanghai",
+      "facts": {
+        "civilMidnightDayPillar": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.yi"
+        },
+        "hourPillarEarlyLateZiSplit": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.wu"
+        },
+        "hourPillarSingleZi": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.bing"
+        },
+        "instant": "2025-06-15T15:30:00Z",
+        "ziHourStartDayPillar": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "factsHash": "48fcbb294836bd0921c408bbbb72c73e11acfbca3f14fb66e734670e35eb04a3",
+      "kind": "day-boundary"
+    },
+    {
+      "caseId": "day-boundary-2025-06-15-2330-utc",
+      "facts": {
+        "civilMidnightDayPillar": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.yi"
+        },
+        "hourPillarEarlyLateZiSplit": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.wu"
+        },
+        "hourPillarSingleZi": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.bing"
+        },
+        "instant": "2025-06-15T23:30:00Z",
+        "ziHourStartDayPillar": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "factsHash": "0a8a9369c5bc3f012940d5e1402d02c146a73b69e9d9b14985ae38edf0d35462",
+      "kind": "day-boundary"
+    },
+    {
+      "caseId": "day-boundary-2025-06-16-0030-asia-ho-chi-minh",
+      "facts": {
+        "civilMidnightDayPillar": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.bing"
+        },
+        "hourPillarEarlyLateZiSplit": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.wu"
+        },
+        "hourPillarSingleZi": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.wu"
+        },
+        "instant": "2025-06-15T17:30:00Z",
+        "ziHourStartDayPillar": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "factsHash": "b8ded833e128ac6463e401613de6900df1a9f88ccd7746d7aafe03fcce927518",
+      "kind": "day-boundary"
+    },
+    {
+      "caseId": "day-boundary-2025-06-16-0030-asia-shanghai",
+      "facts": {
+        "civilMidnightDayPillar": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.bing"
+        },
+        "hourPillarEarlyLateZiSplit": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.wu"
+        },
+        "hourPillarSingleZi": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.wu"
+        },
+        "instant": "2025-06-15T16:30:00Z",
+        "ziHourStartDayPillar": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "factsHash": "085ab2bda63ae13f475f29f28aaa372f121dc32147eafeeca2dbe198e48d612f",
+      "kind": "day-boundary"
+    },
+    {
+      "caseId": "day-boundary-2025-06-16-0030-utc",
+      "facts": {
+        "civilMidnightDayPillar": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.bing"
+        },
+        "hourPillarEarlyLateZiSplit": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.wu"
+        },
+        "hourPillarSingleZi": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.wu"
+        },
+        "instant": "2025-06-16T00:30:00Z",
+        "ziHourStartDayPillar": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "factsHash": "ce97275b58f97dd9ab9cee8425c24e9088786c898e9bbc0dfbf60f182a0b22d1",
+      "kind": "day-boundary"
+    },
+    {
+      "caseId": "han-lu-2024-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2024-10-07T18:59:44Z",
+        "atInstant": "2024-10-07T18:59:43Z",
+        "beforeInstant": "2024-10-07T18:59:42Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.xu",
+          "stemId": "common.stem.jia"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.you",
+          "stemId": "common.stem.gui"
+        }
+      },
+      "factsHash": "d3218f94fc7cd2ea6563885595daebe7694f697dc2e4ead74e6b4f7e9a2d6950",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "han-lu-2024-asia-shanghai",
+      "facts": {
+        "afterInstant": "2024-10-07T18:59:44Z",
+        "atInstant": "2024-10-07T18:59:43Z",
+        "beforeInstant": "2024-10-07T18:59:42Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.xu",
+          "stemId": "common.stem.jia"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.you",
+          "stemId": "common.stem.gui"
+        }
+      },
+      "factsHash": "d3218f94fc7cd2ea6563885595daebe7694f697dc2e4ead74e6b4f7e9a2d6950",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "han-lu-2024-utc",
+      "facts": {
+        "afterInstant": "2024-10-07T18:59:44Z",
+        "atInstant": "2024-10-07T18:59:43Z",
+        "beforeInstant": "2024-10-07T18:59:42Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.xu",
+          "stemId": "common.stem.jia"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.you",
+          "stemId": "common.stem.gui"
+        }
+      },
+      "factsHash": "d3218f94fc7cd2ea6563885595daebe7694f697dc2e4ead74e6b4f7e9a2d6950",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "han-lu-2025-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2025-10-08T00:40:58Z",
+        "atInstant": "2025-10-08T00:40:57Z",
+        "beforeInstant": "2025-10-08T00:40:56Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.xu",
+          "stemId": "common.stem.bing"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.you",
+          "stemId": "common.stem.yi"
+        }
+      },
+      "factsHash": "37612b2e7763f8036e9c1ee0062b41bc79f2936b92015be5e98e374afa01ec0f",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "han-lu-2025-asia-shanghai",
+      "facts": {
+        "afterInstant": "2025-10-08T00:40:58Z",
+        "atInstant": "2025-10-08T00:40:57Z",
+        "beforeInstant": "2025-10-08T00:40:56Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.xu",
+          "stemId": "common.stem.bing"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.you",
+          "stemId": "common.stem.yi"
+        }
+      },
+      "factsHash": "37612b2e7763f8036e9c1ee0062b41bc79f2936b92015be5e98e374afa01ec0f",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "han-lu-2025-utc",
+      "facts": {
+        "afterInstant": "2025-10-08T00:40:58Z",
+        "atInstant": "2025-10-08T00:40:57Z",
+        "beforeInstant": "2025-10-08T00:40:56Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.xu",
+          "stemId": "common.stem.bing"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.you",
+          "stemId": "common.stem.yi"
+        }
+      },
+      "factsHash": "37612b2e7763f8036e9c1ee0062b41bc79f2936b92015be5e98e374afa01ec0f",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "jing-zhe-2024-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2024-03-05T02:22:32Z",
+        "atInstant": "2024-03-05T02:22:31Z",
+        "beforeInstant": "2024-03-05T02:22:30Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.ding"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.yin",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "factsHash": "0b0a8e76de91973f1c7d8dc53848b3dde9445b0e51ab71a476f5cbc406d8969f",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "jing-zhe-2024-asia-shanghai",
+      "facts": {
+        "afterInstant": "2024-03-05T02:22:32Z",
+        "atInstant": "2024-03-05T02:22:31Z",
+        "beforeInstant": "2024-03-05T02:22:30Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.ding"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.yin",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "factsHash": "0b0a8e76de91973f1c7d8dc53848b3dde9445b0e51ab71a476f5cbc406d8969f",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "jing-zhe-2024-utc",
+      "facts": {
+        "afterInstant": "2024-03-05T02:22:32Z",
+        "atInstant": "2024-03-05T02:22:31Z",
+        "beforeInstant": "2024-03-05T02:22:30Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.ding"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.yin",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "factsHash": "0b0a8e76de91973f1c7d8dc53848b3dde9445b0e51ab71a476f5cbc406d8969f",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "jing-zhe-2025-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2025-03-05T08:07:03Z",
+        "atInstant": "2025-03-05T08:07:02Z",
+        "beforeInstant": "2025-03-05T08:07:01Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.ji"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.yin",
+          "stemId": "common.stem.wu"
+        }
+      },
+      "factsHash": "358547cc250a11b4ffa90adddc8812191d7af39cb74f11e779eb9d575ea60219",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "jing-zhe-2025-asia-shanghai",
+      "facts": {
+        "afterInstant": "2025-03-05T08:07:03Z",
+        "atInstant": "2025-03-05T08:07:02Z",
+        "beforeInstant": "2025-03-05T08:07:01Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.ji"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.yin",
+          "stemId": "common.stem.wu"
+        }
+      },
+      "factsHash": "358547cc250a11b4ffa90adddc8812191d7af39cb74f11e779eb9d575ea60219",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "jing-zhe-2025-utc",
+      "facts": {
+        "afterInstant": "2025-03-05T08:07:03Z",
+        "atInstant": "2025-03-05T08:07:02Z",
+        "beforeInstant": "2025-03-05T08:07:01Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.ji"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.yin",
+          "stemId": "common.stem.wu"
+        }
+      },
+      "factsHash": "358547cc250a11b4ffa90adddc8812191d7af39cb74f11e779eb9d575ea60219",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-chun-2015-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2015-02-04T03:58:28Z",
+        "atInstant": "2015-02-04T03:58:27Z",
+        "beforeInstant": "2015-02-04T03:58:26Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.wei",
+          "stemId": "common.stem.yi"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.jia"
+        }
+      },
+      "factsHash": "feb991022cafad211b04df3caa7081c9856c593a8870e093a0f630d46e4ca70c",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-chun-2018-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2018-02-03T21:28:26Z",
+        "atInstant": "2018-02-03T21:28:25Z",
+        "beforeInstant": "2018-02-03T21:28:24Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.xu",
+          "stemId": "common.stem.wu"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.you",
+          "stemId": "common.stem.ding"
+        }
+      },
+      "factsHash": "196b9ca3434fb74af59ef446d9bd8cc5cb6d768e5fbfe7a580109f7c9e370bda",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-chun-2020-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2020-02-04T09:03:13Z",
+        "atInstant": "2020-02-04T09:03:12Z",
+        "beforeInstant": "2020-02-04T09:03:11Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.geng"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.ji"
+        }
+      },
+      "factsHash": "835516a76331701d81ea4b9cdb9aefbe1d81216b3e28c71b0c04ddab10ff48b2",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-chun-2022-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2022-02-03T20:50:37Z",
+        "atInstant": "2022-02-03T20:50:36Z",
+        "beforeInstant": "2022-02-03T20:50:35Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.yin",
+          "stemId": "common.stem.ren"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.chou",
+          "stemId": "common.stem.xin"
+        }
+      },
+      "factsHash": "e5fc548fa62066717a4caab139772dd018d3a579c0e109dbe8897409ad363b83",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-chun-2024-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2024-02-04T08:26:54Z",
+        "atInstant": "2024-02-04T08:26:53Z",
+        "beforeInstant": "2024-02-04T08:26:52Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.jia"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.gui"
+        }
+      },
+      "factsHash": "37017c9361b82d25ad9bf5c71f9dcb7022e7d7023b54080563c6eb72932b2bdb",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-chun-2024-asia-shanghai",
+      "facts": {
+        "afterInstant": "2024-02-04T08:26:54Z",
+        "atInstant": "2024-02-04T08:26:53Z",
+        "beforeInstant": "2024-02-04T08:26:52Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.jia"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.gui"
+        }
+      },
+      "factsHash": "37017c9361b82d25ad9bf5c71f9dcb7022e7d7023b54080563c6eb72932b2bdb",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-chun-2024-utc",
+      "facts": {
+        "afterInstant": "2024-02-04T08:26:54Z",
+        "atInstant": "2024-02-04T08:26:53Z",
+        "beforeInstant": "2024-02-04T08:26:52Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.jia"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.gui"
+        }
+      },
+      "factsHash": "37017c9361b82d25ad9bf5c71f9dcb7022e7d7023b54080563c6eb72932b2bdb",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-chun-2025-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2025-02-03T14:10:14Z",
+        "atInstant": "2025-02-03T14:10:13Z",
+        "beforeInstant": "2025-02-03T14:10:12Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.yi"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.jia"
+        }
+      },
+      "factsHash": "f2592c37c7c07b155f64ce5cf8d20b5406f29fbf3d2b1f8fd9288a5310ab55e1",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-chun-2025-asia-shanghai",
+      "facts": {
+        "afterInstant": "2025-02-03T14:10:14Z",
+        "atInstant": "2025-02-03T14:10:13Z",
+        "beforeInstant": "2025-02-03T14:10:12Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.yi"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.jia"
+        }
+      },
+      "factsHash": "f2592c37c7c07b155f64ce5cf8d20b5406f29fbf3d2b1f8fd9288a5310ab55e1",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-chun-2025-utc",
+      "facts": {
+        "afterInstant": "2025-02-03T14:10:14Z",
+        "atInstant": "2025-02-03T14:10:13Z",
+        "beforeInstant": "2025-02-03T14:10:12Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.yi"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.jia"
+        }
+      },
+      "factsHash": "f2592c37c7c07b155f64ce5cf8d20b5406f29fbf3d2b1f8fd9288a5310ab55e1",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-chun-2026-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2026-02-03T20:01:52Z",
+        "atInstant": "2026-02-03T20:01:51Z",
+        "beforeInstant": "2026-02-03T20:01:50Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.bing"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.yi"
+        }
+      },
+      "factsHash": "4c0f634a0ce07bc43d7978e9305ad3895933f14264a5b4b93932ca19fbf94bf2",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-chun-2028-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2028-02-04T07:30:54Z",
+        "atInstant": "2028-02-04T07:30:53Z",
+        "beforeInstant": "2028-02-04T07:30:52Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.shen",
+          "stemId": "common.stem.wu"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.wei",
+          "stemId": "common.stem.ding"
+        }
+      },
+      "factsHash": "ef423b7f7a8afae4b44299ff9e6e65a87643aee220fc8ad0167b2e1ce2dc77e0",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-chun-2030-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2030-02-03T19:08:05Z",
+        "atInstant": "2030-02-03T19:08:04Z",
+        "beforeInstant": "2030-02-03T19:08:03Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.xu",
+          "stemId": "common.stem.geng"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.you",
+          "stemId": "common.stem.ji"
+        }
+      },
+      "factsHash": "0d2de30fa36f4d4d05668c061890f448550f484c824e3c629578ee1e4736bc11",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-dong-2024-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2024-11-06T22:19:50Z",
+        "atInstant": "2024-11-06T22:19:49Z",
+        "beforeInstant": "2024-11-06T22:19:48Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.yi"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.xu",
+          "stemId": "common.stem.jia"
+        }
+      },
+      "factsHash": "8c7fe789003aee323d27cca713be4a156cbfa893eaacd8ff390c4d44bfe17637",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-dong-2024-asia-shanghai",
+      "facts": {
+        "afterInstant": "2024-11-06T22:19:50Z",
+        "atInstant": "2024-11-06T22:19:49Z",
+        "beforeInstant": "2024-11-06T22:19:48Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.yi"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.xu",
+          "stemId": "common.stem.jia"
+        }
+      },
+      "factsHash": "8c7fe789003aee323d27cca713be4a156cbfa893eaacd8ff390c4d44bfe17637",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-dong-2024-utc",
+      "facts": {
+        "afterInstant": "2024-11-06T22:19:50Z",
+        "atInstant": "2024-11-06T22:19:49Z",
+        "beforeInstant": "2024-11-06T22:19:48Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.yi"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.xu",
+          "stemId": "common.stem.jia"
+        }
+      },
+      "factsHash": "8c7fe789003aee323d27cca713be4a156cbfa893eaacd8ff390c4d44bfe17637",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-dong-2025-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2025-11-07T04:03:49Z",
+        "atInstant": "2025-11-07T04:03:48Z",
+        "beforeInstant": "2025-11-07T04:03:47Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.ding"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.xu",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "factsHash": "7545f1db70fe1d3424cbb882178f08bb14e221ef2e3db27bca91c69d460111ed",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-dong-2025-asia-shanghai",
+      "facts": {
+        "afterInstant": "2025-11-07T04:03:49Z",
+        "atInstant": "2025-11-07T04:03:48Z",
+        "beforeInstant": "2025-11-07T04:03:47Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.ding"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.xu",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "factsHash": "7545f1db70fe1d3424cbb882178f08bb14e221ef2e3db27bca91c69d460111ed",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-dong-2025-utc",
+      "facts": {
+        "afterInstant": "2025-11-07T04:03:49Z",
+        "atInstant": "2025-11-07T04:03:48Z",
+        "beforeInstant": "2025-11-07T04:03:47Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.hai",
+          "stemId": "common.stem.ding"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.xu",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "factsHash": "7545f1db70fe1d3424cbb882178f08bb14e221ef2e3db27bca91c69d460111ed",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-qiu-2024-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2024-08-07T00:09:02Z",
+        "atInstant": "2024-08-07T00:09:01Z",
+        "beforeInstant": "2024-08-07T00:09:00Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.shen",
+          "stemId": "common.stem.ren"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.wei",
+          "stemId": "common.stem.xin"
+        }
+      },
+      "factsHash": "b0a6d3d12e8c4249803ba08a9bd83e8a6d996ff38f1ddbc9302636b7b45fb723",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-qiu-2024-asia-shanghai",
+      "facts": {
+        "afterInstant": "2024-08-07T00:09:02Z",
+        "atInstant": "2024-08-07T00:09:01Z",
+        "beforeInstant": "2024-08-07T00:09:00Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.shen",
+          "stemId": "common.stem.ren"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.wei",
+          "stemId": "common.stem.xin"
+        }
+      },
+      "factsHash": "b0a6d3d12e8c4249803ba08a9bd83e8a6d996ff38f1ddbc9302636b7b45fb723",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-qiu-2024-utc",
+      "facts": {
+        "afterInstant": "2024-08-07T00:09:02Z",
+        "atInstant": "2024-08-07T00:09:01Z",
+        "beforeInstant": "2024-08-07T00:09:00Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.shen",
+          "stemId": "common.stem.ren"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.wei",
+          "stemId": "common.stem.xin"
+        }
+      },
+      "factsHash": "b0a6d3d12e8c4249803ba08a9bd83e8a6d996ff38f1ddbc9302636b7b45fb723",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-qiu-2025-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2025-08-07T05:51:20Z",
+        "atInstant": "2025-08-07T05:51:19Z",
+        "beforeInstant": "2025-08-07T05:51:18Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.shen",
+          "stemId": "common.stem.jia"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.wei",
+          "stemId": "common.stem.gui"
+        }
+      },
+      "factsHash": "0c45cfc194dac4e6f8af9d59dc7ea24da0c6fd11f2c761f21fecda4aabb08838",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-qiu-2025-asia-shanghai",
+      "facts": {
+        "afterInstant": "2025-08-07T05:51:20Z",
+        "atInstant": "2025-08-07T05:51:19Z",
+        "beforeInstant": "2025-08-07T05:51:18Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.shen",
+          "stemId": "common.stem.jia"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.wei",
+          "stemId": "common.stem.gui"
+        }
+      },
+      "factsHash": "0c45cfc194dac4e6f8af9d59dc7ea24da0c6fd11f2c761f21fecda4aabb08838",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-qiu-2025-utc",
+      "facts": {
+        "afterInstant": "2025-08-07T05:51:20Z",
+        "atInstant": "2025-08-07T05:51:19Z",
+        "beforeInstant": "2025-08-07T05:51:18Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.shen",
+          "stemId": "common.stem.jia"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.wei",
+          "stemId": "common.stem.gui"
+        }
+      },
+      "factsHash": "0c45cfc194dac4e6f8af9d59dc7ea24da0c6fd11f2c761f21fecda4aabb08838",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-xia-2024-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2024-05-05T00:09:52Z",
+        "atInstant": "2024-05-05T00:09:51Z",
+        "beforeInstant": "2024-05-05T00:09:50Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.ji"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.wu"
+        }
+      },
+      "factsHash": "90a2463214cd3f7bf515da14f0c8758cca9d0a5f85158e400ce53a317068457a",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-xia-2024-asia-shanghai",
+      "facts": {
+        "afterInstant": "2024-05-05T00:09:52Z",
+        "atInstant": "2024-05-05T00:09:51Z",
+        "beforeInstant": "2024-05-05T00:09:50Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.ji"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.wu"
+        }
+      },
+      "factsHash": "90a2463214cd3f7bf515da14f0c8758cca9d0a5f85158e400ce53a317068457a",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-xia-2024-utc",
+      "facts": {
+        "afterInstant": "2024-05-05T00:09:52Z",
+        "atInstant": "2024-05-05T00:09:51Z",
+        "beforeInstant": "2024-05-05T00:09:50Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.ji"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.wu"
+        }
+      },
+      "factsHash": "90a2463214cd3f7bf515da14f0c8758cca9d0a5f85158e400ce53a317068457a",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-xia-2025-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2025-05-05T05:56:58Z",
+        "atInstant": "2025-05-05T05:56:57Z",
+        "beforeInstant": "2025-05-05T05:56:56Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.xin"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.geng"
+        }
+      },
+      "factsHash": "bac555e89d67eb86fb974c88c190faf91f4c3d04d42d42cb2d0a22ce7f6ff272",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-xia-2025-asia-shanghai",
+      "facts": {
+        "afterInstant": "2025-05-05T05:56:58Z",
+        "atInstant": "2025-05-05T05:56:57Z",
+        "beforeInstant": "2025-05-05T05:56:56Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.xin"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.geng"
+        }
+      },
+      "factsHash": "bac555e89d67eb86fb974c88c190faf91f4c3d04d42d42cb2d0a22ce7f6ff272",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "li-xia-2025-utc",
+      "facts": {
+        "afterInstant": "2025-05-05T05:56:58Z",
+        "atInstant": "2025-05-05T05:56:57Z",
+        "beforeInstant": "2025-05-05T05:56:56Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.xin"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.geng"
+        }
+      },
+      "factsHash": "bac555e89d67eb86fb974c88c190faf91f4c3d04d42d42cb2d0a22ce7f6ff272",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "luck-direction-2024-female",
+      "facts": {
+        "gender": "female",
+        "yearStem": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.jia"
+        },
+        "yearStemPolarity": "yang"
+      },
+      "factsHash": "5153bcd940de619159ee78cd60057bf1ae37b51033c7a019bf563ce49d83c33b",
+      "kind": "luck-direction"
+    },
+    {
+      "caseId": "luck-direction-2024-male",
+      "facts": {
+        "gender": "male",
+        "yearStem": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.jia"
+        },
+        "yearStemPolarity": "yang"
+      },
+      "factsHash": "5eee3794e006ae2167e7a811dde8da69c97174429daf0675183c5d66165a0a8d",
+      "kind": "luck-direction"
+    },
+    {
+      "caseId": "luck-direction-2025-female",
+      "facts": {
+        "gender": "female",
+        "yearStem": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.yi"
+        },
+        "yearStemPolarity": "yin"
+      },
+      "factsHash": "76d83243b20a22f1b8b6c6ead61b29adddd8d58c971f78bea733dd91af56026d",
+      "kind": "luck-direction"
+    },
+    {
+      "caseId": "luck-direction-2025-male",
+      "facts": {
+        "gender": "male",
+        "yearStem": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.yi"
+        },
+        "yearStemPolarity": "yin"
+      },
+      "factsHash": "ffb46123f908fe9c39bdef9ce263e91df163721b749ea98b2db3d777cffd6f65",
+      "kind": "luck-direction"
+    },
+    {
+      "caseId": "mang-zhong-2024-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2024-06-05T04:09:41Z",
+        "atInstant": "2024-06-05T04:09:40Z",
+        "beforeInstant": "2024-06-05T04:09:39Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.geng"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.ji"
+        }
+      },
+      "factsHash": "5481bf59c748eb4b5883b62607288a3c211759ad30e9b6244fd11e656421a5a1",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "mang-zhong-2024-asia-shanghai",
+      "facts": {
+        "afterInstant": "2024-06-05T04:09:41Z",
+        "atInstant": "2024-06-05T04:09:40Z",
+        "beforeInstant": "2024-06-05T04:09:39Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.geng"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.ji"
+        }
+      },
+      "factsHash": "5481bf59c748eb4b5883b62607288a3c211759ad30e9b6244fd11e656421a5a1",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "mang-zhong-2024-utc",
+      "facts": {
+        "afterInstant": "2024-06-05T04:09:41Z",
+        "atInstant": "2024-06-05T04:09:40Z",
+        "beforeInstant": "2024-06-05T04:09:39Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.geng"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.ji"
+        }
+      },
+      "factsHash": "5481bf59c748eb4b5883b62607288a3c211759ad30e9b6244fd11e656421a5a1",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "mang-zhong-2025-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2025-06-05T09:56:17Z",
+        "atInstant": "2025-06-05T09:56:16Z",
+        "beforeInstant": "2025-06-05T09:56:15Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.ren"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.xin"
+        }
+      },
+      "factsHash": "54ca92568a1d94966c0185301cd8db5bc4a472e96ee20e6742f2f230da1d02c0",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "mang-zhong-2025-asia-shanghai",
+      "facts": {
+        "afterInstant": "2025-06-05T09:56:17Z",
+        "atInstant": "2025-06-05T09:56:16Z",
+        "beforeInstant": "2025-06-05T09:56:15Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.ren"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.xin"
+        }
+      },
+      "factsHash": "54ca92568a1d94966c0185301cd8db5bc4a472e96ee20e6742f2f230da1d02c0",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "mang-zhong-2025-utc",
+      "facts": {
+        "afterInstant": "2025-06-05T09:56:17Z",
+        "atInstant": "2025-06-05T09:56:16Z",
+        "beforeInstant": "2025-06-05T09:56:15Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.ren"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.si",
+          "stemId": "common.stem.xin"
+        }
+      },
+      "factsHash": "54ca92568a1d94966c0185301cd8db5bc4a472e96ee20e6742f2f230da1d02c0",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "qing-ming-2024-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2024-04-04T07:02:04Z",
+        "atInstant": "2024-04-04T07:02:03Z",
+        "beforeInstant": "2024-04-04T07:02:02Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.wu"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.ding"
+        }
+      },
+      "factsHash": "e90108895a66227b97749bbf40053c2cfd6d01479ceb3bde819a4733508ce71c",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "qing-ming-2024-asia-shanghai",
+      "facts": {
+        "afterInstant": "2024-04-04T07:02:04Z",
+        "atInstant": "2024-04-04T07:02:03Z",
+        "beforeInstant": "2024-04-04T07:02:02Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.wu"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.ding"
+        }
+      },
+      "factsHash": "e90108895a66227b97749bbf40053c2cfd6d01479ceb3bde819a4733508ce71c",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "qing-ming-2024-utc",
+      "facts": {
+        "afterInstant": "2024-04-04T07:02:04Z",
+        "atInstant": "2024-04-04T07:02:03Z",
+        "beforeInstant": "2024-04-04T07:02:02Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.wu"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.ding"
+        }
+      },
+      "factsHash": "e90108895a66227b97749bbf40053c2cfd6d01479ceb3bde819a4733508ce71c",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "qing-ming-2025-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2025-04-04T12:48:22Z",
+        "atInstant": "2025-04-04T12:48:21Z",
+        "beforeInstant": "2025-04-04T12:48:20Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.geng"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.ji"
+        }
+      },
+      "factsHash": "e37dccb22a108d079352995be35736c4f2f10d0d66d4c6c651838bb58a99e21e",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "qing-ming-2025-asia-shanghai",
+      "facts": {
+        "afterInstant": "2025-04-04T12:48:22Z",
+        "atInstant": "2025-04-04T12:48:21Z",
+        "beforeInstant": "2025-04-04T12:48:20Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.geng"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.ji"
+        }
+      },
+      "factsHash": "e37dccb22a108d079352995be35736c4f2f10d0d66d4c6c651838bb58a99e21e",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "qing-ming-2025-utc",
+      "facts": {
+        "afterInstant": "2025-04-04T12:48:22Z",
+        "atInstant": "2025-04-04T12:48:21Z",
+        "beforeInstant": "2025-04-04T12:48:20Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.chen",
+          "stemId": "common.stem.geng"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.mao",
+          "stemId": "common.stem.ji"
+        }
+      },
+      "factsHash": "e37dccb22a108d079352995be35736c4f2f10d0d66d4c6c651838bb58a99e21e",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "xiao-han-2024-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2025-01-05T02:32:32Z",
+        "atInstant": "2025-01-05T02:32:31Z",
+        "beforeInstant": "2025-01-05T02:32:30Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.chou",
+          "stemId": "common.stem.ding"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "factsHash": "39852d9cff1ef9bbcd5f8e4355c689902f2d39d13aaa8e698edf09a88b365dd4",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "xiao-han-2024-asia-shanghai",
+      "facts": {
+        "afterInstant": "2025-01-05T02:32:32Z",
+        "atInstant": "2025-01-05T02:32:31Z",
+        "beforeInstant": "2025-01-05T02:32:30Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.chou",
+          "stemId": "common.stem.ding"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "factsHash": "39852d9cff1ef9bbcd5f8e4355c689902f2d39d13aaa8e698edf09a88b365dd4",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "xiao-han-2024-utc",
+      "facts": {
+        "afterInstant": "2025-01-05T02:32:32Z",
+        "atInstant": "2025-01-05T02:32:31Z",
+        "beforeInstant": "2025-01-05T02:32:30Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.chou",
+          "stemId": "common.stem.ding"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.bing"
+        }
+      },
+      "factsHash": "39852d9cff1ef9bbcd5f8e4355c689902f2d39d13aaa8e698edf09a88b365dd4",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "xiao-han-2025-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2026-01-05T08:22:54Z",
+        "atInstant": "2026-01-05T08:22:53Z",
+        "beforeInstant": "2026-01-05T08:22:52Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.chou",
+          "stemId": "common.stem.ji"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.wu"
+        }
+      },
+      "factsHash": "864c46f05049bb97f6fca7aec26f51b6b53f539f313c522e511605eeffba0532",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "xiao-han-2025-asia-shanghai",
+      "facts": {
+        "afterInstant": "2026-01-05T08:22:54Z",
+        "atInstant": "2026-01-05T08:22:53Z",
+        "beforeInstant": "2026-01-05T08:22:52Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.chou",
+          "stemId": "common.stem.ji"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.wu"
+        }
+      },
+      "factsHash": "864c46f05049bb97f6fca7aec26f51b6b53f539f313c522e511605eeffba0532",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "xiao-han-2025-utc",
+      "facts": {
+        "afterInstant": "2026-01-05T08:22:54Z",
+        "atInstant": "2026-01-05T08:22:53Z",
+        "beforeInstant": "2026-01-05T08:22:52Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.chou",
+          "stemId": "common.stem.ji"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.zi",
+          "stemId": "common.stem.wu"
+        }
+      },
+      "factsHash": "864c46f05049bb97f6fca7aec26f51b6b53f539f313c522e511605eeffba0532",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "xiao-shu-2024-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2024-07-06T14:19:50Z",
+        "atInstant": "2024-07-06T14:19:49Z",
+        "beforeInstant": "2024-07-06T14:19:48Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.wei",
+          "stemId": "common.stem.xin"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.geng"
+        }
+      },
+      "factsHash": "a1b9b668f69a079c0e1738e3c656e9aa0e55e40e0eb31344e857c0a2adf55493",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "xiao-shu-2024-asia-shanghai",
+      "facts": {
+        "afterInstant": "2024-07-06T14:19:50Z",
+        "atInstant": "2024-07-06T14:19:49Z",
+        "beforeInstant": "2024-07-06T14:19:48Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.wei",
+          "stemId": "common.stem.xin"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.geng"
+        }
+      },
+      "factsHash": "a1b9b668f69a079c0e1738e3c656e9aa0e55e40e0eb31344e857c0a2adf55493",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "xiao-shu-2024-utc",
+      "facts": {
+        "afterInstant": "2024-07-06T14:19:50Z",
+        "atInstant": "2024-07-06T14:19:49Z",
+        "beforeInstant": "2024-07-06T14:19:48Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.wei",
+          "stemId": "common.stem.xin"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.geng"
+        }
+      },
+      "factsHash": "a1b9b668f69a079c0e1738e3c656e9aa0e55e40e0eb31344e857c0a2adf55493",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "xiao-shu-2025-asia-ho-chi-minh",
+      "facts": {
+        "afterInstant": "2025-07-06T20:04:44Z",
+        "atInstant": "2025-07-06T20:04:43Z",
+        "beforeInstant": "2025-07-06T20:04:42Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.wei",
+          "stemId": "common.stem.gui"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.ren"
+        }
+      },
+      "factsHash": "51168e64ca0bf341009d33033a1f1b13f90726bd9145be18d2c1b0a917f6802f",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "xiao-shu-2025-asia-shanghai",
+      "facts": {
+        "afterInstant": "2025-07-06T20:04:44Z",
+        "atInstant": "2025-07-06T20:04:43Z",
+        "beforeInstant": "2025-07-06T20:04:42Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.wei",
+          "stemId": "common.stem.gui"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.ren"
+        }
+      },
+      "factsHash": "51168e64ca0bf341009d33033a1f1b13f90726bd9145be18d2c1b0a917f6802f",
+      "kind": "jie-boundary"
+    },
+    {
+      "caseId": "xiao-shu-2025-utc",
+      "facts": {
+        "afterInstant": "2025-07-06T20:04:44Z",
+        "atInstant": "2025-07-06T20:04:43Z",
+        "beforeInstant": "2025-07-06T20:04:42Z",
+        "pillarAtBoundary": {
+          "branchId": "common.branch.wei",
+          "stemId": "common.stem.gui"
+        },
+        "pillarBeforeBoundary": {
+          "branchId": "common.branch.wu",
+          "stemId": "common.stem.ren"
+        }
+      },
+      "factsHash": "51168e64ca0bf341009d33033a1f1b13f90726bd9145be18d2c1b0a917f6802f",
+      "kind": "jie-boundary"
+    }
+  ],
+  "extractor": {
+    "dependencyPins": [
+      "sxtwl==2.0.7"
+    ],
+    "entrypoints": [
+      "sxtwl.getJieQiByYear",
+      "sxtwl.JD2DD",
+      "sxtwl.Day.fromSolar",
+      "sxtwl.Day.getYearGZ",
+      "sxtwl.Day.getMonthGZ",
+      "sxtwl.Day.getDayGZ",
+      "sxtwl.Day.getHourGZ",
+      "sxtwl.Day.after"
+    ],
+    "limitation": "sxtwl's Day.getYearGZ/getMonthGZ resolve the active pillar from a China-Standard-Time-referenced calendar DATE only (Day carries no time-of-day); pillarAtBoundary uses the Jie's own CST calendar date and pillarBeforeBoundary uses the CST calendar date one full day earlier (never the same-day atInstant-1s recomputed to a date, which would almost always land on the same CST date as atInstant and silently return the post-boundary pillar again). Neither pillar field is a per-target-timezone recomputation of which side of the Jie boundary a birth instant falls on. Consumers must compare their own instant against atInstant/beforeInstant/afterInstant (which are genuine absolute UTC instants, timezone-portable) and independently derive the pillar for their target civil date; do not call getYearGZ/getMonthGZ with a non-CST civil date and expect sxtwl to have corrected for the boundary crossing a local date line the CST date does not cross. Day/hour pillars in day-boundary cases have no such caveat: Day.getDayGZ/getHourGZ are pure calendar-date arithmetic and are fed each case's own local civil date directly, which is the correct real-world Bazi convention (birth-location local civil time, not force-converted to CST). Independent cross-check: sxtwl vs lunar-typescript agree to within 25s (avg ~14s) across 168 sampled solar-term instants spanning 2015-2030 -- see the Task 5 report for the full method and data; exact +/-1s boundary probes may therefore occasionally straddle the two libraries' slightly different computed instants for the same nominal term, which is expected sub-minute ephemeris variance between independent implementations, not a defect in either.",
+    "mode": "isolated-pinned-pypi-python",
+    "python": "3.11"
+  },
+  "fixtureHash": "7fdf215e7dd202a33e0a93b7bb6bcf143fb33014863ad2bd7a91e41d4bf99391",
+  "generatedAt": "2024-09-05T07:24:42.000Z",
+  "packageVersion": "2.0.7",
+  "revision": "9c89b820b6fbf4edde6b5f9134962dd81a4a8a68",
+  "schemaVersion": "inner-lens.bazi-temporal-oracle-fixture.v1",
+  "sourceId": "sxtwl-astronomical-calendar"
+}
