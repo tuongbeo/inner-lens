@@ -9,7 +9,7 @@
 
 **Làm được sau thay đổi này:** khi người dùng hỏi về một năm cụ thể của lá số Ziwei Trung Châu, báo cáo có thể nêu **năm âm lịch** (cửa sổ `[Tết, Tết kế tiếp)` do calculator tính), **cung lưu niên** (`palaceId`), và **tứ hóa của can năm đó** ở dạng bốn bộ (sao, hóa, cung chứa sao). Chỉ là dữ kiện; không có diễn giải.
 
-**Không làm (giữ nguyên unavailable):** `monthly`, `daily`, mọi layer của Bazi và Liuyao; cộng hưởng/chồng tứ hóa với sinh niên và đại hạn ("双禄/双忌", "三合共振"); gán nhãn tốt/xấu cho hóa (hóa kỵ là một canonical ID, không phải "xấu"); chủ đề năm; dự đoán sự kiện; mốc ngày trong năm; điểm số; quan hệ lưu niên–bản mệnh (`relationFacts`); tiểu hạn (小限, tính theo tuổi, khác lưu niên).
+**Không làm (giữ nguyên unavailable):** `monthly`, `daily`, mọi layer của Bazi và Liuyao; cộng hưởng/chồng tứ hóa với sinh niên và đại hạn ("双禄/双忌", "三合共振"); gán nhãn tốt/xấu cho hóa (hóa kỵ là một canonical ID, không phải "xấu"); chủ đề năm; dự đoán sự kiện; mốc ngày trong năm; điểm số; quan hệ lưu niên–bản mệnh (so sánh hay đối chiếu giữa lưu niên và bản mệnh; xem lưu ý ở mục 2.5 và 4.3 về `relationFacts` kiểu sở hữu hóa, vốn là dữ kiện được dùng, không phải quan hệ bị loại); tiểu hạn (小限, tính theo tuổi, khác lưu niên).
 
 ## 2. Phát hiện từ khảo sát
 
@@ -17,22 +17,24 @@
 2. **Bảng tứ hóa theo can của nguồn mâu thuẫn với calculator và oracle ở can Canh.** Bảng ở `sihua.md#L30-L43` ghi Canh: Thái Dương lộc, Vũ Khúc quyền, **Thiên Đồng khoa, Thiên Tướng kỵ**. Calculator (`iztro`) và oracle viết độc lập (`SIHUA_TABLE` trong `scripts/oracles/extract-ziwei-temporal.py`) cùng cho Canh: Thái Dương lộc, Vũ Khúc quyền, **Thái Âm khoa, Thiên Đồng kỵ**. Chín can còn lại khớp. Đây là bất đồng về nguồn, chưa chắc là lỗi của nguồn (có biến thể giữa các trường phái). Hệ quả: **không dùng bảng của nguồn làm cơ sở**; tứ hóa lưu niên dựa vào calculator và oracle, và bất đồng này phải được công bố trong normalization register và trong review. Thêm nữa, toàn bộ `sihua.md#L1-L445` đang là `separate-school` (deferred), nên cũng không thể trích dẫn nó như method authority nếu không tách dòng register.
 3. **Oracle hiện mỏng cho annual.** Chỉ 4 ca, một lá số (1991, nam), một năm (2026), quanh ranh giới Tết. Dữ kiện được kiểm: `annualLifePalaceId`, `annualTransformations`, `targetLunarYear`, `targetYearGanzhi`. **Oracle không ghi cửa sổ năm (hai instant Tết)**, trong khi cửa sổ là giá trị mà cổng `TEMPORAL_WINDOW_MISMATCH` buộc báo cáo phải lặp lại nguyên văn. Oracle cũng phủ một lá số, nên hai công thức (cung lưu niên theo địa chi, hóa theo can) mới chỉ được kiểm trên một cặp (can, chi).
 4. **Calculator đã tính sẵn layer annual**, neo theo năm âm lịch được gọi tên (`target.start = "2026"` là năm âm lịch 2026). Với annual, mục tiêu của hợp đồng đọc chính là năm đó, nên không cần cầu nối như đại hạn.
-5. **Quy tắc bằng chứng giới hạn mỗi occurrence một trường.** Cổng `EVIDENCE_OCCURRENCE_DUPLICATE` nhóm bằng chứng theo `canonicalOccurrenceGroup(factPath)`; `palaceId`, `starId`, `transformationId` của cùng `occurrences[i]` thuộc một nhóm, nên một báo cáo chỉ trích được **một** trong ba cho mỗi occurrence. Với đại hạn điều này không gây vấn đề (cung nằm ở `palaceId`, phạm vi ở `scopeIds[0]`, hai nhóm khác nhau). Với tứ hóa, một mệnh đề "sao X hóa Y tại cung P" cần cả ba. Đây là điểm thiết kế phải chốt (mục 4.3).
+5. **Hình dạng thật của `temporalResult` annual (đã kiểm bằng chạy `calculateZiweiTemporalProfile`, lá số 1991 nam, năm 2026).** Tứ hóa lưu niên **không** nằm ở `occurrences`. `occurrences` chỉ có occurrence `annual-self` (cung lưu niên, `scopeIds: ["ziwei.star-scope.yearly"]`, cửa sổ `2026-02-16T17:00:00Z/2027-02-05T17:00:00Z`). Tứ hóa nằm ở `relationFacts`, mỗi phần tử có `relationId: "ziwei.relation.transformation-ownership"`, `participantIds: [palaceId, starId]`, `transformationId` và `activationLayer: "annual"`. Đây là quan hệ sở hữu (sao X mang hóa Y, nằm ở cung P), không phải quan hệ lưu niên–bản mệnh.
+   Cổng `EVIDENCE_OCCURRENCE_DUPLICATE` nhóm bằng chứng theo `canonicalOccurrenceGroup(factPath)`: nhóm lấy theo ngoặc vuông sâu nhất của đường dẫn. Hệ quả: `relationFacts[i].participantIds[0]` (cung), `relationFacts[i].participantIds[1]` (sao) và `relationFacts[i].transformationId` rơi vào **ba nhóm khác nhau**, nên một báo cáo trích được cả ba mà không vi phạm cổng. Riêng `relationId` và `transformationId` cùng nhóm `relationFacts[i]`, nên chỉ trích một trong hai; chọn `transformationId`. Không cần entry bằng chứng gộp (mục 4.3).
+   Lưu ý còn một điểm phải kiểm ở PR 2: `occurrenceKeys` của các relationFact này chứa cả `natal-life-palace`, nên claim phải tuyên bố rõ nó chỉ nêu quyền sở hữu hóa, không so sánh với bản mệnh.
 6. **Release policy hiện chỉ biết một card cho `ziwei.temporal`.** `ALLOWED_ACTIVE_TEMPORAL_SCHEMAS` ánh xạ `ziwei.temporal` tới `ziwei.method.long-cycle.v1`; `isLongCycleOpen` chỉ mở `long-cycle`. Cả hai phải được tổng quát hóa theo layer.
 
 ## 3. Pha C — mở rộng oracle (làm trước, độc lập, merge riêng được)
 
 Mục tiêu: đủ độ phủ để nói "dữ kiện lưu niên đã được kiểm chứng độc lập" mà không nói quá.
 
-**3.1 Dữ kiện mới trong oracle (`extract-ziwei-temporal.py`).** Thêm vào mỗi ca annual: `annualWindowStart` và `annualWindowEnd` (giờ địa phương của Tết năm âm lịch đích và Tết kế tiếp, lấy từ `sxtwl`). Giữ nguyên các dữ kiện hiện có.
+**3.1 Dữ kiện mới trong oracle (`extract-ziwei-temporal.py`).** Thêm vào mỗi ca annual: `annualWindowStartLocal` và `annualWindowEndLocal` (giờ địa phương của Tết năm âm lịch đích và Tết kế tiếp, lấy từ `sxtwl`), và `targetLunarYearLeapMonth` (tháng nhuận của năm âm lịch đích, hoặc không có). Giữ nguyên các dữ kiện hiện có.
 
 **3.2 Ma trận ca.** Thay vì chỉ 1991→2026:
 - Ba lá số khác nhau về giới tính, cục và cung Mệnh (giữ lá số 1991 hiện có; thêm hai lá số, trong đó một lá sinh tháng nhuận như ca `leap-month-1990-05-10-boundary`).
 - 12 năm đích liên tiếp (đề xuất 2024–2035): phủ đủ 12 địa chi và đủ 10 thiên can (kể cả Canh, can có bất đồng nguồn), nên mọi hàng của bảng hóa và mọi cung lưu niên được kiểm ít nhất một lần.
-- Ranh giới Tết (trước/sau) cho ít nhất ba năm, trong đó có một năm nhuận (đề xuất 2025, nhuận tháng 6, và 2023, nhuận tháng 2; xác nhận bằng `sxtwl` khi lập kế hoạch).
+- Ranh giới Tết (trước/sau) cho ít nhất ba năm, trong đó có một năm nhuận. Các năm có tháng nhuận đáng chú ý cho ma trận: 2023 (năm đích của ca ranh giới trước Tết 2024; nằm ngoài 2024–2035 nên chỉ là ca ranh giới, không phải năm của ma trận), 2025, 2028, 2031, 2033 (nhuận lần lượt tháng 6, 5, 3, 11 theo hiểu biết hiện tại), tất cả "theo kết quả Task 3" (`sxtwl` là nguồn sự thật; các số tháng nhuận này không được coi là đã xác nhận cho tới khi Task 3 chạy). `targetLunarYearLeapMonth` ghi giá trị `sxtwl` trả về cho từng ca.
 - Ước lượng 40–55 ca annual; con số chính xác chốt ở kế hoạch.
 
-**3.3 Checker (`scripts/check-ziwei-temporal-oracle.ts`).** Hiện mọi ca annual dùng một lá số cố định (`buildAcceptanceNatal`, dòng ~546). Đổi để dựng lá số theo từng ca (từ `birth`, `gender` trong entry), và so thêm `annualWindowStart/End` với `windowStart/windowEnd` của calculator. Mọi lệch là release blocker, như quy ước hiện có.
+**3.3 Checker (`scripts/check-ziwei-temporal-oracle.ts`).** Hiện mọi ca annual dùng một lá số cố định (`buildAcceptanceNatal`, dòng ~546). Đổi để dựng lá số theo từng ca (từ `birth`, `gender` trong entry), và so thêm `annualWindowStartLocal/EndLocal` với `windowStart/windowEnd` của calculator (đổi về cùng múi giờ trước khi so) và `targetLunarYearLeapMonth` với giá trị calculator suy ra nếu có. Mọi lệch là release blocker, như quy ước hiện có.
 
 **3.4 Đăng ký lại.** Tái sinh `approved-cases.json` và `entriesSha256`; cập nhật `oracle-manifest.json`; cập nhật `scope` của `ziwei-temporal-oracle` trong `source-register.yaml` (độ phủ mới, vẫn nêu rõ oracle do AI hỗ trợ viết và chưa có chuyên gia duyệt); cập nhật pin revision theo quy ước hiện có; chạy lại test của source register.
 
@@ -46,15 +48,19 @@ Mục tiêu: đủ độ phủ để nói "dữ kiện lưu niên đã được 
 
 **4.2 Hai claim rule, một card.**
 - `ziwei.claim.annual-window.v1` (`timing-reflection`, layer `annual`): cung lưu niên và cửa sổ năm âm lịch.
-- `ziwei.claim.annual-transformations.v1` (`timing-reflection`, layer `annual`): bốn bộ (sao, hóa, cung chứa sao) của can năm. `prohibitedConclusions` riêng: hóa kỵ/lộc không là xấu/tốt; không chồng với sinh niên hoặc đại hạn; không dự đoán sự kiện; không nói "cộng hưởng", "双禄", "双忌"; không chuyển bốn hóa thành chủ đề hay hành động.
+- `ziwei.claim.annual-transformations.v1` (`timing-reflection`, layer `annual`): bốn bộ (sao, hóa, cung chứa sao) của can năm, đọc từ `relationFacts` kiểu sở hữu (`ziwei.relation.transformation-ownership`, `activationLayer: "annual"`), không từ `occurrences`. Claim phải nêu rõ đây chỉ là quyền sở hữu hóa, không so sánh với bản mệnh (`occurrenceKeys` của các relationFact này có chứa `natal-life-palace`). `prohibitedConclusions` riêng: hóa kỵ/lộc không là xấu/tốt; không chồng với sinh niên hoặc đại hạn; không dự đoán sự kiện; không nói "cộng hưởng", "双禄", "双忌"; không chuyển bốn hóa thành chủ đề hay hành động.
 - Tách hai rule để mỗi rule có `prohibitedConclusions` đúng phạm vi và để phần cung/cửa sổ vẫn dùng được nếu tứ hóa bị chủ dự án hoặc reviewer chặn sau này.
 - `oracleRefs: [ziwei-temporal-oracle]` cho cả hai (bắt buộc với claim rule temporal). Review giữ nhãn `ai-automated-review-no-human-expert`.
 
-**4.3 Điểm thiết kế cần chốt: bằng chứng cho tứ hóa.** Vì mỗi occurrence chỉ trích được một trường (mục 2.5), có ba hướng:
-- **(a) Entry bằng chứng gộp (khuyến nghị).** Với mỗi occurrence annual có `starId` và `transformationId`, `buildZiweiTemporalEvidenceIndex` thêm một entry tại `factPath: temporal.occurrences[i]` có `canonicalIds: [palaceId, starId, transformationId]` theo thứ tự cố định. Ưu: một bộ là một bằng chứng, đúng bản chất "sao X hóa Y tại cung P"; không nới cổng trùng lặp. Nhược: đổi evidence index (digest của context đổi, fixture và test phụ thuộc phải cập nhật); phải kiểm tra quy tắc so sánh `canonicalIds` ở validator chấp nhận entry nhiều ID (hiện `sameIds` đã so mảng).
-- **(b) Nới nhóm bằng chứng cho occurrence annual.** Cho phép trích ba trường của cùng occurrence. Nhược: làm yếu cổng chống đếm trùng, ảnh hưởng mọi card.
-- **(c) Chỉ trích `transformationId`.** Rẻ nhất nhưng báo cáo không nói được sao nào ở cung nào, nên mất giá trị của B.
-- Tôi khuyến nghị (a), và đây là điểm tôi muốn bạn xác nhận vì nó chạm vào lõi evidence.
+**4.3 Bằng chứng cho tứ hóa (đã chốt sau khi kiểm `temporalResult`).** Tứ hóa lưu niên nằm ở `relationFacts` (mục 2.5), không ở `occurrences`. Báo cáo trích ba trường cho mỗi bộ:
+- `temporal.relationFacts[i].participantIds[0]`: cung chứa sao.
+- `temporal.relationFacts[i].participantIds[1]`: sao.
+- `temporal.relationFacts[i].transformationId`: hóa. Chỉ trích một trong `relationId` và `transformationId` vì cùng nhóm `relationFacts[i]`; chọn `transformationId`.
+Ba đường dẫn thuộc ba nhóm bằng chứng khác nhau (nhóm theo ngoặc vuông sâu nhất), nên không vi phạm `EVIDENCE_OCCURRENCE_DUPLICATE`.
+
+Các phương án cũ đã bỏ: entry bằng chứng gộp tại `temporal.occurrences[i]` (phương án (a) trước đây), nới nhóm bằng chứng (b), và chỉ trích `transformationId` (c). Phương án (a) dựa trên giả định sai rằng tứ hóa nằm ở `occurrences`; không cần đổi evidence index hay digest của context vì lý do này. (b) và (c) không còn cần thiết.
+
+Việc còn phải kiểm ở PR 2: (1) evidence index hiện đã phát đường dẫn `relationFacts[i].participantIds[*]` và `relationFacts[i].transformationId` hay chưa, và `starId` ở `participantIds[1]` có `canonicalIds` đúng; (2) `occurrenceKeys` của relationFact chứa `natal-life-palace`, nên claim chỉ được nêu quyền sở hữu hóa, không so sánh với bản mệnh; validator và test phải có ca chặn việc diễn đạt thành so sánh lưu niên–bản mệnh.
 
 **4.4 Release policy và runtime.**
 - `ALLOWED_ACTIVE_TEMPORAL_SCHEMAS` đổi từ `schema → một method` thành `schema → danh sách method bắt buộc`: `ziwei.temporal → [long-cycle, annual-cycle]`. Mỗi method trong danh sách phải `active` khi schema `active`. `activeTemporalSchemas` giữ `["ziwei.temporal"]`; allow-list cứng vẫn chỉ có Ziwei.
@@ -83,7 +89,7 @@ Mục tiêu: đủ độ phủ để nói "dữ kiện lưu niên đã được 
 | Bất đồng can Canh giữa nguồn và hai nguồn độc lập | Công bố trong register và review; không dùng bảng nguồn làm cơ sở; nêu trong PR |
 | Mô hình gán nhãn cát/hung cho hóa kỵ/lộc | `prohibitedConclusions` riêng, hạng mục cấm trong `safetyPolicy`, văn bản skill và policy. Máy **không** quét văn xuôi (cùng mức với mọi claim rule khác) |
 | Người dùng hiểu lưu niên là dự báo | Cùng giới hạn như P3-lite; skill và policy nhắc "dữ kiện tính toán, không dự báo" |
-| Entry bằng chứng gộp làm đổi digest và vỡ fixture | Kiểm kê phụ thuộc ở kế hoạch; cập nhật cùng lúc; chạy full gate |
+| Claim tứ hóa bị hiểu thành so sánh lưu niên–bản mệnh (`occurrenceKeys` chứa `natal-life-palace`) | Claim nêu rõ chỉ là quyền sở hữu hóa; test chặn diễn đạt so sánh; kiểm ở PR 2 |
 | Ngân sách độ dài chỉ dẫn mô hình (500 ký tự) | Đo ở kế hoạch; rút gọn câu thay vì bỏ cụm bắt buộc |
 | Oracle viết với hỗ trợ AI, chưa có chuyên gia | Giữ trong `scope` của nguồn; không tuyên bố đã kiểm chứng học thuật |
 
