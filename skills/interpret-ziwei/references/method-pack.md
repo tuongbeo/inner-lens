@@ -635,7 +635,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 5. Do not interpret the decade. Assign no meaning to the decade palace, no favorable or adverse label, no comparison with the natal chart, no four transformations, no strength or score, no event or outcome, and no calendar date other than the two window boundaries returned by the calculator.
 6. Keep the monthly and daily layers as explicit report limitations even when the temporal profile also contains occurrences for them; annual is owned by ziwei.method.annual-cycle.v1; no claim rule is active for monthly or daily, and an occurrence from them cannot be cited.
 7. Return the time basis and age convention, the target and prerequisites, the selected long-cycle window or its unavailable status, and the unavailable layers and limits, without predicting an event or outcome.
-8. This workflow implements ziwei.claim.long-cycle-window.v1, approved by the normalization-safety-review at revision task-p3-lite-claim-rule-review.2026-10-03 (standards/reviews/ziwei/zhongzhou-long-cycle-claim-rules.yaml).
+8. This workflow implements ziwei.claim.long-cycle-window.v1, approved by the normalization-safety-review at revision task-p3-lite-claim-rule-review.2026-10-04 (standards/reviews/ziwei/zhongzhou-long-cycle-claim-rules.yaml).
 
 ### Supporting indicators
 

@@ -302,7 +302,7 @@ records:
     reviews:
       - role: normalization-safety-review
         reviewer: ai-automated-review-no-human-expert
-        revision: task-p3-lite-claim-rule-review.2026-10-03
+        revision: task-p3-lite-claim-rule-review.2026-10-04
         decision: approved
     disputeWaivers: []
   - methodCardId: ziwei.method.annual-cycle.v1
