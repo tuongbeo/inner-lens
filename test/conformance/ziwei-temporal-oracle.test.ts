@@ -214,6 +214,90 @@ describe("Ziwei temporal oracle case coverage (Task 5 Step 4)", () => {
   });
 });
 
+describe("annual coverage matrix", () => {
+  type AnnualFacts = {
+    birthLocalDateTime: string;
+    gender: string;
+    annualWindowStartLocal: string;
+    annualWindowEndLocal: string;
+    targetLunarYear: number;
+    targetLunarYearLeapMonth: number;
+    targetYearGanzhi: { stemId: string; branchId: string };
+    annualTransformations: Array<{ starId: string; transformationId: string }>;
+  };
+  const annual = entries.filter((entry) => entry.kind === "annual");
+  const facts = (entry: OracleEntry) => entry.facts as unknown as AnnualFacts;
+
+  it("has exactly 46 annual entries with unique ids", () => {
+    expect(annual).toHaveLength(46);
+    expect(new Set(annual.map((entry) => entry.caseId)).size).toBe(46);
+  });
+
+  it("covers all 10 stems and all 12 branches", () => {
+    const stems = new Set(annual.map((entry) => facts(entry).targetYearGanzhi.stemId));
+    const branches = new Set(annual.map((entry) => facts(entry).targetYearGanzhi.branchId));
+    expect(stems).toEqual(
+      new Set(["jia", "yi", "bing", "ding", "wu", "ji", "geng", "xin", "ren", "gui"].map((s) => `common.stem.${s}`)),
+    );
+    expect(branches).toEqual(
+      new Set(
+        ["zi", "chou", "yin", "mao", "chen", "si", "wu", "wei", "shen", "you", "xu", "hai"].map((b) => `common.branch.${b}`),
+      ),
+    );
+  });
+
+  it("uses at least 3 distinct natal charts and both genders", () => {
+    expect(new Set(annual.map((entry) => facts(entry).birthLocalDateTime)).size).toBeGreaterThanOrEqual(3);
+    expect(new Set(annual.map((entry) => facts(entry).gender))).toEqual(new Set(["male", "female"]));
+  });
+
+  it("has a well-formed annual window for every case", () => {
+    for (const entry of annual) {
+      const { annualWindowStartLocal: start, annualWindowEndLocal: end } = facts(entry);
+      expect(start.endsWith("T00:00:00")).toBe(true);
+      expect(end.endsWith("T00:00:00")).toBe(true);
+      expect(end > start).toBe(true);
+    }
+  });
+
+  it("marks leap-month years exactly for lunar years 2023, 2025, 2028, 2031, 2033", () => {
+    const leapYears = new Set([2023, 2025, 2028, 2031, 2033]);
+    for (const entry of annual) {
+      const { targetLunarYear, targetLunarYearLeapMonth } = facts(entry);
+      if (leapYears.has(targetLunarYear)) {
+        expect(targetLunarYearLeapMonth, entry.caseId).toBeGreaterThan(0);
+      } else {
+        expect(targetLunarYearLeapMonth, entry.caseId).toBe(0);
+      }
+    }
+  });
+
+  it("chains Lunar New Year boundary before/after pairs", () => {
+    for (const year of [2024, 2025, 2033]) {
+      const before = byId.get(`annual-boundary-${year}-before`);
+      const after = byId.get(`annual-boundary-${year}-after`);
+      expect(before, `before ${year}`).toBeDefined();
+      expect(after, `after ${year}`).toBeDefined();
+      expect(facts(after!).targetLunarYear).toBe(facts(before!).targetLunarYear + 1);
+      expect(facts(after!).annualWindowStartLocal).toBe(facts(before!).annualWindowEndLocal);
+    }
+  });
+
+  it("uses the oracle's independent Geng transformation table", () => {
+    const geng = annual.filter((entry) => facts(entry).targetYearGanzhi.stemId === "common.stem.geng");
+    expect(geng.length).toBeGreaterThan(0);
+    for (const entry of geng) {
+      const pairs = facts(entry).annualTransformations.map((t) => [t.starId, t.transformationId]);
+      expect(pairs).toEqual([
+        ["ziwei.star.tai-yang", "ziwei.transformation.lu"],
+        ["ziwei.star.wu-qu", "ziwei.transformation.quan"],
+        ["ziwei.star.tai-yin", "ziwei.transformation.ke"],
+        ["ziwei.star.tian-tong", "ziwei.transformation.ji"],
+      ]);
+    }
+  });
+});
+
 /**
  * Task 5 Step 5: the actual differential comparison between this oracle and the production
  * `calculateZiweiTemporalProfile`/`ZiweiCalculator` engine (Tasks 3/4), deferred until now per
