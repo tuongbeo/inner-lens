@@ -16,9 +16,10 @@
 - Do not add an LLM or OpenAI API dependency; ChatGPT remains the interpretation layer.
 - Use algorithm ID `noaa-gmd-fractional-year-v1`; longitude is positive east of Greenwich.
 - `timeBasis` defaults to `civil`; never silently opt a legacy request into solar correction.
+  > **Superseded for birth charts only** by `docs/superpowers/specs/2026-08-30-apparent-solar-default-for-birth-charts-design.md`: `generate_personal_profile` now defaults to apparent-solar whenever a longitude is available, because Inner Lens has no external integrators pinned to the prior civil-default schema. Unchanged for Liuyao casting (`cast_liuyao`/`confirm_casting_details` still default to civil unconditionally).
 - `local-mean-solar` and `apparent-solar` require an IANA timezone and longitude.
 - Pin `@js-temporal/polyfill` 0.5.1, `lunar-typescript` 1.8.6, and iztro 2.6.0 exactly so calendar and chart fixtures cannot drift under semver ranges.
-- New MCP schemas must not expose `standardLongitude`; derive the standard meridian from the resolved UTC offset, including DST.
+- New MCP schemas must not expose `standardLongitude`; derive the meridian implied by the resolved UTC offset, including DST.
 - Keep unrounded correction components in the audit record; round only the applied corrected timestamp to the nearest second.
 - Reject invalid zones and DST gaps. Reject repeated civil times unless the caller chooses `earlier` or `later`.
 - Use only two day-boundary profiles: `civil-midnight` and `zi-hour-start`.
@@ -327,8 +328,11 @@ describe("normalizeSolarTime", () => {
     expect(audit.equationOfTimeMinutes).toBeCloseTo(-6.4750042679, 9);
     expect(audit.totalCorrectionMinutes).toBeCloseTo(-70.2078042679, 9);
     expect(audit.correctedLocalDateTime).toBe("2000-08-01T15:43:48");
-    expect(audit.changedHourBranch).toBe(true);
+    expect(audit.changedHourBranch).toBe(false);
   });
+
+  // Controller ruling: 16:54 -> 15:43:48 stays in traditional index 8.
+  // Use the 23:45 fixture below for material branch/date sensitivity.
 
   it("reports a 23:45 correction that crosses midnight", () => {
     const audit = normalizeSolarTime({
@@ -718,8 +722,8 @@ it("applies longitude plus Equation of Time before calculating pillars", async (
   });
   expect(result.rawProfile).toMatchObject({
     input: {
-      timeAudit: { correctedLocalDateTime: "2000-08-01T15:43:48", changedHourBranch: true },
-      boundarySensitivity: { materialChange: true, changedFields: ["hour-branch"] },
+      timeAudit: { correctedLocalDateTime: "2000-08-01T15:43:48", changedHourBranch: false },
+      boundarySensitivity: { materialChange: false, changedFields: [] },
     },
   });
 });
@@ -1309,7 +1313,7 @@ Expected: Wrangler reports the deployed Worker version and `/health` continues r
 In ChatGPT, refresh/reconnect Inner Lens, start a new chat, select the app, and run these cases:
 
 1. Bazi civil baseline: `2000-08-01 16:54`, `Asia/Shanghai`, no correction.
-2. Bazi apparent solar: same input, longitude `104.0668`; verify corrected `15:43:48` and branch-change disclosure.
+2. Bazi apparent solar: same input, longitude `104.0668`; verify corrected `15:43:48` with `changedHourBranch=false` and no material-boundary disclosure. Controller ruling: both times are traditional index 8; case 3 is the material rollover acceptance.
 3. Ziwei boundary: `2026-11-03 23:45`, `Asia/Ho_Chi_Minh`, longitude `105.8342`; verify the app asks or states the Zi-hour convention and exposes rollover sensitivity.
 4. Random Liuyao: provide casting time/location; verify the result says the audit does not include Na Jia or calendrical strength.
 5. Start another new chat and verify no subject/chart facts from cases 1–4 appear.

@@ -2,21 +2,61 @@ import { z } from "zod";
 
 import type { InsightSystem } from "../core/contracts.js";
 import type { InsightService } from "../core/insight-service.js";
-import { interpretationPolicy } from "../policies/conversation-policy.js";
+import { interpretationPolicy, interpretationPolicySchema } from "../policies/conversation-policy.js";
+import { computeInputConfidenceGrade } from "../interpretation/input-confidence.js";
+import { createBaziInterpretationBrief } from "../interpretation/bazi-brief.js";
+import { createZiweiInterpretationBrief } from "../interpretation/ziwei-brief.js";
+import { createZiweiViewModel } from "../presentation/ziwei-view-model.js";
+import { createBaziViewModel } from "../presentation/bazi-view-model.js";
+import { buildBirthConfirmationPayload, CONFIRMATION_TTL_MINUTES, validateConfirmationToken } from "../time/confirmation-token.js";
+import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
+import {
+  dayBoundaryConventionField,
+  longitudeField,
+  repeatedTimeDisambiguationField,
+  timeBasisField,
+  timezoneField,
+  validateSolarTimeSelection,
+} from "./time-input.js";
 
 export const profileInputSchema = {
   system: z.enum(["bazi", "ziwei"]).describe("Traditional system to calculate: bazi or ziwei."),
   subjectName: z.string().trim().min(1).max(120).optional().describe("Name of the chart subject as stated in this conversation; omit when the user did not provide one."),
-  birthDate: z.string().date().describe("Confirmed birth date in unambiguous ISO-8601 format: YYYY-MM-DD."),
+  birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Confirmed birth date in unambiguous YYYY-MM-DD form; validation uses the selected calendar."),
   birthTime: z.string().time().describe("Confirmed local birth time in 24-hour HH:MM format."),
-  timezone: z.string().min(1).describe("Confirmed IANA timezone, for example Asia/Ho_Chi_Minh."),
-  place: z.string().trim().min(1).max(120).optional().describe("Birthplace, only when it materially affects the calculator."),
+  timezone: timezoneField,
+  place: z.string().trim().min(1).max(120).optional().describe("Birthplace exactly as passed to confirm_birth_details; the confirmationToken will not validate if this differs from that call."),
   calendar: z.enum(["gregorian", "lunar"]).default("gregorian").describe("Calendar used for the supplied date."),
   isLeapMonth: z.boolean().default(false).describe("Set true only for a leap lunar month."),
   gender: z.enum(["M", "F"]).describe("Gender used by the traditional Bazi life-cycle convention."),
-  longitude: z.number().min(-180).max(180).optional().describe("Birthplace longitude for optional true-solar-time correction."),
-  standardLongitude: z.number().min(-180).max(180).optional().describe("Standard longitude of the birth timezone, for example 105 for UTC+7."),
-  confirmedBirthDetails: z.literal(true).describe("Set true only after the user confirmed the complete subject, gender, date, time, calendar, timezone, and birthplace summary in this conversation."),
+  longitude: longitudeField,
+  timeBasis: timeBasisField,
+  dayBoundaryConvention: dayBoundaryConventionField,
+  repeatedTimeDisambiguation: repeatedTimeDisambiguationField,
+  confirmationToken: z.string().min(1).describe("Token returned by confirm_birth_details for this exact subject and field set. Call confirm_birth_details first, relay its summary to the user, and only pass the token here once the user agrees; never invent, reuse from a different subject, or guess one."),
+};
+
+export const profileOutputSchema = {
+  system: z.enum(["bazi", "ziwei"]),
+  schemaVersion: z.string(),
+  schoolProfileId: z.string(),
+  assumptions: z.array(z.string()),
+  provenance: z.array(z.record(z.unknown())),
+  canonicalResult: z.record(z.unknown()).describe("Exact strict calculator result for prepare_interpretation. Pass this nested object exactly; never pass the enriched top-level structuredContent."),
+  display: z.record(z.unknown()).describe("Non-canonical presentation and time-audit metadata."),
+  pillars: z.array(z.record(z.unknown())).optional(),
+  dayMasterId: z.string().optional(),
+  relationFacts: z.array(z.record(z.unknown())).optional(),
+  luckPillars: z.array(z.record(z.unknown())).optional(),
+  lifePalaceId: z.string().optional(),
+  bodyPalaceId: z.string().optional(),
+  palaces: z.array(z.record(z.unknown())).optional(),
+  interpretationPolicy: interpretationPolicySchema,
+  inputConfidence: z.enum(["A", "B", "C", "D"]).describe("Deterministic input-precision grade: A fully resolved, B boundary-sensitive, C reduced-precision signal (birthplace given but no longitude resolved), D reserved/unreachable today."),
+  // Presentation-layer fields are best-effort: a malformed calculator payload must not fail
+  // the primary profile result, so these are omitted rather than invalidating the response.
+  overview: z.record(z.unknown()).describe("Display-only fact overview; it cannot authorize interpretation or satisfy interpretation-report.v2 evidence references.").optional(),
+  viewModel: z.record(z.unknown()).describe("Presentation view model used to render the chart widget; exact shape depends on system.").optional(),
 };
 
 export type ProfileInput = {
@@ -30,14 +70,51 @@ export type ProfileInput = {
   isLeapMonth?: boolean;
   gender: "M" | "F";
   longitude?: number;
-  standardLongitude?: number;
-  confirmedBirthDetails: true;
+  timeBasis?: TimeBasis;
+  dayBoundaryConvention?: DayBoundaryConvention;
+  repeatedTimeDisambiguation?: RepeatedTimeDisambiguation;
+  confirmationToken: string;
 };
 
+/** A malformed calculator payload must not fail the primary profile result; this is presentation, not the tool contract. */
+function safePresentationExtra<T>(build: () => T): T | undefined {
+  try {
+    return build();
+  } catch {
+    return undefined;
+  }
+}
+
+function materialChangeOf(displayInput: unknown): boolean {
+  const input = displayInput as { boundarySensitivity?: { materialChange?: unknown } } | undefined;
+  return input?.boundarySensitivity?.materialChange === true;
+}
+
 export async function generateProfile(service: InsightService, input: ProfileInput) {
-  if (input.confirmedBirthDetails !== true) {
+  const calendar = input.calendar ?? "gregorian";
+  const isLeapMonth = input.isLeapMonth ?? false;
+
+  const payload = buildBirthConfirmationPayload({
+    system: input.system,
+    subjectName: input.subjectName,
+    birthDate: input.birthDate,
+    birthTime: input.birthTime,
+    gender: input.gender,
+    timezone: input.timezone,
+    longitude: input.longitude,
+    calendar,
+    isLeapMonth,
+    timeBasis: input.timeBasis,
+    dayBoundaryConvention: input.dayBoundaryConvention,
+    repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
+    place: input.place,
+  });
+  const timeBasis = payload.timeBasis;
+  const dayBoundaryConvention = payload.dayBoundaryConvention;
+  const validation = validateConfirmationToken(input.confirmationToken, payload, CONFIRMATION_TTL_MINUTES, Date.now());
+  if (!validation.valid) {
     return {
-      content: [{ type: "text" as const, text: "Confirm the complete birth-detail summary with the user in this conversation before calculating the profile." }],
+      content: [{ type: "text" as const, text: `Confirmation invalid (${validation.reason}). Call confirm_birth_details with the current birth details, relay its summary to the user, and pass the token it returns.` }],
       isError: true,
     };
   }
@@ -46,6 +123,10 @@ export async function generateProfile(service: InsightService, input: ProfileInp
       content: [{ type: "text" as const, text: "Please provide an IANA timezone when supplying a birth time." }],
       isError: true,
     };
+  }
+  const solarTimeError = validateSolarTimeSelection(input);
+  if (solarTimeError) {
+    return { content: [{ type: "text" as const, text: solarTimeError }], isError: true };
   }
 
   try {
@@ -57,16 +138,44 @@ export async function generateProfile(service: InsightService, input: ProfileInp
         birthTime: input.birthTime,
         timezone: input.timezone,
         place: input.place,
-        calendar: input.calendar ?? "gregorian",
-        isLeapMonth: input.isLeapMonth ?? false,
+        calendar,
+        isLeapMonth,
         gender: input.gender,
         longitude: input.longitude,
-        standardLongitude: input.standardLongitude,
+        timeBasis,
+        dayBoundaryConvention,
+        repeatedTimeDisambiguation: input.repeatedTimeDisambiguation,
       },
+    });
+    // Preserve the authoritative calculator result before adding public routing and
+    // presentation fields. The strict preparation boundary accepts this projection,
+    // not the enriched top-level result retained for widget compatibility.
+    const canonicalResult = result;
+    const display = result.display as Record<string, unknown>;
+    const displayInput = display.input as Record<string, unknown> | undefined;
+    const inputConfidence = computeInputConfidenceGrade({
+      reducedPrecisionSignal: Boolean(input.place) && input.longitude === undefined && timeBasis === "civil",
+      materialChange: materialChangeOf(displayInput),
     });
     const enrichedResult = {
       ...result,
+      canonicalResult,
       interpretationPolicy: interpretationPolicy(input.system, input.subjectName),
+      inputConfidence,
+      ...(input.system === "ziwei" ? {
+        overview: safePresentationExtra(() => createZiweiInterpretationBrief(result, input.subjectName)),
+        // The widget shares its output template with generate_personal_profile, so it
+        // needs a translated, grid-positioned view model immediately, without waiting
+        // for a separate export_ziwei_chart call.
+        viewModel: safePresentationExtra(() => createZiweiViewModel(result)),
+      } : {}),
+      ...(input.system === "bazi" ? {
+        // Same rationale as the Ziwei branch above: both overview and viewModel are
+        // computed synchronously in this same call, so the widget has them immediately,
+        // without waiting for a separate export call.
+        overview: safePresentationExtra(() => createBaziInterpretationBrief(result, input.subjectName)),
+        viewModel: safePresentationExtra(() => createBaziViewModel(result)),
+      } : {}),
     };
 
     return {
