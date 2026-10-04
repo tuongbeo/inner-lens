@@ -1,20 +1,22 @@
 # Compat note: widget nhúng ChatGPT (Pha 0)
 
-Trạng thái: 0b (S1–S8) đã chạy, S2/S3/S4/S6/S7/S8 mới được chủ dự án xác nhận bằng lời, chưa có báo cáo thô hay ảnh; 0a (đối chiếu tài liệu) chưa làm. Điền theo `docs/research/chart-ui-phase0-runbook.md`. Mọi ô kết quả phải có URL hoặc ảnh; không để ô nào còn "chưa chạy" khi đóng gate.
+Trạng thái: 0b (S1–S8) đã chạy, S2/S3/S4/S6/S7/S8 mới được chủ dự án xác nhận bằng lời, chưa có báo cáo thô hay ảnh; 0a (đối chiếu tài liệu) được chủ dự án miễn. Điền theo `docs/research/chart-ui-phase0-runbook.md`. Mọi ô kết quả phải có URL hoặc ảnh; không để ô nào còn "chưa chạy" khi đóng gate.
 
 Menu/UI ChatGPT thực tế dùng để thêm connector: chưa chạy
 
 ## Xác thực tài liệu (0a)
 
+**Ruling (2026-10-04, chủ dự án): 0a được miễn.** Lý do: các API mà Pha 1 sẽ dùng (`toolOutput`, `toolResponseMetadata`, `setWidgetState`, `requestDisplayMode`, `theme`, giới hạn payload) đã được quan sát trực tiếp trong ChatGPT thật ở S1–S8, bằng chứng thực nghiệm mạnh hơn tài liệu. Rủi ro còn lại: bỏ sót ràng buộc chỉ có trong tài liệu (ví dụ ý nghĩa của `subjectId`, hành vi trên client khác hoặc phiên bản host khác); các dòng bên dưới vì vậy ghi "miễn", không ghi "đã xác thực".
+
 | Ràng buộc (spec mục 3) | Nguồn URL | Ngày | Kết quả |
 |---|---|---|---|
-| Widget chạy trong iframe sandbox, MIME `text/html+skybridge`, CSP khai báo qua `openai/widgetCSP` | chưa chạy | chưa chạy | chưa chạy |
-| `window.openai.toolOutput` mang `structuredContent` | chưa chạy | chưa chạy | chưa chạy |
-| `window.openai.toolResponseMetadata` mang `_meta` của tool result, chỉ widget thấy | chưa chạy | chưa chạy | chưa chạy |
-| `widgetState` / `setWidgetState` lưu trạng thái UI giữa các lần render | chưa chạy | chưa chạy | chưa chạy |
-| `displayMode`, `maxHeight`, `requestDisplayMode` | chưa chạy | chưa chạy | chưa chạy |
-| `theme` từ host | chưa chạy | chưa chạy | chưa chạy |
-| `callTool` cần `openai/widgetAccessible` | chưa chạy | chưa chạy | chưa chạy |
+| Widget chạy trong iframe sandbox, MIME `text/html+skybridge`, CSP khai báo qua `openai/widgetCSP` | miễn | miễn | Miễn 0a; xem S1–S8 |
+| `window.openai.toolOutput` mang `structuredContent` | miễn | miễn | Miễn 0a; xem S1–S8 |
+| `window.openai.toolResponseMetadata` mang `_meta` của tool result, chỉ widget thấy | miễn | miễn | Miễn 0a; xem S1–S8 |
+| `widgetState` / `setWidgetState` lưu trạng thái UI giữa các lần render | miễn | miễn | Miễn 0a; xem S1–S8 |
+| `displayMode`, `maxHeight`, `requestDisplayMode` | miễn | miễn | Miễn 0a; xem S1–S8 |
+| `theme` từ host | miễn | miễn | Miễn 0a; xem S1–S8 |
+| `callTool` cần `openai/widgetAccessible` | miễn | miễn | Miễn 0a; xem S1–S8 |
 
 ## Quan sát thực tế (0b)
 
