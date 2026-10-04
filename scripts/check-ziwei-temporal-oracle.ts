@@ -628,7 +628,7 @@ async function checkAnnualCase(entry: OracleEntry): Promise<DifferentialCaseResu
   const temporal = await calculateZiweiTemporalProfileTool({
     ziweiProfile: natal as unknown as Record<string, unknown>,
     targetPeriod: { start: String(facts.targetLunarYear), end: String(facts.targetLunarYear), granularity: "annual" },
-  }) as { isError?: boolean; content?: Array<{ text?: string }>; structuredContent?: { occurrences?: Array<Record<string, unknown>> } };
+  }) as { isError?: boolean; content?: Array<{ text?: string }>; structuredContent?: { occurrences?: Array<Record<string, unknown>>; relationFacts?: Array<Record<string, unknown>> } };
   const annualSelf = temporal.isError ? undefined : temporal.structuredContent?.occurrences?.find((occurrence) => occurrence.occurrenceKey === "annual-self");
   if (!annualSelf) {
     checker.check("annualWindow", temporal.isError ? `tool error: ${temporal.content?.[0]?.text ?? "unknown"}` : "annual-self occurrence missing", "annual-self occurrence present");
@@ -636,6 +636,20 @@ async function checkAnnualCase(entry: OracleEntry): Promise<DifferentialCaseResu
     const instantOf = (value: unknown): string => Temporal.Instant.from(String(value)).toString();
     checker.check("annualWindowStart", instantOf(annualSelf.startInstant), instantOf(toZonedInstant(facts.annualWindowStartLocal)));
     checker.check("annualWindowEnd", instantOf(annualSelf.endInstant), instantOf(toZonedInstant(facts.annualWindowEndLocal)));
+
+    // The facts downstream consumers cite come from the production tool, not from the iztro
+    // `.horoscope()` primitive checked above: the `annual-self` palace and the annual-layer
+    // transformation-ownership relation facts (filtered by relationId, since co-location/
+    // opposite/trine/activation relations also carry `activationLayer: "annual"`).
+    checker.check("annualSelfPalaceId", annualSelf.palaceId, facts.annualLifePalaceId);
+    const ownership = (temporal.structuredContent?.relationFacts ?? []).filter((fact) =>
+      fact.relationId === "ziwei.relation.transformation-ownership" && fact.activationLayer === "annual");
+    const actualOwnership = TRANSFORMATION_ORDER.map((transformationId) => {
+      const match = ownership.find((fact) => fact.transformationId === transformationId);
+      const participants = match?.participantIds as string[] | undefined;
+      return match ? { palaceId: participants?.[0], starId: participants?.[1], transformationId } : undefined;
+    });
+    checker.check("annualOwnershipRelationFacts", actualOwnership, expectedOrdered);
   }
 
   // `LunarYear.getLeapMonth()` returns 0 when the lunar year has no leap month, matching the oracle.

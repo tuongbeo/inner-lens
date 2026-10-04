@@ -353,10 +353,29 @@ describe("Ziwei temporal oracle differential (Task 5 Step 5): production calcula
       expect(result.failures.map((failure) => failure.field)).toContain("targetLunarYearLeapMonth");
     });
 
+    it("flags a changed annual transformation star against production ownership relation facts", async () => {
+      const entry = JSON.parse(JSON.stringify(byId.get("annual-a1991m-2027"))) as OracleEntry;
+      const list = entry.facts.annualTransformations as Array<{ starId: string }>;
+      list[0]!.starId = "ziwei.star.tian-ji";
+      const result = await checkAnnualCaseForTest(entry);
+      expect(result.status).toBe("mismatch");
+      expect(result.failures.map((failure) => failure.field)).toContain("annualOwnershipRelationFacts");
+    });
+
+    it("flags a changed annual transformation palace against production ownership relation facts", async () => {
+      const entry = JSON.parse(JSON.stringify(byId.get("annual-a1991m-2027"))) as OracleEntry;
+      const list = entry.facts.annualTransformations as Array<{ palaceId: string }>;
+      list[1]!.palaceId = "ziwei.palace.life";
+      const result = await checkAnnualCaseForTest(entry);
+      expect(result.status).toBe("mismatch");
+      expect(result.failures.map((failure) => failure.field)).toContain("annualOwnershipRelationFacts");
+    });
+
     it("still compares the annual life palace", async () => {
       const result = await checkAnnualCaseForTest(mutated("annual-b1984f-2027", { annualLifePalaceId: "ziwei.palace.wealth" }));
       expect(result.status).toBe("mismatch");
       expect(result.failures.map((failure) => failure.field)).toContain("annualLifePalaceId");
+      expect(result.failures.map((failure) => failure.field)).toContain("annualSelfPalaceId");
     });
   });
 
