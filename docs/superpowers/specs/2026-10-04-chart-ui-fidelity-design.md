@@ -34,11 +34,13 @@
 | Widget chạy trong iframe sandbox, MIME `text/html+skybridge`, CSP khai báo qua `openai/widgetCSP` | Giữ `connect_domains: []`, `resource_domains: []`; không CDN, không font ngoài, không fetch |
 | Dữ liệu vào widget qua `window.openai.toolOutput` (`structuredContent`) và `window.openai.toolResponseMetadata` (`_meta` của tool result, widget-only) | Dữ liệu chỉ để vẽ có thể đi qua `_meta`, không tốn context của model |
 | `widgetState` / `setWidgetState` lưu trạng thái UI giữa các lần render | Dùng cho tab, cung đang chọn; không lưu dữ liệu sinh |
-| `displayMode`, `maxHeight`, `requestDisplayMode` | Inline là thẻ gọn; nút "Mở rộng" cho lưới 12 cung |
+| `displayMode`, `requestDisplayMode` (và `maxHeight`, xem lưu ý) | Inline là thẻ gọn; nút "Mở rộng" cho lưới 12 cung. **Pha 0: `maxHeight` là `undefined`** (host có `maxWidth`), và `innerHeight` đổi theo lần chạy (21962, 638, 480 px), nên không bố cục theo `maxHeight`, `innerHeight` hay `100vh` |
 | `theme` từ host | Ưu tiên `window.openai.theme`, fallback `prefers-color-scheme` |
 | `callTool` cần `openai/widgetAccessible` | **Không dùng** (mục 7) |
 
-**Mức xác thực.** Các điểm trên lấy từ kết quả tìm kiếm tham chiếu [Apps SDK reference](https://developers.openai.com/apps-sdk/reference), [state management](https://developers.openai.com/apps-sdk/build/state-management) và [bài mô tả window.openai](https://deepwiki.com/openai/openai-apps-sdk-examples/4.2-window.openai-api-reference). Trang gốc `developers.openai.com` bị egress chặn trong môi trường phát triển, nên **chưa được đọc trực tiếp**. Pha 0 phải xác thực từng dòng bảng này; khi thực tế khác tài liệu, thực tế thắng và spec được sửa.
+**Kết quả Pha 0 (2026-10-04).** Chủ dự án miễn 0a (đối chiếu tài liệu); các điểm trên được quan sát trực tiếp trong ChatGPT thật (bản web, desktop) ở S1–S8, chi tiết tại `docs/research/chart-ui-compat-note.md`. Xác nhận bằng số liệu thô: `toolOutput` và `toolResponseMetadata` (`_meta`) đều tới widget với payload tới 512 KB mỗi kênh; `requestDisplayMode` fullscreen/inline được chấp nhận. Khác giả định: `maxHeight` không có. S2, S4 (giao diện tối), S6, S7, S8 mới được chủ dự án xác nhận bằng lời, chưa có báo cáo thô hay ảnh. Chưa đọc giá trị của `view`, `hostInfo`, `surfaceBackgroundColor`, `subjectId` (xem compat note).
+
+**Mức xác thực ban đầu (trước Pha 0, giữ để truy vết).** Các điểm trên lấy từ kết quả tìm kiếm tham chiếu [Apps SDK reference](https://developers.openai.com/apps-sdk/reference), [state management](https://developers.openai.com/apps-sdk/build/state-management) và [bài mô tả window.openai](https://deepwiki.com/openai/openai-apps-sdk-examples/4.2-window.openai-api-reference). Trang gốc `developers.openai.com` bị egress chặn trong môi trường phát triển, nên **chưa được đọc trực tiếp**. Pha 0 phải xác thực từng dòng bảng này; khi thực tế khác tài liệu, thực tế thắng và spec được sửa.
 
 ## 4. Kiến trúc (phương án B)
 
@@ -67,7 +69,7 @@ src/presentation/chart-app.ts    # import chuỗi đã build; giữ CHART_APP_UR
 | Bát Tự | `element` cho từng Can/Chi; Không Vong theo trụ nếu calculator trả | `src/calculators/ganzhi-elements.ts` |
 | Lục Hào | `changed.lines[]` (Nạp Giáp, Lục Thân), thanh đầu: nguyệt trụ, nhật trụ, tuần không | `LiuyaoChangedLineFact`, `LiuyaoTemporalContextV1` |
 
-Quy tắc: dữ liệu cũ giữ nguyên chỗ cũ (`structuredContent.viewModel`); dữ liệu mới chỉ để vẽ đi vào `_meta` nếu Pha 0 xác nhận `_meta` tới được widget, nếu không thì vào `viewModel` với kích thước được kiểm soát. Widget luôn đọc `_meta` trước, fallback `structuredContent`.
+Quy tắc: dữ liệu cũ giữ nguyên chỗ cũ (`structuredContent.viewModel`); dữ liệu mới chỉ để vẽ đi vào `_meta` (Pha 0 đã xác nhận `_meta` tới được widget, ngân sách 256 KB mỗi kênh); `viewModel` chỉ là phương án dự phòng khi `_meta` vắng, với kích thước được kiểm soát. Widget luôn đọc `_meta` trước, fallback `structuredContent`.
 
 ## 5. Thiết kế hình ảnh
 
@@ -100,6 +102,8 @@ Thanh đầu: nguyệt trụ, nhật trụ, tuần không, Cung/ngũ hành. Hai 
 `callTool` cần `openai/widgetAccessible`, gửi lại dữ liệu sinh qua tool khác và đi vòng luồng `confirmationToken` đã chốt (`docs/superpowers/plans/2026-08-29-birth-details-confirmation-handshake.md`). Kế hoạch nền cũng cấm gọi tool chỉ để đổi tab/lớp. Vì vậy mọi lớp vận hạn đi sẵn trong kết quả ban đầu.
 
 ## 8. Pha 0: xác thực nền tảng (làm trước)
+
+**Trạng thái: hoàn tất (2026-10-04).** 0a được chủ dự án miễn; 0b (S1–S8) đã chạy; mã probe đã xóa khỏi nhánh (còn trong lịch sử git, thư mục `probe/chart-ui/`, các commit `e008175` (Task 1), `ac131f4` (Task 2), `f19511e` (Task 3)) và Worker probe đã xóa khỏi Cloudflare. Quyết định: dữ liệu mới đi `_meta`; ngân sách payload 256 KB mỗi kênh.
 
 Pha 0 gồm hai phần vì môi trường phát triển không đọc được tài liệu OpenAI và không có client ChatGPT.
 
@@ -141,10 +145,13 @@ Pha 1 không bắt đầu trước khi Pha 0 qua gate.
 ## 11. Câu hỏi mở
 
 **Còn mở**
-1. Dữ liệu mới của mục 4 đi `_meta` hay `viewModel`? (chốt ở Pha 0)
-2. Ngân sách chi phí tính và kích thước payload cho khoảng 10 năm lưu niên. (đặt số cụ thể ở kế hoạch triển khai, đo ở Pha 2)
-3. Bát Tự Pha 1b (thần sát, Trường Sinh, Mệnh cung, Thai nguyên): có mở rộng calculator không, và theo nguồn nào? (ngoài spec này)
+1. Ngân sách chi phí tính server-side cho khoảng 10 năm lưu niên (payload đã có trần 256 KB mỗi kênh; chi phí tính đo ở Pha 2).
+2. Bát Tự Pha 1b (thần sát, Trường Sinh, Mệnh cung, Thai nguyên): có mở rộng calculator không, và theo nguồn nào? (ngoài spec này)
+3. Ý nghĩa và giá trị của `subjectId`, `view`, `hostInfo`, `surfaceBackgroundColor` do host cung cấp; `subjectId` liên quan đến yêu cầu cô lập giữa các cuộc trò chuyện. (cần đọc tài liệu hoặc đo thêm trước khi dựa vào, vì 0a đã được miễn)
+4. S2, S4 (giao diện tối), S6, S7, S8 chưa có báo cáo thô hay ảnh độc lập. (rủi ro chấp nhận; lặp lại bằng fixture hư cấu ở Pha 1)
 
 **Đã chốt (2026-10-04)**
+- Dữ liệu mới của mục 4 đi `_meta`; ngân sách payload 256 KB mỗi kênh (Pha 0).
+- 0a (đối chiếu tài liệu) được miễn, thay bằng xác thực thực nghiệm S1–S8.
 - Thứ tự trụ Bát Tự: Năm→Giờ, trái sang phải.
 - Lớp lưu niên: chấp nhận tính khoảng 10 năm server-side ở kết quả ban đầu (mục 6).
