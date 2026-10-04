@@ -4,6 +4,8 @@ import { resolveChartPayload } from "./payload.js";
 import { renderBazi } from "./bazi.js";
 import { renderLiuyao } from "./liuyao.js";
 import { renderZiwei } from "./ziwei.js";
+import type { BaziChartPresentation } from "../presentation/chart-presentation.js";
+import type { BaziViewModel } from "../presentation/bazi-view-model.js";
 import type { ZiweiViewModel } from "../presentation/ziwei-view-model.js";
 
 const doc = document;
@@ -29,16 +31,23 @@ function renderZiweiPage(viewModel: unknown): void {
   add(root, renderZiwei(doc, vm as ZiweiViewModel));
 }
 
+function renderBaziPage(viewModel: unknown, presentation: unknown): void {
+  badge.textContent = "Bát Tự";
+  const vm = viewModel as BaziViewModel;
+  title("Lá số Bát Tự", vm.subject?.label);
+  add(root, renderBazi(doc, vm, presentation as BaziChartPresentation | null));
+}
+
 function render(): void {
   const snapshot = readHostSnapshot((window as unknown as { openai?: unknown }).openai);
   const prefersDark = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)").matches : null;
   applyTheme(doc, snapshot, prefersDark);
   root.replaceChildren();
   try {
-    const { system, viewModel } = resolveChartPayload(snapshot);
+    const { system, viewModel, presentation } = resolveChartPayload(snapshot);
     const data: Json = unwrapPayload(snapshot.structured);
     const kind = data.viewModel && data.viewModel.kind;
-    if (kind === "bazi-view-model") renderBazi(doc, root, badge, data, title);
+    if (kind === "bazi-view-model") renderBaziPage(viewModel, presentation);
     else if (kind === "liuyao-view-model") renderLiuyao(doc, root, badge, data, title);
     else if (system === "ziwei" || data.viewModel) renderZiweiPage(viewModel);
     else if (system === "liuyao") renderLiuyao(doc, root, badge, data, title);
