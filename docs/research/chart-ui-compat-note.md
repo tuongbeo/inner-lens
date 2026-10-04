@@ -24,14 +24,14 @@ Menu/UI ChatGPT thực tế dùng để thêm connector: chưa chạy
 | S2 | `widgetState` giữ sau khi mở lại cuộc trò chuyện | chưa chạy | chưa chạy |
 | S3 | `requestDisplayMode` được chấp nhận | Một phần. `requestDisplayMode(fullscreen)` trả `{ok: true, granted: "fullscreen"}` (hai lần), `requestDisplayMode(inline)` trả `{ok: true, granted: "inline"}`. Chưa quan sát `displayMode` ở trạng thái fullscreen (báo cáo được chép sau khi đã quay lại inline) và chưa có ảnh fullscreen. | Báo cáo thô S1 bên dưới |
 | S4 | `theme` khớp màu thật ở sáng và tối | Một phần. Giao diện sáng: `theme: "light"`, `prefersDark: false`. Chưa chạy giao diện tối. | Báo cáo thô S1 bên dưới |
-| S5 | Cả hai kênh đủ độ dài tới `kb` đã thử | Một phần. `kb: 16` đạt: `toolOutput.serializedLength` = `metadata.serializedLength` = 16447 (= 16384 filler + 63 khung), cả hai marker nguyên vẹn, không bị cắt. `kb: 64`, `256`, `512` chưa chạy. | Báo cáo thô S5 (kb=16) bên dưới |
+| S5 | Cả hai kênh đủ độ dài tới `kb` đã thử | Một phần. `kb: 16` đạt: cả hai kênh 16447 (= 16384 filler + 63 khung). `kb: 64` đạt: cả hai kênh 65599 (= 65536 + 63), hai marker nguyên vẹn. Ở `kb: 64`, theo chủ dự án, phần hiển thị tool output trong cuộc trò chuyện bị cắt (truncated) nhưng widget vẫn nhận đủ cả hai kênh. `kb: 256`, `512` chưa chạy. | Báo cáo thô S5 (kb=16, kb=64) bên dưới |
 | S6 | `blocked: true` cho request mạng | chưa chạy | chưa chạy |
 | S7 | Hiển thị đúng ở khung hẹp | chưa chạy. Mới có số đo desktop (Chrome/macOS): `viewport 736x21962`, `dpr 2`, `safeArea` toàn 0. | chưa chạy |
 | S8 | Chữ Hán và tiếng Việt hiển thị đủ glyph | chưa chạy | chưa chạy |
 
 ## Quyết định
 
-- (a) Dữ liệu mới của spec mục 4 đi `_meta` hay `viewModel`: sơ bộ nghiêng về `_meta` (S1 đạt), chưa chốt vì S5 chưa chạy. Quy tắc: `_meta` nếu ở S1 `metadata.marker` bắt đầu `M-` và ở S5 `metadata.serializedLength` đạt kỳ vọng ít nhất tới `kb: 64`; ngược lại `viewModel`.
+- (a) Dữ liệu mới của spec mục 4 đi `_meta` hay `viewModel`: **`_meta`**. Điều kiện của quy tắc đã đủ: ở S1 `metadata.marker` bắt đầu `M-`, và ở S5 `metadata.serializedLength` đạt kỳ vọng tới `kb: 64` (65599). Lưu ý: ở `kb: 64` phần hiển thị tool output trong chat bị cắt; chưa kiểm chứng xem model có nhận payload `structuredContent` đã bị cắt hay không, nên giữ `structuredContent` gọn (chỉ dữ kiện model cần) và đưa dữ liệu chỉ để vẽ sang `_meta`. Quy tắc: `_meta` nếu ở S1 `metadata.marker` bắt đầu `M-` và ở S5 `metadata.serializedLength` đạt kỳ vọng ít nhất tới `kb: 64`; ngược lại `viewModel`.
 - (b) Ngân sách payload mỗi kênh (KB): chưa chạy. Quy tắc: một nửa ngưỡng lớn nhất đã xác nhận ở S5.
 
 ## Báo cáo thô S1 (kb = 0, giao diện sáng, desktop)
@@ -67,7 +67,7 @@ requestDisplayMode(inline): {"ok":true,"granted":"inline"}
 
 - **`_meta` tới được widget** qua `toolResponseMetadata` (marker `M-` khớp nonce với `S-`), cùng độ dài với `structuredContent`. Đây là cơ sở cho quyết định (a), chốt khi S5 xác nhận tới `kb: 64`.
 - **`maxHeight` là `undefined`** trong lần chạy này, trong khi spec mục 3 và `docs/research/embedded-chart-ui-plan.md` giả định có `maxHeight`. Thay vào đó host cung cấp `maxWidth` (number). Thiết kế không được phụ thuộc vào `maxHeight`.
-- **`innerHeight` inline không ổn định:** 21962 px ở lần S1 (đo sau khi bấm fullscreen/inline) và 638 px ở lần `kb: 16`. Không dùng `innerHeight`, `100vh` hay chiều cao viewport để bố cục widget inline; chiều cao do nội dung quyết định (host có `notifyIntrinsicWidth`). Chưa xác định nguyên nhân của giá trị 21962.
+- **`innerHeight` inline không ổn định:** 21962 px ở lần S1 (đo sau khi bấm fullscreen/inline), 638 px ở lần `kb: 16`, 480 px ở lần `kb: 64`. Không dùng `innerHeight`, `100vh` hay chiều cao viewport để bố cục widget inline; chiều cao do nội dung quyết định (host có `notifyIntrinsicWidth`). Chưa xác định nguyên nhân của giá trị 21962.
 - **`widgetState` là `null` khi chưa đặt** (`typeof` ra `object`, báo cáo ghi `present=false`).
 - **API ngoài danh sách của spec** có mặt: `notifyIntrinsicWidth`, `openExternal`, `requestConnectSheet`, `requestClose`, `sendFollowUpMessage`, `hostInfo`, `view`, `widget`, `subjectId`, `isSidebarOpen`, `surfaceBackgroundColor`. Chưa đọc giá trị của `surfaceBackgroundColor`, `view`, `hostInfo`, `subjectId`; ý nghĩa của `subjectId` liên quan đến yêu cầu cô lập giữa các cuộc trò chuyện nên cần đọc tài liệu (0a) trước khi dựa vào nó.
 - **`locale`** là `en-US` dù nội dung là tiếng Việt; không suy ngôn ngữ hiển thị từ `locale`.
@@ -94,4 +94,25 @@ maxHeight: (absent)
 safeArea: {"insets":{"bottom":0,"left":0,"right":0,"top":0}}
 locale: "en-US"
 viewport: 736x638 dpr=2
+```
+
+## Báo cáo thô S5 (kb = 64, giao diện sáng, desktop)
+
+Probe marker `336bd852-f817-42ed-9e84-a4c301cc32b4`. Dữ liệu hư cấu; phần `api:` giống S1 nên lược bớt:
+
+```
+window.openai: present
+toolOutput.present: true
+toolOutput.marker: S-336bd852-f817-42ed-9e84-a4c301cc32b4
+toolOutput.serializedLength: 65599
+toolOutput.topKeys: marker,filler
+metadata.present: true
+metadata.marker: M-336bd852-f817-42ed-9e84-a4c301cc32b4
+metadata.serializedLength: 65599
+metadata.topKeys: marker,filler
+widgetState: present=false length=0
+theme: "light"
+displayMode: "inline"
+maxHeight: (absent)
+viewport: 736x480 dpr=2
 ```
