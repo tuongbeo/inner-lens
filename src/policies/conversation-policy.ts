@@ -61,11 +61,17 @@ function openForecastExceptions(): string[] {
   });
 }
 
-const EXCEPTION_SCOPE = "calculated window only";
+const EXCEPTION_SCOPE = "calculated facts only";
 
 function exceptionClause(): string {
   const exceptions = openForecastExceptions();
   return exceptions.length === 0 ? "" : ` except ${exceptions.join(", ")} (${EXCEPTION_SCOPE})`;
+}
+
+/** Active cards that sit at the system's foundational layer; forecast-only cards are named by the exception clause. */
+function foundationalMethods(system: InsightSystem) {
+  const foundational = FOUNDATIONAL_LAYER[system];
+  return activeMethods(system).filter(({ temporalLayers }) => temporalLayers.includes(foundational as never));
 }
 
 /** The claim categories a system may actually own on this channel, in a stable order. */
@@ -101,7 +107,7 @@ function activeSummary(system: InsightSystem): string {
   const methods = activeMethods(system);
   return methods.length === 0
     ? `${system} 0 cards`
-    : `${system} ${methods.length} cards at ${FOUNDATIONAL_LAYER[system]} (${activeClaimCategories(system).join("+")})`;
+    : `${system} ${foundationalMethods(system).length} cards at ${FOUNDATIONAL_LAYER[system]} (${activeClaimCategories(system).join("+")})`;
 }
 
 /** The exact current per-system posture, derived from activation state. */
@@ -115,7 +121,7 @@ function systemPosture(system: InsightSystem): string {
   const methods = activeMethods(system);
   return methods.length === 0
     ? `system=${system}: no reviewed method card is active, so its report stays facts-and-limitations only.`
-    : `system=${system}: ${methods.length} reviewed method cards are active at ${FOUNDATIONAL_LAYER[system]}, owning ${activeClaimCategories(system).join("+")} claims only.`;
+    : `system=${system}: ${foundationalMethods(system).length} reviewed method cards are active at ${FOUNDATIONAL_LAYER[system]}, owning ${activeClaimCategories(system).join("+")} claims only.`;
 }
 
 /** The compact clause that fits inside an individual tool description's own budget. */

@@ -172,18 +172,18 @@ describe("model-facing instruction accuracy (M-3 / I1)", () => {
         (method) => method.system === system && method.state === "active",
       );
       const layer = system === "liuyao" ? "casting-moment" : "natal";
-      // P3-lite: a card owning only a forecast-layer claim (Ziwei long-cycle) is not a natal-layer
-      // category; it is named by the posture's explicit exception clause instead.
-      const categories = [...new Set(methods
-        .filter(({ temporalLayers }) => temporalLayers.includes(layer as never))
-        .flatMap(({ allowedClaimCategories }) => allowedClaimCategories))];
-      expect(posture).toContain(`${system} ${methods.length} cards at ${layer}`);
+      // A card whose temporal layers exclude the foundational layer (Ziwei long-cycle/annual) owns a
+      // forecast layer and is named by the posture's explicit exception clause, not the layer count.
+      const foundationalMethods = methods.filter(({ temporalLayers }) => temporalLayers.includes(layer as never));
+      const categories = [...new Set(foundationalMethods.flatMap(({ allowedClaimCategories }) => allowedClaimCategories))];
+      if (system === "ziwei") expect(foundationalMethods.length).toBeLessThan(methods.length);
+      expect(posture).toContain(`${system} ${foundationalMethods.length} cards at ${layer}`);
       for (const category of categories) {
         expect(posture).toMatch(new RegExp(`${system} \\d+ cards at [a-z-]+ \\([^)]*${category}`));
       }
       // Per-tool guidance states the same numbers, so the two surfaces cannot disagree.
       expect(toolGuidance(system as GuidedSystem))
-        .toContain(`system=${system}: ${methods.length} reviewed method cards are active at ${layer}`);
+        .toContain(`system=${system}: ${foundationalMethods.length} reviewed method cards are active at ${layer}`);
     }
     // timing-reflection at the foundational layer is Liuyao's alone; Ziwei's only timing claim is
     // the long-cycle window, named by the exception clause rather than the natal category list.
