@@ -64,7 +64,11 @@ describe("liuyao chart presentation", () => {
     const p = createLiuyaoChartPresentation(profile)!;
     // Only the changing lines (values 9 and 6, positions 1 and 6) carry a changed-line fact.
     expect(p.changedLines.map((l) => l.position)).toEqual([1, 6]);
-    for (const line of p.changedLines) expect(line.naJia.stem.translated).not.toBe("");
+    for (const line of p.changedLines) {
+      expect(line.naJia.stem.translated).not.toBe("");
+      expect(line.naJia.branch.isTranslated).toBe(true);
+      expect(line.naJia.fiveElement.translated).toMatch(/^(Mộc|Hỏa|Thổ|Kim|Thủy)$/);
+    }
     const none = createLiuyaoChartPresentation((await liuyaoProfile([7, 7, 7, 7, 7, 7])).profile)!;
     expect(none.changedLines).toEqual([]);
   });
@@ -107,6 +111,20 @@ describe("chartPresentationMeta", () => {
     const real = chartPresentationMeta(createBaziChartPresentation(await baziVm()))!;
     expect(new TextEncoder().encode(JSON.stringify(real.chartPresentation)).length).toBeLessThan(20000);
     expect(CHART_PRESENTATION_MAX_BYTES).toBe(262144);
+  });
+
+  it("measures the budget in UTF-8 bytes, not string length", () => {
+    const wrap = (text: string) => ({ schemaVersion: 1, system: "bazi", pillars: text, voidPillars: [] }) as never;
+    const overhead = new TextEncoder().encode(JSON.stringify(wrap(""))).length;
+    // 100000 three-byte characters: string length ~100000 but ~300000 UTF-8 bytes.
+    expect(chartPresentationMeta(wrap("仙".repeat(100000)))).toBeUndefined();
+    // Exactly at the limit (multi-byte): 87381 * 3 + 1 ASCII pad byte fits, one more byte does not.
+    const fit = Math.floor((CHART_PRESENTATION_MAX_BYTES - overhead) / 3);
+    const pad = CHART_PRESENTATION_MAX_BYTES - overhead - fit * 3;
+    const atLimit = wrap("仙".repeat(fit) + "x".repeat(pad));
+    expect(new TextEncoder().encode(JSON.stringify(atLimit)).length).toBe(CHART_PRESENTATION_MAX_BYTES);
+    expect(chartPresentationMeta(atLimit)).toBeDefined();
+    expect(chartPresentationMeta(wrap("仙".repeat(fit) + "x".repeat(pad + 1)))).toBeUndefined();
   });
 });
 

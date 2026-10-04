@@ -143,7 +143,7 @@ describe("plugin conformance CI", () => {
     // Task 1 of the integration-release plan -- see test/standards/tooling.test.ts for the full
     // reasoning. check:foundation-release stays directly runnable and independently tested.
     expect(packageJson.scripts["check:conformance"]).toBe(
-      "npm run check:liuyao-validator && npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
+      "npm run check:liuyao-validator && npm run check:omds && npm run check:runtime-manifest && npm run check:compatibility && npm run check:report-browser-contract && npm run check:skills && npm run check:plugin && npm run check:chart-app && npm run typecheck:ui && npm run build && npm run typecheck:contracts && npm run test:interpretation-pipeline && npm run test",
     );
     expect(packageJson.scripts.check).toBe("npm run check:conformance");
     // Plan 5 Task 5: check:full-release layers the full-release conformance matrix, the
