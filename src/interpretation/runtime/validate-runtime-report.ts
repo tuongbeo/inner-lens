@@ -521,7 +521,27 @@ function validateTemporalWindows(state: ValidationState, input: ValidateRuntimeR
 const ANNUAL_TRANSFORMATIONS_CLAIM = "ziwei.claim.annual-transformations.v1";
 const TRANSFORMATION_OWNERSHIP_RELATION = "ziwei.relation.transformation-ownership";
 const TUPLE_FACT_PATH = /^temporal\.relationFacts\[(0|[1-9][0-9]*)\]\.(participantIds\[[01]\]|transformationId)$/;
+const ANNUAL_WINDOW_CLAIM = "ziwei.claim.annual-window.v1";
+const ANNUAL_WINDOW_FACT_PATH = /^temporal\.occurrences\[(0|[1-9][0-9]*)\]\.(palaceId|scopeIds\[0\])$/;
 const TUPLE_SLOTS = ["participantIds[0]", "participantIds[1]", "transformationId"] as const;
+
+/**
+ * Fact-path binding for `ziwei.claim.annual-window.v1`. A claim rule is otherwise not tied to a
+ * fact-path family, so a block relabelled as an annual-window claim could cite relationFacts paths
+ * and bypass the tuple gate below. Every `temporal.*` evidence path under this claim must therefore
+ * be an occurrence palaceId / scopeIds[0]; natal and contract paths are not restricted here.
+ * Long-cycle claims are intentionally not bound (P3-lite behaviour is unchanged).
+ */
+function validateAnnualWindowFactPaths(state: ValidationState): void {
+  if (state.context === null || state.report === null) return;
+  for (const reference of reportEvidenceReferences(state.report)) {
+    if (reference.evidence.claimRuleId !== ANNUAL_WINDOW_CLAIM) continue;
+    const factPath = reference.evidence.factPath;
+    if (factPath.startsWith("temporal.") && !ANNUAL_WINDOW_FACT_PATH.test(factPath)) {
+      error(state, "TEMPORAL_FACT_PATH_MISMATCH", reference.path, "An annual window claim may cite only the palaceId and scopeIds[0] of a bound temporal occurrence.");
+    }
+  }
+}
 
 /**
  * Annual transformation-tuple gate. A transformation fact is only meaningful as a whole
@@ -600,6 +620,7 @@ async function validateWithDependencies(
   validateRecommendationAndScenarioBindings(state);
   validateTemporalWindows(state, input);
   validateAnnualTransformationTuples(state, input);
+  validateAnnualWindowFactPaths(state);
   const errors = sorted(state.errors);
   return {
     schemaVersion: "omds.interpretation-validation.v1",
