@@ -521,28 +521,24 @@ function validateTemporalWindows(state: ValidationState, input: ValidateRuntimeR
 const ANNUAL_TRANSFORMATIONS_CLAIM = "ziwei.claim.annual-transformations.v1";
 const TRANSFORMATION_OWNERSHIP_RELATION = "ziwei.relation.transformation-ownership";
 const TUPLE_FACT_PATH = /^temporal\.relationFacts\[(0|[1-9][0-9]*)\]\.(participantIds\[[01]\]|transformationId)$/;
-const WINDOW_OCCURRENCE_FACT_PATH = /^temporal\.occurrences\[(0|[1-9][0-9]*)\]\.(palaceId|scopeIds\[0\])$/;
-const WINDOW_CLAIM_FACT_PATHS: ReadonlyMap<string, { allowed: RegExp; label: string }> = new Map([
-  ["ziwei.claim.annual-window.v1", { allowed: WINDOW_OCCURRENCE_FACT_PATH, label: "An annual window claim" }],
-  ["ziwei.claim.long-cycle-window.v1", { allowed: WINDOW_OCCURRENCE_FACT_PATH, label: "A long-cycle window claim" }],
-]);
+const ANNUAL_WINDOW_CLAIM = "ziwei.claim.annual-window.v1";
+const ANNUAL_WINDOW_FACT_PATH = /^temporal\.occurrences\[(0|[1-9][0-9]*)\]\.(palaceId|scopeIds\[0\])$/;
 const TUPLE_SLOTS = ["participantIds[0]", "participantIds[1]", "transformationId"] as const;
 
 /**
- * Fact-path binding for the window claims (`ziwei.claim.annual-window.v1` and
- * `ziwei.claim.long-cycle-window.v1`). A claim rule is otherwise not tied to a fact-path family, so
- * a block relabelled as a window claim could cite relationFacts paths (and, for annual, bypass the
- * tuple gate below). Every `temporal.*` evidence path under a window claim must therefore be an
- * occurrence palaceId / scopeIds[0]; natal and contract paths are not restricted here.
+ * Fact-path binding for `ziwei.claim.annual-window.v1`. A claim rule is otherwise not tied to a
+ * fact-path family, so a block relabelled as an annual-window claim could cite relationFacts paths
+ * and bypass the tuple gate below. Every `temporal.*` evidence path under this claim must therefore
+ * be an occurrence palaceId / scopeIds[0]; natal and contract paths are not restricted here.
+ * Long-cycle claims are intentionally not bound (P3-lite behaviour is unchanged).
  */
-function validateWindowClaimFactPaths(state: ValidationState): void {
+function validateAnnualWindowFactPaths(state: ValidationState): void {
   if (state.context === null || state.report === null) return;
   for (const reference of reportEvidenceReferences(state.report)) {
-    const binding = WINDOW_CLAIM_FACT_PATHS.get(reference.evidence.claimRuleId);
-    if (binding === undefined) continue;
+    if (reference.evidence.claimRuleId !== ANNUAL_WINDOW_CLAIM) continue;
     const factPath = reference.evidence.factPath;
-    if (factPath.startsWith("temporal.") && !binding.allowed.test(factPath)) {
-      error(state, "TEMPORAL_FACT_PATH_MISMATCH", reference.path, `${binding.label} may cite only the palaceId and scopeIds[0] of a bound temporal occurrence.`);
+    if (factPath.startsWith("temporal.") && !ANNUAL_WINDOW_FACT_PATH.test(factPath)) {
+      error(state, "TEMPORAL_FACT_PATH_MISMATCH", reference.path, "An annual window claim may cite only the palaceId and scopeIds[0] of a bound temporal occurrence.");
     }
   }
 }
@@ -624,7 +620,7 @@ async function validateWithDependencies(
   validateRecommendationAndScenarioBindings(state);
   validateTemporalWindows(state, input);
   validateAnnualTransformationTuples(state, input);
-  validateWindowClaimFactPaths(state);
+  validateAnnualWindowFactPaths(state);
   const errors = sorted(state.errors);
   return {
     schemaVersion: "omds.interpretation-validation.v1",
