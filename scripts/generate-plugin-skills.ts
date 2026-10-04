@@ -164,6 +164,7 @@ const SYSTEM_CONFIG: Record<System, SystemConfig> = {
           id("ziwei.method.domain-analysis.v1"),
           id("ziwei.method.timing.v1"),
           id("ziwei.method.long-cycle.v1"),
+          id("ziwei.method.annual-cycle.v1"),
         ],
       },
       { id: id("ziwei.school.sanhe.v1"), methodIds: [] },
@@ -712,17 +713,26 @@ function calculationInstruction(system: System): string {
  * or layer rather than for the whole report.
  */
 const LONG_CYCLE_CARD_ID = "ziwei.method.long-cycle.v1";
+const ANNUAL_CARD_ID = "ziwei.method.annual-cycle.v1";
 
 /**
- * P3-lite: only when the manifest activates the Ziwei long-cycle card does the Ziwei Skill teach the
- * year-question flow. The decade window is a calculated fact: the Skill may report the cited
- * occurrence's palace and exact instants, never an interpretation of the decade.
+ * Only when the manifest activates the Ziwei long-cycle or annual card does the Ziwei Skill teach the
+ * year-question flow. Both layers are calculated facts: the Skill may report a cited occurrence's palace,
+ * exact instants and (annual) transformation ownership, never an interpretation of the period.
  */
-function longCycleInstruction(system: System): string {
-  if (system !== "ziwei" || !activeCardIds(system).includes(LONG_CYCLE_CARD_ID as never)) return "";
-  return " When the user asks about a specific year, call `calculate_ziwei_temporal_profile` with the exact canonical profile and that annual target, pass its result as `temporalResult` to both `prepare_interpretation` and `validate_interpretation_report` with a reading contract whose `targetPeriod` matches, and use only the `long-cycle` layer it opens:"
-    + " cite exactly one long-cycle occurrence's `palaceId` and `scopeIds[0]`, and set the timeline `window` to that occurrence's exact `startInstant`, a single slash, and its exact `endInstant` (no spaces, no reformatting) with `layer` `long-cycle`."
-    + " Keep annual, monthly, and daily occurrences as limitations, and never interpret the decade's meaning, call it favorable or adverse, score it, or date events inside it.";
+function ziweiTemporalInstruction(system: System): string {
+  if (system !== "ziwei") return "";
+  const active = activeCardIds(system) as readonly string[];
+  const layers = [LONG_CYCLE_CARD_ID, ANNUAL_CARD_ID].filter((cardId) => active.includes(cardId));
+  if (layers.length === 0) return "";
+  const names = layers.map((cardId) => (cardId === LONG_CYCLE_CARD_ID ? "long-cycle" : "annual"));
+  const opened = names.map((name) => `\`${name}\``).join(" and ");
+  return " When the user asks about a specific year, call `calculate_ziwei_temporal_profile` with the exact canonical profile and that annual target, pass its result as `temporalResult` to both `prepare_interpretation` and `validate_interpretation_report` with a reading contract whose `targetPeriod` matches, and use only the " + opened + (names.length === 1 ? " layer" : " layers") + " it opens:"
+    + " cite exactly one occurrence's `palaceId` and `scopeIds[0]` per layer, and set the timeline `window` to that occurrence's exact `startInstant`, a single slash, and its exact `endInstant` (no spaces, no reformatting) with the matching `layer`."
+    + (layers.includes(ANNUAL_CARD_ID)
+      ? " For an annual transformation, cite all three evidence paths of the same owning relationFact (palace, star, and transformation) where its `relationId` is `ziwei.relation.transformation-ownership` and its activation layer is `annual`; never cite another relationFact."
+      : "")
+    + " Keep monthly and daily occurrences as limitations, and never interpret the period's meaning, call it or a transformation favorable or adverse, stack it with natal or decade transformations, score it, or date events inside it beyond the two window boundaries.";
 }
 
 function draftInstruction(system: System): string {
@@ -742,7 +752,7 @@ function draftInstruction(system: System): string {
     + " Every exact entry in `reportScaffold.limitations` is required; additional schema-valid bounded limitations are allowed, and order is not semantic."
     + " Preserve unavailable or disputed methods and layers as limitations."
     + attempt
-    + longCycleInstruction(system)
+    + ziweiTemporalInstruction(system)
     + " Never fabricate a material claim, timeline, scenario, or recommendation to fill the schema.";
 }
 

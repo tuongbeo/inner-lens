@@ -1,0 +1,61 @@
+version: 1
+records:
+  - claimRuleId: ziwei.claim.annual-window.v1
+    methodCardId: ziwei.method.annual-cycle.v1
+    schoolProfileId: ziwei.school.zhongzhou.v1
+    domain: annual-window
+    allowedObservation: "Khi đã có temporalResult được bind cho cùng lá số, trường phái, cơ sở thời gian và mục tiêu, có thể ghi lại đúng một lưu niên của năm âm lịch mục tiêu do người dùng nêu: cung lưu niên (occurrences[i].palaceId cùng phạm vi năm occurrences[i].scopeIds[0]) và cửa sổ thời gian [startInstant, endInstant) nguyên văn từ occurrence annual-self đã chọn, mà không gán ý nghĩa, nhãn thuận lợi hay bất lợi, tính cách, điểm số hay sự kiện cho lưu niên đó; một mục timeline layer annual chỉ được ghi khi trường window bằng đúng startInstant, dấu gạch chéo, endInstant của occurrence đã chọn."
+    requiredEvidenceGroups:
+      - "temporalResult hợp lệ omds.ziwei-temporal-profile.v1 đã được bind cho cùng natalCalculationDigest, trường phái, cơ sở thời gian và mục tiêu annual của hợp đồng đọc"
+      - "đúng một occurrence layer annual có occurrenceKey annual-self và nửa khoảng [startInstant, endInstant) chứa mục tiêu"
+      - "evidence temporal.occurrences[i].palaceId và temporal.occurrences[i].scopeIds[0] của chính occurrence đó, ở layer annual"
+    counterChecks:
+      - "Nếu không có occurrence annual-self hoặc có hơn một occurrence chứa mục tiêu, ghi là không sẵn có và không chọn một cách tùy ý"
+      - "Giữ monthly và daily là giới hạn tường minh của báo cáo dù hồ sơ temporal có occurrence cho các layer đó; không trích dẫn occurrence của chúng"
+      - "Không tính năm từ ngày hiện tại, nhãn hiển thị, văn bản nguồn hay nhãn thư viện; không nêu tháng nhuận như dữ kiện calculator"
+    prohibitedConclusions:
+      - "Không gán ý nghĩa cho cung lưu niên, không nêu thuận lợi hay bất lợi, không kết luận chủ đề của năm, và không so sánh lưu niên với bản mệnh"
+      - "Không đưa ra sự kiện, kết quả, ngày hay thời điểm cụ thể nào ngoài hai mốc biên của cửa sổ do calculator trả về"
+      - "Không đưa ra điểm số, phần trăm hay mức mạnh yếu cho lưu niên"
+      - "Không dùng layer monthly hoặc daily, và không trộn phương pháp của trường phái khác"
+      - "Không kết luận y tế, pháp lý, tài chính, sinh tử, giam giữ, tự hại, tai nạn hay chấn thương từ lưu niên"
+    sourceRefs:
+      - sourceId: linden-ziwei-method-authority
+        locator: "SKILL.md#L192-L205"
+        revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+        note: The source states only the processing order natal, decade, then annual and the use of a horoscope tool. The annual palace and the annual window are calculated facts validated against the independent ziwei-temporal-oracle (conformance/ziwei-temporal), not facts supported by this authority; the following interpretation steps and themes are excluded.
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-annual-claim-rule-review.2026-10-04
+        decision: approved
+  - claimRuleId: ziwei.claim.annual-transformations.v1
+    methodCardId: ziwei.method.annual-cycle.v1
+    schoolProfileId: ziwei.school.zhongzhou.v1
+    domain: annual-transformations
+    allowedObservation: "Khi đã có temporalResult được bind cho cùng lá số, trường phái, cơ sở thời gian và mục tiêu annual, có thể ghi lại từng bộ tứ hóa của năm đó như ba bằng chứng của cùng một relationFacts[i]: participantIds[0] là cung, participantIds[1] là sao và transformationId là hóa, với relationId đúng ziwei.relation.transformation-ownership và activationLayer annual, mà không gán ý nghĩa, nhãn tốt xấu, chủ đề, hành động, điểm số hay sự kiện cho bất kỳ hóa nào."
+    requiredEvidenceGroups:
+      - "temporalResult hợp lệ omds.ziwei-temporal-profile.v1 đã được bind cho cùng natalCalculationDigest, trường phái, cơ sở thời gian và mục tiêu annual của hợp đồng đọc"
+      - "một relationFacts[i] có relationId ziwei.relation.transformation-ownership và activationLayer annual"
+      - "ba evidence của chính relationFact đó: participantIds[0] (cung), participantIds[1] (sao) và transformationId (hóa)"
+    counterChecks:
+      - "Chỉ trích relationFact có relationId ziwei.relation.transformation-ownership và activationLayer annual; không trích các relationFact khác của layer annual"
+      - "Không so với bản mệnh dù occurrenceKeys của relationFact chứa natal-life-palace"
+      - "Giữ monthly, daily và tứ hóa của đại hạn là giới hạn tường minh của báo cáo"
+    prohibitedConclusions:
+      - "Hóa kỵ hay hóa lộc không được kết luận là xấu hay tốt, thuận lợi hay bất lợi"
+      - "Không chồng hóa của lưu niên với tứ hóa sinh niên hoặc tứ hóa đại hạn"
+      - "Không dự đoán sự kiện, kết quả, ngày hay thời điểm từ bất kỳ hóa nào"
+      - "Không dùng các từ cộng hưởng, 双禄 hay 双忌 và không đếm hay cộng dồn hóa"
+      - "Không chuyển hóa thành chủ đề, lĩnh vực hay hành động khuyến nghị"
+      - "Không nêu tháng nhuận như dữ kiện calculator"
+    sourceRefs:
+      - sourceId: linden-ziwei-method-authority
+        locator: "SKILL.md#L173-L190"
+        revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+        note: The source states only the retrieval of transformations. The ten-stem transformation table for the annual stem is a calculated fact established by the calculator and the independent ziwei-temporal-oracle; the Linden table (references/sihua.md) disagrees with both at the stem Geng (see the scope of ziwei-temporal-oracle) and is not used. The meanings and flying paths are excluded.
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-annual-claim-rule-review.2026-10-04
+        decision: approved

@@ -477,13 +477,14 @@ function validateRecommendationAndScenarioBindings(state: ValidationState): void
 }
 
 /**
- * P3-lite window-exactness gate. Instants are not canonical IDs, so they can never be evidence;
- * a `long-cycle` timeline entry's `window` is therefore checked against the authoritative bound
- * `temporalResult`: it must equal `"<startInstant>/<endInstant>"` of the one long-cycle occurrence
- * that the entry's cited claims point at (via `temporal.occurrences[i].*` fact paths). This is the
- * only thing that stops a drafted report from inventing a date window.
+ * Window-exactness gate for the `long-cycle` and `annual` layers. Instants are not canonical IDs,
+ * so they can never be evidence; such a timeline entry's `window` is therefore checked against the
+ * authoritative bound `temporalResult`: the entry's cited claims must point at exactly one
+ * occurrence (via `temporal.occurrences[i].*` fact paths), that occurrence's `layer` must equal the
+ * entry's layer, and `window` must equal `"<startInstant>/<endInstant>"`. This is the only thing
+ * that stops a drafted report from inventing a date window or reusing another layer's window.
  */
-function validateLongCycleWindows(state: ValidationState, input: ValidateRuntimeReportInputV1): void {
+function validateTemporalWindows(state: ValidationState, input: ValidateRuntimeReportInputV1): void {
   if (state.context === null || state.report === null) return;
   const occurrences = (typeof input.temporalResult === "object" && input.temporalResult !== null
     && Array.isArray((input.temporalResult as Record<string, unknown>).occurrences))
@@ -496,7 +497,7 @@ function validateLongCycleWindows(state: ValidationState, input: ValidateRuntime
     evidenceByClaimId.set(reference.block.block.claimId, list);
   }
   for (const [index, timeline] of state.report.timeline.entries()) {
-    if (timeline.layer !== "long-cycle") continue;
+    if (timeline.layer !== "long-cycle" && timeline.layer !== "annual") continue;
     const cited = new Set<number>();
     for (const claimId of timeline.evidenceClaimIds) {
       for (const factPath of evidenceByClaimId.get(claimId) ?? []) {
@@ -508,11 +509,78 @@ function validateLongCycleWindows(state: ValidationState, input: ValidateRuntime
     const record = typeof occurrence === "object" && occurrence !== null
       ? occurrence as Record<string, unknown>
       : undefined;
-    const exact = record !== undefined && record.layer === "long-cycle"
+    const exact = record !== undefined && record.layer === timeline.layer
       && typeof record.startInstant === "string" && typeof record.endInstant === "string"
       && timeline.window === `${record.startInstant}/${record.endInstant}`;
     if (!exact) {
-      error(state, "TEMPORAL_WINDOW_MISMATCH", `/report/timeline/${index}/window`, "A long-cycle timeline window must equal the exact start/end instants of the single cited bound long-cycle occurrence.");
+      error(state, "TEMPORAL_WINDOW_MISMATCH", `/report/timeline/${index}/window`, `A ${timeline.layer} timeline window must equal the exact start/end instants of the single cited bound ${timeline.layer} occurrence.`);
+    }
+  }
+}
+
+const ANNUAL_TRANSFORMATIONS_CLAIM = "ziwei.claim.annual-transformations.v1";
+const TRANSFORMATION_OWNERSHIP_RELATION = "ziwei.relation.transformation-ownership";
+const TUPLE_FACT_PATH = /^temporal\.relationFacts\[(0|[1-9][0-9]*)\]\.(participantIds\[[01]\]|transformationId)$/;
+const ANNUAL_WINDOW_CLAIM = "ziwei.claim.annual-window.v1";
+const ANNUAL_WINDOW_FACT_PATH = /^temporal\.occurrences\[(0|[1-9][0-9]*)\]\.(palaceId|scopeIds\[0\])$/;
+const TUPLE_SLOTS = ["participantIds[0]", "participantIds[1]", "transformationId"] as const;
+
+/**
+ * Fact-path binding for `ziwei.claim.annual-window.v1`. A claim rule is otherwise not tied to a
+ * fact-path family, so a block relabelled as an annual-window claim could cite relationFacts paths
+ * and bypass the tuple gate below. Every `temporal.*` evidence path under this claim must therefore
+ * be an occurrence palaceId / scopeIds[0]; natal and contract paths are not restricted here.
+ * Long-cycle claims are intentionally not bound (P3-lite behaviour is unchanged).
+ */
+function validateAnnualWindowFactPaths(state: ValidationState): void {
+  if (state.context === null || state.report === null) return;
+  for (const reference of reportEvidenceReferences(state.report)) {
+    if (reference.evidence.claimRuleId !== ANNUAL_WINDOW_CLAIM) continue;
+    const factPath = reference.evidence.factPath;
+    if (factPath.startsWith("temporal.") && !ANNUAL_WINDOW_FACT_PATH.test(factPath)) {
+      error(state, "TEMPORAL_FACT_PATH_MISMATCH", reference.path, "An annual window claim may cite only the palaceId and scopeIds[0] of a bound temporal occurrence.");
+    }
+  }
+}
+
+/**
+ * Annual transformation-tuple gate. A transformation fact is only meaningful as a whole
+ * (palace, star, transformation) taken from ONE bound `relationFacts[i]`. For every evidence
+ * reference under `ziwei.claim.annual-transformations.v1`, the fact path must be one of the three
+ * tuple slots; references are grouped by (block, `i`) and each group must hold exactly the three
+ * slots, and `temporalResult.relationFacts[i]` must be an annual transformation-ownership fact.
+ * Anything else (mixed facts, a partial tuple, another relation kind) is rejected at the offending
+ * reference.
+ */
+function validateAnnualTransformationTuples(state: ValidationState, input: ValidateRuntimeReportInputV1): void {
+  if (state.context === null || state.report === null) return;
+  const relationFacts = (typeof input.temporalResult === "object" && input.temporalResult !== null
+    && Array.isArray((input.temporalResult as Record<string, unknown>).relationFacts))
+    ? (input.temporalResult as { relationFacts: unknown[] }).relationFacts
+    : [];
+  const groups = new Map<string, { index: number; slots: Set<string>; paths: string[] }>();
+  for (const reference of reportEvidenceReferences(state.report)) {
+    if (reference.evidence.claimRuleId !== ANNUAL_TRANSFORMATIONS_CLAIM) continue;
+    const match = TUPLE_FACT_PATH.exec(reference.evidence.factPath);
+    if (match === null) {
+      error(state, "TEMPORAL_TUPLE_MISMATCH", reference.path, "An annual transformation claim may cite only participantIds[0], participantIds[1] and transformationId of one relationFact.");
+      continue;
+    }
+    const key = `${reference.block.path}\u0000${match[1]}`;
+    const group = groups.get(key) ?? { index: Number(match[1]), slots: new Set<string>(), paths: [] };
+    group.slots.add(match[2]!);
+    group.paths.push(reference.path);
+    groups.set(key, group);
+  }
+  for (const group of groups.values()) {
+    const fact = relationFacts[group.index];
+    const record = typeof fact === "object" && fact !== null ? fact as Record<string, unknown> : undefined;
+    const complete = group.paths.length === TUPLE_SLOTS.length && TUPLE_SLOTS.every((slot) => group.slots.has(slot));
+    const ownership = record !== undefined && record.relationId === TRANSFORMATION_OWNERSHIP_RELATION
+      && record.activationLayer === "annual";
+    if (complete && ownership) continue;
+    for (const path of group.paths) {
+      error(state, "TEMPORAL_TUPLE_MISMATCH", path, "An annual transformation tuple must cite exactly participantIds[0], participantIds[1] and transformationId of one annual transformation-ownership relationFact.");
     }
   }
 }
@@ -550,7 +618,9 @@ async function validateWithDependencies(
   validateTemporalAvailability(state, dependencies.runtimeManifest);
   validateMethodObligations(state, dependencies.runtimeManifest);
   validateRecommendationAndScenarioBindings(state);
-  validateLongCycleWindows(state, input);
+  validateTemporalWindows(state, input);
+  validateAnnualTransformationTuples(state, input);
+  validateAnnualWindowFactPaths(state);
   const errors = sorted(state.errors);
   return {
     schemaVersion: "omds.interpretation-validation.v1",

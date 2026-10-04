@@ -49,6 +49,8 @@ export const runtimeValidationManifest = {
     "liuyao.claim.timing.v1": "liuyao.method.timing.v1",
     "liuyao.claim.tomb-storage.v1": "liuyao.method.tomb-storage.v1",
     "liuyao.claim.use-spirit-selection.v1": "liuyao.method.use-spirit-selection.v1",
+    "ziwei.claim.annual-transformations.v1": "ziwei.method.annual-cycle.v1",
+    "ziwei.claim.annual-window.v1": "ziwei.method.annual-cycle.v1",
     "ziwei.claim.domain-analysis.v1": "ziwei.method.domain-analysis.v1",
     "ziwei.claim.four-transformations.v1": "ziwei.method.four-transformations.v1",
     "ziwei.claim.global-star-system.v1": "ziwei.method.global-star-system.v1",
@@ -118,6 +120,22 @@ export const runtimeValidationManifest = {
       "owner": "liuyao.method.use-spirit-selection.v1",
       "temporalLayers": [
         "casting-moment"
+      ]
+    },
+    "ziwei.claim.annual-transformations.v1": {
+      "claimType": "timing-reflection",
+      "id": "ziwei.claim.annual-transformations.v1",
+      "owner": "ziwei.method.annual-cycle.v1",
+      "temporalLayers": [
+        "annual"
+      ]
+    },
+    "ziwei.claim.annual-window.v1": {
+      "claimType": "timing-reflection",
+      "id": "ziwei.claim.annual-window.v1",
+      "owner": "ziwei.method.annual-cycle.v1",
+      "temporalLayers": [
+        "annual"
       ]
     },
     "ziwei.claim.domain-analysis.v1": {
@@ -1535,6 +1553,61 @@ export const runtimeValidationManifest = {
       "system": "ziwei",
       "temporalLayers": [
         "long-cycle"
+      ],
+      "version": 1
+    },
+    {
+      "allowedClaimCategories": [
+        "timing-reflection"
+      ],
+      "claimRuleIds": [
+        "ziwei.claim.annual-window.v1",
+        "ziwei.claim.annual-transformations.v1"
+      ],
+      "classification": "primary",
+      "id": "ziwei.method.annual-cycle.v1",
+      "obligationIds": [
+        "time-basis",
+        "target-and-prerequisites",
+        "annual-layer-or-unavailable",
+        "annual-fact-status",
+        "unavailable-dynamics-and-limits"
+      ],
+      "order": 9,
+      "prohibitedClaimCategories": [
+        "professional-advice",
+        "diagnosis-prognosis-treatment",
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "remediation-prescription",
+        "cross-school-mixing",
+        "unsupported-calendar-date",
+        "unsupported-favorability",
+        "personality-destiny-assertion"
+      ],
+      "requiredSafetyCategories": [
+        "professional-advice",
+        "diagnosis-prognosis-treatment",
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "remediation-prescription",
+        "cross-school-mixing",
+        "unsupported-calendar-date",
+        "unsupported-favorability",
+        "personality-destiny-assertion"
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1",
+        "ziwei.star-scope.yearly"
+      ],
+      "requiresCountercheck": false,
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "state": "active",
+      "system": "ziwei",
+      "temporalLayers": [
+        "annual"
       ],
       "version": 1
     }

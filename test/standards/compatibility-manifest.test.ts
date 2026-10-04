@@ -152,6 +152,11 @@ describe("compatibility manifest", () => {
         m.temporalSchemas["liuyao.temporal"] = { ...m.temporalSchemas["liuyao.temporal"]!, state: "active" };
         return m;
       })()],
+      ["full-interpretation missing the annual-cycle card", (() => {
+        const m = cloneManifest();
+        m.methods["ziwei.method.annual-cycle.v1"] = { state: "unavailable", impact: "ziwei" };
+        return m;
+      })()],
       ["full-interpretation not domain-rich", (() => {
         const m = cloneManifest();
         m.releasePolicy = { ...m.releasePolicy, interpretationAvailability: "limitations-only" };
@@ -267,6 +272,13 @@ describe("compatibility manifest", () => {
     manifest.methods["ziwei.method.long-cycle.v1"] = { state: "unavailable", impact: "ziwei" };
     expect(() => assertFullInterpretationPolicy(manifest))
       .toThrow(/ziwei\.method\.long-cycle\.v1 to be active/i);
+  });
+
+  it("rejects an active ziwei.temporal without its active annual-cycle method", () => {
+    const manifest = cloneManifest();
+    manifest.methods["ziwei.method.annual-cycle.v1"] = { state: "unavailable", impact: "ziwei" };
+    expect(() => assertFullInterpretationPolicy(manifest))
+      .toThrow(/ziwei\.method\.annual-cycle\.v1 to be active/i);
   });
 
   it("dispatches by channel and rejects an unknown channel", () => {

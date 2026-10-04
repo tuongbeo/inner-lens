@@ -29,12 +29,12 @@ type SystemFixture = {
    */
   foundationalTemporalLayer: "natal" | "casting-moment";
   /** A layer that must stay unavailable on this release channel for every system. */
-  unavailableTemporalLayer: "annual";
+  unavailableTemporalLayer: "annual" | "monthly";
   /**
-   * P3-lite: the one forecast-axis layer that opens with a bound temporal result. Only Ziwei's
-   * calculated decade window; every other system and layer stays unavailable.
+   * The forecast-axis layers that open with a bound temporal result. Only Ziwei's calculated
+   * decade window and annual layer; every other system and layer stays unavailable.
    */
-  openForecastLayer?: "long-cycle";
+  openForecastLayers?: readonly ("long-cycle" | "annual")[];
 };
 
 let requestId = 700;
@@ -103,8 +103,8 @@ async function birthFixture(system: "bazi" | "ziwei"): Promise<SystemFixture> {
         : "ziwei.school.zhongzhou.v1",
     },
     foundationalTemporalLayer: "natal",
-    unavailableTemporalLayer: "annual",
-    ...(system === "ziwei" ? { openForecastLayer: "long-cycle" as const } : {}),
+    unavailableTemporalLayer: system === "ziwei" ? "monthly" : "annual",
+    ...(system === "ziwei" ? { openForecastLayers: ["long-cycle", "annual"] as const } : {}),
   };
 }
 
@@ -393,13 +393,14 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
     // This system's own foundational canonical layer is available, and every forecast layer
     // (long-cycle/annual/monthly/daily) stays unavailable for every system even when an exact
     // temporalResult is bound (Task 6 finding M-2) -- except, under P3-lite, Ziwei's calculated
-    // decade window (`openForecastLayer`), which opens only when a Ziwei temporalResult is bound.
+    // decade window and annual layer (`openForecastLayers`), which open only when a Ziwei temporalResult is bound.
     expect(context.temporalAvailability[fixture.foundationalTemporalLayer]).toMatchObject({ available: true });
-    if (fixture.openForecastLayer !== undefined) {
-      expect(context.temporalAvailability[fixture.openForecastLayer]).toMatchObject({ available: true });
+    for (const layer of fixture.openForecastLayers ?? []) {
+      expect(context.temporalAvailability[layer]).toMatchObject({ available: true });
     }
     expect(Object.entries(context.temporalAvailability)
-      .filter(([layer]) => layer !== fixture.foundationalTemporalLayer && layer !== fixture.openForecastLayer)
+      .filter(([layer]) => layer !== fixture.foundationalTemporalLayer
+        && !(fixture.openForecastLayers as readonly string[] | undefined)?.includes(layer))
       .every(([, availability]: [string, any]) => availability.available === false)).toBe(true);
     expect(context.reportScaffold).toMatchObject({
       schemaVersion: "inner-lens.interpretation-report.v2",

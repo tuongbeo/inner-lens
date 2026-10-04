@@ -38,7 +38,8 @@ const METHOD_IDS = [
 // P3-lite: a narrow calculated-fact card (decade palace and window) that deliberately has no
 // two-indicator-group major-claim gate; it is asserted separately below.
 const LONG_CYCLE_ID = "ziwei.method.long-cycle.v1" as const;
-const ALL_METHOD_IDS = [...METHOD_IDS, LONG_CYCLE_ID] as const;
+const ANNUAL_CARD_ID = "ziwei.method.annual-cycle.v1" as const;
+const ALL_METHOD_IDS = [...METHOD_IDS, LONG_CYCLE_ID, ANNUAL_CARD_ID] as const;
 const TOPICS = [
   "verify-chart",
   "global-star-system",
@@ -48,6 +49,7 @@ const TOPICS = [
   "domain-analysis",
   "timing",
   "long-cycle",
+  "annual-cycle",
 ] as const;
 const VENDOR_ROOT = join(
   "standards",
@@ -542,10 +544,30 @@ describe("Ziwei Zhongzhou method pack", () => {
       "scopeIds[0]",
       "startInstant",
       "endInstant",
-      "annual, monthly, and daily",
+      "Keep the monthly and daily layers as explicit report limitations",
+      "annual is owned by ziwei.method.annual-cycle.v1",
     ]) expect(text, `long-cycle card omits ${token}`).toContain(token);
     expect(longCycle.requiresCountercheck).toBe(false);
     expect(longCycle.requires).toEqual(["ziwei.school.zhongzhou.v1", "ziwei.star-scope.decadal"]);
+  });
+
+  it("keeps the annual-cycle card to calculated annual facts with no interpretive output", () => {
+    const annual = card(ANNUAL_CARD_ID);
+    const text = [...annual.workflow, ...annual.outputSections].join(" ");
+    for (const token of [
+      "temporalResult",
+      "occurrences[i].palaceId",
+      "scopeIds[0]",
+      "relationFacts[i]",
+      "participantIds[0]",
+      "transformationId",
+      "annual-self",
+      "startInstant",
+      "endInstant",
+      "monthly, and daily",
+    ]) expect(text, `annual-cycle card omits ${token}`).toContain(token);
+    expect(annual.requiresCountercheck).toBe(false);
+    expect(annual.requires).toEqual(["ziwei.school.zhongzhou.v1", "ziwei.star-scope.yearly"]);
   });
 
   it("keeps method artifacts out of calculators and the Worker runtime graph", () => {

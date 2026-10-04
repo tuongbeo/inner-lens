@@ -1,7 +1,7 @@
 # Thiết kế: lớp lưu niên (annual) của Ziwei — oracle trước (C), rồi tứ hóa lưu niên (B)
 
 - **Ngày:** 2026-10-04
-- **Trạng thái:** Phase C (oracle) đã được triển khai trên nhánh claude/inner-lens-analysis-conditions-dvkvza (PR 54); Phase B (card, runtime) chưa bắt đầu.
+- **Trạng thái:** Phase C (oracle) đã được triển khai trên nhánh claude/inner-lens-analysis-conditions-dvkvza (PR 54); Phase B đã triển khai, chờ review.
 - **Quyết định của chủ dự án (phiên 2026-10-04):** "Chọn triển khai C rồi đến B". Tôi hiểu đây là (1) mở rộng oracle trước, (2) sau đó mở layer `annual` của `ziwei.temporal` gồm cả tứ hóa lưu niên ở dạng dữ kiện tính toán, và (3) duyệt thay đổi release policy tương ứng, cùng cách như P3-lite (xác nhận bằng lời, không có văn bản ký trong repository). Nếu hiểu sai một trong ba điểm, cần sửa trước khi lập kế hoạch.
 - **Liên quan:** `docs/superpowers/specs/2026-10-03-ziwei-long-cycle-p3-lite-design.md` (mẫu và hạ tầng được dùng lại), `docs/reviews/claim-rule-source-fidelity-audit-2026-10-03.md`.
 

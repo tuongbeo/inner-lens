@@ -158,6 +158,16 @@ function ziweiTemporalFixture(): Fixture {
   };
 }
 
+/**
+ * Annual Phase B: `ziwei.method.annual-cycle.v1` requires `ziwei.star-scope.yearly`, which only
+ * exists in the evidence index when a Ziwei temporal result carries an annual occurrence. Same
+ * 1991 male chart, 2026 annual target, annual reading contract.
+ */
+function ziweiAnnualFixture(): Fixture {
+  const base = ziweiTemporalFixture();
+  return { id: "ziwei/1991-02-01T19:45+annual-2026", prepare: base.prepare };
+}
+
 function liuyaoFixture(lines: number[], castAt: string): Fixture {
   return {
     id: `liuyao/${lines.join("")}@${castAt}`,
@@ -187,6 +197,7 @@ const fixtures: Fixture[] = [
   baziFixture("bazi.school.climate-adjustment.v1"),
   ziweiFixture(),
   ziweiTemporalFixture(),
+  ziweiAnnualFixture(),
   // Four casts, together covering all seven Liuyao cards: the month/day strength markers
   // (`liuyao.state.month-broken` in particular) and the twelve `common.branch.*` IDs that six of
   // them require are cast-and-time dependent, so one cast cannot cover them all.

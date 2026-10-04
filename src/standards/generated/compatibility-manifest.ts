@@ -187,6 +187,11 @@ const canonicalCompatibilityManifest = deepFreeze({
       "state": "active",
       "version": 1
     },
+    "ziwei.method.annual-cycle.v1": {
+      "impact": "ziwei",
+      "state": "active",
+      "version": 1
+    },
     "ziwei.method.domain-analysis.v1": {
       "impact": "ziwei",
       "state": "active",
@@ -354,7 +359,7 @@ const compatibilityManifestBaseline = stableSerialize(canonicalCompatibilityMani
 
 export const compatibilityManifest: CompatibilityManifestV4 = canonicalCompatibilityManifest;
 
-const ALLOWED_ACTIVE_TEMPORAL_SCHEMAS: Readonly<Record<string, string>> = { "ziwei.temporal": "ziwei.method.long-cycle.v1" };
+const ALLOWED_ACTIVE_TEMPORAL_SCHEMAS: Readonly<Record<string, readonly string[]>> = { "ziwei.temporal": ["ziwei.method.long-cycle.v1", "ziwei.method.annual-cycle.v1"] };
 
 function assertActiveTemporalSchemas(manifest: CompatibilityManifestV4, channel: string): void {
   const declared = [...manifest.releasePolicy.activeTemporalSchemas];
@@ -366,12 +371,14 @@ function assertActiveTemporalSchemas(manifest: CompatibilityManifestV4, channel:
     throw new Error(`${channel} policy activeTemporalSchemas must equal the active temporal schemas in the manifest`);
   }
   for (const id of declared) {
-    const requiredMethod = Object.hasOwn(ALLOWED_ACTIVE_TEMPORAL_SCHEMAS, id) ? ALLOWED_ACTIVE_TEMPORAL_SCHEMAS[id] : undefined;
-    if (requiredMethod === undefined) {
+    const requiredMethods = Object.hasOwn(ALLOWED_ACTIVE_TEMPORAL_SCHEMAS, id) ? ALLOWED_ACTIVE_TEMPORAL_SCHEMAS[id] : undefined;
+    if (requiredMethods === undefined) {
       throw new Error(`${channel} policy does not allow temporal schema ${id} to be active`);
     }
-    if (manifest.methods[requiredMethod]?.state !== "active") {
-      throw new Error(`${channel} policy requires ${requiredMethod} to be active while ${id} is active`);
+    for (const requiredMethod of requiredMethods) {
+      if (manifest.methods[requiredMethod]?.state !== "active") {
+        throw new Error(`${channel} policy requires ${requiredMethod} to be active while ${id} is active`);
+      }
     }
   }
 }

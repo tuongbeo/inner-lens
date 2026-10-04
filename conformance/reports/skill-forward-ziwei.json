@@ -95,6 +95,11 @@
     "ziwei.method.long-cycle.v1 / time-basis: no temporal result was bound, so no decade time basis beyond the natal chart's own is stated.",
     "ziwei.method.long-cycle.v1 / target-and-prerequisites: no target year was requested and no temporal result was bound, so the card is unavailable.",
     "ziwei.method.long-cycle.v1 / decade-layer-or-unavailable: no long-cycle occurrence was bound or returned.",
-    "ziwei.method.long-cycle.v1 / unavailable-dynamics-and-limits: annual, monthly, and daily layers remain unavailable limitations."
+    "ziwei.method.long-cycle.v1 / unavailable-dynamics-and-limits: annual, monthly, and daily layers remain unavailable limitations.",
+    "ziwei.method.annual-cycle.v1 / time-basis: no temporal result was bound, so no annual time basis beyond the natal chart's own is stated.",
+    "ziwei.method.annual-cycle.v1 / target-and-prerequisites: no annual target year was requested and no temporal result was bound, so the card is unavailable.",
+    "ziwei.method.annual-cycle.v1 / annual-layer-or-unavailable: no annual occurrence was bound or returned.",
+    "ziwei.method.annual-cycle.v1 / annual-fact-status: no annual transformation relation fact was bound or returned.",
+    "ziwei.method.annual-cycle.v1 / unavailable-dynamics-and-limits: the decade transformations, monthly, and daily layers remain unavailable limitations."
   ]
 }
