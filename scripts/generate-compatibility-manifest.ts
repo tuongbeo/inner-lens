@@ -44,7 +44,7 @@ export interface ReleasePolicyV1 {
   interpretationAvailability: "limitations-only" | "domain-rich";
   requiredSystems: readonly ["liuyao", "bazi", "ziwei"];
   requireAllMethodsUnavailable: boolean;
-  requireAllTemporalSchemasUnavailable: boolean;
+  activeTemporalSchemas: readonly string[];
 }
 
 export interface CompatibilityManifestV4 {
@@ -68,6 +68,37 @@ export interface CompatibilityManifestV4 {
 
 const COMPATIBILITY_SOURCE = join("compatibility", "inner-lens-compatibility.yaml");
 const COMPATIBILITY_SCHEMA = join("standards", "schemas", "compatibility-manifest.schema.json");
+
+/**
+ * P3-lite hard allow-list: the only temporal schema that may be `active`, and the one method card
+ * that must be active to justify it. Ziwei's decade (long-cycle) window is a calculator-computed
+ * fact validated against the independent temporal oracle; no other temporal schema is allowed.
+ */
+export const ALLOWED_ACTIVE_TEMPORAL_SCHEMAS: Readonly<Record<string, string>> = {
+  "ziwei.temporal": "ziwei.method.long-cycle.v1",
+};
+
+function assertActiveTemporalSchemas(manifest: CompatibilityManifestV4, channel: string): void {
+  const declared = [...manifest.releasePolicy.activeTemporalSchemas];
+  const actual = Object.entries(manifest.temporalSchemas)
+    .filter(([, record]) => record.state === "active")
+    .map(([id]) => id)
+    .sort();
+  if (!isDeepStrictEqual([...declared].sort(), actual)) {
+    throw new Error(`${channel} policy activeTemporalSchemas must equal the active temporal schemas in the manifest`);
+  }
+  for (const id of declared) {
+    const requiredMethod = Object.hasOwn(ALLOWED_ACTIVE_TEMPORAL_SCHEMAS, id)
+      ? ALLOWED_ACTIVE_TEMPORAL_SCHEMAS[id]
+      : undefined;
+    if (requiredMethod === undefined) {
+      throw new Error(`${channel} policy does not allow temporal schema ${id} to be active`);
+    }
+    if (manifest.methods[requiredMethod]?.state !== "active") {
+      throw new Error(`${channel} policy requires ${requiredMethod} to be active while ${id} is active`);
+    }
+  }
+}
 const GENERATED_MANIFEST = join("src", "standards", "generated", "compatibility-manifest.ts");
 const COMPATIBILITY_SCHEMA_ID = "https://inner.lens/omds/schemas/compatibility-manifest.schema.json";
 const PACKAGE_JSON = "package.json";
@@ -204,7 +235,7 @@ export function assertFoundationPrivateBetaPolicy(manifest: CompatibilityManifes
     || releasePolicy.interpretationAvailability !== "limitations-only"
     || !isDeepStrictEqual(releasePolicy.requiredSystems, ["liuyao", "bazi", "ziwei"])
     || releasePolicy.requireAllMethodsUnavailable !== true
-    || releasePolicy.requireAllTemporalSchemasUnavailable !== true) {
+    || releasePolicy.activeTemporalSchemas.length !== 0) {
     throw new Error("foundation-private-beta policy must declare limitations-only release requirements");
   }
   if (Object.values(manifest.calculators).some((record) => record.state !== "active")) {
@@ -245,15 +276,13 @@ export function assertFullInterpretationPolicy(manifest: CompatibilityManifestV4
     || releasePolicy.interpretationAvailability !== "domain-rich"
     || !isDeepStrictEqual(releasePolicy.requiredSystems, ["liuyao", "bazi", "ziwei"])
     || releasePolicy.requireAllMethodsUnavailable !== false
-    || releasePolicy.requireAllTemporalSchemasUnavailable !== true) {
+    || !Array.isArray(releasePolicy.activeTemporalSchemas)) {
     throw new Error("full-interpretation policy must declare domain-rich release requirements");
   }
   if (Object.values(manifest.calculators).some((record) => record.state !== "active")) {
     throw new Error("full-interpretation policy requires every calculator to be active");
   }
-  if (Object.values(manifest.temporalSchemas).some((record) => record.state !== "unavailable")) {
-    throw new Error("full-interpretation policy requires every temporal schema to remain unavailable");
-  }
+  assertActiveTemporalSchemas(manifest, "full-interpretation");
   for (const system of releasePolicy.requiredSystems) {
     const hasActiveMethod = Object.entries(manifest.methods).some(
       ([methodId, record]) => record.state === "active" && methodId.startsWith(`${system}.method.`),
@@ -426,6 +455,14 @@ function assertCurrentArtifactSet(rootDir: string, manifest: CompatibilityManife
   assertExactKeys(manifest.temporalSchemas, temporalSystems.map((system) => `${system}.temporal`), "system temporal schema");
   for (const system of temporalSystems) {
     const record = manifest.temporalSchemas[`${system}.temporal`];
+    if (manifest.releasePolicy.activeTemporalSchemas.includes(`${system}.temporal`)) {
+      assertPinnedRecord(record, {
+        state: "active",
+        version: system === "ziwei" ? "omds.ziwei-temporal-profile.v1" : undefined,
+        impact: SYSTEM_IMPACT[system]!,
+      }, `${system} temporal schema`);
+      continue;
+    }
     assertPinnedRecord(record, { state: "unavailable", impact: SYSTEM_IMPACT[system] }, `${system} temporal schema`);
     if (record && Object.hasOwn(record, "version")) {
       throw new Error(`Compatibility mismatch: unavailable ${system} temporal schema cannot declare a future version`);
@@ -548,7 +585,7 @@ export function renderCompatibilityManifestModule(
     "  interpretationAvailability: \"limitations-only\" | \"domain-rich\";",
     "  requiredSystems: readonly [\"liuyao\", \"bazi\", \"ziwei\"];",
     "  requireAllMethodsUnavailable: boolean;",
-    "  requireAllTemporalSchemasUnavailable: boolean;",
+    "  activeTemporalSchemas: readonly string[];",
     "}",
     `export const REPORT_SCHEMA_SHA256 = ${JSON.stringify(reportSchemaDigest)};`,
     `export const ACTIVE_SCHOOL_PROFILE_IDS = ${JSON.stringify(activeSchoolProfileIds)} as const;`,
@@ -573,7 +610,7 @@ export function renderCompatibilityManifestModule(
     "  readonly temporalSchemas: Readonly<{",
     "    readonly \"bazi.temporal\": UnavailableArtifactRecord<\"bazi\">;",
     "    readonly \"liuyao.temporal\": UnavailableArtifactRecord<\"liuyao\">;",
-    "    readonly \"ziwei.temporal\": UnavailableArtifactRecord<\"ziwei\">;",
+    "    readonly \"ziwei.temporal\": ActiveArtifactRecord<string, \"ziwei\">;",
     "  }>;",
     "  readonly schools: Readonly<Record<string, ActiveArtifactRecord<number>>>;",
     "  readonly methods: Readonly<Record<string, UnavailableArtifactRecord | ActiveArtifactRecord<number>>>;",
@@ -598,13 +635,35 @@ export function renderCompatibilityManifestModule(
     "",
     "export const compatibilityManifest: CompatibilityManifestV4 = canonicalCompatibilityManifest;",
     "",
+    "const ALLOWED_ACTIVE_TEMPORAL_SCHEMAS: Readonly<Record<string, string>> = { \"ziwei.temporal\": \"ziwei.method.long-cycle.v1\" };",
+    "",
+    "function assertActiveTemporalSchemas(manifest: CompatibilityManifestV4, channel: string): void {",
+    "  const declared = [...manifest.releasePolicy.activeTemporalSchemas];",
+    "  const actual = Object.entries(manifest.temporalSchemas)",
+    "    .filter(([, record]) => record.state === \"active\")",
+    "    .map(([id]) => id)",
+    "    .sort();",
+    "  if (JSON.stringify([...declared].sort()) !== JSON.stringify(actual)) {",
+    "    throw new Error(`${channel} policy activeTemporalSchemas must equal the active temporal schemas in the manifest`);",
+    "  }",
+    "  for (const id of declared) {",
+    "    const requiredMethod = Object.hasOwn(ALLOWED_ACTIVE_TEMPORAL_SCHEMAS, id) ? ALLOWED_ACTIVE_TEMPORAL_SCHEMAS[id] : undefined;",
+    "    if (requiredMethod === undefined) {",
+    "      throw new Error(`${channel} policy does not allow temporal schema ${id} to be active`);",
+    "    }",
+    "    if (manifest.methods[requiredMethod]?.state !== \"active\") {",
+    "      throw new Error(`${channel} policy requires ${requiredMethod} to be active while ${id} is active`);",
+    "    }",
+    "  }",
+    "}",
+    "",
     "export function assertFoundationPrivateBetaPolicy(manifest: CompatibilityManifestV4): void {",
     "  const { releasePolicy } = manifest;",
     "  if (releasePolicy.channel !== \"foundation-private-beta\"",
     "    || releasePolicy.interpretationAvailability !== \"limitations-only\"",
     "    || JSON.stringify(releasePolicy.requiredSystems) !== JSON.stringify([\"liuyao\", \"bazi\", \"ziwei\"])",
     "    || releasePolicy.requireAllMethodsUnavailable !== true",
-    "    || releasePolicy.requireAllTemporalSchemasUnavailable !== true) {",
+    "    || releasePolicy.activeTemporalSchemas.length !== 0) {",
     "    throw new Error(\"foundation-private-beta policy must declare limitations-only release requirements\");",
     "  }",
     "  if (Object.values(manifest.calculators).some((record) => record.state !== \"active\")) {",
@@ -629,15 +688,13 @@ export function renderCompatibilityManifestModule(
     "    || releasePolicy.interpretationAvailability !== \"domain-rich\"",
     "    || JSON.stringify(releasePolicy.requiredSystems) !== JSON.stringify([\"liuyao\", \"bazi\", \"ziwei\"])",
     "    || releasePolicy.requireAllMethodsUnavailable !== false",
-    "    || releasePolicy.requireAllTemporalSchemasUnavailable !== true) {",
+    "    || !Array.isArray(releasePolicy.activeTemporalSchemas)) {",
     "    throw new Error(\"full-interpretation policy must declare domain-rich release requirements\");",
     "  }",
     "  if (Object.values(manifest.calculators).some((record) => record.state !== \"active\")) {",
     "    throw new Error(\"full-interpretation policy requires every calculator to be active\");",
     "  }",
-    "  if (Object.values(manifest.temporalSchemas).some((record) => record.state !== \"unavailable\")) {",
-    "    throw new Error(\"full-interpretation policy requires every temporal schema to remain unavailable\");",
-    "  }",
+    "  assertActiveTemporalSchemas(manifest, \"full-interpretation\");",
     "  for (const system of releasePolicy.requiredSystems) {",
     "    const hasActiveMethod = Object.entries(manifest.methods).some(",
     "      ([methodId, record]) => record.state === \"active\" && methodId.startsWith(`${system}.method.`),",

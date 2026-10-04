@@ -290,6 +290,21 @@ records:
     oracleRefs: []
     reviews: []
     disputeWaivers: []
+  - methodCardId: ziwei.method.long-cycle.v1
+    methodVersion: 1
+    state: active
+    claimRules:
+      - id: ziwei.claim.long-cycle-window.v1
+        claimType: timing-reflection
+        temporalLayers: [long-cycle]
+        sourceIds: [linden-ziwei-method-authority]
+    oracleRefs: [ziwei-temporal-oracle]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-p3-lite-claim-rule-review.2026-10-03
+        decision: approved
+    disputeWaivers: []
   - methodCardId: ziwei.method.verify-chart.v1
     methodVersion: 1
     state: unavailable

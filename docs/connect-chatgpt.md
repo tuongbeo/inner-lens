@@ -12,14 +12,16 @@ no credentials, request headers, user identity, storage permission, or
 server-side interpretation corpus.
 
 `standards/activation/method-activation.yaml` is the authoritative activation
-record. It currently activates 12 reviewed method cards — all 7 Liuyao cards at
+record. It currently activates 13 reviewed method cards — all 7 Liuyao cards at
 the casting moment, 1 Bazi card (`bazi.method.strength-balancing.v1`, in
 `bazi.school.strength-balancing.v1`, which is therefore the school a Bazi
-reading with no explicit override selects), and 4 Ziwei cards at the natal
-layer. A validated report can therefore carry real claims, each owned by a
+reading with no explicit override selects), 4 Ziwei cards at the natal
+layer, and 1 Ziwei card (`ziwei.method.long-cycle.v1`) that reports only the
+calculator-computed decade palace and time window. A validated report can therefore carry real claims, each owned by a
 reviewed claim rule and cited to canonical evidence from the prepared context.
 Every remaining method card, every forecast layer (long-cycle, annual, monthly,
-daily), and the rich temporal schemas stay unavailable and must appear as
+daily) other than that calculated Ziwei decade window, and the rich temporal
+schemas other than `ziwei.temporal` stay unavailable and must appear as
 explicit limitations rather than being filled in. Do not infer a prediction,
 targeted timing, or an unreviewed mapping from facts, labels, or a packaged
 Skill. Activating anything further requires its own reviewed method and temporal

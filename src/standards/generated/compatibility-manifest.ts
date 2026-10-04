@@ -16,7 +16,7 @@ export interface ReleasePolicyV1 {
   interpretationAvailability: "limitations-only" | "domain-rich";
   requiredSystems: readonly ["liuyao", "bazi", "ziwei"];
   requireAllMethodsUnavailable: boolean;
-  requireAllTemporalSchemasUnavailable: boolean;
+  activeTemporalSchemas: readonly string[];
 }
 export const REPORT_SCHEMA_SHA256 = "sha256:405d2c4b71be11f8ef99e5c8098b42a8819e5b1b3e5f5ea483bba6e8d02883f0";
 export const ACTIVE_SCHOOL_PROFILE_IDS = ["liuyao.school.jingfang-zengshan.v1","bazi.school.ziping-structure.v1","bazi.school.strength-balancing.v1","bazi.school.climate-adjustment.v1","ziwei.school.zhongzhou.v1"] as const;
@@ -41,7 +41,7 @@ export interface CompatibilityManifestV4 {
   readonly temporalSchemas: Readonly<{
     readonly "bazi.temporal": UnavailableArtifactRecord<"bazi">;
     readonly "liuyao.temporal": UnavailableArtifactRecord<"liuyao">;
-    readonly "ziwei.temporal": UnavailableArtifactRecord<"ziwei">;
+    readonly "ziwei.temporal": ActiveArtifactRecord<string, "ziwei">;
   }>;
   readonly schools: Readonly<Record<string, ActiveArtifactRecord<number>>>;
   readonly methods: Readonly<Record<string, UnavailableArtifactRecord | ActiveArtifactRecord<number>>>;
@@ -207,6 +207,11 @@ const canonicalCompatibilityManifest = deepFreeze({
       "state": "active",
       "version": 1
     },
+    "ziwei.method.long-cycle.v1": {
+      "impact": "ziwei",
+      "state": "active",
+      "version": 1
+    },
     "ziwei.method.palace-network.v1": {
       "impact": "ziwei",
       "state": "unavailable",
@@ -229,10 +234,12 @@ const canonicalCompatibilityManifest = deepFreeze({
     "version": "1.0.0"
   },
   "releasePolicy": {
+    "activeTemporalSchemas": [
+      "ziwei.temporal"
+    ],
     "channel": "full-interpretation",
     "interpretationAvailability": "domain-rich",
     "requireAllMethodsUnavailable": false,
-    "requireAllTemporalSchemasUnavailable": true,
     "requiredSystems": [
       "liuyao",
       "bazi",
@@ -332,7 +339,8 @@ const canonicalCompatibilityManifest = deepFreeze({
     },
     "ziwei.temporal": {
       "impact": "ziwei",
-      "state": "unavailable"
+      "state": "active",
+      "version": "omds.ziwei-temporal-profile.v1"
     }
   },
   "version": 4,
@@ -346,13 +354,35 @@ const compatibilityManifestBaseline = stableSerialize(canonicalCompatibilityMani
 
 export const compatibilityManifest: CompatibilityManifestV4 = canonicalCompatibilityManifest;
 
+const ALLOWED_ACTIVE_TEMPORAL_SCHEMAS: Readonly<Record<string, string>> = { "ziwei.temporal": "ziwei.method.long-cycle.v1" };
+
+function assertActiveTemporalSchemas(manifest: CompatibilityManifestV4, channel: string): void {
+  const declared = [...manifest.releasePolicy.activeTemporalSchemas];
+  const actual = Object.entries(manifest.temporalSchemas)
+    .filter(([, record]) => record.state === "active")
+    .map(([id]) => id)
+    .sort();
+  if (JSON.stringify([...declared].sort()) !== JSON.stringify(actual)) {
+    throw new Error(`${channel} policy activeTemporalSchemas must equal the active temporal schemas in the manifest`);
+  }
+  for (const id of declared) {
+    const requiredMethod = Object.hasOwn(ALLOWED_ACTIVE_TEMPORAL_SCHEMAS, id) ? ALLOWED_ACTIVE_TEMPORAL_SCHEMAS[id] : undefined;
+    if (requiredMethod === undefined) {
+      throw new Error(`${channel} policy does not allow temporal schema ${id} to be active`);
+    }
+    if (manifest.methods[requiredMethod]?.state !== "active") {
+      throw new Error(`${channel} policy requires ${requiredMethod} to be active while ${id} is active`);
+    }
+  }
+}
+
 export function assertFoundationPrivateBetaPolicy(manifest: CompatibilityManifestV4): void {
   const { releasePolicy } = manifest;
   if (releasePolicy.channel !== "foundation-private-beta"
     || releasePolicy.interpretationAvailability !== "limitations-only"
     || JSON.stringify(releasePolicy.requiredSystems) !== JSON.stringify(["liuyao", "bazi", "ziwei"])
     || releasePolicy.requireAllMethodsUnavailable !== true
-    || releasePolicy.requireAllTemporalSchemasUnavailable !== true) {
+    || releasePolicy.activeTemporalSchemas.length !== 0) {
     throw new Error("foundation-private-beta policy must declare limitations-only release requirements");
   }
   if (Object.values(manifest.calculators).some((record) => record.state !== "active")) {
@@ -377,15 +407,13 @@ export function assertFullInterpretationPolicy(manifest: CompatibilityManifestV4
     || releasePolicy.interpretationAvailability !== "domain-rich"
     || JSON.stringify(releasePolicy.requiredSystems) !== JSON.stringify(["liuyao", "bazi", "ziwei"])
     || releasePolicy.requireAllMethodsUnavailable !== false
-    || releasePolicy.requireAllTemporalSchemasUnavailable !== true) {
+    || !Array.isArray(releasePolicy.activeTemporalSchemas)) {
     throw new Error("full-interpretation policy must declare domain-rich release requirements");
   }
   if (Object.values(manifest.calculators).some((record) => record.state !== "active")) {
     throw new Error("full-interpretation policy requires every calculator to be active");
   }
-  if (Object.values(manifest.temporalSchemas).some((record) => record.state !== "unavailable")) {
-    throw new Error("full-interpretation policy requires every temporal schema to remain unavailable");
-  }
+  assertActiveTemporalSchemas(manifest, "full-interpretation");
   for (const system of releasePolicy.requiredSystems) {
     const hasActiveMethod = Object.entries(manifest.methods).some(
       ([methodId, record]) => record.state === "active" && methodId.startsWith(`${system}.method.`),

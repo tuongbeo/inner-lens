@@ -592,12 +592,17 @@
         "methodCardId": "ziwei.method.timing.v1",
         "status": "unavailable",
         "reason": "No target period was requested."
+      },
+      {
+        "methodCardId": "ziwei.method.long-cycle.v1",
+        "status": "unavailable",
+        "reason": "No target period was requested."
       }
     ],
     "obligationSummary": {
-      "reached": 35,
-      "represented": 11,
-      "omitted": 24
+      "reached": 39,
+      "represented": 12,
+      "omitted": 27
     },
     "obligationDispositions": [
       {
@@ -914,6 +919,40 @@
         "mappedFamily": "limitations",
         "outcome": "represented",
         "reportLocation": "limitations[29]"
+      },
+      {
+        "methodCardId": "ziwei.method.long-cycle.v1",
+        "obligation": "time-basis",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[30]",
+        "reason": "ziwei.method.long-cycle.v1 / time-basis: no temporal result was bound, so no decade time basis beyond the natal chart's own is stated.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.long-cycle.v1",
+        "obligation": "target-and-prerequisites",
+        "mappedFamily": "timeline",
+        "outcome": "omitted",
+        "reportLocation": "limitations[31]",
+        "reason": "ziwei.method.long-cycle.v1 / target-and-prerequisites: no target year was requested and no temporal result was bound, so the card is unavailable.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.long-cycle.v1",
+        "obligation": "decade-layer-or-unavailable",
+        "mappedFamily": "timeline",
+        "outcome": "omitted",
+        "reportLocation": "limitations[32]",
+        "reason": "ziwei.method.long-cycle.v1 / decade-layer-or-unavailable: no long-cycle occurrence was bound or returned.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.long-cycle.v1",
+        "obligation": "unavailable-dynamics-and-limits",
+        "mappedFamily": "limitations",
+        "outcome": "represented",
+        "reportLocation": "limitations[33]"
       }
     ]
   },

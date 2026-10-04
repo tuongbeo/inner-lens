@@ -35,6 +35,10 @@ const METHOD_IDS = [
   "ziwei.method.domain-analysis.v1",
   "ziwei.method.timing.v1",
 ] as const;
+// P3-lite: a narrow calculated-fact card (decade palace and window) that deliberately has no
+// two-indicator-group major-claim gate; it is asserted separately below.
+const LONG_CYCLE_ID = "ziwei.method.long-cycle.v1" as const;
+const ALL_METHOD_IDS = [...METHOD_IDS, LONG_CYCLE_ID] as const;
 const TOPICS = [
   "verify-chart",
   "global-star-system",
@@ -43,6 +47,7 @@ const TOPICS = [
   "four-transformations",
   "domain-analysis",
   "timing",
+  "long-cycle",
 ] as const;
 const VENDOR_ROOT = join(
   "standards",
@@ -62,7 +67,7 @@ const SOURCE_HASHES = {
   "references/zhengyan.md": "65619131a2d1203f9c7063ddcd5186aad0b01acef4c11dafffc1ea1e48367234",
 } as const;
 
-function card(id: (typeof METHOD_IDS)[number]) {
+function card(id: (typeof ALL_METHOD_IDS)[number]) {
   return omdsCatalog.getMethodCard(parseCanonicalId(id));
 }
 
@@ -118,14 +123,14 @@ function parseLineLocator(locator: string): {
 }
 
 describe("Ziwei Zhongzhou method pack", () => {
-  it("exposes exactly seven Zhongzhou cards in the approved order", () => {
+  it("exposes exactly eight Zhongzhou cards in the approved order", () => {
     const school = omdsCatalog.getSchoolProfile(ZHONGZHOU_SCHOOL_ID);
-    expect(school.primaryMethods).toEqual(METHOD_IDS);
+    expect(school.primaryMethods).toEqual(ALL_METHOD_IDS);
     const cards = omdsCatalog.listMethodCards({
       system: "ziwei",
       schoolProfileId: school.id,
     });
-    expect(cards.map(({ id }) => id)).toEqual(METHOD_IDS);
+    expect(cards.map(({ id }) => id)).toEqual(ALL_METHOD_IDS);
     expect(cards.map(({ topic }) => topic)).toEqual(TOPICS);
     expect(cards.every(({ schoolProfileId }) => schoolProfileId === school.id)).toBe(true);
   });
@@ -145,7 +150,7 @@ describe("Ziwei Zhongzhou method pack", () => {
       selectedMethodSchoolProfileId: ZHONGZHOU_SCHOOL_ID,
       selectedOptionalMethodIds: [],
     });
-    expect(selected.methodCards.map(({ id }) => id)).toEqual(METHOD_IDS);
+    expect(selected.methodCards.map(({ id }) => id)).toEqual(ALL_METHOD_IDS);
     expect(Object.isFrozen(selected)).toBe(true);
     expect(result.schoolProfileId).toBe(ZHONGZHOU_SCHOOL_ID);
   });
@@ -429,7 +434,7 @@ describe("Ziwei Zhongzhou method pack", () => {
     expect(rows.find(({ locator }) => locator === "references/shichen.md#L98-L98"))
       .toMatchObject({ decision: "exclude-safety", target: "quarantined-retrospective-fitting" });
 
-    for (const id of METHOD_IDS) {
+    for (const id of ALL_METHOD_IDS) {
       const methodCard = card(id);
       expect(methodCard.safetyPolicy.protectedClaims, id).toEqual(expect.arrayContaining([
         { kind: "protected-claim", domain: "accident-injury", polarity: "negated", modality: "any" },
@@ -514,7 +519,7 @@ describe("Ziwei Zhongzhou method pack", () => {
     );
     const rowsByLocator = new Map(rows.map((row) => [row.locator, row] as const));
 
-    for (const id of METHOD_IDS) {
+    for (const id of ALL_METHOD_IDS) {
       for (const source of card(id).sources) {
         if (source.sourceId !== "linden-ziwei-doushu-skill") continue;
         expect(source.revision).toBe(REVISION);
@@ -526,6 +531,21 @@ describe("Ziwei Zhongzhou method pack", () => {
           .toContain(id);
       }
     }
+  });
+
+  it("keeps the long-cycle card to calculated window facts with no interpretive output", () => {
+    const longCycle = card(LONG_CYCLE_ID);
+    const text = [...longCycle.workflow, ...longCycle.outputSections].join(" ");
+    for (const token of [
+      "temporalResult",
+      "occurrences[i].palaceId",
+      "scopeIds[0]",
+      "startInstant",
+      "endInstant",
+      "annual, monthly, and daily",
+    ]) expect(text, `long-cycle card omits ${token}`).toContain(token);
+    expect(longCycle.requiresCountercheck).toBe(false);
+    expect(longCycle.requires).toEqual(["ziwei.school.zhongzhou.v1", "ziwei.star-scope.decadal"]);
   });
 
   it("keeps method artifacts out of calculators and the Worker runtime graph", () => {

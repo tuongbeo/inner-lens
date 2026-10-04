@@ -171,8 +171,12 @@ describe("model-facing instruction accuracy (M-3 / I1)", () => {
       const methods = runtimeValidationManifest.methods.filter(
         (method) => method.system === system && method.state === "active",
       );
-      const categories = [...new Set(methods.flatMap(({ allowedClaimCategories }) => allowedClaimCategories))];
       const layer = system === "liuyao" ? "casting-moment" : "natal";
+      // P3-lite: a card owning only a forecast-layer claim (Ziwei long-cycle) is not a natal-layer
+      // category; it is named by the posture's explicit exception clause instead.
+      const categories = [...new Set(methods
+        .filter(({ temporalLayers }) => temporalLayers.includes(layer as never))
+        .flatMap(({ allowedClaimCategories }) => allowedClaimCategories))];
       expect(posture).toContain(`${system} ${methods.length} cards at ${layer}`);
       for (const category of categories) {
         expect(posture).toMatch(new RegExp(`${system} \\d+ cards at [a-z-]+ \\([^)]*${category}`));
@@ -181,7 +185,8 @@ describe("model-facing instruction accuracy (M-3 / I1)", () => {
       expect(toolGuidance(system as GuidedSystem))
         .toContain(`system=${system}: ${methods.length} reviewed method cards are active at ${layer}`);
     }
-    // timing-reflection is Liuyao's alone; it must not be attributed to Bazi or Ziwei.
+    // timing-reflection at the foundational layer is Liuyao's alone; Ziwei's only timing claim is
+    // the long-cycle window, named by the exception clause rather than the natal category list.
     expect(posture).toMatch(/liuyao \d+ cards at casting-moment \([^)]*timing-reflection/);
     expect(posture).not.toMatch(/(?:bazi|ziwei) \d+ cards at [a-z-]+ \([^)]*timing-reflection/);
   });

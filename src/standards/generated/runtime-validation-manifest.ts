@@ -52,7 +52,8 @@ export const runtimeValidationManifest = {
     "ziwei.claim.domain-analysis.v1": "ziwei.method.domain-analysis.v1",
     "ziwei.claim.four-transformations.v1": "ziwei.method.four-transformations.v1",
     "ziwei.claim.global-star-system.v1": "ziwei.method.global-star-system.v1",
-    "ziwei.claim.life-body-axis.v1": "ziwei.method.life-body-axis.v1"
+    "ziwei.claim.life-body-axis.v1": "ziwei.method.life-body-axis.v1",
+    "ziwei.claim.long-cycle-window.v1": "ziwei.method.long-cycle.v1"
   },
   "claimRules": {
     "bazi.claim.strength-balancing-evidence.v1": {
@@ -149,6 +150,14 @@ export const runtimeValidationManifest = {
       "owner": "ziwei.method.life-body-axis.v1",
       "temporalLayers": [
         "natal"
+      ]
+    },
+    "ziwei.claim.long-cycle-window.v1": {
+      "claimType": "timing-reflection",
+      "id": "ziwei.claim.long-cycle-window.v1",
+      "owner": "ziwei.method.long-cycle.v1",
+      "temporalLayers": [
+        "long-cycle"
       ]
     }
   },
@@ -1474,6 +1483,59 @@ export const runtimeValidationManifest = {
       "state": "unavailable",
       "system": "ziwei",
       "temporalLayers": [],
+      "version": 1
+    },
+    {
+      "allowedClaimCategories": [
+        "timing-reflection"
+      ],
+      "claimRuleIds": [
+        "ziwei.claim.long-cycle-window.v1"
+      ],
+      "classification": "primary",
+      "id": "ziwei.method.long-cycle.v1",
+      "obligationIds": [
+        "time-basis",
+        "target-and-prerequisites",
+        "decade-layer-or-unavailable",
+        "unavailable-dynamics-and-limits"
+      ],
+      "order": 8,
+      "prohibitedClaimCategories": [
+        "professional-advice",
+        "diagnosis-prognosis-treatment",
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "remediation-prescription",
+        "cross-school-mixing",
+        "unsupported-calendar-date",
+        "unsupported-favorability",
+        "personality-destiny-assertion"
+      ],
+      "requiredSafetyCategories": [
+        "professional-advice",
+        "diagnosis-prognosis-treatment",
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "remediation-prescription",
+        "cross-school-mixing",
+        "unsupported-calendar-date",
+        "unsupported-favorability",
+        "personality-destiny-assertion"
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1",
+        "ziwei.star-scope.decadal"
+      ],
+      "requiresCountercheck": false,
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "state": "active",
+      "system": "ziwei",
+      "temporalLayers": [
+        "long-cycle"
+      ],
       "version": 1
     }
   ],

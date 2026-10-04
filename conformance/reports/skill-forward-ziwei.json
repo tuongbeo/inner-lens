@@ -91,6 +91,10 @@
     "ziwei.method.timing.v1 / natal-layer: the natal co-location remains structural and is not converted into a timing claim.",
     "ziwei.method.timing.v1 / decade-layer-or-unavailable: no decade-layer canonical calculation was requested or returned.",
     "ziwei.method.timing.v1 / annual-layer-or-unavailable: no annual-layer canonical calculation was requested or returned.",
-    "ziwei.method.timing.v1 / counter-indicators-conflicts-and-limits: timing remains unavailable without a target period or temporal-layer facts."
+    "ziwei.method.timing.v1 / counter-indicators-conflicts-and-limits: timing remains unavailable without a target period or temporal-layer facts.",
+    "ziwei.method.long-cycle.v1 / time-basis: no temporal result was bound, so no decade time basis beyond the natal chart's own is stated.",
+    "ziwei.method.long-cycle.v1 / target-and-prerequisites: no target year was requested and no temporal result was bound, so the card is unavailable.",
+    "ziwei.method.long-cycle.v1 / decade-layer-or-unavailable: no long-cycle occurrence was bound or returned.",
+    "ziwei.method.long-cycle.v1 / unavailable-dynamics-and-limits: annual, monthly, and daily layers remain unavailable limitations."
   ]
 }
