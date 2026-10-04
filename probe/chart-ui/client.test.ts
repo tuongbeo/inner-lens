@@ -109,4 +109,13 @@ describe("formatReport", () => {
     expect(text).toContain("toolOutput.marker: S-1");
     expect(text).toContain("metadata.marker: M-1");
   });
+
+  it("distinguishes absent globals from unserializable ones", () => {
+    const absent = formatReport(buildReport(undefined, env));
+    expect(absent).toContain("theme: (absent)");
+    expect(absent).not.toContain("(unserializable)");
+    const circular: Record<string, unknown> = {};
+    circular.self = circular;
+    expect(formatReport(buildReport({ safeArea: circular }, env))).toContain("safeArea: (unserializable)");
+  });
 });

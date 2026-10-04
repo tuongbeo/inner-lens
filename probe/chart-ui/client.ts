@@ -1,5 +1,5 @@
-// Pure collectors for the probe widget. Never touches window/document, never uses
-// innerHTML/eval: the DOM wiring lives in client-main.ts.
+// Pure collectors for the probe widget. Never touches window/document: the DOM
+// wiring lives in client-main.ts, and all output is plain strings.
 
 export type ProbeEnv = {
   innerWidth: number;
@@ -148,8 +148,9 @@ function channelLines(label: string, channel: ChannelReport): string[] {
 }
 
 const show = (value: unknown): string => {
+  if (value === undefined) return "(absent)";
   const length = serializedLength(value);
-  return length === -1 ? "(unserializable)" : (JSON.stringify(value) ?? "undefined");
+  return length === -1 ? "(unserializable)" : JSON.stringify(value);
 };
 
 export function formatReport(report: ProbeReport): string {
