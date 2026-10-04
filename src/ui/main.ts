@@ -4,6 +4,7 @@ import { resolveChartPayload } from "./payload.js";
 import { renderBazi } from "./bazi.js";
 import { renderLiuyao } from "./liuyao.js";
 import { renderZiwei } from "./ziwei.js";
+import type { ZiweiViewModel } from "../presentation/ziwei-view-model.js";
 
 const doc = document;
 const root = doc.getElementById("root") as HTMLElement;
@@ -16,17 +17,29 @@ function title(name: string, sub?: string): void {
   add(root, h);
 }
 
+function renderZiweiPage(viewModel: unknown): void {
+  badge.textContent = "Tử Vi";
+  const vm = (viewModel && typeof viewModel === "object" ? viewModel : {}) as Json;
+  const input = vm.input || {};
+  title("Lá số Tử Vi", (vm.subject && vm.subject.label) || input.subjectName || [input.localDate, input.place].filter(Boolean).join(" · "));
+  if (!Array.isArray(vm.palaces) || !vm.palaces.length) {
+    add(root, el(doc, "div", "empty", "Chưa có dữ liệu 12 cung."));
+    return;
+  }
+  add(root, renderZiwei(doc, vm as ZiweiViewModel));
+}
+
 function render(): void {
   const snapshot = readHostSnapshot((window as unknown as { openai?: unknown }).openai);
   const prefersDark = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)").matches : null;
   applyTheme(doc, snapshot, prefersDark);
-  const { system } = resolveChartPayload(snapshot);
+  const { system, viewModel } = resolveChartPayload(snapshot);
   root.replaceChildren();
   const data: Json = unwrapPayload(snapshot.structured);
   const kind = data.viewModel && data.viewModel.kind;
   if (kind === "bazi-view-model") renderBazi(doc, root, badge, data, title);
   else if (kind === "liuyao-view-model") renderLiuyao(doc, root, badge, data, title);
-  else if (system === "ziwei" || data.viewModel) renderZiwei(doc, root, badge, data, title);
+  else if (system === "ziwei" || data.viewModel) renderZiweiPage(viewModel);
   else if (system === "liuyao") renderLiuyao(doc, root, badge, data, title);
   else add(root, el(doc, "div", "empty", "Kết quả chưa có định dạng lá số được hỗ trợ."));
 }

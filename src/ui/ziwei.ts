@@ -1,65 +1,107 @@
-import { add, disp, el, nameSource, val, type Json } from "./dom.js";
+import type { ZiweiDisplayPalace, ZiweiDisplayStar, ZiweiViewModel } from "../presentation/ziwei-view-model.js";
+import { add, displayText, el } from "./dom.js";
+import { MUTAGEN_BADGES, PALACE_SEQUENCE } from "./tokens.js";
 
 const VOID_SOURCES = ["旬空", "截路", "空亡"];
 
-function palaceCard(doc: Document, p: Json): HTMLElement {
+function mutagenBadge(doc: Document, mutagen: { source: string; translated: string }, text?: string): HTMLElement {
+  const known = (MUTAGEN_BADGES as Record<string, (typeof MUTAGEN_BADGES)[keyof typeof MUTAGEN_BADGES] | undefined>)[mutagen.source];
+  const label = displayText(mutagen);
+  if (!known) return el(doc, "span", "mutagen", text ?? label);
+  const badge = el(doc, "span", "mutagen", `${known.symbol} ${text ?? label}`);
+  badge.dataset.mutagen = known.key;
+  badge.setAttribute("aria-label", `Hóa ${known.label}`);
+  return badge;
+}
+
+function starRow(doc: Document, s: ZiweiDisplayStar): HTMLElement {
+  const row = el(doc, "div", "star");
+  add(row, el(doc, "span", "star-name", displayText(s.name)));
+  if (s.brightness && s.brightness.source) add(row, el(doc, "span", "star-brightness", displayText(s.brightness)));
+  if (s.mutagen) add(row, mutagenBadge(doc, s.mutagen));
+  return row;
+}
+
+function palaceCard(doc: Document, p: ZiweiDisplayPalace): HTMLElement {
   const c = el(doc, "article", "palace" + (p.isSoulPalace ? " soul" : "") + (p.isBodyPalace ? " body" : ""));
   c.dataset.palaceIndex = String(p.index);
   if (p.position) {
-    c.style.gridRow = String(p.position.row + 1);
-    c.style.gridColumn = String(p.position.column + 1);
+    c.style.setProperty("--row", String(p.position.row + 1));
+    c.style.setProperty("--col", String(p.position.column + 1));
   }
   const top = add(c, el(doc, "div", "palace-title"));
-  add(top, el(doc, "span", "", disp(p.name)));
-  add(top, el(doc, "span", "", val(p.heavenlyStem) + " " + val(p.earthlyBranch)));
+  add(top, el(doc, "span", "", displayText(p.name)));
+  add(top, el(doc, "span", "", `${displayText(p.heavenlyStem)} ${displayText(p.earthlyBranch)}`));
   const labels: string[] = [];
   if (p.isSoulPalace) labels.push("Mệnh");
   if (p.isBodyPalace) labels.push("Thân");
   if (labels.length) add(c, el(doc, "div", "changing", labels.join(" · ")));
-  const voidLabels = (p.adjectiveStars || []).filter((s: Json) => VOID_SOURCES.includes(nameSource(s.name))).map((s: Json) => disp(s.name));
+  const adjective = p.adjectiveStars || [];
+  const voidLabels = adjective.filter((s) => VOID_SOURCES.includes(s.name.source)).map((s) => displayText(s.name));
   if (voidLabels.length) add(c, el(doc, "div", "voidmark", voidLabels.join(" · ")));
-  const stars = [...(p.majorStars || []), ...(p.minorStars || [])].map((s: Json) => disp(s.name) + (s.mutagen ? " · " + disp(s.mutagen) : "")).join(", ");
-  add(c, el(doc, "div", "stars", stars || "Không có dữ liệu sao"));
-  const range = p.decadal && (p.decadal.ageRange || p.decadal.range);
+  const stars = add(c, el(doc, "div", "stars"));
+  const listed = [...(p.majorStars || []), ...(p.minorStars || [])];
+  if (listed.length) listed.forEach((s) => add(stars, starRow(doc, s)));
+  else stars.textContent = "Không có dữ liệu sao";
+  const plain = adjective.filter((s) => !VOID_SOURCES.includes(s.name.source)).map((s) => displayText(s.name));
+  if (plain.length) add(c, el(doc, "div", "adjective-stars", plain.join(", ")));
+  const range = p.decadal && p.decadal.ageRange;
   if (range || p.changsheng12) {
     const foot = add(c, el(doc, "div", "decade"));
-    add(foot, el(doc, "span", "", range ? "ĐV " + range[0] + "–" + range[1] : ""));
-    add(foot, el(doc, "span", "", p.changsheng12 ? disp(p.changsheng12) : ""));
+    add(foot, el(doc, "span", "", range ? `ĐV ${range[0]}–${range[1]}` : ""));
+    add(foot, el(doc, "span", "", p.changsheng12 ? displayText(p.changsheng12) : ""));
+  }
+  if (p.tieuHan && p.tieuHan.length) {
+    const th = add(c, el(doc, "div", "tieuhan"));
+    add(th, el(doc, "span", "tieuhan-label", "Tiểu Hạn"));
+    add(th, el(doc, "span", "tieuhan-ages", p.tieuHan.join(" ")));
   }
   return c;
 }
 
-function centerPanel(doc: Document, vm: Json): HTMLElement {
-  const identity = vm.identity || {};
+function centerPanel(doc: Document, vm: ZiweiViewModel): HTMLElement {
+  const identity = vm.identity;
   const c = el(doc, "article", "palace center");
   c.dataset.panel = "center";
-  c.style.gridRow = "2 / span 2";
-  c.style.gridColumn = "2 / span 2";
-  const subject = (vm.subject && vm.subject.label) || "";
+  c.style.setProperty("--row", "2 / span 2");
+  c.style.setProperty("--col", "2 / span 2");
+  const subject = vm.subject && vm.subject.label;
   if (subject) add(c, el(doc, "h2", "", subject));
-  const dates = vm.dates || {};
-  const dateLine = [dates.solar, dates.lunar].filter(Boolean).join(" · ");
+  const dateLine = [vm.dates && vm.dates.solar, vm.dates && vm.dates.lunar].filter(Boolean).join(" · ");
   if (dateLine) add(c, el(doc, "div", "sub", dateLine));
-  [["Cục", identity.fiveElementsClass], ["Mệnh chủ", identity.soulMainStar], ["Thân chủ", identity.bodyMainStar], ["Nạp Âm", identity.mingNaYin]].forEach(([k, v]) => {
+  const rows: Array<[string, string]> = [
+    ["Cục", identity.fiveElementsClass],
+    ["Mệnh chủ", identity.soulMainStar],
+    ["Thân chủ", identity.bodyMainStar],
+    ["Nạp Âm", identity.mingNaYin],
+  ];
+  rows.forEach(([k, v]) => {
     const row = add(c, el(doc, "div", "center-row"));
     add(row, el(doc, "span", "center-label", k));
-    add(row, el(doc, "span", "", val(v)));
+    add(row, el(doc, "span", "", displayText(v, "—")));
   });
   return c;
 }
 
-export function renderZiwei(doc: Document, root: HTMLElement, badge: HTMLElement, data: Json, title: (name: string, sub?: string) => void): void {
-  badge.textContent = "Tử Vi";
-  const vm = data.viewModel || data.rawProfile || {};
-  const input = vm.input || {};
-  title("Lá số Tử Vi", (vm.subject && vm.subject.label) || input.subjectName || [input.localDate, input.place].filter(Boolean).join(" · "));
-  const palaces = vm.palaces || [];
-  if (!palaces.length) {
-    add(root, el(doc, "div", "empty", "Chưa có dữ liệu 12 cung."));
-    return;
-  }
-  const wrap = add(root, el(doc, "div", "palaces-wrap"));
+function orderRank(p: ZiweiDisplayPalace): number {
+  const i = PALACE_SEQUENCE.indexOf(p.name.source);
+  return i === -1 ? PALACE_SEQUENCE.length + p.index : i;
+}
+
+export function renderZiwei(doc: Document, vm: ZiweiViewModel): HTMLElement {
+  const wrap = el(doc, "div", "palaces-wrap");
   const grid = add(wrap, el(doc, "div", "grid palaces"));
-  palaces.forEach((p: Json) => add(grid, palaceCard(doc, p)));
   add(grid, centerPanel(doc, vm));
+  [...vm.palaces].sort((a, b) => orderRank(a) - orderRank(b)).forEach((p) => add(grid, palaceCard(doc, p)));
+  const yearly = vm.yearlyMutagens || [];
+  if (yearly.length) {
+    const strip = add(wrap, el(doc, "div", "birth-mutagens"));
+    strip.setAttribute("role", "group");
+    strip.setAttribute("aria-label", "Tứ Hóa năm sinh");
+    add(strip, el(doc, "span", "birth-mutagens-label", "Tứ Hóa năm sinh"));
+    yearly.forEach((m) => {
+      add(strip, mutagenBadge(doc, m.mutagen, `${displayText(m.mutagen)}: ${displayText(m.starName)} (${displayText(m.palaceName)})`));
+    });
+  }
+  return wrap;
 }

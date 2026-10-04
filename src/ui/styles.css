@@ -66,3 +66,88 @@
   --mut-khoa: #8dc3f0;
   --mut-ky: #ff9d9f;
 }
+
+/* Tử Vi chart. Below 720px: one column in DOM order (Mệnh to Phụ Mẫu). From 720px: classic 4x4 grid. */
+.palaces {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  min-width: 0;
+}
+.palaces .palace {
+  grid-row: auto;
+  grid-column: auto;
+}
+.palaces .palace-title {
+  flex-direction: row;
+  font-size: inherit;
+}
+.palaces .palace { padding: 12px; }
+.palaces .stars { font-size: 12px; }
+.palaces .center-row { font-size: 11px; }
+.palaces .decade {
+  flex-direction: row;
+  font-size: 10px;
+}
+.palaces .voidmark { font-size: 10px; }
+.star {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--ink);
+}
+.star-name { font-weight: 650; }
+.star-brightness {
+  font-size: 10px;
+  color: var(--muted);
+}
+.mutagen {
+  display: inline-block;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mutagen[data-mutagen="loc"] { color: var(--mut-loc); }
+.mutagen[data-mutagen="quyen"] { color: var(--mut-quyen); }
+.mutagen[data-mutagen="khoa"] { color: var(--mut-khoa); }
+.mutagen[data-mutagen="ky"] { color: var(--mut-ky); }
+.adjective-stars {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.tieuhan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.tieuhan-label { font-weight: 650; }
+.birth-mutagens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 12px;
+  font-size: 12px;
+}
+.birth-mutagens-label {
+  font-weight: 650;
+  color: var(--muted);
+}
+@media (min-width: 720px) {
+  .palaces {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+  }
+  .palaces .palace {
+    grid-row: var(--row);
+    grid-column: var(--col);
+  }
+}

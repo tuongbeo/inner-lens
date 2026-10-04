@@ -1,0 +1,149 @@
+import { JSDOM } from "jsdom";
+import { describe, expect, it } from "vitest";
+
+import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
+import { createZiweiViewModel, type ZiweiViewModel } from "../../src/presentation/ziwei-view-model.js";
+import { renderZiwei } from "../../src/ui/ziwei.js";
+import { MUTAGEN_BADGES, PALACE_SEQUENCE } from "../../src/ui/tokens.js";
+
+async function canonicalViewModel(): Promise<ZiweiViewModel> {
+  const result = await new ZiweiCalculator().calculate({
+    system: "ziwei",
+    birth: { subjectName: "Nguyễn An", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", place: "Hà Nội", gender: "M" },
+  });
+  return createZiweiViewModel(result);
+}
+
+function render(vm: ZiweiViewModel): HTMLElement {
+  const doc = new JSDOM("<!doctype html><body></body>").window.document;
+  const node = renderZiwei(doc, vm);
+  doc.body.appendChild(node);
+  return node;
+}
+
+const VOID = new Set(["Triệt Lộ", "Không Vong", "Tuần Không"]);
+
+describe("renderZiwei", () => {
+  it("shows star brightness as text", async () => {
+    const vm = await canonicalViewModel();
+    const root = render(vm);
+    let withBrightness = 0;
+    for (const palace of vm.palaces) {
+      const card = root.querySelector(`[data-palace-index="${palace.index}"]`) as HTMLElement;
+      const shown = Array.from(card.querySelectorAll(".star-brightness")).map((n) => n.textContent);
+      const expected = [...palace.majorStars, ...palace.minorStars]
+        .filter((s) => s.brightness.source !== "")
+        .map((s) => s.brightness.translated);
+      withBrightness += expected.length;
+      expect(shown).toEqual(expected);
+    }
+    expect(withBrightness).toBeGreaterThan(0);
+  });
+
+  it("renders each Tứ Hóa as a labelled badge, not just a color", async () => {
+    const vm = await canonicalViewModel();
+    const root = render(vm);
+    const badges = Array.from(root.querySelectorAll(".palace .mutagen[data-mutagen]")) as HTMLElement[];
+    const starsWithMutagen = vm.palaces.flatMap((p) => [...p.majorStars, ...p.minorStars]).filter((s) => s.mutagen);
+    expect(badges.length).toBe(starsWithMutagen.length);
+    for (const b of badges) {
+      expect(["loc", "quyen", "khoa", "ky"]).toContain(b.dataset.mutagen);
+      expect(b.textContent).toMatch(/Lộc|Quyền|Khoa|Kỵ/);
+      expect(b.getAttribute("aria-label")).toMatch(/^Hóa /);
+    }
+    // The four kinds are distinct in key and symbol.
+    const keys = Object.values(MUTAGEN_BADGES).map((m) => m.key);
+    const symbols = Object.values(MUTAGEN_BADGES).map((m) => m.symbol);
+    expect(new Set(keys).size).toBe(4);
+    expect(new Set(symbols).size).toBe(4);
+    const seen = new Set(badges.map((b) => b.dataset.mutagen));
+    expect(seen.size).toBeGreaterThan(1);
+  });
+
+  it("shows Tiểu Hạn ages per palace", async () => {
+    const vm = await canonicalViewModel();
+    const root = render(vm);
+    for (const palace of vm.palaces) {
+      const card = root.querySelector(`[data-palace-index="${palace.index}"]`) as HTMLElement;
+      const th = card.querySelector(".tieuhan") as HTMLElement;
+      expect(th).not.toBeNull();
+      expect(th.textContent).toContain("Tiểu Hạn");
+      expect(palace.tieuHan.length).toBeGreaterThan(0);
+      expect(th.textContent).toContain(palace.tieuHan.join(" "));
+    }
+  });
+
+  it("lists adjective stars in a compact row without repeating void marks", async () => {
+    const vm = await canonicalViewModel();
+    const root = render(vm);
+    for (const palace of vm.palaces) {
+      const card = root.querySelector(`[data-palace-index="${palace.index}"]`) as HTMLElement;
+      const adj = card.querySelector(".adjective-stars") as HTMLElement | null;
+      const names = palace.adjectiveStars.map((s) => s.name.translated);
+      const plain = names.filter((n) => !VOID.has(n));
+      const voids = names.filter((n) => VOID.has(n));
+      if (plain.length) {
+        expect(adj).not.toBeNull();
+        for (const n of plain) expect(adj!.textContent).toContain(n);
+      }
+      for (const n of voids) {
+        expect(adj?.textContent ?? "").not.toContain(n);
+        expect(card.querySelector(".voidmark")!.textContent).toContain(n);
+      }
+    }
+  });
+
+  it("shows the birth-year Tứ Hóa strip with translated names", async () => {
+    const vm = await canonicalViewModel();
+    expect(vm.yearlyMutagens.length).toBe(4);
+    const root = render(vm);
+    const strip = root.querySelector(".birth-mutagens") as HTMLElement;
+    expect(strip).not.toBeNull();
+    expect(strip.getAttribute("aria-label")).toBe("Tứ Hóa năm sinh");
+    for (const m of vm.yearlyMutagens) {
+      expect(strip.textContent).toContain(`${m.mutagen.translated}: ${m.starName.translated} (${m.palaceName.translated})`);
+    }
+    expect(strip.textContent).not.toMatch(/[一-鿿]/);
+
+    const empty = render({ ...vm, yearlyMutagens: [] });
+    expect(empty.querySelector(".birth-mutagens")).toBeNull();
+  });
+
+  it("emits palaces in Mệnh-to-Phụ Mẫu order for the narrow list", async () => {
+    const vm = await canonicalViewModel();
+    const root = render(vm);
+    const cards = Array.from(root.querySelectorAll("[data-palace-index]")) as HTMLElement[];
+    expect(cards.length).toBe(12);
+    const order = cards.map((c) => Number(c.dataset.palaceIndex));
+    const expected = [...vm.palaces]
+      .sort((a, b) => PALACE_SEQUENCE.indexOf(a.name.source) - PALACE_SEQUENCE.indexOf(b.name.source))
+      .map((p) => p.index);
+    expect(order).toEqual(expected);
+    for (const palace of vm.palaces) {
+      const card = root.querySelector(`[data-palace-index="${palace.index}"]`) as HTMLElement;
+      expect(card.style.getPropertyValue("--row")).toBe(String(palace.position.row + 1));
+      expect(card.style.getPropertyValue("--col")).toBe(String(palace.position.column + 1));
+    }
+  });
+
+  it("keeps the center panel facts", async () => {
+    const vm = await canonicalViewModel();
+    const root = render(vm);
+    const center = root.querySelector('[data-panel="center"]') as HTMLElement;
+    expect(center.style.getPropertyValue("--row")).toBe("2 / span 2");
+    expect(center.style.getPropertyValue("--col")).toBe("2 / span 2");
+    for (const label of ["Cục", "Mệnh chủ", "Thân chủ", "Nạp Âm"]) expect(center.textContent).toContain(label);
+    expect(center.textContent).toContain(vm.identity.fiveElementsClass);
+    expect(center.textContent).toContain(vm.identity.mingNaYin);
+  });
+
+  it("renders text-only for hostile subject and star names", async () => {
+    const vm = structuredClone(await canonicalViewModel());
+    const hostile = "<img src=x onerror=alert(1)>";
+    vm.subject.label = hostile;
+    vm.palaces[0]!.majorStars[0] = { ...(vm.palaces[0]!.majorStars[0] ?? vm.palaces[0]!.minorStars[0]!), name: { source: hostile, translated: hostile, isTranslated: false } };
+    const root = render(vm);
+    expect(root.querySelector("img")).toBeNull();
+    expect(root.textContent).toContain(hostile);
+  });
+});

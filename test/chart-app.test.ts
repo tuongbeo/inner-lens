@@ -59,8 +59,8 @@ describe("chart-app Ziwei widget", () => {
     for (const palace of viewModel.palaces) {
       const card = root.querySelector(`[data-palace-index="${palace.index}"]`) as HTMLElement | null;
       expect(card, `palace ${palace.index} should be rendered`).not.toBeNull();
-      expect(card!.style.gridRow).toBe(String(palace.position.row + 1));
-      expect(card!.style.gridColumn).toBe(String(palace.position.column + 1));
+      expect(card!.style.getPropertyValue("--row")).toBe(String(palace.position.row + 1));
+      expect(card!.style.getPropertyValue("--col")).toBe(String(palace.position.column + 1));
     }
   });
 
@@ -70,8 +70,8 @@ describe("chart-app Ziwei widget", () => {
 
     const center = root.querySelector('[data-panel="center"]') as HTMLElement | null;
     expect(center).not.toBeNull();
-    expect(center!.style.gridRow).toBe("2 / span 2");
-    expect(center!.style.gridColumn).toBe("2 / span 2");
+    expect(center!.style.getPropertyValue("--row")).toBe("2 / span 2");
+    expect(center!.style.getPropertyValue("--col")).toBe("2 / span 2");
     expect(center!.textContent).toContain("Thổ Ngũ Cục");
     expect(center!.textContent).toContain("Phá Quân");
     expect(center!.textContent).toContain("Hỏa Tinh");
@@ -94,7 +94,7 @@ describe("chart-app Ziwei widget", () => {
 
   it("stacks the palace footer row vertically below 420px so age range and Trường Sinh never split mid-word", () => {
     const html = renderChartAppHtml();
-    expect(html).toContain(".palaces .decade{flex-direction:column");
+    expect(html.replace(/\s+/g, "")).toContain(".palaces.decade{flex-direction:column");
   });
 
   it("marks Tuần/Triệt/Không Vong on the palaces that carry them, not buried in the star list", async () => {

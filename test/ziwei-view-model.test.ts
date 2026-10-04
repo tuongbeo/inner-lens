@@ -162,4 +162,19 @@ describe("createZiweiViewModel", () => {
     expect(createZiweiViewModel(unnamed).subject.label).toBe("Đương số chưa nêu tên");
     expect(() => createZiweiViewModel({ system: "bazi" })).toThrow("input is missing");
   });
+
+  it("adds Vietnamese star and palace names to yearlyMutagens while keeping the raw values", async () => {
+    const raw = await canonicalRaw();
+    const view = createZiweiViewModel(raw);
+    const rawMutagens = (raw.display as any).yearlyMutagens as Array<{ star: string; palace: string }>;
+    expect(view.yearlyMutagens.length).toBe(rawMutagens.length);
+    view.yearlyMutagens.forEach((item, i) => {
+      expect(item.star).toBe(rawMutagens[i]!.star);
+      expect(item.palace).toBe(rawMutagens[i]!.palace);
+      expect(item.starName).toEqual(expect.objectContaining({ source: item.star, isTranslated: true }));
+      expect(item.palaceName).toEqual(expect.objectContaining({ source: item.palace, isTranslated: true }));
+      expect(item.starName.translated).not.toMatch(/[一-鿿]/);
+      expect(item.palaceName.translated).not.toMatch(/[一-鿿]/);
+    });
+  });
 });
