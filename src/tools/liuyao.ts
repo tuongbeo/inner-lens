@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { chartPresentationMeta, createLiuyaoChartPresentation } from "../presentation/chart-presentation.js";
 import { LiuyaoCalculator } from "../calculators/liuyao-calculator.js";
 import { buildLiuyaoToolErrorResult, validateLiuyaoReading } from "../calculators/liuyao/runtime-contract.js";
 import type { LiuyaoLineValue } from "../core/contracts.js";
@@ -172,12 +173,12 @@ export async function castLiuyaoWithRandom(input: RandomLiuyaoToolInput, random:
   }
   const { confirmationToken: _confirmationToken, ...calculationInput } = validated;
   const response = await calculateLiuyao({ ...calculationInput, lines });
+  // `...response` forwards `_meta` (chartPresentation) from calculateLiuyao untouched.
   return {
     ...response,
-    structuredContent: response.structuredContent && {
-      ...response.structuredContent,
-      castingMethod: "three-coins:web-crypto",
-    },
+    ...("structuredContent" in response && response.structuredContent ? {
+      structuredContent: { ...response.structuredContent, castingMethod: "three-coins:web-crypto" },
+    } : {}),
   };
 }
 
@@ -262,9 +263,11 @@ export async function calculateLiuyao(input: ManualLiuyaoToolInput) {
       inputConfidence,
       questionQualityWarnings,
     };
+    const meta = chartPresentationMeta(createLiuyaoChartPresentation(presentation));
     return {
       content: [{ type: "text" as const, text: JSON.stringify(enrichedResult) }],
       structuredContent: enrichedResult,
+      ...(meta === undefined ? {} : { _meta: meta }),
     };
   } catch {
     return buildLiuyaoToolErrorResult("LIUYAO_CALCULATION_FAILED");
