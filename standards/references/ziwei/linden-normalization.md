@@ -30,7 +30,7 @@ This register covers every inspected vendored line exactly once. A source decisi
 | `SKILL.md#L169-L169` | exclude-safety | quarantined-not-runtime | The deterministic sudden-disaster verification example is a high-stakes outcome claim and is explicitly quarantined from all production procedures. |
 | `SKILL.md#L170-L171` | separate-school | source-navigation-only | Reference navigation is retained for provenance only and does not load star or palace interpretation text into the runtime reasoning path. |
 | `SKILL.md#L172-L172` | separate-school | source-navigation-only | This blank transition line has no procedural semantics and is covered only to preserve complete mechanical line accounting. |
-| `SKILL.md#L173-L190` | adapt-procedure | ziwei.method.four-transformations.v1, ziwei.method.annual-cycle.v1 | The transformation phase is narrowed to emitted natal transformation occurrences; meanings, self-transformations, flying paths, and chained Qintian rules remain unavailable. |
+| `SKILL.md#L173-L190` | adapt-procedure | ziwei.method.four-transformations.v1, ziwei.method.annual-cycle.v1 | The transformation phase is narrowed to emitted natal transformation occurrences, and for the annual cycle only the calculated annual transformation-ownership relationFacts are retrieved because the source states no flow-year formula; meanings, self-transformations, flying paths, and chained Qintian rules remain unavailable. |
 | `SKILL.md#L191-L191` | separate-school | source-navigation-only | This blank transition line has no procedural semantics and is covered only to preserve complete mechanical line accounting. |
 | `SKILL.md#L192-L205` | adapt-procedure | ziwei.method.timing.v1, ziwei.method.long-cycle.v1, ziwei.method.annual-cycle.v1 | Natal-before-decade ordering becomes an availability-gated sequence, and locating the decade that contains the target is adopted only as selection of the calculated long-cycle occurrence containing the target instant; source current-age calculation, dynamic overlays, themes, and external tools are not adopted. |
 | `SKILL.md#L206-L224` | exclude-safety | quarantined-pattern-and-remediation-output | Pattern conclusions, strengths, shortcomings, and compensating strategies can produce deterministic identity or remedy claims and are excluded from executable artifacts. |
@@ -62,6 +62,12 @@ This register covers every inspected vendored line exactly once. A source decisi
 | `references/xingyao.md#L617-L626` | adapt-procedure | ziwei.method.global-star-system.v1, ziwei.method.four-transformations.v1, ziwei.method.domain-analysis.v1 | Whole-chart relation order, per-star brightness, transformation occurrence, and pair checks are retained as structural procedure without positive meanings or outcome weights. |
 | `references/xingyao.md#L627-L760` | exclude-safety | quarantined-corrections-and-outcomes | The corrections and examples contain deterministic health, death, self-harm, profession, wealth, relationship, and fate claims that cannot support production reasoning. |
 | `references/zhengyan.md#L1-L416` | exclude-safety | quarantined-not-runtime | Every verification-signal claim is quarantined because the file contains deterministic disease, accident, imprisonment, death, guaranteed event, and equivalent high-stakes outcomes. |
+
+## Known source disagreements
+
+Stem Canh (Geng): the source table at `references/sihua.md#L30-L43` lists Taiyang Hua Lu, Wuqu Hua Quan, Tiantong Hua Ke, and Tianxiang Hua Ji. The calculator (iztro) and the independent ziwei-temporal-oracle both emit Taiyang Hua Lu, Wuqu Hua Quan, Taiyin Hua Ke, and Tiantong Hua Ji. The other nine stems agree across all three tables.
+
+`references/sihua.md` is therefore not used as a basis for annual transformation facts. Those facts rest on the calculator and the oracle, and the oracle was written with AI assistance and has not been reviewed by a human expert. The disagreement may be a school variant rather than a source error; it is not adjudicated here.
 
 ## Runtime boundary
 
