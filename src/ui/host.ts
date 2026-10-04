@@ -21,3 +21,35 @@ export function unwrapPayload(payload: unknown): Json {
   const p = payload as Json;
   return p && p.structuredContent ? p.structuredContent : p || {};
 }
+
+export type HostTheme = "light" | "dark";
+
+export interface HostSnapshot {
+  structured: unknown;
+  meta: unknown;
+  theme: HostTheme | null;
+}
+
+function safeGet(source: unknown, key: string): unknown {
+  try {
+    return source !== null && typeof source === "object" ? (source as Record<string, unknown>)[key] : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Reads the host globals defensively; never throws on unexpected input. */
+export function readHostSnapshot(openai: unknown): HostSnapshot {
+  const theme = safeGet(openai, "theme");
+  return {
+    structured: safeGet(openai, "toolOutput"),
+    meta: safeGet(openai, "toolResponseMetadata"),
+    theme: theme === "light" || theme === "dark" ? theme : null,
+  };
+}
+
+/** Host theme wins; otherwise the media-query preference; otherwise light. */
+export function applyTheme(doc: Document, snapshot: HostSnapshot, prefersDark: boolean | null): void {
+  const theme: HostTheme = snapshot.theme ?? (prefersDark ? "dark" : "light");
+  doc.documentElement.setAttribute("data-theme", theme);
+}

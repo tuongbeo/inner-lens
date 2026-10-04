@@ -24,3 +24,12 @@ export function disp(v: Json, fallback?: string): string {
 export function nameSource(v: Json): Json {
   return v && typeof v === "object" && "source" in v ? v.source : v;
 }
+
+/** Display text of a `{ source, translated }` pair or a plain value; `fallback` when absent. */
+export function displayText(value: unknown, fallback = "không có"): string {
+  if (value && typeof value === "object" && "translated" in value) {
+    const t = (value as { translated?: unknown }).translated;
+    return t === undefined || t === null || t === "" ? fallback : String(t);
+  }
+  return value === undefined || value === null || value === "" ? fallback : String(value);
+}
