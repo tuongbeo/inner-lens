@@ -34,7 +34,7 @@ type SystemFixture = {
    * The forecast-axis layers that open with a bound temporal result. Only Ziwei's calculated
    * decade window and annual layer; every other system and layer stays unavailable.
    */
-  openForecastLayers?: readonly ("long-cycle" | "annual")[];
+  openForecastLayers?: readonly string[];
 };
 
 let requestId = 700;
@@ -400,7 +400,7 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
     }
     expect(Object.entries(context.temporalAvailability)
       .filter(([layer]) => layer !== fixture.foundationalTemporalLayer
-        && !(fixture.openForecastLayers as readonly string[] | undefined)?.includes(layer))
+        && !(fixture.openForecastLayers ?? []).includes(layer))
       .every(([, availability]: [string, any]) => availability.available === false)).toBe(true);
     expect(context.reportScaffold).toMatchObject({
       schemaVersion: "inner-lens.interpretation-report.v2",

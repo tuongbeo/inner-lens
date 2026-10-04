@@ -110,16 +110,16 @@ function manifestWithActiveMethod() {
  * the generated runtime file (`renderCompatibilityManifestModule`) -- and those two copies had
  * already drifted once (`isDeepStrictEqual` in the source vs `JSON.stringify` in the re-emitted
  * copy, for comparing `requiredSystems`). This asserts the two copies behave *identically* --
- * same throw/no-throw outcome -- across a representative set of valid and invalid manifests, so
+ * same throw/no-throw outcome and the same error message -- across a representative set of valid and invalid manifests, so
  * any future edit to one copy without the other is caught here rather than discovered as a
  * runtime/generation-time behavior split.
  */
-function throws(fn: (manifest: unknown) => void, manifest: unknown): boolean {
+function thrownMessage(fn: (manifest: unknown) => void, manifest: unknown): string | null {
   try {
     fn(manifest);
-    return false;
-  } catch {
-    return true;
+    return null;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
   }
 }
 
@@ -129,9 +129,10 @@ function assertIdenticalBehavior(
   runtimeFn: (manifest: unknown) => void,
   manifest: unknown,
 ): void {
-  const sourceThrew = throws(sourceFn, manifest);
-  const runtimeThrew = throws(runtimeFn, manifest);
-  expect(runtimeThrew, `${label}: source threw ${sourceThrew}, runtime threw ${runtimeThrew}`).toBe(sourceThrew);
+  const sourceMessage = thrownMessage(sourceFn, manifest);
+  const runtimeMessage = thrownMessage(runtimeFn, manifest);
+  // Same throw/no-throw outcome AND the same message when both throw (null means "did not throw").
+  expect(runtimeMessage, `${label}: source threw ${JSON.stringify(sourceMessage)}, runtime threw ${JSON.stringify(runtimeMessage)}`).toBe(sourceMessage);
 }
 
 describe("compatibility manifest", () => {
@@ -155,6 +156,21 @@ describe("compatibility manifest", () => {
       ["full-interpretation missing the annual-cycle card", (() => {
         const m = cloneManifest();
         m.methods["ziwei.method.annual-cycle.v1"] = { state: "unavailable", impact: "ziwei" };
+        return m;
+      })()],
+      ["full-interpretation missing the long-cycle card", (() => {
+        const m = cloneManifest();
+        m.methods["ziwei.method.long-cycle.v1"] = { state: "unavailable", impact: "ziwei" };
+        return m;
+      })()],
+      ["full-interpretation with the annual-cycle method entry absent", (() => {
+        const m = cloneManifest();
+        delete (m.methods as Record<string, unknown>)["ziwei.method.annual-cycle.v1"];
+        return m;
+      })()],
+      ["full-interpretation with the long-cycle method entry absent", (() => {
+        const m = cloneManifest();
+        delete (m.methods as Record<string, unknown>)["ziwei.method.long-cycle.v1"];
         return m;
       })()],
       ["full-interpretation not domain-rich", (() => {

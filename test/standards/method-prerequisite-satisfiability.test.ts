@@ -121,7 +121,8 @@ function ziweiFixture(): Fixture {
  * P3-lite: `ziwei.method.long-cycle.v1` requires `ziwei.star-scope.decadal`, which only exists in
  * the evidence index when a Ziwei temporal result is bound (as `scopeIds` of a long-cycle
  * occurrence). The 1991 acceptance chart (male, Asia/Ho_Chi_Minh; bureau 5, forward) with a 2026
- * annual target binds one.
+ * annual target binds one. That same fixture also carries the annual occurrence, so it is what satisfies
+ * `ziwei.method.annual-cycle.v1`'s `ziwei.star-scope.yearly` requirement (no separate annual fixture).
  */
 function ziweiTemporalFixture(): Fixture {
   const birth = { birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", gender: "M" as const };
@@ -158,16 +159,6 @@ function ziweiTemporalFixture(): Fixture {
   };
 }
 
-/**
- * Annual Phase B: `ziwei.method.annual-cycle.v1` requires `ziwei.star-scope.yearly`, which only
- * exists in the evidence index when a Ziwei temporal result carries an annual occurrence. Same
- * 1991 male chart, 2026 annual target, annual reading contract.
- */
-function ziweiAnnualFixture(): Fixture {
-  const base = ziweiTemporalFixture();
-  return { id: "ziwei/1991-02-01T19:45+annual-2026", prepare: base.prepare };
-}
-
 function liuyaoFixture(lines: number[], castAt: string): Fixture {
   return {
     id: `liuyao/${lines.join("")}@${castAt}`,
@@ -197,7 +188,6 @@ const fixtures: Fixture[] = [
   baziFixture("bazi.school.climate-adjustment.v1"),
   ziweiFixture(),
   ziweiTemporalFixture(),
-  ziweiAnnualFixture(),
   // Four casts, together covering all seven Liuyao cards: the month/day strength markers
   // (`liuyao.state.month-broken` in particular) and the twelve `common.branch.*` IDs that six of
   // them require are cast-and-time dependent, so one cast cannot cover them all.
