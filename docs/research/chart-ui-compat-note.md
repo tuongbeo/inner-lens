@@ -24,7 +24,7 @@ Menu/UI ChatGPT thực tế dùng để thêm connector: chưa chạy
 | S2 | `widgetState` giữ sau khi mở lại cuộc trò chuyện | chưa chạy | chưa chạy |
 | S3 | `requestDisplayMode` được chấp nhận | Một phần. `requestDisplayMode(fullscreen)` trả `{ok: true, granted: "fullscreen"}` (hai lần), `requestDisplayMode(inline)` trả `{ok: true, granted: "inline"}`. Chưa quan sát `displayMode` ở trạng thái fullscreen (báo cáo được chép sau khi đã quay lại inline) và chưa có ảnh fullscreen. | Báo cáo thô S1 bên dưới |
 | S4 | `theme` khớp màu thật ở sáng và tối | Một phần. Giao diện sáng: `theme: "light"`, `prefersDark: false`. Chưa chạy giao diện tối. | Báo cáo thô S1 bên dưới |
-| S5 | Cả hai kênh đủ độ dài tới `kb` đã thử | Một phần. `kb: 16` đạt: cả hai kênh 16447 (= 16384 filler + 63 khung). `kb: 64` đạt: cả hai kênh 65599 (= 65536 + 63), hai marker nguyên vẹn. `kb: 256` đạt: cả hai kênh 262207 (= 262144 + 63), hai marker nguyên vẹn. Từ `kb: 64` trở lên, theo chủ dự án, phần hiển thị tool output trong cuộc trò chuyện bị cắt (truncated) nhưng widget vẫn nhận đủ cả hai kênh. `kb: 512` chưa chạy. | Báo cáo thô S5 (kb=16, 64, 256) bên dưới |
+| S5 | Cả hai kênh đủ độ dài tới `kb` đã thử | Một phần. `kb: 16` đạt: cả hai kênh 16447 (= 16384 filler + 63 khung). `kb: 64` đạt: cả hai kênh 65599 (= 65536 + 63), hai marker nguyên vẹn. `kb: 256` đạt: cả hai kênh 262207 (= 262144 + 63), hai marker nguyên vẹn. `kb: 512` đạt: cả hai kênh 524351 (= 524288 + 63), hai marker nguyên vẹn. Từ `kb: 64` trở lên, theo chủ dự án, phần hiển thị tool output trong cuộc trò chuyện bị cắt (truncated) nhưng widget vẫn nhận đủ cả hai kênh. Ngưỡng xác nhận lớn nhất là 512 KB mỗi kênh, cũng là mức tối đa probe cho phép (`MAX_PROBE_KB`), nên giới hạn thật của host chưa được tìm ra. | Báo cáo thô S5 (kb=16, 64, 256, 512) bên dưới |
 | S6 | `blocked: true` cho request mạng | chưa chạy | chưa chạy |
 | S7 | Hiển thị đúng ở khung hẹp | chưa chạy. Mới có số đo desktop (Chrome/macOS): `viewport 736x21962`, `dpr 2`, `safeArea` toàn 0. | chưa chạy |
 | S8 | Chữ Hán và tiếng Việt hiển thị đủ glyph | chưa chạy | chưa chạy |
@@ -32,7 +32,7 @@ Menu/UI ChatGPT thực tế dùng để thêm connector: chưa chạy
 ## Quyết định
 
 - (a) Dữ liệu mới của spec mục 4 đi `_meta` hay `viewModel`: **`_meta`**. Điều kiện của quy tắc đã đủ: ở S1 `metadata.marker` bắt đầu `M-`, và ở S5 `metadata.serializedLength` đạt kỳ vọng tới `kb: 64` (65599). Lưu ý: ở `kb: 64` phần hiển thị tool output trong chat bị cắt; chưa kiểm chứng xem model có nhận payload `structuredContent` đã bị cắt hay không, nên giữ `structuredContent` gọn (chỉ dữ kiện model cần) và đưa dữ liệu chỉ để vẽ sang `_meta`. Quy tắc: `_meta` nếu ở S1 `metadata.marker` bắt đầu `M-` và ở S5 `metadata.serializedLength` đạt kỳ vọng ít nhất tới `kb: 64`; ngược lại `viewModel`.
-- (b) Ngân sách payload mỗi kênh (KB): chưa chạy. Quy tắc: một nửa ngưỡng lớn nhất đã xác nhận ở S5.
+- (b) Ngân sách payload mỗi kênh (KB): **256 KB** (một nửa ngưỡng lớn nhất đã xác nhận, 512 KB, theo quy tắc). Giới hạn thật của host chưa biết vì probe dừng ở 512 KB, nên 256 KB là mức thận trọng, không phải mức tối đa. Đo trên ChatGPT bản web trên desktop (Chrome/macOS); chưa đo trên di động. Dữ liệu lá số dự kiến chỉ vài chục KB, nằm xa ngân sách.
 
 ## Báo cáo thô S1 (kb = 0, giao diện sáng, desktop)
 
@@ -136,4 +136,25 @@ theme: "light"
 displayMode: "inline"
 maxHeight: (absent)
 viewport: 736x480 dpr=2
+```
+
+## Báo cáo thô S5 (kb = 512, giao diện sáng, desktop)
+
+Probe marker `c42a2958-4d18-42b9-a705-dd9a4bf2c8a1`. Dữ liệu hư cấu; phần `api:` giống S1 nên lược bớt:
+
+```
+window.openai: present
+toolOutput.present: true
+toolOutput.marker: S-c42a2958-4d18-42b9-a705-dd9a4bf2c8a1
+toolOutput.serializedLength: 524351
+toolOutput.topKeys: marker,filler
+metadata.present: true
+metadata.marker: M-c42a2958-4d18-42b9-a705-dd9a4bf2c8a1
+metadata.serializedLength: 524351
+metadata.topKeys: marker,filler
+widgetState: present=false length=0
+theme: "light"
+displayMode: "inline"
+maxHeight: (absent)
+viewport: 736x638 dpr=2
 ```
