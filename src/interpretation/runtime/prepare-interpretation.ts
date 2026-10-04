@@ -312,8 +312,8 @@ function bindZiweiTemporalResult(
  * This is deliberately not the same axis as *forecast* temporal layers. `long-cycle`, `annual`,
  * `monthly` and `daily` stay unavailable for every system: they require a bound temporal result and
  * a reviewed temporal claim rule, and no claim rule for them is activated on this release channel
- * (the one exception, Ziwei's decade window under P3-lite, is gated by
- * `isLongCycleOpen`, and `assertReleasePolicy` enforces the hard allow-list of active temporal schemas). Marking Liuyao's `casting-moment` available does not open
+ * (the exceptions, Ziwei's `long-cycle` and `annual` layers, are gated per layer by
+ * `isForecastLayerOpen`, and `assertReleasePolicy` enforces the hard allow-list of active temporal schemas). Marking Liuyao's `casting-moment` available does not open
  * a forecasting layer -- it makes the foundational layer of a Liuyao reading reachable at all,
  * which is what the release's Liuyao activation already certifies.
  */
@@ -337,29 +337,49 @@ function unavailableTemporalReason(
 }
 
 /**
- * P3-lite: the only forecast-axis layer that can ever open. Ziwei's `long-cycle` (decade) window is
- * a calculator-computed, oracle-validated fact, so it is available only when (a) the system is
- * Ziwei, (b) a Ziwei temporal result was bound to this exact natal calculation, and (c) the
- * compatibility manifest marks `ziwei.temporal` active. `annual`, `monthly`, `daily` and every
- * Bazi/Liuyao forecast layer stay unavailable.
+ * Forecast-axis layers that can ever open, each only for Ziwei and each gated independently by its
+ * own method card. `monthly`, `daily` and every Bazi/Liuyao forecast layer stay unavailable.
  */
-function isLongCycleOpen(system: InsightSystem, ziweiTemporalBound: boolean): boolean {
+const OPENABLE_FORECAST_LAYERS = ["long-cycle", "annual"] as const;
+
+/** The non-natal layers that the bound Ziwei temporal result actually carries occurrences for. */
+function boundForecastLayers(temporal: ZiweiTemporalProfileV1 | null): ReadonlySet<TemporalLayerV2> {
+  return new Set<TemporalLayerV2>(
+    temporal === null
+      ? []
+      : temporal.occurrences.filter(({ layer }) => layer !== "natal").map(({ layer }) => layer),
+  );
+}
+
+/**
+ * A forecast layer opens only when (a) the system is Ziwei, (b) the layer is openable and the bound
+ * Ziwei temporal result has occurrences for it, (c) the compatibility manifest marks `ziwei.temporal`
+ * active, and (d) an active Ziwei method card owns that layer.
+ */
+function isForecastLayerOpen(
+  system: InsightSystem,
+  layer: TemporalLayerV2,
+  bound: ReadonlySet<TemporalLayerV2>,
+): boolean {
   return system === "ziwei"
-    && ziweiTemporalBound
-    && compatibilityManifest.temporalSchemas["ziwei.temporal"].state === "active";
+    && (OPENABLE_FORECAST_LAYERS as readonly TemporalLayerV2[]).includes(layer)
+    && bound.has(layer)
+    && compatibilityManifest.temporalSchemas["ziwei.temporal"].state === "active"
+    && runtimeValidationManifest.methods.some((method) => (
+      method.system === "ziwei" && method.state === "active" && method.temporalLayers.includes(layer)
+    ));
 }
 
 function resolveTemporalAvailability(
   system: InsightSystem,
   contract: ReadingContractV2,
-  ziweiTemporalBound: boolean,
+  bound: ReadonlySet<TemporalLayerV2>,
 ): TemporalAvailability {
   const requestedLayer = contract.targetPeriod?.granularity;
   const foundationalLayer: TemporalLayerV2 = FOUNDATIONAL_TEMPORAL_LAYER[system];
-  const longCycleOpen = isLongCycleOpen(system, ziweiTemporalBound);
   return Object.fromEntries(ALL_TEMPORAL_LAYERS.map((layer) => [
     layer,
-    layer === foundationalLayer || (layer === "long-cycle" && longCycleOpen)
+    layer === foundationalLayer || isForecastLayerOpen(system, layer, bound)
       ? { available: true, reason: null }
       : { available: false, reason: unavailableTemporalReason(system, layer, requestedLayer) },
   ])) as TemporalAvailability;
@@ -374,9 +394,10 @@ function resolveTemporalAvailability(
  *
  * `temporalAvailability` is computed by `resolveTemporalAvailability`: each system's foundational
  * canonical layer (`FOUNDATIONAL_TEMPORAL_LAYER` -- `natal` for Bazi/Ziwei, `casting-moment` for
- * Liuyao) is available, and Ziwei's `long-cycle` additionally opens only when a Ziwei temporal
- * result is bound and the manifest marks `ziwei.temporal` active (P3-lite). `annual`/`monthly`/
- * `daily` and every Bazi/Liuyao forecast layer stay unavailable.
+ * Liuyao) is available, and Ziwei's `long-cycle` and `annual` each additionally open only when a
+ * Ziwei temporal result bound to that layer exists, the manifest marks `ziwei.temporal` active and
+ * the active card owning that layer exists (`isForecastLayerOpen`). `monthly`/`daily` and every
+ * Bazi/Liuyao forecast layer stay unavailable.
  */
 export async function prepareInterpretation(input: PrepareInterpretationInputV1): Promise<InterpretationContextV1> {
   assertJsonSafe(input);
@@ -394,7 +415,7 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
     ...(ziweiTemporal === null ? [] : buildZiweiTemporalEvidenceIndex(ziweiTemporal)),
   ];
   const methodPlan = resolveRuntimeMethodPlan(input.system, contract.schoolProfileId, evidenceIndex);
-  const temporalAvailability = resolveTemporalAvailability(input.system, contract, ziweiTemporal !== null);
+  const temporalAvailability = resolveTemporalAvailability(input.system, contract, boundForecastLayers(ziweiTemporal));
   const schoolProfile = {
     id: contract.schoolProfileId,
     version: String(compatibilityManifest.schools[contract.schoolProfileId]!.version),

@@ -126,14 +126,18 @@ async function validate(
 }
 
 describe("Ziwei long-cycle (P3-lite) runtime pipeline", () => {
-  it("opens only the long-cycle layer, and only with a bound temporal result", async () => {
+  it("opens only the long-cycle and annual layers, and only with a bound temporal result", async () => {
     const { context, natal } = await setup();
-    expect(context.temporalAvailability["long-cycle"]).toMatchObject({ available: true, reason: null });
-    for (const layer of ["annual", "monthly", "daily"] as const) {
+    for (const layer of ["long-cycle", "annual"] as const) {
+      expect(context.temporalAvailability[layer]).toMatchObject({ available: true, reason: null });
+    }
+    for (const layer of ["monthly", "daily"] as const) {
       expect(context.temporalAvailability[layer]).toMatchObject({ available: false });
     }
     const unbound = await prepareInterpretation({ system: "ziwei", canonicalResult: natal, readingContract: contract });
-    expect(unbound.temporalAvailability["long-cycle"]).toMatchObject({ available: false });
+    for (const layer of ["long-cycle", "annual"] as const) {
+      expect(unbound.temporalAvailability[layer]).toMatchObject({ available: false });
+    }
     expect(unbound.methodPlan.find(({ methodCardId }) => methodCardId === METHOD)?.prerequisites
       .some(({ satisfied }) => !satisfied)).toBe(true);
   });

@@ -586,12 +586,42 @@ describe("deterministic interpretation preparation", () => {
       ));
       expect(context.methodPlan.map(({ status }) => status).sort())
         .toEqual(expectedMethods.map(({ state }) => state).sort());
-      // P3-lite: with a bound Ziwei temporal result and an active ziwei.temporal schema only the
-      // decade window opens; annual (and monthly/daily) stay unavailable.
+      // With a bound Ziwei temporal result, an active ziwei.temporal schema and an active card per
+      // layer, the decade window and the annual layer open; monthly/daily stay unavailable.
+      expect(context.temporalAvailability["long-cycle"]).toMatchObject({ available: true, reason: null });
+      expect(context.temporalAvailability.annual).toMatchObject({ available: true, reason: null });
+      expect(context.temporalAvailability.monthly).toMatchObject({ available: false });
+      expect(context.temporalAvailability.daily).toMatchObject({ available: false });
+    });
+
+    it("keeps annual unavailable when the bound temporal result targets a month (no annual occurrence)", async () => {
+      const natal = await canonicalZiweiProfileWithTimezone();
+      const target = { start: "2026-06", end: "2026-06", granularity: "monthly" as const };
+      const temporalResult = await matchingZiweiTemporalResult(natal, target as never);
+
+      const context = await prepareInterpretation({
+        system: "ziwei",
+        canonicalResult: natal,
+        temporalResult,
+        readingContract: { ...natalContract("ziwei.school.zhongzhou.v1"), targetPeriod: target },
+      });
+
       expect(context.temporalAvailability["long-cycle"]).toMatchObject({ available: true, reason: null });
       expect(context.temporalAvailability.annual).toMatchObject({ available: false });
       expect(context.temporalAvailability.monthly).toMatchObject({ available: false });
       expect(context.temporalAvailability.daily).toMatchObject({ available: false });
+    });
+
+    it("opens neither long-cycle nor annual without a bound temporalResult", async () => {
+      const natal = await canonicalZiweiProfileWithTimezone();
+      const context = await prepareInterpretation({
+        system: "ziwei",
+        canonicalResult: natal,
+        readingContract: annualContract("ziwei.school.zhongzhou.v1", "2026"),
+      });
+
+      expect(context.temporalAvailability["long-cycle"]).toMatchObject({ available: false });
+      expect(context.temporalAvailability.annual).toMatchObject({ available: false });
     });
 
     it("requires a reading-contract target period before accepting a temporalResult", async () => {
