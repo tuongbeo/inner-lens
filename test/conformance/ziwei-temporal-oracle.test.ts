@@ -312,9 +312,11 @@ describe("annual coverage matrix", () => {
 describe("Ziwei temporal oracle differential (Task 5 Step 5): production calculator vs. approved fixtures", () => {
   let results: DifferentialCaseResult[];
 
+  // 46 annual cases each run the production temporal tool (~0.25 s apiece locally), ~25 s in total
+  // standalone; CI is ~2x slower and full-suite load slower still, so keep generous headroom.
   beforeAll(async () => {
     results = await runZiweiTemporalDifferentialCheck();
-  }, 30_000);
+  }, 300_000);
 
   it("compares every committed oracle case against the production calculator", () => {
     expect(results).toHaveLength(entries.length);
