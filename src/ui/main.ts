@@ -4,8 +4,9 @@ import { resolveChartPayload } from "./payload.js";
 import { renderBazi } from "./bazi.js";
 import { renderLiuyao } from "./liuyao.js";
 import { renderZiwei } from "./ziwei.js";
-import type { BaziChartPresentation } from "../presentation/chart-presentation.js";
+import type { BaziChartPresentation, LiuyaoChartPresentation } from "../presentation/chart-presentation.js";
 import type { BaziViewModel } from "../presentation/bazi-view-model.js";
+import type { LiuyaoViewModel } from "../presentation/liuyao-view-model.js";
 import type { ZiweiViewModel } from "../presentation/ziwei-view-model.js";
 
 const doc = document;
@@ -38,6 +39,18 @@ function renderBaziPage(viewModel: unknown, presentation: unknown): void {
   add(root, renderBazi(doc, vm, presentation as BaziChartPresentation | null));
 }
 
+function renderLiuyaoPage(viewModel: unknown, presentation: unknown): void {
+  badge.textContent = "Lục Hào";
+  const vm = (viewModel && typeof viewModel === "object" ? viewModel : {}) as Json;
+  const primary = vm.primary || {};
+  const changed = vm.changed;
+  title(
+    "Quẻ Lục Hào #" + primary.kingWenNumber + " " + primary.nameHanViet + (changed ? " → #" + changed.kingWenNumber + " " + changed.nameHanViet : ""),
+    vm.question,
+  );
+  add(root, renderLiuyao(doc, vm as LiuyaoViewModel, presentation as LiuyaoChartPresentation | null));
+}
+
 function render(): void {
   const snapshot = readHostSnapshot((window as unknown as { openai?: unknown }).openai);
   const prefersDark = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)").matches : null;
@@ -48,9 +61,9 @@ function render(): void {
     const data: Json = unwrapPayload(snapshot.structured);
     const kind = data.viewModel && data.viewModel.kind;
     if (kind === "bazi-view-model") renderBaziPage(viewModel, presentation);
-    else if (kind === "liuyao-view-model") renderLiuyao(doc, root, badge, data, title);
+    else if (kind === "liuyao-view-model") renderLiuyaoPage(viewModel, presentation);
     else if (system === "ziwei" || data.viewModel) renderZiweiPage(viewModel);
-    else if (system === "liuyao") renderLiuyao(doc, root, badge, data, title);
+    else if (system === "liuyao") renderLiuyaoPage(viewModel, presentation);
     else add(root, el(doc, "div", "empty", "Kết quả chưa có định dạng lá số được hỗ trợ."));
   } catch {
     root.replaceChildren();

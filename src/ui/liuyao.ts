@@ -1,77 +1,170 @@
-import { add, disp, el, type Json } from "./dom.js";
+import type { LiuyaoChartPresentation } from "../presentation/chart-presentation.js";
+import type { LiuyaoViewModel } from "../presentation/liuyao-view-model.js";
+import { add, displayText, el, type Json } from "./dom.js";
 
-const HEX_COLUMNS = ["Lục Thú", "Vạch Hào", "Nạp Giáp", "Ngũ Hành", "Lục Thân", "Trạng thái"];
+const PRIMARY_COLUMNS = ["Lục Thú", "Phục Thần", "Vạch Hào", "Nạp Giáp", "Ngũ Hành", "Lục Thân", "Trạng thái"];
+const LEGACY_COLUMNS = PRIMARY_COLUMNS.filter((c) => c !== "Phục Thần");
+const CHANGED_COLUMNS = ["Vạch Hào", "Nạp Giáp", "Ngũ Hành", "Lục Thân"];
+const NONE = "—";
 
-function lineDescription(line: Json): string {
-  return "Hào " + line.position + ", " + (line.polarity === "yang" ? "dương" : "âm") + ", " + (line.changing ? "động" : "tĩnh") + (line.isShi ? ", hào Thế" : line.isYing ? ", hào Ứng" : "") + ".";
+const isRec = (v: unknown): v is Json => v !== null && typeof v === "object" && !Array.isArray(v);
+const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+const text = (v: unknown, fallback = NONE): string => displayText(v, fallback);
+
+function pairText(stem: unknown, branch: unknown): string {
+  return `${text(stem)} ${text(branch)}`;
 }
 
-function hexLineVisual(doc: Document, line: Json): HTMLElement {
-  const bar = el(doc, "div", "hao-line " + line.polarity + (line.changing ? " changing" : ""));
+function lineDescription(line: Json): string {
+  return "Hào " + text(line.position, "?") + ", " + (line.polarity === "yang" ? "dương" : "âm") + ", " + (line.changing ? "động" : "tĩnh") + (line.isShi ? ", hào Thế" : line.isYing ? ", hào Ứng" : "") + ".";
+}
+
+function hexLineVisual(doc: Document, polarity: unknown, changing: boolean): HTMLElement {
+  const cls = polarity === "yang" ? "yang" : "yin";
+  const bar = el(doc, "div", "hao-line " + cls + (changing ? " changing" : ""));
   const yao = add(bar, el(doc, "div", "yao"));
   add(yao, el(doc, "i", "seg"));
-  if (line.polarity === "yin") add(yao, el(doc, "i", "seg"));
+  if (cls === "yin") add(yao, el(doc, "i", "seg"));
   return bar;
 }
 
 function vachHaoCell(doc: Document, line: Json): HTMLElement {
   const td = el(doc, "td", "hao-cell");
-  const bar = add(td, hexLineVisual(doc, line));
-  const marker = el(doc, "span", "", line.isShi ? "Thế" : line.isYing ? "Ứng" : "");
-  if (line.isShi) marker.className = "shi-marker";
-  else if (line.isYing) marker.className = "ying-marker";
-  if (line.isShi || line.isYing) bar.appendChild(marker);
+  const bar = add(td, hexLineVisual(doc, line.polarity, line.changing === true));
+  if (line.changing === true) {
+    const dong = add(bar, el(doc, "span", "dong-marker", line.polarity === "yang" ? "○" : "×"));
+    dong.setAttribute("aria-hidden", "true");
+  }
+  if (line.isShi) add(bar, el(doc, "span", "shi-marker", "Thế"));
+  else if (line.isYing) add(bar, el(doc, "span", "ying-marker", "Ứng"));
   return td;
 }
 
-function lineRow(doc: Document, line: Json): HTMLElement {
+function tableShell(doc: Document, className: string, label: string, columns: string[]): { wrap: HTMLElement; body: HTMLElement } {
+  const wrap = el(doc, "div", "table-scroll");
+  wrap.setAttribute("role", "region");
+  wrap.setAttribute("tabindex", "0");
+  wrap.setAttribute("aria-label", label + ", có thể cuộn ngang");
+  const table = add(wrap, el(doc, "table", className));
+  add(table, el(doc, "caption", "sr-only", label));
+  const headRow = add(add(table, el(doc, "thead")), el(doc, "tr"));
+  columns.forEach((c) => add(headRow, el(doc, "th", "", c)).setAttribute("scope", "col"));
+  return { wrap, body: add(table, el(doc, "tbody")) };
+}
+
+function hiddenFor(presentation: LiuyaoChartPresentation, position: unknown): Json | undefined {
+  return arr(presentation.hiddenByLine).find((h) => isRec(h) && h.position === position) as Json | undefined;
+}
+
+function changedFor(presentation: LiuyaoChartPresentation, position: unknown): Json | undefined {
+  return arr(presentation.changedLines).find((c) => isRec(c) && c.position === position) as Json | undefined;
+}
+
+function lineRow(doc: Document, line: Json, presentation: LiuyaoChartPresentation | null): HTMLElement {
   const row = el(doc, "tr");
-  const liuShouTd = el(doc, "td", "", line.liuShou || "—");
-  liuShouTd.prepend(el(doc, "span", "sr-only", lineDescription(line) + " "));
-  add(row, liuShouTd);
+  const naJia = isRec(line.naJia) ? line.naJia : {};
+  const liuShou = el(doc, "td", "", line.liuShou || NONE);
+  liuShou.prepend(el(doc, "span", "sr-only", lineDescription(line) + " "));
+  add(row, liuShou);
+  if (presentation) {
+    const hidden = hiddenFor(presentation, line.position);
+    add(row, el(doc, "td", "", hidden ? `${text(hidden.liuQin)} ${pairText(hidden.stem, hidden.branch)}` : NONE));
+  }
   add(row, vachHaoCell(doc, line));
-  add(row, el(doc, "td", "", disp(line.naJia.stem) + " " + disp(line.naJia.branch)));
-  add(row, el(doc, "td", "", disp(line.naJia.fiveElement)));
-  add(row, el(doc, "td", "", line.liuQin));
+  add(row, el(doc, "td", "", pairText(naJia.stem, naJia.branch)));
+  add(row, el(doc, "td", "", text(naJia.fiveElement)));
+  add(row, el(doc, "td", "", text(line.liuQin)));
   add(row, el(doc, "td", "", line.changing ? "Động" : "Tĩnh"));
   return row;
 }
 
-function hexTable(doc: Document, vm: Json): HTMLElement {
-  const table = el(doc, "table", "hex-table");
-  const headRow = add(add(table, el(doc, "thead")), el(doc, "tr"));
-  HEX_COLUMNS.forEach((label) => {
-    const th = add(headRow, el(doc, "th", "", label)) as HTMLTableCellElement;
-    th.scope = "col";
-  });
-  const body = add(table, el(doc, "tbody"));
-  vm.lines.slice().reverse().forEach((line: Json) => add(body, lineRow(doc, line)));
-  return table;
+function primaryTable(doc: Document, lines: Json[], presentation: LiuyaoChartPresentation | null): HTMLElement {
+  const { wrap, body } = tableShell(doc, "hex-table", "Quẻ chính, các hào từ hào 6 xuống hào 1", presentation ? PRIMARY_COLUMNS : LEGACY_COLUMNS);
+  lines.slice().reverse().forEach((line) => add(body, lineRow(doc, line, presentation)));
+  return wrap;
 }
 
-function changedHexShape(doc: Document, vm: Json): HTMLElement {
+function changedBox(doc: Document, vm: Json): HTMLElement {
+  const box = el(doc, "div", "changed-box");
+  add(box, el(doc, "h2", "", "Quẻ biến: #" + text(vm.changed.kingWenNumber, "?") + " " + text(vm.changed.nameHanViet)));
+  return box;
+}
+
+/** Changed hexagram: only moving lines carry their own Nạp Giáp / Lục Thân; resting lines are never filled from the primary. */
+function changedTable(doc: Document, vm: Json, lines: Json[], presentation: LiuyaoChartPresentation): HTMLElement {
+  const box = changedBox(doc, vm);
+  const label = "Quẻ biến: #" + text(vm.changed.kingWenNumber, "?") + " " + text(vm.changed.nameHanViet);
+  const { wrap, body } = tableShell(doc, "hex-table changed", label, CHANGED_COLUMNS);
+  add(box, wrap);
+  lines.slice().reverse().forEach((line) => {
+    const moved = changedFor(presentation, line.position);
+    const row = add(body, el(doc, "tr"));
+    const moving = line.changing === true;
+    const polarity = moving ? (line.polarity === "yang" ? "yin" : "yang") : line.polarity;
+    const vach = add(row, el(doc, "td", "hao-cell"));
+    add(vach, hexLineVisual(doc, polarity, false));
+    add(vach, el(doc, "span", "sr-only", "Hào " + text(line.position, "?") + " " + (polarity === "yang" ? "dương" : "âm") + (moving ? ", đã đổi" : ", không đổi")));
+    if (moved && isRec(moved.naJia)) {
+      add(row, el(doc, "td", "", pairText(moved.naJia.stem, moved.naJia.branch)));
+      add(row, el(doc, "td", "", text(moved.naJia.fiveElement)));
+      add(row, el(doc, "td", "", text(moved.liuQin)));
+    } else {
+      [0, 1, 2].forEach(() => add(row, el(doc, "td", "", NONE)));
+    }
+  });
+  add(box, el(doc, "p", "sub changed-note", "Chỉ hào động mới có Nạp Giáp và Lục Thân ở quẻ biến; hào tĩnh để “—”."));
+  return box;
+}
+
+/** Fallback shape-only view of the changed hexagram when no presentation data is available. */
+function changedHexShape(doc: Document, lines: Json[]): HTMLElement {
   const wrap = el(doc, "div", "changed-hex");
-  const lines = (vm.lines || []).map((x: Json) => ({ ...x, polarity: x.changing ? (x.polarity === "yin" ? "yang" : "yin") : x.polarity, changing: false }));
-  lines.slice().reverse().forEach((line: Json) => {
-    const bar = add(wrap, hexLineVisual(doc, line));
-    add(bar, el(doc, "span", "sr-only", "Hào " + line.position + " " + (line.polarity === "yang" ? "dương" : "âm")));
+  lines.slice().reverse().forEach((line) => {
+    const polarity = line.changing ? (line.polarity === "yin" ? "yang" : "yin") : line.polarity;
+    const bar = add(wrap, hexLineVisual(doc, polarity, false));
+    add(bar, el(doc, "span", "sr-only", "Hào " + text(line.position, "?") + " " + (polarity === "yang" ? "dương" : "âm")));
   });
   return wrap;
 }
 
-export function renderLiuyao(doc: Document, root: HTMLElement, badge: HTMLElement, data: Json, title: (name: string, sub?: string) => void): void {
-  badge.textContent = "Lục Hào";
-  const vm = data.viewModel || data.rawProfile || {};
-  title("Quẻ Lục Hào #" + vm.primary.kingWenNumber + " " + vm.primary.nameHanViet + (vm.changed ? " → #" + vm.changed.kingWenNumber + " " + vm.changed.nameHanViet : ""), vm.question);
-  add(root, el(doc, "p", "sub", "Cung: " + disp(vm.palace.trigramName) + " (" + disp(vm.palace.element) + ")"));
-  if (vm.castingSummary) add(root, el(doc, "p", "sub", vm.castingSummary));
-  add(root, hexTable(doc, vm));
-  if (vm.changed) {
-    add(root, el(doc, "h2", "", "Quẻ biến: #" + vm.changed.kingWenNumber + " " + vm.changed.nameHanViet));
-    add(root, changedHexShape(doc, vm));
+function castingHeader(doc: Document, header: Json): HTMLElement {
+  const box = el(doc, "dl", "casting-header");
+  const voids = arr(header.voidBranches).map((b) => text(b)).join(", ");
+  [["Năm", header.year], ["Nguyệt", header.month], ["Nhật", header.day], ["Giờ", header.hour], ["Tuần Không", voids || null]].forEach(([k, v]) => {
+    if (v === undefined || v === null || v === "") return;
+    const item = add(box, el(doc, "div", "casting-item"));
+    add(item, el(doc, "dt", "fact-label", k as string));
+    add(item, el(doc, "dd", "", text(v)));
+  });
+  return box;
+}
+
+export function renderLiuyao(doc: Document, vm: LiuyaoViewModel, presentation: LiuyaoChartPresentation | null): HTMLElement {
+  const root = el(doc, "div", "liuyao");
+  const data: Json = isRec(vm) ? vm : {};
+  const pres = isRec(presentation) ? presentation : null;
+  if (isRec(data.palace)) add(root, el(doc, "p", "sub", "Cung: " + text(data.palace.trigramName) + " (" + text(data.palace.element) + ")"));
+  if (data.castingSummary) add(root, el(doc, "p", "sub", data.castingSummary));
+  if (pres && isRec(pres.header)) add(root, castingHeader(doc, pres.header));
+
+  const lines = arr(data.lines).filter(isRec) as Json[];
+  if (lines.length !== 6) {
+    add(root, el(doc, "div", "empty", `Thiếu dữ liệu hào: cần đủ 6 hào, hiện có ${lines.length}.`));
+    return root;
   }
-  if (vm.hiddenSpirits && vm.hiddenSpirits.length) {
-    const hs = add(root, el(doc, "p", "sub", "Phục Thần: "));
-    vm.hiddenSpirits.forEach((h: Json) => add(hs, el(doc, "span", "", h.liuQin + " (" + disp(h.stem) + " " + disp(h.branch) + ") ")));
+
+  const tables = add(root, el(doc, "div", "hex-tables"));
+  add(tables, primaryTable(doc, lines, pres));
+  if (isRec(data.changed)) {
+    if (pres) add(tables, changedTable(doc, data, lines, pres));
+    else add(add(tables, changedBox(doc, data)), changedHexShape(doc, lines));
   }
+  if (!pres) {
+    const hidden = arr(data.hiddenSpirits).filter(isRec) as Json[];
+    if (hidden.length) {
+      const hs = add(root, el(doc, "p", "sub", "Phục Thần: "));
+      hidden.forEach((h) => add(hs, el(doc, "span", "", text(h.liuQin) + " (" + pairText(h.stem, h.branch) + ") ")));
+    }
+  }
+  return root;
 }

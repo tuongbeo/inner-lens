@@ -9,6 +9,8 @@ import { createBaziViewModel } from "../src/presentation/bazi-view-model.js";
 import { createLiuyaoViewModel } from "../src/presentation/liuyao-view-model.js";
 import { renderChartAppHtml } from "../src/presentation/chart-app.js";
 import { calculateLiuyao } from "../src/tools/liuyao.js";
+import { createLiuyaoChartPresentation } from "../src/presentation/chart-presentation.js";
+import { createLiuyaoPresentationProfile } from "../src/presentation/liuyao-profile.js";
 
 async function canonicalViewModel() {
   const result = await new ZiweiCalculator().calculate({
@@ -18,12 +20,12 @@ async function canonicalViewModel() {
   return createZiweiViewModel(result);
 }
 
-async function renderedRoot(toolOutput: unknown) {
+async function renderedRoot(toolOutput: unknown, meta?: unknown) {
   const html = renderChartAppHtml();
   const dom = new JSDOM(html, {
     runScripts: "dangerously",
     beforeParse(window) {
-      (window as unknown as { openai: unknown }).openai = { toolOutput };
+      (window as unknown as { openai: unknown }).openai = { toolOutput, toolResponseMetadata: meta };
     },
   });
   return dom.window.document.getElementById("root")!;
@@ -249,7 +251,7 @@ describe("chart-app Liuyao widget", () => {
     expect(root.textContent).not.toContain("metal");
   });
 
-  it("labels every hexagram column and shows each line's Nạp Giáp Ngũ Hành", async () => {
+  it("labels every hexagram column (with Phục Thần once presentation data is present) and shows each line's Nạp Giáp Ngũ Hành", async () => {
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao",
       liuyao: {
@@ -257,15 +259,40 @@ describe("chart-app Liuyao widget", () => {
         castingTime: { localDateTime: "2000-08-01T16:54:00", timezone: "Asia/Shanghai" },
       },
     });
-    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) });
+    const presentation = createLiuyaoChartPresentation(createLiuyaoPresentationProfile(result))!;
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) }, { chartPresentation: presentation });
 
     const headers = [...root.querySelectorAll(".hex-table thead th")].map((th) => th.textContent);
-    expect(headers).toEqual(["Lục Thú", "Vạch Hào", "Nạp Giáp", "Ngũ Hành", "Lục Thân", "Trạng thái"]);
+    expect(headers).toEqual(["Lục Thú", "Phục Thần", "Vạch Hào", "Nạp Giáp", "Ngũ Hành", "Lục Thân", "Trạng thái"]);
     const bottomRow = root.querySelectorAll(".hex-table tbody tr")[5];
-    // bottom line of pure Càn is 甲子 — Giáp Tý, a Water branch
+    // bottom line of pure Càn is 甲子 — Giáp Tý, a Water branch; no hidden spirit on this line
     expect([...bottomRow.querySelectorAll("td")].map((td) => td.textContent)).toEqual([
-      "Hào 1, dương, tĩnh. —", "", "Giáp Tý", "Thủy", "Tử Tôn", "Tĩnh",
+      "Hào 1, dương, tĩnh. —", "—", "", "Giáp Tý", "Thủy", "Tử Tôn", "Tĩnh",
     ]);
+  });
+
+  it("keeps the six legacy columns when no presentation metadata is delivered", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) });
+    expect([...root.querySelectorAll(".hex-table thead th")].map((th) => th.textContent)).toEqual([
+      "Lục Thú", "Vạch Hào", "Nạp Giáp", "Ngũ Hành", "Lục Thân", "Trạng thái",
+    ]);
+    expect(root.textContent).toContain("Quẻ Lục Hào #1 Thuần Càn");
+  });
+
+  it("renders a hostile question and hexagram name in the page title as text only", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [9, 7, 7, 8, 8, 6], question: "Tôi có nên đổi việc không?" },
+    });
+    const hostile = "<img src=x onerror=alert(1)>";
+    const vm = createLiuyaoViewModel(result);
+    const root = await renderedRoot({ viewModel: { ...vm, question: hostile + "Q", primary: { ...vm.primary, nameHanViet: hostile + "N" } } });
+    expect(root.textContent).toContain(hostile + "Q");
+    expect(root.textContent).toContain("Quẻ Lục Hào #" + vm.primary.kingWenNumber + " " + hostile + "N");
+    expect(root.querySelector("img")).toBeNull();
+    expect(root.querySelector("[onerror]")).toBeNull();
   });
 
   it("draws each hào as a solid (dương) or broken (âm) bar, not just table text", async () => {
@@ -314,7 +341,7 @@ describe("chart-app Liuyao widget", () => {
     });
     const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) });
 
-    const descriptions = [...root.querySelectorAll(".hex-table .sr-only")].map((s) => s.textContent!.trim());
+    const descriptions = [...root.querySelectorAll(".hex-table tbody .sr-only")].map((s) => s.textContent!.trim());
     expect(descriptions).toHaveLength(6);
     expect(descriptions).toContain("Hào 1, âm, động.");
     expect(descriptions).toContain("Hào 4, dương, động.");
