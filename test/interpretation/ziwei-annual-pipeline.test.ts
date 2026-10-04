@@ -30,7 +30,7 @@ const OWNERSHIP = "ziwei.relation.transformation-ownership";
 const ANNUAL_WINDOW = "2026-02-16T17:00:00Z/2027-02-05T17:00:00Z";
 const TARGET = { start: "2026", end: "2026", granularity: "annual" as const };
 
-function contractFor(targetPeriod: { start: string; end: string; granularity: "annual" | "monthly" }) {
+function contractFor(targetPeriod: { start: string; end: string; granularity: "annual" | "monthly" | "daily" }) {
   return {
     requestType: "natal" as const,
     domains: ["career"],
@@ -40,7 +40,7 @@ function contractFor(targetPeriod: { start: string; end: string; granularity: "a
   };
 }
 
-async function setup(targetPeriod: { start: string; end: string; granularity: "annual" | "monthly" } = TARGET) {
+async function setup(targetPeriod: { start: string; end: string; granularity: "annual" | "monthly" | "daily" } = TARGET) {
   const contract = contractFor(targetPeriod);
   const natal = await new ZiweiCalculator().calculate({ system: "ziwei", birth: BIRTH }) as ZiweiProfile;
   const audit = normalizeSolarTime({ civilDateTime: resolveBirthCivilDateTime(BIRTH), timezone: BIRTH.timezone, timeBasis: "civil" });
@@ -172,16 +172,16 @@ async function validate(fixture: Fixture, report: unknown, options: { withTempor
   });
 }
 
-const WITHOUT_TEMPORAL_CODES = [
-  "REPORT_DIGEST_MISMATCH",
-  "METHOD_PREREQUISITE_UNSATISFIED",
-  "EVIDENCE_UNRESOLVED",
-  "TEMPORAL_LAYER_UNAVAILABLE",
-  "EVIDENCE_UNRESOLVED",
-  "TEMPORAL_LAYER_UNAVAILABLE",
-  "REPORT_REQUIRED_LIMITATION_MISSING",
-  "TEMPORAL_TIMELINE_LAYER_MISMATCH",
-  "TEMPORAL_WINDOW_MISMATCH",
+const WITHOUT_TEMPORAL_ERRORS = [
+  "EVIDENCE_UNRESOLVED@/report/domainAnalysis/0/supportingEvidence/0",
+  "EVIDENCE_UNRESOLVED@/report/domainAnalysis/0/supportingEvidence/1",
+  "METHOD_PREREQUISITE_UNSATISFIED@/report/domainAnalysis/0",
+  "REPORT_DIGEST_MISMATCH@/preparedContextDigest",
+  "REPORT_REQUIRED_LIMITATION_MISSING@/report/limitations",
+  "TEMPORAL_LAYER_UNAVAILABLE@/report/domainAnalysis/0/supportingEvidence/0",
+  "TEMPORAL_LAYER_UNAVAILABLE@/report/domainAnalysis/0/supportingEvidence/1",
+  "TEMPORAL_TIMELINE_LAYER_MISMATCH@/report/timeline/0/layer",
+  "TEMPORAL_WINDOW_MISMATCH@/report/timeline/0/window",
 ];
 const codes = (result: { errors: Array<{ code: string }> }) => result.errors.map(({ code }) => code);
 
@@ -217,7 +217,8 @@ describe("Ziwei annual (Phase B) runtime pipeline: window gate", () => {
     const fixture = await setup();
     const result = await validate(fixture, annualWindowReport(fixture), { withTemporal: false });
     expect(result.valid).toBe(false);
-    expect(codes(result)).toEqual(WITHOUT_TEMPORAL_CODES);
+    // Order-independent but multiplicity- and location-preserving: one entry per offending reference.
+    expect(result.errors.map(({ code, path }) => `${code}@${path}`).sort()).toEqual(WITHOUT_TEMPORAL_ERRORS);
   });
 
   it("rejects annual claims for a monthly target", async () => {
@@ -237,6 +238,50 @@ describe("Ziwei annual (Phase B) runtime pipeline: window gate", () => {
     });
     expect(result.valid).toBe(false);
     expect(codes(result)).toContain("TEMPORAL_LAYER_UNAVAILABLE");
+  });
+
+  it("rejects annual claims for a daily target", async () => {
+    const daily = await setup({ start: "2026-03-15", end: "2026-03-15", granularity: "daily" });
+    expect(daily.context.temporalAvailability.annual.available).toBe(false);
+    expect(daily.context.evidenceIndex.some((entry) => entry.temporalLayer === "annual")).toBe(false);
+    const annualFixture = await setup();
+    const result = await validateRuntimeReport({
+      canonicalResult: daily.natal,
+      temporalResult: daily.temporalResult,
+      readingContract: daily.contract,
+      preparedContextDigest: daily.context.preparedContextDigest,
+      report: annualWindowReport(annualFixture),
+      attempt: 1,
+    });
+    expect(result.valid).toBe(false);
+    expect(codes(result)).toContain("TEMPORAL_LAYER_UNAVAILABLE");
+  });
+
+  it("rejects an annual timeline entry that cites the long-cycle occurrence with that occurrence's own window", async () => {
+    const fixture = await setup();
+    const i = occurrenceIndex(fixture.temporalResult, "long-cycle");
+    const long = occurrences(fixture.temporalResult)[i]!;
+    const candidate = structuredClone(fixture.context.reportScaffold) as Record<string, any>;
+    candidate.domainAnalysis = [block("claim-decade", LONG_CLAIM, [
+      `temporal.occurrences[${i}].palaceId`,
+      `temporal.occurrences[${i}].scopeIds[0]`,
+    ].map((path) => evidenceFor(fixture.context, path, { method: LONG_METHOD, claim: LONG_CLAIM, layer: "long-cycle" })))];
+    candidate.timeline = [{
+      window: `${long.startInstant}/${long.endInstant}`,
+      layer: "annual",
+      themes: [],
+      conditions: [],
+      clarity: "bounded",
+      evidenceClaimIds: ["claim-decade"],
+    }];
+    const result = await validate(fixture, candidate);
+    expect(result.valid).toBe(false);
+    // The window equals the cited occurrence's own instants, so only the `record.layer !== timeline.layer`
+    // branch can reject it. The layer-mismatch gate fires for the same entry at its own path.
+    expect(result.errors.map(({ code, path }) => `${code}@${path}`).sort()).toEqual([
+      "TEMPORAL_TIMELINE_LAYER_MISMATCH@/report/timeline/0/layer",
+      "TEMPORAL_WINDOW_MISMATCH@/report/timeline/0/window",
+    ]);
   });
 
   it("keeps the long-cycle window gate unchanged for a long-cycle entry", async () => {
@@ -409,6 +454,20 @@ describe("Ziwei annual (Phase B) runtime pipeline: transformation-tuple gate", (
         "TEMPORAL_FACT_PATH_MISMATCH@/report/domainAnalysis/0/supportingEvidence/2",
       ]);
     }
+  });
+
+  it("rejects relationFacts paths cited as counterEvidence under the annual-window claim", async () => {
+    const fixture = await setup();
+    const ownership = relationIndex(fixture.temporalResult, isAnnualOwnership);
+    const report = annualWindowReport(fixture);
+    report.domainAnalysis[0].counterEvidence.push(
+      evidenceFor(fixture.context, `temporal.relationFacts[${ownership}].participantIds[0]`, { method: ANNUAL_METHOD, claim: WINDOW_CLAIM, layer: "annual" }),
+    );
+    const result = await validate(fixture, report);
+    expect(result.errors.map(({ code, path }) => `${code}@${path}`)).toEqual([
+      "TEMPORAL_FACT_PATH_MISMATCH@/report/domainAnalysis/0/counterEvidence/0",
+    ]);
+    expect(result.valid).toBe(false);
   });
 
   it("still accepts a normal annual-window report with no errors", async () => {

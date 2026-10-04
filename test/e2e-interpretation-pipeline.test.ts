@@ -400,7 +400,7 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
     }
     expect(Object.entries(context.temporalAvailability)
       .filter(([layer]) => layer !== fixture.foundationalTemporalLayer
-        && !(fixture.openForecastLayers as readonly string[] | undefined)?.includes(layer))
+        && !(fixture.openForecastLayers ?? []).some((open) => open === layer))
       .every(([, availability]: [string, any]) => availability.available === false)).toBe(true);
     expect(context.reportScaffold).toMatchObject({
       schemaVersion: "inner-lens.interpretation-report.v2",

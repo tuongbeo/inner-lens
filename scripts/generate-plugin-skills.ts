@@ -714,6 +714,10 @@ function calculationInstruction(system: System): string {
  */
 const LONG_CYCLE_CARD_ID = "ziwei.method.long-cycle.v1";
 const ANNUAL_CARD_ID = "ziwei.method.annual-cycle.v1";
+const TEMPORAL_LAYER_BY_CARD_ID: Readonly<Record<string, string>> = {
+  [LONG_CYCLE_CARD_ID]: "long-cycle",
+  [ANNUAL_CARD_ID]: "annual",
+};
 
 /**
  * Only when the manifest activates the Ziwei long-cycle or annual card does the Ziwei Skill teach the
@@ -725,7 +729,7 @@ function ziweiTemporalInstruction(system: System): string {
   const active = activeCardIds(system) as readonly string[];
   const layers = [LONG_CYCLE_CARD_ID, ANNUAL_CARD_ID].filter((cardId) => active.includes(cardId));
   if (layers.length === 0) return "";
-  const names = layers.map((cardId) => (cardId === LONG_CYCLE_CARD_ID ? "long-cycle" : "annual"));
+  const names = layers.map((cardId) => TEMPORAL_LAYER_BY_CARD_ID[cardId]);
   const opened = names.map((name) => `\`${name}\``).join(" and ");
   return " When the user asks about a specific year, call `calculate_ziwei_temporal_profile` with the exact canonical profile and that annual target, pass its result as `temporalResult` to both `prepare_interpretation` and `validate_interpretation_report` with a reading contract whose `targetPeriod` matches, and use only the " + opened + (names.length === 1 ? " layer" : " layers") + " it opens:"
     + " cite exactly one occurrence's `palaceId` and `scopeIds[0]` per layer, and set the timeline `window` to that occurrence's exact `startInstant`, a single slash, and its exact `endInstant` (no spaces, no reformatting) with the matching `layer`."
