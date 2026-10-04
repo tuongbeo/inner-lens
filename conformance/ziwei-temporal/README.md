@@ -434,7 +434,12 @@ and boundary cases listed under "Files in this directory"; 58 = 12 + 46):
   annual cases.
 - **Annual window and leap month**: each annual case records the annual window (the two Lunar New
   Year instants that bound the target lunar year) and the target lunar year's leap month. Leap
-  lunar years among the cases: 2023, 2025, 2028, 2031 and 2033.
+  lunar years among the cases: 2023, 2025, 2028, 2031 and 2033. The leap-month fact is compared
+  against `LunarYear.getLeapMonth()` from `lunar-typescript` (the calendar library the production
+  calculator uses), not against a calculator output field.
+- **Production-tool comparison**: besides the iztro `.horoscope()` primitive, each annual case also
+  compares the production temporal tool's `annual-self` palace, its annual window, and its annual
+  `ziwei.relation.transformation-ownership` relationFacts against the recorded facts.
 - **Leap-month natal**: the `c1990leapm` annual cases use a birth on lunar day >= 16 on purpose,
   where iztro (day-15 split) and the oracle (always the next month) agree. The day 1-15 region
   stays covered only by the natal case `leap-month-1990-05-10-boundary` and its registered known
@@ -465,8 +470,8 @@ npm run sync:ziwei-temporal-oracle -- --python /tmp/ziwei-oracle-venv/bin/python
   long-cycle direction branches, a decade-cycle age boundary, civil-age and nominal-age (虚岁)
   boundaries, a leap-lunar-month birth, three kinds of `Asia/Ho_Chi_Minh` calendar boundaries
   (Gregorian year, Gregorian month, and a civil-midnight day boundary inside a single traditional
-  Zi hour), the 1991 acceptance chart's full natal structure and birth-year transformations, four
-  annual-transformation cases (including the Lunar-New-Year stem-boundary case), and a permanent
+  Zi hour), the 1991 acceptance chart's full natal structure and birth-year transformations, 46
+  annual cases (see "Annual coverage"), and a permanent
   `ziwei-placement-day-less-than-bureau-regression` case for the Critical-1 bug fixed above. Facts
   only: dates, palace/star/transformation canonical-style IDs, ages, and cycle indices -- no
   narrative interpretation content. `entriesSha256` pins the exact SHA-256 digest of the `entries`

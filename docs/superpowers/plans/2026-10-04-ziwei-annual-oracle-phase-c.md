@@ -25,6 +25,8 @@
 - Năm nhuận: `targetLunarYear` có tháng nhuận (2025, 2028, 2031, 2033) vẫn cho cửa sổ Tết–Tết đúng; kỳ vọng: không lệch một tháng, không trùng tháng.
 - Ranh giới Tết: `23:59` ngày trước Tết và `00:01` ngày Tết thuộc hai năm âm lịch khác nhau với cùng một lá số; kỳ vọng: cung lưu niên và hóa đổi theo can chi mới.
 - Lá số sinh trong tháng nhuận (1990-07-02): kỳ vọng: cung lưu niên vẫn tính theo địa chi năm, không bị tháng nhuận làm lệch.
+
+_Erratum (ruling D, user decision 2026-10-04): the leap-month natal c1990leapm was changed to 1990-07-12 (leap 5th month, lunar day 20) where iztro and the oracle agree; 1990-07-02 remains only in the natal case leap-month-1990-05-10-boundary._
 - Can Canh (nguồn Linden và calculator bất đồng): kỳ vọng: ít nhất một ca đích có can Canh, và so sánh dùng bảng oracle độc lập, không dùng bảng nguồn.
 - Ca bị xóa hoặc đổi sau khi sinh lại: kỳ vọng: `entriesSha256` lệch và checker báo, không im lặng.
 
@@ -81,6 +83,8 @@ Hiện không có công cụ nào sinh `approved-cases.json` (checker ghi "maint
 
 Ma trận ca (id có dạng `annual-<natalKey>-<năm>`; `natalKey` ∈ `a1991m`, `b1984f`, `c1990leapm`):
 - `a1991m`: sinh `1991-02-01T19:45:00`, nam (lá số hiện có). `b1984f`: sinh `1984-08-15T06:30:00`, nữ. `c1990leapm`: sinh `1990-07-02T10:00:00`, nam (tháng nhuận, lá số của ca `leap-month-1990-05-10-boundary`).
+
+_Erratum (ruling D, user decision 2026-10-04): the leap-month natal c1990leapm was changed to 1990-07-12 (leap 5th month, lunar day 20) where iztro and the oracle agree; 1990-07-02 remains only in the natal case leap-month-1990-05-10-boundary._
 - Mỗi natal × 12 năm đích 2024–2035, `target` = `<năm>-06-15T12:00:00` → 36 ca.
 - Ranh giới Tết cho `a1991m` ở các năm 2024, 2025, 2033: một ca ngay trước (`<ngày Tết> 00:00 trừ 1 phút`) và một ca ngay sau (`+1 phút`), id `annual-boundary-<năm>-before|after` → 6 ca. Ngày Tết lấy từ `lunar_new_year_local` (không gõ tay).
 - Giữ nguyên 4 ca annual 2026 hiện có (id không đổi), nhưng chúng cũng nhận thêm các khóa mới. Tổng 46 ca annual.

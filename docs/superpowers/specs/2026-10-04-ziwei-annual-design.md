@@ -1,7 +1,7 @@
 # Thiết kế: lớp lưu niên (annual) của Ziwei — oracle trước (C), rồi tứ hóa lưu niên (B)
 
 - **Ngày:** 2026-10-04
-- **Trạng thái:** bản thiết kế chờ chủ dự án duyệt. Chưa có code.
+- **Trạng thái:** Phase C (oracle) đã được triển khai trên nhánh claude/inner-lens-analysis-conditions-dvkvza (PR 54); Phase B (card, runtime) chưa bắt đầu.
 - **Quyết định của chủ dự án (phiên 2026-10-04):** "Chọn triển khai C rồi đến B". Tôi hiểu đây là (1) mở rộng oracle trước, (2) sau đó mở layer `annual` của `ziwei.temporal` gồm cả tứ hóa lưu niên ở dạng dữ kiện tính toán, và (3) duyệt thay đổi release policy tương ứng, cùng cách như P3-lite (xác nhận bằng lời, không có văn bản ký trong repository). Nếu hiểu sai một trong ba điểm, cần sửa trước khi lập kế hoạch.
 - **Liên quan:** `docs/superpowers/specs/2026-10-03-ziwei-long-cycle-p3-lite-design.md` (mẫu và hạ tầng được dùng lại), `docs/reviews/claim-rule-source-fidelity-audit-2026-10-03.md`.
 
@@ -34,7 +34,7 @@ Mục tiêu: đủ độ phủ để nói "dữ kiện lưu niên đã được 
 - Ranh giới Tết (trước/sau) cho ít nhất ba năm, trong đó có một năm nhuận. Các năm có tháng nhuận đáng chú ý cho ma trận: 2023 (năm đích của ca ranh giới trước Tết 2024; nằm ngoài 2024–2035 nên chỉ là ca ranh giới, không phải năm của ma trận), 2025, 2028, 2031, 2033 (nhuận lần lượt tháng 6, 5, 3, 11 theo hiểu biết hiện tại), tất cả "theo kết quả Task 3" (`sxtwl` là nguồn sự thật; các số tháng nhuận này không được coi là đã xác nhận cho tới khi Task 3 chạy). `targetLunarYearLeapMonth` ghi giá trị `sxtwl` trả về cho từng ca.
 - Ước lượng 40–55 ca annual; con số chính xác chốt ở kế hoạch.
 
-**3.3 Checker (`scripts/check-ziwei-temporal-oracle.ts`).** Hiện mọi ca annual dùng một lá số cố định (`buildAcceptanceNatal`, dòng ~546). Đổi để dựng lá số theo từng ca (từ `birth`, `gender` trong entry), và so thêm `annualWindowStartLocal/EndLocal` với `windowStart/windowEnd` của calculator (đổi về cùng múi giờ trước khi so) và `targetLunarYearLeapMonth` với giá trị calculator suy ra nếu có. Mọi lệch là release blocker, như quy ước hiện có.
+**3.3 Checker (`scripts/check-ziwei-temporal-oracle.ts`).** Hiện mọi ca annual dùng một lá số cố định (`buildAcceptanceNatal`, dòng ~546). Đổi để dựng lá số theo từng ca (từ `birth`, `gender` trong entry), và so thêm `annualWindowStartLocal/EndLocal` với `windowStart/windowEnd` của calculator (đổi về cùng múi giờ trước khi so) và `targetLunarYearLeapMonth` với `LunarYear.fromYear(targetLunarYear).getLeapMonth()` của `lunar-typescript` (thư viện lịch mà calculator production dùng; không phải một trường đầu ra của calculator). Mọi lệch là release blocker, như quy ước hiện có.
 
 **3.4 Đăng ký lại.** Tái sinh `approved-cases.json` và `entriesSha256`; cập nhật `oracle-manifest.json`; cập nhật `scope` của `ziwei-temporal-oracle` trong `source-register.yaml` (độ phủ mới, vẫn nêu rõ oracle do AI hỗ trợ viết và chưa có chuyên gia duyệt); cập nhật pin revision theo quy ước hiện có; chạy lại test của source register.
 
