@@ -31,7 +31,7 @@ export default defineConfig({
     timeout: 120_000,
   },
   projects: [
-    { name: "chromium", use: { browserName: "chromium" }, testIgnore: /report-widget/ },
+    { name: "chromium", use: { browserName: "chromium" }, testIgnore: /report-widget|chart-app\.spec/ },
     {
       // Task 3 (Plan 5): the report-widget suites store their deterministic
       // screenshots under a fixed `e2e/__screenshots__/report-widget/`
@@ -42,6 +42,13 @@ export default defineConfig({
       use: { browserName: "chromium" },
       testMatch: /report-widget/,
       snapshotPathTemplate: "e2e/__screenshots__/report-widget/{arg}{ext}",
+    },
+    {
+      // Chart widget suite: loads the generated, self-contained widget HTML
+      // directly via page.setContent, so it needs no Worker round trip.
+      name: "chart-app",
+      use: { browserName: "chromium" },
+      testMatch: /chart-app\.spec/,
     },
   ],
 });

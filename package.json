@@ -19,6 +19,7 @@
     "test:interpretation-pipeline": "vitest run test/e2e-interpretation-pipeline.test.ts",
     "test:site:e2e": "playwright test e2e/site.spec.ts",
     "test:site:visual": "playwright test e2e/site.visual.spec.ts",
+    "test:chart-app:e2e": "playwright test --project=chart-app",
     "test:bundle": "tsx web/scripts/check-bundle-budget.ts",
     "test:lighthouse": "lhci autorun",
     "generate:ziwei-registry": "tsx scripts/generate-ziwei-registry.ts",
