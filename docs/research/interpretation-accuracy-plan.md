@@ -31,7 +31,7 @@ Inner Lens therefore describes results as traditional reflective interpretations
 
 The current calculator returns the four pillars, day master, void branches, Na Yin, and Da Yun periods. It does not yet deterministically return hidden stems, Ten Gods, element-strength scoring, structure, useful god, or climate adjustment. Initial interpretation must not claim those missing features as calculated facts.
 
-The current longitude-only adjustment, `(longitude - standardLongitude) * 4` minutes, is local mean solar time, not complete true/apparent solar time. It omits the Equation of Time and currently labels the result too strongly. Lunar-calendar input also needs to be converted to a civil Gregorian datetime before an adjustment that can cross a date boundary is applied.
+The migrated longitude-only adjustment, `(longitude - standardLongitude) * 4` minutes, is local mean solar time, not complete apparent solar time: it omits the Equation of Time. The shared implementation now converts lunar-calendar input to a civil Gregorian datetime before a correction that can cross a date boundary (`33cb00b`, Bazi integration).
 
 ### Ziwei
 
@@ -41,7 +41,7 @@ The current calculator returns twelve palaces, major/minor/adjective stars, brig
 
 The current calculator returns six line polarities, moving lines, trigrams, and primary/changed King Wen hexagrams. It does not yet compute Na Jia, Six Relations, Six Spirits, Shi/Ying, month/day strength, or void branches. A full Wen Wang Gua/Liuyao judgment is therefore out of scope until those features are implemented and fixture-tested. ChatGPT must state this limitation rather than invent the missing data.
 
-The current structural cast has no calendrical input, so true solar time cannot change its six lines or hexagrams. This project will first add a reproducible casting timestamp and normalized time audit. A later Liuyao feature-completeness plan may use that normalized timestamp for solar-term month boundaries, day/hour pillars, void branches, Six Spirits, and strength calculations; this time-normalization work must not claim those features already exist.
+The current structural cast has no calendrical input, so time normalization cannot change its six lines or hexagrams. A reproducible casting timestamp and normalized time audit are implemented in `575a90c`; a later Liuyao feature-completeness plan may use that audit for solar-term month boundaries, day/hour pillars, void branches, Six Spirits, and strength calculations. This time-normalization work does not claim those features already exist.
 
 ## True Solar Time architecture
 
@@ -50,16 +50,16 @@ The current structural cast has no calendrical input, so true solar time cannot 
 Inner Lens distinguishes three time bases and never uses “true solar time” as a label for longitude correction alone:
 
 - `civil`: the confirmed wall-clock datetime under the supplied IANA timezone, including the historical UTC offset and daylight-saving rule for that instant;
-- `local-mean-solar`: civil time plus the longitude correction relative to the effective UTC offset's standard meridian;
+- `local-mean-solar`: civil time plus the longitude correction relative to the meridian implied by the effective UTC offset, including DST;
 - `apparent-solar`: local mean solar time plus the Equation of Time.
 
-The deterministic implementation uses the NOAA Global Monitoring Division fractional-year Equation of Time formula as algorithm `noaa-gmd-fractional-year-v1`. NREL SPA and NOAA reference outputs are independent fixtures, not alternative production code paths. Longitude is positive east of Greenwich. Latitude is not required for the time correction itself because it is needed for solar elevation/azimuth, not for the Equation of Time or longitude offset.
+The deterministic implementation uses the [NOAA General Solar Position Calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) fractional-year Equation of Time formula as algorithm `noaa-gmd-fractional-year-v1` (`a2fe9b9`, primitives; `170438f`, normalizer). [NREL SPA](https://midcdmz.nrel.gov/spa/) and NOAA reference outputs are independent fixtures, not alternative production code paths. Longitude is positive east of Greenwich. Latitude is not required for the time correction itself because it is needed for solar elevation/azimuth, not for the Equation of Time or longitude offset.
 
-Timezone conversion uses an exact, pinned Temporal-compatible dependency and the runtime IANA timezone data. The output records `timezoneDataSource: runtime-intl-iana` and the Cloudflare compatibility date; it must not invent an IANA database version that the runtime does not expose.
+Timezone conversion uses an exact, pinned Temporal-compatible dependency and runtime [IANA Time Zone Database](https://www.iana.org/time-zones) data (`170438f`). The output records `timezoneDataSource: runtime-intl-iana` and the Cloudflare compatibility date; it does not invent an IANA database version that the runtime does not expose.
 
 ### Shared normalizer contract
 
-Add one request-independent `SolarTimeNormalizer` below `CalculatorPort`. It accepts a Gregorian civil datetime, IANA timezone, longitude when required, and a selected time basis. It returns an immutable audit record containing:
+The request-independent `SolarTimeNormalizer` is consumed inside `CalculatorPort` implementations in `170438f`. It accepts a Gregorian civil datetime, IANA timezone, longitude when required, and a selected time basis. It returns an immutable audit record containing:
 
 - input civil datetime and resolved UTC instant;
 - effective UTC offset in minutes;
@@ -68,9 +68,9 @@ Add one request-independent `SolarTimeNormalizer` below `CalculatorPort`. It acc
 - whether the civil date or two-hour branch changed;
 - algorithm ID, timezone data source, and runtime compatibility date.
 
-Invalid IANA zones, nonexistent civil times during a DST jump, and ambiguous repeated civil times are errors. The caller must provide an explicit earlier/later disambiguation for a repeated time; no calculator may guess.
+Invalid IANA zones, nonexistent civil times during a DST jump, and ambiguous repeated civil times are rejected (`da4f387`). The caller must provide an explicit earlier/later disambiguation for a repeated time; no calculator guesses.
 
-`timeBasis` defaults to `civil` for backward compatibility. `local-mean-solar` and `apparent-solar` require both timezone and longitude. The existing `standardLongitude` tool field is removed: the standard meridian is derived from the resolved UTC offset, including DST. A temporary core-only compatibility branch may recognize the legacy field for one release, label it `legacy-longitude-only`, and return a deprecation warning, but new MCP calls must not emit it.
+`timeBasis` defaults to `apparent-solar` for a birth chart whenever a longitude is resolved or supplied, civil otherwise; it defaults to `civil` unconditionally for a Liuyao cast (`docs/superpowers/specs/2026-08-30-apparent-solar-default-for-birth-charts-design.md`) — the original backward-compatibility rationale for a blanket civil default no longer applies, since Inner Lens has no external integrators pinned to the prior schema. `local-mean-solar` and `apparent-solar` require both timezone and longitude. The existing `standardLongitude` tool field is removed: the meridian is implied by the resolved UTC offset, including DST (`45cd5a8`). New MCP calls do not emit the legacy field.
 
 ### Day-boundary conventions
 
@@ -79,42 +79,42 @@ There are two non-overlapping convention profiles:
 - `civil-midnight`: 23:00–23:59 remains on the civil date; maps to `lunar-typescript` sect 2 and iztro `dayDivide: current`;
 - `zi-hour-start`: 23:00–23:59 belongs to the next traditional day; maps to `lunar-typescript` sect 1 and iztro `dayDivide: forward`.
 
-The convention is applied after the selected time-basis correction. It changes the traditional effective day, not the normalized Gregorian timestamp. Iztro's late-Zi index `12` must be preserved; `00:00–00:59` uses index `0`. Because iztro configuration is global, the adapter must set, call, and restore `dayDivide` synchronously so one request cannot leak its convention into another.
+The convention is applied after the selected time-basis correction. It changes the traditional effective day, not the normalized Gregorian timestamp. Iztro's late-Zi index `12` is preserved; `00:00–00:59` uses index `0`. Because iztro configuration is global, the adapter sets, calls, and restores `dayDivide` synchronously so one request cannot leak its convention into another (`b96b2bd`, hardened by `d4830c3`, `05256e6`, and `8b04f7e`). See the [iztro configuration](https://www.iztro.com/posts/config-n-plugin) documentation for the underlying configuration surface.
 
 ### Per-system integration
 
-**Bazi:** Convert lunar input to its Gregorian civil datetime first, normalize it, then construct `lunar-typescript` `Solar` data from the normalized Gregorian components. Select sect 1 or 2 from `dayBoundaryConvention`. Preserve the existing raw-time regression under `timeBasis: civil`; replace the misleading true-solar-time assumptions with the full audit record.
+**Bazi:** Implemented in `33cb00b`: lunar input is converted to its Gregorian civil datetime first, then normalized before constructing `lunar-typescript` `Solar` data from the normalized Gregorian components. Sect 1 or 2 is selected from `dayBoundaryConvention`; the raw-time regression remains under `timeBasis: civil` and the result records the full audit.
 
-**Ziwei:** Normalize the Gregorian civil datetime before lunar conversion and time-index selection. Map 23:00–23:59 to index `12`, not `0`, then call iztro through a synchronous configuration-restoring adapter. Persist the chosen school, day boundary, time basis, original timestamp, and corrected timestamp in the result.
+**Ziwei:** Implemented in `b96b2bd` and hardened by `d4830c3`, `05256e6`, and `8b04f7e`: normalize the Gregorian civil datetime before lunar conversion and time-index selection, map 23:00–23:59 to index `12`, and call iztro through a synchronous configuration-restoring adapter. The result persists the chosen school, day boundary, time basis, original timestamp, and corrected timestamp.
 
-**Liuyao:** Require a confirmed `castAt` local datetime and timezone for a newly randomized cast; allow them for a historical/manual cast, where omission retains structural-only behavior with an explicit limitation. Normalize and return the casting-time audit now, but do not derive Na Jia, month/day strength, Six Spirits, or predictive claims in this implementation.
+**Liuyao:** Implemented in `575a90c`: a newly randomized cast requires confirmed `castAtLocal` time and timezone; a historical/manual cast may omit them and remain structural-only with an explicit limitation. The service normalizes and returns a casting-time audit, but does not derive Na Jia, month/day strength, Six Spirits, void branches, or predictive claims.
 
 ### Boundary sensitivity
 
-Every profile result compares the civil and selected normalized timestamps. If correction changes the civil date, traditional day, or two-hour branch, the result includes `boundarySensitivity.materialChange: true`, the changed fields, and both timestamps. For a birth or cast near 23:00 or 00:00, including `23:45`, ChatGPT must disclose the convention and correction before interpreting. It must not silently present one school as universally canonical.
+Every profile result compares the civil and selected normalized timestamps. If correction changes the civil date, traditional day, or two-hour branch, the result includes `boundarySensitivity.materialChange: true`, the changed fields, and both timestamps (`45cd5a8`, `33cb00b`, `b96b2bd`, and `575a90c`). For a birth or cast near 23:00 or 00:00, including `23:45`, ChatGPT must disclose the convention and correction before interpreting. It must not silently present one school as universally canonical.
 
 ### Compatibility and release rule
 
 - Existing requests without `timeBasis` continue to use `civil`.
-- New tool descriptions recommend `apparent-solar` only when timezone and longitude are confirmed.
+- Tool descriptions recommend `apparent-solar` only when timezone and longitude are confirmed.
 - A material boundary change requires the result to expose an alternative summary or request confirmation before deep interpretation.
-- The feature is not complete until direct calculator tests, MCP schema tests, Cloudflare build tests, and a real selected-app/new-chat invocation all pass.
+- The code implementation commits above do not establish release completion: direct calculator tests, MCP schema tests, Cloudflare build tests, and a real selected-app/new-chat invocation remain required.
 
 ## Source hierarchy
 
 ### Tier A — calendar and time facts
 
 - [IANA Time Zone Database](https://www.iana.org/time-zones) for historical local offsets and timezone identifiers.
-- [NOAA General Solar Position Calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) for the production Equation of Time and true-solar-time formula.
-- [NREL Solar Position Algorithm](https://midcdmz.nrel.gov/spa/) for high-precision independent validation fixtures.
+- [NOAA General Solar Position Calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) for the production Equation of Time and apparent-solar-time formula.
+- [NREL SPA](https://midcdmz.nrel.gov/spa/) for high-precision independent validation fixtures.
 - [Hong Kong Observatory: 24 Solar Terms](https://www.hko.gov.hk/en/gts/time/24solarterms.htm) and annual almanacs for independent solar-term/calendar fixtures.
-- The exact version of [lunar-typescript](https://github.com/6tail/lunar-typescript) used by the build, plus its tests, for the implemented calendar API.
+- The exact version of [lunar-typescript](https://github.com/6tail/lunar-typescript) used by the build, its [6tail Ganzhi documentation](https://6tail.cn/calendar/lunar.ganzhi.html), and its tests, for the implemented calendar API.
 
 These sources validate dates, offsets, solar terms, stems/branches, and conversion boundaries. They do not validate divinatory conclusions.
 
 ### Tier B — chart algorithms and declared schools
 
-- [iztro documentation](https://iztro.com/en_US/posts/config-n-plugin) and the pinned [SylarLong/iztro](https://github.com/SylarLong/iztro) source/version for Ziwei chart generation.
+- [iztro configuration](https://www.iztro.com/posts/config-n-plugin) and the pinned [SylarLong/iztro](https://github.com/SylarLong/iztro) source/version for Ziwei chart generation.
 - The pinned `mcp-tianji` source commit used for migration, with each extracted behavior covered by an Inner Lens fixture.
 - A second independent calculator or hand-checked reference for differential tests at hour, day, solar-term, lunar/leap-month, timezone, and true-solar-time boundaries.
 
@@ -210,3 +210,14 @@ Use fixed adversarial prompts: two people in one chat, a follow-up with “ngư�
 Recommended disclosure:
 
 > Inner Lens calculates chart structure deterministically and explains it through named traditional frameworks. Interpretations are reflective and conditional, not scientifically validated predictions. Personal details and chart evidence for a reading are taken only from this current conversation.
+
+## Ziwei reading output maturity
+
+The upgraded Ziwei path keeps four maturity levels visible:
+
+1. **Deterministic chart facts:** the pinned calculator's dates, palaces, stars, separate per-star brightness, mutagens, identity, and time/boundary audit.
+2. **Normalized interpretation brief:** evidence IDs select facts already present in that exact raw profile; a mechanism is either a cited normalized rule ID or `interpretation-rule-not-yet-sourced`.
+3. **Host prose:** ChatGPT conditionally explains the five required domains and produces exactly three evidence-linked reflection/action points using only the current conversation.
+4. **Future cited corpus:** reviewed, page-addressable traditional rules by declared school. Until such records exist, unsourced traditional prose is not described as validated.
+
+The 12-cung SVG and text alternative present facts; they do not elevate traditional interpretation to scientific evidence. Private-beta human review must separately assess factual fidelity, clarity, usefulness, respectful Vietnamese, uncertainty calibration, and visual readability.

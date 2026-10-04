@@ -1,4 +1,175 @@
-import type { InsightSystem } from "../core/contracts.js";
+import { z } from "zod";
+
+import { insightSystems, type InsightSystem } from "../core/contracts.js";
+import { runtimeValidationManifest } from "../standards/generated/runtime-validation-manifest.js";
+
+export const UNSUPPORTED_SYSTEMS_RULE = "Do not call Inner Lens tools for Western astrology (Sun/Moon/Rising or planetary aspects), Tarot, or Numerology. These systems are outside scope; do not substitute Bazi, Ziwei, or Liuyao unless the user explicitly requests one.";
+
+export const reportContractHint = "inner-lens.interpretation-report.v2" as const;
+
+/**
+ * Task 6 findings M-3 and I1. Until this fix round, every string in this module -- and three tool
+ * descriptions in `src/server/create-server.ts` -- still carried the `foundation-private-beta`
+ * posture: "All production interpretation methods and rich temporal schemas are unavailable, so
+ * current reports are honest limitations-only reports." That was flatly false for the channel this
+ * release ships: Task 1 flipped fifteen method-activation records to `state: active`, and the
+ * release policy publishes `interpretationAvailability: "domain-rich"`. The instruction surface
+ * was telling the model to withhold capability the release had just activated and certified.
+ * (Task 6 fix round 2 then reverted three of those fifteen to `unavailable` -- see
+ * `assertActivationRecord`'s note and `test/standards/method-prerequisite-satisfiability.test.ts`
+ * -- so the live count is derived here, never restated.)
+ *
+ * Everything below is derived from the generated runtime manifest -- the same artifact
+ * `prepare_interpretation` and `validate_interpretation_report` enforce against -- rather than
+ * restated by hand, so the posture cannot silently drift stale again as activation changes.
+ * `test/policies/instruction-accuracy.test.ts` additionally fails if any instruction or registered
+ * tool description claims a system's methods are unavailable while that system has at least one
+ * active method card.
+ *
+ * What stays deliberately unavailable, and is stated as such: every forecast temporal layer
+ * (`long-cycle`, `annual`, `monthly`, `daily`) for all three systems except Ziwei's calculated
+ * decade window (P3-lite, derived from the manifest by `openForecastExceptions`), the rich
+ * temporal schemas other than the allow-listed `ziwei.temporal`, and every method card still
+ * carrying `state: unavailable`; counts are derived, never restated.
+ */
+const FORECAST_TEMPORAL_LAYERS = ["long-cycle", "annual", "monthly", "daily"] as const;
+
+function activeMethods(system: InsightSystem) {
+  return runtimeValidationManifest.methods.filter(
+    (method) => method.system === system && method.state === "active",
+  );
+}
+
+function unavailableMethodCount(): number {
+  return runtimeValidationManifest.methods.filter(({ state }) => state !== "active").length;
+}
+
+/**
+ * P3-lite: forecast layers a system actually has an active method for, derived from the manifest
+ * (never restated). Today that is Ziwei's `long-cycle` and `annual` -- calculator-computed windows only.
+ */
+function openForecastLayers(system: InsightSystem): string[] {
+  const layers = new Set(activeMethods(system).flatMap(({ temporalLayers }) => temporalLayers));
+  return FORECAST_TEMPORAL_LAYERS.filter((layer) => layers.has(layer));
+}
+
+/** "ziwei long-cycle" style list of every open (system, layer) exception, empty when none. */
+function openForecastExceptions(): string[] {
+  return insightSystems.flatMap((system) => {
+    const layers = openForecastLayers(system);
+    return layers.length === 0 ? [] : [`${system} ${layers.join("/")}`];
+  });
+}
+
+const EXCEPTION_SCOPE = "calculated facts only";
+
+function exceptionClause(): string {
+  const exceptions = openForecastExceptions();
+  return exceptions.length === 0 ? "" : ` except ${exceptions.join(", ")} (${EXCEPTION_SCOPE})`;
+}
+
+/** Active cards that sit at the system's foundational layer; forecast-only cards are named by the exception clause. */
+function foundationalMethods(system: InsightSystem) {
+  const foundational = FOUNDATIONAL_LAYER[system];
+  return activeMethods(system).filter(({ temporalLayers }) => temporalLayers.includes(foundational as never));
+}
+
+/** The claim categories a system may actually own on this channel, in a stable order. */
+function activeClaimCategories(system: InsightSystem): string[] {
+  const foundational = FOUNDATIONAL_LAYER[system];
+  const categories = new Set(
+    activeMethods(system)
+      .filter(({ temporalLayers }) => temporalLayers.includes(foundational as never))
+      .flatMap(({ allowedClaimCategories }) => allowedClaimCategories),
+  );
+  return ["structural", "domain-reflection", "timing-reflection", "synthesis"].filter((category) => categories.has(category as never));
+}
+
+/** The foundational canonical layer each system's evidence is indexed under (see M-2). */
+const FOUNDATIONAL_LAYER: Record<InsightSystem, string> = {
+  liuyao: "casting-moment",
+  bazi: "natal",
+  ziwei: "natal",
+};
+
+const FORECAST_LAYER_LIST = FORECAST_TEMPORAL_LAYERS.join("/");
+
+/**
+ * The model-facing instruction budget is a real design constraint, asserted by
+ * `test/plugin/conversation-policy.test.ts` (`conversationPolicy` < 1200 characters,
+ * `toolGuidance` and `profileToolGuidance` < 500 each). The posture strings below are therefore
+ * written to be *dense*: which method cards are active, at which canonical layer, owning which
+ * claim categories, and what stays unavailable -- and nothing else. Two forms exist because two
+ * budgets exist: `activationPosture()` for the whole-server instruction surface, and the
+ * per-system `systemPosture()` / `profilePosture()` for an individual tool description.
+ */
+function activeSummary(system: InsightSystem): string {
+  const methods = activeMethods(system);
+  return methods.length === 0
+    ? `${system} 0 cards`
+    : `${system} ${foundationalMethods(system).length} cards at ${FOUNDATIONAL_LAYER[system]} (${activeClaimCategories(system).join("+")})`;
+}
+
+/** The exact current per-system posture, derived from activation state. */
+export function activationPosture(): string {
+  return `Reviewed interpretation is active: ${insightSystems.map(activeSummary).join(", ")}.`
+    + ` ${unavailableMethodCount()} method cards, every forecast layer (${FORECAST_LAYER_LIST}) and the rich temporal schemas stay unavailable${exceptionClause()}.`
+    + " Claim only what an active reviewed claim rule owns and canonical evidence supports; keep every other boundary an explicit limitation.";
+}
+
+function systemPosture(system: InsightSystem): string {
+  const methods = activeMethods(system);
+  return methods.length === 0
+    ? `system=${system}: no reviewed method card is active, so its report stays facts-and-limitations only.`
+    : `system=${system}: ${foundationalMethods(system).length} reviewed method cards are active at ${FOUNDATIONAL_LAYER[system]}, owning ${activeClaimCategories(system).join("+")} claims only.`;
+}
+
+/** The compact clause that fits inside an individual tool description's own budget. */
+function shortTemporalClause(system?: InsightSystem): string {
+  const exceptions = system === undefined ? openForecastExceptions() : openForecastExceptions().filter((entry) => entry.startsWith(`${system} `));
+  if (exceptions.length === 0) return "No forecast layer or rich temporal schema is available.";
+  // The mixed-profile tool has the tightest budget, so it names the exception without the scope.
+  const scope = "";
+  return `No forecast layer or rich temporal schema is available except ${exceptions.join(", ")}${scope}.`;
+}
+
+/** `generate_personal_profile` serves both Bazi and Ziwei, so it states both in one clause. */
+function profilePosture(): string {
+  const systems = (["bazi", "ziwei"] as const).map(
+    (system) => `${system} (${activeClaimCategories(system).join("+")})`,
+  );
+  return `Active reviewed ${FOUNDATIONAL_LAYER.bazi} cards: ${systems.join(", ")}. ${shortTemporalClause()}`;
+}
+
+/** The single sentence every temporal/timing instruction shares, so they cannot drift apart. */
+export const TEMPORAL_BOUNDARY_SENTENCE =
+  `Forecast layers (${FORECAST_LAYER_LIST}) and the rich temporal schemas are unavailable for every system${exceptionClause()}, so no calendar-dated forecast, dated window beyond a calculated window, or year-by-year projection is available; a domain reflection is bounded by its own cited evidence and is never a dated conclusion. `
+  + "Liuyao's one active timing-reflection card yields bounded conditional trigger-branch candidates from the cast itself -- never a calendar date, a single favorable window, or an event outcome.";
+
+export const conversationPolicy =
+  "Use facts only from tool structuredContent; never invent or alter chart data. " +
+  "Do not interpret directly from overview, which is display-only. " +
+  "After calculation, registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill, draft the report v2, call validate_interpretation_report, and render only its validatedReport or facts-only fallback in the report widget. " +
+  `${activationPosture()} ` +
+  "Do not infer timing from display values or the current clock. " +
+  "Do not diagnose, replace professional advice, make high-stakes conclusions, prescribe remedies, or guarantee outcomes. " +
+  `Every drafted report must use ${reportContractHint}.`;
+
+export type GuidedSystem = "liuyao" | "bazi" | "ziwei";
+
+// Keep the full routing explanation in SERVER_INSTRUCTIONS and a compact rule on each tool.
+const compactToolPipeline =
+  "Do not call Inner Lens tools for Western astrology, Tarot, or Numerology. " +
+  "Use structuredContent; never interpret overview. Pass exact nested canonicalResult to registered prepare_interpretation; " +
+  `follow matching generated Skill; validate_interpretation_report (${reportContractHint}). `;
+
+export const profileToolGuidance = compactToolPipeline +
+  "request.system=bazi or ziwei. " +
+  profilePosture();
+
+export function toolGuidance(system: GuidedSystem): string {
+  return `${compactToolPipeline}${systemPosture(system)} ${shortTemporalClause(system)}`;
+}
 
 export const SUBJECT_AND_CONTEXT_RULE = `
 SUBJECT AND CONTEXT ISOLATION (mandatory):
@@ -12,36 +183,78 @@ SUBJECT AND CONTEXT ISOLATION (mandatory):
 
 export const BIRTH_CLARIFICATION_RULE = `
 BIRTH INPUT CLARIFICATION (mandatory before the first profile call for a subject):
-- For a numeric slash date DD/MM/YYYY, DD > 12 is unambiguous and DD == MM is equivalent either way. If DD <= 12 and DD != MM, do not guess: ask the user to choose explicitly between "day DD month MM year YYYY" and "day MM month DD year YYYY". A month written as a word is unambiguous.
+- For a numeric slash date DD/MM/YYYY, DD > 12 is unambiguous and DD == MM is equivalent either way. If DD <= 12 and DD != MM, do not guess: ask the user to choose explicitly between "Ngày DD tháng MM năm YYYY" and "Ngày MM tháng DD năm YYYY" as two distinct options. A month written as a word is unambiguous.
+- TIME-OF-DAY CLARIFICATION: if the stated birth time has no unambiguous signal — no explicit 24-hour value, no qualifier such as sáng/trưa/chiều/tối/khuya, no AM/PM — ask which one before filling birthTime; never silently assume morning or afternoon.
 - Reject impossible or incomplete dates and ask for the missing/correct value.
-- Summarize and ask the user to confirm: subject name (or not supplied), gender, complete date, local time, calendar type, leap-month status when lunar, timezone, and birthplace (or not supplied).
-- Only set confirmedBirthDetails=true after the user clearly confirms that summary. If any value changes, summarize the complete set again and reconfirm.
-- The exception is an identical, explicitly confirmed set of details earlier in this same conversation. Never treat a saved memory or another chat as confirmation.
+- Call confirm_birth_details with the current subject name (or not supplied), gender, complete date, local time, calendar type, leap-month status when lunar, and timezone (or birthplace to resolve it). Omit timeBasis on this first call unless the user already explicitly stated a civil/apparent-solar preference earlier in this conversation — deciding it yourself and passing "civil" is a policy violation, not a neutral default. When a longitude is available, apparent-solar is the tool's own default outcome; only pass timeBasis="civil" explicitly, and only when the user has actually said they prefer civil time.
+- Relay confirm_birth_details' returned summary to the user in full and verbatim, character for character, including whichever basis line and closing question it returns. Never summarize, shorten, or reword it.
+- Always pass confirm_birth_details' returned resolvedFields.timezone and resolvedFields.longitude verbatim into the eventual generate_personal_profile call (the token was built from those resolved values, not the raw input) — never substitute the original unresolved place-only input.
+- If the user prefers civil time instead of the apparent-solar result confirm_birth_details defaulted to, call confirm_birth_details again with timeBasis="civil" (and the same resolvedFields) to get a token actually bound to that basis before calling generate_personal_profile with timeBasis="civil" — the first call's token is bound to apparent-solar by default whenever a longitude is available and will not validate against a civil calculation request.
+- Only call generate_personal_profile, with the exact confirmationToken the relevant confirm_birth_details call returned, after the user clearly confirms that summary. If any value changes, call confirm_birth_details again with the updated values and reconfirm — never invent, reuse from a different subject, or guess a token.
+- The confirmationToken is internal plumbing: never display, quote, or mention it to the user.
+- The exception is an identical, explicitly confirmed set of details earlier in this same conversation, still within the same confirm_birth_details call's result. Never treat a saved memory or another chat as confirmation.
+`;
+
+export const TIME_BASIS_AND_BOUNDARIES_RULE = `
+TIME BASIS AND BOUNDARIES
+- confirm_birth_details and confirm_casting_details already surface the civil-vs-apparent-solar choice and preview both when a longitude is available. Do not pre-select timeBasis on the first confirm call for a subject or cast unless the user already explicitly stated a preference in this conversation; let the tool present its own default and relay it in full. Only skip re-asking (act on the user's already-made choice rather than asking cold) once they have genuinely chosen. For a birth chart (confirm_birth_details/generate_personal_profile), the tool's own default is apparent-solar whenever a longitude is available, civil only when none is available. For a Liuyao cast (confirm_casting_details/cast_liuyao), the default is civil unconditionally — a casting time is a reading of the wall clock at the moment of the cast, not a compatibility fallback.
+- State the selected time basis in the result even when it is the tool's own default basis.
+- If boundarySensitivity.materialChange is true, explain the changed fields and do not silently choose a Zi-hour convention.
+- Every Liuyao result always includes Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng). When a casting time is supplied, the result also includes Ganzhi context, Six Spirits (Lục Thú), void branches, and independently derived month/day strength states; those time-dependent facts are omitted for timeless manual charts.
 `;
 
 export const LIUYAO_CLARIFICATION_RULE = `
 LIUYAO QUESTION CLARIFICATION:
 - A cast must have one concrete question about one subject and situation. If the question is broad, combines several decisions, has an ambiguous subject, or lacks the decision/time horizon needed to interpret it, ask a focused follow-up before casting.
 - For supplied line values, preserve all six values exactly in bottom-to-top order. Never reconstruct or reorder them from memory.
+- CASTING TIME CONFIRMATION (cast_liuyao only): call confirm_casting_details with the current casting time and timezone (or casting location to resolve it) before the first cast_liuyao call for that cast, and again if any value changes. Omit timeBasis on the first such call unless the user already explicitly stated a civil/apparent-solar preference earlier in this conversation — deciding it yourself and passing "civil" is a policy violation, not a neutral default.
+- Relay confirm_casting_details' returned summary to the user in full and verbatim, character for character, including the apparent-solar recommendation line when present. Never summarize, shorten, or silently proceed with civil time without literally asking the user to choose; wait for explicit confirmation, then call cast_liuyao with the exact confirmationToken it returned — never invent, reuse from a different cast, or guess a token, and never display, quote, or mention the token itself to the user.
+- Always pass confirm_casting_details' returned resolvedFields.timezone and resolvedFields.longitude verbatim into the eventual cast_liuyao call (the token was built from those resolved values, not the raw input) — never substitute the original unresolved place-only input.
+- If the user chooses apparent-solar time in response to confirm_casting_details' recommendation, call confirm_casting_details again with timeBasis="apparent-solar" (and the same resolvedFields) to get a token actually bound to that basis before calling cast_liuyao with timeBasis="apparent-solar" — the first call's token is bound to civil by default and will not validate against an apparent-solar cast request.
 `;
 
 export const INTERPRETATION_RULE = `
-INTERPRETATION WORKFLOW:
-- After a successful profile or hexagram tool call, automatically provide a basic interpretation in the same reply unless the user explicitly asks for raw data only.
-- Every claim must follow: tool evidence -> traditional interpretive mechanism -> practical, conditional meaning. Clearly distinguish tool facts from interpretation.
-- For Bazi, cover at least character/working style, career, resources/finances, relationships, and wellbeing cautions when the returned data supports them. For Ziwei, cover at least the Life, Career, Wealth, Relationship, and Health palaces when present. For Liuyao, explain the primary hexagram, changing lines, and changed hexagram in relation to the confirmed question; state when the current structural result lacks a deeper datum.
-- Translate technical terms on first use. Do not invent stars, stems/branches, palaces, dates, changing lines, or relationships absent from the current tool result.
-- End the initial interpretation with exactly three practical reflection/action points, each tied to evidence. Use tendencies and conditions, never certainty or fate claims.
-- For follow-up questions, analyze only the relevant chart already present in this conversation and call a relevant Inner Lens tool when fresh calculation is needed. If the available tool data is insufficient, say what is missing instead of filling the gap from general memory.
-- Treat all interpretations as traditional reflective frameworks, not scientifically validated predictions and not a substitute for medical, legal, financial, or safety-critical advice.
+INTERPRETATION PROCESS:
+- After a successful calculation, identify the subject and selected canonical school, then pass only that result's exact current-conversation nested canonicalResult to registered prepare_interpretation, never enriched structuredContent.
+- Do not interpret directly from overview. Its evidence is display-only and cannot satisfy version-2 evidence references.
+- Follow the matching generated Skill, complete the ordered method pack, draft ${reportContractHint}, call validate_interpretation_report, and let the report widget render only the returned validatedReport or deterministic facts-only fallback.
+- The stateless Worker validates the literal attempt supplied. Generated Skills enforce at most one repair: after an invalid attempt 1 they may submit one repaired attempt 2; if that is invalid, attempt 2 becomes facts-only.
+- ${activationPosture()}
+- A drafted claim is admissible only when an active reviewed claim rule owns it, the cited method card is active for the selected school, the claim category is one that card is allowed to own, and every reference resolves to a canonical fact in the prepared evidence index. Everything else stays an explicit limitation, not a softened conclusion.
+- Do not reason from memory or turn stars, stems/branches, palaces, changing lines, display ages, or chart labels into unsupported conclusions.
+- For follow-up questions, use only the relevant current-conversation chart and recalculate when facts are absent. Do not fill a gap from general memory.
+`;
+
+export const TEMPORAL_AND_SCENARIO_RULE = `
+TEMPORAL LAYERING AND SCENARIOS:
+- Do not infer timing from display values or the current clock.
+- ${TEMPORAL_BOUNDARY_SENTENCE}
+- A scenario set is admissible only as three linked branches over claims that already validated; never as a substitute for an unavailable forecast layer.
+`;
+
+export const RECOMMENDATION_CATEGORY_RULE = `
+RECOMMENDATION STRUCTURE:
+- Only a validated report backed by an active reviewed obligation may own an evidence-linked action structure, and every action point must link to a material claim that itself validated. Never manufacture an action point for a claim that did not validate, for an unavailable method, or for an unavailable forecast layer.
+- Recommendations are verification and preparation steps bounded by the cited evidence -- never a remedy, prescription, ritual, purchase, or guaranteed outcome.
+`;
+
+export const CROSS_METHOD_RULE = `
+CROSS-METHOD COMBINATION:
+- Do not synthesize overview payloads. Cross-method interpretation remains unavailable until each source has a validated report; never treat display facts as independent confirmation.
 `;
 
 export const SERVER_INSTRUCTIONS = [
+  UNSUPPORTED_SYSTEMS_RULE,
   "Inner Lens is a stateless, tool-only MCP service for deterministic Bazi, Ziwei, and Liuyao calculations. ChatGPT provides the interpretation.",
+  conversationPolicy,
   SUBJECT_AND_CONTEXT_RULE,
   BIRTH_CLARIFICATION_RULE,
+  TIME_BASIS_AND_BOUNDARIES_RULE,
   LIUYAO_CLARIFICATION_RULE,
   INTERPRETATION_RULE,
+  TEMPORAL_AND_SCENARIO_RULE,
+  RECOMMENDATION_CATEGORY_RULE,
+  CROSS_METHOD_RULE,
 ].join("\n");
 
 export function interpretationPolicy(system: InsightSystem, subjectName?: string) {
@@ -51,8 +264,21 @@ export function interpretationPolicy(system: InsightSystem, subjectName?: string
     contextScope: "current-conversation-only",
     allowedEvidence: ["current conversation user messages", "current conversation Inner Lens tool results"],
     forbiddenEvidence: ["saved memory", "prior chats", "project history", "facts inferred from another subject"],
-    firstResponse: "Provide a basic interpretation automatically unless raw data only was requested.",
-    claimStructure: "tool evidence -> traditional mechanism -> conditional practical meaning",
-    certainty: "reflective tendencies only; no guaranteed predictions",
+    firstResponse: `Follow the active ${reportContractHint} pipeline; ${systemPosture(system)}`,
+    claimStructure: activeMethods(system).length === 0
+      ? "validated limitations-only report; no direct overview interpretation"
+      : `validated ${reportContractHint} report whose every claim is owned by an active reviewed claim rule and cited to canonical evidence (${activeClaimCategories(system).join(", ")}); no direct overview interpretation`,
+    certainty: TEMPORAL_BOUNDARY_SENTENCE,
   } as const;
 }
+
+export const interpretationPolicySchema = z.object({
+  subject: z.string(),
+  system: z.enum(insightSystems),
+  contextScope: z.string(),
+  allowedEvidence: z.array(z.string()),
+  forbiddenEvidence: z.array(z.string()),
+  firstResponse: z.string(),
+  claimStructure: z.string(),
+  certainty: z.string(),
+});
