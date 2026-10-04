@@ -544,7 +544,8 @@ describe("Ziwei Zhongzhou method pack", () => {
       "scopeIds[0]",
       "startInstant",
       "endInstant",
-      "annual, monthly, and daily",
+      "Keep the monthly and daily layers as explicit report limitations",
+      "annual is owned by ziwei.method.annual-cycle.v1",
     ]) expect(text, `long-cycle card omits ${token}`).toContain(token);
     expect(longCycle.requiresCountercheck).toBe(false);
     expect(longCycle.requires).toEqual(["ziwei.school.zhongzhou.v1", "ziwei.star-scope.decadal"]);
