@@ -1,5 +1,7 @@
 # Runbook Pha 0: xác thực widget trong ChatGPT
 
+> **Trạng thái: đã hoàn tất, giữ làm lịch sử (2026-10-04).** 0a (đối chiếu tài liệu) đã được chủ dự án miễn; probe đã xóa khỏi `main` và Worker probe đã xóa khỏi Cloudflare. Muốn chạy lại các kịch bản, lấy mã probe từ lịch sử git (`git checkout f19511e`, giống hệt ở `8c0ceaf`), không phải từ nhánh. Kết quả Pha 0 nằm ở `docs/research/chart-ui-compat-note.md`.
+
 Mục đích: điền `docs/research/chart-ui-compat-note.md` bằng quan sát thật. Spec: `docs/superpowers/specs/2026-10-04-chart-ui-fidelity-design.md` (mục 3 và 8). Plan: `docs/superpowers/plans/2026-10-04-chart-ui-phase0-probe.md`.
 
 Probe chỉ dùng dữ liệu hư cấu. Không nhập ngày sinh, câu hỏi hay thông tin cá nhân vào cuộc trò chuyện thử.
@@ -17,7 +19,7 @@ Với từng dòng của bảng "Xác thực tài liệu" trong compat note, ghi
 
 ## 0b. Deploy probe
 
-1. Checkout commit có thư mục `probe/chart-ui/` (nhánh `claude/zen-gauss-7hpy2e`, trước commit xóa probe).
+1. Checkout commit có thư mục `probe/chart-ui/`: `git checkout f19511e` (hoặc `8c0ceaf`); thư mục này không còn ở `main`.
 2. `npm ci` nếu chưa cài dependency.
 3. `npx wrangler deploy --config probe/chart-ui/wrangler.jsonc` (đăng nhập Cloudflare của bạn; không đưa API token vào GitHub). Worker tên `inner-lens-chart-probe`, không đụng Worker `inner-lens`.
 4. Ghi lại URL `https://inner-lens-chart-probe.<subdomain>.workers.dev` và kiểm tra: `curl <url>/health` trả `ok`.

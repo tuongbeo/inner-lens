@@ -38,7 +38,7 @@
 | `theme` từ host | Ưu tiên `window.openai.theme`, fallback `prefers-color-scheme` |
 | `callTool` cần `openai/widgetAccessible` | **Không dùng** (mục 7) |
 
-**Kết quả Pha 0 (2026-10-04).** Chủ dự án miễn 0a (đối chiếu tài liệu); các điểm trên được quan sát trực tiếp trong ChatGPT thật (bản web, desktop) ở S1–S8, chi tiết tại `docs/research/chart-ui-compat-note.md`. Xác nhận bằng số liệu thô: `toolOutput` và `toolResponseMetadata` (`_meta`) đều tới widget với payload tới 512 KB mỗi kênh; `requestDisplayMode` fullscreen/inline được chấp nhận. Khác giả định: `maxHeight` không có. S2, S4 (giao diện tối), S6, S7, S8 mới được chủ dự án xác nhận bằng lời, chưa có báo cáo thô hay ảnh. Chưa đọc giá trị của `view`, `hostInfo`, `surfaceBackgroundColor`, `subjectId` (xem compat note).
+**Kết quả Pha 0 (2026-10-04).** Chủ dự án miễn 0a (đối chiếu tài liệu); chi tiết tại `docs/research/chart-ui-compat-note.md`. **Có số liệu thô** (ChatGPT bản web, desktop, Chrome/macOS): `toolOutput` và `toolResponseMetadata` (`_meta`) đều tới widget với payload tới 512 KB mỗi kênh (đo bằng độ dài `JSON.stringify` của chuỗi ASCII); `requestDisplayMode` fullscreen/inline trả `granted` (chỉ là phản hồi của API). **Chỉ có xác nhận bằng lời của chủ dự án, chưa có báo cáo thô hay ảnh:** S2 (`widgetState`), S3 (fullscreen thực tế), S4 (giao diện tối), S6 (mạng/CSP bị chặn), S7, S8. **Chưa quan sát (0a miễn):** `callTool` và `openai/widgetAccessible`; nửa "chỉ widget thấy, không tốn context của model" của `_meta` (probe không kiểm tra model có thấy `_meta` hay không). Khác giả định: `maxHeight` là `undefined` trong một phiên inline trên desktop web. Chưa đọc giá trị của `view`, `hostInfo`, `surfaceBackgroundColor`, `subjectId` (xem compat note).
 
 **Mức xác thực ban đầu (trước Pha 0, giữ để truy vết).** Các điểm trên lấy từ kết quả tìm kiếm tham chiếu [Apps SDK reference](https://developers.openai.com/apps-sdk/reference), [state management](https://developers.openai.com/apps-sdk/build/state-management) và [bài mô tả window.openai](https://deepwiki.com/openai/openai-apps-sdk-examples/4.2-window.openai-api-reference). Trang gốc `developers.openai.com` bị egress chặn trong môi trường phát triển, nên **chưa được đọc trực tiếp**. Pha 0 phải xác thực từng dòng bảng này; khi thực tế khác tài liệu, thực tế thắng và spec được sửa.
 
@@ -71,6 +71,8 @@ src/presentation/chart-app.ts    # import chuỗi đã build; giữ CHART_APP_UR
 
 Quy tắc: dữ liệu cũ giữ nguyên chỗ cũ (`structuredContent.viewModel`); dữ liệu mới chỉ để vẽ đi vào `_meta` (Pha 0 đã xác nhận `_meta` tới được widget, ngân sách 256 KB mỗi kênh); `viewModel` chỉ là phương án dự phòng khi `_meta` vắng, với kích thước được kiểm soát. Widget luôn đọc `_meta` trước, fallback `structuredContent`.
 
+**Đơn vị và phạm vi của ngân sách.** 256 KB tính theo byte UTF-8 của `JSON.stringify` của từng kênh. Ngưỡng 512 KB đã đo bằng chuỗi ASCII toàn chữ `x` (độ dài chuỗi bằng số byte), loại dữ liệu nén rất tốt; chưa đo với tiếng Việt/Hán hay khi có nén. Ngân sách này áp dụng cho `_meta`. `structuredContent` giữ gọn, dưới 64 KB, vì phần hiển thị tool output trong chat bị cắt từ `kb: 64` (theo chủ dự án) và chưa kiểm chứng model nhận gì.
+
 ## 5. Thiết kế hình ảnh
 
 ### 5.1 Tử Vi (Pha 1)
@@ -93,7 +95,7 @@ Thanh đầu: nguyệt trụ, nhật trụ, tuần không, Cung/ngũ hành. Hai 
 - **Tab** Tổng quan / Lá số / Dữ liệu / Giải thích ("Dữ liệu" dùng `plainText` đã có). Tab và cung đang chọn lưu bằng `setWidgetState`.
 - **Chọn cung** mở panel chi tiết dưới lưới (không modal).
 - **Tam phương tứ chính**: SVG overlay từ `palace.relations`; client không tính hình học.
-- **Lớp vận hạn**: đại hạn (đã có) rồi lưu niên. Phụ thuộc lớp annual của Ziwei (xem `2026-10-04-ziwei-annual-design.md`): kết quả annual là một năm âm lịch mỗi lần gọi `calculateZiweiTemporalProfile`, nên kết quả ban đầu chứa khoảng 10 năm lưu niên tức khoảng 10 lần tính server-side. **Đã chốt: chấp nhận.** Điều kiện: phạm vi là các năm của đại hạn hiện tại; chi phí tính và kích thước payload phải được đo (đặt ngân sách cụ thể ở kế hoạch triển khai) và nếu vượt, giảm số năm thay vì chuyển sang `callTool`. Pha 2 chỉ bắt đầu sau khi PR lớp annual được duyệt.
+- **Lớp vận hạn**: đại hạn (đã có) rồi lưu niên. Phụ thuộc lớp annual của Ziwei (xem `2026-10-04-ziwei-annual-design.md`): kết quả annual là một năm âm lịch mỗi lần gọi `calculateZiweiTemporalProfile`, nên kết quả ban đầu chứa khoảng 10 năm lưu niên tức khoảng 10 lần tính server-side. **Đã chốt: chấp nhận.** Điều kiện: phạm vi là các năm của đại hạn hiện tại; chi phí tính và kích thước payload phải được đo (ngân sách payload đã chốt 256 KB mỗi kênh, xem mục 4 và 11; ngân sách chi phí tính đặt ở kế hoạch triển khai) và nếu vượt, giảm số năm thay vì chuyển sang `callTool`. Pha 2 chỉ bắt đầu sau khi PR lớp annual được duyệt.
 - **Export SVG**: tái dùng `ziwei-svg.ts` cho Tử Vi; Bát Tự/Lục Hào chỉ có text fallback.
 - **Mở rộng**: nút gọi `requestDisplayMode('fullscreen')`; nếu host từ chối thì giữ inline.
 
@@ -111,12 +113,12 @@ Pha 0 gồm hai phần vì môi trường phát triển không đọc được t
 
 **0b. Widget thăm dò (làm trên nhánh bỏ đi).** Một resource `ui://widget/inner-lens-probe.html` chỉ in ra (không chứa dữ liệu thật, chỉ fixture hư cấu): `Object.keys(window.openai)`, `toolOutput`, `toolResponseMetadata`, `widgetState` sau `setWidgetState`, `theme`, `displayMode`, `maxHeight`, `safeArea`, kết quả `requestDisplayMode('fullscreen')`, kích thước viewport, và có hay không request mạng bị chặn. Tool thăm dò trả cả `structuredContent` lẫn `_meta` khác nhau để phân biệt được nguồn.
 
-**Việc cần chủ dự án làm:** triển khai bản preview và gắn vào ChatGPT developer mode để chạy probe; gửi lại ảnh chụp/văn bản kết quả. Tôi không tự chạy được bước này.
+**Việc chủ dự án đã làm:** deploy probe, gắn vào ChatGPT developer mode, chạy S1–S8 và gửi kết quả.
 
 **Exit gate Pha 0:**
-1. `compat-note` đã điền, có URL và ngày.
-2. Xác nhận bằng quan sát thật: `_meta` có tới widget không; `widgetState` giữ qua re-render không; `requestDisplayMode` hoạt động không; `theme` đúng ở sáng/tối; kích thước tối đa payload không bị cắt.
-3. Quyết định ghi lại: dữ liệu mới của mục 4 đi `_meta` hay `viewModel`.
+1. `compat-note` đã điền, có URL và ngày. **Đạt theo miễn trừ:** 0a được miễn nên không có URL tài liệu; phần thực nghiệm có số liệu thô cho S1 và S5, còn lại theo lời chủ dự án.
+2. Xác nhận bằng quan sát thật: `_meta` có tới widget không; `widgetState` giữ qua re-render không; `requestDisplayMode` hoạt động không; `theme` đúng ở sáng/tối; kích thước tối đa payload không bị cắt. **Đạt một phần:** S1 và S5 có số liệu thô; S2, S3, S4, S6, S7, S8 theo lời chủ dự án; kích thước mới tìm được cận dưới 512 KB (chưa tìm ra giới hạn thật).
+3. Quyết định ghi lại: dữ liệu mới của mục 4 đi `_meta` hay `viewModel`. **Đạt:** `_meta`.
 4. Probe và nhánh thăm dò bị xóa; không merge vào sản phẩm.
 
 Pha 1 không bắt đầu trước khi Pha 0 qua gate.
@@ -130,7 +132,7 @@ Pha 1 không bắt đầu trước khi Pha 0 qua gate.
 | Accessibility | axe trên fixture ba hệ; tương phản token sáng/tối; thao tác bàn phím |
 | Responsive | Playwright 320/768/1280, zoom 200%, nhãn tiếng Việt dài |
 | Bảo mật | Không request mạng; CSP rỗng; payload độc hại |
-| Thực tế | Pha 0: ảnh chụp trong ChatGPT inline/fullscreen/sáng/tối; Pha 1 và 2: lặp lại với fixture hư cấu |
+| Thực tế | Pha 0: ảnh chụp trong ChatGPT inline/fullscreen/sáng/tối (thực tế chỉ có số liệu thô cho S1 và S5, phần còn lại theo lời chủ dự án, nên Pha 1 phải bù bằng ảnh); Pha 1 và 2: lặp lại với fixture hư cấu |
 
 ## 10. Rủi ro và giảm thiểu
 
@@ -148,7 +150,9 @@ Pha 1 không bắt đầu trước khi Pha 0 qua gate.
 1. Ngân sách chi phí tính server-side cho khoảng 10 năm lưu niên (payload đã có trần 256 KB mỗi kênh; chi phí tính đo ở Pha 2).
 2. Bát Tự Pha 1b (thần sát, Trường Sinh, Mệnh cung, Thai nguyên): có mở rộng calculator không, và theo nguồn nào? (ngoài spec này)
 3. Ý nghĩa và giá trị của `subjectId`, `view`, `hostInfo`, `surfaceBackgroundColor` do host cung cấp; `subjectId` liên quan đến yêu cầu cô lập giữa các cuộc trò chuyện. (cần đọc tài liệu hoặc đo thêm trước khi dựa vào, vì 0a đã được miễn)
-4. S2, S4 (giao diện tối), S6, S7, S8 chưa có báo cáo thô hay ảnh độc lập. (rủi ro chấp nhận; lặp lại bằng fixture hư cấu ở Pha 1)
+4. S2, S3 (fullscreen thực tế), S4 (giao diện tối), S6, S7, S8 chưa có báo cáo thô hay ảnh độc lập. (rủi ro chấp nhận; lặp lại bằng fixture hư cấu ở Pha 1)
+5. `_meta` có thật sự ẩn với model không, và model nhận gì khi `structuredContent` lớn (phần hiển thị bị cắt từ 64 KB)? (chưa kiểm chứng; nên hỏi model trích marker `M-` trong một lần chạy kế tiếp)
+6. `callTool` và `openai/widgetAccessible` chưa được quan sát; quyết định không dùng (mục 7) dựa trên lý do thiết kế, không dựa trên quan sát.
 
 **Đã chốt (2026-10-04)**
 - Dữ liệu mới của mục 4 đi `_meta`; ngân sách payload 256 KB mỗi kênh (Pha 0).
