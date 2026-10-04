@@ -11,6 +11,7 @@ primaryMethods:
   - ziwei.method.domain-analysis.v1
   - ziwei.method.timing.v1
   - ziwei.method.long-cycle.v1
+  - ziwei.method.annual-cycle.v1
 optionalMethods: []
 prohibitedMixing:
   - ziwei.school.sanhe.v1

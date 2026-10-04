@@ -164,6 +164,7 @@ const SYSTEM_CONFIG: Record<System, SystemConfig> = {
           id("ziwei.method.domain-analysis.v1"),
           id("ziwei.method.timing.v1"),
           id("ziwei.method.long-cycle.v1"),
+          id("ziwei.method.annual-cycle.v1"),
         ],
       },
       { id: id("ziwei.school.sanhe.v1"), methodIds: [] },

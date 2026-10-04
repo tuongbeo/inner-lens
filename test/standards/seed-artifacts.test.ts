@@ -168,7 +168,7 @@ describe("OMDS seed artifacts", () => {
 
   it("migrates every authored method card to a complete typed safety policy", () => {
     const paths = methodCardPaths();
-    expect(paths).toHaveLength(23);
+    expect(paths).toHaveLength(24);
 
     for (const path of paths) {
       const card = load(path);

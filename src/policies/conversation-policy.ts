@@ -158,7 +158,7 @@ const compactToolPipeline =
   `follow matching generated Skill; validate_interpretation_report (${reportContractHint}). `;
 
 export const profileToolGuidance = compactToolPipeline +
-  "request.system=bazi or request.system=ziwei. " +
+  "request.system=bazi or ziwei. " +
   profilePosture();
 
 export function toolGuidance(system: GuidedSystem): string {

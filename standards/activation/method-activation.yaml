@@ -305,6 +305,25 @@ records:
         revision: task-p3-lite-claim-rule-review.2026-10-03
         decision: approved
     disputeWaivers: []
+  - methodCardId: ziwei.method.annual-cycle.v1
+    methodVersion: 1
+    state: active
+    claimRules:
+      - id: ziwei.claim.annual-window.v1
+        claimType: timing-reflection
+        temporalLayers: [annual]
+        sourceIds: [linden-ziwei-method-authority]
+      - id: ziwei.claim.annual-transformations.v1
+        claimType: timing-reflection
+        temporalLayers: [annual]
+        sourceIds: [linden-ziwei-method-authority]
+    oracleRefs: [ziwei-temporal-oracle]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-annual-claim-rule-review.2026-10-04
+        decision: approved
+    disputeWaivers: []
   - methodCardId: ziwei.method.verify-chart.v1
     methodVersion: 1
     state: unavailable

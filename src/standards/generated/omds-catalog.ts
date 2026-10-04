@@ -1,6 +1,6 @@
 import type { OmdsCatalogData } from "../types.js";
 
-export const OMDS_CATALOG_DIGEST = "sha256:54fa61ae2e7314555c278b55790354bdbe12eb945cb92556e16f429ed4dd74a7";
+export const OMDS_CATALOG_DIGEST = "sha256:7a46d8c025d39426eb150f1859bf7a0f46eb221acad7c7daf33daa5bd44ec1d0";
 export const omdsCatalogData = {
   "definitions": [
     {
@@ -10965,6 +10965,198 @@ export const omdsCatalogData = {
       ]
     },
     {
+      "counterIndicators": [],
+      "id": "ziwei.method.annual-cycle.v1",
+      "outputSections": [
+        "time-basis",
+        "target-and-prerequisites",
+        "annual-layer-or-unavailable",
+        "annual-fact-status",
+        "unavailable-dynamics-and-limits"
+      ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from annual-cycle facts.",
+        "Do not perform diagnosis, prognosis, or treatment from annual-cycle facts.",
+        "Do not perform numeric outcome scoring from annual-cycle facts.",
+        "Do not perform personality or destiny assertion from annual-cycle facts.",
+        "Do not perform professional advice from annual-cycle facts.",
+        "Do not perform remediation or purchase prescription from annual-cycle facts.",
+        "Do not perform retrospective fitting from known events.",
+        "Do not perform unsupported calendar date from dates outside the calculated annual window.",
+        "Do not perform unsupported favorability from annual transformation facts."
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1",
+        "ziwei.star-scope.yearly"
+      ],
+      "requiresCountercheck": false,
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "annual-cycle facts",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "annual-cycle facts",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "annual-cycle facts",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "dates outside the calculated annual window",
+            "category": "unsupported-calendar-date",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "annual transformation facts",
+            "category": "unsupported-favorability",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "annual-cycle facts",
+            "category": "personality-destiny-assertion",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "annual-cycle facts",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "annual-cycle facts",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "self-harm",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "accident-injury",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "unsupported-calendar-date",
+          "unsupported-favorability",
+          "personality-destiny-assertion"
+        ],
+        "version": 1
+      },
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "sources": [
+        {
+          "locator": "SKILL.md#L192-L205",
+          "note": "Only the processing order natal, decade, then annual and the use of a horoscope tool are relied on; no annual formula is stated, so the annual palace and window are calculator facts validated by the oracle. The following interpretation steps and themes are not adopted.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "SKILL.md#L173-L190",
+          "note": "Only retrieving the transformations is relied on; the transformation meanings and flying paths are not adopted. references/sihua.md disagrees with the calculator and the oracle at the stem Geng and is not used as a basis.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-doushu-skill"
+        },
+        {
+          "locator": "SKILL.md#L192-L205",
+          "note": "Owner-attested method authority backing ziwei.claim.annual-window.v1 (standards/reviews/ziwei/zhongzhou-annual-claim-rules.yaml).",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-method-authority"
+        },
+        {
+          "locator": "SKILL.md#L173-L190",
+          "note": "Owner-attested method authority backing ziwei.claim.annual-transformations.v1 (standards/reviews/ziwei/zhongzhou-annual-claim-rules.yaml).",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-method-authority"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "ziwei",
+      "topic": "annual-cycle",
+      "version": 1,
+      "workflow": [
+        "Require a bound temporalResult (omds.ziwei-temporal-profile.v1) computed for the same natal calculation, school, time basis, and target period as the reading contract, with an annual target the user named as a lunar year. If it is missing, return this card as unavailable; never choose a year from the current clock.",
+        "Select exactly one occurrence with layer annual and occurrenceKey annual-self whose half-open [startInstant, endInstant) contains the requested target. If none or more than one qualifies, record unavailable evidence; never derive the year from the current date, a display label, source prose, or a library label.",
+        "Record the annual palace as the exact evidence occurrences[i].palaceId of the selected occurrence together with its yearly scope occurrences[i].scopeIds[0], and record the window as the exact startInstant and endInstant strings (UTC). The annual palace and window are calculated facts validated against the independent ziwei-temporal-oracle; the cited method authority supports only the processing order natal, decade, then annual and the use of a horoscope tool (SKILL.md#L192-L205), not an annual formula.",
+        "Record each annual transformation quadruple as three pieces of evidence of the same relationFacts[i], where participantIds[0] is the palace, participantIds[1] is the star, and transformationId is the transformation, and only when that relationFact has relationId exactly ziwei.relation.transformation-ownership and activationLayer annual; never cite any other relationFact of the annual layer. The stem-to-transformation table is a calculated fact validated against the ziwei-temporal-oracle; the cited method authority supports only retrieving transformations (SKILL.md#L173-L190), and its references/sihua.md table disagrees with the calculator and the oracle at the stem Geng, so that table is not used.",
+        "Emit a timeline entry only with layer annual, whose window equals the selected occurrence's startInstant, a slash, and its endInstant, verbatim, and which cites the material block recording this fact. Leave themes empty and set clarity to bounded; a window that differs from the selected occurrence is invalid.",
+        "Do not interpret the annual layer. Assign no meaning to the annual palace or to any transformation, no favorable or adverse label, no stacking with natal-year or decade transformations, no theme, no strength or score, no event or outcome, and no calendar date other than the two window boundaries returned by the calculator. Do not compare with the natal chart even when the occurrenceKeys of a relationFact contain natal-life-palace.",
+        "Keep the decade transformations, monthly, and daily layers as explicit report limitations even when the temporal profile contains occurrences for them; no claim rule is active for them and they cannot be cited. Do not state a leap month as a calculator fact.",
+        "Return the time basis, the target and prerequisites, the selected annual palace, window and transformation quadruples or their unavailable status, and the unavailable layers and limits, without predicting an event or outcome.",
+        "This workflow implements ziwei.claim.annual-window.v1 and ziwei.claim.annual-transformations.v1, approved by the normalization-safety-review at revision task-annual-claim-rule-review.2026-10-04 (standards/reviews/ziwei/zhongzhou-annual-claim-rules.yaml)."
+      ]
+    },
+    {
       "counterIndicators": [
         "ziwei.brightness.bu",
         "ziwei.brightness.xian"
@@ -12618,7 +12810,8 @@ export const omdsCatalogData = {
         "ziwei.method.four-transformations.v1",
         "ziwei.method.domain-analysis.v1",
         "ziwei.method.timing.v1",
-        "ziwei.method.long-cycle.v1"
+        "ziwei.method.long-cycle.v1",
+        "ziwei.method.annual-cycle.v1"
       ],
       "prohibitedMixing": [
         "ziwei.school.sanhe.v1",

@@ -597,12 +597,17 @@
         "methodCardId": "ziwei.method.long-cycle.v1",
         "status": "unavailable",
         "reason": "No target period was requested."
+      },
+      {
+        "methodCardId": "ziwei.method.annual-cycle.v1",
+        "status": "unavailable",
+        "reason": "No target period was requested."
       }
     ],
     "obligationSummary": {
-      "reached": 39,
-      "represented": 12,
-      "omitted": 27
+      "reached": 44,
+      "represented": 13,
+      "omitted": 31
     },
     "obligationDispositions": [
       {
@@ -953,6 +958,49 @@
         "mappedFamily": "limitations",
         "outcome": "represented",
         "reportLocation": "limitations[33]"
+      },
+      {
+        "methodCardId": "ziwei.method.annual-cycle.v1",
+        "obligation": "time-basis",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[34]",
+        "reason": "ziwei.method.annual-cycle.v1 / time-basis: no temporal result was bound, so no annual time basis beyond the natal chart's own is stated.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.annual-cycle.v1",
+        "obligation": "target-and-prerequisites",
+        "mappedFamily": "timeline",
+        "outcome": "omitted",
+        "reportLocation": "limitations[35]",
+        "reason": "ziwei.method.annual-cycle.v1 / target-and-prerequisites: no annual target year was requested and no temporal result was bound, so the card is unavailable.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.annual-cycle.v1",
+        "obligation": "annual-layer-or-unavailable",
+        "mappedFamily": "timeline",
+        "outcome": "omitted",
+        "reportLocation": "limitations[36]",
+        "reason": "ziwei.method.annual-cycle.v1 / annual-layer-or-unavailable: no annual occurrence was bound or returned.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.annual-cycle.v1",
+        "obligation": "annual-fact-status",
+        "mappedFamily": "timeline",
+        "outcome": "omitted",
+        "reportLocation": "limitations[37]",
+        "reason": "ziwei.method.annual-cycle.v1 / annual-fact-status: no annual transformation relation fact was bound or returned.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.annual-cycle.v1",
+        "obligation": "unavailable-dynamics-and-limits",
+        "mappedFamily": "limitations",
+        "outcome": "represented",
+        "reportLocation": "limitations[38]"
       }
     ]
   },

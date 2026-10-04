@@ -493,7 +493,7 @@ describe("method activation", () => {
   it("initializes every current method card with a resolvable activation record", () => {
     const currentRegistry = loadMethodActivationRegistry(process.cwd());
 
-    expect(currentRegistry.records).toHaveLength(23);
+    expect(currentRegistry.records).toHaveLength(24);
     expect(currentRegistry.sourceRoles.get("jinchenma94-bazi-skill")).toBe("methodology-reference");
   });
 
@@ -512,7 +512,7 @@ describe("method activation", () => {
   // `prerequisiteStatus` could never satisfy their `requires` entries from a prepared evidence
   // index — the same defect class as finding M-2. See
   // test/standards/method-prerequisite-satisfiability.test.ts for the standing gate.
-  it("activates exactly the 13 reviewed, claim-rule-backed, prerequisite-satisfiable method cards under full-interpretation", () => {
+  it("activates exactly the 14 reviewed, claim-rule-backed, prerequisite-satisfiable method cards under full-interpretation", () => {
     const registry = loadMethodActivationRegistry(process.cwd());
     const activeIds = registry.records
       .filter(({ state }) => state === "active")
@@ -528,6 +528,7 @@ describe("method activation", () => {
       "liuyao.method.timing.v1",
       "liuyao.method.tomb-storage.v1",
       "liuyao.method.use-spirit-selection.v1",
+      "ziwei.method.annual-cycle.v1",
       "ziwei.method.domain-analysis.v1",
       "ziwei.method.four-transformations.v1",
       "ziwei.method.global-star-system.v1",

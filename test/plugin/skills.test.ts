@@ -57,7 +57,7 @@ const systems = [
     profileId: parseCanonicalId("ziwei.school.zhongzhou.v1"),
     schemaVersion: "omds.ziwei-profile.v1",
     tool: "generate_personal_profile",
-    cards: 8,
+    cards: 9,
   },
 ];
 
