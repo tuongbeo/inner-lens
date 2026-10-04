@@ -74,8 +74,8 @@ const COMPATIBILITY_SCHEMA = join("standards", "schemas", "compatibility-manifes
  * that must be active to justify it. Ziwei's decade (long-cycle) window is a calculator-computed
  * fact validated against the independent temporal oracle; no other temporal schema is allowed.
  */
-export const ALLOWED_ACTIVE_TEMPORAL_SCHEMAS: Readonly<Record<string, string>> = {
-  "ziwei.temporal": "ziwei.method.long-cycle.v1",
+export const ALLOWED_ACTIVE_TEMPORAL_SCHEMAS: Readonly<Record<string, readonly string[]>> = {
+  "ziwei.temporal": ["ziwei.method.long-cycle.v1", "ziwei.method.annual-cycle.v1"],
 };
 
 function assertActiveTemporalSchemas(manifest: CompatibilityManifestV4, channel: string): void {
@@ -88,14 +88,16 @@ function assertActiveTemporalSchemas(manifest: CompatibilityManifestV4, channel:
     throw new Error(`${channel} policy activeTemporalSchemas must equal the active temporal schemas in the manifest`);
   }
   for (const id of declared) {
-    const requiredMethod = Object.hasOwn(ALLOWED_ACTIVE_TEMPORAL_SCHEMAS, id)
+    const requiredMethods = Object.hasOwn(ALLOWED_ACTIVE_TEMPORAL_SCHEMAS, id)
       ? ALLOWED_ACTIVE_TEMPORAL_SCHEMAS[id]
       : undefined;
-    if (requiredMethod === undefined) {
+    if (requiredMethods === undefined) {
       throw new Error(`${channel} policy does not allow temporal schema ${id} to be active`);
     }
-    if (manifest.methods[requiredMethod]?.state !== "active") {
-      throw new Error(`${channel} policy requires ${requiredMethod} to be active while ${id} is active`);
+    for (const requiredMethod of requiredMethods) {
+      if (manifest.methods[requiredMethod]?.state !== "active") {
+        throw new Error(`${channel} policy requires ${requiredMethod} to be active while ${id} is active`);
+      }
     }
   }
 }
@@ -635,7 +637,7 @@ export function renderCompatibilityManifestModule(
     "",
     "export const compatibilityManifest: CompatibilityManifestV4 = canonicalCompatibilityManifest;",
     "",
-    "const ALLOWED_ACTIVE_TEMPORAL_SCHEMAS: Readonly<Record<string, string>> = { \"ziwei.temporal\": \"ziwei.method.long-cycle.v1\" };",
+    "const ALLOWED_ACTIVE_TEMPORAL_SCHEMAS: Readonly<Record<string, readonly string[]>> = { \"ziwei.temporal\": [\"ziwei.method.long-cycle.v1\", \"ziwei.method.annual-cycle.v1\"] };",
     "",
     "function assertActiveTemporalSchemas(manifest: CompatibilityManifestV4, channel: string): void {",
     "  const declared = [...manifest.releasePolicy.activeTemporalSchemas];",
@@ -647,12 +649,14 @@ export function renderCompatibilityManifestModule(
     "    throw new Error(`${channel} policy activeTemporalSchemas must equal the active temporal schemas in the manifest`);",
     "  }",
     "  for (const id of declared) {",
-    "    const requiredMethod = Object.hasOwn(ALLOWED_ACTIVE_TEMPORAL_SCHEMAS, id) ? ALLOWED_ACTIVE_TEMPORAL_SCHEMAS[id] : undefined;",
-    "    if (requiredMethod === undefined) {",
+    "    const requiredMethods = Object.hasOwn(ALLOWED_ACTIVE_TEMPORAL_SCHEMAS, id) ? ALLOWED_ACTIVE_TEMPORAL_SCHEMAS[id] : undefined;",
+    "    if (requiredMethods === undefined) {",
     "      throw new Error(`${channel} policy does not allow temporal schema ${id} to be active`);",
     "    }",
-    "    if (manifest.methods[requiredMethod]?.state !== \"active\") {",
-    "      throw new Error(`${channel} policy requires ${requiredMethod} to be active while ${id} is active`);",
+    "    for (const requiredMethod of requiredMethods) {",
+    "      if (manifest.methods[requiredMethod]?.state !== \"active\") {",
+    "        throw new Error(`${channel} policy requires ${requiredMethod} to be active while ${id} is active`);",
+    "      }",
     "    }",
     "  }",
     "}",
