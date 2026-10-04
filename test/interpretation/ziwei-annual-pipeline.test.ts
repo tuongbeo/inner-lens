@@ -172,14 +172,16 @@ async function validate(fixture: Fixture, report: unknown, options: { withTempor
   });
 }
 
-const WITHOUT_TEMPORAL_UNIQUE_CODES = [
-  "EVIDENCE_UNRESOLVED",
-  "METHOD_PREREQUISITE_UNSATISFIED",
-  "REPORT_DIGEST_MISMATCH",
-  "REPORT_REQUIRED_LIMITATION_MISSING",
-  "TEMPORAL_LAYER_UNAVAILABLE",
-  "TEMPORAL_TIMELINE_LAYER_MISMATCH",
-  "TEMPORAL_WINDOW_MISMATCH",
+const WITHOUT_TEMPORAL_ERRORS = [
+  "EVIDENCE_UNRESOLVED@/report/domainAnalysis/0/supportingEvidence/0",
+  "EVIDENCE_UNRESOLVED@/report/domainAnalysis/0/supportingEvidence/1",
+  "METHOD_PREREQUISITE_UNSATISFIED@/report/domainAnalysis/0",
+  "REPORT_DIGEST_MISMATCH@/preparedContextDigest",
+  "REPORT_REQUIRED_LIMITATION_MISSING@/report/limitations",
+  "TEMPORAL_LAYER_UNAVAILABLE@/report/domainAnalysis/0/supportingEvidence/0",
+  "TEMPORAL_LAYER_UNAVAILABLE@/report/domainAnalysis/0/supportingEvidence/1",
+  "TEMPORAL_TIMELINE_LAYER_MISMATCH@/report/timeline/0/layer",
+  "TEMPORAL_WINDOW_MISMATCH@/report/timeline/0/window",
 ];
 const codes = (result: { errors: Array<{ code: string }> }) => result.errors.map(({ code }) => code);
 
@@ -215,10 +217,8 @@ describe("Ziwei annual (Phase B) runtime pipeline: window gate", () => {
     const fixture = await setup();
     const result = await validate(fixture, annualWindowReport(fixture), { withTemporal: false });
     expect(result.valid).toBe(false);
-    // The exact multiset and order are an incidental detail of validator pass ordering; the contract is
-    // the unique code set, plus an explicit rejection of the annual claim itself.
-    expect([...new Set(codes(result))].sort()).toEqual(WITHOUT_TEMPORAL_UNIQUE_CODES);
-    expect(codes(result)).toContain("TEMPORAL_LAYER_UNAVAILABLE");
+    // Order-independent but multiplicity- and location-preserving: one entry per offending reference.
+    expect(result.errors.map(({ code, path }) => `${code}@${path}`).sort()).toEqual(WITHOUT_TEMPORAL_ERRORS);
   });
 
   it("rejects annual claims for a monthly target", async () => {
