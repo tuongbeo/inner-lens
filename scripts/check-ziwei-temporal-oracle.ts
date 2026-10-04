@@ -26,7 +26,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 
 import { Temporal } from "@js-temporal/polyfill";
-import { Solar } from "lunar-typescript";
+import { LunarYear, Solar } from "lunar-typescript";
 
 import { canonicalPalace, canonicalZiweiBranch, canonicalZiweiStem } from "../src/calculators/ziwei/canonical-adapter.js";
 import { longCycleWindowTable } from "../src/calculators/ziwei/long-cycle.js";
@@ -34,6 +34,7 @@ import { cycleIndexForTraditionalAge, instantOfTraditionalAge, resolveCivilAge, 
 import { resolveHoroscopeTransformations } from "../src/calculators/ziwei/temporal-adapter.js";
 import { ziweiStaticTables } from "../src/calculators/ziwei/static-tables.js";
 import type { ZiweiProfile } from "../src/calculators/ziwei/types.js";
+import { calculateZiweiTemporalProfileTool } from "../src/tools/ziwei-temporal-profile.js";
 import { buildZiweiAstrolabeForHoroscope, hourToTimeIndex, ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
 import type { CanonicalId } from "../src/standards/canonical-id.js";
 
@@ -543,19 +544,20 @@ function checkBoundaryPairCase(entry: OracleEntry): DifferentialCaseResult {
   return checker.finish(entry.kind);
 }
 
-/** The plan's 1991 acceptance natal chart, shared by every `annual` fixture (male, bureau 5). */
-async function buildAcceptanceNatal(): Promise<ZiweiProfile> {
-  return (await new ZiweiCalculator().calculate({
-    system: "ziwei",
-    birth: { birthDate: "1991-02-01", birthTime: "19:45", gender: "M", timezone: TIMEZONE },
-  })) as ZiweiProfile;
-}
-
 interface AnnualFacts {
+  readonly birthLocalDateTime: string;
+  readonly gender: "male" | "female";
+  readonly annualWindowStartLocal: string;
+  readonly annualWindowEndLocal: string;
+  readonly targetLunarYear: number;
+  readonly targetLunarYearLeapMonth: number;
   readonly annualLifePalaceId: string;
   readonly annualTransformations: ReadonlyArray<{ readonly palaceId: string; readonly starId: string; readonly transformationId: string }>;
   readonly targetLocalDateTime: string;
 }
+
+/** Natal profiles are deterministic per (birth, gender); the 46 annual cases share only a few. */
+const natalProfileCache = new Map<string, Promise<ZiweiProfile>>();
 
 /** Reproduces one `kind: "annual"` oracle case at its exact recorded `targetLocalDateTime` --
  *  both the calendar date AND the fixture's own recorded clock hour (not a hardcoded time of day)
@@ -573,13 +575,32 @@ interface AnnualFacts {
  *  Passing the fixture's real hour rather than a hardcoded noon is still correct -- other layers
  *  this same mechanism could exercise (daily, in particular) DO depend on `timeIndex` -- it just
  *  happens not to change the result for these two annual fixtures specifically. */
-function checkAnnualCase(entry: OracleEntry, natal: ZiweiProfile): DifferentialCaseResult {
+async function checkAnnualCase(entry: OracleEntry): Promise<DifferentialCaseResult> {
   const facts = entry.facts as unknown as AnnualFacts;
   const checker = new CaseChecker(entry.caseId);
   const { year, month, day, hour } = splitLocalDateTime(facts.targetLocalDateTime);
 
+  // Each annual case carries its OWN natal chart (birth + gender), not one shared acceptance chart.
+  const birth = splitLocalDateTime(facts.birthLocalDateTime);
+  const gender = facts.gender === "male" ? "M" : "F";
+  const natalKey = `${facts.birthLocalDateTime}|${gender}`;
+  let natalPromise = natalProfileCache.get(natalKey);
+  if (!natalPromise) {
+    natalPromise = new ZiweiCalculator().calculate({
+      system: "ziwei",
+      birth: {
+        birthDate: birth.datePart,
+        birthTime: `${String(birth.hour).padStart(2, "0")}:${String(birth.minute).padStart(2, "0")}`,
+        gender,
+        timezone: TIMEZONE,
+      },
+    }) as Promise<ZiweiProfile>;
+    natalProfileCache.set(natalKey, natalPromise);
+  }
+  const natal = await natalPromise;
+
   const chart = buildZiweiAstrolabeForHoroscope({
-    chartDate: "1991-02-01", timeIndex: hourToTimeIndex(19), gender: "M", dayBoundaryConvention: "civil-midnight",
+    chartDate: birth.datePart, timeIndex: hourToTimeIndex(birth.hour), gender, dayBoundaryConvention: "civil-midnight",
   });
   const targetDateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
   // Use the fixture's own recorded clock hour (not a hardcoded noon) -- two of the four annual
@@ -601,8 +622,29 @@ function checkAnnualCase(entry: OracleEntry, natal: ZiweiProfile): DifferentialC
     facts.annualTransformations.find((candidate) => candidate.transformationId === transformationId));
   checker.check("annualTransformations", actualTransformations, expectedOrdered);
 
+  // Annual window: the production temporal profile's `annual-self` occurrence for the recorded
+  // lunar year (NOT the date fed to `.horoscope()` above, which the two boundary fixtures pin to
+  // a specific civil date on either side of Lunar New Year).
+  const temporal = await calculateZiweiTemporalProfileTool({
+    ziweiProfile: natal as unknown as Record<string, unknown>,
+    targetPeriod: { start: String(facts.targetLunarYear), end: String(facts.targetLunarYear), granularity: "annual" },
+  }) as { isError?: boolean; content?: Array<{ text?: string }>; structuredContent?: { occurrences?: Array<Record<string, unknown>> } };
+  const annualSelf = temporal.isError ? undefined : temporal.structuredContent?.occurrences?.find((occurrence) => occurrence.occurrenceKey === "annual-self");
+  if (!annualSelf) {
+    checker.check("annualWindow", temporal.isError ? `tool error: ${temporal.content?.[0]?.text ?? "unknown"}` : "annual-self occurrence missing", "annual-self occurrence present");
+  } else {
+    const instantOf = (value: unknown): string => Temporal.Instant.from(String(value)).toString();
+    checker.check("annualWindowStart", instantOf(annualSelf.startInstant), instantOf(toZonedInstant(facts.annualWindowStartLocal)));
+    checker.check("annualWindowEnd", instantOf(annualSelf.endInstant), instantOf(toZonedInstant(facts.annualWindowEndLocal)));
+  }
+
+  // `LunarYear.getLeapMonth()` returns 0 when the lunar year has no leap month, matching the oracle.
+  checker.check("targetLunarYearLeapMonth", LunarYear.fromYear(facts.targetLunarYear).getLeapMonth(), facts.targetLunarYearLeapMonth);
+
   return checker.finish(entry.kind);
 }
+
+export const checkAnnualCaseForTest = checkAnnualCase;
 
 /**
  * Verified (chartDate, timeIndex) civil-solar birth vectors that reproduce each (bureau, day) pair
@@ -670,7 +712,6 @@ async function runZiweiTemporalDifferentialCheck(): Promise<DifferentialCaseResu
   const document = readJson(CASES_FILE);
   const entries = document.entries as OracleEntry[];
   const results: DifferentialCaseResult[] = [];
-  const natal = await buildAcceptanceNatal();
 
   for (const entry of entries) {
     if (entry.kind === "natal") results.push(await checkNatalCase(entry));
@@ -678,7 +719,7 @@ async function runZiweiTemporalDifferentialCheck(): Promise<DifferentialCaseResu
     else if (entry.kind === "cycle-boundary") results.push(checkCycleBoundaryCase(entry));
     else if (entry.kind === "age-boundary") results.push(checkAgeBoundaryCase(entry));
     else if (entry.kind === "boundary-pair") results.push(checkBoundaryPairCase(entry));
-    else if (entry.kind === "annual") results.push(checkAnnualCase(entry, natal));
+    else if (entry.kind === "annual") results.push(await checkAnnualCase(entry));
     else if (entry.kind === "ziwei-placement") results.push(checkZiweiPlacementCase(entry));
     else throw new Error(`No differential comparison implemented for oracle case kind "${entry.kind}" (${entry.caseId})`);
   }

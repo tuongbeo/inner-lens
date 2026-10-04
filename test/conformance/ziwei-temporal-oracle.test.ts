@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   assertNoNarrativeStrings,
   checkApprovedCases,
+  checkAnnualCaseForTest,
   checkOracleManifest,
   EXPECTED_COMMAND,
   EXPECTED_SCHOOL_PROFILE_ID,
@@ -323,6 +324,38 @@ describe("Ziwei temporal oracle differential (Task 5 Step 5): production calcula
   it("has NO unexplained mismatch -- every disagreement is a pre-registered, documented known discrepancy", () => {
     const mismatches = results.filter((result) => result.status === "mismatch");
     expect(mismatches.map((result) => ({ caseId: result.caseId, failures: result.failures }))).toEqual([]);
+  });
+
+  it("matches every annual case exactly (window, leap month, per-case natal) with no known discrepancy", () => {
+    const annualResults = results.filter((result) => result.kind === "annual");
+    expect(annualResults).toHaveLength(46);
+    expect(annualResults.filter((result) => result.status !== "match").map((result) => result.caseId)).toEqual([]);
+  });
+
+  describe("annual mutation tests", () => {
+    const mutated = (caseId: string, patch: Record<string, unknown>): OracleEntry => {
+      const clone = JSON.parse(JSON.stringify(byId.get(caseId))) as OracleEntry;
+      Object.assign(clone.facts, patch);
+      return clone;
+    };
+
+    it("flags a changed annualWindowEndLocal", async () => {
+      const result = await checkAnnualCaseForTest(mutated("annual-a1991m-2027", { annualWindowEndLocal: "2028-02-07T00:00:00" }));
+      expect(result.status).toBe("mismatch");
+      expect(result.failures.map((failure) => failure.field)).toContain("annualWindowEnd");
+    });
+
+    it("flags a leap-month year recorded as having no leap month", async () => {
+      const result = await checkAnnualCaseForTest(mutated("annual-a1991m-2025", { targetLunarYearLeapMonth: 0 }));
+      expect(result.status).toBe("mismatch");
+      expect(result.failures.map((failure) => failure.field)).toContain("targetLunarYearLeapMonth");
+    });
+
+    it("still compares the annual life palace", async () => {
+      const result = await checkAnnualCaseForTest(mutated("annual-b1984f-2027", { annualLifePalaceId: "ziwei.palace.wealth" }));
+      expect(result.status).toBe("mismatch");
+      expect(result.failures.map((failure) => failure.field)).toContain("annualLifePalaceId");
+    });
   });
 
   it("exact-matches every case except the two already-documented convention discrepancies", () => {
