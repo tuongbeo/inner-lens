@@ -332,7 +332,19 @@ def long_cycle_windows(chart: dict[str, Any]) -> list[dict[str, Any]]:
     return windows
 
 
-def annual_layer(chart: dict[str, Any], target_local_iso: str) -> dict[str, Any]:
+def lunar_new_year_local(lunar_year: int) -> str:
+    """Local midnight (ISO, no offset) of the Gregorian date of lunar month 1, day 1 of a lunar year."""
+    day = sxtwl.fromLunar(lunar_year, 1, 1, False)
+    return f"{day.getSolarYear():04d}-{day.getSolarMonth():02d}-{day.getSolarDay():02d}T00:00:00"
+
+
+def leap_month_of(lunar_year: int) -> int:
+    """The leap lunar month number of a lunar year, or 0 when the year has none."""
+    leap = sxtwl.getRunMonth(lunar_year)
+    return leap if leap > 0 else 0
+
+
+def annual_layer(chart: dict[str, Any], target_local_iso: str, birth_local_iso: str, gender: str) -> dict[str, Any]:
     ming_branch = chart["_internal"]["mingBranchIdx"]
     all_positions = chart["_internal"]["allStarPositions"]
     target = local_datetime(target_local_iso)
@@ -346,8 +358,13 @@ def annual_layer(chart: dict[str, Any], target_local_iso: str) -> dict[str, Any]
         if star_id in all_positions
     ]
     return {
+        "birthLocalDateTime": birth_local_iso,
+        "gender": gender,
         "targetLocalDateTime": target_local_iso,
         "targetLunarYear": target_lunar_year,
+        "targetLunarYearLeapMonth": leap_month_of(target_lunar_year),
+        "annualWindowStartLocal": lunar_new_year_local(target_lunar_year),
+        "annualWindowEndLocal": lunar_new_year_local(target_lunar_year + 1),
         "targetYearGanzhi": {"stemId": f"common.stem.{STEM_PINYIN[target_stem_idx]}", "branchId": f"common.branch.{BRANCH_PINYIN[target_branch_idx]}"},
         "annualLifePalaceId": annual_life_palace,
         "annualTransformations": transformations,
@@ -451,6 +468,32 @@ CASES: list[dict[str, Any]] = [
 ]
 
 
+def _minute_shift(iso_local: str, minutes: int) -> str:
+    return (dt.datetime.fromisoformat(iso_local) + dt.timedelta(minutes=minutes)).isoformat(timespec="seconds")
+
+
+ANNUAL_NATALS = {
+    "a1991m": ("1991-02-01T19:45:00", "male"),
+    "b1984f": ("1984-08-15T06:30:00", "female"),
+    "c1990leapm": ("1990-07-12T10:00:00", "male"),
+}
+
+CASES += [
+    {"caseId": f"annual-{key}-{year}", "kind": "annual", "birth": birth, "gender": gender, "target": f"{year}-06-15T12:00:00"}
+    for key, (birth, gender) in ANNUAL_NATALS.items()
+    for year in range(2024, 2036)
+] + [
+    {
+        "caseId": f"annual-boundary-{year}-{side}",
+        "kind": "annual",
+        "birth": ANNUAL_NATALS["a1991m"][0], "gender": ANNUAL_NATALS["a1991m"][1],
+        "target": _minute_shift(lunar_new_year_local(year), delta),
+    }
+    for year in (2024, 2025, 2033)
+    for side, delta in (("before", -1), ("after", 1))
+]
+
+
 def compute_case(case: dict[str, Any]) -> dict[str, Any]:
     kind = case["kind"]
     if kind == "natal":
@@ -527,7 +570,7 @@ def compute_case(case: dict[str, Any]) -> dict[str, Any]:
 
     if kind == "annual":
         chart = natal_chart(case["birth"], case["gender"])
-        return {"caseId": case["caseId"], "kind": kind, "facts": annual_layer(chart, case["target"])}
+        return {"caseId": case["caseId"], "kind": kind, "facts": annual_layer(chart, case["target"], case["birth"], case["gender"])}
 
     if kind == "ziwei-placement":
         results = []

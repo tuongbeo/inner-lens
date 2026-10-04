@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   assertNoNarrativeStrings,
   checkApprovedCases,
+  checkAnnualCaseForTest,
   checkOracleManifest,
   EXPECTED_COMMAND,
   EXPECTED_SCHOOL_PROFILE_ID,
@@ -214,6 +215,90 @@ describe("Ziwei temporal oracle case coverage (Task 5 Step 4)", () => {
   });
 });
 
+describe("annual coverage matrix", () => {
+  type AnnualFacts = {
+    birthLocalDateTime: string;
+    gender: string;
+    annualWindowStartLocal: string;
+    annualWindowEndLocal: string;
+    targetLunarYear: number;
+    targetLunarYearLeapMonth: number;
+    targetYearGanzhi: { stemId: string; branchId: string };
+    annualTransformations: Array<{ starId: string; transformationId: string }>;
+  };
+  const annual = entries.filter((entry) => entry.kind === "annual");
+  const facts = (entry: OracleEntry) => entry.facts as unknown as AnnualFacts;
+
+  it("has exactly 46 annual entries with unique ids", () => {
+    expect(annual).toHaveLength(46);
+    expect(new Set(annual.map((entry) => entry.caseId)).size).toBe(46);
+  });
+
+  it("covers all 10 stems and all 12 branches", () => {
+    const stems = new Set(annual.map((entry) => facts(entry).targetYearGanzhi.stemId));
+    const branches = new Set(annual.map((entry) => facts(entry).targetYearGanzhi.branchId));
+    expect(stems).toEqual(
+      new Set(["jia", "yi", "bing", "ding", "wu", "ji", "geng", "xin", "ren", "gui"].map((s) => `common.stem.${s}`)),
+    );
+    expect(branches).toEqual(
+      new Set(
+        ["zi", "chou", "yin", "mao", "chen", "si", "wu", "wei", "shen", "you", "xu", "hai"].map((b) => `common.branch.${b}`),
+      ),
+    );
+  });
+
+  it("uses at least 3 distinct natal charts and both genders", () => {
+    expect(new Set(annual.map((entry) => facts(entry).birthLocalDateTime)).size).toBeGreaterThanOrEqual(3);
+    expect(new Set(annual.map((entry) => facts(entry).gender))).toEqual(new Set(["male", "female"]));
+  });
+
+  it("has a well-formed annual window for every case", () => {
+    for (const entry of annual) {
+      const { annualWindowStartLocal: start, annualWindowEndLocal: end } = facts(entry);
+      expect(start.endsWith("T00:00:00")).toBe(true);
+      expect(end.endsWith("T00:00:00")).toBe(true);
+      expect(end > start).toBe(true);
+    }
+  });
+
+  it("marks leap-month years exactly for lunar years 2023, 2025, 2028, 2031, 2033", () => {
+    const leapYears = new Set([2023, 2025, 2028, 2031, 2033]);
+    for (const entry of annual) {
+      const { targetLunarYear, targetLunarYearLeapMonth } = facts(entry);
+      if (leapYears.has(targetLunarYear)) {
+        expect(targetLunarYearLeapMonth, entry.caseId).toBeGreaterThan(0);
+      } else {
+        expect(targetLunarYearLeapMonth, entry.caseId).toBe(0);
+      }
+    }
+  });
+
+  it("chains Lunar New Year boundary before/after pairs", () => {
+    for (const year of [2024, 2025, 2033]) {
+      const before = byId.get(`annual-boundary-${year}-before`);
+      const after = byId.get(`annual-boundary-${year}-after`);
+      expect(before, `before ${year}`).toBeDefined();
+      expect(after, `after ${year}`).toBeDefined();
+      expect(facts(after!).targetLunarYear).toBe(facts(before!).targetLunarYear + 1);
+      expect(facts(after!).annualWindowStartLocal).toBe(facts(before!).annualWindowEndLocal);
+    }
+  });
+
+  it("uses the oracle's independent Geng transformation table", () => {
+    const geng = annual.filter((entry) => facts(entry).targetYearGanzhi.stemId === "common.stem.geng");
+    expect(geng.length).toBeGreaterThan(0);
+    for (const entry of geng) {
+      const pairs = facts(entry).annualTransformations.map((t) => [t.starId, t.transformationId]);
+      expect(pairs).toEqual([
+        ["ziwei.star.tai-yang", "ziwei.transformation.lu"],
+        ["ziwei.star.wu-qu", "ziwei.transformation.quan"],
+        ["ziwei.star.tai-yin", "ziwei.transformation.ke"],
+        ["ziwei.star.tian-tong", "ziwei.transformation.ji"],
+      ]);
+    }
+  });
+});
+
 /**
  * Task 5 Step 5: the actual differential comparison between this oracle and the production
  * `calculateZiweiTemporalProfile`/`ZiweiCalculator` engine (Tasks 3/4), deferred until now per
@@ -227,9 +312,11 @@ describe("Ziwei temporal oracle case coverage (Task 5 Step 4)", () => {
 describe("Ziwei temporal oracle differential (Task 5 Step 5): production calculator vs. approved fixtures", () => {
   let results: DifferentialCaseResult[];
 
+  // 46 annual cases each run the production temporal tool (~0.25 s apiece locally), ~25 s in total
+  // standalone; CI is ~2x slower and full-suite load slower still, so keep generous headroom.
   beforeAll(async () => {
     results = await runZiweiTemporalDifferentialCheck();
-  }, 30_000);
+  }, 300_000);
 
   it("compares every committed oracle case against the production calculator", () => {
     expect(results).toHaveLength(entries.length);
@@ -239,6 +326,57 @@ describe("Ziwei temporal oracle differential (Task 5 Step 5): production calcula
   it("has NO unexplained mismatch -- every disagreement is a pre-registered, documented known discrepancy", () => {
     const mismatches = results.filter((result) => result.status === "mismatch");
     expect(mismatches.map((result) => ({ caseId: result.caseId, failures: result.failures }))).toEqual([]);
+  });
+
+  it("matches every annual case exactly (window, leap month, per-case natal) with no known discrepancy", () => {
+    const annualResults = results.filter((result) => result.kind === "annual");
+    expect(annualResults).toHaveLength(46);
+    expect(annualResults.filter((result) => result.status !== "match").map((result) => result.caseId)).toEqual([]);
+  });
+
+  describe("annual mutation tests", () => {
+    const mutated = (caseId: string, patch: Record<string, unknown>): OracleEntry => {
+      const clone = JSON.parse(JSON.stringify(byId.get(caseId))) as OracleEntry;
+      Object.assign(clone.facts, patch);
+      return clone;
+    };
+
+    it("flags a changed annualWindowEndLocal", async () => {
+      const result = await checkAnnualCaseForTest(mutated("annual-a1991m-2027", { annualWindowEndLocal: "2028-02-07T00:00:00" }));
+      expect(result.status).toBe("mismatch");
+      expect(result.failures.map((failure) => failure.field)).toContain("annualWindowEnd");
+    });
+
+    it("flags a leap-month year recorded as having no leap month", async () => {
+      const result = await checkAnnualCaseForTest(mutated("annual-a1991m-2025", { targetLunarYearLeapMonth: 0 }));
+      expect(result.status).toBe("mismatch");
+      expect(result.failures.map((failure) => failure.field)).toContain("targetLunarYearLeapMonth");
+    });
+
+    it("flags a changed annual transformation star against production ownership relation facts", async () => {
+      const entry = JSON.parse(JSON.stringify(byId.get("annual-a1991m-2027"))) as OracleEntry;
+      const list = entry.facts.annualTransformations as Array<{ starId: string }>;
+      list[0]!.starId = "ziwei.star.tian-ji";
+      const result = await checkAnnualCaseForTest(entry);
+      expect(result.status).toBe("mismatch");
+      expect(result.failures.map((failure) => failure.field)).toContain("annualOwnershipRelationFacts");
+    });
+
+    it("flags a changed annual transformation palace against production ownership relation facts", async () => {
+      const entry = JSON.parse(JSON.stringify(byId.get("annual-a1991m-2027"))) as OracleEntry;
+      const list = entry.facts.annualTransformations as Array<{ palaceId: string }>;
+      list[1]!.palaceId = "ziwei.palace.life";
+      const result = await checkAnnualCaseForTest(entry);
+      expect(result.status).toBe("mismatch");
+      expect(result.failures.map((failure) => failure.field)).toContain("annualOwnershipRelationFacts");
+    });
+
+    it("still compares the annual life palace", async () => {
+      const result = await checkAnnualCaseForTest(mutated("annual-b1984f-2027", { annualLifePalaceId: "ziwei.palace.wealth" }));
+      expect(result.status).toBe("mismatch");
+      expect(result.failures.map((failure) => failure.field)).toContain("annualLifePalaceId");
+      expect(result.failures.map((failure) => failure.field)).toContain("annualSelfPalaceId");
+    });
   });
 
   it("exact-matches every case except the two already-documented convention discrepancies", () => {

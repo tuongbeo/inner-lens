@@ -160,6 +160,12 @@ describe("OMDS source register", () => {
     const scope = String(oracle?.scope);
     expect(scope).toContain("Does NOT cover star brightness");
     expect(scope).toContain("no human expert review");
+    expect(scope).toContain("annual window");
+    expect(scope).toContain("leap-month");
+    expect(scope).toContain("references/sihua.md#L30-L43");
+    expect(scope).toContain("46 annual cases");
+    expect(scope).toContain("Covers 58 cases: 12 natal");
+    expect(scope).not.toContain("Covers 16 cases");
 
     const activation = parse(readFileSync("standards/activation/method-activation.yaml", "utf8"));
     const refsByCard = new Map<string, string[]>(

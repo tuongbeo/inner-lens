@@ -12,7 +12,7 @@ production calculator's constituent primitives -- `ZiweiCalculator`,
 calls these primitives directly rather than `calculateZiweiTemporalProfile` itself (Task 4's own
 end-to-end entry point, exercised instead by `test/ziwei/temporal-calculator.test.ts` against the
 same fixtures). Every one of the
-16 committed cases is either an exact match or one of the two pre-registered, fully-investigated
+58 committed cases is either an exact match or one of the two pre-registered, fully-investigated
 `KNOWN_DISCREPANCIES` documented below (assumptions #2 and #3); any other mismatch fails the check
 non-zero, per the Task 5 brief: "A mismatch is a release blocker, not a tolerated variance." See
 `.superpowers/sdd/2026-09-01-inner-lens-ziwei-full-capability/task-5-step5-report.md` for the full
@@ -327,6 +327,12 @@ an actual approved Zhongzhou source, rather than silently inheriting an assumpti
    the following month). This oracle implements only the first convention; the
    `leap-month-1990-05-10-boundary` case is a full natal computation under it.
 
+   **Annual-case note**: the annual cases for the leap-month natal (`c1990leapm`) deliberately use
+   a birth on lunar day >= 16 of the leap 5th month of 1990 (1990-07-12 10:00, lunar leap 5/20,
+   verified with sxtwl), where iztro's day-15-split and this oracle's always-next-month convention
+   agree. The day 1-15 region is covered only by the natal case above, with its registered known
+   discrepancy.
+
    **Task 5 Step 5 finding**: the differential comparison against the production calculator found
    that `iztro@2.5.8`'s real, already-in-production behavior implements the SECOND (day-15-split)
    convention, not this oracle's first one. `iztro`'s compiled `fixLunarMonthIndex`
@@ -416,18 +422,56 @@ only `sxtwl==2.0.7` installed. The script takes no arguments; every case is embe
 `CASES` constant. Output is deterministic (no randomness, no wall-clock dependence) and is written
 only to stdout as a single JSON object.
 
+## Annual coverage (Phase C)
+
+Of the 58 committed cases, 46 are annual cases (the 12 other cases are the natal, long-cycle, age
+and boundary cases listed under "Files in this directory"; 58 = 12 + 46):
+
+- **Annual matrix**: 3 natal charts x 12 consecutive target years 2024-2035 (36 cases):
+  `a1991m` (1991-02-01, male), `b1984f` (1984-08-15, female) and `c1990leapm` (1990-07-12, male,
+  born in the leap 5th lunar month on day 20).
+- **Lunar New Year boundary pairs** for 2024, 2025 and 2033 (6 cases), plus the 4 original 2026
+  annual cases.
+- **Annual window and leap month**: each annual case records the annual window (the two Lunar New
+  Year instants that bound the target lunar year) and the target lunar year's leap month. Leap
+  lunar years among the cases: 2023, 2025, 2028, 2031 and 2033. The leap-month fact is compared
+  against `LunarYear.getLeapMonth()` from `lunar-typescript` (the calendar library the production
+  calculator uses), not against a calculator output field.
+- **Production-tool comparison**: besides the iztro `.horoscope()` primitive, each annual case also
+  compares the production temporal tool's `annual-self` palace, its annual window, and its annual
+  `ziwei.relation.transformation-ownership` relationFacts against the recorded facts.
+- **Leap-month natal**: the `c1990leapm` annual cases use a birth on lunar day >= 16 on purpose,
+  where iztro (day-15 split) and the oracle (always the next month) agree. The day 1-15 region
+  stays covered only by the natal case `leap-month-1990-05-10-boundary` and its registered known
+  discrepancy (assumption #2).
+- **Source-fidelity note (Canh)**: the oracle's ten-stem Sihua table differs from the Linden
+  source table (`references/sihua.md#L30-L43` in the vendored Linden skill) at the stem Canh
+  (geng). Linden: Thai Duong Loc, Vu Khuc Quyen, Thien Dong Khoa, Thien Tuong Ky. The oracle and
+  the production calculator both: Thai Duong Loc, Vu Khuc Quyen, Thai Am Khoa, Thien Dong Ky. The
+  other nine stems agree. The oracle and the calculator are consistent with each other; the
+  divergence is from the Linden table only.
+
+To regenerate the fixture after changing the extractor:
+
+```bash
+npm run sync:ziwei-temporal-oracle -- --python /tmp/ziwei-oracle-venv/bin/python3 --write
+```
+
+(the interpreter must have only `sxtwl==2.0.7` installed), then re-run
+`npm run check:ziwei-temporal-oracle`.
+
 ## Files in this directory
 
 - `oracle-manifest.json` -- the independence pin (Step 1's `oracleManifest`): external calendar
   dependency (`sxtwl`) repository/revision, exact command, `schoolProfileId`, the
   rejected-candidate record above in structured form, and (`secondaryCrossCheck`) the pinned
   `RedSC1/ziwei_core` cross-check's repository, commit, license, and invocation.
-- `approved-cases.json` -- the committed, immutable oracle output: 16 cases covering both
+- `approved-cases.json` -- the committed, immutable oracle output: 58 cases covering both
   long-cycle direction branches, a decade-cycle age boundary, civil-age and nominal-age (虚岁)
   boundaries, a leap-lunar-month birth, three kinds of `Asia/Ho_Chi_Minh` calendar boundaries
   (Gregorian year, Gregorian month, and a civil-midnight day boundary inside a single traditional
-  Zi hour), the 1991 acceptance chart's full natal structure and birth-year transformations, four
-  annual-transformation cases (including the Lunar-New-Year stem-boundary case), and a permanent
+  Zi hour), the 1991 acceptance chart's full natal structure and birth-year transformations, 46
+  annual cases (see "Annual coverage"), and a permanent
   `ziwei-placement-day-less-than-bureau-regression` case for the Critical-1 bug fixed above. Facts
   only: dates, palace/star/transformation canonical-style IDs, ages, and cycle indices -- no
   narrative interpretation content. `entriesSha256` pins the exact SHA-256 digest of the `entries`
@@ -437,13 +481,13 @@ only to stdout as a single JSON object.
 ## Step 5: differential comparison against the production calculator (done)
 
 `scripts/check-ziwei-temporal-oracle.ts`'s `runZiweiTemporalDifferentialCheck` reproduces every
-one of the 16 committed cases through the production Ziwei calculator (`ZiweiCalculator`,
+one of the 58 committed cases through the production Ziwei calculator (`ZiweiCalculator`,
 `buildZiweiAstrolabeForHoroscope`, `resolveCivilAge`/`resolveTraditionalAge`,
 `longCycleWindowTable`, the horoscope-transformation adapter) and asserts exact canonical equality
 against the oracle's recorded facts, run on every `npm run check:ziwei-temporal-oracle` (wired into
 CI, `.github/workflows/conformance.yml`) and asserted against directly by
 `test/conformance/ziwei-temporal-oracle.test.ts`'s "Ziwei temporal oracle differential" describe
-block. Result: 14 of 16 cases match exactly; the other 2 are the two documented, already-
+block. Result: 56 of 58 cases match exactly; the other 2 are the two documented, already-
 investigated convention discrepancies above (assumptions #2 and #3) -- 0 unexplained mismatches.
 See `.superpowers/sdd/2026-09-01-inner-lens-ziwei-full-capability/task-5-step5-report.md` for the
 full investigation and results table.
@@ -466,7 +510,7 @@ a separate concern from wiring the already-implemented TypeScript differential t
 Two further gaps in what this differential actually covers, disclosed explicitly rather than left
 implicit:
 
-- **No monthly or daily fixture exists.** All 16 committed cases are natal/long-cycle/age-boundary/
+- **No monthly or daily fixture exists.** All 58 committed cases are natal/long-cycle/age-boundary/
   boundary-pair/annual/ziwei-placement; none exercises the monthly or daily occurrence layers Task
   4 added to `calculateZiweiTemporalProfile`. Those layers are exercised by
   `test/ziwei/temporal-calculator.test.ts`'s own unit tests (not against this independent oracle),
