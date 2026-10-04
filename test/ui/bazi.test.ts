@@ -146,11 +146,18 @@ describe("renderBazi", () => {
     expect(rowCells(root, "Can")[0].querySelector("[class*='el-']")).toBeNull();
   });
 
-  it("renders text-only for hostile subject name", async () => {
-    const { vm, presentation } = await fixture("<img src=x onerror=alert(1)>");
-    const root = render({ ...vm, subject: { label: "<img src=x onerror=alert(1)>" } }, presentation);
+  it("renders hostile text in rendered fields as text only", async () => {
+    const { vm, presentation } = await fixture();
+    const H = "<img src=x onerror=alert(1)>";
+    const hostile = JSON.parse(JSON.stringify(vm)) as BaziViewModel;
+    hostile.pillars.year.naYin.translated = H;
+    hostile.pillars.month.hiddenStems[0].tenGod.translated = H + "T";
+    hostile.dayMaster.translated = H + "D";
+    const root = render(hostile, presentation);
     expect(root.querySelector("img")).toBeNull();
-    expect(root.querySelector("script")).toBeNull();
-    expect(root.textContent).not.toMatch(/[一-鿿]/);
+    expect(root.querySelector("[onerror]")).toBeNull();
+    expect(rowCells(root, "Nạp Âm")[0].textContent).toBe(H);
+    expect(rowCells(root, "Tàng Can")[1].textContent).toContain(H + "T");
+    expect(root.querySelector(".facts")!.textContent).toContain(H + "D");
   });
 });

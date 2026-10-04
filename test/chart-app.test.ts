@@ -152,6 +152,19 @@ describe("chart-app Bazi widget", () => {
     expect(root.textContent).not.toMatch(/[一-鿿]/);
   });
 
+  it("renders a hostile subject label in the page title as text only", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    const hostile = "<img src=x onerror=alert(1)>";
+    const vm = { ...createBaziViewModel(result), subject: { label: hostile } };
+    const root = await renderedRoot({ viewModel: vm });
+    expect(root.textContent).toContain(hostile);
+    expect(root.querySelector("img")).toBeNull();
+    expect(root.querySelector("[onerror]")).toBeNull();
+  });
+
   it("does not infer a current Đại Vận step from the wall clock", async () => {
     const result = await new BaziCalculator().calculate({
       system: "bazi",
