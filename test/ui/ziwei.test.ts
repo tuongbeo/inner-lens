@@ -146,4 +146,35 @@ describe("renderZiwei", () => {
     expect(root.querySelector("img")).toBeNull();
     expect(root.textContent).toContain(hostile);
   });
+
+  it("gives each birth-year Tứ Hóa badge a full aria-label with star and palace", async () => {
+    const vm = await canonicalViewModel();
+    const root = render(vm);
+    const badges = Array.from(root.querySelectorAll(".birth-mutagens .mutagen[aria-label]")) as HTMLElement[];
+    expect(badges.length).toBe(vm.yearlyMutagens.length);
+    vm.yearlyMutagens.forEach((m, i) => {
+      const label = badges[i]!.getAttribute("aria-label")!;
+      expect(label).toContain(m.starName.translated);
+      expect(label).toContain(m.palaceName.translated);
+      expect(label).toMatch(/^Hóa /);
+    });
+  });
+
+  it("tolerates a view model without identity", async () => {
+    const vm = structuredClone(await canonicalViewModel()) as Partial<ZiweiViewModel>;
+    delete vm.identity;
+    const root = render(vm as ZiweiViewModel);
+    expect(root.querySelectorAll("[data-palace-index]").length).toBe(12);
+    expect(root.querySelector('[data-panel="center"]')).not.toBeNull();
+  });
+
+  it("tolerates stars and palaces without names", async () => {
+    const vm = structuredClone(await canonicalViewModel());
+    const star = { ...vm.palaces[0]!.majorStars[0]! } as Partial<(typeof vm.palaces)[number]["majorStars"][number]>;
+    delete star.name;
+    vm.palaces[0]!.majorStars[0] = star as (typeof vm.palaces)[number]["majorStars"][number];
+    delete (vm.palaces[1] as Partial<(typeof vm.palaces)[number]>).name;
+    const root = render(vm);
+    expect(root.querySelectorAll("[data-palace-index]").length).toBe(12);
+  });
 });

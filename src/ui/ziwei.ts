@@ -4,19 +4,19 @@ import { MUTAGEN_BADGES, PALACE_SEQUENCE } from "./tokens.js";
 
 const VOID_SOURCES = ["旬空", "截路", "空亡"];
 
-function mutagenBadge(doc: Document, mutagen: { source: string; translated: string }, text?: string): HTMLElement {
+function mutagenBadge(doc: Document, mutagen: { source: string; translated: string }, text?: string, ariaDetail?: string): HTMLElement {
   const known = (MUTAGEN_BADGES as Record<string, (typeof MUTAGEN_BADGES)[keyof typeof MUTAGEN_BADGES] | undefined>)[mutagen.source];
   const label = displayText(mutagen);
   if (!known) return el(doc, "span", "mutagen", text ?? label);
   const badge = el(doc, "span", "mutagen", `${known.symbol} ${text ?? label}`);
   badge.dataset.mutagen = known.key;
-  badge.setAttribute("aria-label", `Hóa ${known.label}`);
+  badge.setAttribute("aria-label", ariaDetail ? `Hóa ${known.label}: ${ariaDetail}` : `Hóa ${known.label}`);
   return badge;
 }
 
 function starRow(doc: Document, s: ZiweiDisplayStar): HTMLElement {
   const row = el(doc, "div", "star");
-  add(row, el(doc, "span", "star-name", displayText(s.name)));
+  add(row, el(doc, "span", "star-name", displayText(s.name, "Sao chưa rõ tên")));
   if (s.brightness && s.brightness.source) add(row, el(doc, "span", "star-brightness", displayText(s.brightness)));
   if (s.mutagen) add(row, mutagenBadge(doc, s.mutagen));
   return row;
@@ -37,13 +37,13 @@ function palaceCard(doc: Document, p: ZiweiDisplayPalace): HTMLElement {
   if (p.isBodyPalace) labels.push("Thân");
   if (labels.length) add(c, el(doc, "div", "changing", labels.join(" · ")));
   const adjective = p.adjectiveStars || [];
-  const voidLabels = adjective.filter((s) => VOID_SOURCES.includes(s.name.source)).map((s) => displayText(s.name));
+  const voidLabels = adjective.filter((s) => VOID_SOURCES.includes(s.name?.source ?? "")).map((s) => displayText(s.name));
   if (voidLabels.length) add(c, el(doc, "div", "voidmark", voidLabels.join(" · ")));
   const stars = add(c, el(doc, "div", "stars"));
   const listed = [...(p.majorStars || []), ...(p.minorStars || [])];
   if (listed.length) listed.forEach((s) => add(stars, starRow(doc, s)));
   else stars.textContent = "Không có dữ liệu sao";
-  const plain = adjective.filter((s) => !VOID_SOURCES.includes(s.name.source)).map((s) => displayText(s.name));
+  const plain = adjective.filter((s) => !VOID_SOURCES.includes(s.name?.source ?? "")).map((s) => displayText(s.name, "Sao chưa rõ tên"));
   if (plain.length) add(c, el(doc, "div", "adjective-stars", plain.join(", ")));
   const range = p.decadal && p.decadal.ageRange;
   if (range || p.changsheng12) {
@@ -60,7 +60,7 @@ function palaceCard(doc: Document, p: ZiweiDisplayPalace): HTMLElement {
 }
 
 function centerPanel(doc: Document, vm: ZiweiViewModel): HTMLElement {
-  const identity = vm.identity;
+  const identity: Partial<ZiweiViewModel["identity"]> = vm.identity ?? {};
   const c = el(doc, "article", "palace center");
   c.dataset.panel = "center";
   c.style.setProperty("--row", "2 / span 2");
@@ -69,7 +69,7 @@ function centerPanel(doc: Document, vm: ZiweiViewModel): HTMLElement {
   if (subject) add(c, el(doc, "h2", "", subject));
   const dateLine = [vm.dates && vm.dates.solar, vm.dates && vm.dates.lunar].filter(Boolean).join(" · ");
   if (dateLine) add(c, el(doc, "div", "sub", dateLine));
-  const rows: Array<[string, string]> = [
+  const rows: Array<[string, string | undefined]> = [
     ["Cục", identity.fiveElementsClass],
     ["Mệnh chủ", identity.soulMainStar],
     ["Thân chủ", identity.bodyMainStar],
@@ -84,7 +84,7 @@ function centerPanel(doc: Document, vm: ZiweiViewModel): HTMLElement {
 }
 
 function orderRank(p: ZiweiDisplayPalace): number {
-  const i = PALACE_SEQUENCE.indexOf(p.name.source);
+  const i = PALACE_SEQUENCE.indexOf(p.name?.source ?? "");
   return i === -1 ? PALACE_SEQUENCE.length + p.index : i;
 }
 
@@ -100,7 +100,7 @@ export function renderZiwei(doc: Document, vm: ZiweiViewModel): HTMLElement {
     strip.setAttribute("aria-label", "Tứ Hóa năm sinh");
     add(strip, el(doc, "span", "birth-mutagens-label", "Tứ Hóa năm sinh"));
     yearly.forEach((m) => {
-      add(strip, mutagenBadge(doc, m.mutagen, `${displayText(m.mutagen)}: ${displayText(m.starName)} (${displayText(m.palaceName)})`));
+      add(strip, mutagenBadge(doc, m.mutagen, `${displayText(m.mutagen)}: ${displayText(m.starName)} (${displayText(m.palaceName)})`, `${displayText(m.starName)} (${displayText(m.palaceName)})`));
     });
   }
   return wrap;

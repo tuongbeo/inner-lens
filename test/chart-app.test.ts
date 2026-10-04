@@ -123,6 +123,11 @@ describe("chart-app Ziwei widget", () => {
     expect(html).not.toContain('class="note"');
   });
 
+  it("falls back to the unsupported-format message when the Ziwei render throws", async () => {
+    const root = await renderedRoot({ system: "ziwei", viewModel: { kind: "ziwei-view-model", palaces: [null] } });
+    expect(root.textContent).toContain("Kết quả chưa có định dạng lá số được hỗ trợ.");
+  });
+
   it("still renders a plain list from an untranslated raw fallback without crashing", async () => {
     const root = await renderedRoot({ system: "ziwei", rawProfile: { palaces: [] } });
     expect(root.textContent).toContain("Chưa có dữ liệu 12 cung");

@@ -33,15 +33,20 @@ function render(): void {
   const snapshot = readHostSnapshot((window as unknown as { openai?: unknown }).openai);
   const prefersDark = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-color-scheme: dark)").matches : null;
   applyTheme(doc, snapshot, prefersDark);
-  const { system, viewModel } = resolveChartPayload(snapshot);
   root.replaceChildren();
-  const data: Json = unwrapPayload(snapshot.structured);
-  const kind = data.viewModel && data.viewModel.kind;
-  if (kind === "bazi-view-model") renderBazi(doc, root, badge, data, title);
-  else if (kind === "liuyao-view-model") renderLiuyao(doc, root, badge, data, title);
-  else if (system === "ziwei" || data.viewModel) renderZiweiPage(viewModel);
-  else if (system === "liuyao") renderLiuyao(doc, root, badge, data, title);
-  else add(root, el(doc, "div", "empty", "Kết quả chưa có định dạng lá số được hỗ trợ."));
+  try {
+    const { system, viewModel } = resolveChartPayload(snapshot);
+    const data: Json = unwrapPayload(snapshot.structured);
+    const kind = data.viewModel && data.viewModel.kind;
+    if (kind === "bazi-view-model") renderBazi(doc, root, badge, data, title);
+    else if (kind === "liuyao-view-model") renderLiuyao(doc, root, badge, data, title);
+    else if (system === "ziwei" || data.viewModel) renderZiweiPage(viewModel);
+    else if (system === "liuyao") renderLiuyao(doc, root, badge, data, title);
+    else add(root, el(doc, "div", "empty", "Kết quả chưa có định dạng lá số được hỗ trợ."));
+  } catch {
+    root.replaceChildren();
+    add(root, el(doc, "div", "empty", "Kết quả chưa có định dạng lá số được hỗ trợ."));
+  }
 }
 
 render();
