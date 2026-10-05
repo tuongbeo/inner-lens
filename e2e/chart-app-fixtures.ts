@@ -50,9 +50,11 @@ export async function liuyaoFixture(): Promise<ChartFixture> {
     castAtLocal: "2026-11-03T23:45:00",
     timezone: "Asia/Ho_Chi_Minh",
     timeBasis: "civil",
-  } as never) as { structuredContent?: unknown; _meta?: unknown; isError?: boolean };
-  if (response.isError || !response.structuredContent) throw new Error("liuyao fixture failed");
-  return { toolOutput: response.structuredContent, toolResponseMetadata: response._meta };
+  });
+  if ("isError" in response && response.isError) throw new Error("liuyao fixture failed");
+  const ok = response as { structuredContent?: unknown; _meta?: unknown };
+  if (!ok.structuredContent) throw new Error("liuyao fixture failed");
+  return { toolOutput: ok.structuredContent, toolResponseMetadata: ok._meta };
 }
 
 export const fixtures: Record<ChartSystemName, () => Promise<ChartFixture>> = {

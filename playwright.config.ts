@@ -1,9 +1,8 @@
 import { defineConfig } from "@playwright/test";
+import { needsWebServer as needsWorker } from "./e2e/select-projects.js";
 
 // Selected via `--project`; the chart-app project loads HTML directly and needs no build or Worker.
-const selectedProjects = process.argv.flatMap((arg, i, all) =>
-  arg.startsWith("--project=") ? [arg.slice(10)] : arg === "--project" && all[i + 1] ? [all[i + 1]] : []);
-const needsWebServer = !(selectedProjects.length > 0 && selectedProjects.every((name) => name === "chart-app"));
+const needsWebServer = needsWorker(process.argv);
 
 export default defineConfig({
   testDir: "e2e",
