@@ -137,6 +137,36 @@ describe("renderZiwei", () => {
     expect(center.textContent).toContain(vm.identity.mingNaYin);
   });
 
+  it("shows solar and Vietnamese lunar dates in the center without Han characters", async () => {
+    const vm = await canonicalViewModel();
+    const root = render(vm);
+    const sub = (root.querySelector('[data-panel="center"] .sub') as HTMLElement).textContent!;
+    expect(sub).toBe(`${vm.dates.solar} · 17 tháng Chạp năm 1990`);
+    expect(sub).not.toMatch(/[㐀-鿿]/);
+  });
+
+  it("shows only the solar date for legacy payloads without lunarVi (never the Han lunar string)", async () => {
+    for (const lunarVi of [undefined, null]) {
+      const vm = await canonicalViewModel();
+      const legacy = { ...vm, dates: { ...vm.dates, lunarVi } } as unknown as ZiweiViewModel;
+      if (lunarVi === undefined) delete (legacy.dates as Partial<ZiweiViewModel["dates"]>).lunarVi;
+      const root = render(legacy);
+      const center = root.querySelector('[data-panel="center"]') as HTMLElement;
+      expect((center.querySelector(".sub") as HTMLElement).textContent).toBe(vm.dates.solar);
+      expect(center.textContent).not.toContain(vm.dates.lunar);
+      expect(center.textContent).not.toMatch(/[㐀-鿿]/);
+    }
+  });
+
+  it("renders hostile lunarVi as inert text", async () => {
+    const vm = await canonicalViewModel();
+    const hostile = "<img src=x onerror=alert(1)>";
+    vm.dates.lunarVi = hostile;
+    const root = render(vm);
+    expect(root.querySelector("img")).toBeNull();
+    expect(root.querySelector('[data-panel="center"] .sub')!.textContent).toContain(hostile);
+  });
+
   it("renders text-only for hostile subject and star names", async () => {
     const vm = structuredClone(await canonicalViewModel());
     const hostile = "<img src=x onerror=alert(1)>";

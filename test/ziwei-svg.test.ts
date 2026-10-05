@@ -58,4 +58,21 @@ describe("renderZiweiSvg", () => {
     expect(rendered.plainText).toContain("1. ");
     expect(rendered.plainText).toContain("12. ");
   });
+
+  it("shows the Vietnamese lunar date in the center and never the Han lunar string", async () => {
+    const rendered = renderZiweiSvg(await view());
+    expect(rendered.svg).toContain("17 tháng Chạp năm 1990");
+    expect(rendered.svg).not.toContain("一九九〇年腊月十七");
+    const solarLine = />([^<]*17 tháng Chạp năm 1990)</.exec(rendered.svg)![1]!;
+    expect(solarLine).not.toMatch(/[㐀-鿿]/);
+  });
+
+  it("omits the lunar part when lunarVi is null", async () => {
+    const vm = await view();
+    vm.dates.lunarVi = null;
+    const rendered = renderZiweiSvg(vm);
+    expect(rendered.svg).not.toContain("一九九〇年腊月十七");
+    expect(rendered.svg).not.toContain("tháng Chạp");
+    expect(rendered.svg).toContain(`>${vm.dates.solar}</text>`);
+  });
 });

@@ -40,6 +40,29 @@ describe("createZiweiViewModel", () => {
     expect(view.plainText.split("\n")).toHaveLength(16);
   });
 
+  it("adds a Vietnamese lunarVi date beside the unchanged Han lunar string", async () => {
+    const view = createZiweiViewModel(await canonicalRaw());
+    expect(view.dates.lunar).toBe("一九九〇年腊月十七");
+    expect(view.dates.lunarVi).toBe("17 tháng Chạp năm 1990");
+    expect(view.dates.chinese).toMatch(/[㐀-鿿]/);
+    const dateLine = view.plainText.split("\n")[1]!;
+    expect(dateLine).toContain("Âm lịch: 17 tháng Chạp năm 1990");
+    const lunarSegment = /Âm lịch: ([^;]*)/.exec(dateLine)![1]!;
+    expect(lunarSegment).not.toMatch(/[㐀-鿿]/);
+  });
+
+  it("sets lunarVi to null and omits the Âm lịch segment when the lunar string is unparsable", async () => {
+    const display = await canonicalDisplay();
+    display.dates.lunar = "không rõ";
+    const view = createZiweiViewModel(display);
+    expect(view.dates.lunarVi).toBeNull();
+    expect(view.plainText).not.toContain("Âm lịch");
+    expect(view.plainText.split("\n")[1]).toMatch(/^Dương lịch: [^;]+; Can Chi: /);
+    const display2 = await canonicalDisplay();
+    display2.dates.lunar = "一九九〇年腊月三十一";
+    expect(createZiweiViewModel(display2).plainText).not.toContain("一九九〇年腊月三十一");
+  });
+
   it("translates stem/branch, five-elements class, and soul/body main stars to Hán-Việt", async () => {
     const view = createZiweiViewModel(await canonicalRaw());
     const soulPalace = view.palaces.find((palace) => palace.isSoulPalace);

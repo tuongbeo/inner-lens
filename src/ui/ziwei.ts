@@ -67,7 +67,8 @@ function centerPanel(doc: Document, vm: ZiweiViewModel): HTMLElement {
   c.style.setProperty("--col", "2 / span 2");
   const subject = vm.subject && vm.subject.label;
   if (subject) add(c, el(doc, "h2", "", subject));
-  const dateLine = [vm.dates && vm.dates.solar, vm.dates && vm.dates.lunar].filter(Boolean).join(" · ");
+  // Legacy payloads lack lunarVi: show only the solar date, never the Han `lunar` string.
+  const dateLine = [vm.dates && vm.dates.solar, vm.dates && typeof vm.dates.lunarVi === "string" ? vm.dates.lunarVi : ""].filter(Boolean).join(" · ");
   if (dateLine) add(c, el(doc, "div", "sub", dateLine));
   const rows: Array<[string, string | undefined]> = [
     ["Cục", identity.fiveElementsClass],
