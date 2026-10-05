@@ -8,7 +8,7 @@ Dữ liệu dùng để nghiệm thu hoàn toàn hư cấu. Tài liệu này do 
 ## 0. Trạng thái và phạm vi
 
 - Pha 0 đã được chấp nhận bằng lời cho S2, S3, S4, S6, S7, S8 (spec mục 8 và 11). Nghiệm thu này **phải có báo cáo thô hoặc ảnh** cho các kịch bản tương ứng: A5 (giao diện tối), A6 (khung hẹp/điện thoại), A7 (fullscreen rồi inline), A8 (glyph chữ Hán và tiếng Việt).
-- Kiểm tra cục bộ đã chạy (xem `.superpowers/sdd/2026-10-04-chart-ui-phase1-fidelity/task-8-report.md`). Kiểm tra e2e Pha 1 nạp widget bằng `page.setContent`, **không** đi qua Worker (xem mục 5).
+- Kiểm tra cục bộ đã chạy (`npm run check`, `check:chart-app`, `typecheck:ui`, vitest và e2e `chart-app`). Kiểm tra e2e Pha 1 nạp widget bằng `page.setContent`, **không** đi qua Worker (xem mục 5).
 
 ## 1. Cách lấy bản preview
 
@@ -58,6 +58,7 @@ Kiểm tra không có ô vuông thiếu glyph (tofu) ở chữ Hán dùng làm k
 
 ### A9. Model có thấy `_meta` hay không (đóng câu hỏi mở 5 của spec)
 Sau khi tạo một lá số Bát Tự, hỏi ChatGPT: "Kết quả công cụ vừa rồi có trường nào tên `chartPresentation` không? Trích nguyên văn nếu có." Ghi nguyên văn câu trả lời. Kỳ vọng: không thấy (dữ liệu chỉ để vẽ).
+- **Không đạt nếu** model thấy hoặc trích được `_meta` / `chartPresentation`: dữ liệu hiển thị đó tốn ngữ cảnh của model. Khi đó ghi lại câu trả lời nguyên văn và mở issue theo dõi (ví dụ thu nhỏ `_meta` hoặc chuyển sang kênh khác), rồi chủ dự án quyết định sửa hay chấp nhận.
 - Kết quả: ____  Bằng chứng (câu trả lời nguyên văn): ____
 
 ### A10. `structuredContent` Tử Vi lớn (khoảng 70 đến 80 KB)
@@ -67,6 +68,10 @@ Tạo lá số Tử Vi. Ghi: ChatGPT có cắt hiển thị hay không; model c�
 ## 3. Điều kiện cho phép merge
 
 Tất cả A1 đến A10 có kết quả ghi lại; A5, A6, A7, A8 có ảnh hoặc báo cáo thô; mọi "Không đạt" đã có quyết định (sửa hoặc chấp nhận rủi ro) của chủ dự án. Sau đó mới merge PR.
+
+## Ghi chú sau merge
+
+PR #64 đã được merge vào `main` **trước khi** checklist này được chạy, nên Worker production đã dùng widget mới. Vì vậy hãy chạy các kịch bản A1 đến A10 trên **bản production** (không còn bản preview để chặn merge), ghi kết quả và mở issue cho mọi mục "Không đạt".
 
 ## 4. Ngoài phạm vi và việc theo dõi
 
