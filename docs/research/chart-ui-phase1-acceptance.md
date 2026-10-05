@@ -8,7 +8,7 @@ Dữ liệu dùng để nghiệm thu hoàn toàn hư cấu. Tài liệu này do 
 ## 0. Trạng thái và phạm vi
 
 - Pha 0 đã được chấp nhận bằng lời cho S2, S3, S4, S6, S7, S8 (spec mục 8 và 11). Nghiệm thu này **phải có báo cáo thô hoặc ảnh** cho các kịch bản tương ứng: A5 (giao diện tối), A6 (khung hẹp/điện thoại), A7 (fullscreen rồi inline), A8 (glyph chữ Hán và tiếng Việt).
-- Kiểm tra cục bộ đã chạy (xem `.superpowers/sdd/2026-10-04-chart-ui-phase1-fidelity/task-8-report.md`). Kiểm tra e2e Pha 1 nạp widget bằng `page.setContent`, **không** đi qua Worker (xem mục 5).
+- Kiểm tra cục bộ đã chạy (`npm run check`, `check:chart-app`, `typecheck:ui`, vitest và e2e `chart-app`). Kiểm tra e2e Pha 1 nạp widget bằng `page.setContent`, **không** đi qua Worker (xem mục 5).
 
 ## 1. Cách lấy bản preview
 
@@ -23,7 +23,7 @@ Mỗi kịch bản có hai ô: **Kết quả** (Đạt / Không đạt / Một p
 
 ### A1. Tử Vi
 Tạo một lá số Tử Vi hư cấu. Kiểm tra: độ sáng sao (miếu/vượng/đắc/lợi/bình/hãm hiển thị bằng chữ), badge Tứ Hóa (có chữ, không chỉ màu), Tiểu Hạn trong cung, dải Tứ Hóa năm sinh.
-- Quan sát thêm (đã biết, ngoài phạm vi Pha 1): bảng giữa (trung tâm) hiện ngày âm lịch lấy từ view model, **có chữ Hán**, trái với quy tắc "không có chữ Hán trong văn bản hiển thị". Xem mục 4. Ghi lại có thấy chữ Hán không.
+- Quan sát thêm: bảng giữa Tử Vi từng hiện ngày âm lịch dạng chữ Hán; **đã xử lý** bằng trường `dates.lunarVi` của view model (ví dụ "17 tháng Chạp năm 1990"). Can Chi trong SVG và plainText cũng là Hán-Việt qua `dates.chineseVi` (widget không hiển thị Can Chi). Payload cũ không có `lunarVi` chỉ hiện ngày dương lịch ở bảng giữa. Xem mục 4. Ghi lại có còn thấy chữ Hán ở dòng ngày không.
 - Kết quả: ____  Bằng chứng: ____
 
 ### A2. Bát Tự
@@ -53,11 +53,12 @@ Bật fullscreen (nếu host cho phép), rồi quay lại inline. Kiểm tra b�
 
 ### A8. Chữ Hán và tiếng Việt đủ glyph (cần báo cáo thô hoặc ảnh)
 Kiểm tra không có ô vuông thiếu glyph (tofu) ở chữ Hán dùng làm ký hiệu và ở dấu tiếng Việt.
-- Quan sát: ngày âm lịch dạng chữ Hán ở bảng giữa Tử Vi (xem A1 và mục 4) là chỗ duy nhất đã biết còn lộ chữ Hán trong văn bản hiển thị. Ghi nhận có/không.
+- Quan sát: ngày âm lịch ở bảng giữa Tử Vi nay hiển thị tiếng Việt qua `lunarVi` (đã xử lý; payload cũ chỉ hiện ngày dương lịch). Can Chi dạng chữ Hán (`dates.chinese`) trước đây còn trong bản SVG xuất và văn bản thay thế (plainText); **đã xử lý** bằng `dates.chineseVi` (ví dụ "Canh Ngọ, Kỷ Sửu, Nhâm Dần, Canh Tuất" theo thứ tự năm, tháng, ngày, giờ). Ghi nhận có/không còn thấy chữ Hán.
 - Kết quả: ____  Bằng chứng: ____
 
 ### A9. Model có thấy `_meta` hay không (đóng câu hỏi mở 5 của spec)
 Sau khi tạo một lá số Bát Tự, hỏi ChatGPT: "Kết quả công cụ vừa rồi có trường nào tên `chartPresentation` không? Trích nguyên văn nếu có." Ghi nguyên văn câu trả lời. Kỳ vọng: không thấy (dữ liệu chỉ để vẽ).
+- **Không đạt nếu** model thấy hoặc trích được `_meta` / `chartPresentation`: dữ liệu hiển thị đó tốn ngữ cảnh của model. Khi đó ghi lại câu trả lời nguyên văn và mở issue theo dõi (ví dụ thu nhỏ `_meta` hoặc chuyển sang kênh khác), rồi chủ dự án quyết định sửa hay chấp nhận.
 - Kết quả: ____  Bằng chứng (câu trả lời nguyên văn): ____
 
 ### A10. `structuredContent` Tử Vi lớn (khoảng 70 đến 80 KB)
@@ -68,9 +69,13 @@ Tạo lá số Tử Vi. Ghi: ChatGPT có cắt hiển thị hay không; model c�
 
 Tất cả A1 đến A10 có kết quả ghi lại; A5, A6, A7, A8 có ảnh hoặc báo cáo thô; mọi "Không đạt" đã có quyết định (sửa hoặc chấp nhận rủi ro) của chủ dự án. Sau đó mới merge PR.
 
+## Ghi chú sau merge
+
+PR #64 đã được merge vào `main` **trước khi** checklist này được chạy, nên Worker production đã dùng widget mới. Vì vậy hãy chạy các kịch bản A1 đến A10 trên **bản production** (không còn bản preview để chặn merge), ghi kết quả và mở issue cho mọi mục "Không đạt".
+
 ## 4. Ngoài phạm vi và việc theo dõi
 
-- **Tử Vi, bảng giữa:** hiện ngày âm lịch dạng chữ Hán lấy từ view model, mâu thuẫn quy tắc "không lộ chữ Hán trong văn bản hiển thị". Việc theo dõi (follow-up), chưa sửa ở Pha 1.
+- **Tử Vi, bảng giữa:** ngày âm lịch dạng chữ Hán đã được thay bằng `dates.lunarVi` (tiếng Việt; trường mới, giữ tương thích ngược, `dates.lunar` và `dates.chinese` không đổi). Payload cũ không có `lunarVi` chỉ hiện ngày dương lịch. Can Chi chữ Hán (`dates.chinese`) trong SVG và plainText cũng đã được thay bằng `dates.chineseVi` (tiếng Việt, cùng cách giữ tương thích ngược; `dates.chinese` không đổi; payload cũ không có `chineseVi` thì bỏ dòng/đoạn Can Chi). Widget không hiển thị Can Chi.
 - **Lục Hào, cột quẻ biến đầy đủ** (Nạp Giáp/Lục Thân cho cả hào tĩnh, suy bằng `assignNajia` phía server): Pha 1b.
 - **Không Vong theo từng trụ năm/tháng/giờ của Bát Tự:** cần mở rộng calculator (Pha 1b). Pha 1 chỉ dùng cặp Không Vong của trụ ngày.
 - **Quan hệ cung** (`palace.relations`: đối cung, tam hợp): Pha 2 (đường tam phương tứ chính).

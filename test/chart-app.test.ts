@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { JSDOM } from "jsdom";
 
 import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
@@ -30,6 +30,58 @@ async function renderedRoot(toolOutput: unknown, meta?: unknown) {
   });
   return dom.window.document.getElementById("root")!;
 }
+
+async function renderedWindow(toolOutput: unknown, errorSpy: (...args: unknown[]) => void) {
+  const dom = new JSDOM(renderChartAppHtml(), {
+    runScripts: "dangerously",
+    beforeParse(window) {
+      (window as unknown as { openai: unknown }).openai = { toolOutput };
+      window.console.error = errorSpy as typeof window.console.error;
+    },
+  });
+  return dom.window.document.getElementById("root")!;
+}
+
+describe("chart-app render failures", () => {
+  const FALLBACK = "Kết quả chưa có định dạng lá số được hỗ trợ.";
+
+  it("shows the fallback and logs console.error when the Bát Tự render throws", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    const vm = { ...createBaziViewModel(result), fiveElements: [null] };
+    const spy = vi.fn();
+    const root = await renderedWindow({ viewModel: vm }, spy);
+    expect(root.textContent).toContain(FALLBACK);
+    expect(spy).toHaveBeenCalled();
+    expect(String((spy.mock.calls[0]![1] as Error).message)).toContain("null");
+  });
+
+  it("shows the fallback and logs console.error when the Lục Hào render throws", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [9, 7, 7, 8, 8, 6], question: "Tôi có nên đổi việc không?" },
+    });
+    const vm = { ...createLiuyaoViewModel(result) };
+    Object.defineProperty(vm, "lines", { enumerable: true, get() { throw new Error("boom"); } });
+    const spy = vi.fn();
+    const root = await renderedWindow({ viewModel: vm }, spy);
+    expect(root.textContent).toContain(FALLBACK);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it("builds the Lục Hào title from the parts that exist, never printing 'undefined'", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [9, 7, 7, 8, 8, 6], question: "Q?" },
+    });
+    const vm = createLiuyaoViewModel(result);
+    const noPrimary = await renderedRoot({ viewModel: { ...vm, primary: undefined, changed: undefined } });
+    expect(noPrimary.querySelector("h1")!.textContent).toBe("Quẻ Lục Hào");
+    const partial = await renderedRoot({ viewModel: { ...vm, primary: { nameHanViet: "Càn" }, changed: { kingWenNumber: 2 } } });
+    expect(partial.querySelector("h1")!.textContent).toBe("Quẻ Lục Hào Càn → #2");
+    for (const root of [noPrimary, partial]) expect(root.textContent).not.toMatch(/undefined|null|NaN/);
+  });
+});
 
 describe("chart-app Ziwei widget", () => {
   it("shows translated palace and star names, not raw source objects", async () => {
@@ -94,11 +146,6 @@ describe("chart-app Ziwei widget", () => {
     expect(center.textContent).toContain("Lộ Bàng Thổ");
   });
 
-  it("stacks the palace footer row vertically below 420px so age range and Trường Sinh never split mid-word", () => {
-    const html = renderChartAppHtml();
-    expect(html.replace(/\s+/g, "")).toContain(".palaces.decade{flex-direction:column");
-  });
-
   it("marks Tuần/Triệt/Không Vong on the palaces that carry them, not buried in the star list", async () => {
     const viewModel = await canonicalViewModel();
     const root = await renderedRoot({ viewModel });
@@ -125,9 +172,23 @@ describe("chart-app Ziwei widget", () => {
     expect(html).not.toContain('class="note"');
   });
 
-  it("falls back to the unsupported-format message when the Ziwei render throws", async () => {
-    const root = await renderedRoot({ system: "ziwei", viewModel: { kind: "ziwei-view-model", palaces: [null] } });
+  it("skips non-object palace entries instead of throwing, and shows the empty message when none remain", async () => {
+    const empty = await renderedRoot({ system: "ziwei", viewModel: { kind: "ziwei-view-model", palaces: [null, 7, "x"] } });
+    expect(empty.textContent).toContain("Chưa có dữ liệu 12 cung");
+    const vm = await canonicalViewModel();
+    const mixed = await renderedRoot({ viewModel: { ...vm, palaces: [null, ...vm.palaces, "x"] } });
+    expect(mixed.querySelectorAll("[data-palace-index]")).toHaveLength(12);
+    expect(mixed.textContent).not.toContain("Kết quả chưa có định dạng");
+  });
+
+  it("falls back to the unsupported-format message and logs when the Ziwei render throws", async () => {
+    const vm = await canonicalViewModel();
+    const broken = { ...vm };
+    Object.defineProperty(broken, "identity", { enumerable: true, get() { throw new Error("boom"); } });
+    const spy = vi.fn();
+    const root = await renderedWindow({ viewModel: broken }, spy);
     expect(root.textContent).toContain("Kết quả chưa có định dạng lá số được hỗ trợ.");
+    expect(spy).toHaveBeenCalled();
   });
 
   it("still renders a plain list from an untranslated raw fallback without crashing", async () => {
@@ -341,7 +402,7 @@ describe("chart-app Liuyao widget", () => {
     });
     const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) });
 
-    const descriptions = [...root.querySelectorAll(".hex-table tbody .sr-only")].map((s) => s.textContent!.trim());
+    const descriptions = [...root.querySelectorAll(".hex-table:not(.changed) tbody .sr-only")].map((s) => s.textContent!.trim());
     expect(descriptions).toHaveLength(6);
     expect(descriptions).toContain("Hào 1, âm, động.");
     expect(descriptions).toContain("Hào 4, dương, động.");

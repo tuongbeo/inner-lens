@@ -58,4 +58,58 @@ describe("renderZiweiSvg", () => {
     expect(rendered.plainText).toContain("1. ");
     expect(rendered.plainText).toContain("12. ");
   });
+
+  it("shows the Vietnamese lunar date in the center and never the Han lunar string", async () => {
+    const rendered = renderZiweiSvg(await view());
+    expect(rendered.svg).toContain("17 tháng Chạp năm 1990");
+    expect(rendered.svg).not.toContain("一九九〇年腊月十七");
+    const solarLine = />([^<]*17 tháng Chạp năm 1990)</.exec(rendered.svg)![1]!;
+    expect(solarLine).not.toMatch(/[㐀-鿿]/);
+  });
+
+  it("omits the lunar part when lunarVi is null", async () => {
+    const vm = await view();
+    vm.dates.lunarVi = null;
+    const rendered = renderZiweiSvg(vm);
+    expect(rendered.svg).not.toContain("一九九〇年腊月十七");
+    expect(rendered.svg).not.toContain("tháng Chạp");
+    expect(rendered.svg).toContain(`>${vm.dates.solar}</text>`);
+  });
+
+  it("shows the Vietnamese Can Chi in the center and never the Han Can Chi string", async () => {
+    const vm = await view();
+    const rendered = renderZiweiSvg(vm);
+    const line = "Canh Ngọ, Kỷ Sửu, Nhâm Dần, Canh Tuất";
+    expect(vm.dates.chinese).toBe("庚午 己丑 壬寅 庚戌");
+    expect(rendered.svg).toContain(`>${line}</text>`);
+    expect(rendered.svg).not.toContain(vm.dates.chinese);
+    expect(rendered.plainText).not.toContain(vm.dates.chinese);
+    expect(/Can Chi \(năm, tháng, ngày, giờ\): ([^\n]*)/.exec(rendered.plainText)![1]).toBe(line);
+    const centre = /<g id="ziwei-central-metadata"[\s\S]*<\/g>/.exec(rendered.svg)![0];
+    expect(centre.replace(/<foreignObject[\s\S]*<\/foreignObject>/, "")).not.toMatch(/[㐀-鿿]/);
+  });
+
+  it("omits the Can Chi line when chineseVi is null or not a string, keeping a valid SVG", async () => {
+    for (const chineseVi of [null, undefined]) {
+      const vm = await view();
+      (vm.dates as { chineseVi: unknown }).chineseVi = chineseVi;
+      const rendered = renderZiweiSvg(vm);
+      expect(rendered.svg).not.toContain(vm.dates.chinese);
+      expect(rendered.svg).not.toContain("Canh Ngọ");
+      expect(rendered.svg).toContain(`>${vm.dates.solar} · 17 tháng Chạp năm 1990</text>`);
+      expect(rendered.svg).toContain("Nạp Âm:");
+      expect(rendered.svg.startsWith("<svg")).toBe(true);
+      expect(rendered.svg.endsWith("</svg>")).toBe(true);
+    }
+  });
+
+  it("escapes a hostile chineseVi and lunarVi", async () => {
+    const vm = await view();
+    vm.dates.chineseVi = "<img src=x onerror=alert(1)> & \"q\"";
+    vm.dates.lunarVi = "<b>x</b>";
+    const rendered = renderZiweiSvg(vm);
+    expect(rendered.svg).not.toContain("<img");
+    expect(rendered.svg).not.toContain("<b>");
+    expect(rendered.svg).toContain("&lt;img src=x onerror=alert(1)&gt; &amp;");
+  });
 });

@@ -67,7 +67,8 @@ function centerPanel(doc: Document, vm: ZiweiViewModel): HTMLElement {
   c.style.setProperty("--col", "2 / span 2");
   const subject = vm.subject && vm.subject.label;
   if (subject) add(c, el(doc, "h2", "", subject));
-  const dateLine = [vm.dates && vm.dates.solar, vm.dates && vm.dates.lunar].filter(Boolean).join(" · ");
+  // Legacy payloads lack lunarVi: show only the solar date, never the Han `lunar` string.
+  const dateLine = [vm.dates && vm.dates.solar, vm.dates && typeof vm.dates.lunarVi === "string" ? vm.dates.lunarVi : ""].filter(Boolean).join(" · ");
   if (dateLine) add(c, el(doc, "div", "sub", dateLine));
   const rows: Array<[string, string | undefined]> = [
     ["Cục", identity.fiveElementsClass],
@@ -92,7 +93,9 @@ export function renderZiwei(doc: Document, vm: ZiweiViewModel): HTMLElement {
   const wrap = el(doc, "div", "palaces-wrap");
   const grid = add(wrap, el(doc, "div", "grid palaces"));
   add(grid, centerPanel(doc, vm));
-  [...vm.palaces].sort((a, b) => orderRank(a) - orderRank(b)).forEach((p) => add(grid, palaceCard(doc, p)));
+  // Skip malformed (non-object) palace entries instead of throwing on them.
+  const palaces = (Array.isArray(vm.palaces) ? vm.palaces : []).filter((p) => p !== null && typeof p === "object");
+  palaces.sort((a, b) => orderRank(a) - orderRank(b)).forEach((p) => add(grid, palaceCard(doc, p)));
   // Payloads created before starName/palaceName existed cannot be labelled; skip those items.
   const yearly = (vm.yearlyMutagens || []).filter((m) => m && (m.starName as unknown) !== undefined && (m.starName as unknown) !== null && (m.starName as unknown) !== "");
   if (yearly.length) {

@@ -158,6 +158,8 @@ export async function generateProfile(service: InsightService, input: ProfileInp
       reducedPrecisionSignal: Boolean(input.place) && input.longitude === undefined && timeBasis === "civil",
       materialChange: materialChangeOf(displayInput),
     });
+    // Built once and shared by structuredContent.viewModel and _meta.chartPresentation.
+    const baziViewModel = input.system === "bazi" ? safePresentationExtra(() => createBaziViewModel(result)) : undefined;
     const enrichedResult = {
       ...result,
       canonicalResult,
@@ -175,13 +177,13 @@ export async function generateProfile(service: InsightService, input: ProfileInp
         // computed synchronously in this same call, so the widget has them immediately,
         // without waiting for a separate export call.
         overview: safePresentationExtra(() => createBaziInterpretationBrief(result, input.subjectName)),
-        viewModel: safePresentationExtra(() => createBaziViewModel(result)),
+        viewModel: baziViewModel,
       } : {}),
     };
 
     // Presentation-only extras live in _meta (never in content/structuredContent). Ziwei has none in Phase 1.
-    const meta = input.system === "bazi"
-      ? chartPresentationMeta(safePresentationExtra(() => createBaziChartPresentation(createBaziViewModel(result))))
+    const meta = baziViewModel
+      ? chartPresentationMeta(safePresentationExtra(() => createBaziChartPresentation(baziViewModel)))
       : undefined;
     return {
       content: [{ type: "text" as const, text: JSON.stringify(enrichedResult) }],

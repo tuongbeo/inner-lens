@@ -1,6 +1,6 @@
 import type { BaziChartPresentation, ElementTag, PillarKey } from "../presentation/chart-presentation.js";
 import type { BaziDisplayPillar, BaziViewModel } from "../presentation/bazi-view-model.js";
-import { add, displayText, el, hasOwn } from "./dom.js";
+import { add, displayText, el, hasOwn, labelRegionByCaption } from "./dom.js";
 import { ELEMENT_CLASS } from "./tokens.js";
 
 const PILLARS: ReadonlyArray<{ key: PillarKey; label: string }> = [
@@ -40,9 +40,8 @@ function pillarTable(doc: Document, vm: BaziViewModel, presentation: BaziChartPr
   const wrap = el(doc, "div", "table-scroll");
   wrap.setAttribute("role", "region");
   wrap.setAttribute("tabindex", "0");
-  wrap.setAttribute("aria-label", "Bảng Tứ Trụ Bát Tự, có thể cuộn ngang");
   const table = add(wrap, el(doc, "table", "bazi-table"));
-  add(table, el(doc, "caption", "sr-only", "Tứ Trụ Bát Tự: trụ Năm, Tháng, Ngày, Giờ từ trái sang phải"));
+  labelRegionByCaption(wrap, add(table, el(doc, "caption", "sr-only", "Tứ Trụ Bát Tự: trụ Năm, Tháng, Ngày, Giờ từ trái sang phải, có thể cuộn ngang")));
   const head = add(add(table, el(doc, "thead")), el(doc, "tr"));
   ["Trụ", ...PILLARS.map((p) => p.label)].forEach((h) => add(head, el(doc, "th", "", h))
     .setAttribute("scope", "col"));

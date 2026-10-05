@@ -137,6 +137,44 @@ describe("renderZiwei", () => {
     expect(center.textContent).toContain(vm.identity.mingNaYin);
   });
 
+  it("shows solar and Vietnamese lunar dates in the center without Han characters", async () => {
+    const vm = await canonicalViewModel();
+    const root = render(vm);
+    const sub = (root.querySelector('[data-panel="center"] .sub') as HTMLElement).textContent!;
+    expect(sub).toBe(`${vm.dates.solar} · 17 tháng Chạp năm 1990`);
+    expect(sub).not.toMatch(/[㐀-鿿]/);
+  });
+
+  it("shows only the solar date for legacy payloads without lunarVi (never the Han lunar string)", async () => {
+    for (const lunarVi of [undefined, null]) {
+      const vm = await canonicalViewModel();
+      const legacy = { ...vm, dates: { ...vm.dates, lunarVi } } as unknown as ZiweiViewModel;
+      if (lunarVi === undefined) delete (legacy.dates as Partial<ZiweiViewModel["dates"]>).lunarVi;
+      const root = render(legacy);
+      const center = root.querySelector('[data-panel="center"]') as HTMLElement;
+      expect((center.querySelector(".sub") as HTMLElement).textContent).toBe(vm.dates.solar);
+      expect(center.textContent).not.toContain(vm.dates.lunar);
+      expect(center.textContent).not.toMatch(/[㐀-鿿]/);
+    }
+  });
+
+  it("never displays the Han Can Chi string (dates.chinese) anywhere in the widget", async () => {
+    const vm = await canonicalViewModel();
+    expect(vm.dates.chinese).toMatch(/[㐀-鿿]/);
+    const root = render(vm);
+    expect(root.textContent).not.toContain(vm.dates.chinese);
+    for (const pillar of vm.dates.chinese.split(" ")) expect(root.textContent).not.toContain(pillar);
+  });
+
+  it("renders hostile lunarVi as inert text", async () => {
+    const vm = await canonicalViewModel();
+    const hostile = "<img src=x onerror=alert(1)>";
+    vm.dates.lunarVi = hostile;
+    const root = render(vm);
+    expect(root.querySelector("img")).toBeNull();
+    expect(root.querySelector('[data-panel="center"] .sub')!.textContent).toContain(hostile);
+  });
+
   it("renders text-only for hostile subject and star names", async () => {
     const vm = structuredClone(await canonicalViewModel());
     const hostile = "<img src=x onerror=alert(1)>";
@@ -189,5 +227,38 @@ describe("legacy yearlyMutagens without translated names", () => {
     const mixed = render({ ...vm, yearlyMutagens: [legacy[0], vm.yearlyMutagens[1]] as never });
     expect(mixed.querySelector(".birth-mutagens")).not.toBeNull();
     expect(mixed.textContent).not.toContain("không có (không có)");
+  });
+
+  it("renders the center panel as the first child of the grid in DOM order", async () => {
+    const root = render(await canonicalViewModel());
+    const grid = root.querySelector(".palaces") as HTMLElement;
+    expect((grid.firstElementChild as HTMLElement).dataset.panel).toBe("center");
+    expect(grid.querySelectorAll("[data-palace-index]")).toHaveLength(12);
+  });
+
+  it("skips malformed palace entries without throwing", async () => {
+    const vm = await canonicalViewModel();
+    const root = render({ ...vm, palaces: [null, undefined, 5, "x", ...vm.palaces] } as unknown as ZiweiViewModel);
+    expect(root.querySelectorAll("[data-palace-index]")).toHaveLength(12);
+  });
+
+  it("renders an unknown mutagen as plain text without a data-mutagen hook or aria-label", async () => {
+    const vm = await canonicalViewModel();
+    const unknown = { source: "X", translated: "Lạ" };
+    const palaces = vm.palaces.map((p, i) => i === 0
+      ? { ...p, majorStars: [{ ...p.majorStars[0]!, mutagen: unknown }, ...p.majorStars.slice(1)] }
+      : p);
+    const root = render({ ...vm, palaces } as ZiweiViewModel);
+    const badge = Array.from(root.querySelectorAll(".mutagen")).find((n) => n.textContent === "Lạ") as HTMLElement;
+    expect(badge).toBeDefined();
+    expect(badge.dataset.mutagen).toBeUndefined();
+    expect(badge.hasAttribute("aria-label")).toBe(false);
+  });
+
+  it("PALACE_SEQUENCE lists the 12 palaces in classic order", () => {
+    expect([...PALACE_SEQUENCE]).toEqual([
+      "命宫", "兄弟", "夫妻", "子女", "财帛", "疾厄", "迁移", "仆役", "官禄", "田宅", "福德", "父母",
+    ]);
+    expect(new Set(PALACE_SEQUENCE).size).toBe(12);
   });
 });

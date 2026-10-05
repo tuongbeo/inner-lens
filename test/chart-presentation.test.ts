@@ -90,6 +90,25 @@ describe("liuyao chart presentation", () => {
     expect(p.header).toBeNull();
   });
 
+  it("returns null instead of defaulting when a changed line has no valid polarity", async () => {
+    const { profile } = await liuyaoProfile([9, 7, 7, 8, 8, 6]);
+    const lines = (profile as { changedLines: Array<Record<string, unknown>> }).changedLines;
+    for (const bad of [undefined, "", "YANG", 1, null]) {
+      const broken = { ...profile, changedLines: lines.map((l, i) => (i === 0 ? { ...l, polarity: bad } : l)) };
+      expect(createLiuyaoChartPresentation(broken), String(bad)).toBeNull();
+    }
+    const ok = createLiuyaoChartPresentation(profile)!;
+    expect(ok.changedLines.map((l) => l.polarity).every((v) => v === "yin" || v === "yang")).toBe(true);
+  });
+
+  it("returns null instead of an empty name when a void branch is not a non-empty string", async () => {
+    const { profile } = await liuyaoProfile([9, 7, 7, 8, 8, 6]);
+    const ganzhi = (profile as { ganzhi: Record<string, unknown> }).ganzhi;
+    for (const voids of [[1, "子"], ["", "子"], [null, undefined]]) {
+      expect(createLiuyaoChartPresentation({ ...profile, ganzhi: { ...ganzhi, voidBranches: voids } }), JSON.stringify(voids)).toBeNull();
+    }
+  });
+
   it("returns null for a profile that is not a canonical reading", () => {
     expect(createLiuyaoChartPresentation({ lines: [] })).toBeNull();
   });
