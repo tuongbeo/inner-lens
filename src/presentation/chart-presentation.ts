@@ -85,7 +85,8 @@ export function createLiuyaoChartPresentation(profile: Record<string, unknown>):
     const hour = pillarText(g.hour);
     const voids = Array.isArray(g.voidBranches) ? g.voidBranches : [];
     if (year === null || month === null || day === null || hour === null || voids.length !== 2) return null;
-    const names = voids.map((b) => (typeof b === "string" ? branchTranslations[b] ?? b : ""));
+    if (!voids.every((b) => typeof b === "string" && b !== "")) return null;
+    const names = voids.map((b) => branchTranslations[b as string] ?? (b as string));
     header = { year, month, day, hour, voidBranches: [names[0]!, names[1]!] };
   }
 
@@ -96,9 +97,10 @@ export function createLiuyaoChartPresentation(profile: Record<string, unknown>):
     const branch = displayOf(item.naJia.branch, branchTranslations);
     const fiveElement = displayOf(item.naJia.fiveElement, fiveElementTranslations);
     if (!stem || !branch || !fiveElement) return null;
+    if (item.polarity !== "yang" && item.polarity !== "yin") return null;
     changedLines.push({
       position: item.position,
-      polarity: item.polarity === "yang" ? "yang" : "yin",
+      polarity: item.polarity,
       naJia: { stem, branch, fiveElement },
       liuQin: item.liuQin,
     });
