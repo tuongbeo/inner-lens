@@ -27,11 +27,19 @@ export function nameSource(v: Json): Json {
 
 /** Display text of a `{ source, translated }` pair or a plain value; `fallback` when absent. */
 export function displayText(value: unknown, fallback = "không có"): string {
-  if (value && typeof value === "object" && "translated" in value) {
-    const t = (value as { translated?: unknown }).translated;
-    return t === undefined || t === null || t === "" ? fallback : String(t);
-  }
-  return value === undefined || value === null || value === "" ? fallback : String(value);
+  const scalar = (v: unknown): string => (typeof v === "string" || typeof v === "number" || typeof v === "boolean") && v !== "" ? String(v) : fallback;
+  // An object that is not a { source, translated } pair (or whose translation is not a scalar) never stringifies to "[object Object]".
+  if (value && typeof value === "object") return "translated" in value ? scalar((value as { translated?: unknown }).translated) : fallback;
+  return scalar(value);
+}
+
+let regionSeq = 0;
+
+/** Names a focusable scroll region by its (sr-only) table caption so the label is stated once, not duplicated. */
+export function labelRegionByCaption(region: HTMLElement, caption: HTMLElement): void {
+  regionSeq += 1;
+  caption.id = `caption-${regionSeq}`;
+  region.setAttribute("aria-labelledby", caption.id);
 }
 
 /** ES2020-safe `Object.hasOwn` (esbuild does not polyfill ES2022 built-ins). */

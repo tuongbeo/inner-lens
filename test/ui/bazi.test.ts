@@ -38,9 +38,12 @@ describe("renderBazi", () => {
     const wrap = root.querySelector("div.table-scroll") as HTMLElement;
     expect(wrap.getAttribute("role")).toBe("region");
     expect(wrap.getAttribute("tabindex")).toBe("0");
-    expect(wrap.getAttribute("aria-label")).toBeTruthy();
+    expect(wrap.hasAttribute("aria-label")).toBe(false);
     const table = wrap.querySelector("table.bazi-table")!;
-    expect(table.querySelector("caption.sr-only")).not.toBeNull();
+    const caption = table.querySelector("caption.sr-only")!;
+    expect(caption).not.toBeNull();
+    expect(wrap.getAttribute("aria-labelledby")).toBe(caption.id);
+    expect(caption.id).not.toBe("");
     const heads = Array.from(table.querySelectorAll("thead th"));
     expect(texts(heads)).toEqual(["Trụ", "Năm", "Tháng", "Ngày", "Giờ"]);
     heads.forEach((h) => expect(h.getAttribute("scope")).toBe("col"));

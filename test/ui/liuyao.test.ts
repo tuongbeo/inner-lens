@@ -81,7 +81,13 @@ describe("renderLiuyao", () => {
     const wrap = root.querySelector(".table-scroll") as HTMLElement;
     expect(wrap.getAttribute("role")).toBe("region");
     expect(wrap.getAttribute("tabindex")).toBe("0");
-    expect(wrap.getAttribute("aria-label")).toBeTruthy();
+    expect(wrap.hasAttribute("aria-label")).toBe(false);
+    const caption = wrap.querySelector("caption.sr-only")!;
+    expect(caption.id).not.toBe("");
+    expect(wrap.getAttribute("aria-labelledby")).toBe(caption.id);
+    expect(caption.textContent).toContain("có thể cuộn ngang");
+    const ids = Array.from(root.querySelectorAll("caption")).map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
     const table = root.querySelector("table.hex-table:not(.changed)")!;
     expect(texts(table.querySelectorAll("thead th"))).toEqual([
       "Lục Thú", "Phục Thần", "Vạch Hào", "Nạp Giáp", "Ngũ Hành", "Lục Thân", "Trạng thái",
@@ -264,5 +270,19 @@ describe("stale presentation", () => {
     }));
     const row = rows.find((r) => r.text.includes(`Hào ${resting.position} `))!;
     expect(row.rest).toEqual(["—", "—", "—"]);
+  });
+
+  it("never renders an object-shaped Lục Thú or casting summary as [object Object]", async () => {
+    const { vm, presentation } = await fixture([9, 7, 7, 8, 8, 6]);
+    const hostile = {
+      ...vm,
+      castingSummary: { nested: 1 },
+      lines: vm.lines.map((l, i) => (i === 0 ? { ...l, liuShou: { nested: 1 } } : l)),
+    };
+    const root = render(hostile, presentation);
+    expect(root.textContent).not.toContain("[object Object]");
+    expect(root.querySelector(".sub + .sub, p.sub")?.textContent ?? "").not.toContain("object");
+    const good = render({ ...vm, castingSummary: "Tóm tắt gieo quẻ" }, presentation);
+    expect(good.textContent).toContain("Tóm tắt gieo quẻ");
   });
 });

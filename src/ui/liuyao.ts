@@ -1,6 +1,6 @@
 import type { LiuyaoChartPresentation } from "../presentation/chart-presentation.js";
 import type { LiuyaoViewModel } from "../presentation/liuyao-view-model.js";
-import { add, displayText, el, type Json } from "./dom.js";
+import { add, displayText, el, labelRegionByCaption, type Json } from "./dom.js";
 
 const PRIMARY_COLUMNS = ["Lục Thú", "Phục Thần", "Vạch Hào", "Nạp Giáp", "Ngũ Hành", "Lục Thân", "Trạng thái"];
 const LEGACY_COLUMNS = PRIMARY_COLUMNS.filter((c) => c !== "Phục Thần");
@@ -44,9 +44,8 @@ function tableShell(doc: Document, className: string, label: string, columns: st
   const wrap = el(doc, "div", "table-scroll");
   wrap.setAttribute("role", "region");
   wrap.setAttribute("tabindex", "0");
-  wrap.setAttribute("aria-label", label + ", có thể cuộn ngang");
   const table = add(wrap, el(doc, "table", className));
-  add(table, el(doc, "caption", "sr-only", label));
+  labelRegionByCaption(wrap, add(table, el(doc, "caption", "sr-only", label + ", có thể cuộn ngang")));
   const headRow = add(add(table, el(doc, "thead")), el(doc, "tr"));
   columns.forEach((c) => add(headRow, el(doc, "th", "", c)).setAttribute("scope", "col"));
   return { wrap, body: add(table, el(doc, "tbody")) };
@@ -63,7 +62,7 @@ function changedFor(presentation: LiuyaoChartPresentation, position: unknown): J
 function lineRow(doc: Document, line: Json, presentation: LiuyaoChartPresentation | null): HTMLElement {
   const row = el(doc, "tr");
   const naJia = isRec(line.naJia) ? line.naJia : {};
-  const liuShou = el(doc, "td", "", line.liuShou || NONE);
+  const liuShou = el(doc, "td", "", text(line.liuShou));
   liuShou.prepend(el(doc, "span", "sr-only", lineDescription(line) + " "));
   add(row, liuShou);
   if (presentation) {
@@ -145,7 +144,8 @@ export function renderLiuyao(doc: Document, vm: LiuyaoViewModel, presentation: L
   const data: Json = isRec(vm) ? vm : {};
   const pres = isRec(presentation) ? presentation : null;
   if (isRec(data.palace)) add(root, el(doc, "p", "sub", "Cung: " + text(data.palace.trigramName) + " (" + text(data.palace.element) + ")"));
-  if (data.castingSummary) add(root, el(doc, "p", "sub", data.castingSummary));
+  const summary = text(data.castingSummary, "");
+  if (summary) add(root, el(doc, "p", "sub", summary));
   if (pres && isRec(pres.header)) add(root, castingHeader(doc, pres.header));
 
   const lines = arr(data.lines).filter(isRec) as Json[];
