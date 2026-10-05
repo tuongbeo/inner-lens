@@ -172,9 +172,23 @@ describe("chart-app Ziwei widget", () => {
     expect(html).not.toContain('class="note"');
   });
 
-  it("falls back to the unsupported-format message when the Ziwei render throws", async () => {
-    const root = await renderedRoot({ system: "ziwei", viewModel: { kind: "ziwei-view-model", palaces: [null] } });
+  it("skips non-object palace entries instead of throwing, and shows the empty message when none remain", async () => {
+    const empty = await renderedRoot({ system: "ziwei", viewModel: { kind: "ziwei-view-model", palaces: [null, 7, "x"] } });
+    expect(empty.textContent).toContain("Chưa có dữ liệu 12 cung");
+    const vm = await canonicalViewModel();
+    const mixed = await renderedRoot({ viewModel: { ...vm, palaces: [null, ...vm.palaces, "x"] } });
+    expect(mixed.querySelectorAll("[data-palace-index]")).toHaveLength(12);
+    expect(mixed.textContent).not.toContain("Kết quả chưa có định dạng");
+  });
+
+  it("falls back to the unsupported-format message and logs when the Ziwei render throws", async () => {
+    const vm = await canonicalViewModel();
+    const broken = { ...vm };
+    Object.defineProperty(broken, "identity", { enumerable: true, get() { throw new Error("boom"); } });
+    const spy = vi.fn();
+    const root = await renderedWindow({ viewModel: broken }, spy);
     expect(root.textContent).toContain("Kết quả chưa có định dạng lá số được hỗ trợ.");
+    expect(spy).toHaveBeenCalled();
   });
 
   it("still renders a plain list from an untranslated raw fallback without crashing", async () => {

@@ -38,11 +38,12 @@ function renderZiweiPage(viewModel: unknown): void {
   const vm = (viewModel && typeof viewModel === "object" ? viewModel : {}) as Json;
   const input = vm.input || {};
   title("Lá số Tử Vi", (vm.subject && vm.subject.label) || input.subjectName || [input.localDate, input.place].filter(Boolean).join(" · "));
-  if (!Array.isArray(vm.palaces) || !vm.palaces.length) {
+  const palaces = Array.isArray(vm.palaces) ? vm.palaces.filter((p: unknown) => p !== null && typeof p === "object") : [];
+  if (!palaces.length) {
     add(root, el(doc, "div", "empty", "Chưa có dữ liệu 12 cung."));
     return;
   }
-  add(root, renderZiwei(doc, vm as ZiweiViewModel));
+  add(root, renderZiwei(doc, { ...vm, palaces } as ZiweiViewModel));
 }
 
 function renderBaziPage(viewModel: unknown, presentation: unknown): void {

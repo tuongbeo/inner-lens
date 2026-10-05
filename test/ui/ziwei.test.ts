@@ -190,4 +190,37 @@ describe("legacy yearlyMutagens without translated names", () => {
     expect(mixed.querySelector(".birth-mutagens")).not.toBeNull();
     expect(mixed.textContent).not.toContain("không có (không có)");
   });
+
+  it("renders the center panel as the first child of the grid in DOM order", async () => {
+    const root = render(await canonicalViewModel());
+    const grid = root.querySelector(".palaces") as HTMLElement;
+    expect((grid.firstElementChild as HTMLElement).dataset.panel).toBe("center");
+    expect(grid.querySelectorAll("[data-palace-index]")).toHaveLength(12);
+  });
+
+  it("skips malformed palace entries without throwing", async () => {
+    const vm = await canonicalViewModel();
+    const root = render({ ...vm, palaces: [null, undefined, 5, "x", ...vm.palaces] } as unknown as ZiweiViewModel);
+    expect(root.querySelectorAll("[data-palace-index]")).toHaveLength(12);
+  });
+
+  it("renders an unknown mutagen as plain text without a data-mutagen hook or aria-label", async () => {
+    const vm = await canonicalViewModel();
+    const unknown = { source: "X", translated: "Lạ" };
+    const palaces = vm.palaces.map((p, i) => i === 0
+      ? { ...p, majorStars: [{ ...p.majorStars[0]!, mutagen: unknown }, ...p.majorStars.slice(1)] }
+      : p);
+    const root = render({ ...vm, palaces } as ZiweiViewModel);
+    const badge = Array.from(root.querySelectorAll(".mutagen")).find((n) => n.textContent === "Lạ") as HTMLElement;
+    expect(badge).toBeDefined();
+    expect(badge.dataset.mutagen).toBeUndefined();
+    expect(badge.hasAttribute("aria-label")).toBe(false);
+  });
+
+  it("PALACE_SEQUENCE lists the 12 palaces in classic order", () => {
+    expect([...PALACE_SEQUENCE]).toEqual([
+      "命宫", "兄弟", "夫妻", "子女", "财帛", "疾厄", "迁移", "仆役", "官禄", "田宅", "福德", "父母",
+    ]);
+    expect(new Set(PALACE_SEQUENCE).size).toBe(12);
+  });
 });

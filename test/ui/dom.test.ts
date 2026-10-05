@@ -16,6 +16,13 @@ describe("dom helpers", () => {
     expect(displayText(undefined)).toBe("không có");
     expect(displayText(null, "x")).toBe("x");
   });
+  it("displayText never stringifies an object to [object Object]", () => {
+    expect(displayText({ nested: 1 })).toBe("không có");
+    expect(displayText({ nested: 1 }, "—")).toBe("—");
+    expect(displayText({ source: "a", translated: { x: 1 } }, "—")).toBe("—");
+    expect(displayText({ source: "a", translated: "" }, "—")).toBe("—");
+    expect(displayText(0)).toBe("0");
+  });
 });
 
 describe("hasOwn", () => {

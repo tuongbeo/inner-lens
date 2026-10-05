@@ -92,7 +92,9 @@ export function renderZiwei(doc: Document, vm: ZiweiViewModel): HTMLElement {
   const wrap = el(doc, "div", "palaces-wrap");
   const grid = add(wrap, el(doc, "div", "grid palaces"));
   add(grid, centerPanel(doc, vm));
-  [...vm.palaces].sort((a, b) => orderRank(a) - orderRank(b)).forEach((p) => add(grid, palaceCard(doc, p)));
+  // Skip malformed (non-object) palace entries instead of throwing on them.
+  const palaces = (Array.isArray(vm.palaces) ? vm.palaces : []).filter((p) => p !== null && typeof p === "object");
+  palaces.sort((a, b) => orderRank(a) - orderRank(b)).forEach((p) => add(grid, palaceCard(doc, p)));
   // Payloads created before starName/palaceName existed cannot be labelled; skip those items.
   const yearly = (vm.yearlyMutagens || []).filter((m) => m && (m.starName as unknown) !== undefined && (m.starName as unknown) !== null && (m.starName as unknown) !== "");
   if (yearly.length) {
