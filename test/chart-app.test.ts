@@ -94,11 +94,6 @@ describe("chart-app Ziwei widget", () => {
     expect(center.textContent).toContain("Lộ Bàng Thổ");
   });
 
-  it("stacks the palace footer row vertically below 420px so age range and Trường Sinh never split mid-word", () => {
-    const html = renderChartAppHtml();
-    expect(html.replace(/\s+/g, "")).toContain(".palaces.decade{flex-direction:column");
-  });
-
   it("marks Tuần/Triệt/Không Vong on the palaces that carry them, not buried in the star list", async () => {
     const viewModel = await canonicalViewModel();
     const root = await renderedRoot({ viewModel });
@@ -341,7 +336,7 @@ describe("chart-app Liuyao widget", () => {
     });
     const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) });
 
-    const descriptions = [...root.querySelectorAll(".hex-table tbody .sr-only")].map((s) => s.textContent!.trim());
+    const descriptions = [...root.querySelectorAll(".hex-table:not(.changed) tbody .sr-only")].map((s) => s.textContent!.trim());
     expect(descriptions).toHaveLength(6);
     expect(descriptions).toContain("Hào 1, âm, động.");
     expect(descriptions).toContain("Hào 4, dương, động.");

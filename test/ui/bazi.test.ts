@@ -1,5 +1,5 @@
 import { JSDOM } from "jsdom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { BaziCalculator } from "../../src/calculators/bazi-calculator.js";
 import { createBaziViewModel, type BaziViewModel } from "../../src/presentation/bazi-view-model.js";
@@ -113,12 +113,34 @@ describe("renderBazi", () => {
     });
   });
 
-  it("keeps the Đại Vận strip and never marks a current step by the wall clock", async () => {
+  it("keeps the Đại Vận strip and marks the current step from data only, never the wall clock", async () => {
     const { vm, presentation } = await fixture();
-    const root = render(vm, presentation);
-    expect(root.textContent).toContain("Đại Vận");
-    expect(root.querySelectorAll(".dayun-step")).toHaveLength(vm.lifeCycles.daYun.length);
-    expect(root.querySelector(".dayun-step.current")).toBeNull();
+    const steps = vm.lifeCycles.daYun;
+    expect(steps.length).toBeGreaterThan(2);
+    const withCurrent = {
+      ...vm,
+      lifeCycles: { ...vm.lifeCycles, daYun: steps.map((s, i) => ({ ...s, isCurrent: i === 2 })) },
+    } as BaziViewModel;
+    const noCurrent = {
+      ...vm,
+      lifeCycles: { ...vm.lifeCycles, daYun: steps.map((s) => ({ ...s, isCurrent: false })) },
+    } as BaziViewModel;
+    const markers = (root: HTMLElement): number[] =>
+      Array.from(root.querySelectorAll(".dayun-step")).flatMap((n, i) => (n.classList.contains("current") ? [i] : []));
+
+    vi.useFakeTimers();
+    try {
+      for (const year of [1990, 2026, 2100]) {
+        vi.setSystemTime(new Date(`${year}-06-15T00:00:00Z`));
+        const a = render(withCurrent, presentation);
+        expect(a.textContent).toContain("Đại Vận");
+        expect(a.querySelectorAll(".dayun-step")).toHaveLength(steps.length);
+        expect(markers(a), `year ${year}`).toEqual([2]);
+        expect(markers(render(noCurrent, presentation)), `year ${year}`).toEqual([]);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("works without presentation (missing _meta)", async () => {
