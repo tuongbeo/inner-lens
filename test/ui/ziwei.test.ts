@@ -158,6 +158,14 @@ describe("renderZiwei", () => {
     }
   });
 
+  it("never displays the Han Can Chi string (dates.chinese) anywhere in the widget", async () => {
+    const vm = await canonicalViewModel();
+    expect(vm.dates.chinese).toMatch(/[㐀-鿿]/);
+    const root = render(vm);
+    expect(root.textContent).not.toContain(vm.dates.chinese);
+    for (const pillar of vm.dates.chinese.split(" ")) expect(root.textContent).not.toContain(pillar);
+  });
+
   it("renders hostile lunarVi as inert text", async () => {
     const vm = await canonicalViewModel();
     const hostile = "<img src=x onerror=alert(1)>";

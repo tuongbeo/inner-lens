@@ -5,20 +5,20 @@ import { stemTranslations, branchTranslations } from "./ganzhi-translations.js";
  * four unlabeled stem+branch pillars in year, month, day, hour order, separated by single spaces)
  * into Vietnamese text without Han characters.
  */
-const LABELS = ["Năm", "Tháng", "Ngày", "Giờ"] as const;
+const PILLARS = 4;
 
-/** Returns e.g. "Năm Canh Ngọ · Tháng Đinh Sửu · Ngày Tân Mùi · Giờ Nhâm Thìn", or null when unparsable. Never throws. */
+/** Returns e.g. "Canh Ngọ, Đinh Sửu, Tân Mùi, Nhâm Thìn" (năm, tháng, ngày, giờ; kept unlabeled so it fits the SVG centre panel), or null when unparsable. Never throws. */
 export function formatChineseDateVi(chinese: string): string | null {
   if (typeof chinese !== "string") return null;
   const pillars = chinese.split(" ");
-  if (pillars.length !== LABELS.length) return null;
+  if (pillars.length !== PILLARS) return null;
   const parts: string[] = [];
-  for (const [index, pillar] of pillars.entries()) {
+  for (const pillar of pillars) {
     const chars = [...pillar];
     if (chars.length !== 2) return null;
     const [stem, branch] = chars as [string, string];
     if (!Object.hasOwn(stemTranslations, stem) || !Object.hasOwn(branchTranslations, branch)) return null;
-    parts.push(`${LABELS[index]} ${stemTranslations[stem]} ${branchTranslations[branch]}`);
+    parts.push(`${stemTranslations[stem]} ${branchTranslations[branch]}`);
   }
-  return parts.join(" · ");
+  return parts.join(", ");
 }

@@ -1,6 +1,7 @@
 import { translateValue, stemTranslations, branchTranslations, naYinTranslations } from "./ganzhi-translations.js";
 import type { DisplayValue } from "./ganzhi-translations.js";
 import { formatLunarDateVi } from "./lunar-date-vi.js";
+import { formatChineseDateVi } from "./ganzhi-date-vi.js";
 
 const palaceTranslations: Record<string, string> = {
   命宫: "Mệnh", 兄弟: "Huynh Đệ", 夫妻: "Phu Thê", 子女: "Tử Tức",
@@ -75,7 +76,7 @@ export interface ZiweiDisplayPalace {
 export interface ZiweiViewModel extends UnknownRecord {
   kind: "ziwei-view-model";
   subject: { label: string; gender: "M" | "F" };
-  dates: { solar: string; lunar: string; lunarVi: string | null; chinese: string };
+  dates: { solar: string; lunar: string; lunarVi: string | null; chinese: string; chineseVi: string | null };
   time: { basis: string; boundaryConvention: string; summary: string };
   identity: {
     soulPalaceBranch: string; bodyPalaceBranch: string; soulPalaceName: string;
@@ -183,7 +184,8 @@ export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
   const timeBasis = string(input.timeBasis, "time basis");
   const boundary = string(input.dayBoundaryConvention, "boundary convention");
   const lunarSource = string(dates.lunar, "lunar date");
-  const dateValues = { solar: string(dates.solar, "solar date"), lunar: lunarSource, lunarVi: formatLunarDateVi(lunarSource), chinese: string(dates.chinese, "Chinese date") };
+  const chineseSource = string(dates.chinese, "Chinese date");
+  const dateValues = { solar: string(dates.solar, "solar date"), lunar: lunarSource, lunarVi: formatLunarDateVi(lunarSource), chinese: chineseSource, chineseVi: formatChineseDateVi(chineseSource) };
   const yearlyMutagens = Array.isArray(raw.yearlyMutagens) ? raw.yearlyMutagens.map((value) => {
     const item = record(value, "yearly mutagen");
     const starSource = string(item.star, "mutagen star");
@@ -199,6 +201,7 @@ export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
     const details = allStars.map((item) => `${item.name.translated}${item.brightness.source ? ` (${item.brightness.translated})` : ""}${item.mutagen ? ` [${item.mutagen.translated}]` : ""}`).join(", ");
     return `${palace.index + 1}. ${palace.name.translated} (${palace.heavenlyStem} ${palace.earthlyBranch})${palace.isSoulPalace ? " [MỆNH]" : ""}${palace.isBodyPalace ? " [THÂN]" : ""}: ${details || "Không có sao hiển thị"} — Đại Vận ${palace.decadal.ageRange[0]}–${palace.decadal.ageRange[1]} (${palace.decadal.heavenlyStem} ${palace.decadal.earthlyBranch}), Trường Sinh: ${palace.changsheng12.translated}, Tiểu Hạn: ${palace.tieuHan.join(", ")}`;
   });
-  const plainText = [`Lá số Tử Vi của ${subjectLabel} (${gender})`, `Dương lịch: ${dateValues.solar};${dateValues.lunarVi ? ` Âm lịch: ${dateValues.lunarVi};` : ""} Can Chi: ${dateValues.chinese}`, `Thời gian: ${summary}`, `Cục: ${identity.fiveElementsClass}; Mệnh chủ: ${identity.soulMainStar}; Thân chủ: ${identity.bodyMainStar}; Nạp Âm: ${identity.mingNaYin}`, ...palaceText].join("\n");
+  const dateLine = [`Dương lịch: ${dateValues.solar}`, ...(dateValues.lunarVi ? [`Âm lịch: ${dateValues.lunarVi}`] : []), ...(dateValues.chineseVi ? [`Can Chi (năm, tháng, ngày, giờ): ${dateValues.chineseVi}`] : [])].join("; ");
+  const plainText = [`Lá số Tử Vi của ${subjectLabel} (${gender})`, dateLine, `Thời gian: ${summary}`, `Cục: ${identity.fiveElementsClass}; Mệnh chủ: ${identity.soulMainStar}; Thân chủ: ${identity.bodyMainStar}; Nạp Âm: ${identity.mingNaYin}`, ...palaceText].join("\n");
   return { kind: "ziwei-view-model", subject: { label: subjectLabel, gender }, dates: dateValues, time: { basis: timeBasis, boundaryConvention: boundary, summary }, identity, palaces, yearlyMutagens, plainText };
 }

@@ -8,12 +8,12 @@ const HAN = /[㐀-鿿]/;
 // Strings are real iztro 2.5.8 `chart.chineseDate` outputs (zh-CN): four unlabeled pillars
 // in year, month, day, hour order, separated by single spaces.
 const cases: Array<[string, string]> = [
-  ["庚午 丁丑 辛未 壬辰", "Năm Canh Ngọ · Tháng Đinh Sửu · Ngày Tân Mùi · Giờ Nhâm Thìn"],
-  ["己未 丙子 戊午 壬子", "Năm Kỷ Mùi · Tháng Bính Tý · Ngày Mậu Ngọ · Giờ Nhâm Tý"],
-  ["己未 丁丑 辛卯 戊子", "Năm Kỷ Mùi · Tháng Đinh Sửu · Ngày Tân Mão · Giờ Mậu Tý"],
-  ["庚申 戊子 癸亥 壬子", "Năm Canh Thân · Tháng Mậu Tý · Ngày Quý Hợi · Giờ Nhâm Tý"],
-  ["辛未 丙申 甲戌 甲子", "Năm Tân Mùi · Tháng Bính Thân · Ngày Giáp Tuất · Giờ Giáp Tý"],
-  ["辛未 丙申 甲戌 乙丑", "Năm Tân Mùi · Tháng Bính Thân · Ngày Giáp Tuất · Giờ Ất Sửu"],
+  ["庚午 丁丑 辛未 壬辰", "Canh Ngọ, Đinh Sửu, Tân Mùi, Nhâm Thìn"],
+  ["己未 丙子 戊午 壬子", "Kỷ Mùi, Bính Tý, Mậu Ngọ, Nhâm Tý"],
+  ["己未 丁丑 辛卯 戊子", "Kỷ Mùi, Đinh Sửu, Tân Mão, Mậu Tý"],
+  ["庚申 戊子 癸亥 壬子", "Canh Thân, Mậu Tý, Quý Hợi, Nhâm Tý"],
+  ["辛未 丙申 甲戌 甲子", "Tân Mùi, Bính Thân, Giáp Tuất, Giáp Tý"],
+  ["辛未 丙申 甲戌 乙丑", "Tân Mùi, Bính Thân, Giáp Tuất, Ất Sửu"],
 ];
 
 describe("formatChineseDateVi", () => {
@@ -30,7 +30,7 @@ describe("formatChineseDateVi", () => {
           const out = formatChineseDateVi(chart.chineseDate);
           expect(out, chart.chineseDate).not.toBeNull();
           expect(out).not.toMatch(HAN);
-          expect(out).toMatch(/^Năm \S+ \S+ · Tháng \S+ \S+ · Ngày \S+ \S+ · Giờ \S+ \S+$/);
+          expect(out).toMatch(/^\S+ \S+, \S+ \S+, \S+ \S+, \S+ \S+$/);
           checked += 1;
         }
       }

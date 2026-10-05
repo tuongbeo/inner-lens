@@ -44,11 +44,36 @@ describe("createZiweiViewModel", () => {
     const view = createZiweiViewModel(await canonicalRaw());
     expect(view.dates.lunar).toBe("一九九〇年腊月十七");
     expect(view.dates.lunarVi).toBe("17 tháng Chạp năm 1990");
-    expect(view.dates.chinese).toMatch(/[㐀-鿿]/);
     const dateLine = view.plainText.split("\n")[1]!;
     expect(dateLine).toContain("Âm lịch: 17 tháng Chạp năm 1990");
     const lunarSegment = /Âm lịch: ([^;]*)/.exec(dateLine)![1]!;
     expect(lunarSegment).not.toMatch(/[㐀-鿿]/);
+  });
+
+  it("adds a Vietnamese chineseVi Can Chi beside the unchanged Han chinese string", async () => {
+    const view = createZiweiViewModel(await canonicalRaw());
+    expect(view.dates.chinese).toBe("庚午 己丑 壬寅 庚戌");
+    expect(view.dates.chineseVi).toBe("Canh Ngọ, Kỷ Sửu, Nhâm Dần, Canh Tuất");
+    expect(view.dates.chineseVi).not.toMatch(/[㐀-鿿]/);
+    const dateLine = view.plainText.split("\n")[1]!;
+    const segment = /Can Chi \(năm, tháng, ngày, giờ\): (.*)$/.exec(dateLine)![1]!;
+    expect(segment).toBe(view.dates.chineseVi);
+    expect(segment).not.toMatch(/[㐀-鿿]/);
+    expect(dateLine).not.toMatch(/[㐀-鿿]/);
+  });
+
+  it("sets chineseVi to null and omits the Can Chi segment when the Han string is unparsable", async () => {
+    const display = await canonicalDisplay();
+    display.dates.chinese = "không rõ";
+    const view = createZiweiViewModel(display);
+    expect(view.dates.chineseVi).toBeNull();
+    expect(view.dates.chinese).toBe("không rõ");
+    expect(view.plainText).not.toContain("Can Chi");
+    expect(view.plainText.split("\n")[1]).toMatch(/^Dương lịch: [^;]+; Âm lịch: [^;]+$/);
+    const display2 = await canonicalDisplay();
+    display2.dates.chinese = "庚午 丁丑 辛未";
+    const legacy = createZiweiViewModel(display2);
+    expect(legacy.plainText.split("\n")[1]).not.toMatch(/[㐀-鿿]/);
   });
 
   it("sets lunarVi to null and omits the Âm lịch segment when the lunar string is unparsable", async () => {
@@ -57,7 +82,7 @@ describe("createZiweiViewModel", () => {
     const view = createZiweiViewModel(display);
     expect(view.dates.lunarVi).toBeNull();
     expect(view.plainText).not.toContain("Âm lịch");
-    expect(view.plainText.split("\n")[1]).toMatch(/^Dương lịch: [^;]+; Can Chi: /);
+    expect(view.plainText.split("\n")[1]).toMatch(/^Dương lịch: [^;]+; Can Chi \(năm, tháng, ngày, giờ\): \S/);
     const display2 = await canonicalDisplay();
     display2.dates.lunar = "一九九〇年腊月三十一";
     expect(createZiweiViewModel(display2).plainText).not.toContain("一九九〇年腊月三十一");

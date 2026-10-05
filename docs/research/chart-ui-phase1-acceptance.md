@@ -53,7 +53,7 @@ Bật fullscreen (nếu host cho phép), rồi quay lại inline. Kiểm tra b�
 
 ### A8. Chữ Hán và tiếng Việt đủ glyph (cần báo cáo thô hoặc ảnh)
 Kiểm tra không có ô vuông thiếu glyph (tofu) ở chữ Hán dùng làm ký hiệu và ở dấu tiếng Việt.
-- Quan sát: ngày âm lịch ở bảng giữa Tử Vi nay hiển thị tiếng Việt qua `lunarVi` (đã xử lý; payload cũ chỉ hiện ngày dương lịch). Can Chi dạng chữ Hán (`dates.chinese`) vẫn còn trong bản SVG xuất và văn bản thay thế (plainText); chưa quyết định xử lý. Ghi nhận có/không.
+- Quan sát: ngày âm lịch ở bảng giữa Tử Vi nay hiển thị tiếng Việt qua `lunarVi` (đã xử lý; payload cũ chỉ hiện ngày dương lịch). Can Chi dạng chữ Hán (`dates.chinese`) trước đây còn trong bản SVG xuất và văn bản thay thế (plainText); **đã xử lý** bằng `dates.chineseVi` (ví dụ "Canh Ngọ, Kỷ Sửu, Nhâm Dần, Canh Tuất" theo thứ tự năm, tháng, ngày, giờ). Ghi nhận có/không còn thấy chữ Hán.
 - Kết quả: ____  Bằng chứng: ____
 
 ### A9. Model có thấy `_meta` hay không (đóng câu hỏi mở 5 của spec)
@@ -75,7 +75,7 @@ PR #64 đã được merge vào `main` **trước khi** checklist này được 
 
 ## 4. Ngoài phạm vi và việc theo dõi
 
-- **Tử Vi, bảng giữa:** ngày âm lịch dạng chữ Hán đã được thay bằng `dates.lunarVi` (tiếng Việt; trường mới, giữ tương thích ngược, `dates.lunar` và `dates.chinese` không đổi). Payload cũ không có `lunarVi` chỉ hiện ngày dương lịch. Còn lại: Can Chi chữ Hán (`dates.chinese`) trong SVG và plainText, đang chờ quyết định.
+- **Tử Vi, bảng giữa:** ngày âm lịch dạng chữ Hán đã được thay bằng `dates.lunarVi` (tiếng Việt; trường mới, giữ tương thích ngược, `dates.lunar` và `dates.chinese` không đổi). Payload cũ không có `lunarVi` chỉ hiện ngày dương lịch. Can Chi chữ Hán (`dates.chinese`) trong SVG và plainText cũng đã được thay bằng `dates.chineseVi` (tiếng Việt, cùng cách giữ tương thích ngược; `dates.chinese` không đổi; payload cũ không có `chineseVi` thì bỏ dòng/đoạn Can Chi). Widget không hiển thị Can Chi.
 - **Lục Hào, cột quẻ biến đầy đủ** (Nạp Giáp/Lục Thân cho cả hào tĩnh, suy bằng `assignNajia` phía server): Pha 1b.
 - **Không Vong theo từng trụ năm/tháng/giờ của Bát Tự:** cần mở rộng calculator (Pha 1b). Pha 1 chỉ dùng cặp Không Vong của trụ ngày.
 - **Quan hệ cung** (`palace.relations`: đối cung, tam hợp): Pha 2 (đường tam phương tứ chính).
