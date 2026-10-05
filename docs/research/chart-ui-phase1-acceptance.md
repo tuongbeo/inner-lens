@@ -23,7 +23,7 @@ Mỗi kịch bản có hai ô: **Kết quả** (Đạt / Không đạt / Một p
 
 ### A1. Tử Vi
 Tạo một lá số Tử Vi hư cấu. Kiểm tra: độ sáng sao (miếu/vượng/đắc/lợi/bình/hãm hiển thị bằng chữ), badge Tứ Hóa (có chữ, không chỉ màu), Tiểu Hạn trong cung, dải Tứ Hóa năm sinh.
-- Quan sát thêm: bảng giữa Tử Vi từng hiện ngày âm lịch dạng chữ Hán; **đã xử lý** bằng trường `dates.lunarVi` của view model (ví dụ "17 tháng Chạp năm 1990"). Payload cũ không có `lunarVi` chỉ hiện ngày dương lịch ở bảng giữa. Xem mục 4. Ghi lại có còn thấy chữ Hán ở dòng ngày không.
+- Quan sát thêm: bảng giữa Tử Vi từng hiện ngày âm lịch dạng chữ Hán; **đã xử lý** bằng trường `dates.lunarVi` của view model (ví dụ "17 tháng Chạp năm 1990"). Can Chi trong SVG và plainText cũng là Hán-Việt qua `dates.chineseVi` (widget không hiển thị Can Chi). Payload cũ không có `lunarVi` chỉ hiện ngày dương lịch ở bảng giữa. Xem mục 4. Ghi lại có còn thấy chữ Hán ở dòng ngày không.
 - Kết quả: ____  Bằng chứng: ____
 
 ### A2. Bát Tự

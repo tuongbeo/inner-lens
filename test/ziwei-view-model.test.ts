@@ -76,6 +76,16 @@ describe("createZiweiViewModel", () => {
     expect(legacy.plainText.split("\n")[1]).not.toMatch(/[㐀-鿿]/);
   });
 
+  it("shows only the solar date on the first date line when lunarVi and chineseVi are both null", async () => {
+    const display = await canonicalDisplay();
+    display.dates.lunar = "không rõ";
+    display.dates.chinese = "không rõ";
+    const view = createZiweiViewModel(display);
+    expect(view.dates.lunarVi).toBeNull();
+    expect(view.dates.chineseVi).toBeNull();
+    expect(view.plainText.split("\n")[1]).toBe(`Dương lịch: ${view.dates.solar}`);
+  });
+
   it("sets lunarVi to null and omits the Âm lịch segment when the lunar string is unparsable", async () => {
     const display = await canonicalDisplay();
     display.dates.lunar = "không rõ";
