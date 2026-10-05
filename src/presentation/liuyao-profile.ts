@@ -94,6 +94,34 @@ export function createLiuyaoPresentationProfile(
     stem: definitionLabel(line.hiddenLine.stemId),
     branch: definitionLabel(line.hiddenLine.branchId),
   }]);
+  const ganzhiPillar = (pillar: { stemId: string; branchId: string }) => ({
+    stem: definitionLabel(pillar.stemId),
+    branch: definitionLabel(pillar.branchId),
+  });
+  // Presentation-only extras for _meta.chartPresentation; createLiuyaoViewModel never reads them.
+  const ganzhi = reading.ganzhi === null ? null : {
+    year: ganzhiPillar(reading.ganzhi.year),
+    month: ganzhiPillar(reading.ganzhi.month),
+    day: ganzhiPillar(reading.ganzhi.day),
+    hour: ganzhiPillar(reading.ganzhi.hour),
+    voidBranches: reading.ganzhi.voidBranchIds.map(definitionLabel),
+  };
+  const changedLines = reading.lines.flatMap((line) => line.changed === null ? [] : [{
+    position: line.position,
+    polarity: line.changed.polarityId.endsWith(".yang") ? "yang" : "yin",
+    naJia: {
+      stem: definitionLabel(line.changed.stemId),
+      branch: definitionLabel(line.changed.branchId),
+      fiveElement: elementLabel(line.changed.elementId),
+    },
+    liuQin: relationLabels[line.changed.relationId] ?? definitionLabel(line.changed.relationId),
+  }]);
+  const hiddenByLine = reading.lines.flatMap((line) => line.hiddenLine === null ? [] : [{
+    position: line.position,
+    liuQin: relationLabels[line.hiddenLine.relationId] ?? definitionLabel(line.hiddenLine.relationId),
+    stem: definitionLabel(line.hiddenLine.stemId),
+    branch: definitionLabel(line.hiddenLine.branchId),
+  }]);
   const hexagram = (fact: LiuyaoReading["primary"], displayValue: LiuyaoReading["display"]["primary"]) => ({
     kingWenNumber: fact.kingWenNumber,
     nameHanViet: hexagramNamesHanViet[fact.kingWenNumber] ?? displayValue.name,
@@ -115,6 +143,9 @@ export function createLiuyaoPresentationProfile(
       element: reading.display.primary.lowerTrigram.element.toLowerCase(),
     },
     hiddenSpirits,
+    ganzhi,
+    changedLines,
+    hiddenByLine,
     castingTime: castingTime === undefined ? inferredCastingTime : castingTime,
   };
 }

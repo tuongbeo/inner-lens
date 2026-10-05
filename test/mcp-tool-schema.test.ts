@@ -24,7 +24,7 @@ describe("MCP tool publication", () => {
 
     const read = await mcpRequest("resources/read", { uri: app.uri }, 204);
     expect(read.result.contents[0].text).toContain("Inner Lens · Lá số");
-    expect(read.result.contents[0].text).toContain("window.openai.toolOutput");
+    expect(read.result.contents[0].text).toContain("toolOutput");
     expect(read.result.contents[0].text).toContain("Lá số Bát Tự");
     expect(read.result.contents[0].text).toContain("Lá số Tử Vi");
     expect(read.result.contents[0].text).toContain("Quẻ Lục Hào");

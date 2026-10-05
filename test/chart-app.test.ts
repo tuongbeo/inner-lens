@@ -9,6 +9,8 @@ import { createBaziViewModel } from "../src/presentation/bazi-view-model.js";
 import { createLiuyaoViewModel } from "../src/presentation/liuyao-view-model.js";
 import { renderChartAppHtml } from "../src/presentation/chart-app.js";
 import { calculateLiuyao } from "../src/tools/liuyao.js";
+import { createLiuyaoChartPresentation } from "../src/presentation/chart-presentation.js";
+import { createLiuyaoPresentationProfile } from "../src/presentation/liuyao-profile.js";
 
 async function canonicalViewModel() {
   const result = await new ZiweiCalculator().calculate({
@@ -18,12 +20,12 @@ async function canonicalViewModel() {
   return createZiweiViewModel(result);
 }
 
-async function renderedRoot(toolOutput: unknown) {
+async function renderedRoot(toolOutput: unknown, meta?: unknown) {
   const html = renderChartAppHtml();
   const dom = new JSDOM(html, {
     runScripts: "dangerously",
     beforeParse(window) {
-      (window as unknown as { openai: unknown }).openai = { toolOutput };
+      (window as unknown as { openai: unknown }).openai = { toolOutput, toolResponseMetadata: meta };
     },
   });
   return dom.window.document.getElementById("root")!;
@@ -59,8 +61,8 @@ describe("chart-app Ziwei widget", () => {
     for (const palace of viewModel.palaces) {
       const card = root.querySelector(`[data-palace-index="${palace.index}"]`) as HTMLElement | null;
       expect(card, `palace ${palace.index} should be rendered`).not.toBeNull();
-      expect(card!.style.gridRow).toBe(String(palace.position.row + 1));
-      expect(card!.style.gridColumn).toBe(String(palace.position.column + 1));
+      expect(card!.style.getPropertyValue("--row")).toBe(String(palace.position.row + 1));
+      expect(card!.style.getPropertyValue("--col")).toBe(String(palace.position.column + 1));
     }
   });
 
@@ -70,8 +72,8 @@ describe("chart-app Ziwei widget", () => {
 
     const center = root.querySelector('[data-panel="center"]') as HTMLElement | null;
     expect(center).not.toBeNull();
-    expect(center!.style.gridRow).toBe("2 / span 2");
-    expect(center!.style.gridColumn).toBe("2 / span 2");
+    expect(center!.style.getPropertyValue("--row")).toBe("2 / span 2");
+    expect(center!.style.getPropertyValue("--col")).toBe("2 / span 2");
     expect(center!.textContent).toContain("Thổ Ngũ Cục");
     expect(center!.textContent).toContain("Phá Quân");
     expect(center!.textContent).toContain("Hỏa Tinh");
@@ -94,7 +96,7 @@ describe("chart-app Ziwei widget", () => {
 
   it("stacks the palace footer row vertically below 420px so age range and Trường Sinh never split mid-word", () => {
     const html = renderChartAppHtml();
-    expect(html).toContain(".palaces .decade{flex-direction:column");
+    expect(html.replace(/\s+/g, "")).toContain(".palaces.decade{flex-direction:column");
   });
 
   it("marks Tuần/Triệt/Không Vong on the palaces that carry them, not buried in the star list", async () => {
@@ -123,6 +125,11 @@ describe("chart-app Ziwei widget", () => {
     expect(html).not.toContain('class="note"');
   });
 
+  it("falls back to the unsupported-format message when the Ziwei render throws", async () => {
+    const root = await renderedRoot({ system: "ziwei", viewModel: { kind: "ziwei-view-model", palaces: [null] } });
+    expect(root.textContent).toContain("Kết quả chưa có định dạng lá số được hỗ trợ.");
+  });
+
   it("still renders a plain list from an untranslated raw fallback without crashing", async () => {
     const root = await renderedRoot({ system: "ziwei", rawProfile: { palaces: [] } });
     expect(root.textContent).toContain("Chưa có dữ liệu 12 cung");
@@ -145,6 +152,19 @@ describe("chart-app Bazi widget", () => {
     expect(root.textContent).toContain("Ngũ Hành");
     expect(root.textContent).toContain("Đại Vận");
     expect(root.textContent).not.toMatch(/[一-鿿]/);
+  });
+
+  it("renders a hostile subject label in the page title as text only", async () => {
+    const result = await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { subjectName: "Nguyễn An", birthDate: "2000-08-01", birthTime: "16:54", timezone: "Asia/Shanghai", gender: "M" },
+    });
+    const hostile = "<img src=x onerror=alert(1)>";
+    const vm = { ...createBaziViewModel(result), subject: { label: hostile } };
+    const root = await renderedRoot({ viewModel: vm });
+    expect(root.textContent).toContain(hostile);
+    expect(root.querySelector("img")).toBeNull();
+    expect(root.querySelector("[onerror]")).toBeNull();
   });
 
   it("does not infer a current Đại Vận step from the wall clock", async () => {
@@ -231,7 +251,7 @@ describe("chart-app Liuyao widget", () => {
     expect(root.textContent).not.toContain("metal");
   });
 
-  it("labels every hexagram column and shows each line's Nạp Giáp Ngũ Hành", async () => {
+  it("labels every hexagram column (with Phục Thần once presentation data is present) and shows each line's Nạp Giáp Ngũ Hành", async () => {
     const result = await new LiuyaoCalculator().calculate({
       system: "liuyao",
       liuyao: {
@@ -239,15 +259,40 @@ describe("chart-app Liuyao widget", () => {
         castingTime: { localDateTime: "2000-08-01T16:54:00", timezone: "Asia/Shanghai" },
       },
     });
-    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) });
+    const presentation = createLiuyaoChartPresentation(createLiuyaoPresentationProfile(result))!;
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) }, { chartPresentation: presentation });
 
     const headers = [...root.querySelectorAll(".hex-table thead th")].map((th) => th.textContent);
-    expect(headers).toEqual(["Lục Thú", "Vạch Hào", "Nạp Giáp", "Ngũ Hành", "Lục Thân", "Trạng thái"]);
+    expect(headers).toEqual(["Lục Thú", "Phục Thần", "Vạch Hào", "Nạp Giáp", "Ngũ Hành", "Lục Thân", "Trạng thái"]);
     const bottomRow = root.querySelectorAll(".hex-table tbody tr")[5];
-    // bottom line of pure Càn is 甲子 — Giáp Tý, a Water branch
+    // bottom line of pure Càn is 甲子 — Giáp Tý, a Water branch; no hidden spirit on this line
     expect([...bottomRow.querySelectorAll("td")].map((td) => td.textContent)).toEqual([
-      "Hào 1, dương, tĩnh. —", "", "Giáp Tý", "Thủy", "Tử Tôn", "Tĩnh",
+      "Hào 1, dương, tĩnh. —", "—", "", "Giáp Tý", "Thủy", "Tử Tôn", "Tĩnh",
     ]);
+  });
+
+  it("keeps the six legacy columns when no presentation metadata is delivered", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [7, 7, 7, 7, 7, 7], question: "Tôi có nên đổi việc không?" },
+    });
+    const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) });
+    expect([...root.querySelectorAll(".hex-table thead th")].map((th) => th.textContent)).toEqual([
+      "Lục Thú", "Vạch Hào", "Nạp Giáp", "Ngũ Hành", "Lục Thân", "Trạng thái",
+    ]);
+    expect(root.textContent).toContain("Quẻ Lục Hào #1 Thuần Càn");
+  });
+
+  it("renders a hostile question and hexagram name in the page title as text only", async () => {
+    const result = await new LiuyaoCalculator().calculate({
+      system: "liuyao", liuyao: { lines: [9, 7, 7, 8, 8, 6], question: "Tôi có nên đổi việc không?" },
+    });
+    const hostile = "<img src=x onerror=alert(1)>";
+    const vm = createLiuyaoViewModel(result);
+    const root = await renderedRoot({ viewModel: { ...vm, question: hostile + "Q", primary: { ...vm.primary, nameHanViet: hostile + "N" } } });
+    expect(root.textContent).toContain(hostile + "Q");
+    expect(root.textContent).toContain("Quẻ Lục Hào #" + vm.primary.kingWenNumber + " " + hostile + "N");
+    expect(root.querySelector("img")).toBeNull();
+    expect(root.querySelector("[onerror]")).toBeNull();
   });
 
   it("draws each hào as a solid (dương) or broken (âm) bar, not just table text", async () => {
@@ -296,11 +341,52 @@ describe("chart-app Liuyao widget", () => {
     });
     const root = await renderedRoot({ viewModel: createLiuyaoViewModel(result) });
 
-    const descriptions = [...root.querySelectorAll(".hex-table .sr-only")].map((s) => s.textContent!.trim());
+    const descriptions = [...root.querySelectorAll(".hex-table tbody .sr-only")].map((s) => s.textContent!.trim());
     expect(descriptions).toHaveLength(6);
     expect(descriptions).toContain("Hào 1, âm, động.");
     expect(descriptions).toContain("Hào 4, dương, động.");
     expect(descriptions.some((d) => d.includes("hào Thế"))).toBe(true);
     expect(descriptions.some((d) => d.includes("hào Ứng"))).toBe(true);
+  });
+});
+
+describe("chart-app set_globals handling", () => {
+  async function liveDom(toolOutput: unknown, meta?: unknown) {
+    const dom = new JSDOM(renderChartAppHtml(), {
+      url: "https://chart.test/",
+      runScripts: "dangerously",
+      beforeParse(window) {
+        (window as unknown as { openai: unknown }).openai = { toolOutput, toolResponseMetadata: meta, theme: "light" };
+      },
+    });
+    const win = dom.window as unknown as { openai: Record<string, unknown>; dispatchEvent(e: Event): boolean; CustomEvent: typeof CustomEvent };
+    const fire = (globals: Record<string, unknown>) => {
+      Object.assign(win.openai, globals);
+      win.dispatchEvent(new win.CustomEvent("openai:set_globals", { detail: { globals } }));
+    };
+    return { dom, win, fire, root: dom.window.document.getElementById("root")! };
+  }
+
+  it("a theme-only event updates the theme without rebuilding the chart", async () => {
+    const viewModel = await canonicalViewModel();
+    const { dom, fire, root } = await liveDom({ viewModel });
+    const card = root.querySelector("[data-palace-index]");
+    expect(card).not.toBeNull();
+    fire({ theme: "dark" });
+    expect(dom.window.document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(root.querySelector("[data-palace-index]")).toBe(card);
+    fire({ maxHeight: 400, displayMode: "inline" });
+    expect(root.querySelector("[data-palace-index]")).toBe(card);
+  });
+
+  it("an unchanged toolOutput event does not rebuild, a changed one does", async () => {
+    const viewModel = await canonicalViewModel();
+    const { fire, root } = await liveDom({ viewModel });
+    const card = root.querySelector("[data-palace-index]");
+    fire({ toolOutput: { viewModel: JSON.parse(JSON.stringify(viewModel)) } });
+    expect(root.querySelector("[data-palace-index]")).toBe(card);
+    fire({ toolOutput: { viewModel: { ...JSON.parse(JSON.stringify(viewModel)), subject: { label: "Người Khác" } } } });
+    expect(root.querySelector("[data-palace-index]")).not.toBe(card);
+    expect(root.querySelector("[data-palace-index]")).not.toBeNull();
   });
 });

@@ -7,6 +7,7 @@ import { computeInputConfidenceGrade } from "../interpretation/input-confidence.
 import { createBaziInterpretationBrief } from "../interpretation/bazi-brief.js";
 import { createZiweiInterpretationBrief } from "../interpretation/ziwei-brief.js";
 import { createZiweiViewModel } from "../presentation/ziwei-view-model.js";
+import { chartPresentationMeta, createBaziChartPresentation } from "../presentation/chart-presentation.js";
 import { createBaziViewModel } from "../presentation/bazi-view-model.js";
 import { buildBirthConfirmationPayload, CONFIRMATION_TTL_MINUTES, validateConfirmationToken } from "../time/confirmation-token.js";
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
@@ -178,9 +179,14 @@ export async function generateProfile(service: InsightService, input: ProfileInp
       } : {}),
     };
 
+    // Presentation-only extras live in _meta (never in content/structuredContent). Ziwei has none in Phase 1.
+    const meta = input.system === "bazi"
+      ? chartPresentationMeta(safePresentationExtra(() => createBaziChartPresentation(createBaziViewModel(result))))
+      : undefined;
     return {
       content: [{ type: "text" as const, text: JSON.stringify(enrichedResult) }],
       structuredContent: enrichedResult,
+      ...(meta === undefined ? {} : { _meta: meta }),
     };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to calculate the requested profile.";

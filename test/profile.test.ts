@@ -227,3 +227,31 @@ describe("generateProfile", () => {
     expect(result.structuredContent).toMatchObject({ inputConfidence: "B" });
   });
 });
+
+describe("generateProfile _meta.chartPresentation", () => {
+  it("adds _meta.chartPresentation for Bazi without leaking it into structuredContent or content", async () => {
+    const payload: BirthConfirmationPayload = { ...basePayload, subjectName: "Nguyễn An" };
+    const result = await generateProfile(new InsightService(new BaziCalculator()), {
+      system: "bazi", birthDate: "1990-01-01", birthTime: "08:00", timezone: "Asia/Ho_Chi_Minh", gender: "M",
+      subjectName: "Nguyễn An", confirmationToken: tokenFor(payload),
+    }) as { _meta?: { chartPresentation?: { system: string } }; structuredContent?: unknown; content: Array<{ text: string }> };
+    expect(result._meta?.chartPresentation?.system).toBe("bazi");
+    expect(JSON.stringify(result.structuredContent)).not.toContain("chartPresentation");
+    expect(result.content[0]!.text).not.toContain("chartPresentation");
+  });
+
+  it("adds no _meta for Ziwei in Phase 1", async () => {
+    const payload: BirthConfirmationPayload = {
+      kind: "birth", system: "ziwei", birthDate: "1991-02-01", birthTime: "19:45", calendar: "gregorian",
+      isLeapMonth: false, gender: "M", timezone: "Asia/Ho_Chi_Minh", longitude: undefined,
+      timeBasis: "civil", dayBoundaryConvention: "civil-midnight", repeatedTimeDisambiguation: undefined,
+      place: undefined, subjectName: "Nguyễn Văn A",
+    };
+    const result = await generateProfile(new InsightService(new ZiweiCalculator()), {
+      system: "ziwei", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh",
+      gender: "M", subjectName: "Nguyễn Văn A", confirmationToken: tokenFor(payload),
+    });
+    expect(result.isError).toBeUndefined();
+    expect(result).not.toHaveProperty("_meta");
+  });
+});

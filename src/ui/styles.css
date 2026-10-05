@@ -1,0 +1,286 @@
+:root{color-scheme:light dark;--bg:#fbf7ef;--panel:#fffdf8;--ink:#27221c;--muted:#665e53;--line:#d9cdbd;--accent:#7b302d;--gold:#b8863b;--soft:#f0e5d5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,sans-serif}.app{max-width:1040px;margin:auto;padding:18px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.brand{font:700 20px Georgia,serif}.badge{border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:var(--muted)}h1{font:700 clamp(22px,4vw,34px) Georgia,serif;margin:0 0 5px}h2{font-size:15px;margin:0 0 10px}.sub{color:var(--muted);margin:0 0 16px}.grid{display:grid;gap:10px}.palaces-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.palaces{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));min-width:480px}.palace,.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.palace.soul{border:2px solid var(--accent)}.palace.body{box-shadow:inset 0 0 0 2px var(--gold)}.palace.center{background:var(--soft)}.palace-title{display:flex;justify-content:space-between;font-weight:750}.stars{font-size:12px;color:var(--muted);margin-top:7px;overflow-wrap:anywhere}.center-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;margin-top:4px}.center-label{color:var(--muted)}.decade{display:flex;justify-content:space-between;gap:6px;font-size:10px;color:var(--muted);margin-top:6px}.facts{grid-template-columns:repeat(3,1fr);margin:12px 0 18px}.fact-label{font-size:11px;color:var(--muted)}.changing{color:var(--accent);font-weight:700}.empty{padding:44px 16px;text-align:center;color:var(--muted)}.voidmark{font-size:10px;font-weight:600;color:var(--accent);margin-top:3px}.hidden-stem{font-size:11px;color:var(--muted)}.dayun-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.dayun-step{flex:0 0 auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:11px;text-align:center}.dayun-step.current{border-color:var(--accent);font-weight:700}@media(max-width:720px){.facts{grid-template-columns:1fr}}@media(max-width:420px){.app{padding:12px}.palaces{min-width:360px}.palaces .palace{padding:6px}.palaces .palace-title{flex-direction:column;align-items:flex-start;gap:1px;font-size:11px}.palaces .stars{font-size:9px}.palaces .center-row{font-size:9px}.palaces .decade{flex-direction:column;align-items:flex-start;gap:1px;font-size:8px}.palaces .voidmark{font-size:8px}}@media(prefers-color-scheme:dark){:root{--bg:#181613;--panel:#24201b;--ink:#f5eee3;--muted:#c2b7a8;--line:#4f463b;--accent:#ee9b95;--gold:#d7ae69;--soft:#332b22}}.hex-table{width:100%;border-collapse:collapse;font-size:12px}.hex-table td,.hex-table th{padding:3px 4px;border-bottom:1px solid var(--line)}.hex-table th{text-align:left;font-weight:650;color:var(--muted);white-space:nowrap}.shi-marker,.ying-marker{font-size:9px;font-weight:700;color:var(--accent);margin-left:4px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}.hao-cell{white-space:nowrap}.hao-line{display:flex;align-items:center;gap:5px}.hao-line .yao{display:flex;flex:0 0 auto;width:38px;gap:6px}.hao-line .seg{height:7px;flex:1;background:var(--ink);border-radius:2px}.hao-line.changing .seg{background:var(--accent)}.changed-hex{display:flex;flex-direction:column;gap:5px;max-width:160px;margin:6px 0 18px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.changed-hex .yao{width:56px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
+/* CJK stack for Han text (never Georgia-only). */
+:root { --han-font: "Noto Serif CJK SC", "Songti SC", "SimSun", serif; }
+.brand, .center > .sub { font-family: var(--han-font); }
+
+/* Classification colors (Ngũ Hành, Tứ Hóa). Labels only: never the sole carrier of meaning. */
+:root {
+  --el-wood: #2f6b2f;
+  --el-fire: #b3261e;
+  --el-earth: #8a5a00;
+  --el-metal: #55606e;
+  --el-water: #1f5f99;
+  --mut-loc: #1f6b45;
+  --mut-quyen: #6b3fa0;
+  --mut-khoa: #1f5f99;
+  --mut-ky: #a3262a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --el-wood: #8fd18f;
+    --el-fire: #ff9d94;
+    --el-earth: #e0b35a;
+    --el-metal: #b4bfcc;
+    --el-water: #8dc3f0;
+    --mut-loc: #7fd6a4;
+    --mut-quyen: #c9a8f0;
+    --mut-khoa: #8dc3f0;
+    --mut-ky: #ff9d9f;
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fbf7ef;
+  --panel: #fffdf8;
+  --ink: #27221c;
+  --muted: #665e53;
+  --line: #d9cdbd;
+  --accent: #7b302d;
+  --gold: #b8863b;
+  --soft: #f0e5d5;
+  --el-wood: #2f6b2f;
+  --el-fire: #b3261e;
+  --el-earth: #8a5a00;
+  --el-metal: #55606e;
+  --el-water: #1f5f99;
+  --mut-loc: #1f6b45;
+  --mut-quyen: #6b3fa0;
+  --mut-khoa: #1f5f99;
+  --mut-ky: #a3262a;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #181613;
+  --panel: #24201b;
+  --ink: #f5eee3;
+  --muted: #c2b7a8;
+  --line: #4f463b;
+  --accent: #ee9b95;
+  --gold: #d7ae69;
+  --soft: #332b22;
+  --el-wood: #8fd18f;
+  --el-fire: #ff9d94;
+  --el-earth: #e0b35a;
+  --el-metal: #b4bfcc;
+  --el-water: #8dc3f0;
+  --mut-loc: #7fd6a4;
+  --mut-quyen: #c9a8f0;
+  --mut-khoa: #8dc3f0;
+  --mut-ky: #ff9d9f;
+}
+
+/* Tử Vi chart. Below 720px: one column in DOM order (Mệnh to Phụ Mẫu). From 720px: classic 4x4 grid. */
+.palaces {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  min-width: 0;
+}
+.palaces .palace {
+  grid-row: auto;
+  grid-column: auto;
+}
+.palaces .palace-title {
+  flex-direction: row;
+  font-size: inherit;
+}
+.palaces .palace { padding: 12px; }
+.palaces .stars { font-size: 12px; }
+.palaces .center-row { font-size: 11px; }
+.palaces .decade {
+  flex-direction: row;
+  font-size: 10px;
+}
+.palaces .voidmark { font-size: 10px; }
+.star {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--ink);
+}
+.star-name { font-weight: 650; }
+.star-brightness {
+  font-size: 10px;
+  color: var(--muted);
+}
+.mutagen {
+  display: inline-block;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mutagen[data-mutagen="loc"] { color: var(--mut-loc); }
+.mutagen[data-mutagen="quyen"] { color: var(--mut-quyen); }
+.mutagen[data-mutagen="khoa"] { color: var(--mut-khoa); }
+.mutagen[data-mutagen="ky"] { color: var(--mut-ky); }
+.adjective-stars {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.tieuhan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.tieuhan-label { font-weight: 650; }
+.birth-mutagens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 12px;
+  font-size: 12px;
+}
+.birth-mutagens-label {
+  font-weight: 650;
+  color: var(--muted);
+}
+@media (min-width: 720px) {
+  .palaces {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+  }
+  .palaces .palace {
+    grid-row: var(--row);
+    grid-column: var(--col);
+  }
+}
+
+/* Bát Tự pillar table. Scrolls horizontally inside its own keyboard-focusable region on narrow widths. */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 12px;
+}
+.bazi-table {
+  width: 100%;
+  min-width: 460px;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+.bazi-table th,
+.bazi-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.bazi-table thead th {
+  background: var(--soft);
+  font-size: 13px;
+}
+.bazi-table tbody th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.bazi-table td.han {
+  font: 700 20px var(--han-font);
+}
+.bazi-table .el-name {
+  display: block;
+  font-size: 11px;
+  font-weight: 650;
+}
+.bazi-table .hidden-stem .el-name {
+  display: inline;
+}
+.bazi-table .ten-god {
+  color: var(--muted);
+}
+.bazi-table .voidmark {
+  font-size: 12px;
+  margin: 0;
+}
+.el-wood { color: var(--el-wood); }
+.el-fire { color: var(--el-fire); }
+.el-earth { color: var(--el-earth); }
+.el-metal { color: var(--el-metal); }
+.el-water { color: var(--el-water); }
+
+/* Ngũ Hành tally: one row per element with a bar sized by --w (set per item). */
+.element-bars {
+  list-style: none;
+  margin: 8px 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.element-chip {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.element-chip .element-bar {
+  display: block;
+  height: 8px;
+  width: var(--w, 0%);
+  min-width: 2px;
+  border-radius: 4px;
+  background: currentColor;
+}
+
+/* Lục Hào: primary and changed hexagram tables side by side, wrapping to a column on narrow frames. */
+.hex-tables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.hex-tables > .table-scroll {
+  flex: 3 1 420px;
+  min-width: 0;
+}
+.hex-tables > .changed-box {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.hex-tables .table-scroll {
+  margin-bottom: 4px;
+}
+.hex-table.changed {
+  min-width: 260px;
+}
+.hex-table {
+  background: var(--panel);
+}
+.dong-marker {
+  font-weight: 700;
+  color: var(--accent);
+  margin-left: 4px;
+}
+.casting-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.casting-item dd {
+  margin: 0;
+  font-weight: 650;
+}
+.changed-note {
+  font-size: 12px;
+  margin: 4px 0 0;
+}

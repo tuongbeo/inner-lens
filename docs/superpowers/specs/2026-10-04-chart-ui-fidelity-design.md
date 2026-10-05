@@ -65,8 +65,8 @@ src/presentation/chart-app.ts    # import chuỗi đã build; giữ CHART_APP_UR
 
 | Hệ | Thêm vào view model | Nguồn đã có |
 |---|---|---|
-| Tử Vi | `palace.relations` (đối cung, hai cung tam hợp) tính server-side theo chỉ số cung | Logic đối/tam hợp ở `canonical-adapter.ts`, `temporal-adapter.ts` |
-| Bát Tự | `element` cho từng Can/Chi; Không Vong theo trụ nếu calculator trả | `src/calculators/ganzhi-elements.ts` |
+| Tử Vi | Không có `_meta` ở Pha 1. `palace.relations` (đối cung, hai cung tam hợp) **dời sang Pha 2**: chỉ phục vụ đường tam phương tứ chính, không hình ảnh Pha 1 nào dùng | Logic đối/tam hợp ở `canonical-adapter.ts`, `temporal-adapter.ts` |
+| Bát Tự | `element` cho từng Can/Chi/tàng can; Không Vong theo trụ **suy từ cặp Không Vong của trụ ngày** (calculator chỉ trả `voidBranches` của trụ ngày): đánh dấu trụ nào có chi thuộc cặp đó, kể cả trụ ngày. Không Vong riêng từng trụ năm/tháng/giờ cần mở rộng calculator (Pha 1b) | `src/calculators/ganzhi-elements.ts` |
 | Lục Hào | `changed.lines[]` (Nạp Giáp, Lục Thân), thanh đầu: nguyệt trụ, nhật trụ, tuần không | `LiuyaoChangedLineFact`, `LiuyaoTemporalContextV1` |
 
 Quy tắc: dữ liệu cũ giữ nguyên chỗ cũ (`structuredContent.viewModel`); dữ liệu mới chỉ để vẽ đi vào `_meta` (Pha 0 đã xác nhận `_meta` tới được widget, ngân sách 256 KB mỗi kênh); `viewModel` chỉ là phương án dự phòng khi `_meta` vắng, với kích thước được kiểm soát. Widget luôn đọc `_meta` trước, fallback `structuredContent`.

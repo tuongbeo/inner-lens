@@ -29,6 +29,17 @@ For the two Liuyao tools, the Streamable HTTP transport wraps parsed request-mes
 | `src/time` | Confirmation-bound civil/solar normalization and boundary audits | No |
 | `src/presentation` | Non-canonical chart view models plus authoritative validated-report/facts-only rendering | No |
 
+## Embedded chart UI (Phase 1)
+
+The chart widget (`ui://widget/inner-lens-chart.html`, MIME `text/html+skybridge`, CSP `connect_domains: []`, `resource_domains: []`) is built from `src/ui` (TypeScript plus `styles.css`, bundled by esbuild as a self-contained `iife`) into `src/presentation/generated/chart-app-html.ts`. Rules:
+
+- After any change in `src/ui`, run `npm run generate:chart-app` (writes the generated file). `npm run check:chart-app` fails when the generated file is stale; it and `typecheck:ui` (`tsconfig.ui.json`) are part of `check:conformance`.
+- Display-only data goes in tool-result `_meta.chartPresentation` (built by `src/presentation/chart-presentation.ts`), at most 256 KB UTF-8 of `JSON.stringify` per channel. Phase 1 adds nothing to `structuredContent` or `content` beyond translated names for `yearlyMutagens`.
+- The widget makes no network requests, uses no `eval`, `innerHTML`, external fonts or `url(`; all user text goes through `textContent`. Layout never depends on `maxHeight`, `innerHeight` or `100vh`.
+- Liuyao changed hexagram: only moving lines carry Najia/Six Relations; static lines show a dash. The full changed column (derived server-side via `assignNajia`) is Phase 1b. Relations (`palace.relations`) are Phase 2.
+- Phase 1 e2e (`npm run test:chart-app:e2e`) loads the widget via `page.setContent`, not through the Worker, and is not yet wired into CI. Real Worker serving is verified by the owner on a preview build per `docs/research/chart-ui-phase1-acceptance.md`.
+- Merging to `main` auto-deploys to the production Worker (Workers Builds). Do not merge before the owner completes that acceptance on a preview build.
+
 ## MVP tools
 
 - `confirm_birth_details` and `generate_personal_profile`: confirm normalized inputs, then calculate canonical Bazi or Ziwei profiles.

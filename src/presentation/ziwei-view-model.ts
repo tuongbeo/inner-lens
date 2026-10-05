@@ -82,7 +82,7 @@ export interface ZiweiViewModel extends UnknownRecord {
     mingNaYin: string;
   };
   palaces: ZiweiDisplayPalace[];
-  yearlyMutagens: Array<{ star: string; mutagen: ZiweiDisplayValue; palace: string; earthlyBranch: string }>;
+  yearlyMutagens: Array<{ star: string; mutagen: ZiweiDisplayValue; palace: string; earthlyBranch: string; starName: ZiweiDisplayValue; palaceName: ZiweiDisplayValue }>;
   plainText: string;
 }
 
@@ -184,7 +184,12 @@ export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
   const dateValues = { solar: string(dates.solar, "solar date"), lunar: string(dates.lunar, "lunar date"), chinese: string(dates.chinese, "Chinese date") };
   const yearlyMutagens = Array.isArray(raw.yearlyMutagens) ? raw.yearlyMutagens.map((value) => {
     const item = record(value, "yearly mutagen");
-    return { star: string(item.star, "mutagen star"), mutagen: translateValue(string(item.mutagen, "mutagen"), mutagenTranslations), palace: string(item.palace, "mutagen palace"), earthlyBranch: string(item.earthlyBranch, "mutagen branch") };
+    const starSource = string(item.star, "mutagen star");
+    const palaceSource = string(item.palace, "mutagen palace");
+    return {
+      star: starSource, mutagen: translateValue(string(item.mutagen, "mutagen"), mutagenTranslations), palace: palaceSource, earthlyBranch: string(item.earthlyBranch, "mutagen branch"),
+      starName: translateValue(starSource, starTranslations), palaceName: translateValue(palaceSource, palaceTranslations),
+    };
   }) : [];
   const summary = `${timeBasis}; ${boundary}`;
   const palaceText = palaces.map((palace) => {
