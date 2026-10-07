@@ -11,6 +11,8 @@ import { runtimeValidationManifest } from "../../src/standards/generated/runtime
 import {
   assertMethodReferenceFidelity,
   assertLocalMarkdownLinks,
+  defaultActivationClause,
+  overrideActivationClause,
   outputObligationReportField,
   renderPackagedSystemSkill,
   renderPluginSkills,
@@ -154,7 +156,11 @@ describe("Skill method-pack boundaries", () => {
     expect(packaged.skillMarkdown).toContain("When no supported override is explicit, select `bazi.school.ziping-structure.v1`");
     expect(packaged.skillMarkdown).toContain("When `bazi.school.strength-balancing.v1` or `bazi.school.climate-adjustment.v1` is explicit, select exactly that profile for this turn");
     expect(packaged.skillMarkdown).toContain("activates cards in `bazi.school.strength-balancing.v1` but none in `bazi.school.climate-adjustment.v1`");
-    expect(packaged.skillMarkdown).toContain("resolves nothing in the unresolved `bazi.dispute.useful-god-concepts`");
+    // With two active Bazi schools the default's basis is the declared selection role, not activation alone.
+    expect(packaged.skillMarkdown).toContain("the catalog-declared default school (selection role `default`) that owns an active card");
+    expect(packaged.skillMarkdown).toContain("That default follows the declared selection role and activation state only; it resolves nothing in the unresolved `bazi.dispute.useful-god-concepts`");
+    expect(packaged.skillMarkdown).not.toContain("follows activation state only");
+    expect(packaged.referenceMarkdown).toContain("follows the declared selection role and activation state and is not a resolution of the unresolved `bazi.dispute.useful-god-concepts`");
     expect(packaged.skillMarkdown).not.toContain("Selected method school:");
     expect(packaged.skillMarkdown).not.toContain("Use `bazi.school.ziping-structure.v1` as the selected method school");
     expect(packaged.referenceMarkdown).toContain("# Runtime-selectable profiles");
@@ -224,6 +230,26 @@ describe("Skill method-pack boundaries", () => {
         selectionRole: expect.not.stringMatching(/^deferred$/),
       });
     }
+  });
+
+  it("keeps the pre-Task-9 wording byte-identical when at most one Bazi school owns an active card, and states the real basis when several do", () => {
+    const [a, b] = ["bazi.school.strength-balancing.v1", "bazi.school.climate-adjustment.v1"].map(parseCanonicalId);
+    const none = () => false;
+    expect(defaultActivationClause([a!, b!], none)).toEqual({
+      entrypoint: "the one Bazi school whose method card the current manifest activates",
+      reference: "the one Bazi school whose method card the current manifest activates, which is an activation-state fact and not a resolution",
+      basis: "activation state",
+    });
+    expect(overrideActivationClause([a!, b!], "turn", none))
+      .toBe("the current manifest activates no card in either, so that turn keeps their obligations explicit limitations");
+    expect(overrideActivationClause([a!, b!], "section", none))
+      .toBe("the current manifest activates no card in those sections, so such a turn keeps every one of their obligations an explicit limitation");
+    const all = () => true;
+    expect(defaultActivationClause([a!, b!], all).basis).toBe("the declared selection role and activation state");
+    expect(overrideActivationClause([a!, b!], "turn", all))
+      .toContain("so each turn runs only the cards its own selected profile activates");
+    expect(overrideActivationClause([a!, b!], "turn", (id) => id === a))
+      .toContain("but none in `bazi.school.climate-adjustment.v1`");
   });
 
   it("prefers the catalog-declared default when that school owns an active card", () => {

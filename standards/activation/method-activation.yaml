@@ -111,7 +111,7 @@ records:
           - runtime-single-school-report-header
           - method-card-prohibited-practice.cross-school-mixing
           - claim-rule-prohibited-conclusions.cross-school-mixing
-          - method-card-output-section.unresolved-dispute
+          - method-card-output-section.unresolved-disputes-and-limits
         rationale: >-
           The structure position (bazi.method.useful-god.structure) is one of four parallel,
           still-proposed positions in the unresolved bazi.dispute.useful-god-concepts. It is

@@ -4,7 +4,7 @@ This procedure-only reference is generated from reviewed OMDS school profiles an
 
 # Runtime-selectable profiles
 
-Select exactly one section from the reading contract. `bazi.school.ziping-structure.v1` is the default only when no supported override is explicit: it is a Bazi school whose method card the current manifest activates, which is an activation-state fact and not a resolution of the unresolved `bazi.dispute.useful-god-concepts`. An explicit `bazi.school.strength-balancing.v1` or `bazi.school.climate-adjustment.v1` override selects only that isolated section for the turn; the current manifest activates cards in `bazi.school.strength-balancing.v1` but none in `bazi.school.climate-adjustment.v1`, so a turn selecting `bazi.school.climate-adjustment.v1` keeps its obligations explicit limitations.
+Select exactly one section from the reading contract. `bazi.school.ziping-structure.v1` is the default only when no supported override is explicit: it is the catalog-declared default school (selection role `default`) that owns an active card, which follows the declared selection role and activation state and is not a resolution of the unresolved `bazi.dispute.useful-god-concepts`. An explicit `bazi.school.strength-balancing.v1` or `bazi.school.climate-adjustment.v1` override selects only that isolated section for the turn; the current manifest activates cards in `bazi.school.strength-balancing.v1` but none in `bazi.school.climate-adjustment.v1`, so a turn selecting `bazi.school.climate-adjustment.v1` keeps its obligations explicit limitations.
 
 # Default profile when no explicit override: `bazi.school.ziping-structure.v1`
 
