@@ -225,6 +225,9 @@
         },
         "provenanceRef": {
           "$ref": "#/$defs/nonEmptyString"
+        },
+        "attributionId": {
+          "$ref": "#/$defs/canonicalId"
         }
       },
       "additionalProperties": false

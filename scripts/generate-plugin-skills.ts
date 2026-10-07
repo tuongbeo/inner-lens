@@ -138,6 +138,7 @@ const SYSTEM_CONFIG: Record<System, SystemConfig> = {
           id("bazi.method.relations.v1"),
           id("bazi.method.domain-analysis.v1"),
           id("bazi.method.timing.v1"),
+          id("bazi.method.career-attribution.v1"),
         ],
       },
       {
@@ -211,8 +212,8 @@ const OUTPUT_OBLIGATION_FIELDS: Record<ReportOutputField, readonly string[]> = {
     "whole-chart-inventory",
   ],
   domainAnalysis: [
-    "decision-object", "element-relation-candidates", "explicit-question",
-    "provenance-and-reflection", "requested-domain", "requested-domain-and-target",
+    "agreed-attributions-with-named-texts", "decision-object", "element-relation-candidates", "explicit-question",
+    "matched-attributions-or-none", "provenance-and-reflection", "requested-domain", "requested-domain-and-target",
     "safety-boundary-and-reflection", "selected-focus-or-clarification", "selection-handoff",
     "structural-parties", "supporting-and-counter-conditions", "target-selection",
   ],
@@ -227,10 +228,10 @@ const OUTPUT_OBLIGATION_FIELDS: Record<ReportOutputField, readonly string[]> = {
     "conditional-transition-tests", "realization-test",
   ],
   limitations: [
-    "alternatives-and-missing-inputs", "conflicts-and-limits", "conflicts-and-unavailable-evidence",
+    "ai-review-only-quality-ceiling", "alternatives-and-missing-inputs", "conflicts-and-limits", "conflicts-and-unavailable-evidence",
     "counter-evidence-and-limits", "counter-indicators-and-limits", "counter-indicators-conflicts-and-limits",
     "evidence-boundary", "inactive-and-prohibited-useful-god-lenses", "overlap-conflicts-and-limits",
-    "overlap-conflicts-and-unavailable", "proposed-source-gap-evidence", "proposed-source-gap-relations",
+    "overlap-conflicts-and-unavailable", "partial-or-conflicting-texts-in-limitations", "proposed-source-gap-evidence", "proposed-source-gap-relations",
     "root-status-unavailable", "unavailable-dynamics-and-limits", "unresolved-alternatives",
     "unresolved-conditions", "unresolved-conflicts", "unresolved-dispute", "unresolved-disputes-and-limits",
     "unresolved-strength-evidence",
@@ -318,6 +319,51 @@ function skillDefaultProfileId(catalog: SkillRenderCatalog, system: System): Can
   // With no active card anywhere in the system, the declared default stands and the drafting
   // instruction below states the facts-and-limitations posture instead of inventing capability.
   return withActiveCard?.id ?? declared;
+}
+
+/**
+ * Task 9 (career attribution plan, D4). Once more than one Bazi school owns an active card, the
+ * generated Skill must not keep claiming the default is "the one" activated school or that no
+ * override owns an active card. These clauses derive that wording from the manifest; with at most
+ * one active school they render exactly as before.
+ */
+export function defaultActivationClause(
+  overrideIds: readonly CanonicalId[],
+  ownsActiveCard: (profileId: CanonicalId) => boolean = profileOwnsActiveCard,
+): { entrypoint: string; reference: string; basis: string } {
+  if (overrideIds.some(ownsActiveCard)) {
+    // More than one school owns an active card, so activation alone cannot be the basis of the
+    // default: it is the catalog-declared default school, and it owns an active card.
+    return {
+      entrypoint: "the catalog-declared default school (selection role `default`) that owns an active card",
+      reference: "the catalog-declared default school (selection role `default`) that owns an active card, which follows the declared selection role and activation state and is not a resolution",
+      basis: "the declared selection role and activation state",
+    };
+  }
+  return {
+    entrypoint: "the one Bazi school whose method card the current manifest activates",
+    reference: "the one Bazi school whose method card the current manifest activates, which is an activation-state fact and not a resolution",
+    basis: "activation state",
+  };
+}
+
+export function overrideActivationClause(
+  overrideIds: readonly CanonicalId[],
+  subject: "turn" | "section",
+  ownsActiveCard: (profileId: CanonicalId) => boolean = profileOwnsActiveCard,
+): string {
+  const withActive = overrideIds.filter(ownsActiveCard);
+  const without = overrideIds.filter((id) => !ownsActiveCard(id));
+  const list = (ids: readonly CanonicalId[]) => ids.map((id) => `\`${id}\``).join(" and ");
+  if (withActive.length === 0) {
+    return subject === "turn"
+      ? "the current manifest activates no card in either, so that turn keeps their obligations explicit limitations"
+      : "the current manifest activates no card in those sections, so such a turn keeps every one of their obligations an explicit limitation";
+  }
+  const activated = `the current manifest activates cards in ${list(withActive)}`;
+  return without.length === 0
+    ? `${activated}, so each turn runs only the cards its own selected profile activates`
+    : `${activated} but none in ${list(without)}, so a turn selecting ${list(without)} keeps its obligations explicit limitations`;
 }
 
 /** Every executable profile a reading may explicitly select instead of the declared default. */
@@ -533,7 +579,7 @@ function renderPackagedBaziReference(catalog: SkillRenderCatalog): string {
     "",
     "# Runtime-selectable profiles",
     "",
-    `Select exactly one section from the reading contract. \`${defaultProfileId}\` is the default only when no supported override is explicit: it is the one Bazi school whose method card the current manifest activates, which is an activation-state fact and not a resolution of the unresolved \`bazi.dispute.useful-god-concepts\`. An explicit ${overrideIds.map((profileId) => `\`${profileId}\``).join(" or ")} override selects only that isolated section for the turn; the current manifest activates no card in those sections, so such a turn keeps every one of their obligations an explicit limitation.`,
+    `Select exactly one section from the reading contract. \`${defaultProfileId}\` is the default only when no supported override is explicit: it is ${defaultActivationClause(overrideIds).reference} of the unresolved \`bazi.dispute.useful-god-concepts\`. An explicit ${overrideIds.map((profileId) => `\`${profileId}\``).join(" or ")} override selects only that isolated section for the turn; ${overrideActivationClause(overrideIds, "section")}.`,
     "",
     ...executable.map((profile) => renderProfileSection(
       catalog,
@@ -739,6 +785,20 @@ function ziweiTemporalInstruction(system: System): string {
     + " Keep monthly and daily occurrences as limitations, and never interpret the period's meaning, call it or a transformation favorable or adverse, stack it with natal or decade transformations, score it, or date events inside it beyond the two window boundaries.";
 }
 
+const CAREER_ATTRIBUTION_CARD_ID = "bazi.method.career-attribution.v1";
+
+/**
+ * Wording for the attribution evidence layer. Rendered only when the manifest activates the career
+ * attribution card for this system, so it never appears for a system whose catalog has none.
+ */
+function attributionInstruction(system: System): string {
+  if (!(activeCardIds(system) as readonly string[]).includes(CAREER_ATTRIBUTION_CARD_ID)) return "";
+  return " Attributions come only from the prepared context's `attributionMatches`; never add one the context did not return or recall one from memory."
+    + " State an attribution only when its `concordance` is `agree`: cite its `attributionId` on that block's evidence refs, name a source exactly as one of the match's `sources[].citeAs` names in the block's `centralFinding` or `mechanism`, keep the wording no stronger than the match's `attributionText`, and carry the match's `counterChecks` as counter evidence or a bounded countercheck limitation; a career attribution block without such an agreed `attributionId` is rejected."
+    + " A `partial` or `conflict` match may appear only as a limitation that restates its `attributionText` (both sides only as that text states them, never a source the match does not list) and names no winner."
+    + " The `ATTRIBUTION_REVIEW_LIMITATION` entry of `reportScaffold.limitations` (AI-reviewed, no human expert, written in the reading contract's language) is required and must stay in the report verbatim.";
+}
+
 function draftInstruction(system: System): string {
   const active = activeCardIds(system);
   const total = systemCardCount(system);
@@ -757,6 +817,7 @@ function draftInstruction(system: System): string {
     + " Preserve unavailable or disputed methods and layers as limitations."
     + attempt
     + ziweiTemporalInstruction(system)
+    + attributionInstruction(system)
     + " Never fabricate a material claim, timeline, scenario, or recommendation to fill the schema.";
 }
 
@@ -816,7 +877,7 @@ function renderPackagedBaziEntrypoint(catalog: SkillRenderCatalog): string {
     "",
     ...runtimeSequence("bazi", SYSTEM_CONFIG.bazi.calculationSchemaVersion),
     "",
-    `Method school boundary: Resolve method selection from the reading contract before loading cards. When no supported override is explicit, select \`${defaultProfileId}\` -- the one Bazi school whose method card the current manifest activates. That default follows activation state only; it resolves nothing in the unresolved \`bazi.dispute.useful-god-concepts\` and never overrules another position. When ${overrideIds} is explicit, select exactly that profile for this turn; the current manifest activates no card in either, so that turn keeps their obligations explicit limitations. Reject any other override as unavailable. Selection changes only the method pack, never returned calculation facts, and profiles never mix.`,
+    `Method school boundary: Resolve method selection from the reading contract before loading cards. When no supported override is explicit, select \`${defaultProfileId}\` -- ${defaultActivationClause(supportedOverrides).entrypoint}. That default follows ${defaultActivationClause(supportedOverrides).basis} only; it resolves nothing in the unresolved \`bazi.dispute.useful-god-concepts\` and never overrules another position. When ${overrideIds} is explicit, select exactly that profile for this turn; ${overrideActivationClause(supportedOverrides, "turn")}. Reject any other override as unavailable. Selection changes only the method pack, never returned calculation facts, and profiles never mix.`,
     "",
     "Keep structure, strength balancing, climate adjustment, and bridging as separate unresolved positions. The selected profile cannot silently activate another lens; bridging has no executable pack and remains unavailable.",
     "",

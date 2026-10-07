@@ -132,6 +132,14 @@ export interface MethodCard {
    * explicit boolean removes the naming coincidence: a card that needs a countercheck says so.
    */
   requiresCountercheck: boolean;
+  /**
+   * Career attribution plan, decision D3. When `true`, this card's claim rule may be backed by
+   * `classical-text` sources (pinned classical texts cited by name) instead of an owner-attested
+   * method authority, because its runtime content comes only from the concordance-gated
+   * attribution catalog. Absent or `false` on every other card, which keeps the method-authority
+   * requirement unchanged (`assertMethodActivation`, `assertClaimRuleReviews`).
+   */
+  attributionCatalog?: boolean;
   sources: SourceRef[];
 }
 
@@ -233,4 +241,30 @@ export interface OmdsCatalogData {
   schools: SchoolProfile[];
   disputes: MethodologyDispute[];
   methodCards: GeneratedMethodCard[];
+}
+
+export type AttributionSubject =
+  | { kind: "ten-god-exposed"; tenGodId: CanonicalId; pillar?: "year" | "month" | "day" | "hour"; visibility: "stem" | "hidden" }
+  | { kind: "ziwei-palace-stars"; palaceId: CanonicalId; starIds: CanonicalId[] }
+  | { kind: "ziwei-annual-transformation"; transformationId: CanonicalId; palaceId: CanonicalId };
+
+export interface AttributionSourceRef {
+  sourceId: string;
+  locator: string;
+  quote: string;
+}
+
+/** A classical-text attribution sentence for one career-relevant chart feature, with verbatim pinned quotes. */
+export interface AttributionRecord {
+  id: CanonicalId;
+  topic: "career";
+  schoolProfileId: CanonicalId;
+  methodCardId: CanonicalId;
+  claimRuleId: CanonicalId;
+  subject: AttributionSubject;
+  attributionText: string;
+  sources: AttributionSourceRef[];
+  concordance: "agree" | "partial" | "conflict";
+  counterChecks: string[];
+  reviews: ReviewRecord[];
 }

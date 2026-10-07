@@ -21,11 +21,11 @@ releasePolicy:
   activeTemporalSchemas: [ziwei.temporal]
 worker:
   state: active
-  version: 1.0.0
+  version: 1.1.0
   impact: shared
 plugin:
   state: active
-  version: 1.0.0
+  version: 1.1.0
   impact: shared
 report:
   state: active
@@ -46,7 +46,7 @@ reportWidget:
 contractDigests:
   interpretation-context-schema:
     state: active
-    version: sha256:e3a4cc12bb8e194df5a92681f386e322e3ebda7d5738e913aaa773fce94360a5
+    version: sha256:577b29a302cf10c7819d91bf807326114bc56520f478ed7cc92745fcf17141c0
     impact: shared
   prepare-interpretation-input:
     state: active
@@ -54,7 +54,7 @@ contractDigests:
     impact: shared
   prepare-interpretation-output:
     state: active
-    version: sha256:a57f48d63a7459384a8d2e5203f1e7115a59e1605b40f6e641dbca383c8a381a
+    version: sha256:3ddcceaa3181cbabf49ba5edc93e4f01183ca5655daf7653000285cb2024b0af
     impact: shared
   validate-interpretation-input:
     state: active
@@ -123,6 +123,10 @@ schools:
     version: 1
     impact: ziwei
 methods:
+  bazi.method.career-attribution.v1:
+    state: active
+    version: 1
+    impact: bazi
   bazi.method.climate-adjustment.v1:
     state: unavailable
     version: 1
@@ -152,7 +156,7 @@ methods:
     version: 1
     impact: bazi
   bazi.method.ziping-structure.v1:
-    state: unavailable
+    state: active
     version: 1
     impact: bazi
   liuyao.method.combinations.v1:
@@ -222,17 +226,17 @@ methods:
 skills:
   interpret-bazi:
     state: active
-    version: 1.0.0
+    version: 1.1.0
     impact: bazi
   interpret-liuyao:
     state: active
-    version: 1.0.0
+    version: 1.1.0
     impact: liuyao
   interpret-ziwei:
     state: active
-    version: 1.0.0
+    version: 1.1.0
     impact: ziwei
   synthesize-metaphysics:
     state: active
-    version: 1.0.0
+    version: 1.1.0
     impact: synthesis

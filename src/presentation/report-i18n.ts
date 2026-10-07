@@ -50,6 +50,7 @@ export interface ReportLabels {
   signals: string;
   limits: string;
   audit: string;
+  attribution: string;
   claimIds: string;
 }
 
@@ -95,6 +96,7 @@ const vi: ReportLabels = {
   signals: "Tín hiệu quan sát",
   limits: "Giới hạn",
   audit: "Chi tiết kiểm chứng",
+  attribution: "Theo cổ thư",
   claimIds: "Mã tuyên bố liên kết",
 };
 
@@ -139,6 +141,7 @@ const en: ReportLabels = {
   signals: "Observable signals",
   limits: "Limitations",
   audit: "Audit details",
+  attribution: "Per classical text",
   claimIds: "Linked claim IDs",
 };
 

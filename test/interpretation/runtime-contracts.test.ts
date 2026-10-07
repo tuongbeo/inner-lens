@@ -45,6 +45,7 @@ function interpretationContext() {
     schoolProfile: { id: "ziwei.school.zhongzhou.v1", version: "1" },
     readingContract,
     evidenceIndex: [],
+    attributionMatches: [] as unknown[],
     methodPlan: [],
     temporalAvailability: {
       natal: { available: true, reason: null },
@@ -239,6 +240,47 @@ describe("interpretation runtime contracts", () => {
     for (const mutate of mutations) {
       const invalid = interpretationContext();
       mutate(invalid);
+      expect(interpretationContextSchema.safeParse(invalid).success).toBe(false);
+    }
+  });
+
+  it("requires attributionMatches and validates each match", () => {
+    expect(interpretationContextSchema.safeParse(interpretationContext()).success).toBe(true);
+
+    const missing: Record<string, unknown> = { ...interpretationContext() };
+    delete missing.attributionMatches;
+    expect(interpretationContextSchema.safeParse(missing).success).toBe(false);
+
+    const match = {
+      attributionId: "bazi.attribution.a.v1",
+      methodCardId: "bazi.method.strength-balancing.v1",
+      claimRuleId: "bazi.claim-rule.test.v1",
+      concordance: "agree",
+      temporalLayer: "natal",
+      evidenceIds: ["bazi:pillars[0].tenGodIds[0]:bazi.ten-god.direct-officer"],
+      sourceIds: ["source-a"],
+      sources: [{ sourceId: "source-a", citeAs: ["Source A"] }],
+      attributionText: "Reviewed attribution text.",
+      counterChecks: ["Counter check."],
+    };
+    const valid = interpretationContext();
+    valid.attributionMatches = [match];
+    expect(interpretationContextSchema.safeParse(valid).success).toBe(true);
+
+    const { evidenceIds: _omitted, ...withoutEvidence } = match;
+    const { attributionText: _text, ...withoutText } = match;
+    const { counterChecks: _checks, ...withoutCounterChecks } = match;
+    const { sources: _sources, ...withoutSources } = match;
+    for (const bad of [
+      withoutEvidence, { ...match, evidenceIds: [] }, { ...match, concordance: "maybe" }, { ...match, extra: 1 },
+      // Final review I1a: reviewed text, counter checks and named sources are required, sources once each.
+      withoutText, withoutCounterChecks, withoutSources, { ...match, attributionText: "" },
+      { ...match, sourceIds: ["source-a", "source-a"] },
+      { ...match, sources: [{ sourceId: "source-a", citeAs: [""] }] },
+      { ...match, sources: [{ sourceId: "source-a", citeAs: [], title: "x" }] },
+    ]) {
+      const invalid = interpretationContext();
+      invalid.attributionMatches = [bad];
       expect(interpretationContextSchema.safeParse(invalid).success).toBe(false);
     }
   });

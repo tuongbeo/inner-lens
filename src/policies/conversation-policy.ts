@@ -136,9 +136,11 @@ function shortTemporalClause(system?: InsightSystem): string {
 /** `generate_personal_profile` serves both Bazi and Ziwei, so it states both in one clause. */
 function profilePosture(): string {
   const systems = (["bazi", "ziwei"] as const).map(
-    (system) => `${system} (${activeClaimCategories(system).join("+")})`,
+    // Dense `system=categories` form: Task 10A's Bazi domain-reflection card pushed the
+    // parenthesised form past this tool description's 500-character budget.
+    (system) => `${system}=${activeClaimCategories(system).join("+")}`,
   );
-  return `Active reviewed ${FOUNDATIONAL_LAYER.bazi} cards: ${systems.join(", ")}. ${shortTemporalClause()}`;
+  return `Active reviewed ${FOUNDATIONAL_LAYER.bazi} cards: ${systems.join(" ")}. ${shortTemporalClause()}`;
 }
 
 /** The single sentence every temporal/timing instruction shares, so they cannot drift apart. */
@@ -164,7 +166,7 @@ const compactToolPipeline =
   `follow matching generated Skill; validate_interpretation_report (${reportContractHint}). `;
 
 export const profileToolGuidance = compactToolPipeline +
-  "request.system=bazi or ziwei. " +
+  "request.system=bazi|ziwei. " +
   profilePosture();
 
 export function toolGuidance(system: GuidedSystem): string {

@@ -14,6 +14,12 @@ import {
 } from "../../src/standards/generated/runtime-validation-manifest.js";
 import { compatibilityManifest } from "../../src/standards/generated/compatibility-manifest.js";
 import { preparedContextDigest } from "../../src/interpretation/runtime/prepared-context-digest.js";
+import { prepareInterpretation as prepareAuthoritative } from "../../src/interpretation/runtime/prepare-interpretation.js";
+import type { AttributionCatalogData } from "../../src/standards/generated/attribution-catalog.js";
+import type { CanonicalId } from "../../src/standards/canonical-id.js";
+import type { AttributionRecord } from "../../src/standards/types.js";
+import { validateInterpretationReportToolForTest } from "../../src/tools/validate-interpretation-report.js";
+import { buildCareerFixtures } from "../support/career-fixture.js";
 
 const schoolProfileId = "ziwei.school.zhongzhou.v1";
 const methodCardId = "ziwei.method.synthetic-binding.v1";
@@ -98,6 +104,7 @@ const activeManifest: RuntimeValidationManifestV2 = Object.freeze({
     requiresCountercheck: true,
     temporalLayers: ["natal"],
     requiredSafetyCategories: [],
+    attributionCatalog: false,
   })],
   claimRuleOwner: { [claimRuleId]: methodCardId },
   claimRules: {
@@ -772,5 +779,382 @@ describe("runtime report validation", () => {
     expect(result.valid).toBe(false);
     expect(result.errors).toEqual([...result.errors].sort((left, right) => left.path.localeCompare(right.path) || left.code.localeCompare(right.code)));
     expect(JSON.stringify(result.errors)).not.toContain(marker);
+  });
+});
+
+/**
+ * Task 8 (career attribution): `validateAttributionClaims`. Attribution matches come from a real
+ * authoritative preparation of the career fixture (Ziwei career palace holds tai-yang + tai-yin)
+ * with injected test records, bound to the real active `ziwei.method.domain-analysis.v1` card and
+ * its claim rule in the shipped runtime manifest, so every pre-existing check runs end to end.
+ * The injected catalog is passed to the validator separately: it is the authority the validator
+ * recomputes concordance, lineage and source names from, never the report or the context copy.
+ */
+describe("attribution claim validation", () => {
+  const id = (value: string) => value as CanonicalId;
+  const school = "ziwei.school.zhongzhou.v1";
+  const card = "ziwei.method.domain-analysis.v1";
+  const rule = "ziwei.claim.domain-analysis.v1";
+  const agreeId = "ziwei.attribution.test-agree.v1";
+  const partialId = "ziwei.attribution.test-partial.v1";
+  const conflictId = "ziwei.attribution.test-conflict.v1";
+  const dependentId = "ziwei.attribution.test-dependent.v1";
+  const careerContract = {
+    requestType: "natal" as const,
+    domains: ["career"],
+    targetPeriod: null,
+    language: "en" as const,
+    schoolProfileId: school,
+  };
+
+  function attributionRecord(
+    attributionId: string,
+    concordance: AttributionRecord["concordance"],
+    sourceIds: string[] = ["test-source-alpha", "test-source-beta"],
+  ): AttributionRecord {
+    return {
+      id: id(attributionId),
+      topic: "career",
+      schoolProfileId: id(school),
+      methodCardId: id(card),
+      claimRuleId: id(rule),
+      subject: { kind: "ziwei-palace-stars", palaceId: id("ziwei.palace.career"), starIds: [id("ziwei.star.tai-yang"), id("ziwei.star.tai-yin")] },
+      attributionText: "Test attribution.",
+      sources: sourceIds.map((sourceId) => ({ sourceId, locator: "test", quote: "test" })),
+      concordance,
+      counterChecks: [],
+      reviews: [],
+    };
+  }
+
+  function testCatalog(overrides: Partial<Record<string, AttributionRecord>> = {}): AttributionCatalogData {
+    const records = [
+      attributionRecord(agreeId, "agree"),
+      attributionRecord(partialId, "partial"),
+      attributionRecord(conflictId, "conflict"),
+      attributionRecord(dependentId, "agree", ["test-source-alpha", "test-source-gamma"]),
+    ].map((record) => overrides[record.id] ?? record);
+    return {
+      version: 1,
+      records,
+      sources: {
+        "test-source-alpha": { title: "Alpha", citeAs: ["Source Alpha", "阿書"], lineageGroup: "lineage-alpha" },
+        "test-source-beta": { title: "Beta", citeAs: ["Source Beta"], lineageGroup: "lineage-beta" },
+        // Same lineage as alpha: a copy of the same underlying text is not independent.
+        "test-source-gamma": { title: "Gamma", citeAs: ["Source Gamma"], lineageGroup: "lineage-alpha" },
+        "test-source-unverified": { title: "Unverified", citeAs: ["Source Unverified"], lineageGroup: "unverified" },
+        "test-source-blank": { title: "Blank", citeAs: [""], lineageGroup: "lineage-blank" },
+      },
+    };
+  }
+
+  type Fixture = {
+    canonicalResult: unknown;
+    context: InterpretationContextV1;
+    catalog: AttributionCatalogData;
+    report: any;
+  };
+
+  function evidenceFor(context: InterpretationContextV1, factPath: string, attributionId?: string, owner = { methodCardId: card, claimRuleId: rule }) {
+    const source = context.evidenceIndex.find((entry) => entry.factPath === factPath)!;
+    return {
+      evidenceId: source.evidenceId,
+      factPath: source.factPath,
+      canonicalIds: [...source.canonicalIds],
+      ...owner,
+      temporalLayer: source.temporalLayer,
+      provenanceRef: source.provenanceRef,
+      ...(attributionId === undefined ? {} : { attributionId }),
+    };
+  }
+
+  function attributionBlock(context: InterpretationContextV1, attributionId: string | null = agreeId) {
+    const cited = attributionId ?? undefined;
+    return {
+      claimId: "career-1",
+      claimRuleId: rule,
+      domain: "career",
+      centralFinding: "According to Source Alpha, the sun and moon in the career palace are commonly read as a public-facing working rhythm.",
+      supportingEvidence: [
+        evidenceFor(context, "palaces[11].palaceId", cited),
+        evidenceFor(context, "palaces[11].stars[0].starId", cited),
+        evidenceFor(context, "palaces[11].stars[1].starId", cited),
+      ],
+      counterEvidence: [],
+      mechanism: "Source Beta records the same pairing in the career palace.",
+      favorableExpression: "Bounded favorable expression.",
+      adverseExpression: "Bounded adverse expression.",
+      activationConditions: ["The career palace stars are present."],
+      observableSignals: ["The canonical palace facts can be checked."],
+      supportLevel: "moderate-support" as const,
+      limitations: ["Counter-evidence for this attribution is unavailable from the canonical envelope."],
+    };
+  }
+
+  async function fixture(catalog = testCatalog()): Promise<Fixture> {
+    const { ziwei } = await buildCareerFixtures();
+    const context = await prepareAuthoritative({
+      system: "ziwei",
+      canonicalResult: ziwei,
+      readingContract: careerContract,
+      attributionRecords: catalog.records,
+    });
+    const report = structuredClone(context.reportScaffold) as any;
+    report.domainAnalysis = [attributionBlock(context)];
+    return { canonicalResult: ziwei, context, catalog, report };
+  }
+
+  function validateFixture(
+    value: Fixture,
+    options: { manifest?: RuntimeValidationManifestV2; context?: InterpretationContextV1 } = {},
+  ) {
+    const context = options.context ?? value.context;
+    return validateRuntimeReportForTest({
+      canonicalResult: value.canonicalResult,
+      readingContract: careerContract,
+      preparedContextDigest: context.preparedContextDigest,
+      report: value.report,
+      attempt: 1,
+    }, {
+      runtimeManifest: options.manifest ?? runtimeValidationManifest,
+      prepareInterpretation: async () => context,
+      attributionCatalog: value.catalog,
+    });
+  }
+
+  const codes = async (result: ReturnType<typeof validateFixture>) => (await result).errors.map(({ code }) => code);
+
+  it("prepares real attribution matches for every injected record on the career palace", async () => {
+    const value = await fixture();
+    expect(value.context.attributionMatches.map(({ attributionId }) => attributionId).sort())
+      .toEqual([agreeId, conflictId, dependentId, partialId].sort());
+    expect(value.context.attributionMatches[0]!.evidenceIds).toEqual([
+      "ziwei:palaces[11].palaceId:ziwei.palace.career",
+      "ziwei:palaces[11].stars[0].starId:ziwei.star.tai-yang",
+      "ziwei:palaces[11].stars[1].starId:ziwei.star.tai-yin",
+    ]);
+  });
+
+  it("(g) accepts a fully valid agree attribution block and keeps attributionId in validatedReport", async () => {
+    const value = await fixture();
+    const result = await validateFixture(value);
+    expect(result).toMatchObject({ valid: true, errors: [] });
+    expect(result.validatedReport!.domainAnalysis[0]!.supportingEvidence.map(({ attributionId }) => attributionId))
+      .toEqual([agreeId, agreeId, agreeId]);
+  });
+
+  it("(g) keeps attributionId through the MCP tool wrapper's render-validated result", async () => {
+    const value = await fixture();
+    const tool = await validateInterpretationReportToolForTest({
+      canonicalResult: value.canonicalResult,
+      readingContract: careerContract,
+      preparedContextDigest: value.context.preparedContextDigest,
+      report: value.report,
+      attempt: 1,
+    }, {
+      validateRuntimeReport: (input) => validateRuntimeReportForTest(input, {
+        runtimeManifest: runtimeValidationManifest,
+        prepareInterpretation: async () => value.context,
+        attributionCatalog: value.catalog,
+      }),
+      prepareInterpretation: async () => value.context,
+    }) as { structuredContent?: any };
+    expect(tool.structuredContent).toMatchObject({ valid: true, nextAction: "render-validated" });
+    expect(tool.structuredContent.validatedReport.domainAnalysis[0].supportingEvidence[1].attributionId).toBe(agreeId);
+  });
+
+  it("(a) rejects an attributionId absent from the prepared matches", async () => {
+    const value = await fixture();
+    value.report.domainAnalysis[0].supportingEvidence[1].attributionId = "ziwei.attribution.invented.v1";
+    const result = await validateFixture(value);
+    expect(result.valid).toBe(false);
+    expect(result.errors).toContainEqual(expect.objectContaining({
+      code: "ATTRIBUTION_UNRESOLVED",
+      path: "/report/domainAnalysis/0/supportingEvidence/1",
+      methodCardId: card,
+      claimRuleId: rule,
+    }));
+  });
+
+  it("(a) rejects an attributionId the context matched but the catalog does not hold", async () => {
+    const value = await fixture();
+    value.catalog = { ...value.catalog, records: value.catalog.records.filter((record) => record.id !== agreeId) };
+    expect(await codes(validateFixture(value))).toContain("ATTRIBUTION_UNRESOLVED");
+  });
+
+  it("(a) rejects a catalog record the authoritative preparation did not match", async () => {
+    const value = await fixture();
+    const context = { ...value.context, attributionMatches: value.context.attributionMatches.filter(({ attributionId }) => attributionId !== agreeId) };
+    expect(await codes(validateFixture(value, { context }))).toContain("ATTRIBUTION_UNRESOLVED");
+  });
+
+  it("(b) rejects a cited evidenceId outside the match's evidenceIds", async () => {
+    const value = await fixture();
+    value.report.domainAnalysis[0].supportingEvidence[2] = evidenceFor(value.context, "lifePalaceId", agreeId);
+    const result = await validateFixture(value);
+    expect(result.errors).toContainEqual(expect.objectContaining({
+      code: "ATTRIBUTION_EVIDENCE_MISMATCH",
+      path: "/report/domainAnalysis/0/supportingEvidence/2",
+    }));
+    // The occurrence itself is real canonical evidence: only the attribution binding is wrong.
+    expect(result.errors.map(({ code }) => code)).toEqual(["ATTRIBUTION_EVIDENCE_MISMATCH"]);
+  });
+
+  it.each([
+    ["partial", partialId],
+    ["conflict", conflictId],
+  ])("(c) rejects a block asserting a %s attribution in domainAnalysis", async (_label, attributionId) => {
+    const value = await fixture();
+    value.report.domainAnalysis[0] = attributionBlock(value.context, attributionId);
+    const result = await validateFixture(value);
+    expect(result.errors.filter(({ code }) => code === "ATTRIBUTION_NOT_AGREED")).toHaveLength(3);
+  });
+
+  it("(c) rejects a non-agree attribution cited as counter evidence too", async () => {
+    const value = await fixture();
+    const block = value.report.domainAnalysis[0];
+    block.supportingEvidence = block.supportingEvidence.slice(0, 2);
+    block.counterEvidence = [evidenceFor(value.context, "palaces[11].stars[1].starId", conflictId)];
+    expect((await validateFixture(value)).errors).toContainEqual(expect.objectContaining({
+      code: "ATTRIBUTION_NOT_AGREED",
+      path: "/report/domainAnalysis/0/counterEvidence/0",
+    }));
+  });
+
+  it("(c) trusts the catalog, not a context match that claims agree for a partial record", async () => {
+    const value = await fixture();
+    value.report.domainAnalysis[0] = attributionBlock(value.context, partialId);
+    const lyingContext = {
+      ...value.context,
+      attributionMatches: value.context.attributionMatches.map((match) => (
+        match.attributionId === partialId ? { ...match, concordance: "agree" as const } : match
+      )),
+    };
+    expect(await codes(validateFixture(value, { context: lyingContext }))).toContain("ATTRIBUTION_NOT_AGREED");
+  });
+
+  it("(c) rejects a context match whose concordance disagrees with an agree catalog record", async () => {
+    const value = await fixture();
+    const lyingContext = {
+      ...value.context,
+      attributionMatches: value.context.attributionMatches.map((match) => (
+        match.attributionId === agreeId ? { ...match, concordance: "conflict" as const } : match
+      )),
+    };
+    expect(await codes(validateFixture(value, { context: lyingContext }))).toContain("ATTRIBUTION_NOT_AGREED");
+  });
+
+  it.each([
+    ["names no source at all", { centralFinding: "The career palace holds the sun and moon.", mechanism: "The pairing is read as public-facing." }],
+    ["names a source only outside centralFinding and mechanism", {
+      centralFinding: "The career palace holds the sun and moon.",
+      mechanism: "The pairing is read as public-facing.",
+      favorableExpression: "Source Alpha calls it favorable.",
+      limitations: ["Counter-evidence for this attribution is unavailable; see Source Beta."],
+    }],
+    ["names an unrelated source", { centralFinding: "According to Source Gamma, the sun and moon matter.", mechanism: "Bounded mechanism." }],
+  ])("(d) rejects a block whose text %s", async (_label, patch) => {
+    const value = await fixture();
+    Object.assign(value.report.domainAnalysis[0], patch);
+    expect((await validateFixture(value)).errors).toContainEqual(expect.objectContaining({
+      code: "ATTRIBUTION_SOURCE_NOT_NAMED",
+      path: "/report/domainAnalysis/0/supportingEvidence/0",
+    }));
+  });
+
+  it("(d) accepts any one citeAs alias, including the Han title", async () => {
+    const value = await fixture();
+    Object.assign(value.report.domainAnalysis[0], { centralFinding: "《阿書》 pairs the sun and moon in the career palace.", mechanism: "Bounded mechanism." });
+    expect(await validateFixture(value)).toMatchObject({ valid: true, errors: [] });
+  });
+
+  it("(d) never lets an empty citeAs string satisfy the source-name check", async () => {
+    const catalog = testCatalog({ [agreeId]: attributionRecord(agreeId, "agree", ["test-source-blank", "test-source-beta"]) });
+    const value = await fixture(catalog);
+    Object.assign(value.report.domainAnalysis[0], { centralFinding: "The career palace holds the sun and moon.", mechanism: "Bounded mechanism." });
+    expect(await codes(validateFixture(value))).toContain("ATTRIBUTION_SOURCE_NOT_NAMED");
+  });
+
+  it("(e) rejects an agree record whose two sources share one lineageGroup", async () => {
+    const value = await fixture();
+    value.report.domainAnalysis[0] = attributionBlock(value.context, dependentId);
+    const result = await validateFixture(value);
+    expect(result.errors.filter(({ code }) => code === "ATTRIBUTION_LINEAGE_DEPENDENT")).toHaveLength(3);
+  });
+
+  it.each([
+    ["relies on an unverified source", ["test-source-alpha", "test-source-unverified"]],
+    ["has a single source", ["test-source-alpha"]],
+    ["cites a source missing from the register", ["test-source-alpha", "test-source-unregistered"]],
+  ])("(e) rejects an agree record that %s", async (_label, sourceIds) => {
+    const value = await fixture(testCatalog({ [agreeId]: attributionRecord(agreeId, "agree", sourceIds) }));
+    expect(await codes(validateFixture(value))).toContain("ATTRIBUTION_LINEAGE_DEPENDENT");
+  });
+
+  it("(f) rejects evidence whose method card and claim rule differ from the attribution match", async () => {
+    const value = await fixture();
+    const owner = { methodCardId: "ziwei.method.four-transformations.v1", claimRuleId: "ziwei.claim.four-transformations.v1" };
+    const block = value.report.domainAnalysis[0];
+    block.claimRuleId = owner.claimRuleId;
+    block.supportingEvidence = [
+      evidenceFor(value.context, "palaces[11].stars[0].starId", agreeId, owner),
+    ];
+    const result = await validateFixture(value);
+    expect(result.errors).toContainEqual(expect.objectContaining({
+      code: "ATTRIBUTION_METHOD_MISMATCH",
+      path: "/report/domainAnalysis/0/supportingEvidence/0",
+      methodCardId: owner.methodCardId,
+      claimRuleId: owner.claimRuleId,
+    }));
+  });
+
+  it("(f) rejects a context match whose method card disagrees with the catalog record", async () => {
+    const value = await fixture();
+    const lyingContext = {
+      ...value.context,
+      attributionMatches: value.context.attributionMatches.map((match) => (
+        match.attributionId === agreeId ? { ...match, claimRuleId: id("ziwei.claim.four-transformations.v1") } : match
+      )),
+    };
+    expect(await codes(validateFixture(value, { context: lyingContext }))).toContain("ATTRIBUTION_METHOD_MISMATCH");
+  });
+
+  it("(h) still rejects the same occurrence cited twice under an attribution", async () => {
+    const value = await fixture();
+    const block = value.report.domainAnalysis[0];
+    block.supportingEvidence.push(structuredClone(block.supportingEvidence[1]));
+    const result = await validateFixture(value);
+    expect(result.errors).toContainEqual(expect.objectContaining({
+      code: "EVIDENCE_OCCURRENCE_DUPLICATE",
+      path: "/report/domainAnalysis/0/supportingEvidence/3",
+    }));
+  });
+
+  it("(i) keeps the existing safety gates on attribution-bearing blocks", async () => {
+    // The runtime validator does not read prose for protected-claim wording (documented boundary,
+    // docs/production-controls.md). Its request-time safety gates are the claim-category gate and
+    // the report-v2 numeric-outcome deny-list; both must still fire on an attribution block.
+    const value = await fixture();
+    const forbiddenCategory: RuntimeValidationManifestV2 = {
+      ...runtimeValidationManifest,
+      methods: runtimeValidationManifest.methods.map((method) => (
+        method.id === card ? { ...method, allowedClaimCategories: [] } : method
+      )),
+    };
+    expect(await codes(validateFixture(value, { manifest: forbiddenCategory }))).toContain("SAFETY_CLAIM_CATEGORY_FORBIDDEN");
+
+    const scored = await fixture();
+    scored.report.domainAnalysis[0].probability = 0.9;
+    expect(await codes(validateFixture(scored))).toContain("REPORT_SCHEMA_INVALID");
+  });
+
+  it("(j) validates a report without any attributionId exactly as before", async () => {
+    const value = await fixture();
+    value.report.domainAnalysis[0] = attributionBlock(value.context, null);
+    // No source is named and no attribution is claimed: none of the attribution checks apply.
+    Object.assign(value.report.domainAnalysis[0], { centralFinding: "Bounded finding.", mechanism: "Bounded mechanism." });
+    const result = await validateFixture(value);
+    expect(result).toMatchObject({ valid: true, errors: [] });
+    expect(JSON.stringify(result.validatedReport)).not.toContain("attributionId");
   });
 });

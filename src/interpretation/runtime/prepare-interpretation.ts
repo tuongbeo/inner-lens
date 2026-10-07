@@ -11,11 +11,15 @@ import {
   assertReleasePolicy,
   compatibilityManifest,
 } from "../../standards/generated/compatibility-manifest.js";
+import { attributionCatalogData, type AttributionCatalogData } from "../../standards/generated/attribution-catalog.js";
 import {
   runtimeValidationManifest,
   type RuntimeMethodRecord,
 } from "../../standards/generated/runtime-validation-manifest.js";
 
+import type { AttributionRecord } from "../../standards/types.js";
+
+import { matchAttributions } from "./attribution-matcher.js";
 import { calculationDigest } from "./calculation-digest.js";
 import {
   interpretationContextSchema,
@@ -36,6 +40,10 @@ export interface PrepareInterpretationInputV1 {
   canonicalResult: unknown;
   temporalResult?: unknown;
   readingContract: ReadingContractV2;
+  /** Internal injection point for tests; deliberately not exposed by the MCP tool wrappers. */
+  attributionRecords?: readonly AttributionRecord[];
+  /** Internal injection point for tests: the source register entries giving each source's citeAs. */
+  attributionSources?: AttributionCatalogData["sources"];
 }
 
 type CanonicalResultForSystem = Extract<CanonicalCalculationResult, { system: InsightSystem }>;
@@ -414,7 +422,18 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
     ...(baziTemporal === null ? [] : buildBaziTemporalEvidenceIndex(baziTemporal)),
     ...(ziweiTemporal === null ? [] : buildZiweiTemporalEvidenceIndex(ziweiTemporal)),
   ];
+  const attributionRecords = input.attributionRecords ?? attributionCatalogData.records;
   const methodPlan = resolveRuntimeMethodPlan(input.system, contract.schoolProfileId, evidenceIndex);
+  // Final review I6: only a record whose owning card is active in this school's computed plan may
+  // reach the model; a match for a card outside the plan (or unavailable in it) is dropped here.
+  const activePlanCardIds = new Set(methodPlan.filter(({ status }) => status === "active").map(({ methodCardId }) => methodCardId));
+  const attributionMatches = matchAttributions({
+    system: input.system,
+    canonical,
+    evidenceIndex,
+    records: attributionRecords.filter(({ methodCardId }) => activePlanCardIds.has(methodCardId)),
+    sources: input.attributionSources ?? attributionCatalogData.sources,
+  });
   const temporalAvailability = resolveTemporalAvailability(input.system, contract, boundForecastLayers(ziweiTemporal));
   const schoolProfile = {
     id: contract.schoolProfileId,
@@ -428,6 +447,7 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
     readingContract: contract,
     schoolProfile,
     evidenceIndex,
+    attributionMatches,
     methodPlan,
     temporalAvailability,
     compatibility: compatibilityManifest,
@@ -441,6 +461,7 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
     schoolProfile,
     readingContract: contract,
     evidenceIndex,
+    attributionMatches,
     methodPlan,
     temporalAvailability,
     reportScaffold: buildReportScaffold({

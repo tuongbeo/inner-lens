@@ -2,7 +2,7 @@
 
 ## Full-interpretation package
 
-The committed `1.0.0` package exposes one read-only MCP server at
+The committed `1.1.0` package exposes one read-only MCP server at
 `https://inner.lens.io.vn/mcp`. It is the **full-interpretation** channel
 (`releasePolicy.interpretationAvailability: domain-rich` in
 `compatibility/inner-lens-compatibility.yaml`). The Worker itself returns
@@ -12,10 +12,11 @@ no credentials, request headers, user identity, storage permission, or
 server-side interpretation corpus.
 
 `standards/activation/method-activation.yaml` is the authoritative activation
-record. It currently activates 14 reviewed method cards — all 7 Liuyao cards at
-the casting moment, 1 Bazi card (`bazi.method.strength-balancing.v1`, in
-`bazi.school.strength-balancing.v1`, which is therefore the school a Bazi
-reading with no explicit override selects), 4 Ziwei cards at the natal
+record. It currently activates 16 reviewed method cards — all 7 Liuyao cards at
+the casting moment, 3 Bazi cards (`bazi.method.strength-balancing.v1`,
+`bazi.method.ziping-structure.v1` and `bazi.method.career-attribution.v1`; the
+career-attribution card returns only reviewed, source-cited attributions, and
+none are shipped yet), 4 Ziwei cards at the natal
 layer, 1 Ziwei card (`ziwei.method.long-cycle.v1`) that reports only the
 calculator-computed decade palace and time window, and 1 Ziwei card
 (`ziwei.method.annual-cycle.v1`) that reports only the calculator-computed
@@ -127,10 +128,15 @@ one of the activated method cards' reviewed claim rules and cited to canonical
 evidence, with explicit limitations — never invented content — for every method
 card, obligation, or temporal layer the manifest leaves unavailable. For Liuyao
 and Ziwei that means real interpretive content is expected; for Bazi it means
-content from `bazi.school.strength-balancing.v1` (an explicit
-`bazi.school.ziping-structure.v1` or `bazi.school.climate-adjustment.v1`
-override activates no card and is expected to yield limitations for all of its
-obligations). A calculated-facts-only result passes only when the validator
+content from the packaged default school `bazi.school.ziping-structure.v1`
+(its active `bazi.method.ziping-structure.v1` card; its active
+`bazi.method.career-attribution.v1` card can surface nothing yet because the
+shipped attribution catalog is empty, so the report carries only the required
+AI-review attribution limitation for it), or from
+`bazi.method.strength-balancing.v1` on an explicit
+`bazi.school.strength-balancing.v1` override. An explicit
+`bazi.school.climate-adjustment.v1` override activates no card and is expected
+to yield limitations for all of its obligations. A calculated-facts-only result passes only when the validator
 itself returned that fallback for a candidate it rejected twice; a report that
 carries no claim at all for a system whose cards are active is a failure of
 this gate, not a pass. `initialize`, `tools/list`, a connection

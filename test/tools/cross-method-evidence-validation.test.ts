@@ -225,23 +225,26 @@ describe("get_cross_method_evidence source re-validation (M-6)", () => {
 
   /**
    * Plan 5 final-review finding I-5. The full-release matrix's two cross-method cases used to
-   * hand-write their sources and cite `bazi.method.ziping-structure.v1` -- a real, reviewed card
-   * that Task 6 reverted to `state: unavailable` -- while calling the internal builder directly,
-   * so nothing ever checked it. This proves what the real boundary does with such a citation, and
-   * therefore what those matrix cases were bypassing.
+   * hand-write their sources and cite a real, reviewed Bazi card that Task 6 had reverted to
+   * `state: unavailable` -- while calling the internal builder directly, so nothing ever checked
+   * it. This proves what the real boundary does with such a citation, and therefore what those
+   * matrix cases were bypassing. `bazi.method.ziping-structure.v1` was the original example; Task 9
+   * re-activated it, so the premise is now pinned on `bazi.method.climate-adjustment.v1`, which
+   * is still reviewed-but-unavailable and owns no claim rule in the runtime manifest.
    */
   it("rejects a claim citing a reverted, now-unavailable method card", async () => {
-    expect(runtimeValidationManifest.methods.find(({ id }) => id === "bazi.method.ziping-structure.v1")?.state)
+    const unavailableCardId = "bazi.method.climate-adjustment.v1";
+    const unavailableClaimRuleId = "bazi.claim.climate-adjustment-evidence.v1";
+    expect(runtimeValidationManifest.methods.find(({ id }) => id === unavailableCardId)?.state)
       .toBe("unavailable");
+    expect(runtimeValidationManifest.claimRules[unavailableClaimRuleId]).toBeUndefined();
     const [bazi, ziwei] = await Promise.all([validatedBaziReport(), validatedZiweiReport()]);
     const reverted = structuredClone(bazi) as unknown as JsonRecord;
-    reverted.schoolProfileIds = ["bazi.school.ziping-structure.v1"];
-    (reverted.readingContract as JsonRecord).schoolProfileId = "bazi.school.ziping-structure.v1";
     const block = (reverted.structuralDiagnosis as JsonRecord[])[0]!;
-    block.claimRuleId = "bazi.claim.ziping-structure-evidence.v1";
+    block.claimRuleId = unavailableClaimRuleId;
     for (const role of ["supportingEvidence", "counterEvidence"] as const) {
-      (block[role] as JsonRecord[])[0]!.claimRuleId = "bazi.claim.ziping-structure-evidence.v1";
-      (block[role] as JsonRecord[])[0]!.methodCardId = "bazi.method.ziping-structure.v1";
+      (block[role] as JsonRecord[])[0]!.claimRuleId = unavailableClaimRuleId;
+      (block[role] as JsonRecord[])[0]!.methodCardId = unavailableCardId;
     }
 
     const result = await getValidatedCrossMethodEvidence({

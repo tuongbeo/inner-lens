@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
+import { Ajv2020 } from "ajv/dist/2020.js";
 import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
+import { verifyPinnedSource } from "../../src/standards/classical-source-pin.js";
 
 function source(sourceId: string): Record<string, unknown> | undefined {
   const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8")) as {
@@ -12,9 +14,29 @@ function source(sourceId: string): Record<string, unknown> | undefined {
 describe("OMDS source register", () => {
   it("pins every adopted upstream to a full Git revision", () => {
     const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8"));
-    expect(register.sources).toHaveLength(18);
-    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(18);
-    for (const source of register.sources) expect(source.revision).toMatch(/^[0-9a-f]{40}$/);
+    expect(register.sources).toHaveLength(22);
+    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(22);
+    for (const source of register.sources) {
+      // classical-text sources pin the numeric Wikisource revid; integrity lives in pinnedFiles[].sha256.
+      expect(source.revision).toMatch(source.role === "classical-text" ? /^[0-9]+$/ : /^[0-9a-f]{40}$/);
+    }
+  });
+
+  it("verifies every pinned classical-text file against its registered SHA-256", () => {
+    const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8")) as {
+      sources: Array<{ sourceId: string; role: string; pinnedFiles?: { path: string; sha256: string }[] }>;
+    };
+    const classical = register.sources.filter((entry) => entry.role === "classical-text");
+    expect(classical.map((entry) => entry.sourceId)).toEqual([
+      "classic.ziwei-doushu-quanshu",
+      "classic.ditiansui",
+      "classic.qiongtong-baojian",
+      "classic.sanming-tonghui",
+    ]);
+    for (const record of classical) {
+      expect(() => verifyPinnedSource("standards/vendor/classics", { pinnedFiles: record.pinnedFiles ?? [] }), record.sourceId)
+        .not.toThrow();
+    }
   });
 
   it("keeps the three sxtwl astronomical-calendar oracle records scoped to distinct, non-overlapping Bazi schools", () => {
@@ -194,6 +216,51 @@ describe("OMDS source register", () => {
       "normalization-note",
       "dissent",
       "methodology-reference",
+      "classical-text",
     ]);
+  });
+
+  describe("classical-text role", () => {
+    const schema = JSON.parse(readFileSync("standards/schemas/source-register.schema.json", "utf8"));
+    const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema);
+    const classical = (): Record<string, unknown> => ({
+      sourceId: "ziping-zhenquan-wikisource",
+      repository: "https://zh.wikisource.org/wiki/子平真詮",
+      revision: "12345678",
+      role: "classical-text",
+      scope: "Classical text pinned for citation only.",
+      upstreamStatus: "maintained",
+      reviewStatus: "source-checked",
+      author: "沈孝瞻",
+      era: "清",
+      lineageGroup: "ziping",
+      edition: "Wikisource revid 12345678",
+      citeAs: ["子平真詮", "Tử Bình Chân Thuyên"],
+      pinnedFiles: [{ path: "ziping/12345/子平真詮.txt", sha256: "a".repeat(64) }],
+    });
+    const check = (record: Record<string, unknown>) => validate({ version: 1, sources: [record] });
+
+    it("accepts a complete record at source-checked without any attestation", () => {
+      expect(check(classical()), JSON.stringify(validate.errors)).toBe(true);
+    });
+
+    it("rejects a record missing lineageGroup", () => {
+      const record = classical();
+      delete record.lineageGroup;
+      expect(check(record)).toBe(false);
+    });
+
+    it("takes the numeric Wikisource revid as revision and rejects git-style or non-numeric values", () => {
+      expect(check({ ...classical(), revision: "0123456789abcdef0123456789abcdef01234567" })).toBe(false);
+      expect(check({ ...classical(), revision: "abc" })).toBe(false);
+    });
+
+    it("keeps the 40-hex revision requirement for other roles", () => {
+      expect(check({ ...source("sxtwl-astronomical-calendar"), revision: "12345678" })).toBe(false);
+    });
+
+    it("forbids the classical-text fields on other roles", () => {
+      expect(check({ ...classical(), role: "dissent" })).toBe(false);
+    });
   });
 });

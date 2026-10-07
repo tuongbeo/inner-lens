@@ -12,7 +12,13 @@ import { resolveBirthCivilDateTime } from "../../src/time/birth-civil-time.js";
 import { calculationDigest } from "../../src/interpretation/runtime/calculation-digest.js";
 import { buildEvidenceIndex } from "../../src/interpretation/runtime/evidence-index.js";
 import { prepareInterpretation } from "../../src/interpretation/runtime/prepare-interpretation.js";
+import { matchAttributions } from "../../src/interpretation/runtime/attribution-matcher.js";
+import { ATTRIBUTION_REVIEW_LIMITATION } from "../../src/interpretation/runtime/report-scaffold.js";
+import type { CanonicalId } from "../../src/standards/canonical-id.js";
 import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
+import { attributionCatalogData } from "../../src/standards/generated/attribution-catalog.js";
+import type { AttributionRecord } from "../../src/standards/types.js";
+import { buildCareerFixtures } from "../support/career-fixture.js";
 
 function natalContract(schoolProfileId: string, domains = ["career"]) {
   return {
@@ -762,5 +768,184 @@ describe("deterministic interpretation preparation", () => {
       expect(withTemporalFirst.calculationDigest).toBe(withoutTemporal.calculationDigest);
       expect(withTemporalFirst.calculationDigest).toBe(await calculationDigest(natal));
     });
+  });
+});
+
+describe("attribution matches in the prepared context", () => {
+  const id = (value: string) => value as CanonicalId;
+  const record = (attributionId: string, methodCardId: string, tenGod: string, pillar: "year" | "month"): AttributionRecord => ({
+    id: id(attributionId),
+    topic: "career",
+    schoolProfileId: id(methodCardId === "bazi.method.strength-balancing.v1"
+      ? "bazi.school.strength-balancing.v1"
+      : "bazi.school.ziping-structure.v1"),
+    methodCardId: id(methodCardId),
+    claimRuleId: id("bazi.claim-rule.test.v1"),
+    subject: { kind: "ten-god-exposed", tenGodId: id(tenGod), pillar, visibility: "stem" },
+    attributionText: "Test attribution.",
+    sources: [{ sourceId: "source-a", locator: "a", quote: "qa" }],
+    concordance: "agree",
+    counterChecks: [],
+    reviews: [],
+  });
+  const activeCardRecords = [record("bazi.attribution.year-officer.v1", "bazi.method.strength-balancing.v1", "bazi.ten-god.direct-officer", "year")];
+  // Task 9 activated ziping-structure; climate-adjustment is a Bazi card that is still `unavailable`.
+  const inactiveCardRecords = [record("bazi.attribution.year-officer.v1", "bazi.method.climate-adjustment.v1", "bazi.ten-god.direct-officer", "year")];
+  const strength = "bazi.school.strength-balancing.v1";
+  const prepare = async (attributionRecords?: readonly AttributionRecord[], schoolProfileId = strength) => {
+    const { bazi } = await buildCareerFixtures();
+    return prepareInterpretation({
+      system: "bazi",
+      canonicalResult: bazi,
+      readingContract: natalContract(schoolProfileId),
+      ...(attributionRecords === undefined ? {} : { attributionRecords }),
+    });
+  };
+
+  // Final review I1b: the two single-source records went back to staging, so the shipped registry
+  // is empty and nothing (in particular nothing partial) can reach the model from the real catalog.
+  it("ships an empty attribution catalog", () => {
+    expect(attributionCatalogData.records).toEqual([]);
+    expect(attributionCatalogData.sources).toEqual({});
+  });
+
+  it("carries no real-catalog match under a school whose plan lacks the owning card", async () => {
+    expect((await prepare()).attributionMatches).toEqual([]);
+  });
+
+  // bazi.method.career-attribution.v1 stays active in the ziping-structure plan with an empty catalog:
+  // no match is carried, yet the AI-review limitation is still added last, exactly once (spec §4.3).
+  it("plans the active career-attribution card with no real-catalog match and still adds the AI-review limitation", async () => {
+    const context = await prepare(undefined, "bazi.school.ziping-structure.v1");
+    const career = context.methodPlan.find(({ methodCardId }) => methodCardId === "bazi.method.career-attribution.v1");
+    expect(career?.status).toBe("active");
+    expect(career?.prerequisites.every(({ satisfied }) => satisfied)).toBe(true);
+    expect(context.attributionMatches).toEqual([]);
+    expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.en);
+    expect(context.reportScaffold.limitations.filter((line) => line === ATTRIBUTION_REVIEW_LIMITATION.en)).toHaveLength(1);
+  });
+
+  // Final review I1a: an injected record on the flagged card yields the full enriched match.
+  it("carries the reviewed text, counter checks and named sources of an injected record on the flagged card", async () => {
+    const { bazi } = await buildCareerFixtures();
+    const injected: AttributionRecord = {
+      ...record("bazi.attribution.injected-eating-god.v1", "bazi.method.career-attribution.v1", "bazi.ten-god.eating-god", "month"),
+      claimRuleId: id("bazi.claim.career-attribution.v1"),
+      attributionText: "Theo 《測書》, injected text.",
+      counterChecks: ["Injected counter check."],
+      sources: [
+        { sourceId: "test-classic", locator: "a", quote: "qa" },
+        { sourceId: "test-classic", locator: "b", quote: "qb" },
+      ],
+    };
+    const context = await prepareInterpretation({
+      system: "bazi",
+      canonicalResult: bazi,
+      readingContract: natalContract("bazi.school.ziping-structure.v1"),
+      attributionRecords: [injected],
+      attributionSources: { "test-classic": { title: "測書", citeAs: ["測書", "Trac Thu"], lineageGroup: "test" } },
+    });
+    expect(context.attributionMatches).toEqual([{
+      attributionId: "bazi.attribution.injected-eating-god.v1",
+      methodCardId: "bazi.method.career-attribution.v1",
+      claimRuleId: "bazi.claim.career-attribution.v1",
+      concordance: "agree",
+      temporalLayer: "natal",
+      evidenceIds: ["bazi:pillars[1].tenGodIds[0]:bazi.ten-god.eating-god"],
+      sourceIds: ["test-classic"],
+      sources: [{ sourceId: "test-classic", citeAs: ["測書", "Trac Thu"] }],
+      attributionText: "Theo 《測書》, injected text.",
+      counterChecks: ["Injected counter check."],
+    }]);
+  });
+
+  it("keeps only matches whose owning card is active in the computed plan (I6)", async () => {
+    const zipingCard = record("bazi.attribution.ziping-officer.v1", "bazi.method.career-attribution.v1", "bazi.ten-god.direct-officer", "year");
+    const strengthCard = activeCardRecords[0]!;
+    const climateCard = inactiveCardRecords[0]!;
+    const records = [zipingCard, strengthCard, climateCard];
+    const underStrength = await prepare(records);
+    expect(underStrength.attributionMatches.map(({ attributionId }) => attributionId)).toEqual([strengthCard.id]);
+    const underZiping = await prepare(records, "bazi.school.ziping-structure.v1");
+    expect(underZiping.attributionMatches.map(({ attributionId }) => attributionId)).toEqual([zipingCard.id]);
+    // climate-adjustment's card is in its own plan but not active there.
+    const underClimate = await prepare(records, "bazi.school.climate-adjustment.v1");
+    expect(underClimate.methodPlan.find(({ methodCardId }) => methodCardId === climateCard.methodCardId)?.status).not.toBe("active");
+    expect(underClimate.attributionMatches).toEqual([]);
+  });
+
+  it("carries exactly what the matcher returns for the injected records", async () => {
+    const records = [...activeCardRecords, record("bazi.attribution.month-eating.v1", "bazi.method.strength-balancing.v1", "bazi.ten-god.eating-god", "month")];
+    const { bazi } = await buildCareerFixtures();
+    const context = await prepare(records);
+    const expected = matchAttributions({ system: "bazi", canonical: bazi, evidenceIndex: buildEvidenceIndex("bazi", bazi), records });
+    expect(expected).toHaveLength(2);
+    expect(context.attributionMatches).toEqual(expected);
+  });
+
+  it("never matches records for Liuyao", async () => {
+    const context = await prepareInterpretation({
+      system: "liuyao",
+      canonicalResult: await canonicalLiuyaoReading(),
+      readingContract: castingMomentContract("liuyao.school.jingfang-zengshan.v1"),
+      attributionRecords: activeCardRecords,
+    });
+    expect(context.attributionMatches).toEqual([]);
+  });
+
+  it("changes preparedContextDigest when the matches change", async () => {
+    const [none, one, two] = await Promise.all([
+      prepare([]),
+      prepare(activeCardRecords),
+      prepare([...activeCardRecords, record("bazi.attribution.month-eating.v1", "bazi.method.strength-balancing.v1", "bazi.ten-god.eating-god", "month")]),
+    ]);
+    expect(new Set([none, one, two].map((context) => context.preparedContextDigest)).size).toBe(3);
+    expect((await prepare(activeCardRecords)).preparedContextDigest).toBe(one.preparedContextDigest);
+  });
+
+  // Final review I4: the limitation is keyed by the reading language and triggered by an ACTIVE card
+  // flagged attributionCatalog in the plan, never by catalog contents (spec §4.3: always present).
+  it("adds the language-keyed AI-review limitation last whenever an active flagged card is planned", async () => {
+    const ziping = "bazi.school.ziping-structure.v1";
+    for (const records of [[], activeCardRecords] as const) {
+      const english = await prepare(records, ziping);
+      expect(english.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.en);
+      expect(english.reportScaffold.limitations.filter((line) => line === ATTRIBUTION_REVIEW_LIMITATION.en)).toHaveLength(1);
+      expect(english.reportScaffold.limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION.vi);
+    }
+    const { bazi } = await buildCareerFixtures();
+    const vietnamese = await prepareInterpretation({
+      system: "bazi",
+      canonicalResult: bazi,
+      readingContract: { ...natalContract(ziping, ["life"]), language: "vi" },
+      attributionRecords: [],
+    });
+    expect(vietnamese.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.vi);
+    expect(vietnamese.reportScaffold.limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION.en);
+
+    // No flagged card in the strength-balancing or climate-adjustment plans: no limitation, even
+    // when records exist for an active card of that plan.
+    expect((await prepare(activeCardRecords)).reportScaffold.limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION.en);
+    expect((await prepare(inactiveCardRecords, "bazi.school.climate-adjustment.v1")).reportScaffold.limitations)
+      .not.toContain(ATTRIBUTION_REVIEW_LIMITATION.en);
+  });
+
+  it("does not add the limitation when the flagged card is planned but not active", async () => {
+    const { buildReportScaffold } = await import("../../src/interpretation/runtime/report-scaffold.js");
+    const context = await prepare([], "bazi.school.ziping-structure.v1");
+    const header = {
+      calculationDigest: context.calculationDigest,
+      calculationSchemaVersion: context.calculationSchemaVersion,
+      system: "bazi" as const,
+      schoolProfileId: context.schoolProfile.id,
+      inputConfidence: "D" as const,
+      readingContract: context.readingContract,
+      temporalAvailability: context.temporalAvailability,
+    };
+    const disputed = context.methodPlan.map((entry) => (
+      entry.methodCardId === "bazi.method.career-attribution.v1" ? { ...entry, status: "disputed" as const } : entry
+    ));
+    expect(buildReportScaffold(header, context.methodPlan).limitations).toContain(ATTRIBUTION_REVIEW_LIMITATION.en);
+    expect(buildReportScaffold(header, disputed).limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION.en);
   });
 });

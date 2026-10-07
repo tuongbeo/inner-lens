@@ -175,6 +175,32 @@ describe("interpretation report v2", () => {
     expect(validateInterpretationReportV2(invalid).valid).toBe(false);
   });
 
+  describe("optional evidence attributionId", () => {
+    function withEvidence(extra: Record<string, unknown>) {
+      const candidate = structuredClone(report);
+      candidate.domainAnalysis.push(materialBlock());
+      Object.assign(candidate.domainAnalysis[0]!.supportingEvidence[0]!, extra);
+      return candidate;
+    }
+
+    it("accepts a canonical attributionId on an evidence reference", () => {
+      expect(validateInterpretationReportV2(withEvidence({ attributionId: "bazi.attribution.a.v1" })))
+        .toEqual({ valid: true, errors: [] });
+    });
+
+    it("still accepts evidence without attributionId (backward compatible)", () => {
+      expect(validateInterpretationReportV2(withEvidence({}))).toEqual({ valid: true, errors: [] });
+    });
+
+    it.each(["not an id", "", 7])("rejects a non-canonical attributionId %j", (value) => {
+      expect(validateInterpretationReportV2(withEvidence({ attributionId: value })).valid).toBe(false);
+    });
+
+    it("still rejects unknown evidence keys", () => {
+      expect(validateInterpretationReportV2(withEvidence({ attributionKey: "x" })).valid).toBe(false);
+    });
+  });
+
   it("rejects display-only evidence before runtime preparation", () => {
     const invalid = structuredClone(report);
     invalid.domainAnalysis.push(materialBlock());

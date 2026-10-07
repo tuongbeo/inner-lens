@@ -11,8 +11,13 @@
  * semver pre-1.0 convention would treat this as a MINOR bump (0.4.0), but 1.0.0 is chosen instead
  * because this is the product's first release that does what it exists to do -- produce real
  * interpretive content for real users -- rather than another pre-release milestone.
+ *
+ * 1.1.0: career attribution (MINOR, additive). Adds the attribution catalog pipeline, the runtime
+ * `validateAttributionClaims` gate, the optional `attributionId` evidence field and two reviewed
+ * `partial` Bazi records. No `agree` record exists, so no attribution can surface yet; see
+ * docs/research/career-attribution-acceptance.md.
  */
-export const WORKER_RELEASE_VERSION = "1.0.0";
+export const WORKER_RELEASE_VERSION = "1.1.0";
 
 /** MCP implementation version, kept separate from release manifests to avoid transport drift. */
 export const SERVICE_VERSION = WORKER_RELEASE_VERSION;

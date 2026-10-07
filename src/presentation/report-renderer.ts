@@ -61,7 +61,11 @@ function evidenceRefHtml(ref: unknown, kind: "support" | "counter", index: numbe
     ["temporalLayer", ref.temporalLayer],
     ["provenanceRef", ref.provenanceRef],
   ];
-  return `<div class="audit" data-evidence-ref="${escapeHtml(evidenceId)}">` +
+  const attributionId = typeof ref.attributionId === "string" && ref.attributionId !== "" ? ref.attributionId : undefined;
+  const attributionMarker = attributionId === undefined
+    ? ""
+    : `<span class="badge attribution" data-attribution-id="${escapeHtml(attributionId)}" title="${escapeHtml(attributionId)}">${escapeHtml(L.attribution)}</span>`;
+  return `<div class="audit" data-evidence-ref="${escapeHtml(evidenceId)}">` + attributionMarker +
     `<button type="button" class="evidence-toggle" aria-expanded="false" aria-controls="${escapeHtml(panelId)}">` +
     `${escapeHtml(L.audit)} · ${escapeHtml(kind)} · ${escapeHtml(evidenceId)}</button>` +
     `<div id="${escapeHtml(panelId)}" class="evidence-panel" hidden>` +

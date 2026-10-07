@@ -89,7 +89,8 @@
           "type": "array",
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/prohibitedClaimCategory" }
-        }
+        },
+        "attributionCatalog": { "type": "boolean" }
       },
       "required": [
         "id",
@@ -106,7 +107,8 @@
         "obligationIds",
         "requiresCountercheck",
         "temporalLayers",
-        "requiredSafetyCategories"
+        "requiredSafetyCategories",
+        "attributionCatalog"
       ],
       "additionalProperties": false
     }

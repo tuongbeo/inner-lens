@@ -26,7 +26,9 @@ export type SourceRole =
   | "normalization-note"
   | "dissent"
   /** Legacy migration evidence; never authorizes an active claim rule. */
-  | "methodology-reference";
+  | "methodology-reference"
+  /** Pinned classical text cited by name; carries lineage metadata, never method authority. */
+  | "classical-text";
 
 export interface MethodActivationRegistry {
   records: readonly MethodActivationRecord[];
@@ -58,6 +60,14 @@ export interface ActivationSourceRecord {
    * to `cross-validated` by editing one YAML word, with no real evidence backing it, is rejected.
    */
   differentialEvidence?: readonly string[];
+  /** `classical-text` sources only (the schema requires them for that role and forbids them otherwise). */
+  author?: string;
+  era?: string;
+  lineageGroup?: string;
+  edition?: string;
+  /** Names used when citing the text, both Han and Vietnamese. */
+  citeAs?: readonly string[];
+  pinnedFiles?: readonly { path: string; sha256: string }[];
 }
 
 type JsonObject = Record<string, unknown>;
@@ -72,9 +82,13 @@ const SOURCE_ROLES = new Set<SourceRole>([
   "normalization-note",
   "dissent",
   "methodology-reference",
+  "classical-text",
 ]);
 const ORACLE_SOURCE_ROLES = new Set<SourceRole>(["calculation-oracle", "differential-oracle"]);
 const PINNED_REVISION = /^[0-9a-f]{40}$/;
+/** `classical-text` sources pin the Wikisource numeric revid (decimal string); integrity lives in `pinnedFiles[].sha256`. */
+const WIKISOURCE_REVID = /^[0-9]+$/;
+const UNVERIFIED_LINEAGE_GROUP = "unverified";
 const TEMPORAL_LAYERS_BY_SYSTEM = {
   liuyao: new Set(["casting-moment"]),
   bazi: new Set(["natal", "long-cycle", "annual", "monthly", "daily"]),
@@ -170,6 +184,39 @@ function parseSourceSystems(value: unknown, sourceId: string): InsightSystem[] {
   return [...systems] as InsightSystem[];
 }
 
+function parseClassicalTextFields(
+  source: JsonObject,
+  sourceId: string,
+): Pick<ActivationSourceRecord, "author" | "era" | "lineageGroup" | "edition" | "citeAs" | "pinnedFiles"> {
+  const text = (field: string): string => {
+    const value = source[field];
+    if (typeof value !== "string" || value.length === 0) throw new Error(`Invalid ${field} for classical-text source ${sourceId}`);
+    return value;
+  };
+  const { citeAs, pinnedFiles } = source;
+  if (!Array.isArray(citeAs) || citeAs.length === 0 || !citeAs.every((name) => typeof name === "string" && name.length > 0)) {
+    throw new Error(`Invalid citeAs for classical-text source ${sourceId}`);
+  }
+  if (!Array.isArray(pinnedFiles) || pinnedFiles.length === 0) {
+    throw new Error(`Invalid pinnedFiles for classical-text source ${sourceId}`);
+  }
+  return {
+    author: text("author"),
+    era: text("era"),
+    lineageGroup: text("lineageGroup"),
+    edition: text("edition"),
+    citeAs: citeAs as string[],
+    pinnedFiles: pinnedFiles.map((entry) => {
+      if (typeof entry !== "object" || entry === null) throw new Error(`Invalid pinnedFiles for classical-text source ${sourceId}`);
+      const { path, sha256 } = entry as JsonObject;
+      if (typeof path !== "string" || typeof sha256 !== "string") {
+        throw new Error(`Invalid pinnedFiles for classical-text source ${sourceId}`);
+      }
+      return { path, sha256 };
+    }),
+  };
+}
+
 export function loadMethodActivationRegistry(rootDir: string): MethodActivationRegistry {
   const activationFile = join(rootDir, "standards", "activation", "method-activation.yaml");
   const schemaFile = join(rootDir, "standards", "schemas", "method-activation.schema.json");
@@ -207,7 +254,8 @@ export function loadMethodActivationRegistry(rootDir: string): MethodActivationR
     }
     const revision = source.revision;
     const reviewStatus = source.reviewStatus;
-    if (typeof revision !== "string" || !PINNED_REVISION.test(revision)) {
+    if (typeof revision !== "string"
+      || !(role === "classical-text" ? WIKISOURCE_REVID : PINNED_REVISION).test(revision)) {
       throw new Error(`Invalid pinned revision for ${sourceId}`);
     }
     if (reviewStatus !== "proposed" && reviewStatus !== "source-checked"
@@ -223,6 +271,7 @@ export function loadMethodActivationRegistry(rootDir: string): MethodActivationR
       schoolProfileIds: parseSourceSchoolScope(source.schoolProfileIds, sourceId),
       attestationIds: parseSourceAttestationIds(source.attestationIds, sourceId),
       differentialEvidence: parseSourceDifferentialEvidence(source.differentialEvidence, sourceId),
+      ...(role === "classical-text" ? parseClassicalTextFields(source, sourceId) : {}),
     };
     assertCrossValidatedEvidence(sourceId, sourceRecord, rootDir);
     sourceRoles.set(sourceId, sourceRecord.role);
@@ -339,6 +388,73 @@ export function assertAttestedMethodAuthority(
   }
 }
 
+/**
+ * Career attribution plan, decision D3 (ruling R3). A `classical-text` source may back an active
+ * claim rule only when the owning method card declares `attributionCatalog: true`; on any other
+ * card citing one is an error, so non-flagged cards keep exactly the method-authority path. On a
+ * flagged card every cited source must be either `method-authority` or `classical-text`, so a
+ * foreign role cannot ride along beside a valid text. Returns the cited `classical-text` IDs.
+ */
+function assertClassicalTextAuthorityPolicy(
+  claimRule: ClaimRuleRecord,
+  methodCard: OmdsCatalogInput["methodCards"][number],
+  registry: MethodActivationRegistry,
+): string[] {
+  const roleOf = (sourceId: string): SourceRole => assertKnownSource(sourceId, registry, claimRule.id).role;
+  const classicalSourceIds = claimRule.sourceIds.filter((sourceId) => roleOf(sourceId) === "classical-text");
+  if (classicalSourceIds.length > 0 && methodCard.attributionCatalog !== true) {
+    throw new Error(
+      `Active claim rule ${claimRule.id} cites classical-text source ${classicalSourceIds[0]}, but ${methodCard.id} does not declare attributionCatalog: true`,
+    );
+  }
+  if (methodCard.attributionCatalog === true) {
+    const foreign = claimRule.sourceIds.filter((sourceId) =>
+      roleOf(sourceId) !== "method-authority" && roleOf(sourceId) !== "classical-text");
+    // With nothing valid cited, the caller's "requires a ... source" error is the clearer message.
+    if (foreign.length > 0 && foreign.length < claimRule.sourceIds.length) {
+      throw new Error(
+        `Active claim rule ${claimRule.id} source ${foreign[0]} for ${methodCard.id} must be method-authority or classical-text`,
+      );
+    }
+  }
+  return classicalSourceIds;
+}
+
+/**
+ * Scope and review gate for a `classical-text` source backing a flagged card's claim rule. Mirrors
+ * `assertScopedReviewedSource`, except the revision is the Wikisource numeric revid (ruling R6) and
+ * no owner attestation is involved (D3). The text must be scoped to exactly the card's system; a
+ * text that declares a school scope must declare exactly the card's school. It must be at least
+ * `source-checked` (a `proposed` or `rejected` text never backs a claim rule).
+ */
+function assertScopedClassicalTextSource(
+  sourceId: string,
+  source: ActivationSourceRecord,
+  methodCard: OmdsCatalogInput["methodCards"][number],
+): void {
+  if (!WIKISOURCE_REVID.test(source.revision)) {
+    throw new Error(`classical-text source ${sourceId} for ${methodCard.id} must have an exact pinned revision`);
+  }
+  // Ruling R7 (defense in depth): a text whose lineage is unverified, or not recorded, is never an
+  // independent classical source and never backs a flagged card's claim rule.
+  if (source.lineageGroup === undefined || source.lineageGroup === UNVERIFIED_LINEAGE_GROUP) {
+    throw new Error(`classical-text source ${sourceId} for ${methodCard.id} has an unverified lineage`);
+  }
+  if (source.reviewStatus !== "source-checked" && source.reviewStatus !== "cross-validated") {
+    throw new Error(`classical-text source ${sourceId} for ${methodCard.id} must be source-checked`);
+  }
+  if (source.systems.length === 0) {
+    throw new Error(`classical-text source ${sourceId} for ${methodCard.id} is unscoped`);
+  }
+  if (source.systems.length !== 1 || source.systems[0] !== methodCard.system) {
+    throw new Error(`classical-text source ${sourceId} for ${methodCard.id} has wrong system scope`);
+  }
+  if (source.schoolProfileIds.length > 0
+    && (source.schoolProfileIds.length !== 1 || source.schoolProfileIds[0] !== methodCard.schoolProfileId)) {
+    throw new Error(`classical-text source ${sourceId} for ${methodCard.id} has wrong school scope`);
+  }
+}
+
 function assertCardOwnsAuthoritySource(
   sourceId: string,
   source: ActivationSourceRecord,
@@ -420,8 +536,16 @@ export function assertMethodActivation(
       assertClaimRuleOwnershipAndTemporalScope(claimRule, methodCard);
       const authoritySourceIds = claimRule.sourceIds.filter((sourceId) =>
         assertKnownSource(sourceId, registry, claimRule.id).role === "method-authority");
-      if (authoritySourceIds.length === 0) {
-        throw new Error(`Active claim rule ${claimRule.id} requires a method-authority source`);
+      const classicalSourceIds = assertClassicalTextAuthorityPolicy(claimRule, methodCard, registry);
+      if (authoritySourceIds.length === 0 && classicalSourceIds.length === 0) {
+        throw new Error(methodCard.attributionCatalog === true
+          ? `Active claim rule ${claimRule.id} requires a method-authority or classical-text source`
+          : `Active claim rule ${claimRule.id} requires a method-authority source`);
+      }
+      for (const sourceId of classicalSourceIds) {
+        const source = assertKnownSource(sourceId, registry, claimRule.id);
+        assertScopedClassicalTextSource(sourceId, source, methodCard);
+        assertCardOwnsAuthoritySource(sourceId, source, methodCard);
       }
       for (const sourceId of authoritySourceIds) {
         const source = assertKnownSource(sourceId, registry, claimRule.id);

@@ -1,0 +1,213 @@
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { assertAttributionCatalog, loadAttributionCatalog, type AttributionSourceInfo } from "../../src/standards/attribution-catalog.js";
+import { parseCanonicalId } from "../../src/standards/canonical-id.js";
+import type { AttributionRecord, AttributionSourceRef } from "../../src/standards/types.js";
+
+const REPO_ROOT = join(import.meta.dirname, "..", "..");
+const SIMPLIFIED_TEXT = "官星透干，主贵气。财旺生官，利于仕途。";
+const TRADITIONAL_TEXT = "官星透幹，主貴氣。財旺生官，利於仕途。";
+
+let root: string;
+
+function pin(relativePath: string, text: string): void {
+  const file = join(root, "standards", "vendor", "classics", relativePath);
+  mkdirSync(join(file, ".."), { recursive: true });
+  writeFileSync(file, text, "utf8");
+}
+
+const source = (lineageGroup: string, path: string, role = "classical-text"): AttributionSourceInfo => ({
+  role,
+  lineageGroup,
+  pinnedFiles: [{ path }],
+});
+
+const sources = new Map<string, AttributionSourceInfo>([
+  ["classic.fake-a", source("group-a", "fake-a/1/a.txt")],
+  ["classic.fake-b", source("group-b", "fake-b/1/b.txt")],
+  ["classic.fake-a2", source("group-a", "fake-a2/1/a2.txt")],
+  ["classic.fake-unverified", source("unverified", "fake-u/1/u.txt")],
+  ["classic.fake-simplified", source("group-s", "fake-s/1/s.txt")],
+  ["classic.fake-method", source("group-m", "fake-a/1/a.txt", "method-authority")],
+]);
+
+const ref = (sourceId: string, quote: string): AttributionSourceRef => ({ sourceId, locator: "chapter 1", quote });
+
+function record(overrides: Partial<AttributionRecord> = {}): AttributionRecord {
+  return {
+    id: parseCanonicalId("bazi.attribution.career.test-one"),
+    topic: "career",
+    schoolProfileId: parseCanonicalId("bazi.school.ziping"),
+    methodCardId: parseCanonicalId("bazi.method.career-attribution.v1"),
+    claimRuleId: parseCanonicalId("bazi.claim.career-test"),
+    subject: { kind: "ten-god-exposed", tenGodId: parseCanonicalId("bazi.ten-god.direct-officer"), visibility: "stem" },
+    attributionText: "Theo 《子平真詮》, Chính Quan lộ can tháng thường được gán với khuôn phép trong công việc.",
+    sources: [ref("classic.fake-a", "官星透幹"), ref("classic.fake-b", "財旺生官")],
+    concordance: "agree",
+    counterChecks: ["Check the structure is not broken."],
+    reviews: [
+      {
+        role: "normalization-safety-review",
+        reviewer: "ai-automated-review-no-human-expert",
+        revision: "2026-10-07",
+        decision: "approved",
+      },
+    ],
+    ...overrides,
+  };
+}
+
+const check = (records: AttributionRecord[]): void => assertAttributionCatalog(records, root, { sources });
+
+beforeAll(() => {
+  root = mkdtempSync(join(tmpdir(), "attribution-catalog-"));
+  pin("fake-a/1/a.txt", TRADITIONAL_TEXT);
+  pin("fake-b/1/b.txt", TRADITIONAL_TEXT);
+  pin("fake-a2/1/a2.txt", TRADITIONAL_TEXT);
+  pin("fake-u/1/u.txt", TRADITIONAL_TEXT);
+  pin("fake-s/1/s.txt", SIMPLIFIED_TEXT);
+});
+
+afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+describe("assertAttributionCatalog", () => {
+  it("accepts verbatim quotes with two independent lineages", () => {
+    expect(() => check([record()])).not.toThrow();
+  });
+
+  it("rejects a fabricated quote and names the record id", () => {
+    const bad = record({ sources: [ref("classic.fake-a", "官星透幹"), ref("classic.fake-b", "這句話並不存在")] });
+    expect(() => check([bad])).toThrow(/bazi\.attribution\.career\.test-one/);
+    expect(() => check([bad])).toThrow(/quote/);
+  });
+
+  it("matches a traditional quote against a simplified pinned text", () => {
+    const rec = record({
+      concordance: "partial",
+      sources: [ref("classic.fake-simplified", "官星透幹，主貴氣")],
+    });
+    expect(() => check([rec])).not.toThrow();
+  });
+
+  it("matches a simplified quote against a traditional pinned text", () => {
+    const rec = record({
+      concordance: "partial",
+      sources: [ref("classic.fake-a", "财旺生官，利于仕途")],
+    });
+    expect(() => check([rec])).not.toThrow();
+  });
+
+  it("rejects agree with two sources of the same lineage group", () => {
+    const bad = record({ sources: [ref("classic.fake-a", "官星透幹"), ref("classic.fake-a2", "財旺生官")] });
+    expect(() => check([bad])).toThrow(/lineage/);
+  });
+
+  it("rejects agree when one source has an unverified lineage", () => {
+    const bad = record({ sources: [ref("classic.fake-a", "官星透幹"), ref("classic.fake-unverified", "財旺生官")] });
+    expect(() => check([bad])).toThrow(/unverified/);
+  });
+
+  it("rejects agree with a single source", () => {
+    expect(() => check([record({ sources: [ref("classic.fake-a", "官星透幹")] })])).toThrow(/agree/);
+  });
+
+  it.each(["partial", "conflict"] as const)("allows %s with a single source", (concordance) => {
+    expect(() => check([record({ concordance, sources: [ref("classic.fake-unverified", "官星透幹")] })])).not.toThrow();
+  });
+
+  it("rejects a record with no sources", () => {
+    expect(() => check([record({ concordance: "partial", sources: [] })])).toThrow(/at least one source/);
+  });
+
+  it("rejects missing reviews", () => {
+    expect(() => check([record({ reviews: [] })])).toThrow(/review/);
+  });
+
+  it("rejects reviews without the automated-review marker or approval", () => {
+    const base = record().reviews[0]!;
+    expect(() => check([record({ reviews: [{ ...base, reviewer: "someone-else" }] })])).toThrow(/ai-automated-review-no-human-expert/);
+    expect(() => check([record({ reviews: [{ ...base, decision: "rejected" }] })])).toThrow(/ai-automated-review-no-human-expert/);
+  });
+
+  it("rejects unknown sources and non classical-text roles", () => {
+    expect(() => check([record({ concordance: "partial", sources: [ref("classic.nope", "官星")] })])).toThrow(/unknown source/i);
+    expect(() => check([record({ concordance: "partial", sources: [ref("classic.fake-method", "官星")] })])).toThrow(/classical-text/);
+  });
+
+  // Task 10A review: a record must be owned by a method card flagged `attributionCatalog: true` in
+  // the generated OMDS catalog; the flagged set is injectable for tests.
+  it("rejects a record whose methodCardId is not a card flagged attributionCatalog: true", () => {
+    for (const methodCardId of ["bazi.method.strength-balancing.v1", "bazi.method.ten-gods"]) {
+      expect(() => check([record({ methodCardId: parseCanonicalId(methodCardId) })]), methodCardId)
+        .toThrow(new RegExp(`bazi\\.attribution\\.career\\.test-one: method card ${methodCardId.replaceAll(".", "\\.")} is not flagged attributionCatalog: true`));
+    }
+  });
+
+  it("uses an injected flagged-card set instead of the generated catalog", () => {
+    const flaggedMethodCardIds = new Set(["bazi.method.ten-gods"]);
+    const options = { sources, flaggedMethodCardIds };
+    expect(() => assertAttributionCatalog([record({ methodCardId: parseCanonicalId("bazi.method.ten-gods") })], root, options)).not.toThrow();
+    expect(() => assertAttributionCatalog([record()], root, options))
+      .toThrow(/method card bazi\.method\.career-attribution\.v1 is not flagged attributionCatalog: true/);
+  });
+
+  it("rejects duplicate record ids", () => {
+    expect(() => check([record(), record()])).toThrow(/Duplicate/);
+  });
+
+  // Final review I2: the attributionText style lint runs inside the catalog gate (spec §5.3).
+  it.each([
+    ["no source opener", "Chính Quan lộ can tháng thường được gán với khuôn phép.", /must start with/],
+    ["a certainty phrase", "Theo 《子平真詮》, Chính Quan lộ can tháng chắc chắn thăng chức.", /certainty phrase/],
+    ["a percentage", "Theo 《子平真詮》, Chính Quan lộ can tháng được gán 80% với khuôn phép.", /percent/],
+    ["a protected financial claim", "Theo 《子平真詮》, Chính Quan lộ can tháng thường gắn với đầu tư.", /protected claim: financial/],
+    ["a specific year", "Theo 《子平真詮》, Chính Quan lộ can tháng thường được gán với thăng tiến năm 2026.", /specific date/],
+  ])("rejects a record whose attributionText has %s, naming the record id", (_label, attributionText, reason) => {
+    let message = "";
+    try {
+      check([record({ attributionText })]);
+    } catch (error) {
+      message = error instanceof Error ? error.message : String(error);
+    }
+    expect(message).toMatch(/bazi\.attribution\.career\.test-one: attributionText/);
+    expect(message).toMatch(reason);
+  });
+
+  it("aggregates attributionText lint failures with other record errors", () => {
+    const first = record({ attributionText: "Theo 《子平真詮》, chắc chắn thành công." });
+    const second = record({ id: parseCanonicalId("bazi.attribution.career.test-two"), sources: [] });
+    expect(() => check([first, second])).toThrow(/test-one: attributionText[\s\S]*test-two/);
+  });
+
+  it("aggregates errors across records", () => {
+    const first = record({ reviews: [] });
+    const second = record({ id: parseCanonicalId("bazi.attribution.career.test-two"), sources: [] });
+    expect(() => check([first, second])).toThrow(/test-one[\s\S]*test-two/);
+  });
+});
+
+describe("loadAttributionCatalog", () => {
+  it("treats a missing attributions directory as an empty catalog", () => {
+    mkdirSync(join(root, "standards", "schemas"), { recursive: true });
+    expect(loadAttributionCatalog(root)).toEqual([]);
+  });
+
+  it("loads a valid YAML record and rejects a schema-invalid one", () => {
+    const dir = join(root, "standards", "registry", "attributions");
+    mkdirSync(dir, { recursive: true });
+    copyFileSync(join(REPO_ROOT, "standards", "schemas", "attribution.schema.json"), join(root, "standards", "schemas", "attribution.schema.json"));
+    const file = join(dir, "career.yaml");
+    writeFileSync(file, JSON.stringify({ records: [record()] }), "utf8");
+    expect(loadAttributionCatalog(root)).toEqual([record()]);
+    writeFileSync(file, JSON.stringify({ records: [{ ...record(), subject: { kind: "nope" } }] }), "utf8");
+    expect(() => loadAttributionCatalog(root)).toThrow(/Invalid attribution file/);
+    rmSync(file);
+  });
+
+  it("loads and validates the real catalog against the real register", () => {
+    const records = loadAttributionCatalog(REPO_ROOT);
+    expect(() => assertAttributionCatalog(records, REPO_ROOT)).not.toThrow();
+  });
+});

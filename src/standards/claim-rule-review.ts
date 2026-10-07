@@ -45,6 +45,11 @@ export interface ClaimRuleReviewAuthoritySource {
   revision: string;
   reviewStatus: string;
   attestationIds?: readonly string[];
+  /** Declared scope; checked for `classical-text` sources (decision D3). */
+  systems?: readonly string[];
+  schoolProfileIds?: readonly string[];
+  /** Lineage group; a `classical-text` source must carry a verified one (ruling R7). */
+  lineageGroup?: string;
 }
 
 /** The subset of a private owner attestation record needed to confirm a matching revision. */
@@ -152,7 +157,9 @@ export function loadClaimRuleReviews(rootDir: string): ClaimRuleReviewRecord[] {
  * use that method card's own `<system>.claim.` namespace, cite only source
  * IDs pinned at their exact registered revision, and cite at least one
  * `method-authority` source that is itself `owner-attested` with a linked
- * private-owner attestation whose own pinned revision matches. This mirrors
+ * private-owner attestation whose own pinned revision matches -- or, only
+ * for a card declaring `attributionCatalog: true` (decision D3), a scoped,
+ * source-checked `classical-text` source instead. This mirrors
  * the ownership/namespace/authority checks `assertMethodActivation` runs
  * for activation records (`assertClaimRuleOwnershipAndTemporalScope`,
  * `assertAttestedMethodAuthority`), applied here to the independent review
@@ -224,8 +231,11 @@ export function assertClaimRuleReviews(
         (source): source is ClaimRuleReviewAuthoritySource =>
           source !== undefined && source.role === "method-authority",
       );
-    if (authoritySources.length === 0) {
-      throw new Error(`Claim-rule review ${record.claimRuleId} requires a method-authority source`);
+    const classicalSourceCount = assertClassicalTextReviewSources(record, methodCard, sourceRecords);
+    if (authoritySources.length === 0 && classicalSourceCount === 0) {
+      throw new Error(methodCard.attributionCatalog === true
+        ? `Claim-rule review ${record.claimRuleId} requires a method-authority or classical-text source`
+        : `Claim-rule review ${record.claimRuleId} requires a method-authority source`);
     }
     for (const source of authoritySources) {
       if (source.reviewStatus !== "owner-attested") {
@@ -255,4 +265,55 @@ export function assertClaimRuleReviews(
       throw new Error(`Claim-rule review ${record.claimRuleId} requires a normalization-safety-review`);
     }
   }
+}
+
+/**
+ * Decision D3 (ruling R3) on the review layer, mirroring `assertMethodActivation`: a
+ * `classical-text` source may back a claim-rule review only when the owning method card declares
+ * `attributionCatalog: true`, needs no private owner attestation, must be at least
+ * `source-checked`, and must be scoped to exactly the card's system (and, when it declares a school
+ * scope, exactly the card's school). On a flagged card every cited source must be
+ * `method-authority` or `classical-text`. Returns how many `classical-text` sources were cited.
+ */
+function assertClassicalTextReviewSources(
+  record: ClaimRuleReviewRecord,
+  methodCard: OmdsCatalogInput["methodCards"][number],
+  sourceRecords: ReadonlyMap<string, ClaimRuleReviewAuthoritySource>,
+): number {
+  const flagged = methodCard.attributionCatalog === true;
+  const cited = record.sourceRefs.map(({ sourceId }) => ({ sourceId, source: sourceRecords.get(sourceId) }));
+  const classical = cited.filter(({ source }) => source?.role === "classical-text");
+  if (classical.length > 0 && !flagged) {
+    throw new Error(
+      `Claim-rule review ${record.claimRuleId} cites classical-text source ${classical[0]!.sourceId}, `
+        + `but ${methodCard.id} does not declare attributionCatalog: true`,
+    );
+  }
+  if (flagged) {
+    const foreign = cited.filter(({ source }) => source?.role !== "method-authority" && source?.role !== "classical-text");
+    if (foreign.length > 0 && foreign.length < cited.length) {
+      throw new Error(
+        `Claim-rule review ${record.claimRuleId} source ${foreign[0]!.sourceId} for ${methodCard.id} `
+          + "must be method-authority or classical-text",
+      );
+    }
+  }
+  for (const { sourceId, source } of classical) {
+    const prefix = `Claim-rule review ${record.claimRuleId} classical-text source ${sourceId} for ${methodCard.id}`;
+    if (source!.reviewStatus !== "source-checked" && source!.reviewStatus !== "cross-validated") {
+      throw new Error(`${prefix} must be source-checked`);
+    }
+    if (source!.lineageGroup === undefined || source!.lineageGroup === "unverified") {
+      throw new Error(`${prefix} has an unverified lineage`);
+    }
+    const systems = source!.systems ?? [];
+    const schoolProfileIds = source!.schoolProfileIds ?? [];
+    if (systems.length === 0) throw new Error(`${prefix} is unscoped`);
+    if (systems.length !== 1 || systems[0] !== methodCard.system) throw new Error(`${prefix} has wrong system scope`);
+    if (schoolProfileIds.length > 0
+      && (schoolProfileIds.length !== 1 || schoolProfileIds[0] !== methodCard.schoolProfileId)) {
+      throw new Error(`${prefix} has wrong school scope`);
+    }
+  }
+  return classical.length;
 }

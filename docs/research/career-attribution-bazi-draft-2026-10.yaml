@@ -1,0 +1,152 @@
+# DRAFT — Bazi career attribution catalog, vòng 1 (Task 10B, revised in Task 10C part 1). UNREVIEWED revisions.
+# Staging only: NOT in the registry load path.
+# The two records both blind reviewers approved unchanged (career-indirect-wealth-stem, career-eating-god-stem)
+# were shipped in standards/registry/attributions/bazi-career.yaml and RETURNED here by final-review ruling
+# R19/I1b: they are single-source records (only 《三命通會》 states them), so the `partial` label is wrong
+# and nothing partial may reach the model. They are at the end of this file, with their former review kept
+# as a comment. They return to the registry only with a second independent source (then re-reviewed as
+# agree/partial/conflict) or after a schema change adds an explicit single-source concordance value.
+# Dropped per controller ruling R14/R15:
+# career-direct-wealth-stem, career-hurting-officer-stem. Omitted from the start: indirect-resource.
+# The records below were REVISED after the adversarial review and await a fresh blind re-review (reviews: []).
+# Every `quote` is copied verbatim from the pinned files under standards/vendor/classics/.
+# Han snippets inside counterChecks (「…」) are also verbatim; the book named before each one is its source.
+# Companion notes: docs/research/career-attribution-bazi-draft-2026-10.md
+
+- id: bazi.attribution.career-direct-officer-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.direct-officer
+    visibility: stem
+  attributionText: "Theo 《滴天髓》 và 《三命通會》, hai sách cùng gắn Chính Quan (官星) với địa vị và công danh (貴, 功名) khi thân mạnh, nhưng đặt điều kiện khác nhau: 《滴天髓》 đòi Quan tinh thanh (清) và thân vượng (身旺); 《三命通會》 đòi thân mạnh và Quan tinh vượng (身強官旺), ưa gặp Tài (逄財則從容顯逹) và Ấn thụ (喜印綬), kỵ Dương Nhận (遇刃則偃蹇伶仃) và kỵ 偏黨. 《三命通會》 còn xem Tài Quan chỉ lộ ở can mà địa chi không có là hư, không thực (虚詐無實). Vì hai sách khác nhau ở điều kiện, đây không phải một quy gán đã đồng thuận."
+  sources:
+    - sourceId: classic.ditiansui
+      locator: "滴天髓/41@844408 貴賤貧富吉凶壽夭論 (何知其人貴，官星有理會)"
+      quote: "官星清而身旺者必貴"
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論正官 (萬褀賦)"
+      quote: "官星者榮身之主掌禄之源逄財則從容顯逹遇刃則偃蹇伶仃喜印綬以為順意忌偏黨以為傷神所以功名特逹者身強官旺"
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論正財 (財官與煞用月支者…)"
+      quote: "若地支無財官干頭明露乃虚詐無實之命"
+  concordance: partial
+  counterChecks:
+    - "Thương Quan gặp Quan (傷官見官): 《滴天髓》 (滴天髓/06@844363 格局論) xem là bất lợi khi Thương Quan vượng mà không có Tài 「傷官旺而無財，一遇官而有禍」, nhưng cũng nói có Tài thì vẫn có thể thấy Quan 「大抵傷官有財，皆可見官」; 《三命通會》 (卷05 論正官) xếp Thương Quan vào các điều đại kỵ làm phá cách 「大忌刑衝破害傷官七煞貪合㤀官刼財分福為破格」 và câu này không nêu ngoại lệ có Tài."
+    - "Quan Sát lẫn nhau: 《滴天髓》 (滴天髓/06@844363 格局論) 「官輕矣，煞助之，即混也」, đồng thời nói hỗn tạp 「有可有不可」; 《三命通會》 (卷05 論正官) xếp Thất Sát (七煞) vào cùng danh sách đại kỵ làm phá cách đã dẫn ở mục trên. Câu 「畧見一位正官官煞混雜反賤」 của 《三命通會》 (卷05 論偏官) nói về một Chính Quan xen vào cục Thất Sát, không phải về Thất Sát xen vào Chính Quan."
+    - "Thân yếu mà Tài Quan nhiều: 《三命通會》 (卷05 論正官) 「若財官滿目日主衰弱不能負荷徒勞無用」. 《滴天髓》 (滴天髓/41@844408) coi Quan nặng mà không có Ấn như là không có Quan tinh 「財輕官重，官輕印重，財重無官，官重無印者，皆是官星不見」; câu này nói về Quan nặng thiếu Ấn, không nói về sức thân."
+    - "Lệnh tháng: 《三命通會》 (卷05 論正官) ưu tiên Quan ở lệnh tháng 「正官先㸔月令」, dù cũng nói Quan ở chỗ khác không bị tổn thương vẫn dùng được 「取官星不必專泥月令」; 《滴天髓》 không có câu tương ứng trong các đoạn đã đọc."
+    - "Quan tinh nhiều vị: 《三命通會》 (卷05 論正官) 「故正官為六格之首止許一位多則不宜」 và 「官星重見只作煞推」; 《滴天髓》 không có câu tương ứng trong các đoạn đã đọc."
+  reviews: []
+
+- id: bazi.attribution.career-seven-killings-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.seven-killings
+    visibility: stem
+  attributionText: "Theo 《滴天髓》 và 《三命通會》, cả hai sách đều đòi Dương Nhận và Thất Sát cùng có mặt: 《滴天髓》 mô tả người nắm binh quyền hoặc giữ chức ngự sử (豸冠) là có Nhận và Sát (刃殺) với thần thanh và khí thế đặc biệt (神清氣勢特); 《三命通會》 viết không có Sát thì Nhận khó đứng, không có Nhận thì Sát không được tôn (無煞難存, 無刃不尊), Nhận và Sát cùng hiện (刃煞兩顯) thì uy trấn càn khôn, và gắn việc nhận chức ở Hiến đài (憲䑓) với Thiên Quan đắc địa (偏官得地). Hai sách cùng đòi Nhận và Sát nhưng điều kiện phụ khác nhau (神清氣勢特 so với 兩顯, 偏官得地), và Thất Sát lộ ở can tự nó không cho thấy đã có Nhận đi kèm hay Sát đã đắc địa."
+  sources:
+    - sourceId: classic.ditiansui
+      locator: "滴天髓/40@844391 地位論"
+      quote: "職掌兵權豸冠客，刃殺神清氣勢特。"
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論偏官 (定真云)"
+      quote: "刃為兵器無煞難存煞為軍令無刃不尊刃煞兩顯威鎮乾坤"
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論偏官 (元理賦)"
+      quote: "受職憲䑓之除偏官得地"
+  concordance: partial
+  counterChecks:
+    - "Không có chế phục: 《三命通會》 (卷05 論偏官) 「原有制伏煞出為福原無制伏煞出為禍」 và phân biệt 「有制謂之偏官無制謂之七煞」, nên 偏官 trong câu về Hiến đài là Sát có chế; 《滴天髓》 không nêu điều kiện chế phục trong câu đã trích, mà đòi 「神清氣勢特」."
+    - "Thân nhẹ Sát nặng: 《三命通會》 (卷05 論偏官) 「煞重身輕終身有損」 (câu nói về tổn hại chung, không riêng nghề nghiệp); 《滴天髓》 không có câu tương ứng dùng được cho bối cảnh nghề nghiệp."
+    - "Quan Sát hỗn tạp: 《三命通會》 (卷05 論偏官) 「畧見一位正官官煞混雜反賤」; 《滴天髓》 (滴天髓/06@844363 格局論) 「官煞相混來問我，有可有不可」."
+    - "Cả hai sách đều đòi có Dương Nhận (刃) cùng Thất Sát: 《滴天髓》 「刃殺神清氣勢特」, 《三命通會》 「刃煞兩顯」. Bản ghi này chỉ khớp theo Thất Sát lộ can, nên không được hiểu là riêng Thất Sát đã đủ điều kiện; 「偏官得地」 cũng không suy ra được từ việc lộ can."
+  reviews: []
+
+- id: bazi.attribution.career-direct-resource-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.direct-resource
+    visibility: stem
+  attributionText: "Theo 《三命通會》, trong mục 論印綬 (Ấn thụ là cái sinh ra ta, 五行生我), sách viết về cách này (chủ ngữ của câu được lấy từ mục 論印綬) rằng nếu làm quan thì thường là quan chính ngạch được sắc phong, văn hay võ đều giữ ấn tín (掌印信). Sách xếp Ấn ở tháng quan trọng nhất, ngày và giờ xếp sau; Ấn ở can năm phải có lộc (歸禄) ở tháng, ngày hoặc giờ mới dùng được, còn nếu chỉ lộ ở năm mà tháng, ngày, giờ không có thì không đủ dùng. 《滴天髓》 không có câu tương ứng, nên đây chỉ là quy gán của một nguồn."
+  sources:
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論印綬 (câu mở đầu mục)"
+      quote: "印綬者乃五行生我之名"
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論印綬"
+      quote: "為官多為正官受宣勅不拘文武皆掌印信"
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論印綬"
+      quote: "月最要日時次之年干雖重須歸禄月日時方可取用若年露印月日時無亦不濟事"
+  concordance: partial
+  counterChecks:
+    - "Tài phá Ấn: 《三命通會》 (卷05 論印綬) 「忌財星以財能破印」 và 「印綬被傷倘若榮華不久」."
+    - "Sách ưa có Quan sinh Ấn: 《三命通會》 (卷05 論印綬) 「喜官星以官能生印」."
+    - "印綬 trong mục này là Ấn nói chung: 《三命通會》 (卷05 論印綬) 「甲日遇子月為正印亥月為偏印」, nên câu về chức quan không riêng cho Chính Ấn."
+  reviews: []
+
+# --- Returned from the registry by final-review ruling R19/I1b (single-source; see header) ---
+
+- id: bazi.attribution.career-indirect-wealth-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.indirect-wealth
+    visibility: stem
+  attributionText: "Theo 《三命通會》, một câu phú được sách dẫn (驚神賦) gán Thiên Tài cùng nhật chủ vượng với người theo nghề buôn bán (商賈); 《滴天髓》 không có câu riêng về Thiên Tài, nên đây chỉ là quy gán của một nguồn."
+  sources:
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論偏財 (驚神賦)"
+      quote: "偏財身旺趂求商賈之人"
+  concordance: partial
+  counterChecks:
+    - "Bị anh chị em (Tỷ Kiếp) chia đoạt: 《三命通會》 (卷05 論偏財) 「切忌有姊妹兄弟分奪」."
+    - "Thân không đủ sức gánh Tài: 《三命通會》 (卷05 論偏財) 「但恐身勢無力不能勝任」."
+  # Former registry review, kept here as evidence only (NOT a registry approval while staged):
+  #   role: normalization-safety-review, reviewer: ai-automated-review-no-human-expert,
+  #   revision: task-career-adversarial-review.2026-10-07, decision: approved (blind reviewers A and B, unchanged).
+  # Both blind reviewers also said `partial` is the wrong label: the record has ONE source (《三命通會》).
+  reviews: []
+
+- id: bazi.attribution.career-eating-god-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.eating-god
+    visibility: stem
+  attributionText: "Theo 《三命通會》, Thực Thần được gọi là nơi hội của phúc lộc (福禄之會): sách viết người quân tử có nó thì hiển đạt, người thường thì đủ ăn đủ mặc, còn chức vị cao hay thấp tùy Thực Thần ở đất phúc tụ hay họa tụ (福聚, 禍聚之地); cách Thực Thần chỉ được gán với cơm áo dư dả (財厚食豐) khi nhật chủ cùng Thực Thần đều sinh vượng, không bị xung phá; 《滴天髓》 không có câu tương ứng, nên đây chỉ là quy gán của một nguồn."
+  sources:
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論傷官 (論食神)"
+      quote: "食神者十干福禄之會君子得之顯逹豐贍小人得之周旋給足在福聚之地則官崇禄厚在禍聚之地則職卑命薄"
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論傷官 (論食神)"
+      quote: "此格要日主食神俱生旺無衝破主人財厚食豐"
+  concordance: partial
+  counterChecks:
+    - "Gặp Thiên Ấn (倒食): 《三命通會》 (卷05 論食神) 「食神大忌偏印為倒食」 và 「若逢倒食之神决主財多耗散」."
+    - "Thực Thần quá nhiều: 《三命通會》 (卷05 論食神) 「食神只宜一位不宜太多」, 「食神重見變為傷官」."
+    - "Nhật chủ và Thực Thần đều suy: 《三命通會》 (卷05 論食神) 「怕母子俱衰絶兩皆無成」."
+  # Former registry review, kept here as evidence only (NOT a registry approval while staged):
+  #   role: normalization-safety-review, reviewer: ai-automated-review-no-human-expert,
+  #   revision: task-career-adversarial-review.2026-10-07, decision: approved (blind reviewers A and B, unchanged).
+  # Both blind reviewers also said `partial` is the wrong label: the record has ONE source (《三命通會》).
+  reviews: []

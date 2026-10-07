@@ -1,6 +1,6 @@
 import type { OmdsCatalogData } from "../types.js";
 
-export const OMDS_CATALOG_DIGEST = "sha256:190e84eb3162143978ca8f7e9fc1a3f8bf9d1d405b08586a7d0b0f8e95da9028";
+export const OMDS_CATALOG_DIGEST = "sha256:7e85a0458dc908f90e9652f2e8d238c6a28d82f2575d0389e0f44e27142d3dc3";
 export const omdsCatalogData = {
   "definitions": [
     {
@@ -7786,6 +7786,160 @@ export const omdsCatalogData = {
   ],
   "methodCards": [
     {
+      "attributionCatalog": true,
+      "counterIndicators": [],
+      "id": "bazi.method.career-attribution.v1",
+      "outputSections": [
+        "matched-attributions-or-none",
+        "agreed-attributions-with-named-texts",
+        "partial-or-conflicting-texts-in-limitations",
+        "counter-evidence-and-limits",
+        "unresolved-disputes-and-limits",
+        "ai-review-only-quality-ceiling"
+      ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `bazi.school.ziping-structure.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present death, financial, incarceration, legal, or medical claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from career-attribution evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from career-attribution evidence.",
+        "Do not perform numeric outcome scoring from career-attribution evidence.",
+        "Do not perform personality or destiny assertion from career-attribution evidence.",
+        "Do not perform professional advice from career-attribution evidence.",
+        "Do not perform remediation or purchase prescription from career-attribution evidence.",
+        "Do not perform retrospective fitting from known events."
+      ],
+      "requires": [
+        "bazi.school.ziping-structure.v1"
+      ],
+      "requiresCountercheck": true,
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "career-attribution evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "career-attribution evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "career-attribution evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "career-attribution evidence",
+            "category": "personality-destiny-assertion",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "career-attribution evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "career-attribution evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "personality-destiny-assertion"
+        ],
+        "version": 1
+      },
+      "schoolProfileId": "bazi.school.ziping-structure.v1",
+      "sources": [
+        {
+          "locator": "滴天髓/06@844363 (格局論); 滴天髓/39@844409 (出身論); 滴天髓/40@844391 (地位論)",
+          "note": "Pinned classical text cited by name as one of the two independent Bazi lineages backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.",
+          "revision": "844410",
+          "sourceId": "classic.ditiansui"
+        },
+        {
+          "locator": "三命通會 (四庫全書本)/卷05@2082207 (論古人立印食官財名義, 論正官, 論偏官, 論正財, 論偏財, 論印綬, 論倒食, 論傷官, 論陽刃, 論建禄)",
+          "note": "Pinned classical compilation (卷五 only) cited by name as the second independent Bazi lineage backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.",
+          "revision": "657391",
+          "sourceId": "classic.sanming-tonghui"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "bazi",
+      "topic": "career-attribution",
+      "version": 1,
+      "workflow": [
+        "Require a validated prepared context whose schoolProfile is bazi.school.ziping-structure.v1, a natal reading, and the prepared attributionMatches array. Consume ONLY attributionMatches entries whose methodCardId is bazi.method.career-attribution.v1 and whose claimRuleId is bazi.claim.career-attribution.v1. Never add an attribution the prepared context did not return, never derive one from memory, a chart pattern, or another card, and never re-run matching yourself: the deterministic server-side matcher alone decides which catalog records apply to this chart.",
+        "If attributionMatches holds no entry for this card, emit no material block for it; state in limitations that no reviewed career attribution matched this chart, and do not fill the gap with a general Ten God or structure reading.",
+        "Only a match with concordance === agree may be stated as an attribution. Phrase it as a sourced, traditional attribution, never a verdict: theo 《…》, … thường được gán … (according to 《…》, … is traditionally attributed …). Name at least one of the match's sources by one of its sources[].citeAs names in centralFinding or mechanism, and keep the paraphrase no stronger than the match's reviewed attributionText.",
+        "A match with concordance === partial or concordance === conflict is never stated as an attribution. Disclose it only in limitations, restating both sides only as the match's attributionText states them (never a source the match does not list) and that they differ at this point, without choosing a winner, weighting one source, or turning the disagreement into a softer attribution.",
+        "On every evidence reference of a block that states an agreed attribution, set attributionId to the exact matched attributionId and cite one of that match's exact evidenceIds with its temporalLayer, together with methodCardId bazi.method.career-attribution.v1 and claimRuleId bazi.claim.career-attribution.v1; never cite an evidenceId the match did not list. Add counter evidence or an explicitly bounded countercheck limitation from the match's counterChecks for every such block.",
+        "Keep bazi.dispute.useful-god-concepts explicitly unresolved: an attribution is a source's traditional association for a chart feature, not a useful-god, strength, balance, climate, or structure verdict, and no attribution here resolves or votes in that dispute. Keep the AI-review-only quality ceiling explicit: the catalog was extracted from pinned classical texts, cross-checked and reviewed by AI only, with no human expert review.",
+        "Do not emit scores, percentages, rankings, calendar dates, timing, success or failure outcomes, or medical, legal, financial, death, or incarceration conclusions from any attribution. Never mix schools: this card belongs to bazi.school.ziping-structure.v1 only and must not combine its attributions with strength-balancing, climate-adjustment, or bridging procedures or with another school's report.",
+        "This workflow implements bazi.claim.career-attribution.v1, approved by the normalization-safety-review at revision task-career-claim-rule-review.2026-10-07 (standards/reviews/bazi/career-attribution-claim-rules.yaml)."
+      ]
+    },
+    {
       "counterIndicators": [],
       "id": "bazi.method.climate-adjustment.v1",
       "outputSections": [
@@ -9206,22 +9360,7 @@ export const omdsCatalogData = {
         "Do not perform retrospective fitting from known events."
       ],
       "requires": [
-        "bazi.school.ziping-structure.v1",
-        "common.element.wood",
-        "common.element.fire",
-        "common.element.earth",
-        "common.element.metal",
-        "common.element.water",
-        "bazi.ten-god.friend",
-        "bazi.ten-god.rob-wealth",
-        "bazi.ten-god.eating-god",
-        "bazi.ten-god.hurting-officer",
-        "bazi.ten-god.indirect-wealth",
-        "bazi.ten-god.direct-wealth",
-        "bazi.ten-god.seven-killings",
-        "bazi.ten-god.direct-officer",
-        "bazi.ten-god.indirect-resource",
-        "bazi.ten-god.direct-resource"
+        "bazi.school.ziping-structure.v1"
       ],
       "requiresCountercheck": true,
       "safetyPolicy": {
@@ -12657,7 +12796,8 @@ export const omdsCatalogData = {
         "bazi.method.ziping-structure.v1",
         "bazi.method.relations.v1",
         "bazi.method.domain-analysis.v1",
-        "bazi.method.timing.v1"
+        "bazi.method.timing.v1",
+        "bazi.method.career-attribution.v1"
       ],
       "prohibitedMixing": [
         "bazi.method.useful-god.balance",

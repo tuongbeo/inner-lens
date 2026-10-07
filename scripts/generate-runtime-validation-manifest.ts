@@ -53,6 +53,12 @@ export interface RuntimeMethodRecord {
   requiresCountercheck: boolean;
   temporalLayers: TemporalLayerV2[];
   requiredSafetyCategories: ProhibitedPracticeCategory[];
+  /**
+   * Copied from the method card (decision D3, final-review finding C1). A flagged card's claims may
+   * come only from the reviewed attribution catalog, so the runtime validator requires an
+   * `attributionId` on every evidence reference and material block it owns.
+   */
+  attributionCatalog: boolean;
 }
 
 export interface RuntimeValidationManifestV2 {
@@ -240,6 +246,7 @@ export function buildRuntimeValidationManifest(
       requiresCountercheck: card.requiresCountercheck,
       temporalLayers: [...new Set(activation.claimRules.flatMap(({ temporalLayers }) => temporalLayers))],
       requiredSafetyCategories: [...card.safetyPolicy.requiredCategories],
+      attributionCatalog: card.attributionCatalog === true,
     } satisfies RuntimeMethodRecord;
   }).sort((left, right) => (
     left.schoolProfileId < right.schoolProfileId ? -1
@@ -300,6 +307,8 @@ export function renderRuntimeValidationManifestModule(data: RuntimeValidationMan
     "  requiresCountercheck: boolean;",
     "  temporalLayers: TemporalLayerV2[];",
     "  requiredSafetyCategories: ProhibitedPracticeCategory[];",
+    "  /** Copied from the method card (D3, finding C1): claims of a flagged card require a catalog attributionId. */",
+    "  attributionCatalog: boolean;",
     "}",
     "",
     "export interface RuntimeValidationManifestV2 {",

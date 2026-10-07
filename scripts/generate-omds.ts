@@ -66,7 +66,11 @@ const SCHEMA_IDS = {
 
 const GENERATED_CATALOG = join("src", "standards", "generated", "omds-catalog.ts");
 const UNSAFE_OBJECT_LITERAL_KEYS = new Set(["__proto__"]);
-function walkFiles(directory: string, accepts: (filename: string) => boolean): string[] {
+function walkFiles(
+  directory: string,
+  accepts: (filename: string) => boolean,
+  skipDirectories: ReadonlySet<string> = new Set(),
+): string[] {
   if (!existsSync(directory)) return [];
 
   const files: string[] = [];
@@ -76,8 +80,9 @@ function walkFiles(directory: string, accepts: (filename: string) => boolean): s
 
   for (const entry of entries) {
     const path = join(directory, entry.name);
-    if (entry.isDirectory()) files.push(...walkFiles(path, accepts));
-    else if (entry.isFile() && accepts(entry.name)) files.push(path);
+    if (entry.isDirectory()) {
+      if (!skipDirectories.has(path)) files.push(...walkFiles(path, accepts, skipDirectories));
+    } else if (entry.isFile() && accepts(entry.name)) files.push(path);
   }
 
   return files;
@@ -343,8 +348,12 @@ export function generateCatalog(rootDir: string): OmdsCatalogData {
   // for why this is a separate check from `assertPrivateOwnerAttestations`.
   assertOwnerAttestedSourcesMatchAttestations(privateOwnerAttestations, ownerAttestedSourceCandidates);
 
-  const definitions = walkFiles(join(standardsDirectory, "registry"), (filename) =>
-    filename.endsWith(".yaml"),
+  // standards/registry/attributions/ holds the attribution catalog (its own schema and loader,
+  // src/standards/attribution-catalog.ts), not OMDS definitions.
+  const definitions = walkFiles(
+    join(standardsDirectory, "registry"),
+    (filename) => filename.endsWith(".yaml"),
+    new Set([join(standardsDirectory, "registry", "attributions")]),
   ).flatMap((filename) => {
     const registry = parseYaml(filename);
     assertObject(registry, relative(rootDir, filename));

@@ -28,6 +28,7 @@ export interface EvidenceRefV2 {
   claimRuleId: CanonicalId;
   temporalLayer: TemporalLayerV2;
   provenanceRef: string;
+  attributionId?: CanonicalId;
 }
 
 export interface RecommendationV2 {

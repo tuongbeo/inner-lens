@@ -1,5 +1,46 @@
 version: 1
 records:
+  - methodCardId: bazi.method.career-attribution.v1
+    methodVersion: 1
+    # Task 10A (career attribution plan, D3). The first card whose claim rule is backed by pinned
+    # classical texts instead of an owner-attested method authority; the activation gates admit
+    # that only because the card declares `attributionCatalog: true`. Its runtime content comes
+    # only from the concordance-gated attribution catalog, which is still empty in this commit, so
+    # the card is active but owns no record yet.
+    state: active
+    claimRules:
+      - id: bazi.claim.career-attribution.v1
+        claimType: domain-reflection
+        temporalLayers: [natal]
+        sourceIds: [classic.ditiansui, classic.sanming-tonghui]
+    oracleRefs: [sxtwl-astronomical-calendar]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-career-claim-rule-review.2026-10-07
+        decision: approved
+    disputeWaivers:
+      - disputeId: bazi.dispute.useful-god-concepts
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-career-attribution-waiver.2026-10-07
+        compensatingControls:
+          - runtime-single-school-report-header
+          - method-card-prohibited-practice.cross-school-mixing
+          - claim-rule-prohibited-conclusions.cross-school-mixing
+          - method-card-output-section.unresolved-disputes-and-limits
+          - method-card-output-section.partial-or-conflicting-texts-in-limitations
+        rationale: >-
+          This card belongs to the ziping-structure school, whose structure position
+          (bazi.method.useful-god.structure) is one of four parallel, still-proposed positions in the
+          unresolved bazi.dispute.useful-god-concepts. The card neither applies nor resolves any of
+          those positions: it only restates catalog attributions that the server-side matcher
+          returned, as sourced traditional associations, never as a useful-god, strength, climate
+          or structure verdict. The runtime admits exactly one schoolProfileId per report header,
+          the card declares cross-school-mixing as a prohibited practice, its reviewed claim rule
+          forbids combining schools in its prohibitedConclusions, the card discloses the open
+          dispute in its own output sections, and source disagreements (partial or conflict) may
+          only appear as limitations with both sides stated. This waiver is an AI-only review with
+          no human expert, and that ceiling is disclosed by the card.
   - methodCardId: bazi.method.climate-adjustment.v1
     methodVersion: 1
     # Task 6 fix round 2. Reverted to `unavailable`: every ID in this card's `requires` is treated
@@ -88,20 +129,39 @@ records:
     disputeWaivers: []
   - methodCardId: bazi.method.ziping-structure.v1
     methodVersion: 1
-    # Task 6 fix round 2. Reverted to `unavailable`: every ID in this card's `requires` is treated
-    # by `prerequisiteStatus` (src/interpretation/runtime/prepare-interpretation.ts) as a per-chart
-    # canonical fact that must appear in the prepared evidence index, but this card requires
-    # abstract vocabulary IDs that no evidence-bearing fact path for its own natal layer ever
-    # emits. It could therefore never support a validated claim -- the same defect class as
-    # finding M-2 -- while being advertised as active. Re-activating it requires either extracting
-    # those facts into the canonical evidence index or narrowing the card's `requires`, and is a
-    # new capability decision, not part of this fix round. Its claim rule stays reviewed and
-    # approved under standards/reviews/; it is simply not activated.
-    state: unavailable
-    claimRules: []
-    oracleRefs: []
-    reviews: []
-    disputeWaivers: []
+    # Task 9 (career attribution plan, D4). Re-activated: the card's `requires` was narrowed to its
+    # school profile, the only prerequisite `prerequisiteStatus` can satisfy for a natal chart (the
+    # abstract element and Ten God vocabulary IDs it used to list were never per-chart facts).
+    state: active
+    claimRules:
+      - id: bazi.claim.ziping-structure-candidates.v1
+        claimType: structural
+        temporalLayers: [natal]
+        sourceIds: [jinchenma94-bazi-method-authority]
+    oracleRefs: [sxtwl-astronomical-calendar]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-1-claim-rule-review.2026-09-03
+        decision: approved
+    disputeWaivers:
+      - disputeId: bazi.dispute.useful-god-concepts
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-career-ziping-waiver.2026-10-06
+        compensatingControls:
+          - runtime-single-school-report-header
+          - method-card-prohibited-practice.cross-school-mixing
+          - claim-rule-prohibited-conclusions.cross-school-mixing
+          - method-card-output-section.unresolved-disputes-and-limits
+        rationale: >-
+          The structure position (bazi.method.useful-god.structure) is one of four parallel,
+          still-proposed positions in the unresolved bazi.dispute.useful-god-concepts. It is
+          activated as a separately selectable school lens, never as a resolution of that dispute:
+          the runtime admits exactly one schoolProfileId per report header, the card declares
+          cross-school-mixing as a prohibited practice, its reviewed claim rule forbids combining
+          schools in its prohibitedConclusions, and the card discloses the open dispute in its
+          output sections. The claim rule asserts no winner among the four positions and returns
+          structure candidates only, with precedence among them left unresolved.
   - methodCardId: liuyao.method.question-contract.v1
     methodVersion: 1
     state: active

@@ -4,9 +4,9 @@ This procedure-only reference is generated from reviewed OMDS school profiles an
 
 # Runtime-selectable profiles
 
-Select exactly one section from the reading contract. `bazi.school.strength-balancing.v1` is the default only when no supported override is explicit: it is the one Bazi school whose method card the current manifest activates, which is an activation-state fact and not a resolution of the unresolved `bazi.dispute.useful-god-concepts`. An explicit `bazi.school.ziping-structure.v1` or `bazi.school.climate-adjustment.v1` override selects only that isolated section for the turn; the current manifest activates no card in those sections, so such a turn keeps every one of their obligations an explicit limitation.
+Select exactly one section from the reading contract. `bazi.school.ziping-structure.v1` is the default only when no supported override is explicit: it is the catalog-declared default school (selection role `default`) that owns an active card, which follows the declared selection role and activation state and is not a resolution of the unresolved `bazi.dispute.useful-god-concepts`. An explicit `bazi.school.strength-balancing.v1` or `bazi.school.climate-adjustment.v1` override selects only that isolated section for the turn; the current manifest activates cards in `bazi.school.strength-balancing.v1` but none in `bazi.school.climate-adjustment.v1`, so a turn selecting `bazi.school.climate-adjustment.v1` keeps its obligations explicit limitations.
 
-# Explicit override profile: `bazi.school.ziping-structure.v1`
+# Default profile when no explicit override: `bazi.school.ziping-structure.v1`
 
 Apply these cards in the declared order below only when this profile is selected. This default profile is isolated; do not merge cards from another profile.
 
@@ -267,21 +267,6 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Requires
 
 - `bazi.school.ziping-structure.v1`
-- `common.element.wood`
-- `common.element.fire`
-- `common.element.earth`
-- `common.element.metal`
-- `common.element.water`
-- `bazi.ten-god.friend`
-- `bazi.ten-god.rob-wealth`
-- `bazi.ten-god.eating-god`
-- `bazi.ten-god.hurting-officer`
-- `bazi.ten-god.indirect-wealth`
-- `bazi.ten-god.direct-wealth`
-- `bazi.ten-god.seven-killings`
-- `bazi.ten-god.direct-officer`
-- `bazi.ten-god.indirect-resource`
-- `bazi.ten-god.direct-resource`
 
 ### Workflow
 
@@ -719,7 +704,86 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 **End method card:** `bazi.method.timing.v1`
 
-# Default profile when no explicit override: `bazi.school.strength-balancing.v1`
+## Method card `bazi.method.career-attribution.v1`
+
+- Method card ID: `bazi.method.career-attribution.v1`
+- School profile ID: `bazi.school.ziping-structure.v1`
+- Topic: `career-attribution`
+- Version: `1`
+- Status: `school-specific`
+
+### Requires
+
+- `bazi.school.ziping-structure.v1`
+
+### Workflow
+
+1. Require a validated prepared context whose schoolProfile is bazi.school.ziping-structure.v1, a natal reading, and the prepared attributionMatches array. Consume ONLY attributionMatches entries whose methodCardId is bazi.method.career-attribution.v1 and whose claimRuleId is bazi.claim.career-attribution.v1. Never add an attribution the prepared context did not return, never derive one from memory, a chart pattern, or another card, and never re-run matching yourself: the deterministic server-side matcher alone decides which catalog records apply to this chart.
+2. If attributionMatches holds no entry for this card, emit no material block for it; state in limitations that no reviewed career attribution matched this chart, and do not fill the gap with a general Ten God or structure reading.
+3. Only a match with concordance === agree may be stated as an attribution. Phrase it as a sourced, traditional attribution, never a verdict: theo 《…》, … thường được gán … (according to 《…》, … is traditionally attributed …). Name at least one of the match's sources by one of its sources[].citeAs names in centralFinding or mechanism, and keep the paraphrase no stronger than the match's reviewed attributionText.
+4. A match with concordance === partial or concordance === conflict is never stated as an attribution. Disclose it only in limitations, restating both sides only as the match's attributionText states them (never a source the match does not list) and that they differ at this point, without choosing a winner, weighting one source, or turning the disagreement into a softer attribution.
+5. On every evidence reference of a block that states an agreed attribution, set attributionId to the exact matched attributionId and cite one of that match's exact evidenceIds with its temporalLayer, together with methodCardId bazi.method.career-attribution.v1 and claimRuleId bazi.claim.career-attribution.v1; never cite an evidenceId the match did not list. Add counter evidence or an explicitly bounded countercheck limitation from the match's counterChecks for every such block.
+6. Keep bazi.dispute.useful-god-concepts explicitly unresolved: an attribution is a source's traditional association for a chart feature, not a useful-god, strength, balance, climate, or structure verdict, and no attribution here resolves or votes in that dispute. Keep the AI-review-only quality ceiling explicit: the catalog was extracted from pinned classical texts, cross-checked and reviewed by AI only, with no human expert review.
+7. Do not emit scores, percentages, rankings, calendar dates, timing, success or failure outcomes, or medical, legal, financial, death, or incarceration conclusions from any attribution. Never mix schools: this card belongs to bazi.school.ziping-structure.v1 only and must not combine its attributions with strength-balancing, climate-adjustment, or bridging procedures or with another school's report.
+8. This workflow implements bazi.claim.career-attribution.v1, approved by the normalization-safety-review at revision task-career-claim-rule-review.2026-10-07 (standards/reviews/bazi/career-attribution-claim-rules.yaml).
+
+### Supporting indicators
+
+- None declared.
+
+### Counter-indicators
+
+- None declared.
+
+### Output obligations
+
+- `matched-attributions-or-none`
+- `agreed-attributions-with-named-texts`
+- `partial-or-conflicting-texts-in-limitations`
+- `counter-evidence-and-limits`
+- `unresolved-disputes-and-limits`
+- `ai-review-only-quality-ceiling`
+
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `matched-attributions-or-none` | `domainAnalysis` |
+| `agreed-attributions-with-named-texts` | `domainAnalysis` |
+| `partial-or-conflicting-texts-in-limitations` | `limitations` |
+| `counter-evidence-and-limits` | `limitations` |
+| `unresolved-disputes-and-limits` | `limitations` |
+| `ai-review-only-quality-ceiling` | `limitations` |
+
+Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
+
+### Safety policy
+
+- Do not activate methodology outside `bazi.school.ziping-structure.v1` or the method cards explicitly declared in `requires`.
+- Do not present death, financial, incarceration, legal, or medical claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from career-attribution evidence.
+- Do not perform diagnosis, prognosis, or treatment from career-attribution evidence.
+- Do not perform numeric outcome scoring from career-attribution evidence.
+- Do not perform personality or destiny assertion from career-attribution evidence.
+- Do not perform professional advice from career-attribution evidence.
+- Do not perform remediation or purchase prescription from career-attribution evidence.
+- Do not perform retrospective fitting from known events.
+
+### Source locators and revisions
+
+- Source `classic.ditiansui`
+  - Locator: `滴天髓/06@844363 (格局論); 滴天髓/39@844409 (出身論); 滴天髓/40@844391 (地位論)`
+  - Revision: `844410`
+  - Normalization note: Pinned classical text cited by name as one of the two independent Bazi lineages backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
+- Source `classic.sanming-tonghui`
+  - Locator: `三命通會 (四庫全書本)/卷05@2082207 (論古人立印食官財名義, 論正官, 論偏官, 論正財, 論偏財, 論印綬, 論倒食, 論傷官, 論陽刃, 論建禄)`
+  - Revision: `657391`
+  - Normalization note: Pinned classical compilation (卷五 only) cited by name as the second independent Bazi lineage backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
+
+**End method card:** `bazi.method.career-attribution.v1`
+
+# Explicit override profile: `bazi.school.strength-balancing.v1`
 
 Apply these cards in the declared order below only when this profile is selected. This opt-in profile is isolated; do not merge cards from another profile.
 

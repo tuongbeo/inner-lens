@@ -6,21 +6,6 @@ topic: ziping-structure
 status: school-specific
 requires:
   - bazi.school.ziping-structure.v1
-  - common.element.wood
-  - common.element.fire
-  - common.element.earth
-  - common.element.metal
-  - common.element.water
-  - bazi.ten-god.friend
-  - bazi.ten-god.rob-wealth
-  - bazi.ten-god.eating-god
-  - bazi.ten-god.hurting-officer
-  - bazi.ten-god.indirect-wealth
-  - bazi.ten-god.direct-wealth
-  - bazi.ten-god.seven-killings
-  - bazi.ten-god.direct-officer
-  - bazi.ten-god.indirect-resource
-  - bazi.ten-god.direct-resource
 workflow:
   - "Consume the verified month pillar and build MONTH_HIDDEN_INVENTORY := month.hiddenStemIds.map((stemId, index) => ({ stemId, qiOrder: index, tenGodId: month.tenGodIds[index + 1], exposedAt: non-day pillars whose stemId equals stemId and whose NON_DAY_VISIBLE_TEN_GOD:=tenGodIds[0] equals tenGodId })). The month is non-day, so enforce NON_DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index+1]; elsewhere enforce DAY_HIDDEN_TEN_GOD[index]:=tenGodIds[index]. Preserve duplicate Ten God occurrences and every ordered hidden item, and make the card unavailable on a length or alignment conflict."
   - "To determine a structure candidate set, first compute ELIGIBLE_ORDINARY_CANDIDATES:=MONTH_HIDDEN_INVENTORY.filter(exposedAt.length > 0), then map only eligible items with ORDINARY_STRUCTURE_MAP exactly: bazi.ten-god.direct-officer=>direct-officer-structure-candidate, bazi.ten-god.seven-killings=>seven-killings-structure-candidate, bazi.ten-god.direct-wealth=>direct-wealth-structure-candidate, bazi.ten-god.indirect-wealth=>indirect-wealth-structure-candidate, bazi.ten-god.direct-resource=>direct-resource-structure-candidate, bazi.ten-god.indirect-resource=>indirect-resource-structure-candidate, bazi.ten-god.eating-god=>eating-god-structure-candidate, bazi.ten-god.hurting-officer=>hurting-officer-structure-candidate. Friend or rob-wealth is inventory evidence but has no ordinary candidate in this map."

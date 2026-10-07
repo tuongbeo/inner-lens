@@ -18,7 +18,7 @@ export interface ReleasePolicyV1 {
   requireAllMethodsUnavailable: boolean;
   activeTemporalSchemas: readonly string[];
 }
-export const REPORT_SCHEMA_SHA256 = "sha256:405d2c4b71be11f8ef99e5c8098b42a8819e5b1b3e5f5ea483bba6e8d02883f0";
+export const REPORT_SCHEMA_SHA256 = "sha256:67b8c67b9c366394bd178fb4cce3a670a30a4bbdff2a9a4b07fccf440d83b1fe";
 export const ACTIVE_SCHOOL_PROFILE_IDS = ["liuyao.school.jingfang-zengshan.v1","bazi.school.ziping-structure.v1","bazi.school.strength-balancing.v1","bazi.school.climate-adjustment.v1","ziwei.school.zhongzhou.v1"] as const;
 
 export interface CompatibilityManifestV4 {
@@ -88,7 +88,7 @@ const canonicalCompatibilityManifest = deepFreeze({
     "interpretation-context-schema": {
       "impact": "shared",
       "state": "active",
-      "version": "sha256:e3a4cc12bb8e194df5a92681f386e322e3ebda7d5738e913aaa773fce94360a5"
+      "version": "sha256:577b29a302cf10c7819d91bf807326114bc56520f478ed7cc92745fcf17141c0"
     },
     "prepare-interpretation-input": {
       "impact": "shared",
@@ -98,7 +98,7 @@ const canonicalCompatibilityManifest = deepFreeze({
     "prepare-interpretation-output": {
       "impact": "shared",
       "state": "active",
-      "version": "sha256:a57f48d63a7459384a8d2e5203f1e7115a59e1605b40f6e641dbca383c8a381a"
+      "version": "sha256:3ddcceaa3181cbabf49ba5edc93e4f01183ca5655daf7653000285cb2024b0af"
     },
     "validate-interpretation-input": {
       "impact": "shared",
@@ -112,6 +112,11 @@ const canonicalCompatibilityManifest = deepFreeze({
     }
   },
   "methods": {
+    "bazi.method.career-attribution.v1": {
+      "impact": "bazi",
+      "state": "active",
+      "version": 1
+    },
     "bazi.method.climate-adjustment.v1": {
       "impact": "bazi",
       "state": "unavailable",
@@ -149,7 +154,7 @@ const canonicalCompatibilityManifest = deepFreeze({
     },
     "bazi.method.ziping-structure.v1": {
       "impact": "bazi",
-      "state": "unavailable",
+      "state": "active",
       "version": 1
     },
     "liuyao.method.combinations.v1": {
@@ -236,7 +241,7 @@ const canonicalCompatibilityManifest = deepFreeze({
   "plugin": {
     "impact": "shared",
     "state": "active",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "releasePolicy": {
     "activeTemporalSchemas": [
@@ -315,22 +320,22 @@ const canonicalCompatibilityManifest = deepFreeze({
     "interpret-bazi": {
       "impact": "bazi",
       "state": "active",
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     "interpret-liuyao": {
       "impact": "liuyao",
       "state": "active",
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     "interpret-ziwei": {
       "impact": "ziwei",
       "state": "active",
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     "synthesize-metaphysics": {
       "impact": "synthesis",
       "state": "active",
-      "version": "1.0.0"
+      "version": "1.1.0"
     }
   },
   "temporalSchemas": {
@@ -352,7 +357,7 @@ const canonicalCompatibilityManifest = deepFreeze({
   "worker": {
     "impact": "shared",
     "state": "active",
-    "version": "1.0.0"
+    "version": "1.1.0"
   }
 }) as CompatibilityManifestV4;
 const compatibilityManifestBaseline = stableSerialize(canonicalCompatibilityManifest);

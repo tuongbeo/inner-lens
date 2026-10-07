@@ -60,6 +60,33 @@ export interface CompatibilityManifestReferenceV1 {
   schemaVersion: string;
 }
 
+/** One registered source of a matched record, with the names a report may cite it by. */
+export interface AttributionMatchSource {
+  sourceId: string;
+  /** The source register's `citeAs` names; empty when the source is not registered. */
+  citeAs: string[];
+}
+
+/**
+ * One natal attribution record whose chart subject matched the prepared canonical evidence. It
+ * carries the reviewed record text the Skill must stay within (`attributionText`), the record's
+ * `counterChecks`, and each distinct source once with its `citeAs` names, so nothing is recalled
+ * from memory. The validator never trusts these copies: it recomputes from the generated catalog.
+ */
+export interface AttributionMatch {
+  attributionId: CanonicalId;
+  methodCardId: CanonicalId;
+  claimRuleId: CanonicalId;
+  concordance: "agree" | "partial" | "conflict";
+  temporalLayer: TemporalLayerV2;
+  evidenceIds: string[];
+  /** Distinct source ids in record order (a book quoted twice is one source). */
+  sourceIds: string[];
+  sources: AttributionMatchSource[];
+  attributionText: string;
+  counterChecks: string[];
+}
+
 export interface InterpretationContextV1 {
   schemaVersion: "omds.interpretation-context.v1";
   system: "liuyao" | "bazi" | "ziwei";
@@ -69,6 +96,7 @@ export interface InterpretationContextV1 {
   schoolProfile: { id: CanonicalId; version: string };
   readingContract: ReadingContractV2;
   evidenceIndex: EvidenceIndexEntry[];
+  attributionMatches: AttributionMatch[];
   methodPlan: MethodPlanEntry[];
   temporalAvailability: TemporalAvailability;
   reportScaffold: InterpretationReportScaffoldV2;
@@ -267,6 +295,22 @@ export const evidenceIndexEntrySchema = z.object({
   availability: z.enum(["available", "unavailable"]),
 }).strict();
 
+export const attributionMatchSchema: z.ZodType<AttributionMatch, z.ZodTypeDef, unknown> = z.object({
+  attributionId: canonicalIdSchema,
+  methodCardId: canonicalIdSchema,
+  claimRuleId: canonicalIdSchema,
+  concordance: z.enum(["agree", "partial", "conflict"]),
+  temporalLayer: z.enum(temporalLayers),
+  evidenceIds: z.array(z.string().min(1)).min(1),
+  sourceIds: z.array(z.string().min(1)).refine((ids) => new Set(ids).size === ids.length, "sourceIds must be distinct"),
+  sources: z.array(z.object({
+    sourceId: z.string().min(1),
+    citeAs: z.array(z.string().min(1)),
+  }).strict()),
+  attributionText: z.string().min(1),
+  counterChecks: z.array(z.string().min(1)),
+}).strict() as z.ZodType<AttributionMatch, z.ZodTypeDef, unknown>;
+
 export const methodPlanEntrySchema: z.ZodType<MethodPlanEntry, z.ZodTypeDef, unknown> = z.object({
   methodCardId: canonicalIdSchema,
   order: z.number().int().min(1),
@@ -331,6 +375,7 @@ const interpretationContextOutputSchemaDefinition = z.object({
   }).strict(),
   readingContract: readingContractSchema,
   evidenceIndex: z.array(evidenceIndexEntrySchema),
+  attributionMatches: z.array(attributionMatchSchema),
   methodPlan: z.array(methodPlanEntrySchema),
   temporalAvailability: temporalAvailabilitySchema,
   reportScaffold: reportScaffoldSchema,

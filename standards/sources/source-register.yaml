@@ -220,3 +220,186 @@ sources:
       - ziwei
     schoolProfileIds:
       - ziwei.school.zhongzhou.v1
+
+  # Classical texts pinned for career attribution (Task 2, docs/research/classics-survey-2026-10.md).
+  # revision = the Wikisource revid of the work's root page; every pinned page keeps its own revid as the
+  # middle path segment. pinnedFiles paths are relative to standards/vendor/classics/ (pinClassicPage output),
+  # i.e. verifyPinnedSource("standards/vendor/classics", record).
+  - sourceId: classic.ziwei-doushu-quanshu
+    repository: "https://zh.wikisource.org/wiki/紫微斗數全書"
+    revision: "850736"
+    locator: "zh.wikisource titles@revid: 紫微斗數全書@850736; 紫微斗數全書/卷一@7913704; 紫微斗數全書/卷二@1963110; 紫微斗數全書/卷三@2268626; 紫微斗數全書/全覽@850734"
+    role: classical-text
+    scope: "Classical Ziwei text 《紫微斗數全書》 (卷一-卷三 plus the index and 全覽 transclusion pages) pinned verbatim from zh.wikisource for career-attribution citation only; carries no method authority."
+    upstreamStatus: maintained
+    reviewStatus: source-checked
+    systems:
+      - ziwei
+    author: "題陳希夷（陳摶）撰；卷首羅洪先序（託名，未經考實）"
+    era: "明（序署嘉靖庚戌，1550）；Wikisource 標頭作「清朝」"
+    lineageGroup: "ziwei-doushu-quanshu"
+    edition: "zh.wikisource 《紫微斗數全書》 transcription (no {{Header}} source/edition named; 卷一 in traditional characters, 卷二-卷三 in simplified); index page revid 850736"
+    citeAs:
+      - "紫微斗數全書"
+      - "紫微斗数全书"
+      - "Tử Vi Đẩu Số Toàn Thư"
+    pinnedFiles:
+      - path: "ziwei-doushu-quanshu/850736/紫微斗數全書.txt"
+        sha256: d9ad732fc3e86c21e945ecfce4e8d24b1ad6d00ae464a377b0419a7b0b73d818
+      - path: "ziwei-doushu-quanshu/7913704/紫微斗數全書_卷一.txt"
+        sha256: 9beb8038a8b82154d15d81c8ff822423d4f0c7c006f536a86552adeaa594818a
+      - path: "ziwei-doushu-quanshu/1963110/紫微斗數全書_卷二.txt"
+        sha256: 1e255c6ae99e6f89ae124ab342554ef1347fc8e68fb8908cba7290d1a38cbb72
+      - path: "ziwei-doushu-quanshu/2268626/紫微斗數全書_卷三.txt"
+        sha256: ed327a68253a89a6e8b2962932a16f75546826ffcdd2e9e4ac419ad0f389b03b
+      - path: "ziwei-doushu-quanshu/850734/紫微斗數全書_全覽.txt"
+        sha256: 6eb372ff69b77069e4604194e0f484338db1a4e3a3512d3922ffd408eea040eb
+  - sourceId: classic.ditiansui
+    repository: "https://zh.wikisource.org/wiki/滴天髓"
+    revision: "844410"
+    locator: "zh.wikisource titles@revid: 滴天髓@844410; 滴天髓/01@844395; 滴天髓/02@11117658; 滴天髓/03@844351; 滴天髓/04@844352; 滴天髓/05@844353; 滴天髓/06@844363; 滴天髓/07@844355; 滴天髓/08@844356; 滴天髓/09@844369; 滴天髓/10@844358; 滴天髓/11@844359; 滴天髓/12@844360; 滴天髓/13@844361; 滴天髓/14@844374; 滴天髓/15@844364; 滴天髓/16@844365; 滴天髓/17@844366; 滴天髓/18@844367; 滴天髓/19@844368; 滴天髓/20@844370; 滴天髓/21@844371; 滴天髓/22@844372; 滴天髓/23@844373; 滴天髓/24@844375; 滴天髓/25@844376; 滴天髓/26@844377; 滴天髓/27@844378; 滴天髓/28@844379; 滴天髓/29@844380; 滴天髓/30@844381; 滴天髓/31@844382; 滴天髓/32@844383; 滴天髓/33@844384; 滴天髓/34@844385; 滴天髓/35@844386; 滴天髓/36@844387; 滴天髓/37@844388; 滴天髓/38@844389; 滴天髓/39@844409; 滴天髓/40@844391; 滴天髓/41@844408; 滴天髓/42@844394"
+    role: classical-text
+    scope: "Classical Bazi text 《滴天髓》 in the 《滴天髓輯要》 arrangement (index plus chapters 01-42) pinned verbatim from zh.wikisource for career-attribution citation only; carries no method authority. 《滴天髓闡微》 (任鐵樵 commentary, same lineage) is not pinned."
+    upstreamStatus: maintained
+    reviewStatus: source-checked
+    systems:
+      - bazi
+    author: "題劉基（劉伯溫）著；（清）陳之遴（素庵）輯"
+    era: "明（題）；清（輯）"
+    lineageGroup: "ditiansui"
+    edition: "zh.wikisource 《滴天髓》 = 《滴天髓輯要》 (index notes: 題「劉伯溫 著，（清）相國海昌陳之遴素庵氏輯」); index page revid 844410"
+    citeAs:
+      - "滴天髓"
+      - "滴天髓輯要"
+      - "Trích Thiên Tủy"
+    pinnedFiles:
+      - path: "ditiansui/844410/滴天髓.txt"
+        sha256: 09e1b16a0c18d3e141c5d915dfeeb7f528992d78959f9342147543cfe506c3b8
+      - path: "ditiansui/844395/滴天髓_01.txt"
+        sha256: 714bb5290a81d50d603aaf9098204102b72d625acd49c037305107bf2110c6a5
+      - path: "ditiansui/11117658/滴天髓_02.txt"
+        sha256: 31d66e10a07c77ec23a75acadfa7e6a85f81fcb783e5322e6e52aec11a02deca
+      - path: "ditiansui/844351/滴天髓_03.txt"
+        sha256: 0b1f7d4b68d49cb9dbbf97f77d07cee8c8e2fb638984357c93648d59cf99f334
+      - path: "ditiansui/844352/滴天髓_04.txt"
+        sha256: 5455b60b30f0770ebf8e78e6be715b72c1de2607947bc976476b16e0c49e9bef
+      - path: "ditiansui/844353/滴天髓_05.txt"
+        sha256: df699134405a00601b1d580610413553b8133af312bc8572914960570f51e48a
+      - path: "ditiansui/844363/滴天髓_06.txt"
+        sha256: 5dcc5b7bbad0248dacfa75fe3e9338bf55f20d8935def0717064943c91378a9f
+      - path: "ditiansui/844355/滴天髓_07.txt"
+        sha256: f4b092b4fc39897ca4ff1a356861d8e787cb87360bccf80bbcd851acc496fe55
+      - path: "ditiansui/844356/滴天髓_08.txt"
+        sha256: 7264788dac3dc81bd84396b848adcde978407146d44e642025bcded785aa1d7b
+      - path: "ditiansui/844369/滴天髓_09.txt"
+        sha256: 4d0b2823ac71ef09d3c947b4d84081366d0ff3b55dd9c490ae7b91cdee77727a
+      - path: "ditiansui/844358/滴天髓_10.txt"
+        sha256: 6454619933cdad772bd7e2f450c13ac4a1f03e60753ac4447a1652c16e4fadc3
+      - path: "ditiansui/844359/滴天髓_11.txt"
+        sha256: 25de00a87d15b15339eff5d4c70e2c44c4aaaf05f78df50c0b763f1e96a18b51
+      - path: "ditiansui/844360/滴天髓_12.txt"
+        sha256: c17a857454f0e545b63c90dac9ddac0361d61cfe07718f7a5a793b4a2ff2ec80
+      - path: "ditiansui/844361/滴天髓_13.txt"
+        sha256: e115a01606930a2dc3e46c5d550d1da02bd5d3872c566116285f03bc3a588ecf
+      - path: "ditiansui/844374/滴天髓_14.txt"
+        sha256: bd737a47e778a4ac0a2de6b1bb4ca0a9c72e909d04cdd80630b58663d31bdc16
+      - path: "ditiansui/844364/滴天髓_15.txt"
+        sha256: 2b437be8d102f50fe460e4206b3bace4d504f8ac002624bb970cc95a2fedfbb4
+      - path: "ditiansui/844365/滴天髓_16.txt"
+        sha256: fc7e7b33031a5fbaba4d02475a78b385490d65503ae9f504a40013e55ebb198d
+      - path: "ditiansui/844366/滴天髓_17.txt"
+        sha256: babe20b4e4eed5c90ea577f9326b6b7be13bbac8d774c53b3b1b57212e68c93a
+      - path: "ditiansui/844367/滴天髓_18.txt"
+        sha256: 3d07ca6feea015cfc31c261436d9ec0ad73c59e4738aaa060100563e839dad05
+      - path: "ditiansui/844368/滴天髓_19.txt"
+        sha256: 032a772c550dedb35aa130b835bb12d09dd3f3e89652aea382d7b00587ccf28d
+      - path: "ditiansui/844370/滴天髓_20.txt"
+        sha256: f646b66d51d6cd69a376e2b4e754c0b872ccbe24879772954579e03ae3639022
+      - path: "ditiansui/844371/滴天髓_21.txt"
+        sha256: 9ff7673e7a7a8af1cace52457d801d631ca117f5923e8e3433f7b1d05729be0f
+      - path: "ditiansui/844372/滴天髓_22.txt"
+        sha256: 50779be0d79b31711371bca6669a85c36110d4f5c25937d5e794c5c8c7515333
+      - path: "ditiansui/844373/滴天髓_23.txt"
+        sha256: a883ddf8509bda86e3ecadcb9a8d1bfdf7b6cc8901fe20044c64f3b730e54ac1
+      - path: "ditiansui/844375/滴天髓_24.txt"
+        sha256: a5dc74771a9885e6385ea3201501065a37cb78308dac6449e63f5359babb469e
+      - path: "ditiansui/844376/滴天髓_25.txt"
+        sha256: 53e8ae34628589925f070c26d0ba375814abe52e157d8228cfddadb7544cf2c0
+      - path: "ditiansui/844377/滴天髓_26.txt"
+        sha256: 0742665e10701b72cd02e2ddeb9fbf677590ab8cbf5d0e39c37050c53ca2e030
+      - path: "ditiansui/844378/滴天髓_27.txt"
+        sha256: 9f19e8b57d2926d13763cbb479c2687249c1b2b047f0ea02415def49d6d556f4
+      - path: "ditiansui/844379/滴天髓_28.txt"
+        sha256: 8258880da21828ca004cdf1d3fe2fc7b7fed219ef58b37ae9546aac2a7a72b1c
+      - path: "ditiansui/844380/滴天髓_29.txt"
+        sha256: 82b0f331cbca3da75fde41ed79c23d697a07f0e104db26b62499a01cf4380d75
+      - path: "ditiansui/844381/滴天髓_30.txt"
+        sha256: 1a1ef9745d53ceca13b716377ff34e12f73ae43e82fc5c995492359899f1345e
+      - path: "ditiansui/844382/滴天髓_31.txt"
+        sha256: 4ff7045fb606d1131422e7826c62e9a534f864d1c068789ebd4c020b029e9ba1
+      - path: "ditiansui/844383/滴天髓_32.txt"
+        sha256: c46fde313ccbcd8ac16ff64d0c59e773f7fd18ddd8ad64b5ec18cc5c57215f63
+      - path: "ditiansui/844384/滴天髓_33.txt"
+        sha256: 5c86aa1a3654ce86d8da97eae64069b3b991fee2734a5dddd98fe90b57ea1c3b
+      - path: "ditiansui/844385/滴天髓_34.txt"
+        sha256: c434d4e817cecda7ab9c59d6d1bc11afc7a81b96ea1a57a99abdd9aba073f1d7
+      - path: "ditiansui/844386/滴天髓_35.txt"
+        sha256: 41df4bccbca8864002d81d51a739b5663014053dd7b02d10d6ee7b402689c508
+      - path: "ditiansui/844387/滴天髓_36.txt"
+        sha256: 39b937ce93d8890ce0f16a32a579499ba3c94d2c7d84615b734aacc6bd8a631d
+      - path: "ditiansui/844388/滴天髓_37.txt"
+        sha256: ae67204bb0ec27da5c251c165bd26528fbec1262f7f1150bcff3d9d1ff95472c
+      - path: "ditiansui/844389/滴天髓_38.txt"
+        sha256: 0dfe532824071a8eb2647d9daf22a4bcb8d305fde75679eb8caecc6291e73c33
+      - path: "ditiansui/844409/滴天髓_39.txt"
+        sha256: c8440f84070319b0f68ba3e3ac5cbfd3f3d324a27628535987893a6f8ad6b897
+      - path: "ditiansui/844391/滴天髓_40.txt"
+        sha256: 4274bdba492e09f130af7b7bf77861f0fc3d161abdf6ed88372d1b53154d1647
+      - path: "ditiansui/844408/滴天髓_41.txt"
+        sha256: dee0a76ebb78d6b2458899379c851e239cb70eec5f471df2ea0d03a67fec7cb6
+      - path: "ditiansui/844394/滴天髓_42.txt"
+        sha256: cf94ed25c743ed306549ccebb6c8bea757ad04de7cf24e52d93958b9ccc7d681
+  - sourceId: classic.qiongtong-baojian
+    repository: "https://zh.wikisource.org/wiki/穷通宝鉴"
+    revision: "2294674"
+    locator: "zh.wikisource titles@revid: 穷通宝鉴@2294674"
+    role: classical-text
+    scope: "Classical Bazi text 《穷通宝鉴》 (single simplified-character page: 五行总论, then each day stem by season and month) pinned verbatim from zh.wikisource for career-attribution citation only; carries no method authority. Lineage unverified: the page names no author, edition or source, and its general 五行 sections are shared with 《三命通會》 卷一."
+    upstreamStatus: maintained
+    reviewStatus: source-checked
+    systems:
+      - bazi
+    author: "未署名（Wikisource 頁面 author 欄為空；傳統題余春台編，未經本頁證實）"
+    era: "未署（傳統歸於清，未經本頁證實）"
+    lineageGroup: "unverified"
+    edition: "zh.wikisource 《穷通宝鉴》 single-page simplified-character transcription with empty {{header}} (no author, source or edition); revid 2294674"
+    citeAs:
+      - "穷通宝鉴"
+      - "窮通寶鑑"
+      - "Cùng Thông Bảo Giám"
+    pinnedFiles:
+      - path: "qiongtong-baojian/2294674/穷通宝鉴.txt"
+        sha256: 8ba17242f116583de2e10172e006f5ce5f74b23ccfc0bd24b886be135e9f20bd
+  - sourceId: classic.sanming-tonghui
+    repository: "https://zh.wikisource.org/wiki/三命通會_(四庫全書本)"
+    revision: "657391"
+    locator: "zh.wikisource titles@revid: 三命通會 (四庫全書本)@657391; 三命通會 (四庫全書本)/卷05@2082207"
+    role: classical-text
+    scope: "Classical Bazi compilation 《三命通會》, 四庫全書本: the index page (四庫提要) and 卷五 only (論古人立印食官財名義, 論正官, 論偏官, 官煞去留, 論正財, 論偏財, 論印綬, 論倒食, 論傷官 with 食神, 論陽刃, 論建祿), pinned verbatim from zh.wikisource for career-attribution citation only; carries no method authority."
+    upstreamStatus: maintained
+    reviewStatus: source-checked
+    systems:
+      - bazi
+    author: "（明）萬民英（育吾山人）撰"
+    era: "明"
+    lineageGroup: "sanming-tonghui"
+    edition: "zh.wikisource 《三命通會 (四庫全書本)》: 欽定四庫全書 子部七 術數類五 transcription marked for proofreading against the SKQS scan; index page revid 657391, 卷05 revid 2082207"
+    citeAs:
+      - "三命通會"
+      - "三命通会"
+      - "Tam Mệnh Thông Hội"
+    pinnedFiles:
+      - path: "sanming-tonghui/657391/三命通會_(四庫全書本).txt"
+        sha256: 4c9923df0ab644fe7b675796f41195746cc2a07273826116ab8d02ed442bb650
+      - path: "sanming-tonghui/2082207/三命通會_(四庫全書本)_卷05.txt"
+        sha256: 1268b6c220a88d06d49e8b8709b94cf19c2fdceef87ac897e7621af202d58f00
