@@ -31,4 +31,21 @@ describe("lintAttributionText", () => {
   it("does not flag protected keywords inside unrelated words", () => {
     expect(lintAttributionText("Theo 《子平真詮》, cách này thường gắn với sự tập trung trong công việc.")).toEqual([]);
   });
+
+  // Final review I2: spec §4.5(5) also bans specific dates; the lint had no date pattern.
+  it.each(["năm 2026", "2027", "ngày 15", "tháng 3", "1/9", "01-09-1991", "1991-09-01", "2026年", "3月", "15日"])(
+    "rejects a specific date or year %s",
+    (fragment) => {
+      expect(lintAttributionText(`Theo 《子平真詮》, cách này thường được gán với ${fragment}.`)).toEqual(
+        expect.arrayContaining([expect.stringMatching(/specific date/)]),
+      );
+    },
+  );
+
+  it.each(["Chính Quan lộ can tháng", "can năm và can giờ", "nguyệt lệnh", "lệnh tháng", "月令", "年干", "日時次之"])(
+    "does not flag pillar vocabulary without a number: %s",
+    (fragment) => {
+      expect(lintAttributionText(`Theo 《子平真詮》, ${fragment} thường được gán với khuôn phép.`)).toEqual([]);
+    },
+  );
 });

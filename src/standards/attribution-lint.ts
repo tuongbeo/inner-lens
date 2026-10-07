@@ -20,6 +20,12 @@ const FORBIDDEN_PATTERNS: ReadonlyArray<{ reason: string; pattern: RegExp }> = [
   { reason: "protected claim: incarceration", pattern: word("tù|ngồi tù|bị bắt") },
   { reason: "protected claim: self-harm", pattern: word("tự tử|tự sát|tự hại") },
   { reason: "protected claim: accident", pattern: word("tai nạn") },
+  // Spec §4.5(5): no specific dates. Only NUMERIC dates and years are banned, so pillar vocabulary
+  // ("can tháng", "can năm", "nguyệt lệnh", 月令, 年干) stays allowed.
+  {
+    reason: "specific date or year",
+    pattern: /(?<!\d)\d{4}(?!\d)|(?<![\p{L}\p{N}])(?:ngày|tháng|năm)\s*\d|\d\s*[年月日]|\d{1,4}\s*[-.\/]\s*\d{1,2}(?:\s*[-.\/]\s*\d{1,4})?/iu,
+  },
 ];
 
 /** Returns the list of violations; an empty list means the text is clean. */

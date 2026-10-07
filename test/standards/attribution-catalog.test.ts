@@ -157,6 +157,30 @@ describe("assertAttributionCatalog", () => {
     expect(() => check([record(), record()])).toThrow(/Duplicate/);
   });
 
+  // Final review I2: the attributionText style lint runs inside the catalog gate (spec §5.3).
+  it.each([
+    ["no source opener", "Chính Quan lộ can tháng thường được gán với khuôn phép.", /must start with/],
+    ["a certainty phrase", "Theo 《子平真詮》, Chính Quan lộ can tháng chắc chắn thăng chức.", /certainty phrase/],
+    ["a percentage", "Theo 《子平真詮》, Chính Quan lộ can tháng được gán 80% với khuôn phép.", /percent/],
+    ["a protected financial claim", "Theo 《子平真詮》, Chính Quan lộ can tháng thường gắn với đầu tư.", /protected claim: financial/],
+    ["a specific year", "Theo 《子平真詮》, Chính Quan lộ can tháng thường được gán với thăng tiến năm 2026.", /specific date/],
+  ])("rejects a record whose attributionText has %s, naming the record id", (_label, attributionText, reason) => {
+    let message = "";
+    try {
+      check([record({ attributionText })]);
+    } catch (error) {
+      message = error instanceof Error ? error.message : String(error);
+    }
+    expect(message).toMatch(/bazi\.attribution\.career\.test-one: attributionText/);
+    expect(message).toMatch(reason);
+  });
+
+  it("aggregates attributionText lint failures with other record errors", () => {
+    const first = record({ attributionText: "Theo 《子平真詮》, chắc chắn thành công." });
+    const second = record({ id: parseCanonicalId("bazi.attribution.career.test-two"), sources: [] });
+    expect(() => check([first, second])).toThrow(/test-one: attributionText[\s\S]*test-two/);
+  });
+
   it("aggregates errors across records", () => {
     const first = record({ reviews: [] });
     const second = record({ id: parseCanonicalId("bazi.attribution.career.test-two"), sources: [] });

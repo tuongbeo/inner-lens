@@ -7,6 +7,7 @@ import * as OpenCC from "opencc-js";
 import { parse } from "yaml";
 import { omdsCatalogData } from "./generated/omds-catalog.js";
 import { loadMethodActivationRegistry } from "./method-activation.js";
+import { lintAttributionText } from "./attribution-lint.js";
 import type { AttributionRecord } from "./types.js";
 
 /** The subset of a source-register record the attribution checks need. */
@@ -117,6 +118,9 @@ export function assertAttributionCatalog(
     }
 
     if (record.sources.length === 0) fail("requires at least one source");
+
+    // Spec §5.3 / final review I2: the attributionText style lint is part of the catalog gate.
+    for (const violation of lintAttributionText(record.attributionText)) fail(`attributionText ${violation}`);
 
     const lineages: string[] = [];
     for (const ref of record.sources) {
