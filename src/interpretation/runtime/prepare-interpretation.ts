@@ -11,11 +11,15 @@ import {
   assertReleasePolicy,
   compatibilityManifest,
 } from "../../standards/generated/compatibility-manifest.js";
+import { attributionCatalogData } from "../../standards/generated/attribution-catalog.js";
 import {
   runtimeValidationManifest,
   type RuntimeMethodRecord,
 } from "../../standards/generated/runtime-validation-manifest.js";
 
+import type { AttributionRecord } from "../../standards/types.js";
+
+import { matchAttributions } from "./attribution-matcher.js";
 import { calculationDigest } from "./calculation-digest.js";
 import {
   interpretationContextSchema,
@@ -36,6 +40,8 @@ export interface PrepareInterpretationInputV1 {
   canonicalResult: unknown;
   temporalResult?: unknown;
   readingContract: ReadingContractV2;
+  /** Internal injection point for tests; deliberately not exposed by the MCP tool wrappers. */
+  attributionRecords?: readonly AttributionRecord[];
 }
 
 type CanonicalResultForSystem = Extract<CanonicalCalculationResult, { system: InsightSystem }>;
@@ -414,6 +420,13 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
     ...(baziTemporal === null ? [] : buildBaziTemporalEvidenceIndex(baziTemporal)),
     ...(ziweiTemporal === null ? [] : buildZiweiTemporalEvidenceIndex(ziweiTemporal)),
   ];
+  const attributionRecords = input.attributionRecords ?? attributionCatalogData.records;
+  const attributionMatches = matchAttributions({
+    system: input.system,
+    canonical,
+    evidenceIndex,
+    records: attributionRecords,
+  });
   const methodPlan = resolveRuntimeMethodPlan(input.system, contract.schoolProfileId, evidenceIndex);
   const temporalAvailability = resolveTemporalAvailability(input.system, contract, boundForecastLayers(ziweiTemporal));
   const schoolProfile = {
@@ -428,6 +441,7 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
     readingContract: contract,
     schoolProfile,
     evidenceIndex,
+    attributionMatches,
     methodPlan,
     temporalAvailability,
     compatibility: compatibilityManifest,
@@ -441,6 +455,7 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
     schoolProfile,
     readingContract: contract,
     evidenceIndex,
+    attributionMatches,
     methodPlan,
     temporalAvailability,
     reportScaffold: buildReportScaffold({
@@ -451,7 +466,7 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
       inputConfidence: "D",
       readingContract: contract,
       temporalAvailability,
-    }, methodPlan),
+    }, methodPlan, new Set(attributionRecords.map(({ methodCardId }) => methodCardId))),
     compatibility: { schemaVersion: compatibilityManifest.schemaVersion },
   };
   return interpretationContextSchema.parse(context);

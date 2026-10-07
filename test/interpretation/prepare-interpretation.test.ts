@@ -12,7 +12,12 @@ import { resolveBirthCivilDateTime } from "../../src/time/birth-civil-time.js";
 import { calculationDigest } from "../../src/interpretation/runtime/calculation-digest.js";
 import { buildEvidenceIndex } from "../../src/interpretation/runtime/evidence-index.js";
 import { prepareInterpretation } from "../../src/interpretation/runtime/prepare-interpretation.js";
+import { matchAttributions } from "../../src/interpretation/runtime/attribution-matcher.js";
+import { ATTRIBUTION_REVIEW_LIMITATION } from "../../src/interpretation/runtime/report-scaffold.js";
+import type { CanonicalId } from "../../src/standards/canonical-id.js";
 import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
+import type { AttributionRecord } from "../../src/standards/types.js";
+import { buildCareerFixtures } from "../support/career-fixture.js";
 
 function natalContract(schoolProfileId: string, domains = ["career"]) {
   return {
@@ -762,5 +767,87 @@ describe("deterministic interpretation preparation", () => {
       expect(withTemporalFirst.calculationDigest).toBe(withoutTemporal.calculationDigest);
       expect(withTemporalFirst.calculationDigest).toBe(await calculationDigest(natal));
     });
+  });
+});
+
+describe("attribution matches in the prepared context", () => {
+  const id = (value: string) => value as CanonicalId;
+  const record = (attributionId: string, methodCardId: string, tenGod: string, pillar: "year" | "month"): AttributionRecord => ({
+    id: id(attributionId),
+    topic: "career",
+    schoolProfileId: id(methodCardId === "bazi.method.strength-balancing.v1"
+      ? "bazi.school.strength-balancing.v1"
+      : "bazi.school.ziping-structure.v1"),
+    methodCardId: id(methodCardId),
+    claimRuleId: id("bazi.claim-rule.test.v1"),
+    subject: { kind: "ten-god-exposed", tenGodId: id(tenGod), pillar, visibility: "stem" },
+    attributionText: "Test attribution.",
+    sources: [{ sourceId: "source-a", locator: "a", quote: "qa" }],
+    concordance: "agree",
+    counterChecks: [],
+    reviews: [],
+  });
+  const activeCardRecords = [record("bazi.attribution.year-officer.v1", "bazi.method.strength-balancing.v1", "bazi.ten-god.direct-officer", "year")];
+  const inactiveCardRecords = [record("bazi.attribution.year-officer.v1", "bazi.method.ziping-structure.v1", "bazi.ten-god.direct-officer", "year")];
+  const strength = "bazi.school.strength-balancing.v1";
+  const prepare = async (attributionRecords?: readonly AttributionRecord[], schoolProfileId = strength) => {
+    const { bazi } = await buildCareerFixtures();
+    return prepareInterpretation({
+      system: "bazi",
+      canonicalResult: bazi,
+      readingContract: natalContract(schoolProfileId),
+      ...(attributionRecords === undefined ? {} : { attributionRecords }),
+    });
+  };
+
+  it("returns an empty attributionMatches array for the real (empty) catalog", async () => {
+    expect((await prepare()).attributionMatches).toEqual([]);
+  });
+
+  it("carries exactly what the matcher returns for the injected records", async () => {
+    const records = [...activeCardRecords, record("bazi.attribution.month-eating.v1", "bazi.method.strength-balancing.v1", "bazi.ten-god.eating-god", "month")];
+    const { bazi } = await buildCareerFixtures();
+    const context = await prepare(records);
+    const expected = matchAttributions({ system: "bazi", canonical: bazi, evidenceIndex: buildEvidenceIndex("bazi", bazi), records });
+    expect(expected).toHaveLength(2);
+    expect(context.attributionMatches).toEqual(expected);
+  });
+
+  it("never matches records for Liuyao", async () => {
+    const context = await prepareInterpretation({
+      system: "liuyao",
+      canonicalResult: await canonicalLiuyaoReading(),
+      readingContract: castingMomentContract("liuyao.school.jingfang-zengshan.v1"),
+      attributionRecords: activeCardRecords,
+    });
+    expect(context.attributionMatches).toEqual([]);
+  });
+
+  it("changes preparedContextDigest when the matches change", async () => {
+    const [none, one, two] = await Promise.all([
+      prepare([]),
+      prepare(activeCardRecords),
+      prepare([...activeCardRecords, record("bazi.attribution.month-eating.v1", "bazi.method.strength-balancing.v1", "bazi.ten-god.eating-god", "month")]),
+    ]);
+    expect(new Set([none, one, two].map((context) => context.preparedContextDigest)).size).toBe(3);
+    expect((await prepare(activeCardRecords)).preparedContextDigest).toBe(one.preparedContextDigest);
+  });
+
+  it("adds the AI-review limitation last, exactly when an active card owns a record", async () => {
+    const withActive = await prepare(activeCardRecords);
+    const limitations = withActive.reportScaffold.limitations;
+    expect(limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION);
+    expect(limitations.filter((line) => line === ATTRIBUTION_REVIEW_LIMITATION)).toHaveLength(1);
+
+    const without = await prepare([]);
+    expect(without.reportScaffold.limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION);
+    expect(limitations.slice(0, -1)).toEqual(without.reportScaffold.limitations);
+
+    // Records owned by a method card that is not active in the plan do not trigger it.
+    const inactive = await prepare(inactiveCardRecords, "bazi.school.ziping-structure.v1");
+    expect(inactive.reportScaffold.limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION);
+    // An active owning card that is absent from the selected school's plan does not trigger it either.
+    const otherSchool = await prepare(activeCardRecords, "bazi.school.ziping-structure.v1");
+    expect(otherSchool.reportScaffold.limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION);
   });
 });

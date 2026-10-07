@@ -60,6 +60,17 @@ export interface CompatibilityManifestReferenceV1 {
   schemaVersion: string;
 }
 
+/** One natal attribution record whose chart subject matched the prepared canonical evidence. */
+export interface AttributionMatch {
+  attributionId: CanonicalId;
+  methodCardId: CanonicalId;
+  claimRuleId: CanonicalId;
+  concordance: "agree" | "partial" | "conflict";
+  temporalLayer: TemporalLayerV2;
+  evidenceIds: string[];
+  sourceIds: string[];
+}
+
 export interface InterpretationContextV1 {
   schemaVersion: "omds.interpretation-context.v1";
   system: "liuyao" | "bazi" | "ziwei";
@@ -69,6 +80,7 @@ export interface InterpretationContextV1 {
   schoolProfile: { id: CanonicalId; version: string };
   readingContract: ReadingContractV2;
   evidenceIndex: EvidenceIndexEntry[];
+  attributionMatches: AttributionMatch[];
   methodPlan: MethodPlanEntry[];
   temporalAvailability: TemporalAvailability;
   reportScaffold: InterpretationReportScaffoldV2;
@@ -267,6 +279,16 @@ export const evidenceIndexEntrySchema = z.object({
   availability: z.enum(["available", "unavailable"]),
 }).strict();
 
+export const attributionMatchSchema: z.ZodType<AttributionMatch, z.ZodTypeDef, unknown> = z.object({
+  attributionId: canonicalIdSchema,
+  methodCardId: canonicalIdSchema,
+  claimRuleId: canonicalIdSchema,
+  concordance: z.enum(["agree", "partial", "conflict"]),
+  temporalLayer: z.enum(temporalLayers),
+  evidenceIds: z.array(z.string().min(1)).min(1),
+  sourceIds: z.array(z.string().min(1)),
+}).strict() as z.ZodType<AttributionMatch, z.ZodTypeDef, unknown>;
+
 export const methodPlanEntrySchema: z.ZodType<MethodPlanEntry, z.ZodTypeDef, unknown> = z.object({
   methodCardId: canonicalIdSchema,
   order: z.number().int().min(1),
@@ -331,6 +353,7 @@ const interpretationContextOutputSchemaDefinition = z.object({
   }).strict(),
   readingContract: readingContractSchema,
   evidenceIndex: z.array(evidenceIndexEntrySchema),
+  attributionMatches: z.array(attributionMatchSchema),
   methodPlan: z.array(methodPlanEntrySchema),
   temporalAvailability: temporalAvailabilitySchema,
   reportScaffold: reportScaffoldSchema,

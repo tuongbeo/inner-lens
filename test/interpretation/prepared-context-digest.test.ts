@@ -85,4 +85,20 @@ describe("prepared context digest", () => {
     mutate(changed);
     expect(await preparedContextDigest(changed)).not.toBe(await preparedContextDigest(original));
   });
+
+  it("changes when attributionMatches change", async () => {
+    const base = { ...fixture(), attributionMatches: [] as unknown[] };
+    const match = {
+      attributionId: "bazi.attribution.a.v1",
+      methodCardId: "bazi.method.strength-balancing.v1",
+      claimRuleId: "bazi.claim-rule.test.v1",
+      concordance: "agree",
+      temporalLayer: "natal",
+      evidenceIds: ["bazi-pillar-year"],
+      sourceIds: ["source-a"],
+    };
+    const withMatch = { ...base, attributionMatches: [match] };
+    expect(await preparedContextDigest(withMatch)).not.toBe(await preparedContextDigest(base));
+    expect(await preparedContextDigest(base)).not.toBe(await preparedContextDigest(fixture()));
+  });
 });

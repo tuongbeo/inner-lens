@@ -117,6 +117,16 @@ function temporalEnvelope(overrides: Record<string, unknown> = {}) {
   };
 }
 
+const validAttributionMatch = {
+  attributionId: "bazi.attribution.a.v1",
+  methodCardId: "bazi.method.strength-balancing.v1",
+  claimRuleId: "bazi.claim-rule.test.v1",
+  concordance: "agree",
+  temporalLayer: "natal",
+  evidenceIds: ["evidence-1"],
+  sourceIds: ["source-a"],
+};
+
 function interpretationContext(overrides: Record<string, unknown> = {}) {
   return {
     schemaVersion: "omds.interpretation-context.v1",
@@ -134,6 +144,7 @@ function interpretationContext(overrides: Record<string, unknown> = {}) {
       provenanceRef: "canonical-result",
       availability: "available",
     }],
+    attributionMatches: [] as unknown[],
     methodPlan: [{
       methodCardId: "ziwei.method.fixture.v1",
       order: 1,
@@ -418,6 +429,10 @@ describe("OMDS JSON Schemas", () => {
       interpretationContext({ schoolProfile: { id: supportedSchoolProfileId } }),
       interpretationContext({ temporalAvailability: {} }),
       interpretationContext({ compatibility: {} }),
+      interpretationContext({ attributionMatches: [validAttributionMatch] }),
+      interpretationContext({ attributionMatches: [{ ...validAttributionMatch, evidenceIds: undefined }] }),
+      interpretationContext({ attributionMatches: [{ ...validAttributionMatch, concordance: "maybe" }] }),
+      interpretationContext({ attributionMatches: undefined }),
     ];
 
     for (const fixture of fixtures) {

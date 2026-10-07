@@ -1,18 +1,10 @@
 import type { InsightSystem } from "../../core/contracts.js";
-import type { TemporalLayerV2 } from "../../reports/v2-types.js";
 import type { CanonicalId } from "../../standards/canonical-id.js";
 import type { AttributionRecord } from "../../standards/types.js";
-import type { EvidenceIndexEntry } from "./contracts.js";
+import type { AttributionMatch, EvidenceIndexEntry } from "./contracts.js";
 
-export interface AttributionMatch {
-  attributionId: CanonicalId;
-  methodCardId: CanonicalId;
-  claimRuleId: CanonicalId;
-  concordance: "agree" | "partial" | "conflict";
-  temporalLayer: TemporalLayerV2;
-  evidenceIds: string[];
-  sourceIds: string[];
-}
+export type { AttributionMatch };
+
 
 export interface MatchAttributionsInput {
   system: InsightSystem;
