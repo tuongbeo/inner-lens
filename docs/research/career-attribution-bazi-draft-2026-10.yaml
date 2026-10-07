@@ -1,0 +1,177 @@
+# DRAFT — Bazi career attribution catalog, vòng 1 (Task 10B). UNREVIEWED.
+# Staging only: NOT in the registry load path (standards/registry/attributions/ stays empty).
+# Every `quote` is copied verbatim from the pinned files under standards/vendor/classics/.
+# Han snippets inside counterChecks (「…」) are also verbatim; the book named before each one is its source.
+# Companion notes: docs/research/career-attribution-bazi-draft-2026-10.md
+# Omitted this round: bazi.ten-god.indirect-resource (see the companion notes).
+
+- id: bazi.attribution.career-direct-officer-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.direct-officer
+    visibility: stem
+  attributionText: "Theo 《滴天髓》 và 《三命通會》, Chính Quan (官星) thường được gán với địa vị và công danh (貴, 功名) khi nhật chủ mạnh (身旺, 身強) và Quan tinh không bị pha tạp: 《滴天髓》 đòi Quan tinh phải thanh (清), còn 《三命通會》 kỵ thiên đảng (偏黨) và nói gặp Dương Nhận (刃) thì trắc trở. Đây là một quy gán truyền thống có điều kiện, không phải lời dự đoán."
+  sources:
+    - sourceId: classic.ditiansui
+      locator: "滴天髓/41@844408 貴賤貧富吉凶壽夭論 (何知其人貴，官星有理會)"
+      quote: "官星清而身旺者必貴"
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論正官 (萬褀賦)"
+      quote: "官星者榮身之主掌禄之源逄財則從容顯逹遇刃則偃蹇伶仃喜印綬以為順意忌偏黨以為傷神所以功名特逹者身強官旺"
+  concordance: agree
+  counterChecks:
+    - "Thương Quan gặp Quan (傷官見官): 《滴天髓》 (滴天髓/06@844363 格局論) xem là bất lợi khi Thương Quan vượng mà không có Tài 「傷官旺而無財，一遇官而有禍」, nhưng cũng nói có Tài thì vẫn có thể thấy Quan 「大抵傷官有財，皆可見官」; 《三命通會》 (卷05 論正官) xếp Thương Quan vào các điều đại kỵ làm phá cách 「大忌刑衝破害傷官七煞貪合㤀官刼財分福為破格」. Hai nguồn khác nhau ở ngoại lệ có Tài."
+    - "Quan Sát hỗn tạp (官煞混雜): 《滴天髓》 (滴天髓/06@844363 格局論) 「官輕矣，煞助之，即混也」, nhưng cũng nói hỗn tạp 「有可有不可」; 《三命通會》 (卷05 論偏官) 「畧見一位正官官煞混雜反賤」. Khi Thất Sát lẫn vào, quy gán địa vị bị đảo ngược hoặc phải xét lại."
+    - "Nhật chủ yếu mà Tài Quan nhiều: 《三命通會》 (卷05 論正官) 「若財官滿目日主衰弱不能負荷徒勞無用」; 《滴天髓》 (滴天髓/41@844408) coi Quan nặng mà không có Ấn như là không có Quan tinh 「財輕官重，官輕印重，財重無官，官重無印者，皆是官星不見」. Cả hai nguồn đều làm yếu quy gán khi thân không đủ sức hoặc Quan nặng mà thiếu chỗ dựa."
+    - "Chỉ lộ ở can mà địa chi không có gốc: 《三命通會》 (卷05 論正財, nói chung cho Tài Quan) 「若地支無財官干頭明露乃虚詐無實之命」, và ưu tiên Quan ở lệnh tháng 「正官先㸔月令」; 《滴天髓》 không có câu tương ứng trong các đoạn đã đọc."
+    - "Quan tinh nhiều vị: 《三命通會》 (卷05 論正官) 「故正官為六格之首止許一位多則不宜」 và 「官星重見只作煞推」; 《滴天髓》 không có câu tương ứng trong các đoạn đã đọc."
+  reviews: []
+
+- id: bazi.attribution.career-seven-killings-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.seven-killings
+    visibility: stem
+  attributionText: "Theo 《滴天髓》 và 《三命通會》, hai nguồn chỉ trùng một phần về Thất Sát: 《滴天髓》 mô tả người nắm binh quyền hoặc giữ chức ngự sử (豸冠) là có Dương Nhận cùng Thất Sát (刃殺) với thần thanh và khí thế đặc biệt; 《三命通會》 dùng hình ảnh quân sự cho cặp Nhận và Sát (刃為兵器, 煞為軍令) và dẫn một câu phú gán việc nhận chức ở Hiến đài (憲䑓) cho Thiên Quan đắc địa. Điều kiện của hai nguồn khác nhau, nên đây không phải một quy gán đã đồng thuận."
+  sources:
+    - sourceId: classic.ditiansui
+      locator: "滴天髓/40@844391 地位論"
+      quote: "職掌兵權豸冠客，刃殺神清氣勢特。"
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論偏官 (定真云)"
+      quote: "刃為兵器無煞難存煞為軍令無刃不尊刃煞兩顯威鎮乾坤"
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論偏官 (元理賦)"
+      quote: "受職憲䑓之除偏官得地"
+  concordance: partial
+  counterChecks:
+    - "Không có chế phục: 《三命通會》 (卷05 論偏官) 「原有制伏煞出為福原無制伏煞出為禍」 và phân biệt 「有制謂之偏官無制謂之七煞」; 《滴天髓》 không nêu điều kiện chế phục trong câu đã trích, mà đòi 「神清氣勢特」."
+    - "Thân nhẹ Sát nặng: 《三命通會》 (卷05 論偏官) 「煞重身輕終身有損」; 《滴天髓》 không có câu tương ứng dùng được cho bối cảnh nghề nghiệp."
+    - "Quan Sát hỗn tạp: 《三命通會》 (卷05 論偏官) 「畧見一位正官官煞混雜反賤」; 《滴天髓》 (滴天髓/06@844363 格局論) 「官煞相混來問我，有可有不可」."
+    - "Câu của 《滴天髓》 đòi có cả Dương Nhận (刃) và Thất Sát (殺); bản ghi này chỉ khớp theo Thất Sát lộ can, nên không được hiểu là riêng Thất Sát đã đủ điều kiện."
+  reviews: []
+
+- id: bazi.attribution.career-direct-wealth-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.direct-wealth
+    visibility: stem
+  attributionText: "Theo 《滴天髓》 và 《三命通會》, khi nhật chủ mạnh (身強, 干強; 《滴天髓》 còn kèm Tài vượng, 財旺) thì Tài tinh thường được gán với sự sung túc về của cải và sinh kế (富); câu của 《滴天髓》 nói về Tài nói chung, còn câu của 《三命通會》 nằm trong mục 論正財 và gọi đó là 妻財. Đây là một quy gán truyền thống có điều kiện, không phải nhận định về tiền bạc hay kết quả cụ thể."
+  sources:
+    - sourceId: classic.ditiansui
+      locator: "滴天髓/41@844408 貴賤貧富吉凶壽夭論 (何知其人富，財氣通門戶)"
+      quote: "財旺身強，官星衛財，忌印而財能壞印，喜印而財能生官，傷官重而財神流通，財神重而傷官有限，無財而暗成財局，財露而傷官亦露，此皆財氣通門戶，所以富也"
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論正財 (奥㫖云)"
+      quote: "我去克他為妻財干強則富"
+  concordance: agree
+  counterChecks:
+    - "Tài nhiều mà thân yếu: 《三命通會》 (卷05 論正財) 「財多身弱反為富屋貧人」; 《滴天髓》 câu đã trích chỉ nêu 「財旺身強」 là điều kiện thuận."
+    - "Bị Tỷ Kiếp chia đoạt: 《三命通會》 (卷05 論古人立印食官財名義) 「財怕刼被刼則分」; 《滴天髓》 (滴天髓/41@844408 何知其人貧) 「財不真者，不但洩氣被劫也」."
+    - "Tài lộ ra ở can: 《三命通會》 (卷05 論正財) cho rằng Tài nên tàng 「財宜藏藏則豐厚露則浮蕩」 và 「用財不宜明露柱見比刼則宜透出」; điều này trực tiếp làm yếu quy gán cho Chính Tài lộ can khi không có Tỷ Kiếp. 《滴天髓》 câu đã trích lại kể 「財露而傷官亦露」 là một trường hợp thuận, nên hai nguồn khác nhau ở điểm này."
+    - "Chỉ lộ ở can mà địa chi không có gốc: 《三命通會》 (卷05 論正財) 「若地支無財官干頭明露乃虚詐無實之命」."
+  reviews: []
+
+- id: bazi.attribution.career-indirect-wealth-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.indirect-wealth
+    visibility: stem
+  attributionText: "Theo 《三命通會》, một câu phú được sách dẫn (驚神賦) gán Thiên Tài cùng nhật chủ vượng với người theo nghề buôn bán (商賈); 《滴天髓》 không có câu riêng về Thiên Tài, nên đây chỉ là quy gán của một nguồn."
+  sources:
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論偏財 (驚神賦)"
+      quote: "偏財身旺趂求商賈之人"
+  concordance: partial
+  counterChecks:
+    - "Bị anh chị em (Tỷ Kiếp) chia đoạt: 《三命通會》 (卷05 論偏財) 「切忌有姊妹兄弟分奪」."
+    - "Thân không đủ sức gánh Tài: 《三命通會》 (卷05 論偏財) 「但恐身勢無力不能勝任」."
+  reviews: []
+
+- id: bazi.attribution.career-eating-god-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.eating-god
+    visibility: stem
+  attributionText: "Theo 《三命通會》, Thực Thần được gọi là nơi hội của phúc lộc (福禄之會): sách viết người quân tử có nó thì hiển đạt, người thường thì đủ ăn đủ mặc, còn chức vị cao hay thấp tùy Thực Thần ở đất phúc tụ hay họa tụ (福聚, 禍聚之地); cách Thực Thần chỉ được gán với cơm áo dư dả (財厚食豐) khi nhật chủ cùng Thực Thần đều sinh vượng, không bị xung phá; 《滴天髓》 không có câu tương ứng, nên đây chỉ là quy gán của một nguồn."
+  sources:
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論傷官 (論食神)"
+      quote: "食神者十干福禄之會君子得之顯逹豐贍小人得之周旋給足在福聚之地則官崇禄厚在禍聚之地則職卑命薄"
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論傷官 (論食神)"
+      quote: "此格要日主食神俱生旺無衝破主人財厚食豐"
+  concordance: partial
+  counterChecks:
+    - "Gặp Thiên Ấn (倒食): 《三命通會》 (卷05 論食神) 「食神大忌偏印為倒食」 và 「若逢倒食之神决主財多耗散」."
+    - "Thực Thần quá nhiều: 《三命通會》 (卷05 論食神) 「食神只宜一位不宜太多」, 「食神重見變為傷官」."
+    - "Nhật chủ và Thực Thần đều suy: 《三命通會》 (卷05 論食神) 「怕母子俱衰絶兩皆無成」."
+  reviews: []
+
+- id: bazi.attribution.career-hurting-officer-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.hurting-officer
+    visibility: stem
+  attributionText: "Theo 《滴天髓》 và 《三命通會》, hai nguồn chỉ trùng một phần về Thương Quan và Tài: 《滴天髓》 kể trường hợp Thương Quan nặng mà Tài lưu thông trong số các trường hợp được xem là sung túc (富), còn 《三命通會》 viết Thương Quan không có Tài thì nghèo (貧窮). Một nguồn nói vế thuận, nguồn kia nói vế nghịch, nên đây không phải một quy gán đã đồng thuận."
+  sources:
+    - sourceId: classic.ditiansui
+      locator: "滴天髓/41@844408 貴賤貧富吉凶壽夭論 (何知其人富，財氣通門戶)"
+      quote: "傷官重而財神流通，財神重而傷官有限，無財而暗成財局，財露而傷官亦露，此皆財氣通門戶，所以富也"
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論傷官"
+      quote: "傷官無財主貧窮"
+  concordance: partial
+  counterChecks:
+    - "Thương Quan gặp Quan: 《滴天髓》 (滴天髓/06@844363 格局論) 「傷官旺而無財，一遇官而有禍」; 《三命通會》 (卷05 論傷官) 「傷官見官禍患百端」."
+    - "Khi lá số dùng Ấn thì không nên gặp Tài: 《滴天髓》 (滴天髓/06@844363 格局論) 「傷官用印，無財不宜見財」; 《三命通會》 (卷05 論傷官) 「傷官用印宜去財用財宜去印」. Vế 'có Tài thì thuận' không áp dụng cho trường hợp này."
+    - "《三命通會》 (卷05 論傷官) chỉ xét quý khi Thương Quan 'thương tận' 「傷官格務要傷盡方作貴看」; 《滴天髓》 không đặt điều kiện này."
+  reviews: []
+
+- id: bazi.attribution.career-direct-resource-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.direct-resource
+    visibility: stem
+  attributionText: "Theo 《三命通會》, người có cách Ấn thụ (印綬) nếu làm quan thì thường được gán với chức quan chính ngạch được sắc phong, văn hay võ đều giữ ấn tín (掌印信); sách coi Ấn ở tháng là quan trọng nhất và Ấn chỉ lộ ở can năm mà tháng, ngày, giờ không có thì không đủ dùng. 《滴天髓》 không có câu tương ứng, nên đây chỉ là quy gán của một nguồn."
+  sources:
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論印綬"
+      quote: "為官多為正官受宣勅不拘文武皆掌印信"
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論印綬"
+      quote: "月最要日時次之年干雖重須歸禄月日時方可取用若年露印月日時無亦不濟事"
+  concordance: partial
+  counterChecks:
+    - "Tài phá Ấn: 《三命通會》 (卷05 論印綬) 「忌財星以財能破印」 và 「印綬被傷倘若榮華不久」."
+    - "Cần Quan sinh Ấn: 《三命通會》 (卷05 論印綬) 「喜官星以官能生印」; không có Quan thì quy gán chức quan yếu đi."
+    - "Ấn chỉ lộ ở can năm: 《三命通會》 (卷05 論印綬) 「若年露印月日時無亦不濟事」, nên Ấn lộ can năm đơn độc không đủ cho quy gán này."
+  reviews: []
