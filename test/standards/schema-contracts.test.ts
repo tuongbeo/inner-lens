@@ -125,6 +125,9 @@ const validAttributionMatch = {
   temporalLayer: "natal",
   evidenceIds: ["evidence-1"],
   sourceIds: ["source-a"],
+  sources: [{ sourceId: "source-a", citeAs: ["Source A"] }],
+  attributionText: "Reviewed attribution text.",
+  counterChecks: ["Counter check."],
 };
 
 function interpretationContext(overrides: Record<string, unknown> = {}) {
@@ -460,6 +463,11 @@ describe("OMDS JSON Schemas", () => {
       interpretationContext({ attributionMatches: [validAttributionMatch] }),
       interpretationContext({ attributionMatches: [{ ...validAttributionMatch, evidenceIds: undefined }] }),
       interpretationContext({ attributionMatches: [{ ...validAttributionMatch, concordance: "maybe" }] }),
+      interpretationContext({ attributionMatches: [{ ...validAttributionMatch, attributionText: undefined }] }),
+      interpretationContext({ attributionMatches: [{ ...validAttributionMatch, counterChecks: undefined }] }),
+      interpretationContext({ attributionMatches: [{ ...validAttributionMatch, sources: undefined }] }),
+      interpretationContext({ attributionMatches: [{ ...validAttributionMatch, sourceIds: ["source-a", "source-a"] }] }),
+      interpretationContext({ attributionMatches: [{ ...validAttributionMatch, sources: [{ sourceId: "source-a", citeAs: [""] }] }] }),
       interpretationContext({ attributionMatches: undefined }),
     ];
 

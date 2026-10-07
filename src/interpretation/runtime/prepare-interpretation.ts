@@ -11,7 +11,7 @@ import {
   assertReleasePolicy,
   compatibilityManifest,
 } from "../../standards/generated/compatibility-manifest.js";
-import { attributionCatalogData } from "../../standards/generated/attribution-catalog.js";
+import { attributionCatalogData, type AttributionCatalogData } from "../../standards/generated/attribution-catalog.js";
 import {
   runtimeValidationManifest,
   type RuntimeMethodRecord,
@@ -42,6 +42,8 @@ export interface PrepareInterpretationInputV1 {
   readingContract: ReadingContractV2;
   /** Internal injection point for tests; deliberately not exposed by the MCP tool wrappers. */
   attributionRecords?: readonly AttributionRecord[];
+  /** Internal injection point for tests: the source register entries giving each source's citeAs. */
+  attributionSources?: AttributionCatalogData["sources"];
 }
 
 type CanonicalResultForSystem = Extract<CanonicalCalculationResult, { system: InsightSystem }>;
@@ -421,13 +423,17 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
     ...(ziweiTemporal === null ? [] : buildZiweiTemporalEvidenceIndex(ziweiTemporal)),
   ];
   const attributionRecords = input.attributionRecords ?? attributionCatalogData.records;
+  const methodPlan = resolveRuntimeMethodPlan(input.system, contract.schoolProfileId, evidenceIndex);
+  // Final review I6: only a record whose owning card is active in this school's computed plan may
+  // reach the model; a match for a card outside the plan (or unavailable in it) is dropped here.
+  const activePlanCardIds = new Set(methodPlan.filter(({ status }) => status === "active").map(({ methodCardId }) => methodCardId));
   const attributionMatches = matchAttributions({
     system: input.system,
     canonical,
     evidenceIndex,
-    records: attributionRecords,
+    records: attributionRecords.filter(({ methodCardId }) => activePlanCardIds.has(methodCardId)),
+    sources: input.attributionSources ?? attributionCatalogData.sources,
   });
-  const methodPlan = resolveRuntimeMethodPlan(input.system, contract.schoolProfileId, evidenceIndex);
   const temporalAvailability = resolveTemporalAvailability(input.system, contract, boundForecastLayers(ziweiTemporal));
   const schoolProfile = {
     id: contract.schoolProfileId,

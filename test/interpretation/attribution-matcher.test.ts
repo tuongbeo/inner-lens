@@ -58,6 +58,7 @@ describe("matchAttributions (natal)", () => {
     expect(matches).toHaveLength(1);
     expect(matches[0]!.evidenceIds).toEqual(["bazi:pillars[0].tenGodIds[0]:bazi.ten-god.direct-officer"]);
     expect(matches[0]).toMatchObject({ temporalLayer: "natal", sourceIds: ["source-a", "source-b"], concordance: "agree" });
+    expect(matches[0]!.sources).toEqual([{ sourceId: "source-a", citeAs: [] }, { sourceId: "source-b", citeAs: [] }]);
     // Month stem is eating-god, so a month Direct Officer stem subject does not match.
     expect(bazi([record("bazi.attribution.a.v1", { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.direct-officer"), pillar: "month", visibility: "stem" })])).toEqual([]);
     const eating = bazi([record("bazi.attribution.a.v1", { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.eating-god"), pillar: "month", visibility: "stem" })]);
@@ -138,6 +139,43 @@ describe("matchAttributions (natal)", () => {
     expect(JSON.stringify(records)).toBe(snapshot);
     expect(first.map((match) => match.attributionId)).toEqual(["bazi.attribution.a.v1", "bazi.attribution.z.v1", "bazi.attribution.z.v1"]);
     expect(first[1]!.evidenceIds[0]! < first[2]!.evidenceIds[0]!).toBe(true);
+  });
+
+  it("carries the reviewed attributionText, counterChecks and de-duplicated sources with their citeAs names (I1a)", () => {
+    const base = record("bazi.attribution.i.v1", { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.direct-officer"), pillar: "year", visibility: "stem" });
+    const enriched: AttributionRecord = {
+      ...base,
+      attributionText: "Theo 《甲書》, reviewed text.",
+      counterChecks: ["Counter check one.", "Counter check two."],
+      // Two quotes from one book: one source, not a phantom second side.
+      sources: [
+        { sourceId: "source-a", locator: "a1", quote: "qa1" },
+        { sourceId: "source-a", locator: "a2", quote: "qa2" },
+        { sourceId: "source-b", locator: "b", quote: "qb" },
+      ],
+    };
+    const matches = matchAttributions({
+      system: "bazi",
+      canonical: baziCanonical,
+      evidenceIndex: baziIndex,
+      records: [enriched],
+      sources: { "source-a": { title: "甲書", citeAs: ["甲書", "Giap Thu"], lineageGroup: "a" } },
+    });
+    expect(matches).toHaveLength(1);
+    expect(matches[0]).toMatchObject({
+      attributionText: "Theo 《甲書》, reviewed text.",
+      counterChecks: ["Counter check one.", "Counter check two."],
+      sourceIds: ["source-a", "source-b"],
+      sources: [
+        { sourceId: "source-a", citeAs: ["甲書", "Giap Thu"] },
+        // A source missing from the register carries no name the model could cite.
+        { sourceId: "source-b", citeAs: [] },
+      ],
+    });
+    // The match owns copies: mutating it never reaches the record.
+    matches[0]!.counterChecks.push("mutated");
+    matches[0]!.sources[0]!.citeAs.push("mutated");
+    expect(enriched.counterChecks).toEqual(["Counter check one.", "Counter check two."]);
   });
 
   it("rejects the annual-transformation kind until it is implemented", () => {

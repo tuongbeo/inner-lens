@@ -794,8 +794,8 @@ const CAREER_ATTRIBUTION_CARD_ID = "bazi.method.career-attribution.v1";
 function attributionInstruction(system: System): string {
   if (!(activeCardIds(system) as readonly string[]).includes(CAREER_ATTRIBUTION_CARD_ID)) return "";
   return " Attributions come only from the prepared context's `attributionMatches`; never add one the context did not return or recall one from memory."
-    + " State an attribution only when its `concordance` is `agree`: cite its `attributionId` on that block's evidence refs and name the source exactly as its `citeAs` in the block's `centralFinding` or `mechanism`."
-    + " A `partial` or `conflict` match may appear only as a limitation that states both sides and names no winner."
+    + " State an attribution only when its `concordance` is `agree`: cite its `attributionId` on that block's evidence refs, name a source exactly as one of the match's `sources[].citeAs` names in the block's `centralFinding` or `mechanism`, keep the wording no stronger than the match's `attributionText`, and carry the match's `counterChecks` as counter evidence or a bounded countercheck limitation; a career attribution block without such an agreed `attributionId` is rejected."
+    + " A `partial` or `conflict` match may appear only as a limitation that restates its `attributionText` (both sides only as that text states them, never a source the match does not list) and names no winner."
     + " The `ATTRIBUTION_REVIEW_LIMITATION` entry of `reportScaffold.limitations` (AI-reviewed, no human expert) is required and must stay in the report.";
 }
 

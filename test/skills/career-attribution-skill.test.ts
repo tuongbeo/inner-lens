@@ -8,7 +8,10 @@ const statements = {
   contextOnly: "`attributionMatches`",
   agreeOnly: "`concordance` is `agree`",
   citeAttributionId: "`attributionId`",
-  citeAs: "`citeAs`",
+  citeAs: "`sources[].citeAs`",
+  // Final review I1a: the Skill refers only to fields the prepared match carries.
+  attributionText: "`attributionText`",
+  counterChecks: "`counterChecks`",
   partialConflict: "`partial` or `conflict`",
   limitation: "`ATTRIBUTION_REVIEW_LIMITATION`",
 } as const;
@@ -20,7 +23,9 @@ describe("career attribution skill wording", () => {
     expect(draft).toMatch(/only from[^.]*`attributionMatches`/);
     expect(draft).toMatch(/never[^.]*from memory/);
     expect(draft).toMatch(/`centralFinding` or `mechanism`/);
-    expect(draft).toMatch(/limitation[^.]*both sides[^.]*no winner/);
+    expect(draft).toMatch(/limitation[^.]*`attributionText`[^.]*both sides[^.]*no winner/);
+    expect(draft).toMatch(/no stronger than the match's `attributionText`/);
+    expect(draft).toMatch(/the match's `counterChecks`/);
     expect(draft).toMatch(/AI-reviewed[^.]*no human expert/);
   });
 
@@ -32,7 +37,7 @@ describe("career attribution skill wording", () => {
 
   it("introduces no Bazi school-selection rule in the attribution sentences", () => {
     const draft = bazi.split("\n").find((line) => line.startsWith("5. **draft_report_v2**")) ?? "";
-    const attributionSentences = draft.split(/(?<=\.)\s+/).filter((sentence) => /attributionMatches|attributionId|ATTRIBUTION_REVIEW|citeAs/.test(sentence));
+    const attributionSentences = draft.split(/(?<=\.)\s+/).filter((sentence) => /attributionMatches|attributionId|ATTRIBUTION_REVIEW|citeAs|attributionText|counterChecks/.test(sentence));
     expect(attributionSentences.length).toBeGreaterThan(0);
     for (const sentence of attributionSentences) {
       expect(sentence).not.toMatch(/school|profile|ziping|strength-balancing|climate/i);

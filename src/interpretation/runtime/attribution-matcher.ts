@@ -11,6 +11,8 @@ export interface MatchAttributionsInput {
   canonical: unknown;
   evidenceIndex: readonly EvidenceIndexEntry[];
   records: readonly AttributionRecord[];
+  /** Source register entries (the generated catalog's `sources`) used for each source's `citeAs`. */
+  sources?: Readonly<Record<string, { readonly citeAs: readonly string[] }>>;
 }
 
 type JsonRecord = Record<string, unknown>;
@@ -109,6 +111,7 @@ export function matchAttributions(input: MatchAttributionsInput): AttributionMat
       case "ziwei-annual-transformation":
         throw new Error("unsupported subject kind: ziwei-annual-transformation");
     }
+    const sourceIds = [...new Set(record.sources.map((source) => source.sourceId))];
     for (const entries of evidenceSets) {
       matches.push({
         attributionId: record.id,
@@ -117,7 +120,16 @@ export function matchAttributions(input: MatchAttributionsInput): AttributionMat
         concordance: record.concordance,
         temporalLayer: "natal",
         evidenceIds: entries.map((entry) => entry.evidenceId),
-        sourceIds: record.sources.map((source) => source.sourceId),
+        sourceIds: [...sourceIds],
+        sources: sourceIds.map((sourceId) => ({
+          sourceId,
+          citeAs: input.sources !== undefined && Object.hasOwn(input.sources, sourceId)
+            // Blank names never satisfy the validator's source-name check, so they are not offered.
+            ? input.sources[sourceId]!.citeAs.filter((name) => name.trim().length > 0)
+            : [],
+        })),
+        attributionText: record.attributionText,
+        counterChecks: [...record.counterChecks],
       });
     }
   }

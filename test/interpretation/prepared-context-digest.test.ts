@@ -96,9 +96,21 @@ describe("prepared context digest", () => {
       temporalLayer: "natal",
       evidenceIds: ["bazi-pillar-year"],
       sourceIds: ["source-a"],
+      sources: [{ sourceId: "source-a", citeAs: ["Source A"] }],
+      attributionText: "Reviewed attribution text.",
+      counterChecks: ["Counter check."],
     };
     const withMatch = { ...base, attributionMatches: [match] };
     expect(await preparedContextDigest(withMatch)).not.toBe(await preparedContextDigest(base));
+    // Final review I1a: the reviewed text, counter checks and source names the model reads are digest-covered.
+    for (const changed of [
+      { ...match, attributionText: "Changed text." },
+      { ...match, counterChecks: [] },
+      { ...match, sources: [{ sourceId: "source-a", citeAs: ["Other name"] }] },
+    ]) {
+      expect(await preparedContextDigest({ ...base, attributionMatches: [changed] }))
+        .not.toBe(await preparedContextDigest(withMatch));
+    }
     expect(await preparedContextDigest(base)).not.toBe(await preparedContextDigest(fixture()));
   });
 });

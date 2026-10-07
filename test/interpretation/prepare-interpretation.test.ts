@@ -16,6 +16,7 @@ import { matchAttributions } from "../../src/interpretation/runtime/attribution-
 import { ATTRIBUTION_REVIEW_LIMITATION } from "../../src/interpretation/runtime/report-scaffold.js";
 import type { CanonicalId } from "../../src/standards/canonical-id.js";
 import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
+import { attributionCatalogData } from "../../src/standards/generated/attribution-catalog.js";
 import type { AttributionRecord } from "../../src/standards/types.js";
 import { buildCareerFixtures } from "../support/career-fixture.js";
 
@@ -803,7 +804,9 @@ describe("attribution matches in the prepared context", () => {
 
   // Task 10C: the real catalog holds the two reviewed partial records (career-indirect-wealth-stem,
   // career-eating-god-stem). The career fixture exposes 食神 on the month stem (丙 for a 甲 day) and
-  // 偏財 only hidden, so exactly the eating-god record matches.
+  // 偏財 only hidden, so exactly the eating-god record matches. Final review I1a: the match carries
+  // the reviewed text, counter checks and one entry per distinct source with its citeAs names.
+  const eatingGod = attributionCatalogData.records.find(({ id: recordId }) => recordId === "bazi.attribution.career-eating-god-stem")!;
   const realCatalogMatch = {
     attributionId: "bazi.attribution.career-eating-god-stem",
     methodCardId: "bazi.method.career-attribution.v1",
@@ -811,11 +814,15 @@ describe("attribution matches in the prepared context", () => {
     concordance: "partial",
     temporalLayer: "natal",
     evidenceIds: ["bazi:pillars[1].tenGodIds[0]:bazi.ten-god.eating-god"],
-    sourceIds: ["classic.sanming-tonghui", "classic.sanming-tonghui"],
+    sourceIds: ["classic.sanming-tonghui"],
+    sources: [{ sourceId: "classic.sanming-tonghui", citeAs: ["三命通會", "三命通会", "Tam Mệnh Thông Hội"] }],
+    attributionText: eatingGod.attributionText,
+    counterChecks: [...eatingGod.counterChecks],
   };
 
-  it("returns exactly the real catalog's match for the career fixture", async () => {
-    expect((await prepare()).attributionMatches).toEqual([realCatalogMatch]);
+  // Final review I6: the owning card is not in the strength-balancing plan, so no match is carried.
+  it("carries no real-catalog match under a school whose plan lacks the owning card", async () => {
+    expect((await prepare()).attributionMatches).toEqual([]);
   });
 
   // Task 10C: bazi.method.career-attribution.v1 is active in the ziping-structure plan and now owns
@@ -828,6 +835,21 @@ describe("attribution matches in the prepared context", () => {
     expect(context.attributionMatches).toEqual([realCatalogMatch]);
     expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION);
     expect(context.reportScaffold.limitations.filter((line) => line === ATTRIBUTION_REVIEW_LIMITATION)).toHaveLength(1);
+  });
+
+  it("keeps only matches whose owning card is active in the computed plan (I6)", async () => {
+    const zipingCard = record("bazi.attribution.ziping-officer.v1", "bazi.method.career-attribution.v1", "bazi.ten-god.direct-officer", "year");
+    const strengthCard = activeCardRecords[0]!;
+    const climateCard = inactiveCardRecords[0]!;
+    const records = [zipingCard, strengthCard, climateCard];
+    const underStrength = await prepare(records);
+    expect(underStrength.attributionMatches.map(({ attributionId }) => attributionId)).toEqual([strengthCard.id]);
+    const underZiping = await prepare(records, "bazi.school.ziping-structure.v1");
+    expect(underZiping.attributionMatches.map(({ attributionId }) => attributionId)).toEqual([zipingCard.id]);
+    // climate-adjustment's card is in its own plan but not active there.
+    const underClimate = await prepare(records, "bazi.school.climate-adjustment.v1");
+    expect(underClimate.methodPlan.find(({ methodCardId }) => methodCardId === climateCard.methodCardId)?.status).not.toBe("active");
+    expect(underClimate.attributionMatches).toEqual([]);
   });
 
   it("carries exactly what the matcher returns for the injected records", async () => {

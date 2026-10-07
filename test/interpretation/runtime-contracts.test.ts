@@ -259,13 +259,26 @@ describe("interpretation runtime contracts", () => {
       temporalLayer: "natal",
       evidenceIds: ["bazi:pillars[0].tenGodIds[0]:bazi.ten-god.direct-officer"],
       sourceIds: ["source-a"],
+      sources: [{ sourceId: "source-a", citeAs: ["Source A"] }],
+      attributionText: "Reviewed attribution text.",
+      counterChecks: ["Counter check."],
     };
     const valid = interpretationContext();
     valid.attributionMatches = [match];
     expect(interpretationContextSchema.safeParse(valid).success).toBe(true);
 
     const { evidenceIds: _omitted, ...withoutEvidence } = match;
-    for (const bad of [withoutEvidence, { ...match, evidenceIds: [] }, { ...match, concordance: "maybe" }, { ...match, extra: 1 }]) {
+    const { attributionText: _text, ...withoutText } = match;
+    const { counterChecks: _checks, ...withoutCounterChecks } = match;
+    const { sources: _sources, ...withoutSources } = match;
+    for (const bad of [
+      withoutEvidence, { ...match, evidenceIds: [] }, { ...match, concordance: "maybe" }, { ...match, extra: 1 },
+      // Final review I1a: reviewed text, counter checks and named sources are required, sources once each.
+      withoutText, withoutCounterChecks, withoutSources, { ...match, attributionText: "" },
+      { ...match, sourceIds: ["source-a", "source-a"] },
+      { ...match, sources: [{ sourceId: "source-a", citeAs: [""] }] },
+      { ...match, sources: [{ sourceId: "source-a", citeAs: [], title: "x" }] },
+    ]) {
       const invalid = interpretationContext();
       invalid.attributionMatches = [bad];
       expect(interpretationContextSchema.safeParse(invalid).success).toBe(false);
