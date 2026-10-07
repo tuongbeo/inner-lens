@@ -189,3 +189,26 @@ Xem bảng trên. Nếu sau này cần, một bản ghi `partial` hoặc `confli
    và một bên dùng ẩn dụ.
 6. Các câu phú do 《三命通會》 dẫn (萬褀賦, 驚神賦, 定真, 元理賦, 奥㫖) được tính là văn bản của 《三命通會》. Nếu sau này ghim được
    tác phẩm gốc của các câu đó, quy tắc lineage có thể phải xét lại.
+
+## Kết quả phản biện mù lần hai (2026-10-07) — các bản ghi trong file nháp KHÔNG được duyệt
+
+Các bản ghi còn lại trong `career-attribution-bazi-draft-2026-10.yaml` (`career-direct-officer-stem`,
+`career-seven-killings-stem`, `career-direct-resource-stem`) đã được sửa theo vòng phản biện thứ nhất (hai reviewer độc lập A, B)
+rồi đưa cho hai reviewer mù khác (C, D, chưa từng thấy bản trước). **Cả C và D đều kết luận "revise" cho cả ba bản ghi, không bản nào
+được duyệt**, nên chúng vẫn ở trạng thái nháp (`reviews: []`) và không nằm trong `standards/registry/attributions/`.
+Cả ba đều là `partial`, vì vậy chúng cũng không thể hiện thành attribution trong báo cáo (chỉ `agree` mới hiện); việc sửa tiếp
+bị hoãn cho tới khi có thêm nguồn độc lập hoặc cổng concordance được thay đổi.
+
+Những điều reviewer C và D cùng nêu (cần xử lý trước khi nộp lại):
+
+- **`career-seven-killings-stem`:** `attributionText` nói cả hai sách đều đòi 刃 (Dương Nhận) đi cùng 殺, nhưng đoạn 《三命通會》
+  「受職憲䑓之除偏官得地」 gắn chức vụ với 偏官得地 mà không nói gì về 刃; câu 「刃煞兩顯威鎮乾坤」 chỉ hứa "uy trấn", không hứa chức vụ;
+  điều kiện quyết định của sách là 制伏 (「原有制伏煞出為福原無制伏煞出為禍」) và đang thiếu trong văn bản.
+  Hai sách cùng đi tới một loại chức vụ (豸冠 / 憲䑓) nhưng bằng điều kiện khác nhau.
+- **`career-direct-officer-stem`:** bỏ mất từ 特逹 trong 「功名特逹者身強官旺」; counter-check 3 rút bốn trường hợp trong
+  「…皆是官星不見」 còn một; counter-check 4 thêm "không bị tổn thương" mà đoạn dẫn không nói.
+- **`career-direct-resource-stem`:** đoạn nguồn nói về 印綬 nói chung (cả 正印 và 偏印, 「甲日遇子月為正印亥月為偏印」) nhưng bản ghi
+  áp cho Chính Ấn riêng; sách xét Ấn theo tháng và địa chi, không chỉ theo can lộ.
+- Chung: nhãn `partial` cho bản ghi chỉ có một nguồn bị cả hai vòng reviewer cho là sai nhãn (cần một giá trị như `single-source`,
+  tức thay đổi schema); chủ đề `ten-god-exposed` khớp mọi can lộ không phải can ngày, trong khi 《三命通會》 nhấn mạnh nguyệt lệnh và gốc.
+- Hai bản ghi `career-direct-wealth-stem` và `career-hurting-officer-stem` bị loại hẳn ở vòng một (quote chỉ nói giàu nghèo, ngoài phạm vi nghề nghiệp).
