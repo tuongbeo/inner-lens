@@ -234,3 +234,29 @@ export interface OmdsCatalogData {
   disputes: MethodologyDispute[];
   methodCards: GeneratedMethodCard[];
 }
+
+export type AttributionSubject =
+  | { kind: "ten-god-exposed"; tenGodId: CanonicalId; pillar?: "year" | "month" | "day" | "hour"; visibility: "stem" | "hidden" }
+  | { kind: "ziwei-palace-stars"; palaceId: CanonicalId; starIds: CanonicalId[] }
+  | { kind: "ziwei-annual-transformation"; transformationId: CanonicalId; palaceId: CanonicalId };
+
+export interface AttributionSourceRef {
+  sourceId: string;
+  locator: string;
+  quote: string;
+}
+
+/** A classical-text attribution sentence for one career-relevant chart feature, with verbatim pinned quotes. */
+export interface AttributionRecord {
+  id: CanonicalId;
+  topic: "career";
+  schoolProfileId: CanonicalId;
+  methodCardId: CanonicalId;
+  claimRuleId: CanonicalId;
+  subject: AttributionSubject;
+  attributionText: string;
+  sources: AttributionSourceRef[];
+  concordance: "agree" | "partial" | "conflict";
+  counterChecks: string[];
+  reviews: ReviewRecord[];
+}

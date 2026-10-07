@@ -1,0 +1,135 @@
+/// <reference types="node" />
+
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { Ajv2020 } from "ajv/dist/2020.js";
+import * as OpenCC from "opencc-js";
+import { parse } from "yaml";
+import { loadMethodActivationRegistry } from "./method-activation.js";
+import type { AttributionRecord } from "./types.js";
+
+/** The subset of a source-register record the attribution checks need. */
+export interface AttributionSourceInfo {
+  role: string;
+  lineageGroup?: string;
+  pinnedFiles?: readonly { path: string }[];
+}
+
+export interface AssertAttributionOptions {
+  /** Source map to check against; defaults to the real `source-register.yaml` under `rootDir`. */
+  sources?: ReadonlyMap<string, AttributionSourceInfo>;
+}
+
+const SCHEMA_ID = "https://inner.lens/omds/schemas/attribution.schema.json";
+const ATTRIBUTIONS_DIRECTORY = join("standards", "registry", "attributions");
+const CLASSICS_DIRECTORY = join("standards", "vendor", "classics");
+const AUTOMATED_REVIEWER = "ai-automated-review-no-human-expert";
+const UNVERIFIED_LINEAGE = "unverified";
+
+function walkYamlFiles(directory: string): string[] {
+  if (!existsSync(directory)) return [];
+  const files: string[] = [];
+  const entries = readdirSync(directory, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  for (const entry of entries) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...walkYamlFiles(path));
+    else if (entry.isFile() && entry.name.endsWith(".yaml")) files.push(path);
+  }
+  return files;
+}
+
+/** Loads and schema-validates every `standards/registry/attributions/**\/*.yaml` file; a missing or empty directory is an empty catalog. */
+export function loadAttributionCatalog(rootDir: string): AttributionRecord[] {
+  const files = walkYamlFiles(join(rootDir, ATTRIBUTIONS_DIRECTORY));
+  if (files.length === 0) return [];
+
+  const schema = JSON.parse(readFileSync(join(rootDir, "standards", "schemas", "attribution.schema.json"), "utf8")) as object;
+  const ajv = new Ajv2020({ allErrors: true, strict: true });
+  ajv.addSchema(schema);
+  const validate = ajv.getSchema(SCHEMA_ID);
+  if (!validate) throw new Error(`Missing attribution schema ${SCHEMA_ID}`);
+
+  const records: AttributionRecord[] = [];
+  for (const file of files) {
+    const document = parse(readFileSync(file, "utf8")) as unknown;
+    if (!validate(document)) {
+      const details = validate.errors?.map((error) => `${error.instancePath || "/"} ${error.message ?? "is invalid"}`).join("; ");
+      throw new Error(`Invalid attribution file ${file}: ${details ?? "schema validation failed"}`);
+    }
+    records.push(...(document as { records: AttributionRecord[] }).records);
+  }
+  return records;
+}
+
+function defaultSources(rootDir: string): ReadonlyMap<string, AttributionSourceInfo> {
+  return loadMethodActivationRegistry(rootDir).sourceRecords;
+}
+
+/**
+ * Semantic checks the schema cannot express. Errors are aggregated and each names the
+ * offending record id. Quotes are compared after opencc `cn -> tw` normalisation of both
+ * sides only; variants opencc does not fold (煞/殺, 尅, 葢, 嵗) must be copied exactly.
+ */
+export function assertAttributionCatalog(
+  records: readonly AttributionRecord[],
+  rootDir: string,
+  options: AssertAttributionOptions = {},
+): void {
+  const sources = options.sources ?? defaultSources(rootDir);
+  const normalize = OpenCC.Converter({ from: "cn", to: "tw" });
+  const pinnedCache = new Map<string, string>();
+  const errors: string[] = [];
+  const seenIds = new Set<string>();
+
+  const pinnedText = (sourceId: string, info: AttributionSourceInfo): string => {
+    const cached = pinnedCache.get(sourceId);
+    if (cached !== undefined) return cached;
+    const files = info.pinnedFiles ?? [];
+    if (files.length === 0) throw new Error(`source ${sourceId} has no pinned files`);
+    const text = normalize(files.map((file) => readFileSync(join(rootDir, CLASSICS_DIRECTORY, file.path), "utf8")).join("\n"));
+    pinnedCache.set(sourceId, text);
+    return text;
+  };
+
+  for (const record of records) {
+    const fail = (message: string): void => void errors.push(`${record.id}: ${message}`);
+
+    if (seenIds.has(record.id)) fail("Duplicate attribution record id");
+    seenIds.add(record.id);
+
+    if (record.sources.length === 0) fail("requires at least one source");
+
+    const lineages: string[] = [];
+    for (const ref of record.sources) {
+      const info = sources.get(ref.sourceId);
+      if (!info) {
+        fail(`Unknown source ${ref.sourceId}`);
+        continue;
+      }
+      if (info.role !== "classical-text") {
+        fail(`source ${ref.sourceId} must have role classical-text, found ${info.role}`);
+        continue;
+      }
+      lineages.push(info.lineageGroup ?? UNVERIFIED_LINEAGE);
+      try {
+        if (!pinnedText(ref.sourceId, info).includes(normalize(ref.quote))) {
+          fail(`quote not found verbatim in pinned text of ${ref.sourceId} (${ref.locator}): ${ref.quote}`);
+        }
+      } catch (error) {
+        fail(error instanceof Error ? error.message : String(error));
+      }
+    }
+
+    if (record.concordance === "agree") {
+      if (record.sources.length < 2) fail("concordance agree requires at least two sources");
+      if (lineages.includes(UNVERIFIED_LINEAGE)) fail(`concordance agree cannot rely on a source with lineageGroup "${UNVERIFIED_LINEAGE}"`);
+      else if (new Set(lineages).size < lineages.length) fail("concordance agree requires sources from distinct lineage groups");
+    }
+
+    if (!record.reviews.some((review) => review.reviewer === AUTOMATED_REVIEWER && review.decision === "approved")) {
+      fail(`requires an approved review by ${AUTOMATED_REVIEWER}`);
+    }
+  }
+
+  if (errors.length > 0) throw new Error(`Invalid attribution catalog:\n${errors.join("\n")}`);
+}
