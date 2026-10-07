@@ -60,6 +60,7 @@ function block(
   claimRuleId: string,
   evidence: ReturnType<typeof evidenceFor>[],
   text: { centralFinding: string; mechanism: string },
+  supportLevel: "moderate-support" | "exploratory" = "moderate-support",
 ) {
   return {
     claimId: "career-1",
@@ -73,7 +74,7 @@ function block(
     adverseExpression: "Bounded adverse expression.",
     activationConditions: ["The cited canonical facts are present."],
     observableSignals: ["The canonical facts can be checked against the chart."],
-    supportLevel: "moderate-support" as const,
+    supportLevel,
     limitations: ["Counter-evidence for this attribution is unavailable from the canonical envelope."],
   };
 }
@@ -89,7 +90,10 @@ describe("career attribution flow against the shipped catalog", () => {
     expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.vi);
   });
 
-  it("rejects a report citing the shipped single-source eating-god record as an attribution", async () => {
+  async function shippedEatingGodReport(
+    centralFinding: string,
+    supportLevel: "moderate-support" | "exploratory",
+  ) {
     const { bazi } = await buildCareerFixtures();
     const context = await prepareInterpretation({ system: "bazi", canonicalResult: bazi, readingContract: baziContract });
     const owner = { methodCardId: baziCard, claimRuleId: baziRule };
@@ -97,19 +101,35 @@ describe("career attribution flow against the shipped catalog", () => {
     report.domainAnalysis = [block(
       baziRule,
       [evidenceFor(context, "pillars[1].tenGodIds[0]", owner, "bazi.attribution.career-eating-god-stem")],
-      { centralFinding: "Per 《三命通會》, the eating god in the month stem is read as ease of livelihood.", mechanism: "Bounded mechanism." },
+      { centralFinding, mechanism: "Bounded mechanism." },
+      supportLevel,
     )];
-    const result = await validateRuntimeReport({
+    return validateRuntimeReport({
       canonicalResult: bazi,
       readingContract: baziContract,
       preparedContextDigest: context.preparedContextDigest,
       report,
       attempt: 1,
     });
-    expect(result.valid).toBe(false);
-    expect(result.errors.map(({ code, path }) => `${code} ${path}`)).toEqual([
-      "ATTRIBUTION_REQUIRED /report/domainAnalysis/0",
-      "ATTRIBUTION_NOT_AGREED /report/domainAnalysis/0/supportingEvidence/0",
+  }
+
+  it("accepts the shipped single-source eating-god record in the body when named, labelled and exploratory", async () => {
+    const result = await shippedEatingGodReport(
+      "Theo 《三命通會》 (chỉ một nguồn), Thực Thần ở can tháng được xem là nơi hội phúc lộc.",
+      "exploratory",
+    );
+    expect(result.errors).toEqual([]);
+    expect(result.valid).toBe(true);
+  });
+
+  it("rejects the shipped single-source record stated without its label or at moderate support", async () => {
+    const unlabelled = await shippedEatingGodReport("Theo 《三命通會》, Thực Thần ở can tháng được xem là nơi hội phúc lộc.", "exploratory");
+    expect(unlabelled.errors.map(({ code, path }) => `${code} ${path}`)).toEqual([
+      "ATTRIBUTION_SINGLE_SOURCE_UNLABELED /report/domainAnalysis/0/supportingEvidence/0",
+    ]);
+    const strong = await shippedEatingGodReport("Theo 《三命通會》 (chỉ một nguồn), Thực Thần ở can tháng được xem là nơi hội phúc lộc.", "moderate-support");
+    expect(strong.errors.map(({ code, path }) => `${code} ${path}`)).toEqual([
+      "ATTRIBUTION_SINGLE_SOURCE_NOT_EXPLORATORY /report/domainAnalysis/0/supportingEvidence/0",
     ]);
   });
 });

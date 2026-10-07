@@ -14,6 +14,7 @@ import {
 
 import type { InterpretationContextV1, MethodPlanEntry } from "./contracts.js";
 import { assertJsonSafe } from "./json-path.js";
+import { ATTRIBUTION_SINGLE_SOURCE_LABEL } from "./report-scaffold.js";
 import { prepareInterpretation, type PrepareInterpretationInputV1 } from "./prepare-interpretation.js";
 import {
   canonicalOccurrenceGroup,
@@ -615,6 +616,25 @@ function hasIndependentLineages(
 }
 
 /**
+ * A `single-source` record is exactly one source whose lineage group is registered and verified.
+ * Recomputed here from the catalog, like `hasIndependentLineages`, so a forged catalog entry cannot
+ * smuggle a second source or an unverified one past the build-time gate.
+ */
+function hasVerifiedSingleSource(
+  record: AttributionCatalogData["records"][number],
+  catalog: AttributionCatalogData,
+): boolean {
+  if (record.sources.length !== 1) return false;
+  const sourceId = record.sources[0]!.sourceId;
+  return Object.hasOwn(catalog.sources, sourceId) && catalog.sources[sourceId]!.lineageGroup !== UNVERIFIED_LINEAGE;
+}
+
+/** Vocabulary check: the block text carries the single source label of the reading language. */
+function carriesSingleSourceLabel(text: string, language: keyof typeof ATTRIBUTION_SINGLE_SOURCE_LABEL): boolean {
+  return text.normalize("NFC").toLowerCase().includes(ATTRIBUTION_SINGLE_SOURCE_LABEL[language].normalize("NFC").toLowerCase());
+}
+
+/**
  * Vocabulary check, deliberately not semantic (same spirit as `BOUNDED_COUNTERCHECK_LIMITATION`):
  * the citing block's `centralFinding` + `mechanism` must contain at least one non-empty `citeAs`
  * name of one of the record's registered sources.
@@ -664,7 +684,8 @@ function validateAttributionClaims(
       if (reference.block.path !== block.path || reference.role !== "supporting") return false;
       const attributionId = reference.evidence.attributionId;
       const record = attributionId === undefined ? undefined : records.get(attributionId);
-      return record !== undefined && record.concordance === "agree" && record.claimRuleId === block.block.claimRuleId;
+      return record !== undefined && (record.concordance === "agree" || record.concordance === "single-source")
+        && record.claimRuleId === block.block.claimRuleId;
     });
     if (!backed) {
       error(state, "ATTRIBUTION_REQUIRED", block.path, "A block owned by an attribution-catalog claim rule must cite an agreed catalog attribution on its supporting evidence.", knownFields(manifest, manifest.claimRuleOwner[block.block.claimRuleId]!, block.block.claimRuleId));
@@ -698,12 +719,26 @@ function validateAttributionClaims(
       || matches.some((match) => match.methodCardId !== record.methodCardId || match.claimRuleId !== record.claimRuleId)) {
       error(state, "ATTRIBUTION_METHOD_MISMATCH", reference.path, "Attribution evidence must use the method card and claim rule of its catalog record.", fields);
     }
-    if (record.concordance !== "agree" || matches.some((match) => match.concordance !== record.concordance)) {
-      error(state, "ATTRIBUTION_NOT_AGREED", reference.path, "Only attributions whose catalog concordance is agree may be cited; single-source, partial or conflicting attributions belong in limitations.", fields);
-    } else if (!hasIndependentLineages(record, catalog)) {
-      error(state, "ATTRIBUTION_LINEAGE_DEPENDENT", reference.path, "An agree attribution requires at least two verified sources from distinct lineage groups.", fields);
-    }
     const blockText = `${reference.block.block.centralFinding} ${reference.block.block.mechanism}`;
+    if ((record.concordance !== "agree" && record.concordance !== "single-source")
+      || matches.some((match) => match.concordance !== record.concordance)) {
+      error(state, "ATTRIBUTION_NOT_AGREED", reference.path, "Only attributions whose catalog concordance is agree or single-source may be cited; partial or conflicting attributions belong in limitations.", fields);
+    } else if (record.concordance === "agree") {
+      if (!hasIndependentLineages(record, catalog)) {
+        error(state, "ATTRIBUTION_LINEAGE_DEPENDENT", reference.path, "An agree attribution requires at least two verified sources from distinct lineage groups.", fields);
+      }
+    } else {
+      // single-source: stated in the body only with its label and at exploratory support.
+      if (!hasVerifiedSingleSource(record, catalog)) {
+        error(state, "ATTRIBUTION_SINGLE_SOURCE_INVALID", reference.path, "A single-source attribution requires exactly one source with a registered, verified lineage group.", fields);
+      }
+      if (!carriesSingleSourceLabel(blockText, state.context.readingContract.language)) {
+        error(state, "ATTRIBUTION_SINGLE_SOURCE_UNLABELED", reference.path, `A block citing a single-source attribution must say so in its central finding or mechanism ("${ATTRIBUTION_SINGLE_SOURCE_LABEL[state.context.readingContract.language]}").`, fields);
+      }
+      if (reference.block.block.supportLevel !== "exploratory") {
+        error(state, "ATTRIBUTION_SINGLE_SOURCE_NOT_EXPLORATORY", reference.path, "A block citing a single-source attribution must use supportLevel exploratory.", fields);
+      }
+    }
     if (!namesAttributionSource(blockText, record, catalog)) {
       error(state, "ATTRIBUTION_SOURCE_NOT_NAMED", reference.path, "A block citing an attribution must name one of its sources in its central finding or mechanism.", fields);
     }

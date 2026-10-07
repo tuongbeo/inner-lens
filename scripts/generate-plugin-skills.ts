@@ -794,9 +794,9 @@ const CAREER_ATTRIBUTION_CARD_ID = "bazi.method.career-attribution.v1";
 function attributionInstruction(system: System): string {
   if (!(activeCardIds(system) as readonly string[]).includes(CAREER_ATTRIBUTION_CARD_ID)) return "";
   return " Attributions come only from the prepared context's `attributionMatches`; never add one the context did not return or recall one from memory."
-    + " State an attribution only when its `concordance` is `agree`: cite its `attributionId` on that block's evidence refs, name a source exactly as one of the match's `sources[].citeAs` names in the block's `centralFinding` or `mechanism`, keep the wording no stronger than the match's `attributionText`, and carry the match's `counterChecks` as counter evidence or a bounded countercheck limitation; a career attribution block without such an agreed `attributionId` is rejected."
+    + " State an attribution only when its `concordance` is `agree` or `single-source`: cite its `attributionId` on that block's evidence refs, name a source exactly as one of the match's `sources[].citeAs` names in the block's `centralFinding` or `mechanism`, keep the wording no stronger than the match's `attributionText`, and carry the match's `counterChecks` as counter evidence or a bounded countercheck limitation; a career attribution block without such an `attributionId` of an `agree` or `single-source` record is rejected."
     + " A `partial` or `conflict` match may appear only as a limitation that restates its `attributionText` (both sides only as that text states them, never a source the match does not list) and names no winner."
-    + " A `single-source` match may appear only as a limitation that restates its `attributionText`, names its one source, and says that no second independent source confirms it; never state it as an attribution."
+    + " A block citing a `single-source` match must also say so in its `centralFinding` or `mechanism` with the label of the reading language (`chỉ một nguồn` for `vi`, `single source` for `en`), use `supportLevel` `exploratory`, and never present the match as agreed or confirmed by a second source."
     + " The `ATTRIBUTION_REVIEW_LIMITATION` entry of `reportScaffold.limitations` (AI-reviewed, no human expert, written in the reading contract's language) is required and must stay in the report verbatim.";
 }
 

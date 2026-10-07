@@ -799,6 +799,7 @@ describe("attribution claim validation", () => {
   const partialId = "ziwei.attribution.test-partial.v1";
   const conflictId = "ziwei.attribution.test-conflict.v1";
   const dependentId = "ziwei.attribution.test-dependent.v1";
+  const singleId = "ziwei.attribution.test-single.v1";
   const careerContract = {
     requestType: "natal" as const,
     domains: ["career"],
@@ -833,6 +834,7 @@ describe("attribution claim validation", () => {
       attributionRecord(partialId, "partial"),
       attributionRecord(conflictId, "conflict"),
       attributionRecord(dependentId, "agree", ["test-source-alpha", "test-source-gamma"]),
+      attributionRecord(singleId, "single-source", ["test-source-alpha"]),
     ].map((record) => overrides[record.id] ?? record);
     return {
       version: 1,
@@ -927,7 +929,7 @@ describe("attribution claim validation", () => {
   it("prepares real attribution matches for every injected record on the career palace", async () => {
     const value = await fixture();
     expect(value.context.attributionMatches.map(({ attributionId }) => attributionId).sort())
-      .toEqual([agreeId, conflictId, dependentId, partialId].sort());
+      .toEqual([agreeId, conflictId, dependentId, partialId, singleId].sort());
     expect(value.context.attributionMatches[0]!.evidenceIds).toEqual([
       "ziwei:palaces[11].palaceId:ziwei.palace.career",
       "ziwei:palaces[11].stars[0].starId:ziwei.star.tai-yang",
@@ -941,6 +943,88 @@ describe("attribution claim validation", () => {
     expect(result).toMatchObject({ valid: true, errors: [] });
     expect(result.validatedReport!.domainAnalysis[0]!.supportingEvidence.map(({ attributionId }) => attributionId))
       .toEqual([agreeId, agreeId, agreeId]);
+  });
+
+  describe("single-source attributions in the body (labelled, exploratory only)", () => {
+    const labelled = "According to Source Alpha (a single source, nothing else confirms it), the sun and moon in the career palace are read as a public-facing working rhythm.";
+
+    function singleBlock(value: Fixture, overrides: Record<string, unknown> = {}) {
+      return { ...attributionBlock(value.context, singleId), centralFinding: labelled, supportLevel: "exploratory", ...overrides };
+    }
+
+    it("accepts a block that cites a single-source record, names its source, carries the single source label and is exploratory", async () => {
+      const value = await fixture();
+      value.report.domainAnalysis[0] = singleBlock(value);
+      const result = await validateFixture(value);
+      expect(result).toMatchObject({ valid: true, errors: [] });
+      expect(result.validatedReport!.domainAnalysis[0]!.supportingEvidence.map(({ attributionId }) => attributionId))
+        .toEqual([singleId, singleId, singleId]);
+    });
+
+    it("rejects the same block without the single source label, once per cited reference", async () => {
+      const value = await fixture();
+      value.report.domainAnalysis[0] = singleBlock(value, { centralFinding: "According to Source Alpha, the sun and moon in the career palace are read as a public-facing working rhythm." });
+      const result = await validateFixture(value);
+      expect(result.errors.map(({ code }) => code)).toEqual([
+        "ATTRIBUTION_SINGLE_SOURCE_UNLABELED", "ATTRIBUTION_SINGLE_SOURCE_UNLABELED", "ATTRIBUTION_SINGLE_SOURCE_UNLABELED",
+      ]);
+    });
+
+    it("accepts the label in the mechanism, matched case-insensitively", async () => {
+      const value = await fixture();
+      value.report.domainAnalysis[0] = singleBlock(value, {
+        centralFinding: "According to Source Alpha, the sun and moon in the career palace are read as a public-facing working rhythm.",
+        mechanism: "This is a Single Source attribution.",
+      });
+      expect(await codes(validateFixture(value))).toEqual([]);
+    });
+
+    it("does not accept the Vietnamese label in an English report (the label follows the reading language)", async () => {
+      const value = await fixture();
+      value.report.domainAnalysis[0] = singleBlock(value, { centralFinding: "According to Source Alpha (chỉ một nguồn), the sun and moon are read as a public-facing rhythm." });
+      expect(await codes(validateFixture(value))).toContain("ATTRIBUTION_SINGLE_SOURCE_UNLABELED");
+    });
+
+    it.each(["moderate-support", "strong-support"])("rejects %s: a single-source block must be exploratory", async (supportLevel) => {
+      const value = await fixture();
+      value.report.domainAnalysis[0] = singleBlock(value, { supportLevel });
+      expect(await codes(validateFixture(value))).toContain("ATTRIBUTION_SINGLE_SOURCE_NOT_EXPLORATORY");
+    });
+
+    it("rejects a block that does not name the record's source even when labelled", async () => {
+      const value = await fixture();
+      value.report.domainAnalysis[0] = singleBlock(value, { centralFinding: "As a single source, the sun and moon in the career palace are read as a public-facing rhythm." });
+      expect(await codes(validateFixture(value))).toContain("ATTRIBUTION_SOURCE_NOT_NAMED");
+    });
+
+    it.each([
+      ["a catalog record that claims single-source but lists two sources", { [singleId]: attributionRecord(singleId, "single-source", ["test-source-alpha", "test-source-beta"]) }],
+      ["a catalog record whose only source has an unverified lineage", { [singleId]: attributionRecord(singleId, "single-source", ["test-source-unverified"]) }],
+    ])("rejects %s", async (_label, overrides) => {
+      const value = await fixture(testCatalog(overrides));
+      value.report.domainAnalysis[0] = singleBlock(value, { centralFinding: labelled.replace("Source Alpha", "Source Unverified") });
+      expect(await codes(validateFixture(value))).toContain("ATTRIBUTION_SINGLE_SOURCE_INVALID");
+    });
+
+    it("trusts the catalog, not a context match that claims agree for a single-source record", async () => {
+      const value = await fixture();
+      value.report.domainAnalysis[0] = singleBlock(value);
+      const lyingContext = {
+        ...value.context,
+        attributionMatches: value.context.attributionMatches.map((match) => (
+          match.attributionId === singleId ? { ...match, concordance: "agree" as const } : match
+        )),
+      };
+      expect(await codes(validateFixture(value, { context: lyingContext }))).toContain("ATTRIBUTION_NOT_AGREED");
+    });
+
+    it("still rejects partial and conflict records, even labelled and exploratory", async () => {
+      for (const attributionId of [partialId, conflictId]) {
+        const value = await fixture();
+        value.report.domainAnalysis[0] = { ...attributionBlock(value.context, attributionId), centralFinding: labelled, supportLevel: "exploratory" };
+        expect(await codes(validateFixture(value))).toContain("ATTRIBUTION_NOT_AGREED");
+      }
+    });
   });
 
   it("(g) keeps attributionId through the MCP tool wrapper's render-validated result", async () => {

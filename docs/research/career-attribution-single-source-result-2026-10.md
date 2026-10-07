@@ -35,3 +35,16 @@ Chính Ấn bị bỏ vì câu duy nhất (「為官多為正官受宣勅不拘�
 - Chính Quan, Thất Sát ở vòng 2 vẫn ở staging (`docs/research/career-attribution-bazi-draft-round2-2026-10.yaml`).
 - Chưa có `agree` nào; mọi nội dung career hiện ra báo cáo qua phần giới hạn.
 - Review chỉ bằng AI; trần chất lượng này phải nêu trong mọi báo cáo (dòng `ATTRIBUTION_REVIEW_LIMITATION` vẫn bắt buộc).
+
+## Cập nhật 2026-10-07: mức hiển thị A (thân báo cáo, có nhãn)
+
+Theo quyết định của chủ repo, `single-source` không còn chỉ nằm ở phần giới hạn. Khối báo cáo được trích bản ghi `single-source` khi:
+
+- nêu tên nguồn duy nhất (luật sẵn có `ATTRIBUTION_SOURCE_NOT_NAMED`);
+- mang nhãn theo ngôn ngữ báo cáo trong `centralFinding` hoặc `mechanism`: `chỉ một nguồn` (vi) hoặc `single source` (en), không phân biệt hoa thường (`ATTRIBUTION_SINGLE_SOURCE_UNLABELED`, kiểm từ vựng);
+- dùng `supportLevel: exploratory` (`ATTRIBUTION_SINGLE_SOURCE_NOT_EXPLORATORY`). Đây là ràng buộc tôi thêm để một nguồn không bao giờ được mang mức hỗ trợ ngang `agree`;
+- catalog còn đúng một nguồn có lineage đã xác minh, validator tính lại từ catalog (`ATTRIBUTION_SINGLE_SOURCE_INVALID`).
+
+`partial` và `conflict` vẫn chỉ ở phần giới hạn. `ATTRIBUTION_REQUIRED` nay chấp nhận cả bản ghi `agree` lẫn `single-source`. Ví dụ báo cáo hợp lệ trên catalog thật: `test/e2e/career-attribution-flow.test.ts`.
+
+Giới hạn cần biết: kiểm nhãn chỉ là kiểm từ vựng; một khối vẫn có thể diễn đạt quá tay quanh nhãn. Hai bản ghi hiện có (Thực Thần, Thiên Tài) là các bản ghi mà hai reviewer đã duyệt cho tầng "chỉ trong phần giới hạn"; chưa review lại cho tầng hiển thị trong thân.

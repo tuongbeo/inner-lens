@@ -25,6 +25,16 @@ export const ATTRIBUTION_REVIEW_LIMITATION = Object.freeze({
   en: "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them.",
 } as const satisfies Record<ReadingContractV2["language"], string>);
 
+/**
+ * The label a block must carry in its `centralFinding` or `mechanism` when it cites a `single-source`
+ * attribution (matched case-insensitively), keyed by `readingContract.language`. The validator checks
+ * the vocabulary only; it never judges the prose.
+ */
+export const ATTRIBUTION_SINGLE_SOURCE_LABEL = Object.freeze({
+  vi: "chỉ một nguồn",
+  en: "single source",
+} as const satisfies Record<ReadingContractV2["language"], string>);
+
 /** Method cards flagged `attributionCatalog` in the runtime manifest (decision D3). */
 const flaggedAttributionCardIds: ReadonlySet<string> = new Set(
   runtimeValidationManifest.methods.filter(({ attributionCatalog }) => attributionCatalog).map(({ id }) => id),
