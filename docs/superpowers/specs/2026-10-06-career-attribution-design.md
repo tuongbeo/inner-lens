@@ -60,6 +60,7 @@ Model không tự quyết mapping nào áp dụng. Matcher là deterministic; va
 |---|---|
 | `id` | canonical id |
 | `subject` | cấu trúc trong lá số (ví dụ "Thiên Cơ + Cự Môn tại cung Quan Lộc", "Chính Quan lộ can tháng"), biểu diễn dạng điều kiện trên canonical ids |
+| `subject` (mở rộng 2026-10-07, chỉ cho `ten-god-exposed`) | `tenGodIds` (≥2, khớp bất kỳ Thập Thần nào, thay cho `tenGodId`) để một bản ghi nói về một nhóm như "Ấn thụ nói chung"; `requires: [{kind: yang-blade}]` đòi chi của ít nhất một trụ là chi Dương Nhận của nhật chủ (bảng cố định theo 《三命通會》 卷五 論陽刃 trong `src/interpretation/runtime/yang-blade.ts`). Evidence của match gồm thêm can ngày và các chi Nhận. |
 | `topic` | `career` (vòng 1) |
 | `schoolProfileId` | đúng một trường phái |
 | `attributionText` | câu paraphrase tiếng Việt do dự án viết |

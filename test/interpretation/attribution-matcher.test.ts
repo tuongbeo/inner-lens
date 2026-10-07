@@ -90,6 +90,69 @@ describe("matchAttributions (natal)", () => {
     expect(bazi([record("bazi.attribution.c.v1", { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.indirect-wealth"), pillar: "day", visibility: "stem" })])).toEqual([]);
   });
 
+  describe("subject extensions: any-of Ten Gods and the Yang Blade requirement", () => {
+    const resource = [id("bazi.ten-god.direct-resource"), id("bazi.ten-god.indirect-resource")];
+    // Month hidden holds indirect-resource at tenGodIds[2]; hour stem is rob-wealth, hour hidden has indirect-resource at tenGodIds[1].
+    it("matches any Ten God of a tenGodIds list, one match per occurrence, in fact-path order", () => {
+      const matches = bazi([record("bazi.attribution.any.v1", { kind: "ten-god-exposed", tenGodIds: resource, visibility: "hidden" })]);
+      expect(matches.map((m) => m.evidenceIds)).toEqual([
+        [evidenceFor("pillars[1].tenGodIds[2]", "bazi.ten-god.indirect-resource")],
+        [evidenceFor("pillars[3].tenGodIds[1]", "bazi.ten-god.indirect-resource")],
+      ]);
+      // Neither Ten God of the list is a stem exposure in this chart, so a stem subject matches nothing.
+      expect(bazi([record("bazi.attribution.any.v1", { kind: "ten-god-exposed", tenGodIds: resource, visibility: "stem" })])).toEqual([]);
+      // A single-id list member behaves like tenGodId for that member.
+      expect(bazi([record("bazi.attribution.any.v1", { kind: "ten-god-exposed", tenGodIds: [id("bazi.ten-god.eating-god"), id("bazi.ten-god.friend")], pillar: "month", visibility: "stem" })])
+        .map((m) => m.evidenceIds)).toEqual([["bazi:pillars[1].tenGodIds[0]:bazi.ten-god.eating-god"]]);
+    });
+
+    function withBladeChart(mutate: (canonical: { pillars: Array<Record<string, unknown>> }) => void) {
+      const canonical = structuredClone(baziCanonical) as { pillars: Array<Record<string, unknown>> };
+      mutate(canonical);
+      return { canonical, index: buildEvidenceIndex("bazi", canonical) };
+    }
+    const sevenKillings = { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.seven-killings"), visibility: "hidden", requires: [{ kind: "yang-blade" }] } as const;
+    const withoutRequirement = { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.seven-killings"), visibility: "hidden" } as const;
+
+    it("does not match a Ten God subject that requires a Yang Blade when no pillar branch is the blade branch (fixture day stem jia needs mao)", () => {
+      expect(bazi([record("bazi.attribution.blade.v1", withoutRequirement)])).toHaveLength(1);
+      expect(bazi([record("bazi.attribution.blade.v1", sevenKillings)])).toEqual([]);
+    });
+
+    it("matches when a pillar branch is the day stem's blade branch, citing the Ten God, the day stem and that branch", () => {
+      for (const [pillarIndex, label] of [[0, "year"], [1, "month"], [2, "day"], [3, "hour"]] as const) {
+        const { canonical, index } = withBladeChart((c) => { c.pillars[pillarIndex]!.branchId = "common.branch.mao"; });
+        const matches = matchAttributions({ system: "bazi", canonical, evidenceIndex: index, records: [record("bazi.attribution.blade.v1", sevenKillings)] });
+        expect(matches, label).toHaveLength(1);
+        const find = (factPath: string) => index.find((entry) => entry.factPath === factPath)!.evidenceId;
+        expect(matches[0]!.evidenceIds, label).toEqual([
+          find("pillars[1].tenGodIds[1]"),
+          find("pillars[2].stemId"),
+          find(`pillars[${pillarIndex}].branchId`),
+        ]);
+      }
+    });
+
+    it("cites every pillar branch that is the blade branch, in pillar order, once each", () => {
+      const { canonical, index } = withBladeChart((c) => { c.pillars[0]!.branchId = "common.branch.mao"; c.pillars[3]!.branchId = "common.branch.mao"; });
+      const [match] = matchAttributions({ system: "bazi", canonical, evidenceIndex: index, records: [record("bazi.attribution.blade.v1", sevenKillings)] });
+      const paths = match!.evidenceIds.map((evidenceId) => index.find((entry) => entry.evidenceId === evidenceId)!.factPath);
+      expect(paths).toEqual(["pillars[1].tenGodIds[1]", "pillars[2].stemId", "pillars[0].branchId", "pillars[3].branchId"]);
+    });
+
+    it("never matches a day master with no blade (yin stem), even if a branch looks like a blade", () => {
+      const { canonical, index } = withBladeChart((c) => { c.pillars[2]!.stemId = "common.stem.yi"; c.pillars[3]!.branchId = "common.branch.mao"; });
+      expect(matchAttributions({ system: "bazi", canonical, evidenceIndex: index, records: [record("bazi.attribution.blade.v1", sevenKillings)] })).toEqual([]);
+    });
+
+    it("uses the day stem's own blade branch (bing needs wu, not mao)", () => {
+      const { canonical, index } = withBladeChart((c) => { c.pillars[2]!.stemId = "common.stem.bing"; c.pillars[3]!.branchId = "common.branch.mao"; });
+      expect(matchAttributions({ system: "bazi", canonical, evidenceIndex: index, records: [record("bazi.attribution.blade.v1", sevenKillings)] })).toEqual([]);
+      const wu = withBladeChart((c) => { c.pillars[2]!.stemId = "common.stem.bing"; c.pillars[3]!.branchId = "common.branch.wu"; });
+      expect(matchAttributions({ system: "bazi", canonical: wu.canonical, evidenceIndex: wu.index, records: [record("bazi.attribution.blade.v1", sevenKillings)] })).toHaveLength(1);
+    });
+  });
+
   it("matches Quan Loc with Thai Duong + Thai Am and cites the palace and each star entry", () => {
     const matches = ziwei([record("ziwei.attribution.d.v1", {
       kind: "ziwei-palace-stars",

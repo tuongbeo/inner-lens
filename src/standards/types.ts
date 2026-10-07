@@ -243,8 +243,16 @@ export interface OmdsCatalogData {
   methodCards: GeneratedMethodCard[];
 }
 
+/** Extra chart condition a Ten God subject needs besides the exposure itself; every listed condition must hold. */
+export type AttributionRequirement = { kind: "yang-blade" };
+
+/** The Ten God(s) of an exposure: exactly one of `tenGodId` or `tenGodIds` (two or more, any of which matches). */
+export type AttributionTenGodSelector =
+  | { tenGodId: CanonicalId; tenGodIds?: never }
+  | { tenGodIds: CanonicalId[]; tenGodId?: never };
+
 export type AttributionSubject =
-  | { kind: "ten-god-exposed"; tenGodId: CanonicalId; pillar?: "year" | "month" | "day" | "hour"; visibility: "stem" | "hidden" }
+  | ({ kind: "ten-god-exposed"; pillar?: "year" | "month" | "day" | "hour"; visibility: "stem" | "hidden"; requires?: AttributionRequirement[] } & AttributionTenGodSelector)
   | { kind: "ziwei-palace-stars"; palaceId: CanonicalId; starIds: CanonicalId[] }
   | { kind: "ziwei-annual-transformation"; transformationId: CanonicalId; palaceId: CanonicalId };
 
