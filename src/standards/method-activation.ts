@@ -88,6 +88,7 @@ const ORACLE_SOURCE_ROLES = new Set<SourceRole>(["calculation-oracle", "differen
 const PINNED_REVISION = /^[0-9a-f]{40}$/;
 /** `classical-text` sources pin the Wikisource numeric revid (decimal string); integrity lives in `pinnedFiles[].sha256`. */
 const WIKISOURCE_REVID = /^[0-9]+$/;
+const UNVERIFIED_LINEAGE_GROUP = "unverified";
 const TEMPORAL_LAYERS_BY_SYSTEM = {
   liuyao: new Set(["casting-moment"]),
   bazi: new Set(["natal", "long-cycle", "annual", "monthly", "daily"]),
@@ -433,6 +434,11 @@ function assertScopedClassicalTextSource(
 ): void {
   if (!WIKISOURCE_REVID.test(source.revision)) {
     throw new Error(`classical-text source ${sourceId} for ${methodCard.id} must have an exact pinned revision`);
+  }
+  // Ruling R7 (defense in depth): a text whose lineage is unverified, or not recorded, is never an
+  // independent classical source and never backs a flagged card's claim rule.
+  if (source.lineageGroup === undefined || source.lineageGroup === UNVERIFIED_LINEAGE_GROUP) {
+    throw new Error(`classical-text source ${sourceId} for ${methodCard.id} has an unverified lineage`);
   }
   if (source.reviewStatus !== "source-checked" && source.reviewStatus !== "cross-validated") {
     throw new Error(`classical-text source ${sourceId} for ${methodCard.id} must be source-checked`);

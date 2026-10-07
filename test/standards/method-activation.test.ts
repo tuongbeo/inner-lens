@@ -33,6 +33,7 @@ type ActivationSourceFixture = {
   systems: string[];
   schoolProfileIds: string[];
   attestationIds?: string[];
+  lineageGroup?: string;
 };
 
 const ATTESTATION_ID = "private-owner-attestation.approved-method-authority.2026-09-02";
@@ -953,6 +954,7 @@ describe("classical-text authority for attribution-catalog cards (D3)", () => {
     reviewStatus: "source-checked",
     systems: ["bazi"],
     schoolProfileIds: [],
+    lineageGroup: "ditiansui",
   };
   const sources = new Map<string, ActivationSourceFixture>([
     ["classic-fixture", classicFixture],
@@ -960,6 +962,8 @@ describe("classical-text authority for attribution-catalog cards (D3)", () => {
     ["classic-other-school", { ...classicFixture, schoolProfileIds: ["bazi.school.strength-balancing.v1"] }],
     ["classic-unscoped", { ...classicFixture, systems: [] }],
     ["classic-proposed", { ...classicFixture, reviewStatus: "proposed" }],
+    ["classic-unverified", { ...classicFixture, lineageGroup: "unverified" }],
+    ["classic-no-lineage", { role: "classical-text", revision: CLASSIC_REVISION, reviewStatus: "source-checked", systems: ["bazi"], schoolProfileIds: [] }],
     ["dissent-fixture", { role: "dissent", revision: PINNED_AUTHORITY_REVISION, reviewStatus: "source-checked", systems: ["bazi"], schoolProfileIds: [BAZI_SCHOOL_ID] }],
     ["calc-library-fixture", { role: "calculation-library", revision: PINNED_AUTHORITY_REVISION, reviewStatus: "cross-validated", systems: ["bazi"], schoolProfileIds: [BAZI_SCHOOL_ID] }],
   ]);
@@ -992,6 +996,21 @@ describe("classical-text authority for attribution-catalog cards (D3)", () => {
         catalogWith(careerCard(true, ["classic-fixture", sourceId])),
         registry([careerRecord(["classic-fixture", sourceId])], sources),
       ), sourceId).toThrow(new RegExp(`${sourceId} .*must be method-authority or classical-text`));
+    }
+  });
+
+  // Ruling R7, defense in depth: a classical-text source whose lineage is unverified (or missing)
+  // can never back a flagged card's claim rule, alone or beside a verified text.
+  it("(e) rejects a classical-text source with an unverified or missing lineageGroup on a flagged card", () => {
+    for (const sourceId of ["classic-unverified", "classic-no-lineage"]) {
+      expect(() => assertMethodActivation(
+        catalogWith(careerCard(true, [sourceId])),
+        registry([careerRecord([sourceId])], sources),
+      ), sourceId).toThrow(new RegExp(`${sourceId} .*unverified lineage`));
+      expect(() => assertMethodActivation(
+        catalogWith(careerCard(true, ["classic-fixture", sourceId])),
+        registry([careerRecord(["classic-fixture", sourceId])], sources),
+      ), sourceId).toThrow(new RegExp(`${sourceId} .*unverified lineage`));
     }
   });
 

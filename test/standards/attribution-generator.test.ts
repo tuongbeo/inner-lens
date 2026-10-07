@@ -42,7 +42,7 @@ function attribution(id: string, sourceIds: string[]): object {
     id,
     topic: "career",
     schoolProfileId: "bazi.school.ziping",
-    methodCardId: "bazi.method.ten-gods",
+    methodCardId: "bazi.method.career-attribution.v1",
     claimRuleId: "bazi.claim.career-test",
     subject: { kind: "ten-god-exposed", tenGodId: "bazi.ten-god.direct-officer", visibility: "stem" },
     attributionText: "Theo 《子平真詮》, Chính Quan lộ can tháng thường được gán với khuôn phép trong công việc.",

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import * as OpenCC from "opencc-js";
 import { parse } from "yaml";
+import { omdsCatalogData } from "./generated/omds-catalog.js";
 import { loadMethodActivationRegistry } from "./method-activation.js";
 import type { AttributionRecord } from "./types.js";
 
@@ -18,6 +19,19 @@ export interface AttributionSourceInfo {
 export interface AssertAttributionOptions {
   /** Source map to check against; defaults to the real `source-register.yaml` under `rootDir`. */
   sources?: ReadonlyMap<string, AttributionSourceInfo>;
+  /**
+   * Method card IDs allowed to own attribution records; defaults to the cards flagged
+   * `attributionCatalog: true` in the generated OMDS catalog.
+   */
+  flaggedMethodCardIds?: ReadonlySet<string>;
+}
+
+function defaultFlaggedMethodCardIds(): ReadonlySet<string> {
+  return new Set(
+    (omdsCatalogData.methodCards as readonly { id: string; attributionCatalog?: boolean }[])
+      .filter((card) => card.attributionCatalog === true)
+      .map((card) => card.id),
+  );
 }
 
 const SCHEMA_ID = "https://inner.lens/omds/schemas/attribution.schema.json";
@@ -76,6 +90,7 @@ export function assertAttributionCatalog(
   options: AssertAttributionOptions = {},
 ): void {
   const sources = options.sources ?? defaultSources(rootDir);
+  const flaggedMethodCardIds = options.flaggedMethodCardIds ?? defaultFlaggedMethodCardIds();
   const normalize = OpenCC.Converter({ from: "cn", to: "tw" });
   const pinnedCache = new Map<string, string>();
   const errors: string[] = [];
@@ -96,6 +111,10 @@ export function assertAttributionCatalog(
 
     if (seenIds.has(record.id)) fail("Duplicate attribution record id");
     seenIds.add(record.id);
+
+    if (!flaggedMethodCardIds.has(record.methodCardId)) {
+      fail(`method card ${record.methodCardId} is not flagged attributionCatalog: true`);
+    }
 
     if (record.sources.length === 0) fail("requires at least one source");
 

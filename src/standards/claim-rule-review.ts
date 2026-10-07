@@ -48,6 +48,8 @@ export interface ClaimRuleReviewAuthoritySource {
   /** Declared scope; checked for `classical-text` sources (decision D3). */
   systems?: readonly string[];
   schoolProfileIds?: readonly string[];
+  /** Lineage group; a `classical-text` source must carry a verified one (ruling R7). */
+  lineageGroup?: string;
 }
 
 /** The subset of a private owner attestation record needed to confirm a matching revision. */
@@ -300,6 +302,9 @@ function assertClassicalTextReviewSources(
     const prefix = `Claim-rule review ${record.claimRuleId} classical-text source ${sourceId} for ${methodCard.id}`;
     if (source!.reviewStatus !== "source-checked" && source!.reviewStatus !== "cross-validated") {
       throw new Error(`${prefix} must be source-checked`);
+    }
+    if (source!.lineageGroup === undefined || source!.lineageGroup === "unverified") {
+      throw new Error(`${prefix} has an unverified lineage`);
     }
     const systems = source!.systems ?? [];
     const schoolProfileIds = source!.schoolProfileIds ?? [];

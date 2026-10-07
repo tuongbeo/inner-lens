@@ -40,7 +40,7 @@ function record(overrides: Partial<AttributionRecord> = {}): AttributionRecord {
     id: parseCanonicalId("bazi.attribution.career.test-one"),
     topic: "career",
     schoolProfileId: parseCanonicalId("bazi.school.ziping"),
-    methodCardId: parseCanonicalId("bazi.method.ten-gods"),
+    methodCardId: parseCanonicalId("bazi.method.career-attribution.v1"),
     claimRuleId: parseCanonicalId("bazi.claim.career-test"),
     subject: { kind: "ten-god-exposed", tenGodId: parseCanonicalId("bazi.ten-god.direct-officer"), visibility: "stem" },
     attributionText: "Theo 《子平真詮》, Chính Quan lộ can tháng thường được gán với khuôn phép trong công việc.",
@@ -134,6 +134,23 @@ describe("assertAttributionCatalog", () => {
   it("rejects unknown sources and non classical-text roles", () => {
     expect(() => check([record({ concordance: "partial", sources: [ref("classic.nope", "官星")] })])).toThrow(/unknown source/i);
     expect(() => check([record({ concordance: "partial", sources: [ref("classic.fake-method", "官星")] })])).toThrow(/classical-text/);
+  });
+
+  // Task 10A review: a record must be owned by a method card flagged `attributionCatalog: true` in
+  // the generated OMDS catalog; the flagged set is injectable for tests.
+  it("rejects a record whose methodCardId is not a card flagged attributionCatalog: true", () => {
+    for (const methodCardId of ["bazi.method.strength-balancing.v1", "bazi.method.ten-gods"]) {
+      expect(() => check([record({ methodCardId: parseCanonicalId(methodCardId) })]), methodCardId)
+        .toThrow(new RegExp(`bazi\\.attribution\\.career\\.test-one: method card ${methodCardId.replaceAll(".", "\\.")} is not flagged attributionCatalog: true`));
+    }
+  });
+
+  it("uses an injected flagged-card set instead of the generated catalog", () => {
+    const flaggedMethodCardIds = new Set(["bazi.method.ten-gods"]);
+    const options = { sources, flaggedMethodCardIds };
+    expect(() => assertAttributionCatalog([record({ methodCardId: parseCanonicalId("bazi.method.ten-gods") })], root, options)).not.toThrow();
+    expect(() => assertAttributionCatalog([record()], root, options))
+      .toThrow(/method card bazi\.method\.career-attribution\.v1 is not flagged attributionCatalog: true/);
   });
 
   it("rejects duplicate record ids", () => {

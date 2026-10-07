@@ -232,12 +232,15 @@ describe("assertClaimRuleReviews with classical-text sources (D3)", () => {
     reviewStatus: "source-checked",
     systems: ["bazi"],
     schoolProfileIds: [],
+    lineageGroup: "ditiansui",
   };
   const sources = new Map<string, ClaimRuleReviewAuthoritySource>([
     ["classic-fixture", classic],
     ["classic-ziwei", { ...classic, systems: ["ziwei"] }],
     ["classic-other-school", { ...classic, schoolProfileIds: ["bazi.school.strength-balancing.v1"] }],
     ["classic-proposed", { ...classic, reviewStatus: "proposed" }],
+    ["classic-unverified", { ...classic, lineageGroup: "unverified" }],
+    ["classic-no-lineage", { role: "classical-text", revision: classicRevision, reviewStatus: "source-checked", systems: ["bazi"], schoolProfileIds: [] }],
     ["dissent-fixture", { role: "dissent", revision: otherRevision, reviewStatus: "source-checked" }],
     ["calc-library-fixture", { role: "calculation-library", revision: otherRevision, reviewStatus: "cross-validated" }],
   ]);
@@ -266,6 +269,14 @@ describe("assertClaimRuleReviews with classical-text sources (D3)", () => {
     expect(check(true, ["classic-ziwei"])).toThrow(/classic-ziwei .*wrong system scope/);
     expect(check(true, ["classic-other-school"])).toThrow(/classic-other-school .*wrong school scope/);
     expect(check(true, ["classic-proposed"])).toThrow(/classic-proposed .*source-checked/);
+  });
+
+  // Ruling R7, defense in depth: an unverified (or missing) lineage never backs a flagged card's review.
+  it("(e) rejects a classical-text source with an unverified or missing lineageGroup", () => {
+    for (const sourceId of ["classic-unverified", "classic-no-lineage"]) {
+      expect(check(true, [sourceId]), sourceId).toThrow(new RegExp(`${sourceId} .*unverified lineage`));
+      expect(check(true, ["classic-fixture", sourceId]), sourceId).toThrow(new RegExp(`${sourceId} .*unverified lineage`));
+    }
   });
 
   it("leaves the unflagged method-authority requirement unchanged", () => {
