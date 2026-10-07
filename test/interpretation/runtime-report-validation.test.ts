@@ -104,6 +104,7 @@ const activeManifest: RuntimeValidationManifestV2 = Object.freeze({
     requiresCountercheck: true,
     temporalLayers: ["natal"],
     requiredSafetyCategories: [],
+    attributionCatalog: false,
   })],
   claimRuleOwner: { [claimRuleId]: methodCardId },
   claimRules: {

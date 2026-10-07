@@ -249,3 +249,111 @@ describe("career attribution flow with injected agree records", () => {
     expect(result.errors.map(({ code }) => code)).toEqual(["ATTRIBUTION_EVIDENCE_MISMATCH"]);
   });
 });
+
+/**
+ * Final-review finding C1: `bazi.method.career-attribution.v1` is flagged `attributionCatalog`, so
+ * its claim rule is usable ONLY with an agreed catalog attribution. Records are injected test-only
+ * data (never the shipped registry) bound to the real flagged card and its real claim rule.
+ */
+describe("career attribution flow on the flagged Bazi card", () => {
+  const owner = { methodCardId: baziCard, claimRuleId: baziRule };
+  const agreeId = "bazi.attribution.e2e-direct-officer-agree";
+  const partialId = "bazi.attribution.e2e-direct-officer-partial";
+
+  function record(attributionId: string, concordance: AttributionRecord["concordance"]): AttributionRecord {
+    return {
+      id: id(attributionId),
+      topic: "career",
+      schoolProfileId: id(baziContract.schoolProfileId),
+      methodCardId: id(baziCard),
+      claimRuleId: id(baziRule),
+      subject: { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.direct-officer"), pillar: "year", visibility: "stem" },
+      attributionText: "Test-only attribution.",
+      sources: ["e2e-bazi-alpha", "e2e-bazi-beta"].map((sourceId) => ({ sourceId, locator: "test", quote: "test" })),
+      concordance,
+      counterChecks: [],
+      reviews: [],
+    };
+  }
+
+  const catalog: AttributionCatalogData = {
+    version: 1,
+    records: [record(agreeId, "agree"), record(partialId, "partial")],
+    sources: {
+      "e2e-bazi-alpha": { title: "Alpha", citeAs: ["E2E Bazi Alpha"], lineageGroup: "e2e-bazi-lineage-alpha" },
+      "e2e-bazi-beta": { title: "Beta", citeAs: ["E2E Bazi Beta"], lineageGroup: "e2e-bazi-lineage-beta" },
+    },
+  };
+  const named = { centralFinding: "Theo E2E Bazi Alpha, Chính Quan lộ can năm thường được gán với một hướng nghề.", mechanism: "Bounded mechanism." };
+
+  async function setup(records = catalog.records) {
+    const { bazi } = await buildCareerFixtures();
+    const context = await prepareInterpretation({
+      system: "bazi",
+      canonicalResult: bazi,
+      readingContract: baziContract,
+      attributionRecords: records,
+    });
+    return { bazi, context };
+  }
+
+  function validate(value: Awaited<ReturnType<typeof setup>>, report: unknown) {
+    return validateRuntimeReportForTest({
+      canonicalResult: value.bazi,
+      readingContract: baziContract,
+      preparedContextDigest: value.context.preparedContextDigest,
+      report,
+      attempt: 1,
+    }, {
+      runtimeManifest: runtimeValidationManifest,
+      prepareInterpretation: async () => value.context,
+      attributionCatalog: catalog,
+    });
+  }
+
+  function draft(value: Awaited<ReturnType<typeof setup>>, attributionId?: string, text = named) {
+    const report = structuredClone(value.context.reportScaffold) as Record<string, any>;
+    report.domainAnalysis = [block(baziRule, [evidenceFor(value.context, "pillars[0].tenGodIds[0]", owner, attributionId)], text)];
+    return report;
+  }
+
+  it("accepts an agreed attribution on the flagged card", async () => {
+    const value = await setup();
+    expect(await validate(value, draft(value, agreeId))).toMatchObject({ valid: true, errors: [] });
+  });
+
+  it("rejects the reviewer's probe: the same block without an attributionId (ATTRIBUTION_REQUIRED)", async () => {
+    const value = await setup();
+    const result = await validate(value, draft(value, undefined, {
+      centralFinding: "Chính Quan lộ can năm thường được gán với con đường quan chức, quản lý.",
+      mechanism: "Bounded mechanism.",
+    }));
+    expect(result.valid).toBe(false);
+    expect(result.errors.map(({ code, path }) => `${code} ${path}`)).toEqual([
+      "ATTRIBUTION_REQUIRED /report/domainAnalysis/0",
+      "ATTRIBUTION_REQUIRED /report/domainAnalysis/0/supportingEvidence/0",
+    ]);
+  });
+
+  it("rejects a flagged block whose only attribution is a partial record", async () => {
+    const value = await setup();
+    const result = await validate(value, draft(value, partialId));
+    expect(result.errors.map(({ code, path }) => `${code} ${path}`)).toEqual([
+      "ATTRIBUTION_REQUIRED /report/domainAnalysis/0",
+      "ATTRIBUTION_NOT_AGREED /report/domainAnalysis/0/supportingEvidence/0",
+    ]);
+  });
+
+  it("rejects a flagged block whose agreed attribution appears only on counter evidence", async () => {
+    const value = await setup();
+    const report = draft(value, agreeId);
+    const flaggedBlock = report.domainAnalysis[0];
+    flaggedBlock.counterEvidence = flaggedBlock.supportingEvidence;
+    flaggedBlock.supportingEvidence = [evidenceFor(value.context, "pillars[1].tenGodIds[0]", owner)];
+    const result = await validate(value, report);
+    expect(result.errors.map(({ code, path }) => `${code} ${path}`)).toEqual(expect.arrayContaining([
+      "ATTRIBUTION_REQUIRED /report/domainAnalysis/0",
+      "ATTRIBUTION_REQUIRED /report/domainAnalysis/0/supportingEvidence/0",
+    ]));
+  });
+});

@@ -637,6 +637,9 @@ function namesAttributionSource(
  * concordance / method / lineage / source names are recomputed from the catalog even where the
  * prepared context carries a copy; a context copy that disagrees with the catalog is rejected.
  * Attribution evidence still passes through every other evidence, ownership and safety check.
+ * Evidence and blocks owned by a method card flagged `attributionCatalog` in the runtime manifest
+ * must carry an attribution (ATTRIBUTION_REQUIRED), so such a card cannot be used as a free claim
+ * channel for prose written without a reviewed catalog record.
  */
 function validateAttributionClaims(
   state: ValidationState,
@@ -645,9 +648,38 @@ function validateAttributionClaims(
 ): void {
   if (state.context === null || state.report === null) return;
   const records = new Map(catalog.records.map((record) => [record.id, record]));
-  for (const reference of reportEvidenceReferences(state.report)) {
+  const flaggedMethods = new Set(manifest.methods.filter((method) => method.attributionCatalog).map(({ id }) => id));
+  const flaggedClaim = (claimRuleId: CanonicalId) => (
+    Object.hasOwn(manifest.claimRuleOwner, claimRuleId) && flaggedMethods.has(manifest.claimRuleOwner[claimRuleId]!)
+  );
+  const references = reportEvidenceReferences(state.report);
+
+  // Finding C1: a card flagged `attributionCatalog` has no content channel other than the reviewed
+  // catalog. Every material block owned by its claim rule needs at least one supporting reference
+  // that carries an attributionId of an `agree` catalog record for that same claim rule (the
+  // per-reference checks below then bind it to the authoritative match).
+  for (const block of reportMaterialBlocks(state.report)) {
+    if (!flaggedClaim(block.block.claimRuleId)) continue;
+    const backed = references.some((reference) => {
+      if (reference.block.path !== block.path || reference.role !== "supporting") return false;
+      const attributionId = reference.evidence.attributionId;
+      const record = attributionId === undefined ? undefined : records.get(attributionId);
+      return record !== undefined && record.concordance === "agree" && record.claimRuleId === block.block.claimRuleId;
+    });
+    if (!backed) {
+      error(state, "ATTRIBUTION_REQUIRED", block.path, "A block owned by an attribution-catalog claim rule must cite an agreed catalog attribution on its supporting evidence.", knownFields(manifest, manifest.claimRuleOwner[block.block.claimRuleId]!, block.block.claimRuleId));
+    }
+  }
+
+  for (const reference of references) {
     const attributionId = reference.evidence.attributionId;
-    if (attributionId === undefined) continue;
+    if (attributionId === undefined) {
+      if (flaggedMethods.has(reference.evidence.methodCardId) || flaggedClaim(reference.evidence.claimRuleId)
+        || flaggedClaim(reference.block.block.claimRuleId)) {
+        error(state, "ATTRIBUTION_REQUIRED", reference.path, "Evidence of an attribution-catalog method card or claim rule must carry the matched attributionId.", knownFields(manifest, reference.evidence.methodCardId, reference.evidence.claimRuleId));
+      }
+      continue;
+    }
     const fields = knownFields(manifest, reference.evidence.methodCardId, reference.evidence.claimRuleId);
     const record = records.get(attributionId);
     const matches = state.context.attributionMatches.filter((match) => match.attributionId === attributionId);

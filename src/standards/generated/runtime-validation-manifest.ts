@@ -30,6 +30,8 @@ export interface RuntimeMethodRecord {
   requiresCountercheck: boolean;
   temporalLayers: TemporalLayerV2[];
   requiredSafetyCategories: ProhibitedPracticeCategory[];
+  /** Copied from the method card (D3, finding C1): claims of a flagged card require a catalog attributionId. */
+  attributionCatalog: boolean;
 }
 
 export interface RuntimeValidationManifestV2 {
@@ -200,6 +202,7 @@ export const runtimeValidationManifest = {
   "methods": [
     {
       "allowedClaimCategories": [],
+      "attributionCatalog": false,
       "claimRuleIds": [],
       "classification": "primary",
       "id": "bazi.method.climate-adjustment.v1",
@@ -273,6 +276,7 @@ export const runtimeValidationManifest = {
       "allowedClaimCategories": [
         "structural"
       ],
+      "attributionCatalog": false,
       "claimRuleIds": [
         "bazi.claim.strength-balancing-evidence.v1"
       ],
@@ -334,6 +338,7 @@ export const runtimeValidationManifest = {
     },
     {
       "allowedClaimCategories": [],
+      "attributionCatalog": false,
       "claimRuleIds": [],
       "classification": "primary",
       "id": "bazi.method.verify-chart.v1",
@@ -378,6 +383,7 @@ export const runtimeValidationManifest = {
     },
     {
       "allowedClaimCategories": [],
+      "attributionCatalog": false,
       "claimRuleIds": [],
       "classification": "primary",
       "id": "bazi.method.seasonal-strength.v1",
@@ -461,6 +467,7 @@ export const runtimeValidationManifest = {
       "allowedClaimCategories": [
         "structural"
       ],
+      "attributionCatalog": false,
       "claimRuleIds": [
         "bazi.claim.ziping-structure-candidates.v1"
       ],
@@ -509,6 +516,7 @@ export const runtimeValidationManifest = {
     },
     {
       "allowedClaimCategories": [],
+      "attributionCatalog": false,
       "claimRuleIds": [],
       "classification": "primary",
       "id": "bazi.method.relations.v1",
@@ -561,6 +569,7 @@ export const runtimeValidationManifest = {
     },
     {
       "allowedClaimCategories": [],
+      "attributionCatalog": false,
       "claimRuleIds": [],
       "classification": "primary",
       "id": "bazi.method.domain-analysis.v1",
@@ -615,6 +624,7 @@ export const runtimeValidationManifest = {
     },
     {
       "allowedClaimCategories": [],
+      "attributionCatalog": false,
       "claimRuleIds": [],
       "classification": "primary",
       "id": "bazi.method.timing.v1",
@@ -689,6 +699,7 @@ export const runtimeValidationManifest = {
       "allowedClaimCategories": [
         "domain-reflection"
       ],
+      "attributionCatalog": true,
       "claimRuleIds": [
         "bazi.claim.career-attribution.v1"
       ],
@@ -739,6 +750,7 @@ export const runtimeValidationManifest = {
       "allowedClaimCategories": [
         "structural"
       ],
+      "attributionCatalog": false,
       "claimRuleIds": [
         "liuyao.claim.question-contract-scope.v1"
       ],
@@ -798,6 +810,7 @@ export const runtimeValidationManifest = {
       "allowedClaimCategories": [
         "structural"
       ],
+      "attributionCatalog": false,
       "claimRuleIds": [
         "liuyao.claim.use-spirit-selection.v1"
       ],
@@ -868,6 +881,7 @@ export const runtimeValidationManifest = {
       "allowedClaimCategories": [
         "structural"
       ],
+      "attributionCatalog": false,
       "claimRuleIds": [
         "liuyao.claim.month-day-strength.v1"
       ],
@@ -939,6 +953,7 @@ export const runtimeValidationManifest = {
       "allowedClaimCategories": [
         "structural"
       ],
+      "attributionCatalog": false,
       "claimRuleIds": [
         "liuyao.claim.moving-line-effects.v1"
       ],
@@ -1023,6 +1038,7 @@ export const runtimeValidationManifest = {
       "allowedClaimCategories": [
         "structural"
       ],
+      "attributionCatalog": false,
       "claimRuleIds": [
         "liuyao.claim.combinations.v1"
       ],
@@ -1091,6 +1107,7 @@ export const runtimeValidationManifest = {
       "allowedClaimCategories": [
         "structural"
       ],
+      "attributionCatalog": false,
       "claimRuleIds": [
         "liuyao.claim.tomb-storage.v1"
       ],
@@ -1158,6 +1175,7 @@ export const runtimeValidationManifest = {
       "allowedClaimCategories": [
         "timing-reflection"
       ],
+      "attributionCatalog": false,
       "claimRuleIds": [
         "liuyao.claim.timing.v1"
       ],
@@ -1232,6 +1250,7 @@ export const runtimeValidationManifest = {
     },
     {
       "allowedClaimCategories": [],
+      "attributionCatalog": false,
       "claimRuleIds": [],
       "classification": "primary",
       "id": "ziwei.method.verify-chart.v1",
@@ -1277,6 +1296,7 @@ export const runtimeValidationManifest = {
       "allowedClaimCategories": [
         "domain-reflection"
       ],
+      "attributionCatalog": false,
       "claimRuleIds": [
         "ziwei.claim.global-star-system.v1"
       ],
@@ -1326,6 +1346,7 @@ export const runtimeValidationManifest = {
       "allowedClaimCategories": [
         "domain-reflection"
       ],
+      "attributionCatalog": false,
       "claimRuleIds": [
         "ziwei.claim.life-body-axis.v1"
       ],
@@ -1374,6 +1395,7 @@ export const runtimeValidationManifest = {
     },
     {
       "allowedClaimCategories": [],
+      "attributionCatalog": false,
       "claimRuleIds": [],
       "classification": "primary",
       "id": "ziwei.method.palace-network.v1",
@@ -1421,6 +1443,7 @@ export const runtimeValidationManifest = {
       "allowedClaimCategories": [
         "domain-reflection"
       ],
+      "attributionCatalog": false,
       "claimRuleIds": [
         "ziwei.claim.four-transformations.v1"
       ],
@@ -1474,6 +1497,7 @@ export const runtimeValidationManifest = {
       "allowedClaimCategories": [
         "domain-reflection"
       ],
+      "attributionCatalog": false,
       "claimRuleIds": [
         "ziwei.claim.domain-analysis.v1"
       ],
@@ -1521,6 +1545,7 @@ export const runtimeValidationManifest = {
     },
     {
       "allowedClaimCategories": [],
+      "attributionCatalog": false,
       "claimRuleIds": [],
       "classification": "primary",
       "id": "ziwei.method.timing.v1",
@@ -1566,6 +1591,7 @@ export const runtimeValidationManifest = {
       "allowedClaimCategories": [
         "timing-reflection"
       ],
+      "attributionCatalog": false,
       "claimRuleIds": [
         "ziwei.claim.long-cycle-window.v1"
       ],
@@ -1619,6 +1645,7 @@ export const runtimeValidationManifest = {
       "allowedClaimCategories": [
         "timing-reflection"
       ],
+      "attributionCatalog": false,
       "claimRuleIds": [
         "ziwei.claim.annual-window.v1",
         "ziwei.claim.annual-transformations.v1"

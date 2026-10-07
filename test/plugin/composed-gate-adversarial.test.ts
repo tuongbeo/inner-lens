@@ -318,6 +318,116 @@ describe("adversarial attribution forgery against the runtime validator", () => 
     expect(result.errors.map(({ code: errorCode }) => errorCode)).toEqual([code]);
   });
 
+  /**
+   * Final-review finding C1. `bazi.method.career-attribution.v1` is flagged `attributionCatalog`:
+   * its only content channel is the reviewed catalog. A block owned by its claim rule that carries
+   * no `attributionId` would let a model state, from memory, exactly what the blind reviewers
+   * rejected. Each path below must be rejected with ATTRIBUTION_REQUIRED.
+   */
+  describe("flagged attribution-catalog card without an attribution (C1)", () => {
+    const baziContract = {
+      requestType: "natal" as const,
+      domains: ["career"],
+      targetPeriod: null,
+      language: "vi" as const,
+      schoolProfileId: "bazi.school.ziping-structure.v1" as const,
+    };
+    const flaggedOwner = { methodCardId: "bazi.method.career-attribution.v1", claimRuleId: "bazi.claim.career-attribution.v1" };
+    const memoryProse = "Chính Quan lộ can năm thường được gán với con đường quan chức, quản lý, theo 《三命通會》.";
+
+    async function baziCandidate(mutate: (report: Record<string, any>, evidence: (path: string, owner?: typeof flaggedOwner) => Record<string, unknown>) => void) {
+      const { bazi } = await buildCareerFixtures();
+      const context = await prepareInterpretation({ system: "bazi", canonicalResult: bazi, readingContract: baziContract });
+      const evidence = (path: string, owner = flaggedOwner) => {
+        const source = context.evidenceIndex.find(({ factPath }) => factPath === path)!;
+        return {
+          evidenceId: source.evidenceId,
+          factPath: source.factPath,
+          canonicalIds: [...source.canonicalIds],
+          ...owner,
+          temporalLayer: source.temporalLayer,
+          provenanceRef: source.provenanceRef,
+        };
+      };
+      const report = structuredClone(context.reportScaffold) as Record<string, any>;
+      report.domainAnalysis = [{
+        claimId: "memory-1",
+        claimRuleId: flaggedOwner.claimRuleId,
+        domain: "career",
+        centralFinding: memoryProse,
+        supportingEvidence: [evidence("pillars[0].tenGodIds[0]")],
+        counterEvidence: [],
+        mechanism: "Bounded mechanism.",
+        favorableExpression: "Bounded favorable expression.",
+        adverseExpression: "Bounded adverse expression.",
+        activationConditions: ["The cited canonical facts are present."],
+        observableSignals: ["The canonical facts can be checked against the chart."],
+        supportLevel: "moderate-support",
+        limitations: ["Counter-evidence for this attribution is unavailable from the canonical envelope."],
+      }];
+      mutate(report, evidence);
+      return {
+        canonicalResult: bazi,
+        readingContract: baziContract,
+        preparedContextDigest: context.preparedContextDigest,
+        report,
+        attempt: 1 as const,
+      };
+    }
+
+    it("rejects the reviewer's probe: a memory-written career claim on the flagged claim rule with no attributionId", async () => {
+      const result = await validateRuntimeReport(await baziCandidate(() => undefined));
+      expect(result.valid).toBe(false);
+      expect(result.errors).toEqual(expect.arrayContaining([
+        expect.objectContaining({ code: "ATTRIBUTION_REQUIRED", path: "/report/domainAnalysis/0" }),
+        expect.objectContaining({ code: "ATTRIBUTION_REQUIRED", path: "/report/domainAnalysis/0/supportingEvidence/0" }),
+      ]));
+    });
+
+    it("rejects flagged-card evidence without an attributionId cited only as counter evidence", async () => {
+      const result = await validateRuntimeReport(await baziCandidate((report, evidence) => {
+        report.domainAnalysis[0].counterEvidence = [evidence("pillars[1].tenGodIds[0]")];
+      }));
+      expect(result.errors).toContainEqual(expect.objectContaining({
+        code: "ATTRIBUTION_REQUIRED",
+        path: "/report/domainAnalysis/0/counterEvidence/0",
+      }));
+    });
+
+    it("rejects a structuralDiagnosis block on the flagged claim rule without an attributionId", async () => {
+      const result = await validateRuntimeReport(await baziCandidate((report) => {
+        report.structuralDiagnosis = report.domainAnalysis;
+        report.domainAnalysis = [];
+      }));
+      expect(result.errors).toEqual(expect.arrayContaining([
+        expect.objectContaining({ code: "ATTRIBUTION_REQUIRED", path: "/report/structuralDiagnosis/0" }),
+        expect.objectContaining({ code: "ATTRIBUTION_REQUIRED", path: "/report/structuralDiagnosis/0/supportingEvidence/0" }),
+      ]));
+    });
+
+    it("rejects a block on the flagged claim rule whose evidence points at another card", async () => {
+      const otherOwner = { methodCardId: "bazi.method.ziping-structure.v1", claimRuleId: "bazi.claim.ziping-structure-candidates.v1" };
+      const result = await validateRuntimeReport(await baziCandidate((report, evidence) => {
+        report.domainAnalysis[0].supportingEvidence = [evidence("pillars[0].tenGodIds[0]", otherOwner)];
+      }));
+      expect(result.valid).toBe(false);
+      expect(result.errors).toEqual(expect.arrayContaining([
+        expect.objectContaining({ code: "ATTRIBUTION_REQUIRED", path: "/report/domainAnalysis/0" }),
+        expect.objectContaining({ code: "ATTRIBUTION_REQUIRED", path: "/report/domainAnalysis/0/supportingEvidence/0" }),
+      ]));
+    });
+
+    it("rejects flagged-card evidence without an attributionId inside a block owned by another claim rule", async () => {
+      const result = await validateRuntimeReport(await baziCandidate((report) => {
+        report.domainAnalysis[0].claimRuleId = "bazi.claim.ziping-structure-candidates.v1";
+      }));
+      expect(result.errors).toContainEqual(expect.objectContaining({
+        code: "ATTRIBUTION_REQUIRED",
+        path: "/report/domainAnalysis/0/supportingEvidence/0",
+      }));
+    });
+  });
+
   it("still applies the claim-category safety gate to an otherwise valid attribution block", async () => {
     const catalog = catalogWith(forgedRecord("agree"));
     const dependencies = {
