@@ -802,39 +802,61 @@ describe("attribution matches in the prepared context", () => {
     });
   };
 
-  // Task 10C: the real catalog holds the two reviewed partial records (career-indirect-wealth-stem,
-  // career-eating-god-stem). The career fixture exposes 食神 on the month stem (丙 for a 甲 day) and
-  // 偏財 only hidden, so exactly the eating-god record matches. Final review I1a: the match carries
-  // the reviewed text, counter checks and one entry per distinct source with its citeAs names.
-  const eatingGod = attributionCatalogData.records.find(({ id: recordId }) => recordId === "bazi.attribution.career-eating-god-stem")!;
-  const realCatalogMatch = {
-    attributionId: "bazi.attribution.career-eating-god-stem",
-    methodCardId: "bazi.method.career-attribution.v1",
-    claimRuleId: "bazi.claim.career-attribution.v1",
-    concordance: "partial",
-    temporalLayer: "natal",
-    evidenceIds: ["bazi:pillars[1].tenGodIds[0]:bazi.ten-god.eating-god"],
-    sourceIds: ["classic.sanming-tonghui"],
-    sources: [{ sourceId: "classic.sanming-tonghui", citeAs: ["三命通會", "三命通会", "Tam Mệnh Thông Hội"] }],
-    attributionText: eatingGod.attributionText,
-    counterChecks: [...eatingGod.counterChecks],
-  };
+  // Final review I1b: the two single-source records went back to staging, so the shipped registry
+  // is empty and nothing (in particular nothing partial) can reach the model from the real catalog.
+  it("ships an empty attribution catalog", () => {
+    expect(attributionCatalogData.records).toEqual([]);
+    expect(attributionCatalogData.sources).toEqual({});
+  });
 
-  // Final review I6: the owning card is not in the strength-balancing plan, so no match is carried.
   it("carries no real-catalog match under a school whose plan lacks the owning card", async () => {
     expect((await prepare()).attributionMatches).toEqual([]);
   });
 
-  // Task 10C: bazi.method.career-attribution.v1 is active in the ziping-structure plan and now owns
-  // records, so the match is carried and the AI-review limitation is added last, exactly once.
-  it("plans the active career-attribution card, carries the real catalog's match and adds the AI-review limitation", async () => {
+  // bazi.method.career-attribution.v1 stays active in the ziping-structure plan with an empty catalog:
+  // no match is carried, yet the AI-review limitation is still added last, exactly once (spec §4.3).
+  it("plans the active career-attribution card with no real-catalog match and still adds the AI-review limitation", async () => {
     const context = await prepare(undefined, "bazi.school.ziping-structure.v1");
     const career = context.methodPlan.find(({ methodCardId }) => methodCardId === "bazi.method.career-attribution.v1");
     expect(career?.status).toBe("active");
     expect(career?.prerequisites.every(({ satisfied }) => satisfied)).toBe(true);
-    expect(context.attributionMatches).toEqual([realCatalogMatch]);
+    expect(context.attributionMatches).toEqual([]);
     expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.en);
     expect(context.reportScaffold.limitations.filter((line) => line === ATTRIBUTION_REVIEW_LIMITATION.en)).toHaveLength(1);
+  });
+
+  // Final review I1a: an injected record on the flagged card yields the full enriched match.
+  it("carries the reviewed text, counter checks and named sources of an injected record on the flagged card", async () => {
+    const { bazi } = await buildCareerFixtures();
+    const injected: AttributionRecord = {
+      ...record("bazi.attribution.injected-eating-god.v1", "bazi.method.career-attribution.v1", "bazi.ten-god.eating-god", "month"),
+      claimRuleId: id("bazi.claim.career-attribution.v1"),
+      attributionText: "Theo 《測書》, injected text.",
+      counterChecks: ["Injected counter check."],
+      sources: [
+        { sourceId: "test-classic", locator: "a", quote: "qa" },
+        { sourceId: "test-classic", locator: "b", quote: "qb" },
+      ],
+    };
+    const context = await prepareInterpretation({
+      system: "bazi",
+      canonicalResult: bazi,
+      readingContract: natalContract("bazi.school.ziping-structure.v1"),
+      attributionRecords: [injected],
+      attributionSources: { "test-classic": { title: "測書", citeAs: ["測書", "Trac Thu"], lineageGroup: "test" } },
+    });
+    expect(context.attributionMatches).toEqual([{
+      attributionId: "bazi.attribution.injected-eating-god.v1",
+      methodCardId: "bazi.method.career-attribution.v1",
+      claimRuleId: "bazi.claim.career-attribution.v1",
+      concordance: "agree",
+      temporalLayer: "natal",
+      evidenceIds: ["bazi:pillars[1].tenGodIds[0]:bazi.ten-god.eating-god"],
+      sourceIds: ["test-classic"],
+      sources: [{ sourceId: "test-classic", citeAs: ["測書", "Trac Thu"] }],
+      attributionText: "Theo 《測書》, injected text.",
+      counterChecks: ["Injected counter check."],
+    }]);
   });
 
   it("keeps only matches whose owning card is active in the computed plan (I6)", async () => {

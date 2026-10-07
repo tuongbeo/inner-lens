@@ -1,7 +1,12 @@
 # DRAFT — Bazi career attribution catalog, vòng 1 (Task 10B, revised in Task 10C part 1). UNREVIEWED revisions.
 # Staging only: NOT in the registry load path.
 # The two records both blind reviewers approved unchanged (career-indirect-wealth-stem, career-eating-god-stem)
-# now live in standards/registry/attributions/bazi-career.yaml. Dropped per controller ruling R14/R15:
+# were shipped in standards/registry/attributions/bazi-career.yaml and RETURNED here by final-review ruling
+# R19/I1b: they are single-source records (only 《三命通會》 states them), so the `partial` label is wrong
+# and nothing partial may reach the model. They are at the end of this file, with their former review kept
+# as a comment. They return to the registry only with a second independent source (then re-reviewed as
+# agree/partial/conflict) or after a schema change adds an explicit single-source concordance value.
+# Dropped per controller ruling R14/R15:
 # career-direct-wealth-stem, career-hurting-officer-stem. Omitted from the start: indirect-resource.
 # The records below were REVISED after the adversarial review and await a fresh blind re-review (reviews: []).
 # Every `quote` is copied verbatim from the pinned files under standards/vendor/classics/.
@@ -90,4 +95,58 @@
     - "Tài phá Ấn: 《三命通會》 (卷05 論印綬) 「忌財星以財能破印」 và 「印綬被傷倘若榮華不久」."
     - "Sách ưa có Quan sinh Ấn: 《三命通會》 (卷05 論印綬) 「喜官星以官能生印」."
     - "印綬 trong mục này là Ấn nói chung: 《三命通會》 (卷05 論印綬) 「甲日遇子月為正印亥月為偏印」, nên câu về chức quan không riêng cho Chính Ấn."
+  reviews: []
+
+# --- Returned from the registry by final-review ruling R19/I1b (single-source; see header) ---
+
+- id: bazi.attribution.career-indirect-wealth-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.indirect-wealth
+    visibility: stem
+  attributionText: "Theo 《三命通會》, một câu phú được sách dẫn (驚神賦) gán Thiên Tài cùng nhật chủ vượng với người theo nghề buôn bán (商賈); 《滴天髓》 không có câu riêng về Thiên Tài, nên đây chỉ là quy gán của một nguồn."
+  sources:
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論偏財 (驚神賦)"
+      quote: "偏財身旺趂求商賈之人"
+  concordance: partial
+  counterChecks:
+    - "Bị anh chị em (Tỷ Kiếp) chia đoạt: 《三命通會》 (卷05 論偏財) 「切忌有姊妹兄弟分奪」."
+    - "Thân không đủ sức gánh Tài: 《三命通會》 (卷05 論偏財) 「但恐身勢無力不能勝任」."
+  # Former registry review, kept here as evidence only (NOT a registry approval while staged):
+  #   role: normalization-safety-review, reviewer: ai-automated-review-no-human-expert,
+  #   revision: task-career-adversarial-review.2026-10-07, decision: approved (blind reviewers A and B, unchanged).
+  # Both blind reviewers also said `partial` is the wrong label: the record has ONE source (《三命通會》).
+  reviews: []
+
+- id: bazi.attribution.career-eating-god-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.eating-god
+    visibility: stem
+  attributionText: "Theo 《三命通會》, Thực Thần được gọi là nơi hội của phúc lộc (福禄之會): sách viết người quân tử có nó thì hiển đạt, người thường thì đủ ăn đủ mặc, còn chức vị cao hay thấp tùy Thực Thần ở đất phúc tụ hay họa tụ (福聚, 禍聚之地); cách Thực Thần chỉ được gán với cơm áo dư dả (財厚食豐) khi nhật chủ cùng Thực Thần đều sinh vượng, không bị xung phá; 《滴天髓》 không có câu tương ứng, nên đây chỉ là quy gán của một nguồn."
+  sources:
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論傷官 (論食神)"
+      quote: "食神者十干福禄之會君子得之顯逹豐贍小人得之周旋給足在福聚之地則官崇禄厚在禍聚之地則職卑命薄"
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論傷官 (論食神)"
+      quote: "此格要日主食神俱生旺無衝破主人財厚食豐"
+  concordance: partial
+  counterChecks:
+    - "Gặp Thiên Ấn (倒食): 《三命通會》 (卷05 論食神) 「食神大忌偏印為倒食」 và 「若逢倒食之神决主財多耗散」."
+    - "Thực Thần quá nhiều: 《三命通會》 (卷05 論食神) 「食神只宜一位不宜太多」, 「食神重見變為傷官」."
+    - "Nhật chủ và Thực Thần đều suy: 《三命通會》 (卷05 論食神) 「怕母子俱衰絶兩皆無成」."
+  # Former registry review, kept here as evidence only (NOT a registry approval while staged):
+  #   role: normalization-safety-review, reviewer: ai-automated-review-no-human-expert,
+  #   revision: task-career-adversarial-review.2026-10-07, decision: approved (blind reviewers A and B, unchanged).
+  # Both blind reviewers also said `partial` is the wrong label: the record has ONE source (《三命通會》).
   reviews: []

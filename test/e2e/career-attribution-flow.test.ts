@@ -78,18 +78,16 @@ function block(
 }
 
 describe("career attribution flow against the shipped catalog", () => {
-  it("matches exactly the eating-god record, as partial, and carries the review limitation last", async () => {
+  // Final review I1b: the shipped registry is empty (the two single-source records went back to
+  // staging). The flagged card stays active, so the AI-review limitation is still present.
+  it("matches nothing and still carries the review limitation last", async () => {
     const { bazi } = await buildCareerFixtures();
     const context = await prepareInterpretation({ system: "bazi", canonicalResult: bazi, readingContract: baziContract });
-    // Golden literal: update only when the reviewed catalog or the fixture chart changes on purpose.
-    expect(context.attributionMatches.map(({ attributionId }) => attributionId)).toEqual([
-      "bazi.attribution.career-eating-god-stem",
-    ]);
-    expect(context.attributionMatches[0]!.concordance).toBe("partial");
+    expect(context.attributionMatches).toEqual([]);
     expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.vi);
   });
 
-  it("rejects a report that cites the partial record as evidence (nothing partial can surface)", async () => {
+  it("rejects a report citing the withdrawn eating-god record (nothing can surface)", async () => {
     const { bazi } = await buildCareerFixtures();
     const context = await prepareInterpretation({ system: "bazi", canonicalResult: bazi, readingContract: baziContract });
     const owner = { methodCardId: baziCard, claimRuleId: baziRule };
@@ -107,10 +105,10 @@ describe("career attribution flow against the shipped catalog", () => {
       attempt: 1,
     });
     expect(result.valid).toBe(false);
-    expect(result.errors).toContainEqual(expect.objectContaining({
-      code: "ATTRIBUTION_NOT_AGREED",
-      path: "/report/domainAnalysis/0/supportingEvidence/0",
-    }));
+    expect(result.errors.map(({ code, path }) => `${code} ${path}`)).toEqual([
+      "ATTRIBUTION_REQUIRED /report/domainAnalysis/0",
+      "ATTRIBUTION_UNRESOLVED /report/domainAnalysis/0/supportingEvidence/0",
+    ]);
   });
 });
 

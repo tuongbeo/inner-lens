@@ -3,8 +3,27 @@
 Task 10B (bản nháp) và Task 10C phần 1 (sửa theo review) của kế hoạch `docs/superpowers/plans/2026-10-06-career-attribution.md`,
 theo các phán quyết R13–R15 của controller.
 
-- Registry: `standards/registry/attributions/bazi-career.yaml` chỉ chứa các bản ghi mà **cả hai** reviewer mù độc lập đều duyệt
-  **không cần sửa**. Chúng giữ nguyên văn bản nháp, kèm review `task-career-adversarial-review.2026-10-07`.
+> **Cập nhật sau review toàn nhánh (phán quyết R19, mục I1b): registry hiện RỖNG.** Hai bản ghi từng được đưa vào
+> registry (`career-indirect-wealth-stem`, `career-eating-god-stem`) đã được **chuyển lại** vào file staging
+> `docs/research/career-attribution-bazi-draft-2026-10.yaml` (cuối file), giữ review cũ dưới dạng chú thích làm bằng chứng.
+> `standards/registry/attributions/` chỉ còn `.gitkeep`; catalog sinh ra không có bản ghi nào, nên ngữ cảnh chuẩn bị không
+> bao giờ đưa một bản ghi `partial` nào tới model.
+>
+> Lý do: cả hai là **bản ghi một nguồn**. Chỉ 《三命通會》 nói điều được quy gán; 《滴天髓》 không có câu tương ứng. Theo spec,
+> `partial` nghĩa là các nguồn khác nhau ở một điểm, tức phải có ít nhất hai nguồn. Gắn nhãn `partial` cho bản ghi một nguồn là
+> sai (cả hai reviewer mù đều nói vậy, xem mục "Nhãn `partial` cho bản ghi một nguồn" bên dưới), và mời model bịa ra "phía thứ
+> hai" khi trình bày "cả hai phía". Hai bản ghi chỉ được quay lại registry khi có một trong hai điều kiện:
+>
+> 1. thêm một **nguồn thứ hai độc lập** (khác `lineageGroup`, đã xác minh) nói về cùng điểm, rồi review mù lại để quyết định
+>    `agree` / `partial` / `conflict`; hoặc
+> 2. một **thay đổi schema** thêm giá trị concordance riêng cho bản ghi một nguồn (ví dụ `single-source`), kèm quyết định chính
+>    sách về việc có hiển thị loại này hay không.
+>
+> Bảng bên dưới ghi lại lịch sử Task 10C; cột "Nơi hiện tại" của hai bản ghi trên nay là staging.
+
+- Registry (lịch sử Task 10C, trước R19): `standards/registry/attributions/bazi-career.yaml` chỉ chứa các bản ghi mà **cả hai**
+  reviewer mù độc lập đều duyệt **không cần sửa**, kèm review `task-career-adversarial-review.2026-10-07`. File này đã bị xóa
+  theo R19/I1b.
 - Staging: `docs/research/career-attribution-bazi-draft-2026-10.yaml` (không nằm trong đường nạp registry) chứa các bản ghi
   **đã sửa** sau review, với `reviews: []`. Một reviewer mù mới phải kiểm lại chúng trước khi đưa vào registry.
 - Hai bản review: `.superpowers/sdd/2026-10-06-career-attribution/adversarial-review-bazi-A.json` và `…-B.json`.
@@ -14,17 +33,17 @@ theo các phán quyết R13–R15 của controller.
 
 | Bản ghi | Reviewer A | Reviewer B | Quyết định | Nơi hiện tại |
 |---|---|---|---|---|
-| `career-indirect-wealth-stem` | approve | approve | Giữ nguyên | registry |
-| `career-eating-god-stem` | approve | approve | Giữ nguyên. Hai gợi ý không bắt buộc (dịch 財厚食豐 thành "của cải và cơm áo"; ghi chú rằng 君子/小人 là phân tầng xã hội) **không** được áp dụng, để bản ghi giữ đúng nội dung đã được duyệt. | registry |
+| `career-indirect-wealth-stem` | approve | approve | Giữ nguyên | staging (trả về theo R19/I1b; trước đó registry) |
+| `career-eating-god-stem` | approve | approve | Giữ nguyên. Hai gợi ý không bắt buộc (dịch 財厚食豐 thành "của cải và cơm áo"; ghi chú rằng 君子/小人 là phân tầng xã hội) **không** được áp dụng, để bản ghi giữ đúng nội dung đã được duyệt. | staging (trả về theo R19/I1b; trước đó registry) |
 | `career-direct-wealth-stem` | reject | reject | **Bỏ** (R14/R15). Các câu trích nói về giàu/nghèo (富), không nói về nghề nghiệp. Hai sách còn trái nhau về việc Tài lộ ra: 《三命通會》 「財宜藏…露則浮蕩」 so với 《滴天髓》 「財露而傷官亦露」. | không còn |
 | `career-hurting-officer-stem` | reject | reject | **Bỏ** (R14/R15). Câu trích nói về giàu/nghèo (富 / 貧窮), không nói về nghề nghiệp, và hai sách chỉ nói hai vế khác nhau. | không còn |
 | `career-direct-officer-stem` | revise → partial | revise → partial | **Sửa**, hạ xuống `partial` (xem dưới) | staging |
 | `career-seven-killings-stem` | revise | revise | **Sửa**, giữ `partial` (xem dưới) | staging |
 | `career-direct-resource-stem` | revise | approve (có gợi ý) | Theo cách đọc chặt hơn (A): **sửa**, giữ `partial` (xem dưới) | staging |
 
-Sau sửa đổi: registry có **2** bản ghi (partial 2, agree 0). Staging có **3** bản ghi đã sửa (partial 3). Hiện **không có bản ghi `agree` nào**,
-nên theo method card, khi chạy, lúc này không có quy gán nghề nghiệp Bát Tự nào được nêu như một quy gán. Các bản ghi partial chỉ được nêu
-trong phần giới hạn.
+Sau sửa đổi (Task 10C): registry có **2** bản ghi (partial 2, agree 0). Staging có **3** bản ghi đã sửa (partial 3). Sau R19/I1b:
+registry có **0** bản ghi; staging có **5** (3 bản ghi đã sửa chưa được duyệt lại, và 2 bản ghi một nguồn trả về). Hiện **không có
+bản ghi `agree` nào** và catalog sinh ra rỗng, nên khi chạy không có quy gán nghề nghiệp Bát Tự nào tới model, kể cả dưới dạng giới hạn.
 
 ### Chính Quan: sửa
 - `concordance: agree` → `partial`. Hai sách cùng hướng (Quan tinh + thân mạnh → 貴 / 功名) nhưng khác điều kiện:
