@@ -18,7 +18,7 @@
       - bazi.ten-god.direct-resource
       - bazi.ten-god.indirect-resource
     visibility: stem
-  attributionText: "Theo 《三命通會》, trong mục 論印綬 (Ấn thụ nói chung: mục này nêu cả Chính Ấn lẫn Thiên Ấn, ví dụ 「甲日遇子月為正印亥月為偏印」), sách viết rằng khi làm quan thì phần nhiều là 正官 (câu Hán có thể hiểu là chức quan chính thức hoặc Thập Thần Chính Quan; bản ghi không chọn), nhận sắc lệnh (受宣勅), văn hay võ đều giữ ấn tín (掌印信). Câu trích không có chủ ngữ riêng, chủ ngữ được lấy từ mục 論印綬; câu không nói gì về việc Ấn lộ hay tàng can và không định nghĩa 為官. Đây là lời một sách cổ, không dùng làm kết luận về nghề nghiệp thực tế của người này. Phạm vi đối chiếu chỉ gồm các đoạn 《滴天髓》 đã đọc, ở đó không có câu tương ứng; điều đó không có nghĩa các sách khác không nói và cũng không cho biết câu này đúng hay sai (single-source)."
+  attributionText: "Theo 《三命通會》, trong mục 論印綬, sách viết 「為官多為正官受宣勅不拘文武皆掌印信」: những người làm quan phần nhiều là 正官 (câu Hán có thể hiểu là chức quan chính thức hoặc Thập Thần Chính Quan, và có thể ngắt câu theo cách khác; bản ghi không chọn), được sắc phong (受宣勅), văn hay võ đều giữ ấn tín (掌印信, ấn tín của chức quan theo nghĩa đen). Câu trích không có chủ ngữ riêng; chủ ngữ là Ấn thụ, suy từ tiêu đề mục 論印綬. Mục này nêu cả Chính Ấn lẫn Thiên Ấn (ví dụ 「甲日遇子月為正印亥月為偏印」) và câu trích không phân biệt hai loại. Mục này định Ấn theo chi tháng, còn bản ghi áp dụng khi Ấn lộ ở can; câu trích không nói gì về việc Ấn lộ hay tàng can, không nêu điều kiện của Ấn (như bị Tài phá) và không định nghĩa 為官. Đây là lời một sách cổ, không dùng làm kết luận về nghề nghiệp thực tế của người này. Phạm vi đối chiếu chỉ gồm các đoạn 《滴天髓》 đã đọc, ở đó không có câu tương ứng; điều đó không có nghĩa các sách khác không nói và cũng không cho biết câu này đúng hay sai (single-source)."
   sources:
     - sourceId: classic.sanming-tonghui
       locator: "三命通會 (四庫全書本)/卷05@2082207 論印綬"
@@ -49,7 +49,7 @@
     - sourceId: classic.yuanhai-ziping
       locator: "淵海子平@2593607 ==五行元理消息赋=="
       quote: "阳刃偏官有制，膺职掌于兵权。"
-  concordance: agree
+  concordance: partial
   counterChecks:
     - "Không có chế phục: 《淵海子平》 (论七杀) 「四柱中元有制伏，喜行七杀运；元无制伏，七杀出为祸」; 《滴天髓》 trong câu đã trích không nêu chế phục mà đòi 「神清氣勢特」."
     - "Thân yếu: 《淵海子平》 (论七杀) 「如身弱又行身弱之乡，祸不旋踵」; 《滴天髓》 không có câu tương ứng dùng được cho bối cảnh nghề nghiệp."
