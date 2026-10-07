@@ -26,7 +26,9 @@ export type SourceRole =
   | "normalization-note"
   | "dissent"
   /** Legacy migration evidence; never authorizes an active claim rule. */
-  | "methodology-reference";
+  | "methodology-reference"
+  /** Pinned classical text cited by name; carries lineage metadata, never method authority. */
+  | "classical-text";
 
 export interface MethodActivationRegistry {
   records: readonly MethodActivationRecord[];
@@ -58,6 +60,14 @@ export interface ActivationSourceRecord {
    * to `cross-validated` by editing one YAML word, with no real evidence backing it, is rejected.
    */
   differentialEvidence?: readonly string[];
+  /** `classical-text` sources only (the schema requires them for that role and forbids them otherwise). */
+  author?: string;
+  era?: string;
+  lineageGroup?: string;
+  edition?: string;
+  /** Names used when citing the text, both Han and Vietnamese. */
+  citeAs?: readonly string[];
+  pinnedFiles?: readonly { path: string; sha256: string }[];
 }
 
 type JsonObject = Record<string, unknown>;
@@ -72,6 +82,7 @@ const SOURCE_ROLES = new Set<SourceRole>([
   "normalization-note",
   "dissent",
   "methodology-reference",
+  "classical-text",
 ]);
 const ORACLE_SOURCE_ROLES = new Set<SourceRole>(["calculation-oracle", "differential-oracle"]);
 const PINNED_REVISION = /^[0-9a-f]{40}$/;
@@ -170,6 +181,39 @@ function parseSourceSystems(value: unknown, sourceId: string): InsightSystem[] {
   return [...systems] as InsightSystem[];
 }
 
+function parseClassicalTextFields(
+  source: JsonObject,
+  sourceId: string,
+): Pick<ActivationSourceRecord, "author" | "era" | "lineageGroup" | "edition" | "citeAs" | "pinnedFiles"> {
+  const text = (field: string): string => {
+    const value = source[field];
+    if (typeof value !== "string" || value.length === 0) throw new Error(`Invalid ${field} for classical-text source ${sourceId}`);
+    return value;
+  };
+  const { citeAs, pinnedFiles } = source;
+  if (!Array.isArray(citeAs) || citeAs.length === 0 || !citeAs.every((name) => typeof name === "string" && name.length > 0)) {
+    throw new Error(`Invalid citeAs for classical-text source ${sourceId}`);
+  }
+  if (!Array.isArray(pinnedFiles) || pinnedFiles.length === 0) {
+    throw new Error(`Invalid pinnedFiles for classical-text source ${sourceId}`);
+  }
+  return {
+    author: text("author"),
+    era: text("era"),
+    lineageGroup: text("lineageGroup"),
+    edition: text("edition"),
+    citeAs: citeAs as string[],
+    pinnedFiles: pinnedFiles.map((entry) => {
+      if (typeof entry !== "object" || entry === null) throw new Error(`Invalid pinnedFiles for classical-text source ${sourceId}`);
+      const { path, sha256 } = entry as JsonObject;
+      if (typeof path !== "string" || typeof sha256 !== "string") {
+        throw new Error(`Invalid pinnedFiles for classical-text source ${sourceId}`);
+      }
+      return { path, sha256 };
+    }),
+  };
+}
+
 export function loadMethodActivationRegistry(rootDir: string): MethodActivationRegistry {
   const activationFile = join(rootDir, "standards", "activation", "method-activation.yaml");
   const schemaFile = join(rootDir, "standards", "schemas", "method-activation.schema.json");
@@ -223,6 +267,7 @@ export function loadMethodActivationRegistry(rootDir: string): MethodActivationR
       schoolProfileIds: parseSourceSchoolScope(source.schoolProfileIds, sourceId),
       attestationIds: parseSourceAttestationIds(source.attestationIds, sourceId),
       differentialEvidence: parseSourceDifferentialEvidence(source.differentialEvidence, sourceId),
+      ...(role === "classical-text" ? parseClassicalTextFields(source, sourceId) : {}),
     };
     assertCrossValidatedEvidence(sourceId, sourceRecord, rootDir);
     sourceRoles.set(sourceId, sourceRecord.role);

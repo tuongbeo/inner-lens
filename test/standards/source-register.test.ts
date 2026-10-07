@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { Ajv2020 } from "ajv/dist/2020.js";
 import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
 
@@ -194,6 +195,42 @@ describe("OMDS source register", () => {
       "normalization-note",
       "dissent",
       "methodology-reference",
+      "classical-text",
     ]);
+  });
+
+  describe("classical-text role", () => {
+    const schema = JSON.parse(readFileSync("standards/schemas/source-register.schema.json", "utf8"));
+    const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema);
+    const classical = (): Record<string, unknown> => ({
+      sourceId: "ziping-zhenquan-wikisource",
+      repository: "https://zh.wikisource.org/wiki/子平真詮",
+      revision: "0123456789abcdef0123456789abcdef01234567",
+      role: "classical-text",
+      scope: "Classical text pinned for citation only.",
+      upstreamStatus: "maintained",
+      reviewStatus: "source-checked",
+      author: "沈孝瞻",
+      era: "清",
+      lineageGroup: "ziping",
+      edition: "Wikisource rev 12345",
+      citeAs: ["子平真詮", "Tử Bình Chân Thuyên"],
+      pinnedFiles: [{ path: "ziping/12345/子平真詮.txt", sha256: "a".repeat(64) }],
+    });
+    const check = (record: Record<string, unknown>) => validate({ version: 1, sources: [record] });
+
+    it("accepts a complete record at source-checked without any attestation", () => {
+      expect(check(classical()), JSON.stringify(validate.errors)).toBe(true);
+    });
+
+    it("rejects a record missing lineageGroup", () => {
+      const record = classical();
+      delete record.lineageGroup;
+      expect(check(record)).toBe(false);
+    });
+
+    it("forbids the classical-text fields on other roles", () => {
+      expect(check({ ...classical(), role: "dissent" })).toBe(false);
+    });
   });
 });
