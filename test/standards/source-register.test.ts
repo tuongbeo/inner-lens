@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
+import { verifyPinnedSource } from "../../src/standards/classical-source-pin.js";
 
 function source(sourceId: string): Record<string, unknown> | undefined {
   const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8")) as {
@@ -13,9 +14,29 @@ function source(sourceId: string): Record<string, unknown> | undefined {
 describe("OMDS source register", () => {
   it("pins every adopted upstream to a full Git revision", () => {
     const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8"));
-    expect(register.sources).toHaveLength(18);
-    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(18);
-    for (const source of register.sources) expect(source.revision).toMatch(/^[0-9a-f]{40}$/);
+    expect(register.sources).toHaveLength(22);
+    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(22);
+    for (const source of register.sources) {
+      // classical-text sources pin the numeric Wikisource revid; integrity lives in pinnedFiles[].sha256.
+      expect(source.revision).toMatch(source.role === "classical-text" ? /^[0-9]+$/ : /^[0-9a-f]{40}$/);
+    }
+  });
+
+  it("verifies every pinned classical-text file against its registered SHA-256", () => {
+    const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8")) as {
+      sources: Array<{ sourceId: string; role: string; pinnedFiles?: { path: string; sha256: string }[] }>;
+    };
+    const classical = register.sources.filter((entry) => entry.role === "classical-text");
+    expect(classical.map((entry) => entry.sourceId)).toEqual([
+      "classic.ziwei-doushu-quanshu",
+      "classic.ditiansui",
+      "classic.qiongtong-baojian",
+      "classic.sanming-tonghui",
+    ]);
+    for (const record of classical) {
+      expect(() => verifyPinnedSource("standards/vendor/classics", { pinnedFiles: record.pinnedFiles ?? [] }), record.sourceId)
+        .not.toThrow();
+    }
   });
 
   it("keeps the three sxtwl astronomical-calendar oracle records scoped to distinct, non-overlapping Bazi schools", () => {
