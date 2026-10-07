@@ -462,6 +462,7 @@ describe("OMDS JSON Schemas", () => {
       interpretationContext({ compatibility: {} }),
       interpretationContext({ attributionMatches: [validAttributionMatch] }),
       interpretationContext({ attributionMatches: [{ ...validAttributionMatch, evidenceIds: undefined }] }),
+      interpretationContext({ attributionMatches: [{ ...validAttributionMatch, concordance: "single-source" }] }),
       interpretationContext({ attributionMatches: [{ ...validAttributionMatch, concordance: "maybe" }] }),
       interpretationContext({ attributionMatches: [{ ...validAttributionMatch, attributionText: undefined }] }),
       interpretationContext({ attributionMatches: [{ ...validAttributionMatch, counterChecks: undefined }] }),

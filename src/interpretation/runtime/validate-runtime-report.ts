@@ -699,7 +699,7 @@ function validateAttributionClaims(
       error(state, "ATTRIBUTION_METHOD_MISMATCH", reference.path, "Attribution evidence must use the method card and claim rule of its catalog record.", fields);
     }
     if (record.concordance !== "agree" || matches.some((match) => match.concordance !== record.concordance)) {
-      error(state, "ATTRIBUTION_NOT_AGREED", reference.path, "Only attributions whose catalog concordance is agree may be cited; partial or conflicting sources belong in limitations.", fields);
+      error(state, "ATTRIBUTION_NOT_AGREED", reference.path, "Only attributions whose catalog concordance is agree may be cited; single-source, partial or conflicting attributions belong in limitations.", fields);
     } else if (!hasIndependentLineages(record, catalog)) {
       error(state, "ATTRIBUTION_LINEAGE_DEPENDENT", reference.path, "An agree attribution requires at least two verified sources from distinct lineage groups.", fields);
     }

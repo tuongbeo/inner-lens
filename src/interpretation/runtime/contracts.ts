@@ -9,6 +9,7 @@ import {
   type TemporalLayerV2,
 } from "../../reports/v2-types.js";
 import { parseCanonicalId, type CanonicalId } from "../../standards/canonical-id.js";
+import type { AttributionConcordance } from "../../standards/types.js";
 import { TARGET_GRANULARITIES, targetPeriodSemanticIssues } from "./target-period.js";
 import {
   activeSchoolProfileIds,
@@ -77,7 +78,7 @@ export interface AttributionMatch {
   attributionId: CanonicalId;
   methodCardId: CanonicalId;
   claimRuleId: CanonicalId;
-  concordance: "agree" | "partial" | "conflict";
+  concordance: AttributionConcordance;
   temporalLayer: TemporalLayerV2;
   evidenceIds: string[];
   /** Distinct source ids in record order (a book quoted twice is one source). */
@@ -299,7 +300,7 @@ export const attributionMatchSchema: z.ZodType<AttributionMatch, z.ZodTypeDef, u
   attributionId: canonicalIdSchema,
   methodCardId: canonicalIdSchema,
   claimRuleId: canonicalIdSchema,
-  concordance: z.enum(["agree", "partial", "conflict"]),
+  concordance: z.enum(["agree", "partial", "conflict", "single-source"]),
   temporalLayer: z.enum(temporalLayers),
   evidenceIds: z.array(z.string().min(1)).min(1),
   sourceIds: z.array(z.string().min(1)).refine((ids) => new Set(ids).size === ids.length, "sourceIds must be distinct"),

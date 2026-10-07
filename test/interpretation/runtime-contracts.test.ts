@@ -266,6 +266,11 @@ describe("interpretation runtime contracts", () => {
     const valid = interpretationContext();
     valid.attributionMatches = [match];
     expect(interpretationContextSchema.safeParse(valid).success).toBe(true);
+    for (const concordance of ["partial", "conflict", "single-source"]) {
+      const other = interpretationContext();
+      other.attributionMatches = [{ ...match, concordance }];
+      expect(interpretationContextSchema.safeParse(other).success, concordance).toBe(true);
+    }
 
     const { evidenceIds: _omitted, ...withoutEvidence } = match;
     const { attributionText: _text, ...withoutText } = match;

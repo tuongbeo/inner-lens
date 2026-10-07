@@ -13,6 +13,7 @@ const statements = {
   attributionText: "`attributionText`",
   counterChecks: "`counterChecks`",
   partialConflict: "`partial` or `conflict`",
+  singleSource: "`single-source`",
   limitation: "`ATTRIBUTION_REVIEW_LIMITATION`",
 } as const;
 
@@ -27,6 +28,15 @@ describe("career attribution skill wording", () => {
     expect(draft).toMatch(/no stronger than the match's `attributionText`/);
     expect(draft).toMatch(/the match's `counterChecks`/);
     expect(draft).toMatch(/AI-reviewed[^.]*no human expert/);
+  });
+
+  it("lets a single-source match appear only as a limitation that names its one source and says no second source confirms it", () => {
+    const draft = bazi.split("\n").find((line) => line.startsWith("5. **draft_report_v2**")) ?? "";
+    const sentence = draft.split(/(?<=\.)\s+/).find((candidate) => candidate.includes("`single-source`")) ?? "";
+    expect(sentence).toMatch(/only as a limitation/);
+    expect(sentence).toMatch(/`attributionText`/);
+    expect(sentence).toMatch(/one source/);
+    expect(sentence).toMatch(/no second/);
   });
 
   it("does not leak attribution wording into the Ziwei entrypoint", () => {

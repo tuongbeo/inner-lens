@@ -85,7 +85,7 @@ describe("assertAttributionCatalog", () => {
 
   it("matches a traditional quote against a simplified pinned text", () => {
     const rec = record({
-      concordance: "partial",
+      concordance: "single-source",
       sources: [ref("classic.fake-simplified", "官星透幹，主貴氣")],
     });
     expect(() => check([rec])).not.toThrow();
@@ -93,7 +93,7 @@ describe("assertAttributionCatalog", () => {
 
   it("matches a simplified quote against a traditional pinned text", () => {
     const rec = record({
-      concordance: "partial",
+      concordance: "single-source",
       sources: [ref("classic.fake-a", "财旺生官，利于仕途")],
     });
     expect(() => check([rec])).not.toThrow();
@@ -113,8 +113,39 @@ describe("assertAttributionCatalog", () => {
     expect(() => check([record({ sources: [ref("classic.fake-a", "官星透幹")] })])).toThrow(/agree/);
   });
 
-  it.each(["partial", "conflict"] as const)("allows %s with a single source", (concordance) => {
-    expect(() => check([record({ concordance, sources: [ref("classic.fake-unverified", "官星透幹")] })])).not.toThrow();
+  // `partial` and `conflict` mean the sources differ at one point, so they need two distinct sources.
+  it.each(["partial", "conflict"] as const)("allows %s with two distinct sources", (concordance) => {
+    expect(() => check([record({ concordance, sources: [ref("classic.fake-a", "官星透幹"), ref("classic.fake-unverified", "財旺生官")] })])).not.toThrow();
+  });
+
+  it.each(["partial", "conflict"] as const)("rejects %s with a single source, which is what single-source is for", (concordance) => {
+    expect(() => check([record({ concordance, sources: [ref("classic.fake-a", "官星透幹")] })])).toThrow(new RegExp(`${concordance} requires at least two distinct sources`));
+    expect(() => check([record({ concordance, sources: [ref("classic.fake-a", "官星透幹"), ref("classic.fake-a", "財旺生官")] })]))
+      .toThrow(/at least two distinct sources/);
+  });
+
+  describe("single-source", () => {
+    it("accepts exactly one source with a verified lineage", () => {
+      expect(() => check([record({ concordance: "single-source", sources: [ref("classic.fake-a", "官星透幹")] })])).not.toThrow();
+    });
+
+    it("rejects two source entries, even from different lineages", () => {
+      expect(() => check([record({ concordance: "single-source" })])).toThrow(/single-source requires exactly one source/);
+    });
+
+    it("rejects two quotes from the same source", () => {
+      expect(() => check([record({ concordance: "single-source", sources: [ref("classic.fake-a", "官星透幹"), ref("classic.fake-a", "財旺生官")] })]))
+        .toThrow(/single-source requires exactly one source/);
+    });
+
+    it("rejects a source with an unverified lineage", () => {
+      expect(() => check([record({ concordance: "single-source", sources: [ref("classic.fake-unverified", "官星透幹")] })]))
+        .toThrow(/single-source cannot rely on a source with lineageGroup "unverified"/);
+    });
+
+    it("still checks the quote verbatim against the pinned text", () => {
+      expect(() => check([record({ concordance: "single-source", sources: [ref("classic.fake-a", "這句話並不存在")] })])).toThrow(/quote not found/);
+    });
   });
 
   it("rejects a record with no sources", () => {

@@ -16,7 +16,8 @@ import { buildCareerFixtures } from "../support/career-fixture.js";
 
 /**
  * Career attribution end to end (spec section 8). The first describe block is the only place that
- * reads the SHIPPED catalog: it proves that, today, nothing partial can surface. Every `agree`
+ * reads the SHIPPED catalog: it proves that, today, only `single-source` records ship and none can be
+ * cited as an attribution. Every `agree`
  * scenario injects its own test-only records and catalog, so it never depends on catalog edits.
  */
 
@@ -78,16 +79,17 @@ function block(
 }
 
 describe("career attribution flow against the shipped catalog", () => {
-  // Final review I1b: the shipped registry is empty (the two single-source records went back to
-  // staging). The flagged card stays active, so the AI-review limitation is still present.
-  it("matches nothing and still carries the review limitation last", async () => {
+  // The shipped registry holds only `single-source` records (limitations-only tier). Any match the
+  // fixture chart produces is single-source, and the AI-review limitation is still present last.
+  it("carries only single-source matches and still carries the review limitation last", async () => {
     const { bazi } = await buildCareerFixtures();
     const context = await prepareInterpretation({ system: "bazi", canonicalResult: bazi, readingContract: baziContract });
-    expect(context.attributionMatches).toEqual([]);
+    expect(context.attributionMatches.length).toBeGreaterThan(0);
+    expect(context.attributionMatches.every(({ concordance }) => concordance === "single-source")).toBe(true);
     expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.vi);
   });
 
-  it("rejects a report citing the withdrawn eating-god record (nothing can surface)", async () => {
+  it("rejects a report citing the shipped single-source eating-god record as an attribution", async () => {
     const { bazi } = await buildCareerFixtures();
     const context = await prepareInterpretation({ system: "bazi", canonicalResult: bazi, readingContract: baziContract });
     const owner = { methodCardId: baziCard, claimRuleId: baziRule };
@@ -107,7 +109,7 @@ describe("career attribution flow against the shipped catalog", () => {
     expect(result.valid).toBe(false);
     expect(result.errors.map(({ code, path }) => `${code} ${path}`)).toEqual([
       "ATTRIBUTION_REQUIRED /report/domainAnalysis/0",
-      "ATTRIBUTION_UNRESOLVED /report/domainAnalysis/0/supportingEvidence/0",
+      "ATTRIBUTION_NOT_AGREED /report/domainAnalysis/0/supportingEvidence/0",
     ]);
   });
 });

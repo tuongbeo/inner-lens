@@ -143,6 +143,19 @@ export function assertAttributionCatalog(
       }
     }
 
+    // `partial` / `conflict` mean the sources differ at one point, so they need two distinct sources;
+    // a record only one source states is `single-source`, never a mislabelled partial.
+    if (record.concordance === "partial" || record.concordance === "conflict") {
+      if (new Set(record.sources.map((ref) => ref.sourceId)).size < 2) {
+        fail(`concordance ${record.concordance} requires at least two distinct sources (use single-source for a one-source record)`);
+      }
+    }
+
+    if (record.concordance === "single-source") {
+      if (record.sources.length !== 1) fail("concordance single-source requires exactly one source");
+      if (lineages.includes(UNVERIFIED_LINEAGE)) fail(`concordance single-source cannot rely on a source with lineageGroup "${UNVERIFIED_LINEAGE}"`);
+    }
+
     if (record.concordance === "agree") {
       if (record.sources.length < 2) fail("concordance agree requires at least two sources");
       if (lineages.includes(UNVERIFIED_LINEAGE)) fail(`concordance agree cannot rely on a source with lineageGroup "${UNVERIFIED_LINEAGE}"`);

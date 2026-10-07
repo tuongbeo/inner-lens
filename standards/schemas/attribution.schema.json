@@ -74,7 +74,7 @@
         "subject": { "$ref": "#/$defs/subject" },
         "attributionText": { "type": "string", "minLength": 1 },
         "sources": { "type": "array", "items": { "$ref": "#/$defs/sourceRef" } },
-        "concordance": { "enum": ["agree", "partial", "conflict"] },
+        "concordance": { "enum": ["agree", "partial", "conflict", "single-source"] },
         "counterChecks": { "type": "array", "items": { "type": "string", "minLength": 1 } },
         "reviews": { "type": "array", "items": { "$ref": "#/$defs/review" } }
       },
