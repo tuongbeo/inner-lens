@@ -2,7 +2,7 @@
 
 ## Full-interpretation package
 
-The committed `1.0.0` package exposes one read-only MCP server at
+The committed `1.1.0` package exposes one read-only MCP server at
 `https://inner.lens.io.vn/mcp`. It is the **full-interpretation** channel
 (`releasePolicy.interpretationAvailability: domain-rich` in
 `compatibility/inner-lens-compatibility.yaml`). The Worker itself returns
