@@ -22,3 +22,8 @@ Vòng cuối chia đôi (một approve, một revise) và các reviewer đưa ra
 
 - Điểm thực chất còn lại của Ấn thụ: có áp cho Thiên Ấn chỉ nhờ tiêu đề mục 論印綬 hay không. Mục này nêu cả 「甲日遇子月為正印亥月為偏印」, nhưng câu đó nằm ngoài câu trích; muốn dùng làm chứng cứ cần một trường nguồn thứ hai (schema hiện chỉ cho một mục nguồn với `single-source`). Cách khác: thu `tenGodIds` về Chính Ấn.
 - Thất Sát: muốn `agree` phải đưa điều kiện chất lượng (有制/神清) vào trigger, mà cả hai chưa có canonical fact; hiện chỉ đạt `partial`, vốn chỉ hiện ở phần giới hạn.
+
+## Quyết định của chủ repo (2026-10-07)
+
+- Ấn thụ nói chung (`career-resource-stem`): **để ở staging**, không thu về Chính Ấn.
+- Thất Sát + Dương Nhận (`career-seven-killings-blade-stem`): **để `partial`** ở staging; không thêm canonical fact cho điều kiện 有制/神清 trong đợt này.
