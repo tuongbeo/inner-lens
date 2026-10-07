@@ -1,0 +1,135 @@
+import type { InsightSystem } from "../../core/contracts.js";
+import type { TemporalLayerV2 } from "../../reports/v2-types.js";
+import type { CanonicalId } from "../../standards/canonical-id.js";
+import type { AttributionRecord } from "../../standards/types.js";
+import type { EvidenceIndexEntry } from "./contracts.js";
+
+export interface AttributionMatch {
+  attributionId: CanonicalId;
+  methodCardId: CanonicalId;
+  claimRuleId: CanonicalId;
+  concordance: "agree" | "partial" | "conflict";
+  temporalLayer: TemporalLayerV2;
+  evidenceIds: string[];
+  sourceIds: string[];
+}
+
+export interface MatchAttributionsInput {
+  system: InsightSystem;
+  canonical: unknown;
+  evidenceIndex: readonly EvidenceIndexEntry[];
+  records: readonly AttributionRecord[];
+}
+
+type JsonRecord = Record<string, unknown>;
+
+function asRecord(value: unknown): JsonRecord | undefined {
+  return typeof value === "object" && value !== null && !Array.isArray(value) ? value as JsonRecord : undefined;
+}
+
+function asArray(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+
+/** Resolves the evidence entry for an exact fact path whose canonical ID is `canonicalId`; never hand-builds an id. */
+function findEntry(
+  byPath: ReadonlyMap<string, readonly EvidenceIndexEntry[]>,
+  factPath: string,
+  canonicalId: string,
+): EvidenceIndexEntry | undefined {
+  return byPath.get(factPath)?.find((entry) => entry.canonicalIds.includes(canonicalId as CanonicalId));
+}
+
+function tenGodOccurrences(
+  canonical: JsonRecord,
+  byPath: ReadonlyMap<string, readonly EvidenceIndexEntry[]>,
+  subject: Extract<AttributionRecord["subject"], { kind: "ten-god-exposed" }>,
+): EvidenceIndexEntry[] {
+  const found: EvidenceIndexEntry[] = [];
+  asArray(canonical.pillars).forEach((value, pillarIndex) => {
+    const pillar = asRecord(value);
+    if (pillar === undefined) return;
+    if (subject.pillar !== undefined && pillar.position !== subject.pillar) return;
+    const isDay = pillar.position === "day";
+    // Ziping alignment: non-day pillars carry the stem Ten God at tenGodIds[0] and hidden-stem Ten Gods
+    // from tenGodIds[1]; the day pillar has no stem Ten God, so tenGodIds[i] aligns with hiddenStemIds[i].
+    const first = subject.visibility === "stem" ? (isDay ? undefined : 0) : (isDay ? 0 : 1);
+    if (first === undefined) return;
+    const last = subject.visibility === "stem" ? 0 : asArray(pillar.tenGodIds).length - 1;
+    const hiddenCount = asArray(pillar.hiddenStemIds).length;
+    for (let index = first; index <= last; index += 1) {
+      if (subject.visibility === "hidden" && index - first >= hiddenCount) break;
+      if (asArray(pillar.tenGodIds)[index] !== subject.tenGodId) continue;
+      const entry = findEntry(byPath, `pillars[${pillarIndex}].tenGodIds[${index}]`, subject.tenGodId);
+      if (entry !== undefined) found.push(entry);
+    }
+  });
+  return found;
+}
+
+function palaceStarEvidence(
+  canonical: JsonRecord,
+  byPath: ReadonlyMap<string, readonly EvidenceIndexEntry[]>,
+  subject: Extract<AttributionRecord["subject"], { kind: "ziwei-palace-stars" }>,
+): EvidenceIndexEntry[] | undefined {
+  const palaces = asArray(canonical.palaces);
+  const palaceIndex = palaces.findIndex((palace) => asRecord(palace)?.palaceId === subject.palaceId);
+  if (palaceIndex < 0) return undefined;
+  const stars = asArray(asRecord(palaces[palaceIndex])?.stars);
+  const palaceEntry = findEntry(byPath, `palaces[${palaceIndex}].palaceId`, subject.palaceId);
+  if (palaceEntry === undefined) return undefined;
+  const entries = [palaceEntry];
+  for (const starId of subject.starIds) {
+    const starIndex = stars.findIndex((star) => asRecord(star)?.starId === starId);
+    if (starIndex < 0) return undefined;
+    const entry = findEntry(byPath, `palaces[${palaceIndex}].stars[${starIndex}].starId`, starId);
+    if (entry === undefined) return undefined;
+    entries.push(entry);
+  }
+  return entries;
+}
+
+/** Pure matcher: natal attribution subjects against a canonical envelope and its evidence index. */
+export function matchAttributions(input: MatchAttributionsInput): AttributionMatch[] {
+  const canonical = asRecord(input.canonical);
+  if (canonical === undefined) return [];
+  const byPath = new Map<string, EvidenceIndexEntry[]>();
+  for (const entry of input.evidenceIndex) {
+    const bucket = byPath.get(entry.factPath);
+    if (bucket === undefined) byPath.set(entry.factPath, [entry]);
+    else bucket.push(entry);
+  }
+
+  const matches: AttributionMatch[] = [];
+  for (const record of input.records) {
+    if (record.methodCardId.split(".", 1)[0] !== input.system) continue;
+    const subject = record.subject;
+    let evidenceSets: EvidenceIndexEntry[][];
+    switch (subject.kind) {
+      case "ten-god-exposed":
+        evidenceSets = tenGodOccurrences(canonical, byPath, subject).map((entry) => [entry]);
+        break;
+      case "ziwei-palace-stars": {
+        const entries = palaceStarEvidence(canonical, byPath, subject);
+        evidenceSets = entries === undefined ? [] : [entries];
+        break;
+      }
+      case "ziwei-annual-transformation":
+        throw new Error("unsupported subject kind: ziwei-annual-transformation");
+    }
+    for (const entries of evidenceSets) {
+      matches.push({
+        attributionId: record.id,
+        methodCardId: record.methodCardId,
+        claimRuleId: record.claimRuleId,
+        concordance: record.concordance,
+        temporalLayer: "natal",
+        evidenceIds: entries.map((entry) => entry.evidenceId),
+        sourceIds: record.sources.map((source) => source.sourceId),
+      });
+    }
+  }
+  return matches.sort((left, right) => (
+    left.attributionId.localeCompare(right.attributionId) || left.evidenceIds[0]!.localeCompare(right.evidenceIds[0]!)
+  ));
+}
