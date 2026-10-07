@@ -14,8 +14,8 @@ function source(sourceId: string): Record<string, unknown> | undefined {
 describe("OMDS source register", () => {
   it("pins every adopted upstream to a full Git revision", () => {
     const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8"));
-    expect(register.sources).toHaveLength(22);
-    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(22);
+    expect(register.sources).toHaveLength(23);
+    expect(new Set(register.sources.map((source: { sourceId: string }) => source.sourceId)).size).toBe(23);
     for (const source of register.sources) {
       // classical-text sources pin the numeric Wikisource revid; integrity lives in pinnedFiles[].sha256.
       expect(source.revision).toMatch(source.role === "classical-text" ? /^[0-9]+$/ : /^[0-9a-f]{40}$/);
@@ -32,11 +32,22 @@ describe("OMDS source register", () => {
       "classic.ditiansui",
       "classic.qiongtong-baojian",
       "classic.sanming-tonghui",
+      "classic.yuanhai-ziping",
     ]);
     for (const record of classical) {
       expect(() => verifyPinnedSource("standards/vendor/classics", { pinnedFiles: record.pinnedFiles ?? [] }), record.sourceId)
         .not.toThrow();
     }
+  });
+
+  it("puts the Ziping compendia in one lineage group and 《滴天髓》 in its own, so only a ditiansui x ziping-corpus pair can agree", () => {
+    const register = parse(readFileSync("standards/sources/source-register.yaml", "utf8")) as {
+      sources: Array<{ sourceId: string; lineageGroup?: string }>;
+    };
+    const lineage = (sourceId: string) => register.sources.find((entry) => entry.sourceId === sourceId)?.lineageGroup;
+    expect(lineage("classic.sanming-tonghui")).toBe("ziping-corpus");
+    expect(lineage("classic.yuanhai-ziping")).toBe("ziping-corpus");
+    expect(lineage("classic.ditiansui")).toBe("ditiansui");
   });
 
   it("keeps the three sxtwl astronomical-calendar oracle records scoped to distinct, non-overlapping Bazi schools", () => {

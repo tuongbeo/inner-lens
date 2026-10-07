@@ -392,7 +392,7 @@ sources:
       - bazi
     author: "（明）萬民英（育吾山人）撰"
     era: "明"
-    lineageGroup: "sanming-tonghui"
+    lineageGroup: "ziping-corpus"
     edition: "zh.wikisource 《三命通會 (四庫全書本)》: 欽定四庫全書 子部七 術數類五 transcription marked for proofreading against the SKQS scan; index page revid 657391, 卷05 revid 2082207"
     citeAs:
       - "三命通會"
@@ -403,3 +403,24 @@ sources:
         sha256: 4c9923df0ab644fe7b675796f41195746cc2a07273826116ab8d02ed442bb650
       - path: "sanming-tonghui/2082207/三命通會_(四庫全書本)_卷05.txt"
         sha256: 1268b6c220a88d06d49e8b8709b94cf19c2fdceef87ac897e7621af202d58f00
+  - sourceId: classic.yuanhai-ziping
+    repository: "https://zh.wikisource.org/wiki/淵海子平"
+    revision: "2593607"
+    locator: "zh.wikisource titles@revid: 淵海子平@2593607"
+    role: classical-text
+    scope: "Classical Ziping compendium 《淵海子平》 (single simplified-character page: 論十神 sections plus the 喜忌篇, 五行元理消息賦, 造微論 and other 賦/歌 collections) pinned verbatim from zh.wikisource for career-attribution citation only; carries no method authority. Shares a verse corpus (喜忌篇, 繼善篇, 詩訣) with 《三命通會》, so it is registered in the same lineage group and never pairs with it."
+    upstreamStatus: maintained
+    reviewStatus: source-checked
+    systems:
+      - bazi
+    author: "題楊淙（Wikisource 頁面 author 欄；頁面標 {{No source}}，未署原書）"
+    era: "明（Wikisource 標頭）"
+    lineageGroup: "ziping-corpus"
+    edition: "zh.wikisource 《淵海子平》 single page, simplified-character transcription marked {{No source}} (no original edition named); revid 2593607"
+    citeAs:
+      - "淵海子平"
+      - "渊海子平"
+      - "Uyên Hải Tử Bình"
+    pinnedFiles:
+      - path: "yuanhai-ziping/2593607/淵海子平.txt"
+        sha256: a4447be5d95eb073857cb8cba8f0e58a500de1c283016c76cfdedb0d1b2bb133

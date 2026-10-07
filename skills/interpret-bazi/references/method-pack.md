@@ -775,11 +775,15 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Source `classic.ditiansui`
   - Locator: `滴天髓/06@844363 (格局論); 滴天髓/39@844409 (出身論); 滴天髓/40@844391 (地位論)`
   - Revision: `844410`
-  - Normalization note: Pinned classical text cited by name as one of the two independent Bazi lineages backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
+  - Normalization note: Pinned classical text cited by name as the independent Bazi lineage group `ditiansui` backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
 - Source `classic.sanming-tonghui`
   - Locator: `三命通會 (四庫全書本)/卷05@2082207 (論古人立印食官財名義, 論正官, 論偏官, 論正財, 論偏財, 論印綬, 論倒食, 論傷官, 論陽刃, 論建禄)`
   - Revision: `657391`
-  - Normalization note: Pinned classical compilation (卷五 only) cited by name as the second independent Bazi lineage backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
+  - Normalization note: Pinned classical compilation (卷五 only) cited by name as a member of Bazi lineage group `ziping-corpus` (shared with classic.yuanhai-ziping) backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
+- Source `classic.yuanhai-ziping`
+  - Locator: `淵海子平@2593607 (正官论, 论七杀, 五行元理消息赋)`
+  - Revision: `2593607`
+  - Normalization note: Pinned classical Ziping compendium cited by name as a member of Bazi lineage group `ziping-corpus` (shared with classic.sanming-tonghui, so the two never pair for agree) backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
 
 **End method card:** `bazi.method.career-attribution.v1`
 

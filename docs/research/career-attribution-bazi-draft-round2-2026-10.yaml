@@ -1,0 +1,62 @@
+# DRAFT, round 2 (A1): Bazi career attribution records backed by classic.ditiansui x classic.yuanhai-ziping.
+# Staging only: NOT in the registry load path. RESULT OF BLIND REVIEW (2026-10-07, two fresh reviewers, Han quotes +
+# attributionText only): BOTH records got `revise` from BOTH reviewers; both reviewers said `agree` is the wrong label
+# and the records are at best `partial`. The label below is therefore `partial`. Required revisions are in
+# docs/research/career-attribution-round2-result-2026-10.md. Nothing here reached the registry.
+# Companion survey: docs/research/classics-survey-round2-2026-10.md (sections 4, 5.1, 5.2).
+# lineage: classic.ditiansui = `ditiansui`; classic.yuanhai-ziping = `ziping-corpus` (same group as classic.sanming-tonghui,
+# so a record may never pair those two). Every quote is copied verbatim from the pinned files under
+# standards/vendor/classics/; Han snippets in counterChecks are verbatim too, and the book named before each is its source.
+
+- id: bazi.attribution.career-direct-officer-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.direct-officer
+    visibility: stem
+  attributionText: "Theo 《滴天髓》 và 《淵海子平》, hai sách cùng gắn Quan tinh (官星) có thân vượng (身旺) với địa vị cao (貴): 《滴天髓》 viết Quan tinh thanh (清) mà thân vượng thì tất quý; 《淵海子平》 viết Quan tinh cần có Ấn thụ và thân vượng thì phát, nếu không có Thương Quan phá Ấn và thân không yếu thì là mệnh quý (貴命). Điều kiện phụ của hai sách khác nhau (thanh so với Ấn thụ và không bị Thương Quan phá), nên điểm chung chỉ là Quan tinh đi cùng thân vượng, không phải cùng một bộ điều kiện."
+  sources:
+    - sourceId: classic.ditiansui
+      locator: "滴天髓/41@844408 貴賤貧富吉凶壽夭論 (何知其人貴，官星有理會)"
+      quote: "官星清而身旺者必貴"
+    - sourceId: classic.yuanhai-ziping
+      locator: "淵海子平@2593607 ==正官论=="
+      quote: "大率官星须得印綬、身旺则发；若无伤官破印，身不弱者便为贵命。"
+  concordance: partial
+  counterChecks:
+    - "Thanh (清) của 《滴天髓》 không chỉ là thân vượng: 《滴天髓》 (滴天髓/21@844371 清濁論) 「如正官之格，身旺有財，身弱有印，並無傷官七煞」, nên thân yếu có Ấn vẫn có thể được gọi là thanh; 《淵海子平》 trong đoạn đã trích đòi 身旺 hoặc 身不弱."
+    - "Thương Quan gặp Quan (傷官見官): 《滴天髓》 (滴天髓/06@844363 格局論) 「傷官旺而無財，一遇官而有禍」 nhưng cũng 「大抵傷官有財，皆可見官」; 《淵海子平》 (正官论) 「如命中有官星，而行伤官之运，则不吉」."
+    - "Quan Sát hỗn tạp: 《滴天髓》 (滴天髓/06@844363 格局論) 「官煞相混來問我，有可有不可」; 《淵海子平》 (正官论) 「若月令中有正官，时干支有偏官，便难以正官言之」."
+    - "Hình xung phá hại: 《淵海子平》 (正官论) 「正官乃贵气之物，大忌刑冲破害」; 《滴天髓》 không có câu tương ứng trong các đoạn đã đọc."
+    - "Quan tinh nhiều vị: 《淵海子平》 (正官论) 「正官或多，反不为福」; 《滴天髓》 không có câu tương ứng trong các đoạn đã đọc."
+  reviews: []
+
+- id: bazi.attribution.career-seven-killings-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.seven-killings
+    visibility: stem
+  attributionText: "Theo 《滴天髓》 và 《淵海子平》, cả hai sách cùng gắn Dương Nhận đi cùng Thất Sát (Thiên Quan) với chức nắm binh quyền (兵權): 《滴天髓》 viết người nắm binh quyền hoặc giữ chức ngự sử (豸冠) là có Nhận và Sát với thần thanh, khí thế đặc biệt (神清氣勢特); 《淵海子平》 viết Dương Nhận và Thiên Quan được chế (有制) thì giữ chức nắm binh quyền. Điều kiện của hai sách khác nhau (thần thanh so với được chế). Bản ghi này khớp theo Thất Sát lộ can, nên việc lộ can không cho biết đã có Nhận đi kèm hay Sát đã được chế."
+  sources:
+    - sourceId: classic.ditiansui
+      locator: "滴天髓/40@844391 地位論"
+      quote: "職掌兵權豸冠客，刃殺神清氣勢特。"
+    - sourceId: classic.yuanhai-ziping
+      locator: "淵海子平@2593607 ==五行元理消息赋=="
+      quote: "阳刃偏官有制，膺职掌于兵权。"
+  concordance: partial
+  counterChecks:
+    - "Không có chế phục: 《淵海子平》 (论七杀) 「四柱中元有制伏，喜行七杀运；元无制伏，七杀出为祸」; 《滴天髓》 trong câu đã trích không nêu chế phục mà đòi 「神清氣勢特」."
+    - "Thân yếu: 《淵海子平》 (论七杀) 「如身弱又行身弱之乡，祸不旋踵」; 《滴天髓》 không có câu tương ứng dùng được cho bối cảnh nghề nghiệp."
+    - "Tài sinh Sát: 《淵海子平》 (论七杀) 「但忌财旺，财能生杀故也」; 《滴天髓》 không có câu tương ứng trong các đoạn đã đọc."
+    - "Chế quá mức: 《淵海子平》 (论七杀) 「七杀却宜制伏，亦不要制之太过」."
+    - "Quan Sát hỗn tạp: 《滴天髓》 (滴天髓/06@844363 格局論) 「官煞相混來問我，有可有不可」; 《淵海子平》 (论官杀混杂要制伏) 「官星要纯，不要杂」."
+    - "Dương Nhận: cả hai sách đều đòi có Nhận cùng Sát (《滴天髓》 「刃殺」, 《淵海子平》 「阳刃偏官」); bản ghi chỉ khớp theo Thất Sát lộ can nên không suy ra được Nhận đã có."
+  reviews: []
