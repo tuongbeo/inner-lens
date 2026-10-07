@@ -833,8 +833,8 @@ describe("attribution matches in the prepared context", () => {
     expect(career?.status).toBe("active");
     expect(career?.prerequisites.every(({ satisfied }) => satisfied)).toBe(true);
     expect(context.attributionMatches).toEqual([realCatalogMatch]);
-    expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION);
-    expect(context.reportScaffold.limitations.filter((line) => line === ATTRIBUTION_REVIEW_LIMITATION)).toHaveLength(1);
+    expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.en);
+    expect(context.reportScaffold.limitations.filter((line) => line === ATTRIBUTION_REVIEW_LIMITATION.en)).toHaveLength(1);
   });
 
   it("keeps only matches whose owning card is active in the computed plan (I6)", async () => {
@@ -881,21 +881,49 @@ describe("attribution matches in the prepared context", () => {
     expect((await prepare(activeCardRecords)).preparedContextDigest).toBe(one.preparedContextDigest);
   });
 
-  it("adds the AI-review limitation last, exactly when an active card owns a record", async () => {
-    const withActive = await prepare(activeCardRecords);
-    const limitations = withActive.reportScaffold.limitations;
-    expect(limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION);
-    expect(limitations.filter((line) => line === ATTRIBUTION_REVIEW_LIMITATION)).toHaveLength(1);
+  // Final review I4: the limitation is keyed by the reading language and triggered by an ACTIVE card
+  // flagged attributionCatalog in the plan, never by catalog contents (spec §4.3: always present).
+  it("adds the language-keyed AI-review limitation last whenever an active flagged card is planned", async () => {
+    const ziping = "bazi.school.ziping-structure.v1";
+    for (const records of [[], activeCardRecords] as const) {
+      const english = await prepare(records, ziping);
+      expect(english.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.en);
+      expect(english.reportScaffold.limitations.filter((line) => line === ATTRIBUTION_REVIEW_LIMITATION.en)).toHaveLength(1);
+      expect(english.reportScaffold.limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION.vi);
+    }
+    const { bazi } = await buildCareerFixtures();
+    const vietnamese = await prepareInterpretation({
+      system: "bazi",
+      canonicalResult: bazi,
+      readingContract: { ...natalContract(ziping, ["life"]), language: "vi" },
+      attributionRecords: [],
+    });
+    expect(vietnamese.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.vi);
+    expect(vietnamese.reportScaffold.limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION.en);
 
-    const without = await prepare([]);
-    expect(without.reportScaffold.limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION);
-    expect(limitations.slice(0, -1)).toEqual(without.reportScaffold.limitations);
+    // No flagged card in the strength-balancing or climate-adjustment plans: no limitation, even
+    // when records exist for an active card of that plan.
+    expect((await prepare(activeCardRecords)).reportScaffold.limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION.en);
+    expect((await prepare(inactiveCardRecords, "bazi.school.climate-adjustment.v1")).reportScaffold.limitations)
+      .not.toContain(ATTRIBUTION_REVIEW_LIMITATION.en);
+  });
 
-    // Records owned by a method card that is not active in the plan do not trigger it.
-    const inactive = await prepare(inactiveCardRecords, "bazi.school.climate-adjustment.v1");
-    expect(inactive.reportScaffold.limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION);
-    // An active owning card that is absent from the selected school's plan does not trigger it either.
-    const otherSchool = await prepare(activeCardRecords, "bazi.school.ziping-structure.v1");
-    expect(otherSchool.reportScaffold.limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION);
+  it("does not add the limitation when the flagged card is planned but not active", async () => {
+    const { buildReportScaffold } = await import("../../src/interpretation/runtime/report-scaffold.js");
+    const context = await prepare([], "bazi.school.ziping-structure.v1");
+    const header = {
+      calculationDigest: context.calculationDigest,
+      calculationSchemaVersion: context.calculationSchemaVersion,
+      system: "bazi" as const,
+      schoolProfileId: context.schoolProfile.id,
+      inputConfidence: "D" as const,
+      readingContract: context.readingContract,
+      temporalAvailability: context.temporalAvailability,
+    };
+    const disputed = context.methodPlan.map((entry) => (
+      entry.methodCardId === "bazi.method.career-attribution.v1" ? { ...entry, status: "disputed" as const } : entry
+    ));
+    expect(buildReportScaffold(header, context.methodPlan).limitations).toContain(ATTRIBUTION_REVIEW_LIMITATION.en);
+    expect(buildReportScaffold(header, disputed).limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION.en);
   });
 });

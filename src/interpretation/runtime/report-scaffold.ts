@@ -2,7 +2,7 @@ import type { InsightSystem } from "../../core/contracts.js";
 import type { InputConfidence } from "../../reports/types.js";
 import type { InterpretationReportScaffoldV2, ReadingContractV2 } from "../../reports/v2-types.js";
 import type { CanonicalId } from "../../standards/canonical-id.js";
-import { attributionCatalogData } from "../../standards/generated/attribution-catalog.js";
+import { runtimeValidationManifest } from "../../standards/generated/runtime-validation-manifest.js";
 
 import type { MethodPlanEntry, TemporalAvailability } from "./contracts.js";
 
@@ -16,10 +16,18 @@ export interface ReportScaffoldContextHeader {
   temporalAvailability: TemporalAvailability;
 }
 
-export const ATTRIBUTION_REVIEW_LIMITATION = "Mapping được trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.";
+/**
+ * The mandatory AI-review line (spec §4.3), keyed by `readingContract.language`. `vi` is the spec's
+ * sentence verbatim; `en` states the same quality ceiling in English.
+ */
+export const ATTRIBUTION_REVIEW_LIMITATION = Object.freeze({
+  vi: "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.",
+  en: "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them.",
+} as const satisfies Record<ReadingContractV2["language"], string>);
 
-const catalogAttributionCardIds: ReadonlySet<string> = new Set(
-  attributionCatalogData.records.map(({ methodCardId }) => methodCardId),
+/** Method cards flagged `attributionCatalog` in the runtime manifest (decision D3). */
+const flaggedAttributionCardIds: ReadonlySet<string> = new Set(
+  runtimeValidationManifest.methods.filter(({ attributionCatalog }) => attributionCatalog).map(({ id }) => id),
 );
 
 function temporalLimitations(availability: TemporalAvailability): string[] {
@@ -32,7 +40,7 @@ function temporalLimitations(availability: TemporalAvailability): string[] {
 export function buildReportScaffold(
   header: ReportScaffoldContextHeader,
   methodPlan: readonly MethodPlanEntry[],
-  attributionCardIds: ReadonlySet<string> = catalogAttributionCardIds,
+  attributionCardIds: ReadonlySet<string> = flaggedAttributionCardIds,
 ): InterpretationReportScaffoldV2 {
   const methodLimitations = methodPlan
     .filter(({ status }) => status !== "active")
@@ -42,8 +50,9 @@ export function buildReportScaffold(
     ...methodLimitations,
     ...temporalLimitations(header.temporalAvailability),
   ];
+  // Final review I4: present whenever an ACTIVE flagged card is planned, whatever the catalog holds.
   if (methodPlan.some(({ status, methodCardId }) => status === "active" && attributionCardIds.has(methodCardId))) {
-    limitations.push(ATTRIBUTION_REVIEW_LIMITATION);
+    limitations.push(ATTRIBUTION_REVIEW_LIMITATION[header.readingContract.language]);
   }
 
   return {

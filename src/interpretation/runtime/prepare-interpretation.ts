@@ -472,7 +472,7 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
       inputConfidence: "D",
       readingContract: contract,
       temporalAvailability,
-    }, methodPlan, new Set(attributionRecords.map(({ methodCardId }) => methodCardId))),
+    }, methodPlan),
     compatibility: { schemaVersion: compatibilityManifest.schemaVersion },
   };
   return interpretationContextSchema.parse(context);

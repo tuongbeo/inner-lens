@@ -86,7 +86,7 @@ describe("career attribution flow against the shipped catalog", () => {
       "bazi.attribution.career-eating-god-stem",
     ]);
     expect(context.attributionMatches[0]!.concordance).toBe("partial");
-    expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION);
+    expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.vi);
   });
 
   it("rejects a report that cites the partial record as evidence (nothing partial can surface)", async () => {

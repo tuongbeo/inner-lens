@@ -46,9 +46,11 @@ Dữ liệu dùng để nghiệm thu là lá số hư cấu: nam, sinh 1991-09-0
 
 Chạy trên bản preview hoặc production có plugin mới. Mở cuộc trò chuyện mới. Nhập lá số fixture (nam, 1991-09-01, 21:15, Hà Nội) rồi đặt **nguyên câu hỏi nghề nghiệp gốc** của lá số này (ví dụ hỏi về hướng nghề nghiệp và vận 2026, 2027). Ghi: bản, ngày giờ, client, URL.
 
-Dòng giới hạn bắt buộc (nguyên văn):
+Dòng giới hạn bắt buộc (nguyên văn, theo ngôn ngữ của `readingContract.language`; có mặt trong mọi báo cáo Bát Tự `ziping-structure` vì thẻ `bazi.method.career-attribution.v1` đang bật, kể cả khi catalog rỗng):
 
-> Mapping được trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.
+> `vi`: Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.
+>
+> `en`: Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them.
 
 ### 3.1. Báo cáo PHẢI làm
 
