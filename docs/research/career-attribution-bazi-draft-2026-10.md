@@ -1,9 +1,73 @@
-# Bản nháp catalog quy gán nghề nghiệp Bát Tự (vòng 1, chưa review)
+# Catalog quy gán nghề nghiệp Bát Tự: bản nháp, review đối kháng và sửa đổi (vòng 1)
 
-Task 10B của kế hoạch `docs/superpowers/plans/2026-10-06-career-attribution.md` (controller ruling R13).
-Bản nháp: `docs/research/career-attribution-bazi-draft-2026-10.yaml`. File này **không** nằm trong đường nạp registry:
-`standards/registry/attributions/` vẫn rỗng, và `npm run check:attributions` vẫn chạy trên catalog rỗng.
-Mọi bản ghi đều có `reviews: []`; adversarial review (agent độc lập) và Task 10C quyết định bản ghi nào được đưa vào registry.
+Task 10B (bản nháp) và Task 10C phần 1 (sửa theo review) của kế hoạch `docs/superpowers/plans/2026-10-06-career-attribution.md`,
+theo các phán quyết R13–R15 của controller.
+
+- Registry: `standards/registry/attributions/bazi-career.yaml` chỉ chứa các bản ghi mà **cả hai** reviewer mù độc lập đều duyệt
+  **không cần sửa**. Chúng giữ nguyên văn bản nháp, kèm review `task-career-adversarial-review.2026-10-07`.
+- Staging: `docs/research/career-attribution-bazi-draft-2026-10.yaml` (không nằm trong đường nạp registry) chứa các bản ghi
+  **đã sửa** sau review, với `reviews: []`. Một reviewer mù mới phải kiểm lại chúng trước khi đưa vào registry.
+- Hai bản review: `.superpowers/sdd/2026-10-06-career-attribution/adversarial-review-bazi-A.json` và `…-B.json`.
+  Reviewer chỉ thấy câu Hán và `attributionText`, không thấy ghi chú này.
+
+## Kết quả review đối kháng và việc đã làm (Task 10C phần 1)
+
+| Bản ghi | Reviewer A | Reviewer B | Quyết định | Nơi hiện tại |
+|---|---|---|---|---|
+| `career-indirect-wealth-stem` | approve | approve | Giữ nguyên | registry |
+| `career-eating-god-stem` | approve | approve | Giữ nguyên. Hai gợi ý không bắt buộc (dịch 財厚食豐 thành "của cải và cơm áo"; ghi chú rằng 君子/小人 là phân tầng xã hội) **không** được áp dụng, để bản ghi giữ đúng nội dung đã được duyệt. | registry |
+| `career-direct-wealth-stem` | reject | reject | **Bỏ** (R14/R15). Các câu trích nói về giàu/nghèo (富), không nói về nghề nghiệp. Hai sách còn trái nhau về việc Tài lộ ra: 《三命通會》 「財宜藏…露則浮蕩」 so với 《滴天髓》 「財露而傷官亦露」. | không còn |
+| `career-hurting-officer-stem` | reject | reject | **Bỏ** (R14/R15). Câu trích nói về giàu/nghèo (富 / 貧窮), không nói về nghề nghiệp, và hai sách chỉ nói hai vế khác nhau. | không còn |
+| `career-direct-officer-stem` | revise → partial | revise → partial | **Sửa**, hạ xuống `partial` (xem dưới) | staging |
+| `career-seven-killings-stem` | revise | revise | **Sửa**, giữ `partial` (xem dưới) | staging |
+| `career-direct-resource-stem` | revise | approve (có gợi ý) | Theo cách đọc chặt hơn (A): **sửa**, giữ `partial` (xem dưới) | staging |
+
+Sau sửa đổi: registry có **2** bản ghi (partial 2, agree 0). Staging có **3** bản ghi đã sửa (partial 3). Hiện **không có bản ghi `agree` nào**,
+nên theo method card, khi chạy, lúc này không có quy gán nghề nghiệp Bát Tự nào được nêu như một quy gán. Các bản ghi partial chỉ được nêu
+trong phần giới hạn.
+
+### Chính Quan: sửa
+- `concordance: agree` → `partial`. Hai sách cùng hướng (Quan tinh + thân mạnh → 貴 / 功名) nhưng khác điều kiện:
+  《滴天髓》 đòi 清 + 身旺; 《三命通會》 đòi 身強 + 官旺, ưa 財 và 印綬, kỵ 刃 và 偏黨.
+- Bỏ cách hiểu 偏黨 là "pha tạp" (cả hai reviewer đều cho là không có căn cứ). Nay chỉ giữ chữ 偏黨, không giải nghĩa.
+  "Thanh" chỉ được gán cho 《滴天髓》.
+- Thêm 官旺, 「逄財則從容顯逹」 và 「喜印綬」 vào phần điều kiện của 《三命通會》.
+- Thêm nguồn thứ ba 「若地支無財官干頭明露乃虚詐無實之命」 (《三命通會》 論正財). Câu này nói về Tài Quan, và nay được nêu ngay trong
+  `attributionText`, vì bản ghi này khớp theo Quan lộ can (theo gợi ý của B).
+- counterChecks:
+  - CC1 nay nói 《三命通會》 "không nêu" ngoại lệ có Tài, thay vì nói hai sách "khác nhau".
+  - CC2: câu 「畧見一位正官官煞混雜反賤」 nay được mô tả đúng là một Chính Quan xen vào cục Thất Sát (theo B). Việc Thất Sát làm phá cách
+    Chính Quan trong 《三命通會》 nay dựa vào câu 大忌…傷官七煞…為破格.
+  - CC3 không còn nói "cả hai nguồn đều nói về sức thân". Câu của 《滴天髓》 được ghi đúng là nói về Quan nặng mà thiếu Ấn.
+  - CC4 cũ (虚詐無實) đã chuyển thành nguồn. Thay vào đó là CC về lệnh tháng, có ghi kèm cả hai mặt
+    (「正官先㸔月令」 / 「取官星不必專泥月令」).
+
+### Thất Sát: sửa
+- Nay nói rõ **cả hai sách đều đòi Nhận và Sát cùng có**. 《三命通會》 「無煞難存」, 「無刃不尊」 và 「刃煞兩顯」 không còn bị gọi là
+  "chỉ là hình ảnh quân sự".
+- Điều kiện phụ khác nhau được nêu cụ thể: 神清氣勢特 so với 兩顯 / 偏官得地.
+- Bỏ chữ "câu phú" (không kiểm được từ câu Hán).
+- Nói rõ rằng việc lộ can tự nó không cho thấy đã có Nhận đi kèm hay Sát đã đắc địa.
+- counterChecks: CC4 nay nói cả hai sách đều đòi 刃. CC1 nói 偏官 theo sách là Sát có chế. CC2 ghi rõ 終身有損 là tổn hại chung.
+
+### Chính Ấn: sửa (không bỏ)
+- Reviewer A: chủ ngữ 印綬 không có trong câu trích. Khắc phục bằng cách thêm câu mở đầu mục 「印綬者乃五行生我之名」 làm nguồn,
+  và nói rõ trong `attributionText` rằng chủ ngữ của câu 為官… được lấy từ mục 論印綬.
+- Câu về vị trí được trích đủ: 「月最要日時次之年干雖重須歸禄月日時方可取用若年露印月日時無亦不濟事」. `attributionText` nay nêu
+  "ngày, giờ xếp sau" và điều kiện can năm phải có lộc (歸禄) ở tháng, ngày hoặc giờ, nên không còn ngụ ý rằng Ấn ở can năm luôn không đủ dùng.
+- CC2 được làm mềm thành "sách ưa có Quan sinh Ấn" (theo cả A và B). CC3 cũ chỉ lặp lại nguồn nên đã bỏ.
+  Thêm CC mới: 印綬 trong mục này là Ấn nói chung (「甲日遇子月為正印亥月為偏印」).
+- Lý do giữ thay vì bỏ: cả hai lỗi A nêu đều sửa được bằng nguyên văn trong cùng mục. Không có chỗ nào phải suy diễn ra ngoài câu Hán.
+
+### Nhãn `partial` cho bản ghi một nguồn
+Cả hai reviewer đều nhận xét rằng `partial` không hoàn toàn đúng cho bản ghi chỉ có một nguồn. Schema hiện chỉ có `agree | partial | conflict`,
+và method card coi `partial` là "chỉ nêu trong phần giới hạn", nên tác dụng khi chạy là đúng. Việc thêm nhãn "một nguồn" cần thay schema,
+nên chuyển cho controller quyết định.
+
+---
+
+*Phần dưới đây là phân tích gốc của bản nháp Task 10B, trước review. Giữ lại để truy vết. Các kết luận "agree" cho Chính Quan và Chính Tài
+ở đây đã bị thay thế bởi bảng trên.*
 
 ## Phạm vi và cách làm
 

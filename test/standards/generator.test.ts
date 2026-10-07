@@ -175,6 +175,15 @@ describe("OMDS generator", () => {
     });
   });
 
+  it("does not read attribution catalog files under standards/registry/attributions as definitions", () => {
+    withCopiedStandards((rootDir) => {
+      const baseline = generateCatalog(rootDir).definitions.length;
+      writeFileSync(join(rootDir, "standards", "registry", "attributions", "zz-extra.yaml"), "records: []\n", "utf8");
+
+      expect(generateCatalog(rootDir).definitions).toHaveLength(baseline);
+    });
+  });
+
   it("rejects duplicate source IDs in the separate source register", () => {
     withCopiedStandards((rootDir) => {
       const sourceRegisterFile = join(

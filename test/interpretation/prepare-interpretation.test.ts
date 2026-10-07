@@ -801,19 +801,33 @@ describe("attribution matches in the prepared context", () => {
     });
   };
 
-  it("returns an empty attributionMatches array for the real (empty) catalog", async () => {
-    expect((await prepare()).attributionMatches).toEqual([]);
+  // Task 10C: the real catalog holds the two reviewed partial records (career-indirect-wealth-stem,
+  // career-eating-god-stem). The career fixture exposes 食神 on the month stem (丙 for a 甲 day) and
+  // 偏財 only hidden, so exactly the eating-god record matches.
+  const realCatalogMatch = {
+    attributionId: "bazi.attribution.career-eating-god-stem",
+    methodCardId: "bazi.method.career-attribution.v1",
+    claimRuleId: "bazi.claim.career-attribution.v1",
+    concordance: "partial",
+    temporalLayer: "natal",
+    evidenceIds: ["bazi:pillars[1].tenGodIds[0]:bazi.ten-god.eating-god"],
+    sourceIds: ["classic.sanming-tonghui", "classic.sanming-tonghui"],
+  };
+
+  it("returns exactly the real catalog's match for the career fixture", async () => {
+    expect((await prepare()).attributionMatches).toEqual([realCatalogMatch]);
   });
 
-  // Task 10A: bazi.method.career-attribution.v1 is active in the ziping-structure plan, but the real
-  // catalog is still empty, so it owns no record: no matches and no AI-review limitation.
-  it("plans the active career-attribution card yet adds no matches or AI-review limitation for the real (empty) catalog", async () => {
+  // Task 10C: bazi.method.career-attribution.v1 is active in the ziping-structure plan and now owns
+  // records, so the match is carried and the AI-review limitation is added last, exactly once.
+  it("plans the active career-attribution card, carries the real catalog's match and adds the AI-review limitation", async () => {
     const context = await prepare(undefined, "bazi.school.ziping-structure.v1");
     const career = context.methodPlan.find(({ methodCardId }) => methodCardId === "bazi.method.career-attribution.v1");
     expect(career?.status).toBe("active");
     expect(career?.prerequisites.every(({ satisfied }) => satisfied)).toBe(true);
-    expect(context.attributionMatches).toEqual([]);
-    expect(context.reportScaffold.limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION);
+    expect(context.attributionMatches).toEqual([realCatalogMatch]);
+    expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION);
+    expect(context.reportScaffold.limitations.filter((line) => line === ATTRIBUTION_REVIEW_LIMITATION)).toHaveLength(1);
   });
 
   it("carries exactly what the matcher returns for the injected records", async () => {
