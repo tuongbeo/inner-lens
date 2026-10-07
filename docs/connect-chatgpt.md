@@ -12,10 +12,11 @@ no credentials, request headers, user identity, storage permission, or
 server-side interpretation corpus.
 
 `standards/activation/method-activation.yaml` is the authoritative activation
-record. It currently activates 14 reviewed method cards — all 7 Liuyao cards at
-the casting moment, 1 Bazi card (`bazi.method.strength-balancing.v1`, in
-`bazi.school.strength-balancing.v1`, which is therefore the school a Bazi
-reading with no explicit override selects), 4 Ziwei cards at the natal
+record. It currently activates 16 reviewed method cards — all 7 Liuyao cards at
+the casting moment, 3 Bazi cards (`bazi.method.strength-balancing.v1`,
+`bazi.method.ziping-structure.v1` and `bazi.method.career-attribution.v1`; the
+career-attribution card returns only reviewed, source-cited attributions, and
+none are shipped yet), 4 Ziwei cards at the natal
 layer, 1 Ziwei card (`ziwei.method.long-cycle.v1`) that reports only the
 calculator-computed decade palace and time window, and 1 Ziwei card
 (`ziwei.method.annual-cycle.v1`) that reports only the calculator-computed
