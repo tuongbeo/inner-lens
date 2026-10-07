@@ -7,9 +7,11 @@ loaded by the Worker at runtime.
 
 ## Contents
 
-- 51 pages from `zh.wikisource.org`, pinned on 2026-10-07, in four works: `ziwei-doushu-quanshu`
+- 52 pages from `zh.wikisource.org`, pinned on 2026-10-07, in five works: `ziwei-doushu-quanshu`
   (5 pages), `ditiansui` (43), `qiongtong-baojian` (1), `sanming-tonghui` (2: the index page and
-  卷05 only).
+  卷05 only), `yuanhai-ziping` (1: 淵海子平, pinned through the MediaWiki API on 2026-10-07).
+- Lineage: `sanming-tonghui` and `yuanhai-ziping` share the lineage group `ziping-corpus` (they share
+  a verse corpus, see `docs/research/classics-survey-round2-2026-10.md` §4) and never pair for `agree`.
 - Layout: `<slug>/<revid>/<page file>.txt` plus a `manifest.json` per page, where `<revid>` is the
   Wikisource revision id of that page.
 - Each work is registered in `standards/sources/source-register.yaml` (role `classical-text`) with

@@ -1067,7 +1067,7 @@ describe("bazi.method.career-attribution.v1 activation (Task 10A)", () => {
       id: "bazi.claim.career-attribution.v1",
       claimType: "domain-reflection",
       temporalLayers: ["natal"],
-      sourceIds: ["classic.ditiansui", "classic.sanming-tonghui"],
+      sourceIds: ["classic.ditiansui", "classic.sanming-tonghui", "classic.yuanhai-ziping"],
     }]);
     for (const sourceId of record.claimRules[0]!.sourceIds) {
       expect(registry.sourceRecords.get(sourceId)?.role, sourceId).toBe("classical-text");
@@ -1095,6 +1095,7 @@ describe("bazi.method.career-attribution.v1 activation (Task 10A)", () => {
     expect(card.sources.map(({ sourceId, revision }) => [sourceId, revision])).toEqual(expect.arrayContaining([
       ["classic.ditiansui", "844410"],
       ["classic.sanming-tonghui", "657391"],
+      ["classic.yuanhai-ziping", "2593607"],
     ]));
     // No other card carries the flag yet.
     expect(omdsCatalogData.methodCards.filter((candidate) => candidate.attributionCatalog === true).map(({ id }) => id))
