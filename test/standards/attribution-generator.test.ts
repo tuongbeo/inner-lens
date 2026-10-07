@@ -102,13 +102,15 @@ const runCli = (root: string, flag: string) =>
   );
 
 describe("generateAttributionCatalogModule", () => {
-  it("emits an empty, valid module for the real (empty) catalog", () => {
+  it("emits a module for the real catalog that satisfies the structural invariants", () => {
     const rendered = generateAttributionCatalogModule(REPO_ROOT);
     expect(rendered).toContain("export const attributionCatalogData");
     expect(rendered).toContain("export type AttributionCatalogData = typeof attributionCatalogData");
     expect(attributionCatalogData.version).toBe(1);
-    expect(attributionCatalogData.records).toEqual([]);
-    expect(attributionCatalogData.sources).toEqual({});
+    const ids = attributionCatalogData.records.map((record) => record.id);
+    expect(ids).toEqual([...ids].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)));
+    const referenced = new Set(attributionCatalogData.records.flatMap((record) => record.sources.map((ref) => ref.sourceId)));
+    expect(new Set(Object.keys(attributionCatalogData.sources))).toEqual(referenced);
   });
 
   it("keeps the committed generated module in sync with the YAML", () => {

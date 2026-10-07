@@ -165,7 +165,7 @@ describe("loadAttributionCatalog", () => {
     rmSync(file);
   });
 
-  it("loads and validates the real (currently empty) catalog against the real register", () => {
+  it("loads and validates the real catalog against the real register", () => {
     const records = loadAttributionCatalog(REPO_ROOT);
     expect(() => assertAttributionCatalog(records, REPO_ROOT)).not.toThrow();
   });
