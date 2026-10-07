@@ -1,6 +1,6 @@
 import type { OmdsCatalogData } from "../types.js";
 
-export const OMDS_CATALOG_DIGEST = "sha256:3908d9a062ce156766cbc4c0b7779ebc27b3b68074e7f83ff0c1cb7fec9db44f";
+export const OMDS_CATALOG_DIGEST = "sha256:b33f744944bc189fada6077423882741dca00e91df471f3e4ec0e79027e4bc59";
 export const omdsCatalogData = {
   "definitions": [
     {
@@ -7912,15 +7912,21 @@ export const omdsCatalogData = {
       "sources": [
         {
           "locator": "滴天髓/06@844363 (格局論); 滴天髓/39@844409 (出身論); 滴天髓/40@844391 (地位論)",
-          "note": "Pinned classical text cited by name as one of the two independent Bazi lineages backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.",
+          "note": "Pinned classical text cited by name as the independent Bazi lineage group `ditiansui` backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.",
           "revision": "844410",
           "sourceId": "classic.ditiansui"
         },
         {
           "locator": "三命通會 (四庫全書本)/卷05@2082207 (論古人立印食官財名義, 論正官, 論偏官, 論正財, 論偏財, 論印綬, 論倒食, 論傷官, 論陽刃, 論建禄)",
-          "note": "Pinned classical compilation (卷五 only) cited by name as the second independent Bazi lineage backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.",
+          "note": "Pinned classical compilation (卷五 only) cited by name as a member of Bazi lineage group `ziping-corpus` (shared with classic.yuanhai-ziping) backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.",
           "revision": "657391",
           "sourceId": "classic.sanming-tonghui"
+        },
+        {
+          "locator": "淵海子平@2593607 (正官论, 论七杀, 五行元理消息赋)",
+          "note": "Pinned classical Ziping compendium cited by name as a member of Bazi lineage group `ziping-corpus` (shared with classic.sanming-tonghui, so the two never pair for agree) backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.",
+          "revision": "2593607",
+          "sourceId": "classic.yuanhai-ziping"
         }
       ],
       "status": "school-specific",

@@ -12,7 +12,7 @@ records:
       - id: bazi.claim.career-attribution.v1
         claimType: domain-reflection
         temporalLayers: [natal]
-        sourceIds: [classic.ditiansui, classic.sanming-tonghui]
+        sourceIds: [classic.ditiansui, classic.sanming-tonghui, classic.yuanhai-ziping]
     oracleRefs: [sxtwl-astronomical-calendar]
     reviews:
       - role: normalization-safety-review

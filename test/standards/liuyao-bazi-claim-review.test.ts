@@ -162,7 +162,7 @@ describe("assertClaimRuleReviews", () => {
 });
 
 describe("bazi.claim.career-attribution.v1 review record (Task 10A)", () => {
-  it("is approved, keyed to the career card, and backed only by the two independent pinned Bazi classics", () => {
+  it("is approved, keyed to the career card, and backed only by the pinned Bazi classics, in exactly two lineage groups", () => {
     const record = claimRuleReviews.find(({ claimRuleId }) => claimRuleId === "bazi.claim.career-attribution.v1")!;
     expect(record).toBeDefined();
     expect(record.methodCardId).toBe("bazi.method.career-attribution.v1");
@@ -175,7 +175,7 @@ describe("bazi.claim.career-attribution.v1 review record (Task 10A)", () => {
       decision: "approved",
     }]);
     expect([...new Set(record.sourceRefs.map(({ sourceId }) => sourceId))].sort())
-      .toEqual(["classic.ditiansui", "classic.sanming-tonghui"]);
+      .toEqual(["classic.ditiansui", "classic.sanming-tonghui", "classic.yuanhai-ziping"]);
     for (const ref of record.sourceRefs) {
       const source = sourceRegistry.sourceRecords.get(ref.sourceId)!;
       expect(source.role).toBe("classical-text");
