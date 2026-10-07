@@ -15,6 +15,7 @@ import {
   type MethodActivationRegistry,
   type SourceRole,
 } from "../../src/standards/method-activation.js";
+import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
 import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
 import type { MethodCard, OmdsCatalogInput } from "../../src/standards/types.js";
 
@@ -513,7 +514,7 @@ describe("method activation", () => {
   // `prerequisiteStatus` could never satisfy their `requires` entries from a prepared evidence
   // index — the same defect class as finding M-2. See
   // test/standards/method-prerequisite-satisfiability.test.ts for the standing gate.
-  it("activates exactly the 14 reviewed, claim-rule-backed, prerequisite-satisfiable method cards under full-interpretation", () => {
+  it("activates exactly the 15 reviewed, claim-rule-backed, prerequisite-satisfiable method cards under full-interpretation", () => {
     const registry = loadMethodActivationRegistry(process.cwd());
     const activeIds = registry.records
       .filter(({ state }) => state === "active")
@@ -522,6 +523,7 @@ describe("method activation", () => {
 
     expect(activeIds).toEqual([
       "bazi.method.strength-balancing.v1",
+      "bazi.method.ziping-structure.v1",
       "liuyao.method.combinations.v1",
       "liuyao.method.month-day-strength.v1",
       "liuyao.method.moving-line-effects.v1",
@@ -548,7 +550,6 @@ describe("method activation", () => {
       "bazi.method.seasonal-strength.v1",
       "bazi.method.timing.v1",
       "bazi.method.verify-chart.v1",
-      "bazi.method.ziping-structure.v1",
       "ziwei.method.palace-network.v1",
       "ziwei.method.timing.v1",
       "ziwei.method.verify-chart.v1",
@@ -783,7 +784,7 @@ describe("unresolved-dispute activation gate (M-4)", () => {
     )).not.toThrow();
   });
 
-  it("shows the checked-in registry passes because the one active disputed Bazi school carries a real waiver, not because the gate cannot fire", () => {
+  it("shows the checked-in registry passes because each active disputed Bazi school carries a real waiver, not because the gate cannot fire", () => {
     const { records } = loadMethodActivationRegistry(process.cwd());
     const waivedSchoolCards = records
       .filter(({ state, disputeWaivers }) => state === "active" && disputeWaivers.length > 0)
@@ -795,7 +796,10 @@ describe("unresolved-dispute activation gate (M-4)", () => {
     // prerequisite-satisfiability defect, so exactly one dispute position is active now and it
     // carries the recorded waiver. Every unavailable record carries no waiver at all, since the
     // gate only runs for active records.
-    expect(waivedSchoolCards).toEqual(["bazi.method.strength-balancing.v1"]);
+    // Task 9 (career attribution plan, D4) activated bazi.method.ziping-structure.v1 with its own
+    // waiver after narrowing its `requires`, so two parallel positions are now active as
+    // separately selectable lenses, each carrying a waiver.
+    expect(waivedSchoolCards).toEqual(["bazi.method.strength-balancing.v1", "bazi.method.ziping-structure.v1"]);
     expect(records.filter(({ state }) => state !== "active").every(({ disputeWaivers }) => disputeWaivers.length === 0)).toBe(true);
     for (const record of records) {
       for (const recorded of record.disputeWaivers) {
@@ -814,6 +818,32 @@ describe("unresolved-dispute activation gate (M-4)", () => {
       omdsCatalogData,
       { ...loadMethodActivationRegistry(process.cwd()), records: stripped },
     )).toThrow(/bazi\.method\.strength-balancing\.v1 is a position in unresolved dispute/);
+  });
+});
+
+describe("bazi.method.ziping-structure.v1 activation (Task 9, D4)", () => {
+  const cardId = "bazi.method.ziping-structure.v1";
+
+  it("is active with its approved claim rule, oracle, normalization-safety-review and useful-god dispute waiver", () => {
+    const record = loadMethodActivationRegistry(process.cwd()).records.find(({ methodCardId }) => methodCardId === cardId)!;
+    expect(record.state).toBe("active");
+    expect(record.claimRules.map(({ id }) => id)).toEqual(["bazi.claim.ziping-structure-candidates.v1"]);
+    expect(record.claimRules[0]!.temporalLayers).toEqual(["natal"]);
+    expect(record.claimRules[0]!.sourceIds).toEqual(["jinchenma94-bazi-method-authority"]);
+    expect(record.oracleRefs).toEqual(["sxtwl-astronomical-calendar"]);
+    expect(record.reviews).toEqual([expect.objectContaining({ role: "normalization-safety-review", decision: "approved" })]);
+    expect(record.disputeWaivers).toEqual([expect.objectContaining({
+      disputeId: "bazi.dispute.useful-god-concepts",
+      revision: "task-career-ziping-waiver.2026-10-06",
+      reviewer: "ai-automated-review-no-human-expert",
+    })]);
+  });
+
+  it("is reported active by the generated runtime manifest with only its school profile as a prerequisite", () => {
+    const method = runtimeValidationManifest.methods.find(({ id }) => id === cardId)!;
+    expect(method.state).toBe("active");
+    expect(method.claimRuleIds).toEqual(["bazi.claim.ziping-structure-candidates.v1"]);
+    expect([...method.requires]).toEqual(["bazi.school.ziping-structure.v1"]);
   });
 });
 

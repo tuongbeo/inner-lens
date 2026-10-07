@@ -788,7 +788,8 @@ describe("attribution matches in the prepared context", () => {
     reviews: [],
   });
   const activeCardRecords = [record("bazi.attribution.year-officer.v1", "bazi.method.strength-balancing.v1", "bazi.ten-god.direct-officer", "year")];
-  const inactiveCardRecords = [record("bazi.attribution.year-officer.v1", "bazi.method.ziping-structure.v1", "bazi.ten-god.direct-officer", "year")];
+  // Task 9 activated ziping-structure; climate-adjustment is a Bazi card that is still `unavailable`.
+  const inactiveCardRecords = [record("bazi.attribution.year-officer.v1", "bazi.method.climate-adjustment.v1", "bazi.ten-god.direct-officer", "year")];
   const strength = "bazi.school.strength-balancing.v1";
   const prepare = async (attributionRecords?: readonly AttributionRecord[], schoolProfileId = strength) => {
     const { bazi } = await buildCareerFixtures();
@@ -844,7 +845,7 @@ describe("attribution matches in the prepared context", () => {
     expect(limitations.slice(0, -1)).toEqual(without.reportScaffold.limitations);
 
     // Records owned by a method card that is not active in the plan do not trigger it.
-    const inactive = await prepare(inactiveCardRecords, "bazi.school.ziping-structure.v1");
+    const inactive = await prepare(inactiveCardRecords, "bazi.school.climate-adjustment.v1");
     expect(inactive.reportScaffold.limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION);
     // An active owning card that is absent from the selected school's plan does not trigger it either.
     const otherSchool = await prepare(activeCardRecords, "bazi.school.ziping-structure.v1");

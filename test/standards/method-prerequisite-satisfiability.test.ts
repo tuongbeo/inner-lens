@@ -32,7 +32,8 @@ import { runtimeValidationManifest } from "../../src/standards/generated/runtime
  * it is. That is exactly M-2's shape (an activated card structurally unable to produce a claim
  * while the release certifies it as active), reached by a different mechanism.
  *
- * Three cards were found in this state and reverted to `unavailable` in fix round 2:
+ * Three cards were found in this state and reverted to `unavailable` in fix round 2 (ziping-structure
+ * has since been re-activated by narrowing its `requires` to its school profile, Task 9 / D4):
  *
  * - `bazi.method.ziping-structure.v1` and `bazi.method.climate-adjustment.v1` each require all
  *   five `common.element.*` IDs. In a Bazi natal envelope an element ID can only ever appear at
@@ -248,10 +249,12 @@ describe("active method cards must have satisfiable prerequisites (Task 6 fix ro
     expect(unsatisfiable).toEqual([]);
   }, 60_000);
 
-  it("records the three cards fix round 2 reverted, and that they are genuinely unsatisfiable", async () => {
+  it("records the cards that stay unavailable because their prerequisites are genuinely unsatisfiable", async () => {
     const outcomes = await prerequisiteOutcomes();
+    // `bazi.method.ziping-structure.v1` was reverted by fix round 2 and re-activated by Task 9
+    // (career attribution plan, D4) after its `requires` was narrowed to its school profile; the
+    // gate above now covers it, and the next test pins that narrowing.
     const reverted = {
-      "bazi.method.ziping-structure.v1": ["common.element.wood", "common.element.fire", "common.element.earth", "common.element.metal", "common.element.water"],
       "bazi.method.climate-adjustment.v1": ["common.element.wood", "common.element.fire", "common.element.earth", "common.element.metal", "common.element.water"],
       "ziwei.method.palace-network.v1": ["ziwei.palace-relation.opposite", "ziwei.palace-relation.trine"],
     } as const;
@@ -268,6 +271,16 @@ describe("active method cards must have satisfiable prerequisites (Task 6 fix ro
       // And no fixture satisfies it, so this is not a state that could be flipped back silently.
       expect(outcomes.get(methodCardId)?.satisfiedBy, methodCardId).toBeNull();
     }
+  }, 60_000);
+
+  it("activates ziping-structure only because its narrowed requires is satisfied by the ziping-structure school fixture", async () => {
+    const outcomes = await prerequisiteOutcomes();
+    const method = runtimeValidationManifest.methods.find(({ id }) => id === "bazi.method.ziping-structure.v1");
+    expect(method?.state).toBe("active");
+    expect([...(method?.requires ?? [])]).toEqual(["bazi.school.ziping-structure.v1"]);
+    expect(outcomes.get("bazi.method.ziping-structure.v1")?.satisfiedBy).toBe(
+      "bazi/1964-07-07T15:40/bazi.school.ziping-structure.v1",
+    );
   }, 60_000);
 
   it("keeps at least one active card per system, so no system is silently de-capabilitied", () => {

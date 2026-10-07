@@ -42,6 +42,7 @@ export interface RuntimeValidationManifestV2 {
 export const runtimeValidationManifest = {
   "claimRuleOwner": {
     "bazi.claim.strength-balancing-evidence.v1": "bazi.method.strength-balancing.v1",
+    "bazi.claim.ziping-structure-candidates.v1": "bazi.method.ziping-structure.v1",
     "liuyao.claim.combinations.v1": "liuyao.method.combinations.v1",
     "liuyao.claim.month-day-strength.v1": "liuyao.method.month-day-strength.v1",
     "liuyao.claim.moving-line-effects.v1": "liuyao.method.moving-line-effects.v1",
@@ -62,6 +63,14 @@ export const runtimeValidationManifest = {
       "claimType": "structural",
       "id": "bazi.claim.strength-balancing-evidence.v1",
       "owner": "bazi.method.strength-balancing.v1",
+      "temporalLayers": [
+        "natal"
+      ]
+    },
+    "bazi.claim.ziping-structure-candidates.v1": {
+      "claimType": "structural",
+      "id": "bazi.claim.ziping-structure-candidates.v1",
+      "owner": "bazi.method.ziping-structure.v1",
       "temporalLayers": [
         "natal"
       ]
@@ -440,8 +449,12 @@ export const runtimeValidationManifest = {
       "version": 1
     },
     {
-      "allowedClaimCategories": [],
-      "claimRuleIds": [],
+      "allowedClaimCategories": [
+        "structural"
+      ],
+      "claimRuleIds": [
+        "bazi.claim.ziping-structure-candidates.v1"
+      ],
       "classification": "primary",
       "id": "bazi.method.ziping-structure.v1",
       "obligationIds": [
@@ -474,28 +487,15 @@ export const runtimeValidationManifest = {
         "personality-destiny-assertion"
       ],
       "requires": [
-        "bazi.school.ziping-structure.v1",
-        "common.element.wood",
-        "common.element.fire",
-        "common.element.earth",
-        "common.element.metal",
-        "common.element.water",
-        "bazi.ten-god.friend",
-        "bazi.ten-god.rob-wealth",
-        "bazi.ten-god.eating-god",
-        "bazi.ten-god.hurting-officer",
-        "bazi.ten-god.indirect-wealth",
-        "bazi.ten-god.direct-wealth",
-        "bazi.ten-god.seven-killings",
-        "bazi.ten-god.direct-officer",
-        "bazi.ten-god.indirect-resource",
-        "bazi.ten-god.direct-resource"
+        "bazi.school.ziping-structure.v1"
       ],
       "requiresCountercheck": true,
       "schoolProfileId": "bazi.school.ziping-structure.v1",
-      "state": "unavailable",
+      "state": "active",
       "system": "bazi",
-      "temporalLayers": [],
+      "temporalLayers": [
+        "natal"
+      ],
       "version": 1
     },
     {

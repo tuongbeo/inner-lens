@@ -4,9 +4,9 @@ This procedure-only reference is generated from reviewed OMDS school profiles an
 
 # Runtime-selectable profiles
 
-Select exactly one section from the reading contract. `bazi.school.strength-balancing.v1` is the default only when no supported override is explicit: it is the one Bazi school whose method card the current manifest activates, which is an activation-state fact and not a resolution of the unresolved `bazi.dispute.useful-god-concepts`. An explicit `bazi.school.ziping-structure.v1` or `bazi.school.climate-adjustment.v1` override selects only that isolated section for the turn; the current manifest activates no card in those sections, so such a turn keeps every one of their obligations an explicit limitation.
+Select exactly one section from the reading contract. `bazi.school.ziping-structure.v1` is the default only when no supported override is explicit: it is a Bazi school whose method card the current manifest activates, which is an activation-state fact and not a resolution of the unresolved `bazi.dispute.useful-god-concepts`. An explicit `bazi.school.strength-balancing.v1` or `bazi.school.climate-adjustment.v1` override selects only that isolated section for the turn; the current manifest activates cards in `bazi.school.strength-balancing.v1` but none in `bazi.school.climate-adjustment.v1`, so a turn selecting `bazi.school.climate-adjustment.v1` keeps its obligations explicit limitations.
 
-# Explicit override profile: `bazi.school.ziping-structure.v1`
+# Default profile when no explicit override: `bazi.school.ziping-structure.v1`
 
 Apply these cards in the declared order below only when this profile is selected. This default profile is isolated; do not merge cards from another profile.
 
@@ -267,21 +267,6 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Requires
 
 - `bazi.school.ziping-structure.v1`
-- `common.element.wood`
-- `common.element.fire`
-- `common.element.earth`
-- `common.element.metal`
-- `common.element.water`
-- `bazi.ten-god.friend`
-- `bazi.ten-god.rob-wealth`
-- `bazi.ten-god.eating-god`
-- `bazi.ten-god.hurting-officer`
-- `bazi.ten-god.indirect-wealth`
-- `bazi.ten-god.direct-wealth`
-- `bazi.ten-god.seven-killings`
-- `bazi.ten-god.direct-officer`
-- `bazi.ten-god.indirect-resource`
-- `bazi.ten-god.direct-resource`
 
 ### Workflow
 
@@ -719,7 +704,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 **End method card:** `bazi.method.timing.v1`
 
-# Default profile when no explicit override: `bazi.school.strength-balancing.v1`
+# Explicit override profile: `bazi.school.strength-balancing.v1`
 
 Apply these cards in the declared order below only when this profile is selected. This opt-in profile is isolated; do not merge cards from another profile.
 

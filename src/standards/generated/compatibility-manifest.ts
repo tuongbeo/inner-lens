@@ -149,7 +149,7 @@ const canonicalCompatibilityManifest = deepFreeze({
     },
     "bazi.method.ziping-structure.v1": {
       "impact": "bazi",
-      "state": "unavailable",
+      "state": "active",
       "version": 1
     },
     "liuyao.method.combinations.v1": {

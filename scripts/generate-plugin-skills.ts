@@ -320,6 +320,33 @@ function skillDefaultProfileId(catalog: SkillRenderCatalog, system: System): Can
   return withActiveCard?.id ?? declared;
 }
 
+/**
+ * Task 9 (career attribution plan, D4). Once more than one Bazi school owns an active card, the
+ * generated Skill must not keep claiming the default is "the one" activated school or that no
+ * override owns an active card. These clauses derive that wording from the manifest; with at most
+ * one active school they render exactly as before.
+ */
+function defaultActivationClause(overrideIds: readonly CanonicalId[]): string {
+  return overrideIds.some(profileOwnsActiveCard)
+    ? "a Bazi school whose method card the current manifest activates"
+    : "the one Bazi school whose method card the current manifest activates";
+}
+
+function overrideActivationClause(overrideIds: readonly CanonicalId[], subject: "turn" | "section"): string {
+  const withActive = overrideIds.filter(profileOwnsActiveCard);
+  const without = overrideIds.filter((id) => !profileOwnsActiveCard(id));
+  const list = (ids: readonly CanonicalId[]) => ids.map((id) => `\`${id}\``).join(" and ");
+  if (withActive.length === 0) {
+    return subject === "turn"
+      ? "the current manifest activates no card in either, so that turn keeps their obligations explicit limitations"
+      : "the current manifest activates no card in those sections, so such a turn keeps every one of their obligations an explicit limitation";
+  }
+  const activated = `the current manifest activates cards in ${list(withActive)}`;
+  return without.length === 0
+    ? `${activated}, so each turn runs only the cards its own selected profile activates`
+    : `${activated} but none in ${list(without)}, so a turn selecting ${list(without)} keeps its obligations explicit limitations`;
+}
+
 /** Every executable profile a reading may explicitly select instead of the declared default. */
 function selectableOverrideIds(
   catalog: SkillRenderCatalog,
@@ -533,7 +560,7 @@ function renderPackagedBaziReference(catalog: SkillRenderCatalog): string {
     "",
     "# Runtime-selectable profiles",
     "",
-    `Select exactly one section from the reading contract. \`${defaultProfileId}\` is the default only when no supported override is explicit: it is the one Bazi school whose method card the current manifest activates, which is an activation-state fact and not a resolution of the unresolved \`bazi.dispute.useful-god-concepts\`. An explicit ${overrideIds.map((profileId) => `\`${profileId}\``).join(" or ")} override selects only that isolated section for the turn; the current manifest activates no card in those sections, so such a turn keeps every one of their obligations an explicit limitation.`,
+    `Select exactly one section from the reading contract. \`${defaultProfileId}\` is the default only when no supported override is explicit: it is ${defaultActivationClause(overrideIds)}, which is an activation-state fact and not a resolution of the unresolved \`bazi.dispute.useful-god-concepts\`. An explicit ${overrideIds.map((profileId) => `\`${profileId}\``).join(" or ")} override selects only that isolated section for the turn; ${overrideActivationClause(overrideIds, "section")}.`,
     "",
     ...executable.map((profile) => renderProfileSection(
       catalog,
@@ -816,7 +843,7 @@ function renderPackagedBaziEntrypoint(catalog: SkillRenderCatalog): string {
     "",
     ...runtimeSequence("bazi", SYSTEM_CONFIG.bazi.calculationSchemaVersion),
     "",
-    `Method school boundary: Resolve method selection from the reading contract before loading cards. When no supported override is explicit, select \`${defaultProfileId}\` -- the one Bazi school whose method card the current manifest activates. That default follows activation state only; it resolves nothing in the unresolved \`bazi.dispute.useful-god-concepts\` and never overrules another position. When ${overrideIds} is explicit, select exactly that profile for this turn; the current manifest activates no card in either, so that turn keeps their obligations explicit limitations. Reject any other override as unavailable. Selection changes only the method pack, never returned calculation facts, and profiles never mix.`,
+    `Method school boundary: Resolve method selection from the reading contract before loading cards. When no supported override is explicit, select \`${defaultProfileId}\` -- ${defaultActivationClause(supportedOverrides)}. That default follows activation state only; it resolves nothing in the unresolved \`bazi.dispute.useful-god-concepts\` and never overrules another position. When ${overrideIds} is explicit, select exactly that profile for this turn; ${overrideActivationClause(supportedOverrides, "turn")}. Reject any other override as unavailable. Selection changes only the method pack, never returned calculation facts, and profiles never mix.`,
     "",
     "Keep structure, strength balancing, climate adjustment, and bridging as separate unresolved positions. The selected profile cannot silently activate another lens; bridging has no executable pack and remains unavailable.",
     "",

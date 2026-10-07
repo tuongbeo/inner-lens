@@ -152,7 +152,7 @@ methods:
     version: 1
     impact: bazi
   bazi.method.ziping-structure.v1:
-    state: unavailable
+    state: active
     version: 1
     impact: bazi
   liuyao.method.combinations.v1:

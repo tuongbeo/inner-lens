@@ -1,6 +1,6 @@
 import type { OmdsCatalogData } from "../types.js";
 
-export const OMDS_CATALOG_DIGEST = "sha256:190e84eb3162143978ca8f7e9fc1a3f8bf9d1d405b08586a7d0b0f8e95da9028";
+export const OMDS_CATALOG_DIGEST = "sha256:20d9145e12f0785a42e5b6085ca574c05f65903fff02a6e38a4b00bc1a21d405";
 export const omdsCatalogData = {
   "definitions": [
     {
@@ -9206,22 +9206,7 @@ export const omdsCatalogData = {
         "Do not perform retrospective fitting from known events."
       ],
       "requires": [
-        "bazi.school.ziping-structure.v1",
-        "common.element.wood",
-        "common.element.fire",
-        "common.element.earth",
-        "common.element.metal",
-        "common.element.water",
-        "bazi.ten-god.friend",
-        "bazi.ten-god.rob-wealth",
-        "bazi.ten-god.eating-god",
-        "bazi.ten-god.hurting-officer",
-        "bazi.ten-god.indirect-wealth",
-        "bazi.ten-god.direct-wealth",
-        "bazi.ten-god.seven-killings",
-        "bazi.ten-god.direct-officer",
-        "bazi.ten-god.indirect-resource",
-        "bazi.ten-god.direct-resource"
+        "bazi.school.ziping-structure.v1"
       ],
       "requiresCountercheck": true,
       "safetyPolicy": {
