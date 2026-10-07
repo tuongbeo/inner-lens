@@ -205,7 +205,7 @@ describe("OMDS source register", () => {
     const classical = (): Record<string, unknown> => ({
       sourceId: "ziping-zhenquan-wikisource",
       repository: "https://zh.wikisource.org/wiki/子平真詮",
-      revision: "0123456789abcdef0123456789abcdef01234567",
+      revision: "12345678",
       role: "classical-text",
       scope: "Classical text pinned for citation only.",
       upstreamStatus: "maintained",
@@ -213,7 +213,7 @@ describe("OMDS source register", () => {
       author: "沈孝瞻",
       era: "清",
       lineageGroup: "ziping",
-      edition: "Wikisource rev 12345",
+      edition: "Wikisource revid 12345678",
       citeAs: ["子平真詮", "Tử Bình Chân Thuyên"],
       pinnedFiles: [{ path: "ziping/12345/子平真詮.txt", sha256: "a".repeat(64) }],
     });
@@ -227,6 +227,15 @@ describe("OMDS source register", () => {
       const record = classical();
       delete record.lineageGroup;
       expect(check(record)).toBe(false);
+    });
+
+    it("takes the numeric Wikisource revid as revision and rejects git-style or non-numeric values", () => {
+      expect(check({ ...classical(), revision: "0123456789abcdef0123456789abcdef01234567" })).toBe(false);
+      expect(check({ ...classical(), revision: "abc" })).toBe(false);
+    });
+
+    it("keeps the 40-hex revision requirement for other roles", () => {
+      expect(check({ ...source("sxtwl-astronomical-calendar"), revision: "12345678" })).toBe(false);
     });
 
     it("forbids the classical-text fields on other roles", () => {

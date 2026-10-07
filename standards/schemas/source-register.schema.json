@@ -11,7 +11,7 @@
         "properties": {
           "sourceId": { "type": "string" },
           "repository": { "type": "string" },
-          "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "revision": { "type": "string" },
           "packageGitHead": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
           "locator": { "type": "string" },
           "package": {
@@ -115,11 +115,11 @@
           {
             "if": { "properties": { "role": { "const": "classical-text" } }, "required": ["role"] },
             "then": {
-              "properties": { "author": true, "era": true, "lineageGroup": true, "edition": true, "citeAs": true, "pinnedFiles": true },
+              "properties": { "revision": { "type": "string", "pattern": "^[0-9]+$" }, "author": true, "era": true, "lineageGroup": true, "edition": true, "citeAs": true, "pinnedFiles": true },
               "required": ["author", "era", "lineageGroup", "edition", "citeAs", "pinnedFiles"]
             },
             "else": {
-              "properties": { "author": true, "era": true, "lineageGroup": true, "edition": true, "citeAs": true, "pinnedFiles": true },
+              "properties": { "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" }, "author": true, "era": true, "lineageGroup": true, "edition": true, "citeAs": true, "pinnedFiles": true },
               "not": {
                 "anyOf": [
                   { "required": ["author"] },

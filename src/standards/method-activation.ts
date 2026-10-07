@@ -86,6 +86,8 @@ const SOURCE_ROLES = new Set<SourceRole>([
 ]);
 const ORACLE_SOURCE_ROLES = new Set<SourceRole>(["calculation-oracle", "differential-oracle"]);
 const PINNED_REVISION = /^[0-9a-f]{40}$/;
+/** `classical-text` sources pin the Wikisource numeric revid (decimal string); integrity lives in `pinnedFiles[].sha256`. */
+const WIKISOURCE_REVID = /^[0-9]+$/;
 const TEMPORAL_LAYERS_BY_SYSTEM = {
   liuyao: new Set(["casting-moment"]),
   bazi: new Set(["natal", "long-cycle", "annual", "monthly", "daily"]),
@@ -251,7 +253,8 @@ export function loadMethodActivationRegistry(rootDir: string): MethodActivationR
     }
     const revision = source.revision;
     const reviewStatus = source.reviewStatus;
-    if (typeof revision !== "string" || !PINNED_REVISION.test(revision)) {
+    if (typeof revision !== "string"
+      || !(role === "classical-text" ? WIKISOURCE_REVID : PINNED_REVISION).test(revision)) {
       throw new Error(`Invalid pinned revision for ${sourceId}`);
     }
     if (reviewStatus !== "proposed" && reviewStatus !== "source-checked"

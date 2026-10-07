@@ -1,6 +1,7 @@
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { parse, stringify } from "yaml";
 import { describe, expect, it } from "vitest";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import {
@@ -813,5 +814,57 @@ describe("unresolved-dispute activation gate (M-4)", () => {
       omdsCatalogData,
       { ...loadMethodActivationRegistry(process.cwd()), records: stripped },
     )).toThrow(/bazi\.method\.strength-balancing\.v1 is a position in unresolved dispute/);
+  });
+});
+
+describe("classical-text source revision in the loader", () => {
+  const withSource = (entry: Record<string, unknown>) => {
+    const rootDir = mkdtempSync(join(tmpdir(), "inner-lens-classical-"));
+    cpSync(join(process.cwd(), "standards"), join(rootDir, "standards"), { recursive: true });
+    cpSync(join(process.cwd(), "conformance"), join(rootDir, "conformance"), { recursive: true });
+    const file = join(rootDir, "standards", "sources", "source-register.yaml");
+    const register = parse(readFileSync(file, "utf8")) as { sources: Record<string, unknown>[] };
+    register.sources.push(entry);
+    writeFileSync(file, stringify(register));
+    return rootDir;
+  };
+  const classical = {
+    sourceId: "ziping-zhenquan-wikisource",
+    repository: "https://zh.wikisource.org/wiki/子平真詮",
+    revision: "12345678",
+    role: "classical-text",
+    scope: "Classical text pinned for citation only.",
+    upstreamStatus: "maintained",
+    reviewStatus: "source-checked",
+    author: "沈孝瞻",
+    era: "清",
+    lineageGroup: "ziping",
+    edition: "Wikisource revid 12345678",
+    citeAs: ["子平真詮", "Tử Bình Chân Thuyên"],
+    pinnedFiles: [{ path: "ziping/12345678/a.txt", sha256: "a".repeat(64) }],
+  };
+
+  it("accepts a numeric revid and exposes the classical-text fields", () => {
+    const rootDir = withSource(classical);
+    try {
+      const record = loadMethodActivationRegistry(rootDir).sourceRecords.get("ziping-zhenquan-wikisource");
+      expect(record).toMatchObject({ role: "classical-text", revision: "12345678", lineageGroup: "ziping" });
+    } finally {
+      rmSync(rootDir, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects a non-numeric classical-text revision and a numeric revision on another role", () => {
+    for (const entry of [
+      { ...classical, revision: "abc" },
+      { ...classical, role: "dissent", revision: "12345678" },
+    ]) {
+      const rootDir = withSource(entry);
+      try {
+        expect(() => loadMethodActivationRegistry(rootDir)).toThrow(/revision|role|classical/i);
+      } finally {
+        rmSync(rootDir, { recursive: true, force: true });
+      }
+    }
   });
 });
