@@ -785,6 +785,20 @@ function ziweiTemporalInstruction(system: System): string {
     + " Keep monthly and daily occurrences as limitations, and never interpret the period's meaning, call it or a transformation favorable or adverse, stack it with natal or decade transformations, score it, or date events inside it beyond the two window boundaries.";
 }
 
+const CAREER_ATTRIBUTION_CARD_ID = "bazi.method.career-attribution.v1";
+
+/**
+ * Wording for the attribution evidence layer. Rendered only when the manifest activates the career
+ * attribution card for this system, so it never appears for a system whose catalog has none.
+ */
+function attributionInstruction(system: System): string {
+  if (!(activeCardIds(system) as readonly string[]).includes(CAREER_ATTRIBUTION_CARD_ID)) return "";
+  return " Attributions come only from the prepared context's `attributionMatches`; never add one the context did not return or recall one from memory."
+    + " State an attribution only when its `concordance` is `agree`: cite its `attributionId` on that block's evidence refs and name the source exactly as its `citeAs` in the block's `centralFinding` or `mechanism`."
+    + " A `partial` or `conflict` match may appear only as a limitation that states both sides and names no winner."
+    + " The `ATTRIBUTION_REVIEW_LIMITATION` entry of `reportScaffold.limitations` (AI-reviewed, no human expert) is required and must stay in the report.";
+}
+
 function draftInstruction(system: System): string {
   const active = activeCardIds(system);
   const total = systemCardCount(system);
@@ -803,6 +817,7 @@ function draftInstruction(system: System): string {
     + " Preserve unavailable or disputed methods and layers as limitations."
     + attempt
     + ziweiTemporalInstruction(system)
+    + attributionInstruction(system)
     + " Never fabricate a material claim, timeline, scenario, or recommendation to fill the schema.";
 }
 
