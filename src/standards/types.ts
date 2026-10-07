@@ -254,6 +254,13 @@ export interface AttributionSourceRef {
   quote: string;
 }
 
+/**
+ * How the sources of an attribution record relate: `agree` (two verified lineages say the same),
+ * `partial` / `conflict` (two or more distinct sources differ at one point), `single-source`
+ * (exactly one source states it, so nothing confirms or contradicts it).
+ */
+export type AttributionConcordance = "agree" | "partial" | "conflict" | "single-source";
+
 /** A classical-text attribution sentence for one career-relevant chart feature, with verbatim pinned quotes. */
 export interface AttributionRecord {
   id: CanonicalId;
@@ -264,7 +271,7 @@ export interface AttributionRecord {
   subject: AttributionSubject;
   attributionText: string;
   sources: AttributionSourceRef[];
-  concordance: "agree" | "partial" | "conflict";
+  concordance: AttributionConcordance;
   counterChecks: string[];
   reviews: ReviewRecord[];
 }

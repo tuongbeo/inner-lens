@@ -64,14 +64,15 @@ Model không tự quyết mapping nào áp dụng. Matcher là deterministic; va
 | `schoolProfileId` | đúng một trường phái |
 | `attributionText` | câu paraphrase tiếng Việt do dự án viết |
 | `sources[≥2]` | `sourceId`, locator (chương, đoạn), `quote` nguyên văn Hán |
-| `concordance` | `agree` / `partial` / `conflict` |
+| `concordance` | `agree` / `partial` / `conflict` / `single-source` (xem 4.3) |
 | `counterChecks` | điều kiện làm yếu hoặc phản đối (ví dụ 傷官見官) |
 | `reviews[]` | `ReviewRecord` hiện có, `reviewer: ai-automated-review-no-human-expert` |
 
 ### 4.3 Tầng tin cậy khi chạy
 
 - Chỉ `concordance: agree` được đưa vào báo cáo như attribution.
-- `partial` / `conflict` vào mục "các nguồn khác nhau ở điểm này", trình bày cả hai phía, không chọn bên.
+- `partial` / `conflict` (cần ≥2 nguồn khác nhau) vào mục "các nguồn khác nhau ở điểm này", trình bày cả hai phía, không chọn bên.
+- `single-source` (đúng một nguồn, lineage đã xác minh; thêm 2026-10-07) chỉ vào phần giới hạn: nhắc lại `attributionText`, nêu tên nguồn duy nhất và rằng chưa có nguồn thứ hai độc lập xác nhận. Không bao giờ được nêu như một attribution. Gate `agree` không đổi.
 - `reportScaffold.limitations` luôn chứa dòng bắt buộc: mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.
 
 ### 4.4 Thay đổi theo lớp

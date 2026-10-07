@@ -306,6 +306,7 @@ describe("adversarial attribution forgery against the runtime validator", () => 
 
   it.each([
     ["a conflict record asserted as a finding", forgedRecord("conflict"), undefined, "ATTRIBUTION_NOT_AGREED"],
+    ["a single-source record asserted as a finding", forgedRecord("single-source", ["forge-a"]), undefined, "ATTRIBUTION_NOT_AGREED"],
     ["an agree record whose sources share one lineage", forgedRecord("agree", ["forge-a", "forge-copy"]), undefined, "ATTRIBUTION_LINEAGE_DEPENDENT"],
     ["a block that names none of the record's sources", forgedRecord("agree"), "The sun and moon sit in the career palace.", "ATTRIBUTION_SOURCE_NOT_NAMED"],
   ] as const)("rejects %s", async (_label, record, text, code) => {

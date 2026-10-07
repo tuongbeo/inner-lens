@@ -1,0 +1,49 @@
+# DRAFT: Bazi career attribution records for concordance `single-source` (exactly one source states it).
+# Staging until two blind reviewers approve; then they move to standards/registry/attributions/bazi-career.yaml.
+# Chính Ấn (career-direct-resource-stem) was dropped after two blind reviews: its only sentence is about 印綬 in general under 論印綬,
+# so it cannot be attached to the Chính Ấn subject (see docs/research/career-attribution-single-source-result-2026-10.md).
+# Source: classic.sanming-tonghui only. classic.ditiansui has no matching sentence (rounds 1 and 2), and no second
+# independent source exists for these three subjects (docs/research/classics-survey-round2-2026-10.md section 5).
+# A `single-source` record is shown only in limitations (never as an attribution), by the method card workflow.
+# One source entry per record (the catalog gate requires exactly one). Every quote is verbatim from the pinned file.
+
+- id: bazi.attribution.career-indirect-wealth-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.indirect-wealth
+    visibility: stem
+  attributionText: "Theo 《三命通會》, sách dẫn một câu phú (驚神賦) rằng Thiên Tài (偏財) cùng thân vượng (身旺) thì chạy theo việc buôn bán (商賈). Đây là lời một sách cổ, không phải kết luận về người này. Câu trích không nói gì về việc Thiên Tài lộ hay tàng can. Trong các đoạn 《滴天髓》 đã đọc không có câu tương ứng, nên đây chỉ là quy gán của một nguồn."
+  sources:
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論偏財 (驚神賦)"
+      quote: "偏財身旺趂求商賈之人"
+  concordance: single-source
+  counterChecks:
+    - "Bị anh chị em (Tỷ Kiếp) chia đoạt: 《三命通會》 (卷05 論偏財) 「切忌有姊妹兄弟分奪」."
+    - "Thân không đủ sức gánh Tài: 《三命通會》 (卷05 論偏財) 「但恐身勢無力不能勝任」."
+  reviews: []
+
+- id: bazi.attribution.career-eating-god-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.eating-god
+    visibility: stem
+  attributionText: "Theo 《三命通會》, Thực Thần (食神) là nơi hội phúc lộc của mười can (十干福禄之會): sách viết quân tử (君子) gặp nó thì hiển đạt, dồi dào (豐贍), tiểu nhân (小人, cách sách phân phẩm hạng) gặp nó thì xoay xở mà đủ dùng (周旋給足); ở nơi phúc tụ (福聚之地) thì chức vị cao, lộc hậu (官崇祿厚), ở nơi họa tụ (禍聚之地) thì chức vị thấp, mệnh bạc (職卑命薄). Đây là lời một sách cổ, không phải kết luận về người này. Câu trích không định nghĩa 福聚 và 禍聚 là gì và không nói gì về việc Thực Thần lộ hay tàng can. Trong các đoạn 《滴天髓》 đã đọc không có câu tương ứng, nên đây chỉ là quy gán của một nguồn."
+  sources:
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論傷官 (論食神)"
+      quote: "食神者十干福禄之會君子得之顯逹豐贍小人得之周旋給足在福聚之地則官崇禄厚在禍聚之地則職卑命薄"
+  concordance: single-source
+  counterChecks:
+    - "Gặp Thiên Ấn (倒食): 《三命通會》 (卷05 論食神) 「食神大忌偏印為倒食」 và 「若逢倒食之神决主財多耗散」."
+    - "Thực Thần quá nhiều: 《三命通會》 (卷05 論食神) 「食神只宜一位不宜太多」, 「食神重見變為傷官」."
+    - "Nhật chủ và Thực Thần đều suy: 《三命通會》 (卷05 論食神) 「怕母子俱衰絶兩皆無成」."
+  reviews: []
