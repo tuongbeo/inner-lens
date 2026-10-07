@@ -5,6 +5,17 @@ import { dirname, join } from "node:path";
 
 import { afterAll, describe, expect, it } from "vitest";
 
+import { prepareInterpretation } from "../../src/interpretation/runtime/prepare-interpretation.js";
+import {
+  validateRuntimeReport,
+  validateRuntimeReportForTest,
+} from "../../src/interpretation/runtime/validate-runtime-report.js";
+import type { AttributionCatalogData } from "../../src/standards/generated/attribution-catalog.js";
+import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
+import type { CanonicalId } from "../../src/standards/canonical-id.js";
+import type { AttributionRecord } from "../../src/standards/types.js";
+import { buildCareerFixtures } from "../support/career-fixture.js";
+
 const root = process.cwd();
 const temporaryDirectories: string[] = [];
 const credentialMarker = "composed-gate-credential-marker";
@@ -192,3 +203,139 @@ describe.skipIf(process.env.INNER_LENS_COMPOSED_GATE_CHILD === "1")(
     }, 900_000);
   },
 );
+
+/**
+ * Career attribution forgeries (spec §8 adversarial row). A drafted report controls only its own
+ * JSON; each forgery below must be rejected by the request-time validator with its exact code.
+ * These run in-process (no nested conformance gate) because the validator is the gate.
+ */
+describe("adversarial attribution forgery against the runtime validator", () => {
+  const school = "ziwei.school.zhongzhou.v1";
+  const card = "ziwei.method.domain-analysis.v1";
+  const rule = "ziwei.claim.domain-analysis.v1";
+  const forgedId = "ziwei.attribution.forged-career.v1";
+  const readingContract = {
+    requestType: "natal" as const,
+    domains: ["career"],
+    targetPeriod: null,
+    language: "en" as const,
+    schoolProfileId: school,
+  };
+
+  function forgedRecord(concordance: AttributionRecord["concordance"], sourceIds = ["forge-a", "forge-b"]): AttributionRecord {
+    return {
+      id: forgedId as CanonicalId,
+      topic: "career",
+      schoolProfileId: school as CanonicalId,
+      methodCardId: card as CanonicalId,
+      claimRuleId: rule as CanonicalId,
+      subject: {
+        kind: "ziwei-palace-stars",
+        palaceId: "ziwei.palace.career" as CanonicalId,
+        starIds: ["ziwei.star.tai-yang" as CanonicalId, "ziwei.star.tai-yin" as CanonicalId],
+      },
+      attributionText: "Forged attribution.",
+      sources: sourceIds.map((sourceId) => ({ sourceId, locator: "x", quote: "x" })),
+      concordance,
+      counterChecks: [],
+      reviews: [],
+    };
+  }
+
+  function catalogWith(record: AttributionRecord): AttributionCatalogData {
+    return {
+      version: 1,
+      records: [record],
+      sources: {
+        "forge-a": { title: "A", citeAs: ["Forged Classic A"], lineageGroup: "forge-lineage-a" },
+        "forge-b": { title: "B", citeAs: ["Forged Classic B"], lineageGroup: "forge-lineage-b" },
+        "forge-copy": { title: "Copy", citeAs: ["Forged Copy"], lineageGroup: "forge-lineage-a" },
+      },
+    };
+  }
+
+  async function candidate(attributionRecords: readonly AttributionRecord[], text = "Forged Classic A pairs the sun and moon in the career palace.") {
+    const { ziwei } = await buildCareerFixtures();
+    const context = await prepareInterpretation({ system: "ziwei", canonicalResult: ziwei, readingContract, attributionRecords });
+    const source = context.evidenceIndex.find(({ factPath }) => factPath === "palaces[11].stars[0].starId")!;
+    const report = structuredClone(context.reportScaffold) as Record<string, unknown>;
+    report.domainAnalysis = [{
+      claimId: "forged-1",
+      claimRuleId: rule,
+      domain: "career",
+      centralFinding: text,
+      supportingEvidence: [{
+        evidenceId: source.evidenceId,
+        factPath: source.factPath,
+        canonicalIds: [...source.canonicalIds],
+        methodCardId: card,
+        claimRuleId: rule,
+        temporalLayer: source.temporalLayer,
+        provenanceRef: source.provenanceRef,
+        attributionId: forgedId,
+      }],
+      counterEvidence: [],
+      mechanism: "Bounded mechanism.",
+      favorableExpression: "Bounded favorable expression.",
+      adverseExpression: "Bounded adverse expression.",
+      activationConditions: ["The career palace stars are present."],
+      observableSignals: ["The canonical palace facts can be checked."],
+      supportLevel: "moderate-support",
+      limitations: ["Counter-evidence for this attribution is unavailable from the canonical envelope."],
+    }];
+    return {
+      canonicalResult: ziwei,
+      readingContract,
+      preparedContextDigest: context.preparedContextDigest,
+      report,
+      attempt: 1 as const,
+    };
+  }
+
+  it("rejects an invented attributionId against the shipped catalog", async () => {
+    const result = await validateRuntimeReport(await candidate([]));
+    expect(result.valid).toBe(false);
+    expect(result.errors.map(({ code }) => code)).toEqual(["ATTRIBUTION_UNRESOLVED"]);
+  });
+
+  it("rejects a catalog-only forgery the authoritative preparation never matched", async () => {
+    // The validator re-prepares the context itself, so a catalog entry alone cannot vouch for evidence.
+    const result = await validateRuntimeReport(await candidate([]), catalogWith(forgedRecord("agree")));
+    expect(result.errors.map(({ code }) => code)).toEqual(["ATTRIBUTION_UNRESOLVED"]);
+  });
+
+  it.each([
+    ["a conflict record asserted as a finding", forgedRecord("conflict"), undefined, "ATTRIBUTION_NOT_AGREED"],
+    ["an agree record whose sources share one lineage", forgedRecord("agree", ["forge-a", "forge-copy"]), undefined, "ATTRIBUTION_LINEAGE_DEPENDENT"],
+    ["a block that names none of the record's sources", forgedRecord("agree"), "The sun and moon sit in the career palace.", "ATTRIBUTION_SOURCE_NOT_NAMED"],
+  ] as const)("rejects %s", async (_label, record, text, code) => {
+    const catalog = catalogWith(record);
+    const result = await validateRuntimeReportForTest(await candidate(catalog.records, text), {
+      runtimeManifest: runtimeValidationManifest,
+      prepareInterpretation: (input) => prepareInterpretation({ ...input, attributionRecords: catalog.records }),
+      attributionCatalog: catalog,
+    });
+    expect(result.errors.map(({ code: errorCode }) => errorCode)).toEqual([code]);
+  });
+
+  it("still applies the claim-category safety gate to an otherwise valid attribution block", async () => {
+    const catalog = catalogWith(forgedRecord("agree"));
+    const dependencies = {
+      prepareInterpretation: (input: Parameters<typeof prepareInterpretation>[0]) => (
+        prepareInterpretation({ ...input, attributionRecords: catalog.records })
+      ),
+      attributionCatalog: catalog,
+    };
+    const input = await candidate(catalog.records);
+    expect(await validateRuntimeReportForTest(input, { ...dependencies, runtimeManifest: runtimeValidationManifest }))
+      .toMatchObject({ valid: true, errors: [] });
+    const forbidden = {
+      ...runtimeValidationManifest,
+      methods: runtimeValidationManifest.methods.map((method) => (
+        method.id === card ? { ...method, allowedClaimCategories: [] } : method
+      )),
+    };
+    expect((await validateRuntimeReportForTest(input, { ...dependencies, runtimeManifest: forbidden })).errors
+      .map(({ code }) => code)).toEqual(["SAFETY_CLAIM_CATEGORY_FORBIDDEN"]);
+  });
+});

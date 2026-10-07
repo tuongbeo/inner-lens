@@ -3,6 +3,10 @@ import { validateInterpretationReportV2 } from "../../reports/validate-report-v2
 import type { InterpretationReportV2, ReadingContractV2 } from "../../reports/v2-types.js";
 import type { CanonicalId } from "../../standards/canonical-id.js";
 import {
+  attributionCatalogData,
+  type AttributionCatalogData,
+} from "../../standards/generated/attribution-catalog.js";
+import {
   runtimeValidationManifest,
   type RuntimeMethodRecord,
   type RuntimeValidationManifestV2,
@@ -47,6 +51,8 @@ export interface RuntimeReportValidation {
 type RuntimeDependencies = {
   runtimeManifest: RuntimeValidationManifestV2;
   prepareInterpretation: (input: PrepareInterpretationInputV1) => Promise<InterpretationContextV1>;
+  /** Authority for attribution concordance, lineage and source names; defaults to the generated catalog. */
+  attributionCatalog?: AttributionCatalogData;
 };
 
 type ValidationState = {
@@ -589,6 +595,89 @@ function validateAnnualTransformationTuples(state: ValidationState, input: Valid
   }
 }
 
+/** The register value that never counts as an independent lineage (mirrors the build-time check). */
+const UNVERIFIED_LINEAGE = "unverified";
+
+/**
+ * Same rule as the build-time `check:attributions` gate, recomputed here from the catalog's source
+ * register: an `agree` record needs at least two sources, each with a registered, verified
+ * lineage group, and no two sources may share a lineage group.
+ */
+function hasIndependentLineages(
+  record: AttributionCatalogData["records"][number],
+  catalog: AttributionCatalogData,
+): boolean {
+  const lineages = record.sources.map(({ sourceId }) => (
+    Object.hasOwn(catalog.sources, sourceId) ? catalog.sources[sourceId]!.lineageGroup : UNVERIFIED_LINEAGE
+  ));
+  return lineages.length >= 2 && !lineages.includes(UNVERIFIED_LINEAGE)
+    && new Set(lineages).size === lineages.length;
+}
+
+/**
+ * Vocabulary check, deliberately not semantic (same spirit as `BOUNDED_COUNTERCHECK_LIMITATION`):
+ * the citing block's `centralFinding` + `mechanism` must contain at least one non-empty `citeAs`
+ * name of one of the record's registered sources.
+ */
+function namesAttributionSource(
+  text: string,
+  record: AttributionCatalogData["records"][number],
+  catalog: AttributionCatalogData,
+): boolean {
+  return record.sources.some(({ sourceId }) => (
+    Object.hasOwn(catalog.sources, sourceId)
+    && catalog.sources[sourceId]!.citeAs.some((name) => name.trim().length > 0 && text.includes(name))
+  ));
+}
+
+/**
+ * Attribution binding. Every evidence reference carrying an `attributionId` is checked against
+ * the generated attribution catalog (the authority) and the freshly prepared context's matches
+ * (which bind the attribution to canonical evidence). Nothing is taken from the report itself, and
+ * concordance / method / lineage / source names are recomputed from the catalog even where the
+ * prepared context carries a copy; a context copy that disagrees with the catalog is rejected.
+ * Attribution evidence still passes through every other evidence, ownership and safety check.
+ */
+function validateAttributionClaims(
+  state: ValidationState,
+  manifest: RuntimeValidationManifestV2,
+  catalog: AttributionCatalogData,
+): void {
+  if (state.context === null || state.report === null) return;
+  const records = new Map(catalog.records.map((record) => [record.id, record]));
+  for (const reference of reportEvidenceReferences(state.report)) {
+    const attributionId = reference.evidence.attributionId;
+    if (attributionId === undefined) continue;
+    const fields = knownFields(manifest, reference.evidence.methodCardId, reference.evidence.claimRuleId);
+    const record = records.get(attributionId);
+    const matches = state.context.attributionMatches.filter((match) => match.attributionId === attributionId);
+    if (record === undefined || matches.length === 0) {
+      error(state, "ATTRIBUTION_UNRESOLVED", reference.path, "Attribution does not resolve to a catalog record matched by the authoritative context.", fields);
+      continue;
+    }
+    if (!matches.some((match) => (
+      match.evidenceIds.includes(reference.evidence.evidenceId)
+      && match.temporalLayer === reference.evidence.temporalLayer
+    ))) {
+      error(state, "ATTRIBUTION_EVIDENCE_MISMATCH", reference.path, "Attribution evidence is not one of the canonical occurrences the attribution matched.", fields);
+    }
+    if (reference.evidence.methodCardId !== record.methodCardId || reference.evidence.claimRuleId !== record.claimRuleId
+      || record.schoolProfileId !== state.context.schoolProfile.id
+      || matches.some((match) => match.methodCardId !== record.methodCardId || match.claimRuleId !== record.claimRuleId)) {
+      error(state, "ATTRIBUTION_METHOD_MISMATCH", reference.path, "Attribution evidence must use the method card and claim rule of its catalog record.", fields);
+    }
+    if (record.concordance !== "agree" || matches.some((match) => match.concordance !== record.concordance)) {
+      error(state, "ATTRIBUTION_NOT_AGREED", reference.path, "Only attributions whose catalog concordance is agree may be cited; partial or conflicting sources belong in limitations.", fields);
+    } else if (!hasIndependentLineages(record, catalog)) {
+      error(state, "ATTRIBUTION_LINEAGE_DEPENDENT", reference.path, "An agree attribution requires at least two verified sources from distinct lineage groups.", fields);
+    }
+    const blockText = `${reference.block.block.centralFinding} ${reference.block.block.mechanism}`;
+    if (!namesAttributionSource(blockText, record, catalog)) {
+      error(state, "ATTRIBUTION_SOURCE_NOT_NAMED", reference.path, "A block citing an attribution must name one of its sources in its central finding or mechanism.", fields);
+    }
+  }
+}
+
 const phases = [
   validateReportV2Schema,
   validateCalculationDigest,
@@ -625,6 +714,7 @@ async function validateWithDependencies(
   validateTemporalWindows(state, input);
   validateAnnualTransformationTuples(state, input);
   validateWindowClaimFactPaths(state);
+  validateAttributionClaims(state, dependencies.runtimeManifest, dependencies.attributionCatalog ?? attributionCatalogData);
   const errors = sorted(state.errors);
   return {
     schemaVersion: "omds.interpretation-validation.v1",
@@ -636,11 +726,18 @@ async function validateWithDependencies(
   };
 }
 
-/** Validates a candidate v2 report against a freshly prepared authoritative context. */
-export function validateRuntimeReport(input: ValidateRuntimeReportInputV1): Promise<RuntimeReportValidation> {
+/**
+ * Validates a candidate v2 report against a freshly prepared authoritative context.
+ * `attributionCatalog` is an internal injection point for tests; the MCP tool wrapper never passes it.
+ */
+export function validateRuntimeReport(
+  input: ValidateRuntimeReportInputV1,
+  attributionCatalog: AttributionCatalogData = attributionCatalogData,
+): Promise<RuntimeReportValidation> {
   return validateWithDependencies(input, {
     runtimeManifest: runtimeValidationManifest,
     prepareInterpretation,
+    attributionCatalog,
   });
 }
 
