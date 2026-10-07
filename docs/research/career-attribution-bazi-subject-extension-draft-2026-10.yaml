@@ -1,0 +1,60 @@
+# DRAFT: records that need the extended attribution subject (tenGodIds any-of, `requires: yang-blade`).
+# Staging until two blind reviewers approve; then they move to standards/registry/attributions/bazi-career.yaml.
+# - career-resource-stem: 印綬 in general (Chinh An and Thien An), single-source (classic.sanming-tonghui only).
+#   Replaces career-direct-resource-stem, dropped because its sentence is not specific to Chinh An.
+# - career-seven-killings-blade-stem: Thất Sát exposed on a stem AND a pillar branch is the day stem's Yang Blade
+#   branch (table pinned in src/interpretation/runtime/yang-blade.ts). Tries `agree` with classic.ditiansui x
+#   classic.yuanhai-ziping; falls back to `partial`, or stays here, if blind review does not approve `agree`.
+# Every quote is verbatim from the pinned files; Han snippets in counterChecks are verbatim too.
+
+- id: bazi.attribution.career-resource-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodIds:
+      - bazi.ten-god.direct-resource
+      - bazi.ten-god.indirect-resource
+    visibility: stem
+  attributionText: "Theo 《三命通會》, trong mục 論印綬, sách viết 「為官多為正官受宣勅不拘文武皆掌印信」. Câu không có chủ ngữ; chủ ngữ ngầm là [người có Ấn thụ], suy từ tiêu đề mục 論印綬, nên nghĩa là: [người có Ấn thụ] làm quan thì phần nhiều là 正官 (câu Hán có thể hiểu là chức quan chính thức hoặc Thập Thần Chính Quan), được sắc phong (受宣勅), văn hay võ đều giữ ấn tín (掌印信); 皆 được hiểu là gồm những người đã làm quan. Bản dịch theo một cách ngắt câu, còn có cách khác. Việc bản ghi áp dụng cho cả Chính Ấn lẫn Thiên Ấn, và khi Ấn lộ ở can, là quyết định của catalog suy từ tiêu đề mục; câu trích không phân biệt hai loại Ấn, không nói gì về việc Ấn lộ hay tàng can, không nêu điều kiện của Ấn (như bị Tài phá), không nêu điều gì xảy ra khi không có Ấn và không định nghĩa 為官. Đây là lời một sách cổ, không dùng làm kết luận về nghề nghiệp thực tế của người này. Trong các đoạn 《滴天髓》 đã đọc không thấy câu tương ứng; điều đó không kết luận gì về phần còn lại của sách hay các sách khác, và cũng không cho biết câu này đúng hay sai (single-source)."
+  sources:
+    - sourceId: classic.sanming-tonghui
+      locator: "三命通會 (四庫全書本)/卷05@2082207 論印綬"
+      quote: "為官多為正官受宣勅不拘文武皆掌印信"
+  concordance: single-source
+  counterChecks:
+    - "Tài phá Ấn: 《三命通會》 (卷05 論印綬) 「忌財星以財能破印」 và 「印綬被傷倘若榮華不久」."
+    - "Sách ưa có Quan sinh Ấn: 《三命通會》 (卷05 論印綬) 「喜官星以官能生印」."
+    - "Vị trí: 《三命通會》 (卷05 論印綬) 「月最要日時次之年干雖重須歸禄月日時方可取用若年露印月日時無亦不濟事」."
+  reviews: []
+
+- id: bazi.attribution.career-seven-killings-blade-stem
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.seven-killings
+    visibility: stem
+    requires:
+      - kind: yang-blade
+  attributionText: "Theo 《滴天髓》 và 《淵海子平》, khi Thất Sát lộ can và chi của một trụ là chi Dương Nhận (陽刃) của nhật chủ, cả hai sách cùng gắn tổ hợp Nhận và Sát (偏官, bản ghi hiểu là Thất Sát) với chức nắm binh quyền (兵權). 《滴天髓》 mô tả người 「職掌兵權豸冠客」 (nắm binh quyền, hoặc khách mang mũ ngự sử) bằng 「刃殺神清氣勢特」 (Nhận và Sát, thần thanh, khí thế đặc biệt); 《淵海子平》 viết 「阳刃偏官有制，膺职掌于兵权」 (Dương Nhận cùng Thiên Quan được chế thì giữ chức nắm binh quyền; câu không nói rõ 制 áp vào Thiên Quan hay vào cả hai). Điều kiện đi kèm của hai sách khác nhau (神清氣勢特 so với 有制) và 豸冠 chỉ có ở 《滴天髓》. Hai câu không nói gì về việc Thất Sát lộ hay tàng can; điều kiện lộ can, và việc tính Nhận theo chi của bất kỳ trụ nào là chi 陽刃 của nhật chủ, là do bản ghi đặt ra. Đây là lời sách cổ, không dùng làm kết luận về nghề nghiệp thực tế của người này."
+  sources:
+    - sourceId: classic.ditiansui
+      locator: "滴天髓/40@844391 地位論"
+      quote: "職掌兵權豸冠客，刃殺神清氣勢特。"
+    - sourceId: classic.yuanhai-ziping
+      locator: "淵海子平@2593607 ==五行元理消息赋=="
+      quote: "阳刃偏官有制，膺职掌于兵权。"
+  concordance: partial
+  counterChecks:
+    - "Không có chế phục: 《淵海子平》 (论七杀) 「四柱中元有制伏，喜行七杀运；元无制伏，七杀出为祸」; 《滴天髓》 trong câu đã trích không nêu chế phục mà đòi 「神清氣勢特」."
+    - "Thân yếu: 《淵海子平》 (论七杀) 「如身弱又行身弱之乡，祸不旋踵」; 《滴天髓》 không có câu tương ứng dùng được cho bối cảnh nghề nghiệp."
+    - "Tài sinh Sát: 《淵海子平》 (论七杀) 「但忌财旺，财能生杀故也」; 《滴天髓》 không có câu tương ứng trong các đoạn đã đọc."
+    - "Chế quá mức: 《淵海子平》 (论七杀) 「七杀却宜制伏，亦不要制之太过」."
+    - "Quan Sát hỗn tạp: 《滴天髓》 (滴天髓/06@844363 格局論) 「官煞相混來問我，有可有不可」; 《淵海子平》 (论官杀混杂要制伏) 「官星要纯，不要杂」."
+    - "Cách tính Nhận chỉ là một quy ước: 《三命通會》 (卷05 論陽刃) 「陽者陰陽之陽刃者刀刃之刃即禄前一位」, nhưng cùng mục cũng nêu 日刃 và 飛刃 và đánh giá khác nhau theo vị trí năm, tháng, ngày, giờ; bản ghi không mô hình hóa các biến thể đó."
+  reviews: []

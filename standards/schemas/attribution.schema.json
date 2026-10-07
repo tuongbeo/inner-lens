@@ -14,10 +14,26 @@
           "properties": {
             "kind": { "const": "ten-god-exposed" },
             "tenGodId": { "$ref": "#/$defs/canonicalId" },
+            "tenGodIds": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/canonicalId" } },
             "pillar": { "$ref": "#/$defs/pillar" },
-            "visibility": { "enum": ["stem", "hidden"] }
+            "visibility": { "enum": ["stem", "hidden"] },
+            "requires": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "properties": { "kind": { "const": "yang-blade" } },
+                "required": ["kind"],
+                "additionalProperties": false
+              }
+            }
           },
-          "required": ["kind", "tenGodId", "visibility"],
+          "required": ["kind", "visibility"],
+          "oneOf": [
+            { "required": ["tenGodId"], "properties": { "tenGodId": true, "tenGodIds": false } },
+            { "required": ["tenGodIds"], "properties": { "tenGodIds": true, "tenGodId": false } }
+          ],
           "additionalProperties": false
         },
         {

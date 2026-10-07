@@ -1,6 +1,7 @@
 import type { InsightSystem } from "../../core/contracts.js";
 import type { CanonicalId } from "../../standards/canonical-id.js";
 import type { AttributionRecord } from "../../standards/types.js";
+import { yangBladeBranchOf } from "./yang-blade.js";
 import type { AttributionMatch, EvidenceIndexEntry } from "./contracts.js";
 
 export type { AttributionMatch };
@@ -40,6 +41,7 @@ function tenGodOccurrences(
   subject: Extract<AttributionRecord["subject"], { kind: "ten-god-exposed" }>,
 ): EvidenceIndexEntry[] {
   const found: EvidenceIndexEntry[] = [];
+  const wanted: readonly string[] = subject.tenGodIds ?? [subject.tenGodId];
   asArray(canonical.pillars).forEach((value, pillarIndex) => {
     const pillar = asRecord(value);
     if (pillar === undefined) return;
@@ -53,12 +55,38 @@ function tenGodOccurrences(
     const hiddenCount = asArray(pillar.hiddenStemIds).length;
     for (let index = first; index <= last; index += 1) {
       if (subject.visibility === "hidden" && index - first >= hiddenCount) break;
-      if (asArray(pillar.tenGodIds)[index] !== subject.tenGodId) continue;
-      const entry = findEntry(byPath, `pillars[${pillarIndex}].tenGodIds[${index}]`, subject.tenGodId);
+      const actual = asArray(pillar.tenGodIds)[index];
+      if (typeof actual !== "string" || !wanted.includes(actual)) continue;
+      const entry = findEntry(byPath, `pillars[${pillarIndex}].tenGodIds[${index}]`, actual);
       if (entry !== undefined) found.push(entry);
     }
   });
   return found;
+}
+
+/**
+ * Evidence for the `yang-blade` requirement: the day stem entry plus every pillar branch entry that is the
+ * day stem's blade branch (in pillar order); undefined when the chart has no blade (yin day stem included).
+ */
+function yangBladeEvidence(
+  canonical: JsonRecord,
+  byPath: ReadonlyMap<string, readonly EvidenceIndexEntry[]>,
+): EvidenceIndexEntry[] | undefined {
+  const pillars = asArray(canonical.pillars).map(asRecord);
+  const dayIndex = pillars.findIndex((pillar) => pillar?.position === "day");
+  const dayStemId = dayIndex < 0 ? undefined : pillars[dayIndex]?.stemId;
+  if (typeof dayStemId !== "string") return undefined;
+  const bladeBranchId = yangBladeBranchOf(dayStemId);
+  if (bladeBranchId === undefined) return undefined;
+  const dayStem = findEntry(byPath, `pillars[${dayIndex}].stemId`, dayStemId);
+  if (dayStem === undefined) return undefined;
+  const branches: EvidenceIndexEntry[] = [];
+  pillars.forEach((pillar, pillarIndex) => {
+    if (pillar?.branchId !== bladeBranchId) return;
+    const entry = findEntry(byPath, `pillars[${pillarIndex}].branchId`, bladeBranchId);
+    if (entry !== undefined) branches.push(entry);
+  });
+  return branches.length === 0 ? undefined : [dayStem, ...branches];
 }
 
 function palaceStarEvidence(
@@ -102,6 +130,11 @@ export function matchAttributions(input: MatchAttributionsInput): AttributionMat
     switch (subject.kind) {
       case "ten-god-exposed":
         evidenceSets = tenGodOccurrences(canonical, byPath, subject).map((entry) => [entry]);
+        for (const requirement of subject.requires ?? []) {
+          // `requires` is a closed set (schema-checked); each listed condition must hold or nothing matches.
+          const extra = requirement.kind === "yang-blade" ? yangBladeEvidence(canonical, byPath) : undefined;
+          evidenceSets = extra === undefined ? [] : evidenceSets.map((entries) => [...entries, ...extra]);
+        }
         break;
       case "ziwei-palace-stars": {
         const entries = palaceStarEvidence(canonical, byPath, subject);

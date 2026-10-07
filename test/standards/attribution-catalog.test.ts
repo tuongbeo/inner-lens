@@ -219,6 +219,52 @@ describe("assertAttributionCatalog", () => {
   });
 });
 
+describe("attribution subject extensions (schema)", () => {
+  afterAll(() => rmSync(join(root, "standards", "registry"), { recursive: true, force: true }));
+
+  const baseRecord = (subject: unknown) => ({
+    id: "bazi.attribution.career.subject-test",
+    topic: "career",
+    schoolProfileId: "bazi.school.ziping",
+    methodCardId: "bazi.method.career-attribution.v1",
+    claimRuleId: "bazi.claim.career-test",
+    subject,
+    attributionText: "Theo 《子平真詮》, test.",
+    sources: [{ sourceId: "classic.fake-a", locator: "chapter 1", quote: "官星透幹" }],
+    concordance: "single-source",
+    counterChecks: [],
+    reviews: [{ role: "normalization-safety-review", reviewer: "ai-automated-review-no-human-expert", revision: "x", decision: "approved" }],
+  });
+  const load = (subject: unknown) => {
+    const dir = join(root, "standards", "registry", "attributions");
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir, { recursive: true });
+    mkdirSync(join(root, "standards", "schemas"), { recursive: true });
+    copyFileSync(join(REPO_ROOT, "standards", "schemas", "attribution.schema.json"), join(root, "standards", "schemas", "attribution.schema.json"));
+    writeFileSync(join(dir, "subject.yaml"), JSON.stringify({ records: [baseRecord(subject)] }), "utf8");
+    return loadAttributionCatalog(root);
+  };
+  const stem = (extra: Record<string, unknown>) => ({ kind: "ten-god-exposed", visibility: "stem", ...extra });
+
+  it("accepts a single tenGodId, a tenGodIds list of two or more, and a yang-blade requirement", () => {
+    expect(() => load(stem({ tenGodId: "bazi.ten-god.seven-killings" }))).not.toThrow();
+    expect(() => load(stem({ tenGodIds: ["bazi.ten-god.direct-resource", "bazi.ten-god.indirect-resource"] }))).not.toThrow();
+    expect(() => load(stem({ tenGodId: "bazi.ten-god.seven-killings", requires: [{ kind: "yang-blade" }] }))).not.toThrow();
+  });
+
+  it.each([
+    ["both tenGodId and tenGodIds", { tenGodId: "bazi.ten-god.seven-killings", tenGodIds: ["bazi.ten-god.direct-resource", "bazi.ten-god.indirect-resource"] }],
+    ["neither tenGodId nor tenGodIds", {}],
+    ["a one-element tenGodIds", { tenGodIds: ["bazi.ten-god.direct-resource"] }],
+    ["duplicate tenGodIds", { tenGodIds: ["bazi.ten-god.direct-resource", "bazi.ten-god.direct-resource"] }],
+    ["an unknown requirement kind", { tenGodId: "bazi.ten-god.seven-killings", requires: [{ kind: "strong-day-master" }] }],
+    ["an empty requires list", { tenGodId: "bazi.ten-god.seven-killings", requires: [] }],
+    ["a duplicate requirement", { tenGodId: "bazi.ten-god.seven-killings", requires: [{ kind: "yang-blade" }, { kind: "yang-blade" }] }],
+  ])("rejects %s", (_label, extra) => {
+    expect(() => load(stem(extra))).toThrow(/Invalid attribution file/);
+  });
+});
+
 describe("loadAttributionCatalog", () => {
   it("treats a missing attributions directory as an empty catalog", () => {
     mkdirSync(join(root, "standards", "schemas"), { recursive: true });
