@@ -22,14 +22,15 @@ Version 2 is the active shared report contract for the new interpretation pipeli
 
 ## Generated schema constraint index
 
-- Canonical schema SHA-256: `534eca85eed0b2812468074b6a5c0b12e771dc7715e28d09f36ff79d2c34df20`
+- Canonical schema SHA-256: `9439f8ec5d233f31098d9e5b3d7b10cc106ae1bd3ff11f47cbfad3be234875ca`
 - Paths are JSON-Schema pointers. Each row is generated recursively from the checked-in schema; property and definition lists are exact.
 
 - `#`: `{"$defs":["canonicalId","claimIdArray","evidenceRef","materialBlock","nonEmptyString","nonEmptyStringArray","readingContract","recommendation","recommendations","scenarioBranch","stringArray","targetGranularity","targetPeriod","temporalLayer","timelineEntry"],"$id":"https://inner.lens/omds/schemas/interpretation-report-v2.schema.json","$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"allOfCount":1,"properties":["calculationDigest","calculationSchemaVersion","domainAnalysis","inputConfidence","limitations","readingContract","recommendations","scenarios","schemaVersion","schoolProfileIds","structuralDiagnosis","system","timeline"],"required":["schemaVersion","calculationDigest","calculationSchemaVersion","system","schoolProfileIds","inputConfidence","readingContract","structuralDiagnosis","domainAnalysis","timeline","scenarios","recommendations","limitations"],"title":"Inner Lens interpretation report v2","type":"object"}`
 - `#/$defs/canonicalId`: `{"pattern":"^(common|bazi|ziwei|liuyao)\\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$","type":"string"}`
 - `#/$defs/claimIdArray`: `{"items":"child-schema","minItems":1,"type":"array","uniqueItems":true}`
 - `#/$defs/claimIdArray/items`: `{"$ref":"#/$defs/nonEmptyString"}`
-- `#/$defs/evidenceRef`: `{"additionalProperties":false,"properties":["canonicalIds","claimRuleId","evidenceId","factPath","methodCardId","provenanceRef","temporalLayer"],"required":["evidenceId","factPath","canonicalIds","methodCardId","claimRuleId","temporalLayer","provenanceRef"],"type":"object"}`
+- `#/$defs/evidenceRef`: `{"additionalProperties":false,"properties":["attributionId","canonicalIds","claimRuleId","evidenceId","factPath","methodCardId","provenanceRef","temporalLayer"],"required":["evidenceId","factPath","canonicalIds","methodCardId","claimRuleId","temporalLayer","provenanceRef"],"type":"object"}`
+- `#/$defs/evidenceRef/properties/attributionId`: `{"$ref":"#/$defs/canonicalId"}`
 - `#/$defs/evidenceRef/properties/canonicalIds`: `{"items":"child-schema","minItems":1,"type":"array"}`
 - `#/$defs/evidenceRef/properties/canonicalIds/items`: `{"$ref":"#/$defs/canonicalId"}`
 - `#/$defs/evidenceRef/properties/claimRuleId`: `{"$ref":"#/$defs/canonicalId"}`

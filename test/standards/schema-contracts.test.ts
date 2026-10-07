@@ -414,6 +414,34 @@ describe("OMDS JSON Schemas", () => {
     expect(contextSchema["x-inner-lens-report-scaffold-digest-binding"]).toEqual({ version: 1 });
   });
 
+  it("allows an optional canonical attributionId on report evidence refs without loosening the ref", () => {
+    const schema = JSON.parse(readFileSync("standards/schemas/interpretation-report-v2.schema.json", "utf8")) as {
+      $defs: { evidenceRef: { required: string[]; properties: Record<string, unknown>; additionalProperties: boolean } };
+    };
+    const evidenceRef = schema.$defs.evidenceRef;
+    expect(evidenceRef.properties.attributionId).toEqual({ $ref: "#/$defs/canonicalId" });
+    expect(evidenceRef.required).not.toContain("attributionId");
+    expect(evidenceRef.additionalProperties).toBe(false);
+
+    const ajv = createSchemaAjv(true);
+    ajv.addSchema(schema);
+    const validate = ajv.getSchema(`${schemaIds["interpretation-report-v2"]}#/$defs/evidenceRef`);
+    expect(validate).toBeTypeOf("function");
+    const evidence = {
+      evidenceId: "evidence-1",
+      factPath: "palaces[0].majorStarIds",
+      canonicalIds: ["ziwei.star.ziwei.v1"],
+      methodCardId: "ziwei.method.life-body-axis.v1",
+      claimRuleId: "ziwei.claim.life-axis.v1",
+      temporalLayer: "natal",
+      provenanceRef: "canonical-result",
+    };
+    expect(validate!(evidence)).toBe(true);
+    expect(validate!({ ...evidence, attributionId: "bazi.attribution.a.v1" })).toBe(true);
+    expect(validate!({ ...evidence, attributionId: "not an id" })).toBe(false);
+    expect(validate!({ ...evidence, extra: 1 })).toBe(false);
+  });
+
   it("requires the complete interpretation context in both JSON Schema and Zod", () => {
     const schema = JSON.parse(readFileSync("standards/schemas/interpretation-context.schema.json", "utf8"));
     const ajv = createSchemaAjv(true);
