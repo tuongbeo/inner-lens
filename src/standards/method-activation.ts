@@ -387,6 +387,68 @@ export function assertAttestedMethodAuthority(
   }
 }
 
+/**
+ * Career attribution plan, decision D3 (ruling R3). A `classical-text` source may back an active
+ * claim rule only when the owning method card declares `attributionCatalog: true`; on any other
+ * card citing one is an error, so non-flagged cards keep exactly the method-authority path. On a
+ * flagged card every cited source must be either `method-authority` or `classical-text`, so a
+ * foreign role cannot ride along beside a valid text. Returns the cited `classical-text` IDs.
+ */
+function assertClassicalTextAuthorityPolicy(
+  claimRule: ClaimRuleRecord,
+  methodCard: OmdsCatalogInput["methodCards"][number],
+  registry: MethodActivationRegistry,
+): string[] {
+  const roleOf = (sourceId: string): SourceRole => assertKnownSource(sourceId, registry, claimRule.id).role;
+  const classicalSourceIds = claimRule.sourceIds.filter((sourceId) => roleOf(sourceId) === "classical-text");
+  if (classicalSourceIds.length > 0 && methodCard.attributionCatalog !== true) {
+    throw new Error(
+      `Active claim rule ${claimRule.id} cites classical-text source ${classicalSourceIds[0]}, but ${methodCard.id} does not declare attributionCatalog: true`,
+    );
+  }
+  if (methodCard.attributionCatalog === true) {
+    const foreign = claimRule.sourceIds.filter((sourceId) =>
+      roleOf(sourceId) !== "method-authority" && roleOf(sourceId) !== "classical-text");
+    // With nothing valid cited, the caller's "requires a ... source" error is the clearer message.
+    if (foreign.length > 0 && foreign.length < claimRule.sourceIds.length) {
+      throw new Error(
+        `Active claim rule ${claimRule.id} source ${foreign[0]} for ${methodCard.id} must be method-authority or classical-text`,
+      );
+    }
+  }
+  return classicalSourceIds;
+}
+
+/**
+ * Scope and review gate for a `classical-text` source backing a flagged card's claim rule. Mirrors
+ * `assertScopedReviewedSource`, except the revision is the Wikisource numeric revid (ruling R6) and
+ * no owner attestation is involved (D3). The text must be scoped to exactly the card's system; a
+ * text that declares a school scope must declare exactly the card's school. It must be at least
+ * `source-checked` (a `proposed` or `rejected` text never backs a claim rule).
+ */
+function assertScopedClassicalTextSource(
+  sourceId: string,
+  source: ActivationSourceRecord,
+  methodCard: OmdsCatalogInput["methodCards"][number],
+): void {
+  if (!WIKISOURCE_REVID.test(source.revision)) {
+    throw new Error(`classical-text source ${sourceId} for ${methodCard.id} must have an exact pinned revision`);
+  }
+  if (source.reviewStatus !== "source-checked" && source.reviewStatus !== "cross-validated") {
+    throw new Error(`classical-text source ${sourceId} for ${methodCard.id} must be source-checked`);
+  }
+  if (source.systems.length === 0) {
+    throw new Error(`classical-text source ${sourceId} for ${methodCard.id} is unscoped`);
+  }
+  if (source.systems.length !== 1 || source.systems[0] !== methodCard.system) {
+    throw new Error(`classical-text source ${sourceId} for ${methodCard.id} has wrong system scope`);
+  }
+  if (source.schoolProfileIds.length > 0
+    && (source.schoolProfileIds.length !== 1 || source.schoolProfileIds[0] !== methodCard.schoolProfileId)) {
+    throw new Error(`classical-text source ${sourceId} for ${methodCard.id} has wrong school scope`);
+  }
+}
+
 function assertCardOwnsAuthoritySource(
   sourceId: string,
   source: ActivationSourceRecord,
@@ -468,8 +530,16 @@ export function assertMethodActivation(
       assertClaimRuleOwnershipAndTemporalScope(claimRule, methodCard);
       const authoritySourceIds = claimRule.sourceIds.filter((sourceId) =>
         assertKnownSource(sourceId, registry, claimRule.id).role === "method-authority");
-      if (authoritySourceIds.length === 0) {
-        throw new Error(`Active claim rule ${claimRule.id} requires a method-authority source`);
+      const classicalSourceIds = assertClassicalTextAuthorityPolicy(claimRule, methodCard, registry);
+      if (authoritySourceIds.length === 0 && classicalSourceIds.length === 0) {
+        throw new Error(methodCard.attributionCatalog === true
+          ? `Active claim rule ${claimRule.id} requires a method-authority or classical-text source`
+          : `Active claim rule ${claimRule.id} requires a method-authority source`);
+      }
+      for (const sourceId of classicalSourceIds) {
+        const source = assertKnownSource(sourceId, registry, claimRule.id);
+        assertScopedClassicalTextSource(sourceId, source, methodCard);
+        assertCardOwnsAuthoritySource(sourceId, source, methodCard);
       }
       for (const sourceId of authoritySourceIds) {
         const source = assertKnownSource(sourceId, registry, claimRule.id);

@@ -132,6 +132,14 @@ export interface MethodCard {
    * explicit boolean removes the naming coincidence: a card that needs a countercheck says so.
    */
   requiresCountercheck: boolean;
+  /**
+   * Career attribution plan, decision D3. When `true`, this card's claim rule may be backed by
+   * `classical-text` sources (pinned classical texts cited by name) instead of an owner-attested
+   * method authority, because its runtime content comes only from the concordance-gated
+   * attribution catalog. Absent or `false` on every other card, which keeps the method-authority
+   * requirement unchanged (`assertMethodActivation`, `assertClaimRuleReviews`).
+   */
+  attributionCatalog?: boolean;
   sources: SourceRef[];
 }
 

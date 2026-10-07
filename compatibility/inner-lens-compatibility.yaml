@@ -123,6 +123,10 @@ schools:
     version: 1
     impact: ziwei
 methods:
+  bazi.method.career-attribution.v1:
+    state: active
+    version: 1
+    impact: bazi
   bazi.method.climate-adjustment.v1:
     state: unavailable
     version: 1

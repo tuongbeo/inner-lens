@@ -495,7 +495,7 @@ describe("method activation", () => {
   it("initializes every current method card with a resolvable activation record", () => {
     const currentRegistry = loadMethodActivationRegistry(process.cwd());
 
-    expect(currentRegistry.records).toHaveLength(24);
+    expect(currentRegistry.records).toHaveLength(25);
     expect(currentRegistry.sourceRoles.get("jinchenma94-bazi-skill")).toBe("methodology-reference");
   });
 
@@ -514,7 +514,9 @@ describe("method activation", () => {
   // `prerequisiteStatus` could never satisfy their `requires` entries from a prepared evidence
   // index — the same defect class as finding M-2. See
   // test/standards/method-prerequisite-satisfiability.test.ts for the standing gate.
-  it("activates exactly the 15 reviewed, claim-rule-backed, prerequisite-satisfiable method cards under full-interpretation", () => {
+  // Task 10A (career attribution plan) activated bazi.method.career-attribution.v1, the first card
+  // whose claim rule is backed by classical-text sources under decision D3.
+  it("activates exactly the 16 reviewed, claim-rule-backed, prerequisite-satisfiable method cards under full-interpretation", () => {
     const registry = loadMethodActivationRegistry(process.cwd());
     const activeIds = registry.records
       .filter(({ state }) => state === "active")
@@ -522,6 +524,7 @@ describe("method activation", () => {
       .sort();
 
     expect(activeIds).toEqual([
+      "bazi.method.career-attribution.v1",
       "bazi.method.strength-balancing.v1",
       "bazi.method.ziping-structure.v1",
       "liuyao.method.combinations.v1",
@@ -799,7 +802,13 @@ describe("unresolved-dispute activation gate (M-4)", () => {
     // Task 9 (career attribution plan, D4) activated bazi.method.ziping-structure.v1 with its own
     // waiver after narrowing its `requires`, so two parallel positions are now active as
     // separately selectable lenses, each carrying a waiver.
-    expect(waivedSchoolCards).toEqual(["bazi.method.strength-balancing.v1", "bazi.method.ziping-structure.v1"]);
+    // Task 10A added bazi.method.career-attribution.v1, a second card in the ziping-structure school,
+    // which is a party to the same dispute and carries its own waiver.
+    expect(waivedSchoolCards).toEqual([
+      "bazi.method.career-attribution.v1",
+      "bazi.method.strength-balancing.v1",
+      "bazi.method.ziping-structure.v1",
+    ]);
     expect(records.filter(({ state }) => state !== "active").every(({ disputeWaivers }) => disputeWaivers.length === 0)).toBe(true);
     for (const record of records) {
       for (const recorded of record.disputeWaivers) {
@@ -894,6 +903,207 @@ describe("classical-text source revision in the loader", () => {
         expect(() => loadMethodActivationRegistry(rootDir)).toThrow(/revision|role|classical/i);
       } finally {
         rmSync(rootDir, { recursive: true, force: true });
+      }
+    }
+  });
+});
+
+/**
+ * Career attribution plan, decision D3 / ruling R3. A `classical-text` source (a pinned classical
+ * text cited by name) may back an active claim rule ONLY when the owning method card declares
+ * `attributionCatalog: true`. It needs no private owner attestation, but every other activation
+ * gate (system/school scope, card ownership at the exact pinned revision, review status) still
+ * applies, and a card without the flag gets no new path at all.
+ */
+describe("classical-text authority for attribution-catalog cards (D3)", () => {
+  const CAREER_CARD_ID = parseCanonicalId("bazi.method.career-attribution.v1");
+  const CLASSIC_REVISION = "844410";
+
+  function careerCard(attributionCatalog: boolean | undefined, sourceIds: readonly string[] = ["classic-fixture"]): MethodCard {
+    return {
+      id: CAREER_CARD_ID,
+      version: 1,
+      system: "bazi",
+      schoolProfileId: BAZI_SCHOOL_ID,
+      ...(attributionCatalog === undefined ? {} : { attributionCatalog }),
+      sources: sourceIds.map((sourceId) => ({
+        sourceId,
+        locator: "fixture#1",
+        revision: sourceId.startsWith("classic") ? CLASSIC_REVISION : PINNED_AUTHORITY_REVISION,
+        note: "Fixture.",
+      })),
+    } as MethodCard;
+  }
+
+  function careerRecord(sourceIds: string[]): MethodActivationRecord {
+    return activation({
+      methodCardId: CAREER_CARD_ID,
+      claimRules: [{
+        id: parseCanonicalId("bazi.claim.career-attribution.v1"),
+        claimType: "domain-reflection",
+        temporalLayers: ["natal"],
+        sourceIds,
+      }],
+    });
+  }
+
+  const classicFixture: ActivationSourceFixture = {
+    role: "classical-text",
+    revision: CLASSIC_REVISION,
+    reviewStatus: "source-checked",
+    systems: ["bazi"],
+    schoolProfileIds: [],
+  };
+  const sources = new Map<string, ActivationSourceFixture>([
+    ["classic-fixture", classicFixture],
+    ["classic-ziwei", { ...classicFixture, systems: ["ziwei"] }],
+    ["classic-other-school", { ...classicFixture, schoolProfileIds: ["bazi.school.strength-balancing.v1"] }],
+    ["classic-unscoped", { ...classicFixture, systems: [] }],
+    ["classic-proposed", { ...classicFixture, reviewStatus: "proposed" }],
+    ["dissent-fixture", { role: "dissent", revision: PINNED_AUTHORITY_REVISION, reviewStatus: "source-checked", systems: ["bazi"], schoolProfileIds: [BAZI_SCHOOL_ID] }],
+    ["calc-library-fixture", { role: "calculation-library", revision: PINNED_AUTHORITY_REVISION, reviewStatus: "cross-validated", systems: ["bazi"], schoolProfileIds: [BAZI_SCHOOL_ID] }],
+  ]);
+  const catalogWith = (card: MethodCard): OmdsCatalogInput => ({ ...catalog, methodCards: [card] });
+
+  it("(a) rejects a classical-text source on a card that does not declare attributionCatalog", () => {
+    for (const flag of [undefined, false]) {
+      expect(() => assertMethodActivation(
+        catalogWith(careerCard(flag)),
+        registry([careerRecord(["classic-fixture"])], sources),
+      )).toThrow(/classical-text source classic-fixture, .*attributionCatalog/);
+    }
+  });
+
+  it("(b) accepts the same classical-text source once the card declares attributionCatalog: true, with no owner attestation", () => {
+    expect(() => assertMethodActivation(
+      catalogWith(careerCard(true)),
+      registry([careerRecord(["classic-fixture"])], sources, new Map()),
+    )).not.toThrow();
+  });
+
+  it("(c) rejects a flagged card whose claim rule cites a source that is neither method-authority nor classical-text", () => {
+    for (const sourceId of ["dissent-fixture", "calc-library-fixture"]) {
+      expect(() => assertMethodActivation(
+        catalogWith(careerCard(true, [sourceId])),
+        registry([careerRecord([sourceId])], sources),
+      ), sourceId).toThrow(/requires a method-authority or classical-text source/);
+      // Pairing the foreign role with a valid classical-text source does not launder it either.
+      expect(() => assertMethodActivation(
+        catalogWith(careerCard(true, ["classic-fixture", sourceId])),
+        registry([careerRecord(["classic-fixture", sourceId])], sources),
+      ), sourceId).toThrow(new RegExp(`${sourceId} .*must be method-authority or classical-text`));
+    }
+  });
+
+  it("(d) rejects a classical-text source scoped to a different system or school than the card", () => {
+    expect(() => assertMethodActivation(
+      catalogWith(careerCard(true, ["classic-ziwei"])),
+      registry([careerRecord(["classic-ziwei"])], sources),
+    )).toThrow(/classic-ziwei .*wrong system scope/);
+    expect(() => assertMethodActivation(
+      catalogWith(careerCard(true, ["classic-other-school"])),
+      registry([careerRecord(["classic-other-school"])], sources),
+    )).toThrow(/classic-other-school .*wrong school scope/);
+    expect(() => assertMethodActivation(
+      catalogWith(careerCard(true, ["classic-unscoped"])),
+      registry([careerRecord(["classic-unscoped"])], sources),
+    )).toThrow(/classic-unscoped .*unscoped/);
+  });
+
+  it("keeps card ownership, exact revision and review-status gates for classical-text sources", () => {
+    // Not listed in the card's own sources.
+    expect(() => assertMethodActivation(
+      catalogWith(careerCard(true, ["dissent-fixture"])),
+      registry([careerRecord(["classic-fixture"])], sources),
+    )).toThrow(/classic-fixture is not owned by/);
+    // Listed at a different revision.
+    const staleCard = careerCard(true);
+    staleCard.sources[0]!.revision = "1";
+    expect(() => assertMethodActivation(catalogWith(staleCard), registry([careerRecord(["classic-fixture"])], sources)))
+      .toThrow(/exact pinned revision/);
+    // A merely proposed text is not source-checked.
+    expect(() => assertMethodActivation(
+      catalogWith(careerCard(true, ["classic-proposed"])),
+      registry([careerRecord(["classic-proposed"])], sources),
+    )).toThrow(/classic-proposed .*source-checked/);
+  });
+
+  it("leaves non-flagged cards on the unchanged method-authority path", () => {
+    expect(() => assertMethodActivation(catalog, registry([activation()]))).not.toThrow();
+    expect(() => assertMethodActivation(
+      catalogWith(careerCard(undefined, ["dissent-fixture"])),
+      registry([careerRecord(["dissent-fixture"])], sources),
+    )).toThrow(/requires a method-authority source$/);
+  });
+});
+
+describe("bazi.method.career-attribution.v1 activation (Task 10A)", () => {
+  const cardId = "bazi.method.career-attribution.v1";
+
+  it("is active with a classical-text-backed domain-reflection claim rule, oracle, review and useful-god waiver", () => {
+    const registry = loadMethodActivationRegistry(process.cwd());
+    const record = registry.records.find(({ methodCardId }) => methodCardId === cardId)!;
+    expect(record.state).toBe("active");
+    expect(record.claimRules).toEqual([{
+      id: "bazi.claim.career-attribution.v1",
+      claimType: "domain-reflection",
+      temporalLayers: ["natal"],
+      sourceIds: ["classic.ditiansui", "classic.sanming-tonghui"],
+    }]);
+    for (const sourceId of record.claimRules[0]!.sourceIds) {
+      expect(registry.sourceRecords.get(sourceId)?.role, sourceId).toBe("classical-text");
+    }
+    expect(record.oracleRefs).toEqual(["sxtwl-astronomical-calendar"]);
+    expect(record.reviews).toEqual([{
+      role: "normalization-safety-review",
+      reviewer: "ai-automated-review-no-human-expert",
+      revision: "task-career-claim-rule-review.2026-10-07",
+      decision: "approved",
+    }]);
+    expect(record.disputeWaivers).toEqual([expect.objectContaining({
+      disputeId: "bazi.dispute.useful-god-concepts",
+      revision: "task-career-attribution-waiver.2026-10-07",
+      reviewer: "ai-automated-review-no-human-expert",
+    })]);
+  });
+
+  it("is declared an attribution-catalog card in the generated catalog, with its classical sources owned at their pinned revisions", () => {
+    const card = omdsCatalogData.methodCards.find(({ id }) => id === cardId)!;
+    expect(card.attributionCatalog).toBe(true);
+    expect(card.schoolProfileId).toBe("bazi.school.ziping-structure.v1");
+    expect(card.requiresCountercheck).toBe(true);
+    expect(card.safetyPolicy.requiredCategories).toContain("cross-school-mixing");
+    expect(card.sources.map(({ sourceId, revision }) => [sourceId, revision])).toEqual(expect.arrayContaining([
+      ["classic.ditiansui", "844410"],
+      ["classic.sanming-tonghui", "657391"],
+    ]));
+    // No other card carries the flag yet.
+    expect(omdsCatalogData.methodCards.filter((candidate) => candidate.attributionCatalog === true).map(({ id }) => id))
+      .toEqual([cardId]);
+  });
+
+  it("is reported active by the generated runtime manifest with only its school profile as a prerequisite", () => {
+    const method = runtimeValidationManifest.methods.find(({ id }) => id === cardId)!;
+    expect(method.state).toBe("active");
+    expect([...method.requires]).toEqual(["bazi.school.ziping-structure.v1"]);
+    expect(method.claimRuleIds).toEqual(["bazi.claim.career-attribution.v1"]);
+    expect(method.allowedClaimCategories).toContain("domain-reflection");
+    expect(method.requiresCountercheck).toBe(true);
+    expect([...method.temporalLayers]).toEqual(["natal"]);
+  });
+
+  it("names only compensating controls that exist on the waived card", () => {
+    const registry = loadMethodActivationRegistry(process.cwd());
+    for (const record of registry.records) {
+      const card = omdsCatalogData.methodCards.find(({ id }) => id === record.methodCardId)!;
+      for (const waiver of record.disputeWaivers) {
+        for (const control of waiver.compensatingControls) {
+          const [kind, value] = control.split(/\.(.*)/s);
+          if (kind === "method-card-output-section") expect(card.outputSections, control).toContain(value);
+          if (kind === "method-card-prohibited-practice") {
+            expect(card.safetyPolicy.prohibitedPractices.map(({ category }) => category), control).toContain(value);
+          }
+        }
       }
     }
   });

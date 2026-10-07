@@ -805,6 +805,17 @@ describe("attribution matches in the prepared context", () => {
     expect((await prepare()).attributionMatches).toEqual([]);
   });
 
+  // Task 10A: bazi.method.career-attribution.v1 is active in the ziping-structure plan, but the real
+  // catalog is still empty, so it owns no record: no matches and no AI-review limitation.
+  it("plans the active career-attribution card yet adds no matches or AI-review limitation for the real (empty) catalog", async () => {
+    const context = await prepare(undefined, "bazi.school.ziping-structure.v1");
+    const career = context.methodPlan.find(({ methodCardId }) => methodCardId === "bazi.method.career-attribution.v1");
+    expect(career?.status).toBe("active");
+    expect(career?.prerequisites.every(({ satisfied }) => satisfied)).toBe(true);
+    expect(context.attributionMatches).toEqual([]);
+    expect(context.reportScaffold.limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION);
+  });
+
   it("carries exactly what the matcher returns for the injected records", async () => {
     const records = [...activeCardRecords, record("bazi.attribution.month-eating.v1", "bazi.method.strength-balancing.v1", "bazi.ten-god.eating-god", "month")];
     const { bazi } = await buildCareerFixtures();

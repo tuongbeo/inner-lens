@@ -138,6 +138,7 @@ const SYSTEM_CONFIG: Record<System, SystemConfig> = {
           id("bazi.method.relations.v1"),
           id("bazi.method.domain-analysis.v1"),
           id("bazi.method.timing.v1"),
+          id("bazi.method.career-attribution.v1"),
         ],
       },
       {
@@ -211,8 +212,8 @@ const OUTPUT_OBLIGATION_FIELDS: Record<ReportOutputField, readonly string[]> = {
     "whole-chart-inventory",
   ],
   domainAnalysis: [
-    "decision-object", "element-relation-candidates", "explicit-question",
-    "provenance-and-reflection", "requested-domain", "requested-domain-and-target",
+    "agreed-attributions-with-named-texts", "decision-object", "element-relation-candidates", "explicit-question",
+    "matched-attributions-or-none", "provenance-and-reflection", "requested-domain", "requested-domain-and-target",
     "safety-boundary-and-reflection", "selected-focus-or-clarification", "selection-handoff",
     "structural-parties", "supporting-and-counter-conditions", "target-selection",
   ],
@@ -227,10 +228,10 @@ const OUTPUT_OBLIGATION_FIELDS: Record<ReportOutputField, readonly string[]> = {
     "conditional-transition-tests", "realization-test",
   ],
   limitations: [
-    "alternatives-and-missing-inputs", "conflicts-and-limits", "conflicts-and-unavailable-evidence",
+    "ai-review-only-quality-ceiling", "alternatives-and-missing-inputs", "conflicts-and-limits", "conflicts-and-unavailable-evidence",
     "counter-evidence-and-limits", "counter-indicators-and-limits", "counter-indicators-conflicts-and-limits",
     "evidence-boundary", "inactive-and-prohibited-useful-god-lenses", "overlap-conflicts-and-limits",
-    "overlap-conflicts-and-unavailable", "proposed-source-gap-evidence", "proposed-source-gap-relations",
+    "overlap-conflicts-and-unavailable", "partial-or-conflicting-texts-in-limitations", "proposed-source-gap-evidence", "proposed-source-gap-relations",
     "root-status-unavailable", "unavailable-dynamics-and-limits", "unresolved-alternatives",
     "unresolved-conditions", "unresolved-conflicts", "unresolved-dispute", "unresolved-disputes-and-limits",
     "unresolved-strength-evidence",

@@ -95,6 +95,10 @@
       "type": "boolean",
       "description": "Whether a rendered material block citing this card must carry counter evidence (or an explicitly bounded countercheck limitation). Declared per card so runtime enforcement never has to infer it from an outputSections name."
     },
+    "attributionCatalog": {
+      "type": "boolean",
+      "description": "Decision D3: when true, this card's claim rule may cite classical-text sources (pinned classical texts) instead of an owner-attested method authority, because its content comes only from the concordance-gated attribution catalog. Omit on every other card."
+    },
     "sources": {
       "type": "array",
       "items": { "$ref": "https://inner.lens/omds/schemas/source-ref.schema.json" },

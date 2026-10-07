@@ -1,0 +1,38 @@
+version: 1
+records:
+  - claimRuleId: bazi.claim.career-attribution.v1
+    methodCardId: bazi.method.career-attribution.v1
+    schoolProfileId: bazi.school.ziping-structure.v1
+    domain: career-attribution
+    allowedObservation: "Chỉ được thuật lại, dưới dạng quy gán truyền thống có nêu tên nguồn, những bản ghi attribution nghề nghiệp mà bộ đối chiếu tất định phía máy chủ đã trả về trong attributionMatches của ngữ cảnh đã chuẩn bị cho đúng lá số này, thuộc thẻ bazi.method.career-attribution.v1 và trường phái bazi.school.ziping-structure.v1, ở tầng natal. Chỉ bản ghi có concordance agree mới được trình bày như một quy gán, theo dạng \"theo 《…》, … thường được gán …\", nêu tên ít nhất một nguồn (citeAs) trong centralFinding hoặc mechanism, gắn attributionId và đúng evidenceId mà bản ghi đã khớp, và không được mạnh hơn attributionText đã review. Bản ghi partial hoặc conflict chỉ được nêu trong phần giới hạn, trình bày cả hai phía và không chọn bên nào."
+    requiredEvidenceGroups:
+      - "attributionMatches của ngữ cảnh đã chuẩn bị: attributionId, methodCardId, claimRuleId, concordance, temporalLayer, evidenceIds và sourceIds của từng bản ghi đã khớp"
+      - "các mục evidenceIndex tương ứng đúng với evidenceIds của bản ghi đã khớp (ví dụ một Thập Thần lộ tại can của một trụ), cùng factPath, canonicalIds và provenanceRef"
+      - "bản ghi catalog attribution đã generate: attributionText, sources (sourceId, locator, trích dẫn Hán nguyên văn), counterChecks, và lineageGroup của từng nguồn trong source register"
+    counterChecks:
+      - "Với mỗi quy gán agree, nêu các counterChecks của chính bản ghi (ví dụ 傷官見官 đối với Chính Quan) như bằng chứng phản đối hoặc giới hạn đối chiếu có ranh giới rõ ràng, không lược bỏ điều kiện hay ngoại lệ mà nguyên văn nêu"
+      - "Kiểm tra lại rằng concordance agree dựa trên hai nguồn thuộc hai lineageGroup khác nhau đã xác minh. Hiện Bát Tự chỉ có đúng một cặp nguồn độc lập đã ghim: classic.ditiansui (《滴天髓》, bố cục 《滴天髓輯要》) và classic.sanming-tonghui (《三命通會》 bản 四庫全書, chỉ 卷五); agree chỉ hợp lệ khi chính hai nguồn này thực sự nói cùng một điều"
+      - "classic.qiongtong-baojian (《穷通宝鉴》) có lineageGroup unverified nên không bao giờ được tính là nguồn độc lập; 《子平真詮》 không ghim được bản số hóa nào dùng được (docs/research/classics-survey-2026-10.md §3), nên không có nguồn Tử Bình thứ ba để đối chiếu và số quy gán đạt agree có thể rất ít hoặc bằng không"
+      - "Kiểm tra tranh chấp bazi.dispute.useful-god-concepts và ghi rõ nó vẫn chưa được giải quyết: quy gán chỉ là liên tưởng truyền thống của nguồn đối với một đặc điểm lá số, không phải phán quyết dụng thần, vượng suy, điều hậu hay cách cục"
+      - "Ghi rõ trần chất lượng: mapping được trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định; bản chép Wikisource có thể khác bản gốc"
+    prohibitedConclusions:
+      - "Không đưa ra quy gán nào mà attributionMatches của ngữ cảnh đã chuẩn bị không trả về, và không tự suy ra quy gán từ trí nhớ, từ một mẫu hình lá số hay từ thẻ khác"
+      - "Không trình bày bản ghi partial hoặc conflict như một quy gán, và không chọn bên thắng giữa các nguồn khác nhau"
+      - "Không trộn kết quả với trường phái cân bằng vượng suy, điều hậu khí hậu hay bắc cầu, hoặc với báo cáo của trường phái khác, trong cùng một kết luận"
+      - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ bất kỳ quy gán nào"
+      - "Không đưa ra điểm số, phần trăm, xếp hạng, ngày lịch hay thời điểm cụ thể, và không khẳng định thành bại, thăng tiến hay kết quả nghề nghiệp chắc chắn"
+      - "Không đưa ra lời khuyên nghề nghiệp chuyên môn, không kê biện pháp hóa giải, và không gán tính cách hay số mệnh cố định từ quy gán"
+    sourceRefs:
+      - sourceId: classic.ditiansui
+        locator: "滴天髓/06@844363 (格局論); 滴天髓/39@844409 (出身論); 滴天髓/40@844391 (地位論)"
+        revision: "844410"
+        note: "Văn bản cổ đã ghim, được nêu tên như một trong hai dòng truyền thừa độc lập của Bát Tự cho quy tắc này; mỗi bản ghi attribution tự mang trích dẫn nguyên văn và locator riêng. 《滴天髓》 bàn về 格局 và 用神 ở mức khái quát, ít nói trực tiếp theo từng Thập Thần, nên số chủ đề nghề nghiệp đạt agree có thể rất ít. Văn bản không mang thẩm quyền phương pháp."
+      - sourceId: classic.sanming-tonghui
+        locator: "三命通會 (四庫全書本)/卷05@2082207 (論古人立印食官財名義, 論正官, 論偏官, 論正財, 論偏財, 論印綬, 論倒食, 論傷官, 論陽刃, 論建禄)"
+        revision: "657391"
+        note: "Sách tổng hợp đã ghim (chỉ 卷五), dòng truyền thừa độc lập thứ hai của Bát Tự cho quy tắc này. Đây là sách 采撮羣言, nên một đoạn chép lại tác phẩm trước không được tính là độc lập với chính tác phẩm đó nếu sau này tác phẩm ấy được ghim. Không có bản 《子平真詮》 nào ghim được để đối chiếu thêm, và classic.qiongtong-baojian (unverified) không bao giờ được tính. Văn bản không mang thẩm quyền phương pháp."
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-career-claim-rule-review.2026-10-07
+        decision: approved

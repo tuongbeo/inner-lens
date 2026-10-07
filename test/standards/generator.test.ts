@@ -106,7 +106,7 @@ describe("OMDS generator", () => {
     ]);
   });
 
-  it("accepts all 468 registered source references across every artifact kind", () => {
+  it("accepts all 470 registered source references across every artifact kind", () => {
     const catalog = generateCatalog(process.cwd());
     const counts = {
       definitions: catalog.definitions.flatMap(({ sources }) => sources).length,
@@ -136,13 +136,15 @@ describe("OMDS generator", () => {
     // references, raising the method-card source count from 130 to 133.
     // Ziwei annual Phase B (2026-10-04) added ziwei.method.annual-cycle.v1 with four source
     // references, raising the method-card source count from 133 to 137.
+    // Task 10A (career attribution, 2026-10-07) added bazi.method.career-attribution.v1 with two
+    // classical-text source references, raising the method-card source count from 137 to 139.
     expect(counts).toEqual({
       definitions: 311,
       schools: 16,
-      methodCards: 137,
+      methodCards: 139,
       disputePositions: 4,
     });
-    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(468);
+    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(470);
   });
 
   it("renders byte-stable TypeScript", async () => {

@@ -98,6 +98,12 @@
     "bazi.method.timing.v1 / annual-fact-status: no annual calculation fact is present in the returned natal envelope.",
     "bazi.method.timing.v1 / year-activation-candidates: no target year or annual fact supports an activation candidate.",
     "bazi.method.timing.v1 / proposed-source-gap-evidence: no annual or source-gap timing fact is invented.",
-    "bazi.method.timing.v1 / counter-indicators-and-limits: timing remains unavailable because the request has no target period."
+    "bazi.method.timing.v1 / counter-indicators-and-limits: timing remains unavailable because the request has no target period.",
+    "bazi.method.career-attribution.v1 / matched-attributions-or-none: this historical fixture predates the career attribution catalog, so no attribution match exists and no attribution block is drawn.",
+    "bazi.method.career-attribution.v1 / agreed-attributions-with-named-texts: no agreed attribution was matched, so no classical text is named as the basis of a claim.",
+    "bazi.method.career-attribution.v1 / partial-or-conflicting-texts-in-limitations: no partial or conflicting attribution was matched, so no source disagreement is disclosed.",
+    "bazi.method.career-attribution.v1 / counter-evidence-and-limits: no attribution is stated, so no attribution counter-check applies.",
+    "bazi.method.career-attribution.v1 / unresolved-disputes-and-limits: the useful-god dispute stays unresolved and no attribution takes a side in it.",
+    "bazi.method.career-attribution.v1 / ai-review-only-quality-ceiling: any future attribution is extracted from classical texts and reviewed by AI only, without a human expert."
   ]
 }

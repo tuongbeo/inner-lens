@@ -52,7 +52,8 @@ const systems = [
     profileId: parseCanonicalId("bazi.school.ziping-structure.v1"),
     schemaVersion: "omds.bazi-profile.v1",
     tool: "generate_personal_profile",
-    cards: 6,
+    // Task 10A added bazi.method.career-attribution.v1 to the default profile.
+    cards: 7,
   },
   {
     system: "ziwei" as const,
@@ -268,7 +269,7 @@ describe("Skill method-pack boundaries", () => {
     expect(baziCatalogDefault).toBe("bazi.school.ziping-structure.v1");
     expect(runtimeValidationManifest.methods.filter(
       (method) => method.schoolProfileId === baziCatalogDefault && method.state === "active",
-    ).map(({ id }) => id)).toEqual(["bazi.method.ziping-structure.v1"]);
+    ).map(({ id }) => id)).toEqual(["bazi.method.ziping-structure.v1", "bazi.method.career-attribution.v1"]);
     expect(outputs.get("skills/interpret-bazi/SKILL.md"))
       .toContain("When no supported override is explicit, select `bazi.school.ziping-structure.v1`");
   });

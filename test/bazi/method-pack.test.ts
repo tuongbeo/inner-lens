@@ -30,6 +30,8 @@ const DEFAULT_METHOD_IDS = [
   "bazi.method.relations.v1",
   "bazi.method.domain-analysis.v1",
   "bazi.method.timing.v1",
+  // Task 10A (career attribution plan): the attribution-catalog card joins the default profile.
+  "bazi.method.career-attribution.v1",
 ] as const;
 const OPT_IN_METHOD_IDS = [
   "bazi.method.strength-balancing.v1",
@@ -114,7 +116,7 @@ function card(id: (typeof METHOD_IDS)[number]) {
 }
 
 describe("Bazi school-aware method packs", () => {
-  it("keeps exactly six default cards and gives both opt-in profiles one executable card", () => {
+  it("keeps exactly seven default cards and gives both opt-in profiles one executable card", () => {
     const ziping = omdsCatalog.getSchoolProfile(ZIPING_SCHOOL_ID);
     expect(ziping.prohibitedMixing).toEqual([
       "bazi.method.useful-god.balance",
@@ -221,7 +223,7 @@ describe("Bazi school-aware method packs", () => {
     );
   });
 
-  it("preserves the exact default workflow across the six card boundaries", () => {
+  it("preserves the exact default workflow across the seven card boundaries", () => {
     const ziping = omdsCatalog.getSchoolProfile(ZIPING_SCHOOL_ID);
     expect(ziping.primaryMethods).toEqual(DEFAULT_METHOD_IDS);
 

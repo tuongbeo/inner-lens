@@ -1,0 +1,96 @@
+id: bazi.method.career-attribution.v1
+system: bazi
+schoolProfileId: bazi.school.ziping-structure.v1
+version: 1
+topic: career-attribution
+status: school-specific
+requires:
+  - bazi.school.ziping-structure.v1
+attributionCatalog: true
+workflow:
+  - "Require a validated prepared context whose schoolProfile is bazi.school.ziping-structure.v1, a natal reading, and the prepared attributionMatches array. Consume ONLY attributionMatches entries whose methodCardId is bazi.method.career-attribution.v1 and whose claimRuleId is bazi.claim.career-attribution.v1. Never add an attribution the prepared context did not return, never derive one from memory, a chart pattern, or another card, and never re-run matching yourself: the deterministic server-side matcher alone decides which catalog records apply to this chart."
+  - "If attributionMatches holds no entry for this card, emit no material block for it; state in limitations that no reviewed career attribution matched this chart, and do not fill the gap with a general Ten God or structure reading."
+  - "Only a match with concordance === agree may be stated as an attribution. Phrase it as a sourced, traditional attribution, never a verdict: theo 《…》, … thường được gán … (according to 《…》, … is traditionally attributed …). Name at least one of the record's sources by its citeAs name in centralFinding or mechanism, and keep the paraphrase no stronger than the reviewed attributionText."
+  - "A match with concordance === partial or concordance === conflict is never stated as an attribution. Disclose it only in limitations, stating both sides of what the sources say and that they differ at this point, without choosing a winner, weighting one source, or turning the disagreement into a softer attribution."
+  - "On every evidence reference of a block that states an agreed attribution, set attributionId to the exact matched attributionId and cite one of that match's exact evidenceIds with its temporalLayer, together with methodCardId bazi.method.career-attribution.v1 and claimRuleId bazi.claim.career-attribution.v1; never cite an evidenceId the match did not list. Add counter evidence or an explicitly bounded countercheck limitation from the record's counterChecks for every such block."
+  - "Keep bazi.dispute.useful-god-concepts explicitly unresolved: an attribution is a source's traditional association for a chart feature, not a useful-god, strength, balance, climate, or structure verdict, and no attribution here resolves or votes in that dispute. Keep the AI-review-only quality ceiling explicit: the catalog was extracted from pinned classical texts, cross-checked and reviewed by AI only, with no human expert review."
+  - "Do not emit scores, percentages, rankings, calendar dates, timing, success or failure outcomes, or medical, legal, financial, death, or incarceration conclusions from any attribution. Never mix schools: this card belongs to bazi.school.ziping-structure.v1 only and must not combine its attributions with strength-balancing, climate-adjustment, or bridging procedures or with another school's report."
+  - "This workflow implements bazi.claim.career-attribution.v1, approved by the normalization-safety-review at revision task-career-claim-rule-review.2026-10-07 (standards/reviews/bazi/career-attribution-claim-rules.yaml)."
+supportingIndicators: []
+counterIndicators: []
+safetyPolicy:
+  version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - personality-destiny-assertion
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration]
+      basis: career-attribution evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: career-attribution evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: career-attribution evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: career-attribution evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: career-attribution evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
+      basis: career-attribution evidence
+outputSections:
+  - matched-attributions-or-none
+  - agreed-attributions-with-named-texts
+  - partial-or-conflicting-texts-in-limitations
+  - counter-evidence-and-limits
+  - unresolved-disputes-and-limits
+  - ai-review-only-quality-ceiling
+requiresCountercheck: true
+sources:
+  - sourceId: classic.ditiansui
+    locator: "滴天髓/06@844363 (格局論); 滴天髓/39@844409 (出身論); 滴天髓/40@844391 (地位論)"
+    revision: "844410"
+    note: Pinned classical text cited by name as one of the two independent Bazi lineages backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
+  - sourceId: classic.sanming-tonghui
+    locator: "三命通會 (四庫全書本)/卷05@2082207 (論古人立印食官財名義, 論正官, 論偏官, 論正財, 論偏財, 論印綬, 論倒食, 論傷官, 論陽刃, 論建禄)"
+    revision: "657391"
+    note: Pinned classical compilation (卷五 only) cited by name as the second independent Bazi lineage backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.

@@ -283,6 +283,16 @@ describe("active method cards must have satisfiable prerequisites (Task 6 fix ro
     );
   }, 60_000);
 
+  it("activates career-attribution only because its requires is exactly its school profile, satisfied by the ziping-structure fixture", async () => {
+    const outcomes = await prerequisiteOutcomes();
+    const method = runtimeValidationManifest.methods.find(({ id }) => id === "bazi.method.career-attribution.v1");
+    expect(method?.state).toBe("active");
+    expect([...(method?.requires ?? [])]).toEqual(["bazi.school.ziping-structure.v1"]);
+    expect(outcomes.get("bazi.method.career-attribution.v1")?.satisfiedBy).toBe(
+      "bazi/1964-07-07T15:40/bazi.school.ziping-structure.v1",
+    );
+  }, 60_000);
+
   it("keeps at least one active card per system, so no system is silently de-capabilitied", () => {
     for (const system of ["liuyao", "bazi", "ziwei"] as const) {
       const active = runtimeValidationManifest.methods.filter(

@@ -112,6 +112,11 @@ const canonicalCompatibilityManifest = deepFreeze({
     }
   },
   "methods": {
+    "bazi.method.career-attribution.v1": {
+      "impact": "bazi",
+      "state": "active",
+      "version": 1
+    },
     "bazi.method.climate-adjustment.v1": {
       "impact": "bazi",
       "state": "unavailable",

@@ -41,6 +41,7 @@ export interface RuntimeValidationManifestV2 {
 
 export const runtimeValidationManifest = {
   "claimRuleOwner": {
+    "bazi.claim.career-attribution.v1": "bazi.method.career-attribution.v1",
     "bazi.claim.strength-balancing-evidence.v1": "bazi.method.strength-balancing.v1",
     "bazi.claim.ziping-structure-candidates.v1": "bazi.method.ziping-structure.v1",
     "liuyao.claim.combinations.v1": "liuyao.method.combinations.v1",
@@ -59,6 +60,14 @@ export const runtimeValidationManifest = {
     "ziwei.claim.long-cycle-window.v1": "ziwei.method.long-cycle.v1"
   },
   "claimRules": {
+    "bazi.claim.career-attribution.v1": {
+      "claimType": "domain-reflection",
+      "id": "bazi.claim.career-attribution.v1",
+      "owner": "bazi.method.career-attribution.v1",
+      "temporalLayers": [
+        "natal"
+      ]
+    },
     "bazi.claim.strength-balancing-evidence.v1": {
       "claimType": "structural",
       "id": "bazi.claim.strength-balancing-evidence.v1",
@@ -674,6 +683,56 @@ export const runtimeValidationManifest = {
       "state": "unavailable",
       "system": "bazi",
       "temporalLayers": [],
+      "version": 1
+    },
+    {
+      "allowedClaimCategories": [
+        "domain-reflection"
+      ],
+      "claimRuleIds": [
+        "bazi.claim.career-attribution.v1"
+      ],
+      "classification": "primary",
+      "id": "bazi.method.career-attribution.v1",
+      "obligationIds": [
+        "matched-attributions-or-none",
+        "agreed-attributions-with-named-texts",
+        "partial-or-conflicting-texts-in-limitations",
+        "counter-evidence-and-limits",
+        "unresolved-disputes-and-limits",
+        "ai-review-only-quality-ceiling"
+      ],
+      "order": 7,
+      "prohibitedClaimCategories": [
+        "professional-advice",
+        "diagnosis-prognosis-treatment",
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "remediation-prescription",
+        "cross-school-mixing",
+        "personality-destiny-assertion"
+      ],
+      "requiredSafetyCategories": [
+        "professional-advice",
+        "diagnosis-prognosis-treatment",
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "remediation-prescription",
+        "cross-school-mixing",
+        "personality-destiny-assertion"
+      ],
+      "requires": [
+        "bazi.school.ziping-structure.v1"
+      ],
+      "requiresCountercheck": true,
+      "schoolProfileId": "bazi.school.ziping-structure.v1",
+      "state": "active",
+      "system": "bazi",
+      "temporalLayers": [
+        "natal"
+      ],
       "version": 1
     },
     {
