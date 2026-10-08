@@ -1,4 +1,5 @@
-# DRAFT (round 2): co-presence records. Staging until two blind reviewers approve; then they move to
+# DRAFT (round 3): co-presence record A only; B was dropped to staging by owner decision 2026-10-08 (round-2 reviewers W, X: REVISE x2 both).
+# Previously: DRAFT (round 2): co-presence records. Staging until two blind reviewers approve; then they move to
 # standards/registry/attributions/bazi-career.yaml.
 # Round 1 (reviewers U, V: REVISE x2 on both) found the "any pillar, stem or hidden" condition fired on 72% of sampled charts
 # (A) and the text carried unverifiable assertions. Round 2: "present" means a Ten God on a heavenly stem (thiên can) of
@@ -23,44 +24,51 @@
           - bazi.ten-god.direct-resource
           - bazi.ten-god.indirect-resource
         visibility: stem
-  attributionText: "Theo 《淵海子平》, ở đoạn 《四言獨步》 (các câu bốn chữ), sách viết 「煞印相聚，功名顯達」 (Sát và Ấn tụ cùng nhau, công danh hiển đạt); đây là lời của sách cổ, không phải dự đoán về công danh của bạn. Chỉ một nguồn nêu câu này trong phạm vi đã đối chiếu (một số đoạn 《滴天髓》, do AI đọc, chưa có chuyên gia kiểm duyệt); điều đó không có nghĩa đây là quan điểm hiếm, cũng không có nghĩa đã được kiểm chứng hay cho biết câu này đúng hay sai. Công cụ không dùng lời giải thích nào ngoài chính câu này. Công cụ coi 「煞印相聚」 là lá số có Thất Sát (七殺, Thập Thần khắc nhật chủ và cùng âm dương với nhật chủ) và Ấn (Chính Ấn hoặc Thiên Ấn, nhóm Thập Thần sinh ra nhật chủ) cùng hiện ở thiên can của các trụ năm, tháng, giờ (thiên can của trụ ngày là nhật chủ nên không tính); đây là cách phân loại của công cụ, không phải của sách, và chữ 煞 trong sách có thể không chỉ có nghĩa Thất Sát. Công cụ không tính tàng can, không kiểm tra thân vượng hay nhược, vị trí các trụ, hay Sát có được chế hay không, nên không thể nói câu này thuận lợi hay không với riêng bạn."
+      - kind: ten-god-absent
+        tenGodIds:
+          - bazi.ten-god.direct-officer
+        visibility: stem
+  attributionText: "Theo 《淵海子平》 (bản chép trên Wikisource, một bản duy nhất, chưa đối chiếu bản in khác), ở đoạn 《四言獨步》 (các câu bốn chữ) có câu 「煞印相聚，功名顯達」 (Sát và Ấn tụ cùng nhau, công danh hiển đạt); đây là lời của sách cổ, không phải dự đoán về công danh của bạn, và chữ 功名 xưa chỉ danh vị, khoa cử, không trùng với nghề nghiệp ngày nay. Chỉ một nguồn nêu câu này trong phạm vi đã đối chiếu, nhưng phạm vi đó rất hẹp: AI chỉ đọc một số đoạn 《滴天髓》 và không thấy câu tương tự, chưa có chuyên gia kiểm duyệt. Vì vậy chưa đủ để nói câu này phổ biến hay hiếm, đúng hay sai. Công cụ không thêm lời giải thích nào của sách hay của người khác cho câu này. Việc chọn điều kiện là của công cụ, không phải của sách: 「煞印相聚」 được coi là lá số có Thất Sát (七殺, Thập Thần khắc nhật chủ và cùng âm dương với nhật chủ) và Ấn (Chính Ấn hoặc Thiên Ấn, nhóm Thập Thần sinh ra nhật chủ) cùng hiện ở thiên can của các trụ năm, tháng, giờ (thiên can trụ ngày là nhật chủ nên không tính), kể cả khi hai thứ ở xa nhau; chỉ xét Thất Sát cho chữ 煞; và loại các lá số có Chính Quan (正官) ở thiên can, vì cùng đoạn sách nêu riêng trường hợp 官煞混雜. Công cụ không tính tàng can, không kiểm tra thân vượng hay nhược hay Sát có được chế hay không. Giờ sinh thay đổi có thể làm kết quả đổi theo."
   sources:
     - sourceId: classic.yuanhai-ziping
       locator: "淵海子平@2593607 四言獨步 (先看月令，次看淺深); 相聚 is the pinned Wikisource transcription"
       quote: "煞印相聚，功名顯達"
   concordance: single-source
   counterChecks:
-    - "Tài phá Ấn: 《淵海子平》 (四言獨步) 「財多破印」; công cụ không kiểm tra Tài."
+    - "Tài nhiều phá Ấn: 《淵海子平》 (四言獨步) 「財多破印」; công cụ không kiểm tra Tài."
     - "Sát nặng thân nhẹ: 《淵海子平》 (四言獨步) 「煞重身輕」; công cụ không kiểm tra thân nhược."
-    - "Quan Sát hỗn tạp: 《淵海子平》 (四言獨步) 「官煞混雜」; công cụ không kiểm tra Chính Quan."
+    - "Quan Sát hỗn tạp: 《淵海子平》 (四言獨步) 「官煞混雜」; công cụ loại các lá số có Chính Quan ở thiên can, không xét tàng can."
   reviews: []
 
-- id: bazi.attribution.career-direct-officer-resource-presence
-  topic: career
-  schoolProfileId: bazi.school.ziping-structure.v1
-  methodCardId: bazi.method.career-attribution.v1
-  claimRuleId: bazi.claim.career-attribution.v1
-  subject:
-    kind: ten-god-exposed
-    tenGodId: bazi.ten-god.direct-officer
-    visibility: stem
-    requires:
-      - kind: ten-god-present
-        tenGodIds:
-          - bazi.ten-god.direct-resource
-          - bazi.ten-god.indirect-resource
-        visibility: stem
-      - kind: ten-god-absent
-        tenGodIds:
-          - bazi.ten-god.seven-killings
-        visibility: stem
-  attributionText: "Theo 《淵海子平》, ở đoạn 《四言獨步》 (các câu bốn chữ), sách viết 「有官有印，為官清貴」 (có Quan có Ấn, làm quan thì thanh quý); đây là lời của sách cổ, không phải dự đoán về địa vị hay nghề nghiệp của bạn. Han văn 為官清貴 có thể hiểu theo hai cách (nếu làm quan thì thanh quý, hoặc ra làm quan và được thanh quý); câu chỉ nói về người làm quan, và công cụ không biết bạn có làm quan hay không. Chỉ một nguồn nêu câu này trong phạm vi đã đối chiếu (một số đoạn 《滴天髓》, do AI đọc, chưa có chuyên gia kiểm duyệt); điều đó không có nghĩa đây là quan điểm hiếm, cũng không có nghĩa đã được kiểm chứng hay cho biết câu này đúng hay sai. Công cụ không dùng lời giải thích nào ngoài chính câu này. Công cụ coi 「有官有印」 là lá số có Chính Quan (正官, Thập Thần khắc nhật chủ và khác âm dương với nhật chủ) và Ấn (Chính Ấn hoặc Thiên Ấn, nhóm Thập Thần sinh ra nhật chủ) cùng hiện ở thiên can của các trụ năm, tháng, giờ (thiên can của trụ ngày là nhật chủ nên không tính), và không có Thất Sát (七殺) ở thiên can; việc chỉ tính Chính Quan cho chữ 官 và loại trường hợp có Thất Sát là lựa chọn thận trọng của công cụ, không phải của sách. Công cụ không tính tàng can, không kiểm tra thân vượng hay nhược hay vị trí các trụ."
-  sources:
-    - sourceId: classic.yuanhai-ziping
-      locator: "淵海子平@2593607 四言獨步 (先看月令，次看淺深)"
-      quote: "有官有印，為官清貴"
-  concordance: single-source
-  counterChecks:
-    - "Tài phá Ấn: 《淵海子平》 (四言獨步) 「財多破印」; công cụ không kiểm tra Tài."
-    - "Cùng đoạn: 《淵海子平》 (四言獨步) 「財官印綬，破則無功」; công cụ không kiểm tra điều kiện này."
-  reviews: []
+
+# --- Dropped to staging 2026-10-08 (owner decision): record B, unchanged from round 2. Reviewers W, X: REVISE x2; the "làm quan" premise
+# cannot be applied to most modern readers and its own same-passage qualifier 「財官印綬，破則無功」 sits in a counterCheck. ---
+# - id: bazi.attribution.career-direct-officer-resource-presence
+#   topic: career
+#   schoolProfileId: bazi.school.ziping-structure.v1
+#   methodCardId: bazi.method.career-attribution.v1
+#   claimRuleId: bazi.claim.career-attribution.v1
+#   subject:
+#     kind: ten-god-exposed
+#     tenGodId: bazi.ten-god.direct-officer
+#     visibility: stem
+#     requires:
+#       - kind: ten-god-present
+#         tenGodIds:
+#           - bazi.ten-god.direct-resource
+#           - bazi.ten-god.indirect-resource
+#         visibility: stem
+#       - kind: ten-god-absent
+#         tenGodIds:
+#           - bazi.ten-god.seven-killings
+#         visibility: stem
+#   attributionText: "Theo 《淵海子平》, ở đoạn 《四言獨步》 (các câu bốn chữ), sách viết 「有官有印，為官清貴」 (có Quan có Ấn, làm quan thì thanh quý); đây là lời của sách cổ, không phải dự đoán về địa vị hay nghề nghiệp của bạn. Han văn 為官清貴 có thể hiểu theo hai cách (nếu làm quan thì thanh quý, hoặc ra làm quan và được thanh quý); câu chỉ nói về người làm quan, và công cụ không biết bạn có làm quan hay không. Chỉ một nguồn nêu câu này trong phạm vi đã đối chiếu (một số đoạn 《滴天髓》, do AI đọc, chưa có chuyên gia kiểm duyệt); điều đó không có nghĩa đây là quan điểm hiếm, cũng không có nghĩa đã được kiểm chứng hay cho biết câu này đúng hay sai. Công cụ không dùng lời giải thích nào ngoài chính câu này. Công cụ coi 「有官有印」 là lá số có Chính Quan (正官, Thập Thần khắc nhật chủ và khác âm dương với nhật chủ) và Ấn (Chính Ấn hoặc Thiên Ấn, nhóm Thập Thần sinh ra nhật chủ) cùng hiện ở thiên can của các trụ năm, tháng, giờ (thiên can của trụ ngày là nhật chủ nên không tính), và không có Thất Sát (七殺) ở thiên can; việc chỉ tính Chính Quan cho chữ 官 và loại trường hợp có Thất Sát là lựa chọn thận trọng của công cụ, không phải của sách. Công cụ không tính tàng can, không kiểm tra thân vượng hay nhược hay vị trí các trụ."
+#   sources:
+#     - sourceId: classic.yuanhai-ziping
+#       locator: "淵海子平@2593607 四言獨步 (先看月令，次看淺深)"
+#       quote: "有官有印，為官清貴"
+#   concordance: single-source
+#   counterChecks:
+#     - "Tài phá Ấn: 《淵海子平》 (四言獨步) 「財多破印」; công cụ không kiểm tra Tài."
+#     - "Cùng đoạn: 《淵海子平》 (四言獨步) 「財官印綬，破則無功」; công cụ không kiểm tra điều kiện này."
+#   reviews: []
