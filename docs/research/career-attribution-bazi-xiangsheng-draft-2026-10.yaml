@@ -1,3 +1,17 @@
+# STATUS (2026-10-08): NOT APPROVED. Three rounds used (EE/FF, GG/HH, II/JJ), REVISE x2 in every round, no REJECT. Per the
+# three-round limit this stays in staging; the shipped record in standards/registry/attributions/bazi-career.yaml is unchanged
+# (still the 煞印相聚 quote). The owner decides what happens next.
+# Round 3 (II, JJ) points, all about wording and layout, none about the source sentence or the machine condition:
+#   - the single attributionText block is too long and term-heavy for a lay reader (II suggested two layers: a short visible
+#     layer and an expandable detail layer; JJ suggested three short parts);
+#   - "đối chiếu" is used for two things ("chưa đối chiếu với bản in" vs "trong phạm vi đã đối chiếu", which really means keyword
+#     search); the mandatory scope phrase needs its meaning stated right next to it;
+#   - the 相生/相聚 uncertainty is buried near the end; the 《滴天髓》/《窮通寶鑑》 sentence can be read both ways;
+#   - "chung kho văn vần" is unclear; 正官 is not glossed; 身弱 vs 日主弱 are used inconsistently; repeated disclaimers;
+#   - JJ asked what 《三命通會》 writes: it writes 煞印相生 (卷五 line 71), which the text does not yet say.
+# Structural reading: each round the reviewers ask for both shorter text and more disclosure; a single paragraph cannot satisfy
+# both. Both rounds 2 and 3 suggested layering, which is a schema/display change (short visible text plus detail), not a wording fix.
+#
 # DRAFT (round 3 = last round of the 相生 rewrite, 2026-10-08): replaces the quote of the shipped co-presence record.
 # Staging until two NEW blind AI reviewers approve with no content change; then it replaces the record in
 # standards/registry/attributions/bazi-career.yaml. Limit: three rounds. If this round does not pass, the shipped record stays
