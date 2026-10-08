@@ -802,14 +802,10 @@ describe("attribution matches in the prepared context", () => {
     });
   };
 
-  // The shipped registry holds only `single-source` records from one source (Thực Thần went back to staging after the
-  // body-tier review), so nothing that could be stated as `agree` reaches the model from the real catalog.
-  it("ships only single-source attribution records from one pinned source", () => {
-    expect(attributionCatalogData.records.map(({ id: recordId }) => recordId).sort()).toEqual([
-      "bazi.attribution.career-indirect-wealth-stem",
-    ]);
-    expect(attributionCatalogData.records.every(({ concordance }) => concordance === "single-source")).toBe(true);
-    expect(Object.keys(attributionCatalogData.sources)).toEqual(["classic.sanming-tonghui"]);
+  // The shipped registry is empty: both single-source records went back to staging after the body-tier blind review
+  // (2026-10-08), so no attribution reaches the model from the real catalog.
+  it("ships an empty attribution registry", () => {
+    expect(attributionCatalogData.records).toEqual([]);
   });
 
   it("carries no real-catalog match under a school whose plan lacks the owning card", async () => {
@@ -818,12 +814,12 @@ describe("attribution matches in the prepared context", () => {
 
   // bazi.method.career-attribution.v1 stays active in the ziping-structure plan with an empty catalog:
   // no match is carried, yet the AI-review limitation is still added last, exactly once (spec §4.3).
-  it("plans the active career-attribution card, carries only single-source real-catalog matches and still adds the AI-review limitation", async () => {
+  it("plans the active career-attribution card, carries no real-catalog match and still adds the AI-review limitation", async () => {
     const context = await prepare(undefined, "bazi.school.ziping-structure.v1");
     const career = context.methodPlan.find(({ methodCardId }) => methodCardId === "bazi.method.career-attribution.v1");
     expect(career?.status).toBe("active");
     expect(career?.prerequisites.every(({ satisfied }) => satisfied)).toBe(true);
-    expect(context.attributionMatches.every(({ concordance }) => concordance === "single-source")).toBe(true);
+    expect(context.attributionMatches).toEqual([]);
     expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.en);
     expect(context.reportScaffold.limitations.filter((line) => line === ATTRIBUTION_REVIEW_LIMITATION.en)).toHaveLength(1);
   });

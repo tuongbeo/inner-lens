@@ -56,7 +56,7 @@ Hai reviewer mới (S, T) đọc từng bản ghi với bối cảnh hiển th�
 | Bản ghi | S | T | Hệ quả |
 |---|---|---|---|
 | Thực Thần | REJECT | REJECT | Về staging. Lỗi nằm ở câu nguồn (bao phủ mọi kết cục, không phân biệt được gì), sửa lời không cứu được. |
-| Thiên Tài | REVISE | REVISE (REJECT nếu không gate được 身旺) | Còn trong registry, chờ quyết định: calculator cố ý không chấm điểm thân vượng (`src/interpretation/bazi-brief.ts`), nên chưa có gate 身旺. |
+| Thiên Tài | REVISE | REVISE (REJECT nếu không gate được 身旺) | Về staging (quyết định của chủ repo, hướng 1): calculator cố ý không chấm điểm thân vượng (`src/interpretation/bazi-brief.ts`), nên chưa có gate 身旺. |
 
 Thay đổi đi kèm: nhãn `chỉ một nguồn` / `single source` bắt buộc đi cùng cụm phạm vi `trong phạm vi đã đối chiếu` / `within the compared scope` trong cùng khối (`ATTRIBUTION_SINGLE_SOURCE_UNLABELED`), vì reviewer cho rằng nhãn đứng một mình bị hiểu là quan điểm lẻ. Kiểm tra vẫn chỉ là từ vựng.
 
