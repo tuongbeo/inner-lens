@@ -35,6 +35,12 @@ export const ATTRIBUTION_SINGLE_SOURCE_LABEL = Object.freeze({
   en: "single source",
 } as const satisfies Record<ReadingContractV2["language"], string>);
 
+/** The label must never stand alone: it is read with this scope phrase in the same block (lexical, like the label). */
+export const ATTRIBUTION_SINGLE_SOURCE_SCOPE = Object.freeze({
+  vi: "trong phạm vi đã đối chiếu",
+  en: "within the compared scope",
+} as const satisfies Record<ReadingContractV2["language"], string>);
+
 /** Method cards flagged `attributionCatalog` in the runtime manifest (decision D3). */
 const flaggedAttributionCardIds: ReadonlySet<string> = new Set(
   runtimeValidationManifest.methods.filter(({ attributionCatalog }) => attributionCatalog).map(({ id }) => id),

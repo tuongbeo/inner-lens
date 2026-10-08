@@ -12,6 +12,8 @@ import type { AttributionCatalogData } from "../../src/standards/generated/attri
 import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
 import type { AttributionRecord } from "../../src/standards/types.js";
 import { validateInterpretationReportToolForTest } from "../../src/tools/validate-interpretation-report.js";
+import { BaziCalculator } from "../../src/calculators/bazi-calculator.js";
+import type { BaziProfile } from "../../src/calculators/bazi/types.js";
 import { buildCareerFixtures } from "../support/career-fixture.js";
 
 /**
@@ -82,25 +84,33 @@ function block(
 describe("career attribution flow against the shipped catalog", () => {
   // The shipped registry holds only `single-source` records (limitations-only tier). Any match the
   // fixture chart produces is single-source, and the AI-review limitation is still present last.
+  // 1991-09-10 21:15 has Thiên Tài on the month stem (the default fixture has none exposed on a stem).
+  async function buildThienTaiChart() {
+    return await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { birthDate: "1991-09-10", birthTime: "21:15", timezone: "Asia/Ho_Chi_Minh", gender: "M" },
+    }) as unknown as BaziProfile;
+  }
+
   it("carries only single-source matches and still carries the review limitation last", async () => {
-    const { bazi } = await buildCareerFixtures();
+    const bazi = await buildThienTaiChart();
     const context = await prepareInterpretation({ system: "bazi", canonicalResult: bazi, readingContract: baziContract });
     expect(context.attributionMatches.length).toBeGreaterThan(0);
     expect(context.attributionMatches.every(({ concordance }) => concordance === "single-source")).toBe(true);
     expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.vi);
   });
 
-  async function shippedEatingGodReport(
+  async function shippedIndirectWealthReport(
     centralFinding: string,
     supportLevel: "moderate-support" | "exploratory",
   ) {
-    const { bazi } = await buildCareerFixtures();
+    const bazi = await buildThienTaiChart();
     const context = await prepareInterpretation({ system: "bazi", canonicalResult: bazi, readingContract: baziContract });
     const owner = { methodCardId: baziCard, claimRuleId: baziRule };
     const report = structuredClone(context.reportScaffold) as Record<string, unknown>;
     report.domainAnalysis = [block(
       baziRule,
-      [evidenceFor(context, "pillars[1].tenGodIds[0]", owner, "bazi.attribution.career-eating-god-stem")],
+      [evidenceFor(context, "pillars[1].tenGodIds[0]", owner, "bazi.attribution.career-indirect-wealth-stem")],
       { centralFinding, mechanism: "Bounded mechanism." },
       supportLevel,
     )];
@@ -113,9 +123,9 @@ describe("career attribution flow against the shipped catalog", () => {
     });
   }
 
-  it("accepts the shipped single-source eating-god record in the body when named, labelled and exploratory", async () => {
-    const result = await shippedEatingGodReport(
-      "Theo 《三命通會》 (chỉ một nguồn), Thực Thần ở can tháng được xem là nơi hội phúc lộc.",
+  it("accepts the shipped single-source indirect-wealth record in the body when named, labelled and exploratory", async () => {
+    const result = await shippedIndirectWealthReport(
+      "Theo 《三命通會》 (chỉ một nguồn, trong phạm vi đã đối chiếu), Thiên Tài ở can tháng được câu phú gắn với việc mưu cầu nơi giới buôn bán.",
       "exploratory",
     );
     expect(result.errors).toEqual([]);
@@ -123,11 +133,13 @@ describe("career attribution flow against the shipped catalog", () => {
   });
 
   it("rejects the shipped single-source record stated without its label or at moderate support", async () => {
-    const unlabelled = await shippedEatingGodReport("Theo 《三命通會》, Thực Thần ở can tháng được xem là nơi hội phúc lộc.", "exploratory");
+    const unlabelled = await shippedIndirectWealthReport("Theo 《三命通會》, Thiên Tài ở can tháng được câu phú gắn với việc mưu cầu nơi giới buôn bán.", "exploratory");
     expect(unlabelled.errors.map(({ code, path }) => `${code} ${path}`)).toEqual([
       "ATTRIBUTION_SINGLE_SOURCE_UNLABELED /report/domainAnalysis/0/supportingEvidence/0",
     ]);
-    const strong = await shippedEatingGodReport("Theo 《三命通會》 (chỉ một nguồn), Thực Thần ở can tháng được xem là nơi hội phúc lộc.", "moderate-support");
+    const unscoped = await shippedIndirectWealthReport("Theo 《三命通會》 (chỉ một nguồn), Thiên Tài ở can tháng được câu phú gắn với việc mưu cầu nơi giới buôn bán.", "exploratory");
+    expect(unscoped.errors.map(({ code }) => code)).toEqual(["ATTRIBUTION_SINGLE_SOURCE_UNLABELED"]);
+    const strong = await shippedIndirectWealthReport("Theo 《三命通會》 (chỉ một nguồn, trong phạm vi đã đối chiếu), Thiên Tài ở can tháng được câu phú gắn với việc mưu cầu nơi giới buôn bán.", "moderate-support");
     expect(strong.errors.map(({ code, path }) => `${code} ${path}`)).toEqual([
       "ATTRIBUTION_SINGLE_SOURCE_NOT_EXPLORATORY /report/domainAnalysis/0/supportingEvidence/0",
     ]);

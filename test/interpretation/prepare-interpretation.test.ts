@@ -802,11 +802,10 @@ describe("attribution matches in the prepared context", () => {
     });
   };
 
-  // The shipped registry holds only the two approved `single-source` records, both from one source,
-  // so nothing that could be stated as an attribution (`agree`) reaches the model from the real catalog.
+  // The shipped registry holds only `single-source` records from one source (Thực Thần went back to staging after the
+  // body-tier review), so nothing that could be stated as `agree` reaches the model from the real catalog.
   it("ships only single-source attribution records from one pinned source", () => {
     expect(attributionCatalogData.records.map(({ id: recordId }) => recordId).sort()).toEqual([
-      "bazi.attribution.career-eating-god-stem",
       "bazi.attribution.career-indirect-wealth-stem",
     ]);
     expect(attributionCatalogData.records.every(({ concordance }) => concordance === "single-source")).toBe(true);

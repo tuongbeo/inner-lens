@@ -48,3 +48,16 @@ Theo quyết định của chủ repo, `single-source` không còn chỉ nằm �
 `partial` và `conflict` vẫn chỉ ở phần giới hạn. `ATTRIBUTION_REQUIRED` nay chấp nhận cả bản ghi `agree` lẫn `single-source`. Ví dụ báo cáo hợp lệ trên catalog thật: `test/e2e/career-attribution-flow.test.ts`.
 
 Giới hạn cần biết: kiểm nhãn chỉ là kiểm từ vựng; một khối vẫn có thể diễn đạt quá tay quanh nhãn. Hai bản ghi hiện có (Thực Thần, Thiên Tài) là các bản ghi mà hai reviewer đã duyệt cho tầng "chỉ trong phần giới hạn"; chưa review lại cho tầng hiển thị trong thân.
+
+## Cập nhật 2026-10-08: review lại cho mức hiển thị thân báo cáo
+
+Hai reviewer mới (S, T) đọc từng bản ghi với bối cảnh hiển thị mới (thân báo cáo, có nhãn, `exploratory`, người dùng đọc lá số của chính mình).
+
+| Bản ghi | S | T | Hệ quả |
+|---|---|---|---|
+| Thực Thần | REJECT | REJECT | Về staging. Lỗi nằm ở câu nguồn (bao phủ mọi kết cục, không phân biệt được gì), sửa lời không cứu được. |
+| Thiên Tài | REVISE | REVISE (REJECT nếu không gate được 身旺) | Còn trong registry, chờ quyết định: calculator cố ý không chấm điểm thân vượng (`src/interpretation/bazi-brief.ts`), nên chưa có gate 身旺. |
+
+Thay đổi đi kèm: nhãn `chỉ một nguồn` / `single source` bắt buộc đi cùng cụm phạm vi `trong phạm vi đã đối chiếu` / `within the compared scope` trong cùng khối (`ATTRIBUTION_SINGLE_SOURCE_UNLABELED`), vì reviewer cho rằng nhãn đứng một mình bị hiểu là quan điểm lẻ. Kiểm tra vẫn chỉ là từ vựng.
+
+Việc còn mở cho Thiên Tài: bỏ gloss nơi chốn/nghề, nêu 驚神賦 là nguồn thứ cấp qua 三命通會, đánh dấu "lộ can" là phân loại của tool, và gate 身旺.

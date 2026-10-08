@@ -14,7 +14,7 @@ import {
 
 import type { InterpretationContextV1, MethodPlanEntry } from "./contracts.js";
 import { assertJsonSafe } from "./json-path.js";
-import { ATTRIBUTION_SINGLE_SOURCE_LABEL } from "./report-scaffold.js";
+import { ATTRIBUTION_SINGLE_SOURCE_LABEL, ATTRIBUTION_SINGLE_SOURCE_SCOPE } from "./report-scaffold.js";
 import { prepareInterpretation, type PrepareInterpretationInputV1 } from "./prepare-interpretation.js";
 import {
   canonicalOccurrenceGroup,
@@ -631,7 +631,9 @@ function hasVerifiedSingleSource(
 
 /** Vocabulary check: the block text carries the single source label of the reading language. */
 function carriesSingleSourceLabel(text: string, language: keyof typeof ATTRIBUTION_SINGLE_SOURCE_LABEL): boolean {
-  return text.normalize("NFC").toLowerCase().includes(ATTRIBUTION_SINGLE_SOURCE_LABEL[language].normalize("NFC").toLowerCase());
+  const haystack = text.normalize("NFC").toLowerCase();
+  return [ATTRIBUTION_SINGLE_SOURCE_LABEL[language], ATTRIBUTION_SINGLE_SOURCE_SCOPE[language]]
+    .every((phrase) => haystack.includes(phrase.normalize("NFC").toLowerCase()));
 }
 
 /**
@@ -733,7 +735,7 @@ function validateAttributionClaims(
         error(state, "ATTRIBUTION_SINGLE_SOURCE_INVALID", reference.path, "A single-source attribution requires exactly one source with a registered, verified lineage group.", fields);
       }
       if (!carriesSingleSourceLabel(blockText, state.context.readingContract.language)) {
-        error(state, "ATTRIBUTION_SINGLE_SOURCE_UNLABELED", reference.path, `A block citing a single-source attribution must say so in its central finding or mechanism ("${ATTRIBUTION_SINGLE_SOURCE_LABEL[state.context.readingContract.language]}").`, fields);
+        error(state, "ATTRIBUTION_SINGLE_SOURCE_UNLABELED", reference.path, `A block citing a single-source attribution must say so in its central finding or mechanism ("${ATTRIBUTION_SINGLE_SOURCE_LABEL[state.context.readingContract.language]}") together with its scope ("${ATTRIBUTION_SINGLE_SOURCE_SCOPE[state.context.readingContract.language]}").`, fields);
       }
       if (reference.block.block.supportLevel !== "exploratory") {
         error(state, "ATTRIBUTION_SINGLE_SOURCE_NOT_EXPLORATORY", reference.path, "A block citing a single-source attribution must use supportLevel exploratory.", fields);
