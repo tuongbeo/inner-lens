@@ -1,14 +1,18 @@
-# DRAFT (round 1 of the 相生 rewrite, 2026-10-08): replaces the quote of the shipped co-presence record.
+# DRAFT (round 2 of the 相生 rewrite, 2026-10-08): replaces the quote of the shipped co-presence record.
 # Staging until two NEW blind AI reviewers approve with no content change; then it replaces the record in
-# standards/registry/attributions/bazi-career.yaml. If it does not pass in three rounds, the shipped record stays unchanged
+# standards/registry/attributions/bazi-career.yaml. Limit: three rounds. If it does not pass, the shipped record stays unchanged
 # and the owner decides (keep, or return to staging).
 #
-# Why: the pinned 《淵海子平》 page (revid 2593607) copies the 四言 poem twice. The first copy (line 4391) reads
-# 「煞不離印，印不離煞。殺印相生，功名顯達」; the second copy (line 4419) reads 「…煞印相聚，功名顯達」. 《三命通會》 卷五
-# (pinned SKQS transcription, line 71) quotes the poem as 「煞不離印印不離煞煞印相生功名顯逹」 (same lineage group
-# ziping-corpus, so it is not an independent second source and the record stays single-source with exactly one source entry).
-# The activation condition is unchanged (Thất Sát and Ấn on heavenly stems of year/month/hour pillars, no Chính Quan on a stem;
-# 8.4% of 1760 sample charts, measured for the shipped record).
+# Round 1 (reviewers EE, FF): REVISE x2, both fixable by wording: the machine condition ("co-present on stems") was not
+# separated clearly from 相生; "một bản duy nhất" clashed with the two copies of the poem; the 官煞混雜 counterCheck is really the
+# tool's exclusion rule; the keyword-search scope was loosely worded; the text was too long and used internal jargon.
+#
+# Why this record exists in this form: the pinned 《淵海子平》 page (revid 2593607) copies the 四言 poem twice. The first copy
+# (line 4391) reads 「煞不離印，印不離煞。殺印相生，功名顯達」; the second copy (line 4419) reads 「…煞印相聚，功名顯達」.
+# 《三命通會》 卷五 (pinned SKQS transcription, line 71) quotes the poem as 「煞不離印印不離煞煞印相生功名顯逹」. It is in the
+# same lineage group (ziping-corpus), so it is not an independent second source and the record stays single-source with
+# exactly one source entry. The activation condition is unchanged (Thất Sát and Ấn on heavenly stems of year/month/hour
+# pillars, no Chính Quan on a stem; 8.4% of 1760 sample charts, measured for the shipped record).
 #
 # Keyword search actually done for this draft: grep for 煞印, 殺印, 杀印 over every .txt file under standards/vendor/classics.
 # Hits: 淵海子平 (lines 3390, 3730, 4391, 4419, 4637), 三命通會 卷05 (line 71), 滴天髓_03 (lines 53-54), 穷通宝鉴 (line 107).
@@ -33,7 +37,7 @@
         tenGodIds:
           - bazi.ten-god.direct-officer
         visibility: stem
-  attributionText: "Theo 《淵海子平》 (bản chép trên Wikisource, một bản duy nhất, chưa đối chiếu bản in khác), ở đoạn 《四言獨步》 (các câu bốn chữ) có câu 「殺印相生，功名顯達」 (Sát và Ấn tương sinh, công danh hiển đạt), đứng ngay sau câu 「煞不離印，印不離煞」 (Sát không rời Ấn, Ấn không rời Sát); đây là lời của sách cổ, không phải dự đoán về công danh của bạn. Chữ 功名 là cách nói của sách cổ; công cụ không quy nó thành nghề nghiệp, thu nhập hay thành công ngày nay. Chỉ một nguồn độc lập nêu câu này trong phạm vi đã đối chiếu: 《三命通會》 卷五 (bản Tứ Khố chép trên Wikisource) cũng dẫn đoạn 四言 này, nhưng theo sổ đăng ký nguồn của công cụ thì cùng nhóm dòng truyền thừa với 《淵海子平》 nên không tính là nguồn thứ hai độc lập. AI chỉ tra theo từ khóa 煞印, 殺印, 杀印 trong các sách công cụ đã ghim, chưa so nghĩa, và chưa có chuyên gia kiểm duyệt; ở 《滴天髓》 và 《窮通寶鑑》 các từ này chỉ nằm trong lời bàn khác, không phải câu này, và công cụ không dùng hai chỗ đó. Nhãn này không có nghĩa ý này hiếm hay riêng của một sách, và chưa đủ để nói câu này đúng hay sai. Trong cùng trang Wikisource, bài 四言 này được chép hai lần với vài chữ khác nhau; lần chép thứ hai có chữ 相聚 thay cho 相生, và chưa rõ chữ nào đúng với bản in; công cụ chỉ trích câu có chữ 相生. Công cụ không thêm lời giải thích nào của sách hay của người khác cho câu này. Việc chọn điều kiện là của công cụ, không phải của sách: 「殺印相生」 được coi là lá số có Thất Sát (七殺, Thập Thần khắc nhật chủ và cùng âm dương với nhật chủ) và Ấn (Chính Ấn hoặc Thiên Ấn, nhóm Thập Thần sinh ra nhật chủ; câu không nói rõ chữ 印 có gồm Thiên Ấn hay không) cùng hiện ở thiên can của các trụ năm, tháng, giờ (thiên can trụ ngày là nhật chủ nên không tính). Công cụ chỉ kiểm tra Sát và Ấn cùng có mặt ở thiên can, không kiểm tra chúng có thật sự \"không rời nhau\" hay \"tương sinh\" (vị trí, gần nhau, hợp lực) như câu sách hay không. Công cụ chỉ xét Thất Sát cho chữ 殺, và tự loại các lá số có Chính Quan (正官) ở thiên can, vì cùng đoạn sách nêu riêng trường hợp 官煞混雜. Công cụ không tính tàng can, không kiểm tra thân vượng hay nhược hay Sát có được chế hay không. Giờ sinh thay đổi có thể làm kết quả đổi theo. Ba mục đối chiếu đi kèm là các câu khác trong cùng đoạn sách, do công cụ chọn; sách không nói chúng là ngoại lệ của câu trên."
+  attributionText: "Theo 《淵海子平》 (một trang chép trên Wikisource, chưa đối chiếu với bản in), ở đoạn 《四言獨步》 (các câu bốn chữ) có câu 「殺印相生，功名顯達」 (Sát và Ấn tương sinh, công danh hiển đạt; ở đoạn đã dùng không có lời giải thích 'tương sinh' cụ thể là gì, công cụ không bổ sung). Đây là lời của sách cổ, không phải dự đoán về công danh của bạn; chữ 功名 là cách nói của sách cổ, công cụ không quy nó thành nghề nghiệp, thu nhập hay thành công ngày nay. Ở lần chép đầu, câu này đứng ngay sau câu 「煞不離印，印不離煞」 (Sát không rời Ấn, Ấn không rời Sát). Trang này chép bài 四言 hai lần với vài chữ khác nhau: lần đầu là 殺印相生, lần sau là 煞印相聚; chưa rõ chữ nào đúng với bản in, và nghĩa có thể khác nếu là 相聚. Công cụ chỉ trích câu có chữ 相生. Máy kiểm gì: chỉ kiểm lá số có Thất Sát (七殺, khắc nhật chủ và cùng âm dương với nhật chủ; nhật chủ là chính bạn, theo thiên can trụ ngày) và Ấn (Chính Ấn hoặc Thiên Ấn, nhóm sinh ra nhật chủ) cùng hiện ở thiên can (chữ trên của mỗi trụ) của trụ năm, tháng hoặc giờ; trụ ngày không tính. Máy chỉ thấy Sát và Ấn cùng hiện; máy không xác nhận chúng tương sinh hay 'không rời nhau' (vị trí, gần nhau, hợp lực). Việc hiểu 殺 là Thất Sát và 印 gồm cả Chính Ấn lẫn Thiên Ấn là cách hiểu của công cụ, không phải của sách. Máy tự loại các lá số có Chính Quan (正官) ở thiên can, vì cùng đoạn sách nêu riêng trường hợp 官煞混雜; đây là lựa chọn của công cụ, không phải ngoại lệ do sách nêu. Máy không xét tàng can (chữ ẩn bên trong địa chi), không kiểm thân vượng hay nhược, không kiểm Sát có được chế hay không; giờ sinh thay đổi có thể làm kết quả đổi theo. Giới hạn: 'chỉ một nguồn' ở đây chỉ có nghĩa là khi tra từ khóa trong các sách công cụ đang giữ, chỉ thấy một dòng sách nêu câu này. 《三命通會》 卷五 (bản Tứ Khố chép trên Wikisource) cũng dẫn đoạn này, nhưng hai sách được công cụ xếp cùng một nhóm vì chung kho văn vần nên không tính là hai nguồn độc lập. Nhãn này không có nghĩa ý này hiếm hay riêng của một sách, và chưa đủ để nói câu này đúng hay sai. AI chỉ tra theo ba từ khóa 煞印, 殺印, 杀印, chưa so nghĩa, nên có thể sót cách viết khác; ở 《滴天髓》 và 《窮通寶鑑》 tìm thấy các từ khóa đó ở đoạn khác, công cụ không dùng; chưa có chuyên gia kiểm duyệt. Ba mục đối chiếu đi kèm là các câu khác trong cùng đoạn sách, do công cụ chọn; sách không nói chúng là ngoại lệ của câu trên."
   sources:
     - sourceId: classic.yuanhai-ziping
       locator: "淵海子平@2593607 四言獨步 (先看月令，次看淺深), first copy of the poem (line 4391)"
@@ -42,5 +46,5 @@
   counterChecks:
     - "Tài nhiều phá Ấn: 《淵海子平》 (四言獨步) 「財多破印」; công cụ không kiểm tra Tài."
     - "Sát nặng thân nhẹ: 《淵海子平》 (四言獨步) 「煞重身輕」 (Sát nặng, thân nhẹ, tức nhật chủ yếu); công cụ không kiểm tra thân nhược."
-    - "Quan Sát hỗn tạp: 《淵海子平》 (四言獨步) 「官煞混雜」; công cụ tự loại các lá số có Chính Quan ở thiên can, không xét tàng can."
+    - "Quan Sát hỗn tạp: 《淵海子平》 (四言獨步) 「官煞混雜」; đây là điều kiện loại trừ của công cụ, không phải ngoại lệ do sách nêu; máy loại các lá số có Chính Quan ở thiên can và không xét tàng can."
   reviews: []
