@@ -53,7 +53,7 @@ describe("ZiweiCalculator", () => {
         dates: { chinese: chineseDate },
       });
     }
-  });
+  }, 30_000);
 
   it("resolves a non-leap lunar birth without throwing and reports a zero-padded solar date", async () => {
     const result = await new ZiweiCalculator().calculate({

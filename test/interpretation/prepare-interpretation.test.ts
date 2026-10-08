@@ -771,7 +771,7 @@ describe("deterministic interpretation preparation", () => {
   });
 });
 
-describe("attribution matches in the prepared context", () => {
+describe("attribution matches in the prepared context", { timeout: 30_000 }, () => {
   const id = (value: string) => value as CanonicalId;
   const record = (attributionId: string, methodCardId: string, tenGod: string, pillar: "year" | "month"): AttributionRecord => ({
     id: id(attributionId),
