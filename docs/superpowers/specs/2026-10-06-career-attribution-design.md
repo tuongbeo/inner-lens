@@ -73,7 +73,7 @@ Model không tự quyết mapping nào áp dụng. Matcher là deterministic; va
 
 - Chỉ `concordance: agree` được đưa vào báo cáo như attribution.
 - `partial` / `conflict` (cần ≥2 nguồn khác nhau) vào mục "các nguồn khác nhau ở điểm này", trình bày cả hai phía, không chọn bên.
-- `single-source` (đúng một nguồn, lineage đã xác minh; thêm 2026-10-07) chỉ vào phần giới hạn: nhắc lại `attributionText`, nêu tên nguồn duy nhất và rằng chưa có nguồn thứ hai độc lập xác nhận. Không bao giờ được nêu như một attribution. Gate `agree` không đổi.
+- `single-source` (đúng một nguồn, lineage đã xác minh; thêm 2026-10-07) được nêu trong thân báo cáo như một attribution **có nhãn**: khối trích nó phải nêu tên nguồn duy nhất, mang nhãn "chỉ một nguồn" (vi) hoặc "single source" (en) kèm cụm phạm vi "trong phạm vi đã đối chiếu" (vi) hoặc "within the compared scope" (en) trong `centralFinding` hoặc `mechanism`, và dùng `supportLevel: exploratory`. Không bao giờ được trình bày như đã được xác nhận. Gate `agree` không đổi.
 - `reportScaffold.limitations` luôn chứa dòng bắt buộc: mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.
 
 ### 4.4 Thay đổi theo lớp
@@ -95,7 +95,7 @@ Model không tự quyết mapping nào áp dụng. Matcher là deterministic; va
 Tất cả tính lại từ catalog generate, không tin báo cáo:
 
 1. `attributionId` phải nằm trong `attributionMatches` của prepared context.
-2. `concordance` phải là `agree`; `partial` / `conflict` chỉ được trình bày ở mục "các nguồn khác nhau".
+2. `concordance` phải là `agree` hoặc `single-source`; `partial` / `conflict` chỉ được trình bày ở mục "các nguồn khác nhau". Với `single-source`: catalog phải còn đúng một nguồn có lineage đã xác minh (`ATTRIBUTION_SINGLE_SOURCE_INVALID`), khối phải mang nhãn theo ngôn ngữ báo cáo (`ATTRIBUTION_SINGLE_SOURCE_UNLABELED`, kiểm từ vựng) và `supportLevel` phải là `exploratory` (`ATTRIBUTION_SINGLE_SOURCE_NOT_EXPLORATORY`).
 3. Lineage độc lập tính lại từ `lineageGroup` trong source register.
 4. Câu của block phải nêu tên nguồn (kiểm từ vựng, cùng kiểu `BOUNDED_COUNTERCHECK_LIMITATION`; không phán đoán ngữ nghĩa).
 5. Giữ nguyên `MAJOR_CLAIM_GATE`, `protectedClaims` (y tế, pháp lý, tài chính, tử vong, giam giữ, tự hại, tai nạn) và các cấm: điểm số, phần trăm, ngày cụ thể.

@@ -306,7 +306,6 @@ describe("adversarial attribution forgery against the runtime validator", () => 
 
   it.each([
     ["a conflict record asserted as a finding", forgedRecord("conflict"), undefined, "ATTRIBUTION_NOT_AGREED"],
-    ["a single-source record asserted as a finding", forgedRecord("single-source", ["forge-a"]), undefined, "ATTRIBUTION_NOT_AGREED"],
     ["an agree record whose sources share one lineage", forgedRecord("agree", ["forge-a", "forge-copy"]), undefined, "ATTRIBUTION_LINEAGE_DEPENDENT"],
     ["a block that names none of the record's sources", forgedRecord("agree"), "The sun and moon sit in the career palace.", "ATTRIBUTION_SOURCE_NOT_NAMED"],
   ] as const)("rejects %s", async (_label, record, text, code) => {
@@ -317,6 +316,18 @@ describe("adversarial attribution forgery against the runtime validator", () => 
       attributionCatalog: catalog,
     });
     expect(result.errors.map(({ code: errorCode }) => errorCode)).toEqual([code]);
+  });
+
+  it("rejects a single-source record stated like an agreed finding: no label and not exploratory", async () => {
+    const catalog = catalogWith(forgedRecord("single-source", ["forge-a"]));
+    const result = await validateRuntimeReportForTest(await candidate(catalog.records), {
+      runtimeManifest: runtimeValidationManifest,
+      prepareInterpretation: (input) => prepareInterpretation({ ...input, attributionRecords: catalog.records }),
+      attributionCatalog: catalog,
+    });
+    expect(new Set(result.errors.map(({ code }) => code))).toEqual(
+      new Set(["ATTRIBUTION_SINGLE_SOURCE_UNLABELED", "ATTRIBUTION_SINGLE_SOURCE_NOT_EXPLORATORY"]),
+    );
   });
 
   /**

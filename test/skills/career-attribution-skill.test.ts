@@ -30,13 +30,16 @@ describe("career attribution skill wording", () => {
     expect(draft).toMatch(/AI-reviewed[^.]*no human expert/);
   });
 
-  it("lets a single-source match appear only as a limitation that names its one source and says no second source confirms it", () => {
+  it("lets a single-source match into the body only with its label, its source and exploratory support", () => {
     const draft = bazi.split("\n").find((line) => line.startsWith("5. **draft_report_v2**")) ?? "";
-    const sentence = draft.split(/(?<=\.)\s+/).find((candidate) => candidate.includes("`single-source`")) ?? "";
-    expect(sentence).toMatch(/only as a limitation/);
-    expect(sentence).toMatch(/`attributionText`/);
-    expect(sentence).toMatch(/one source/);
-    expect(sentence).toMatch(/no second/);
+    expect(draft).toMatch(/`concordance` is `agree` or `single-source`/);
+    const sentence = draft.split(/(?<=\.)\s+/).find((candidate) => candidate.includes("citing a `single-source` match")) ?? "";
+    expect(sentence).toMatch(/`chỉ một nguồn`/);
+    expect(sentence).toMatch(/`single source`/);
+    expect(sentence).toMatch(/`trong phạm vi đã đối chiếu`/);
+    expect(sentence).toMatch(/`within the compared scope`/);
+    expect(sentence).toMatch(/`exploratory`/);
+    expect(sentence).toMatch(/never present[^.]*agreed or confirmed/);
   });
 
   it("does not leak attribution wording into the Ziwei entrypoint", () => {

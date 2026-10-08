@@ -12,6 +12,8 @@ import type { AttributionCatalogData } from "../../src/standards/generated/attri
 import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
 import type { AttributionRecord } from "../../src/standards/types.js";
 import { validateInterpretationReportToolForTest } from "../../src/tools/validate-interpretation-report.js";
+import { BaziCalculator } from "../../src/calculators/bazi-calculator.js";
+import type { BaziProfile } from "../../src/calculators/bazi/types.js";
 import { buildCareerFixtures } from "../support/career-fixture.js";
 
 /**
@@ -60,6 +62,7 @@ function block(
   claimRuleId: string,
   evidence: ReturnType<typeof evidenceFor>[],
   text: { centralFinding: string; mechanism: string },
+  supportLevel: "moderate-support" | "exploratory" = "moderate-support",
 ) {
   return {
     claimId: "career-1",
@@ -73,31 +76,39 @@ function block(
     adverseExpression: "Bounded adverse expression.",
     activationConditions: ["The cited canonical facts are present."],
     observableSignals: ["The canonical facts can be checked against the chart."],
-    supportLevel: "moderate-support" as const,
+    supportLevel,
     limitations: ["Counter-evidence for this attribution is unavailable from the canonical envelope."],
   };
 }
 
 describe("career attribution flow against the shipped catalog", () => {
-  // The shipped registry holds only `single-source` records (limitations-only tier). Any match the
-  // fixture chart produces is single-source, and the AI-review limitation is still present last.
-  it("carries only single-source matches and still carries the review limitation last", async () => {
-    const { bazi } = await buildCareerFixtures();
+  // The shipped registry is empty (both single-source records went back to staging after the body-tier review), so
+  // no attribution reaches the model and none can be cited; the AI-review limitation is still present last.
+  // 1991-09-10 21:15 has Thiên Tài on the month stem, the exact case the former record matched.
+  async function buildThienTaiChart() {
+    return await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { birthDate: "1991-09-10", birthTime: "21:15", timezone: "Asia/Ho_Chi_Minh", gender: "M" },
+    }) as unknown as BaziProfile;
+  }
+
+  it("carries no attribution match and still carries the review limitation last", async () => {
+    const bazi = await buildThienTaiChart();
     const context = await prepareInterpretation({ system: "bazi", canonicalResult: bazi, readingContract: baziContract });
-    expect(context.attributionMatches.length).toBeGreaterThan(0);
-    expect(context.attributionMatches.every(({ concordance }) => concordance === "single-source")).toBe(true);
+    expect(context.attributionMatches).toEqual([]);
     expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.vi);
   });
 
-  it("rejects a report citing the shipped single-source eating-god record as an attribution", async () => {
-    const { bazi } = await buildCareerFixtures();
+  it("rejects citing a record that left the catalog, even with label, scope and exploratory support", async () => {
+    const bazi = await buildThienTaiChart();
     const context = await prepareInterpretation({ system: "bazi", canonicalResult: bazi, readingContract: baziContract });
     const owner = { methodCardId: baziCard, claimRuleId: baziRule };
     const report = structuredClone(context.reportScaffold) as Record<string, unknown>;
     report.domainAnalysis = [block(
       baziRule,
-      [evidenceFor(context, "pillars[1].tenGodIds[0]", owner, "bazi.attribution.career-eating-god-stem")],
-      { centralFinding: "Per 《三命通會》, the eating god in the month stem is read as ease of livelihood.", mechanism: "Bounded mechanism." },
+      [evidenceFor(context, "pillars[1].tenGodIds[0]", owner, "bazi.attribution.career-indirect-wealth-stem")],
+      { centralFinding: "Theo 《三命通會》 (chỉ một nguồn, trong phạm vi đã đối chiếu), Thiên Tài ở can tháng.", mechanism: "Bounded mechanism." },
+      "exploratory",
     )];
     const result = await validateRuntimeReport({
       canonicalResult: bazi,
@@ -107,10 +118,7 @@ describe("career attribution flow against the shipped catalog", () => {
       attempt: 1,
     });
     expect(result.valid).toBe(false);
-    expect(result.errors.map(({ code, path }) => `${code} ${path}`)).toEqual([
-      "ATTRIBUTION_REQUIRED /report/domainAnalysis/0",
-      "ATTRIBUTION_NOT_AGREED /report/domainAnalysis/0/supportingEvidence/0",
-    ]);
+    expect(result.errors.map(({ code }) => code)).toContain("ATTRIBUTION_UNRESOLVED");
   });
 });
 
