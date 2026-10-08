@@ -60,7 +60,7 @@ Model không tự quyết mapping nào áp dụng. Matcher là deterministic; va
 |---|---|
 | `id` | canonical id |
 | `subject` | cấu trúc trong lá số (ví dụ "Thiên Cơ + Cự Môn tại cung Quan Lộc", "Chính Quan lộ can tháng"), biểu diễn dạng điều kiện trên canonical ids |
-| `subject` (mở rộng 2026-10-07, chỉ cho `ten-god-exposed`) | `tenGodIds` (≥2, khớp bất kỳ Thập Thần nào, thay cho `tenGodId`) để một bản ghi nói về một nhóm như "Ấn thụ nói chung"; `requires: [{kind: yang-blade}]` đòi chi của ít nhất một trụ là chi Dương Nhận của nhật chủ (bảng cố định theo 《三命通會》 卷五 論陽刃 trong `src/interpretation/runtime/yang-blade.ts`). Evidence của match gồm thêm can ngày và các chi Nhận. |
+| `subject` (mở rộng 2026-10-07, chỉ cho `ten-god-exposed`) | `tenGodIds` (≥2, khớp bất kỳ Thập Thần nào, thay cho `tenGodId`) để một bản ghi nói về một nhóm như "Ấn thụ nói chung"; `requires: [{kind: yang-blade}]` đòi chi của ít nhất một trụ là chi Dương Nhận của nhật chủ (bảng cố định theo 《三命通會》 卷五 論陽刃 trong `src/interpretation/runtime/yang-blade.ts`). Evidence của match gồm thêm can ngày và các chi Nhận. Mở rộng 2026-10-08 (đồng hiện): `visibility: any` (can hoặc tàng can của bất kỳ trụ nào, mỗi lần xuất hiện một match) và `requires: [{kind: ten-god-present, tenGodIds}]` (≥1 id, khớp bất kỳ id nào; có mặt = là Thập Thần của can hoặc tàng can ở bất kỳ trụ nào, không xét vị trí, khoảng cách hay vượng suy). Bằng chứng trích dẫn gồm Thập Thần của subject và mọi lần xuất hiện của nhóm bắt buộc, theo thứ tự fact path. Mọi điều kiện trong `requires` phải cùng đúng. |
 | `topic` | `career` (vòng 1) |
 | `schoolProfileId` | đúng một trường phái |
 | `attributionText` | câu paraphrase tiếng Việt do dự án viết |

@@ -16,16 +16,29 @@
             "tenGodId": { "$ref": "#/$defs/canonicalId" },
             "tenGodIds": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/canonicalId" } },
             "pillar": { "$ref": "#/$defs/pillar" },
-            "visibility": { "enum": ["stem", "hidden"] },
+            "visibility": { "enum": ["stem", "hidden", "any"] },
             "requires": {
               "type": "array",
               "minItems": 1,
               "uniqueItems": true,
               "items": {
-                "type": "object",
-                "properties": { "kind": { "const": "yang-blade" } },
-                "required": ["kind"],
-                "additionalProperties": false
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": { "kind": { "const": "yang-blade" } },
+                    "required": ["kind"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": { "const": "ten-god-present" },
+                      "tenGodIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/canonicalId" } }
+                    },
+                    "required": ["kind", "tenGodIds"],
+                    "additionalProperties": false
+                  }
+                ]
               }
             }
           },

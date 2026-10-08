@@ -153,6 +153,56 @@ describe("matchAttributions (natal)", () => {
     });
   });
 
+  describe("co-presence: visibility any and the ten-god-present requirement", () => {
+    const resource = [id("bazi.ten-god.direct-resource"), id("bazi.ten-god.indirect-resource")];
+    const present = (tenGodIds: ReturnType<typeof id>[]) => ({ kind: "ten-god-present", tenGodIds }) as const;
+
+    it("visibility any matches a stem or hidden occurrence, one match each, without double counting the stem slot", () => {
+      // Direct Officer: year stem (tenGodIds[0]) and day hidden (tenGodIds[1]).
+      const matches = bazi([record("bazi.attribution.any-vis.v1", { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.direct-officer"), visibility: "any" })]);
+      expect(matches.map((m) => m.evidenceIds)).toEqual([
+        ["bazi:pillars[0].tenGodIds[0]:bazi.ten-god.direct-officer"],
+        ["bazi:pillars[2].tenGodIds[1]:bazi.ten-god.direct-officer"],
+      ]);
+      // Seven Killings is hidden only (month tenGodIds[1]) in this chart.
+      expect(bazi([record("bazi.attribution.any-vis.v1", { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.seven-killings"), visibility: "any" })])
+        .map((m) => m.evidenceIds)).toEqual([[evidenceFor("pillars[1].tenGodIds[1]", "bazi.ten-god.seven-killings")]]);
+    });
+
+    it("requires every listed condition: the subject plus at least one occurrence of the required Ten Gods, cited in fact-path order", () => {
+      const [match] = bazi([record("bazi.attribution.copresence.v1", {
+        kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.seven-killings"), visibility: "any", requires: [present(resource)],
+      })]);
+      expect(match!.evidenceIds).toEqual([
+        evidenceFor("pillars[1].tenGodIds[1]", "bazi.ten-god.seven-killings"),
+        evidenceFor("pillars[1].tenGodIds[2]", "bazi.ten-god.indirect-resource"),
+        evidenceFor("pillars[3].tenGodIds[1]", "bazi.ten-god.indirect-resource"),
+      ]);
+    });
+
+    it("matches nothing when none of the required Ten Gods is present", () => {
+      expect(bazi([record("bazi.attribution.copresence.v1", {
+        kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.seven-killings"), visibility: "any", requires: [present([id("bazi.ten-god.direct-resource")])],
+      })])).toEqual([]);
+    });
+
+    it("counts stem and hidden occurrences of the required Ten God (Rob Wealth: year hidden, hour stem)", () => {
+      const [match] = bazi([record("bazi.attribution.copresence.v1", {
+        kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.seven-killings"), visibility: "any", requires: [present([id("bazi.ten-god.rob-wealth")])],
+      })]);
+      expect(match!.evidenceIds).toEqual([
+        evidenceFor("pillars[1].tenGodIds[1]", "bazi.ten-god.seven-killings"),
+        evidenceFor("pillars[0].tenGodIds[3]", "bazi.ten-god.rob-wealth"),
+        evidenceFor("pillars[3].tenGodIds[0]", "bazi.ten-god.rob-wealth"),
+      ]);
+    });
+
+    it("combines with the Yang Blade requirement: every condition must hold", () => {
+      const both = { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.seven-killings"), visibility: "any", requires: [present(resource), { kind: "yang-blade" }] } as const;
+      expect(bazi([record("bazi.attribution.copresence.v1", both)])).toEqual([]);
+    });
+  });
+
   it("matches Quan Loc with Thai Duong + Thai Am and cites the palace and each star entry", () => {
     const matches = ziwei([record("ziwei.attribution.d.v1", {
       kind: "ziwei-palace-stars",

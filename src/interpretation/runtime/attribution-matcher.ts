@@ -49,12 +49,14 @@ function tenGodOccurrences(
     const isDay = pillar.position === "day";
     // Ziping alignment: non-day pillars carry the stem Ten God at tenGodIds[0] and hidden-stem Ten Gods
     // from tenGodIds[1]; the day pillar has no stem Ten God, so tenGodIds[i] aligns with hiddenStemIds[i].
-    const first = subject.visibility === "stem" ? (isDay ? undefined : 0) : (isDay ? 0 : 1);
+    // `any` covers the stem slot (non-day pillars) and every hidden slot; stem and hidden entries never overlap.
+    const first = subject.visibility === "stem" ? (isDay ? undefined : 0) : (subject.visibility === "any" || isDay ? 0 : 1);
     if (first === undefined) return;
     const last = subject.visibility === "stem" ? 0 : asArray(pillar.tenGodIds).length - 1;
     const hiddenCount = asArray(pillar.hiddenStemIds).length;
+    const hiddenStart = isDay ? 0 : 1;
     for (let index = first; index <= last; index += 1) {
-      if (subject.visibility === "hidden" && index - first >= hiddenCount) break;
+      if (subject.visibility !== "stem" && index >= hiddenStart && index - hiddenStart >= hiddenCount) break;
       const actual = asArray(pillar.tenGodIds)[index];
       if (typeof actual !== "string" || !wanted.includes(actual)) continue;
       const entry = findEntry(byPath, `pillars[${pillarIndex}].tenGodIds[${index}]`, actual);
@@ -87,6 +89,16 @@ function yangBladeEvidence(
     if (entry !== undefined) branches.push(entry);
   });
   return branches.length === 0 ? undefined : [dayStem, ...branches];
+}
+
+/** Evidence for the `ten-god-present` requirement: every stem or hidden occurrence of the listed Ten Gods, in fact-path order. */
+function tenGodPresentEvidence(
+  canonical: JsonRecord,
+  byPath: ReadonlyMap<string, readonly EvidenceIndexEntry[]>,
+  tenGodIds: readonly CanonicalId[],
+): EvidenceIndexEntry[] | undefined {
+  const found = tenGodOccurrences(canonical, byPath, { kind: "ten-god-exposed", tenGodIds: [...tenGodIds], visibility: "any" });
+  return found.length === 0 ? undefined : found;
 }
 
 function palaceStarEvidence(
@@ -132,7 +144,9 @@ export function matchAttributions(input: MatchAttributionsInput): AttributionMat
         evidenceSets = tenGodOccurrences(canonical, byPath, subject).map((entry) => [entry]);
         for (const requirement of subject.requires ?? []) {
           // `requires` is a closed set (schema-checked); each listed condition must hold or nothing matches.
-          const extra = requirement.kind === "yang-blade" ? yangBladeEvidence(canonical, byPath) : undefined;
+          const extra = requirement.kind === "yang-blade"
+            ? yangBladeEvidence(canonical, byPath)
+            : tenGodPresentEvidence(canonical, byPath, requirement.tenGodIds);
           evidenceSets = extra === undefined ? [] : evidenceSets.map((entries) => [...entries, ...extra]);
         }
         break;

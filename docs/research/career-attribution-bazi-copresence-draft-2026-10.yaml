@@ -1,0 +1,57 @@
+# DRAFT: co-presence records (subject extension: visibility any + requires ten-god-present). Staging until two blind
+# reviewers approve; then they move to standards/registry/attributions/bazi-career.yaml.
+# Both are single-source: the only source is 《淵海子平》 (段 《四言獨步》), lineage group ziping-corpus. "Có mặt" means the
+# Ten God is a stem or hidden-stem Ten God of any pillar (owner decision 2026-10-08); the text says so and says it is the tool's
+# classification, not the book's. Every quote and every counterCheck snippet is verbatim from the pinned file.
+
+- id: bazi.attribution.career-seven-killings-resource-presence
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.seven-killings
+    visibility: any
+    requires:
+      - kind: ten-god-present
+        tenGodIds:
+          - bazi.ten-god.direct-resource
+          - bazi.ten-god.indirect-resource
+  attributionText: "Theo 《淵海子平》, ở đoạn 《四言獨步》 (các câu bốn chữ), sách viết 「煞印相聚，功名顯達」 (Sát và Ấn tụ cùng nhau, công danh hiển đạt). Sách không giải thích 煞印相聚, 功名 hay 顯達 trong câu này. Công cụ coi 「煞印相聚」 là lá số có Thất Sát (七煞) và Ấn (Chính Ấn hoặc Thiên Ấn), mỗi thứ ở can hoặc tàng can của bất kỳ trụ nào; đây là cách phân loại của công cụ, không phải của sách. Câu trích không nêu vị trí hay khoảng cách giữa các trụ, không nói thân vượng hay nhược, không nói Thất Sát có được chế hay không, không nêu nghề nghiệp cụ thể, mức độ hay thời điểm. Đây là lời một sách cổ, không dùng làm kết luận về nghề nghiệp, thu nhập hay thành tựu thực tế của người này. Phạm vi đối chiếu chỉ gồm các đoạn 《滴天髓》 đã đọc, ở đó 煞印相生 chỉ xuất hiện làm ví dụ cấu trúc, không kèm kết cục; điều đó không có nghĩa các sách khác không nói và cũng không cho biết câu này đúng hay sai (single-source)."
+  sources:
+    - sourceId: classic.yuanhai-ziping
+      locator: "淵海子平@2593607 四言獨步 (先看月令，次看淺深)"
+      quote: "煞印相聚，功名顯達"
+  concordance: single-source
+  counterChecks:
+    - "Tài phá Ấn: 《淵海子平》 (四言獨步) 「財多破印，刑傷亦糟」."
+    - "Sát nặng thân nhẹ: 《淵海子平》 (四言獨步) 「煞重身輕，難逃定數」."
+    - "Quan Sát hỗn tạp: 《淵海子平》 (四言獨步) 「官煞混雜，身弱則貧」."
+  reviews: []
+
+- id: bazi.attribution.career-direct-officer-resource-presence
+  topic: career
+  schoolProfileId: bazi.school.ziping-structure.v1
+  methodCardId: bazi.method.career-attribution.v1
+  claimRuleId: bazi.claim.career-attribution.v1
+  subject:
+    kind: ten-god-exposed
+    tenGodId: bazi.ten-god.direct-officer
+    visibility: any
+    requires:
+      - kind: ten-god-present
+        tenGodIds:
+          - bazi.ten-god.direct-resource
+          - bazi.ten-god.indirect-resource
+  attributionText: "Theo 《淵海子平》, ở đoạn 《四言獨步》 (các câu bốn chữ), sách viết 「有官有印，為官清貴」 (có Quan có Ấn, làm quan thì thanh quý). Sách không giải thích 官, 印, 為官 hay 清貴 trong câu này; trong cùng đoạn, 官 và 煞 được nêu thành hai thứ riêng. Công cụ coi 「有官有印」 là lá số có Chính Quan (正官) và Ấn (Chính Ấn hoặc Thiên Ấn), mỗi thứ ở can hoặc tàng can của bất kỳ trụ nào; đây là cách phân loại của công cụ, không phải của sách. Câu trích không nêu vị trí hay khoảng cách giữa các trụ, không nói thân vượng hay nhược, không nêu nghề nghiệp cụ thể, mức độ hay thời điểm. Đây là lời một sách cổ, không dùng làm kết luận về nghề nghiệp, thu nhập hay thành tựu thực tế của người này. Phạm vi đối chiếu chỉ gồm các đoạn 《滴天髓》 đã đọc, ở đó không có câu tương ứng; điều đó không có nghĩa các sách khác không nói và cũng không cho biết câu này đúng hay sai (single-source)."
+  sources:
+    - sourceId: classic.yuanhai-ziping
+      locator: "淵海子平@2593607 四言獨步 (先看月令，次看淺深)"
+      quote: "有官有印，為官清貴"
+  concordance: single-source
+  counterChecks:
+    - "Tài phá Ấn: 《淵海子平》 (四言獨步) 「財多破印，刑傷亦糟」."
+    - "Quan Sát hỗn tạp: 《淵海子平》 (四言獨步) 「官煞混雜，身弱則貧」."
+    - "Kỵ Tỉ Kiên: 《淵海子平》 (四言獨步) 「財官印綬，大忌比肩」."
+  reviews: []
