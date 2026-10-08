@@ -153,6 +153,79 @@ describe("matchAttributions (natal)", () => {
     });
   });
 
+  describe("co-presence: visibility any and the ten-god-present requirement", () => {
+    const resource = [id("bazi.ten-god.direct-resource"), id("bazi.ten-god.indirect-resource")];
+    const present = (tenGodIds: ReturnType<typeof id>[], visibility: "stem" | "any" = "any") => ({ kind: "ten-god-present", tenGodIds, visibility }) as const;
+    const absent = (tenGodIds: ReturnType<typeof id>[], visibility: "stem" | "any" = "any") => ({ kind: "ten-god-absent", tenGodIds, visibility }) as const;
+
+    it("visibility any matches a stem or hidden occurrence, one match each, without double counting the stem slot", () => {
+      // Direct Officer: year stem (tenGodIds[0]) and day hidden (tenGodIds[1]).
+      const matches = bazi([record("bazi.attribution.any-vis.v1", { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.direct-officer"), visibility: "any" })]);
+      expect(matches.map((m) => m.evidenceIds)).toEqual([
+        ["bazi:pillars[0].tenGodIds[0]:bazi.ten-god.direct-officer"],
+        ["bazi:pillars[2].tenGodIds[1]:bazi.ten-god.direct-officer"],
+      ]);
+      // Seven Killings is hidden only (month tenGodIds[1]) in this chart.
+      expect(bazi([record("bazi.attribution.any-vis.v1", { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.seven-killings"), visibility: "any" })])
+        .map((m) => m.evidenceIds)).toEqual([[evidenceFor("pillars[1].tenGodIds[1]", "bazi.ten-god.seven-killings")]]);
+    });
+
+    it("requires every listed condition: the subject plus at least one occurrence of the required Ten Gods, cited in fact-path order", () => {
+      const [match] = bazi([record("bazi.attribution.copresence.v1", {
+        kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.seven-killings"), visibility: "any", requires: [present(resource)],
+      })]);
+      expect(match!.evidenceIds).toEqual([
+        evidenceFor("pillars[1].tenGodIds[1]", "bazi.ten-god.seven-killings"),
+        evidenceFor("pillars[1].tenGodIds[2]", "bazi.ten-god.indirect-resource"),
+        evidenceFor("pillars[3].tenGodIds[1]", "bazi.ten-god.indirect-resource"),
+      ]);
+    });
+
+    it("matches nothing when none of the required Ten Gods is present", () => {
+      expect(bazi([record("bazi.attribution.copresence.v1", {
+        kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.seven-killings"), visibility: "any", requires: [present([id("bazi.ten-god.direct-resource")])],
+      })])).toEqual([]);
+    });
+
+    it("counts stem and hidden occurrences of the required Ten God (Rob Wealth: year hidden, hour stem)", () => {
+      const [match] = bazi([record("bazi.attribution.copresence.v1", {
+        kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.seven-killings"), visibility: "any", requires: [present([id("bazi.ten-god.rob-wealth")])],
+      })]);
+      expect(match!.evidenceIds).toEqual([
+        evidenceFor("pillars[1].tenGodIds[1]", "bazi.ten-god.seven-killings"),
+        evidenceFor("pillars[0].tenGodIds[3]", "bazi.ten-god.rob-wealth"),
+        evidenceFor("pillars[3].tenGodIds[0]", "bazi.ten-god.rob-wealth"),
+      ]);
+    });
+
+    it("ten-god-present with visibility stem ignores hidden occurrences (the fixture has Ấn only in hidden stems)", () => {
+      const subject = { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.direct-officer"), visibility: "stem" } as const;
+      expect(bazi([record("bazi.attribution.stem-pres.v1", { ...subject, requires: [present(resource, "stem")] })])).toEqual([]);
+      // Rob Wealth is a stem occurrence at the hour pillar, so stem visibility sees it (and only that one, not the year hidden one).
+      const [match] = bazi([record("bazi.attribution.stem-pres.v1", { ...subject, requires: [present([id("bazi.ten-god.rob-wealth")], "stem")] })]);
+      expect(match!.evidenceIds).toEqual([
+        "bazi:pillars[0].tenGodIds[0]:bazi.ten-god.direct-officer",
+        evidenceFor("pillars[3].tenGodIds[0]", "bazi.ten-god.rob-wealth"),
+      ]);
+    });
+
+    it("ten-god-absent holds only when none of the listed Ten Gods is present at that visibility, and cites nothing", () => {
+      const subject = { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.direct-officer"), visibility: "stem" } as const;
+      const sk = [id("bazi.ten-god.seven-killings")];
+      // Seven Killings is hidden only: absent from the stems, present among stems and hidden stems.
+      const [match] = bazi([record("bazi.attribution.absent.v1", { ...subject, requires: [absent(sk, "stem")] })]);
+      expect(match!.evidenceIds).toEqual(["bazi:pillars[0].tenGodIds[0]:bazi.ten-god.direct-officer"]);
+      expect(bazi([record("bazi.attribution.absent.v1", { ...subject, requires: [absent(sk, "any")] })])).toEqual([]);
+      // Present on a stem that exists: Eating God is the month stem.
+      expect(bazi([record("bazi.attribution.absent.v1", { ...subject, requires: [absent([id("bazi.ten-god.eating-god")], "stem")] })])).toEqual([]);
+    });
+
+    it("combines with the Yang Blade requirement: every condition must hold", () => {
+      const both = { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.seven-killings"), visibility: "any", requires: [present(resource), { kind: "yang-blade" }] } as const;
+      expect(bazi([record("bazi.attribution.copresence.v1", both)])).toEqual([]);
+    });
+  });
+
   it("matches Quan Loc with Thai Duong + Thai Am and cites the palace and each star entry", () => {
     const matches = ziwei([record("ziwei.attribution.d.v1", {
       kind: "ziwei-palace-stars",

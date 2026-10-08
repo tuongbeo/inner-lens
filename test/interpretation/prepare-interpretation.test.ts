@@ -802,10 +802,14 @@ describe("attribution matches in the prepared context", () => {
     });
   };
 
-  // The shipped registry is empty: both single-source records went back to staging after the body-tier blind review
-  // (2026-10-08), so no attribution reaches the model from the real catalog.
-  it("ships an empty attribution registry", () => {
-    expect(attributionCatalogData.records).toEqual([]);
+  // The shipped registry holds one single-source co-presence record from one pinned source, so nothing that could be
+  // stated as `agree` reaches the model from the real catalog.
+  it("ships only single-source attribution records from one pinned source", () => {
+    expect(attributionCatalogData.records.map(({ id: recordId }) => recordId)).toEqual([
+      "bazi.attribution.career-seven-killings-resource-presence",
+    ]);
+    expect(attributionCatalogData.records.every(({ concordance }) => concordance === "single-source")).toBe(true);
+    expect(Object.keys(attributionCatalogData.sources)).toEqual(["classic.yuanhai-ziping"]);
   });
 
   it("carries no real-catalog match under a school whose plan lacks the owning card", async () => {

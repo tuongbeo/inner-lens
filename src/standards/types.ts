@@ -244,7 +244,12 @@ export interface OmdsCatalogData {
 }
 
 /** Extra chart condition a Ten God subject needs besides the exposure itself; every listed condition must hold. */
-export type AttributionRequirement = { kind: "yang-blade" };
+export type AttributionRequirement =
+  | { kind: "yang-blade" }
+  /** Any of these Ten Gods is present, as a stem Ten God (`stem`) or a stem or hidden-stem Ten God (`any`) of any pillar. */
+  | { kind: "ten-god-present"; tenGodIds: CanonicalId[]; visibility: "stem" | "any" }
+  /** None of these Ten Gods is present, with the same `visibility` meaning; absence cites no evidence. */
+  | { kind: "ten-god-absent"; tenGodIds: CanonicalId[]; visibility: "stem" | "any" };
 
 /** The Ten God(s) of an exposure: exactly one of `tenGodId` or `tenGodIds` (two or more, any of which matches). */
 export type AttributionTenGodSelector =
@@ -252,7 +257,7 @@ export type AttributionTenGodSelector =
   | { tenGodIds: CanonicalId[]; tenGodId?: never };
 
 export type AttributionSubject =
-  | ({ kind: "ten-god-exposed"; pillar?: "year" | "month" | "day" | "hour"; visibility: "stem" | "hidden"; requires?: AttributionRequirement[] } & AttributionTenGodSelector)
+  | ({ kind: "ten-god-exposed"; pillar?: "year" | "month" | "day" | "hour"; visibility: "stem" | "hidden" | "any"; requires?: AttributionRequirement[] } & AttributionTenGodSelector)
   | { kind: "ziwei-palace-stars"; palaceId: CanonicalId; starIds: CanonicalId[] }
   | { kind: "ziwei-annual-transformation"; transformationId: CanonicalId; palaceId: CanonicalId };
 
