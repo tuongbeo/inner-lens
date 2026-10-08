@@ -246,8 +246,10 @@ export interface OmdsCatalogData {
 /** Extra chart condition a Ten God subject needs besides the exposure itself; every listed condition must hold. */
 export type AttributionRequirement =
   | { kind: "yang-blade" }
-  /** Any of these Ten Gods is present in the chart: as a stem or hidden-stem Ten God of any pillar (one or more ids, any-of). */
-  | { kind: "ten-god-present"; tenGodIds: CanonicalId[] };
+  /** Any of these Ten Gods is present, as a stem Ten God (`stem`) or a stem or hidden-stem Ten God (`any`) of any pillar. */
+  | { kind: "ten-god-present"; tenGodIds: CanonicalId[]; visibility: "stem" | "any" }
+  /** None of these Ten Gods is present, with the same `visibility` meaning; absence cites no evidence. */
+  | { kind: "ten-god-absent"; tenGodIds: CanonicalId[]; visibility: "stem" | "any" };
 
 /** The Ten God(s) of an exposure: exactly one of `tenGodId` or `tenGodIds` (two or more, any of which matches). */
 export type AttributionTenGodSelector =

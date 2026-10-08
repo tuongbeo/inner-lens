@@ -1,6 +1,6 @@
 import type { InsightSystem } from "../../core/contracts.js";
 import type { CanonicalId } from "../../standards/canonical-id.js";
-import type { AttributionRecord } from "../../standards/types.js";
+import type { AttributionRecord, AttributionRequirement } from "../../standards/types.js";
 import { yangBladeBranchOf } from "./yang-blade.js";
 import type { AttributionMatch, EvidenceIndexEntry } from "./contracts.js";
 
@@ -91,14 +91,13 @@ function yangBladeEvidence(
   return branches.length === 0 ? undefined : [dayStem, ...branches];
 }
 
-/** Evidence for the `ten-god-present` requirement: every stem or hidden occurrence of the listed Ten Gods, in fact-path order. */
+/** Evidence for `ten-god-present`: every occurrence of the listed Ten Gods at the given visibility, in fact-path order. */
 function tenGodPresentEvidence(
   canonical: JsonRecord,
   byPath: ReadonlyMap<string, readonly EvidenceIndexEntry[]>,
-  tenGodIds: readonly CanonicalId[],
-): EvidenceIndexEntry[] | undefined {
-  const found = tenGodOccurrences(canonical, byPath, { kind: "ten-god-exposed", tenGodIds: [...tenGodIds], visibility: "any" });
-  return found.length === 0 ? undefined : found;
+  requirement: Extract<AttributionRequirement, { kind: "ten-god-present" | "ten-god-absent" }>,
+): EvidenceIndexEntry[] {
+  return tenGodOccurrences(canonical, byPath, { kind: "ten-god-exposed", tenGodIds: [...requirement.tenGodIds], visibility: requirement.visibility });
 }
 
 function palaceStarEvidence(
@@ -144,9 +143,13 @@ export function matchAttributions(input: MatchAttributionsInput): AttributionMat
         evidenceSets = tenGodOccurrences(canonical, byPath, subject).map((entry) => [entry]);
         for (const requirement of subject.requires ?? []) {
           // `requires` is a closed set (schema-checked); each listed condition must hold or nothing matches.
-          const extra = requirement.kind === "yang-blade"
-            ? yangBladeEvidence(canonical, byPath)
-            : tenGodPresentEvidence(canonical, byPath, requirement.tenGodIds);
+          let extra: EvidenceIndexEntry[] | undefined;
+          if (requirement.kind === "yang-blade") extra = yangBladeEvidence(canonical, byPath);
+          else {
+            const found = tenGodPresentEvidence(canonical, byPath, requirement);
+            // Absence holds only when nothing was found and then cites nothing; presence needs at least one occurrence.
+            extra = requirement.kind === "ten-god-absent" ? (found.length === 0 ? [] : undefined) : (found.length === 0 ? undefined : found);
+          }
           evidenceSets = extra === undefined ? [] : evidenceSets.map((entries) => [...entries, ...extra]);
         }
         break;

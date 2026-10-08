@@ -253,14 +253,16 @@ describe("attribution subject extensions (schema)", () => {
   });
 
   it("accepts visibility any and a ten-god-present requirement with one or more distinct ids", () => {
-    expect(() => load({ kind: "ten-god-exposed", visibility: "any", tenGodId: "bazi.ten-god.seven-killings", requires: [{ kind: "ten-god-present", tenGodIds: ["bazi.ten-god.direct-resource"] }] })).not.toThrow();
-    expect(() => load(stem({ tenGodId: "bazi.ten-god.seven-killings", requires: [{ kind: "ten-god-present", tenGodIds: ["bazi.ten-god.direct-resource", "bazi.ten-god.indirect-resource"] }, { kind: "yang-blade" }] }))).not.toThrow();
+    expect(() => load({ kind: "ten-god-exposed", visibility: "any", tenGodId: "bazi.ten-god.seven-killings", requires: [{ kind: "ten-god-present", tenGodIds: ["bazi.ten-god.direct-resource"], visibility: "stem" }, { kind: "ten-god-absent", tenGodIds: ["bazi.ten-god.seven-killings"], visibility: "stem" }] })).not.toThrow();
+    expect(() => load(stem({ tenGodId: "bazi.ten-god.seven-killings", requires: [{ kind: "ten-god-present", tenGodIds: ["bazi.ten-god.direct-resource", "bazi.ten-god.indirect-resource"], visibility: "any" }, { kind: "yang-blade" }] }))).not.toThrow();
   });
 
   it.each([
-    ["an empty ten-god-present list", { tenGodId: "bazi.ten-god.seven-killings", requires: [{ kind: "ten-god-present", tenGodIds: [] }] }],
-    ["duplicate ten-god-present ids", { tenGodId: "bazi.ten-god.seven-killings", requires: [{ kind: "ten-god-present", tenGodIds: ["bazi.ten-god.direct-resource", "bazi.ten-god.direct-resource"] }] }],
-    ["ten-god-present without ids", { tenGodId: "bazi.ten-god.seven-killings", requires: [{ kind: "ten-god-present" }] }],
+    ["an empty ten-god-present list", { tenGodId: "bazi.ten-god.seven-killings", requires: [{ kind: "ten-god-present", tenGodIds: [], visibility: "stem" }] }],
+    ["duplicate ten-god-present ids", { tenGodId: "bazi.ten-god.seven-killings", requires: [{ kind: "ten-god-present", tenGodIds: ["bazi.ten-god.direct-resource", "bazi.ten-god.direct-resource"], visibility: "stem" }] }],
+    ["ten-god-present without ids", { tenGodId: "bazi.ten-god.seven-killings", requires: [{ kind: "ten-god-present", visibility: "stem" }] }],
+    ["ten-god-present without visibility", { tenGodId: "bazi.ten-god.seven-killings", requires: [{ kind: "ten-god-present", tenGodIds: ["bazi.ten-god.direct-resource"] }] }],
+    ["ten-god-absent with a hidden-only visibility", { tenGodId: "bazi.ten-god.seven-killings", requires: [{ kind: "ten-god-absent", tenGodIds: ["bazi.ten-god.direct-resource"], visibility: "hidden" }] }],
     ["yang-blade carrying ids", { tenGodId: "bazi.ten-god.seven-killings", requires: [{ kind: "yang-blade", tenGodIds: ["bazi.ten-god.direct-resource"] }] }],
     ["an unknown visibility", { tenGodId: "bazi.ten-god.seven-killings", visibility: "everywhere" }],
   ])("rejects %s", (_label, extra) => {
