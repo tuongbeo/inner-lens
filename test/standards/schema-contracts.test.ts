@@ -535,3 +535,49 @@ describe("OMDS JSON Schemas", () => {
     }
   });
 });
+
+describe("attribution schema: layered record", () => {
+  const schema = JSON.parse(readFileSync("standards/schemas/attribution.schema.json", "utf8")) as object;
+  const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema);
+  const detail = {
+    searchScope: "Đã rà soát toàn văn bản đã ghim.",
+    machineCondition: "Chỉ xét can tháng lộ Chính Quan.",
+    variants: [{ sourceId: "classic.fake-a", locator: "chapter 1", quote: "官星透幹" }],
+    limits: ["Chỉ một nguồn nêu điều này."],
+  };
+  const record = (overrides: Record<string, unknown> = {}) => ({
+    id: "bazi.attribution.career.layer-test",
+    topic: "career",
+    schoolProfileId: "bazi.school.ziping",
+    methodCardId: "bazi.method.career-attribution.v1",
+    claimRuleId: "bazi.claim.career-test",
+    subject: { kind: "ten-god-exposed", tenGodId: "bazi.ten-god.direct-officer", visibility: "stem" },
+    attributionText: "Theo 《子平真詮》: 「官星透幹」.",
+    sources: [{ sourceId: "classic.fake-a", locator: "chapter 1", quote: "官星透幹" }],
+    concordance: "single-source",
+    counterChecks: [],
+    reviews: [{ role: "normalization-safety-review", reviewer: "ai-automated-review-no-human-expert", revision: "x", decision: "approved" }],
+    ...overrides,
+  });
+
+  it("rejects a single-source record without attributionDetail and accepts it with one", () => {
+    expect(validate({ records: [record()] })).toBe(false);
+    expect(validate({ records: [record({ attributionDetail: detail })] })).toBe(true);
+  });
+
+  it("does not require attributionDetail for other concordance values", () => {
+    expect(validate({ records: [record({ concordance: "agree" })] })).toBe(true);
+  });
+
+  it("rejects an unknown key inside attributionDetail and an empty limits list", () => {
+    expect(validate({ records: [record({ attributionDetail: { ...detail, extra: 1 } })] })).toBe(false);
+    expect(validate({ records: [record({ attributionDetail: { ...detail, limits: [] } })] })).toBe(false);
+    expect(validate({ records: [record({ attributionDetail: { ...detail, variants: undefined } })] })).toBe(false);
+  });
+
+  it("accepts a 64-hex reviewedTextDigest on a review and rejects a malformed one", () => {
+    const review = (reviewedTextDigest: string) => [{ role: "normalization-safety-review", reviewer: "r", revision: "x", decision: "approved", reviewedTextDigest }];
+    expect(validate({ records: [record({ concordance: "agree", reviews: review("a".repeat(64)) })] })).toBe(true);
+    expect(validate({ records: [record({ concordance: "agree", reviews: review("xyz") })] })).toBe(false);
+  });
+});

@@ -153,6 +153,8 @@ export interface ReviewRecord {
   reviewer: string;
   revision: string;
   decision: "approved" | "rejected";
+  /** sha256 hex of `{ attributionText, attributionDetail }`; required on the approving review of a record with a detail layer. */
+  reviewedTextDigest?: string;
 }
 
 export interface ClaimRuleRecord {
@@ -274,6 +276,14 @@ export interface AttributionSourceRef {
  */
 export type AttributionConcordance = "agree" | "partial" | "conflict" | "single-source";
 
+/** Second reader-facing layer: what was searched, what the machine matched, other textual variants, and limits. */
+export interface AttributionDetail {
+  searchScope: string;
+  machineCondition: string;
+  variants: AttributionSourceRef[];
+  limits: [string, ...string[]];
+}
+
 /** A classical-text attribution sentence for one career-relevant chart feature, with verbatim pinned quotes. */
 export interface AttributionRecord {
   id: CanonicalId;
@@ -283,6 +293,7 @@ export interface AttributionRecord {
   claimRuleId: CanonicalId;
   subject: AttributionSubject;
   attributionText: string;
+  attributionDetail?: AttributionDetail;
   sources: AttributionSourceRef[];
   concordance: AttributionConcordance;
   counterChecks: string[];

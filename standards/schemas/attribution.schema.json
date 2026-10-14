@@ -82,13 +82,25 @@
       "required": ["sourceId", "locator", "quote"],
       "additionalProperties": false
     },
+    "attributionDetail": {
+      "type": "object",
+      "properties": {
+        "searchScope": { "type": "string", "minLength": 1 },
+        "machineCondition": { "type": "string", "minLength": 1 },
+        "variants": { "type": "array", "items": { "$ref": "#/$defs/sourceRef" } },
+        "limits": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      },
+      "required": ["searchScope", "machineCondition", "variants", "limits"],
+      "additionalProperties": false
+    },
     "review": {
       "type": "object",
       "properties": {
         "role": { "enum": ["normalization-safety-review"] },
         "reviewer": { "type": "string", "minLength": 1 },
         "revision": { "type": "string", "minLength": 1 },
-        "decision": { "enum": ["approved", "rejected"] }
+        "decision": { "enum": ["approved", "rejected"] },
+        "reviewedTextDigest": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
       },
       "required": ["role", "reviewer", "revision", "decision"],
       "additionalProperties": false
@@ -103,6 +115,7 @@
         "claimRuleId": { "$ref": "#/$defs/canonicalId" },
         "subject": { "$ref": "#/$defs/subject" },
         "attributionText": { "type": "string", "minLength": 1 },
+        "attributionDetail": { "$ref": "#/$defs/attributionDetail" },
         "sources": { "type": "array", "items": { "$ref": "#/$defs/sourceRef" } },
         "concordance": { "enum": ["agree", "partial", "conflict", "single-source"] },
         "counterChecks": { "type": "array", "items": { "type": "string", "minLength": 1 } },
@@ -112,6 +125,8 @@
         "id", "topic", "schoolProfileId", "methodCardId", "claimRuleId", "subject",
         "attributionText", "sources", "concordance", "counterChecks", "reviews"
       ],
+      "if": { "properties": { "concordance": { "const": "single-source" } }, "required": ["concordance"] },
+      "then": { "properties": { "attributionDetail": true }, "required": ["attributionDetail"] },
       "additionalProperties": false
     }
   },

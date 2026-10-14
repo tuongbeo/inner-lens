@@ -45,7 +45,7 @@ function attribution(id: string, sourceIds: string[]): object {
     methodCardId: "bazi.method.career-attribution.v1",
     claimRuleId: "bazi.claim.career-test",
     subject: { kind: "ten-god-exposed", tenGodId: "bazi.ten-god.direct-officer", visibility: "stem" },
-    attributionText: "Theo 《子平真詮》, Chính Quan lộ can tháng thường được gán với khuôn phép trong công việc.",
+    attributionText: "Theo 《子平真詮》: 「官星透幹」 「財旺生官」, Chính Quan lộ can tháng thường được gán với khuôn phép trong công việc.",
     sources: sourceIds.map((sourceId, index) => ({
       sourceId,
       locator: "chapter 1",

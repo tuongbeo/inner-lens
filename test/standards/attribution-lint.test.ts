@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lintAttributionText } from "../../src/standards/attribution-lint.js";
+import { ATTRIBUTION_SHORT_MAX_CHARS, lintAttributionDetail, lintAttributionText } from "../../src/standards/attribution-lint.js";
 
 describe("lintAttributionText", () => {
   it("accepts a source-attributed, hedged sentence", () => {
@@ -48,4 +48,40 @@ describe("lintAttributionText", () => {
       expect(lintAttributionText(`Theo 《子平真詮》, ${fragment} thường được gán với khuôn phép.`)).toEqual([]);
     },
   );
+});
+
+describe("layered attribution lint", () => {
+  const detail = {
+    searchScope: "Đã rà soát toàn văn bản đã ghim.",
+    machineCondition: "Chỉ xét can tháng lộ Chính Quan.",
+    variants: [{ sourceId: "classic.a", locator: "quyển 3, tờ 12/14", quote: "官星透幹" }],
+    limits: ["Chỉ một nguồn nêu điều này."] as [string, ...string[]],
+  };
+
+  it("caps the short layer at 280 code points, counting astral characters once", () => {
+    expect(ATTRIBUTION_SHORT_MAX_CHARS).toBe(280);
+    const base = "Theo 《子平真詮》: ";
+    const ok = base + "𠮷".repeat(ATTRIBUTION_SHORT_MAX_CHARS - [...base].length);
+    expect(lintAttributionText(ok)).toEqual([]);
+    expect(lintAttributionText(ok + "𠮷").join(";")).toContain("exceeds 280");
+  });
+
+  it("bans đối chiếu case-insensitively in the short layer", () => {
+    expect(lintAttributionText("Theo 《子平真詮》, Đối chiếu với khuôn phép.").join(";")).toContain("đối chiếu");
+  });
+
+  it("accepts a clean detail layer and ignores numeric locators in variants", () => {
+    expect(lintAttributionDetail(detail)).toEqual([]);
+  });
+
+  it("applies the banned phrase and the existing patterns to every detail string", () => {
+    expect(lintAttributionDetail({ ...detail, searchScope: "đối chiếu toàn văn" }).join(";")).toContain("đối chiếu");
+    expect(lintAttributionDetail({ ...detail, machineCondition: "khớp 80%" }).join(";")).toMatch(/machineCondition .*percent/);
+    expect(lintAttributionDetail({ ...detail, limits: ["ok", "chắc chắn đúng"] }).join(";")).toMatch(/limits\[1\] .*certainty/);
+    expect(lintAttributionDetail({ ...detail, limits: ["Văn bản năm 1990."] }).join(";")).toMatch(/limits\[0\] .*date or year/);
+  });
+
+  it("does not require the Theo opener in the detail layer", () => {
+    expect(lintAttributionDetail(detail).join(";")).not.toContain("must start with");
+  });
 });

@@ -7,7 +7,8 @@ import * as OpenCC from "opencc-js";
 import { parse } from "yaml";
 import { omdsCatalogData } from "./generated/omds-catalog.js";
 import { loadMethodActivationRegistry } from "./method-activation.js";
-import { lintAttributionText } from "./attribution-lint.js";
+import { reviewedTextDigest } from "./attribution-digest.js";
+import { lintAttributionDetail, lintAttributionText } from "./attribution-lint.js";
 import type { AttributionRecord } from "./types.js";
 
 /** The subset of a source-register record the attribution checks need. */
@@ -122,6 +123,13 @@ export function assertAttributionCatalog(
     // Spec §5.3 / final review I2: the attributionText style lint is part of the catalog gate.
     for (const violation of lintAttributionText(record.attributionText)) fail(`attributionText ${violation}`);
 
+    for (const violation of record.attributionDetail ? lintAttributionDetail(record.attributionDetail) : []) fail(`attributionDetail ${violation}`);
+
+    const shortLayer = normalize(record.attributionText.normalize("NFC"));
+    if (!record.sources.some((ref) => shortLayer.includes(normalize(ref.quote.normalize("NFC"))))) {
+      fail("attributionText must contain a source quote verbatim (after opencc cn -> tw)");
+    }
+
     const lineages: string[] = [];
     for (const ref of record.sources) {
       const info = sources.get(ref.sourceId);
@@ -152,6 +160,7 @@ export function assertAttributionCatalog(
     }
 
     if (record.concordance === "single-source") {
+      if (!record.attributionDetail) fail("concordance single-source requires attributionDetail");
       if (record.sources.length !== 1) fail("concordance single-source requires exactly one source");
       if (lineages.includes(UNVERIFIED_LINEAGE)) fail(`concordance single-source cannot rely on a source with lineageGroup "${UNVERIFIED_LINEAGE}"`);
     }
@@ -162,8 +171,41 @@ export function assertAttributionCatalog(
       else if (new Set(lineages).size < lineages.length) fail("concordance agree requires sources from distinct lineage groups");
     }
 
-    if (!record.reviews.some((review) => review.reviewer === AUTOMATED_REVIEWER && review.decision === "approved")) {
+    if (record.attributionDetail) {
+      const primary = record.sources[0] ? sources.get(record.sources[0].sourceId) : undefined;
+      const primaryLineage = primary ? (primary.lineageGroup ?? UNVERIFIED_LINEAGE) : undefined;
+      for (const variant of record.attributionDetail.variants) {
+        const info = sources.get(variant.sourceId);
+        if (!info) {
+          fail(`Unknown variant source ${variant.sourceId}`);
+          continue;
+        }
+        if (info.role !== "classical-text") {
+          fail(`variant source ${variant.sourceId} must have role classical-text, found ${info.role}`);
+          continue;
+        }
+        const lineage = info.lineageGroup ?? UNVERIFIED_LINEAGE;
+        if (primaryLineage !== undefined && lineage !== primaryLineage) {
+          fail(`variant source lineageGroup "${lineage}" of ${variant.sourceId} must equal the primary source lineageGroup "${primaryLineage}"`);
+        }
+        try {
+          if (!pinnedText(variant.sourceId, info).includes(normalize(variant.quote))) {
+            fail(`variant quote not found verbatim in pinned text of ${variant.sourceId} (${variant.locator}): ${variant.quote}`);
+          }
+        } catch (error) {
+          fail(error instanceof Error ? error.message : String(error));
+        }
+      }
+    }
+
+    const approvals = record.reviews.filter((review) => review.reviewer === AUTOMATED_REVIEWER && review.decision === "approved");
+    if (approvals.length === 0) {
       fail(`requires an approved review by ${AUTOMATED_REVIEWER}`);
+    } else if (record.attributionDetail) {
+      const digest = reviewedTextDigest(record);
+      if (!approvals.some((review) => review.reviewedTextDigest === digest)) {
+        fail(`approved review by ${AUTOMATED_REVIEWER} needs a reviewedTextDigest matching the current attributionText and attributionDetail (${digest})`);
+      }
     }
   }
 

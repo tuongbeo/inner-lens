@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { assertAttributionCatalog, loadAttributionCatalog, type AttributionSourceInfo } from "../../src/standards/attribution-catalog.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
-import type { AttributionRecord, AttributionSourceRef } from "../../src/standards/types.js";
+import { reviewedTextDigest } from "../../src/standards/attribution-digest.js";
+import type { AttributionDetail, AttributionRecord, AttributionSourceRef } from "../../src/standards/types.js";
 
 const REPO_ROOT = join(import.meta.dirname, "..", "..");
 const SIMPLIFIED_TEXT = "官星透干，主贵气。财旺生官，利于仕途。";
@@ -35,28 +36,49 @@ const sources = new Map<string, AttributionSourceInfo>([
 
 const ref = (sourceId: string, quote: string): AttributionSourceRef => ({ sourceId, locator: "chapter 1", quote });
 
+const DEFAULT_DETAIL: AttributionDetail = {
+  searchScope: "Đã rà soát toàn văn bản đã ghim của nguồn này.",
+  machineCondition: "Chỉ xét can tháng lộ Chính Quan trong lá số.",
+  variants: [],
+  limits: ["Chỉ một nguồn nêu điều này, chưa có nguồn thứ hai xác nhận."],
+};
+
+/**
+ * Builds a gate-valid record. The short layer carries every source quote (the gate requires at least
+ * one); a single-source record gets a default `attributionDetail`; and every approving review carries
+ * the matching `reviewedTextDigest` unless the test overrides `reviews` itself.
+ */
 function record(overrides: Partial<AttributionRecord> = {}): AttributionRecord {
-  return {
+  const merged: AttributionRecord = {
     id: parseCanonicalId("bazi.attribution.career.test-one"),
     topic: "career",
     schoolProfileId: parseCanonicalId("bazi.school.ziping"),
     methodCardId: parseCanonicalId("bazi.method.career-attribution.v1"),
     claimRuleId: parseCanonicalId("bazi.claim.career-test"),
     subject: { kind: "ten-god-exposed", tenGodId: parseCanonicalId("bazi.ten-god.direct-officer"), visibility: "stem" },
-    attributionText: "Theo 《子平真詮》, Chính Quan lộ can tháng thường được gán với khuôn phép trong công việc.",
+    attributionText: "",
     sources: [ref("classic.fake-a", "官星透幹"), ref("classic.fake-b", "財旺生官")],
     concordance: "agree",
     counterChecks: ["Check the structure is not broken."],
-    reviews: [
+    reviews: [],
+    ...overrides,
+  };
+  if (overrides.attributionText === undefined) {
+    merged.attributionText = `Theo 《子平真詮》: ${merged.sources.map((s) => `「${s.quote}」`).join(" ")}, Chính Quan lộ can tháng thường được gán với khuôn phép trong công việc.`;
+  }
+  if (overrides.attributionDetail === undefined && merged.concordance === "single-source") merged.attributionDetail = DEFAULT_DETAIL;
+  if (overrides.reviews === undefined) {
+    merged.reviews = [
       {
         role: "normalization-safety-review",
         reviewer: "ai-automated-review-no-human-expert",
         revision: "2026-10-07",
         decision: "approved",
+        ...(merged.attributionDetail ? { reviewedTextDigest: reviewedTextDigest(merged) } : {}),
       },
-    ],
-    ...overrides,
-  };
+    ];
+  }
+  return merged;
 }
 
 const check = (records: AttributionRecord[]): void => assertAttributionCatalog(records, root, { sources });
@@ -219,6 +241,129 @@ describe("assertAttributionCatalog", () => {
   });
 });
 
+describe("layered attribution gate", () => {
+  const single = (overrides: Partial<AttributionRecord> = {}): AttributionRecord =>
+    record({ concordance: "single-source", sources: [ref("classic.fake-a", "官星透幹")], ...overrides });
+  const messageOf = (records: AttributionRecord[]): string => {
+    try {
+      check(records);
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error);
+    }
+    return "";
+  };
+
+  it("rejects a short layer that lacks every source quote", () => {
+    const bad = record({ attributionText: "Theo 《子平真詮》, Chính Quan lộ can tháng thường được gán với khuôn phép." });
+    expect(messageOf([bad])).toContain("attributionText must contain a source quote");
+  });
+
+  it("accepts a short layer whose quote is simplified while the source quote is traditional", () => {
+    const rec = record({ attributionText: "Theo 《子平真詮》: 「官星透干」, Chính Quan lộ can tháng thường được gán với khuôn phép.", sources: [ref("classic.fake-a", "官星透幹"), ref("classic.fake-b", "財旺生官")] });
+    expect(() => check([rec])).not.toThrow();
+  });
+
+  it("rejects a short layer over 280 code points", () => {
+    const base = "Theo 《子平真詮》: 「官星透幹」 ";
+    const filler = "𠮷".repeat(280 - [...base].length);
+    expect(() => check([record({ attributionText: base + filler })])).not.toThrow();
+    expect(messageOf([record({ attributionText: base + filler + "𠮷" })])).toContain("attributionText exceeds 280");
+  });
+
+  it("rejects the phrase đối chiếu in short or detail layer", () => {
+    const shortBad = record({ attributionText: "Theo 《子平真詮》: 「官星透幹」 đối chiếu với khuôn phép." });
+    expect(messageOf([shortBad])).toContain("đối chiếu");
+    const detailBad = single({ attributionDetail: { ...DEFAULT_DETAIL, searchScope: "Đã Đối Chiếu toàn văn." } });
+    expect(messageOf([detailBad])).toContain("đối chiếu");
+    const limitsBad = single({ attributionDetail: { ...DEFAULT_DETAIL, limits: ["Chưa đối chiếu nguồn khác."] } });
+    expect(messageOf([limitsBad])).toContain("đối chiếu");
+  });
+
+  it("applies the existing forbidden patterns to every attributionDetail string", () => {
+    const bad = single({ attributionDetail: { ...DEFAULT_DETAIL, machineCondition: "Điều kiện khớp 80% trường hợp." } });
+    expect(messageOf([bad])).toMatch(/attributionDetail .*percent/);
+  });
+
+  it("requires attributionDetail for single-source", () => {
+    const bad = single();
+    delete bad.attributionDetail;
+    expect(messageOf([bad])).toContain("single-source requires attributionDetail");
+  });
+
+  it("accepts a single-source record with a detail layer and a matching digest", () => {
+    expect(() => check([single()])).not.toThrow();
+  });
+
+  it("accepts a variant whose quote is in the pinned text and whose lineageGroup matches the primary", () => {
+    const rec = single();
+    rec.attributionDetail = { ...DEFAULT_DETAIL, variants: [{ sourceId: "classic.fake-a2", locator: "quyển 1, tờ 3", quote: "財旺生官" }] };
+    rec.reviews = [{ ...rec.reviews[0]!, reviewedTextDigest: reviewedTextDigest(rec) }];
+    expect(() => check([rec])).not.toThrow();
+  });
+
+  it("rejects a variant whose quote is not in the pinned text", () => {
+    const rec = single();
+    rec.attributionDetail = { ...DEFAULT_DETAIL, variants: [{ sourceId: "classic.fake-a2", locator: "chapter 1", quote: "這句話並不存在" }] };
+    rec.reviews = [{ ...rec.reviews[0]!, reviewedTextDigest: reviewedTextDigest(rec) }];
+    expect(messageOf([rec])).toMatch(/variant quote not found verbatim in pinned text of classic\.fake-a2/);
+  });
+
+  it("rejects a variant from a source with a different lineageGroup", () => {
+    const rec = single();
+    rec.attributionDetail = { ...DEFAULT_DETAIL, variants: [{ sourceId: "classic.fake-b", locator: "chapter 1", quote: "財旺生官" }] };
+    rec.reviews = [{ ...rec.reviews[0]!, reviewedTextDigest: reviewedTextDigest(rec) }];
+    expect(messageOf([rec])).toContain("variant source lineageGroup");
+  });
+
+  it("does not lint variant locators, which may carry numbers", () => {
+    const rec = single();
+    rec.attributionDetail = { ...DEFAULT_DETAIL, variants: [{ sourceId: "classic.fake-a2", locator: "quyển 3, tờ 12/14", quote: "財旺生官" }] };
+    rec.reviews = [{ ...rec.reviews[0]!, reviewedTextDigest: reviewedTextDigest(rec) }];
+    expect(() => check([rec])).not.toThrow();
+  });
+
+  it("rejects an approved review with a stale reviewedTextDigest", () => {
+    const rec = single();
+    rec.reviews = [{ ...rec.reviews[0]!, reviewedTextDigest: reviewedTextDigest({ attributionText: "other", attributionDetail: DEFAULT_DETAIL }) }];
+    expect(messageOf([rec])).toContain("reviewedTextDigest");
+  });
+
+  it("rejects an approved review with no reviewedTextDigest when a detail layer exists", () => {
+    const rec = single();
+    rec.reviews = [{ role: "normalization-safety-review", reviewer: "ai-automated-review-no-human-expert", revision: "x", decision: "approved" }];
+    expect(messageOf([rec])).toContain("reviewedTextDigest");
+  });
+
+  it("accepts a matching digest", () => {
+    const rec = single();
+    expect(rec.reviews[0]!.reviewedTextDigest).toBe(reviewedTextDigest(rec));
+    expect(() => check([rec])).not.toThrow();
+  });
+
+  it("goes stale when the detail text changes after review", () => {
+    const rec = single();
+    rec.attributionDetail = { ...DEFAULT_DETAIL, limits: ["Giới hạn đã được sửa sau khi duyệt."] };
+    expect(messageOf([rec])).toContain("reviewedTextDigest");
+  });
+
+  it("records without attributionDetail need no digest", () => {
+    const rec = record();
+    expect(rec.attributionDetail).toBeUndefined();
+    expect(rec.reviews[0]!.reviewedTextDigest).toBeUndefined();
+    expect(() => check([rec])).not.toThrow();
+  });
+});
+
+describe("reviewedTextDigest", () => {
+  it("is a sha256 hex independent of key order and omits an undefined detail", () => {
+    const a = reviewedTextDigest({ attributionText: "x", attributionDetail: DEFAULT_DETAIL });
+    const reordered = { limits: DEFAULT_DETAIL.limits, variants: [], machineCondition: DEFAULT_DETAIL.machineCondition, searchScope: DEFAULT_DETAIL.searchScope };
+    expect(reviewedTextDigest({ attributionDetail: reordered, attributionText: "x" })).toBe(a);
+    expect(a).toMatch(/^[0-9a-f]{64}$/);
+    expect(reviewedTextDigest({ attributionText: "x", attributionDetail: undefined })).toBe(reviewedTextDigest({ attributionText: "x" }));
+  });
+});
+
 describe("attribution subject extensions (schema)", () => {
   afterAll(() => rmSync(join(root, "standards", "registry"), { recursive: true, force: true }));
 
@@ -230,6 +375,7 @@ describe("attribution subject extensions (schema)", () => {
     claimRuleId: "bazi.claim.career-test",
     subject,
     attributionText: "Theo 《子平真詮》, test.",
+    attributionDetail: DEFAULT_DETAIL,
     sources: [{ sourceId: "classic.fake-a", locator: "chapter 1", quote: "官星透幹" }],
     concordance: "single-source",
     counterChecks: [],
