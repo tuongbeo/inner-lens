@@ -215,7 +215,7 @@ const OUTPUT_OBLIGATION_FIELDS: Record<ReportOutputField, readonly string[]> = {
   domainAnalysis: [
     "agreed-attributions-with-named-texts", "decision-object", "element-relation-candidates", "explicit-question",
     "matched-attributions-or-none", "provenance-and-reflection", "requested-domain", "requested-domain-and-target",
-    "safety-boundary-and-reflection", "selected-focus-or-clarification", "selection-handoff",
+    "safety-boundary-and-reflection", "selected-focus-or-clarification", "selection-handoff", "single-source-attributions-with-named-texts",
     "structural-parties", "supporting-and-counter-conditions", "target-selection",
   ],
   timeline: [

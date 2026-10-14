@@ -1069,11 +1069,11 @@
       },
       {
         "methodCardId": "ziwei.method.career-attribution.v1",
-        "obligation": "agreed-attributions-with-named-texts",
+        "obligation": "single-source-attributions-with-named-texts",
         "mappedFamily": "domainAnalysis",
         "outcome": "omitted",
         "reportLocation": "limitations[40]",
-        "reason": "ziwei.method.career-attribution.v1 / agreed-attributions-with-named-texts: no attribution was matched, so no classical text is named as the basis of a claim.",
+        "reason": "ziwei.method.career-attribution.v1 / single-source-attributions-with-named-texts: no attribution was matched, so no classical text is named as the basis of a claim.",
         "omissionKind": "non-material"
       },
       {

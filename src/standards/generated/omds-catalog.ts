@@ -1,6 +1,6 @@
 import type { OmdsCatalogData } from "../types.js";
 
-export const OMDS_CATALOG_DIGEST = "sha256:9cfcd4ab01264e6d85919a0fcf7951606ab2c896fc095262d9c3a4322ad1a45a";
+export const OMDS_CATALOG_DIGEST = "sha256:640127de81ebc384ece0f46260b638dac5e92f31f5a826c2d7dc0bcf080d64b3";
 export const omdsCatalogData = {
   "definitions": [
     {
@@ -11308,7 +11308,7 @@ export const omdsCatalogData = {
       "id": "ziwei.method.career-attribution.v1",
       "outputSections": [
         "matched-attributions-or-none",
-        "agreed-attributions-with-named-texts",
+        "single-source-attributions-with-named-texts",
         "partial-or-conflicting-texts-in-limitations",
         "counter-evidence-and-limits",
         "unresolved-disputes-and-limits",
@@ -11341,7 +11341,9 @@ export const omdsCatalogData = {
               "legal",
               "financial",
               "death",
-              "incarceration"
+              "incarceration",
+              "self-harm",
+              "accident-injury"
             ],
             "kind": "prohibited-practice"
           },
@@ -11459,7 +11461,7 @@ export const omdsCatalogData = {
         "A match with concordance === single-source (exactly one source states it, so nothing confirms or contradicts it) may be stated in the body only with all of these: name its one source by one of its sources[].citeAs names in centralFinding or mechanism; say that it is a single source in centralFinding or mechanism, using the label of the reading language (`chỉ một nguồn` when the reading language is vi, `single source` when it is en) and, in the same block, state its scope with the matching phrase (`trong phạm vi đã tra` for vi, `within the searched scope` for en), because the label alone misreads as a fringe view; set supportLevel to exploratory; keep the paraphrase no stronger than the match's reviewed attributionText and, when the match carries attributionDetail, consistent with its limits. Never present it as agreed, confirmed, or backed by a second source, and never add a general reading to it.",
         "On every evidence reference of a block that states an attribution, set attributionId to the exact matched attributionId and cite one of that match's exact evidenceIds with its temporalLayer, together with methodCardId ziwei.method.career-attribution.v1 and claimRuleId ziwei.claim.career-attribution.v1; never cite an evidenceId the match did not list. Add counter evidence or an explicitly bounded countercheck limitation from the match's counterChecks for every such block.",
         "Only one Ziwei classical text is pinned: 《紫微斗數全書》 (classic.ziwei-doushu-quanshu, lineage group ziwei-doushu-quanshu, 卷一 to 卷三 only), so no Ziwei attribution can reach concordance agree; every body attribution is single-source and carries the label, the scope phrase, and exploratory support. An attribution is the text's traditional association for a palace and its stars, not a palace-to-domain mapping, a brightness or transformation verdict, or a reading of the chart as a whole. Keep the AI-review-only quality ceiling explicit: the catalog was extracted from a pinned classical text, checked and reviewed by AI only, with no human expert review.",
-        "Do not emit scores, percentages, rankings, calendar dates, timing, success or failure outcomes, or medical, legal, financial, death, or incarceration conclusions from any attribution. Never mix schools: this card belongs to ziwei.school.zhongzhou.v1 only and must not combine its attributions with Sanhe, Feixing, or Qintian Sihua procedures or with another system's or school's report.",
+        "Do not emit scores, percentages, rankings, calendar dates, timing, success or failure outcomes, or medical, legal, financial, death, incarceration, self-inflicted harm, or bodily harm from mishaps conclusions from any attribution (the last two are the two further Ziwei-protected domains of this card's safety policy). Never mix schools: this card belongs to ziwei.school.zhongzhou.v1 only and must not combine its attributions with Sanhe, Feixing, or Qintian Sihua procedures or with another system's or school's report.",
         "This workflow implements ziwei.claim.career-attribution.v1, approved by the normalization-safety-review at revision task-ziwei-career-claim-rule-review.2026-10-14 (standards/reviews/ziwei/career-attribution-claim-rules.yaml)."
       ]
     },

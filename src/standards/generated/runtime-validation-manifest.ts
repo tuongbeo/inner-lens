@@ -1718,7 +1718,7 @@ export const runtimeValidationManifest = {
       "id": "ziwei.method.career-attribution.v1",
       "obligationIds": [
         "matched-attributions-or-none",
-        "agreed-attributions-with-named-texts",
+        "single-source-attributions-with-named-texts",
         "partial-or-conflicting-texts-in-limitations",
         "counter-evidence-and-limits",
         "unresolved-disputes-and-limits",
