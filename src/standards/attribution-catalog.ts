@@ -134,8 +134,12 @@ export function assertAttributionCatalog(
     for (const violation of record.attributionDetail ? lintAttributionDetail(record.attributionDetail) : []) fail(`attributionDetail ${violation}`);
 
     const shortLayer = normalize(record.attributionText.normalize("NFC"));
-    if (!record.sources.some((ref) => shortLayer.includes(normalize(ref.quote.normalize("NFC"))))) {
-      fail("attributionText must contain a source quote verbatim (after opencc cn -> tw)");
+    if (!record.sources.some((ref) => shortLayer.includes(`「${normalize(ref.quote.normalize("NFC"))}」`))) {
+      fail("attributionText must contain a source quote verbatim in the bracketed form 「quote」 (after opencc cn -> tw)");
+    }
+
+    if (!record.attributionDetail && ("requires" in record.subject ? record.subject.requires ?? [] : []).some((requirement) => requirement.kind === "day-master-strong")) {
+      fail(`a record using day-master-strong requires attributionDetail (its machineCondition must say the criterion is a project definition)`);
     }
 
     const lineages: string[] = [];

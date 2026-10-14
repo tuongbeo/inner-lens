@@ -12,12 +12,13 @@ no credentials, request headers, user identity, storage permission, or
 server-side interpretation corpus.
 
 `standards/activation/method-activation.yaml` is the authoritative activation
-record. It currently activates 16 reviewed method cards — all 7 Liuyao cards at
+record. It currently activates 17 reviewed method cards — all 7 Liuyao cards at
 the casting moment, 3 Bazi cards (`bazi.method.strength-balancing.v1`,
 `bazi.method.ziping-structure.v1` and `bazi.method.career-attribution.v1`; the
 career-attribution card returns only reviewed, source-cited attributions, and
-none are shipped yet), 4 Ziwei cards at the natal
-layer, 1 Ziwei card (`ziwei.method.long-cycle.v1`) that reports only the
+none are shipped yet), 5 Ziwei cards at the natal
+layer (including `ziwei.method.career-attribution.v1`, which returns only
+reviewed, source-cited attributions; none are shipped yet), 1 Ziwei card (`ziwei.method.long-cycle.v1`) that reports only the
 calculator-computed decade palace and time window, and 1 Ziwei card
 (`ziwei.method.annual-cycle.v1`) that reports only the calculator-computed
 annual palace and year window together with the calculated annual
@@ -132,7 +133,9 @@ content from the packaged default school `bazi.school.ziping-structure.v1`
 (its active `bazi.method.ziping-structure.v1` card; its active
 `bazi.method.career-attribution.v1` card can surface nothing yet because the
 shipped attribution catalog is empty, so the report carries only the required
-AI-review attribution limitation for it), or from
+AI-review attribution limitation for it; Zhongzhou Ziwei reports now also
+carry `ATTRIBUTION_REVIEW_LIMITATION` because the Ziwei career-attribution card
+is active with an empty catalog), or from
 `bazi.method.strength-balancing.v1` on an explicit
 `bazi.school.strength-balancing.v1` override. An explicit
 `bazi.school.climate-adjustment.v1` override activates no card and is expected

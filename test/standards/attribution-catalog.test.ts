@@ -276,6 +276,25 @@ describe("layered attribution gate", () => {
     expect(messageOf([bad])).toContain("attributionText must contain a source quote");
   });
 
+  it("rejects a short layer whose quote appears only inside a book title, not in the bracketed form", () => {
+    const bad = record({
+      attributionText: "Theo 《子平真詮》, Chính Quan lộ can tháng thường được gán với khuôn phép.",
+      sources: [ref("classic.fake-a", "子平"), ref("classic.fake-b", "財旺生官")],
+    });
+    expect(messageOf([bad])).toContain("attributionText must contain a source quote");
+  });
+
+  it("requires attributionDetail for a record using day-master-strong, whatever its concordance", () => {
+    const base = record();
+    const bad: AttributionRecord = {
+      ...base,
+      subject: { ...base.subject, requires: [{ kind: "day-master-strong", criterionId: "bazi.criterion.day-master-strong.v1", minSupporters: 2 }] } as AttributionRecord["subject"],
+    };
+    expect(messageOf([bad])).toContain("a record using day-master-strong requires attributionDetail");
+    const good: AttributionRecord = { ...bad, attributionDetail: DEFAULT_DETAIL };
+    expect(messageOf([good])).not.toContain("day-master-strong requires attributionDetail");
+  });
+
   it("accepts a short layer whose quote is simplified while the source quote is traditional", () => {
     const rec = record({ attributionText: "Theo 《子平真詮》: 「官星透干」, Chính Quan lộ can tháng thường được gán với khuôn phép.", sources: [ref("classic.fake-a", "官星透幹"), ref("classic.fake-b", "財旺生官")] });
     expect(() => check([rec])).not.toThrow();

@@ -46,6 +46,11 @@ Dữ liệu dùng để nghiệm thu là dữ liệu sinh thật, đã bỏ tên
 
 Từ bản 1.1.0, skill Bát Tự đóng gói mặc định dùng `bazi.school.ziping-structure.v1` cho **mọi** chủ đề, không chỉ nghề nghiệp (phán quyết R11). Hệ quả: một câu hỏi Bát Tự không nêu trường phái (kể cả câu hỏi không về nghề nghiệp) dùng góc nhìn ứng viên cách cục của `ziping-structure` thay vì bằng chứng vượng nhược của `strength-balancing`; `strength-balancing` vẫn dùng được khi chỉ định rõ. **Chủ dự án đã xác nhận giữ cấu hình này cho bản 1.2.0** (phản hồi "Xác nhận" ngày 2026-10-14 cho khuyến nghị nêu rõ R20). Mục C8 ở mục 3 kiểm hành vi này trên một câu hỏi không về nghề nghiệp.
 
+### 1.5. Hai thay đổi sau review, nói rõ
+
+- Cụm phạm vi trong `prohibitedConclusions` của `standards/reviews/bazi/career-attribution-claim-rules.yaml` được đổi từ `trong phạm vi đã đối chiếu` sang `trong phạm vi đã tra` **sau** lần duyệt ghi ở revision `task-career-claim-rule-review.2026-10-07`, và **không có review mới** cho bản ghi đó. Đây là thay đổi câu chữ cơ học do spec yêu cầu để khớp với thẻ phương pháp.
+- Giới hạn lớp ngắn được nâng từ 280 lên 420 ký tự **sau vòng review mù đầu tiên**. Chủ dự án có thể hoàn nguyên bằng hằng số `ATTRIBUTION_SHORT_MAX_CHARS`.
+
 ## 2. Cách kiểm tra tự động
 
 Kết quả chạy cụ thể của bản 1.3.0 ghi trong mô tả PR, không ghi lại ở đây để tài liệu này không lệch theo thời gian. Các lệnh:
