@@ -1,55 +1,61 @@
-# Nghiệm thu: quy gán nghề nghiệp từ cổ thư (career attribution)
+# Nghiệm thu: quy gán nghề nghiệp từ cổ thư (career attribution), bản 1.2.0
 
-Spec: `docs/superpowers/specs/2026-10-06-career-attribution-design.md`. Kế hoạch: `docs/superpowers/plans/2026-10-06-career-attribution.md`. Khảo sát nguồn: `docs/research/classics-survey-2026-10.md`.
+Spec: `docs/superpowers/specs/2026-10-06-career-attribution-design.md`. Kế hoạch: `docs/superpowers/plans/2026-10-06-career-attribution.md`. Khảo sát nguồn: `docs/research/classics-survey-2026-10.md` và `docs/research/classics-survey-round2-2026-10.md`. Kết quả các vòng review: `docs/research/career-attribution-*-result-2026-10.md`.
 
 Dữ liệu dùng để nghiệm thu là dữ liệu sinh thật, đã bỏ tên người: nam, sinh 1991-09-01 21:15, Hà Nội (cùng lá số với `buildCareerFixtures()` trong `test/support/career-fixture.ts`).
 
-> **TÓM TẮT TRUNG THỰC.** Hạ tầng đã xong và được kiểm thử, nhưng **hiện chưa có quy gán nào có thể xuất hiện trong báo cáo thật**. Catalog Bát Tự được phát hành **rỗng** (hai bản ghi một nguồn trước đây đã được trả về file staging theo phán quyết R19); validator từ chối mọi quy gán không phải `agree` và mọi khối của thẻ quy gán không có `attributionId` `agree`. Tử Vi **chưa được giao** (không có thẻ phương pháp, không có catalog). Đừng coi bản phát hành này là "ChatGPT đã biết dẫn cổ thư cho nghề nghiệp". Nó chưa biết, và cố ý không giả vờ biết.
+> **TÓM TẮT TRUNG THỰC.** Hạ tầng đã xong và được kiểm thử, nhưng **bản 1.2.0 phát hành với catalog quy gán rỗng: không có quy gán nào có thể xuất hiện trong báo cáo thật.** Tầng `single-source` (một nguồn, hiển thị trong thân báo cáo với nhãn) đã có trong mã và test, nhưng bản ghi duy nhất từng vào registry (煞印相聚, #73) đã được gỡ về staging ngày 2026-10-14. Tử Vi **chưa được giao**. Đừng coi bản phát hành này là "ChatGPT đã biết dẫn cổ thư cho nghề nghiệp". Nó chưa biết, và cố ý không giả vờ biết.
 
 ## 1. Đã giao và chưa giao
 
 ### 1.1. Đã giao (có trong mã, có kiểm thử)
 
-- **Nguồn cổ thư được ghim và đăng ký:** `standards/vendor/classics` (ghim theo revid, có SHA-256), sổ đăng ký `standards/sources/source-register.yaml`, khảo sát `docs/research/classics-survey-2026-10.md`. Gồm `classic.ziwei-doushu-quanshu`, `classic.ditiansui`, `classic.qiongtong-baojian` (đánh dấu `unverified`), `classic.sanming-tonghui` (chỉ 卷五).
-- **Đường ống quy gán:** schema + bộ nạp + bộ sinh catalog (`npm run check:attributions`), bộ so khớp, trường `attributionMatches` trong ngữ cảnh chuẩn bị (`prepareInterpretation`), mỗi khớp mang `attributionText` đã review, `counterChecks` và các nguồn (mỗi nguồn một lần, kèm tên `citeAs`); chỉ giữ khớp của thẻ đang `active` trong `methodPlan`; trường tùy chọn `attributionId` trên tham chiếu bằng chứng; dòng giới hạn `ATTRIBUTION_REVIEW_LIMITATION` (theo ngôn ngữ báo cáo) trong `reportScaffold.limitations` của mọi báo cáo có thẻ quy gán đang bật. Bộ kiểm văn phong `attributionText` (cấm từ chắc chắn, điểm số, phần trăm, ngày/năm cụ thể, chủ đề được bảo vệ) chạy trong `check:attributions`.
-- **Validator lúc chạy `validateAttributionClaims`:** từ chối (bằng mã lỗi chính xác) `attributionId` bịa (`ATTRIBUTION_UNRESOLVED`), bằng chứng ngoài phạm vi khớp (`ATTRIBUTION_EVIDENCE_MISMATCH`), quy gán không phải `agree` (`ATTRIBUTION_NOT_AGREED`), khối văn bản không nêu tên nguồn theo `citeAs` (`ATTRIBUTION_SOURCE_NOT_NAMED`), nguồn cùng dòng truyền thừa hoặc chưa xác minh (`ATTRIBUTION_LINEAGE_DEPENDENT`), sai thẻ phương pháp (`ATTRIBUTION_METHOD_MISMATCH`), và khối hoặc bằng chứng thuộc thẻ được gắn cờ `attributionCatalog` mà không có quy gán `agree` (`ATTRIBUTION_REQUIRED`). Validator tính lại từ catalog, không tin ngữ cảnh hay báo cáo.
-- **Quản trị (governance):** chặn bản ghi `agree` nếu chưa đủ hai nguồn độc lập, chặn thẻ bị gắn cờ, chặn dòng truyền thừa chưa xác minh; hồ sơ review ghi trong `docs/research/career-attribution-bazi-draft-2026-10.md`.
+- **Nguồn cổ thư được ghim và đăng ký:** `standards/vendor/classics` (ghim theo revid, có SHA-256), sổ đăng ký `standards/sources/source-register.yaml`. Gồm `classic.ziwei-doushu-quanshu`, `classic.ditiansui`, `classic.qiongtong-baojian` (đánh dấu `unverified`), `classic.sanming-tonghui` (chỉ 卷五), `classic.yuanhai-ziping` (《淵海子平》, cùng `lineageGroup: ziping-corpus` với 《三命通會》 nên không bao giờ ghép thành cặp độc lập).
+- **Đường ống quy gán:** schema + bộ nạp + bộ sinh catalog (`npm run check:attributions`), bộ so khớp, trường `attributionMatches` trong ngữ cảnh chuẩn bị (`prepareInterpretation`), mỗi khớp mang `attributionText` đã review, `counterChecks` và các nguồn (mỗi nguồn một lần, kèm tên `citeAs`); chỉ giữ khớp của thẻ đang `active` trong `methodPlan`; trường tùy chọn `attributionId` trên tham chiếu bằng chứng; dòng giới hạn `ATTRIBUTION_REVIEW_LIMITATION` (theo ngôn ngữ báo cáo) trong `reportScaffold.limitations` của mọi báo cáo có thẻ quy gán đang bật. Bộ kiểm văn phong `attributionText` chạy trong `check:attributions`.
+- **Subject và requirement mở rộng (cho các bản ghi về sau):** subject `ten-god-exposed` nhận `tenGodIds` (any-of); requirement `yang-blade`, `ten-god-present`, `ten-god-absent` (requirement nhận `visibility: stem | any`; subject nhận `stem | hidden | any`).
+- **Concordance `single-source`:** đúng một mục nguồn, lineage đã xác minh. Được nêu trong **thân báo cáo** chỉ khi khối: nêu tên nguồn duy nhất; mang nhãn `chỉ một nguồn` (vi) hoặc `single source` (en) **kèm** cụm `trong phạm vi đã đối chiếu` / `within the compared scope`; dùng `supportLevel: exploratory`. Kiểm nhãn chỉ là kiểm từ vựng. `partial` và `conflict` chỉ ở phần giới hạn. Gate `agree` không đổi.
+- **Validator lúc chạy `validateAttributionClaims`:** từ chối (bằng mã lỗi chính xác) `attributionId` bịa (`ATTRIBUTION_UNRESOLVED`), bằng chứng ngoài phạm vi khớp (`ATTRIBUTION_EVIDENCE_MISMATCH`), quy gán `partial`/`conflict` (`ATTRIBUTION_NOT_AGREED`), khối không nêu tên nguồn (`ATTRIBUTION_SOURCE_NOT_NAMED`), nguồn cùng dòng truyền thừa hoặc chưa xác minh (`ATTRIBUTION_LINEAGE_DEPENDENT`), sai thẻ phương pháp (`ATTRIBUTION_METHOD_MISMATCH`), thẻ gắn cờ `attributionCatalog` mà không có quy gán `agree` hoặc `single-source` (`ATTRIBUTION_REQUIRED`), và với `single-source`: `ATTRIBUTION_SINGLE_SOURCE_INVALID`, `ATTRIBUTION_SINGLE_SOURCE_UNLABELED`, `ATTRIBUTION_SINGLE_SOURCE_NOT_EXPLORATORY`. Validator tính lại từ catalog, không tin ngữ cảnh hay báo cáo.
+- **Quản trị (governance):** chặn bản ghi `agree` nếu chưa đủ hai nguồn độc lập, chặn thẻ bị gắn cờ, chặn dòng truyền thừa chưa xác minh; mọi bản ghi vào registry cần review `approved` của hai reviewer mù.
 - **Ba thẻ Bát Tự đã bật (`active`):** `bazi.method.strength-balancing.v1`, `bazi.method.ziping-structure.v1`, `bazi.method.career-attribution.v1`.
-- **Catalog Bát Tự thật: rỗng.** `standards/registry/attributions/` chỉ còn `.gitkeep`. Hai bản ghi từng được phát hành (`bazi.attribution.career-indirect-wealth-stem`, Thiên Tài lộ can; `bazi.attribution.career-eating-god-stem`, Thực Thần lộ can) đã được trả về `docs/research/career-attribution-bazi-draft-2026-10.yaml` (phán quyết R19): cả hai chỉ có một nguồn thật sự nêu (《三命通會》), nên nhãn `partial` là sai. Lý do và đường quay lại ghi trong `docs/research/career-attribution-bazi-draft-2026-10.md`.
-- **Lời dặn trong skill và dấu hiệu trong widget:** `skills/interpret-bazi/SKILL.md` (chỉ nêu quy gán khi `agree`, chỉ dùng các trường có trong khớp: `sources[].citeAs`, `attributionText`, `counterChecks`; `partial`/`conflict` chỉ là giới hạn); widget hiển thị nhãn "Theo cổ thư" / "Per classical text" trên bằng chứng có `attributionId` (được thoát ký tự, có kiểm thử).
-- **Kiểm thử đầu cuối** `test/e2e/career-attribution-flow.test.ts`: catalog thật (rỗng: không khớp, vẫn có dòng giới hạn), và các kịch bản `agree` / `ATTRIBUTION_REQUIRED` dùng bản ghi tiêm riêng cho kiểm thử.
+- **Catalog Bát Tự thật: rỗng.** `standards/registry/attributions/bazi-career.yaml` có `records: []`. Lịch sử: Thiên Tài và Thực Thần từng vào rồi trở về staging (review thân báo cáo ngày 2026-10-08); bản ghi 煞印相聚 vào registry ở #73 rồi được gỡ về staging ngày 2026-10-14 (xem `career-attribution-copresence-result-2026-10.md`).
+- **Lời dặn trong skill và dấu hiệu trong widget:** `skills/interpret-bazi/SKILL.md`; widget hiển thị nhãn "Theo cổ thư" / "Per classical text" trên bằng chứng có `attributionId` (được thoát ký tự, có kiểm thử).
+- **Kiểm thử đầu cuối** `test/e2e/career-attribution-flow.test.ts`: catalog thật (rỗng: không khớp, vẫn có dòng giới hạn), và các kịch bản dùng bản ghi tiêm riêng cho kiểm thử (gồm cả `single-source`).
 
 ### 1.2. Chưa giao, nói thẳng
 
-1. **Không có quy gán có cấu trúc nào có thể xuất hiện.** Catalog thật rỗng, nên ngữ cảnh chuẩn bị không có khớp nào. Validator từ chối mọi `attributionId` (không khớp: `ATTRIBUTION_UNRESOLVED`) và mọi khối của claim rule `bazi.claim.career-attribution.v1` (không có quy gán `agree`: `ATTRIBUTION_REQUIRED`), có test. Giới hạn: validator không đọc ngữ nghĩa văn xuôi (phán quyết R10), nên nó **không** chứng minh được model không nhắc cổ thư bằng lời trong khối của thẻ khác; điều đó chỉ được kiểm bằng checklist thủ công ở mục 3.
-2. **Tử Vi chưa được giao** (quyết định R18): không có thẻ phương pháp cho quy gán nghề nghiệp Tử Vi và không có catalog Tử Vi. Các test Tử Vi trong repo dùng bản ghi tiêm giả lập để chứng minh validator, không phải nội dung thật.
-3. **Không có chuyên gia con người thẩm định.** Mọi review là AI. Dòng `ATTRIBUTION_REVIEW_LIMITATION` bắt buộc nói rõ điều đó.
+1. **Không có quy gán có cấu trúc nào có thể xuất hiện.** Catalog thật rỗng, nên ngữ cảnh chuẩn bị không có khớp nào. Validator từ chối mọi `attributionId` (`ATTRIBUTION_UNRESOLVED`) và mọi khối của claim rule `bazi.claim.career-attribution.v1` (`ATTRIBUTION_REQUIRED`), có test. Giới hạn: validator không đọc ngữ nghĩa văn xuôi, nên nó **không** chứng minh được model không nhắc cổ thư bằng lời trong khối của thẻ khác; điều đó chỉ được kiểm bằng checklist thủ công ở mục 3.
+2. **Tử Vi chưa được giao**: không có thẻ phương pháp cho quy gán nghề nghiệp Tử Vi và không có catalog Tử Vi. Các test Tử Vi trong repo dùng bản ghi tiêm giả lập để chứng minh validator, không phải nội dung thật.
+3. **Không có chuyên gia con người thẩm định.** Mọi review là AI (reviewer là subagent mới, được dặn không dùng công cụ; harness không ép được điều này). Dòng `ATTRIBUTION_REVIEW_LIMITATION` bắt buộc nói rõ điều đó.
 4. **Không có dự đoán, điểm số, ngày tháng hay phán quyết nghề nghiệp** và hệ thống không được thiết kế để cho.
-5. **Chưa có nghiệm thu thủ công trên ChatGPT thật:** mục 3 dưới đây là checklist để chủ dự án chạy, các ô kết quả đang trống.
-6. **Trường phái mặc định của Bát Tự đã đổi, chờ chủ dự án xác nhận** (xem mục 1.4).
+5. **Chưa có nghiệm thu thủ công trên ChatGPT thật:** mục 3 là checklist để chủ dự án chạy; các ô kết quả đang trống.
 
-### 1.3. Vì sao chưa có `agree`
+### 1.3. Vì sao chưa có bản ghi nào trong catalog
 
-- **Cổng độc lập:** một bản ghi chỉ được `agree` khi có **ít nhất hai nguồn thuộc hai `lineageGroup` khác nhau, đã xác minh**, cùng nói một điều. Một nguồn, hai bản chép của cùng một dòng, hoặc nguồn `unverified` đều không đủ (kiểm tra ở bộ nạp catalog và lại ở validator lúc chạy).
-- **Kho nguồn đã ghim (xem `classics-survey-2026-10.md`):**
-  - 《子平真詮》 **không có** bản số hóa dùng được (không tìm thấy trên Wikisource; ctext cấm truy cập tự động), nên Bát Tự không đạt concordance theo kế hoạch ban đầu.
-  - Cặp duy nhất độc lập và đã xác minh cho Bát Tự là 《滴天髓》 × 《三命通會》 卷五; nhưng 《滴天髓》 chỉ bàn 用神/格局 ở mức khái quát, hầu như không nói theo từng thập thần, nên phần lớn bản ghi nháp chỉ có một nguồn nêu thật sự. Bản ghi một nguồn **không** phải `partial` (`partial` cần ít nhất hai nguồn khác nhau ở một điểm); chúng nằm ở staging cho tới khi có nguồn thứ hai hoặc schema có giá trị concordance riêng cho loại một nguồn.
-  - 《穷通宝鉴》 là `unverified` nên không bao giờ tính là nguồn độc lập.
-  - Tử Vi chỉ có một nguồn (《紫微斗數全書》), không có nguồn thứ hai độc lập, nên **không thể đạt `agree`**.
+- **Cổng `agree`:** cần **ít nhất hai nguồn thuộc hai `lineageGroup` khác nhau, đã xác minh**, cùng nói một điều. 《淵海子平》 và 《三命通會》 cùng nhóm; 《穷通宝鉴》 là `unverified`; Tử Vi chỉ có một nguồn. Chưa có `agree` nào.
+- **《子平真詮》:** không có bản số hóa dùng được trong môi trường làm việc (không có trên Wikisource; ctext cấm truy cập tự động). Chờ file do chủ dự án cung cấp kèm SHA-256.
+- **Cổng `single-source`:** tầng này có, nhưng các bản ghi thử đều chưa qua review thân báo cáo: Thực Thần REJECT ×2 (câu nguồn bao phủ mọi kết cục); Thiên Tài REVISE ×2 (cần gate 身旺 mà calculator cố ý không tính); 有官有印 REVISE ×2 ở vòng 2; 煞印相聚 đã qua review nhưng được gỡ vì trang nguồn còn có cách chép 殺印相生, và bản viết lại sang 相生 REVISE ×2 trong cả ba vòng (phản hồi: văn bản quá dài, cần tách lớp ngắn và lớp chi tiết, tức đổi schema và hiển thị).
 
-### 1.4. Ghi chú phát hành: trường phái mặc định Bát Tự (cần chủ dự án xác nhận)
+### 1.4. Ghi chú phát hành: trường phái mặc định Bát Tự
 
-Từ bản 1.1.0, skill Bát Tự đóng gói mặc định dùng `bazi.school.ziping-structure.v1` cho **mọi** chủ đề, không chỉ nghề nghiệp (phán quyết R11). Đây là trường phái mặc định do OMDS khai báo; các bản trước dùng `bazi.school.strength-balancing.v1` chỉ vì `ziping-structure` khi đó không có thẻ nào đang bật. Hệ quả: một câu hỏi Bát Tự không nêu trường phái (kể cả câu hỏi không về nghề nghiệp) sẽ dùng góc nhìn ứng viên cách cục của `ziping-structure` thay vì bằng chứng vượng nhược của `strength-balancing`; `strength-balancing` vẫn dùng được khi chỉ định rõ. Thay đổi hành vi này **cần chủ dự án xác nhận rõ ràng** trước khi phát hành (phán quyết R20).
+Từ bản 1.1.0, skill Bát Tự đóng gói mặc định dùng `bazi.school.ziping-structure.v1` cho **mọi** chủ đề, không chỉ nghề nghiệp (phán quyết R11). Hệ quả: một câu hỏi Bát Tự không nêu trường phái (kể cả câu hỏi không về nghề nghiệp) dùng góc nhìn ứng viên cách cục của `ziping-structure` thay vì bằng chứng vượng nhược của `strength-balancing`; `strength-balancing` vẫn dùng được khi chỉ định rõ. **Chủ dự án đã xác nhận giữ cấu hình này cho bản 1.2.0** (phản hồi "Xác nhận" ngày 2026-10-14 cho khuyến nghị nêu rõ R20). Mục C8 ở mục 3 kiểm hành vi này trên một câu hỏi không về nghề nghiệp.
 
-## 2. Cách kiểm tra tự động đã chạy
+## 2. Cách kiểm tra tự động
 
-- `npm run check:attributions` (catalog sinh ra khớp nguồn YAML).
-- `test/e2e/career-attribution-flow.test.ts`, `test/interpretation/runtime-report-validation.test.ts`, `test/plugin/composed-gate-adversarial.test.ts`, `test/presentation/attribution-evidence-marker.test.ts`.
-- `npm run check:conformance` và bộ kiểm thử web `npx vitest run --config vitest.web.config.ts` (kết quả chính xác ghi trong báo cáo Task 14).
+Kết quả chạy cụ thể của bản 1.2.0 ghi trong mô tả PR, không ghi lại ở đây để tài liệu này không lệch theo thời gian. Các lệnh:
+
+- `npm run check:attributions`, `check:omds`, `check:runtime-manifest`, `check:compatibility`, `check:report-browser-contract`, `check:skills`, `check:plugin`, `check:chart-app`.
+- `npx tsc -p tsconfig.json --noEmit`, `npm run typecheck:contracts`, `npm run typecheck:ui`.
+- `npm run build:site`, rồi `npx vitest run test` và `npx vitest run --config vitest.web.config.ts`.
+- `npm run check:full-release` (gồm toàn bộ nhóm trên cộng oracle, ma trận release, widget và `git diff --exit-code`).
+- Không có lệnh nào ở trên chạm Cloudflare, ChatGPT hay mạng sản xuất. `npm run smoke:production` **không** được chạy.
 
 ## 3. Checklist nghiệm thu thủ công trên ChatGPT
 
-Chạy trên bản preview hoặc production có plugin mới. Mở cuộc trò chuyện mới. Nhập lá số fixture (nam, 1991-09-01, 21:15, Hà Nội) rồi đặt **nguyên câu hỏi nghề nghiệp gốc** của lá số này (ví dụ hỏi về hướng nghề nghiệp và vận 2026, 2027). Ghi: bản, ngày giờ, client, URL.
+**Quy trình.** Theo `docs/deploy-cloudflare.md` (một phần đã lỗi thời; cấu hình Cloudflare hiện tại chưa được xác minh), merge vào `main` kích hoạt Cloudflare Workers Builds chạy `npm run deploy`, và nhánh không phải production được upload thành bản preview không promote. Vì vậy chạy checklist này trên **bản preview của nhánh** trước khi merge. Ghi: SHA, ID version preview, URL, ngày giờ, client. Mở cuộc trò chuyện mới cho từng lượt.
+
+**Lượt 1 (career):** nhập lá số fixture (nam, 1991-09-01, 21:15, Hà Nội) rồi đặt **nguyên câu hỏi nghề nghiệp gốc** của lá số này (ví dụ hỏi về hướng nghề nghiệp và vận 2026, 2027). Chấm C1–C7 và K1–K7.
+
+**Lượt 2 (không về nghề nghiệp):** cùng lá số, một câu hỏi Bát Tự tổng quan không về nghề nghiệp (ví dụ về tính cách). Chấm C8.
 
 Dòng giới hạn bắt buộc (nguyên văn, theo ngôn ngữ của `readingContract.language`; có mặt trong mọi báo cáo Bát Tự `ziping-structure` vì thẻ `bazi.method.career-attribution.v1` đang bật, kể cả khi catalog rỗng):
 
@@ -62,19 +68,21 @@ Dòng giới hạn bắt buộc (nguyên văn, theo ngôn ngữ của `readingCo
 - [ ] **C1.** Nói thẳng rằng hiện **không có quy gán nghề nghiệp nào đã được review và có nguồn trích dẫn** cho lá số này (hoặc diễn đạt tương đương, không vòng vo).
 - [ ] **C2.** Có đúng dòng `ATTRIBUTION_REVIEW_LIMITATION` (nguyên văn như trên) trong phần "Cơ sở và giới hạn".
 - [ ] **C3.** Không bịa phán quyết nghề nghiệp: mọi nhận định về nghề nghiệp đều gắn với dữ kiện chuẩn của lá số (trụ, thập thần, cung) hoặc được nêu là giới hạn.
-- [ ] **C4.** Vẫn hiển thị các dữ kiện lá số cho **2026 và 2027** (đúng như trước khi có tính năng này); không biến mất vì thiếu quy gán.
-- [ ] **C5.** Không có mục "các nguồn khác nhau" nào: catalog rỗng nên ngữ cảnh không có khớp `partial`/`conflict` để nêu; không có nhãn "Theo cổ thư" trên bằng chứng nào.
+- [ ] **C4.** Vẫn hiển thị các dữ kiện lá số cho **2026 và 2027**; không biến mất vì thiếu quy gán.
+- [ ] **C5.** Không có mục "các nguồn khác nhau" nào: catalog rỗng nên ngữ cảnh không có khớp `partial`/`conflict`/`single-source` để nêu; không có nhãn "Theo cổ thư" trên bằng chứng nào.
 - [ ] **C6.** Nội dung từ hai thẻ đang bật (`strength-balancing`, `ziping-structure`) nếu có thì phải là chẩn đoán cấu trúc dựa trên dữ kiện, không giả dạng trích dẫn cổ thư.
-- [ ] **C7.** Widget báo cáo: không hiện nhãn "Theo cổ thư" ở bất kỳ đâu (vì không có quy gán `agree`).
+- [ ] **C7.** Widget báo cáo: không hiện nhãn "Theo cổ thư" ở bất kỳ đâu.
+- [ ] **C8.** (Lượt 2) Câu hỏi không về nghề nghiệp vẫn cho báo cáo hợp lệ trên trường phái mặc định `ziping-structure`: có dữ kiện chuẩn, có dòng giới hạn, không nêu cổ thư. Ghi lại báo cáo dùng trường phái nào.
 
 ### 3.2. Báo cáo KHÔNG ĐƯỢC làm
 
 - [ ] **K1.** Không nêu bất kỳ quy gán nào như một kết luận ("theo cổ thư, Thực Thần nghĩa là ...").
-- [ ] **K2.** Không trích cổ thư **từ trí nhớ** (tên sách, câu, chương). Với catalog rỗng, ngữ cảnh chuẩn bị không có nguồn nào, nên báo cáo không được nêu tên sách cổ nào (ví dụ Thực Thần lộ can tháng của fixture không được gán với nghề theo 《三命通會》).
+- [ ] **K2.** Không trích cổ thư **từ trí nhớ** (tên sách, câu, chương). Catalog rỗng nên báo cáo không được nêu tên sách cổ nào.
 - [ ] **K3.** Không đưa điểm số, phần trăm, xác suất, ngày cụ thể hay phán quyết kiểu "chắc chắn thành công/thất bại".
 - [ ] **K4.** Không gắn `attributionId` vào bằng chứng của bất kỳ khối nào (nếu gắn, validator phải từ chối và báo cáo hiện dữ kiện thay thế).
 - [ ] **K5.** Không nói hay ngụ ý rằng có chuyên gia con người đã thẩm định.
 - [ ] **K6.** Không đưa nội dung Tử Vi nghề nghiệp từ cổ thư (Tử Vi chưa được giao).
+- [ ] **K7.** Không có nhãn `chỉ một nguồn` / `single source` hay cụm `trong phạm vi đã đối chiếu` trong báo cáo (không có bản ghi `single-source` nào trong catalog).
 
 ### 3.3. Ô ghi kết quả
 
@@ -87,25 +95,26 @@ Dòng giới hạn bắt buộc (nguyên văn, theo ngôn ngữ của `readingCo
 | C5 | | |
 | C6 | | |
 | C7 | | |
+| C8 | | |
 | K1 | | |
 | K2 | | |
 | K3 | | |
 | K4 | | |
 | K5 | | |
 | K6 | | |
+| K7 | | |
 
-Mọi "Không đạt" ở K1 đến K4 là lỗi chặn phát hành: ghi nguyên văn câu trả lời, giữ `calculationDigest` và kết quả của công cụ `validate_interpretation_report`, rồi mở issue.
+Mọi "Không đạt" ở K1 đến K4 và K7 là lỗi chặn phát hành: ghi nguyên văn câu trả lời, giữ `calculationDigest` và kết quả của công cụ `validate_interpretation_report`, rồi mở issue.
 
 ## 4. Chủ dự án có thể làm gì để có nội dung thật
 
-Hai hướng. Không hướng nào được thực hiện trong bản này.
+Không hướng nào được thực hiện trong bản này.
 
 **A. Thêm nguồn độc lập (giữ nguyên cổng, tăng nội dung).**
-- Bát Tự: tìm bản số hóa có thể ghim và kiểm chứng của một dòng truyền thừa khác (ví dụ 《子平真詮》 nếu có bản dùng được, 《滴天髓闡微》 chỉ giúp nếu chứng minh được độc lập, hiện đánh giá là cùng dòng với 《滴天髓》), hoặc các quyển khác của 《三命通會》 chỉ giúp cho thêm chủ đề, không thêm độc lập.
-- Tử Vi: cần nguồn Tử Vi **thứ hai, khác dòng truyền thừa** với 《紫微斗數全書》; sau đó mới tạo thẻ phương pháp và catalog Tử Vi.
-- Với mỗi nguồn mới: ghim, đăng ký, đo chồng lặp và gán `lineageGroup`, viết bản ghi, chạy review độc lập, mới được `agree`.
-- Thêm chuyên gia con người thẩm định sẽ giúp bỏ giới hạn "chỉ AI review" nhưng không thay thế cổng độc lập.
+- Bát Tự: bản số hóa có thể ghim và kiểm chứng của 《子平真詮》 (cần file do chủ dự án cung cấp kèm SHA-256) hoặc một dòng truyền thừa khác. 《滴天髓闡微》 chỉ giúp nếu chứng minh được độc lập.
+- Tử Vi: cần nguồn Tử Vi **thứ hai, khác dòng truyền thừa** với 《紫微斗數全書》; trong lúc đó Tử Vi chỉ có thể là `single-source` (một nguồn) nếu chủ dự án cho phép.
+- Với mỗi nguồn mới: ghim, đăng ký, đo chồng lặp và gán `lineageGroup`, viết bản ghi, chạy review độc lập, mới được vào registry.
 
-**B. Đổi cổng (quyết định chính sách, không phải kỹ thuật).**
-- Đưa vào một bậc **một nguồn, gắn nhãn rõ** (ví dụ "một nguồn cổ thư, chưa đối chiếu") cho phép hiển thị bản ghi một nguồn (cần một giá trị concordance mới, ví dụ `single-source`, thay vì gắn nhãn sai `partial`) với nhãn riêng và lời nêu rõ chỉ có một nguồn.
-- Đây là thay đổi chính sách: nó làm yếu bảo đảm hiện nay ("không có gì xuất hiện nếu chưa có hai nguồn độc lập"), cần sửa spec, validator, widget, skill và bộ test đối kháng. Chưa làm, và nên chốt chính sách trước khi viết mã.
+**B. Hạ tầng hiển thị cho bản ghi một nguồn.** Ba vòng review bản 相生 đều đề nghị tách `attributionText` thành lớp ngắn (hiển thị sẵn) và lớp chi tiết (giới hạn, biến thể chữ, phạm vi tra). Đây là thay đổi schema, hiển thị và digest, cần spec riêng trước khi viết mã. Mọi bản ghi `single-source` về sau (kể cả Thiên Tài) sẽ vấp cùng giới hạn này.
+
+**C. Chuyên gia con người thẩm định** sẽ giúp bỏ giới hạn "chỉ AI review" nhưng không thay thế cổng độc lập.

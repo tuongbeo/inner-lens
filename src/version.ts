@@ -16,8 +16,17 @@
  * `validateAttributionClaims` gate, the optional `attributionId` evidence field and two reviewed
  * `partial` Bazi records. No `agree` record exists, so no attribution can surface yet; see
  * docs/research/career-attribution-acceptance.md.
+ *
+ * 1.2.0: career attribution, single-source tier (MINOR, additive; the contract digests of
+ * `interpretation-context-schema` and `prepare-interpretation-output` changed). Adds the `single-source`
+ * concordance, the any-of Ten God subject with `yang-blade`, `ten-god-present` and `ten-god-absent`
+ * requirements, reviewed text and sources carried in attribution matches, and a labelled single-source
+ * display in the report body. The shipped attribution registry is empty: the only record that reached
+ * the registry (the 煞印相聚 co-presence record) went back to staging before this release because the pinned
+ * page also carries the 殺印相生 reading of the same poem. See
+ * docs/research/career-attribution-copresence-result-2026-10.md.
  */
-export const WORKER_RELEASE_VERSION = "1.1.0";
+export const WORKER_RELEASE_VERSION = "1.2.0";
 
 /** MCP implementation version, kept separate from release manifests to avoid transport drift. */
 export const SERVICE_VERSION = WORKER_RELEASE_VERSION;
