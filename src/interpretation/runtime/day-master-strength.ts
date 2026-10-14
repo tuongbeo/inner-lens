@@ -39,6 +39,9 @@ function isSupport(value: unknown): boolean {
  * `tenGodIds[i]` aligns with `hiddenStemIds[i]`.
  */
 export function evaluateDayMasterStrength(canonical: unknown, minSupporters: number): DayMasterStrengthResult {
+  if (!Number.isInteger(minSupporters) || minSupporters < 1) {
+    throw new RangeError(`minSupporters must be an integer >= 1, got ${String(minSupporters)}.`);
+  }
   const notStrong: DayMasterStrengthResult = { strong: false, monthCommand: false, supporterPaths: [] };
   const pillars = asArray(asRecord(canonical)?.pillars);
   const monthIndex = pillars.findIndex((value) => asRecord(value)?.position === "month");

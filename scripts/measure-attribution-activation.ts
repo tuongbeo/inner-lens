@@ -104,7 +104,7 @@ export async function main(argv: string[], calculator: ChartCalculator = new Baz
   if (recordsPath !== undefined) table = await measureRecords(recordsPath, calculator);
   else if (criterion === "day-master-strong") {
     const ks = (arg(argv, "--k") ?? "").split(",").filter(Boolean).map(Number);
-    if (ks.length === 0 || ks.some((k) => !Number.isInteger(k) || k < 0)) throw new Error("--k needs a comma list of non-negative integers.");
+    if (ks.length === 0 || ks.some((k) => !Number.isInteger(k) || k < 1)) throw new Error("--k needs a comma list of positive integers (each >= 1).");
     table = await measureCriterion(ks, calculator);
   } else throw new Error("Usage: --criterion day-master-strong --k 1,2,3,4 | --records <path.yaml> [--out <file>]");
   const out = arg(argv, "--out");

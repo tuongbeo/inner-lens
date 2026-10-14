@@ -113,4 +113,14 @@ describe("evaluateDayMasterStrength", () => {
   it("returns a plain non-strong result for a malformed envelope", () => {
     expect(evaluateDayMasterStrength(null, 1)).toEqual({ strong: false, monthCommand: false, supporterPaths: [] });
   });
+
+  it.each([Number.NaN, 0, -1, 1.5, Number.POSITIVE_INFINITY])("rejects minSupporters %s with a RangeError", (invalid) => {
+    const chart = envelope([DIRECT_RESOURCE], [OFFICER, FRIEND], [WEALTH], [WEALTH, ROB]);
+    expect(() => evaluateDayMasterStrength(chart, invalid)).toThrow(RangeError);
+  });
+
+  it("still evaluates a valid integer minSupporters", () => {
+    const chart = envelope([DIRECT_RESOURCE], [OFFICER, FRIEND], [WEALTH], [WEALTH, ROB]);
+    expect(evaluateDayMasterStrength(chart, 1).strong).toBe(true);
+  });
 });
