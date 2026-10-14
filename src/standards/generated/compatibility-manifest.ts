@@ -197,6 +197,11 @@ const canonicalCompatibilityManifest = deepFreeze({
       "state": "active",
       "version": 1
     },
+    "ziwei.method.career-attribution.v1": {
+      "impact": "ziwei",
+      "state": "active",
+      "version": 1
+    },
     "ziwei.method.domain-analysis.v1": {
       "impact": "ziwei",
       "state": "active",

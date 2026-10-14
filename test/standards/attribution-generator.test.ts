@@ -3,8 +3,9 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { stringify } from "yaml";
+import { parse, stringify } from "yaml";
 import { generateAttributionCatalogModule } from "../../scripts/generate-attribution-catalog.js";
+import { loadAttributionCatalog } from "../../src/standards/attribution-catalog.js";
 import { attributionCatalogData } from "../../src/standards/generated/attribution-catalog.js";
 
 const REPO_ROOT = join(import.meta.dirname, "..", "..");
@@ -146,6 +147,26 @@ describe("generateAttributionCatalogModule", () => {
     const root = makeFixtureRoot([bad]);
 
     expect(() => generateAttributionCatalogModule(root)).toThrow(/bazi\.attribution\.career\.bad.*quote not found/s);
+  });
+});
+
+describe("Ziwei career attribution registry (Task 10)", () => {
+  it("ships an empty Ziwei registry file that the real catalog loads", () => {
+    const file = join(REPO_ROOT, "standards", "registry", "attributions", "ziwei-career.yaml");
+    expect(parse(readFileSync(file, "utf8"))).toEqual({ records: [] });
+    expect(loadAttributionCatalog(REPO_ROOT).filter(({ methodCardId }) => methodCardId.startsWith("ziwei."))).toEqual([]);
+    expect(attributionCatalogData.records.filter(({ methodCardId }) => methodCardId.startsWith("ziwei."))).toEqual([]);
+  });
+
+  it("accepts a record owned by the flagged Ziwei career card", () => {
+    const record = {
+      ...attribution("ziwei.attribution.career.fixture", ["classic.fake-a", "classic.fake-b"]),
+      schoolProfileId: "ziwei.school.zhongzhou.v1",
+      methodCardId: "ziwei.method.career-attribution.v1",
+      claimRuleId: "ziwei.claim.career-attribution.v1",
+      subject: { kind: "ziwei-palace-stars", palaceId: "ziwei.palace.career", starIds: ["ziwei.star.zi-wei", "ziwei.star.tian-xiang"] },
+    };
+    expect(() => generateAttributionCatalogModule(makeFixtureRoot([record]))).not.toThrow();
   });
 });
 

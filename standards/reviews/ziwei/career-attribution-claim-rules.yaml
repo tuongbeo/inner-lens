@@ -1,0 +1,33 @@
+version: 1
+records:
+  - claimRuleId: ziwei.claim.career-attribution.v1
+    methodCardId: ziwei.method.career-attribution.v1
+    schoolProfileId: ziwei.school.zhongzhou.v1
+    domain: career-attribution
+    allowedObservation: "Chỉ được thuật lại, dưới dạng quy gán truyền thống có nêu tên nguồn, những bản ghi attribution nghề nghiệp mà bộ đối chiếu tất định phía máy chủ đã trả về trong attributionMatches của ngữ cảnh đã chuẩn bị cho đúng lá số này, thuộc thẻ ziwei.method.career-attribution.v1 và trường phái ziwei.school.zhongzhou.v1, ở tầng natal. Chỉ bản ghi có concordance agree hoặc single-source mới được trình bày như một quy gán, theo dạng \"theo 《…》, … thường được gán …\", nêu tên ít nhất một nguồn (citeAs) trong centralFinding hoặc mechanism, gắn attributionId và đúng evidenceId mà bản ghi đã khớp, và không được mạnh hơn attributionText đã review. Tử Vi hiện chỉ ghim một văn bản cổ nên mọi bản ghi Tử Vi là single-source: phải có nhãn \"chỉ một nguồn\" (\"single source\" khi báo cáo tiếng Anh), cụm phạm vi \"trong phạm vi đã tra\" (\"within the searched scope\"), supportLevel exploratory, và khi bản ghi có attributionDetail thì không vượt các giới hạn (limits) của nó. Bản ghi partial hoặc conflict chỉ được nêu trong phần giới hạn, trình bày cả hai phía và không chọn bên nào."
+    requiredEvidenceGroups:
+      - "attributionMatches của ngữ cảnh đã chuẩn bị: attributionId, methodCardId, claimRuleId, concordance, temporalLayer, evidenceIds và sourceIds của từng bản ghi đã khớp"
+      - "các mục evidenceIndex tương ứng đúng với evidenceIds của bản ghi đã khớp (ví dụ palaceId của cung Quan Lộc, starId của các sao trong cung, và brightnessId khi bản ghi đòi độ sáng), cùng factPath, canonicalIds và provenanceRef"
+      - "bản ghi catalog attribution đã generate: attributionText, attributionDetail khi có, sources (sourceId, locator, trích dẫn Hán nguyên văn), counterChecks, và lineageGroup của nguồn trong source register"
+    counterChecks:
+      - "Với mỗi quy gán, nêu các counterChecks của chính bản ghi (ví dụ sát tinh đồng cung hoặc sao hãm địa khi nguyên văn nêu điều kiện miếu vượng) như bằng chứng phản đối hoặc giới hạn đối chiếu có ranh giới rõ ràng, không lược bỏ điều kiện hay ngoại lệ mà nguyên văn nêu"
+      - "Kiểm tra lại concordance: Tử Vi hiện có đúng một nhóm lineage đã ghim, ziwei-doushu-quanshu (classic.ziwei-doushu-quanshu, 《紫微斗數全書》 bản chép Wikisource, chỉ 卷一 đến 卷三; 卷二 và 卷三 chép bằng chữ giản thể). Không có nguồn Tử Vi độc lập thứ hai nào được ghim, nên không bản ghi Tử Vi nào được đạt agree; mọi bản ghi là single-source và không bao giờ được trình bày như đã được nguồn thứ hai xác nhận"
+      - "Kiểm tra rằng quy gán không bị biến thành ánh xạ cung sang lĩnh vực sống, phán quyết độ sáng hay tứ hóa, hay luận đoán toàn lá số: thẻ ziwei.method.domain-analysis.v1 vẫn ghi REQUESTED_DOMAIN_MAPPING là chưa sẵn có, và quy gán chỉ là liên tưởng truyền thống của văn bản đối với một cung và các sao của nó"
+      - "Ghi rõ trần chất lượng: mapping được trích từ văn bản cổ, kiểm và review bằng AI, chưa có chuyên gia con người thẩm định; bản chép Wikisource không nêu bản gốc và có thể khác bản in"
+    prohibitedConclusions:
+      - "Không đưa ra quy gán nào mà attributionMatches của ngữ cảnh đã chuẩn bị không trả về, và không tự suy ra quy gán từ trí nhớ, từ ý nghĩa sao hay cung, từ một cách cục ghi nhớ hay từ thẻ khác"
+      - "Không trình bày bản ghi partial hoặc conflict như một quy gán (chỉ nêu cả hai phía trong phần giới hạn, không chọn bên); bản ghi single-source chỉ được nêu trong thân báo cáo khi có tên nguồn duy nhất, nhãn \"chỉ một nguồn\" (hoặc \"single source\" khi báo cáo tiếng Anh) kèm cụm phạm vi \"trong phạm vi đã tra\" (hoặc \"within the searched scope\") và supportLevel exploratory, không bao giờ như một quy gán đã được xác nhận"
+      - "Không trộn kết quả với các trường phái Tam Hợp, Phi Tinh hay Khâm Thiên Tứ Hóa, hoặc với báo cáo của hệ thống hay trường phái khác, trong cùng một kết luận"
+      - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ bất kỳ quy gán nào"
+      - "Không đưa ra điểm số, phần trăm, xếp hạng, ngày lịch hay thời điểm cụ thể, và không khẳng định thành bại, thăng tiến hay kết quả nghề nghiệp chắc chắn"
+      - "Không đưa ra lời khuyên nghề nghiệp chuyên môn, không kê biện pháp hóa giải, và không gán tính cách hay số mệnh cố định từ quy gán"
+    sourceRefs:
+      - sourceId: classic.ziwei-doushu-quanshu
+        locator: "紫微斗數全書/卷一@7913704; 紫微斗數全書/卷二@1963110 (九官禄); 紫微斗數全書/卷三@2268626"
+        revision: "850736"
+        note: "Văn bản cổ đã ghim, được nêu tên như nhóm lineage duy nhất ziwei-doushu-quanshu của Tử Vi cho quy tắc này; chỉ 卷一 đến 卷三 được ghim, nên bản ghi có thể là single-source nhưng không bao giờ đạt agree. Mỗi bản ghi attribution tự mang trích dẫn nguyên văn và locator riêng. Văn bản không mang thẩm quyền phương pháp."
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-ziwei-career-claim-rule-review.2026-10-14
+        decision: approved

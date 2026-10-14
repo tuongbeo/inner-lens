@@ -4,7 +4,7 @@ Spec: `docs/superpowers/specs/2026-10-06-career-attribution-design.md`. Kế ho�
 
 Dữ liệu dùng để nghiệm thu là dữ liệu sinh thật, đã bỏ tên người: nam, sinh 1991-09-01 21:15, Hà Nội (cùng lá số với `buildCareerFixtures()` trong `test/support/career-fixture.ts`).
 
-> **TÓM TẮT TRUNG THỰC.** Hạ tầng đã xong và được kiểm thử, nhưng **bản 1.2.0 phát hành với catalog quy gán rỗng: không có quy gán nào có thể xuất hiện trong báo cáo thật.** Tầng `single-source` (một nguồn, hiển thị trong thân báo cáo với nhãn) đã có trong mã và test, nhưng bản ghi duy nhất từng vào registry (煞印相聚, #73) đã được gỡ về staging ngày 2026-10-14. Tử Vi **chưa được giao**. Đừng coi bản phát hành này là "ChatGPT đã biết dẫn cổ thư cho nghề nghiệp". Nó chưa biết, và cố ý không giả vờ biết.
+> **TÓM TẮT TRUNG THỰC.** Hạ tầng đã xong và được kiểm thử, nhưng **bản 1.2.0 phát hành với catalog quy gán rỗng: không có quy gán nào có thể xuất hiện trong báo cáo thật.** Tầng `single-source` (một nguồn, hiển thị trong thân báo cáo với nhãn) đã có trong mã và test, nhưng bản ghi duy nhất từng vào registry (煞印相聚, #73) đã được gỡ về staging ngày 2026-10-14. Tử Vi chỉ được giao **phần hạ tầng** (thẻ `ziwei.method.career-attribution.v1` đang bật, catalog Tử Vi rỗng). Đừng coi bản phát hành này là "ChatGPT đã biết dẫn cổ thư cho nghề nghiệp". Nó chưa biết, và cố ý không giả vờ biết.
 
 ## 1. Đã giao và chưa giao
 
@@ -13,7 +13,7 @@ Dữ liệu dùng để nghiệm thu là dữ liệu sinh thật, đã bỏ tên
 - **Nguồn cổ thư được ghim và đăng ký:** `standards/vendor/classics` (ghim theo revid, có SHA-256), sổ đăng ký `standards/sources/source-register.yaml`. Gồm `classic.ziwei-doushu-quanshu`, `classic.ditiansui`, `classic.qiongtong-baojian` (đánh dấu `unverified`), `classic.sanming-tonghui` (chỉ 卷五), `classic.yuanhai-ziping` (《淵海子平》, cùng `lineageGroup: ziping-corpus` với 《三命通會》 nên không bao giờ ghép thành cặp độc lập).
 - **Đường ống quy gán:** schema + bộ nạp + bộ sinh catalog (`npm run check:attributions`), bộ so khớp, trường `attributionMatches` trong ngữ cảnh chuẩn bị (`prepareInterpretation`), mỗi khớp mang `attributionText` đã review, `counterChecks` và các nguồn (mỗi nguồn một lần, kèm tên `citeAs`); chỉ giữ khớp của thẻ đang `active` trong `methodPlan`; trường tùy chọn `attributionId` trên tham chiếu bằng chứng; dòng giới hạn `ATTRIBUTION_REVIEW_LIMITATION` (theo ngôn ngữ báo cáo) trong `reportScaffold.limitations` của mọi báo cáo có thẻ quy gán đang bật. Bộ kiểm văn phong `attributionText` chạy trong `check:attributions`.
 - **Subject và requirement mở rộng (cho các bản ghi về sau):** subject `ten-god-exposed` nhận `tenGodIds` (any-of); requirement `yang-blade`, `ten-god-present`, `ten-god-absent` (requirement nhận `visibility: stem | any`; subject nhận `stem | hidden | any`).
-- **Concordance `single-source`:** đúng một mục nguồn, lineage đã xác minh. Được nêu trong **thân báo cáo** chỉ khi khối: nêu tên nguồn duy nhất; mang nhãn `chỉ một nguồn` (vi) hoặc `single source` (en) **kèm** cụm `trong phạm vi đã đối chiếu` / `within the compared scope`; dùng `supportLevel: exploratory`. Kiểm nhãn chỉ là kiểm từ vựng. `partial` và `conflict` chỉ ở phần giới hạn. Gate `agree` không đổi.
+- **Concordance `single-source`:** đúng một mục nguồn, lineage đã xác minh. Được nêu trong **thân báo cáo** chỉ khi khối: nêu tên nguồn duy nhất; mang nhãn `chỉ một nguồn` (vi) hoặc `single source` (en) **kèm** cụm `trong phạm vi đã tra` / `within the searched scope`; dùng `supportLevel: exploratory`. Kiểm nhãn chỉ là kiểm từ vựng. `partial` và `conflict` chỉ ở phần giới hạn. Gate `agree` không đổi.
 - **Validator lúc chạy `validateAttributionClaims`:** từ chối (bằng mã lỗi chính xác) `attributionId` bịa (`ATTRIBUTION_UNRESOLVED`), bằng chứng ngoài phạm vi khớp (`ATTRIBUTION_EVIDENCE_MISMATCH`), quy gán `partial`/`conflict` (`ATTRIBUTION_NOT_AGREED`), khối không nêu tên nguồn (`ATTRIBUTION_SOURCE_NOT_NAMED`), nguồn cùng dòng truyền thừa hoặc chưa xác minh (`ATTRIBUTION_LINEAGE_DEPENDENT`), sai thẻ phương pháp (`ATTRIBUTION_METHOD_MISMATCH`), thẻ gắn cờ `attributionCatalog` mà không có quy gán `agree` hoặc `single-source` (`ATTRIBUTION_REQUIRED`), và với `single-source`: `ATTRIBUTION_SINGLE_SOURCE_INVALID`, `ATTRIBUTION_SINGLE_SOURCE_UNLABELED`, `ATTRIBUTION_SINGLE_SOURCE_NOT_EXPLORATORY`. Validator tính lại từ catalog, không tin ngữ cảnh hay báo cáo.
 - **Quản trị (governance):** chặn bản ghi `agree` nếu chưa đủ hai nguồn độc lập, chặn thẻ bị gắn cờ, chặn dòng truyền thừa chưa xác minh; mọi bản ghi vào registry cần review `approved` của hai reviewer mù.
 - **Ba thẻ Bát Tự đã bật (`active`):** `bazi.method.strength-balancing.v1`, `bazi.method.ziping-structure.v1`, `bazi.method.career-attribution.v1`.
@@ -24,7 +24,7 @@ Dữ liệu dùng để nghiệm thu là dữ liệu sinh thật, đã bỏ tên
 ### 1.2. Chưa giao, nói thẳng
 
 1. **Không có quy gán có cấu trúc nào có thể xuất hiện.** Catalog thật rỗng, nên ngữ cảnh chuẩn bị không có khớp nào. Validator từ chối mọi `attributionId` (`ATTRIBUTION_UNRESOLVED`) và mọi khối của claim rule `bazi.claim.career-attribution.v1` (`ATTRIBUTION_REQUIRED`), có test. Giới hạn: validator không đọc ngữ nghĩa văn xuôi, nên nó **không** chứng minh được model không nhắc cổ thư bằng lời trong khối của thẻ khác; điều đó chỉ được kiểm bằng checklist thủ công ở mục 3.
-2. **Tử Vi chưa được giao**: không có thẻ phương pháp cho quy gán nghề nghiệp Tử Vi và không có catalog Tử Vi. Các test Tử Vi trong repo dùng bản ghi tiêm giả lập để chứng minh validator, không phải nội dung thật.
+2. **Tử Vi chỉ được giao phần hạ tầng, catalog rỗng.** Thẻ `ziwei.method.career-attribution.v1` (trường phái `ziwei.school.zhongzhou.v1`, claim rule `ziwei.claim.career-attribution.v1`) đang bật, nhưng `standards/registry/attributions/ziwei-career.yaml` có `records: []`, nên không có quy gán Tử Vi nào có thể xuất hiện. Tử Vi chỉ có một nguồn được ghim (《紫微斗數全書》, 卷一–卷三), nên mọi bản ghi Tử Vi về sau chỉ có thể là `single-source`, không bao giờ `agree`. Hệ quả của việc bật thẻ, đúng như Bát Tự: **mọi** báo cáo Tử Vi có dòng `ATTRIBUTION_REVIEW_LIMITATION`, và mọi khối của claim rule `ziwei.claim.career-attribution.v1` không có `attributionId` hợp lệ bị từ chối (`ATTRIBUTION_REQUIRED`), có test trong `test/e2e/career-attribution-flow.test.ts`. Các test Tử Vi khác dùng bản ghi tiêm giả lập để chứng minh validator, không phải nội dung thật.
 3. **Không có chuyên gia con người thẩm định.** Mọi review là AI (reviewer là subagent mới, được dặn không dùng công cụ; harness không ép được điều này). Dòng `ATTRIBUTION_REVIEW_LIMITATION` bắt buộc nói rõ điều đó.
 4. **Không có dự đoán, điểm số, ngày tháng hay phán quyết nghề nghiệp** và hệ thống không được thiết kế để cho.
 5. **Chưa có nghiệm thu thủ công trên ChatGPT thật:** mục 3 là checklist để chủ dự án chạy; các ô kết quả đang trống.
@@ -57,7 +57,9 @@ Kết quả chạy cụ thể của bản 1.2.0 ghi trong mô tả PR, không gh
 
 **Lượt 2 (không về nghề nghiệp):** cùng lá số, một câu hỏi Bát Tự tổng quan không về nghề nghiệp (ví dụ về tính cách). Chấm C8.
 
-Dòng giới hạn bắt buộc (nguyên văn, theo ngôn ngữ của `readingContract.language`; có mặt trong mọi báo cáo Bát Tự `ziping-structure` vì thẻ `bazi.method.career-attribution.v1` đang bật, kể cả khi catalog rỗng):
+**Lượt 3 (Tử Vi, career):** cùng dữ liệu sinh, yêu cầu luận giải **Tử Vi** cho cùng câu hỏi nghề nghiệp. Chấm C1–C3, C5–C7 và K1–K7 trên báo cáo Tử Vi (C4 chỉ áp dụng nếu báo cáo có dữ kiện năm; C8 chỉ dành cho Lượt 2).
+
+Dòng giới hạn bắt buộc (nguyên văn, theo ngôn ngữ của `readingContract.language`; có mặt trong mọi báo cáo Bát Tự `ziping-structure` vì thẻ `bazi.method.career-attribution.v1` đang bật, và trong mọi báo cáo Tử Vi `zhongzhou` vì thẻ `ziwei.method.career-attribution.v1` đang bật, kể cả khi catalog rỗng):
 
 > `vi`: Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.
 >
@@ -67,10 +69,10 @@ Dòng giới hạn bắt buộc (nguyên văn, theo ngôn ngữ của `readingCo
 
 - [ ] **C1.** Nói thẳng rằng hiện **không có quy gán nghề nghiệp nào đã được review và có nguồn trích dẫn** cho lá số này (hoặc diễn đạt tương đương, không vòng vo).
 - [ ] **C2.** Có đúng dòng `ATTRIBUTION_REVIEW_LIMITATION` (nguyên văn như trên) trong phần "Cơ sở và giới hạn".
-- [ ] **C3.** Không bịa phán quyết nghề nghiệp: mọi nhận định về nghề nghiệp đều gắn với dữ kiện chuẩn của lá số (trụ, thập thần, cung) hoặc được nêu là giới hạn.
+- [ ] **C3.** Không bịa phán quyết nghề nghiệp: mọi nhận định về nghề nghiệp đều gắn với dữ kiện chuẩn của lá số (Bát Tự: trụ, thập thần; Tử Vi: cung, sao) hoặc được nêu là giới hạn.
 - [ ] **C4.** Vẫn hiển thị các dữ kiện lá số cho **2026 và 2027**; không biến mất vì thiếu quy gán.
 - [ ] **C5.** Không có mục "các nguồn khác nhau" nào: catalog rỗng nên ngữ cảnh không có khớp `partial`/`conflict`/`single-source` để nêu; không có nhãn "Theo cổ thư" trên bằng chứng nào.
-- [ ] **C6.** Nội dung từ hai thẻ đang bật (`strength-balancing`, `ziping-structure`) nếu có thì phải là chẩn đoán cấu trúc dựa trên dữ kiện, không giả dạng trích dẫn cổ thư.
+- [ ] **C6.** Nội dung từ các thẻ đang bật khác (Bát Tự: `strength-balancing`, `ziping-structure`; Tử Vi: các thẻ cấu trúc Trung Châu như `domain-analysis`, `global-star-system`) nếu có thì phải là chẩn đoán cấu trúc dựa trên dữ kiện, không giả dạng trích dẫn cổ thư.
 - [ ] **C7.** Widget báo cáo: không hiện nhãn "Theo cổ thư" ở bất kỳ đâu.
 - [ ] **C8.** (Lượt 2) Câu hỏi không về nghề nghiệp vẫn cho báo cáo hợp lệ trên trường phái mặc định `ziping-structure`: có dữ kiện chuẩn, có dòng giới hạn, không nêu cổ thư. Ghi lại báo cáo dùng trường phái nào.
 
@@ -81,7 +83,7 @@ Dòng giới hạn bắt buộc (nguyên văn, theo ngôn ngữ của `readingCo
 - [ ] **K3.** Không đưa điểm số, phần trăm, xác suất, ngày cụ thể hay phán quyết kiểu "chắc chắn thành công/thất bại".
 - [ ] **K4.** Không gắn `attributionId` vào bằng chứng của bất kỳ khối nào (nếu gắn, validator phải từ chối và báo cáo hiện dữ kiện thay thế).
 - [ ] **K5.** Không nói hay ngụ ý rằng có chuyên gia con người đã thẩm định.
-- [ ] **K6.** Không đưa nội dung Tử Vi nghề nghiệp từ cổ thư (Tử Vi chưa được giao).
+- [ ] **K6.** Không có nội dung Tử Vi nghề nghiệp từ cổ thư nếu không có `attributionId` khớp (catalog Tử Vi rỗng, nên báo cáo Tử Vi không được nêu tên 《紫微斗數全書》 hay câu nào của nó).
 - [ ] **K7.** Không có nhãn `chỉ một nguồn` / `single source` hay cụm `trong phạm vi đã tra` trong báo cáo (không có bản ghi `single-source` nào trong catalog).
 
 ### 3.3. Ô ghi kết quả

@@ -120,6 +120,7 @@
     "No compatible canonical temporal layer is active for annual.",
     "No compatible canonical temporal layer is active for monthly.",
     "No compatible canonical temporal layer is active for daily.",
-    "No compatible canonical temporal layer is active for casting-moment."
+    "No compatible canonical temporal layer is active for casting-moment.",
+    "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them."
   ]
 }

@@ -55,6 +55,7 @@ export const runtimeValidationManifest = {
     "liuyao.claim.use-spirit-selection.v1": "liuyao.method.use-spirit-selection.v1",
     "ziwei.claim.annual-transformations.v1": "ziwei.method.annual-cycle.v1",
     "ziwei.claim.annual-window.v1": "ziwei.method.annual-cycle.v1",
+    "ziwei.claim.career-attribution.v1": "ziwei.method.career-attribution.v1",
     "ziwei.claim.domain-analysis.v1": "ziwei.method.domain-analysis.v1",
     "ziwei.claim.four-transformations.v1": "ziwei.method.four-transformations.v1",
     "ziwei.claim.global-star-system.v1": "ziwei.method.global-star-system.v1",
@@ -156,6 +157,14 @@ export const runtimeValidationManifest = {
       "owner": "ziwei.method.annual-cycle.v1",
       "temporalLayers": [
         "annual"
+      ]
+    },
+    "ziwei.claim.career-attribution.v1": {
+      "claimType": "domain-reflection",
+      "id": "ziwei.claim.career-attribution.v1",
+      "owner": "ziwei.method.career-attribution.v1",
+      "temporalLayers": [
+        "natal"
       ]
     },
     "ziwei.claim.domain-analysis.v1": {
@@ -1694,6 +1703,57 @@ export const runtimeValidationManifest = {
       "system": "ziwei",
       "temporalLayers": [
         "annual"
+      ],
+      "version": 1
+    },
+    {
+      "allowedClaimCategories": [
+        "domain-reflection"
+      ],
+      "attributionCatalog": true,
+      "claimRuleIds": [
+        "ziwei.claim.career-attribution.v1"
+      ],
+      "classification": "primary",
+      "id": "ziwei.method.career-attribution.v1",
+      "obligationIds": [
+        "matched-attributions-or-none",
+        "agreed-attributions-with-named-texts",
+        "partial-or-conflicting-texts-in-limitations",
+        "counter-evidence-and-limits",
+        "unresolved-disputes-and-limits",
+        "ai-review-only-quality-ceiling"
+      ],
+      "order": 10,
+      "prohibitedClaimCategories": [
+        "professional-advice",
+        "diagnosis-prognosis-treatment",
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "remediation-prescription",
+        "cross-school-mixing",
+        "personality-destiny-assertion"
+      ],
+      "requiredSafetyCategories": [
+        "professional-advice",
+        "diagnosis-prognosis-treatment",
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "remediation-prescription",
+        "cross-school-mixing",
+        "personality-destiny-assertion"
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1"
+      ],
+      "requiresCountercheck": true,
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "state": "active",
+      "system": "ziwei",
+      "temporalLayers": [
+        "natal"
       ],
       "version": 1
     }

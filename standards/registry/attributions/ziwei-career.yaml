@@ -1,0 +1,5 @@
+# Ziwei career attribution catalog (topic: career), owned by ziwei.method.career-attribution.v1.
+# Empty at release on purpose: the card ships as infrastructure (Task 10, spec 2026-10-14 §6.2). Only one Ziwei
+# classical text is pinned (classic.ziwei-doushu-quanshu, 卷一-卷三), so any future record is single-source and
+# enters this file only after it passes blind review; no record is admitted here before that review.
+records: []

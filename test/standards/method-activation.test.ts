@@ -496,7 +496,7 @@ describe("method activation", () => {
   it("initializes every current method card with a resolvable activation record", () => {
     const currentRegistry = loadMethodActivationRegistry(process.cwd());
 
-    expect(currentRegistry.records).toHaveLength(25);
+    expect(currentRegistry.records).toHaveLength(26);
     expect(currentRegistry.sourceRoles.get("jinchenma94-bazi-skill")).toBe("methodology-reference");
   });
 
@@ -517,7 +517,8 @@ describe("method activation", () => {
   // test/standards/method-prerequisite-satisfiability.test.ts for the standing gate.
   // Task 10A (career attribution plan) activated bazi.method.career-attribution.v1, the first card
   // whose claim rule is backed by classical-text sources under decision D3.
-  it("activates exactly the 16 reviewed, claim-rule-backed, prerequisite-satisfiable method cards under full-interpretation", () => {
+  // Task 10 (career attribution layers, P3) activated ziwei.method.career-attribution.v1 the same way.
+  it("activates exactly the 17 reviewed, claim-rule-backed, prerequisite-satisfiable method cards under full-interpretation", () => {
     const registry = loadMethodActivationRegistry(process.cwd());
     const activeIds = registry.records
       .filter(({ state }) => state === "active")
@@ -536,6 +537,7 @@ describe("method activation", () => {
       "liuyao.method.tomb-storage.v1",
       "liuyao.method.use-spirit-selection.v1",
       "ziwei.method.annual-cycle.v1",
+      "ziwei.method.career-attribution.v1",
       "ziwei.method.domain-analysis.v1",
       "ziwei.method.four-transformations.v1",
       "ziwei.method.global-star-system.v1",
@@ -1097,9 +1099,9 @@ describe("bazi.method.career-attribution.v1 activation (Task 10A)", () => {
       ["classic.sanming-tonghui", "657391"],
       ["classic.yuanhai-ziping", "2593607"],
     ]));
-    // No other card carries the flag yet.
-    expect(omdsCatalogData.methodCards.filter((candidate) => candidate.attributionCatalog === true).map(({ id }) => id))
-      .toEqual([cardId]);
+    // Task 10 (layers P3) flagged the Ziwei career card too; no other card carries the flag.
+    expect(omdsCatalogData.methodCards.filter((candidate) => candidate.attributionCatalog === true).map(({ id }) => id).sort())
+      .toEqual([cardId, "ziwei.method.career-attribution.v1"]);
   });
 
   it("is reported active by the generated runtime manifest with only its school profile as a prerequisite", () => {
@@ -1126,5 +1128,52 @@ describe("bazi.method.career-attribution.v1 activation (Task 10A)", () => {
         }
       }
     }
+  });
+});
+
+describe("ziwei.method.career-attribution.v1 activation (Task 10, layers P3)", () => {
+  const cardId = "ziwei.method.career-attribution.v1";
+
+  it("is active with a single classical-text-backed domain-reflection claim rule, the Ziwei oracle, a review and no waiver", () => {
+    const registry = loadMethodActivationRegistry(process.cwd());
+    const record = registry.records.find(({ methodCardId }) => methodCardId === cardId)!;
+    expect(record.state).toBe("active");
+    expect(record.claimRules).toEqual([{
+      id: "ziwei.claim.career-attribution.v1",
+      claimType: "domain-reflection",
+      temporalLayers: ["natal"],
+      sourceIds: ["classic.ziwei-doushu-quanshu"],
+    }]);
+    const source = registry.sourceRecords.get("classic.ziwei-doushu-quanshu")!;
+    expect(source.role).toBe("classical-text");
+    expect(source.lineageGroup).toBe("ziwei-doushu-quanshu");
+    expect(record.oracleRefs).toEqual(["ziwei-temporal-oracle"]);
+    expect(record.reviews).toEqual([{
+      role: "normalization-safety-review",
+      reviewer: "ai-automated-review-no-human-expert",
+      revision: "task-ziwei-career-claim-rule-review.2026-10-14",
+      decision: "approved",
+    }]);
+    // No methodology dispute names the Zhongzhou school, so the dispute gate leaves nothing to waive.
+    expect(record.disputeWaivers).toEqual([]);
+  });
+
+  it("is declared an attribution-catalog card owning its classical source at the pinned revision", () => {
+    const card = omdsCatalogData.methodCards.find(({ id }) => id === cardId)!;
+    expect(card.attributionCatalog).toBe(true);
+    expect(card.schoolProfileId).toBe("ziwei.school.zhongzhou.v1");
+    expect(card.status).toBe("school-specific");
+    expect([...card.requires]).toEqual(["ziwei.school.zhongzhou.v1"]);
+    expect(card.requiresCountercheck).toBe(true);
+    expect(card.sources.map(({ sourceId, revision }) => [sourceId, revision])).toEqual([["classic.ziwei-doushu-quanshu", "850736"]]);
+  });
+
+  it("is reported active by the generated runtime manifest with only its school profile as a prerequisite", () => {
+    const method = runtimeValidationManifest.methods.find(({ id }) => id === cardId)!;
+    expect(method.state).toBe("active");
+    expect(method.attributionCatalog).toBe(true);
+    expect([...method.requires]).toEqual(["ziwei.school.zhongzhou.v1"]);
+    expect(method.claimRuleIds).toEqual(["ziwei.claim.career-attribution.v1"]);
+    expect([...method.temporalLayers]).toEqual(["natal"]);
   });
 });

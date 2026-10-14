@@ -456,3 +456,50 @@ describe("career attribution displays on the validate tool result", () => {
     expect(Object.hasOwn(result, "attributionDisplays")).toBe(false);
   });
 });
+
+/**
+ * Task 10 (layers P3): `ziwei.method.career-attribution.v1` is active and flagged `attributionCatalog`
+ * with an EMPTY shipped Ziwei registry. Activating it adds the AI-review limitation to every Ziwei
+ * report and makes `ATTRIBUTION_REQUIRED` apply to blocks of this card, exactly as for Bazi.
+ */
+describe("career attribution flow on the flagged Ziwei card (shipped empty catalog)", () => {
+  const ziweiCareerCard = "ziwei.method.career-attribution.v1";
+  const ziweiCareerRule = "ziwei.claim.career-attribution.v1";
+  const ziweiViContract = { ...ziweiContract, language: "vi" as const };
+
+  async function setup() {
+    const { ziwei } = await buildCareerFixtures();
+    const context = await prepareInterpretation({ system: "ziwei", canonicalResult: ziwei, readingContract: ziweiViContract });
+    return { ziwei, context };
+  }
+
+  it("ziwei with an empty catalog: no matches, limitation present", async () => {
+    const { context } = await setup();
+    expect(context.methodPlan.find(({ methodCardId }) => methodCardId === ziweiCareerCard)?.status).toBe("active");
+    expect(context.attributionMatches).toEqual([]);
+    expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.vi);
+  });
+
+  it("ziwei block without attributionId is rejected with ATTRIBUTION_REQUIRED", async () => {
+    const { ziwei, context } = await setup();
+    const owner = { methodCardId: ziweiCareerCard, claimRuleId: ziweiCareerRule };
+    const report = structuredClone(context.reportScaffold) as Record<string, unknown>;
+    report.domainAnalysis = [block(
+      ziweiCareerRule,
+      [evidenceFor(context, "palaces[11].stars[0].starId", owner)],
+      { centralFinding: "Theo 《紫微斗數全書》, sao ở cung Quan Lộc thường được gán với một hướng nghề.", mechanism: "Bounded mechanism." },
+    )];
+    const result = await validateRuntimeReport({
+      canonicalResult: ziwei,
+      readingContract: ziweiViContract,
+      preparedContextDigest: context.preparedContextDigest,
+      report,
+      attempt: 1,
+    });
+    expect(result.valid).toBe(false);
+    expect(result.errors.map(({ code, path }) => `${code} ${path}`)).toEqual([
+      "ATTRIBUTION_REQUIRED /report/domainAnalysis/0",
+      "ATTRIBUTION_REQUIRED /report/domainAnalysis/0/supportingEvidence/0",
+    ]);
+  });
+});

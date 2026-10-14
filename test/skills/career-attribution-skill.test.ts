@@ -44,18 +44,26 @@ describe("career attribution skill wording", () => {
     expect(sentence).toMatch(/never present[^.]*agreed or confirmed/);
   });
 
-  it("does not leak attribution wording into the Ziwei entrypoint", () => {
-    for (const needle of [...Object.values(statements), "attributionMatches", "attribution"]) {
-      expect(ziwei, needle).not.toContain(needle);
-    }
+  it("carries the same attribution statements in the Ziwei entrypoint's draft step (Task 10)", () => {
+    const draftOf = (skill: string) => skill.split("\n").find((line) => line.startsWith("5. **draft_report_v2**")) ?? "";
+    const attributionSentencesOf = (draft: string) => draft.split(/(?<=\.)\s+/)
+      .filter((sentence) => /attributionMatches|attributionId|ATTRIBUTION_REVIEW|citeAs|attributionText|counterChecks|single-source/.test(sentence));
+    const ziweiDraft = draftOf(ziwei);
+    for (const needle of Object.values(statements)) expect(ziweiDraft, needle).toContain(needle);
+    expect(ziweiDraft).toMatch(/`chỉ một nguồn`[^.]*`trong phạm vi đã tra`/);
+    expect(ziweiDraft).toMatch(/`single source`[^.]*`within the searched scope`/);
+    expect(ziweiDraft).toMatch(/AI-reviewed[^.]*no human expert/);
+    const baziSentences = attributionSentencesOf(draftOf(bazi));
+    expect(baziSentences.length).toBeGreaterThan(0);
+    expect(attributionSentencesOf(ziweiDraft)).toEqual(baziSentences);
   });
 
-  it("introduces no Bazi school-selection rule in the attribution sentences", () => {
-    const draft = bazi.split("\n").find((line) => line.startsWith("5. **draft_report_v2**")) ?? "";
+  it.each([["bazi", bazi], ["ziwei", ziwei]])("introduces no school-selection rule in the %s attribution sentences", (_system, skill) => {
+    const draft = skill.split("\n").find((line) => line.startsWith("5. **draft_report_v2**")) ?? "";
     const attributionSentences = draft.split(/(?<=\.)\s+/).filter((sentence) => /attributionMatches|attributionId|ATTRIBUTION_REVIEW|citeAs|attributionText|counterChecks/.test(sentence));
     expect(attributionSentences.length).toBeGreaterThan(0);
     for (const sentence of attributionSentences) {
-      expect(sentence).not.toMatch(/school|profile|ziping|strength-balancing|climate/i);
+      expect(sentence).not.toMatch(/school|profile|ziping|strength-balancing|climate|zhongzhou/i);
     }
   });
 });
