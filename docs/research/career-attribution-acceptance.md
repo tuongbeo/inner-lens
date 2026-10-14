@@ -118,3 +118,17 @@ Không hướng nào được thực hiện trong bản này.
 **B. Hạ tầng hiển thị cho bản ghi một nguồn.** Ba vòng review bản 相生 đều đề nghị tách `attributionText` thành lớp ngắn (hiển thị sẵn) và lớp chi tiết (giới hạn, biến thể chữ, phạm vi tra). Đây là thay đổi schema, hiển thị và digest, cần spec riêng trước khi viết mã. Mọi bản ghi `single-source` về sau (kể cả Thiên Tài) sẽ vấp cùng giới hạn này.
 
 **C. Chuyên gia con người thẩm định** sẽ giúp bỏ giới hạn "chỉ AI review" nhưng không thay thế cổng độc lập.
+
+## 5. Khảo sát Tử Vi (2026-10-14) và quyết định
+
+Quyết định của chủ dự án: **không làm Tử Vi trong bản 1.2.0; gộp vào dự án chung đã hoãn** (tách `attributionText` thành lớp ngắn và lớp chi tiết, tiêu chí 身旺 do chủ dự án định nghĩa, và requirement mới cho Tử Vi). Dự án chung chưa bắt đầu. Chưa có câu nào được gửi review.
+
+Kết quả khảo sát, để dự án chung dùng lại:
+
+- **Nguồn:** 《紫微斗數全書》 chỉ ghim 卷一 đến 卷三 (Wikisource; 卷二 và 卷三 viết giản thể; không nêu bản gốc; đề tên 陳希夷, vốn là託名). Nhóm dòng truyền thừa `ziwei-doushu-quanshu` đã xác minh nên được phép `single-source`; không thể đạt `agree`.
+- **Nơi có câu hẹp:** mục 九官祿 (卷二). Nhiều tổ hợp hai sao đồng cung ở cung Quan Lộc được sách nêu ở cả hai chiều (cùng một sách, không phải nguồn thứ hai): 廉貞+七殺 (「七殺同軍旅出身」, 「廉貞同功名顯達」), 紫微+天相 (「天相加內外權貴清正」, 「紫微同權貴」), 天機+天梁 (「天梁同文武之材」, 「天機同崢嶸貴顯」), 紫微+天府 (「天府同權貴名利兩全」, 「紫微同文武聲名」). Câu được hiển thị sau chuẩn hóa giản→phồn; cổng so khớp cũng chuẩn hóa như vậy.
+- **Hạ tầng hiện có:** subject `ziwei-palace-stars` (cung + mọi sao trong `starIds` đều có mặt) diễn đạt được các cặp này; `ziwei-annual-transformation` chưa hỗ trợ. Fact của lá số có `brightnessId` (廟旺…), `transformationId` (四化), cung đối và tam hợp, nhưng subject hiện không kiểm độ sáng hay 四化.
+- **Tỉ lệ kích hoạt** (mẫu 2640 lá số: 1950-2004, ngày 15 tháng 1/4/7/10, đủ 12 giờ, nam; mẫu đầu tiên chỉ dùng giờ 丑辰未戌 nên bị lệch và đã bỏ): **mọi cặp 1,3–1,6%** (lý thuyết ≈ 1/72 ≈ 1,4%), nên chưa tính điều kiện độ sáng.
+- **Điều làm khó:** (1) câu đầu dòng thường kèm 入廟/廟旺 mà subject chưa kiểm, cùng loại lỗ hổng như 身旺; (2) chưa có thẻ phương pháp Tử Vi cho quy gán nghề nghiệp: chỉ `bazi.method.career-attribution.v1` có cờ `attributionCatalog`, nên cần thẻ mới, claim rule, lời dặn skill, kích hoạt, sinh lại OMDS/manifest và đổi digest; (3) phủ hẹp; (4) kết cục kiểu quan trường (武職, 軍旅出身, 權貴) gặp vấn đề "tiền đề làm quan khó áp dụng" như 有官有印 ở Bát Tự; (5) cùng giới hạn văn bản dài đã chặn bản 相生.
+- **Ứng viên nếu thử sau này:** 紫微+天相 (cả hai chiều cùng nói 權貴, không dính 武職/軍旅).
+- **Chưa xem:** 卷一 (諸星問答論) và 卷三 (論諸星同垣各司所宜分別富貴貧賤夭壽), nơi có câu về của cải và thọ yểu, vốn bị bộ kiểm văn phong và chủ đề nhạy cảm chặn.
