@@ -281,11 +281,11 @@ describe("layered attribution gate", () => {
     expect(() => check([rec])).not.toThrow();
   });
 
-  it("rejects a short layer over 280 code points", () => {
+  it("rejects a short layer over 420 code points", () => {
     const base = "Theo 《子平真詮》: 「官星透幹」 ";
-    const filler = "𠮷".repeat(280 - [...base].length);
+    const filler = "𠮷".repeat(420 - [...base].length);
     expect(() => check([record({ attributionText: base + filler })])).not.toThrow();
-    expect(messageOf([record({ attributionText: base + filler + "𠮷" })])).toContain("attributionText exceeds 280");
+    expect(messageOf([record({ attributionText: base + filler + "𠮷" })])).toContain("attributionText exceeds 420 code points (found 421)");
   });
 
   it("rejects the phrase đối chiếu in short or detail layer", () => {

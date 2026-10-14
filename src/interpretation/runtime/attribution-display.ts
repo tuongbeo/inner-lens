@@ -7,8 +7,8 @@ import { reportEvidenceReferences } from "./report-evidence.js";
 
 /** Fixed reader-facing badges (plan Global Constraints), keyed by `readingContract.language`. */
 export const ATTRIBUTION_DISPLAY_BADGES = Object.freeze({
-  vi: Object.freeze({ always: "Theo cổ thư", singleSource: "Chỉ một nguồn", exploratory: "Mức thăm dò" }),
-  en: Object.freeze({ always: "Per classical text", singleSource: "Single source", exploratory: "Exploratory" }),
+  vi: Object.freeze({ always: "Theo cổ thư", singleSource: "Chưa có nguồn độc lập thứ hai", exploratory: "Mức thăm dò, độ tin cậy thấp" }),
+  en: Object.freeze({ always: "Per classical text", singleSource: "No independent second source", exploratory: "Exploratory, low confidence" }),
 } as const);
 
 function badgesFor(record: AttributionRecord, language: "vi" | "en"): string[] {

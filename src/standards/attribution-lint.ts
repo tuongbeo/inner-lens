@@ -8,7 +8,7 @@ import type { AttributionDetail } from "./types.js";
 const OPENER = "Theo 《";
 
 /** Max length of the short layer, counted in Unicode code points over the whole `attributionText`. */
-export const ATTRIBUTION_SHORT_MAX_CHARS = 280;
+export const ATTRIBUTION_SHORT_MAX_CHARS = 420;
 
 /** Banned in the short layer and every detail string: it implies the machine cross-checked sources. */
 const BANNED_PHRASE = "đối chiếu";

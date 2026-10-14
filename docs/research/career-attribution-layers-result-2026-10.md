@@ -50,34 +50,46 @@ What `searchScope` claims, and the command it rests on: three keywords searched 
 
 ## Gate
 
-Throwaway script outside the repo: `/tmp/claude-0/-home-user-inner-lens/0dc42292-d44e-5aa3-9548-4c51e797a7a3/scratchpad/gate.mts`. It schema-validates the staging file with `standards/schemas/attribution.schema.json`, runs both lints, computes the digest, then calls the real `assertAttributionCatalog([record], "/home/user/inner-lens")` with the real source register (`standards/sources/source-register.yaml` via the default loader) and real pinned files: once as written (`reviews: []`), once with a placeholder approved review carrying the digest that exists only in memory in the script, and once with a tampered variant quote as a negative control.
+Throwaway script outside the repo: `/tmp/claude-0/-home-user-inner-lens/0dc42292-d44e-5aa3-9548-4c51e797a7a3/scratchpad/gate.mts`. It schema-validates the staging file with `standards/schemas/attribution.schema.json`, runs both lints, and computes the digest. It then calls the real `assertAttributionCatalog([record], "/home/user/inner-lens")` three times, using the real source register (`standards/sources/source-register.yaml`, loaded by default) and the real pinned files:
+- once as written (`reviews: []`);
+- once with a placeholder approved review that carries the digest and exists only in memory inside the script;
+- once with a tampered variant quote, as a negative control.
+
+The short-layer cap is `ATTRIBUTION_SHORT_MAX_CHARS = 420` (raised from 280; see spec §4.1).
 
 ```
 $ npx tsx /tmp/claude-0/-home-user-inner-lens/0dc42292-d44e-5aa3-9548-4c51e797a7a3/scratchpad/gate.mts
 schema valid: true []
 records: 1 reviews in file: []
-attributionText code points: 280
+attributionText code points: 386
 lintAttributionText: []
 lintAttributionDetail: []
 contains "đối chiếu": false | contains "chuyên gia": false
-reviewedTextDigest: 5b484d32b7ca14d16e0c2e8d0c18638ac54a2d48f2043de377cb25b6d44d4c96
+reviewedTextDigest: 314b7412fefcd43622b1b47dc18ee5cdb0a04745b5d6323aefdfce6dc29644db
 gate (reviews: []): Invalid attribution catalog:
 bazi.attribution.career-seven-killings-resource-presence: requires an approved review by ai-automated-review-no-human-expert
 gate (in-memory placeholder review with digest): PASS, no errors
 negative control (tampered variant quote): bazi.attribution.career-seven-killings-resource-presence: variant quote not found verbatim in pinned text of classic.yuanhai-ziping (…): 煞印相合，功名顯達
 ```
 
-Result: with `reviews: []` the only error is the expected missing approval. With the in-memory placeholder every other check passes: primary quote verbatim in the pinned 淵海子平 file, short layer contains 「殺印相生，功名顯達」, length 280 of 280 code points, lint clean on the short layer and on every detail string, both variant quotes verbatim in their pinned files, both variant sources in lineageGroup `ziping-corpus`, equal to the primary source's (no lineage error), single-source with exactly one source. An earlier run of the first wording failed on length (284 code points); the text was shortened, the gate was not touched.
+Result: with `reviews: []` the only error is the expected missing approval. With the in-memory placeholder, every other check passes:
+- the primary quote is verbatim in the pinned 淵海子平 file;
+- the short layer contains 「殺印相生，功名顯達」;
+- the short layer is 386 code points, under the 420 cap;
+- the lint is clean on the short layer and on every detail string;
+- both variant quotes are verbatim in their pinned files;
+- both variant sources are in lineageGroup `ziping-corpus`, the same as the primary source, so there is no lineage error;
+- the record is single-source with exactly one source.
 
 ## Digest
 
-`reviewedTextDigest` (sha256 of the stable JSON of `attributionText` and `attributionDetail`, from `src/standards/attribution-digest.ts`):
+`reviewedTextDigest` is the sha256 of the stable JSON of `attributionText` and `attributionDetail`, computed with `src/standards/attribution-digest.ts`:
 
 ```
-5b484d32b7ca14d16e0c2e8d0c18638ac54a2d48f2043de377cb25b6d44d4c96
+314b7412fefcd43622b1b47dc18ee5cdb0a04745b5d6323aefdfce6dc29644db
 ```
 
-Not written into the record's `reviews`. Any edit to either layer changes it.
+It is not written into the record's `reviews`. Any edit to either layer changes it.
 
 ## Activation measurement
 
@@ -90,17 +102,18 @@ $ npx tsx scripts/measure-attribution-activation.ts --records docs/research/care
 
 Sample: years 1950–2004 × 15 Jan/Apr/Jul/Oct × 12 clock times (one per two-hour branch) × male, timezone Asia/Ho_Chi_Minh = 2640 charts. Rate 284 / 2640 = 10.8%. This figure is for this file only and does not appear in the record text.
 
-Unexplained discrepancy: the shipped record was measured at 8.4% on the original 1760-chart sample, and this 2640-chart sample gives 10.8%. That difference was never explained. This measurement does not explain it: it reproduces 10.8% on the new sample with the same subject and requires, and nothing here was done to compare the two samples or the two measurement scripts (the original script was not kept). The difference remains unexplained.
+Unexplained discrepancy: the shipped record was measured at 8.4% on the original 1760-chart sample, and this 2640-chart sample gives 10.8%. That difference was never explained. This measurement does not explain it: it reproduces 10.8% on the new sample with the same subject and requires (re-run after the text revision: still 284 / 2640; only the text changed, not the condition), and nothing here was done to compare the two samples or the two measurement scripts (the original script was not kept). The difference remains unexplained.
 
 ## Transcript
 
-`docs/research/career-attribution-layers-transcript-2026-10.md` was produced by `/tmp/claude-0/-home-user-inner-lens/0dc42292-d44e-5aa3-9548-4c51e797a7a3/scratchpad/render.mts`: it loads the staging record, builds a catalog-shaped object (the record plus `sources` entries with `title`/`citeAs`/`lineageGroup` taken from the source register for classic.yuanhai-ziping and classic.sanming-tonghui), calls the real `buildAttributionDisplays` on a minimal `vi` report whose one career block cites the record's id, passes the result to the real `renderReportBodyHtml(…, "vi")` from `src/presentation/report-renderer.ts`, and extracts text from the rendered `section.attribution-layers` with jsdom (tags stripped, no retyping). Checks in the script: exactly one display; badges `Theo cổ thư`, `Chỉ một nguồn`, `Mức thăm dò`; `<details>` has no `open` attribute; four detail headings. The first line (the Hán quote with its book) and the line "(Lớp chi tiết, mặc định đóng — người đọc phải bấm mở)" are added by the script as layout notes; everything else is renderer output.
+`docs/research/career-attribution-layers-transcript-2026-10.md` was produced by `/tmp/claude-0/-home-user-inner-lens/0dc42292-d44e-5aa3-9548-4c51e797a7a3/scratchpad/render.mts`: it loads the staging record, builds a catalog-shaped object (the record plus `sources` entries with `title`/`citeAs`/`lineageGroup` taken from the source register for classic.yuanhai-ziping and classic.sanming-tonghui), calls the real `buildAttributionDisplays` on a minimal `vi` report whose one career block cites the record's id, passes the result to the real `renderReportBodyHtml(…, "vi")` from `src/presentation/report-renderer.ts`, and extracts text from the rendered `section.attribution-layers` with jsdom (tags stripped, no retyping). Checks in the script: exactly one display; badges `Theo cổ thư`, `Chưa có nguồn độc lập thứ hai`, `Mức thăm dò, độ tin cậy thấp` (constants in `src/interpretation/runtime/attribution-display.ts`); `<details>` has no `open` attribute; four detail headings. The first line (the Hán quote with its book) and the line "(Lớp chi tiết, mặc định đóng — người đọc phải bấm mở)" are added by the script as layout notes; everything else is renderer output.
 
 ## Files
 
 - `docs/research/career-attribution-bazi-xiangsheng-layers-2026-10.yaml` (staging record, `reviews: []`)
 - `docs/research/career-attribution-layers-transcript-2026-10.md` (what the blind reviewers see)
 - `docs/research/career-attribution-layers-result-2026-10.md` (this file)
+- Code changed alongside (revision for review round 2): `src/standards/attribution-lint.ts` (cap 280 → 420), `src/interpretation/runtime/attribution-display.ts` (badge strings), their tests, and spec §4.1/§4.2/§8
 - Not changed: `standards/registry/attributions/bazi-career.yaml` (still empty)
 
 ## Blind review

@@ -102,7 +102,7 @@ describe("buildAttributionDisplays", () => {
         concordance: "single-source",
         short: `Theo 《Alpha》, short text of ${singleId}.`,
         detail,
-        badges: ["Theo cổ thư", "Chỉ một nguồn", "Mức thăm dò"],
+        badges: ["Theo cổ thư", "Chưa có nguồn độc lập thứ hai", "Mức thăm dò, độ tin cậy thấp"],
       },
     ]);
     expect(Object.hasOwn(displays[0]!, "detail")).toBe(false);
@@ -117,15 +117,15 @@ describe("buildAttributionDisplays", () => {
     expect(displays.map(({ attributionId }) => attributionId)).toEqual([singleId, agreeId]);
   });
 
-  it("badges are Theo cổ thư, Chỉ một nguồn, Mức thăm dò for single-source vi", () => {
+  it("badges are Theo cổ thư, Chưa có nguồn độc lập thứ hai, Mức thăm dò, độ tin cậy thấp for single-source vi", () => {
     const [display] = buildAttributionDisplays(report("vi", [block([evidence(singleId)])]), catalog);
-    expect(display!.badges).toEqual(["Theo cổ thư", "Chỉ một nguồn", "Mức thăm dò"]);
+    expect(display!.badges).toEqual(["Theo cổ thư", "Chưa có nguồn độc lập thứ hai", "Mức thăm dò, độ tin cậy thấp"]);
   });
 
   it("en badges", () => {
     const displays = buildAttributionDisplays(report("en", [block([evidence(singleId), evidence(agreeId)])]), catalog);
     expect(displays.map(({ badges }) => badges)).toEqual([
-      ["Per classical text", "Single source", "Exploratory"],
+      ["Per classical text", "No independent second source", "Exploratory, low confidence"],
       ["Per classical text"],
     ]);
   });

@@ -446,7 +446,7 @@ describe("career attribution displays on the validate tool result", () => {
       concordance: "single-source",
       short: "Theo 《E2E Single》, test-only single-source attribution.",
       detail,
-      badges: ["Theo cổ thư", "Chỉ một nguồn", "Mức thăm dò"],
+      badges: ["Theo cổ thư", "Chưa có nguồn độc lập thứ hai", "Mức thăm dò, độ tin cậy thấp"],
     }]);
   });
 

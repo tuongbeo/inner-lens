@@ -58,12 +58,12 @@ describe("layered attribution lint", () => {
     limits: ["Chỉ một nguồn nêu điều này."] as [string, ...string[]],
   };
 
-  it("caps the short layer at 280 code points, counting astral characters once", () => {
-    expect(ATTRIBUTION_SHORT_MAX_CHARS).toBe(280);
+  it("caps the short layer at 420 code points, counting astral characters once", () => {
+    expect(ATTRIBUTION_SHORT_MAX_CHARS).toBe(420);
     const base = "Theo 《子平真詮》: ";
     const ok = base + "𠮷".repeat(ATTRIBUTION_SHORT_MAX_CHARS - [...base].length);
     expect(lintAttributionText(ok)).toEqual([]);
-    expect(lintAttributionText(ok + "𠮷").join(";")).toContain("exceeds 280");
+    expect(lintAttributionText(ok + "𠮷").join(";")).toContain("exceeds 420 code points (found 421)");
   });
 
   it("bans đối chiếu case-insensitively in the short layer", () => {
