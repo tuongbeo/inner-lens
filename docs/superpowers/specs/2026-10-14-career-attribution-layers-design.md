@@ -208,7 +208,7 @@ GitHub Actions trên repo này không chạy (lỗi billing), nên cổng cục 
 - Chưa kiểm danh sách đầy đủ id độ sáng Tử Vi trong catalog định nghĩa.
 - Chưa kiểm xem có test nào khác khóa văn bản cụm phạm vi cũ ngoài các file đã liệt kê (grep khi lập kế hoạch).
 - Khoảng hở host không có widget (§4.3 mục 4): người đọc ở host đó không thấy lớp chi tiết.
-- Chưa xác minh `check:compatibility` có đòi thêm tài liệu migration khi digest `validate-interpretation-output` đổi; task đầu của kế hoạch phải kiểm và báo lại.
+- Đã xác minh (Task 1): thêm một trường tùy chọn vào `interpretationValidationOutputSchema` chỉ đổi đúng một khóa `contractDigests` là `validate-interpretation-output`; `check:compatibility` fail với "prepared runtime contract validate-interpretation-output is not pinned to its checked-in artifact" và `generate:compatibility` không tự sửa digest này (nó chỉ render lại `compatibility-manifest.ts` sau khi đã xác thực YAML). Cần sửa tay `version: sha256:…` của khóa đó trong `compatibility/inner-lens-compatibility.yaml`, rồi chạy `generate:compatibility` (đổi đúng một dòng `version` trong `src/standards/generated/compatibility-manifest.ts`); sau đó check và `test/standards/compatibility-manifest.test.ts` đều qua. Không đòi tài liệu migration, changelog hay trường schema nào khác.
 - Chưa giải thích được vì sao 煞印 đo 10,8% trên mẫu 12 giờ so với 8,4% ở mẫu gốc.
 
 ## 10. Việc để builder quyết (không đổi kết quả)
