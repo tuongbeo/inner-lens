@@ -1,6 +1,6 @@
 # Career attribution: hai lớp hiển thị, tiêu chí 身旺, Tử Vi — Design
 
-Status: DRAFT chờ chủ dự án duyệt. Chưa có mã, registry hay file generated nào bị đổi. Base: `claude/cool-pasteur-3tgnr9` tại `3881bde` (đã gồm 1.2.0, registry Bát Tự rỗng, PR #74 đã merge).
+Status: APPROVED 2026-10-14 bởi chủ dự án, kèm chọn phương án B cho 身旺 (§5.2) và chấp nhận mọi "[Quyết định của tôi]" như đã viết. k chưa được đặt: chủ dự án đặt sau P2a. Chưa có mã, registry hay file generated nào bị đổi. Base: `claude/cool-pasteur-3tgnr9` tại `3881bde` (đã gồm 1.2.0, registry Bát Tự rỗng, PR #74 đã merge).
 
 Nhãn trong tài liệu: **[Chủ dự án]** = điều chủ dự án đã nói trong phiên này. **[Quyết định của tôi]** = lựa chọn của người soạn spec, chủ dự án có thể đảo khi duyệt. **[Chờ duyệt]** = chỉ chủ dự án quyết được.
 
@@ -146,7 +146,7 @@ Phương án (A) và (B) dùng đúng các fact đã có; (C) là không làm. B
 | Threats | Các bản ghi nhiều khả năng lọt qua blind review (câu 偏財 chưa có phản đối) nằm đó. |
 | Risk | Dự án đứng ở "hạ tầng không nội dung". Mitigation: P3 (Tử Vi) và 煞印 (P4) vẫn có thể cho bản ghi đầu tiên. |
 
-**Khuyến nghị của tôi: B**, với k do chủ dự án đặt sau khi xem tỉ lệ kích hoạt đo được. Lý do ngắn: A dễ bị chê gọi vượng sai ở tháng bất lợi, và cái giá của B (một điều kiện nữa, một bảng tàng can cần xác nhận) nhỏ hơn rủi ro bị reviewer bác ở vòng review mù. Nếu chủ dự án không chọn trước khi duyệt, P2a và P2b không bắt đầu và spec vẫn có hiệu lực cho P1, P3, P4.
+**[Chủ dự án] Đã chọn B (2026-10-14).** Khuyến nghị ban đầu của tôi cũng là B, với k do chủ dự án đặt sau khi xem tỉ lệ kích hoạt đo được. Lý do ngắn: A dễ bị chê gọi vượng sai ở tháng bất lợi, và cái giá của B (một điều kiện nữa, một bảng tàng can cần xác nhận) nhỏ hơn rủi ro bị reviewer bác ở vòng review mù. Nếu chủ dự án không chọn trước khi duyệt, P2a và P2b không bắt đầu và spec vẫn có hiệu lực cho P1, P3, P4.
 
 ### 5.3 Phần chung dù chọn A hay B
 
