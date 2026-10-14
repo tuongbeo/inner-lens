@@ -1,6 +1,8 @@
 import { z } from "zod";
 
+import { buildAttributionDisplays } from "../interpretation/runtime/attribution-display.js";
 import {
+  attributionDisplaySchema,
   type InterpretationValidationResultV1,
   readingContractSchema,
   systemTargetPeriodCompatibilityIssue,
@@ -11,6 +13,10 @@ import {
   isRuntimeReportV2,
   validateRuntimeReport,
 } from "../interpretation/runtime/validate-runtime-report.js";
+import {
+  attributionCatalogData,
+  type AttributionCatalogData,
+} from "../standards/generated/attribution-catalog.js";
 
 const VALIDATION_UNAVAILABLE = "VALIDATION_UNAVAILABLE: Interpretation report validation is unavailable for this input.";
 
@@ -65,6 +71,7 @@ const interpretationValidationResultUnion = z.discriminatedUnion("nextAction", [
     attempt: z.union([z.literal(1), z.literal(2)]),
     errors: z.tuple([]),
     validatedReport: validatedReportV2Schema,
+    attributionDisplays: z.array(attributionDisplaySchema).min(1).optional(),
     nextAction: z.literal("render-validated"),
   }).strict(),
   z.object({
@@ -105,6 +112,7 @@ export const interpretationValidationOutputSchema = z.object({
   attempt: z.union([z.literal(1), z.literal(2)]),
   errors: z.array(validationErrorSchema),
   validatedReport: z.record(z.unknown()).optional(),
+  attributionDisplays: z.array(attributionDisplaySchema).min(1).optional(),
   fallback: factsOnlyReportSchema.optional(),
   nextAction: z.enum(["render-validated", "repair-once", "render-facts-only"]),
 }).strict();
@@ -217,6 +225,8 @@ function successToolResult(result: InterpretationValidationResultV1) {
 type ValidateInterpretationReportToolDependencies = {
   validateRuntimeReport: typeof validateRuntimeReport;
   prepareInterpretation: typeof prepareInterpretation;
+  /** Authority for `attributionDisplays`; defaults to the generated catalog. */
+  attributionCatalog?: AttributionCatalogData;
 };
 
 async function validateInterpretationReportToolWithDependencies(
@@ -227,11 +237,17 @@ async function validateInterpretationReportToolWithDependencies(
     const parsed = parseValidateInterpretationReportInput(input);
     const validation = await dependencies.validateRuntimeReport(parsed);
     if (validation.valid && validation.validatedReport !== undefined) {
+      // Built from the catalog and the cited attributionIds only, never from the report's prose.
+      const attributionDisplays = buildAttributionDisplays(
+        validation.validatedReport as unknown as Parameters<typeof buildAttributionDisplays>[0],
+        dependencies.attributionCatalog ?? attributionCatalogData,
+      );
       return successToolResult({
         ...validation,
         valid: true,
         errors: [],
         validatedReport: validation.validatedReport,
+        ...(attributionDisplays.length === 0 ? {} : { attributionDisplays }),
         nextAction: "render-validated",
       });
     }

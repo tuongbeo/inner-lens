@@ -45,8 +45,10 @@ const unchangedContractHashes = {
   get_cross_method_evidence: "e1e871e7da13ac4a9349cf6a69fee031911a10c7ab70bb1e7db89796664f4c1a",
   get_service_capabilities: "6776b68da01c6178a80623aab803402065e8d055e494ba8c2d3927da0efa8761",
   // The single-source concordance value adds one enum member to attributionMatches[].concordance in this output schema.
-  prepare_interpretation: "23d5ca26637c578d08e2ca9d0d7322848a7ea9ae7fde1d099814983950f4b9b1",
-  validate_interpretation_report: "61312c35b43e1fba4cb3e472b6677ba916994c4a514dca75696a5a5b336b710c",
+  // Layers P1 adds optional attributionMatches[].attributionDetail to this output schema.
+  prepare_interpretation: "8c91bdb5b975907c0f7e5182b950e4e8878ee4327302d6ed0516fbcd21f1169a",
+  // Layers P1 adds the optional attributionDisplays field to this output schema.
+  validate_interpretation_report: "46a71eb0eaa7874c1d7eeba7c2e79f516f228e76ea6ece88cb0347f680a61534",
   calculate_ziwei_temporal_profile: "357a26ddff9fc1b1adb4435cd1788725c22ea43d7cfbe025f9c421a98d54b60b",
 } as const;
 

@@ -365,3 +365,94 @@ describe("career attribution flow on the flagged Bazi card", () => {
     ]));
   });
 });
+
+/**
+ * Task 4 (layers P1): the validate tool returns `attributionDisplays` built from the injected catalog
+ * for every cited agree/single-source attributionId on the `render-validated` path, and omits the key
+ * when nothing is cited.
+ */
+describe("career attribution displays on the validate tool result", () => {
+  const owner = { methodCardId: baziCard, claimRuleId: baziRule };
+  const singleId = "bazi.attribution.e2e-direct-officer-single";
+  const detail = {
+    searchScope: "E2E searched scope.",
+    machineCondition: "E2E machine condition.",
+    variants: [],
+    limits: ["E2E limit."],
+  } as unknown as NonNullable<AttributionRecord["attributionDetail"]>;
+  const singleRecord: AttributionRecord = {
+    id: id(singleId),
+    topic: "career",
+    schoolProfileId: id(baziContract.schoolProfileId),
+    methodCardId: id(baziCard),
+    claimRuleId: id(baziRule),
+    subject: { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.direct-officer"), pillar: "year", visibility: "stem" },
+    attributionText: "Theo 《E2E Single》, test-only single-source attribution.",
+    attributionDetail: detail,
+    sources: [{ sourceId: "e2e-single-alpha", locator: "test", quote: "test" }],
+    concordance: "single-source",
+    counterChecks: [],
+    reviews: [],
+  } as AttributionRecord;
+  const catalog: AttributionCatalogData = {
+    version: 1,
+    records: [singleRecord],
+    sources: {
+      "e2e-single-alpha": { title: "Alpha", citeAs: ["E2E Single"], lineageGroup: "e2e-single-lineage-alpha" },
+    },
+  };
+
+  async function runTool(withAttribution: boolean) {
+    const { bazi } = await buildCareerFixtures();
+    const context = await prepareInterpretation({
+      system: "bazi",
+      canonicalResult: bazi,
+      readingContract: baziContract,
+      attributionRecords: catalog.records,
+    });
+    const report = structuredClone(context.reportScaffold) as Record<string, unknown>;
+    report.domainAnalysis = withAttribution
+      ? [block(
+        baziRule,
+        [evidenceFor(context, "pillars[0].tenGodIds[0]", owner, singleId)],
+        { centralFinding: "Theo E2E Single (chỉ một nguồn, trong phạm vi đã tra), Chính Quan lộ can năm được gán với một hướng nghề.", mechanism: "Bounded mechanism." },
+        "exploratory",
+      )]
+      : [];
+    const dependencies = {
+      runtimeManifest: runtimeValidationManifest,
+      prepareInterpretation: async () => context,
+      attributionCatalog: catalog,
+    };
+    const tool = await validateInterpretationReportToolForTest({
+      canonicalResult: bazi,
+      readingContract: baziContract,
+      preparedContextDigest: context.preparedContextDigest,
+      report,
+      attempt: 1,
+    }, {
+      validateRuntimeReport: (input) => validateRuntimeReportForTest(input, dependencies),
+      prepareInterpretation: async () => context,
+      attributionCatalog: catalog,
+    }) as { structuredContent?: any };
+    return tool.structuredContent;
+  }
+
+  it("validate tool returns attributionDisplays for a cited single-source record", async () => {
+    const result = await runTool(true);
+    expect(result).toMatchObject({ valid: true, nextAction: "render-validated" });
+    expect(result.attributionDisplays).toEqual([{
+      attributionId: singleId,
+      concordance: "single-source",
+      short: "Theo 《E2E Single》, test-only single-source attribution.",
+      detail,
+      badges: ["Theo cổ thư", "Chỉ một nguồn", "Mức thăm dò"],
+    }]);
+  });
+
+  it("omits attributionDisplays when no attribution is cited", async () => {
+    const result = await runTool(false);
+    expect(result).toMatchObject({ valid: true, nextAction: "render-validated" });
+    expect(Object.hasOwn(result, "attributionDisplays")).toBe(false);
+  });
+});

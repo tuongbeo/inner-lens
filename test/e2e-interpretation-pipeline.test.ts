@@ -289,7 +289,7 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
       "attempt", "canonicalResult", "preparedContextDigest", "readingContract", "report",
     ]);
     expect(Object.keys(validate?.outputSchema.properties).sort()).toEqual([
-      "attempt", "calculationDigest", "errors", "fallback", "nextAction", "schemaVersion", "valid", "validatedReport",
+      "attempt", "attributionDisplays", "calculationDigest", "errors", "fallback", "nextAction", "schemaVersion", "valid", "validatedReport",
     ]);
     expect(tools.filter((tool) => tool._meta?.["openai/outputTemplate"] === REPORT_APP_URI)
       .map(({ name }) => name)).toEqual(["validate_interpretation_report"]);

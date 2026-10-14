@@ -1,6 +1,6 @@
 import type { InsightSystem } from "../../core/contracts.js";
 import type { CanonicalId } from "../../standards/canonical-id.js";
-import type { AttributionRecord, AttributionRequirement } from "../../standards/types.js";
+import type { AttributionDetail, AttributionRecord, AttributionRequirement } from "../../standards/types.js";
 import { yangBladeBranchOf } from "./yang-blade.js";
 import type { AttributionMatch, EvidenceIndexEntry } from "./contracts.js";
 
@@ -122,6 +122,16 @@ function palaceStarEvidence(
   return entries;
 }
 
+/** A deep copy of a record's detail layer, so a match or display never aliases the catalog. */
+export function copyAttributionDetail(detail: AttributionDetail): AttributionDetail {
+  return {
+    searchScope: detail.searchScope,
+    machineCondition: detail.machineCondition,
+    variants: detail.variants.map((variant) => ({ ...variant })),
+    limits: [...detail.limits],
+  };
+}
+
 /** Pure matcher: natal attribution subjects against a canonical envelope and its evidence index. */
 export function matchAttributions(input: MatchAttributionsInput): AttributionMatch[] {
   const canonical = asRecord(input.canonical);
@@ -179,6 +189,8 @@ export function matchAttributions(input: MatchAttributionsInput): AttributionMat
             : [],
         })),
         attributionText: record.attributionText,
+        // Key absent when the record has no detail layer; the match owns a copy.
+        ...(record.attributionDetail === undefined ? {} : { attributionDetail: copyAttributionDetail(record.attributionDetail) }),
         counterChecks: [...record.counterChecks],
       });
     }

@@ -314,6 +314,30 @@ describe("matchAttributions (natal)", () => {
     expect(enriched.counterChecks).toEqual(["Counter check one.", "Counter check two."]);
   });
 
+  it("carries attributionDetail when the record has it", () => {
+    const detail = {
+      searchScope: "Searched scope.",
+      machineCondition: "Machine condition.",
+      variants: [{ sourceId: "source-a", locator: "a2", quote: "qa2" }],
+      limits: ["Limit one."],
+    } as AttributionRecord["attributionDetail"] & object;
+    const withDetail = { ...record("bazi.attribution.detail.v1", { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.direct-officer"), pillar: "year", visibility: "stem" }), attributionDetail: detail };
+    const matches = bazi([withDetail]);
+    expect(matches).toHaveLength(1);
+    expect(matches[0]!.attributionDetail).toEqual(detail);
+    // The match owns a copy: mutating it never reaches the record.
+    matches[0]!.attributionDetail!.limits.push("mutated");
+    matches[0]!.attributionDetail!.variants[0]!.quote = "mutated";
+    expect(detail.limits).toEqual(["Limit one."]);
+    expect(detail.variants[0]!.quote).toBe("qa2");
+  });
+
+  it("omits the key when the record has none", () => {
+    const matches = bazi([record("bazi.attribution.nodetail.v1", { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.direct-officer"), pillar: "year", visibility: "stem" })]);
+    expect(matches).toHaveLength(1);
+    expect(Object.hasOwn(matches[0]!, "attributionDetail")).toBe(false);
+  });
+
   it("rejects the annual-transformation kind until it is implemented", () => {
     expect(() => ziwei([record("ziwei.attribution.h.v1", { kind: "ziwei-annual-transformation", transformationId: id("ziwei.transformation.lu"), palaceId: id("ziwei.palace.career") }, "ziwei.method.annual-cycle.v1")]))
       .toThrow("unsupported subject kind: ziwei-annual-transformation");
