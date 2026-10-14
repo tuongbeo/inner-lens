@@ -82,79 +82,41 @@ function block(
 }
 
 describe("career attribution flow against the shipped catalog", () => {
-  // The shipped registry holds one single-source co-presence record: Thất Sát and Ấn both on heavenly stems, no Chính Quan
-  // on a stem. It may be stated in the body only with source name, label plus scope phrase, and exploratory support.
-  const recordId = "bazi.attribution.career-seven-killings-resource-presence";
-  const bazi = async (birthDate: string) => await new BaziCalculator().calculate({
-    system: "bazi",
-    birth: { birthDate, birthTime: "21:15", timezone: "Asia/Ho_Chi_Minh", gender: "M" },
-  }) as unknown as BaziProfile;
-  // 1991-09-08 21:15: year stem Friend, month stem Seven Killings, hour stem Indirect Resource (fires).
-  // 1991-09-10 21:15: Direct Officer on the year stem and no Ấn on a stem (does not fire).
-  const firingDate = "1991-09-08";
-  const quietDate = "1991-09-10";
+  // The shipped registry is empty (both single-source records went back to staging after the body-tier review), so
+  // no attribution reaches the model and none can be cited; the AI-review limitation is still present last.
+  // 1991-09-10 21:15 has Thiên Tài on the month stem, the exact case the former record matched.
+  async function buildThienTaiChart() {
+    return await new BaziCalculator().calculate({
+      system: "bazi",
+      birth: { birthDate: "1991-09-10", birthTime: "21:15", timezone: "Asia/Ho_Chi_Minh", gender: "M" },
+    }) as unknown as BaziProfile;
+  }
 
-  it("carries exactly the co-presence match on a firing chart, with the review limitation last", async () => {
-    const chart = await bazi(firingDate);
-    const context = await prepareInterpretation({ system: "bazi", canonicalResult: chart, readingContract: baziContract });
-    expect(context.attributionMatches.map(({ attributionId, concordance }) => [attributionId, concordance])).toEqual([[recordId, "single-source"]]);
-    expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.vi);
-  });
-
-  it("carries no attribution match on a chart that does not satisfy the condition", async () => {
-    const chart = await bazi(quietDate);
-    const context = await prepareInterpretation({ system: "bazi", canonicalResult: chart, readingContract: baziContract });
+  it("carries no attribution match and still carries the review limitation last", async () => {
+    const bazi = await buildThienTaiChart();
+    const context = await prepareInterpretation({ system: "bazi", canonicalResult: bazi, readingContract: baziContract });
     expect(context.attributionMatches).toEqual([]);
     expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.vi);
   });
 
-  async function shippedReport(
-    date: string,
-    centralFinding: string,
-    supportLevel: "moderate-support" | "exploratory",
-  ) {
-    const chart = await bazi(date);
-    const context = await prepareInterpretation({ system: "bazi", canonicalResult: chart, readingContract: baziContract });
+  it("rejects citing a record that left the catalog, even with label, scope and exploratory support", async () => {
+    const bazi = await buildThienTaiChart();
+    const context = await prepareInterpretation({ system: "bazi", canonicalResult: bazi, readingContract: baziContract });
     const owner = { methodCardId: baziCard, claimRuleId: baziRule };
     const report = structuredClone(context.reportScaffold) as Record<string, unknown>;
     report.domainAnalysis = [block(
       baziRule,
-      [evidenceFor(context, "pillars[1].tenGodIds[0]", owner, recordId)],
-      { centralFinding, mechanism: "Bounded mechanism." },
-      supportLevel,
+      [evidenceFor(context, "pillars[1].tenGodIds[0]", owner, "bazi.attribution.career-indirect-wealth-stem")],
+      { centralFinding: "Theo 《三命通會》 (chỉ một nguồn, trong phạm vi đã đối chiếu), Thiên Tài ở can tháng.", mechanism: "Bounded mechanism." },
+      "exploratory",
     )];
-    return validateRuntimeReport({
-      canonicalResult: chart,
+    const result = await validateRuntimeReport({
+      canonicalResult: bazi,
       readingContract: baziContract,
       preparedContextDigest: context.preparedContextDigest,
       report,
       attempt: 1,
     });
-  }
-
-  const sentence = "Theo 《淵海子平》 (chỉ một nguồn, trong phạm vi đã đối chiếu), câu 煞印相聚，功名顯達 chỉ là lời sách cổ, không phải dự đoán.";
-
-  it("accepts the shipped record in the body when named, labelled with its scope and exploratory", async () => {
-    const result = await shippedReport(firingDate, sentence, "exploratory");
-    expect(result.errors).toEqual([]);
-    expect(result.valid).toBe(true);
-  });
-
-  it("rejects the shipped record without the label, without the scope phrase, or at moderate support", async () => {
-    const unlabelled = await shippedReport(firingDate, "Theo 《淵海子平》, câu 煞印相聚，功名顯達 chỉ là lời sách cổ.", "exploratory");
-    expect(unlabelled.errors.map(({ code, path }) => `${code} ${path}`)).toEqual([
-      "ATTRIBUTION_SINGLE_SOURCE_UNLABELED /report/domainAnalysis/0/supportingEvidence/0",
-    ]);
-    const unscoped = await shippedReport(firingDate, "Theo 《淵海子平》 (chỉ một nguồn), câu 煞印相聚，功名顯達 chỉ là lời sách cổ.", "exploratory");
-    expect(unscoped.errors.map(({ code }) => code)).toEqual(["ATTRIBUTION_SINGLE_SOURCE_UNLABELED"]);
-    const strong = await shippedReport(firingDate, sentence, "moderate-support");
-    expect(strong.errors.map(({ code, path }) => `${code} ${path}`)).toEqual([
-      "ATTRIBUTION_SINGLE_SOURCE_NOT_EXPLORATORY /report/domainAnalysis/0/supportingEvidence/0",
-    ]);
-  });
-
-  it("rejects citing the record on a chart where the condition does not hold", async () => {
-    const result = await shippedReport(quietDate, sentence, "exploratory");
     expect(result.valid).toBe(false);
     expect(result.errors.map(({ code }) => code)).toContain("ATTRIBUTION_UNRESOLVED");
   });
