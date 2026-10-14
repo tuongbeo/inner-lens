@@ -38,6 +38,16 @@
                     },
                     "required": ["kind", "tenGodIds", "visibility"],
                     "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": { "const": "day-master-strong" },
+                      "criterionId": { "const": "bazi.criterion.day-master-strong.v1" },
+                      "minSupporters": { "type": "integer", "minimum": 1 }
+                    },
+                    "required": ["kind", "criterionId", "minSupporters"],
+                    "additionalProperties": false
                   }
                 ]
               }

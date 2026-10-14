@@ -251,7 +251,9 @@ export type AttributionRequirement =
   /** Any of these Ten Gods is present, as a stem Ten God (`stem`) or a stem or hidden-stem Ten God (`any`) of any pillar. */
   | { kind: "ten-god-present"; tenGodIds: CanonicalId[]; visibility: "stem" | "any" }
   /** None of these Ten Gods is present, with the same `visibility` meaning; absence cites no evidence. */
-  | { kind: "ten-god-absent"; tenGodIds: CanonicalId[]; visibility: "stem" | "any" };
+  | { kind: "ten-god-absent"; tenGodIds: CanonicalId[]; visibility: "stem" | "any" }
+  /** Project-defined criterion (not a classical quote): the Day Master is strong with at least `minSupporters` supporters. */
+  | { kind: "day-master-strong"; criterionId: "bazi.criterion.day-master-strong.v1"; minSupporters: number };
 
 /** The Ten God(s) of an exposure: exactly one of `tenGodId` or `tenGodIds` (two or more, any of which matches). */
 export type AttributionTenGodSelector =

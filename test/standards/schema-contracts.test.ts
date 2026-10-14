@@ -575,6 +575,21 @@ describe("attribution schema: layered record", () => {
     expect(validate({ records: [record({ attributionDetail: { ...detail, variants: undefined } })] })).toBe(false);
   });
 
+  it("validates the day-master-strong requirement: integer minSupporters >= 1 and the exact criterionId", () => {
+    const CRITERION = "bazi.criterion.day-master-strong.v1";
+    const withRequirement = (requirement: Record<string, unknown>) => record({
+      concordance: "agree",
+      subject: { kind: "ten-god-exposed", tenGodId: "bazi.ten-god.indirect-wealth", pillar: "hour", visibility: "stem", requires: [requirement] },
+    });
+    const ok = { kind: "day-master-strong", criterionId: CRITERION, minSupporters: 1 };
+    expect(validate({ records: [withRequirement(ok)] })).toBe(true);
+    expect(validate({ records: [withRequirement({ ...ok, minSupporters: 0 })] })).toBe(false);
+    expect(validate({ records: [withRequirement({ ...ok, minSupporters: 1.5 })] })).toBe(false);
+    expect(validate({ records: [withRequirement({ ...ok, criterionId: "bazi.criterion.day-master-strong.v2" })] })).toBe(false);
+    expect(validate({ records: [withRequirement({ kind: "day-master-strong", criterionId: CRITERION })] })).toBe(false);
+    expect(validate({ records: [withRequirement({ ...ok, extra: true })] })).toBe(false);
+  });
+
   it("accepts a 64-hex reviewedTextDigest on a review and rejects a malformed one", () => {
     const review = (reviewedTextDigest: string) => [{ role: "normalization-safety-review", reviewer: "r", revision: "x", decision: "approved", reviewedTextDigest }];
     expect(validate({ records: [record({ concordance: "agree", reviews: review("a".repeat(64)) })] })).toBe(true);
