@@ -97,7 +97,7 @@ export interface AttributionMatch {
  */
 export interface AttributionDisplay {
   attributionId: CanonicalId;
-  concordance: AttributionConcordance;
+  concordance: Extract<AttributionConcordance, "agree" | "single-source">;
   /** The record's reviewed `attributionText` (the short layer). */
   short: string;
   /** The record's `attributionDetail`; key absent when the record has none. */
@@ -348,7 +348,7 @@ export const attributionMatchSchema: z.ZodType<AttributionMatch, z.ZodTypeDef, u
 
 export const attributionDisplaySchema: z.ZodType<AttributionDisplay, z.ZodTypeDef, unknown> = z.object({
   attributionId: canonicalIdSchema,
-  concordance: z.enum(["agree", "partial", "conflict", "single-source"]),
+  concordance: z.enum(["agree", "single-source"]),
   short: z.string().min(1),
   detail: attributionDetailSchema.optional(),
   badges: z.array(z.string().min(1)).min(1),

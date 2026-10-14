@@ -150,4 +150,21 @@ describe("buildAttributionDisplays", () => {
     expect(buildAttributionDisplays(report("vi", [block([evidence()])]), catalog)).toEqual([]);
     expect(buildAttributionDisplays(report("en", []), catalog)).toEqual([]);
   });
+
+  it("rejects a partial or conflict display in the schema (spec 4.2)", () => {
+    for (const concordance of ["partial", "conflict"]) {
+      expect(attributionDisplaySchema.safeParse({
+        attributionId: partialId,
+        concordance,
+        short: "Short text.",
+        badges: ["badge"],
+      }).success).toBe(false);
+    }
+    expect(attributionDisplaySchema.safeParse({
+      attributionId: agreeId,
+      concordance: "agree",
+      short: "Short text.",
+      badges: ["badge"],
+    }).success).toBe(true);
+  });
 });

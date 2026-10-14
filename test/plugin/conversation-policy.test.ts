@@ -47,8 +47,8 @@ const unchangedContractHashes = {
   // The single-source concordance value adds one enum member to attributionMatches[].concordance in this output schema.
   // Layers P1 adds optional attributionMatches[].attributionDetail to this output schema.
   prepare_interpretation: "8c91bdb5b975907c0f7e5182b950e4e8878ee4327302d6ed0516fbcd21f1169a",
-  // Layers P1 adds the optional attributionDisplays field to this output schema.
-  validate_interpretation_report: "46a71eb0eaa7874c1d7eeba7c2e79f516f228e76ea6ece88cb0347f680a61534",
+  // Layers P1 adds the optional attributionDisplays field to this output schema; its concordance is narrowed to agree|single-source (spec 4.2).
+  validate_interpretation_report: "64f59a73b501d37aab2d1efdb8617b2cf825bad68557ff41448bf605b2adf7d7",
   calculate_ziwei_temporal_profile: "357a26ddff9fc1b1adb4435cd1788725c22ea43d7cfbe025f9c421a98d54b60b",
 } as const;
 

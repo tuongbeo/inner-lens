@@ -51,6 +51,11 @@ export interface ReportLabels {
   limits: string;
   audit: string;
   attribution: string;
+  attrDetailSummary: string;
+  attrScope: string;
+  attrMachine: string;
+  attrVariants: string;
+  attrLimits: string;
   claimIds: string;
 }
 
@@ -97,6 +102,11 @@ const vi: ReportLabels = {
   limits: "Giới hạn",
   audit: "Chi tiết kiểm chứng",
   attribution: "Theo cổ thư",
+  attrDetailSummary: "Chi tiết nguồn",
+  attrScope: "Phạm vi đã tra",
+  attrMachine: "Máy kiểm gì và không kiểm gì",
+  attrVariants: "Chữ khác",
+  attrLimits: "Giới hạn",
   claimIds: "Mã tuyên bố liên kết",
 };
 
@@ -142,6 +152,11 @@ const en: ReportLabels = {
   limits: "Limitations",
   audit: "Audit details",
   attribution: "Per classical text",
+  attrDetailSummary: "Source detail",
+  attrScope: "Searched scope",
+  attrMachine: "What the machine checks and does not check",
+  attrVariants: "Textual variants",
+  attrLimits: "Limits",
   claimIds: "Linked claim IDs",
 };
 

@@ -78,7 +78,108 @@ function evidenceListHtml(refs: unknown, kind: "support" | "counter", L: ReportL
   return refs.map((ref, index) => evidenceRefHtml(ref, kind, index, L)).join("");
 }
 
-function materialBlockHtml(block: unknown, L: ReportLabels): string {
+type DisplayDetail = {
+  searchScope: string;
+  machineCondition: string;
+  variants: Array<{ sourceId: string; locator: string; quote: string }>;
+  limits: string[];
+};
+
+type DisplayEntry = {
+  attributionId: string;
+  concordance: "agree" | "single-source";
+  short: string;
+  detail?: DisplayDetail;
+  badges: string[];
+};
+
+function nonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value !== "";
+}
+
+function readDisplayDetail(value: unknown): DisplayDetail | null {
+  if (!isRecord(value)) return null;
+  if (!nonEmptyString(value.searchScope) || !nonEmptyString(value.machineCondition)) return null;
+  if (!Array.isArray(value.variants) || !Array.isArray(value.limits) || value.limits.length === 0) return null;
+  const variants: DisplayDetail["variants"] = [];
+  for (const variant of value.variants) {
+    if (!isRecord(variant) || !nonEmptyString(variant.sourceId) || !nonEmptyString(variant.locator) || !nonEmptyString(variant.quote)) return null;
+    variants.push({ sourceId: variant.sourceId, locator: variant.locator, quote: variant.quote });
+  }
+  if (!value.limits.every(nonEmptyString)) return null;
+  return { searchScope: value.searchScope, machineCondition: value.machineCondition, variants, limits: [...value.limits] };
+}
+
+/**
+ * Shape-checks the optional `attributionDisplays` key of a tool output, which
+ * may be hostile. Every field is verified; a bad entry is dropped (never
+ * repaired), and an absent or non-array key means "no displays". The first
+ * well-formed entry per attributionId wins.
+ */
+export function readAttributionDisplays(output: unknown): Map<string, DisplayEntry> {
+  const displays = new Map<string, DisplayEntry>();
+  const list = isRecord(output) ? output.attributionDisplays : undefined;
+  if (!Array.isArray(list)) return displays;
+  for (const item of list) {
+    if (!isRecord(item) || !nonEmptyString(item.attributionId) || displays.has(item.attributionId)) continue;
+    if (item.concordance !== "agree" && item.concordance !== "single-source") continue;
+    if (!nonEmptyString(item.short)) continue;
+    if (!Array.isArray(item.badges) || item.badges.length === 0 || !item.badges.every(nonEmptyString)) continue;
+    const entry: DisplayEntry = {
+      attributionId: item.attributionId,
+      concordance: item.concordance,
+      short: item.short,
+      badges: [...item.badges],
+    };
+    if (item.detail !== undefined) {
+      const detail = readDisplayDetail(item.detail);
+      if (detail === null) continue;
+      entry.detail = detail;
+    }
+    displays.set(entry.attributionId, entry);
+  }
+  return displays;
+}
+
+function attributionLayersHtml(display: DisplayEntry, L: ReportLabels): string {
+  const badges = display.badges.map((badge) => `<span class="badge">${escapeHtml(badge)}</span>`).join("");
+  let detailHtml = "";
+  if (display.detail !== undefined) {
+    const detail = display.detail;
+    const variants = detail.variants.length === 0
+      ? `<p class="empty">—</p>`
+      : `<ul>${detail.variants.map((variant) =>
+        `<li>${escapeHtml(variant.sourceId)} · ${escapeHtml(variant.locator)}: ${escapeHtml(variant.quote)}</li>`).join("")}</ul>`;
+    detailHtml = `<details class="attribution-detail">` +
+      `<summary>${escapeHtml(L.attrDetailSummary)}</summary>` +
+      `<div class="label">${escapeHtml(L.attrScope)}</div><p>${escapeHtml(detail.searchScope)}</p>` +
+      `<div class="label">${escapeHtml(L.attrMachine)}</div><p>${escapeHtml(detail.machineCondition)}</p>` +
+      `<div class="label">${escapeHtml(L.attrVariants)}</div>${variants}` +
+      `<div class="label">${escapeHtml(L.attrLimits)}</div>${textListHtml(detail.limits)}` +
+      `</details>`;
+  }
+  return `<section class="attribution-layers" data-attribution-id="${escapeHtml(display.attributionId)}">` +
+    `<div>${badges}</div><p class="attribution-short">${escapeHtml(display.short)}</p>${detailHtml}</section>`;
+}
+
+function citedAttributionLayersHtml(block: UnknownRecord, displays: Map<string, DisplayEntry>, L: ReportLabels): string {
+  if (displays.size === 0) return "";
+  const seen = new Set<string>();
+  let html = "";
+  for (const refs of [block.supportingEvidence, block.counterEvidence]) {
+    if (!Array.isArray(refs)) continue;
+    for (const ref of refs) {
+      if (!isRecord(ref) || !nonEmptyString(ref.attributionId) || seen.has(ref.attributionId)) continue;
+      const display = displays.get(ref.attributionId);
+      if (display === undefined) continue;
+      seen.add(ref.attributionId);
+      html += attributionLayersHtml(display, L);
+    }
+  }
+  return html;
+}
+
+function materialBlockHtml(block: unknown, L: ReportLabels, displays: Map<string, DisplayEntry>): string {
   if (!isRecord(block)) return "";
   const claimId = String(block.claimId ?? "");
   return `<article class="claim" data-claim-id="${escapeHtml(claimId)}">` +
@@ -94,14 +195,15 @@ function materialBlockHtml(block: unknown, L: ReportLabels): string {
     `<div class="label">${escapeHtml(L.limits)}</div>${textListHtml(block.limitations)}` +
     evidenceListHtml(block.supportingEvidence, "support", L) +
     evidenceListHtml(block.counterEvidence, "counter", L) +
+    citedAttributionLayersHtml(block, displays, L) +
     `</article>`;
 }
 
-function materialSectionHtml(title: string, sectionKey: string, blocks: unknown, L: ReportLabels): string {
+function materialSectionHtml(title: string, sectionKey: string, blocks: unknown, L: ReportLabels, displays: Map<string, DisplayEntry>): string {
   const list = Array.isArray(blocks) ? blocks : [];
   const body = list.length === 0
     ? `<span class="badge limit">${escapeHtml(L.unavailableValue)}</span>`
-    : list.map((block) => materialBlockHtml(block, L)).join("");
+    : list.map((block) => materialBlockHtml(block, L, displays)).join("");
   return `<section class="section" data-section="${escapeHtml(sectionKey)}"><h2>${escapeHtml(title)}</h2>${body}</section>`;
 }
 
@@ -180,11 +282,11 @@ function readingContractHeaderHtml(report: UnknownRecord, L: ReportLabels): stri
     `</div></header>`;
 }
 
-function renderValidatedBodyHtml(report: UnknownRecord, digest: unknown, L: ReportLabels): string {
+function renderValidatedBodyHtml(report: UnknownRecord, digest: unknown, L: ReportLabels, displays: Map<string, DisplayEntry>): string {
   return `<p class="status-line">${escapeHtml(L.status)}: ${escapeHtml(L.statusValidated)}</p>` +
     readingContractHeaderHtml(report, L) +
-    materialSectionHtml(L.structuralDiagnosis, "structural-diagnosis", report.structuralDiagnosis, L) +
-    materialSectionHtml(L.domainAnalysis, "domain-analysis", report.domainAnalysis, L) +
+    materialSectionHtml(L.structuralDiagnosis, "structural-diagnosis", report.structuralDiagnosis, L, displays) +
+    materialSectionHtml(L.domainAnalysis, "domain-analysis", report.domainAnalysis, L, displays) +
     timelineSectionHtml(report.timeline, L) +
     scenariosSectionHtml(report.scenarios, L) +
     actionsSectionHtml(report.recommendations, L) +
@@ -241,7 +343,7 @@ export function renderReportBodyHtml(output: unknown, locale: ReportLocale | str
   const L = REPORT_LABELS[resolveReportLocale(locale)];
   const record = isRecord(output) ? output : {};
   if (record.nextAction === "render-validated" && isRecord(record.validatedReport)) {
-    return renderValidatedBodyHtml(record.validatedReport, record.calculationDigest, L);
+    return renderValidatedBodyHtml(record.validatedReport, record.calculationDigest, L, readAttributionDisplays(record));
   }
   if (record.nextAction === "render-facts-only" && isRecord(record.fallback)) {
     return renderFactsOnlyBodyHtml(record.fallback, record.calculationDigest, L);
@@ -249,7 +351,7 @@ export function renderReportBodyHtml(output: unknown, locale: ReportLocale | str
   return "";
 }
 
-const REPORT_DOCUMENT_STYLE = `:root{color-scheme:light dark;--bg:#f7f3eb;--panel:#fffdf8;--ink:#29251f;--muted:#70685e;--line:#d7cdbf;--accent:#72413c;--soft:#eee5d8;--badge:#e7ddd0}*{box-sizing:border-box}html,body,.app,#root,.app *{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,sans-serif}main{max-width:980px;margin:auto;padding:clamp(14px,3vw,28px)}.brand{font:700 20px Georgia,serif;margin-bottom:16px}.status{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px}.hero,.section{margin-bottom:18px}.hero{border-bottom:1px solid var(--line);padding-bottom:16px}h1{font:700 clamp(25px,5vw,40px) Georgia,serif;margin:0 0 8px}h2{font:700 21px Georgia,serif;margin:0 0 10px}h3{font-size:16px;margin:0 0 8px}.sub,.meta,.audit{color:var(--muted)}.meta-grid,.card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.meta,.card,.claim,.scenario,.action,.fact-group{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px}.label{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;background:var(--badge);color:var(--ink);padding:3px 8px;margin:2px 5px 2px 0;font-size:12px}.badge.limit{border-style:dashed}.claim{margin:10px 0}.claim ul,.section ul{padding-left:20px}.expressions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.audit{overflow-wrap:anywhere}.evidence-toggle{font:inherit;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-top:8px}.evidence-panel{margin-top:6px}.facts{display:grid;gap:10px}.fact{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.empty{color:var(--muted);font-style:italic}.skip-link{position:absolute;left:8px;top:-48px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;z-index:10}.skip-link:focus{top:8px}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}@media(max-width:680px){.meta-grid,.card-grid,.expressions{grid-template-columns:1fr}main{padding:12px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}@media(prefers-color-scheme:dark){:root{--bg:#181613;--panel:#24201c;--ink:#f5eee4;--muted:#c2b7aa;--line:#50473c;--accent:#e7aaa2;--soft:#342d25;--badge:#3a3229}}`;
+const REPORT_DOCUMENT_STYLE = `:root{color-scheme:light dark;--bg:#f7f3eb;--panel:#fffdf8;--ink:#29251f;--muted:#70685e;--line:#d7cdbf;--accent:#72413c;--soft:#eee5d8;--badge:#e7ddd0}*{box-sizing:border-box}html,body,.app,#root,.app *{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,sans-serif}main{max-width:980px;margin:auto;padding:clamp(14px,3vw,28px)}.brand{font:700 20px Georgia,serif;margin-bottom:16px}.status{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px}.hero,.section{margin-bottom:18px}.hero{border-bottom:1px solid var(--line);padding-bottom:16px}h1{font:700 clamp(25px,5vw,40px) Georgia,serif;margin:0 0 8px}h2{font:700 21px Georgia,serif;margin:0 0 10px}h3{font-size:16px;margin:0 0 8px}.sub,.meta,.audit{color:var(--muted)}.meta-grid,.card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.meta,.card,.claim,.scenario,.action,.fact-group{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px}.label{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;background:var(--badge);color:var(--ink);padding:3px 8px;margin:2px 5px 2px 0;font-size:12px}.badge.limit{border-style:dashed}.claim{margin:10px 0}.claim ul,.section ul{padding-left:20px}.expressions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.audit{overflow-wrap:anywhere}.evidence-toggle{font:inherit;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-top:8px}.evidence-panel{margin-top:6px}.attribution-layers{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.attribution-short{margin:6px 0}.attribution-detail summary{cursor:pointer;color:var(--accent)}.facts{display:grid;gap:10px}.fact{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.empty{color:var(--muted);font-style:italic}.skip-link{position:absolute;left:8px;top:-48px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;z-index:10}.skip-link:focus{top:8px}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}@media(max-width:680px){.meta-grid,.card-grid,.expressions{grid-template-columns:1fr}main{padding:12px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}@media(prefers-color-scheme:dark){:root{--bg:#181613;--panel:#24201c;--ink:#f5eee4;--muted:#c2b7aa;--line:#50473c;--accent:#e7aaa2;--soft:#342d25;--badge:#3a3229}}`;
 
 const REPORT_DOCUMENT_SCRIPT = `document.getElementById('root').addEventListener('click',function(event){var btn=event.target&&event.target.closest?event.target.closest('.evidence-toggle'):null;if(!btn)return;var expanded=btn.getAttribute('aria-expanded')==='true';btn.setAttribute('aria-expanded',String(!expanded));var panel=document.getElementById(btn.getAttribute('aria-controls'));if(panel)panel.hidden=expanded;});`;
 
