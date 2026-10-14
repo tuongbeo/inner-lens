@@ -28,6 +28,17 @@ export interface AssertAttributionOptions {
   flaggedMethodCardIds?: ReadonlySet<string>;
 }
 
+/** Registered canonical ids by definition kind, read from the generated catalog (offline). */
+function registeredIdsByKind(): ReadonlyMap<string, ReadonlySet<string>> {
+  const byKind = new Map<string, Set<string>>();
+  for (const definition of omdsCatalogData.definitions as readonly { id: string; kind: string }[]) {
+    const ids = byKind.get(definition.kind) ?? new Set<string>();
+    ids.add(definition.id);
+    byKind.set(definition.kind, ids);
+  }
+  return byKind;
+}
+
 function defaultFlaggedMethodCardIds(): ReadonlySet<string> {
   return new Set(
     (omdsCatalogData.methodCards as readonly { id: string; attributionCatalog?: boolean }[])
@@ -96,6 +107,7 @@ export function assertAttributionCatalog(
   const normalize = OpenCC.Converter({ from: "cn", to: "tw" });
   const pinnedCache = new Map<string, string>();
   const errors: string[] = [];
+  const registeredIds = registeredIdsByKind();
   const seenIds = new Set<string>();
 
   const pinnedText = (sourceId: string, info: AttributionSourceInfo): string => {
@@ -120,12 +132,40 @@ export function assertAttributionCatalog(
 
     if (record.sources.length === 0) fail("requires at least one source");
 
+    // A well-formed id that is not registered would leave the record inert, so every subject id must resolve.
+    const checkRegistered = (field: string, kind: string, label: string, ids: readonly string[]): void => {
+      for (const id of ids) {
+        if (!registeredIds.get(kind)?.has(id)) fail(`${field} ${id} is not a registered ${label} id`);
+      }
+    };
+    const checkTenGods = (field: string, ids: readonly string[]): void => checkRegistered(field, "ten-god", "Ten God", ids);
+
+    if (record.subject.kind === "ten-god-exposed") {
+      if (record.subject.tenGodId !== undefined) checkTenGods("tenGodId", [record.subject.tenGodId]);
+      checkTenGods("tenGodIds", record.subject.tenGodIds ?? []);
+      (record.subject.requires ?? []).forEach((requirement, index) => {
+        if (requirement.kind === "ten-god-present" || requirement.kind === "ten-god-absent") {
+          checkTenGods(`requires[${index}].tenGodIds`, requirement.tenGodIds);
+        }
+      });
+    }
+
     if (record.subject.kind === "ziwei-palace-stars") {
-      for (const requirement of record.subject.requires ?? []) {
-        if (!record.subject.starIds.includes(requirement.starId)) {
+      const { palaceId, starIds } = record.subject;
+      checkRegistered("palaceId", "palace", "palace", [palaceId]);
+      checkRegistered("starIds", "star", "star", starIds);
+      (record.subject.requires ?? []).forEach((requirement, index) => {
+        checkRegistered(`requires[${index}].starId`, "star", "star", [requirement.starId]);
+        checkRegistered(`requires[${index}].brightnessIds`, "brightness", "brightness", requirement.brightnessIds);
+        if (!starIds.includes(requirement.starId)) {
           fail(`star-brightness requirement starId ${requirement.starId} is not one of subject.starIds`);
         }
-      }
+      });
+    }
+
+    if (record.subject.kind === "ziwei-annual-transformation") {
+      checkRegistered("transformationId", "transformation", "transformation", [record.subject.transformationId]);
+      checkRegistered("palaceId", "palace", "palace", [record.subject.palaceId]);
     }
 
     // Spec §5.3 / final review I2: the attributionText style lint is part of the catalog gate.
