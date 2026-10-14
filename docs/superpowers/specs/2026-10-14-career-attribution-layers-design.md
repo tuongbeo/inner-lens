@@ -19,11 +19,12 @@ Một phát hiện từ mã quyết định thiết kế: câu chữ hiển th�
 | Pha | Nội dung | Điều kiện bắt đầu |
 |---|---|---|
 | P1 | Hai lớp hiển thị (§4) | Spec được duyệt |
-| P2 | Requirement 身旺 (§5) | Spec được duyệt **và** chủ dự án chọn phương án ở §5.2 |
-| P3 | Tử Vi (§6) | Spec được duyệt; không phụ thuộc P2; dùng hạ tầng P1 |
+| P2a | Script đo tỉ lệ kích hoạt cho tiêu chí đã chọn, ghi kết quả vào file nghiên cứu; không đổi sản phẩm | Spec được duyệt **và** chủ dự án chọn A hoặc B ở §5.2 |
+| P2b | Requirement 身旺 trong matcher (§5) | P2a xong và chủ dự án đặt k |
+| P3 | Tử Vi (§6) | Spec được duyệt; không phụ thuộc P2a hay P2b; dùng hạ tầng P1 |
 | P4 | Review mù lại bản ghi 煞印 bằng bố cục mới (§7) | P1 xong |
 
-P1 và P3 không phụ thuộc quyết định 身旺, nên không bị chặn bởi nó. Chủ dự án có thể tách PR theo pha khi duyệt; mặc định là một draft PR.
+P1, P3 và P4 không phụ thuộc quyết định 身旺, nên không bị chặn bởi nó. **[Quyết định của tôi]** Bản 1.3.0 phát hành với P1, P3, P4 dù P2b chưa xong. Nếu k được đặt trước khi cắt bản thì P2b vào 1.3.0; nếu không, P2b là bản MINOR sau (1.4.0). P4 là task cuối của kế hoạch kỹ thuật và không chặn phát hành: kết quả review chỉ quyết định bản ghi có vào registry hay không. Chủ dự án có thể tách PR theo pha khi duyệt; mặc định là một draft PR.
 
 ## 3. Mục tiêu, phi mục tiêu, anti-goal
 
@@ -54,7 +55,7 @@ P1 và P3 không phụ thuộc quyết định 身旺, nên không bị chặn b
 `attributionText` (lớp ngắn), cổng build mới ngoài lint hiện có:
 - bắt đầu bằng "Theo 《" (giữ);
 - chứa nguyên văn (sau chuẩn hóa opencc cn→tw hai phía, như cổng quote) ít nhất một `sources[].quote` ở dạng 「…」 **[Chủ dự án: câu gốc ở lớp ngắn]**;
-- dài tối đa 280 ký tự (Unicode code points) **[Quyết định của tôi, con số điều chỉnh được khi xem bản ghi thật đầu tiên]**.
+- dài tối đa 280 ký tự (Unicode code points) tính trên **cả chuỗi**, gồm tiền tố "Theo 《…》" và câu gốc **[Quyết định của tôi]**. Giới hạn là hằng `ATTRIBUTION_SHORT_MAX_CHARS` trong module lint; đổi nó là đổi mã (qua review thường), không phải cấu hình. Nếu một câu gốc hợp lệ không nhét vừa, đó là tín hiệu để sửa spec này, không phải để lách cổng.
 
 `attributionDetail` (lớp chi tiết), **bắt buộc** khi `concordance === "single-source"`, tùy chọn với các giá trị khác:
 
@@ -64,6 +65,8 @@ P1 và P3 không phụ thuộc quyết định 身旺, nên không bị chặn b
 | `machineCondition` | string | Máy kiểm điều kiện nào và **không** kiểm điều kiện nào. | lint |
 | `variants` | `AttributionSourceRef[]` (có thể rỗng) | Chữ khác của cùng câu hoặc bản chép song song, mỗi mục kèm `sourceId`, `locator`, `quote` nguyên văn. | quote là substring của bản ghim; `lineageGroup` của nguồn phải trùng `lineageGroup` của nguồn chính (nếu khác, đó là nhân chứng độc lập và bản ghi phải là `agree`/`partial`/`conflict`, không phải `single-source`) |
 | `limits` | string[] (≥1) | Các giới hạn cần khai, mỗi mục một ý. | lint |
+
+**Dấu vân review.** **[Quyết định của tôi]** Record `review` nhận trường tùy chọn `reviewedTextDigest` (sha256 của JSON ổn định gồm `attributionText` và `attributionDetail`). Với bản ghi mới (có `attributionDetail`), cổng build đòi review `approved` của `ai-automated-review-no-human-expert` mang digest **khớp** văn bản hiện tại; sửa lớp ngắn hoặc lớp chi tiết sau khi duyệt làm cổng fail cho tới khi review lại. Huy hiệu cố định (§4.2) không nằm trong digest: đổi chữ huy hiệu là đổi mã có test, không cần review lại từng bản ghi.
 
 Lint chạy trên `attributionText` và mọi chuỗi trong `attributionDetail`: bộ cấm hiện có (%, điểm, chắc chắn, protected claims, ngày/năm) cộng một lý do mới: **cấm cụm "đối chiếu"** trong hai lớp này. Lý do: reviewer chỉ ra "đối chiếu" bị dùng cho hai việc (tra từ khóa và so với bản in). Locator có số (revid, số dòng) nằm trong `variants[].locator`, không nằm trong chuỗi bị lint ngày/năm.
 
@@ -87,7 +90,7 @@ Lý do tôi không chọn "lớp ngắn chỉ có câu gốc": câu gốc đứn
 1. `attribution-matcher` truyền `attributionDetail` vào `AttributionMatch` (trường mới, tùy chọn) để mô hình biết giới hạn khi viết văn xuôi của khối.
 2. Kết quả của `validate_interpretation_report` có thêm trường tùy chọn `attributionDisplays`: với mỗi `attributionId` được trích trong `validatedReport`, một mục `{ attributionId, concordance, short, detail?, badges[] }` **dựng từ catalog đã generate**, không từ báo cáo. Validator đã tính lại mọi thứ từ catalog; việc này chạy cùng nguồn đó.
 3. Widget (`report-renderer.ts`) dựng dưới khối trích attribution: dòng huy hiệu, lớp ngắn, và một vùng mở rộng `<details>` mặc định **đóng** với các đề mục cố định (i18n): "Phạm vi đã tra", "Máy kiểm gì và không kiểm gì", "Chữ khác", "Giới hạn". Toàn bộ nội dung đi qua `escapeHtml`; `attributionDisplays` được kiểm hình dạng như `validatedReport` (toolOutput có thể bị làm giả, xem comment hiện có ở `report-app.ts`).
-4. Host không có widget: văn xuôi mô hình vẫn mang nhãn và cụm phạm vi theo kiểm từ vựng cũ. **[Quyết định của tôi]** Giữ các kiểm từ vựng hiện có (không nới), vì chúng là lưới an toàn cho host không dựng widget; có thể gỡ sau khi có dữ liệu cho thấy host nào cũng dựng widget.
+4. Host không có widget: người đọc **không** thấy lớp chi tiết. **[Quyết định của tôi]** Chấp nhận đây là khoảng hở đã biết, ghi vào §9 và vào checklist nghiệm thu, không thêm trường dự phòng; `attributionDisplays` vẫn nằm trong kết quả công cụ nên mô hình thấy được. Nếu chủ dự án coi đây là vi phạm anti-goal thứ hai ở §3, đảo ở bước duyệt (cách sửa: đưa `limits` vào văn xuôi bắt buộc của khối, kiểm bằng cổng chứa nguyên văn). Văn xuôi mô hình vẫn mang nhãn và cụm phạm vi theo kiểm từ vựng cũ. **[Quyết định của tôi]** Giữ các kiểm từ vựng hiện có (không nới), vì chúng là lưới an toàn cho host không dựng widget; có thể gỡ sau khi có dữ liệu cho thấy host nào cũng dựng widget.
 
 **[Quyết định của tôi]** Đổi hằng `ATTRIBUTION_SINGLE_SOURCE_SCOPE`: vi `trong phạm vi đã đối chiếu` → `trong phạm vi đã tra`; en `within the compared scope` → `within the searched scope`. Lý do: cùng lỗi "đối chiếu hai nghĩa" nằm ngay trong cụm bắt buộc. Registry rỗng nên không có bản ghi sống nào bị ảnh hưởng. Nơi phải đổi: `report-scaffold.ts`, `standards/method-cards/bazi/career-attribution-v1.yaml`, `scripts/generate-plugin-skills.ts`, các test nhắc cụm cũ, ô K7 trong `docs/research/career-attribution-acceptance.md`, rồi sinh lại các file generated.
 
@@ -99,7 +102,7 @@ Schema và kiểu: `standards/schemas/attribution.schema.json`, `src/standards/t
 
 **[Quyết định của tôi]** MINOR, 1.2.0 → **1.3.0**, một lần cho cả ba pha. Lý do: các trường mới (`attributionDetail`, `attributionDisplays`, huy hiệu) đều tùy chọn và không xóa hay đổi tên trường nào; cách phân loại này trùng tiền lệ 1.2.0 (digest đổi, thay đổi additive). Digest sẽ đổi: `interpretation-context-schema`, `prepare-interpretation-output`, và (mới so với 1.2.0) `validate-interpretation-output`. Báo cáo v2 (`interpretation-report-v2.schema.json`) **không đổi**. Việc đổi hằng cụm phạm vi và việc thu hẹp ý nghĩa của `attributionText` là thay đổi hành vi nhưng không ảnh hưởng bản ghi sống nào (registry rỗng). Nếu chủ dự án coi bất kỳ thay đổi digest nào của output công cụ là MAJOR, đảo ở bước duyệt này.
 
-## 5. P2: tiêu chí 身旺
+## 5. P2a và P2b: tiêu chí 身旺
 
 Mục đích: mở khóa hai câu 《三命通會》 卷五 「偏財身旺趂求商賈之人」 và 「時上偏財身主旺白屋公卿」, và Thiên Tài đang chờ cổng 身旺 ở staging. Calculator hiện cố ý không chấm điểm thân vượng (`src/interpretation/bazi-brief.ts:48`); hai thẻ phương pháp liên quan (`seasonal-strength`, `strength-balancing`) không cho một ngưỡng nào dùng làm tiêu chí.
 
@@ -143,12 +146,12 @@ Phương án (A) và (B) dùng đúng các fact đã có; (C) là không làm. B
 | Threats | Các bản ghi nhiều khả năng lọt qua blind review (câu 偏財 chưa có phản đối) nằm đó. |
 | Risk | Dự án đứng ở "hạ tầng không nội dung". Mitigation: P3 (Tử Vi) và 煞印 (P4) vẫn có thể cho bản ghi đầu tiên. |
 
-**Khuyến nghị của tôi: B**, với k do chủ dự án đặt sau khi xem tỉ lệ kích hoạt đo được. Lý do ngắn: A dễ bị chê gọi vượng sai ở tháng bất lợi, và cái giá của B (một điều kiện nữa, một bảng tàng can cần xác nhận) nhỏ hơn rủi ro bị reviewer bác ở vòng review mù. Nếu chủ dự án không chọn trước khi duyệt, P2 không bắt đầu và spec vẫn có hiệu lực cho P1, P3, P4.
+**Khuyến nghị của tôi: B**, với k do chủ dự án đặt sau khi xem tỉ lệ kích hoạt đo được. Lý do ngắn: A dễ bị chê gọi vượng sai ở tháng bất lợi, và cái giá của B (một điều kiện nữa, một bảng tàng can cần xác nhận) nhỏ hơn rủi ro bị reviewer bác ở vòng review mù. Nếu chủ dự án không chọn trước khi duyệt, P2a và P2b không bắt đầu và spec vẫn có hiệu lực cho P1, P3, P4.
 
 ### 5.3 Phần chung dù chọn A hay B
 
 - Requirement mới trong `attribution.schema.json` và `AttributionRequirement`; xử lý trong `attribution-matcher.ts` với bằng chứng là fact path đã có; mở rộng test matcher như các requirement hiện có.
-- Hai bản ghi (偏財身旺, 時上偏財身主旺) chỉ được soạn **sau** khi P1 và P2 xong, đi qua cổng `assertAttributionCatalog` và blind review §7, mỗi câu độc lập; không đảm bảo vào registry.
+- Hai bản ghi (偏財身旺, 時上偏財身主旺) chỉ được soạn **sau** khi P1 và P2b xong, đi qua cổng `assertAttributionCatalog` và blind review §7, mỗi câu độc lập; không đảm bảo vào registry.
 
 ## 6. P3: Tử Vi
 
@@ -156,7 +159,7 @@ Nguồn dữ liệu đã khảo sát (`docs/research/career-attribution-acceptan
 
 ### 6.1 Requirement độ sáng
 
-**[Quyết định của tôi]** Thêm requirement `star-brightness` vào `ziwei-palace-stars`: `{ kind: "star-brightness", starId, brightnessIds[] }`, đúng khi sao `starId` trong cung đang xét có `brightnessId` thuộc danh sách. Bằng chứng là entry `palaces[i].stars[j].brightnessId` đã có trong evidence index (`evidence-index.ts:42`). Id độ sáng lấy từ catalog định nghĩa (đã dùng: `ziwei.brightness.miao|wang|de|bu|xian`; builder phải xác minh danh sách đầy đủ gồm 利 và 平 từ catalog, không tự đặt id). Hiện chưa thêm 四化 (`ziwei-annual-transformation` vẫn chưa hỗ trợ); ghi là phi mục tiêu của spec này.
+**[Quyết định của tôi]** Thêm requirement `star-brightness` vào `ziwei-palace-stars`: `{ kind: "star-brightness", starId, brightnessIds[] }`, đúng khi sao `starId` trong cung của subject (`palaceId`, đã có trong `ziwei-palace-stars`, nên không cần thêm id cung vào requirement) có `brightnessId` thuộc danh sách. Bằng chứng là entry `palaces[i].stars[j].brightnessId` đã có trong evidence index (`evidence-index.ts:42`). Id độ sáng lấy từ catalog định nghĩa (đã dùng: `ziwei.brightness.miao|wang|de|bu|xian`; builder phải xác minh danh sách đầy đủ gồm 利 và 平 từ catalog, không tự đặt id). Hiện chưa thêm 四化 (`ziwei-annual-transformation` vẫn chưa hỗ trợ); ghi là phi mục tiêu của spec này.
 
 ### 6.2 Thẻ phương pháp Tử Vi cho quy gán nghề nghiệp
 
@@ -166,9 +169,9 @@ Nguồn dữ liệu đã khảo sát (`docs/research/career-attribution-acceptan
 - đường tải catalog: tệp registry `standards/registry/attributions/ziwei-career.yaml` (rỗng khi phát hành);
 - sinh lại OMDS, runtime manifest, skills.
 
-**Hệ quả phải nói thẳng:** kích hoạt thẻ này khiến **mọi** báo cáo Tử Vi có dòng `ATTRIBUTION_REVIEW_LIMITATION` và ràng buộc `ATTRIBUTION_REQUIRED`, dù catalog rỗng, đúng như Bát Tự hiện nay. Cần cập nhật checklist nghiệm thu (C1–C8, K6 hiện nói "Tử Vi chưa được giao").
+**Hệ quả phải nói thẳng:** kích hoạt thẻ này khiến **mọi** báo cáo Tử Vi có dòng `ATTRIBUTION_REVIEW_LIMITATION` và ràng buộc `ATTRIBUTION_REQUIRED`, dù catalog rỗng, đúng như Bát Tự hiện nay. **[Quyết định của tôi]** Phát hành kích hoạt luôn, không đặt sau cờ: brief yêu cầu thẻ này, và cờ thêm máy móc cho một khác biệt một dòng. Cần cập nhật checklist nghiệm thu (C1–C8, K6 hiện nói "Tử Vi chưa được giao") và ghi trong ghi chú phát hành. Chủ dự án chưa xác nhận hệ quả này riêng; đảo ở bước duyệt nếu không muốn.
 
-**Ranh giới.** P3 giao hạ tầng và (nếu qua review mù) tối đa một bản ghi ứng viên đã khảo sát, 紫微+天相 ở Quan Lộc. Vì khảo sát cho thấy cả hai chiều nói 權貴, không dính 武職/軍旅. Không bản ghi nào bị coi là chắc chắn vào registry trước review.
+**Ranh giới.** P3 giao hạ tầng và (nếu qua review mù) tối đa một bản ghi ứng viên đã khảo sát, 紫微+天相 ở Quan Lộc. Lý do chọn: khảo sát cho thấy cả hai chiều của cặp này cùng nói 權貴, không dính 武職/軍旅. Không bản ghi nào bị coi là chắc chắn vào registry trước review.
 
 ## 7. P4: review mù bản ghi 煞印 bằng bố cục mới
 
@@ -176,6 +179,7 @@ Nguồn dữ liệu đã khảo sát (`docs/research/career-attribution-acceptan
 - Reviewer là subagent mới, chỉ dặn được không dùng công cụ (harness không ép), thấy: câu Hán, đúng chuỗi lớp ngắn và huy hiệu như widget dựng, đúng chuỗi lớp chi tiết như trong vùng mở rộng, và mô tả bố cục (lớp chi tiết mặc định đóng). Không thấy kết quả các vòng trước.
 - Hai reviewer mỗi vòng; duyệt **chỉ khi cả hai APPROVE mà không đổi chữ nào**.
 - Tối đa 2 vòng (ngân sách mới, vì ba vòng cũ dùng cho bố cục không còn tồn tại); mỗi vòng reviewer mới hoàn toàn; không đổi reviewer để tìm kết quả dễ hơn; không đạt thì dừng, giữ ở staging.
+- Văn bản gốc để viết lại: bản nháp `docs/research/career-attribution-bazi-xiangsheng-draft-2026-10.yaml` (quote, counterChecks và log tra từ khóa trong header đã kiểm nguyên văn). Người soạn bản đầu của `attributionText` và `attributionDetail` là người thực hiện kế hoạch; chính chữ đó là thứ review mù thử, nên không cần chủ dự án viết trước.
 - Bản ghi viết lại: lớp ngắn chứa 「殺印相生，功名顯達」 từ 《淵海子平》; `variants` chứa bản chép thứ hai của bài vận (相聚) và dòng 《三命通會》 卷五 (煞印相生), cả hai kiểm nguyên văn bằng cổng, cùng `lineageGroup` `ziping-corpus` nên bản ghi vẫn `single-source`; `searchScope` ghi đúng phép tra thật (grep 煞印/殺印/杀印 trên các file ghim; không khẳng định đã tra bản in vì chưa làm); `machineCondition` nêu điều kiện (Thất Sát và Ấn ở thiên can trụ năm/tháng/giờ, không Chính Quan ở thiên can) và điều máy không kiểm; tỉ lệ kích hoạt của bản ghi đo lại bằng mẫu §5.2 (2640 lá số, đủ 12 giờ) và **không** hiển thị cho người dùng (lint cấm %); con số 10,8% so với 8,4% ở mẫu cũ chưa được giải thích, và được ghi là chưa giải thích.
 - Mọi câu "đã tra" trong `searchScope` phải đúng việc đã làm; reviewer không có công cụ nên không tự kiểm được, vì vậy người soạn giữ log lệnh tra trong file nghiên cứu.
 
@@ -189,8 +193,8 @@ Nguồn dữ liệu đã khảo sát (`docs/research/career-attribution-acceptan
 | Công cụ validate (P1) | `attributionDisplays` dựng từ catalog (không từ báo cáo); đổi văn xuôi mô hình không đổi display; id bịa không sinh display; không có khối attribution thì không có trường | `test/e2e/career-attribution-flow.test.ts` (mở rộng, bản ghi tiêm cho test) |
 | Widget (P1) | Huy hiệu và lớp ngắn hiển thị; `<details>` đóng mặc định; đề mục đúng ngôn ngữ; escape HTML (nhồi `<script>` vào chuỗi bản ghi); hình dạng `attributionDisplays` sai bị bỏ qua | `test/presentation/attribution-evidence-marker.test.ts` (mở rộng) |
 | Hằng cụm phạm vi (P1) | Nhãn cũ bị từ chối, cụm mới được chấp nhận; skill và thẻ đã sinh lại chứa cụm mới | `test/skills/career-attribution-skill.test.ts`, `runtime-report-validation.test.ts` |
-| Requirement 身旺 (P2) | Với tiêu chí đã chọn: ca đúng, ca sai, ca sát ngưỡng, ca thiếu tàng can; bằng chứng trích đúng fact path; mọi `requires` vẫn cùng đúng | `test/interpretation/attribution-matcher.test.ts` |
-| Tỉ lệ kích hoạt (P2, P4) | Đo bằng `matchAttributions` + `evidenceIndex` từ `prepareInterpretation`, mẫu 2640 lá số, đủ 12 giờ, nam; script đo được lưu vào repo lần này (script cũ không lưu) | script mới dưới `scripts/` hoặc `docs/research/`, ghi kết quả vào file nghiên cứu |
+| Requirement 身旺 (P2b) | Với tiêu chí đã chọn: ca đúng, ca sai, ca sát ngưỡng, ca thiếu tàng can; bằng chứng trích đúng fact path; mọi `requires` vẫn cùng đúng | `test/interpretation/attribution-matcher.test.ts` |
+| Tỉ lệ kích hoạt (P2a, P4) | Đo bằng `matchAttributions` + `evidenceIndex` từ `prepareInterpretation`, mẫu 2640 lá số, đủ 12 giờ, nam; script đo được lưu vào repo lần này (script cũ không lưu) | script mới dưới `scripts/` hoặc `docs/research/`, ghi kết quả vào file nghiên cứu |
 | Độ sáng (P3) | `star-brightness`: sao đúng độ sáng khớp, sai độ sáng không khớp, sao không có mặt không khớp; bằng chứng là entry `brightnessId` | `attribution-matcher.test.ts` |
 | Thẻ Tử Vi (P3) | Catalog rỗng: không khớp, vẫn có dòng giới hạn; `ATTRIBUTION_REQUIRED`/`ATTRIBUTION_UNRESOLVED` như Bát Tự | `test/e2e/career-attribution-flow.test.ts` (mở rộng cho Tử Vi) |
 | Release | `check:omds`, `check:attributions`, `check:runtime-manifest`, `check:compatibility`, `check:report-browser-contract`, `check:skills`, `check:plugin`, `check:chart-app`, `tsc`, `typecheck:contracts`, `typecheck:ui`; `npm run build:site` trước vitest; `git add` file mới trước nested conformance test; cổng đầy đủ `npm run check:full-release` (~11 phút) | cục bộ |
@@ -203,6 +207,8 @@ GitHub Actions trên repo này không chạy (lỗi billing), nên cổng cục 
 - Chưa kiểm thứ tự chính/trung/dư trong `hiddenStemsByBranch` (cần cho phương án B).
 - Chưa kiểm danh sách đầy đủ id độ sáng Tử Vi trong catalog định nghĩa.
 - Chưa kiểm xem có test nào khác khóa văn bản cụm phạm vi cũ ngoài các file đã liệt kê (grep khi lập kế hoạch).
+- Khoảng hở host không có widget (§4.3 mục 4): người đọc ở host đó không thấy lớp chi tiết.
+- Chưa xác minh `check:compatibility` có đòi thêm tài liệu migration khi digest `validate-interpretation-output` đổi; task đầu của kế hoạch phải kiểm và báo lại.
 - Chưa giải thích được vì sao 煞印 đo 10,8% trên mẫu 12 giờ so với 8,4% ở mẫu gốc.
 
 ## 10. Việc để builder quyết (không đổi kết quả)
@@ -211,5 +217,5 @@ Tên trường TypeScript và thứ tự khóa trong `attributionDisplays`; các
 
 ## 11. Quyết định cần chủ dự án khi duyệt
 
-1. **Chọn phương án 身旺** (A, B hay C) và, nếu A hoặc B, đặt k sau khi xem tỉ lệ đo được. Không chọn thì P2 không bắt đầu.
+1. **Chọn phương án 身旺** (A, B hay C). Nếu A hoặc B: P2a đo tỉ lệ rồi chủ dự án đặt k trước P2b. Không chọn thì P2a/P2b không bắt đầu; 1.3.0 vẫn phát hành với P1, P3, P4.
 2. Xác nhận hoặc đảo các **[Quyết định của tôi]** đã gạch ở trên, quan trọng nhất theo thứ tự: nhãn cố định do máy dựng (§4.2); đường dữ liệu `attributionDisplays` (§4.3); đổi cụm phạm vi (§4.3); MINOR 1.3.0 (§4.5); vị trí tính 身旺 ở matcher thay vì calculator (§5.1).
