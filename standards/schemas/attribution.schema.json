@@ -65,7 +65,22 @@
           "properties": {
             "kind": { "const": "ziwei-palace-stars" },
             "palaceId": { "$ref": "#/$defs/canonicalId" },
-            "starIds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/canonicalId" } }
+            "starIds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/canonicalId" } },
+            "requires": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": { "const": "star-brightness" },
+                  "starId": { "$ref": "#/$defs/canonicalId" },
+                  "brightnessIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/canonicalId" } }
+                },
+                "required": ["kind", "starId", "brightnessIds"],
+                "additionalProperties": false
+              }
+            }
           },
           "required": ["kind", "palaceId", "starIds"],
           "additionalProperties": false

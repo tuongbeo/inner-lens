@@ -120,6 +120,14 @@ export function assertAttributionCatalog(
 
     if (record.sources.length === 0) fail("requires at least one source");
 
+    if (record.subject.kind === "ziwei-palace-stars") {
+      for (const requirement of record.subject.requires ?? []) {
+        if (!record.subject.starIds.includes(requirement.starId)) {
+          fail(`star-brightness requirement starId ${requirement.starId} is not one of subject.starIds`);
+        }
+      }
+    }
+
     // Spec §5.3 / final review I2: the attributionText style lint is part of the catalog gate.
     for (const violation of lintAttributionText(record.attributionText)) fail(`attributionText ${violation}`);
 

@@ -302,6 +302,69 @@ describe("matchAttributions (natal)", () => {
     expect(matches[0]!.evidenceIds.every((evidenceId) => known.has(evidenceId))).toBe(true);
   });
 
+  describe("star-brightness requirement", () => {
+    const career = id("ziwei.palace.career");
+    const subject = (starId: string, brightnessIds: string[], palaceId = career): AttributionSubject => ({
+      kind: "ziwei-palace-stars",
+      palaceId,
+      starIds: [id(starId)],
+      requires: [{ kind: "star-brightness", starId: id(starId), brightnessIds: brightnessIds.map(id) }],
+    });
+    const brightnessRecord = (subj: AttributionSubject) => record("ziwei.attribution.b.v1", subj, "ziwei.method.star-brightness.v1");
+    const palaceIndexOf = (palaceId: string) =>
+      (ziweiCanonical as { palaces: { palaceId: string }[] }).palaces.findIndex((palace) => palace.palaceId === palaceId);
+
+    it("matches a star at a listed brightness and cites the brightnessId entry", () => {
+      const matches = ziwei([brightnessRecord(subject("ziwei.star.tai-yin", ["ziwei.brightness.miao", "ziwei.brightness.wang"]))]);
+      expect(matches).toHaveLength(1);
+      const p = palaceIndexOf("ziwei.palace.career");
+      const palaces = (ziweiCanonical as { palaces: { stars: { starId: string }[] }[] }).palaces;
+      const s = palaces[p]!.stars.findIndex((star) => star.starId === "ziwei.star.tai-yin");
+      expect(matches[0]!.evidenceIds).toEqual([
+        `ziwei:palaces[${p}].palaceId:ziwei.palace.career`,
+        `ziwei:palaces[${p}].stars[${s}].starId:ziwei.star.tai-yin`,
+        `ziwei:palaces[${p}].stars[${s}].brightnessId:ziwei.brightness.miao`,
+      ]);
+      const known = new Set(ziweiIndex.map((entry) => entry.evidenceId));
+      expect(matches[0]!.evidenceIds.every((evidenceId) => known.has(evidenceId))).toBe(true);
+    });
+
+    it("does not match at an unlisted brightness", () => {
+      expect(ziwei([brightnessRecord(subject("ziwei.star.tai-yin", ["ziwei.brightness.xian"]))])).toEqual([]);
+    });
+
+    it("does not match when the star is absent", () => {
+      expect(ziwei([brightnessRecord(subject("ziwei.star.zi-wei", ["ziwei.brightness.de"]))])).toEqual([]);
+    });
+
+    it("requires every listed requirement to hold", () => {
+      const both: AttributionSubject = {
+        kind: "ziwei-palace-stars",
+        palaceId: career,
+        starIds: [id("ziwei.star.tai-yang"), id("ziwei.star.tai-yin")],
+        requires: [
+          { kind: "star-brightness", starId: id("ziwei.star.tai-yang"), brightnessIds: [id("ziwei.brightness.bu")] },
+          { kind: "star-brightness", starId: id("ziwei.star.tai-yin"), brightnessIds: [id("ziwei.brightness.miao")] },
+        ],
+      };
+      expect(ziwei([brightnessRecord(both)])[0]!.evidenceIds).toHaveLength(5);
+      const failing = { ...both, requires: [both.requires![0]!, { kind: "star-brightness" as const, starId: id("ziwei.star.tai-yin"), brightnessIds: [id("ziwei.brightness.xian")] }] };
+      expect(ziwei([brightnessRecord(failing)])).toEqual([]);
+    });
+
+    it("ignores the same star in another palace", () => {
+      const clone = structuredClone(ziweiCanonical) as { palaces: { palaceId: string; stars: { starId: string; brightnessId: string | null }[] }[] };
+      const travel = clone.palaces.find((palace) => palace.palaceId === "ziwei.palace.travel")!;
+      // Tai Yang sits at `bu` in the career palace; give the travel palace a Tai Yang at `miao`.
+      travel.stars.push({ ...(clone.palaces.find((palace) => palace.palaceId === "ziwei.palace.career")!.stars.find((star) => star.starId === "ziwei.star.tai-yang")!), brightnessId: "ziwei.brightness.miao" });
+      const index = buildEvidenceIndex("ziwei", clone);
+      const run = (subj: AttributionSubject) => matchAttributions({ system: "ziwei", canonical: clone, evidenceIndex: index, records: [brightnessRecord(subj)] });
+      expect(run(subject("ziwei.star.tai-yang", ["ziwei.brightness.miao"]))).toEqual([]);
+      expect(run(subject("ziwei.star.tai-yang", ["ziwei.brightness.miao"], id("ziwei.palace.travel")))).toHaveLength(1);
+      expect(run(subject("ziwei.star.tai-yang", ["ziwei.brightness.bu"]))).toHaveLength(1);
+    });
+  });
+
   it("does not match when one required star is absent from the palace", () => {
     expect(ziwei([record("ziwei.attribution.d.v1", {
       kind: "ziwei-palace-stars",

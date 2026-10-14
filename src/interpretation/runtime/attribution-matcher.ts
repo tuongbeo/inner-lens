@@ -149,6 +149,16 @@ function palaceStarEvidence(
     if (entry === undefined) return undefined;
     entries.push(entry);
   }
+  // Every `requires` entry must hold; the brightness entry of the star in THIS palace is cited.
+  for (const requirement of subject.requires ?? []) {
+    const starIndex = stars.findIndex((star) => asRecord(star)?.starId === requirement.starId);
+    if (starIndex < 0) return undefined;
+    const brightnessId = asRecord(stars[starIndex])?.brightnessId;
+    if (typeof brightnessId !== "string" || !requirement.brightnessIds.includes(brightnessId as CanonicalId)) return undefined;
+    const entry = findEntry(byPath, `palaces[${palaceIndex}].stars[${starIndex}].brightnessId`, brightnessId);
+    if (entry === undefined) return undefined;
+    entries.push(entry);
+  }
   return entries;
 }
 

@@ -241,6 +241,24 @@ describe("assertAttributionCatalog", () => {
   });
 });
 
+describe("star-brightness gate", () => {
+  const ziweiSubject = (requirementStar: string): AttributionRecord["subject"] => ({
+    kind: "ziwei-palace-stars",
+    palaceId: parseCanonicalId("ziwei.palace.career"),
+    starIds: [parseCanonicalId("ziwei.star.tai-yin")],
+    requires: [{ kind: "star-brightness", starId: parseCanonicalId(requirementStar), brightnessIds: [parseCanonicalId("ziwei.brightness.miao")] }],
+  });
+
+  it("accepts a star-brightness starId that is one of subject.starIds", () => {
+    expect(() => check([record({ subject: ziweiSubject("ziwei.star.tai-yin") })])).not.toThrow();
+  });
+
+  it("rejects a star-brightness starId not in subject.starIds", () => {
+    expect(() => check([record({ subject: ziweiSubject("ziwei.star.tai-yang") })]))
+      .toThrow(/bazi\.attribution\.career\.test-one: star-brightness requirement starId ziwei\.star\.tai-yang is not one of subject\.starIds/);
+  });
+});
+
 describe("layered attribution gate", () => {
   const single = (overrides: Partial<AttributionRecord> = {}): AttributionRecord =>
     record({ concordance: "single-source", sources: [ref("classic.fake-a", "官星透幹")], ...overrides });

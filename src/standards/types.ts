@@ -260,9 +260,14 @@ export type AttributionTenGodSelector =
   | { tenGodId: CanonicalId; tenGodIds?: never }
   | { tenGodIds: CanonicalId[]; tenGodId?: never };
 
+/** Extra chart condition a Ziwei palace subject needs; every listed condition must hold. */
+export type ZiweiAttributionRequirement =
+  /** The star `starId` (one of the subject's `starIds`) sits in the subject's palace at one of `brightnessIds`. */
+  | { kind: "star-brightness"; starId: CanonicalId; brightnessIds: CanonicalId[] };
+
 export type AttributionSubject =
   | ({ kind: "ten-god-exposed"; pillar?: "year" | "month" | "day" | "hour"; visibility: "stem" | "hidden" | "any"; requires?: AttributionRequirement[] } & AttributionTenGodSelector)
-  | { kind: "ziwei-palace-stars"; palaceId: CanonicalId; starIds: CanonicalId[] }
+  | { kind: "ziwei-palace-stars"; palaceId: CanonicalId; starIds: CanonicalId[]; requires?: ZiweiAttributionRequirement[] }
   | { kind: "ziwei-annual-transformation"; transformationId: CanonicalId; palaceId: CanonicalId };
 
 export interface AttributionSourceRef {

@@ -596,3 +596,40 @@ describe("attribution schema: layered record", () => {
     expect(validate({ records: [record({ concordance: "agree", reviews: review("xyz") })] })).toBe(false);
   });
 });
+
+describe("attribution schema: star-brightness requirement", () => {
+  const schema = JSON.parse(readFileSync("standards/schemas/attribution.schema.json", "utf8")) as object;
+  const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema);
+  const requirement = { kind: "star-brightness", starId: "ziwei.star.tai-yin", brightnessIds: ["ziwei.brightness.miao"] };
+  const record = (requires: unknown) => ({
+    id: "ziwei.attribution.career.brightness-test",
+    topic: "career",
+    schoolProfileId: "ziwei.school.zhongzhou.v1",
+    methodCardId: "ziwei.method.star-brightness.v1",
+    claimRuleId: "ziwei.claim.career-test",
+    subject: { kind: "ziwei-palace-stars", palaceId: "ziwei.palace.career", starIds: ["ziwei.star.tai-yin"], ...(requires === undefined ? {} : { requires }) },
+    attributionText: "Theo 《紫微斗數》: 「月朗天門」.",
+    sources: [{ sourceId: "classic.fake-a", locator: "chapter 1", quote: "月朗天門" }],
+    concordance: "agree",
+    counterChecks: [],
+    reviews: [{ role: "normalization-safety-review", reviewer: "ai-automated-review-no-human-expert", revision: "x", decision: "approved" }],
+  });
+
+  it("accepts a ziwei subject without requires and with a star-brightness requirement", () => {
+    expect(validate({ records: [record(undefined)] })).toBe(true);
+    expect(validate({ records: [record([requirement])] })).toBe(true);
+  });
+
+  it("rejects an empty brightnessIds list, an empty requires list and a malformed brightness id", () => {
+    expect(validate({ records: [record([{ ...requirement, brightnessIds: [] }])] })).toBe(false);
+    expect(validate({ records: [record([])] })).toBe(false);
+    expect(validate({ records: [record([{ ...requirement, brightnessIds: ["Miao"] }])] })).toBe(false);
+    expect(validate({ records: [record([{ ...requirement, brightnessIds: ["ziwei.brightness"] }])] })).toBe(false);
+    expect(validate({ records: [record([{ ...requirement, starId: "not an id" }])] })).toBe(false);
+  });
+
+  it("rejects Ten God requirements on a ziwei subject and unknown keys", () => {
+    expect(validate({ records: [record([{ kind: "yang-blade" }])] })).toBe(false);
+    expect(validate({ records: [record([{ ...requirement, extra: 1 }])] })).toBe(false);
+  });
+});
