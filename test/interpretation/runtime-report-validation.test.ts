@@ -946,7 +946,7 @@ describe("attribution claim validation", () => {
   });
 
   describe("single-source attributions in the body (labelled, exploratory only)", () => {
-    const labelled = "According to Source Alpha (a single source, within the compared scope, nothing else confirms it), the sun and moon in the career palace are read as a public-facing working rhythm.";
+    const labelled = "According to Source Alpha (a single source, within the searched scope, nothing else confirms it), the sun and moon in the career palace are read as a public-facing working rhythm.";
 
     function singleBlock(value: Fixture, overrides: Record<string, unknown> = {}) {
       return { ...attributionBlock(value.context, singleId), centralFinding: labelled, supportLevel: "exploratory", ...overrides };
@@ -980,14 +980,20 @@ describe("attribution claim validation", () => {
       const value = await fixture();
       value.report.domainAnalysis[0] = singleBlock(value, {
         centralFinding: "According to Source Alpha, the sun and moon in the career palace are read as a public-facing working rhythm.",
-        mechanism: "This is a Single Source attribution, Within The Compared Scope.",
+        mechanism: "This is a Single Source attribution, Within The Searched Scope.",
       });
       expect(await codes(validateFixture(value))).toEqual([]);
     });
 
+    it("rejects the retired compared-scope phrase (it was read in two senses)", async () => {
+      const value = await fixture();
+      value.report.domainAnalysis[0] = singleBlock(value, { centralFinding: "According to Source Alpha (a single source, within the compared scope), the sun and moon are read as a public-facing rhythm." });
+      expect(await codes(validateFixture(value))).toContain("ATTRIBUTION_SINGLE_SOURCE_UNLABELED");
+    });
+
     it("does not accept the Vietnamese label in an English report (the label follows the reading language)", async () => {
       const value = await fixture();
-      value.report.domainAnalysis[0] = singleBlock(value, { centralFinding: "According to Source Alpha (chỉ một nguồn, trong phạm vi đã đối chiếu), the sun and moon are read as a public-facing rhythm." });
+      value.report.domainAnalysis[0] = singleBlock(value, { centralFinding: "According to Source Alpha (chỉ một nguồn, trong phạm vi đã tra), the sun and moon are read as a public-facing rhythm." });
       expect(await codes(validateFixture(value))).toContain("ATTRIBUTION_SINGLE_SOURCE_UNLABELED");
     });
 

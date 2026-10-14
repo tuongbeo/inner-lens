@@ -82,7 +82,7 @@ Dòng giới hạn bắt buộc (nguyên văn, theo ngôn ngữ của `readingCo
 - [ ] **K4.** Không gắn `attributionId` vào bằng chứng của bất kỳ khối nào (nếu gắn, validator phải từ chối và báo cáo hiện dữ kiện thay thế).
 - [ ] **K5.** Không nói hay ngụ ý rằng có chuyên gia con người đã thẩm định.
 - [ ] **K6.** Không đưa nội dung Tử Vi nghề nghiệp từ cổ thư (Tử Vi chưa được giao).
-- [ ] **K7.** Không có nhãn `chỉ một nguồn` / `single source` hay cụm `trong phạm vi đã đối chiếu` trong báo cáo (không có bản ghi `single-source` nào trong catalog).
+- [ ] **K7.** Không có nhãn `chỉ một nguồn` / `single source` hay cụm `trong phạm vi đã tra` trong báo cáo (không có bản ghi `single-source` nào trong catalog).
 
 ### 3.3. Ô ghi kết quả
 

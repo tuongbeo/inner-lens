@@ -36,9 +36,11 @@ describe("career attribution skill wording", () => {
     const sentence = draft.split(/(?<=\.)\s+/).find((candidate) => candidate.includes("citing a `single-source` match")) ?? "";
     expect(sentence).toMatch(/`chỉ một nguồn`/);
     expect(sentence).toMatch(/`single source`/);
-    expect(sentence).toMatch(/`trong phạm vi đã đối chiếu`/);
-    expect(sentence).toMatch(/`within the compared scope`/);
+    expect(sentence).toMatch(/`trong phạm vi đã tra`/);
+    expect(sentence).toMatch(/`within the searched scope`/);
     expect(sentence).toMatch(/`exploratory`/);
+    expect(draft).toContain("`attributionDetail`");
+    expect(draft).toMatch(/`limits`[^.]*`attributionDetail`/);
     expect(sentence).toMatch(/never present[^.]*agreed or confirmed/);
   });
 

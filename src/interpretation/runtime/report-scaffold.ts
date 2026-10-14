@@ -37,8 +37,8 @@ export const ATTRIBUTION_SINGLE_SOURCE_LABEL = Object.freeze({
 
 /** The label must never stand alone: it is read with this scope phrase in the same block (lexical, like the label). */
 export const ATTRIBUTION_SINGLE_SOURCE_SCOPE = Object.freeze({
-  vi: "trong phạm vi đã đối chiếu",
-  en: "within the compared scope",
+  vi: "trong phạm vi đã tra",
+  en: "within the searched scope",
 } as const satisfies Record<ReadingContractV2["language"], string>);
 
 /** Method cards flagged `attributionCatalog` in the runtime manifest (decision D3). */

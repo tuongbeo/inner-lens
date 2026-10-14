@@ -107,7 +107,7 @@ describe("career attribution flow against the shipped catalog", () => {
     report.domainAnalysis = [block(
       baziRule,
       [evidenceFor(context, "pillars[1].tenGodIds[0]", owner, "bazi.attribution.career-indirect-wealth-stem")],
-      { centralFinding: "Theo 《三命通會》 (chỉ một nguồn, trong phạm vi đã đối chiếu), Thiên Tài ở can tháng.", mechanism: "Bounded mechanism." },
+      { centralFinding: "Theo 《三命通會》 (chỉ một nguồn, trong phạm vi đã tra), Thiên Tài ở can tháng.", mechanism: "Bounded mechanism." },
       "exploratory",
     )];
     const result = await validateRuntimeReport({
