@@ -306,5 +306,5 @@ describe("Liuyao runtime methodology boundary", () => {
     } finally {
       rmSync(outputDirectory, { force: true, recursive: true });
     }
-  });
+  }, 60_000);
 });

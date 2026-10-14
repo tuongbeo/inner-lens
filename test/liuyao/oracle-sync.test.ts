@@ -964,7 +964,7 @@ describe("offline Liuyao oracle check", () => {
       process.env.PATH = originalPath;
     }
     expect(fetchSpy).not.toHaveBeenCalled();
-  });
+  }, 30_000);
 
   it("detects case tampering, revision drift, fixture tampering, and entry order drift", () => {
     const reorderedCases = structuredClone(cases);

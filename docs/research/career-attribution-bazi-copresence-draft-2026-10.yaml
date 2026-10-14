@@ -1,3 +1,6 @@
+# STATUS (2026-10-14): record A was shipped by #73 and WITHDRAWN to staging before the 1.2.0 release (owner decision). It is the
+# text approved by blind reviewers AA and BB; it is kept here unchanged. Reason: the same pinned page also reads 殺印相生 for the
+# same poem. The 相生 rewrite (career-attribution-bazi-xiangsheng-draft-2026-10.yaml) did not pass blind review in three rounds.
 # DRAFT (round 3): co-presence record A only; B was dropped to staging by owner decision 2026-10-08 (round-2 reviewers W, X: REVISE x2 both).
 # Previously: DRAFT (round 2): co-presence records. Staging until two blind reviewers approve; then they move to
 # standards/registry/attributions/bazi-career.yaml.
