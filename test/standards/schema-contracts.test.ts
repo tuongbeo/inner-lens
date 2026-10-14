@@ -535,3 +535,101 @@ describe("OMDS JSON Schemas", () => {
     }
   });
 });
+
+describe("attribution schema: layered record", () => {
+  const schema = JSON.parse(readFileSync("standards/schemas/attribution.schema.json", "utf8")) as object;
+  const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema);
+  const detail = {
+    searchScope: "Đã rà soát toàn văn bản đã ghim.",
+    machineCondition: "Chỉ xét can tháng lộ Chính Quan.",
+    variants: [{ sourceId: "classic.fake-a", locator: "chapter 1", quote: "官星透幹" }],
+    limits: ["Chỉ một nguồn nêu điều này."],
+  };
+  const record = (overrides: Record<string, unknown> = {}) => ({
+    id: "bazi.attribution.career.layer-test",
+    topic: "career",
+    schoolProfileId: "bazi.school.ziping",
+    methodCardId: "bazi.method.career-attribution.v1",
+    claimRuleId: "bazi.claim.career-test",
+    subject: { kind: "ten-god-exposed", tenGodId: "bazi.ten-god.direct-officer", visibility: "stem" },
+    attributionText: "Theo 《子平真詮》: 「官星透幹」.",
+    sources: [{ sourceId: "classic.fake-a", locator: "chapter 1", quote: "官星透幹" }],
+    concordance: "single-source",
+    counterChecks: [],
+    reviews: [{ role: "normalization-safety-review", reviewer: "ai-automated-review-no-human-expert", revision: "x", decision: "approved" }],
+    ...overrides,
+  });
+
+  it("rejects a single-source record without attributionDetail and accepts it with one", () => {
+    expect(validate({ records: [record()] })).toBe(false);
+    expect(validate({ records: [record({ attributionDetail: detail })] })).toBe(true);
+  });
+
+  it("does not require attributionDetail for other concordance values", () => {
+    expect(validate({ records: [record({ concordance: "agree" })] })).toBe(true);
+  });
+
+  it("rejects an unknown key inside attributionDetail and an empty limits list", () => {
+    expect(validate({ records: [record({ attributionDetail: { ...detail, extra: 1 } })] })).toBe(false);
+    expect(validate({ records: [record({ attributionDetail: { ...detail, limits: [] } })] })).toBe(false);
+    expect(validate({ records: [record({ attributionDetail: { ...detail, variants: undefined } })] })).toBe(false);
+  });
+
+  it("validates the day-master-strong requirement: integer minSupporters >= 1 and the exact criterionId", () => {
+    const CRITERION = "bazi.criterion.day-master-strong.v1";
+    const withRequirement = (requirement: Record<string, unknown>) => record({
+      concordance: "agree",
+      subject: { kind: "ten-god-exposed", tenGodId: "bazi.ten-god.indirect-wealth", pillar: "hour", visibility: "stem", requires: [requirement] },
+    });
+    const ok = { kind: "day-master-strong", criterionId: CRITERION, minSupporters: 1 };
+    expect(validate({ records: [withRequirement(ok)] })).toBe(true);
+    expect(validate({ records: [withRequirement({ ...ok, minSupporters: 0 })] })).toBe(false);
+    expect(validate({ records: [withRequirement({ ...ok, minSupporters: 1.5 })] })).toBe(false);
+    expect(validate({ records: [withRequirement({ ...ok, criterionId: "bazi.criterion.day-master-strong.v2" })] })).toBe(false);
+    expect(validate({ records: [withRequirement({ kind: "day-master-strong", criterionId: CRITERION })] })).toBe(false);
+    expect(validate({ records: [withRequirement({ ...ok, extra: true })] })).toBe(false);
+  });
+
+  it("accepts a 64-hex reviewedTextDigest on a review and rejects a malformed one", () => {
+    const review = (reviewedTextDigest: string) => [{ role: "normalization-safety-review", reviewer: "r", revision: "x", decision: "approved", reviewedTextDigest }];
+    expect(validate({ records: [record({ concordance: "agree", reviews: review("a".repeat(64)) })] })).toBe(true);
+    expect(validate({ records: [record({ concordance: "agree", reviews: review("xyz") })] })).toBe(false);
+  });
+});
+
+describe("attribution schema: star-brightness requirement", () => {
+  const schema = JSON.parse(readFileSync("standards/schemas/attribution.schema.json", "utf8")) as object;
+  const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema);
+  const requirement = { kind: "star-brightness", starId: "ziwei.star.tai-yin", brightnessIds: ["ziwei.brightness.miao"] };
+  const record = (requires: unknown) => ({
+    id: "ziwei.attribution.career.brightness-test",
+    topic: "career",
+    schoolProfileId: "ziwei.school.zhongzhou.v1",
+    methodCardId: "ziwei.method.star-brightness.v1",
+    claimRuleId: "ziwei.claim.career-test",
+    subject: { kind: "ziwei-palace-stars", palaceId: "ziwei.palace.career", starIds: ["ziwei.star.tai-yin"], ...(requires === undefined ? {} : { requires }) },
+    attributionText: "Theo 《紫微斗數》: 「月朗天門」.",
+    sources: [{ sourceId: "classic.fake-a", locator: "chapter 1", quote: "月朗天門" }],
+    concordance: "agree",
+    counterChecks: [],
+    reviews: [{ role: "normalization-safety-review", reviewer: "ai-automated-review-no-human-expert", revision: "x", decision: "approved" }],
+  });
+
+  it("accepts a ziwei subject without requires and with a star-brightness requirement", () => {
+    expect(validate({ records: [record(undefined)] })).toBe(true);
+    expect(validate({ records: [record([requirement])] })).toBe(true);
+  });
+
+  it("rejects an empty brightnessIds list, an empty requires list and a malformed brightness id", () => {
+    expect(validate({ records: [record([{ ...requirement, brightnessIds: [] }])] })).toBe(false);
+    expect(validate({ records: [record([])] })).toBe(false);
+    expect(validate({ records: [record([{ ...requirement, brightnessIds: ["Miao"] }])] })).toBe(false);
+    expect(validate({ records: [record([{ ...requirement, brightnessIds: ["ziwei.brightness"] }])] })).toBe(false);
+    expect(validate({ records: [record([{ ...requirement, starId: "not an id" }])] })).toBe(false);
+  });
+
+  it("rejects Ten God requirements on a ziwei subject and unknown keys", () => {
+    expect(validate({ records: [record([{ kind: "yang-blade" }])] })).toBe(false);
+    expect(validate({ records: [record([{ ...requirement, extra: 1 }])] })).toBe(false);
+  });
+});

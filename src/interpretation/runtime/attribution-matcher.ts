@@ -1,6 +1,7 @@
 import type { InsightSystem } from "../../core/contracts.js";
 import type { CanonicalId } from "../../standards/canonical-id.js";
-import type { AttributionRecord, AttributionRequirement } from "../../standards/types.js";
+import type { AttributionDetail, AttributionRecord, AttributionRequirement } from "../../standards/types.js";
+import { evaluateDayMasterStrength } from "./day-master-strength.js";
 import { yangBladeBranchOf } from "./yang-blade.js";
 import type { AttributionMatch, EvidenceIndexEntry } from "./contracts.js";
 
@@ -91,6 +92,35 @@ function yangBladeEvidence(
   return branches.length === 0 ? undefined : [dayStem, ...branches];
 }
 
+/**
+ * Evidence for `day-master-strong`: the month command entry then every supporter entry, in the order the
+ * evaluator returns them; undefined when the criterion does not hold or an entry is missing from the index.
+ */
+function dayMasterStrongEvidence(
+  canonical: JsonRecord,
+  byPath: ReadonlyMap<string, readonly EvidenceIndexEntry[]>,
+  requirement: Extract<AttributionRequirement, { kind: "day-master-strong" }>,
+): EvidenceIndexEntry[] | undefined {
+  const result = evaluateDayMasterStrength(canonical, requirement.minSupporters);
+  if (!result.strong || result.monthCommandPath === undefined) return undefined;
+  const entries: EvidenceIndexEntry[] = [];
+  for (const factPath of [result.monthCommandPath, ...result.supporterPaths]) {
+    const tenGodId = factPathTenGod(canonical, factPath);
+    const entry = tenGodId === undefined ? undefined : findEntry(byPath, factPath, tenGodId);
+    if (entry === undefined) return undefined;
+    entries.push(entry);
+  }
+  return entries;
+}
+
+/** Reads the Ten God id at a `pillars[i].tenGodIds[j]` fact path of the canonical envelope. */
+function factPathTenGod(canonical: JsonRecord, factPath: string): string | undefined {
+  const parts = /^pillars\[(\d+)\]\.tenGodIds\[(\d+)\]$/.exec(factPath);
+  if (parts === null) return undefined;
+  const value = asArray(asRecord(asArray(canonical.pillars)[Number(parts[1])])?.tenGodIds)[Number(parts[2])];
+  return typeof value === "string" ? value : undefined;
+}
+
 /** Evidence for `ten-god-present`: every occurrence of the listed Ten Gods at the given visibility, in fact-path order. */
 function tenGodPresentEvidence(
   canonical: JsonRecord,
@@ -119,7 +149,27 @@ function palaceStarEvidence(
     if (entry === undefined) return undefined;
     entries.push(entry);
   }
+  // Every `requires` entry must hold; the brightness entry of the star in THIS palace is cited.
+  for (const requirement of subject.requires ?? []) {
+    const starIndex = stars.findIndex((star) => asRecord(star)?.starId === requirement.starId);
+    if (starIndex < 0) return undefined;
+    const brightnessId = asRecord(stars[starIndex])?.brightnessId;
+    if (typeof brightnessId !== "string" || !requirement.brightnessIds.includes(brightnessId as CanonicalId)) return undefined;
+    const entry = findEntry(byPath, `palaces[${palaceIndex}].stars[${starIndex}].brightnessId`, brightnessId);
+    if (entry === undefined) return undefined;
+    entries.push(entry);
+  }
   return entries;
+}
+
+/** A deep copy of a record's detail layer, so a match or display never aliases the catalog. */
+export function copyAttributionDetail(detail: AttributionDetail): AttributionDetail {
+  return {
+    searchScope: detail.searchScope,
+    machineCondition: detail.machineCondition,
+    variants: detail.variants.map((variant) => ({ ...variant })),
+    limits: [...detail.limits],
+  };
 }
 
 /** Pure matcher: natal attribution subjects against a canonical envelope and its evidence index. */
@@ -145,6 +195,7 @@ export function matchAttributions(input: MatchAttributionsInput): AttributionMat
           // `requires` is a closed set (schema-checked); each listed condition must hold or nothing matches.
           let extra: EvidenceIndexEntry[] | undefined;
           if (requirement.kind === "yang-blade") extra = yangBladeEvidence(canonical, byPath);
+          else if (requirement.kind === "day-master-strong") extra = dayMasterStrongEvidence(canonical, byPath, requirement);
           else {
             const found = tenGodPresentEvidence(canonical, byPath, requirement);
             // Absence holds only when nothing was found and then cites nothing; presence needs at least one occurrence.
@@ -179,6 +230,8 @@ export function matchAttributions(input: MatchAttributionsInput): AttributionMat
             : [],
         })),
         attributionText: record.attributionText,
+        // Key absent when the record has no detail layer; the match owns a copy.
+        ...(record.attributionDetail === undefined ? {} : { attributionDetail: copyAttributionDetail(record.attributionDetail) }),
         counterChecks: [...record.counterChecks],
       });
     }

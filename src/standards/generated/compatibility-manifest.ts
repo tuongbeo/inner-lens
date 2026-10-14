@@ -88,7 +88,7 @@ const canonicalCompatibilityManifest = deepFreeze({
     "interpretation-context-schema": {
       "impact": "shared",
       "state": "active",
-      "version": "sha256:d72bd89843e5b4f598bfc73b1f0bebd2c12cee547a9cff239d6970dcdbfdca63"
+      "version": "sha256:848d1f829b55d9aa81f1a5a8ddd9492ab1ca4081aa3a14d1d113fe8a5415090f"
     },
     "prepare-interpretation-input": {
       "impact": "shared",
@@ -98,7 +98,7 @@ const canonicalCompatibilityManifest = deepFreeze({
     "prepare-interpretation-output": {
       "impact": "shared",
       "state": "active",
-      "version": "sha256:de230f80adc240dd52102a50f5faed1202f2a9054be70ed2bb28dcebfd0c0ffb"
+      "version": "sha256:0da136d08188f075c03d9c686cbbc063a013c6c13ac74c8c8b1bb443e5aa6523"
     },
     "validate-interpretation-input": {
       "impact": "shared",
@@ -108,7 +108,7 @@ const canonicalCompatibilityManifest = deepFreeze({
     "validate-interpretation-output": {
       "impact": "shared",
       "state": "active",
-      "version": "sha256:bdb46f95b4fd2f05bd1f8df26f44c2567b19efa11efb9d545918b2def995eaca"
+      "version": "sha256:611c4ba47c4933f0ad3cf24e99a9393118edd1ffb3a605182e54a641c2a51665"
     }
   },
   "methods": {
@@ -197,6 +197,11 @@ const canonicalCompatibilityManifest = deepFreeze({
       "state": "active",
       "version": 1
     },
+    "ziwei.method.career-attribution.v1": {
+      "impact": "ziwei",
+      "state": "active",
+      "version": 1
+    },
     "ziwei.method.domain-analysis.v1": {
       "impact": "ziwei",
       "state": "active",
@@ -241,7 +246,7 @@ const canonicalCompatibilityManifest = deepFreeze({
   "plugin": {
     "impact": "shared",
     "state": "active",
-    "version": "1.2.0"
+    "version": "1.3.0"
   },
   "releasePolicy": {
     "activeTemporalSchemas": [
@@ -320,22 +325,22 @@ const canonicalCompatibilityManifest = deepFreeze({
     "interpret-bazi": {
       "impact": "bazi",
       "state": "active",
-      "version": "1.2.0"
+      "version": "1.3.0"
     },
     "interpret-liuyao": {
       "impact": "liuyao",
       "state": "active",
-      "version": "1.2.0"
+      "version": "1.3.0"
     },
     "interpret-ziwei": {
       "impact": "ziwei",
       "state": "active",
-      "version": "1.2.0"
+      "version": "1.3.0"
     },
     "synthesize-metaphysics": {
       "impact": "synthesis",
       "state": "active",
-      "version": "1.2.0"
+      "version": "1.3.0"
     }
   },
   "temporalSchemas": {
@@ -357,7 +362,7 @@ const canonicalCompatibilityManifest = deepFreeze({
   "worker": {
     "impact": "shared",
     "state": "active",
-    "version": "1.2.0"
+    "version": "1.3.0"
   }
 }) as CompatibilityManifestV4;
 const compatibilityManifestBaseline = stableSerialize(canonicalCompatibilityManifest);

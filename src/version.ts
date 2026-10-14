@@ -25,8 +25,15 @@
  * the registry (the 煞印相聚 co-presence record) went back to staging before this release because the pinned
  * page also carries the 殺印相生 reading of the same poem. See
  * docs/research/career-attribution-copresence-result-2026-10.md.
+ *
+ * 1.3.0: career attribution, layered display (MINOR, additive; the contract digests of
+ * `interpretation-context-schema`, `prepare-interpretation-output` and `validate-interpretation-output`
+ * changed; the report v2 schema is unchanged). Adds the short and detail attribution layers built
+ * server-side into `attributionDisplays`, the `day-master-strong` and `star-brightness` requirements and
+ * the Ziwei career-attribution card (active, empty catalog). The shipped attribution registry is still
+ * empty for Bazi and Ziwei. See docs/research/career-attribution-acceptance.md.
  */
-export const WORKER_RELEASE_VERSION = "1.2.0";
+export const WORKER_RELEASE_VERSION = "1.3.0";
 
 /** MCP implementation version, kept separate from release manifests to avoid transport drift. */
 export const SERVICE_VERSION = WORKER_RELEASE_VERSION;

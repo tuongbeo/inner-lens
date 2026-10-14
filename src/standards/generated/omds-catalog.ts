@@ -1,6 +1,6 @@
 import type { OmdsCatalogData } from "../types.js";
 
-export const OMDS_CATALOG_DIGEST = "sha256:0a3712f878782ea90a6c61bb7740f043d0789d9a97f509bf9cc187f88c41483c";
+export const OMDS_CATALOG_DIGEST = "sha256:640127de81ebc384ece0f46260b638dac5e92f31f5a826c2d7dc0bcf080d64b3";
 export const omdsCatalogData = {
   "definitions": [
     {
@@ -7939,7 +7939,7 @@ export const omdsCatalogData = {
         "If attributionMatches holds no entry for this card, emit no material block for it; state in limitations that no reviewed career attribution matched this chart, and do not fill the gap with a general Ten God or structure reading.",
         "Only a match with concordance === agree or concordance === single-source may be stated as an attribution. Phrase it as a sourced, traditional attribution, never a verdict: theo 《…》, … thường được gán … (according to 《…》, … is traditionally attributed …). Name at least one of the match's sources by one of its sources[].citeAs names in centralFinding or mechanism, and keep the paraphrase no stronger than the match's reviewed attributionText.",
         "A match with concordance === partial or concordance === conflict is never stated as an attribution. Disclose it only in limitations, restating both sides only as the match's attributionText states them (never a source the match does not list) and that they differ at this point, without choosing a winner, weighting one source, or turning the disagreement into a softer attribution.",
-        "A match with concordance === single-source (exactly one source states it, so nothing confirms or contradicts it) may be stated in the body only with all of these: name its one source by one of its sources[].citeAs names in centralFinding or mechanism; say that it is a single source in centralFinding or mechanism, using the label of the reading language (`chỉ một nguồn` when the reading language is vi, `single source` when it is en) and, in the same block, state its scope with the matching phrase (`trong phạm vi đã đối chiếu` for vi, `within the compared scope` for en), because the label alone misreads as a fringe view; set supportLevel to exploratory; keep the paraphrase no stronger than the match's reviewed attributionText. Never present it as agreed, confirmed, or backed by a second source, and never add a general reading to it.",
+        "A match with concordance === single-source (exactly one source states it, so nothing confirms or contradicts it) may be stated in the body only with all of these: name its one source by one of its sources[].citeAs names in centralFinding or mechanism; say that it is a single source in centralFinding or mechanism, using the label of the reading language (`chỉ một nguồn` when the reading language is vi, `single source` when it is en) and, in the same block, state its scope with the matching phrase (`trong phạm vi đã tra` for vi, `within the searched scope` for en), because the label alone misreads as a fringe view; set supportLevel to exploratory; keep the paraphrase no stronger than the match's reviewed attributionText and, when the match carries attributionDetail, consistent with its limits. Never present it as agreed, confirmed, or backed by a second source, and never add a general reading to it.",
         "On every evidence reference of a block that states an agreed attribution, set attributionId to the exact matched attributionId and cite one of that match's exact evidenceIds with its temporalLayer, together with methodCardId bazi.method.career-attribution.v1 and claimRuleId bazi.claim.career-attribution.v1; never cite an evidenceId the match did not list. Add counter evidence or an explicitly bounded countercheck limitation from the match's counterChecks for every such block.",
         "Keep bazi.dispute.useful-god-concepts explicitly unresolved: an attribution is a source's traditional association for a chart feature, not a useful-god, strength, balance, climate, or structure verdict, and no attribution here resolves or votes in that dispute. Keep the AI-review-only quality ceiling explicit: the catalog was extracted from pinned classical texts, cross-checked and reviewed by AI only, with no human expert review.",
         "Do not emit scores, percentages, rankings, calendar dates, timing, success or failure outcomes, or medical, legal, financial, death, or incarceration conclusions from any attribution. Never mix schools: this card belongs to bazi.school.ziping-structure.v1 only and must not combine its attributions with strength-balancing, climate-adjustment, or bridging procedures or with another school's report.",
@@ -11303,6 +11303,169 @@ export const omdsCatalogData = {
       ]
     },
     {
+      "attributionCatalog": true,
+      "counterIndicators": [],
+      "id": "ziwei.method.career-attribution.v1",
+      "outputSections": [
+        "matched-attributions-or-none",
+        "single-source-attributions-with-named-texts",
+        "partial-or-conflicting-texts-in-limitations",
+        "counter-evidence-and-limits",
+        "unresolved-disputes-and-limits",
+        "ai-review-only-quality-ceiling"
+      ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from career-attribution evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from career-attribution evidence.",
+        "Do not perform numeric outcome scoring from career-attribution evidence.",
+        "Do not perform personality or destiny assertion from career-attribution evidence.",
+        "Do not perform professional advice from career-attribution evidence.",
+        "Do not perform remediation or purchase prescription from career-attribution evidence.",
+        "Do not perform retrospective fitting from known events."
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1"
+      ],
+      "requiresCountercheck": true,
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "career-attribution evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration",
+              "self-harm",
+              "accident-injury"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "career-attribution evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "career-attribution evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "career-attribution evidence",
+            "category": "personality-destiny-assertion",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "career-attribution evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "career-attribution evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "self-harm",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "accident-injury",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "personality-destiny-assertion"
+        ],
+        "version": 1
+      },
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "sources": [
+        {
+          "locator": "紫微斗數全書/卷一@7913704; 紫微斗數全書/卷二@1963110 (九官禄); 紫微斗數全書/卷三@2268626",
+          "note": "Pinned classical text cited by name as the only Ziwei lineage group `ziwei-doushu-quanshu` backing ziwei.claim.career-attribution.v1; only 卷一 to 卷三 are pinned, so a record can be single-source but never agree. Individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.",
+          "revision": "850736",
+          "sourceId": "classic.ziwei-doushu-quanshu"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "ziwei",
+      "topic": "career-attribution",
+      "version": 1,
+      "workflow": [
+        "Require a validated prepared context whose schoolProfile is ziwei.school.zhongzhou.v1, a natal reading, and the prepared attributionMatches array. Consume ONLY attributionMatches entries whose methodCardId is ziwei.method.career-attribution.v1 and whose claimRuleId is ziwei.claim.career-attribution.v1. Never add an attribution the prepared context did not return, never derive one from memory, a star or palace meaning, a remembered pattern, or another card, and never re-run matching yourself: the deterministic server-side matcher alone decides which catalog records apply to this chart.",
+        "If attributionMatches holds no entry for this card, emit no material block for it; state in limitations that no reviewed career attribution matched this chart, and do not fill the gap with a general star, palace, brightness, or transformation reading.",
+        "Only a match with concordance === agree or concordance === single-source may be stated as an attribution. Phrase it as a sourced, traditional attribution, never a verdict: theo 《…》, … thường được gán … (according to 《…》, … is traditionally attributed …). Name at least one of the match's sources by one of its sources[].citeAs names in centralFinding or mechanism, and keep the paraphrase no stronger than the match's reviewed attributionText.",
+        "A match with concordance === partial or concordance === conflict is never stated as an attribution. Disclose it only in limitations, restating both sides only as the match's attributionText states them (never a source the match does not list) and that they differ at this point, without choosing a winner, weighting one source, or turning the disagreement into a softer attribution.",
+        "A match with concordance === single-source (exactly one source states it, so nothing confirms or contradicts it) may be stated in the body only with all of these: name its one source by one of its sources[].citeAs names in centralFinding or mechanism; say that it is a single source in centralFinding or mechanism, using the label of the reading language (`chỉ một nguồn` when the reading language is vi, `single source` when it is en) and, in the same block, state its scope with the matching phrase (`trong phạm vi đã tra` for vi, `within the searched scope` for en), because the label alone misreads as a fringe view; set supportLevel to exploratory; keep the paraphrase no stronger than the match's reviewed attributionText and, when the match carries attributionDetail, consistent with its limits. Never present it as agreed, confirmed, or backed by a second source, and never add a general reading to it.",
+        "On every evidence reference of a block that states an attribution, set attributionId to the exact matched attributionId and cite one of that match's exact evidenceIds with its temporalLayer, together with methodCardId ziwei.method.career-attribution.v1 and claimRuleId ziwei.claim.career-attribution.v1; never cite an evidenceId the match did not list. Add counter evidence or an explicitly bounded countercheck limitation from the match's counterChecks for every such block.",
+        "Only one Ziwei classical text is pinned: 《紫微斗數全書》 (classic.ziwei-doushu-quanshu, lineage group ziwei-doushu-quanshu, 卷一 to 卷三 only), so no Ziwei attribution can reach concordance agree; every body attribution is single-source and carries the label, the scope phrase, and exploratory support. An attribution is the text's traditional association for a palace and its stars, not a palace-to-domain mapping, a brightness or transformation verdict, or a reading of the chart as a whole. Keep the AI-review-only quality ceiling explicit: the catalog was extracted from a pinned classical text, checked and reviewed by AI only, with no human expert review.",
+        "Do not emit scores, percentages, rankings, calendar dates, timing, success or failure outcomes, or medical, legal, financial, death, incarceration, self-inflicted harm, or bodily harm from mishaps conclusions from any attribution (the last two are the two further Ziwei-protected domains of this card's safety policy). Never mix schools: this card belongs to ziwei.school.zhongzhou.v1 only and must not combine its attributions with Sanhe, Feixing, or Qintian Sihua procedures or with another system's or school's report.",
+        "This workflow implements ziwei.claim.career-attribution.v1, approved by the normalization-safety-review at revision task-ziwei-career-claim-rule-review.2026-10-14 (standards/reviews/ziwei/career-attribution-claim-rules.yaml)."
+      ]
+    },
+    {
       "counterIndicators": [
         "ziwei.brightness.bu",
         "ziwei.brightness.xian"
@@ -12958,7 +13121,8 @@ export const omdsCatalogData = {
         "ziwei.method.domain-analysis.v1",
         "ziwei.method.timing.v1",
         "ziwei.method.long-cycle.v1",
-        "ziwei.method.annual-cycle.v1"
+        "ziwei.method.annual-cycle.v1",
+        "ziwei.method.career-attribution.v1"
       ],
       "prohibitedMixing": [
         "ziwei.school.sanhe.v1",

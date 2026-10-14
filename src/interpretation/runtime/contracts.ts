@@ -9,7 +9,7 @@ import {
   type TemporalLayerV2,
 } from "../../reports/v2-types.js";
 import { parseCanonicalId, type CanonicalId } from "../../standards/canonical-id.js";
-import type { AttributionConcordance } from "../../standards/types.js";
+import type { AttributionConcordance, AttributionDetail } from "../../standards/types.js";
 import { TARGET_GRANULARITIES, targetPeriodSemanticIssues } from "./target-period.js";
 import {
   activeSchoolProfileIds,
@@ -85,7 +85,24 @@ export interface AttributionMatch {
   sourceIds: string[];
   sources: AttributionMatchSource[];
   attributionText: string;
+  /** The record's second reader-facing layer, copied from the catalog; key absent when the record has none. */
+  attributionDetail?: AttributionDetail;
   counterChecks: string[];
+}
+
+/**
+ * Reader-facing display of one attribution cited by a validated report, built by the server from the
+ * generated catalog and the cited attributionIds only (never from the report's prose). Only `agree`
+ * and `single-source` records produce a display.
+ */
+export interface AttributionDisplay {
+  attributionId: CanonicalId;
+  concordance: Extract<AttributionConcordance, "agree" | "single-source">;
+  /** The record's reviewed `attributionText` (the short layer). */
+  short: string;
+  /** The record's `attributionDetail`; key absent when the record has none. */
+  detail?: AttributionDetail;
+  badges: string[];
 }
 
 export interface InterpretationContextV1 {
@@ -148,6 +165,8 @@ export interface ValidInterpretationValidationResultV1 extends InterpretationVal
   attempt: 1 | 2;
   errors: [];
   validatedReport: InterpretationReportV2;
+  /** Displays for the cited attributions, built from the catalog; key absent when the list is empty. */
+  attributionDisplays?: AttributionDisplay[];
   nextAction: "render-validated";
 }
 
@@ -296,6 +315,20 @@ export const evidenceIndexEntrySchema = z.object({
   availability: z.enum(["available", "unavailable"]),
 }).strict();
 
+const attributionSourceRefSchema = z.object({
+  sourceId: z.string().min(1),
+  locator: z.string().min(1),
+  quote: z.string().min(1),
+}).strict();
+
+/** Mirrors `attributionDetail` in `standards/schemas/attribution.schema.json`. */
+export const attributionDetailSchema: z.ZodType<AttributionDetail, z.ZodTypeDef, unknown> = z.object({
+  searchScope: z.string().min(1),
+  machineCondition: z.string().min(1),
+  variants: z.array(attributionSourceRefSchema),
+  limits: z.array(z.string().min(1)).min(1),
+}).strict() as unknown as z.ZodType<AttributionDetail, z.ZodTypeDef, unknown>;
+
 export const attributionMatchSchema: z.ZodType<AttributionMatch, z.ZodTypeDef, unknown> = z.object({
   attributionId: canonicalIdSchema,
   methodCardId: canonicalIdSchema,
@@ -309,8 +342,17 @@ export const attributionMatchSchema: z.ZodType<AttributionMatch, z.ZodTypeDef, u
     citeAs: z.array(z.string().min(1)),
   }).strict()),
   attributionText: z.string().min(1),
+  attributionDetail: attributionDetailSchema.optional(),
   counterChecks: z.array(z.string().min(1)),
 }).strict() as z.ZodType<AttributionMatch, z.ZodTypeDef, unknown>;
+
+export const attributionDisplaySchema: z.ZodType<AttributionDisplay, z.ZodTypeDef, unknown> = z.object({
+  attributionId: canonicalIdSchema,
+  concordance: z.enum(["agree", "single-source"]),
+  short: z.string().min(1),
+  detail: attributionDetailSchema.optional(),
+  badges: z.array(z.string().min(1)).min(1),
+}).strict() as z.ZodType<AttributionDisplay, z.ZodTypeDef, unknown>;
 
 export const methodPlanEntrySchema: z.ZodType<MethodPlanEntry, z.ZodTypeDef, unknown> = z.object({
   methodCardId: canonicalIdSchema,

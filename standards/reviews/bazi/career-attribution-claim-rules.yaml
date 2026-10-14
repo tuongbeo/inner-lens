@@ -17,7 +17,7 @@ records:
       - "Ghi rõ trần chất lượng: mapping được trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định; bản chép Wikisource có thể khác bản gốc"
     prohibitedConclusions:
       - "Không đưa ra quy gán nào mà attributionMatches của ngữ cảnh đã chuẩn bị không trả về, và không tự suy ra quy gán từ trí nhớ, từ một mẫu hình lá số hay từ thẻ khác"
-      - "Không trình bày bản ghi partial hoặc conflict như một quy gán (chỉ nêu cả hai phía trong phần giới hạn, không chọn bên); bản ghi single-source chỉ được nêu trong thân báo cáo khi có tên nguồn duy nhất, nhãn \"chỉ một nguồn\" (hoặc \"single source\" khi báo cáo tiếng Anh) kèm cụm phạm vi \"trong phạm vi đã đối chiếu\" (hoặc \"within the compared scope\") và supportLevel exploratory, không bao giờ như một quy gán đã được xác nhận"
+      - "Không trình bày bản ghi partial hoặc conflict như một quy gán (chỉ nêu cả hai phía trong phần giới hạn, không chọn bên); bản ghi single-source chỉ được nêu trong thân báo cáo khi có tên nguồn duy nhất, nhãn \"chỉ một nguồn\" (hoặc \"single source\" khi báo cáo tiếng Anh) kèm cụm phạm vi \"trong phạm vi đã tra\" (hoặc \"within the searched scope\") và supportLevel exploratory, không bao giờ như một quy gán đã được xác nhận"
       - "Không trộn kết quả với trường phái cân bằng vượng suy, điều hậu khí hậu hay bắc cầu, hoặc với báo cáo của trường phái khác, trong cùng một kết luận"
       - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ bất kỳ quy gán nào"
       - "Không đưa ra điểm số, phần trăm, xếp hạng, ngày lịch hay thời điểm cụ thể, và không khẳng định thành bại, thăng tiến hay kết quả nghề nghiệp chắc chắn"

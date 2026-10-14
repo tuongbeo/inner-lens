@@ -93,7 +93,7 @@ describe("MCP tool publication", () => {
     expect(tool.inputSchema.properties.attempt).toEqual({ type: "number", enum: [1, 2] });
     expect(tool.outputSchema.additionalProperties).toBe(false);
     expect(Object.keys(tool.outputSchema.properties).sort()).toEqual([
-      "attempt", "calculationDigest", "errors", "fallback", "nextAction", "schemaVersion", "valid", "validatedReport",
+      "attempt", "attributionDisplays", "calculationDigest", "errors", "fallback", "nextAction", "schemaVersion", "valid", "validatedReport",
     ]);
     expect(tool.description).toContain("one repair");
     expect(tool.description).toContain("stateless");

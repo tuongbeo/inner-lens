@@ -39,7 +39,11 @@ const METHOD_IDS = [
 // two-indicator-group major-claim gate; it is asserted separately below.
 const LONG_CYCLE_ID = "ziwei.method.long-cycle.v1" as const;
 const ANNUAL_CARD_ID = "ziwei.method.annual-cycle.v1" as const;
-const ALL_METHOD_IDS = [...METHOD_IDS, LONG_CYCLE_ID, ANNUAL_CARD_ID] as const;
+// Task 10 (career attribution layers): the classical-text-backed career attribution card, flagged
+// `attributionCatalog`, ships with an empty Ziwei registry; it is asserted separately in
+// test/standards/method-activation.test.ts and test/e2e/career-attribution-flow.test.ts.
+const CAREER_ATTRIBUTION_ID = "ziwei.method.career-attribution.v1" as const;
+const ALL_METHOD_IDS = [...METHOD_IDS, LONG_CYCLE_ID, ANNUAL_CARD_ID, CAREER_ATTRIBUTION_ID] as const;
 const TOPICS = [
   "verify-chart",
   "global-star-system",
@@ -50,6 +54,7 @@ const TOPICS = [
   "timing",
   "long-cycle",
   "annual-cycle",
+  "career-attribution",
 ] as const;
 const VENDOR_ROOT = join(
   "standards",
@@ -125,7 +130,7 @@ function parseLineLocator(locator: string): {
 }
 
 describe("Ziwei Zhongzhou method pack", () => {
-  it("exposes exactly eight Zhongzhou cards in the approved order", () => {
+  it("exposes exactly the ten Zhongzhou cards in the approved order", () => {
     const school = omdsCatalog.getSchoolProfile(ZHONGZHOU_SCHOOL_ID);
     expect(school.primaryMethods).toEqual(ALL_METHOD_IDS);
     const cards = omdsCatalog.listMethodCards({

@@ -153,6 +153,8 @@ export interface ReviewRecord {
   reviewer: string;
   revision: string;
   decision: "approved" | "rejected";
+  /** sha256 hex of `{ attributionText, attributionDetail }`; required on the approving review of a record with a detail layer. */
+  reviewedTextDigest?: string;
 }
 
 export interface ClaimRuleRecord {
@@ -249,16 +251,23 @@ export type AttributionRequirement =
   /** Any of these Ten Gods is present, as a stem Ten God (`stem`) or a stem or hidden-stem Ten God (`any`) of any pillar. */
   | { kind: "ten-god-present"; tenGodIds: CanonicalId[]; visibility: "stem" | "any" }
   /** None of these Ten Gods is present, with the same `visibility` meaning; absence cites no evidence. */
-  | { kind: "ten-god-absent"; tenGodIds: CanonicalId[]; visibility: "stem" | "any" };
+  | { kind: "ten-god-absent"; tenGodIds: CanonicalId[]; visibility: "stem" | "any" }
+  /** Project-defined criterion (not a classical quote): the Day Master is strong with at least `minSupporters` supporters. */
+  | { kind: "day-master-strong"; criterionId: "bazi.criterion.day-master-strong.v1"; minSupporters: number };
 
 /** The Ten God(s) of an exposure: exactly one of `tenGodId` or `tenGodIds` (two or more, any of which matches). */
 export type AttributionTenGodSelector =
   | { tenGodId: CanonicalId; tenGodIds?: never }
   | { tenGodIds: CanonicalId[]; tenGodId?: never };
 
+/** Extra chart condition a Ziwei palace subject needs; every listed condition must hold. */
+export type ZiweiAttributionRequirement =
+  /** The star `starId` (one of the subject's `starIds`) sits in the subject's palace at one of `brightnessIds`. */
+  | { kind: "star-brightness"; starId: CanonicalId; brightnessIds: CanonicalId[] };
+
 export type AttributionSubject =
   | ({ kind: "ten-god-exposed"; pillar?: "year" | "month" | "day" | "hour"; visibility: "stem" | "hidden" | "any"; requires?: AttributionRequirement[] } & AttributionTenGodSelector)
-  | { kind: "ziwei-palace-stars"; palaceId: CanonicalId; starIds: CanonicalId[] }
+  | { kind: "ziwei-palace-stars"; palaceId: CanonicalId; starIds: CanonicalId[]; requires?: ZiweiAttributionRequirement[] }
   | { kind: "ziwei-annual-transformation"; transformationId: CanonicalId; palaceId: CanonicalId };
 
 export interface AttributionSourceRef {
@@ -274,6 +283,14 @@ export interface AttributionSourceRef {
  */
 export type AttributionConcordance = "agree" | "partial" | "conflict" | "single-source";
 
+/** Second reader-facing layer: what was searched, what the machine matched, other textual variants, and limits. */
+export interface AttributionDetail {
+  searchScope: string;
+  machineCondition: string;
+  variants: AttributionSourceRef[];
+  limits: [string, ...string[]];
+}
+
 /** A classical-text attribution sentence for one career-relevant chart feature, with verbatim pinned quotes. */
 export interface AttributionRecord {
   id: CanonicalId;
@@ -283,6 +300,7 @@ export interface AttributionRecord {
   claimRuleId: CanonicalId;
   subject: AttributionSubject;
   attributionText: string;
+  attributionDetail?: AttributionDetail;
   sources: AttributionSourceRef[];
   concordance: AttributionConcordance;
   counterChecks: string[];

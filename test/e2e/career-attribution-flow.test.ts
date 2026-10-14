@@ -107,7 +107,7 @@ describe("career attribution flow against the shipped catalog", () => {
     report.domainAnalysis = [block(
       baziRule,
       [evidenceFor(context, "pillars[1].tenGodIds[0]", owner, "bazi.attribution.career-indirect-wealth-stem")],
-      { centralFinding: "Theo 《三命通會》 (chỉ một nguồn, trong phạm vi đã đối chiếu), Thiên Tài ở can tháng.", mechanism: "Bounded mechanism." },
+      { centralFinding: "Theo 《三命通會》 (chỉ một nguồn, trong phạm vi đã tra), Thiên Tài ở can tháng.", mechanism: "Bounded mechanism." },
       "exploratory",
     )];
     const result = await validateRuntimeReport({
@@ -363,5 +363,143 @@ describe("career attribution flow on the flagged Bazi card", () => {
       "ATTRIBUTION_REQUIRED /report/domainAnalysis/0",
       "ATTRIBUTION_REQUIRED /report/domainAnalysis/0/supportingEvidence/0",
     ]));
+  });
+});
+
+/**
+ * Task 4 (layers P1): the validate tool returns `attributionDisplays` built from the injected catalog
+ * for every cited agree/single-source attributionId on the `render-validated` path, and omits the key
+ * when nothing is cited.
+ */
+describe("career attribution displays on the validate tool result", () => {
+  const owner = { methodCardId: baziCard, claimRuleId: baziRule };
+  const singleId = "bazi.attribution.e2e-direct-officer-single";
+  const detail = {
+    searchScope: "E2E searched scope.",
+    machineCondition: "E2E machine condition.",
+    variants: [],
+    limits: ["E2E limit."],
+  } as unknown as NonNullable<AttributionRecord["attributionDetail"]>;
+  const singleRecord: AttributionRecord = {
+    id: id(singleId),
+    topic: "career",
+    schoolProfileId: id(baziContract.schoolProfileId),
+    methodCardId: id(baziCard),
+    claimRuleId: id(baziRule),
+    subject: { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.direct-officer"), pillar: "year", visibility: "stem" },
+    attributionText: "Theo 《E2E Single》, test-only single-source attribution.",
+    attributionDetail: detail,
+    sources: [{ sourceId: "e2e-single-alpha", locator: "test", quote: "test" }],
+    concordance: "single-source",
+    counterChecks: [],
+    reviews: [],
+  } as AttributionRecord;
+  const catalog: AttributionCatalogData = {
+    version: 1,
+    records: [singleRecord],
+    sources: {
+      "e2e-single-alpha": { title: "Alpha", citeAs: ["E2E Single"], lineageGroup: "e2e-single-lineage-alpha" },
+    },
+  };
+
+  async function runTool(withAttribution: boolean) {
+    const { bazi } = await buildCareerFixtures();
+    const context = await prepareInterpretation({
+      system: "bazi",
+      canonicalResult: bazi,
+      readingContract: baziContract,
+      attributionRecords: catalog.records,
+    });
+    const report = structuredClone(context.reportScaffold) as Record<string, unknown>;
+    report.domainAnalysis = withAttribution
+      ? [block(
+        baziRule,
+        [evidenceFor(context, "pillars[0].tenGodIds[0]", owner, singleId)],
+        { centralFinding: "Theo E2E Single (chỉ một nguồn, trong phạm vi đã tra), Chính Quan lộ can năm được gán với một hướng nghề.", mechanism: "Bounded mechanism." },
+        "exploratory",
+      )]
+      : [];
+    const dependencies = {
+      runtimeManifest: runtimeValidationManifest,
+      prepareInterpretation: async () => context,
+      attributionCatalog: catalog,
+    };
+    const tool = await validateInterpretationReportToolForTest({
+      canonicalResult: bazi,
+      readingContract: baziContract,
+      preparedContextDigest: context.preparedContextDigest,
+      report,
+      attempt: 1,
+    }, {
+      validateRuntimeReport: (input) => validateRuntimeReportForTest(input, dependencies),
+      prepareInterpretation: async () => context,
+      attributionCatalog: catalog,
+    }) as { structuredContent?: any };
+    return tool.structuredContent;
+  }
+
+  it("validate tool returns attributionDisplays for a cited single-source record", async () => {
+    const result = await runTool(true);
+    expect(result).toMatchObject({ valid: true, nextAction: "render-validated" });
+    expect(result.attributionDisplays).toEqual([{
+      attributionId: singleId,
+      concordance: "single-source",
+      short: "Theo 《E2E Single》, test-only single-source attribution.",
+      detail,
+      badges: ["Theo cổ thư", "Chưa có nguồn độc lập thứ hai", "Mức thăm dò, độ tin cậy thấp"],
+    }]);
+  });
+
+  it("omits attributionDisplays when no attribution is cited", async () => {
+    const result = await runTool(false);
+    expect(result).toMatchObject({ valid: true, nextAction: "render-validated" });
+    expect(Object.hasOwn(result, "attributionDisplays")).toBe(false);
+  });
+});
+
+/**
+ * Task 10 (layers P3): `ziwei.method.career-attribution.v1` is active and flagged `attributionCatalog`
+ * with an EMPTY shipped Ziwei registry. Activating it adds the AI-review limitation to every Ziwei
+ * report and makes `ATTRIBUTION_REQUIRED` apply to blocks of this card, exactly as for Bazi.
+ */
+describe("career attribution flow on the flagged Ziwei card (shipped empty catalog)", () => {
+  const ziweiCareerCard = "ziwei.method.career-attribution.v1";
+  const ziweiCareerRule = "ziwei.claim.career-attribution.v1";
+  const ziweiViContract = { ...ziweiContract, language: "vi" as const };
+
+  async function setup() {
+    const { ziwei } = await buildCareerFixtures();
+    const context = await prepareInterpretation({ system: "ziwei", canonicalResult: ziwei, readingContract: ziweiViContract });
+    return { ziwei, context };
+  }
+
+  it("ziwei with an empty catalog: no matches, limitation present", async () => {
+    const { context } = await setup();
+    expect(context.methodPlan.find(({ methodCardId }) => methodCardId === ziweiCareerCard)?.status).toBe("active");
+    expect(context.attributionMatches).toEqual([]);
+    expect(context.reportScaffold.limitations.at(-1)).toBe(ATTRIBUTION_REVIEW_LIMITATION.vi);
+  });
+
+  it("ziwei block without attributionId is rejected with ATTRIBUTION_REQUIRED", async () => {
+    const { ziwei, context } = await setup();
+    const owner = { methodCardId: ziweiCareerCard, claimRuleId: ziweiCareerRule };
+    const report = structuredClone(context.reportScaffold) as Record<string, unknown>;
+    report.domainAnalysis = [block(
+      ziweiCareerRule,
+      [evidenceFor(context, "palaces[11].stars[0].starId", owner)],
+      { centralFinding: "Theo 《紫微斗數全書》, sao ở cung Quan Lộc thường được gán với một hướng nghề.", mechanism: "Bounded mechanism." },
+    )];
+    const result = await validateRuntimeReport({
+      canonicalResult: ziwei,
+      readingContract: ziweiViContract,
+      preparedContextDigest: context.preparedContextDigest,
+      report,
+      attempt: 1,
+    });
+    expect(result.valid).toBe(false);
+    expect(result.errors.map(({ code, path }) => `${code} ${path}`)).toEqual([
+      "ATTRIBUTION_REQUIRED /report/domainAnalysis/0",
+      "ATTRIBUTION_REQUIRED /report/domainAnalysis/0/supportingEvidence/0",
+    ]);
   });
 });

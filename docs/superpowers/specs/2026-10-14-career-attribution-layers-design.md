@@ -55,7 +55,7 @@ P1, P3 và P4 không phụ thuộc quyết định 身旺, nên không bị ch�
 `attributionText` (lớp ngắn), cổng build mới ngoài lint hiện có:
 - bắt đầu bằng "Theo 《" (giữ);
 - chứa nguyên văn (sau chuẩn hóa opencc cn→tw hai phía, như cổng quote) ít nhất một `sources[].quote` ở dạng 「…」 **[Chủ dự án: câu gốc ở lớp ngắn]**;
-- dài tối đa 280 ký tự (Unicode code points) tính trên **cả chuỗi**, gồm tiền tố "Theo 《…》" và câu gốc **[Quyết định của tôi]**. Giới hạn là hằng `ATTRIBUTION_SHORT_MAX_CHARS` trong module lint; đổi nó là đổi mã (qua review thường), không phải cấu hình. Nếu một câu gốc hợp lệ không nhét vừa, đó là tín hiệu để sửa spec này, không phải để lách cổng.
+- dài tối đa 420 ký tự (Unicode code points) tính trên **cả chuỗi**, gồm tiền tố "Theo 《…》" và câu gốc **[Quyết định của tôi]**. Giới hạn là hằng `ATTRIBUTION_SHORT_MAX_CHARS` trong module lint; đổi nó là đổi mã (qua review thường), không phải cấu hình. Nếu một câu gốc hợp lệ không nhét vừa, đó là tín hiệu để sửa spec này, không phải để lách cổng. Giới hạn được nâng từ 280 lên 420 sau vòng review mù đầu tiên của bản ghi thật đầu tiên (煞印): cả hai reviewer yêu cầu lưu ý về nguồn, chữ khác (相生/相聚) và ý nghĩa của việc khớp phải thấy được mà không cần mở lớp chi tiết.
 
 `attributionDetail` (lớp chi tiết), **bắt buộc** khi `concordance === "single-source"`, tùy chọn với các giá trị khác:
 
@@ -79,8 +79,8 @@ Dòng `ATTRIBUTION_REVIEW_LIMITATION` (có chữ "đối chiếu" theo nghĩa th
 | Điều kiện | vi | en |
 |---|---|---|
 | luôn có | Theo cổ thư | Per classical text |
-| `concordance: single-source` | Chỉ một nguồn | Single source |
-| `single-source` (kèm `supportLevel: exploratory` của khối) | Mức thăm dò | Exploratory |
+| `concordance: single-source` | Chưa có nguồn độc lập thứ hai | No independent second source |
+| `single-source` (kèm `supportLevel: exploratory` của khối) | Mức thăm dò, độ tin cậy thấp | Exploratory, low confidence |
 | `partial` / `conflict` | không bao giờ hiển thị như quy gán (giữ nguyên quy tắc hiện tại) | |
 
 Lý do tôi không chọn "lớp ngắn chỉ có câu gốc": câu gốc đứng một mình là lời hứa công danh không có hiệu chỉnh; đó chính xác là lỗi người đọc hiểu nhầm mà vòng review 煞印 nêu. Huy hiệu cố định thêm hiệu chỉnh mà không thêm văn xuôi cần duyệt.
@@ -187,7 +187,7 @@ Nguồn dữ liệu đã khảo sát (`docs/research/career-attribution-acceptan
 
 | Tầng | Kiểm tra | Chạy bằng |
 |---|---|---|
-| Cổng bản ghi (P1) | Fixture bản ghi giả: lớp ngắn thiếu quote bị từ chối; quá 280 ký tự bị từ chối; `single-source` thiếu `attributionDetail` bị từ chối; `variants` quote không có trong bản ghim bị từ chối; `variants` khác `lineageGroup` bị từ chối; chuỗi chứa "đối chiếu" hoặc số ngày/năm bị lint từ chối | `test/standards/attribution-catalog.test.ts` (mở rộng) |
+| Cổng bản ghi (P1) | Fixture bản ghi giả: lớp ngắn thiếu quote bị từ chối; quá 420 ký tự bị từ chối; `single-source` thiếu `attributionDetail` bị từ chối; `variants` quote không có trong bản ghim bị từ chối; `variants` khác `lineageGroup` bị từ chối; chuỗi chứa "đối chiếu" hoặc số ngày/năm bị lint từ chối | `test/standards/attribution-catalog.test.ts` (mở rộng) |
 | Schema (P1) | `attributionDetail` bắt buộc theo `concordance`; `additionalProperties: false` giữ | `test/standards/schema-contracts.test.ts` |
 | Matcher (P1) | `AttributionMatch` mang `attributionDetail` khi có, và không có khóa khi bản ghi không có | `test/interpretation/attribution-matcher.test.ts` |
 | Công cụ validate (P1) | `attributionDisplays` dựng từ catalog (không từ báo cáo); đổi văn xuôi mô hình không đổi display; id bịa không sinh display; không có khối attribution thì không có trường | `test/e2e/career-attribution-flow.test.ts` (mở rộng, bản ghi tiêm cho test) |
@@ -208,7 +208,7 @@ GitHub Actions trên repo này không chạy (lỗi billing), nên cổng cục 
 - Chưa kiểm danh sách đầy đủ id độ sáng Tử Vi trong catalog định nghĩa.
 - Chưa kiểm xem có test nào khác khóa văn bản cụm phạm vi cũ ngoài các file đã liệt kê (grep khi lập kế hoạch).
 - Khoảng hở host không có widget (§4.3 mục 4): người đọc ở host đó không thấy lớp chi tiết.
-- Chưa xác minh `check:compatibility` có đòi thêm tài liệu migration khi digest `validate-interpretation-output` đổi; task đầu của kế hoạch phải kiểm và báo lại.
+- Đã xác minh (Task 1): thêm một trường tùy chọn vào `interpretationValidationOutputSchema` chỉ đổi đúng một khóa `contractDigests` là `validate-interpretation-output`; `check:compatibility` fail với "prepared runtime contract validate-interpretation-output is not pinned to its checked-in artifact" và `generate:compatibility` không tự sửa digest này (nó chỉ render lại `compatibility-manifest.ts` sau khi đã xác thực YAML). Cần sửa tay `version: sha256:…` của khóa đó trong `compatibility/inner-lens-compatibility.yaml`, rồi chạy `generate:compatibility` (đổi đúng một dòng `version` trong `src/standards/generated/compatibility-manifest.ts`); sau đó check và `test/standards/compatibility-manifest.test.ts` đều qua. Không đòi tài liệu migration, changelog hay trường schema nào khác.
 - Chưa giải thích được vì sao 煞印 đo 10,8% trên mẫu 12 giờ so với 8,4% ở mẫu gốc.
 
 ## 10. Việc để builder quyết (không đổi kết quả)

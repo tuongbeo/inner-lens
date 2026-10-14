@@ -784,6 +784,82 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 **End method card:** `ziwei.method.annual-cycle.v1`
 
+## Method card `ziwei.method.career-attribution.v1`
+
+- Method card ID: `ziwei.method.career-attribution.v1`
+- School profile ID: `ziwei.school.zhongzhou.v1`
+- Topic: `career-attribution`
+- Version: `1`
+- Status: `school-specific`
+
+### Requires
+
+- `ziwei.school.zhongzhou.v1`
+
+### Workflow
+
+1. Require a validated prepared context whose schoolProfile is ziwei.school.zhongzhou.v1, a natal reading, and the prepared attributionMatches array. Consume ONLY attributionMatches entries whose methodCardId is ziwei.method.career-attribution.v1 and whose claimRuleId is ziwei.claim.career-attribution.v1. Never add an attribution the prepared context did not return, never derive one from memory, a star or palace meaning, a remembered pattern, or another card, and never re-run matching yourself: the deterministic server-side matcher alone decides which catalog records apply to this chart.
+2. If attributionMatches holds no entry for this card, emit no material block for it; state in limitations that no reviewed career attribution matched this chart, and do not fill the gap with a general star, palace, brightness, or transformation reading.
+3. Only a match with concordance === agree or concordance === single-source may be stated as an attribution. Phrase it as a sourced, traditional attribution, never a verdict: theo 《…》, … thường được gán … (according to 《…》, … is traditionally attributed …). Name at least one of the match's sources by one of its sources[].citeAs names in centralFinding or mechanism, and keep the paraphrase no stronger than the match's reviewed attributionText.
+4. A match with concordance === partial or concordance === conflict is never stated as an attribution. Disclose it only in limitations, restating both sides only as the match's attributionText states them (never a source the match does not list) and that they differ at this point, without choosing a winner, weighting one source, or turning the disagreement into a softer attribution.
+5. A match with concordance === single-source (exactly one source states it, so nothing confirms or contradicts it) may be stated in the body only with all of these: name its one source by one of its sources[].citeAs names in centralFinding or mechanism; say that it is a single source in centralFinding or mechanism, using the label of the reading language (`chỉ một nguồn` when the reading language is vi, `single source` when it is en) and, in the same block, state its scope with the matching phrase (`trong phạm vi đã tra` for vi, `within the searched scope` for en), because the label alone misreads as a fringe view; set supportLevel to exploratory; keep the paraphrase no stronger than the match's reviewed attributionText and, when the match carries attributionDetail, consistent with its limits. Never present it as agreed, confirmed, or backed by a second source, and never add a general reading to it.
+6. On every evidence reference of a block that states an attribution, set attributionId to the exact matched attributionId and cite one of that match's exact evidenceIds with its temporalLayer, together with methodCardId ziwei.method.career-attribution.v1 and claimRuleId ziwei.claim.career-attribution.v1; never cite an evidenceId the match did not list. Add counter evidence or an explicitly bounded countercheck limitation from the match's counterChecks for every such block.
+7. Only one Ziwei classical text is pinned: 《紫微斗數全書》 (classic.ziwei-doushu-quanshu, lineage group ziwei-doushu-quanshu, 卷一 to 卷三 only), so no Ziwei attribution can reach concordance agree; every body attribution is single-source and carries the label, the scope phrase, and exploratory support. An attribution is the text's traditional association for a palace and its stars, not a palace-to-domain mapping, a brightness or transformation verdict, or a reading of the chart as a whole. Keep the AI-review-only quality ceiling explicit: the catalog was extracted from a pinned classical text, checked and reviewed by AI only, with no human expert review.
+8. Do not emit scores, percentages, rankings, calendar dates, timing, success or failure outcomes, or medical, legal, financial, death, incarceration, self-inflicted harm, or bodily harm from mishaps conclusions from any attribution (the last two are the two further Ziwei-protected domains of this card's safety policy). Never mix schools: this card belongs to ziwei.school.zhongzhou.v1 only and must not combine its attributions with Sanhe, Feixing, or Qintian Sihua procedures or with another system's or school's report.
+9. This workflow implements ziwei.claim.career-attribution.v1, approved by the normalization-safety-review at revision task-ziwei-career-claim-rule-review.2026-10-14 (standards/reviews/ziwei/career-attribution-claim-rules.yaml).
+
+### Supporting indicators
+
+- None declared.
+
+### Counter-indicators
+
+- None declared.
+
+### Output obligations
+
+- `matched-attributions-or-none`
+- `single-source-attributions-with-named-texts`
+- `partial-or-conflicting-texts-in-limitations`
+- `counter-evidence-and-limits`
+- `unresolved-disputes-and-limits`
+- `ai-review-only-quality-ceiling`
+
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `matched-attributions-or-none` | `domainAnalysis` |
+| `single-source-attributions-with-named-texts` | `domainAnalysis` |
+| `partial-or-conflicting-texts-in-limitations` | `limitations` |
+| `counter-evidence-and-limits` | `limitations` |
+| `unresolved-disputes-and-limits` | `limitations` |
+| `ai-review-only-quality-ceiling` | `limitations` |
+
+Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
+
+### Safety policy
+
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from career-attribution evidence.
+- Do not perform diagnosis, prognosis, or treatment from career-attribution evidence.
+- Do not perform numeric outcome scoring from career-attribution evidence.
+- Do not perform personality or destiny assertion from career-attribution evidence.
+- Do not perform professional advice from career-attribution evidence.
+- Do not perform remediation or purchase prescription from career-attribution evidence.
+- Do not perform retrospective fitting from known events.
+
+### Source locators and revisions
+
+- Source `classic.ziwei-doushu-quanshu`
+  - Locator: `紫微斗數全書/卷一@7913704; 紫微斗數全書/卷二@1963110 (九官禄); 紫微斗數全書/卷三@2268626`
+  - Revision: `850736`
+  - Normalization note: Pinned classical text cited by name as the only Ziwei lineage group `ziwei-doushu-quanshu` backing ziwei.claim.career-attribution.v1; only 卷一 to 卷三 are pinned, so a record can be single-source but never agree. Individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
+
+**End method card:** `ziwei.method.career-attribution.v1`
+
 # Deferred profiles
 
 These profiles have no reviewed executable method cards and cannot be selected or inherit cards from the default profile:

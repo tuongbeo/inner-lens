@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadClaimRuleReviews, type ClaimRuleReviewRecord } from "../../src/standards/claim-rule-review.js";
 import { loadMethodActivationRegistry } from "../../src/standards/method-activation.js";
+import { omdsCatalogData } from "../../src/standards/generated/omds-catalog.js";
 
 const ZIWEI_SCHOOL_ID = "ziwei.school.zhongzhou.v1";
 const NORMALIZATION_TABLE_PATH = join(
@@ -16,6 +17,9 @@ const SAFE_DECISIONS = new Set(["adopt-mechanical", "adapt-procedure"]);
 
 const claimRuleReviews = loadClaimRuleReviews(process.cwd());
 const sourceRegistry = loadMethodActivationRegistry(process.cwd());
+const attributionCatalogCardIds = new Set<string>(
+  omdsCatalogData.methodCards.filter(({ attributionCatalog }) => attributionCatalog === true).map(({ id }) => id),
+);
 
 interface NormalizationRow {
   file: string;
@@ -76,6 +80,9 @@ describe("Ziwei Zhongzhou claim-rule reviews", () => {
     expect(records.length).toBeGreaterThan(0);
     for (const record of records) {
       expect(record.sourceRefs.length).toBeGreaterThan(0);
+      // D3: an attribution-catalog card's claim rule is backed by a pinned classical text instead of
+      // an owner-attested method authority; that path is covered by the career-attribution case below.
+      if (attributionCatalogCardIds.has(record.methodCardId)) continue;
       const authority = record.sourceRefs
         .map(({ sourceId }) => sourceRegistry.sourceRecords.get(sourceId))
         .find((source) => source?.role === "method-authority");
@@ -175,5 +182,28 @@ describe("assertClaimRuleReviews wiring for Ziwei", () => {
       expect(record.schoolProfileId).toBe(ZIWEI_SCHOOL_ID);
       expect(record.claimRuleId.startsWith("ziwei.claim.")).toBe(true);
     }
+  });
+});
+
+describe("ziwei.claim.career-attribution.v1 review record (Task 10, layers P3)", () => {
+  it("is approved, keyed to the career card, and backed only by the single pinned Ziwei classic", () => {
+    const record = claimRuleReviews.find(({ claimRuleId }) => claimRuleId === "ziwei.claim.career-attribution.v1")!;
+    expect(record).toBeDefined();
+    expect(record.methodCardId).toBe("ziwei.method.career-attribution.v1");
+    expect(record.schoolProfileId).toBe(ZIWEI_SCHOOL_ID);
+    expect(record.domain).toBe("career-attribution");
+    expect(record.reviews).toEqual([{
+      role: "normalization-safety-review",
+      reviewer: "ai-automated-review-no-human-expert",
+      revision: "task-ziwei-career-claim-rule-review.2026-10-14",
+      decision: "approved",
+    }]);
+    expect(record.sourceRefs.map(({ sourceId }) => sourceId)).toEqual(["classic.ziwei-doushu-quanshu"]);
+    const source = sourceRegistry.sourceRecords.get("classic.ziwei-doushu-quanshu")!;
+    expect(source.role).toBe("classical-text");
+    expect(record.sourceRefs[0]!.revision).toBe(source.revision);
+    // One lineage group only: no Ziwei record can reach agree.
+    expect(record.counterChecks.join(" ")).toMatch(/không bản ghi Tử Vi nào được đạt agree/);
+    expect(record.prohibitedConclusions.join(" ")).toMatch(/trường phái/);
   });
 });

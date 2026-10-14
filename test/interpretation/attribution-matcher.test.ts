@@ -226,6 +226,63 @@ describe("matchAttributions (natal)", () => {
     });
   });
 
+  describe("day-master-strong requirement", () => {
+    const CRITERION = "bazi.criterion.day-master-strong.v1" as const;
+    // Test-fixture value only; the real k is the owner's choice and lives in records.
+    const FIXTURE_K = 4;
+    const indirectWealthOnHourStem = { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.indirect-wealth"), pillar: "hour", visibility: "stem" } as const;
+    const strongRecord = (minSupporters: number) => record("bazi.attribution.strong.v1", {
+      ...indirectWealthOnHourStem,
+      requires: [{ kind: "day-master-strong", criterionId: CRITERION, minSupporters }],
+    });
+
+    /** Fixture chart edited so the month command is Friend and the hour stem is Indirect Wealth: supporters are
+     *  year hidden Rob Wealth (pillars[0].tenGodIds[3]), month hidden Indirect Resource (pillars[1].tenGodIds[2]), hour Indirect Resource (pillars[3].tenGodIds[1]) and hour Friend ([2]). */
+    function variant(monthCommand: string) {
+      const clone = structuredClone(baziCanonical) as { pillars: { tenGodIds: string[] }[] };
+      clone.pillars[1]!.tenGodIds[1] = monthCommand;
+      clone.pillars[3]!.tenGodIds[0] = "bazi.ten-god.indirect-wealth";
+      return { canonical: clone, index: buildEvidenceIndex("bazi", clone) };
+    }
+    const run = (chart: ReturnType<typeof variant>, records: AttributionRecord[]) =>
+      matchAttributions({ system: "bazi", canonical: chart.canonical, evidenceIndex: chart.index, records });
+    const ev = (chart: ReturnType<typeof variant>, factPath: string, canonicalId: string) =>
+      chart.index.find((entry) => entry.factPath === factPath && entry.canonicalIds[0] === canonicalId)!.evidenceId;
+
+    it("matches when the criterion holds and cites month and supporter paths", () => {
+      const chart = variant("bazi.ten-god.friend");
+      const [match] = run(chart, [strongRecord(FIXTURE_K)]);
+      expect(match!.evidenceIds).toEqual([
+        ev(chart, "pillars[3].tenGodIds[0]", "bazi.ten-god.indirect-wealth"),
+        ev(chart, "pillars[1].tenGodIds[1]", "bazi.ten-god.friend"),
+        ev(chart, "pillars[0].tenGodIds[3]", "bazi.ten-god.rob-wealth"),
+        ev(chart, "pillars[1].tenGodIds[2]", "bazi.ten-god.indirect-resource"),
+        ev(chart, "pillars[3].tenGodIds[1]", "bazi.ten-god.indirect-resource"),
+        ev(chart, "pillars[3].tenGodIds[2]", "bazi.ten-god.friend"),
+      ]);
+    });
+
+    it("does not match at k-1 supporters", () => {
+      expect(run(variant("bazi.ten-god.friend"), [strongRecord(FIXTURE_K + 1)])).toEqual([]);
+    });
+
+    it("does not match without month command", () => {
+      expect(run(variant("bazi.ten-god.seven-killings"), [strongRecord(FIXTURE_K)])).toEqual([]);
+    });
+
+    it("composes with a ten-god-exposed subject on the hour pillar stem", () => {
+      const chart = variant("bazi.ten-god.friend");
+      const [match] = run(chart, [strongRecord(1)]);
+      expect(match!.evidenceIds[0]).toBe(ev(chart, "pillars[3].tenGodIds[0]", "bazi.ten-god.indirect-wealth"));
+      // The unmodified fixture has Rob Wealth on the hour stem, so the subject itself does not match.
+      expect(bazi([strongRecord(1)])).toEqual([]);
+    });
+
+    it("propagates the evaluator's RangeError for an invalid minSupporters", () => {
+      expect(() => run(variant("bazi.ten-god.friend"), [strongRecord(0)])).toThrow(RangeError);
+    });
+  });
+
   it("matches Quan Loc with Thai Duong + Thai Am and cites the palace and each star entry", () => {
     const matches = ziwei([record("ziwei.attribution.d.v1", {
       kind: "ziwei-palace-stars",
@@ -243,6 +300,69 @@ describe("matchAttributions (natal)", () => {
     ]);
     const known = new Set(ziweiIndex.map((entry) => entry.evidenceId));
     expect(matches[0]!.evidenceIds.every((evidenceId) => known.has(evidenceId))).toBe(true);
+  });
+
+  describe("star-brightness requirement", () => {
+    const career = id("ziwei.palace.career");
+    const subject = (starId: string, brightnessIds: string[], palaceId = career): AttributionSubject => ({
+      kind: "ziwei-palace-stars",
+      palaceId,
+      starIds: [id(starId)],
+      requires: [{ kind: "star-brightness", starId: id(starId), brightnessIds: brightnessIds.map(id) }],
+    });
+    const brightnessRecord = (subj: AttributionSubject) => record("ziwei.attribution.b.v1", subj, "ziwei.method.star-brightness.v1");
+    const palaceIndexOf = (palaceId: string) =>
+      (ziweiCanonical as { palaces: { palaceId: string }[] }).palaces.findIndex((palace) => palace.palaceId === palaceId);
+
+    it("matches a star at a listed brightness and cites the brightnessId entry", () => {
+      const matches = ziwei([brightnessRecord(subject("ziwei.star.tai-yin", ["ziwei.brightness.miao", "ziwei.brightness.wang"]))]);
+      expect(matches).toHaveLength(1);
+      const p = palaceIndexOf("ziwei.palace.career");
+      const palaces = (ziweiCanonical as { palaces: { stars: { starId: string }[] }[] }).palaces;
+      const s = palaces[p]!.stars.findIndex((star) => star.starId === "ziwei.star.tai-yin");
+      expect(matches[0]!.evidenceIds).toEqual([
+        `ziwei:palaces[${p}].palaceId:ziwei.palace.career`,
+        `ziwei:palaces[${p}].stars[${s}].starId:ziwei.star.tai-yin`,
+        `ziwei:palaces[${p}].stars[${s}].brightnessId:ziwei.brightness.miao`,
+      ]);
+      const known = new Set(ziweiIndex.map((entry) => entry.evidenceId));
+      expect(matches[0]!.evidenceIds.every((evidenceId) => known.has(evidenceId))).toBe(true);
+    });
+
+    it("does not match at an unlisted brightness", () => {
+      expect(ziwei([brightnessRecord(subject("ziwei.star.tai-yin", ["ziwei.brightness.xian"]))])).toEqual([]);
+    });
+
+    it("does not match when the star is absent", () => {
+      expect(ziwei([brightnessRecord(subject("ziwei.star.zi-wei", ["ziwei.brightness.de"]))])).toEqual([]);
+    });
+
+    it("requires every listed requirement to hold", () => {
+      const both: AttributionSubject = {
+        kind: "ziwei-palace-stars",
+        palaceId: career,
+        starIds: [id("ziwei.star.tai-yang"), id("ziwei.star.tai-yin")],
+        requires: [
+          { kind: "star-brightness", starId: id("ziwei.star.tai-yang"), brightnessIds: [id("ziwei.brightness.bu")] },
+          { kind: "star-brightness", starId: id("ziwei.star.tai-yin"), brightnessIds: [id("ziwei.brightness.miao")] },
+        ],
+      };
+      expect(ziwei([brightnessRecord(both)])[0]!.evidenceIds).toHaveLength(5);
+      const failing = { ...both, requires: [both.requires![0]!, { kind: "star-brightness" as const, starId: id("ziwei.star.tai-yin"), brightnessIds: [id("ziwei.brightness.xian")] }] };
+      expect(ziwei([brightnessRecord(failing)])).toEqual([]);
+    });
+
+    it("ignores the same star in another palace", () => {
+      const clone = structuredClone(ziweiCanonical) as { palaces: { palaceId: string; stars: { starId: string; brightnessId: string | null }[] }[] };
+      const travel = clone.palaces.find((palace) => palace.palaceId === "ziwei.palace.travel")!;
+      // Tai Yang sits at `bu` in the career palace; give the travel palace a Tai Yang at `miao`.
+      travel.stars.push({ ...(clone.palaces.find((palace) => palace.palaceId === "ziwei.palace.career")!.stars.find((star) => star.starId === "ziwei.star.tai-yang")!), brightnessId: "ziwei.brightness.miao" });
+      const index = buildEvidenceIndex("ziwei", clone);
+      const run = (subj: AttributionSubject) => matchAttributions({ system: "ziwei", canonical: clone, evidenceIndex: index, records: [brightnessRecord(subj)] });
+      expect(run(subject("ziwei.star.tai-yang", ["ziwei.brightness.miao"]))).toEqual([]);
+      expect(run(subject("ziwei.star.tai-yang", ["ziwei.brightness.miao"], id("ziwei.palace.travel")))).toHaveLength(1);
+      expect(run(subject("ziwei.star.tai-yang", ["ziwei.brightness.bu"]))).toHaveLength(1);
+    });
   });
 
   it("does not match when one required star is absent from the palace", () => {
@@ -312,6 +432,30 @@ describe("matchAttributions (natal)", () => {
     matches[0]!.counterChecks.push("mutated");
     matches[0]!.sources[0]!.citeAs.push("mutated");
     expect(enriched.counterChecks).toEqual(["Counter check one.", "Counter check two."]);
+  });
+
+  it("carries attributionDetail when the record has it", () => {
+    const detail = {
+      searchScope: "Searched scope.",
+      machineCondition: "Machine condition.",
+      variants: [{ sourceId: "source-a", locator: "a2", quote: "qa2" }],
+      limits: ["Limit one."],
+    } as AttributionRecord["attributionDetail"] & object;
+    const withDetail = { ...record("bazi.attribution.detail.v1", { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.direct-officer"), pillar: "year", visibility: "stem" }), attributionDetail: detail };
+    const matches = bazi([withDetail]);
+    expect(matches).toHaveLength(1);
+    expect(matches[0]!.attributionDetail).toEqual(detail);
+    // The match owns a copy: mutating it never reaches the record.
+    matches[0]!.attributionDetail!.limits.push("mutated");
+    matches[0]!.attributionDetail!.variants[0]!.quote = "mutated";
+    expect(detail.limits).toEqual(["Limit one."]);
+    expect(detail.variants[0]!.quote).toBe("qa2");
+  });
+
+  it("omits the key when the record has none", () => {
+    const matches = bazi([record("bazi.attribution.nodetail.v1", { kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.direct-officer"), pillar: "year", visibility: "stem" })]);
+    expect(matches).toHaveLength(1);
+    expect(Object.hasOwn(matches[0]!, "attributionDetail")).toBe(false);
   });
 
   it("rejects the annual-transformation kind until it is implemented", () => {

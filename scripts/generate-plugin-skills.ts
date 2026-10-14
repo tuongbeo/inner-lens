@@ -166,6 +166,7 @@ const SYSTEM_CONFIG: Record<System, SystemConfig> = {
           id("ziwei.method.timing.v1"),
           id("ziwei.method.long-cycle.v1"),
           id("ziwei.method.annual-cycle.v1"),
+          id("ziwei.method.career-attribution.v1"),
         ],
       },
       { id: id("ziwei.school.sanhe.v1"), methodIds: [] },
@@ -214,7 +215,7 @@ const OUTPUT_OBLIGATION_FIELDS: Record<ReportOutputField, readonly string[]> = {
   domainAnalysis: [
     "agreed-attributions-with-named-texts", "decision-object", "element-relation-candidates", "explicit-question",
     "matched-attributions-or-none", "provenance-and-reflection", "requested-domain", "requested-domain-and-target",
-    "safety-boundary-and-reflection", "selected-focus-or-clarification", "selection-handoff",
+    "safety-boundary-and-reflection", "selected-focus-or-clarification", "selection-handoff", "single-source-attributions-with-named-texts",
     "structural-parties", "supporting-and-counter-conditions", "target-selection",
   ],
   timeline: [
@@ -785,18 +786,28 @@ function ziweiTemporalInstruction(system: System): string {
     + " Keep monthly and daily occurrences as limitations, and never interpret the period's meaning, call it or a transformation favorable or adverse, stack it with natal or decade transformations, score it, or date events inside it beyond the two window boundaries.";
 }
 
-const CAREER_ATTRIBUTION_CARD_ID = "bazi.method.career-attribution.v1";
+/**
+ * Task 10 (layers P3): the system's career attribution card is whichever of its method cards the
+ * runtime manifest flags `attributionCatalog` (Bazi: bazi.method.career-attribution.v1, Ziwei:
+ * ziwei.method.career-attribution.v1), instead of a Bazi-only constant.
+ */
+function attributionCatalogCardIds(system: System): CanonicalId[] {
+  return runtimeValidationManifest.methods
+    .filter((method) => method.system === system && method.attributionCatalog)
+    .map(({ id }) => id);
+}
 
 /**
- * Wording for the attribution evidence layer. Rendered only when the manifest activates the career
- * attribution card for this system, so it never appears for a system whose catalog has none.
+ * Wording for the attribution evidence layer. Rendered only when the manifest activates a card
+ * flagged `attributionCatalog` for this system, so it never appears for a system without one.
  */
 function attributionInstruction(system: System): string {
-  if (!(activeCardIds(system) as readonly string[]).includes(CAREER_ATTRIBUTION_CARD_ID)) return "";
+  const active = activeCardIds(system) as readonly string[];
+  if (!attributionCatalogCardIds(system).some((cardId) => active.includes(cardId))) return "";
   return " Attributions come only from the prepared context's `attributionMatches`; never add one the context did not return or recall one from memory."
     + " State an attribution only when its `concordance` is `agree` or `single-source`: cite its `attributionId` on that block's evidence refs, name a source exactly as one of the match's `sources[].citeAs` names in the block's `centralFinding` or `mechanism`, keep the wording no stronger than the match's `attributionText`, and carry the match's `counterChecks` as counter evidence or a bounded countercheck limitation; a career attribution block without such an `attributionId` of an `agree` or `single-source` record is rejected."
     + " A `partial` or `conflict` match may appear only as a limitation that restates its `attributionText` (both sides only as that text states them, never a source the match does not list) and names no winner."
-    + " A block citing a `single-source` match must also say so in its `centralFinding` or `mechanism` with the label of the reading language (`chỉ một nguồn` for `vi`, `single source` for `en`) plus the scope phrase of that language (`trong phạm vi đã đối chiếu` for `vi`, `within the compared scope` for `en`), use `supportLevel` `exploratory`, and never present the match as agreed or confirmed by a second source."
+    + " A block citing a `single-source` match must also say so in its `centralFinding` or `mechanism` with the label of the reading language (`chỉ một nguồn` for `vi`, `single source` for `en`) plus the scope phrase of that language (`trong phạm vi đã tra` for `vi`, `within the searched scope` for `en`), use `supportLevel` `exploratory`, keep the prose consistent with the `limits` of the match's `attributionDetail` when present, and never present the match as agreed or confirmed by a second source."
     + " The `ATTRIBUTION_REVIEW_LIMITATION` entry of `reportScaffold.limitations` (AI-reviewed, no human expert, written in the reading contract's language) is required and must stay in the report verbatim.";
 }
 

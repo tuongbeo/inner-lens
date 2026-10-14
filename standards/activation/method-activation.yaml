@@ -384,6 +384,32 @@ records:
         revision: task-annual-claim-rule-review.2026-10-04
         decision: approved
     disputeWaivers: []
+  - methodCardId: ziwei.method.career-attribution.v1
+    methodVersion: 1
+    # Task 10 (career attribution layers, spec 2026-10-14 §6.2). Mirrors bazi.method.career-attribution.v1:
+    # the claim rule is backed by a pinned classical text, admitted only because the card declares
+    # `attributionCatalog: true`. Only one Ziwei text is pinned (classic.ziwei-doushu-quanshu, lineage
+    # ziwei-doushu-quanshu, 卷一-卷三), so a record can be single-source but never agree. The Ziwei
+    # registry (standards/registry/attributions/ziwei-career.yaml) is empty, so the card is active but
+    # owns no record yet; activating it still adds ATTRIBUTION_REVIEW_LIMITATION to every Ziwei report
+    # and makes ATTRIBUTION_REQUIRED apply to this card's blocks.
+    # oracleRefs: ziwei-temporal-oracle cross-checks the natal palace placement of the fourteen major
+    # stars plus Zuo-Fu, You-Bi, Wen-Chang and Wen-Qu, which a `ziwei-palace-stars` subject reads; it
+    # does NOT cover star brightness, so a `star-brightness` requirement is not oracle-backed.
+    # No disputeWaivers: no methodology dispute names ziwei.school.zhongzhou.v1 or this card.
+    state: active
+    claimRules:
+      - id: ziwei.claim.career-attribution.v1
+        claimType: domain-reflection
+        temporalLayers: [natal]
+        sourceIds: [classic.ziwei-doushu-quanshu]
+    oracleRefs: [ziwei-temporal-oracle]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-ziwei-career-claim-rule-review.2026-10-14
+        decision: approved
+    disputeWaivers: []
   - methodCardId: ziwei.method.verify-chart.v1
     methodVersion: 1
     state: unavailable
