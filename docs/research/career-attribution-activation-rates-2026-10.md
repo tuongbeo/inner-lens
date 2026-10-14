@@ -14,7 +14,7 @@ npx tsx scripts/measure-attribution-activation.ts --criterion day-master-strong 
 
 - Years 1950 to 2004 inclusive (55 years).
 - Dates 15 Jan, 15 Apr, 15 Jul, 15 Oct (4 per year).
-- All 12 Chinese hours, one clock time per 2-hour branch period: 00:30 (zi, 23:00-00:59), 02:30, 04:30, 06:30, 08:30, 10:30, 12:30, 14:30, 16:30, 18:30, 20:30, 22:30.
+- All 12 Chinese hours, one clock time per 2-hour branch period: 00:30 (the late-zi half, 00:00-00:59; the early-zi half, 23:00-23:59, which can cross the day boundary, is not sampled), 02:30, 04:30, 06:30, 08:30, 10:30, 12:30, 14:30, 16:30, 18:30, 20:30, 22:30.
 - Gender male, timezone Asia/Ho_Chi_Minh, charts built with `BaziCalculator`.
 - Total 55 x 4 x 12 = 2640 charts.
 

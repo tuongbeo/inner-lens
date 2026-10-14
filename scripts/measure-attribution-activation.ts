@@ -8,7 +8,7 @@ import { matchAttributions } from "../src/interpretation/runtime/attribution-mat
 import { prepareInterpretation } from "../src/interpretation/runtime/prepare-interpretation.js";
 import type { AttributionRecord } from "../src/standards/types.js";
 
-/** One clock time per 2-hour branch period; the zi hour (23:00-00:59) is represented by 00:30. */
+/** One clock time per 2-hour branch period; the zi hour is represented only by 00:30 (late zi); early zi (23:xx, which can cross the day boundary) is not sampled. */
 export const SAMPLE_CLOCK_TIMES = [
   "00:30", "02:30", "04:30", "06:30", "08:30", "10:30", "12:30", "14:30", "16:30", "18:30", "20:30", "22:30",
 ] as const;
