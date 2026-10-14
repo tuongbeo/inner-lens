@@ -8,10 +8,13 @@
 #     (pillar: month, visibility: stem, ten-god-absent). Not sent to review: the outcome is wealth, not career (near the lint's
 #     "protected claim: financial" group), it is second-hand, how to read 劫敗 is a tool decision, and it would hit the same
 #     long-disclosure layout limit that stopped the 殺印相生 rewrite.
-# Activation rates measured with matchAttributions on a RECONSTRUCTED sample (1950-2004; 15 Jan/Apr/Jul/Oct; 01:30/07:30/13:30/19:30;
-# M and F = 1760 charts). That sample is not identical to the earlier one: the withdrawn 煞印 condition measures 10.8% on it versus
-# 8.4% before, so treat these as order-of-magnitude: Thiên Tài on any stem 29.2%; month stem 11.4%; month stem and no Rob Wealth on
-# stems 9.5%; month stem and no Friend/Rob Wealth on stems 7.6%; hour stem 10.2%.
+# Activation rates, measured with matchAttributions on a RECONSTRUCTED balanced sample: 1950-2004, 15 Jan/Apr/Jul/Oct, all 12
+# shichen (00:30 ... 22:30), male only (gender does not change stems) = 2640 charts. Thiên Tài on any stem 28.9%; on the month stem
+# 11.4%; month stem and no Rob Wealth on stems 9.5%; month stem and no Friend/Rob Wealth on stems 7.1%; on the hour stem 10.1%.
+# Correction: an earlier version of this note used a sample whose four birth hours (01:30/07:30/13:30/19:30) all fall in the 丑辰未戌
+# double-hours; for Bazi that moved the rates by 0.5 points or less (29.2/7.6/10.2 became 28.9/7.1/10.1), but it badly skews Ziwei.
+# The sample is still not the one used for the earlier 8.4% figure: the withdrawn 煞印 condition measures 10.8% here (same on both
+# of my samples), so the 8.4% vs 10.8% gap is unexplained (likely the original choice of dates). Treat rates as order of magnitude.
 #
 # Both records below were approved by two blind reviewers (round 3 for Thuc Than, round 4 for Thien Tai) and now live in
 # standards/registry/attributions/bazi-career.yaml. This file is kept as the staging history only.
