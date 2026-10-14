@@ -118,4 +118,18 @@ Unexplained discrepancy: the shipped record was measured at 8.4% on the original
 
 ## Blind review
 
-(pending — run by the controller)
+Protocol (spec §7): fresh subagents instructed to use no tools (the harness does not enforce this), two per round, shown only the Hán sentence, the badge line, the short layer and the detail layer exactly as the widget renders them; approval only if both APPROVE with no wording change; at most 2 rounds; new reviewers each round; failing records stay in staging. All reviews are AI reviews; no human expert reviewed this record.
+
+**Round 1 (text with a 280-character short layer): REVISE x2, no REJECT.** Both reviewers independently asked for the same things to be visible without opening the detail: that the source is an electronic transcription not checked against a printed edition; that the same book also writes 相聚 for 相生 (so the translation depends on a disputed character); that the match is only a rough machine check of the chart; and clearer badge wording ("Mức thăm dò" and "Chỉ một nguồn" were each read ambiguously). The short layer was at 280/280, so these could not fit.
+
+Between rounds the cap was raised to 420 (ruling R10, spec §4.1) and the badges were reworded ("Chưa có nguồn độc lập thứ hai", "Mức thăm dò, độ tin cậy thấp"); the text was rewritten to carry the four items above and the detail wording was tightened ("công cụ" throughout, địa chi gloss, "các tệp" instead of "mọi tệp").
+
+**Round 2 (386-character short layer, new badges): REVISE x2, no REJECT.** Findings that recurred across both reviewers:
+- The visible quote uses 殺 while the detail's variant lines use 煞; neither the short layer nor the detail says which character form each copy uses or that the quoted form is the first copy's. (The record's quote is a verbatim substring of the first copy on the pinned page; the reviewers could not see that.)
+- The translation "…sinh cho nhau thì công danh hiển đạt" adds a conditional "thì" that the Hán (two parallel clauses) does not have.
+- "Lá số của bạn chỉ khớp một phép kiểm tra sơ lược" can still be read as "your chart has the pattern"; the match meaning is only fully stated in the detail.
+- The badge "Mức thăm dò, độ tin cậy thấp" is still ambiguous (what is unreliable?).
+- Sát and Ấn are not glossed in the visible layer.
+- The claim that 《淵海子平》 and 《三命通會》 belong to one group of books sharing poems is stated as fact without its basis in the text; the first limit says only 《淵海子平》 was not compared with a printed edition, though the 《三命通會》 copy is also an electronic transcription never compared with print.
+
+**Outcome: not approved. The record stays in staging; `standards/registry/attributions/bazi-career.yaml` is unchanged (empty).** Per the limit set in the spec (two rounds, no reviewer swapping) there is no round 3. What the two rounds show: the layered layout removed the "ngắn hơn vs khai nhiều hơn" deadlock only partly. Each round's reviewers asked for new calibration in the visible layer, and about half of the round-2 items are real wording or factual-precision defects (the 'thì', the 殺/煞 note, the transcription caveat for the second book, the unsourced lineage sentence) that a later attempt could fix with a fresh budget decided by the project owner. A pattern to consider for that attempt: a machine-built note in the visible layer stating which character forms the quoted copy uses, and a fixed-wording caveat for transcription status, so those cannot depend on per-record prose.
