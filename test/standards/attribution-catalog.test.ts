@@ -259,6 +259,95 @@ describe("star-brightness gate", () => {
   });
 });
 
+describe("registered subject ids gate", () => {
+  const ziwei = (overrides: Record<string, unknown> = {}): AttributionRecord["subject"] =>
+    ({
+      kind: "ziwei-palace-stars",
+      palaceId: parseCanonicalId("ziwei.palace.career"),
+      starIds: [parseCanonicalId("ziwei.star.tai-yin")],
+      requires: [{ kind: "star-brightness", starId: parseCanonicalId("ziwei.star.tai-yin"), brightnessIds: [parseCanonicalId("ziwei.brightness.miao")] }],
+      ...overrides,
+    }) as AttributionRecord["subject"];
+  const tenGod = (overrides: Record<string, unknown> = {}): AttributionRecord["subject"] =>
+    ({ kind: "ten-god-exposed", tenGodId: parseCanonicalId("bazi.ten-god.direct-officer"), visibility: "stem", ...overrides }) as AttributionRecord["subject"];
+  const id = parseCanonicalId;
+
+  it("accepts registered palace, star, brightness and Ten God ids", () => {
+    expect(() => check([record({ subject: ziwei() })])).not.toThrow();
+    expect(() => check([record({ subject: tenGod() })])).not.toThrow();
+    expect(() => check([record({
+      subject: tenGod({
+        tenGodId: undefined,
+        tenGodIds: [id("bazi.ten-god.direct-officer"), id("bazi.ten-god.seven-killings")],
+        requires: [{ kind: "ten-god-present", tenGodIds: [id("bazi.ten-god.friend")], visibility: "any" }],
+      }),
+    })])).not.toThrow();
+  });
+
+  it("rejects an unregistered palaceId, naming the record and the id", () => {
+    expect(() => check([record({ subject: ziwei({ palaceId: id("ziwei.palace.carreer") }) })]))
+      .toThrow(/bazi\.attribution\.career\.test-one: palaceId ziwei\.palace\.carreer is not a registered palace id/);
+  });
+
+  it("rejects an unregistered starId in subject.starIds", () => {
+    expect(() => check([record({ subject: ziwei({ starIds: [id("ziwei.star.tai-yin"), id("ziwei.star.tai-yinn")] }) })]))
+      .toThrow(/bazi\.attribution\.career\.test-one: starIds ziwei\.star\.tai-yinn is not a registered star id/);
+  });
+
+  it("rejects an unregistered star-brightness starId in addition to the membership check", () => {
+    expect(() => check([record({ subject: ziwei({
+      starIds: [id("ziwei.star.tai-yinn")],
+      requires: [{ kind: "star-brightness", starId: id("ziwei.star.tai-yinn"), brightnessIds: [id("ziwei.brightness.miao")] }],
+    }) })])).toThrow(/test-one: requires\[0\]\.starId ziwei\.star\.tai-yinn is not a registered star id/);
+  });
+
+  it("rejects an unregistered brightnessId", () => {
+    expect(() => check([record({ subject: ziwei({
+      requires: [{ kind: "star-brightness", starId: id("ziwei.star.tai-yin"), brightnessIds: [id("ziwei.brightness.miao"), id("ziwei.brightness.miaoo")] }],
+    }) })])).toThrow(/bazi\.attribution\.career\.test-one: requires\[0\]\.brightnessIds ziwei\.brightness\.miaoo is not a registered brightness id/);
+  });
+
+  it("rejects an unregistered tenGodId", () => {
+    expect(() => check([record({ subject: tenGod({ tenGodId: id("bazi.ten-god.direct-offcer") }) })]))
+      .toThrow(/bazi\.attribution\.career\.test-one: tenGodId bazi\.ten-god\.direct-offcer is not a registered Ten God id/);
+  });
+
+  it("rejects an unregistered id in tenGodIds", () => {
+    expect(() => check([record({ subject: tenGod({ tenGodId: undefined, tenGodIds: [id("bazi.ten-god.direct-officer"), id("bazi.ten-god.seven-killngs")] }) })]))
+      .toThrow(/test-one: tenGodIds bazi\.ten-god\.seven-killngs is not a registered Ten God id/);
+  });
+
+  it("rejects an unregistered id in requires[].tenGodIds for present and absent requirements", () => {
+    for (const kind of ["ten-god-present", "ten-god-absent"]) {
+      expect(() => check([record({ subject: tenGod({ requires: [{ kind, tenGodIds: [id("bazi.ten-god.frend")], visibility: "any" }] }) })]))
+        .toThrow(/test-one: requires\[0\]\.tenGodIds bazi\.ten-god\.frend is not a registered Ten God id/);
+    }
+  });
+
+  it("rejects an id registered under a different kind", () => {
+    expect(() => check([record({ subject: ziwei({ palaceId: id("ziwei.star.tai-yin") }) })]))
+      .toThrow(/test-one: palaceId ziwei\.star\.tai-yin is not a registered palace id/);
+  });
+
+  it("checks the palace and transformation ids of an annual-transformation subject", () => {
+    const annual = (transformationId: string, palaceId: string): AttributionRecord["subject"] =>
+      ({ kind: "ziwei-annual-transformation", transformationId: id(transformationId), palaceId: id(palaceId) }) as AttributionRecord["subject"];
+    expect(() => check([record({ subject: annual("ziwei.transformation.lu", "ziwei.palace.career") })])).not.toThrow();
+    expect(() => check([record({ subject: annual("ziwei.transformation.luu", "ziwei.palace.career") })]))
+      .toThrow(/test-one: transformationId ziwei\.transformation\.luu is not a registered transformation id/);
+    expect(() => check([record({ subject: annual("ziwei.transformation.lu", "ziwei.palace.carreer") })]))
+      .toThrow(/test-one: palaceId ziwei\.palace\.carreer is not a registered palace id/);
+  });
+
+  it("aggregates several unknown ids across records", () => {
+    const bad = (recordId: string, palaceId: string): AttributionRecord => record({ id: id(recordId), subject: ziwei({ palaceId: id(palaceId) }) });
+    let message = "";
+    try { check([bad("bazi.attribution.career.test-a", "ziwei.palace.nope"), bad("bazi.attribution.career.test-b", "ziwei.palace.nada")]); } catch (error) { message = String(error); }
+    expect(message).toMatch(/test-a: palaceId ziwei\.palace\.nope/);
+    expect(message).toMatch(/test-b: palaceId ziwei\.palace\.nada/);
+  });
+});
+
 describe("layered attribution gate", () => {
   const single = (overrides: Partial<AttributionRecord> = {}): AttributionRecord =>
     record({ concordance: "single-source", sources: [ref("classic.fake-a", "官星透幹")], ...overrides });
