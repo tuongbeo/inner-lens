@@ -23,7 +23,7 @@ function palaceGroup(palace: ZiweiDisplayPalace) {
   const soulBadge = palace.isSoulPalace && palace.name.translated !== "Mệnh";
   const bodyBadge = palace.isBodyPalace && palace.name.translated !== "Thân";
   const markers = `${soulBadge ? '<tspan class="badge">MỆNH</tspan>' : ""}${bodyBadge ? `<tspan class="badge">${soulBadge ? " " : ""}THÂN</tspan>` : ""}${voidMarkers.length ? `<tspan class="void">${soulBadge || bodyBadge ? " " : ""}${escapeXml(voidMarkers.join(" · "))}</tspan>` : ""}`;
-  const noStars = majorStars.length + minorStars.length + adjective.length === 0;
+  const noStars = [palace.majorStars, palace.minorStars, palace.adjectiveStars].every(Array.isArray) && majorStars.length + minorStars.length + adjective.length === 0;
   const noMajor = Array.isArray(palace.majorStars) && majorStars.length === 0;
   const visibleStars = [...majorStars, ...minorStars].slice(0, noMajor ? 4 : 5);
   const notes = noStars ? ["Không có sao"] : noMajor ? ["Vô chính diệu"] : [];

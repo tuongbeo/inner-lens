@@ -170,7 +170,7 @@ describe("MCP conversation policy", () => {
   });
 
   it("tells the model how to present confirmation choices", () => {
-    for (const phrase of ["Lựa chọn cần bạn xác nhận:", "radio-group", "date-picker", "Never pick an option for the user", "one turn"]) {
+    for (const phrase of ["Lựa chọn cần bạn xác nhận:", "radio-group", "date-picker", "Never pick an option for the user", "one turn", "already answered", "isLeapMonth and dayBoundaryConvention"]) {
       expect(SERVER_INSTRUCTIONS).toContain(phrase);
     }
   });

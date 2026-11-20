@@ -731,9 +731,9 @@ function systemBoundary(system: System, defaultProfileId: CanonicalId): string {
 
 function confirmationInstruction(system: System): string {
   if (system === "liuyao") {
-    return "Confirm the explicit question, requested domains, time horizon, and whether the user supplied six lines or requested a virtual cast. For a virtual cast, call `confirm_casting_details`, relay its complete summary and, if it has \"Lựa chọn cần bạn xác nhận:\", ask each numbered choice in one turn (radio-group when available, else a numbered list; never pick for the user), then wait for confirmation; for supplied lines, require the question to be explicit and confirm that the lines must not be recast. This is the confirmed reading contract.";
+    return "Confirm the explicit question, requested domains, time horizon, and whether the user supplied six lines or requested a virtual cast. For a virtual cast, call `confirm_casting_details`, relay its complete summary and, if it has \"Lựa chọn cần bạn xác nhận:\", ask each numbered choice in one turn (radio-group when available, else a numbered list; never pick for the user); if an answer differs from the default, re-call it with that value and use the new token; then wait for confirmation; for supplied lines, require the question to be explicit and confirm that the lines must not be recast. This is the confirmed reading contract.";
   }
-  return `Call \`confirm_birth_details\` with \`system: "${system}"\`, relay its complete summary and, if it has \"Lựa chọn cần bạn xác nhận:\", ask each numbered choice in one turn (radio-group when available, else a numbered list; never pick for the user). Wait for confirmation, then bind the requested domains, target period, language, and selected school into the confirmed reading contract.`;
+  return `Call \`confirm_birth_details\` with \`system: "${system}"\`, relay its complete summary and, if it has \"Lựa chọn cần bạn xác nhận:\", ask each numbered choice in one turn (radio-group when available, else a numbered list; never pick for the user); if an answer differs from the default, re-call it with that value and use the new token. Wait for confirmation, then bind the requested domains, target period, language, and selected school into the confirmed reading contract.`;
 }
 
 function reuseInstruction(system: System): string {

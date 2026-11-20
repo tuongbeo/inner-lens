@@ -54,6 +54,15 @@ export type ConfirmBirthDetailsInput = {
   repeatedTimeDisambiguation?: RepeatedTimeDisambiguation;
 };
 
+function leapVariantExists(input: ConfirmBirthDetailsInput, calendar: "gregorian" | "lunar", timezone: string): boolean {
+  try {
+    resolveBirthCivilDateTime({ birthDate: input.birthDate, birthTime: input.birthTime, calendar, isLeapMonth: true, timezone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function confirmBirthDetails(input: ConfirmBirthDetailsInput) {
   let resolvedTimezone = input.timezone;
   let resolvedLongitude = input.longitude;
@@ -170,17 +179,19 @@ export function confirmBirthDetails(input: ConfirmBirthDetailsInput) {
   }
 
   const choices: string[][] = [];
-  if (apparentAudit && effectiveBasis === "apparent-solar" && (apparentAudit.crossedCivilDate || apparentAudit.changedHourBranch)) {
+  const solarOpen = apparentAudit !== null && effectiveBasis === "apparent-solar" && input.timeBasis === undefined
+    && (apparentAudit.crossedCivilDate || apparentAudit.changedHourBranch);
+  if (apparentAudit && solarOpen) {
     choices.push([
       "Giờ tính lá số",
       `1. Giờ mặt trời thực: ${apparentAudit.correctedLocalDateTime} (mặc định)`,
       `2. Giờ dân sự: ${civilAudit.correctedLocalDateTime}`,
     ]);
   }
-  if (calendar === "lunar") {
+  if (calendar === "lunar" && !isLeapMonth) {
     const year = Number(input.birthDate.slice(0, 4));
     const month = Number(input.birthDate.slice(5, 7));
-    if (LunarYear.fromYear(year).getLeapMonth() === month) {
+    if (LunarYear.fromYear(year).getLeapMonth() === month && leapVariantExists(input, calendar, resolvedTimezone)) {
       choices.push([
         `Tháng nhuận (năm ${year} có tháng ${month} nhuận)`,
         `1. Không nhuận: tháng ${month} thường`,
@@ -188,13 +199,21 @@ export function confirmBirthDetails(input: ConfirmBirthDetailsInput) {
       ]);
     }
   }
-  const effectiveAudit = apparentAudit && effectiveBasis === "apparent-solar" ? apparentAudit : civilAudit;
-  if (buildBoundarySensitivity(effectiveAudit, "civil-midnight").changedFields.includes("zi-day-convention")) {
-    choices.push([
-      "Ranh giới giờ Tý",
-      `1. Tính 23:00–23:59 vào ngày dân sự: ${buildBoundarySensitivity(effectiveAudit, "civil-midnight").effectiveTraditionalDate}`,
-      `2. Tính vào ngày hôm sau: ${buildBoundarySensitivity(effectiveAudit, "zi-hour-start").effectiveTraditionalDate}`,
-    ]);
+  if (input.dayBoundaryConvention !== "zi-hour-start") {
+    const candidates: Array<{ label: string; audit: typeof civilAudit }> = [];
+    if (solarOpen && apparentAudit) candidates.push({ label: "giờ mặt trời thực", audit: apparentAudit }, { label: "giờ dân sự", audit: civilAudit });
+    else candidates.push({ label: effectiveBasis === "apparent-solar" && apparentAudit ? "giờ mặt trời thực" : "giờ dân sự", audit: effectiveBasis === "apparent-solar" && apparentAudit ? apparentAudit : civilAudit });
+    const relevant = candidates.filter((c) => c.audit.corrected.hour === 23);
+    if (relevant.length > 0) {
+      const basisNote = candidates.length > 1 ? ` (áp dụng khi dùng ${relevant.map((c) => c.label).join(" hoặc ")})` : "";
+      const dates = (convention: "civil-midnight" | "zi-hour-start") =>
+        relevant.map((c) => `${candidates.length > 1 ? `${c.label} ` : ""}${buildBoundarySensitivity(c.audit, convention).effectiveTraditionalDate}`).join("; ");
+      choices.push([
+        `Ranh giới giờ Tý${basisNote}`,
+        `1. Tính 23:00–23:59 vào ngày dân sự: ${dates("civil-midnight")}`,
+        `2. Tính vào ngày hôm sau: ${dates("zi-hour-start")}`,
+      ]);
+    }
   }
   if (choices.length > 0) {
     lines.splice(lines.length - 1, 0, "Lựa chọn cần bạn xác nhận:", ...choices.flatMap((c, i) => [`${i + 1}) ${c[0]}`, ...c.slice(1).map((o) => `   ${o}`)]));

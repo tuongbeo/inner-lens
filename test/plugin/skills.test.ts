@@ -646,5 +646,6 @@ describe("generated skills present confirmation choices", () => {
     expect(first).toContain("radio-group");
     expect(first).toContain("never pick for the user");
     expect(first).toContain("one turn");
+    expect(first).toContain("re-call");
   });
 });

@@ -199,4 +199,26 @@ describe("confirmBirthDetails numbered choices", () => {
     expect(late).toMatch(/2\. [^\n]*1991-09-02/);
     expect(summary({ birthTime: "22:40", timeBasis: "civil", place: undefined, timezone: "Asia/Ho_Chi_Minh" })).not.toContain("Ranh giới giờ Tý");
   });
+  it("does not ask a choice again once the matching input already carries the answer", () => {
+    expect(summary({ birthTime: "06:58", timeBasis: "apparent-solar" })).not.toContain(BLOCK);
+    const leap = summary({ calendar: "lunar", isLeapMonth: true, birthDate: "2023-02-10", place: undefined, timezone: "Asia/Ho_Chi_Minh" });
+    expect(leap).not.toContain("Tháng nhuận (năm");
+    const zi = summary({ birthTime: "23:40", timeBasis: "civil", dayBoundaryConvention: "zi-hour-start", place: undefined, timezone: "Asia/Ho_Chi_Minh" });
+    expect(zi).not.toContain("Ranh giới giờ Tý");
+  });
+
+  it("asks the Zi boundary for whichever basis the user may pick in the same turn", () => {
+    const solarLate = summary({ birthTime: "22:58" });
+    expect(solarLate).toContain("Giờ tính lá số");
+    expect(solarLate).toContain("Ranh giới giờ Tý");
+    expect(solarLate).toMatch(/Ranh giới giờ Tý[^\n]*giờ mặt trời thực/);
+    const civilLate = summary({ birthTime: "23:02", longitude: 104, timezone: "Asia/Ho_Chi_Minh", place: undefined });
+    expect(civilLate).toContain("Giờ tính lá số");
+    expect(civilLate).toContain("Ranh giới giờ Tý");
+    expect(civilLate).toMatch(/Ranh giới giờ Tý[^\n]*giờ dân sự/);
+  });
+
+  it("does not offer a leap month the calendar cannot represent", () => {
+    expect(summary({ calendar: "lunar", birthDate: "2023-02-30", place: undefined, timezone: "Asia/Ho_Chi_Minh" })).not.toContain("Tháng nhuận (năm");
+  });
 });
