@@ -167,6 +167,20 @@ describe("renderBazi", () => {
     expect(strip.getAttribute("aria-label")).toBe("Đại Vận");
   });
 
+  it("marks the current Đại Vận step with aria-current and keeps every chip value bold", async () => {
+    const { vm, presentation } = await fixture();
+    const steps = vm.lifeCycles.daYun;
+    const withCurrent = { ...vm, lifeCycles: { ...vm.lifeCycles, daYun: steps.map((s, i) => ({ ...s, isCurrent: i === 1 })) } } as BaziViewModel;
+    const root = render(withCurrent, presentation);
+    const current = Array.from(root.querySelectorAll(".dayun-step")).filter((n) => n.getAttribute("aria-current") === "step");
+    expect(current).toHaveLength(1);
+    expect(current[0]!.classList.contains("current")).toBe(true);
+    expect(render(vm, presentation).querySelector(".dayun-step[aria-current]")).toBeNull();
+    Array.from(root.querySelectorAll(".chips .chip")).forEach((chip) => {
+      expect(chip.lastElementChild!.tagName, chip.textContent!).toBe("B");
+    });
+  });
+
   it("works without presentation (missing _meta)", async () => {
     const { vm } = await fixture();
     const root = render(vm, null);

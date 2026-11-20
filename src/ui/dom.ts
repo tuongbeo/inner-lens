@@ -33,15 +33,6 @@ export function displayText(value: unknown, fallback = "không có"): string {
   return scalar(value);
 }
 
-let regionSeq = 0;
-
-/** Names a focusable scroll region by its (sr-only) table caption so the label is stated once, not duplicated. */
-export function labelRegionByCaption(region: HTMLElement, caption: HTMLElement): void {
-  regionSeq += 1;
-  caption.id = `caption-${regionSeq}`;
-  region.setAttribute("aria-labelledby", caption.id);
-}
-
 /** ES2020-safe `Object.hasOwn` (esbuild does not polyfill ES2022 built-ins). */
 export function hasOwn(obj: unknown, key: string): boolean {
   return obj !== null && obj !== undefined && Object.prototype.hasOwnProperty.call(obj, key);

@@ -95,7 +95,9 @@ function chipsRow(doc: Document, vm: BaziViewModel, presentation: BaziChartPrese
     add(c, el(doc, "span", "chip-label", `${label} `));
     add(c, typeof value === "string" ? el(doc, "b", "", value) : value);
   };
-  chip("Nhật Chủ", elementText(doc, displayText(vm.dayMaster), dayStem, "chip-value"));
+  const dayMaster = el(doc, "b", "");
+  add(dayMaster, elementText(doc, displayText(vm.dayMaster), dayStem, "chip-value"));
+  chip("Nhật Chủ", dayMaster);
   chip("Tuần Không", displayText(vm.voidBranches));
   chip("Mốc Đại Vận", displayText(begins));
   return row;
@@ -132,6 +134,7 @@ function dayunStrip(doc: Document, vm: BaziViewModel): HTMLElement {
   const steps = (vm.lifeCycles && vm.lifeCycles.daYun) || [];
   steps.forEach((step) => {
     const chip = add(strip, el(doc, "div", "dayun-step" + (step.isCurrent ? " current" : "")));
+    if (step.isCurrent) chip.setAttribute("aria-current", "step");
     add(chip, el(doc, "div", "", displayText(step.ganZhi)));
     add(chip, el(doc, "div", "", `${step.startAge}-${step.endAge} tuổi`));
   });

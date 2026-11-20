@@ -1,9 +1,9 @@
-small{font-size:12px}:root{color-scheme:light dark;--bg:#fbf7ef;--panel:#fffdf8;--ink:#27221c;--muted:#665e53;--line:#d9cdbd;--accent:#7b302d;--gold:#b8863b;--soft:#f0e5d5;--tint:#f1e0cc}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,sans-serif}.app{max-width:1040px;margin:auto;padding:18px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.brand{font:700 20px Georgia,serif}.badge{border:1px solid var(--line);border-radius:999px;padding:4px 9px;color:var(--muted)}h1{font:700 clamp(22px,4vw,34px) Georgia,serif;margin:0 0 5px}h2{font-size:15px;margin:0 0 10px}.sub{color:var(--muted);margin:0 0 16px}.grid{display:grid;gap:10px}.palaces-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.palaces{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));min-width:480px}.palace,.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.palace.soul{border:2px solid var(--accent)}.palace.body{box-shadow:inset 0 0 0 2px var(--gold)}.palace.center{background:var(--soft)}.palace-title{display:flex;justify-content:space-between;font-weight:750}.stars{font-size:12px;color:var(--muted);margin-top:7px;overflow-wrap:anywhere}.center-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-top:4px}.center-label{color:var(--muted)}.decade{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted);margin-top:6px}.facts{grid-template-columns:repeat(3,1fr);margin:12px 0 18px}.fact-label{font-size:12px;color:var(--muted)}.changing{color:var(--accent);font-weight:700}.empty{padding:44px 16px;text-align:center;color:var(--muted)}.voidmark{font-size:12px;font-weight:600;color:var(--accent);margin-top:3px}.hidden-stem{font-size:12px;color:var(--muted)}.dayun-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.dayun-step{flex:0 0 auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;text-align:center}.dayun-step.current{border-color:var(--accent);font-weight:700}@media(max-width:720px){.facts{grid-template-columns:1fr}}@media(max-width:420px){.app{padding:12px}}@media(prefers-color-scheme:dark){:root{--bg:#181613;--panel:#24201b;--ink:#f5eee3;--muted:#c2b7a8;--line:#4f463b;--accent:#ee9b95;--gold:#d7ae69;--soft:#332b22;--tint:#4a3a2c}}.hex-table{width:100%;border-collapse:collapse;font-size:12px}.hex-table td,.hex-table th{padding:3px 4px;border-bottom:1px solid var(--line)}.hex-table th{text-align:left;font-weight:650;color:var(--muted);white-space:nowrap}.shi-marker,.ying-marker{font-size:12px;font-weight:700;color:var(--accent);margin-left:4px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}.hao-cell{white-space:nowrap}.hao-line{display:flex;align-items:center;gap:5px}.hao-line .yao{display:flex;flex:0 0 auto;width:38px;gap:6px}.hao-line .seg{height:7px;flex:1;background:var(--ink);border-radius:2px}.hao-line.changing .seg{background:var(--accent)}.changed-hex{display:flex;flex-direction:column;gap:5px;max-width:160px;margin:6px 0 18px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.changed-hex .yao{width:56px}
+small{font-size:12px}:root{color-scheme:light dark;--bg:#fbf7ef;--panel:#fffdf8;--ink:#27221c;--muted:#665e53;--line:#d9cdbd;--accent:#7b302d;--gold:#b8863b;--soft:#f0e5d5;--tint:#f1e0cc}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,sans-serif}.app{max-width:1040px;margin:auto;padding:18px}h1{font:700 clamp(22px,4vw,34px) Georgia,serif;margin:0 0 5px}h2{font-size:15px;margin:0 0 10px}.sub{color:var(--muted);margin:0 0 16px}.grid{display:grid;gap:10px}.palaces-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.palaces{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));min-width:480px}.palace,.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.palace.soul{border:2px solid var(--accent)}.palace.body{box-shadow:inset 0 0 0 2px var(--gold)}.palace.center{background:var(--soft)}.palace-title{display:flex;justify-content:space-between;font-weight:750}.stars{font-size:12px;color:var(--muted);margin-top:7px;overflow-wrap:anywhere}.center-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-top:4px}.center-label{color:var(--muted)}.decade{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted);margin-top:6px}.changing{color:var(--accent);font-weight:700}.empty{padding:44px 16px;text-align:center;color:var(--muted)}.voidmark{font-size:12px;font-weight:600;color:var(--accent);margin-top:3px}.hidden-stem{font-size:12px;color:var(--muted)}.dayun-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.dayun-step{flex:0 0 auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;text-align:center}.dayun-step.current{border-color:var(--accent);font-weight:700}@media(max-width:420px){.app{padding:12px}}@media(prefers-color-scheme:dark){:root{--bg:#181613;--panel:#24201b;--ink:#f5eee3;--muted:#c2b7a8;--line:#4f463b;--accent:#ee9b95;--gold:#d7ae69;--soft:#332b22;--tint:#4a3a2c}}.hex-table{width:100%;border-collapse:collapse;font-size:12px}.hex-table td,.hex-table th{padding:3px 4px;border-bottom:1px solid var(--line)}.hex-table th{text-align:left;font-weight:650;color:var(--muted);white-space:nowrap}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}.hao-cell{white-space:nowrap}.hao-line{display:flex;align-items:center;gap:5px}.hao-line .yao{display:flex;flex:0 0 auto;width:38px;gap:6px}.hao-line .seg{height:7px;flex:1;background:var(--ink);border-radius:2px}.hao-line.changing .seg{background:var(--accent)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 
 /* CJK stack for Han text (never Georgia-only). */
 :root { --han-font: "Noto Serif CJK SC", "Songti SC", "SimSun", serif; }
-.brand, .center > .sub { font-family: var(--han-font); }
+.center > .sub { font-family: var(--han-font); }
 
 /* Classification colors (Ngũ Hành, Tứ Hóa). Labels only: never the sole carrier of meaning. */
 :root {
@@ -71,7 +71,7 @@ small{font-size:12px}:root{color-scheme:light dark;--bg:#fbf7ef;--panel:#fffdf8;
   --mut-ky: #ff9d9f;
 }
 
-/* Tử Vi chart. Below 720px: one column in DOM order (Mệnh to Phụ Mẫu). From 720px: classic 4x4 grid. */
+/* Tử Vi star rows and palace content shared by the grid cells, the detail card and the phone lists. */
 .palaces .palace-title {
   flex-direction: row;
   font-size: inherit;
@@ -137,12 +137,6 @@ small{font-size:12px}:root{color-scheme:light dark;--bg:#fbf7ef;--panel:#fffdf8;
   color: var(--muted);
 }
 
-/* Lục Hào tables scroll horizontally inside their own keyboard-focusable region on narrow widths. */
-.table-scroll {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  margin-bottom: 12px;
-}
 .bazi-table thead th {
   background: var(--soft);
   font-size: 13px;
@@ -177,14 +171,6 @@ small{font-size:12px}:root{color-scheme:light dark;--bg:#fbf7ef;--panel:#fffdf8;
 .el-metal { color: var(--el-metal); }
 .el-water { color: var(--el-water); }
 
-/* Ngũ Hành tally: one row per element with a bar sized by --w (set per item). */
-.element-bars {
-  list-style: none;
-  margin: 8px 0 18px;
-  padding: 0;
-  display: grid;
-  gap: 6px;
-}
 .element-chip {
   display: grid;
   grid-template-columns: minmax(90px, max-content) minmax(0, 1fr);
@@ -192,14 +178,6 @@ small{font-size:12px}:root{color-scheme:light dark;--bg:#fbf7ef;--panel:#fffdf8;
   gap: 8px;
   font-size: 12px;
   font-weight: 650;
-}
-.element-chip .element-bar {
-  display: block;
-  height: 8px;
-  width: var(--w, 0%);
-  min-width: 2px;
-  border-radius: 4px;
-  background: currentColor;
 }
 
 /* Lục Hào: hexagram figures, cast chips, one table that fits the frame, and the moving-lines list. */
@@ -362,3 +340,4 @@ button.palace-cell {
 /* Selection is the only frame: Mệnh and Thân are marked with text, never a border or ring that reads as selected. */
 .palace-cell.soul { border: 1px solid var(--line); }
 .palace-cell.body { box-shadow: none; }
+.dayun-step.current { border-width: 2px; }
