@@ -1,11 +1,15 @@
 // test/conversation-policy.test.ts
 import { describe, expect, it } from "vitest";
 import {
+  ANSWER_SHAPE_RULE,
+  conversationPolicy,
   CROSS_METHOD_RULE,
   INTERPRETATION_RULE,
   RECOMMENDATION_CATEGORY_RULE,
+  ROUTING_RULE,
   SERVER_INSTRUCTIONS,
   TEMPORAL_AND_SCENARIO_RULE,
+  UNVALIDATED_ANSWER_RULE,
 } from "../src/policies/conversation-policy.js";
 
 describe("INTERPRETATION_RULE", () => {
@@ -82,5 +86,47 @@ describe("SERVER_INSTRUCTIONS", () => {
     expect(SERVER_INSTRUCTIONS).toContain(TEMPORAL_AND_SCENARIO_RULE);
     expect(SERVER_INSTRUCTIONS).toContain(RECOMMENDATION_CATEGORY_RULE);
     expect(SERVER_INSTRUCTIONS).toContain(CROSS_METHOD_RULE);
+  });
+});
+
+describe("ROUTING_RULE", () => {
+  it("names every route, the contract field and the cross-method skill", () => {
+    for (const needle of ["structure", "timing", "situation", "cross-method", "readingContract.route", "synthesize-metaphysics"]) {
+      expect(ROUTING_RULE, needle).toContain(needle);
+    }
+  });
+});
+
+describe("ANSWER_SHAPE_RULE", () => {
+  it("lists the six Vietnamese headings in order", () => {
+    const headings = [
+      "Kết luận",
+      "Dấu hiệu trong lá số",
+      "Vì sao",
+      "Hỗ trợ và hạn chế",
+      "Chưa biết",
+      "Cần chú ý và việc nên kiểm tra",
+    ];
+    const positions = headings.map((heading) => ANSWER_SHAPE_RULE.indexOf(heading));
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect(positions).toEqual([...positions].sort((left, right) => left - right));
+  });
+});
+
+describe("UNVALIDATED_ANSWER_RULE", () => {
+  it("says the answer is not validated", () => {
+    expect(UNVALIDATED_ANSWER_RULE).toContain("not validated");
+  });
+});
+
+describe("SERVER_INSTRUCTIONS routing and answer rules", () => {
+  it("includes the routing, answer-shape and unvalidated-answer rules", () => {
+    expect(SERVER_INSTRUCTIONS).toContain(ROUTING_RULE);
+    expect(SERVER_INSTRUCTIONS).toContain(ANSWER_SHAPE_RULE);
+    expect(SERVER_INSTRUCTIONS).toContain(UNVALIDATED_ANSWER_RULE);
+  });
+
+  it("keeps conversationPolicy under 1200 characters", () => {
+    expect(conversationPolicy.length).toBeLessThan(1200);
   });
 });
