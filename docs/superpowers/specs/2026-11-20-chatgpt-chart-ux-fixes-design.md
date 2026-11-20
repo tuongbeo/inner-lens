@@ -146,6 +146,25 @@ Hai đòn bẩy bổ sung sau khi pipeline chạy:
 | Nơi sinh khi cần để suy ra múi giờ và kinh độ | `input` văn bản | chuỗi |
 
 Không dùng: `select` dropdown (các lựa chọn ở đây đều từ 2 đến 3 mục nên `radio-group` rõ hơn), `checkbox` nhiều lựa chọn (không có câu hỏi nào cần chọn nhiều), `input` số (không hỏi kinh độ trực tiếp; kinh độ lấy từ nơi sinh). Khi bề mặt không dựng được các thành phần này thì dùng danh sách đánh số ở mục 2.
+6a. **Khi nào hỏi và khi nào không (bản nháp cho D, chưa triển khai)** **[quyết định của người viết]**. Nguyên tắc: chỉ hỏi riêng khi giá trị chọn làm đổi lá số **và** người dùng chưa cho tín hiệu rõ ràng; mọi thứ còn lại được điền sẵn mặc định và hiện trong **một** lượt xác nhận duy nhất, người dùng chỉ bấm xác nhận hoặc đổi.
+
+| Điểm | Không cần hỏi khi | Hỏi (loại input) khi | Mặc định |
+|---|---|---|---|
+| Ngày sinh | tháng viết bằng chữ, hoặc DD > 12, hoặc DD = MM, hoặc dạng ISO | số dạng `DD/MM/YYYY` với DD ≤ 12 và DD ≠ MM: `date-picker` | không có (không đoán) |
+| Dương hay âm lịch | người dùng nói rõ "âm", "dương" | không nói gì: hiện `radio-group` đã chọn sẵn trong lượt xác nhận chung, không hỏi thêm lượt | dương lịch (mặc định hiện có của tool), kèm ghi chú "bạn chưa nói rõ" |
+| Giờ sinh | có giờ 24h, hoặc có sáng/trưa/chiều/tối/khuya, hoặc AM/PM | giờ không có tín hiệu: `radio-group` sáng/chiều (chặn trước khi gọi confirm) | không có (không đoán) |
+| Giới tính | người dùng đã nói | chưa nói: `radio-group` Nam/Nữ; không suy từ tên | không có |
+| Giờ dân sự hay giờ mặt trời thực | giờ mặt trời thực không đổi ngày hoặc canh giờ | đổi ngày hoặc canh giờ (`crossedCivilDate` hoặc `changedHourBranch`): `radio-group` | giờ mặt trời thực khi có kinh độ, giờ dân sự khi không (mặc định hiện có) |
+| Ranh giới giờ Tý | giờ sinh ngoài 23:00–23:59, hoặc hai quy ước cho cùng ngày | giờ rơi 23:00–23:59 và hai quy ước cho ngày khác nhau: `radio-group` | `civil-midnight` (mặc định hiện có) |
+| Tháng nhuận | lịch dương, hoặc năm âm đó không có tháng nhuận trùng tháng đã nêu | lịch âm và năm đó thật sự có tháng nhuận trùng số tháng: công tắc | không nhuận |
+| Nơi sinh | người dùng nêu tỉnh/thành Việt Nam nhận diện được, hoặc đã có múi giờ | chưa có nơi sinh và múi giờ: `input` văn bản, kèm lựa chọn "Không rõ, dùng giờ dân sự Việt Nam" | không đoán; chỉ dùng múi giờ Việt Nam khi người dùng chọn |
+
+Hai điều kiện cần phía server tính được (không dựa vào model): tháng nhuận thật sự tồn tại, và ranh giới giờ Tý làm đổi ngày. Server đưa chúng vào `pendingChoices`; model chỉ hiển thị.
+
+6b. **Nâng cấp cần thiết cho D** (ngoài kế hoạch A, C, B-a):
+- Máy chủ MCP: thêm `pendingChoices` và `defaults` vào kết quả `confirm_birth_details` và `confirm_casting_details` (và schema đầu ra của chúng); tính phía server việc năm âm có tháng nhuận trùng và ranh giới giờ Tý; giữ nguyên `confirmationSummary` làm đường dự phòng bằng văn bản. Không đổi giao thức MCP, SDK hay transport.
+- Skill và chỉ dẫn máy chủ: sửa bước 1 (confirm) của ba skill (qua `scripts/generate-plugin-skills.ts`) và `BIRTH_CLARIFICATION_RULE`, `TIME_BASIS_AND_BOUNDARIES_RULE`, `LIUYAO_CLARIFICATION_RULE`. Có mâu thuẫn phải gỡ: các quy tắc này đang bắt "relay verbatim, character for character" bản tóm tắt, trong khi hiển thị lựa chọn bằng thành phần input đòi model dựng giao diện; quy tắc mới là vẫn truyền đạt đầy đủ nội dung tóm tắt nhưng phần lựa chọn được dựng bằng thành phần input hoặc danh sách đánh số.
+- Một kế hoạch triển khai riêng cho D sẽ được viết sau khi A, C, B-a xong.
 7. Ngoài danh sách đánh số, quy tắc mới: model không được tự chọn thay người dùng một lựa chọn trong `pendingChoices` (ví dụ chuyển sang giờ dân sự) mà không có câu trả lời của người dùng. Hành vi này đã quan sát được ở ChatGPT thật.
 
 ## 6. Ràng buộc
