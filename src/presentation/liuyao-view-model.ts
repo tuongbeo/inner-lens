@@ -45,6 +45,8 @@ export interface LiuyaoViewModel extends UnknownRecord {
   lines: LiuyaoDisplayLine[];
   hiddenSpirits: Array<{ liuQin: string; stem: DisplayValue; branch: DisplayValue }>;
   castingSummary: string | null;
+  /** Corrected local casting time and its IANA timezone, present only when a casting time was recorded. */
+  cast?: { localDateTime: string; timezone: string };
   plainText: string;
 }
 
@@ -105,6 +107,14 @@ function castingSummaryOf(castingTime: unknown): string | null {
   return parts.length ? parts.join(" · ") : "Giờ gieo quẻ đã ghi nhận.";
 }
 
+function castOf(castingTime: unknown): { localDateTime: string; timezone: string } | null {
+  if (!castingTime || typeof castingTime !== "object") return null;
+  const audit = (castingTime as UnknownRecord).timeAudit;
+  if (!audit || typeof audit !== "object") return null;
+  const { correctedLocalDateTime, timezone } = audit as UnknownRecord;
+  return typeof correctedLocalDateTime === "string" && typeof timezone === "string" ? { localDateTime: correctedLocalDateTime, timezone } : null;
+}
+
 export function createLiuyaoViewModel(rawProfile: unknown): LiuyaoViewModel {
   const raw = record(createLiuyaoPresentationProfile(rawProfile), "profile");
   if (!Array.isArray(raw.lines) || raw.lines.length !== 6) throw new Error("Invalid Liuyao profile: lines must contain exactly six entries.");
@@ -128,6 +138,7 @@ export function createLiuyaoViewModel(rawProfile: unknown): LiuyaoViewModel {
     element: translateValue(string(palaceRaw.element, "palace element"), fiveElementTranslations),
   };
   const castingSummary = castingSummaryOf(raw.castingTime);
+  const cast = castOf(raw.castingTime);
   const plainText = [
     `Quẻ Lục Hào của ${subjectLabel} — Câu hỏi: ${question}`,
     `Quẻ chủ: #${primary.kingWenNumber} ${primary.nameHanViet}${changed ? `; Quẻ biến: #${changed.kingWenNumber} ${changed.nameHanViet}` : ""}`,
@@ -142,6 +153,7 @@ export function createLiuyaoViewModel(rawProfile: unknown): LiuyaoViewModel {
     palace,
     primary, changed, lines, hiddenSpirits,
     castingSummary,
+    ...(cast ? { cast } : {}),
     plainText,
   };
 }

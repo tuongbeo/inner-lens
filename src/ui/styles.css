@@ -202,53 +202,44 @@ small{font-size:12px}:root{color-scheme:light dark;--bg:#fbf7ef;--panel:#fffdf8;
   background: currentColor;
 }
 
-/* Lục Hào: primary and changed hexagram tables side by side, wrapping to a column on narrow frames. */
-.hex-tables {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 16px;
-  align-items: flex-start;
-  margin-bottom: 12px;
-}
-.hex-tables > .table-scroll {
-  flex: 3 1 420px;
-  min-width: 0;
-}
-.hex-tables > .changed-box {
-  flex: 1 1 280px;
-  min-width: 0;
-}
-.hex-tables .table-scroll {
-  margin-bottom: 4px;
-}
-.hex-table.changed {
-  min-width: 260px;
-}
+/* Lục Hào: hexagram figures, cast chips, one table that fits the frame, and the moving-lines list. */
+.hexes { display: flex; gap: 18px; align-items: flex-start; margin: 6px 0 12px; }
+.hx { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.hx-text b { display: block; font: 700 15px Georgia, serif; }
+.hx-sub { display: block; font-size: 12px; color: var(--muted); }
+.hexfig { display: inline-flex; flex-direction: column; gap: 4px; width: 64px; }
+.hexfig-line { display: flex; gap: 8px; height: 7px; }
+.hexfig-line i { flex: 1; background: var(--ink); border-radius: 2px; }
+.hexfig-line.mv i { background: var(--accent); }
+.hexes .arrow { display: none; font-size: 22px; color: var(--muted); align-self: center; }
+.hex-tables { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 12px; align-items: start; }
 .hex-table {
-  background: var(--panel);
-}
-.dong-marker {
-  font-weight: 700;
-  color: var(--accent);
-  margin-left: 4px;
-}
-.casting-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin: 0 0 14px;
-  padding: 8px 12px;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 12px;
+  overflow: hidden;
 }
-.casting-item dd {
-  margin: 0;
-  font-weight: 650;
-}
-.changed-note {
-  font-size: 12px;
-  margin: 4px 0 0;
+.hex-table th, .hex-table td { padding: 7px 3px; border-bottom: 1px solid var(--line); text-align: center; font-size: 13px; overflow-wrap: anywhere; }
+.hex-table thead th { background: var(--soft); font-size: 12px; color: var(--muted); font-weight: 650; }
+.hex-table tbody tr:last-child td { border-bottom: 0; }
+.hex-table .hao-cell .hao-line { justify-content: center; }
+.hex-table .hao-line.changing .seg { background: var(--accent); }
+.hex-table .state { white-space: normal; }
+.hex-table tr:has(.mvb) td { background: var(--tint); }
+.so { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 0 6px; border: 1px solid var(--line); background: var(--soft); margin: 1px; }
+.mvb { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 7px; margin: 1px; }
+.moving-lines h3 { font: 700 16px Georgia, serif; margin: 0 0 8px; }
+.moving-card { margin-top: 8px; font-size: 13px; }
+.moving-card b { color: var(--accent); }
+.changed-note, .note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+@media (min-width: 720px) {
+  .hexes .arrow { display: block; }
+  .hx { flex: 0 0 auto; flex-direction: row; align-items: center; gap: 10px; }
+  .hex-tables { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
 }
 
 /* Tử Vi: one 4x4 definition for both the full grid (from 720px) and the phone map. */
@@ -358,3 +349,5 @@ button.palace-cell {
   .dayun-hint { display: none; }
   .bazi-table tbody th { width: 110px; font-size: 13px; }
 }
+.hex-table th:first-child, .hex-table td:first-child { width: 15%; }
+.hex-table th:last-child, .hex-table td:last-child { width: 23%; }

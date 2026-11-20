@@ -1,7 +1,8 @@
 // test/liuyao-view-model.test.ts
 import { describe, expect, it } from "vitest";
 import { LiuyaoCalculator } from "../src/calculators/liuyao-calculator.js";
-import { createLiuyaoViewModel } from "../src/presentation/liuyao-view-model.js";
+import { createLiuyaoViewModel, type LiuyaoViewModel } from "../src/presentation/liuyao-view-model.js";
+import { calculateLiuyao } from "../src/tools/liuyao.js";
 
 async function pureQianRawProfile() {
   const result = await new LiuyaoCalculator().calculate({
@@ -54,5 +55,19 @@ describe("createLiuyaoViewModel", () => {
 
   it("rejects a profile missing lines", () => {
     expect(() => createLiuyaoViewModel({})).toThrow(/lines/);
+  });
+  it("has no structured cast time for a manual cast without a casting time", async () => {
+    const vm = createLiuyaoViewModel(await pureQianRawProfile());
+    expect(vm).not.toHaveProperty("cast");
+  });
+
+  it("carries the corrected local casting time and timezone for a timed cast", async () => {
+    const response = await calculateLiuyao({
+      subjectName: "Nguyễn An", lines: [9, 7, 7, 8, 8, 6] as never, question: "Tôi có nên đổi việc không?", confirmedQuestion: true,
+      castAtLocal: "2026-11-03T23:45:00", timezone: "Asia/Ho_Chi_Minh", timeBasis: "civil",
+    });
+    const vm = (response.structuredContent as { viewModel: LiuyaoViewModel }).viewModel;
+    expect(vm.cast).toEqual({ localDateTime: "2026-11-03T23:45:00", timezone: "Asia/Ho_Chi_Minh" });
+    expect(vm.castingSummary).toContain("2026-11-03");
   });
 });
