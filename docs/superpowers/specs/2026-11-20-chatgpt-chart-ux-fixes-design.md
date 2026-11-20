@@ -1,6 +1,6 @@
 # Thiết kế: sửa hiển thị lá số, chặn tính lại thừa và cải thiện bước xác nhận trên ChatGPT
 
-- Trạng thái: **bản nháp chờ duyệt** (chưa có code nào được viết). Đã qua một vòng builder check; các quyết định do người viết tự chọn được đánh dấu **[quyết định của người viết]**, hai câu còn chờ chủ dự án ở mục 9
+- Trạng thái: **đã được chủ dự án duyệt (2026-11-20)**. Phạm vi làm trước: A, C (cộng quy tắc dùng lại `canonicalResult` ở mục 5B.3, vì cùng sửa một chuỗi văn bản) và B-a. Hoãn: B-b (bỏ probe `_meta`), D, và việc thử trên iOS. Các quyết định do người viết tự chọn được đánh dấu **[quyết định của người viết]**
 - Ngày: 2026-11-20
 - Quy mô: một dự án nhỏ gồm 4 hạng mục độc lập, làm theo thứ tự A → B → D; C chỉ điều tra
 
@@ -131,8 +131,22 @@ Hai đòn bẩy bổ sung sau khi pipeline chạy:
 2. Câu xác nhận kết thúc bằng danh sách đánh số cố định tương ứng, ví dụ "1. Dùng giờ mặt trời thực  2. Dùng giờ dân sự", để người dùng chỉ cần trả lời bằng số.
 3. Cập nhật `BIRTH_CLARIFICATION_RULE` để ChatGPT hỏi theo danh sách này thay vì tự diễn đạt. Quy tắc "relay verbatim" và tính toàn vẹn của `confirmationToken` giữ nguyên.
 4. Không làm popup form trong bản này. Ghi chú theo dõi: spec OpenAI ghi form hỗ trợ **Desktop** và Web (Work), **không** hỗ trợ iOS/Android; vì chủ dự án dùng cả hai, một giải pháp chỉ có popup sẽ bỏ sót mobile. Có thể bổ sung popup cho desktop sau, dưới dạng nâng cấp, khi chấp nhận nâng giao thức MCP.
-5. Bổ sung hiển thị bằng thành phần chọn nội bộ của ChatGPT khi có thể (dựa trên thử nghiệm trên): hướng dẫn model hiển thị từng mục `pendingChoices` bằng `select` hoặc `radio-group`, ngày sinh mơ hồ bằng `date-picker` (trả ngày `YYYY-MM-DD`, loại bỏ sự mơ hồ DD/MM hay MM/DD), tháng nhuận bằng công tắc; nếu bề mặt không hỗ trợ hoặc model không dựng được thì dùng danh sách đánh số ở mục 2. Đây là nâng cấp phụ thuộc model, không thể ép từ server, nên danh sách đánh số vẫn là đường chạy chắc chắn. Kết quả quay về là một lượt hội thoại, nên không cần đổi giao thức MCP hay SDK.
-6. Ngoài danh sách đánh số, quy tắc mới: model không được tự chọn thay người dùng một lựa chọn trong `pendingChoices` (ví dụ chuyển sang giờ dân sự) mà không có câu trả lời của người dùng. Hành vi này đã quan sát được ở ChatGPT thật.
+5. Bổ sung hiển thị bằng thành phần chọn nội bộ của ChatGPT khi có thể (dựa trên thử nghiệm trên): hướng dẫn model hiển thị từng mục `pendingChoices` bằng `radio-group` (danh sách đầy đủ ở mục 6), ngày sinh mơ hồ bằng `date-picker` (trả ngày `YYYY-MM-DD`, loại bỏ sự mơ hồ DD/MM hay MM/DD), tháng nhuận bằng công tắc; nếu bề mặt không hỗ trợ hoặc model không dựng được thì dùng danh sách đánh số ở mục 2. Đây là nâng cấp phụ thuộc model, không thể ép từ server, nên danh sách đánh số vẫn là đường chạy chắc chắn. Kết quả quay về là một lượt hội thoại, nên không cần đổi giao thức MCP hay SDK.
+6. **Các loại input sẽ được hướng dẫn model dùng (khi làm D)**, chọn theo thử nghiệm desktop và chỉ dùng loại thật sự cần:
+
+| Điểm cần hỏi | Loại input | Giá trị trả về dùng được |
+|---|---|---|
+| Ngày sinh dương lịch mơ hồ (DD/MM hay MM/DD) | `date-picker` | `YYYY-MM-DD` |
+| Dương lịch hay âm lịch | `radio-group` (2–3 lựa chọn) | `value` chuỗi |
+| Sáng hay chiều khi giờ không rõ | `radio-group` | `value` chuỗi |
+| Giờ dân sự hay giờ mặt trời thực | `radio-group` | `value` chuỗi |
+| Quy ước ranh giới giờ Tý | `radio-group` | `value` chuỗi |
+| Giới tính (Nam, Nữ) | `radio-group` | `value` chuỗi |
+| Tháng nhuận (chỉ khi nhập âm lịch) | công tắc `checkbox shape="switch"` | boolean |
+| Nơi sinh khi cần để suy ra múi giờ và kinh độ | `input` văn bản | chuỗi |
+
+Không dùng: `select` dropdown (các lựa chọn ở đây đều từ 2 đến 3 mục nên `radio-group` rõ hơn), `checkbox` nhiều lựa chọn (không có câu hỏi nào cần chọn nhiều), `input` số (không hỏi kinh độ trực tiếp; kinh độ lấy từ nơi sinh). Khi bề mặt không dựng được các thành phần này thì dùng danh sách đánh số ở mục 2.
+7. Ngoài danh sách đánh số, quy tắc mới: model không được tự chọn thay người dùng một lựa chọn trong `pendingChoices` (ví dụ chuyển sang giờ dân sự) mà không có câu trả lời của người dùng. Hành vi này đã quan sát được ở ChatGPT thật.
 
 ## 6. Ràng buộc
 
@@ -163,4 +177,4 @@ Kiểm thử thủ công trên ChatGPT thật là cổng riêng, không thay th�
 1. Chỉ riêng việc bỏ `display` top-level (bắt buộc trong schema) mới là thay đổi schema; phần còn lại của B-a tương thích. Có chấp nhận thay đổi này không, và việc đổi schema/mô tả tool có buộc phải gửi duyệt lại OpenAI không (chủ dự án kiểm tra ở trang quản lý app; tài liệu repo không nói)? Đề xuất mặc định: làm phần tương thích trước, hoãn `display`.
 2. Probe `_meta` (và xem model đọc `content` hay `structuredContent`): cần dựng một Worker probe riêng, thêm vào ChatGPT như connector chế độ nhà phát triển, rồi hỏi ChatGPT bằng một prompt; chủ dự án có đồng ý để người viết chuẩn bị mã probe (bản thử, không vào sản phẩm) không?
 3. Đã hoãn (theo chủ dự án): chạy lại prompt kiểm chứng tạo 2 lần trong đúng cuộc iOS bị trùng.
-4. Chạy lại thử nghiệm 8 loại input trên iOS (và web nếu dùng) để biết thành phần chọn nội bộ có hiển thị ở đó không; nếu không, mục D.5 chỉ áp dụng trên desktop.
+4. Chạy lại thử nghiệm 8 loại input trên iOS (và web nếu dùng) để biết thành phần chọn nội bộ có hiển thị ở đó không; nếu không, mục 5 và 6 của hạng mục D chỉ áp dụng trên desktop.
