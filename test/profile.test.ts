@@ -313,7 +313,8 @@ describe("generateProfile payload deduplication", () => {
   });
   it.each(["ziwei", "bazi"] as const)("tells the model the explicit next step for %s", async (system) => {
     const content = await profileFor(system);
-    expect(content.interpretationPolicy.nextStep).toContain(`interpret-${system}`);
-    expect(content.interpretationPolicy.nextStep).toContain("prepare_interpretation");
+    expect(content.interpretationPolicy.firstResponse).toContain(`interpret-${system}`);
+    expect(content.interpretationPolicy.firstResponse).toContain("prepare_interpretation");
+    expect(content.interpretationPolicy).not.toHaveProperty("nextStep");
   });
 });

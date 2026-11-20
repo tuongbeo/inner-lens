@@ -32,7 +32,7 @@ export function renderZiweiSvg(viewModel: ZiweiViewModel, title = `Lá số Tử
   const safeTitle = escapeXml(title);
   const description = `Lá số mười hai cung của ${viewModel.subject.label}. Bản thay thế văn bản đầy đủ được cung cấp kèm theo.`;
   const palaces = viewModel.palaces.map(palaceGroup).join("");
-  const mutagens = viewModel.yearlyMutagens.map((item) => `${item.mutagen.translated}: ${item.star} (${item.palace})`).join(" · ");
+  const mutagens = viewModel.yearlyMutagens.map((item) => `${item.mutagen.translated}: ${item.starName.translated} (${item.palaceName.translated})`).join(" · ");
   const { solar, lunarVi, chineseVi } = viewModel.dates;
   // Legacy payloads may lack lunarVi/chineseVi: never fall back to the Han `lunar`/`chinese` strings.
   const dateLine = [solar, typeof lunarVi === "string" ? lunarVi : ""].filter(Boolean).join(" · ");

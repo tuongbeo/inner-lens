@@ -263,9 +263,10 @@ export const SERVER_INSTRUCTIONS = [
 ].join("\n");
 
 /**
- * The explicit instruction a model reads right after a calculation result. It is returned inside
- * `interpretationPolicy` but deliberately not added to `interpretationPolicySchema`: the published
- * output schemas are pinned by conformance hashes, and extra keys pass output validation.
+ * The explicit instruction a model reads right after a calculation result. It is carried inside the
+ * already-declared `interpretationPolicy.firstResponse` string, not as a new key: the published
+ * output schemas are pinned by conformance hashes and declare `additionalProperties: false`, so a
+ * new key makes every calculator result fail validation in a client that checks the schema.
  */
 export function nextStep(system: InsightSystem): string {
   const reuse = system === "liuyao"
@@ -281,12 +282,11 @@ export function interpretationPolicy(system: InsightSystem, subjectName?: string
     contextScope: "current-conversation-only",
     allowedEvidence: ["current conversation user messages", "current conversation Inner Lens tool results"],
     forbiddenEvidence: ["saved memory", "prior chats", "project history", "facts inferred from another subject"],
-    firstResponse: `Follow the active ${reportContractHint} pipeline; ${systemPosture(system)}`,
+    firstResponse: `Follow the active ${reportContractHint} pipeline; ${systemPosture(system)} ${nextStep(system)}`,
     claimStructure: activeMethods(system).length === 0
       ? "validated limitations-only report; no direct overview interpretation"
       : `validated ${reportContractHint} report whose every claim is owned by an active reviewed claim rule and cited to canonical evidence (${activeClaimCategories(system).join(", ")}); no direct overview interpretation`,
     certainty: TEMPORAL_BOUNDARY_SENTENCE,
-    nextStep: nextStep(system),
   } as const;
 }
 

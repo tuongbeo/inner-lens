@@ -150,14 +150,14 @@ describe("MCP conversation policy", () => {
   it("gives every system an explicit nextStep", () => {
     for (const system of ["liuyao", "bazi", "ziwei"] as const) {
       const step = nextStep(system);
-      expect(step).toBe(nextStep(system));
       expect(step.length).toBeLessThan(600);
       expect(step).toContain(`interpret-${system}`);
       expect(step).toContain("prepare_interpretation");
       expect(step).toContain("canonicalResult");
       expect(step).toContain("validate_interpretation_report");
       expect(step).toContain("do not interpret from overview");
-      expect(interpretationPolicy(system, "Test").nextStep).toBe(step);
+      expect(interpretationPolicy(system, "Test").firstResponse).toContain(step);
+      expect(interpretationPolicy(system, "Test")).not.toHaveProperty("nextStep");
     }
     for (const system of ["bazi", "ziwei"] as const) {
       expect(nextStep(system)).toContain("generate_personal_profile");
@@ -262,6 +262,6 @@ describe("MCP policy wiring", () => {
       params: { name: "calculate_liuyao_chart", arguments: { lines: [7, 8, 9, 7, 6, 8], question: "Có nên nhận lời mời làm việc mới không?", confirmedQuestion: true } },
     });
     expect(message.result.isError).toBeUndefined();
-    expect(message.result.structuredContent.interpretationPolicy.nextStep).toContain("cast_liuyao");
+    expect(message.result.structuredContent.interpretationPolicy.firstResponse).toContain("cast_liuyao");
   });
 });
