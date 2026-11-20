@@ -137,7 +137,7 @@ Khi model chưa gọi `validate_interpretation_report`, câu trả lời cho ng�
 
 ### 6.10 Phase 1b: lớp ý nghĩa bằng quy gán có nguồn cho tình duyên
 
-Quyết định của chủ dự án (2026-11-20): Phase 1 gồm cả phần ý nghĩa cấp người ở mức quy gán truyền thống, không chỉ cấu trúc. Vì phần này phụ thuộc nguồn và nhiều vòng review, Phase 1 tách làm hai bước giao: **1a** (route có kiểu, đường lui, mẫu 6 phần, claim rule cấu trúc Phu Thê, dữ kiện thời gian) giao trước vì không phụ thuộc nguồn; **1b** (lớp ý nghĩa) giao sau, với một spec và plan riêng suy ra từ mục này.
+Quyết định của chủ dự án (2026-11-20): Phase 1 gồm cả phần ý nghĩa cấp người ở mức quy gán truyền thống, không chỉ cấu trúc, và phạm vi hệ là **cả Tử Vi lẫn Bát Tự**. Vì phần này phụ thuộc nguồn và nhiều vòng review, Phase 1 tách làm hai bước giao: **1a** (route có kiểu, đường lui, mẫu 6 phần, claim rule cấu trúc Phu Thê, dữ kiện thời gian) giao trước vì không phụ thuộc nguồn; **1b** (lớp ý nghĩa) giao sau, với một spec và plan riêng suy ra từ mục này.
 
 **Kiến trúc: dùng lại concordance-gated attribution của career** (`docs/superpowers/specs/2026-10-06-career-attribution-design.md` và `2026-10-14-career-attribution-layers-design.md`). Không thêm claim type mới (`domain-reflection` đã có).
 
@@ -151,6 +151,13 @@ Quyết định của chủ dự án (2026-11-20): Phase 1 gồm cả phần ý 
 - Bản chép 《紫微斗數全書》 đã ghim (卷一 đến 卷三) có đúng hai đoạn nêu 夫妻宮 (`卷二`, dòng 60 và 1229). Cả hai nói thiên mã ở cung Phu Thê "男為官女封贈", liên quan quan lộc hay phong tước của phối ngẫu, không phải mô thức tình cảm. Cần khảo sát và ghim thêm nguồn.
 - `linden-ziwei-doushu-skill/references/gongwei.md` có mô tả "感情模式、配偶特征、婚姻质量", nhưng spec career đã xếp nguồn hiện đại trộn trường phái này vào `exclude-safety`. Không dùng làm quy gán.
 - Tử Vi hiện chỉ có một lineage đã ghim (`ziwei-doushu-quanshu`), nên Tử Vi không thể đạt `agree`, tối đa `single-source`. Bát Tự có hai lineage độc lập (`ziping-corpus`, `ditiansui`) nên có thể đạt `agree`. Trong bản ghim, 《滴天髓》 và 《淵海子平》 có chữ 夫妻, chưa kiểm tra nội dung có dùng được không.
+
+**Hai hệ cùng làm trong 1b (phần đề xuất của thiết kế, chủ dự án kiểm):**
+
+- **Hạ tầng dùng chung, catalog riêng.** Pipeline quy gán của career được tổng quát hóa theo tham số lĩnh vực và hệ, làm một lần. Mỗi hệ có catalog và thẻ method riêng cho tình duyên (ví dụ Tử Vi quanh cung Phu Thê, Bát Tự quanh vị trí phối ngẫu và Thập Thần). Builder quyết định cách tổng quát hóa.
+- **Mức tối đa khác nhau.** Tử Vi tối đa `single-source` cho đến khi có thêm một lineage độc lập được ghim. Bát Tự có thể đạt `agree` nếu tìm được hai nguồn độc lập đủ nội dung.
+- **Giao độc lập.** 1b-Bát Tự và 1b-Tử Vi có thể phát hành riêng, mỗi bên theo tiêu chí hoàn thành bên dưới. Không hệ nào chờ hệ kia.
+- **Không trộn giữa hai hệ.** Khi cả hai cùng có quy gán cho tình duyên, mỗi hệ giữ báo cáo, nguồn và limitation riêng. Không bỏ phiếu, không ghép thành một kết luận. Đối chiếu chỉ qua hướng 4 (`get_cross_method_evidence`) trên các `validatedReport`, và ghi rõ cùng một ngày giờ sinh là dependency, không phải xác nhận độc lập.
 
 **Rủi ro nói thẳng:** lần làm career phát hành 1.3.0 với catalog quy gán rỗng cho cả Bát Tự lẫn Tử Vi sau nhiều vòng review mù (`docs/research/career-attribution-acceptance.md`). Lần này có thể giống: hạ tầng xong nhưng chưa có bản ghi ý nghĩa nào qua review. Khi đó câu trả lời giữ ở mức cấu trúc (1a) và nói rõ chưa có phần ý nghĩa, không lấp bằng trí nhớ.
 
@@ -201,13 +208,14 @@ Chọn A làm bước đầu, B là phần chính. Loại C.
 - **`wealth_resources` trong Phase 1:** thứ tự là Phu Thê làm đầy đủ trước, Tài Bạch làm sau với cùng khuôn. Nếu chưa kịp thì Tài Bạch chỉ ở mức liệt kê dữ kiện và giới hạn.
 - **Bốn câu của prompt test** nằm ở Phụ lục.
 - **Thứ tự giao:** 1a trước, 1b sau với spec riêng. Lý do: 1a không phụ thuộc nguồn và sửa được lỗi gốc ngay; 1b có thể phải khảo sát nguồn nhiều vòng.
-- **Hệ nào đi trước trong 1b:** chưa chốt (xem mục 6.10, Tử Vi tối đa `single-source`, Bát Tự có thể `agree`). Ghi lại là câu hỏi mở cho chủ dự án.
+- **Phạm vi hệ trong 1b:** chủ dự án chọn cả Tử Vi và Bát Tự (không phải tự quyết của thiết kế). Cách tách giao hàng độc lập giữa hai hệ và quy tắc không trộn là đề xuất của thiết kế ở mục 6.10.
 
 ## 10. Việc để builder quyết
 
 - Cách thêm `route` vào `ReadingContractV2` và quan hệ với `domains: string[]` hiện có.
 - Cách đặt phần 6 ("cần chú ý và việc nên kiểm tra") vào report v2: dùng `RecommendationV2` kind `verify`, hay một field mới.
 - Đường sinh mapping và `references/` trong `scripts/generate-plugin-skills.ts`.
+- Cách tổng quát hóa pipeline quy gán career thành tham số theo lĩnh vực và hệ (6.10).
 - Cách thể hiện đường lui ở mục 6.9.
 - Thứ tự thực hiện: sửa execution trước, claim rule Phu Thê sau.
 
@@ -231,7 +239,7 @@ Chọn A làm bước đầu, B là phần chính. Loại C.
 10. **Regression lỗi gốc:** chạy lại bốn câu của prompt test trong ChatGPT thật. Mong đợi `validate_interpretation_report` được gọi và câu trả lời đi qua widget. Đường lui ở mục 6.9 được kiểm riêng bằng cách mô phỏng không có kết quả validate.
 11. **Tương thích:** các test hiện có trong `test/plugin/` và `test/conversation-quality.test.ts` vẫn pass; skill sinh lại không đổi ngoài phần được thiết kế.
 
-12. **Phase 1b, quy gán:** validator từ chối quy gán bịa, bằng chứng sai phạm vi, `partial`/`conflict` ở thân báo cáo, thiếu tên nguồn và nguồn cùng lineage (cùng bộ mã lỗi `ATTRIBUTION_*` đã có). Test e2e theo mẫu `test/e2e/career-attribution-flow.test.ts`, gồm cả trường hợp catalog thật rỗng: không khớp, vẫn có dòng giới hạn.
+12. **Phase 1b, quy gán (cả Tử Vi và Bát Tự):** validator từ chối quy gán bịa, bằng chứng sai phạm vi, `partial`/`conflict` ở thân báo cáo, thiếu tên nguồn và nguồn cùng lineage (cùng bộ mã lỗi `ATTRIBUTION_*` đã có). Test e2e theo mẫu `test/e2e/career-attribution-flow.test.ts`, gồm cả trường hợp catalog thật rỗng: không khớp, vẫn có dòng giới hạn.
 13. **Phase 1b, catalog:** `npm run check:attributions` (hoặc tương đương) chặn bản ghi `agree` thiếu hai lineage độc lập, bản ghi chưa có review `approved`, và nguồn chưa xác minh.
 
 ## Phụ lục: prompt test dùng cho acceptance 10
