@@ -246,7 +246,7 @@ describe("chart-app Bazi widget", () => {
     const vm = createBaziViewModel(result);
     const root = await renderedRoot({ viewModel: vm });
 
-    const facts = root.querySelector(".facts") as HTMLElement | null;
+    const facts = root.querySelector(".chips") as HTMLElement | null;
     expect(facts).not.toBeNull();
     expect(facts!.textContent).toContain("Nhật Chủ");
     expect(facts!.textContent).toContain(vm.dayMaster.translated);
