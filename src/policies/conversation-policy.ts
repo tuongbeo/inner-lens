@@ -160,17 +160,20 @@ export const conversationPolicy =
 export type GuidedSystem = "liuyao" | "bazi" | "ziwei";
 
 // Keep the full routing explanation in SERVER_INSTRUCTIONS and a compact rule on each tool.
-const compactToolPipeline =
-  "Do not call Inner Lens tools for Western astrology, Tarot, or Numerology. " +
-  "Use structuredContent; never interpret overview. Pass exact nested canonicalResult to registered prepare_interpretation; " +
-  `follow matching generated Skill; validate_interpretation_report (${reportContractHint}). `;
+function compactToolPipeline(skill?: string): string {
+  return "Do not call Inner Lens tools for Western astrology, Tarot, or Numerology. " +
+    "Use structuredContent; never interpret overview. Pass exact nested canonicalResult to registered prepare_interpretation; " +
+    `follow matching generated Skill${skill === undefined ? "" : ` (${skill})`}; validate_interpretation_report (${reportContractHint}). `;
+}
 
-export const profileToolGuidance = compactToolPipeline +
+// The mixed profile tool sits at 499 of its 500-character budget, so it names no skill; the
+// result's own `interpretationPolicy.nextStep` carries the exact skill name instead.
+export const profileToolGuidance = compactToolPipeline() +
   "request.system=bazi|ziwei. " +
   profilePosture();
 
 export function toolGuidance(system: GuidedSystem): string {
-  return `${compactToolPipeline}${systemPosture(system)} ${shortTemporalClause(system)}`;
+  return `${compactToolPipeline(`interpret-${system}`)}${systemPosture(system)} ${shortTemporalClause(system)}`;
 }
 
 export const SUBJECT_AND_CONTEXT_RULE = `
@@ -259,6 +262,18 @@ export const SERVER_INSTRUCTIONS = [
   CROSS_METHOD_RULE,
 ].join("\n");
 
+/**
+ * The explicit instruction a model reads right after a calculation result. It is returned inside
+ * `interpretationPolicy` but deliberately not added to `interpretationPolicySchema`: the published
+ * output schemas are pinned by conformance hashes, and extra keys pass output validation.
+ */
+export function nextStep(system: InsightSystem): string {
+  const reuse = system === "liuyao"
+    ? "If this result is still in the conversation for the same question and cast, reuse its canonicalResult instead of calling cast_liuyao, calculate_liuyao_chart or confirm_casting_details again."
+    : "If this result is still in the conversation for the same subject and confirmed details, reuse its canonicalResult instead of calling generate_personal_profile or confirm_birth_details again.";
+  return `Next: read the installed skill interpret-${system}, then call prepare_interpretation with the exact nested canonicalResult and continue to validate_interpretation_report; do not interpret from overview. ${reuse}`;
+}
+
 export function interpretationPolicy(system: InsightSystem, subjectName?: string) {
   return {
     subject: subjectName?.trim() || "the unnamed subject",
@@ -271,6 +286,7 @@ export function interpretationPolicy(system: InsightSystem, subjectName?: string
       ? "validated limitations-only report; no direct overview interpretation"
       : `validated ${reportContractHint} report whose every claim is owned by an active reviewed claim rule and cited to canonical evidence (${activeClaimCategories(system).join(", ")}); no direct overview interpretation`,
     certainty: TEMPORAL_BOUNDARY_SENTENCE,
+    nextStep: nextStep(system),
   } as const;
 }
 

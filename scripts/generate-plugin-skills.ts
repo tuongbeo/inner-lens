@@ -737,10 +737,13 @@ function confirmationInstruction(system: System): string {
 }
 
 function calculationInstruction(system: System): string {
+  const reuse = system === "liuyao"
+    ? "Reuse the exact `canonicalResult` already in this conversation for the same question and cast instead of calling the calculator or its confirm tool again; recalculate only if it is missing, truncated or any detail changed."
+    : "Reuse the exact `canonicalResult` already in this conversation for the same subject and confirmed details instead of calling the calculator or its confirm tool again; recalculate only if it is missing, truncated or any detail changed.";
   const call = system === "liuyao"
     ? "For supplied lines, call `calculate_liuyao_chart` with the exact six lines in bottom-to-top order, the exact confirmed question, and `confirmedQuestion: true`; for a confirmed virtual cast, call `cast_liuyao` with the exact `confirmationToken`, exact resolved fields, and `confirmedQuestion: true`."
     : "Call `generate_personal_profile` with the exact `confirmationToken`, resolved fields, and confirmed birth details.";
-  return `${call} Use only the exact nested \`structuredContent.canonicalResult\` from that calculator tool result in the current conversation. Never pass the whole enriched \`structuredContent\`, display data, or reconstructed data, and never use stale, other-conversation, or remembered facts.`;
+  return `${call} Use only the exact nested \`structuredContent.canonicalResult\` from that calculator tool result in the current conversation. Never pass the whole enriched \`structuredContent\`, display data, or reconstructed data, and never use stale, other-conversation, or remembered facts. ${reuse}`;
 }
 
 /**

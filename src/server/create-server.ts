@@ -257,7 +257,7 @@ export function createServer() {
   server.registerTool(
     "prepare_interpretation",
     {
-      description: `Prepare an exact canonical Inner Lens result for the active validated interpretation pipeline. Pass only the exact canonical result from this current conversation, never reconstructed, display-only, remembered, or cross-conversation data. Follow the matching generated Inner Lens Skill, complete its ordered method pack, draft report v2, and call validate_interpretation_report. The returned methodPlan and temporalAvailability are authoritative for what this request may claim. ${activationPosture()}`,
+      description: `Prepare an exact canonical Inner Lens result for the active validated interpretation pipeline. Pass only the exact canonical result from this current conversation, never reconstructed, display-only, remembered, or cross-conversation data. Follow the matching generated Inner Lens Skill for the result's system (interpret-ziwei, interpret-bazi or interpret-liuyao), complete its ordered method pack, draft report v2, and call validate_interpretation_report. The returned methodPlan and temporalAvailability are authoritative for what this request may claim. ${activationPosture()}`,
       inputSchema: prepareInterpretationInputSchema,
       outputSchema: prepareInterpretationOutputSchema,
       annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false },

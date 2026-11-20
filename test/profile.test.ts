@@ -311,4 +311,9 @@ describe("generateProfile payload deduplication", () => {
     expect(exported.isError).toBeUndefined();
     expect((exported.structuredContent as { viewModel: { palaces: unknown[] } }).viewModel.palaces).toHaveLength(12);
   });
+  it.each(["ziwei", "bazi"] as const)("tells the model the explicit next step for %s", async (system) => {
+    const content = await profileFor(system);
+    expect(content.interpretationPolicy.nextStep).toContain(`interpret-${system}`);
+    expect(content.interpretationPolicy.nextStep).toContain("prepare_interpretation");
+  });
 });

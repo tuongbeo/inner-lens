@@ -76,7 +76,7 @@ describe.each(systems)("interpret-$system Skill", ({ system, profileId, schemaVe
     expect(rendered.referencePath).toBe(`skills/interpret-${system}/references/method-pack.md`);
     expect(rendered.skillMarkdown).toMatch(new RegExp(`^---\\nname: interpret-${system}\\n`));
     expect(rendered.skillMarkdown).toMatch(/description: .+when .+/i);
-    expect(rendered.skillMarkdown.length).toBeLessThan(8_000);
+    expect(rendered.skillMarkdown.length).toBeLessThan(8_500);
     expect(rendered.skillMarkdown).toContain(tool);
     expect(rendered.skillMarkdown).toContain(schemaVersion);
     expect(rendered.skillMarkdown).toContain(profileId);
@@ -623,5 +623,14 @@ describe("generated Skill package", () => {
     for (const file of ["src/index.ts", "src/server/create-server.ts"]) {
       expect(readFileSync(join(root, file), "utf8")).not.toMatch(/generate-plugin-skills|skills\/interpret-/);
     }
+  });
+});
+
+describe("generated skills reuse an existing calculation", () => {
+  it.each(["interpret-ziwei", "interpret-bazi", "interpret-liuyao"])("%s step 2 reuses the exact canonicalResult already in the conversation", (name) => {
+    const text = readFileSync(join(root, "skills", name, "SKILL.md"), "utf8");
+    const step = text.split("\n").find((line) => line.startsWith("2. **calculate**"))!;
+    expect(step).toContain("already in this conversation");
+    expect(step).toContain("recalculate only if");
   });
 });
