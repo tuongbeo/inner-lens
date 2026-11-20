@@ -35,7 +35,7 @@ import { exportZiweiChart, ziweiChartInputSchema, ziweiChartOutputSchema } from 
 import { confirmBirthDetails, confirmBirthDetailsInputSchema, confirmBirthDetailsOutputSchema } from "../tools/confirm-birth-details.js";
 import { confirmCastingDetails, confirmCastingDetailsInputSchema, confirmCastingDetailsOutputSchema } from "../tools/confirm-casting-details.js";
 import { SERVICE_VERSION } from "../version.js";
-import { activationPosture, SERVER_INSTRUCTIONS, profileToolGuidance, toolGuidance } from "../policies/conversation-policy.js";
+import { activationPosture, SERVER_INSTRUCTIONS, PROFILE_REUSE_RULE, profileToolGuidance, toolGuidance } from "../policies/conversation-policy.js";
 import { CHART_APP_URI, renderChartAppHtml } from "../presentation/chart-app.js";
 import { REPORT_APP_URI, renderReportAppHtml } from "../presentation/report-app.js";
 import { DOMAIN_TAXONOMY, METHOD_ROUTER } from "../interpretation/domain-taxonomy.js";
@@ -184,7 +184,7 @@ export function createServer() {
 
   server.registerTool(
     "generate_personal_profile",
-    { description: `Use this when the user asks to calculate a Bazi or Ziwei profile. Before the first call for a subject, disambiguate numeric dates, collect the complete local birth date/time, calendar, gender, IANA timezone and available birthplace. Call confirm_birth_details with those details, relay its returned summary to the user, and obtain explicit confirmation; only then call this tool with the exact confirmationToken confirm_birth_details returned. Confirm the selected time basis and day-boundary convention when solar correction, 23:00-23:59, or a possible date/two-hour-branch change is relevant. ${profileToolGuidance}`, inputSchema: profileInputSchema, outputSchema: profileOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: chartAppMeta },
+    { description: `Use this when the user asks to calculate a Bazi or Ziwei profile. Before the first call for a subject, disambiguate numeric dates, collect the complete local birth date/time, calendar, gender, IANA timezone and available birthplace. Call confirm_birth_details with those details, relay its returned summary to the user, and obtain explicit confirmation; only then call this tool with the exact confirmationToken confirm_birth_details returned. Confirm the selected time basis and day-boundary convention when solar correction, 23:00-23:59, or a possible date/two-hour-branch change is relevant. ${profileToolGuidance} ${PROFILE_REUSE_RULE}`, inputSchema: profileInputSchema, outputSchema: profileOutputSchema, annotations: { readOnlyHint: true, openWorldHint: false, destructiveHint: false }, _meta: chartAppMeta },
     async (input) => generateProfile(insightService, input),
   );
 

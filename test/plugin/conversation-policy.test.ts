@@ -8,6 +8,7 @@ import {
   conversationPolicy,
   interpretationPolicy,
   nextStep,
+  PROFILE_REUSE_RULE,
   profileToolGuidance,
   reportContractHint,
   toolGuidance,
@@ -167,6 +168,21 @@ describe("MCP conversation policy", () => {
     expect(nextStep("liuyao")).toContain("calculate_liuyao_chart");
     expect(nextStep("liuyao")).toContain("confirm_casting_details");
     expect(nextStep("liuyao")).not.toContain("generate_personal_profile");
+  });
+
+  it("pins the reuse rule at the decision point", () => {
+    expect(PROFILE_REUSE_RULE.length).toBeLessThan(400);
+    for (const phrase of [
+      "canonicalResult", "this conversation", "same subject", "same system",
+      "confirm_birth_details", "generate_personal_profile", "missing, truncated",
+      "any detail changed", "duplicate chart",
+    ]) {
+      expect(PROFILE_REUSE_RULE).toContain(phrase);
+    }
+    expect(PROFILE_REUSE_RULE).not.toMatch(/future|later validator|when .* released/i);
+    for (const system of ["bazi", "ziwei"] as const) {
+      expect(nextStep(system)).toContain("reuse its canonicalResult");
+    }
   });
 
   it("tells the model how to present confirmation choices", () => {

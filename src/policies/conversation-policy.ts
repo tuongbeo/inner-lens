@@ -266,6 +266,14 @@ export const SERVER_INSTRUCTIONS = [
 ].join("\n");
 
 /**
+ * Decision-point reuse rule, appended to the `generate_personal_profile` tool description (kept out of
+ * `profileToolGuidance`, which sits at its 500-character budget). Each call renders a chart widget, so a
+ * needless repeat call shows the user a second, identical chart. Mirrors `nextStep()`'s reuse sentence.
+ */
+export const PROFILE_REUSE_RULE =
+  "Before calling: if the exact canonicalResult for the same subject, same system and confirmed details is already in this conversation, reuse it; do not call generate_personal_profile or confirm_birth_details again, because each call renders a duplicate chart. Recalculate only if it is missing, truncated or any detail changed.";
+
+/**
  * The explicit instruction a model reads right after a calculation result. It is carried inside the
  * already-declared `interpretationPolicy.firstResponse` string, not as a new key: the published
  * output schemas are pinned by conformance hashes and declare `additionalProperties: false`, so a

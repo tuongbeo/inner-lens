@@ -9,6 +9,7 @@ import {
   CROSS_METHOD_RULE,
   INTERPRETATION_RULE,
   interpretationPolicy,
+  PROFILE_REUSE_RULE,
   profileToolGuidance,
   RECOMMENDATION_CATEGORY_RULE,
   SERVER_INSTRUCTIONS,
@@ -278,6 +279,15 @@ describe("model-facing instruction accuracy (M-3 / I1)", () => {
     // It must still say what remains unavailable, so an accurate count cannot become overselling.
     expect(pluginManifest.interface.longDescription).toMatch(/rich temporal schemas/);
     expect(pluginManifest.interface.longDescription).toMatch(/stay unavailable/);
+  });
+
+  it("puts the reuse rule on generate_personal_profile and nowhere on the Liuyao tools", async () => {
+    const tools = await registeredToolDescriptions();
+    const description = (name: string) => tools.find((tool) => tool.name === name)?.description ?? "";
+    expect(description("generate_personal_profile")).toContain(PROFILE_REUSE_RULE);
+    expect(description("generate_personal_profile")).toContain(profileToolGuidance);
+    expect(description("cast_liuyao")).not.toContain(PROFILE_REUSE_RULE);
+    expect(description("calculate_liuyao_chart")).not.toContain(PROFILE_REUSE_RULE);
   });
 
   it("keeps every pre-existing safety prohibition in the instruction surface", () => {
