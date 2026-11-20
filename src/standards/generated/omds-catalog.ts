@@ -1,6 +1,6 @@
 import type { OmdsCatalogData } from "../types.js";
 
-export const OMDS_CATALOG_DIGEST = "sha256:640127de81ebc384ece0f46260b638dac5e92f31f5a826c2d7dc0bcf080d64b3";
+export const OMDS_CATALOG_DIGEST = "sha256:8a93f2344ff56caf707704b08dfe0b7bf4de57628805b09a7627b9dea9f09b01";
 export const omdsCatalogData = {
   "definitions": [
     {
@@ -11662,8 +11662,8 @@ export const omdsCatalogData = {
         "Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. Retain both sides of every conflict for provenance and reflection, but count only resolved supporting groups toward the major structural observation gate.",
         "State the source's evidence priority (same palace before trine and opposite, transformations considered first) and that schools may differ, without turning either into a weight. Synthesize only bounded reflective questions and conditional observations, keeping canonical fact, school procedure, inference, and user-provided context separate. Never turn an observation into a verdict about identity, aptitude, compatibility, wellbeing, professional merit, or future outcome.",
         "Emit the requested domain, target selection or unavailable status, evidence groups, supporting and counter-evidence, overlap, conflicts, unavailable mappings, provenance, and reflection questions. Then pass no conclusion to timing unless the user supplied a target period and separate canonical layer facts exist.",
-        "Apply REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping. Structural groups may be classified, but every person-level or life-domain analysis remains explicitly unavailable until a separately reviewed canonical mapping exists; never imply that structural classification supplies that mapping.",
-        "This workflow implements ziwei.claim.domain-analysis.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml)."
+        "Apply DOMAIN_PALACE_MAP:=relationship_partnership=ziwei.palace.spouse|career_authority=ziwei.palace.career|self_operating_style=ziwei.palace.life|wealth_resources=ziwei.palace.wealth, taken from the palace-domain table of the pinned linden-ziwei-doushu-skill references/gongwei.md. The map only selects the target palace for the requested domain and never supplies a person-level meaning; for wealth_resources emit structural expression only and no financial conclusion. Every other requested domain, including health_vitality, family_social and property_mobility, keeps REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping and stays an explicit limitation.",
+        "This workflow implements ziwei.claim.domain-analysis.v1, approved by the normalization-safety-review at revision task-domain-framework-1a-review.2026-11-20 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml)."
       ]
     },
     {

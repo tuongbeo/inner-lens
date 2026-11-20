@@ -478,8 +478,11 @@ describe("Ziwei Zhongzhou method pack", () => {
       "BRIGHTNESS_COUNTER:=ziwei.brightness.bu|ziwei.brightness.xian",
       "BRIGHTNESS_UNAVAILABLE:=ziwei.brightness.li|ziwei.brightness.ping|null",
       "PAIR_GROUPS:=ziwei.star.zuo-fu+ziwei.star.you-bi|ziwei.star.wen-chang+ziwei.star.wen-qu|ziwei.star.tian-kui+ziwei.star.tian-yue",
-      "REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping",
+      "Apply DOMAIN_PALACE_MAP:=relationship_partnership=ziwei.palace.spouse|career_authority=ziwei.palace.career|self_operating_style=ziwei.palace.life|wealth_resources=ziwei.palace.wealth, taken from the palace-domain table of the pinned linden-ziwei-doushu-skill references/gongwei.md. The map only selects the target palace for the requested domain and never supplies a person-level meaning; for wealth_resources emit structural expression only and no financial conclusion. Every other requested domain, including health_vitality, family_social and property_mobility, keeps REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping and stays an explicit limitation.",
     ]) expect(workflow, `missing executable evidence rule ${rule}`).toContain(rule);
+    const methodPack = readFileSync("skills/interpret-ziwei/references/method-pack.md", "utf8");
+    expect(methodPack).toContain("DOMAIN_PALACE_MAP:=");
+    expect(methodPack).toContain("ziwei.palace.spouse");
   });
 
   it("hash-locks every inspected Linden file and covers every vendored line exactly once", () => {

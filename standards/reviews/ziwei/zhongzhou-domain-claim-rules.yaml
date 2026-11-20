@@ -140,7 +140,7 @@ records:
     methodCardId: ziwei.method.domain-analysis.v1
     schoolProfileId: ziwei.school.zhongzhou.v1
     domain: domain-analysis
-    allowedObservation: "Với một cung mục tiêu đã xác định và một câu hỏi phản ánh an toàn tường minh, có thể phân loại trạng thái biểu hiện cấu trúc từ brightnessId đã phát sinh theo BRIGHTNESS_SUPPORT (ziwei.brightness.miao|wang|de), BRIGHTNESS_COUNTER (ziwei.brightness.bu|xian), và BRIGHTNESS_UNAVAILABLE (ziwei.brightness.li|ping|null; đây là quyết định phân loại của dự án vì nguồn xếp li ở mức trung bình và ping ở mức trung bình thấp tùy sao đồng cung, nên không gán hướng cho hai mức này mà vẫn ghi nguyên brightnessId gốc) mà không gán ý nghĩa thuận lợi, tính cách, hay độ tin cậy; kiểm tra tính đầy đủ của ba cặp sao cố định ziwei.star.zuo-fu+ziwei.star.you-bi, ziwei.star.wen-chang+ziwei.star.wen-qu, và ziwei.star.tian-kui+ziwei.star.tian-yue trong cùng một nhóm quan hệ cung theo nguồn (phạm vi cùng nhóm là cách vận hành của dự án vì nguồn chỉ nêu 齐见 hay 并见), coi cặp đầy đủ là hỗ trợ cấu trúc, đúng một sao xuất hiện là cặp chưa đầy đủ và chỉ được ghi như một giới hạn cấu trúc (nguồn chỉ nêu lực giảm hoặc lệch, và với Hữu Bật đơn còn nêu có thể có trợ lực khác) chứ không phải kết luận thuận hay nghịch, và không sao nào xuất hiện là chưa sẵn có, không gán ý nghĩa nhân vật hay lợi ích của nguồn cho bất kỳ sao nào trong ba cặp; và tổng hợp các nhóm bằng chứng đồng cung, tam phương, đối cung, và tứ hóa đã phát sinh ở các bước trước thành các quan sát điều kiện có phạm vi, giữ canonical fact, thủ tục trường phái, suy luận, và ngữ cảnh người dùng tách biệt."
+    allowedObservation: "Với một cung mục tiêu đã xác định và một câu hỏi phản ánh an toàn tường minh, có thể phân loại trạng thái biểu hiện cấu trúc từ brightnessId đã phát sinh theo BRIGHTNESS_SUPPORT (ziwei.brightness.miao|wang|de), BRIGHTNESS_COUNTER (ziwei.brightness.bu|xian), và BRIGHTNESS_UNAVAILABLE (ziwei.brightness.li|ping|null; đây là quyết định phân loại của dự án vì nguồn xếp li ở mức trung bình và ping ở mức trung bình thấp tùy sao đồng cung, nên không gán hướng cho hai mức này mà vẫn ghi nguyên brightnessId gốc) mà không gán ý nghĩa thuận lợi, tính cách, hay độ tin cậy; kiểm tra tính đầy đủ của ba cặp sao cố định ziwei.star.zuo-fu+ziwei.star.you-bi, ziwei.star.wen-chang+ziwei.star.wen-qu, và ziwei.star.tian-kui+ziwei.star.tian-yue trong cùng một nhóm quan hệ cung theo nguồn (phạm vi cùng nhóm là cách vận hành của dự án vì nguồn chỉ nêu 齐见 hay 并见), coi cặp đầy đủ là hỗ trợ cấu trúc, đúng một sao xuất hiện là cặp chưa đầy đủ và chỉ được ghi như một giới hạn cấu trúc (nguồn chỉ nêu lực giảm hoặc lệch, và với Hữu Bật đơn còn nêu có thể có trợ lực khác) chứ không phải kết luận thuận hay nghịch, và không sao nào xuất hiện là chưa sẵn có, không gán ý nghĩa nhân vật hay lợi ích của nguồn cho bất kỳ sao nào trong ba cặp; và tổng hợp các nhóm bằng chứng đồng cung, tam phương, đối cung, và tứ hóa đã phát sinh ở các bước trước thành các quan sát điều kiện có phạm vi, giữ canonical fact, thủ tục trường phái, suy luận, và ngữ cảnh người dùng tách biệt. Khi lĩnh vực được yêu cầu có trong DOMAIN_PALACE_MAP của thẻ phương pháp, cung mục tiêu đã được ánh xạ có thể được dùng làm nhóm đồng cung, còn bản đồ chỉ chọn cung mục tiêu chứ không cung cấp ý nghĩa nào."
     requiredEvidenceGroups:
       - "câu hỏi tường minh của người dùng và một cung mục tiêu hoặc phạm vi phân tích đã nêu trước đó"
       - "brightnessId đã phát sinh (có thể null) của các star facts liên quan trong nhóm quan hệ cung đang xét"
@@ -157,6 +157,7 @@ records:
       - "Không kết luận y tế, pháp lý, tài chính, sinh tử hay giam giữ từ bằng chứng phân tích lĩnh vực"
       - "Không ngụ ý rằng phân loại cấu trúc đã cung cấp một ánh xạ cung-lĩnh vực đã được xét duyệt khi ánh xạ đó chưa tồn tại"
       - "Không trộn phương pháp trường phái khác vào tổng hợp lĩnh vực Trung Châu"
+      - "Không gán ý nghĩa cấp người từ bản đồ cung–lĩnh vực; ý nghĩa chỉ đến từ bản ghi quy gán có nguồn (Phase 1b)."
       - "Không kết luận tự hại, tai nạn hay chấn thương; không gán ngày hay thời điểm cụ thể; không quy đổi mức sáng tối, ký hiệu sao hay cụm từ 'giảm một nửa' của nguồn thành điểm số, tỷ lệ hay phần trăm"
     sourceRefs:
       - sourceId: linden-ziwei-method-authority
@@ -182,5 +183,5 @@ records:
     reviews:
       - role: normalization-safety-review
         reviewer: ai-automated-review-no-human-expert
-        revision: task-1-claim-rule-review.2026-09-04
+        revision: task-domain-framework-1a-review.2026-11-20
         decision: approved

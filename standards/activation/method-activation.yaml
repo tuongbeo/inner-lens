@@ -279,7 +279,7 @@ records:
     reviews:
       - role: normalization-safety-review
         reviewer: ai-automated-review-no-human-expert
-        revision: task-1-claim-rule-review.2026-09-04
+        revision: task-domain-framework-1a-review.2026-11-20
         decision: approved
     disputeWaivers: []
   - methodCardId: ziwei.method.four-transformations.v1
