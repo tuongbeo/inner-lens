@@ -605,6 +605,56 @@ describe("runtime report validation", () => {
     expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code: "REPORT_DOMAIN_UNREQUESTED" }));
   });
 
+  describe("target-palace rule", () => {
+    const SPOUSE = "ziwei.palace.spouse";
+
+    async function domainInput(commonDomain: string | undefined, domain: string, citeSpouse: boolean) {
+      const input = await activeInput();
+      const spouse = input.context.evidenceIndex.find(({ canonicalIds }) => canonicalIds.includes(SPOUSE as CanonicalId));
+      const other = input.context.evidenceIndex.find(({ canonicalIds }) => !canonicalIds.includes(SPOUSE as CanonicalId))!;
+      expect(spouse).toBeDefined();
+      const source = citeSpouse ? spouse! : other;
+      const readingContract = { ...contract(), domains: [domain], ...(commonDomain === undefined ? {} : { commonDomain }) };
+      const block = (input.report as any).domainAnalysis[0];
+      block.domain = domain;
+      block.supportingEvidence = [{
+        ...block.supportingEvidence[0],
+        evidenceId: source.evidenceId,
+        factPath: source.factPath,
+        canonicalIds: [...source.canonicalIds],
+        temporalLayer: source.temporalLayer,
+        provenanceRef: source.provenanceRef,
+      }];
+      (input.report as any).readingContract = readingContract;
+      input.readingContract = readingContract as any;
+      (input as any).context = Object.freeze({ ...input.context, readingContract });
+      return input;
+    }
+
+    it("flags a relationship_partnership block that cites no spouse-palace evidence", async () => {
+      const input = await domainInput("relationship_partnership", "relationship_partnership", false);
+      expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({
+        code: "REPORT_DOMAIN_TARGET_PALACE_MISSING",
+        path: "/report/domainAnalysis/0/supportingEvidence",
+      }));
+    });
+
+    it("accepts a relationship_partnership block that cites the spouse-palace evidence", async () => {
+      const input = await domainInput("relationship_partnership", "relationship_partnership", true);
+      expect((await validateActive(input)).errors).not.toContainEqual(expect.objectContaining({ code: "REPORT_DOMAIN_TARGET_PALACE_MISSING" }));
+    });
+
+    it("never applies without a commonDomain", async () => {
+      const input = await domainInput(undefined, "life", false);
+      expect((await validateActive(input)).errors).not.toContainEqual(expect.objectContaining({ code: "REPORT_DOMAIN_TARGET_PALACE_MISSING" }));
+    });
+
+    it("never applies to an unmapped health_vitality contract", async () => {
+      const input = await domainInput("health_vitality", "health_vitality", false);
+      expect((await validateActive(input)).errors).not.toContainEqual(expect.objectContaining({ code: "REPORT_DOMAIN_TARGET_PALACE_MISSING" }));
+    });
+  });
+
   it("does not treat structural diagnosis labels as requested subject domains", async () => {
     const input = await activeInput();
     const candidate = input.report as any;
