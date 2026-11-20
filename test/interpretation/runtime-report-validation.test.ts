@@ -586,6 +586,19 @@ describe("runtime report validation", () => {
     expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code: "EVIDENCE_OCCURRENCE_DUPLICATE" }));
   });
 
+  it("rejects a report whose readingContract.route differs from the prepared context's", async () => {
+    const input = await activeInput();
+    expect(input.context.readingContract).not.toHaveProperty("route");
+    (input.report as any).readingContract.route = "structure";
+    expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code: "SCHOOL_HEADER_MISMATCH" }));
+  });
+
+  it("rejects a report whose readingContract.commonDomain differs from the prepared context's", async () => {
+    const input = await activeInput();
+    (input.report as any).readingContract.commonDomain = "self_operating_style";
+    expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code: "SCHOOL_HEADER_MISMATCH" }));
+  });
+
   it("rejects a domain analysis block outside the requested domains", async () => {
     const input = await activeInput();
     (input.report as any).domainAnalysis[0].domain = "health";

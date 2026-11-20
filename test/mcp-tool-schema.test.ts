@@ -72,6 +72,26 @@ describe("MCP tool publication", () => {
     expect(tool.description).not.toMatch(/future|when .* released/i);
   });
 
+  it("publishes optional, described route and commonDomain on the reading contract", async () => {
+    const response = await mcpRequest("tools/list", {}, 211);
+    for (const name of ["prepare_interpretation", "validate_interpretation_report"]) {
+      const tool = response.result.tools.find((candidate: { name: string }) => candidate.name === name);
+      const contract = tool.inputSchema.properties.readingContract;
+
+      expect(contract.additionalProperties).toBe(false);
+      expect(Object.keys(contract.properties).sort()).toEqual([
+        "commonDomain", "domains", "language", "requestType", "route", "schoolProfileId", "targetPeriod",
+      ]);
+      expect([...contract.required].sort()).toEqual([
+        "domains", "language", "requestType", "schoolProfileId", "targetPeriod",
+      ]);
+      expect(contract.properties.route).toMatchObject({ enum: ["structure", "timing", "situation", "cross-method"] });
+      expect(contract.properties.route.description).toContain("Optional; the generated Skills require it.");
+      expect(contract.properties.commonDomain.enum).toHaveLength(8);
+      expect(contract.properties.commonDomain.description).toContain("add mandatory limitations");
+    }
+  });
+
   it("publishes validate_interpretation_report with the exact closed-world repair protocol", async () => {
     const response = await mcpRequest("tools/list", {}, 209);
     const tool = response.result.tools.find((candidate: { name: string }) => candidate.name === "validate_interpretation_report");

@@ -6,6 +6,7 @@ import {
   readingContractSchema,
   systemTargetPeriodCompatibilityIssue,
 } from "../interpretation/runtime/contracts.js";
+import { routeSystemIssue } from "../interpretation/routing.js";
 
 const PREPARATION_UNAVAILABLE = "PREPARATION_UNAVAILABLE: Interpretation preparation is unavailable for this result.";
 
@@ -26,6 +27,10 @@ export function parsePrepareInterpretationInput(input: unknown): z.output<typeof
   const issue = systemTargetPeriodCompatibilityIssue(parsed.system, parsed.readingContract.targetPeriod);
   if (issue !== null) {
     throw new Error(issue);
+  }
+  const routeIssue = routeSystemIssue(parsed.system, parsed.readingContract.route);
+  if (routeIssue !== null) {
+    throw new Error(routeIssue);
   }
   return parsed;
 }

@@ -81,6 +81,8 @@ function sorted(errors: readonly ValidationErrorV1[]): ValidationErrorV1[] {
 
 function sameContract(left: ReadingContractV2, right: ReadingContractV2): boolean {
   return left.requestType === right.requestType
+    && left.route === right.route
+    && left.commonDomain === right.commonDomain
     && left.language === right.language
     && left.schoolProfileId === right.schoolProfileId
     && left.domains.length === right.domains.length

@@ -48,9 +48,12 @@ const unchangedContractHashes = {
   get_service_capabilities: "6776b68da01c6178a80623aab803402065e8d055e494ba8c2d3927da0efa8761",
   // The single-source concordance value adds one enum member to attributionMatches[].concordance in this output schema.
   // Layers P1 adds optional attributionMatches[].attributionDetail to this output schema.
-  prepare_interpretation: "8c91bdb5b975907c0f7e5182b950e4e8878ee4327302d6ed0516fbcd21f1169a",
+  // Domain framework Phase 1a adds optional readingContract.route and readingContract.commonDomain to the input,
+  // and to the reading contract carried in this output schema.
+  prepare_interpretation: "48b494138ee55fc173684ad8ca7945ac2c3e3f9fad9691213b02d174dbd35ef6",
   // Layers P1 adds the optional attributionDisplays field to this output schema; its concordance is narrowed to agree|single-source (spec 4.2).
-  validate_interpretation_report: "64f59a73b501d37aab2d1efdb8617b2cf825bad68557ff41448bf605b2adf7d7",
+  // Domain framework Phase 1a adds optional readingContract.route and readingContract.commonDomain to the input.
+  validate_interpretation_report: "01e5b30d7ed47af9429e2fdaf25bc389880120d4b6df60d00d5ea4cae932c1a6",
   calculate_ziwei_temporal_profile: "357a26ddff9fc1b1adb4435cd1788725c22ea43d7cfbe025f9c421a98d54b60b",
 } as const;
 

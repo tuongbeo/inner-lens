@@ -1,4 +1,6 @@
 import type { InsightSystem } from "../core/contracts.js";
+import type { CommonDomain } from "../interpretation/domain-taxonomy.js";
+import type { ReadingRoute } from "../interpretation/routing.js";
 import type { CanonicalId } from "../standards/canonical-id.js";
 import type { InputConfidence, SupportLevel } from "./types.js";
 
@@ -18,6 +20,8 @@ export interface ReadingContractV2 {
   targetPeriod: TargetPeriodV2 | null;
   language: "vi" | "en";
   schoolProfileId: CanonicalId;
+  route?: ReadingRoute;
+  commonDomain?: CommonDomain;
 }
 
 export interface EvidenceRefV2 {

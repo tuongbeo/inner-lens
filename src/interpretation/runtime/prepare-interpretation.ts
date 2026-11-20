@@ -18,6 +18,7 @@ import {
 } from "../../standards/generated/runtime-validation-manifest.js";
 
 import type { AttributionRecord } from "../../standards/types.js";
+import { routeSystemIssue } from "../routing.js";
 
 import { matchAttributions } from "./attribution-matcher.js";
 import { calculationDigest } from "./calculation-digest.js";
@@ -413,6 +414,8 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
   const contract = parseReadingContract(input.readingContract);
   const targetCompatibilityIssue = systemTargetPeriodCompatibilityIssue(input.system, contract.targetPeriod);
   if (targetCompatibilityIssue !== null) throw new Error(targetCompatibilityIssue);
+  const routeIssue = routeSystemIssue(input.system, contract.route);
+  if (routeIssue !== null) throw new Error(routeIssue);
   assertSchoolMatchesSystemAndCalculationConvention(contract, input.system, canonical);
   const digest = await calculationDigest(canonical);
   const baziTemporal = bindBaziTemporalResult(input.system, contract, canonical, digest, input.temporalResult);

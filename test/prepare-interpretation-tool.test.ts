@@ -139,6 +139,44 @@ describe("prepare_interpretation tool", () => {
     });
   });
 
+  it("prepareInterpretationTool rejects route situation for a ziwei result", async () => {
+    const { canonicalResult } = await publicProfile("ziwei");
+    const input = {
+      system: "ziwei",
+      canonicalResult,
+      readingContract: {
+        requestType: "question", domains: ["career"], targetPeriod: null, language: "en",
+        schoolProfileId: "ziwei.school.zhongzhou.v1", route: "situation",
+      },
+    };
+
+    expect(() => parsePrepareInterpretationInput(input)).toThrow(/route situation requires liuyao/);
+    await expect(prepareInterpretationTool(input)).resolves.toEqual({
+      isError: true,
+      content: [{ type: "text", text: "PREPARATION_UNAVAILABLE: Interpretation preparation is unavailable for this result." }],
+    });
+  });
+
+  it("accepts route structure with commonDomain relationship_partnership for a ziwei result", async () => {
+    const { canonicalResult } = await publicProfile("ziwei");
+    const result = await prepareInterpretationTool({
+      system: "ziwei",
+      canonicalResult,
+      readingContract: {
+        requestType: "natal", domains: ["relationship"], targetPeriod: null, language: "en",
+        schoolProfileId: "ziwei.school.zhongzhou.v1",
+        route: "structure", commonDomain: "relationship_partnership",
+      },
+    });
+
+    expect(result.isError).toBeUndefined();
+    expect(result.structuredContent).toMatchObject({
+      system: "ziwei",
+      readingContract: { route: "structure", commonDomain: "relationship_partnership" },
+      reportScaffold: { readingContract: { route: "structure", commonDomain: "relationship_partnership" } },
+    });
+  });
+
   it("fails closed with a stable safe preparation error", async () => {
     const canonicalResult = await canonicalLiuyaoResult();
     const result = await prepareInterpretationTool({

@@ -10,6 +10,7 @@ import {
 } from "../../reports/v2-types.js";
 import { parseCanonicalId, type CanonicalId } from "../../standards/canonical-id.js";
 import type { AttributionConcordance, AttributionDetail } from "../../standards/types.js";
+import { COMMON_DOMAINS, READING_ROUTES, routeContractIssue } from "../routing.js";
 import { TARGET_GRANULARITIES, targetPeriodSemanticIssues } from "./target-period.js";
 import {
   activeSchoolProfileIds,
@@ -217,6 +218,8 @@ function addSchoolProfileOwnershipIssue(context: z.RefinementCtx, path: (string 
 
 function readingContractsMatch(left: ReadingContractV2, right: ReadingContractV2): boolean {
   if (left.requestType !== right.requestType
+    || left.route !== right.route
+    || left.commonDomain !== right.commonDomain
     || left.language !== right.language
     || left.schoolProfileId !== right.schoolProfileId
     || left.domains.length !== right.domains.length
@@ -254,7 +257,16 @@ export const readingContractSchema: z.ZodType<ReadingContractV2, z.ZodTypeDef, u
   targetPeriod: targetPeriodSchema.nullable(),
   language: z.enum(["vi", "en"]),
   schoolProfileId: supportedSchoolProfileIdSchema,
-}).strict() as z.ZodType<ReadingContractV2, z.ZodTypeDef, unknown>;
+  route: z.enum(READING_ROUTES).optional().describe(
+    "How this reading is routed: structure (natal or domain question), timing (a target period), situation (a Liuyao casting question), cross-method (comparison of validated reports). Optional; the generated Skills require it.",
+  ),
+  commonDomain: z.enum(COMMON_DOMAINS).optional().describe(
+    "Common life domain of the question. health_vitality, wealth_resources, family_social and property_mobility add mandatory limitations.",
+  ),
+}).strict().superRefine((contract, context) => {
+  const issue = routeContractIssue(contract);
+  if (issue !== null) context.addIssue({ code: z.ZodIssueCode.custom, path: ["route"], message: issue });
+}) as z.ZodType<ReadingContractV2, z.ZodTypeDef, unknown>;
 
 /**
  * The reading contract is system-neutral so it can remain reusable at report

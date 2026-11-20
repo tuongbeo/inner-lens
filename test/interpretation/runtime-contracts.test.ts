@@ -4,6 +4,7 @@ import {
   interpretationContextSchema,
   parseReadingContract,
   parseTemporalEnvelope,
+  readingContractSchema,
 } from "../../src/interpretation/runtime/contracts.js";
 
 function temporalEnvelope(overrides: Record<string, unknown> = {}) {
@@ -84,6 +85,46 @@ describe("interpretation runtime contracts", () => {
       schoolProfileId: "bazi.school.ziping-structure.v1",
     })).toMatchObject({
       targetPeriod: { start: "2026", end: "2030", granularity: "annual" },
+    });
+  });
+
+  describe("route and commonDomain", () => {
+    const natalContract = {
+      requestType: "natal",
+      domains: ["career"],
+      targetPeriod: null,
+      language: "vi",
+      schoolProfileId: "bazi.school.ziping-structure.v1",
+    };
+
+    it("readingContractSchema accepts a contract without route or commonDomain", () => {
+      const parsed = readingContractSchema.parse(natalContract);
+      expect(parsed).toEqual(natalContract);
+      expect(parsed).not.toHaveProperty("route");
+      expect(parsed).not.toHaveProperty("commonDomain");
+    });
+
+    it("accepts a known route and commonDomain", () => {
+      expect(readingContractSchema.parse({ ...natalContract, route: "structure", commonDomain: "career_authority" }))
+        .toMatchObject({ route: "structure", commonDomain: "career_authority" });
+    });
+
+    it("rejects an unknown route", () => {
+      expect(() => readingContractSchema.parse({ ...natalContract, route: "forecast" })).toThrow(/Invalid enum value/);
+    });
+
+    it("rejects an unknown commonDomain", () => {
+      expect(() => readingContractSchema.parse({ ...natalContract, commonDomain: "career" })).toThrow(/Invalid enum value/);
+    });
+
+    it("rejects route timing with targetPeriod null", () => {
+      expect(() => readingContractSchema.parse({ ...natalContract, route: "timing" }))
+        .toThrow(/route timing requires a targetPeriod/);
+    });
+
+    it("rejects route cross-method with requestType natal", () => {
+      expect(() => readingContractSchema.parse({ ...natalContract, route: "cross-method" }))
+        .toThrow(/route cross-method requires requestType cross-method/);
     });
   });
 

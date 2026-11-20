@@ -177,6 +177,21 @@
             "bazi.school.climate-adjustment.v1",
             "ziwei.school.zhongzhou.v1"
           ]
+        },
+        "route": {
+          "enum": ["structure", "timing", "situation", "cross-method"]
+        },
+        "commonDomain": {
+          "enum": [
+            "self_operating_style",
+            "career_authority",
+            "wealth_resources",
+            "relationship_partnership",
+            "health_vitality",
+            "family_social",
+            "property_mobility",
+            "specific_decision_event"
+          ]
         }
       },
       "additionalProperties": false
