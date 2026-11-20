@@ -1,6 +1,6 @@
 # Thiết kế: sửa hiển thị lá số, chặn tính lại thừa và cải thiện bước xác nhận trên ChatGPT
 
-- Trạng thái: **bản nháp chờ duyệt** (chưa có code nào được viết)
+- Trạng thái: **bản nháp chờ duyệt** (chưa có code nào được viết). Đã qua một vòng builder check; các quyết định do người viết tự chọn được đánh dấu **[quyết định của người viết]**, hai câu còn chờ chủ dự án ở mục 9
 - Ngày: 2026-11-20
 - Quy mô: một dự án nhỏ gồm 4 hạng mục độc lập, làm theo thứ tự A → B → D; C chỉ điều tra
 
@@ -81,15 +81,18 @@ Dữ kiện từ [spec OpenAI mcp-extensions](https://github.com/openai/mcp-exte
 
 1. Thêm 4 bản dịch vào `starTranslations` trong `src/presentation/ziwei-view-model.ts` theo đúng tên Việt trong `src/calculators/ziwei/static-tables.ts`: `龙德` → Long Đức, `大耗` → Đại Hao, `劫杀` → Kiếp Sát, `截空` → Triệt Không.
 2. Chống tái diễn: thêm test quét nhiều lá số Tử Vi và khẳng định không có ký tự Hán trong tên sao, tên cung, độ sáng hiển thị ra giao diện, SVG và plain text. Test này thay cho nhận định "verified by sampling" trong comment.
-3. Thay "Không có dữ liệu sao" bằng "Vô chính diệu" khi cung không có chính tinh; chỉ dùng "Không có sao" khi cung thực sự trống mọi loại sao. Áp dụng ở `src/ui/ziwei.ts`, `src/presentation/ziwei-svg.ts` và `plainText` trong view model.
-4. Bỏ nhãn trùng: không in nhãn "Mệnh" hoặc "Thân" khi trùng với tên cung đang hiển thị.
+3. Thay "Không có dữ liệu sao" bằng "Vô chính diệu" khi cung không có chính tinh (kể cả khi vẫn có phụ tinh); chỉ dùng "Không có sao" khi `majorStars`, `minorStars` và `adjectiveStars` đều rỗng (Tứ Hóa là huy hiệu gắn vào sao, không phải sao riêng) **[quyết định của người viết]**. Áp dụng ở `src/ui/ziwei.ts`, `src/presentation/ziwei-svg.ts` và `plainText` trong view model.
+4. Bỏ nhãn trùng: chỉ in huy hiệu "Mệnh" hoặc "Thân" khi khác tên cung đang hiển thị. Cung Mệnh vừa là Thân chỉ hiện huy hiệu "Thân"; cung khác mang huy hiệu Thân hoặc Mệnh thì vẫn hiện **[quyết định của người viết]**.
 5. Chuẩn hóa lại bundle: `npm run generate:chart-app` rồi `npm run check:chart-app`.
 
 ### B. Giảm payload và chặn tính lại thừa (B3)
 
-1. Đưa dữ liệu chỉ để vẽ (`viewModel`, `display`, `overview`) sang `_meta` của kết quả tool. Widget đọc qua `toolResponseMetadata`; ghi chú Pha 0 (`docs/research/chart-ui-compat-note.md`, quyết định (a)) đã cho phép và đặt ngân sách `structuredContent` dưới 64 KB.
-2. Bỏ dữ liệu lặp trong `structuredContent` (khối `result` trải ra top-level lặp với `canonicalResult`) và rút gọn `content` text thành phần model thật sự cần để gọi `prepare_interpretation`. Đích: phần model nhìn thấy của Tử Vi không quá khoảng 30 KB (hiện 78 KB). Giữ nguyên `canonicalResult` bit-for-bit; thay đổi schema đầu ra phải cập nhật `conformance/mcp/expected-tools.json` và các test hợp đồng.
-3. Chỉnh skill `interpret-ziwei`, `interpret-bazi`, `interpret-liuyao` và mô tả tool: nếu cuộc trò chuyện hiện tại đã có kết quả tính hợp lệ cho cùng đương số với cùng dữ liệu đã xác nhận thì dùng lại `canonicalResult`, không gọi lại `generate_personal_profile` và không gọi lại `confirm_birth_details`. Giữ nguyên quy tắc cô lập giữa các cuộc trò chuyện và đương số (quy tắc "không dùng bộ nhớ" không đổi).
+B được làm thành hai bước, bước sau có cổng kiểm chứng **[quyết định của người viết]**, vì ghi chú Pha 0 (`docs/research/chart-ui-compat-note.md`) chưa quan sát được việc `_meta` ẩn với model:
+
+- **B-a (không phụ thuộc giả định):** bỏ dữ liệu lặp trong kết quả tool: khối `result` trải ra top-level lặp với `canonicalResult`, và nội dung `content` text lặp lại `structuredContent`. Giữ `canonicalResult` nguyên vẹn từng bit. Mục tiêu chắc chắn: phần model nhìn thấy của Tử Vi giảm ít nhất bằng lượng dữ liệu lặp (khoảng 24 KB, từ 78 KB xuống không quá khoảng 55 KB); con số cụ thể được đặt thành ngân sách trong test sau khi đo lại.
+- **B-b (có cổng):** đưa `viewModel`, `display`, `overview` sang `_meta`, nhằm đạt khoảng 30 KB. Chỉ làm sau khi một probe trên ChatGPT thật cho thấy `_meta` không tính vào ngữ cảnh của model và `structuredContent` không bị cắt. Nếu probe không chứng minh được thì dừng ở B-a. Con số 30 KB là mục tiêu tham khảo, không phải yêu cầu cứng.
+- Mọi thay đổi hình dạng đầu ra phải cập nhật `conformance/mcp/expected-tools.json` và các test hợp đồng. Widget và báo cáo đọc `structuredContent` trước rồi mới đọc `_meta` (`toolResponseMetadata`) để các host cũ vẫn chạy; có test tương thích cho cả hai đường đọc.
+3. Chỉnh skill `interpret-ziwei`, `interpret-bazi`, `interpret-liuyao` và mô tả tool **[quyết định của người viết]**: "cùng dữ liệu đã xác nhận" nghĩa là cùng đương số và cùng các dữ kiện sinh mà chính người dùng đã nêu và xác nhận trong cuộc trò chuyện này, model tự đối chiếu với lời người dùng; nếu đã có `canonicalResult` hợp lệ như vậy thì dùng lại nó cho `prepare_interpretation` và `validate_interpretation_report`, không gọi lại `generate_personal_profile` hay `confirm_birth_details`. `prepare_interpretation` chỉ nhận `canonicalResult`, không cần token, nên việc dùng lại không bị token 10 phút giới hạn. Chỉ khi `canonicalResult` không còn trong ngữ cảnh (hoặc bị cắt) hoặc dữ kiện đã đổi thì mới tính lại, kèm `confirm_birth_details` mới theo quy tắc hiện hành. Quy tắc cô lập giữa các cuộc trò chuyện và đương số không đổi.
 4. Ràng buộc: mô tả tool bị giới hạn ký tự bởi `test/plugin/conversation-policy.test.ts` (`profileToolGuidance` dưới 500 ký tự); skill phải được sinh lại bằng `npm run generate:skills` và qua `npm run check:skills`.
 
 ### C. Luận giải chung chung (chỉ điều tra, chưa đổi code)
@@ -100,7 +103,7 @@ Chưa có bản ghi một lần lỗi thật nên chưa chốt thay đổi. Hai 
 
 ### D. Bước xác nhận ngày/giờ sinh (D3)
 
-1. `confirm_birth_details` và `confirm_casting_details` trả thêm trường có cấu trúc `pendingChoices` khi có điểm cần chọn (quy ước ngày DD/MM hay MM/DD, sáng hay chiều, âm hay dương lịch, tháng nhuận, giờ dân sự hay giờ mặt trời thực, ranh giới giờ Tý), mỗi mục gồm `id`, nhãn và danh sách lựa chọn cố định.
+1. `confirm_birth_details` và `confirm_casting_details` trả thêm trường có cấu trúc `pendingChoices` **[quyết định của người viết]**, chỉ cho các điểm mà server thật sự thấy được và chưa có mặc định: (a) hiệu chỉnh giờ mặt trời thực làm đổi ngày hoặc canh giờ so với giờ dân sự (hiện đã có câu hỏi, chuyển thành lựa chọn đánh số); (b) tháng nhuận khi nhập âm lịch; (c) khoảng 23:00–23:59 liên quan quy ước ranh giới giờ Tý. Mặc định hiện có (ví dụ giờ mặt trời thực khi có kinh độ) không tạo thêm câu hỏi. Quy ước ngày DD/MM hay MM/DD và sáng hay chiều là việc phía model (server chỉ nhận ngày đã chuẩn hóa), nên chỉ được ghi thành định dạng lựa chọn đánh số trong `BIRTH_CLARIFICATION_RULE`. Mỗi mục gồm `id`, nhãn và danh sách lựa chọn cố định. Tất cả được gộp vào đúng một lượt xác nhận như hiện nay, không thêm lượt hỏi. `pendingChoices` chỉ mang tính hướng dẫn: server không ép được model, và đây là giới hạn đã biết.
 2. Câu xác nhận kết thúc bằng danh sách đánh số cố định tương ứng, ví dụ "1. Dùng giờ mặt trời thực  2. Dùng giờ dân sự", để người dùng chỉ cần trả lời bằng số.
 3. Cập nhật `BIRTH_CLARIFICATION_RULE` để ChatGPT hỏi theo danh sách này thay vì tự diễn đạt. Quy tắc "relay verbatim" và tính toàn vẹn của `confirmationToken` giữ nguyên.
 4. Không làm popup form. Ghi chú theo dõi: ChatGPT mobile chưa hỗ trợ; xem lại khi tài liệu OpenAI thay đổi.
@@ -110,7 +113,7 @@ Chưa có bản ghi một lần lỗi thật nên chưa chốt thay đổi. Hai 
 - Worker stateless, không lưu dữ liệu cá nhân.
 - Không đổi kết quả tính toán hay logic xác thực báo cáo.
 - Phải qua `npm run check` (gồm check skills, plugin, chart-app, conformance, test toàn bộ).
-- Bốn test đang fail ở baseline (`test/site-static-assets.test.ts`, `test/liuyao/runtime-boundary.test.ts`) phụ thuộc bản build trong `dist` chưa có trong môi trường này; cần build trước khi coi là hồi quy hay không.
+- Baseline: bốn test từng fail (`test/site-static-assets.test.ts`, `test/liuyao/runtime-boundary.test.ts`) là do chưa build; đã kiểm chứng sau `npm run build` cả 4 test đều pass. Định nghĩa hoàn thành cho mã: `npm run check` xanh (script này đã gồm `npm run build`).
 
 ## 7. Kế hoạch kiểm thử
 
@@ -120,9 +123,16 @@ Chưa có bản ghi một lần lỗi thật nên chưa chốt thay đổi. Hai 
 - Skill: `npm run check:skills`, test độ dài trong `test/plugin/conversation-policy.test.ts`.
 - Thủ công trên ChatGPT thật (không thay thế được bằng test tự động): lập lá số, hỏi một câu tiếp theo trong vòng 10 phút và sau 10 phút, đếm số lần gọi `generate_personal_profile` và số widget; thử xác nhận ngày giờ trên iOS và web.
 
+Kiểm thử thủ công trên ChatGPT thật là cổng riêng, không thay thế được test tự động **[quyết định của người viết]**: B-b chỉ được bắt đầu sau khi probe cho kết quả; B3 và D được coi là hoàn thành mã khi `npm run check` xanh, còn việc xác nhận hiệu quả trên ChatGPT là điều kiện nghiệm thu sau khi phát hành, và kết quả phải được ghi lại.
+
 ## 8. Việc để lại cho người xây
 
 - Chọn chính xác cấu trúc `_meta` và đường đọc dữ liệu của widget, miễn giữ ngân sách và hợp đồng ở mục 5B.
 - Cách đặt tên và hình dạng của `pendingChoices`.
 - Chọn danh sách quy ước ngày/giờ cần hỏi trong `pendingChoices` miễn không làm đổi `confirmationToken` hiện có.
 - Cách tách phần C thành nhiệm vụ riêng sau khi có bản ghi từ ChatGPT thật.
+
+## 9. Câu hỏi còn chờ chủ dự án
+
+1. Có chấp nhận thay đổi hình dạng đầu ra của `generate_personal_profile` (bỏ phần lặp top-level) khi Inner Lens đã nộp hồ sơ cho OpenAI không? Nếu có ràng buộc phải nộp lại, B-a có thể phải giữ nguyên các trường top-level và chỉ giảm phần `content`.
+2. Chủ dự án có thể tự chạy probe `_meta` trên ChatGPT thật (một lần, vài phút) để mở cổng cho B-b không?
