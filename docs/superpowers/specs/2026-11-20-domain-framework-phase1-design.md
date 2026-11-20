@@ -68,6 +68,8 @@ Phase 1 mở tầng 1 và phần cấu trúc của `wealth_resources` cho 7 cung
 - Mỗi hệ có adapter riêng. Với Tử Vi, cung là điểm neo, không phải toàn bộ lĩnh vực. Theo card `domain-analysis`, bằng chứng gồm cung đích (same-palace), tam hợp, đối cung, trục Mệnh–Thân và tứ hóa, và các nhóm này được giữ tách biệt.
 - Phase 1 viết mapping đã review cho 7 cung hiện có, bắt đầu từ Phu Thê.
 - Sửa lệch `property_mobility` hoặc ghi lại đó là chủ ý.
+- **Nguồn cho mapping Phu Thê:** đã có. Nguồn vendored `linden-ziwei-doushu-skill` (cùng revision `a842dd65dabdc4ce42ec9688b88ae876858a9977` mà các card hiện tại đang trích) có `references/gongwei.md` ghi cung Phu Thê phụ trách "配偶、婚姻、合作关系" (bạn đời, hôn nhân, quan hệ hợp tác), cùng các bảng tam phương và đối cung. Mapping Phu Thê → `relationship_partnership` dựa trên nguồn này, không cần khảo sát nguồn mới.
+- **Phạm vi nội dung của claim rule Phu Thê trong Phase 1:** chỉ mapping cộng trạng thái cấu trúc (supporting/counter/conflict/unavailable) trên cung đích, tam hợp, đối cung, trục Mệnh–Thân và tứ hóa, qua `MAJOR_CLAIM_GATE`. Không gán ý nghĩa cấp người ("感情模式、配偶特征、婚姻质量" trong cùng bảng nguồn, tức mô thức tình cảm, đặc điểm bạn đời, chất lượng hôn nhân). Phần đó bị chính sách normalization hiện tại loại trừ và thuộc Phase 2. Hệ quả: "dấu hiệu" trong câu trả lời Phase 1 là dấu hiệu cấu trúc, ví dụ "cung Phu Thê có cặp sao đủ / thiếu, tứ hóa nằm ở đâu", không phải nhận định kiểu "kiểu yêu của bạn là...".
 - Mapping và claim rule mới nằm trong `standards/reviews/ziwei/`, theo cùng quy trình review hiện có. Mapping tham chiếu vào `references/` của skill, sinh từ standards như method pack. Builder xác nhận đường sinh trong `scripts/generate-plugin-skills.ts`.
 
 ### 6.3 Routing: 4 hướng và 1 hướng từ chối
@@ -169,6 +171,14 @@ Chọn A làm bước đầu, B là phần chính. Loại C.
 - Mẫu 6 phần là suy luận từ các nghiên cứu nhỏ, chưa phải kết quả đã kiểm chứng.
 - Phần "cân nhắc chung, không từ lá số" (ví dụ các yếu tố thực tế về hôn nhân) chưa được thêm vào Phase 1 vì chưa rõ nó có bị coi là lời khuyên chuyên môn không.
 
+### Các điểm tự quyết sau lượt kiểm tra của builder (cần chủ dự án kiểm)
+
+- **Thế nào là "sửa execution" trong Phase 1:** route có kiểu cộng đường lui (6.9), đều ở phía server. Skill chỉ đổi bằng cách sinh lại từ generator, không sửa tay. Test tương thích (mục 12, điểm 11) đánh giá "không đổi ngoài phần được thiết kế".
+- **Đường lui 6.9:** ưu tiên tái sử dụng facts-only fallback và widget hiện có. Chỉ thêm shape mới nếu tái sử dụng không đủ.
+- **Tương thích của `route`:** thêm field tùy chọn theo hướng additive trước. Builder kiểm tra xem bản đã gửi duyệt app có ghim schema không; nếu có thì thêm bước versioning.
+- **`wealth_resources` trong Phase 1:** thứ tự là Phu Thê làm đầy đủ trước, Tài Bạch làm sau với cùng khuôn. Nếu chưa kịp thì Tài Bạch chỉ ở mức liệt kê dữ kiện và giới hạn.
+- **Bốn câu của prompt test** nằm ở Phụ lục.
+
 ## 10. Việc để builder quyết
 
 - Cách thêm `route` vào `ReadingContractV2` và quan hệ với `domains: string[]` hiện có.
@@ -196,3 +206,18 @@ Chọn A làm bước đầu, B là phần chính. Loại C.
 9. **Gợi ý hệ khác:** không gọi tool Bát Tự hay Lục Hào khi người dùng chưa đồng ý; gợi ý Bát Tự cho năm 2027 nói rõ giới hạn.
 10. **Regression lỗi gốc:** chạy lại bốn câu của prompt test trong ChatGPT thật. Mong đợi `validate_interpretation_report` được gọi và câu trả lời đi qua widget. Đường lui ở mục 6.9 được kiểm riêng bằng cách mô phỏng không có kết quả validate.
 11. **Tương thích:** các test hiện có trong `test/plugin/` và `test/conversation-quality.test.ts` vẫn pass; skill sinh lại không đổi ngoài phần được thiết kế.
+
+## Phụ lục: prompt test dùng cho acceptance 10
+
+Bối cảnh: ChatGPT dùng Inner Lens trả lời về tình duyên năm 2027 cho đương số Phạm Mạnh Tường, sinh 01/09/1991, giờ Hợi, trường phái Trung Châu. Sau câu trả lời, người dùng chạy prompt sau (tiếng Việt):
+
+> Dựa trên chính cuộc trò chuyện này, hãy trả lời:
+> 1. Bạn có gọi prepare_interpretation và validate_interpretation_report không? Kết quả của validate_interpretation_report là validatedReport hay facts-only fallback?
+> 2. Sau bước validate, hướng dẫn của app yêu cầu bạn làm gì tiếp (tiếp tục giải thích hay dừng lại)? Trích nguyên văn đoạn hướng dẫn đó.
+> 3. Có nội dung nào bạn muốn nói thêm cho người dùng nhưng bị hướng dẫn của app không cho phép không? Liệt kê loại nội dung (ví dụ dự báo năm, nhận xét ngoài claim đã duyệt) và trích nguyên văn quy định chặn.
+> 4. Hãy tóm tắt trung thực bạn đã thấy gì trong kết quả của validate_interpretation_report (số claim, số limitation) và vì sao câu trả lời của bạn cho người dùng ngắn hoặc chung chung.
+> Nếu bạn không chắc ở điểm nào, nói "không chắc", đừng đoán.
+
+Kết quả ghi nhận lần trước: model chỉ gọi `prepare_interpretation`, không gọi `validate_interpretation_report`, tự nhận không có `validatedReport` hay `facts-only fallback`. Tiêu chí "đã sửa" cho Phase 1: trong cùng tình huống, câu 1 phải trả lời là đã gọi cả hai tool, kèm kết quả validator, và câu trả lời tình duyên 2027 đi qua widget theo mẫu 6 phần.
+
+Câu hỏi gốc là "tình duyên năm 2027". Các câu hỏi sức khỏe và tài chính 2027 dùng cùng prompt test với lĩnh vực đổi tương ứng.
