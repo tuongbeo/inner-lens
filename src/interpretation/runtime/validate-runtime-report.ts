@@ -1,4 +1,4 @@
-import { ZIWEI_DOMAIN_PALACE } from "../domain-palace-map.js";
+import { ZIWEI_DOMAIN_PALACE, ziweiDomainResolvesTo } from "../domain-palace-map.js";
 import type { InsightSystem } from "../../core/contracts.js";
 import { validateInterpretationReportV2 } from "../../reports/validate-report-v2.js";
 import type { InterpretationReportV2, ReadingContractV2 } from "../../reports/v2-types.js";
@@ -224,7 +224,10 @@ function validateDomainAnalysisDomains(state: ValidationState): void {
   // Its evidence, method, claim, and safety bindings remain enforced elsewhere.
 }
 
-/** A Ziwei domain block must cite evidence carrying the reviewed target palace for the common domain. */
+/**
+ * A Ziwei domain block of the contract's common domain must cite supporting evidence carrying the
+ * reviewed target palace. Blocks for other requested domains (a two-domain question) are not bound.
+ */
 function validateDomainTargetPalace(state: ValidationState): void {
   if (state.report === null || state.context === null || state.context.system !== "ziwei") return;
   const commonDomain = state.context.readingContract.commonDomain;
@@ -232,6 +235,7 @@ function validateDomainTargetPalace(state: ValidationState): void {
   const targetPalace = ZIWEI_DOMAIN_PALACE[commonDomain];
   if (targetPalace === undefined) return;
   for (const [index, block] of state.report.domainAnalysis.entries()) {
+    if (!ziweiDomainResolvesTo(block.domain, commonDomain)) continue;
     if (!block.supportingEvidence.some((evidence) => evidence.canonicalIds.includes(targetPalace))) {
       error(
         state,

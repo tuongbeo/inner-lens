@@ -12,7 +12,20 @@ export const ZIWEI_DOMAIN_PALACE: Readonly<Partial<Record<CommonDomain, Canonica
   wealth_resources: parseCanonicalId("ziwei.palace.wealth"),
 };
 
+/** The Ziwei method domains DOMAIN_TAXONOMY lists for one common domain. */
+function ziweiMethodDomains(commonDomain: CommonDomain): readonly string[] {
+  return DOMAIN_TAXONOMY.find((entry) => entry.commonDomain === commonDomain)?.methodDomains.ziwei ?? [];
+}
+
 export function isZiweiDomainMapped(ziweiDomain: string): boolean {
-  return DOMAIN_TAXONOMY.some((entry) =>
-    (entry.methodDomains.ziwei ?? []).includes(ziweiDomain) && ZIWEI_DOMAIN_PALACE[entry.commonDomain] !== undefined);
+  return DOMAIN_TAXONOMY.some(({ commonDomain }) =>
+    ziweiMethodDomains(commonDomain).includes(ziweiDomain) && ZIWEI_DOMAIN_PALACE[commonDomain] !== undefined);
+}
+
+/**
+ * True when a domain-analysis block's domain belongs to the given common domain: it is the
+ * common domain itself, or one of the Ziwei method domains DOMAIN_TAXONOMY lists for it.
+ */
+export function ziweiDomainResolvesTo(domain: string, commonDomain: CommonDomain): boolean {
+  return domain === commonDomain || ziweiMethodDomains(commonDomain).includes(domain);
 }
