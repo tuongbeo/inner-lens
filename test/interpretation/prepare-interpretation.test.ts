@@ -947,4 +947,21 @@ describe("attribution matches in the prepared context", () => {
     expect(buildReportScaffold(header, context.methodPlan).limitations).toContain(ATTRIBUTION_REVIEW_LIMITATION.en);
     expect(buildReportScaffold(header, disputed).limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION.en);
   });
+
+  it("adds the mandatory domain limitation to a Ziwei scaffold only when commonDomain is set", async () => {
+    const canonicalResult = await canonicalZiweiProfile();
+    const base = { ...natalContract("ziwei.school.zhongzhou.v1", ["health"]), language: "vi" as const };
+    const plain = await prepareInterpretation({ system: "ziwei", canonicalResult, readingContract: base });
+    const health = await prepareInterpretation({
+      system: "ziwei",
+      canonicalResult,
+      readingContract: { ...base, commonDomain: "health_vitality" },
+    });
+    const healthLine = "Chỉ liệt kê dữ kiện đã tính; không đánh giá sức khỏe, bệnh tật, hồi phục hay thời điểm, và không thay thế ý kiến của bác sĩ.";
+
+    expect(health.reportScaffold.limitations).toContain(healthLine);
+    expect(plain.reportScaffold.limitations).not.toContain(healthLine);
+    expect(health.reportScaffold.limitations.slice(0, plain.reportScaffold.limitations.length))
+      .toEqual(plain.reportScaffold.limitations);
+  });
 });

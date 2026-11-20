@@ -1266,4 +1266,25 @@ describe("attribution claim validation", () => {
     expect(result).toMatchObject({ valid: true, errors: [] });
     expect(JSON.stringify(result.validatedReport)).not.toContain("attributionId");
   });
+
+  it("requires the mandatory domain limitation for a health_vitality contract", async () => {
+    const canonicalResult = await canonicalZiweiProfile();
+    const readingContract = { ...contract(), commonDomain: "health_vitality" as const };
+    const context = await prepareAuthoritative({ system: "ziwei", canonicalResult, readingContract });
+    const healthLine = "Only calculated facts are listed; no assessment of health, illness, recovery or timing, and this does not replace a doctor's advice.";
+    expect(context.reportScaffold.limitations).toContain(healthLine);
+
+    const run = (limitations: string[]) => validateRuntimeReport({
+      canonicalResult,
+      readingContract,
+      preparedContextDigest: context.preparedContextDigest,
+      report: { ...structuredClone(context.reportScaffold), limitations },
+      attempt: 1,
+    });
+    const missing = await run(context.reportScaffold.limitations.filter((line) => line !== healthLine));
+    expect(missing.errors).toContainEqual(expect.objectContaining({ code: "REPORT_REQUIRED_LIMITATION_MISSING" }));
+
+    const restored = await run([...context.reportScaffold.limitations]);
+    expect(restored.errors).not.toContainEqual(expect.objectContaining({ code: "REPORT_REQUIRED_LIMITATION_MISSING" }));
+  });
 });

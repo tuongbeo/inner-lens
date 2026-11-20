@@ -4,6 +4,7 @@ import type { InterpretationReportScaffoldV2, ReadingContractV2 } from "../../re
 import type { CanonicalId } from "../../standards/canonical-id.js";
 import { runtimeValidationManifest } from "../../standards/generated/runtime-validation-manifest.js";
 
+import { domainLimitations } from "./domain-limitations.js";
 import type { MethodPlanEntry, TemporalAvailability } from "./contracts.js";
 
 export interface ReportScaffoldContextHeader {
@@ -70,6 +71,7 @@ export function buildReportScaffold(
   if (methodPlan.some(({ status, methodCardId }) => status === "active" && attributionCardIds.has(methodCardId))) {
     limitations.push(ATTRIBUTION_REVIEW_LIMITATION[header.readingContract.language]);
   }
+  limitations.push(...domainLimitations(header.system, header.readingContract));
 
   return {
     schemaVersion: "inner-lens.interpretation-report.v2",
