@@ -638,3 +638,13 @@ describe("generated skills reuse an existing calculation", () => {
     expect(second).not.toContain("already in this conversation");
   });
 });
+
+describe("generated skills present confirmation choices", () => {
+  it.each(["interpret-ziwei", "interpret-bazi", "interpret-liuyao"])("%s step 1 names the choice block and forbids picking for the user", (name) => {
+    const first = readFileSync(join(root, "skills", name, "SKILL.md"), "utf8").split("\n").find((line) => line.startsWith("1. **confirm**"))!;
+    expect(first).toContain("Lựa chọn cần bạn xác nhận:");
+    expect(first).toContain("radio-group");
+    expect(first).toContain("never pick for the user");
+    expect(first).toContain("one turn");
+  });
+});

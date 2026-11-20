@@ -169,6 +169,12 @@ describe("MCP conversation policy", () => {
     expect(nextStep("liuyao")).not.toContain("generate_personal_profile");
   });
 
+  it("tells the model how to present confirmation choices", () => {
+    for (const phrase of ["Lựa chọn cần bạn xác nhận:", "radio-group", "date-picker", "Never pick an option for the user", "one turn"]) {
+      expect(SERVER_INSTRUCTIONS).toContain(phrase);
+    }
+  });
+
   it("names the three skills in the server instructions", () => {
     for (const skill of ["interpret-ziwei", "interpret-bazi", "interpret-liuyao"]) expect(SERVER_INSTRUCTIONS).toContain(skill);
     expect(SERVER_INSTRUCTIONS).toContain("list the installed skills");

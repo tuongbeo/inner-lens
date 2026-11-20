@@ -56,4 +56,13 @@ describe("published output schemas accept real calculator results", () => {
     expect(result.isError).toBeFalsy();
     expect(result.structuredContent).toHaveProperty("interpretationPolicy");
   });
+  it("confirm_birth_details with open choices", async () => {
+    const result = await client.callTool({
+      name: "confirm_birth_details",
+      arguments: { system: "ziwei", subjectName: "Nguyễn Văn An", birthDate: "2023-02-10", birthTime: "23:40", timezone: "Asia/Ho_Chi_Minh", gender: "M", calendar: "lunar", timeBasis: "civil" },
+    });
+    expect(result.isError).toBeFalsy();
+    const summary = (result.structuredContent as { confirmationSummary: string }).confirmationSummary;
+    expect(summary).toContain("Lựa chọn cần bạn xác nhận:");
+  });
 });

@@ -1,3 +1,4 @@
+import { LunarYear } from "lunar-typescript";
 import { z } from "zod";
 
 import type { DayBoundaryConvention, RepeatedTimeDisambiguation, TimeBasis } from "../time/contracts.js";
@@ -5,6 +6,7 @@ import { buildBirthConfirmationPayload, encodeConfirmationToken } from "../time/
 import { resolveBirthCivilDateTime } from "../time/birth-civil-time.js";
 import { lookupVietnamPlace } from "../time/place-lookup.js";
 import { normalizeSolarTime } from "../time/solar-time-normalizer.js";
+import { buildBoundarySensitivity } from "../time/traditional-boundary.js";
 import {
   dayBoundaryConventionField,
   longitudeField,
@@ -165,6 +167,37 @@ export function confirmBirthDetails(input: ConfirmBirthDetailsInput) {
       `- Giờ dân sự (civil): ${civilAudit.correctedLocalDateTime}`,
       "Thông tin trên đã đúng chưa?",
     );
+  }
+
+  const choices: string[][] = [];
+  if (apparentAudit && effectiveBasis === "apparent-solar" && (apparentAudit.crossedCivilDate || apparentAudit.changedHourBranch)) {
+    choices.push([
+      "Giờ tính lá số",
+      `1. Giờ mặt trời thực: ${apparentAudit.correctedLocalDateTime} (mặc định)`,
+      `2. Giờ dân sự: ${civilAudit.correctedLocalDateTime}`,
+    ]);
+  }
+  if (calendar === "lunar") {
+    const year = Number(input.birthDate.slice(0, 4));
+    const month = Number(input.birthDate.slice(5, 7));
+    if (LunarYear.fromYear(year).getLeapMonth() === month) {
+      choices.push([
+        `Tháng nhuận (năm ${year} có tháng ${month} nhuận)`,
+        `1. Không nhuận: tháng ${month} thường`,
+        `2. Nhuận: tháng ${month} nhuận`,
+      ]);
+    }
+  }
+  const effectiveAudit = apparentAudit && effectiveBasis === "apparent-solar" ? apparentAudit : civilAudit;
+  if (buildBoundarySensitivity(effectiveAudit, "civil-midnight").changedFields.includes("zi-day-convention")) {
+    choices.push([
+      "Ranh giới giờ Tý",
+      `1. Tính 23:00–23:59 vào ngày dân sự: ${buildBoundarySensitivity(effectiveAudit, "civil-midnight").effectiveTraditionalDate}`,
+      `2. Tính vào ngày hôm sau: ${buildBoundarySensitivity(effectiveAudit, "zi-hour-start").effectiveTraditionalDate}`,
+    ]);
+  }
+  if (choices.length > 0) {
+    lines.splice(lines.length - 1, 0, "Lựa chọn cần bạn xác nhận:", ...choices.flatMap((c, i) => [`${i + 1}) ${c[0]}`, ...c.slice(1).map((o) => `   ${o}`)]));
   }
 
   return {
