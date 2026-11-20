@@ -38,7 +38,7 @@ Người dùng muốn câu trả lời cho biết đường tình duyên ra sao,
 
 - Không dự báo sự kiện, không gán ngày, không chấm điểm hay đưa xác suất.
 - Không mở lĩnh vực tầng 3 (xem 6.1).
-- Không làm xu hướng hành vi/tính cách trong Phase 1.
+- Không làm ý nghĩa cấp người (tính cách, mô thức tình cảm, đặc điểm bạn đời) ngoài đường quy gán có nguồn của Phase 1b (mục 6.10).
 - Không thêm LLM, bộ nhớ hay lưu trữ phía server. Server vẫn stateless và deterministic.
 - Không viết mapping cho 5 cung còn lại trong Phase 1.
 
@@ -48,6 +48,7 @@ Người dùng muốn câu trả lời cho biết đường tình duyên ra sao,
 - Dùng chữ "xu hướng" để lách điều cấm về dự báo hay về tốt/xấu. Hedging không làm tăng độ chính xác ([arXiv 2609.39518](https://arxiv.org/pdf/2609.39518)).
 - Làm lỏng safety policy để câu trả lời "đã" hơn.
 - Một bước routing mới chỉ là một bước nữa để model bỏ qua.
+- Lấp phần ý nghĩa bằng trí nhớ truyền thống của model hoặc bằng nguồn hiện đại trộn trường phái. Nếu không có bản ghi quy gán qua review, câu trả lời giữ ở mức cấu trúc và nói rõ điều đó.
 
 ## 6. Thiết kế
 
@@ -69,7 +70,7 @@ Phase 1 mở tầng 1 và phần cấu trúc của `wealth_resources` cho 7 cung
 - Phase 1 viết mapping đã review cho 7 cung hiện có, bắt đầu từ Phu Thê.
 - Sửa lệch `property_mobility` hoặc ghi lại đó là chủ ý.
 - **Nguồn cho mapping Phu Thê:** đã có. Nguồn vendored `linden-ziwei-doushu-skill` (cùng revision `a842dd65dabdc4ce42ec9688b88ae876858a9977` mà các card hiện tại đang trích) có `references/gongwei.md` ghi cung Phu Thê phụ trách "配偶、婚姻、合作关系" (bạn đời, hôn nhân, quan hệ hợp tác), cùng các bảng tam phương và đối cung. Mapping Phu Thê → `relationship_partnership` dựa trên nguồn này, không cần khảo sát nguồn mới.
-- **Phạm vi nội dung của claim rule Phu Thê trong Phase 1:** chỉ mapping cộng trạng thái cấu trúc (supporting/counter/conflict/unavailable) trên cung đích, tam hợp, đối cung, trục Mệnh–Thân và tứ hóa, qua `MAJOR_CLAIM_GATE`. Không gán ý nghĩa cấp người ("感情模式、配偶特征、婚姻质量" trong cùng bảng nguồn, tức mô thức tình cảm, đặc điểm bạn đời, chất lượng hôn nhân). Phần đó bị chính sách normalization hiện tại loại trừ và thuộc Phase 2. Hệ quả: "dấu hiệu" trong câu trả lời Phase 1 là dấu hiệu cấu trúc, ví dụ "cung Phu Thê có cặp sao đủ / thiếu, tứ hóa nằm ở đâu", không phải nhận định kiểu "kiểu yêu của bạn là...".
+- **Phạm vi nội dung của claim rule Phu Thê trong Phase 1a (cấu trúc):** chỉ mapping cộng trạng thái cấu trúc (supporting/counter/conflict/unavailable) trên cung đích, tam hợp, đối cung, trục Mệnh–Thân và tứ hóa, qua `MAJOR_CLAIM_GATE`. Không gán ý nghĩa cấp người ("感情模式、配偶特征、婚姻质量" trong cùng bảng nguồn, tức mô thức tình cảm, đặc điểm bạn đời, chất lượng hôn nhân). Phần đó bị chính sách normalization hiện tại loại trừ; chủ dự án quyết định đưa nó vào Phase 1b qua đường quy gán có nguồn (mục 6.10), không qua mapping này. Hệ quả của riêng Phase 1a: "dấu hiệu" trong câu trả lời là dấu hiệu cấu trúc, ví dụ "cung Phu Thê có cặp sao đủ / thiếu, tứ hóa nằm ở đâu", không phải nhận định kiểu "kiểu yêu của bạn là...".
 - Mapping và claim rule mới nằm trong `standards/reviews/ziwei/`, theo cùng quy trình review hiện có. Mapping tham chiếu vào `references/` của skill, sinh từ standards như method pack. Builder xác nhận đường sinh trong `scripts/generate-plugin-skills.ts`.
 
 ### 6.3 Routing: 4 hướng và 1 hướng từ chối
@@ -110,7 +111,7 @@ Căn cứ: người dùng dùng evidence nhiều nhất ([arXiv 2601.11387](http
 2. **Bối cảnh người dùng cung cấp:** ChatGPT hỏi 1–2 câu (đang có mối quan hệ không, mục tiêu gì), rồi đưa các điểm cần cân nhắc cho từng trường hợp. Phần này được ghi và tách khỏi dữ kiện lá số, phù hợp với việc card tách riêng "user-provided context".
 3. **Dữ kiện thời gian:** chỉ cho biết lưu niên và đại vận rơi vào cung nào, kèm khoảng thời gian chính xác; tứ hóa năm nằm ở cung nào. Không nói ý nghĩa của kỳ, không gọi thuận hay bất lợi. Theo skill, trích đúng `palaceId`, `scopeIds[0]` và `window`.
 
-Không làm: xu hướng hành vi/tính cách (Phase 2, cần claim rule có nguồn); xu hướng thời gian dạng "năm nay thuận lợi" (không làm).
+Xu hướng hành vi/tính cách: chỉ qua đường quy gán có nguồn của Phase 1b (mục 6.10), diễn đạt "theo [nguồn], … thường được gán …", không phải khẳng định của model. Không làm: xu hướng thời gian dạng "năm nay thuận lợi".
 
 ### 6.7 Câu trả lời mẫu cho 2027
 
@@ -133,6 +134,27 @@ Câu trả lời về sức khỏe là ngắn nhất. Phần 2027 chỉ nêu cun
 ### 6.9 Đường lui khi model bỏ dở flow
 
 Khi model chưa gọi `validate_interpretation_report`, câu trả lời cho người dùng chỉ được phép chứa dữ kiện đã tính, ghi rõ chưa được validate, theo mẫu 6 phần ở dạng rút gọn. Cách thể hiện cụ thể (hướng dẫn trong tool description, trường trả về, hay cả hai) để builder quyết định.
+
+### 6.10 Phase 1b: lớp ý nghĩa bằng quy gán có nguồn cho tình duyên
+
+Quyết định của chủ dự án (2026-11-20): Phase 1 gồm cả phần ý nghĩa cấp người ở mức quy gán truyền thống, không chỉ cấu trúc. Vì phần này phụ thuộc nguồn và nhiều vòng review, Phase 1 tách làm hai bước giao: **1a** (route có kiểu, đường lui, mẫu 6 phần, claim rule cấu trúc Phu Thê, dữ kiện thời gian) giao trước vì không phụ thuộc nguồn; **1b** (lớp ý nghĩa) giao sau, với một spec và plan riêng suy ra từ mục này.
+
+**Kiến trúc: dùng lại concordance-gated attribution của career** (`docs/superpowers/specs/2026-10-06-career-attribution-design.md` và `2026-10-14-career-attribution-layers-design.md`). Không thêm claim type mới (`domain-reflection` đã có).
+
+- Registry bản ghi quy gán cho tình duyên (tên file và thẻ method mới do builder chọn). Mỗi bản ghi mang `attributionText` đã review, `counterChecks`, nguồn kèm trích Hán nguyên văn và locator.
+- Matcher tất định trong Worker đối chiếu `subject` của bản ghi với facts của profile và trả `attributionMatches` trong ngữ cảnh chuẩn bị. Model không tự chọn quy gán.
+- Validator từ chối quy gán bịa, bằng chứng sai phạm vi, `partial`/`conflict` ở thân báo cáo, thiếu tên nguồn, nguồn cùng lineage.
+- Diễn đạt: "theo 《…》, … thường được gán …", không phải phán quyết. `single-source` bắt buộc có nhãn "chỉ một nguồn … trong phạm vi đã tra" và `supportLevel: exploratory`. Limitation "review bằng AI, không có chuyên gia con người" luôn đi kèm.
+
+**Nguồn hiện có chưa đủ** (đã kiểm tra trong repo):
+
+- Bản chép 《紫微斗數全書》 đã ghim (卷一 đến 卷三) có đúng hai đoạn nêu 夫妻宮 (`卷二`, dòng 60 và 1229). Cả hai nói thiên mã ở cung Phu Thê "男為官女封贈", liên quan quan lộc hay phong tước của phối ngẫu, không phải mô thức tình cảm. Cần khảo sát và ghim thêm nguồn.
+- `linden-ziwei-doushu-skill/references/gongwei.md` có mô tả "感情模式、配偶特征、婚姻质量", nhưng spec career đã xếp nguồn hiện đại trộn trường phái này vào `exclude-safety`. Không dùng làm quy gán.
+- Tử Vi hiện chỉ có một lineage đã ghim (`ziwei-doushu-quanshu`), nên Tử Vi không thể đạt `agree`, tối đa `single-source`. Bát Tự có hai lineage độc lập (`ziping-corpus`, `ditiansui`) nên có thể đạt `agree`. Trong bản ghim, 《滴天髓》 và 《淵海子平》 có chữ 夫妻, chưa kiểm tra nội dung có dùng được không.
+
+**Rủi ro nói thẳng:** lần làm career phát hành 1.3.0 với catalog quy gán rỗng cho cả Bát Tự lẫn Tử Vi sau nhiều vòng review mù (`docs/research/career-attribution-acceptance.md`). Lần này có thể giống: hạ tầng xong nhưng chưa có bản ghi ý nghĩa nào qua review. Khi đó câu trả lời giữ ở mức cấu trúc (1a) và nói rõ chưa có phần ý nghĩa, không lấp bằng trí nhớ.
+
+**Tiêu chí hoàn thành 1b:** (a) pipeline chạy end-to-end với catalog thật cho tình duyên; (b) mọi bản ghi trong catalog đủ nguồn và qua review; (c) nếu catalog rỗng khi phát hành, báo cáo ghi trung thực là chưa có phần ý nghĩa, và acceptance báo cáo đó là "hạ tầng xong, nội dung chưa có", không phải "đã giao phần ý nghĩa".
 
 ## 7. Các phương án đã cân nhắc
 
@@ -178,6 +200,8 @@ Chọn A làm bước đầu, B là phần chính. Loại C.
 - **Tương thích của `route`:** thêm field tùy chọn theo hướng additive trước. Builder kiểm tra xem bản đã gửi duyệt app có ghim schema không; nếu có thì thêm bước versioning.
 - **`wealth_resources` trong Phase 1:** thứ tự là Phu Thê làm đầy đủ trước, Tài Bạch làm sau với cùng khuôn. Nếu chưa kịp thì Tài Bạch chỉ ở mức liệt kê dữ kiện và giới hạn.
 - **Bốn câu của prompt test** nằm ở Phụ lục.
+- **Thứ tự giao:** 1a trước, 1b sau với spec riêng. Lý do: 1a không phụ thuộc nguồn và sửa được lỗi gốc ngay; 1b có thể phải khảo sát nguồn nhiều vòng.
+- **Hệ nào đi trước trong 1b:** chưa chốt (xem mục 6.10, Tử Vi tối đa `single-source`, Bát Tự có thể `agree`). Ghi lại là câu hỏi mở cho chủ dự án.
 
 ## 10. Việc để builder quyết
 
@@ -190,7 +214,7 @@ Chọn A làm bước đầu, B là phần chính. Loại C.
 ## 11. Phase 2 (ngoài phạm vi Phase 1)
 
 - 5 cung còn lại: Huynh Đệ, Tử Tức, Điền Trạch, Phúc Đức, Phụ Mẫu; mở rộng `family_social` và `property_mobility`; quyết định `CommonDomain` cho Phúc Đức.
-- Xu hướng hành vi/tính cách, chỉ với claim rule có nguồn đã review. Tiền lệ là `career-attribution` với nhiều vòng khảo sát nguồn.
+- Mở rộng lớp quy gán có nguồn (6.10) sang các cung và lĩnh vực khác, sau khi Phase 1b cho thấy pipeline dùng được cho tình duyên.
 - Các lĩnh vực chưa có mapping như học tập và du học, nếu cần.
 
 ## 12. Acceptance và test plan
@@ -206,6 +230,9 @@ Chọn A làm bước đầu, B là phần chính. Loại C.
 9. **Gợi ý hệ khác:** không gọi tool Bát Tự hay Lục Hào khi người dùng chưa đồng ý; gợi ý Bát Tự cho năm 2027 nói rõ giới hạn.
 10. **Regression lỗi gốc:** chạy lại bốn câu của prompt test trong ChatGPT thật. Mong đợi `validate_interpretation_report` được gọi và câu trả lời đi qua widget. Đường lui ở mục 6.9 được kiểm riêng bằng cách mô phỏng không có kết quả validate.
 11. **Tương thích:** các test hiện có trong `test/plugin/` và `test/conversation-quality.test.ts` vẫn pass; skill sinh lại không đổi ngoài phần được thiết kế.
+
+12. **Phase 1b, quy gán:** validator từ chối quy gán bịa, bằng chứng sai phạm vi, `partial`/`conflict` ở thân báo cáo, thiếu tên nguồn và nguồn cùng lineage (cùng bộ mã lỗi `ATTRIBUTION_*` đã có). Test e2e theo mẫu `test/e2e/career-attribution-flow.test.ts`, gồm cả trường hợp catalog thật rỗng: không khớp, vẫn có dòng giới hạn.
+13. **Phase 1b, catalog:** `npm run check:attributions` (hoặc tương đương) chặn bản ghi `agree` thiếu hai lineage độc lập, bản ghi chưa có review `approved`, và nguồn chưa xác minh.
 
 ## Phụ lục: prompt test dùng cho acceptance 10
 
