@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { DOMAIN_TAXONOMY } from "../../src/interpretation/domain-taxonomy.js";
 import { COMMON_DOMAINS, DOMAIN_TIER, routeContractIssue, routeSystemIssue } from "../../src/interpretation/routing.js";
+import type { TargetPeriodV2 } from "../../src/reports/v2-types.js";
 
-const period = { start: "2026-01-01", end: "2026-12-31", granularity: "year" } as never;
+const period = { start: "2026-01-01", end: "2026-12-31", granularity: "annual" } satisfies TargetPeriodV2;
 
 describe("DOMAIN_TIER", () => {
   it("classifies each domain", () => {
