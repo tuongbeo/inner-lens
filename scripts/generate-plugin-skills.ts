@@ -736,14 +736,16 @@ function confirmationInstruction(system: System): string {
   return `Call \`confirm_birth_details\` with \`system: "${system}"\`, relay its complete summary, wait for confirmation, and bind the requested domains, target period, language, and selected school into the confirmed reading contract.`;
 }
 
+function reuseInstruction(system: System): string {
+  const same = system === "liuyao" ? "the same question and cast" : "the same subject and confirmed details";
+  return `Skip steps 1 and 2 when the exact \`canonicalResult\` for ${same} is already in this conversation, keep its confirmed \`readingContract\`, and go to step 3; recalculate only if it is missing, truncated or any detail changed.`;
+}
+
 function calculationInstruction(system: System): string {
-  const reuse = system === "liuyao"
-    ? "Reuse the exact `canonicalResult` already in this conversation for the same question and cast instead of calling the calculator or its confirm tool again; recalculate only if it is missing, truncated or any detail changed."
-    : "Reuse the exact `canonicalResult` already in this conversation for the same subject and confirmed details instead of calling the calculator or its confirm tool again; recalculate only if it is missing, truncated or any detail changed.";
   const call = system === "liuyao"
     ? "For supplied lines, call `calculate_liuyao_chart` with the exact six lines in bottom-to-top order, the exact confirmed question, and `confirmedQuestion: true`; for a confirmed virtual cast, call `cast_liuyao` with the exact `confirmationToken`, exact resolved fields, and `confirmedQuestion: true`."
     : "Call `generate_personal_profile` with the exact `confirmationToken`, resolved fields, and confirmed birth details.";
-  return `${call} Use only the exact nested \`structuredContent.canonicalResult\` from that calculator tool result in the current conversation. Never pass the whole enriched \`structuredContent\`, display data, or reconstructed data, and never use stale, other-conversation, or remembered facts. ${reuse}`;
+  return `${call} Use only the exact nested \`structuredContent.canonicalResult\` from that calculator tool result in the current conversation. Never pass the whole enriched \`structuredContent\`, display data, or reconstructed data, and never use stale, other-conversation, or remembered facts.`;
 }
 
 /**
@@ -838,7 +840,7 @@ function draftInstruction(system: System): string {
 
 function runtimeSequence(system: System, calculationSchemaVersion: string): string[] {
   return [
-    `1. **confirm** ${confirmationInstruction(system)}`,
+    `1. **confirm** ${reuseInstruction(system)} ${confirmationInstruction(system)}`,
     `2. **calculate** ${calculationInstruction(system)} Require its \`system\` to be \`${system}\` and its \`schemaVersion\` to be exactly \`${calculationSchemaVersion}\`; on mismatch stop as unavailable rather than repairing or recalculating it.`,
     "3. **prepare_interpretation** Call `prepare_interpretation` with the confirmed `system`, that exact `canonicalResult`, the same optional exact `temporalResult`, and the same confirmed `readingContract`. Retain both returned digests—`calculationDigest` and `preparedContextDigest`—plus `reportScaffold`, complete ordered `methodPlan`, evidence index, temporal availability, and limitations without editing them. The `reportScaffold` field `calculationDigest` must equal the returned `calculationDigest` exactly; `preparedContextDigest` is a separate validator input and must never be copied into the report.",
     "4. **read_complete_method_pack** Read the complete packaged method pack [from its first heading through every `**End method card:**` marker](references/method-pack.md). Follow the prepared `methodPlan` order and statuses exactly: execute only `active` cards and preserve every `unavailable` or `disputed` card, prerequisite, obligation, and temporal layer as a limitation. Never use a partial reference or source narrative. Never use remembered traditional meanings.",

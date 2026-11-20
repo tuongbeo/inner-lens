@@ -18,9 +18,9 @@ const starTranslations: Record<string, string> = {
   // Soft/tough/special stars (in addition to the fourteen major stars above).
   天魁: "Thiên Khôi", 天钺: "Thiên Việt", 擎羊: "Kình Dương", 陀罗: "Đà La",
   地空: "Địa Không", 地劫: "Địa Kiếp", 禄存: "Lộc Tồn", 天马: "Thiên Mã",
-  // Remaining adjective/decorative stars — the complete rest of the set iztro
-  // can place in a natal chart, verified by sampling 1,440 charts and
-  // cross-referencing iztro's own zh-CN/vi-VN locale files.
+  // Remaining adjective/decorative stars the calculator can place in a natal chart.
+  // Completeness is guarded by "translates every star name for a sweep of charts" in
+  // test/ziwei-view-model.test.ts: a star added to the calculator without a translation fails it.
   三台: "Tam Thai", 八座: "Bát Tọa", 凤阁: "Phụng Các", 华盖: "Hoa Cái", 台辅: "Đài Phụ",
   咸池: "Hàm Trì", 天伤: "Thiên Thương", 天使: "Thiên Sứ", 天刑: "Thiên Hình", 天厨: "Thiên Trù",
   天哭: "Thiên Khốc", 天喜: "Thiên Hỷ", 天姚: "Thiên Diêu", 天官: "Thiên Quan", 天寿: "Thiên Thọ",

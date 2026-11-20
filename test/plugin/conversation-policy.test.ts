@@ -169,6 +169,12 @@ describe("MCP conversation policy", () => {
     expect(nextStep("liuyao")).not.toContain("generate_personal_profile");
   });
 
+  it("names the three skills in the server instructions", () => {
+    for (const skill of ["interpret-ziwei", "interpret-bazi", "interpret-liuyao"]) expect(SERVER_INSTRUCTIONS).toContain(skill);
+    expect(SERVER_INSTRUCTIONS).toContain("list the installed skills");
+    expect(conversationPolicy.length).toBeLessThan(1_200);
+  });
+
   it("names the skill in per-system tool guidance", () => {
     for (const system of ["liuyao", "bazi", "ziwei"] as const) {
       expect(toolGuidance(system)).toContain(`interpret-${system}`);

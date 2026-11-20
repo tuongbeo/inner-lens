@@ -222,6 +222,7 @@ export const INTERPRETATION_RULE = `
 INTERPRETATION PROCESS:
 - After a successful calculation, identify the subject and selected canonical school, then pass only that result's exact current-conversation nested canonicalResult to registered prepare_interpretation, never enriched structuredContent.
 - Do not interpret directly from overview. Its evidence is display-only and cannot satisfy version-2 evidence references.
+- The skills are named interpret-ziwei, interpret-bazi and interpret-liuyao: read the one for the result's system, and list the installed skills if you cannot find it, before calling prepare_interpretation.
 - Follow the matching generated Skill, complete the ordered method pack, draft ${reportContractHint}, call validate_interpretation_report, and let the report widget render only the returned validatedReport or deterministic facts-only fallback.
 - The stateless Worker validates the literal attempt supplied. Generated Skills enforce at most one repair: after an invalid attempt 1 they may submit one repaired attempt 2; if that is invalid, attempt 2 becomes facts-only.
 - ${activationPosture()}

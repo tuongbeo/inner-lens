@@ -83,9 +83,9 @@ export type ProfileInput = {
  */
 export const CANONICAL_DUPLICATE_FIELDS = ["palaces", "pillars", "lifePalaceId", "bodyPalaceId", "dayMasterId", "relationFacts", "luckPillars"] as const;
 
-function withoutCanonicalDuplicates(result: object): Record<string, unknown> {
+function withoutCanonicalDuplicates<T extends object>(result: T): Omit<T, (typeof CANONICAL_DUPLICATE_FIELDS)[number]> {
   const duplicated: readonly string[] = CANONICAL_DUPLICATE_FIELDS;
-  return Object.fromEntries(Object.entries(result).filter(([key]) => !duplicated.includes(key)));
+  return Object.fromEntries(Object.entries(result).filter(([key]) => !duplicated.includes(key))) as Omit<T, (typeof CANONICAL_DUPLICATE_FIELDS)[number]>;
 }
 
 /** A malformed calculator payload must not fail the primary profile result; this is presentation, not the tool contract. */

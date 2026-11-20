@@ -627,10 +627,14 @@ describe("generated Skill package", () => {
 });
 
 describe("generated skills reuse an existing calculation", () => {
-  it.each(["interpret-ziwei", "interpret-bazi", "interpret-liuyao"])("%s step 2 reuses the exact canonicalResult already in the conversation", (name) => {
+  it.each(["interpret-ziwei", "interpret-bazi", "interpret-liuyao"])("%s step 1 skips to step 3 when the exact canonicalResult is already in the conversation", (name) => {
     const text = readFileSync(join(root, "skills", name, "SKILL.md"), "utf8");
-    const step = text.split("\n").find((line) => line.startsWith("2. **calculate**"))!;
-    expect(step).toContain("already in this conversation");
-    expect(step).toContain("recalculate only if");
+    const lines = text.split("\n");
+    const first = lines.find((line) => line.startsWith("1. **confirm**"))!;
+    expect(first).toContain("Skip steps 1 and 2 when the exact `canonicalResult`");
+    expect(first).toContain("already in this conversation");
+    expect(first).toContain("recalculate only if");
+    const second = lines.find((line) => line.startsWith("2. **calculate**"))!;
+    expect(second).not.toContain("already in this conversation");
   });
 });
