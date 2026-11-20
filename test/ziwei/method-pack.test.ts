@@ -483,6 +483,16 @@ describe("Ziwei Zhongzhou method pack", () => {
     const methodPack = readFileSync("skills/interpret-ziwei/references/method-pack.md", "utf8");
     expect(methodPack).toContain("DOMAIN_PALACE_MAP:=");
     expect(methodPack).toContain("ziwei.palace.spouse");
+    expect(domain.sources).toContainEqual(expect.objectContaining({
+      sourceId: "linden-ziwei-method-authority",
+      locator: "references/gongwei.md#L11-L19",
+      revision: REVISION,
+    }));
+    const rows = normalizationRows(
+      readFileSync("standards/references/ziwei/linden-normalization.md", "utf8"),
+    );
+    expect(rows.find(({ locator }) => locator === "references/gongwei.md#L11-L19"))
+      .toMatchObject({ decision: "adapt-procedure", target: "ziwei.method.domain-analysis.v1" });
   });
 
   it("hash-locks every inspected Linden file and covers every vendored line exactly once", () => {

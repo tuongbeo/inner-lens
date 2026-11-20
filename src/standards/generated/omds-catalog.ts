@@ -1,6 +1,6 @@
 import type { OmdsCatalogData } from "../types.js";
 
-export const OMDS_CATALOG_DIGEST = "sha256:8a93f2344ff56caf707704b08dfe0b7bf4de57628805b09a7627b9dea9f09b01";
+export const OMDS_CATALOG_DIGEST = "sha256:c2b00c93a2f6cfe0d43169d17841e6a77cb9fbc8113535bac6d9a8c8eafa3eae";
 export const omdsCatalogData = {
   "definitions": [
     {
@@ -11636,6 +11636,12 @@ export const omdsCatalogData = {
         {
           "locator": "README.md#L69-L78",
           "note": "Owner-attested method authority backing ziwei.claim.domain-analysis.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-method-authority"
+        },
+        {
+          "locator": "references/gongwei.md#L11-L19",
+          "note": "Only the palace-to-domain column (主掌) of the palace table rows for 命宫, 夫妻宫, 财帛宫 and 官禄宫 is adopted, to select the target palace for the four mapped domains of DOMAIN_PALACE_MAP; the person-level columns (e.g. 感情模式、配偶特征、婚姻质量), the yin-yang and five-phase columns, and every other palace row stay excluded.",
           "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
           "sourceId": "linden-ziwei-method-authority"
         }

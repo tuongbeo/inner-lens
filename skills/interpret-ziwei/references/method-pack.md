@@ -532,6 +532,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `README.md#L69-L78`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Owner-attested method authority backing ziwei.claim.domain-analysis.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
+- Source `linden-ziwei-method-authority`
+  - Locator: `references/gongwei.md#L11-L19`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Only the palace-to-domain column (主掌) of the palace table rows for 命宫, 夫妻宫, 财帛宫 and 官禄宫 is adopted, to select the target palace for the four mapped domains of DOMAIN_PALACE_MAP; the person-level columns (e.g. 感情模式、配偶特征、婚姻质量), the yin-yang and five-phase columns, and every other palace row stay excluded.
 
 **End method card:** `ziwei.method.domain-analysis.v1`
 
