@@ -77,6 +77,17 @@ export type ProfileInput = {
   confirmationToken: string;
 };
 
+/**
+ * Top-level calculator fields that repeat `canonicalResult` verbatim. The output schema declares them
+ * optional, so dropping them keeps the published contract while removing duplicate model-visible data.
+ */
+export const CANONICAL_DUPLICATE_FIELDS = ["palaces", "pillars", "lifePalaceId", "bodyPalaceId", "dayMasterId", "relationFacts", "luckPillars"] as const;
+
+function withoutCanonicalDuplicates(result: object): Record<string, unknown> {
+  const duplicated: readonly string[] = CANONICAL_DUPLICATE_FIELDS;
+  return Object.fromEntries(Object.entries(result).filter(([key]) => !duplicated.includes(key)));
+}
+
 /** A malformed calculator payload must not fail the primary profile result; this is presentation, not the tool contract. */
 function safePresentationExtra<T>(build: () => T): T | undefined {
   try {
@@ -161,7 +172,7 @@ export async function generateProfile(service: InsightService, input: ProfileInp
     // Built once and shared by structuredContent.viewModel and _meta.chartPresentation.
     const baziViewModel = input.system === "bazi" ? safePresentationExtra(() => createBaziViewModel(result)) : undefined;
     const enrichedResult = {
-      ...result,
+      ...withoutCanonicalDuplicates(result),
       canonicalResult,
       interpretationPolicy: interpretationPolicy(input.system, input.subjectName),
       inputConfidence,

@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import type { CalculatorPort } from "../src/core/contracts.js";
 import { InsightService } from "../src/core/insight-service.js";
 import { encodeConfirmationToken, type BirthConfirmationPayload } from "../src/time/confirmation-token.js";
-import { generateProfile } from "../src/tools/profile.js";
+import { CANONICAL_DUPLICATE_FIELDS, generateProfile } from "../src/tools/profile.js";
+import { exportZiweiChart } from "../src/tools/ziwei-chart.js";
 import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
 import { BaziCalculator } from "../src/calculators/bazi-calculator.js";
 
@@ -253,5 +254,61 @@ describe("generateProfile _meta.chartPresentation", () => {
     });
     expect(result.isError).toBeUndefined();
     expect(result).not.toHaveProperty("_meta");
+  });
+});
+
+describe("generateProfile payload deduplication", () => {
+  const ziweiPayload: BirthConfirmationPayload = {
+    kind: "birth", system: "ziwei", birthDate: "1991-02-01", birthTime: "19:45", calendar: "gregorian",
+    isLeapMonth: false, gender: "M", timezone: "Asia/Ho_Chi_Minh", longitude: undefined,
+    timeBasis: "civil", dayBoundaryConvention: "civil-midnight", repeatedTimeDisambiguation: undefined,
+    place: undefined, subjectName: "Nguyễn Văn A",
+  };
+  const baziPayload: BirthConfirmationPayload = { ...ziweiPayload, system: "bazi" };
+
+  async function profileFor(system: "ziwei" | "bazi") {
+    const payload = system === "ziwei" ? ziweiPayload : baziPayload;
+    const service = new InsightService(system === "ziwei" ? new ZiweiCalculator() : new BaziCalculator());
+    const result = await generateProfile(service, {
+      system, birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh",
+      gender: "M", subjectName: "Nguyễn Văn A", confirmationToken: tokenFor(payload),
+    });
+    expect(result.isError).toBeUndefined();
+    return result.structuredContent as Record<string, any>;
+  }
+
+  it.each(["ziwei", "bazi"] as const)("does not repeat canonical fields at the top level for %s", async (system) => {
+    const content = await profileFor(system);
+    for (const field of CANONICAL_DUPLICATE_FIELDS) expect(content).not.toHaveProperty(field);
+    for (const kept of ["system", "schemaVersion", "schoolProfileId", "assumptions", "provenance", "display", "canonicalResult", "interpretationPolicy", "inputConfidence"]) {
+      expect(content).toHaveProperty(kept);
+    }
+    if (system === "ziwei") expect(content.canonicalResult.palaces).toHaveLength(12);
+    else expect(content.canonicalResult.pillars.length).toBeGreaterThan(0);
+  });
+
+  it.each(["ziwei", "bazi"] as const)("leaves canonicalResult identical to the calculator output for %s", async (system) => {
+    const content = await profileFor(system);
+    const service = new InsightService(system === "ziwei" ? new ZiweiCalculator() : new BaziCalculator());
+    const direct = await service.getProfile({
+      system,
+      birth: {
+        subjectName: "Nguyễn Văn A", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh",
+        place: undefined, calendar: "gregorian", isLeapMonth: false, gender: "M", longitude: undefined,
+        timeBasis: "civil", dayBoundaryConvention: "civil-midnight", repeatedTimeDisambiguation: undefined,
+      },
+    });
+    expect(content.canonicalResult).toEqual(direct);
+  });
+
+  it("keeps the model-visible profile payload within budget", async () => {
+    expect(Buffer.byteLength(JSON.stringify(await profileFor("ziwei")))).toBeLessThan(68 * 1024);
+    expect(Buffer.byteLength(JSON.stringify(await profileFor("bazi")))).toBeLessThan(27 * 1024);
+  });
+
+  it("still feeds export_ziwei_chart from the whole structured result", async () => {
+    const exported = exportZiweiChart({ rawProfile: await profileFor("ziwei") });
+    expect(exported.isError).toBeUndefined();
+    expect((exported.structuredContent as { viewModel: { palaces: unknown[] } }).viewModel.palaces).toHaveLength(12);
   });
 });
