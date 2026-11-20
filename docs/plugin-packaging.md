@@ -133,39 +133,20 @@ bg.convert("RGB").save("assets/icon.png")
    `.codex-plugin/plugin.json`.
 3. Edit that manifest: bump `version`, add `mcpServers`, `interface.logo`, and
    `interface.composerIcon`, and update listing text if needed. Check the 30-character limits.
-4. Assemble the layout above and zip it. A reproducible builder:
+4. Build the ZIP with the script (it sets `version`, `mcpServers`, `logo` and `composerIcon`,
+   flattens the icon onto white, checks the listing limits and that every skill link resolves,
+   and writes `dist-plugin/inner-lens-<name>-<version>.zip`):
 
-```python
-import json, zipfile
-
-FILES = """references/report-contract.md
-skills/interpret-bazi/SKILL.md
-skills/interpret-bazi/references/method-pack.md
-skills/interpret-liuyao/SKILL.md
-skills/interpret-liuyao/references/method-pack.md
-skills/interpret-ziwei/SKILL.md
-skills/interpret-ziwei/references/method-pack.md
-skills/synthesize-metaphysics/SKILL.md
-skills/synthesize-metaphysics/references/synthesis-contract.md""".split()
-
-def add(z, name, data):
-    info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
-    info.compress_type = zipfile.ZIP_DEFLATED
-    info.external_attr = 0o644 << 16
-    z.writestr(info, data)
-
-manifest = json.load(open("dashboard/plugin.json", encoding="utf-8"))  # edited released manifest
-with zipfile.ZipFile("inner-lens-app-6a932278-X.Y.Z.zip", "w", zipfile.ZIP_DEFLATED) as z:
-    add(z, ".codex-plugin/plugin.json", (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode())
-    add(z, ".mcp.json", open(".mcp.json", "rb").read())
-    add(z, "assets/logo.png", open("assets/logo.png", "rb").read())
-    add(z, "assets/icon.png", open("assets/icon.png", "rb").read())
-    for f in FILES:
-        add(z, f, open(f, "rb").read())
+```sh
+python3 scripts/build-chatgpt-plugin-zip.py --manifest path/to/released/plugin.json --version 1.0.3
 ```
 
-5. Check before upload: `unzip -l` shows the 13 files at the root; `plugin.json` parses and has
-   the expected `version`, `mcpServers`, `logo`, `composerIcon`; every skill link resolves.
+   It refuses to reuse the manifest's version, a subtitle or name over 30 characters, a missing
+   category, or a non-https URL. Flattening a transparent icon needs Pillow
+   (`pip install pillow`); an opaque PNG passed with `--icon` needs nothing. Tests:
+   `test/scripts/build-chatgpt-plugin-zip.test.ts`.
+5. Check before upload: the script lists the 13 files at the ZIP root; open `plugin.json` in the
+   ZIP once to confirm the listing text.
 6. Upload to the existing plugin. Each upload creates a package version with its own checks and
    review **(docs)**.
 
