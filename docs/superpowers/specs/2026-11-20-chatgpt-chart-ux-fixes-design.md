@@ -29,6 +29,21 @@ Chủ dự án cũng muốn biết có nên dùng popup lựa chọn của ChatG
 
 **Chưa kiểm chứng:** nguyên nhân render hai lần chỉ là giả thuyết (ChatGPT chạy lại skill từ đầu ở câu hỏi tiếp theo và gọi lại `generate_personal_profile`). Không thể tái hiện trong môi trường này vì cần ChatGPT thật.
 
+### Bằng chứng bổ sung từ ChatGPT thật (chủ dự án chạy 3 prompt, desktop macOS, đương số khác)
+
+Lưu ý độ tin cậy: đây là lời tự thuật của ChatGPT, không phải log; ChatGPT nói rõ không quan sát được giao diện widget.
+
+| Phát hiện | Ý nghĩa |
+|---|---|
+| Trong cuộc trò chuyện này: 1 lần `generate_personal_profile`, **0 lần gọi lại sau khi có lá số**, kết quả vẫn còn trong ngữ cảnh | **Giả thuyết "tính lại ở câu hỏi tiếp theo" chưa được xác nhận.** Cuộc này không có render trùng; cần bản ghi từ đúng cuộc trò chuyện bị trùng (iOS) |
+| `confirm_birth_details` bị gọi 2 lần: lần 1 giờ mặt trời thực, lần 2 chuyển sang `civil`. ChatGPT tự thừa nhận "giờ dân sự là phương án tôi đề xuất", chưa phải người dùng chọn | Model đã tự chọn thay người dùng, đúng điều policy cấm. Củng cố nhu cầu lựa chọn đánh số cố định (hạng mục D) |
+| ChatGPT gọi `list_resources` với `Inner_Lens` 4 lần và tìm skill theo từ khóa `ziwei` nhưng **không tìm thấy** | Tốn lượt gọi và token; và skill không có mặt trong cuộc trò chuyện |
+| ChatGPT **không gọi `prepare_interpretation` lẫn `validate_interpretation_report`**; tự trả lời từ `canonicalResult` và `viewModel` | **Nguyên nhân khả dĩ nhất của luận giải chung chung:** pipeline không chạy |
+| `overview.sections` có 7 domain đều `mappingStatus: "unavailable"`, `methodCardIds` rỗng | Phần model thấy trước khi luận giải gần như trống, nên nó không có gì cụ thể để nói |
+| `viewModel` có `龙德`, `大耗`, `劫杀` chưa dịch trên đương số khác | Xác nhận lỗi A không riêng đương số ban đầu (ChatGPT liệt kê 3 trong 4 sao) |
+
+Giải thích cho phát hiện về skill (đọc `docs/connect-chatgpt.md`): bốn skill chỉ đến người dùng qua gói plugin cài từ marketplace (`.codex-plugin/plugin.json`). Người dùng chỉ kết nối app trong chat thì **không có skill**, trong khi mô tả tool, `SERVER_INSTRUCTIONS` và `prepare_interpretation` đều bảo model "follow the matching generated Skill". Đây là giả thuyết mạnh nhưng chưa được kiểm chứng trực tiếp (xem hạng mục C).
+
 ## 3. Mục tiêu, không phải mục tiêu, và điều coi là thất bại
 
 **Mục tiêu**
@@ -95,9 +110,13 @@ B được làm thành hai bước, bước sau có cổng kiểm chứng **[quy
 3. Chỉnh skill `interpret-ziwei`, `interpret-bazi`, `interpret-liuyao` và mô tả tool **[quyết định của người viết]**: "cùng dữ liệu đã xác nhận" nghĩa là cùng đương số và cùng các dữ kiện sinh mà chính người dùng đã nêu và xác nhận trong cuộc trò chuyện này, model tự đối chiếu với lời người dùng; nếu đã có `canonicalResult` hợp lệ như vậy thì dùng lại nó cho `prepare_interpretation` và `validate_interpretation_report`, không gọi lại `generate_personal_profile` hay `confirm_birth_details`. `prepare_interpretation` chỉ nhận `canonicalResult`, không cần token, nên việc dùng lại không bị token 10 phút giới hạn. Chỉ khi `canonicalResult` không còn trong ngữ cảnh (hoặc bị cắt) hoặc dữ kiện đã đổi thì mới tính lại, kèm `confirm_birth_details` mới theo quy tắc hiện hành. Quy tắc cô lập giữa các cuộc trò chuyện và đương số không đổi.
 4. Ràng buộc: mô tả tool bị giới hạn ký tự bởi `test/plugin/conversation-policy.test.ts` (`profileToolGuidance` dưới 500 ký tự); skill phải được sinh lại bằng `npm run generate:skills` và qua `npm run check:skills`.
 
-### C. Luận giải chung chung (chỉ điều tra, chưa đổi code)
+### C. Luận giải chung chung (giả thuyết chính đã rõ hơn, chưa đổi code)
 
-Chưa có bản ghi một lần lỗi thật nên chưa chốt thay đổi. Hai đòn bẩy ứng viên sẽ cân nhắc sau khi có bản ghi:
+Giả thuyết chính: model không có skill nên không chạy pipeline `prepare_interpretation` → `validate_interpretation_report`. Ứng viên sửa (chưa chốt, cần xác nhận giả thuyết bằng một prompt hỏi ChatGPT xem skill `interpret-ziwei` có khả dụng trong chat không):
+- Làm pipeline tự đủ trong MCP, không phụ thuộc skill: đưa quy trình bắt buộc (thứ tự gọi, quy tắc dựng báo cáo v2) vào kết quả `generate_personal_profile` hoặc `SERVER_INSTRUCTIONS` ở dạng gọn, và/hoặc phơi bày nội dung skill qua một MCP resource mà model đọc được. Cần cân nhắc ngân sách ký tự mô tả tool và kích thước method pack.
+- Nếu bản ghi cho thấy skill có mặt nhưng bị bỏ qua: tăng độ rõ của chỉ dẫn trong mô tả tool.
+
+Hai đòn bẩy bổ sung sau khi pipeline chạy:
 - Bước 7 của skill đang yêu cầu "Stop after the validator result". Có thể cho phép một đoạn tóm tắt ngắn chỉ diễn đạt lại các claim nằm trong `validatedReport`, không thêm claim mới. Việc này không mâu thuẫn với chính sách "không tóm tắt claim không có trong `validatedReport`".
 - Khi rơi vào facts-only fallback, widget chỉ liệt kê `evidenceId` và `factPath`; cân nhắc hiển thị tên dễ đọc.
 
@@ -106,7 +125,8 @@ Chưa có bản ghi một lần lỗi thật nên chưa chốt thay đổi. Hai 
 1. `confirm_birth_details` và `confirm_casting_details` trả thêm trường có cấu trúc `pendingChoices` **[quyết định của người viết]**, chỉ cho các điểm mà server thật sự thấy được và chưa có mặc định: (a) hiệu chỉnh giờ mặt trời thực làm đổi ngày hoặc canh giờ so với giờ dân sự (hiện đã có câu hỏi, chuyển thành lựa chọn đánh số); (b) tháng nhuận khi nhập âm lịch; (c) khoảng 23:00–23:59 liên quan quy ước ranh giới giờ Tý. Mặc định hiện có (ví dụ giờ mặt trời thực khi có kinh độ) không tạo thêm câu hỏi. Quy ước ngày DD/MM hay MM/DD và sáng hay chiều là việc phía model (server chỉ nhận ngày đã chuẩn hóa), nên chỉ được ghi thành định dạng lựa chọn đánh số trong `BIRTH_CLARIFICATION_RULE`. Mỗi mục gồm `id`, nhãn và danh sách lựa chọn cố định. Tất cả được gộp vào đúng một lượt xác nhận như hiện nay, không thêm lượt hỏi. `pendingChoices` chỉ mang tính hướng dẫn: server không ép được model, và đây là giới hạn đã biết.
 2. Câu xác nhận kết thúc bằng danh sách đánh số cố định tương ứng, ví dụ "1. Dùng giờ mặt trời thực  2. Dùng giờ dân sự", để người dùng chỉ cần trả lời bằng số.
 3. Cập nhật `BIRTH_CLARIFICATION_RULE` để ChatGPT hỏi theo danh sách này thay vì tự diễn đạt. Quy tắc "relay verbatim" và tính toàn vẹn của `confirmationToken` giữ nguyên.
-4. Không làm popup form. Ghi chú theo dõi: ChatGPT mobile chưa hỗ trợ; xem lại khi tài liệu OpenAI thay đổi.
+4. Không làm popup form trong bản này. Ghi chú theo dõi: spec OpenAI ghi form hỗ trợ **Desktop** và Web (Work), **không** hỗ trợ iOS/Android; vì chủ dự án dùng cả hai, một giải pháp chỉ có popup sẽ bỏ sót mobile. Có thể bổ sung popup cho desktop sau, dưới dạng nâng cấp, khi chấp nhận nâng giao thức MCP.
+5. Ngoài danh sách đánh số, quy tắc mới: model không được tự chọn thay người dùng một lựa chọn trong `pendingChoices` (ví dụ chuyển sang giờ dân sự) mà không có câu trả lời của người dùng. Hành vi này đã quan sát được ở ChatGPT thật.
 
 ## 6. Ràng buộc
 
@@ -136,3 +156,4 @@ Kiểm thử thủ công trên ChatGPT thật là cổng riêng, không thay th�
 
 1. Có chấp nhận thay đổi hình dạng đầu ra của `generate_personal_profile` (bỏ phần lặp top-level) khi Inner Lens đã nộp hồ sơ cho OpenAI không? Nếu có ràng buộc phải nộp lại, B-a có thể phải giữ nguyên các trường top-level và chỉ giảm phần `content`.
 2. Chủ dự án có thể tự chạy probe `_meta` trên ChatGPT thật (một lần, vài phút) để mở cổng cho B-b không?
+3. Chủ dự án có chạy được lại prompt kiểm chứng việc tạo 2 lần trong **đúng cuộc trò chuyện bị trùng** (bản iOS) không? Cuộc đã kiểm tra không có trùng nên giả thuyết B chưa được xác nhận.
