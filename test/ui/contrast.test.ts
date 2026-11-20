@@ -56,6 +56,11 @@ describe.each([["light", light], ["dark", dark]] as const)("%s theme contrast", 
       expect(ratio(t["--muted"], t[bg]), `--muted on ${bg}`).toBeGreaterThanOrEqual(4.5);
     }
   });
+  it("ink and muted text >= 4.5 on the tam hợp tint", () => {
+    expect(t["--tint"], "--tint").toBeDefined();
+    expect(ratio(t["--ink"], t["--tint"])).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(t["--muted"], t["--tint"])).toBeGreaterThanOrEqual(4.5);
+  });
   it("ink on panel >= 4.5", () => {
     expect(ratio(t["--ink"], t["--panel"])).toBeGreaterThanOrEqual(4.5);
   });

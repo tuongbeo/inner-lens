@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
 import { createZiweiViewModel, type ZiweiViewModel } from "../../src/presentation/ziwei-view-model.js";
 import { renderZiwei } from "../../src/ui/ziwei.js";
+import { palaceRelations } from "../../src/ui/ziwei-relations.js";
 import { MUTAGEN_BADGES, PALACE_SEQUENCE } from "../../src/ui/tokens.js";
 
 async function canonicalViewModel(): Promise<ZiweiViewModel> {
@@ -14,9 +15,9 @@ async function canonicalViewModel(): Promise<ZiweiViewModel> {
   return createZiweiViewModel(result);
 }
 
-function render(vm: ZiweiViewModel): HTMLElement {
+function render(vm: ZiweiViewModel, options?: { compact?: boolean }): HTMLElement {
   const doc = new JSDOM("<!doctype html><body></body>").window.document;
-  const node = renderZiwei(doc, vm);
+  const node = renderZiwei(doc, vm, options);
   doc.body.appendChild(node);
   return node;
 }
@@ -60,17 +61,18 @@ describe("renderZiwei", () => {
     expect(seen.size).toBeGreaterThan(1);
   });
 
-  it("shows Tiểu Hạn ages per palace", async () => {
+  it("shows Tiểu Hạn ages in the detail of the selected palace", async () => {
     const vm = await canonicalViewModel();
     const root = render(vm);
     for (const palace of vm.palaces) {
-      const card = root.querySelector(`[data-palace-index="${palace.index}"]`) as HTMLElement;
-      const th = card.querySelector(".tieuhan") as HTMLElement;
+      (root.querySelector(`[data-palace-index="${palace.index}"]`) as HTMLElement).click();
+      const th = root.querySelector(".palace-detail .tieuhan") as HTMLElement;
       expect(th).not.toBeNull();
       expect(th.textContent).toContain("Tiểu Hạn");
       expect(palace.tieuHan.length).toBeGreaterThan(0);
       expect(th.textContent).toContain(palace.tieuHan.join(" "));
     }
+    expect(root.querySelectorAll(".palace-cell .tieuhan")).toHaveLength(0);
   });
 
   it("lists adjective stars in a compact row without repeating void marks", async () => {
@@ -109,21 +111,20 @@ describe("renderZiwei", () => {
     expect(empty.querySelector(".birth-mutagens")).toBeNull();
   });
 
-  it("emits palaces in Mệnh-to-Phụ Mẫu order for the narrow list", async () => {
+  it("places each grid cell by its palace position and lists all palaces in Mệnh-to-Phụ Mẫu order when compact", async () => {
     const vm = await canonicalViewModel();
-    const root = render(vm);
-    const cards = Array.from(root.querySelectorAll("[data-palace-index]")) as HTMLElement[];
-    expect(cards.length).toBe(12);
-    const order = cards.map((c) => Number(c.dataset.palaceIndex));
-    const expected = [...vm.palaces]
-      .sort((a, b) => PALACE_SEQUENCE.indexOf(a.name.source) - PALACE_SEQUENCE.indexOf(b.name.source))
-      .map((p) => p.index);
-    expect(order).toEqual(expected);
+    const desktop = render(vm);
     for (const palace of vm.palaces) {
-      const card = root.querySelector(`[data-palace-index="${palace.index}"]`) as HTMLElement;
+      const card = desktop.querySelector(`[data-palace-index="${palace.index}"]`) as HTMLElement;
       expect(card.style.getPropertyValue("--row")).toBe(String(palace.position.row + 1));
       expect(card.style.getPropertyValue("--col")).toBe(String(palace.position.column + 1));
     }
+    const compact = render(vm, { compact: true });
+    const entries = Array.from(compact.querySelectorAll("details.all-palaces .palace-entry")) as HTMLElement[];
+    const expected = [...vm.palaces]
+      .sort((a, b) => PALACE_SEQUENCE.indexOf(a.name.source) - PALACE_SEQUENCE.indexOf(b.name.source))
+      .map((p) => p.index);
+    expect(entries.map((e) => Number(e.dataset.allIndex))).toEqual(expected);
   });
 
   it("keeps the center panel facts", async () => {
@@ -260,5 +261,96 @@ describe("legacy yearlyMutagens without translated names", () => {
       "命宫", "兄弟", "夫妻", "子女", "财帛", "疾厄", "迁移", "仆役", "官禄", "田宅", "福德", "父母",
     ]);
     expect(new Set(PALACE_SEQUENCE).size).toBe(12);
+  });
+});
+
+describe("renderZiwei selection and layouts", () => {
+  const cellsWith = (root: HTMLElement, cls: string) => Array.from(root.querySelectorAll(`.palace-cell.${cls}`)) as HTMLElement[];
+  const indexOf = (el: HTMLElement) => Number(el.dataset.palaceIndex);
+
+  it("selects the Mệnh palace by default with one opposite and two trine cells", async () => {
+    const vm = await canonicalViewModel();
+    const root = render(vm);
+    const soul = vm.palaces.find((p) => p.isSoulPalace)!.index;
+    const relations = palaceRelations(soul);
+    expect(cellsWith(root, "sel").map(indexOf)).toEqual([soul]);
+    expect(cellsWith(root, "opp").map(indexOf)).toEqual([relations.opposite]);
+    expect(cellsWith(root, "tri").map(indexOf).sort()).toEqual([...relations.trines].sort());
+    expect((root.querySelector('.palace-cell[aria-pressed="true"]') as HTMLElement).dataset.palaceIndex).toBe(String(soul));
+    expect(root.querySelectorAll('.palace-cell[aria-pressed="true"]')).toHaveLength(1);
+  });
+
+  it("moves the selection, the relations and the detail when another cell is clicked", async () => {
+    const vm = await canonicalViewModel();
+    const root = render(vm);
+    const target = vm.palaces.find((p) => !p.isSoulPalace && p.index === 3)!;
+    (root.querySelector(`[data-palace-index="${target.index}"]`) as HTMLElement).click();
+    const relations = palaceRelations(target.index);
+    expect(cellsWith(root, "sel").map(indexOf)).toEqual([target.index]);
+    expect(cellsWith(root, "opp").map(indexOf)).toEqual([relations.opposite]);
+    expect(cellsWith(root, "tri")).toHaveLength(2);
+    expect(root.querySelector(".palace-detail h2")!.textContent).toContain(target.name.translated);
+    // Clicking the same cell again keeps exactly one selection.
+    (root.querySelector(`[data-palace-index="${target.index}"]`) as HTMLElement).click();
+    expect(cellsWith(root, "sel")).toHaveLength(1);
+    expect(cellsWith(root, "opp")).toHaveLength(1);
+  });
+
+  it("says Vô chính diệu without major stars and Không có sao only when every list is empty", async () => {
+    const vm = structuredClone(await canonicalViewModel());
+    const noMajor = vm.palaces.find((p) => p.majorStars.length > 0 && p.minorStars.length > 0)!;
+    noMajor.majorStars = [];
+    const empty = vm.palaces.find((p) => p !== noMajor)!;
+    empty.majorStars = []; empty.minorStars = []; empty.adjectiveStars = [];
+    const root = render(vm);
+    const stars = (p: { index: number }) => (root.querySelector(`[data-palace-index="${p.index}"] .stars`) as HTMLElement).textContent ?? "";
+    expect(stars(noMajor)).toContain("Vô chính diệu");
+    expect(stars(noMajor)).not.toContain("Không có sao");
+    expect(stars(empty)).toBe("Không có sao");
+    expect(root.textContent).not.toContain("Không có dữ liệu sao");
+  });
+
+  it("prints Mệnh and Thân badges only when they differ from the palace name", async () => {
+    const vm = structuredClone(await canonicalViewModel());
+    const soul = vm.palaces.find((p) => p.isSoulPalace)!;
+    soul.isBodyPalace = true;
+    for (const p of vm.palaces) if (p !== soul) p.isBodyPalace = false;
+    const root = render(vm);
+    expect((root.querySelector(`[data-palace-index="${soul.index}"] .changing`) as HTMLElement).textContent).toBe("Thân");
+    const other = vm.palaces.find((p) => p !== soul)!;
+    other.isBodyPalace = true;
+    soul.isBodyPalace = false;
+    const second = render(vm);
+    expect(second.querySelector(`[data-palace-index="${soul.index}"] .changing`)).toBeNull();
+    expect((second.querySelector(`[data-palace-index="${other.index}"] .changing`) as HTMLElement).textContent).toBe("Thân");
+  });
+
+  it("renders a palace without majorStars without throwing and without claiming Vô chính diệu", async () => {
+    const vm = structuredClone(await canonicalViewModel());
+    const target = vm.palaces.find((p) => !p.isSoulPalace)!;
+    delete (target as Partial<typeof target>).majorStars;
+    const root = render(vm);
+    expect(root.querySelector(`[data-palace-index="${target.index}"]`)!.textContent).not.toContain("Vô chính diệu");
+  });
+
+  it("builds the compact layout: map, detail, tam phương tứ chính and a closed list of all palaces", async () => {
+    const vm = await canonicalViewModel();
+    const root = render(vm, { compact: true });
+    const soul = vm.palaces.find((p) => p.isSoulPalace)!;
+    expect(root.querySelectorAll(".minimap .palace-cell")).toHaveLength(12);
+    const soulCell = root.querySelector(`.minimap [data-palace-index="${soul.index}"]`) as HTMLElement;
+    expect(soulCell.textContent).toMatch(/^Mệnh/);
+    const cluster = root.querySelector("section.tam-phuong") as HTMLElement;
+    expect(cluster.querySelector("h3")!.textContent).toBe(`Tam phương tứ chính của ${soul.name.translated}`);
+    const cards = Array.from(cluster.querySelectorAll("article")) as HTMLElement[];
+    expect(cards).toHaveLength(3);
+    expect(cards.filter((c) => c.textContent!.includes("Đối cung"))).toHaveLength(1);
+    expect(cards.filter((c) => c.textContent!.includes("Tam hợp"))).toHaveLength(2);
+    expect((root.querySelector("details.all-palaces") as HTMLDetailsElement).open).toBe(false);
+    expect(root.querySelector("details.all-palaces summary")!.textContent).toBe("Xem cả 12 cung");
+    // Selecting another cell updates the cluster heading.
+    const other = vm.palaces.find((p) => p.index !== soul.index)!;
+    (root.querySelector(`.minimap [data-palace-index="${other.index}"]`) as HTMLElement).click();
+    expect(root.querySelector("section.tam-phuong h3")!.textContent).toBe(`Tam phương tứ chính của ${other.name.translated}`);
   });
 });
