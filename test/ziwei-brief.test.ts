@@ -15,6 +15,11 @@ describe("createZiweiInterpretationBrief", () => {
     expect(brief.subjectLabel).toBe("Nguyễn Văn A");
     expect(brief.sections.map((section) => section.domain)).toEqual(expect.arrayContaining(brief.requiredDomains));
     expect(brief.sections.find(({ domain }) => domain === "career")).toMatchObject({
+      mappingStatus: "available",
+      mechanism: "reviewed-method-card",
+      methodCardIds: ["ziwei.method.domain-analysis.v1"],
+    });
+    expect(brief.sections.find(({ domain }) => domain === "health")).toMatchObject({
       mappingStatus: "unavailable",
       mechanism: "unavailable-no-reviewed-canonical-mapping",
       methodCardIds: [],
