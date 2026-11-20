@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
+import { ZIWEI_DOMAIN_PALACE } from "../../src/interpretation/domain-palace-map.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import { omdsCatalog } from "../../src/standards/catalog.js";
 import { loadClaimRuleReviews } from "../../src/standards/claim-rule-review.js";
@@ -493,6 +494,21 @@ describe("Ziwei Zhongzhou method pack", () => {
     );
     expect(rows.find(({ locator }) => locator === "references/gongwei.md#L11-L19"))
       .toMatchObject({ decision: "adapt-procedure", target: "ziwei.method.domain-analysis.v1" });
+  });
+
+  it("keeps the card's DOMAIN_PALACE_MAP text identical to ZIWEI_DOMAIN_PALACE in both directions", () => {
+    const parseMap = (text: string) => {
+      const segments = [...text.matchAll(/DOMAIN_PALACE_MAP:=([^\s,]+)/g)].map((match) => match[1]!);
+      expect(segments).toHaveLength(1);
+      return Object.fromEntries(segments[0]!.split("|").map((pair) => {
+        const [domain, palace, ...rest] = pair.split("=");
+        expect(rest, pair).toEqual([]);
+        return [domain, palace];
+      }));
+    };
+    const expected = { ...ZIWEI_DOMAIN_PALACE };
+    expect(parseMap(readFileSync("skills/interpret-ziwei/references/method-pack.md", "utf8"))).toEqual(expected);
+    expect(parseMap(card("ziwei.method.domain-analysis.v1").workflow.join("\n"))).toEqual(expected);
   });
 
   it("hash-locks every inspected Linden file and covers every vendored line exactly once", () => {

@@ -130,4 +130,4 @@ sources:
   - sourceId: linden-ziwei-method-authority
     locator: references/gongwei.md#L11-L19
     revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
-    note: Only the palace-to-domain column (主掌) of the palace table rows for 命宫, 夫妻宫, 财帛宫 and 官禄宫 is adopted, to select the target palace for the four mapped domains of DOMAIN_PALACE_MAP; the person-level columns (e.g. 感情模式、配偶特征、婚姻质量), the yin-yang and five-phase columns, and every other palace row stay excluded.
+    note: Only the palace identity of the palace table rows for 命宫, 夫妻宫, 财帛宫 and 官禄宫 is adopted, that is which palace corresponds to which of the four mapped domains of DOMAIN_PALACE_MAP; the 主掌 and 关键词 wording is not adopted as meaning, and for 命宫 the 性格 and 先天禀赋 wording is explicitly not adopted. The person-level columns (e.g. 感情模式、配偶特征、婚姻质量), the yin-yang and five-phase columns, and every other palace row stay excluded.
