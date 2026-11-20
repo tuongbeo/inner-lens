@@ -18,9 +18,9 @@ const starTranslations: Record<string, string> = {
   // Soft/tough/special stars (in addition to the fourteen major stars above).
   天魁: "Thiên Khôi", 天钺: "Thiên Việt", 擎羊: "Kình Dương", 陀罗: "Đà La",
   地空: "Địa Không", 地劫: "Địa Kiếp", 禄存: "Lộc Tồn", 天马: "Thiên Mã",
-  // Remaining adjective/decorative stars — the complete rest of the set iztro
-  // can place in a natal chart, verified by sampling 1,440 charts and
-  // cross-referencing iztro's own zh-CN/vi-VN locale files.
+  // Remaining adjective/decorative stars the calculator can place in a natal chart.
+  // Completeness is guarded by "translates every star name for a sweep of charts" in
+  // test/ziwei-view-model.test.ts: a star added to the calculator without a translation fails it.
   三台: "Tam Thai", 八座: "Bát Tọa", 凤阁: "Phụng Các", 华盖: "Hoa Cái", 台辅: "Đài Phụ",
   咸池: "Hàm Trì", 天伤: "Thiên Thương", 天使: "Thiên Sứ", 天刑: "Thiên Hình", 天厨: "Thiên Trù",
   天哭: "Thiên Khốc", 天喜: "Thiên Hỷ", 天姚: "Thiên Diêu", 天官: "Thiên Quan", 天寿: "Thiên Thọ",
@@ -29,6 +29,7 @@ const starTranslations: Record<string, string> = {
   封诰: "Phong Cáo", 年解: "Niên Giải", 恩光: "Ân Quang", 截路: "Triệt Lộ", 旬空: "Tuần Không",
   月德: "Nguyệt Đức", 破碎: "Phá Toái", 空亡: "Không Vong", 红鸾: "Hồng Loan", 蜚廉: "Phi Liêm",
   解神: "Giải Thần", 阴煞: "Âm Sát", 龙池: "Long Trì",
+  龙德: "Long Đức", 大耗: "Đại Hao", 劫杀: "Kiếp Sát", 截空: "Triệt Không",
 };
 
 const brightnessTranslations: Record<string, string> = {
@@ -198,8 +199,9 @@ export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
   const summary = `${timeBasis}; ${boundary}`;
   const palaceText = palaces.map((palace) => {
     const allStars = [...palace.majorStars, ...palace.minorStars, ...palace.adjectiveStars];
-    const details = allStars.map((item) => `${item.name.translated}${item.brightness.source ? ` (${item.brightness.translated})` : ""}${item.mutagen ? ` [${item.mutagen.translated}]` : ""}`).join(", ");
-    return `${palace.index + 1}. ${palace.name.translated} (${palace.heavenlyStem} ${palace.earthlyBranch})${palace.isSoulPalace ? " [MỆNH]" : ""}${palace.isBodyPalace ? " [THÂN]" : ""}: ${details || "Không có sao hiển thị"} — Đại Vận ${palace.decadal.ageRange[0]}–${palace.decadal.ageRange[1]} (${palace.decadal.heavenlyStem} ${palace.decadal.earthlyBranch}), Trường Sinh: ${palace.changsheng12.translated}, Tiểu Hạn: ${palace.tieuHan.join(", ")}`;
+    const listed = allStars.map((item) => `${item.name.translated}${item.brightness.source ? ` (${item.brightness.translated})` : ""}${item.mutagen ? ` [${item.mutagen.translated}]` : ""}`).join(", ");
+    const details = allStars.length === 0 ? "Không có sao" : palace.majorStars.length === 0 ? `Vô chính diệu; ${listed}` : listed;
+    return `${palace.index + 1}. ${palace.name.translated} (${palace.heavenlyStem} ${palace.earthlyBranch})${palace.isSoulPalace ? " [MỆNH]" : ""}${palace.isBodyPalace ? " [THÂN]" : ""}: ${details} — Đại Vận ${palace.decadal.ageRange[0]}–${palace.decadal.ageRange[1]} (${palace.decadal.heavenlyStem} ${palace.decadal.earthlyBranch}), Trường Sinh: ${palace.changsheng12.translated}, Tiểu Hạn: ${palace.tieuHan.join(", ")}`;
   });
   const dateLine = [`Dương lịch: ${dateValues.solar}`, ...(dateValues.lunarVi ? [`Âm lịch: ${dateValues.lunarVi}`] : []), ...(dateValues.chineseVi ? [`Can Chi (năm, tháng, ngày, giờ): ${dateValues.chineseVi}`] : [])].join("; ");
   const plainText = [`Lá số Tử Vi của ${subjectLabel} (${gender})`, dateLine, `Thời gian: ${summary}`, `Cục: ${identity.fiveElementsClass}; Mệnh chủ: ${identity.soulMainStar}; Thân chủ: ${identity.bodyMainStar}; Nạp Âm: ${identity.mingNaYin}`, ...palaceText].join("\n");

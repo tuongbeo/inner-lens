@@ -11,19 +11,9 @@ import type { ZiweiViewModel } from "../presentation/ziwei-view-model.js";
 
 const doc = document;
 const root = doc.getElementById("root") as HTMLElement;
-const badge = doc.getElementById("system") as HTMLElement;
 
 function logRenderError(error: unknown): void {
   if (typeof console !== "undefined" && typeof console.error === "function") console.error("chart-app: render failed", error);
-}
-
-const scalarText = (v: unknown): string => (typeof v === "string" || typeof v === "number" ? String(v) : "");
-
-/** "#N Name" from whichever parts exist; empty when neither does. */
-function hexLabel(hex: Json): string {
-  const h = hex && typeof hex === "object" ? hex : {};
-  const n = scalarText(h.kingWenNumber);
-  return [n ? "#" + n : "", scalarText(h.nameHanViet)].filter(Boolean).join(" ");
 }
 
 function title(name: string, sub?: string): void {
@@ -34,10 +24,10 @@ function title(name: string, sub?: string): void {
 }
 
 function renderZiweiPage(viewModel: unknown): void {
-  badge.textContent = "Tử Vi";
   const vm = (viewModel && typeof viewModel === "object" ? viewModel : {}) as Json;
   const input = vm.input || {};
-  title("Lá số Tử Vi", (vm.subject && vm.subject.label) || input.subjectName || [input.localDate, input.place].filter(Boolean).join(" · "));
+  // The subject name is already printed in the chart's center panel, so the page subtitle only falls back to it when that panel has no label.
+  title("Lá số Tử Vi", vm.subject && vm.subject.label ? undefined : input.subjectName || [input.localDate, input.place].filter(Boolean).join(" · "));
   const palaces = Array.isArray(vm.palaces) ? vm.palaces.filter((p: unknown) => p !== null && typeof p === "object") : [];
   if (!palaces.length) {
     add(root, el(doc, "div", "empty", "Chưa có dữ liệu 12 cung."));
@@ -47,22 +37,15 @@ function renderZiweiPage(viewModel: unknown): void {
 }
 
 function renderBaziPage(viewModel: unknown, presentation: unknown): void {
-  badge.textContent = "Bát Tự";
   const vm = viewModel as BaziViewModel;
   title("Lá số Bát Tự", vm.subject?.label);
   add(root, renderBazi(doc, vm, presentation as BaziChartPresentation | null));
 }
 
 function renderLiuyaoPage(viewModel: unknown, presentation: unknown): void {
-  badge.textContent = "Lục Hào";
   const vm = (viewModel && typeof viewModel === "object" ? viewModel : {}) as Json;
-  const primary = vm.primary || {};
-  const changed = vm.changed;
-  const changedLabel = changed ? hexLabel(changed) : "";
-  title(
-    [["Quẻ Lục Hào", hexLabel(primary)].filter(Boolean).join(" "), changedLabel].filter(Boolean).join(" → "),
-    typeof vm.question === "string" ? vm.question : undefined,
-  );
+  // The hexagram numbers and names are printed beside their figures by renderLiuyao.
+  title("Quẻ Lục Hào", typeof vm.question === "string" ? vm.question : undefined);
   add(root, renderLiuyao(doc, vm as LiuyaoViewModel, presentation as LiuyaoChartPresentation | null));
 }
 

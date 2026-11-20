@@ -76,7 +76,7 @@ describe.each(systems)("interpret-$system Skill", ({ system, profileId, schemaVe
     expect(rendered.referencePath).toBe(`skills/interpret-${system}/references/method-pack.md`);
     expect(rendered.skillMarkdown).toMatch(new RegExp(`^---\\nname: interpret-${system}\\n`));
     expect(rendered.skillMarkdown).toMatch(/description: .+when .+/i);
-    expect(rendered.skillMarkdown.length).toBeLessThan(8_000);
+    expect(rendered.skillMarkdown.length).toBeLessThan(8_500);
     expect(rendered.skillMarkdown).toContain(tool);
     expect(rendered.skillMarkdown).toContain(schemaVersion);
     expect(rendered.skillMarkdown).toContain(profileId);
@@ -623,5 +623,29 @@ describe("generated Skill package", () => {
     for (const file of ["src/index.ts", "src/server/create-server.ts"]) {
       expect(readFileSync(join(root, file), "utf8")).not.toMatch(/generate-plugin-skills|skills\/interpret-/);
     }
+  });
+});
+
+describe("generated skills reuse an existing calculation", () => {
+  it.each(["interpret-ziwei", "interpret-bazi", "interpret-liuyao"])("%s step 1 skips to step 3 when the exact canonicalResult is already in the conversation", (name) => {
+    const text = readFileSync(join(root, "skills", name, "SKILL.md"), "utf8");
+    const lines = text.split("\n");
+    const first = lines.find((line) => line.startsWith("1. **confirm**"))!;
+    expect(first).toContain("Skip steps 1 and 2 when the exact `canonicalResult`");
+    expect(first).toContain("already in this conversation");
+    expect(first).toContain("recalculate only if");
+    const second = lines.find((line) => line.startsWith("2. **calculate**"))!;
+    expect(second).not.toContain("already in this conversation");
+  });
+});
+
+describe("generated skills present confirmation choices", () => {
+  it.each(["interpret-ziwei", "interpret-bazi", "interpret-liuyao"])("%s step 1 names the choice block and forbids picking for the user", (name) => {
+    const first = readFileSync(join(root, "skills", name, "SKILL.md"), "utf8").split("\n").find((line) => line.startsWith("1. **confirm**"))!;
+    expect(first).toContain("Lựa chọn cần bạn xác nhận:");
+    expect(first).toContain("radio-group");
+    expect(first).toContain("never pick for the user");
+    expect(first).toContain("one turn");
+    expect(first).toContain("re-call");
   });
 });

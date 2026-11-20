@@ -1,7 +1,8 @@
 // test/liuyao-view-model.test.ts
 import { describe, expect, it } from "vitest";
 import { LiuyaoCalculator } from "../src/calculators/liuyao-calculator.js";
-import { createLiuyaoViewModel } from "../src/presentation/liuyao-view-model.js";
+import { createLiuyaoViewModel, type LiuyaoViewModel } from "../src/presentation/liuyao-view-model.js";
+import { calculateLiuyao } from "../src/tools/liuyao.js";
 
 async function pureQianRawProfile() {
   const result = await new LiuyaoCalculator().calculate({
@@ -54,5 +55,42 @@ describe("createLiuyaoViewModel", () => {
 
   it("rejects a profile missing lines", () => {
     expect(() => createLiuyaoViewModel({})).toThrow(/lines/);
+  });
+  it("has no structured cast time for a manual cast without a casting time", async () => {
+    const vm = createLiuyaoViewModel(await pureQianRawProfile());
+    expect(vm).not.toHaveProperty("cast");
+  });
+
+  it("carries the local time the user cast at and its timezone for a timed cast", async () => {
+    const response = await calculateLiuyao({
+      subjectName: "Nguyễn An", lines: [9, 7, 7, 8, 8, 6] as never, question: "Tôi có nên đổi việc không?", confirmedQuestion: true,
+      castAtLocal: "2026-11-03T23:45:00", timezone: "Asia/Ho_Chi_Minh", timeBasis: "civil",
+    });
+    const vm = (response.structuredContent as { viewModel: LiuyaoViewModel }).viewModel;
+    expect(vm.cast).toMatchObject({ localDateTime: "2026-11-03T23:45:00", timezone: "Asia/Ho_Chi_Minh" });
+    expect(vm.castingSummary).toContain("2026-11-03");
+  });
+  it("keeps the time the user cast at and reports the solar-corrected time separately", async () => {
+    const timed = async (extra: Record<string, unknown>) => {
+      const response = await calculateLiuyao({
+        subjectName: "Nguyễn An", lines: [9, 7, 7, 8, 8, 6] as never, question: "Tôi có nên đổi việc không?", confirmedQuestion: true,
+        castAtLocal: "2026-11-20T09:30:00", timezone: "Asia/Ho_Chi_Minh", ...extra,
+      } as never);
+      return (response.structuredContent as { viewModel: LiuyaoViewModel }).viewModel;
+    };
+    const solar = await timed({ longitude: 105.85, timeBasis: "apparent-solar" });
+    expect(solar.cast).toMatchObject({ localDateTime: "2026-11-20T09:30:00", timezone: "Asia/Ho_Chi_Minh", correctedLocalDateTime: "2026-11-20T09:47:30" });
+    const civil = await timed({ timeBasis: "civil" });
+    expect(civil.cast).toEqual({ localDateTime: "2026-11-20T09:30:00", timezone: "Asia/Ho_Chi_Minh" });
+  });
+
+  it("carries the traditional date when normalization moved the day boundary", async () => {
+    const response = await calculateLiuyao({
+      subjectName: "Nguyễn An", lines: [9, 7, 7, 8, 8, 6] as never, question: "Tôi có nên đổi việc không?", confirmedQuestion: true,
+      castAtLocal: "2026-11-03T23:45:00", timezone: "Asia/Ho_Chi_Minh", timeBasis: "civil", dayBoundaryConvention: "zi-hour-start",
+    } as never);
+    const vm = (response.structuredContent as { viewModel: LiuyaoViewModel }).viewModel;
+    expect(vm.castingSummary).toContain("Ngày truyền thống hiệu lực");
+    expect(vm.cast?.traditionalDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });

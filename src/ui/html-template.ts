@@ -5,7 +5,7 @@ export function renderChartAppDocument(script: string, css: string): string {
 <title>Inner Lens · Lá số</title>
 <style>
 ${css}</style>
-</head><body><main class="app"><header class="head"><div class="brand">內 · Inner Lens</div><span class="badge" id="system">Lá số</span></header><section id="root" aria-live="polite"><div class="empty">Đang chuẩn bị lá số…</div></section></main>
+</head><body><main class="app"><section id="root" aria-live="polite"><div class="empty">Đang chuẩn bị lá số…</div></section></main>
 <script>
 ${script}</script></body></html>`;
 }

@@ -26,4 +26,14 @@ describe("exportChartWidget", () => {
     expect(exported.structuredContent.truncated).toBe(false);
     expect(exported.structuredContent).toHaveProperty("plainText");
   });
+  it("exports a legacy Ziwei view model whose palace lacks star lists", async () => {
+    const result = await new ZiweiCalculator().calculate({ system: "ziwei", birth: { subjectName: "An", birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", gender: "M" } });
+    const legacy = structuredClone(createZiweiViewModel(result)) as unknown as { palaces: Array<Record<string, unknown>> };
+    delete legacy.palaces[0]!.majorStars;
+    delete legacy.palaces[1]!.minorStars;
+    delete legacy.palaces[2]!.adjectiveStars;
+    const exported = exportChartWidget({ title: "Ziwei", chart: legacy as never });
+    expect(exported.structuredContent.svg.match(/data-palace-index=/g)).toHaveLength(12);
+    expect(exported.structuredContent.svg).not.toContain("undefined");
+  });
 });

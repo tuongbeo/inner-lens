@@ -160,17 +160,20 @@ export const conversationPolicy =
 export type GuidedSystem = "liuyao" | "bazi" | "ziwei";
 
 // Keep the full routing explanation in SERVER_INSTRUCTIONS and a compact rule on each tool.
-const compactToolPipeline =
-  "Do not call Inner Lens tools for Western astrology, Tarot, or Numerology. " +
-  "Use structuredContent; never interpret overview. Pass exact nested canonicalResult to registered prepare_interpretation; " +
-  `follow matching generated Skill; validate_interpretation_report (${reportContractHint}). `;
+function compactToolPipeline(skill?: string): string {
+  return "Do not call Inner Lens tools for Western astrology, Tarot, or Numerology. " +
+    "Use structuredContent; never interpret overview. Pass exact nested canonicalResult to registered prepare_interpretation; " +
+    `follow matching generated Skill${skill === undefined ? "" : ` (${skill})`}; validate_interpretation_report (${reportContractHint}). `;
+}
 
-export const profileToolGuidance = compactToolPipeline +
+// The mixed profile tool sits at 499 of its 500-character budget, so it names no skill; the
+// result's own `interpretationPolicy.nextStep` carries the exact skill name instead.
+export const profileToolGuidance = compactToolPipeline() +
   "request.system=bazi|ziwei. " +
   profilePosture();
 
 export function toolGuidance(system: GuidedSystem): string {
-  return `${compactToolPipeline}${systemPosture(system)} ${shortTemporalClause(system)}`;
+  return `${compactToolPipeline(`interpret-${system}`)}${systemPosture(system)} ${shortTemporalClause(system)}`;
 }
 
 export const SUBJECT_AND_CONTEXT_RULE = `
@@ -190,6 +193,7 @@ BIRTH INPUT CLARIFICATION (mandatory before the first profile call for a subject
 - Reject impossible or incomplete dates and ask for the missing/correct value.
 - Call confirm_birth_details with the current subject name (or not supplied), gender, complete date, local time, calendar type, leap-month status when lunar, and timezone (or birthplace to resolve it). Omit timeBasis on this first call unless the user already explicitly stated a civil/apparent-solar preference earlier in this conversation — deciding it yourself and passing "civil" is a policy violation, not a neutral default. When a longitude is available, apparent-solar is the tool's own default outcome; only pass timeBasis="civil" explicitly, and only when the user has actually said they prefer civil time.
 - Relay confirm_birth_details' returned summary to the user in full and verbatim, character for character, including whichever basis line and closing question it returns. Never summarize, shorten, or reword it.
+- When the summary contains "Lựa chọn cần bạn xác nhận:", keep the whole summary, then present each numbered choice in one turn with ChatGPT input components when available (radio-group for 2-3 options, date-picker for an ambiguous numeric date, switch for a leap month, text input for a birthplace), otherwise as a numbered list. Never pick an option for the user. Once the user has answered, re-call confirm_birth_details with their answers (timeBasis, isLeapMonth, dayBoundaryConvention), relay the new summary but do not ask choices already answered, and pass the same timeBasis, isLeapMonth and dayBoundaryConvention with the new token to generate_personal_profile.
 - Always pass confirm_birth_details' returned resolvedFields.timezone and resolvedFields.longitude verbatim into the eventual generate_personal_profile call (the token was built from those resolved values, not the raw input) — never substitute the original unresolved place-only input.
 - If the user prefers civil time instead of the apparent-solar result confirm_birth_details defaulted to, call confirm_birth_details again with timeBasis="civil" (and the same resolvedFields) to get a token actually bound to that basis before calling generate_personal_profile with timeBasis="civil" — the first call's token is bound to apparent-solar by default whenever a longitude is available and will not validate against a civil calculation request.
 - Only call generate_personal_profile, with the exact confirmationToken the relevant confirm_birth_details call returned, after the user clearly confirms that summary. If any value changes, call confirm_birth_details again with the updated values and reconfirm — never invent, reuse from a different subject, or guess a token.
@@ -210,6 +214,7 @@ LIUYAO QUESTION CLARIFICATION:
 - A cast must have one concrete question about one subject and situation. If the question is broad, combines several decisions, has an ambiguous subject, or lacks the decision/time horizon needed to interpret it, ask a focused follow-up before casting.
 - For supplied line values, preserve all six values exactly in bottom-to-top order. Never reconstruct or reorder them from memory.
 - CASTING TIME CONFIRMATION (cast_liuyao only): call confirm_casting_details with the current casting time and timezone (or casting location to resolve it) before the first cast_liuyao call for that cast, and again if any value changes. Omit timeBasis on the first such call unless the user already explicitly stated a civil/apparent-solar preference earlier in this conversation — deciding it yourself and passing "civil" is a policy violation, not a neutral default.
+- When the casting summary lists "Lựa chọn cần bạn xác nhận:", present its numbered choice in one turn (radio-group or numbered list) and never pick an option for the user.
 - Relay confirm_casting_details' returned summary to the user in full and verbatim, character for character, including the apparent-solar recommendation line when present. Never summarize, shorten, or silently proceed with civil time without literally asking the user to choose; wait for explicit confirmation, then call cast_liuyao with the exact confirmationToken it returned — never invent, reuse from a different cast, or guess a token, and never display, quote, or mention the token itself to the user.
 - Always pass confirm_casting_details' returned resolvedFields.timezone and resolvedFields.longitude verbatim into the eventual cast_liuyao call (the token was built from those resolved values, not the raw input) — never substitute the original unresolved place-only input.
 - If the user chooses apparent-solar time in response to confirm_casting_details' recommendation, call confirm_casting_details again with timeBasis="apparent-solar" (and the same resolvedFields) to get a token actually bound to that basis before calling cast_liuyao with timeBasis="apparent-solar" — the first call's token is bound to civil by default and will not validate against an apparent-solar cast request.
@@ -219,6 +224,7 @@ export const INTERPRETATION_RULE = `
 INTERPRETATION PROCESS:
 - After a successful calculation, identify the subject and selected canonical school, then pass only that result's exact current-conversation nested canonicalResult to registered prepare_interpretation, never enriched structuredContent.
 - Do not interpret directly from overview. Its evidence is display-only and cannot satisfy version-2 evidence references.
+- The skills are named interpret-ziwei, interpret-bazi and interpret-liuyao: read the one for the result's system, and list the installed skills if you cannot find it, before calling prepare_interpretation.
 - Follow the matching generated Skill, complete the ordered method pack, draft ${reportContractHint}, call validate_interpretation_report, and let the report widget render only the returned validatedReport or deterministic facts-only fallback.
 - The stateless Worker validates the literal attempt supplied. Generated Skills enforce at most one repair: after an invalid attempt 1 they may submit one repaired attempt 2; if that is invalid, attempt 2 becomes facts-only.
 - ${activationPosture()}
@@ -259,6 +265,19 @@ export const SERVER_INSTRUCTIONS = [
   CROSS_METHOD_RULE,
 ].join("\n");
 
+/**
+ * The explicit instruction a model reads right after a calculation result. It is carried inside the
+ * already-declared `interpretationPolicy.firstResponse` string, not as a new key: the published
+ * output schemas are pinned by conformance hashes and declare `additionalProperties: false`, so a
+ * new key makes every calculator result fail validation in a client that checks the schema.
+ */
+export function nextStep(system: InsightSystem): string {
+  const reuse = system === "liuyao"
+    ? "If this result is still in the conversation for the same question and cast, reuse its canonicalResult instead of calling cast_liuyao, calculate_liuyao_chart or confirm_casting_details again."
+    : "If this result is still in the conversation for the same subject and confirmed details, reuse its canonicalResult instead of calling generate_personal_profile or confirm_birth_details again.";
+  return `Next: read the installed skill interpret-${system}, then call prepare_interpretation with the exact nested canonicalResult and continue to validate_interpretation_report; do not interpret from overview. ${reuse}`;
+}
+
 export function interpretationPolicy(system: InsightSystem, subjectName?: string) {
   return {
     subject: subjectName?.trim() || "the unnamed subject",
@@ -266,7 +285,7 @@ export function interpretationPolicy(system: InsightSystem, subjectName?: string
     contextScope: "current-conversation-only",
     allowedEvidence: ["current conversation user messages", "current conversation Inner Lens tool results"],
     forbiddenEvidence: ["saved memory", "prior chats", "project history", "facts inferred from another subject"],
-    firstResponse: `Follow the active ${reportContractHint} pipeline; ${systemPosture(system)}`,
+    firstResponse: `Follow the active ${reportContractHint} pipeline; ${systemPosture(system)} ${nextStep(system)}`,
     claimStructure: activeMethods(system).length === 0
       ? "validated limitations-only report; no direct overview interpretation"
       : `validated ${reportContractHint} report whose every claim is owned by an active reviewed claim rule and cited to canonical evidence (${activeClaimCategories(system).join(", ")}); no direct overview interpretation`,

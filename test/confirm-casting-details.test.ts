@@ -37,3 +37,17 @@ describe("confirmCastingDetails", () => {
     expect(result.isError).toBe(true);
   });
 });
+
+describe("confirmCastingDetails numbered choices", () => {
+  const BLOCK = "Lựa chọn cần bạn xác nhận:";
+  const summary = (input: Record<string, unknown>) => (confirmCastingDetails(input as never).content[0] as { text: string }).text;
+
+  it("lists civil and solar time only when the correction moves the date or the two-hour branch", () => {
+    const crossing = summary({ castAtLocal: "2026-09-01T06:58:00", place: "Hà Nội" });
+    expect(crossing).toContain(BLOCK);
+    expect(crossing).toMatch(/1\. Giờ dân sự/);
+    expect(crossing).toMatch(/2\. Giờ mặt trời thực/);
+    expect(summary({ castAtLocal: "2026-09-01T08:30:00", place: "Hà Nội" })).not.toContain(BLOCK);
+    expect(summary({ castAtLocal: "2026-09-01T06:58:00", timezone: "Asia/Ho_Chi_Minh" })).not.toContain(BLOCK);
+  });
+});

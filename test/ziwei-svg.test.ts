@@ -15,7 +15,8 @@ describe("renderZiweiSvg", () => {
     expect(rendered.svg.match(/data-palace-index=/g)).toHaveLength(12);
     for (let index = 0; index < 12; index++) expect(rendered.svg).toContain(`id="ziwei-palace-${index}"`);
     expect(rendered.svg).toContain('id="ziwei-central-metadata"');
-    expect(rendered.svg).toContain("MỆNH");
+    // The palace named Mệnh does not repeat its name as a badge; the body palace is marked THÂN.
+    expect(rendered.svg).not.toContain("MỆNH");
     expect(rendered.svg).toContain("THÂN");
     expect(rendered.svg).toMatch(/Liêm Trinh · Bình/);
     expect(rendered.svg).toMatch(/Thiên Tướng · Miếu/);
@@ -24,6 +25,43 @@ describe("renderZiweiSvg", () => {
     expect(rendered.svg).toContain("TS: Tử");
     expect(rendered.svg).toContain("Nạp Âm: Lộ Bàng Thổ");
     expect(rendered.svg).toContain("Kỷ Mão");
+  });
+
+  function palaceGroupSvg(svg: string, index: number): string {
+    const match = svg.match(new RegExp(`<g id="ziwei-palace-${index}"[\\s\\S]*?</g>`));
+    expect(match).not.toBeNull();
+    return match![0];
+  }
+
+  it("prints MỆNH only on a palace whose name is not Mệnh", async () => {
+    const vm = structuredClone(await view());
+    const other = vm.palaces.find((palace) => palace.name.translated !== "Mệnh" && !palace.isBodyPalace)!;
+    other.isSoulPalace = true;
+    const group = palaceGroupSvg(renderZiweiSvg(vm).svg, other.index);
+    expect(group).toContain("MỆNH");
+    const named = vm.palaces.find((palace) => palace.name.translated === "Mệnh")!;
+    named.isSoulPalace = false;
+    expect(palaceGroupSvg(renderZiweiSvg(vm).svg, named.index)).not.toContain("MỆNH");
+  });
+
+  it("marks a palace without major stars in the svg", async () => {
+    const vm = structuredClone(await view());
+    const target = vm.palaces.find((palace) => palace.majorStars.length > 0 && palace.minorStars.length > 0)!;
+    target.majorStars = [];
+    expect(palaceGroupSvg(renderZiweiSvg(vm).svg, target.index)).toContain("Vô chính diệu");
+    const untouched = vm.palaces.find((palace) => palace.index !== target.index && palace.majorStars.length > 0)!;
+    expect(palaceGroupSvg(renderZiweiSvg(vm).svg, untouched.index)).not.toContain("Vô chính diệu");
+  });
+
+  it("says Không có sao for a palace with no stars", async () => {
+    const vm = structuredClone(await view());
+    const target = vm.palaces[0]!;
+    target.majorStars = [];
+    target.minorStars = [];
+    target.adjectiveStars = [];
+    const group = palaceGroupSvg(renderZiweiSvg(vm).svg, target.index);
+    expect(group).toContain("Không có sao");
+    expect(group).not.toContain("Vô chính diệu");
   });
 
   it("marks Tuần/Triệt/Không Vong on the palaces that carry them, not buried in the star list", async () => {

@@ -103,6 +103,14 @@ export function confirmCastingDetails(input: ConfirmCastingDetailsInput) {
   if (apparentAudit) {
     lines.push(`- Giờ mặt trời thực (apparent-solar, kinh độ ${resolvedLongitude}°): ${apparentAudit.correctedLocalDateTime}.`);
   }
+  if (apparentAudit && input.timeBasis === undefined && (apparentAudit.crossedCivilDate || apparentAudit.changedHourBranch)) {
+    lines.push(
+      "Lựa chọn cần bạn xác nhận:",
+      "1) Giờ tính quẻ",
+      `   1. Giờ dân sự: ${civilAudit.correctedLocalDateTime} (mặc định)`,
+      `   2. Giờ mặt trời thực: ${apparentAudit.correctedLocalDateTime}`,
+    );
+  }
   const alreadyChoseApparentSolar = apparentAudit !== null && input.timeBasis === "apparent-solar";
   lines.push(
     `Lưu ý: đây chỉ là bản ghi thời gian gieo quẻ, không tính Nạp Giáp, Lục Thân, Lục Thú, hay Không Vong. Thông tin trên đã đúng chưa?${alreadyChoseApparentSolar ? " (đã dùng giờ mặt trời thực theo lựa chọn của bạn)" : ""}`,

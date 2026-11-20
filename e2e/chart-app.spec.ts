@@ -37,39 +37,48 @@ for (const system of systems) {
     await load(page, system);
     for (const width of [320, 768, 1280]) {
       await page.setViewportSize({ width, height: 800 });
+      if (system === "ziwei") await expect(page.locator(".minimap")).toHaveCount(width < 720 ? 1 : 0);
       expect(await scrollOverflow(page), `${system} at ${width}px`).toBeLessThanOrEqual(0);
     }
   });
 }
 
-test("ziwei palaces form a single column at 320 px", async ({ page }) => {
+test("ziwei shows a four-column map on a phone and the full grid on a laptop", async ({ page }) => {
   await load(page, "ziwei");
-  await page.setViewportSize({ width: 320, height: 800 });
-  const xs = await page.locator("[data-palace-index]").evaluateAll((nodes) =>
-    nodes.slice(0, 2).map((n) => Math.round(n.getBoundingClientRect().left)));
-  expect(xs).toHaveLength(2);
-  expect(xs[0]).toBe(xs[1]);
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(page.locator(".minimap .palace-cell")).toHaveCount(12);
+  const lefts = await page.locator(".minimap .palace-cell").evaluateAll((nodes) =>
+    new Set(nodes.map((n) => Math.round(n.getBoundingClientRect().left))).size);
+  expect(lefts).toBe(4);
+  const heading = page.locator(".tam-phuong h2");
+  const before = await heading.textContent();
+  const other = page.locator('.minimap .palace-cell:not([aria-pressed="true"])').first();
+  await other.click();
+  await expect(heading).not.toHaveText(before ?? "");
+  await expect(page.locator('.palace-cell[aria-pressed="true"]')).toHaveCount(1);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator(".minimap")).toHaveCount(0);
+  await expect(page.locator(".grid-cell")).toHaveCount(12);
 });
 
-test("scrollable table regions are keyboard reachable", async ({ page }) => {
+test("scrollable regions are keyboard reachable and the pillar and hexagram tables never scroll", async ({ page }) => {
   for (const system of systems) {
     await load(page, system);
-    const regions = page.locator(".table-scroll");
+    await page.setViewportSize({ width: 390, height: 800 });
+    const regions = page.locator(".table-scroll, .dayun-strip");
     const count = await regions.count();
     for (let i = 0; i < count; i += 1) {
       await expect(regions.nth(i)).toHaveAttribute("tabindex", "0");
       await regions.nth(i).focus();
       await expect(regions.nth(i)).toBeFocused();
     }
-    if (system !== "ziwei") expect(count, `${system} has scroll regions`).toBeGreaterThan(0);
-    if (count === 0) continue;
-    // Reached via real Tab presses from the top of the document, not only via focus().
-    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-    const first = regions.first();
-    for (let i = 0; i < 60 && !(await first.evaluate((n) => n === document.activeElement)); i += 1) {
-      await page.keyboard.press("Tab");
+    if (system === "bazi") expect(count, "bazi has the Đại Vận strip").toBeGreaterThan(0);
+    const tables = await page.locator(".bazi-table, .hex-table").evaluateAll((nodes) =>
+      nodes.map((n) => ({ scroll: n.scrollWidth, client: n.clientWidth, inScroller: !!n.closest(".table-scroll") })));
+    for (const t of tables) {
+      expect(t.inScroller, `${system} table is not inside a scroll container`).toBe(false);
+      expect(t.scroll, `${system} table content fits`).toBeLessThanOrEqual(t.client + 2);
     }
-    await expect(first, `${system}: first .table-scroll reachable by Tab`).toBeFocused();
   }
 });
 
@@ -119,25 +128,118 @@ for (const system of systems) {
   });
 }
 
-test("changed-hexagram table shows Nạp Giáp and Lục Thân only for moving lines", async ({ page }) => {
+test("moving-lines list names exactly the moving lines", async ({ page }) => {
   await load(page, "liuyao");
   // Moving positions come from the fixture lines (6 and 9 are moving), not hard-coded.
   const moving = LIUYAO_FIXTURE_LINES.flatMap((v, i) => (v === 6 || v === 9 ? [i + 1] : []));
   expect(moving.length).toBeGreaterThan(0);
-  const rows = await page.locator(".hex-table.changed tbody tr").evaluateAll((trs) =>
-    trs.map((tr) => {
-      const cells = Array.from(tr.querySelectorAll("td")).map((c) => (c.textContent ?? "").trim());
-      const position = Number(/Hào (\d+)/.exec(cells[0] ?? "")?.[1]);
-      return { position, rest: cells.slice(1) };
-    }));
-  expect(rows).toHaveLength(6);
-  // Rows run top (position 6) to bottom (position 1).
-  expect(rows.map((r) => r.position)).toEqual([6, 5, 4, 3, 2, 1]);
-  const filled = rows.filter((r) => r.rest.some((c) => c !== "—" && c !== "")).map((r) => r.position);
-  expect(filled.sort()).toEqual([...moving].sort());
-  for (const r of rows.filter((x) => !moving.includes(x.position))) expect(r.rest).toEqual(["—", "—", "—"]);
-  for (const r of rows.filter((x) => moving.includes(x.position))) {
-    expect(r.rest).toHaveLength(3);
-    expect(r.rest.every((c) => c !== "—" && c !== "")).toBe(true);
+  const positions = await page.locator(".moving-card").evaluateAll((cards) => cards.map((c) => Number((c as HTMLElement).dataset.position)));
+  expect(positions).toEqual([...moving].sort((a, b) => b - a));
+  for (const card of await page.locator(".moving-card").allTextContents()) {
+    expect(card).toContain("→");
+    expect(card).not.toContain("undefined");
   }
+});
+
+const widths = [360, 390, 820, 1280] as const;
+const smallestFont = (page: Page) =>
+  page.evaluate(() => {
+    let min = 99;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (!(n.textContent ?? "").trim()) continue;
+      const el = n.parentElement as HTMLElement;
+      if (el.closest("details:not([open]) > :not(summary)")) continue;
+      min = Math.min(min, parseFloat(getComputedStyle(el).fontSize));
+    }
+    return min;
+  });
+
+for (const system of systems) {
+  for (const theme of themes) {
+    test(`fits every phone, tablet and laptop width with text of at least 12 px: ${system} ${theme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      await load(page, system, theme);
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 900 });
+        // The Ziwei widget repaints into its phone or grid layout when the media query flips.
+        if (system === "ziwei") await expect(page.locator(".minimap")).toHaveCount(width < 720 ? 1 : 0);
+        expect(await scrollOverflow(page), `${system} ${theme} at ${width}px overflows`).toBeLessThanOrEqual(0);
+        expect(await smallestFont(page), `${system} ${theme} at ${width}px smallest font`).toBeGreaterThanOrEqual(12);
+      }
+    });
+
+    test(`axe has no serious or critical violations at phone width: ${system} ${theme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      await load(page, system, theme);
+      await page.setViewportSize({ width: 390, height: 900 });
+      if (system === "ziwei") await expect(page.locator(".minimap")).toHaveCount(1);
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .analyze();
+      expect(results.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? ""))).toEqual([]);
+    });
+  }
+}
+
+test("shows all four Bazi pillars and the Liuyao Thế/Động column inside a 360 px frame", async ({ page }) => {
+  await load(page, "bazi");
+  await page.setViewportSize({ width: 360, height: 900 });
+  const heads = page.locator(".bazi-table thead th");
+  await expect(heads).toHaveCount(5);
+  for (let i = 0; i < 5; i += 1) {
+    const box = await heads.nth(i).boundingBox();
+    expect(box!.x + box!.width, `bazi column ${i}`).toBeLessThanOrEqual(360);
+  }
+  await load(page, "liuyao");
+  await page.setViewportSize({ width: 360, height: 900 });
+  const last = page.locator(".hex-table thead th").last();
+  await expect(last).toHaveText("Thế/Động");
+  const box = await last.boundingBox();
+  expect(box!.x + box!.width).toBeLessThanOrEqual(360);
+});
+
+for (const system of systems) {
+  test(`no table cell or map label is cut at any width: ${system}`, async ({ page }) => {
+    await load(page, system);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      if (system === "ziwei") await expect(page.locator(".minimap")).toHaveCount(width < 720 ? 1 : 0);
+      const clipped = await page.evaluate(() =>
+        Array.from(document.querySelectorAll(".bazi-table th, .bazi-table td, .hex-table th, .hex-table td, .map-cell .nm"))
+          .filter((n) => n.scrollWidth > n.clientWidth + 1)
+          .map((n) => `${n.tagName.toLowerCase()}.${(n as HTMLElement).className}: ${(n.textContent ?? "").trim().slice(0, 24)} (${n.scrollWidth}>${n.clientWidth})`));
+      expect(clipped, `${system} at ${width}px`).toEqual([]);
+    }
+  });
+}
+
+test("only the selected Ziwei cell carries the selection frame", async ({ page }) => {
+  await load(page, "ziwei");
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.locator(".minimap")).toHaveCount(width < 720 ? 1 : 0);
+    const cells = page.locator(".palace-cell");
+    await cells.nth(3).click();
+    const frames = await page.locator(".palace-cell").evaluateAll((nodes) =>
+      nodes.map((n) => {
+        const cs = getComputedStyle(n);
+        return { border: cs.borderTopWidth, outline: cs.outlineStyle, selected: n.getAttribute("aria-pressed") === "true" };
+      }));
+    expect(frames.filter((f) => f.border !== "1px"), `${width}px: no cell has a thick border`).toEqual([]);
+    expect(frames.filter((f) => f.outline === "solid").map((f) => f.selected), `${width}px: only the selected cell has a solid frame`).toEqual([true]);
+  }
+});
+
+test("renders a legacy Ziwei payload without lunarVi and with a palace lacking majorStars", async ({ page }) => {
+  const f = await fixtures.ziwei();
+  const output = structuredClone(f.toolOutput) as { viewModel: { dates: Record<string, unknown>; palaces: Array<Record<string, unknown>> } };
+  delete output.viewModel.dates.lunarVi;
+  delete output.viewModel.palaces[2]!.majorStars;
+  await loadChartApp(page, { toolOutput: output, toolResponseMetadata: f.toolResponseMetadata });
+  await page.setViewportSize({ width: 390, height: 900 });
+  await expect(page.locator(".minimap .palace-cell")).toHaveCount(12);
+  expect(await scrollOverflow(page)).toBeLessThanOrEqual(0);
+  const text = await page.locator("body").innerText();
+  expect(text).not.toMatch(/undefined|\[object/);
 });

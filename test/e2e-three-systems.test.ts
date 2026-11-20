@@ -103,7 +103,7 @@ describe("three-system MCP journeys", () => {
 
     expect(profile.system).toBe("ziwei");
     expect(profile.schemaVersion).toBe("omds.ziwei-profile.v1");
-    expect(profile.palaces).toHaveLength(12);
+    expect(profile.canonicalResult.palaces).toHaveLength(12);
     expect(profile).not.toHaveProperty("rawProfile");
     expect(profile.overview.requiredDomains).toHaveLength(5);
     expect(assertCanonicalProjection(calculation, "ziwei").schemaVersion).toBe("omds.ziwei-profile.v1");

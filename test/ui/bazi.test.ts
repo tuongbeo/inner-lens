@@ -32,20 +32,16 @@ const rowCells = (root: HTMLElement, label: string): HTMLElement[] => {
 };
 
 describe("renderBazi", () => {
-  it("renders a labelled table with pillars Năm, Tháng, Ngày, Giờ left to right", async () => {
+  it("renders a captioned table with pillars Năm, Tháng, Ngày, Giờ left to right and no scroll container", async () => {
     const { vm, presentation } = await fixture();
     const root = render(vm, presentation);
-    const wrap = root.querySelector("div.table-scroll") as HTMLElement;
-    expect(wrap.getAttribute("role")).toBe("region");
-    expect(wrap.getAttribute("tabindex")).toBe("0");
-    expect(wrap.hasAttribute("aria-label")).toBe(false);
-    const table = wrap.querySelector("table.bazi-table")!;
-    const caption = table.querySelector("caption.sr-only")!;
-    expect(caption).not.toBeNull();
-    expect(wrap.getAttribute("aria-labelledby")).toBe(caption.id);
-    expect(caption.id).not.toBe("");
+    expect(root.querySelector(".table-scroll")).toBeNull();
+    const table = root.querySelector("table.bazi-table")!;
+    expect(table.parentElement).toBe(root);
+    expect(table.querySelector("caption.sr-only")).not.toBeNull();
+    expect(table.querySelector("caption")!.textContent).not.toContain("cuộn");
     const heads = Array.from(table.querySelectorAll("thead th"));
-    expect(texts(heads)).toEqual(["Trụ", "Năm", "Tháng", "Ngày", "Giờ"]);
+    expect(texts(heads)).toEqual(["Trụ", "Năm", "Tháng", "NgàyNhật Chủ", "Giờ"]);
     heads.forEach((h) => expect(h.getAttribute("scope")).toBe("col"));
     table.querySelectorAll("tbody tr").forEach((tr) => {
       expect(tr.firstElementChild!.tagName).toBe("TH");
@@ -53,11 +49,24 @@ describe("renderBazi", () => {
     });
   });
 
-  it("has the rows Thập Thần, Can, Chi, Tàng Can, Nạp Âm, Không Vong in that order", async () => {
+  it("highlights the day column", async () => {
+    const { vm, presentation } = await fixture();
+    const root = render(vm, presentation);
+    const column = (root.querySelectorAll("thead th")[3] as HTMLElement);
+    expect(column.classList.contains("dm")).toBe(true);
+    expect(column.querySelector(".dm-tag")!.textContent).toBe("Nhật Chủ");
+    root.querySelectorAll("tbody tr").forEach((tr) => {
+      expect((tr.children[3] as HTMLElement).classList.contains("dm"), tr.firstElementChild!.textContent!).toBe(true);
+      expect((tr.children[1] as HTMLElement).classList.contains("dm")).toBe(false);
+    });
+    expect(rowCells(root, "Thập Thần")[2].querySelector(".tg.me")!.textContent).toBe("Nhật Chủ");
+  });
+
+  it("has the rows Thập Thần, Can, Chi, Tàng Can, Nạp Âm in that order", async () => {
     const { vm, presentation } = await fixture();
     const root = render(vm, presentation);
     const labels = texts(root.querySelectorAll("tbody th"));
-    expect(labels.map((l) => l.split(" (")[0])).toEqual(["Thập Thần", "Can", "Chi", "Tàng Can", "Nạp Âm", "Không Vong"]);
+    expect(labels.map((l) => l.split(" (")[0])).toEqual(["Thập Thần", "Can", "Chi", "Tàng Can", "Nạp Âm"]);
     const tenGod = rowCells(root, "Thập Thần");
     expect(tenGod[2].textContent).toContain("Nhật Chủ");
     expect(tenGod[0].textContent).toBe(vm.pillars.year.tenGod.translated);
@@ -79,41 +88,44 @@ describe("renderBazi", () => {
       expect(lines).toHaveLength(p.hiddenStems.length);
       lines.forEach((line, j) => {
         expect(line.querySelector(`.el-${p.hiddenStems[j].element}`)?.textContent).toContain(p.hiddenStems[j].label);
-        expect(line.textContent).toContain(vm.pillars[k].hiddenStems[j].tenGod.translated);
+        expect(line.querySelector(".ten-god")!.textContent).toBe(vm.pillars[k].hiddenStems[j].tenGod.translated);
       });
     });
     expect(root.textContent).toMatch(/Mộc|Hỏa|Thổ|Kim|Thủy/);
   });
 
-  it("marks the pillars in the day Không Vong pair", async () => {
+  it("marks Không Vong only in the branch cell of the void pillars and prints nothing elsewhere", async () => {
     const { vm, presentation } = await fixture();
     const forced: BaziChartPresentation = { ...presentation, voidPillars: ["month"] };
     const root = render(vm, forced);
-    const label = root.querySelectorAll("tbody th")[5].textContent!;
-    expect(label).toContain("theo trụ ngày");
-    const cells = rowCells(root, "Không Vong");
-    expect(texts(cells)).toEqual(["—", "Không Vong", "—", "—"]);
-    const real = rowCells(render(vm, presentation), "Không Vong");
-    KEYS.forEach((k, i) => expect(real[i].textContent).toBe(presentation.voidPillars.includes(k) ? "Không Vong" : "—"));
+    expect(texts(root.querySelectorAll("tbody th"))).not.toContain("Không Vong");
+    const branches = rowCells(root, "Chi");
+    expect(branches.map((c) => c.querySelector(".voidmark")?.textContent ?? "")).toEqual(["", "Không Vong", "", ""]);
+    const real = rowCells(render(vm, presentation), "Chi");
+    KEYS.forEach((k, i) => expect(real[i].querySelector(".voidmark")?.textContent ?? "").toBe(presentation.voidPillars.includes(k) ? "Không Vong" : ""));
   });
 
-  it("keeps Nhật Chủ / Tuần Không / Mốc Đại Vận facts and the five-element tally", async () => {
+  it("keeps Nhật Chủ / Tuần Không / Mốc Đại Vận as chips and the five-element tally as one segmented bar", async () => {
     const { vm, presentation } = await fixture();
     const root = render(vm, presentation);
-    const facts = root.querySelector(".facts")!.textContent!;
-    expect(facts).toContain("Nhật Chủ");
-    expect(facts).toContain(vm.dayMaster.translated);
-    expect(facts).toContain("Tuần Không");
-    expect(facts).toContain("Ngọ Mùi");
-    expect(facts).toContain("Mốc Đại Vận");
-    expect(facts).toContain(vm.lifeCycles.begins);
+    const chips = root.querySelector(".chips")!.textContent!;
+    expect(chips).toContain("Nhật Chủ");
+    expect(chips).toContain(vm.dayMaster.translated);
+    expect(chips).toContain("Tuần Không");
+    expect(chips).toContain("Ngọ Mùi");
+    expect(chips).toContain("Mốc Đại Vận");
+    expect(chips).toContain(vm.lifeCycles.begins);
     expect(root.textContent).toContain("Ngũ Hành (Can + Tàng Can)");
-    const chips = Array.from(root.querySelectorAll("ul.element-bars > li.element-chip")) as HTMLElement[];
-    expect(chips).toHaveLength(5);
-    chips.forEach((chip, i) => {
-      expect(chip.textContent).toBe(`${vm.fiveElements[i].label} ${vm.fiveElements[i].count}`);
-      expect(chip.style.getPropertyValue("--w")).toMatch(/^\d+%$/);
-    });
+    const bar = root.querySelector(".element-bar") as HTMLElement;
+    expect(bar.getAttribute("role")).toBe("img");
+    const segments = Array.from(bar.querySelectorAll("i")) as HTMLElement[];
+    const positive = vm.fiveElements.filter((e) => e.count > 0);
+    expect(segments).toHaveLength(positive.length);
+    const widths = segments.map((seg) => parseFloat(seg.style.getPropertyValue("--w")));
+    expect(Math.round(widths.reduce((a, b) => a + b, 0))).toBe(100);
+    const legend = Array.from(root.querySelectorAll(".element-legend > .element-chip")) as HTMLElement[];
+    expect(legend).toHaveLength(5);
+    legend.forEach((chip, i) => expect(chip.textContent).toBe(`${vm.fiveElements[i].label} ${vm.fiveElements[i].count}`));
   });
 
   it("keeps the Đại Vận strip and marks the current step from data only, never the wall clock", async () => {
@@ -137,6 +149,7 @@ describe("renderBazi", () => {
         vi.setSystemTime(new Date(`${year}-06-15T00:00:00Z`));
         const a = render(withCurrent, presentation);
         expect(a.textContent).toContain("Đại Vận");
+        expect(a.textContent).toContain("Kéo ngang để xem thêm");
         expect(a.querySelectorAll(".dayun-step")).toHaveLength(steps.length);
         expect(markers(a), `year ${year}`).toEqual([2]);
         expect(markers(render(noCurrent, presentation)), `year ${year}`).toEqual([]);
@@ -146,12 +159,35 @@ describe("renderBazi", () => {
     }
   });
 
+  it("makes the scrollable Đại Vận strip a labelled, keyboard-reachable region", async () => {
+    const { vm, presentation } = await fixture();
+    const strip = render(vm, presentation).querySelector(".dayun-strip") as HTMLElement;
+    expect(strip.getAttribute("tabindex")).toBe("0");
+    expect(strip.getAttribute("role")).toBe("region");
+    expect(strip.getAttribute("aria-label")).toBe("Đại Vận");
+  });
+
+  it("marks the current Đại Vận step with aria-current and keeps every chip value bold", async () => {
+    const { vm, presentation } = await fixture();
+    const steps = vm.lifeCycles.daYun;
+    const withCurrent = { ...vm, lifeCycles: { ...vm.lifeCycles, daYun: steps.map((s, i) => ({ ...s, isCurrent: i === 1 })) } } as BaziViewModel;
+    const root = render(withCurrent, presentation);
+    const current = Array.from(root.querySelectorAll(".dayun-step")).filter((n) => n.getAttribute("aria-current") === "step");
+    expect(current).toHaveLength(1);
+    expect(current[0]!.classList.contains("current")).toBe(true);
+    expect(render(vm, presentation).querySelector(".dayun-step[aria-current]")).toBeNull();
+    Array.from(root.querySelectorAll(".chips .chip")).forEach((chip) => {
+      expect(chip.lastElementChild!.tagName, chip.textContent!).toBe("B");
+    });
+  });
+
   it("works without presentation (missing _meta)", async () => {
     const { vm } = await fixture();
     const root = render(vm, null);
     expect(root.querySelector("table.bazi-table")).not.toBeNull();
     expect(root.querySelector("tbody [class*='el-']")).toBeNull();
-    expect(texts(rowCells(root, "Không Vong"))).toEqual(["không có", "không có", "không có", "không có"]);
+    expect(root.querySelector("table.bazi-table")!.textContent).not.toContain("không có");
+    expect(root.querySelector(".voidmark")).toBeNull();
   });
 
   it("degrades when a pillar is missing", async () => {
@@ -183,6 +219,6 @@ describe("renderBazi", () => {
     expect(root.querySelector("[onerror]")).toBeNull();
     expect(rowCells(root, "Nạp Âm")[0].textContent).toBe(H);
     expect(rowCells(root, "Tàng Can")[1].textContent).toContain(H + "T");
-    expect(root.querySelector(".facts")!.textContent).toContain(H + "D");
+    expect(root.querySelector(".chips")!.textContent).toContain(H + "D");
   });
 });

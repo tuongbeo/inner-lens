@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
 import { createZiweiViewModel } from "../src/presentation/ziwei-view-model.js";
+import { renderZiweiSvg } from "../src/presentation/ziwei-svg.js";
 
 async function canonicalRaw() {
   const result = await new ZiweiCalculator().calculate({
@@ -235,4 +236,52 @@ describe("createZiweiViewModel", () => {
       expect(item.palaceName.translated).not.toMatch(/[一-鿿]/);
     });
   });
+
+  it("words empty palaces in plainText", async () => {
+    const raw = await canonicalRaw();
+    const palaces = (raw.display as any).palaces as Array<Record<string, any>>;
+    const noMajor = palaces.find((palace) => palace.majorStars.length > 0 && palace.minorStars.length > 0)!;
+    noMajor.majorStars = [];
+    const empty = palaces.find((palace) => palace !== noMajor)!;
+    empty.majorStars = [];
+    empty.minorStars = [];
+    empty.adjectiveStars = [];
+    const lines = createZiweiViewModel(raw).plainText.split("\n");
+    const lineOf = (palace: Record<string, any>) => lines.find((line) => line.startsWith(`${palace.index + 1}. `))!;
+    expect(lineOf(noMajor)).toContain("Vô chính diệu;");
+    expect(lineOf(empty)).toContain(": Không có sao —");
+    expect(lines.some((line) => line.includes("Không có sao hiển thị"))).toBe(false);
+  });
+
+  it("translates every star name for a sweep of charts", async () => {
+    const calculator = new ZiweiCalculator();
+    const sources = new Map<string, string>();
+    for (const birthDate of ["1991-09-01", "1985-03-15", "2000-12-20", "1978-07-07"]) {
+      for (const gender of ["M", "F"] as const) {
+        for (let hour = 0; hour < 24; hour += 4) {
+          const raw = await calculator.calculate({
+            system: "ziwei",
+            birth: { subjectName: "Sweep", birthDate, birthTime: `${String(hour).padStart(2, "0")}:30`, timezone: "Asia/Ho_Chi_Minh", gender },
+          });
+          const vm = createZiweiViewModel(raw);
+          const han = /[㐀-鿿]/;
+          expect(vm.plainText).not.toMatch(han);
+          expect(renderZiweiSvg(vm).svg.replace(/data-palace-name="[^"]*"/g, "")).not.toMatch(han);
+          for (const palace of vm.palaces) {
+            expect(palace.name.isTranslated).toBe(true);
+            expect(palace.name.translated).not.toMatch(han);
+            for (const star of [...palace.majorStars, ...palace.minorStars, ...palace.adjectiveStars]) {
+              expect({ source: star.name.source, isTranslated: star.name.isTranslated }).toEqual({ source: star.name.source, isTranslated: true });
+              expect(star.name.translated).not.toMatch(/[㐀-鿿]/);
+              sources.set(star.name.source, star.name.translated);
+            }
+          }
+        }
+      }
+    }
+    expect(sources.get("龙德")).toBe("Long Đức");
+    expect(sources.get("大耗")).toBe("Đại Hao");
+    expect(sources.get("劫杀")).toBe("Kiếp Sát");
+    expect(sources.get("截空")).toBe("Triệt Không");
+  }, 60_000);
 });

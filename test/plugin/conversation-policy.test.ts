@@ -6,6 +6,8 @@ import worker from "../../src/index.js";
 import {
   SERVER_INSTRUCTIONS,
   conversationPolicy,
+  interpretationPolicy,
+  nextStep,
   profileToolGuidance,
   reportContractHint,
   toolGuidance,
@@ -145,6 +147,48 @@ describe("MCP conversation policy", () => {
       expect(profileToolGuidance.split(sharedClause)).toHaveLength(2);
     }
   });
+  it("gives every system an explicit nextStep", () => {
+    for (const system of ["liuyao", "bazi", "ziwei"] as const) {
+      const step = nextStep(system);
+      expect(step.length).toBeLessThan(600);
+      expect(step).toContain(`interpret-${system}`);
+      expect(step).toContain("prepare_interpretation");
+      expect(step).toContain("canonicalResult");
+      expect(step).toContain("validate_interpretation_report");
+      expect(step).toContain("do not interpret from overview");
+      expect(interpretationPolicy(system, "Test").firstResponse).toContain(step);
+      expect(interpretationPolicy(system, "Test")).not.toHaveProperty("nextStep");
+    }
+    for (const system of ["bazi", "ziwei"] as const) {
+      expect(nextStep(system)).toContain("generate_personal_profile");
+      expect(nextStep(system)).toContain("confirm_birth_details");
+    }
+    expect(nextStep("liuyao")).toContain("cast_liuyao");
+    expect(nextStep("liuyao")).toContain("calculate_liuyao_chart");
+    expect(nextStep("liuyao")).toContain("confirm_casting_details");
+    expect(nextStep("liuyao")).not.toContain("generate_personal_profile");
+  });
+
+  it("tells the model how to present confirmation choices", () => {
+    for (const phrase of ["Lựa chọn cần bạn xác nhận:", "radio-group", "date-picker", "Never pick an option for the user", "one turn", "already answered", "isLeapMonth and dayBoundaryConvention"]) {
+      expect(SERVER_INSTRUCTIONS).toContain(phrase);
+    }
+  });
+
+  it("names the three skills in the server instructions", () => {
+    for (const skill of ["interpret-ziwei", "interpret-bazi", "interpret-liuyao"]) expect(SERVER_INSTRUCTIONS).toContain(skill);
+    expect(SERVER_INSTRUCTIONS).toContain("list the installed skills");
+    expect(conversationPolicy.length).toBeLessThan(1_200);
+  });
+
+  it("names the skill in per-system tool guidance", () => {
+    for (const system of ["liuyao", "bazi", "ziwei"] as const) {
+      expect(toolGuidance(system)).toContain(`interpret-${system}`);
+      expect(toolGuidance(system)).toContain("matching generated Skill");
+      expect(toolGuidance(system).length).toBeLessThan(500);
+    }
+    expect(profileToolGuidance.length).toBeLessThan(500);
+  });
 });
 
 describe("MCP policy wiring", () => {
@@ -217,5 +261,19 @@ describe("MCP policy wiring", () => {
       const hash = createHash("sha256").update(JSON.stringify(contract)).digest("hex");
       expect(hash, tool.name).toBe(unchangedContractHashes[tool.name as keyof typeof unchangedContractHashes]);
     }
+  });
+  it("names the three interpretation skills in the prepare_interpretation description", async () => {
+    const message = await mcpRequest({ jsonrpc: "2.0", id: "policy-prepare", method: "tools/list", params: {} });
+    const tool = (message.result.tools as Array<Record<string, any>>).find(({ name }) => name === "prepare_interpretation")!;
+    for (const skill of ["interpret-ziwei", "interpret-bazi", "interpret-liuyao"]) expect(tool.description).toContain(skill);
+  });
+
+  it("returns nextStep inside a Liuyao result without breaking its output schema", async () => {
+    const message = await mcpRequest({
+      jsonrpc: "2.0", id: "policy-liuyao", method: "tools/call",
+      params: { name: "calculate_liuyao_chart", arguments: { lines: [7, 8, 9, 7, 6, 8], question: "Có nên nhận lời mời làm việc mới không?", confirmedQuestion: true } },
+    });
+    expect(message.result.isError).toBeUndefined();
+    expect(message.result.structuredContent.interpretationPolicy.firstResponse).toContain("cast_liuyao");
   });
 });

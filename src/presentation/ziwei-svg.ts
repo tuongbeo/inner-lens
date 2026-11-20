@@ -13,10 +13,24 @@ const VOID_STAR_SOURCES = new Set(["旬空", "截路", "空亡"]);
 function palaceGroup(palace: ZiweiDisplayPalace) {
   const x = palace.position.column * 240;
   const y = palace.position.row * 180;
-  const voidMarkers = palace.adjectiveStars.filter((star) => VOID_STAR_SOURCES.has(star.name.source)).map((star) => star.name.translated);
-  const markers = `${palace.isSoulPalace ? '<tspan class="badge">MỆNH</tspan>' : ""}${palace.isBodyPalace ? '<tspan class="badge"> THÂN</tspan>' : ""}${voidMarkers.length ? `<tspan class="void">${palace.isSoulPalace || palace.isBodyPalace ? " " : ""}${escapeXml(voidMarkers.join(" · "))}</tspan>` : ""}`;
-  const visibleStars = [...palace.majorStars, ...palace.minorStars].slice(0, 5);
-  const lines = visibleStars.map((star, index) => `<text x="${x + 12}" y="${y + 70 + index * 16}" class="star${star.mutagen ? " mutagen" : ""}">${escapeXml(starLabel(star))}</text>`).join("");
+  // Legacy view models may lack a star list; a missing list is treated as empty for drawing only.
+  const list = (value: unknown): ZiweiDisplayStar[] => (Array.isArray(value) ? (value as ZiweiDisplayStar[]) : []);
+  const adjective = list(palace.adjectiveStars);
+  const majorStars = list(palace.majorStars);
+  const minorStars = list(palace.minorStars);
+  const voidMarkers = adjective.filter((star) => VOID_STAR_SOURCES.has(star.name.source)).map((star) => star.name.translated);
+  // A badge only appears when it differs from the palace name already printed.
+  const soulBadge = palace.isSoulPalace && palace.name.translated !== "Mệnh";
+  const bodyBadge = palace.isBodyPalace && palace.name.translated !== "Thân";
+  const markers = `${soulBadge ? '<tspan class="badge">MỆNH</tspan>' : ""}${bodyBadge ? `<tspan class="badge">${soulBadge ? " " : ""}THÂN</tspan>` : ""}${voidMarkers.length ? `<tspan class="void">${soulBadge || bodyBadge ? " " : ""}${escapeXml(voidMarkers.join(" · "))}</tspan>` : ""}`;
+  const noStars = [palace.majorStars, palace.minorStars, palace.adjectiveStars].every(Array.isArray) && majorStars.length + minorStars.length + adjective.length === 0;
+  const noMajor = Array.isArray(palace.majorStars) && majorStars.length === 0;
+  const visibleStars = [...majorStars, ...minorStars].slice(0, noMajor ? 4 : 5);
+  const notes = noStars ? ["Không có sao"] : noMajor ? ["Vô chính diệu"] : [];
+  const lines = [
+    ...notes.map((note, index) => `<text x="${x + 12}" y="${y + 70 + index * 16}" class="star">${note}</text>`),
+    ...visibleStars.map((star, index) => `<text x="${x + 12}" y="${y + 70 + (index + notes.length) * 16}" class="star${star.mutagen ? " mutagen" : ""}">${escapeXml(starLabel(star))}</text>`),
+  ].join("");
   const footer = `ĐV ${palace.decadal.ageRange[0]}–${palace.decadal.ageRange[1]} · TS: ${palace.changsheng12.translated}`;
   return `<g id="ziwei-palace-${palace.index}" data-palace-index="${palace.index}" data-palace-name="${escapeXml(palace.name.source)}"><rect x="${x + 2}" y="${y + 2}" width="236" height="176" rx="8"/><text x="${x + 12}" y="${y + 27}" class="palace">${escapeXml(palace.name.translated)} · ${escapeXml(`${palace.heavenlyStem} ${palace.earthlyBranch}`)}</text><text x="${x + 12}" y="${y + 51}" class="markers">${markers}</text>${lines}<text x="${x + 12}" y="${y + 168}" class="decade">${escapeXml(footer)}</text></g>`;
 }
@@ -26,7 +40,7 @@ export function renderZiweiSvg(viewModel: ZiweiViewModel, title = `Lá số Tử
   const safeTitle = escapeXml(title);
   const description = `Lá số mười hai cung của ${viewModel.subject.label}. Bản thay thế văn bản đầy đủ được cung cấp kèm theo.`;
   const palaces = viewModel.palaces.map(palaceGroup).join("");
-  const mutagens = viewModel.yearlyMutagens.map((item) => `${item.mutagen.translated}: ${item.star} (${item.palace})`).join(" · ");
+  const mutagens = viewModel.yearlyMutagens.map((item) => `${item.mutagen.translated}: ${item.starName.translated} (${item.palaceName.translated})`).join(" · ");
   const { solar, lunarVi, chineseVi } = viewModel.dates;
   // Legacy payloads may lack lunarVi/chineseVi: never fall back to the Han `lunar`/`chinese` strings.
   const dateLine = [solar, typeof lunarVi === "string" ? lunarVi : ""].filter(Boolean).join(" · ");
