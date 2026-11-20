@@ -94,7 +94,7 @@ Chọn **thu gọn để vừa khung** (nhãn hàng ngắn, đệm hẹp, Tàng 
 - Cung không có chính tinh: dòng "Vô chính diệu" in nghiêng trước phụ tinh. Cung trống mọi loại sao: "Không có sao". Palace thiếu `majorStars` trong dữ liệu cũ: không kết luận gì, không báo lỗi.
 - Chân thẻ: Đại Vận và Trường Sinh.
 
-**Quan hệ cung:** đối cung cách 6 ô, tam hợp cách 4 và 8 ô theo chỉ số cung `index` 0 đến 11. Người xây phải đối chiếu với dữ kiện quan hệ chính tắc mà bộ tính toán đã có (nhóm tam phương tứ chính) và dùng dữ kiện đó nếu có trong payload; công thức cộng chỉ số chỉ là dự phòng, và phải có test so sánh cả hai.
+**Quan hệ cung:** widget tính bằng công thức theo chỉ số cung `index` 0 đến 11: đối cung là `(index + 6) % 12`, hai tam hợp là `(index + 4) % 12` và `(index + 8) % 12`. Đây chính là định nghĩa mà bộ chuyển đổi chính tắc đang dùng (`src/calculators/ziwei/canonical-adapter.ts` dòng 478–479 gán `oppositePalaceId` và `trinePalaceIds` đúng bằng công thức này), nên không cần thêm trường vào view model hay payload **[quyết định của người viết]**. Đảm bảo bằng một test hợp đồng: với nhiều lá số, hàm quan hệ của widget phải cho đúng tập cung mà `oppositePalaceId` và `trinePalaceIds` của `canonicalResult` chỉ tới.
 
 ### 4.3 Bát Tự
 
@@ -134,14 +134,18 @@ Chọn **thu gọn để vừa khung** (nhãn hàng ngắn, đệm hẹp, Tàng 
 ## 7. Việc để lại cho người xây
 
 - Cách đặt tên và cấu trúc DOM, cách chia hàm trong `src/ui/ziwei.ts`, `bazi.ts`, `liuyao.ts`.
-- Chọn dữ kiện quan hệ chính tắc hay công thức chỉ số cho đối cung và tam hợp (mục 4.2), miễn đúng và có test đối chiếu.
 - Hình dạng trường có cấu trúc cho giờ gieo quẻ (mục 4.4).
 - Trạng thái cung đang chọn giữ trong bộ nhớ của widget; không dùng `widgetState` vì hành vi giữa các lần mở trên ChatGPT mới chỉ được xác nhận bằng lời, không có số đo (ghi chú Pha 0).
 
-## 8. Quan hệ với kế hoạch đã duyệt
+## 8. Quan hệ với kế hoạch đã duyệt và thứ tự làm
 
-Task 2 của kế hoạch A (nhãn cung trống, huy hiệu trùng, trong `src/ui/ziwei.ts`) trùng phạm vi với mục 4.2. Đề xuất: giữ phần view model (`plainText`) và SVG của Task 2, còn phần giao diện widget được thay bằng dự án này; Task 1 (bản dịch bốn sao), Task 3, Task 4, Task 5 giữ nguyên.
+Hiện trạng: kế hoạch `docs/superpowers/plans/2026-11-20-chatgpt-chart-ux-fixes.md` đã được duyệt nhưng **chưa có task nào được thực thi**; chưa có dòng code sản phẩm nào được thay đổi trong nhánh này.
+
+Task 2 của kế hoạch đó (nhãn cung trống, huy hiệu trùng) sửa `src/ui/ziwei.ts`, `src/presentation/ziwei-svg.ts` và `plainText` trong view model; phần widget trùng phạm vi với mục 4.2 của tài liệu này. Quyết định **[quyết định của người viết]**:
+- Task 2 được thu hẹp, chỉ còn phần `plainText` trong view model và phần SVG; phần widget `src/ui/ziwei.ts` và việc sinh lại bundle chuyển sang dự án này.
+- Thứ tự: làm các Task 1, 2 (đã thu hẹp), 3, 4, 5 của kế hoạch cũ trước, rồi mới làm dự án giao diện này. Như vậy dự án giao diện bắt đầu từ mã đã có bản dịch bốn sao và `plainText` đúng, và không có hai nơi cùng định nghĩa logic cung trống và huy hiệu.
+- Kế hoạch cũ được cập nhật theo đúng điều này sau khi chủ dự án duyệt tài liệu này.
 
 ## 9. Câu hỏi còn chờ chủ dự án
 
-Chưa có.
+Không còn câu hỏi nào chờ chủ dự án sau builder check; hai câu của builder (thứ tự với Task 2, nguồn dữ kiện quan hệ cung) đã được người viết tự quyết ở mục 4.2 và 8.
