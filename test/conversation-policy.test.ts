@@ -113,6 +113,22 @@ describe("ANSWER_SHAPE_RULE", () => {
   });
 });
 
+describe("ANSWER_SHAPE_RULE bounds", () => {
+  it("draws the six parts only from validatedReport or the facts-only fallback, after the validator result", () => {
+    expect(ANSWER_SHAPE_RULE).toContain("only from the returned validatedReport or facts-only fallback");
+    expect(ANSWER_SHAPE_RULE).toContain("after the validator result");
+  });
+
+  it("lets the timing, health, wealth and fallback restrictions override every section", () => {
+    expect(ANSWER_SHAPE_RULE).toMatch(/timing[^.]*health_vitality[^.]*wealth_resources[^.]*fallback[^.]*override/);
+  });
+
+  it("ties each section-6 check to a cited validated claim and never makes it advice, a remedy or a warning", () => {
+    expect(ANSWER_SHAPE_RULE).toContain("Each check cites a validated claim");
+    expect(ANSWER_SHAPE_RULE).toContain("never advice, a remedy, or a warning");
+  });
+});
+
 describe("UNVALIDATED_ANSWER_RULE", () => {
   it("says the answer is not validated", () => {
     expect(UNVALIDATED_ANSWER_RULE).toContain("not validated");

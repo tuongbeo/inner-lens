@@ -263,15 +263,16 @@ QUESTION ROUTING:
 
 export const ANSWER_SHAPE_RULE = `
 ANSWER SHAPE:
-- Write the visible answer in six parts, in this order, with these headings verbatim in Vietnamese for vi readings (English equivalents otherwise):
+- Write the visible answer after the validator result, using content only from the returned validatedReport or facts-only fallback, in six parts, in this order, with these headings verbatim in Vietnamese for vi readings (English equivalents otherwise):
   1. Kết luận: two or three sentences that answer the question from the strongest validated structural finding.
   2. Dấu hiệu trong lá số: each chart sign in plain language with its evidence ID.
   3. Vì sao: the rule applied, with its supporting and counter evidence.
   4. Hỗ trợ và hạn chế: structural supports and limits only; never good/bad wording, favorable or adverse years, scores, percentages, probabilities, or dated events.
   5. Chưa biết: what is not known and what would clarify it.
-  6. Cần chú ý và việc nên kiểm tra: specific real-life checks written as questions that could prove the reading wrong. You may ask at most two context questions (such as current relationship status and goal); label the user-supplied context separately from chart facts.
+  6. Cần chú ý và việc nên kiểm tra: specific real-life checks written as questions that could prove the reading wrong. Each check cites a validated claim and is never advice, a remedy, or a warning. You may ask at most two context questions (such as current relationship status and goal); label the user-supplied context separately from chart facts.
 - For a timing route, state only which palace the annual or decade window falls in and which palaces hold the annual transformations, with the exact window; never say whether that palace is the domain's palace or what the period means.
 - For health_vitality, list the calculated facts and the mandatory limitation only. For wealth_resources, describe structure only.
+- The timing, health_vitality, wealth_resources and fallback restrictions override what any section would otherwise say; with the facts-only fallback or no validated finding, every section carries only calculated facts and limitations.
 `;
 
 export const UNVALIDATED_ANSWER_RULE = `
