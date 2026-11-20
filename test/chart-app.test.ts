@@ -451,3 +451,28 @@ describe("chart-app set_globals handling", () => {
     expect(root.querySelector("[data-palace-index]")).not.toBeNull();
   });
 });
+
+describe("chart-app chrome", () => {
+  async function renderedDocument(toolOutput: unknown, meta?: unknown) {
+    const dom = new JSDOM(renderChartAppHtml(), {
+      runScripts: "dangerously",
+      beforeParse(window) {
+        (window as unknown as { openai: unknown }).openai = { toolOutput, toolResponseMetadata: meta };
+      },
+    });
+    return dom.window.document;
+  }
+
+  it("drops the brand bar and system badge", async () => {
+    const doc = await renderedDocument({ system: "ziwei", viewModel: await canonicalViewModel() });
+    expect(doc.getElementById("system")).toBeNull();
+    expect(doc.querySelector(".brand")).toBeNull();
+    expect(doc.body.textContent).not.toContain("Inner Lens");
+  });
+
+  it("prints the Ziwei subject name exactly once", async () => {
+    const doc = await renderedDocument({ system: "ziwei", viewModel: await canonicalViewModel() });
+    const text = doc.getElementById("root")!.textContent ?? "";
+    expect(text.split("Nguyễn An")).toHaveLength(2);
+  });
+});
