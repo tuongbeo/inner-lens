@@ -244,7 +244,7 @@ Chọn A làm bước đầu, B là phần chính. Loại C.
 
 ## Phụ lục: prompt test dùng cho acceptance 10
 
-Bối cảnh: ChatGPT dùng Inner Lens trả lời về tình duyên năm 2027 cho đương số Phạm Mạnh Tường, sinh 01/09/1991, giờ Hợi, trường phái Trung Châu. Sau câu trả lời, người dùng chạy prompt sau (tiếng Việt):
+Bối cảnh: ChatGPT dùng Inner Lens trả lời về tình duyên năm 2027 cho một đương số (đã bỏ tên), sinh 01/09/1991, giờ Hợi, trường phái Trung Châu. Sau câu trả lời, người dùng chạy prompt sau (tiếng Việt):
 
 > Dựa trên chính cuộc trò chuyện này, hãy trả lời:
 > 1. Bạn có gọi prepare_interpretation và validate_interpretation_report không? Kết quả của validate_interpretation_report là validatedReport hay facts-only fallback?

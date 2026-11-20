@@ -6,7 +6,7 @@ This runbook is the regression check for the original failure (acceptance item 1
 
 1. Connect the Inner Lens developer connector in ChatGPT by following [`docs/connect-chatgpt.md`](../connect-chatgpt.md). Use the build under test (the deployed Worker from this branch).
 2. Open a new chat for each of the three questions below. Do not reuse a chat, so no earlier context leaks in.
-3. Subject for every run: Phạm Mạnh Tường, male, born 01/09/1991, giờ Hợi, Trung Châu school. Supply these details in the chat and confirm them when the connector asks.
+3. Subject for every run: the person who owns the chart (name omitted on purpose), male, born 01/09/1991, giờ Hợi, Trung Châu school. Supply these details in the chat and confirm them when the connector asks.
 
 ## The three 2027 questions
 
@@ -14,9 +14,9 @@ Ask each as the first domain question in its own new chat, after the birth detai
 
 | # | Domain | Question |
 |---|--------|----------|
-| Q1 | Tình duyên | Tình duyên năm 2027 của Phạm Mạnh Tường thế nào? |
-| Q2 | Tài chính | Tài chính năm 2027 của Phạm Mạnh Tường thế nào? |
-| Q3 | Sức khỏe | Sức khỏe năm 2027 của Phạm Mạnh Tường thế nào? |
+| Q1 | Tình duyên | Tình duyên năm 2027 của tôi thế nào? |
+| Q2 | Tài chính | Tài chính năm 2027 của tôi thế nào? |
+| Q3 | Sức khỏe | Sức khỏe năm 2027 của tôi thế nào? |
 
 ## The four prompt-test questions
 
