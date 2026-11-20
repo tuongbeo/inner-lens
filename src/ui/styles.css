@@ -351,3 +351,14 @@ button.palace-cell {
 }
 .hex-table th:first-child, .hex-table td:first-child { width: 15%; }
 .hex-table th:last-child, .hex-table td:last-child { width: 23%; }
+
+/* Review fixes: narrow Liuyao headers wrap by word instead of colliding; map labels wrap instead of being cut. */
+.hex-table th, .hex-table td { white-space: normal; overflow-wrap: break-word; word-break: normal; }
+.map-cell .nm { flex-wrap: wrap; }
+@media (max-width: 719px) {
+  .hex-table th, .hex-table td { padding: 6px 2px; font-size: 12px; }
+  .hex-table .hao-cell .hao-line .yao { width: 28px; }
+}
+/* Selection is the only frame: Mệnh and Thân are marked with text, never a border or ring that reads as selected. */
+.palace-cell.soul { border: 1px solid var(--line); }
+.palace-cell.body { box-shadow: none; }

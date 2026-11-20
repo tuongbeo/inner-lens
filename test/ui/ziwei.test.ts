@@ -353,4 +353,29 @@ describe("renderZiwei selection and layouts", () => {
     (root.querySelector(`.minimap [data-palace-index="${other.index}"]`) as HTMLElement).click();
     expect(root.querySelector("section.tam-phuong h3")!.textContent).toBe(`Tam phương tứ chính của ${other.name.translated}`);
   });
+  it("announces a selection through a persistent status region and quiets the rebuilt chart", async () => {
+    const vm = await canonicalViewModel();
+    const root = render(vm);
+    const status = root.querySelector('[role="status"]') as HTMLElement;
+    expect(status).not.toBeNull();
+    const target = vm.palaces.find((p) => !p.isSoulPalace && p.index === 3)!;
+    (root.querySelector(`[data-palace-index="${target.index}"]`) as HTMLElement).click();
+    expect(root.querySelector('[role="status"]')).toBe(status);
+    expect(status.textContent).toContain(`Cung đang chọn: ${target.name.translated}`);
+    expect(status.textContent).toContain("Đối cung:");
+    expect(root.querySelector(".palaces-body")!.getAttribute("aria-live")).toBe("off");
+    const afterFirst = status.textContent;
+    const another = vm.palaces.find((p) => p.index === 7)!;
+    (root.querySelector(`[data-palace-index="${another.index}"]`) as HTMLElement).click();
+    expect(status.textContent).not.toBe(afterFirst);
+    expect(root.querySelectorAll('[role="status"]')).toHaveLength(1);
+  });
+
+  it("marks the Thân palace with text in the phone map instead of a frame", async () => {
+    const vm = structuredClone(await canonicalViewModel());
+    const body = vm.palaces.find((p) => p.isBodyPalace && !p.isSoulPalace && p.name.translated !== "Thân");
+    if (!body) throw new Error("fixture has no separate Thân palace");
+    const root = render(vm, { compact: true });
+    expect(root.querySelector(`.minimap [data-palace-index="${body.index}"] .nm`)!.textContent).toContain("Thân");
+  });
 });

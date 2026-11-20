@@ -198,3 +198,35 @@ test("shows all four Bazi pillars and the Liuyao Thế/Động column inside a 3
   const box = await last.boundingBox();
   expect(box!.x + box!.width).toBeLessThanOrEqual(360);
 });
+
+for (const system of systems) {
+  test(`no table cell or map label is cut at any width: ${system}`, async ({ page }) => {
+    await load(page, system);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      if (system === "ziwei") await expect(page.locator(".minimap")).toHaveCount(width < 720 ? 1 : 0);
+      const clipped = await page.evaluate(() =>
+        Array.from(document.querySelectorAll(".bazi-table th, .bazi-table td, .hex-table th, .hex-table td, .map-cell .nm"))
+          .filter((n) => n.scrollWidth > n.clientWidth + 1)
+          .map((n) => `${n.tagName.toLowerCase()}.${(n as HTMLElement).className}: ${(n.textContent ?? "").trim().slice(0, 24)} (${n.scrollWidth}>${n.clientWidth})`));
+      expect(clipped, `${system} at ${width}px`).toEqual([]);
+    }
+  });
+}
+
+test("only the selected Ziwei cell carries the selection frame", async ({ page }) => {
+  await load(page, "ziwei");
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.locator(".minimap")).toHaveCount(width < 720 ? 1 : 0);
+    const cells = page.locator(".palace-cell");
+    await cells.nth(3).click();
+    const frames = await page.locator(".palace-cell").evaluateAll((nodes) =>
+      nodes.map((n) => {
+        const cs = getComputedStyle(n);
+        return { border: cs.borderTopWidth, outline: cs.outlineStyle, selected: n.getAttribute("aria-pressed") === "true" };
+      }));
+    expect(frames.filter((f) => f.border !== "1px"), `${width}px: no cell has a thick border`).toEqual([]);
+    expect(frames.filter((f) => f.outline === "solid").map((f) => f.selected), `${width}px: only the selected cell has a solid frame`).toEqual([true]);
+  }
+});

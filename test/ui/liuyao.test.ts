@@ -59,6 +59,20 @@ describe("renderLiuyao", () => {
     expect(chips.textContent).not.toMatch(/\d{4}-\d{2}-\d{2}T/);
   });
 
+  it("shows the time the user cast at, and the solar-corrected time and traditional date as separate labelled chips", async () => {
+    const { vm, presentation } = await fixture([9, 7, 7, 8, 8, 6]);
+    const withExtras = { ...clone(vm), cast: { localDateTime: "2026-11-20T09:30:00", timezone: "Asia/Ho_Chi_Minh", correctedLocalDateTime: "2026-11-20T09:47:30", traditionalDate: "2026-11-21" } };
+    const text = (render(withExtras, presentation).querySelector(".chips") as HTMLElement).textContent!;
+    expect(text).toContain("Gieo lúc 09:30 · 20/11/2026 (GMT+7)");
+    expect(text).toContain("Giờ mặt trời 09:47");
+    expect(text).toContain("Ngày truyền thống 21/11/2026");
+    expect(text).not.toContain("Gieo lúc 09:47");
+    const plain = { ...clone(vm), cast: { localDateTime: "2026-11-20T09:30:00", timezone: "Asia/Ho_Chi_Minh" } };
+    const plainText = (render(plain, presentation).querySelector(".chips") as HTMLElement).textContent!;
+    expect(plainText).not.toContain("Giờ mặt trời");
+    expect(plainText).not.toContain("Ngày truyền thống");
+  });
+
   it("omits the pillar chips and invents no date when presentation or header is null", async () => {
     const { vm, presentation } = await fixture([9, 7, 7, 8, 8, 6]);
     const noPresentation = render(vm, null);

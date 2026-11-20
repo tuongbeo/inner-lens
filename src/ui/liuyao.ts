@@ -85,6 +85,19 @@ function castLabel(cast: unknown): string {
   return `${m[4]}:${m[5]} · ${m[3]}/${m[2]}/${m[1]}${offset ? ` (${offset})` : ""}`;
 }
 
+/** "HH:mm" from an ISO local time, with the date appended only when it differs from `referenceDate`. */
+function correctedLabel(cast: Json): string {
+  const m = typeof cast.correctedLocalDateTime === "string" ? CAST_PATTERN.exec(cast.correctedLocalDateTime) : null;
+  if (!m) return "";
+  const sameDay = typeof cast.localDateTime === "string" && cast.localDateTime.slice(0, 10) === `${m[1]}-${m[2]}-${m[3]}`;
+  return sameDay ? `${m[4]}:${m[5]}` : `${m[4]}:${m[5]} · ${m[3]}/${m[2]}/${m[1]}`;
+}
+
+function traditionalLabel(value: unknown): string {
+  const m = typeof value === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(value) : null;
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+}
+
 function chipsRow(doc: Document, data: Json, header: Json | null): HTMLElement | null {
   const row = el(doc, "div", "chips");
   const chip = (label: string, value: string): void => {
@@ -93,8 +106,13 @@ function chipsRow(doc: Document, data: Json, header: Json | null): HTMLElement |
     add(c, el(doc, "b", "", value));
   };
   const cast = castLabel(data.cast);
-  if (cast) chip("Gieo lúc", cast);
-  else {
+  if (cast) {
+    chip("Gieo lúc", cast);
+    const corrected = isRec(data.cast) ? correctedLabel(data.cast) : "";
+    if (corrected) chip("Giờ mặt trời", corrected);
+    const traditional = isRec(data.cast) ? traditionalLabel(data.cast.traditionalDate) : "";
+    if (traditional) chip("Ngày truyền thống", traditional);
+  } else {
     // Payloads from before the structured cast time carry only the preformatted summary.
     const summary = text(data.castingSummary, "");
     if (summary) chip("", summary);

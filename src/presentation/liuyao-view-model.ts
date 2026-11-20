@@ -45,8 +45,11 @@ export interface LiuyaoViewModel extends UnknownRecord {
   lines: LiuyaoDisplayLine[];
   hiddenSpirits: Array<{ liuQin: string; stem: DisplayValue; branch: DisplayValue }>;
   castingSummary: string | null;
-  /** Corrected local casting time and its IANA timezone, present only when a casting time was recorded. */
-  cast?: { localDateTime: string; timezone: string };
+  /**
+   * The local time the user cast at and its IANA timezone, present only when a casting time was recorded.
+   * `correctedLocalDateTime` (solar-corrected traditional wall time) and `traditionalDate` appear only when they differ.
+   */
+  cast?: { localDateTime: string; timezone: string; correctedLocalDateTime?: string; traditionalDate?: string };
   plainText: string;
 }
 
@@ -107,12 +110,24 @@ function castingSummaryOf(castingTime: unknown): string | null {
   return parts.length ? parts.join(" · ") : "Giờ gieo quẻ đã ghi nhận.";
 }
 
-function castOf(castingTime: unknown): { localDateTime: string; timezone: string } | null {
+function castOf(castingTime: unknown): NonNullable<LiuyaoViewModel["cast"]> | null {
   if (!castingTime || typeof castingTime !== "object") return null;
-  const audit = (castingTime as UnknownRecord).timeAudit;
+  const record_ = castingTime as UnknownRecord;
+  const audit = record_.timeAudit;
   if (!audit || typeof audit !== "object") return null;
-  const { correctedLocalDateTime, timezone } = audit as UnknownRecord;
-  return typeof correctedLocalDateTime === "string" && typeof timezone === "string" ? { localDateTime: correctedLocalDateTime, timezone } : null;
+  const { inputLocalDateTime, correctedLocalDateTime, timezone } = audit as UnknownRecord;
+  const corrected = typeof correctedLocalDateTime === "string" ? correctedLocalDateTime : null;
+  // The user's own cast time is what a chip must state; payloads that only carry the corrected time fall back to it.
+  const local = typeof inputLocalDateTime === "string" ? inputLocalDateTime : corrected;
+  if (local === null || typeof timezone !== "string") return null;
+  const cast: NonNullable<LiuyaoViewModel["cast"]> = { localDateTime: local, timezone };
+  if (corrected !== null && corrected !== local) cast.correctedLocalDateTime = corrected;
+  const sensitivity = record_.boundarySensitivity;
+  if (sensitivity && typeof sensitivity === "object") {
+    const { materialChange, effectiveTraditionalDate } = sensitivity as UnknownRecord;
+    if (materialChange === true && typeof effectiveTraditionalDate === "string") cast.traditionalDate = effectiveTraditionalDate;
+  }
+  return cast;
 }
 
 export function createLiuyaoViewModel(rawProfile: unknown): LiuyaoViewModel {

@@ -139,7 +139,11 @@ function yearlyStrip(doc: Document, vm: ZiweiViewModel): HTMLElement | null {
 }
 
 export function renderZiwei(doc: Document, vm: ZiweiViewModel, options: RenderZiweiOptions = {}): HTMLElement {
-  const wrap = el(doc, "div", "palaces-wrap");
+  // The status region outlives every repaint; the rebuilt chart below it goes quiet after the first interaction.
+  const outer = el(doc, "div", "palaces-wrap");
+  const status = add(outer, el(doc, "div", "sr-only"));
+  status.setAttribute("role", "status");
+  const wrap = add(outer, el(doc, "div", "palaces-body"));
   // Skip malformed (non-object) palace entries instead of throwing on them.
   const palaces = (Array.isArray(vm.palaces) ? vm.palaces : []).filter((p) => p !== null && typeof p === "object");
   const inOrder = [...palaces].sort((a, b) => orderRank(a) - orderRank(b));
@@ -164,8 +168,16 @@ export function renderZiwei(doc: Document, vm: ZiweiViewModel, options: RenderZi
   }
   const relationText = (rel: Relation) => (rel === "opp" ? "Đối cung" : rel === "tri" ? "Tam hợp" : "");
 
+  function announce(index: number): void {
+    const r = relationsOf(index);
+    status.textContent = `Cung đang chọn: ${nameOfIndex(index)}. Đối cung: ${nameOfIndex(r.opposite)}. Tam hợp: ${r.trines.map(nameOfIndex).join(", ")}.`;
+  }
+
   function select(index: number): void {
     selected = index;
+    // A polite live region would otherwise re-read the whole rebuilt chart after every tap.
+    wrap.setAttribute("aria-live", "off");
+    announce(index);
     paint();
     const next = wrap.querySelector(`[data-palace-index="${index}"]`) as HTMLElement | null;
     if (next && typeof next.focus === "function") next.focus();
@@ -196,7 +208,8 @@ export function renderZiwei(doc: Document, vm: ZiweiViewModel, options: RenderZi
   function mapCell(p: ZiweiDisplayPalace): HTMLElement {
     const cell = cellShell(p, "map-cell");
     const top = add(cell, el(doc, "span", "nm"));
-    add(top, el(doc, "span", "", ABBREVIATIONS[p.name?.source ?? ""] ?? displayText(p.name)));
+    // Mệnh and Thân are told apart by text, not by a frame that could be mistaken for the selection.
+    add(top, el(doc, "span", "", `${ABBREVIATIONS[p.name?.source ?? ""] ?? displayText(p.name)}${badgeLabels(p).includes("Thân") ? " · Thân" : ""}`));
     add(top, el(doc, "span", "map-branch", displayText(p.earthlyBranch)));
     const major = asList(p.majorStars);
     const names = (major ?? []).map((s) => displayText(s.name, "Sao chưa rõ tên"));
@@ -289,5 +302,5 @@ export function renderZiwei(doc: Document, vm: ZiweiViewModel, options: RenderZi
 
   if (media && typeof media.addEventListener === "function") media.addEventListener("change", paint);
   paint();
-  return wrap;
+  return outer;
 }
