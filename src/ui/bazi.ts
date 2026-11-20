@@ -125,6 +125,10 @@ function elementBar(doc: Document, vm: BaziViewModel): HTMLElement {
 function dayunStrip(doc: Document, vm: BaziViewModel): HTMLElement {
   const box = el(doc, "div", "dayun");
   const strip = add(box, el(doc, "div", "dayun-strip"));
+  // It scrolls horizontally on phones, so it must be reachable and named for keyboard and screen-reader users.
+  strip.setAttribute("tabindex", "0");
+  strip.setAttribute("role", "region");
+  strip.setAttribute("aria-label", "Đại Vận");
   const steps = (vm.lifeCycles && vm.lifeCycles.daYun) || [];
   steps.forEach((step) => {
     const chip = add(strip, el(doc, "div", "dayun-step" + (step.isCurrent ? " current" : "")));

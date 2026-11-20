@@ -159,6 +159,14 @@ describe("renderBazi", () => {
     }
   });
 
+  it("makes the scrollable Đại Vận strip a labelled, keyboard-reachable region", async () => {
+    const { vm, presentation } = await fixture();
+    const strip = render(vm, presentation).querySelector(".dayun-strip") as HTMLElement;
+    expect(strip.getAttribute("tabindex")).toBe("0");
+    expect(strip.getAttribute("role")).toBe("region");
+    expect(strip.getAttribute("aria-label")).toBe("Đại Vận");
+  });
+
   it("works without presentation (missing _meta)", async () => {
     const { vm } = await fixture();
     const root = render(vm, null);
