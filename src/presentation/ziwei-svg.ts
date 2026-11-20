@@ -15,8 +15,14 @@ function palaceGroup(palace: ZiweiDisplayPalace) {
   const y = palace.position.row * 180;
   const voidMarkers = palace.adjectiveStars.filter((star) => VOID_STAR_SOURCES.has(star.name.source)).map((star) => star.name.translated);
   const markers = `${palace.isSoulPalace ? '<tspan class="badge">MỆNH</tspan>' : ""}${palace.isBodyPalace ? '<tspan class="badge"> THÂN</tspan>' : ""}${voidMarkers.length ? `<tspan class="void">${palace.isSoulPalace || palace.isBodyPalace ? " " : ""}${escapeXml(voidMarkers.join(" · "))}</tspan>` : ""}`;
-  const visibleStars = [...palace.majorStars, ...palace.minorStars].slice(0, 5);
-  const lines = visibleStars.map((star, index) => `<text x="${x + 12}" y="${y + 70 + index * 16}" class="star${star.mutagen ? " mutagen" : ""}">${escapeXml(starLabel(star))}</text>`).join("");
+  const noStars = palace.majorStars.length + palace.minorStars.length + palace.adjectiveStars.length === 0;
+  const noMajor = palace.majorStars.length === 0;
+  const visibleStars = [...palace.majorStars, ...palace.minorStars].slice(0, noMajor ? 4 : 5);
+  const notes = noStars ? ["Không có sao"] : noMajor ? ["Vô chính diệu"] : [];
+  const lines = [
+    ...notes.map((note, index) => `<text x="${x + 12}" y="${y + 70 + index * 16}" class="star">${note}</text>`),
+    ...visibleStars.map((star, index) => `<text x="${x + 12}" y="${y + 70 + (index + notes.length) * 16}" class="star${star.mutagen ? " mutagen" : ""}">${escapeXml(starLabel(star))}</text>`),
+  ].join("");
   const footer = `ĐV ${palace.decadal.ageRange[0]}–${palace.decadal.ageRange[1]} · TS: ${palace.changsheng12.translated}`;
   return `<g id="ziwei-palace-${palace.index}" data-palace-index="${palace.index}" data-palace-name="${escapeXml(palace.name.source)}"><rect x="${x + 2}" y="${y + 2}" width="236" height="176" rx="8"/><text x="${x + 12}" y="${y + 27}" class="palace">${escapeXml(palace.name.translated)} · ${escapeXml(`${palace.heavenlyStem} ${palace.earthlyBranch}`)}</text><text x="${x + 12}" y="${y + 51}" class="markers">${markers}</text>${lines}<text x="${x + 12}" y="${y + 168}" class="decade">${escapeXml(footer)}</text></g>`;
 }

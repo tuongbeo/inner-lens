@@ -199,8 +199,9 @@ export function createZiweiViewModel(rawProfile: unknown): ZiweiViewModel {
   const summary = `${timeBasis}; ${boundary}`;
   const palaceText = palaces.map((palace) => {
     const allStars = [...palace.majorStars, ...palace.minorStars, ...palace.adjectiveStars];
-    const details = allStars.map((item) => `${item.name.translated}${item.brightness.source ? ` (${item.brightness.translated})` : ""}${item.mutagen ? ` [${item.mutagen.translated}]` : ""}`).join(", ");
-    return `${palace.index + 1}. ${palace.name.translated} (${palace.heavenlyStem} ${palace.earthlyBranch})${palace.isSoulPalace ? " [MỆNH]" : ""}${palace.isBodyPalace ? " [THÂN]" : ""}: ${details || "Không có sao hiển thị"} — Đại Vận ${palace.decadal.ageRange[0]}–${palace.decadal.ageRange[1]} (${palace.decadal.heavenlyStem} ${palace.decadal.earthlyBranch}), Trường Sinh: ${palace.changsheng12.translated}, Tiểu Hạn: ${palace.tieuHan.join(", ")}`;
+    const listed = allStars.map((item) => `${item.name.translated}${item.brightness.source ? ` (${item.brightness.translated})` : ""}${item.mutagen ? ` [${item.mutagen.translated}]` : ""}`).join(", ");
+    const details = allStars.length === 0 ? "Không có sao" : palace.majorStars.length === 0 ? `Vô chính diệu; ${listed}` : listed;
+    return `${palace.index + 1}. ${palace.name.translated} (${palace.heavenlyStem} ${palace.earthlyBranch})${palace.isSoulPalace ? " [MỆNH]" : ""}${palace.isBodyPalace ? " [THÂN]" : ""}: ${details} — Đại Vận ${palace.decadal.ageRange[0]}–${palace.decadal.ageRange[1]} (${palace.decadal.heavenlyStem} ${palace.decadal.earthlyBranch}), Trường Sinh: ${palace.changsheng12.translated}, Tiểu Hạn: ${palace.tieuHan.join(", ")}`;
   });
   const dateLine = [`Dương lịch: ${dateValues.solar}`, ...(dateValues.lunarVi ? [`Âm lịch: ${dateValues.lunarVi}`] : []), ...(dateValues.chineseVi ? [`Can Chi (năm, tháng, ngày, giờ): ${dateValues.chineseVi}`] : [])].join("; ");
   const plainText = [`Lá số Tử Vi của ${subjectLabel} (${gender})`, dateLine, `Thời gian: ${summary}`, `Cục: ${identity.fiveElementsClass}; Mệnh chủ: ${identity.soulMainStar}; Thân chủ: ${identity.bodyMainStar}; Nạp Âm: ${identity.mingNaYin}`, ...palaceText].join("\n");

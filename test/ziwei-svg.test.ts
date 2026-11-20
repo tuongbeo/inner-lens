@@ -26,6 +26,32 @@ describe("renderZiweiSvg", () => {
     expect(rendered.svg).toContain("Kỷ Mão");
   });
 
+  function palaceGroupSvg(svg: string, index: number): string {
+    const match = svg.match(new RegExp(`<g id="ziwei-palace-${index}"[\\s\\S]*?</g>`));
+    expect(match).not.toBeNull();
+    return match![0];
+  }
+
+  it("marks a palace without major stars in the svg", async () => {
+    const vm = structuredClone(await view());
+    const target = vm.palaces.find((palace) => palace.majorStars.length > 0 && palace.minorStars.length > 0)!;
+    target.majorStars = [];
+    expect(palaceGroupSvg(renderZiweiSvg(vm).svg, target.index)).toContain("Vô chính diệu");
+    const untouched = vm.palaces.find((palace) => palace.index !== target.index && palace.majorStars.length > 0)!;
+    expect(palaceGroupSvg(renderZiweiSvg(vm).svg, untouched.index)).not.toContain("Vô chính diệu");
+  });
+
+  it("says Không có sao for a palace with no stars", async () => {
+    const vm = structuredClone(await view());
+    const target = vm.palaces[0]!;
+    target.majorStars = [];
+    target.minorStars = [];
+    target.adjectiveStars = [];
+    const group = palaceGroupSvg(renderZiweiSvg(vm).svg, target.index);
+    expect(group).toContain("Không có sao");
+    expect(group).not.toContain("Vô chính diệu");
+  });
+
   it("marks Tuần/Triệt/Không Vong on the palaces that carry them, not buried in the star list", async () => {
     const viewModel = await view();
     const rendered = renderZiweiSvg(viewModel);

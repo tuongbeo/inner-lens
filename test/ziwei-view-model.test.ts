@@ -236,6 +236,22 @@ describe("createZiweiViewModel", () => {
     });
   });
 
+  it("words empty palaces in plainText", async () => {
+    const raw = await canonicalRaw();
+    const palaces = (raw.display as any).palaces as Array<Record<string, any>>;
+    const noMajor = palaces.find((palace) => palace.majorStars.length > 0 && palace.minorStars.length > 0)!;
+    noMajor.majorStars = [];
+    const empty = palaces.find((palace) => palace !== noMajor)!;
+    empty.majorStars = [];
+    empty.minorStars = [];
+    empty.adjectiveStars = [];
+    const lines = createZiweiViewModel(raw).plainText.split("\n");
+    const lineOf = (palace: Record<string, any>) => lines.find((line) => line.startsWith(`${palace.index + 1}. `))!;
+    expect(lineOf(noMajor)).toContain("Vô chính diệu;");
+    expect(lineOf(empty)).toContain(": Không có sao —");
+    expect(lines.some((line) => line.includes("Không có sao hiển thị"))).toBe(false);
+  });
+
   it("translates every star name for a sweep of charts", async () => {
     const calculator = new ZiweiCalculator();
     const sources = new Map<string, string>();
