@@ -164,3 +164,7 @@ consuming development client to use `http://localhost:8787/mcp`. Do not commit a
 local override to `.mcp.json`; the release manifest continues to use the
 production HTTPS endpoint. A local health response is not a substitute for the
 three selected-App/new-chat checks.
+
+## Uploading to the plugin dashboard
+
+The dashboard ZIP differs from this repository package. See [Packaging Inner Lens for the ChatGPT plugin dashboard](plugin-packaging.md).

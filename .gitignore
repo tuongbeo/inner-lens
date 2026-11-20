@@ -13,3 +13,4 @@ test-results/
 .superpowers/
 .DS_Store
 assets/app-directory/inner-lens-mark-*.png
+dist-plugin/
