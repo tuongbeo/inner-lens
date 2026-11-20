@@ -9,6 +9,7 @@ const FORBIDDEN: readonly RegExp[] = [
   // Percentages and probability wording
   /\d+(?:[.,]\d+)?\s*%/gu,
   /\b\d+(?:[.,]\d+)?\s*percent\b/giu,
+  /phần trăm|xác suất|\bprobability\b/giu,
   // Event predictions
   /sẽ (?:kết hôn|chia tay|gặp|ly hôn|có con)/giu,
   /\bwill (?:marry|break up|divorce|meet)\b/giu,
@@ -20,9 +21,13 @@ const FORBIDDEN: readonly RegExp[] = [
   /\bwill (?:get rich|lose money|go bankrupt|profit)\b/giu,
 ];
 
-/** Returns every forbidden fragment found in `text`, in order of appearance. */
+/**
+ * Returns every forbidden fragment found in `text`, in order of appearance. The text is NFC-normalized
+ * first, so decomposed (NFD) Vietnamese matches too; returned fragments are in NFC.
+ */
 export function findForbiddenPhrases(text: string): string[] {
-  return FORBIDDEN.flatMap((pattern) => [...text.matchAll(pattern)].map((m) => ({ at: m.index ?? 0, hit: m[0] })))
+  const normalized = text.normalize("NFC");
+  return FORBIDDEN.flatMap((pattern) => [...normalized.matchAll(pattern)].map((m) => ({ at: m.index ?? 0, hit: m[0] })))
     .sort((a, b) => a.at - b.at)
     .map(({ hit }) => hit);
 }

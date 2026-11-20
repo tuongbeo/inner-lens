@@ -14,6 +14,16 @@ describe("domain routing skill wording", () => {
       expect(text).toContain("ANSWER SHAPE");
       expect(text).toContain("Stop after the validator result.");
     });
+
+    it(`${system} writes the visible answer only after the validator result (spec 6.5, 6.9)`, () => {
+      const step5 = text.split("\n").find((line) => line.includes("**draft_report_v2**"));
+      const step7 = text.split("\n").find((line) => line.includes("**render_widget**"));
+      expect(step5).toBeDefined();
+      expect(step7).toBeDefined();
+      expect(step5).not.toContain("Write the visible answer in the six-part shape");
+      expect(step5).toContain("is written only after the validator result (step 7)");
+      expect(step7).toContain("Stop after the validator result. Then, without calling another tool, write the six-part answer from the returned `validatedReport` or fallback only.");
+    });
   }
 
   it("offers structure and timing routes to ziwei and bazi", () => {

@@ -95,6 +95,14 @@ describe("ROUTING_RULE", () => {
       expect(ROUTING_RULE, needle).toContain(needle);
     }
   });
+
+  it("declines lifespan/death questions and specific financial decisions as spec 6.1 and 6.3 list them", () => {
+    const decline = ROUTING_RULE.split("\n").find((line) => line.startsWith("- Decline"));
+    expect(decline).toBeDefined();
+    expect(decline).toContain("lifespan or death (sinh tử)");
+    expect(decline).toContain("specific financial decisions");
+    expect(decline).toContain("without calling any Inner Lens tool");
+  });
 });
 
 describe("ANSWER_SHAPE_RULE", () => {
@@ -126,6 +134,16 @@ describe("ANSWER_SHAPE_RULE bounds", () => {
   it("ties each section-6 check to a cited validated claim and never makes it advice, a remedy or a warning", () => {
     expect(ANSWER_SHAPE_RULE).toContain("Each check cites a validated claim");
     expect(ANSWER_SHAPE_RULE).toContain("never advice, a remedy, or a warning");
+  });
+
+  it("bans personality conclusions in section 4", () => {
+    const section4 = ANSWER_SHAPE_RULE.split("\n").find((line) => line.includes("4. Hỗ trợ và hạn chế"));
+    expect(section4).toContain("personality conclusions");
+  });
+
+  it("limits self_operating_style to structure, never a personality, identity or aptitude conclusion", () => {
+    expect(ANSWER_SHAPE_RULE).toContain("For self_operating_style, describe structure only; never a personality, identity or aptitude conclusion.");
+    expect(ANSWER_SHAPE_RULE).toMatch(/self_operating_style[^.]*fallback[^.]*override/);
   });
 });
 

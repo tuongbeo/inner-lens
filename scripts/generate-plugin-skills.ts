@@ -836,7 +836,7 @@ function draftInstruction(system: System): string {
     + ziweiTemporalInstruction(system)
     + attributionInstruction(system)
     + " Never fabricate a material claim, timeline, scenario, or recommendation to fill the schema."
-    + " Write the visible answer in the six-part shape of the server's ANSWER SHAPE rule.";
+    + " Do not write the visible answer while drafting: it follows the six-part shape of the server's ANSWER SHAPE rule and is written only after the validator result (step 7).";
 }
 
 function routingInstruction(system: System): string {
@@ -852,7 +852,7 @@ function runtimeSequence(system: System, calculationSchemaVersion: string): stri
     "4. **read_complete_method_pack** Read the complete packaged method pack [from its first heading through every `**End method card:**` marker](references/method-pack.md). Follow the prepared `methodPlan` order and statuses exactly: execute only `active` cards and preserve every `unavailable` or `disputed` card, prerequisite, obligation, and temporal layer as a limitation. Never use a partial reference or source narrative. Never use remembered traditional meanings.",
     draftInstruction(system),
     "6. **validate_interpretation_report** Retain both returned digests. Call `validate_interpretation_report` with the exact current-conversation `canonicalResult`, the same optional exact `temporalResult`, the same `readingContract`, and the returned `preparedContextDigest` exactly as `preparedContextDigest`; never substitute `calculationDigest`. Pass the candidate `report` and `attempt: 1`. If it returns `repair-once`, apply only its static errors to the same report once and call the validator exactly once with `attempt: 2`; the maximum is one repair. Never resend `attempt: 1`, never create `attempt: 3`, never replace the report with remembered prose, and never bypass the validator.",
-    "7. **render_widget** Stop after the validator result. The attached report widget renders automatically, using only a returned `validatedReport` or the attempt-two facts-only `fallback`. Never render an invalid draft or summarize claims absent from `validatedReport`. Never substitute a chart or export tool for this report widget. If no validator result exists, follow the server's IF THE REPORT IS NOT VALIDATED rule.",
+    "7. **render_widget** Stop after the validator result. Then, without calling another tool, write the six-part answer from the returned `validatedReport` or fallback only. The attached report widget renders automatically, using only a returned `validatedReport` or the attempt-two facts-only `fallback`. Never render an invalid draft or summarize claims absent from `validatedReport`. Never substitute a chart or export tool for this report widget. If no validator result exists, follow the server's IF THE REPORT IS NOT VALIDATED rule.",
   ];
 }
 
