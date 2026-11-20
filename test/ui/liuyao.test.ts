@@ -169,7 +169,7 @@ describe("renderLiuyao", () => {
     expect(presentation.changedLines.map((c) => c.position).sort()).toEqual([1, 6]);
     const root = render(vm, presentation);
     const section = root.querySelector("section.moving-lines") as HTMLElement;
-    expect(section.querySelector("h3")!.textContent).toBe("Hào động biến thành");
+    expect(section.querySelector("h2")!.textContent).toBe("Hào động biến thành");
     const cards = Array.from(section.querySelectorAll(".moving-card")) as HTMLElement[];
     expect(cards).toHaveLength(2);
     const byPosition = (position: number) => cards.find((c) => c.dataset.position === String(position))!;

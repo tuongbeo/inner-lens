@@ -341,7 +341,7 @@ describe("renderZiwei selection and layouts", () => {
     const soulCell = root.querySelector(`.minimap [data-palace-index="${soul.index}"]`) as HTMLElement;
     expect(soulCell.textContent).toMatch(/^Mệnh/);
     const cluster = root.querySelector("section.tam-phuong") as HTMLElement;
-    expect(cluster.querySelector("h3")!.textContent).toBe(`Tam phương tứ chính của ${soul.name.translated}`);
+    expect(cluster.querySelector("h2")!.textContent).toBe(`Tam phương tứ chính của ${soul.name.translated}`);
     const cards = Array.from(cluster.querySelectorAll("article")) as HTMLElement[];
     expect(cards).toHaveLength(3);
     expect(cards.filter((c) => c.textContent!.includes("Đối cung"))).toHaveLength(1);
@@ -351,7 +351,7 @@ describe("renderZiwei selection and layouts", () => {
     // Selecting another cell updates the cluster heading.
     const other = vm.palaces.find((p) => p.index !== soul.index)!;
     (root.querySelector(`.minimap [data-palace-index="${other.index}"]`) as HTMLElement).click();
-    expect(root.querySelector("section.tam-phuong h3")!.textContent).toBe(`Tam phương tứ chính của ${other.name.translated}`);
+    expect(root.querySelector("section.tam-phuong h2")!.textContent).toBe(`Tam phương tứ chính của ${other.name.translated}`);
   });
   it("announces a selection through a persistent status region and quiets the rebuilt chart", async () => {
     const vm = await canonicalViewModel();
@@ -377,5 +377,90 @@ describe("renderZiwei selection and layouts", () => {
     if (!body) throw new Error("fixture has no separate Thân palace");
     const root = render(vm, { compact: true });
     expect(root.querySelector(`.minimap [data-palace-index="${body.index}"] .nm`)!.textContent).toContain("Thân");
+  });
+});
+
+describe("renderZiwei lifetime and state", () => {
+  function withMedia(vm: ZiweiViewModel, matches: boolean) {
+    const dom = new JSDOM("<!doctype html><body></body>");
+    const listeners = new Set<() => void>();
+    let removed = 0;
+    const mql = {
+      matches,
+      addEventListener: (_: string, fn: () => void) => { listeners.add(fn); },
+      removeEventListener: (_: string, fn: () => void) => { removed += 1; listeners.delete(fn); },
+    };
+    (dom.window as unknown as { matchMedia: () => typeof mql }).matchMedia = () => mql;
+    const node = renderZiwei(dom.window.document, vm);
+    dom.window.document.body.appendChild(node);
+    const flip = (next: boolean) => { mql.matches = next; [...listeners].forEach((fn) => fn()); };
+    return { dom, node, flip, listeners, removedCount: () => removed };
+  }
+
+  it("repaints on a media change while connected and removes its listener once detached", async () => {
+    const vm = await canonicalViewModel();
+    const { node, flip, listeners, removedCount } = withMedia(vm, true);
+    expect(node.querySelector(".minimap")).not.toBeNull();
+    flip(false);
+    expect(node.querySelector(".minimap")).toBeNull();
+    expect(node.querySelector(".grid-cell")).not.toBeNull();
+    expect(listeners.size).toBe(1);
+    node.remove();
+    flip(true);
+    expect(removedCount()).toBe(1);
+    expect(listeners.size).toBe(0);
+    expect(node.querySelector(".minimap")).toBeNull();
+  });
+
+  it("keeps the focused cell and the open list entries across a repaint", async () => {
+    const vm = await canonicalViewModel();
+    const { dom, node, flip } = withMedia(vm, true);
+    (node.querySelector("details.all-palaces") as HTMLDetailsElement).open = true;
+    (node.querySelector("details.palace-entry") as HTMLDetailsElement).open = true;
+    const openIndex = (node.querySelector("details.palace-entry") as HTMLElement).dataset.allIndex;
+    const other = vm.palaces.find((p) => !p.isSoulPalace)!;
+    (node.querySelector(`.minimap [data-palace-index="${other.index}"]`) as HTMLElement).click();
+    expect((node.querySelector("details.all-palaces") as HTMLDetailsElement).open).toBe(true);
+    expect((node.querySelector(`details.palace-entry[data-all-index="${openIndex}"]`) as HTMLDetailsElement).open).toBe(true);
+    expect((dom.window.document.activeElement as HTMLElement).dataset.palaceIndex).toBe(String(other.index));
+    flip(false);
+    expect(node.contains(dom.window.document.activeElement)).toBe(true);
+    expect((dom.window.document.activeElement as HTMLElement).dataset.palaceIndex).toBe(String(other.index));
+  });
+
+  it("hides the visible relation tag from screen readers while keeping the sr-only text", async () => {
+    const root = render(await canonicalViewModel());
+    const tags = Array.from(root.querySelectorAll(".rel-tag")) as HTMLElement[];
+    expect(tags.length).toBeGreaterThan(0);
+    tags.forEach((tag) => expect(tag.getAttribute("aria-hidden")).toBe("true"));
+    expect(root.querySelectorAll(".palace-cell .sr-only").length).toBe(tags.length);
+  });
+
+  it("returns to exactly one selected, one opposite and two trine cells after soul, opposite, soul", async () => {
+    const vm = await canonicalViewModel();
+    const root = render(vm);
+    const soul = vm.palaces.find((p) => p.isSoulPalace)!.index;
+    const counts = () => ({
+      sel: root.querySelectorAll(".palace-cell.sel").length,
+      opp: root.querySelectorAll(".palace-cell.opp").length,
+      tri: root.querySelectorAll(".palace-cell.tri").length,
+      pressed: root.querySelectorAll('.palace-cell[aria-pressed="true"]').length,
+    });
+    const click = (index: number) => (root.querySelector(`[data-palace-index="${index}"]`) as HTMLElement).click();
+    for (const index of [soul, palaceRelations(soul).opposite, soul]) {
+      click(index);
+      expect(counts()).toEqual({ sel: 1, opp: 1, tri: 2, pressed: 1 });
+    }
+  });
+
+  it("chooses the phone layout when matchMedia is missing and the window is narrow", async () => {
+    const vm = await canonicalViewModel();
+    const dom = new JSDOM("<!doctype html><body></body>");
+    Object.defineProperty(dom.window, "innerWidth", { value: 390, configurable: true });
+    const node = renderZiwei(dom.window.document, vm);
+    expect(node.querySelector(".minimap")).not.toBeNull();
+    const wide = new JSDOM("<!doctype html><body></body>");
+    Object.defineProperty(wide.window, "innerWidth", { value: 1280, configurable: true });
+    expect(renderZiwei(wide.window.document, vm).querySelector(".minimap")).toBeNull();
   });
 });

@@ -84,10 +84,14 @@ function palaceContent(doc: Document, p: ZiweiDisplayPalace, full: boolean): HTM
   return out;
 }
 
-function titleRow(doc: Document, p: ZiweiDisplayPalace, relationTag: string): HTMLElement {
+/** `hideTag` marks the visible relation tag decorative where an sr-only sentence already states the relation. */
+function titleRow(doc: Document, p: ZiweiDisplayPalace, relationTag: string, hideTag = false): HTMLElement {
   const top = el(doc, "span", "palace-title");
   const name = add(top, el(doc, "span", "", displayText(p.name)));
-  if (relationTag) add(name, el(doc, "span", "rel-tag", ` · ${relationTag}`));
+  if (relationTag) {
+    const tag = add(name, el(doc, "span", "rel-tag", ` · ${relationTag}`));
+    if (hideTag) tag.setAttribute("aria-hidden", "true");
+  }
   add(top, el(doc, "span", "", `${displayText(p.heavenlyStem)} ${displayText(p.earthlyBranch)}`));
   return top;
 }
@@ -151,7 +155,8 @@ export function renderZiwei(doc: Document, vm: ZiweiViewModel, options: RenderZi
   let selected: number | undefined = (palaces.find((p) => p.isSoulPalace) ?? palaces[0])?.index;
 
   const media = options.compact === undefined && typeof doc.defaultView?.matchMedia === "function" ? doc.defaultView.matchMedia(COMPACT_QUERY) : null;
-  const isCompact = () => options.compact ?? media?.matches ?? false;
+  // Without matchMedia the frame width decides, so a phone never gets the grid by default.
+  const isCompact = () => options.compact ?? media?.matches ?? ((doc.defaultView?.innerWidth ?? Infinity) < 720);
 
   function relationsOf(index: number | undefined): { opposite?: number; trines: number[] } {
     try {
@@ -180,7 +185,7 @@ export function renderZiwei(doc: Document, vm: ZiweiViewModel, options: RenderZi
     announce(index);
     paint();
     const next = wrap.querySelector(`[data-palace-index="${index}"]`) as HTMLElement | null;
-    if (next && typeof next.focus === "function") next.focus();
+    if (next && typeof next.focus === "function") next.focus({ preventScroll: true });
   }
 
   function cellShell(p: ZiweiDisplayPalace, className: string): HTMLButtonElement {
@@ -200,7 +205,7 @@ export function renderZiwei(doc: Document, vm: ZiweiViewModel, options: RenderZi
 
   function gridCell(p: ZiweiDisplayPalace): HTMLElement {
     const cell = cellShell(p, "grid-cell");
-    add(cell, titleRow(doc, p, relationText(relationOf(p.index))));
+    add(cell, titleRow(doc, p, relationText(relationOf(p.index)), true));
     palaceContent(doc, p, false).forEach((n) => add(cell, n));
     return cell;
   }
@@ -238,7 +243,7 @@ export function renderZiwei(doc: Document, vm: ZiweiViewModel, options: RenderZi
 
   function cluster(p: ZiweiDisplayPalace): HTMLElement {
     const section = el(doc, "section", "tam-phuong");
-    add(section, el(doc, "h3", "", `Tam phương tứ chính của ${displayText(p.name)}`));
+    add(section, el(doc, "h2", "", `Tam phương tứ chính của ${displayText(p.name)}`));
     add(section, el(doc, "p", "note", "Cung đang chọn cùng đối cung và hai cung tam hợp: nhóm cung thường được đọc cùng nhau."));
     const r = relationsOf(p.index);
     const members = [r.opposite, ...r.trines].filter((i): i is number => i !== undefined);
@@ -271,6 +276,10 @@ export function renderZiwei(doc: Document, vm: ZiweiViewModel, options: RenderZi
   }
 
   function paint(): void {
+    // A repaint must not lose what the user opened or where the keyboard focus was.
+    const hadFocus = !!doc.activeElement && wrap.contains(doc.activeElement);
+    const listOpen = (wrap.querySelector("details.all-palaces") as HTMLDetailsElement | null)?.open === true;
+    const openEntries = new Set(Array.from(wrap.querySelectorAll("details.palace-entry")).filter((e) => (e as HTMLDetailsElement).open).map((e) => (e as HTMLElement).dataset.allIndex));
     wrap.replaceChildren();
     const compact = isCompact();
     const current = selected === undefined ? undefined : byIndex.get(selected);
@@ -293,14 +302,32 @@ export function renderZiwei(doc: Document, vm: ZiweiViewModel, options: RenderZi
       add(wrap, detail(current));
       if (compact) {
         add(wrap, cluster(current));
-        add(wrap, allPalaces());
+        const list = add(wrap, allPalaces()) as HTMLDetailsElement;
+        list.open = listOpen;
+        list.querySelectorAll("details.palace-entry").forEach((entry) => {
+          (entry as HTMLDetailsElement).open = openEntries.has((entry as HTMLElement).dataset.allIndex);
+        });
       }
     }
     const strip = yearlyStrip(doc, vm);
     if (strip) add(wrap, strip);
+    if (hadFocus && selected !== undefined) {
+      const cell = wrap.querySelector(`[data-palace-index="${selected}"]`) as HTMLElement | null;
+      if (cell) cell.focus({ preventScroll: true });
+    }
   }
 
-  if (media && typeof media.addEventListener === "function") media.addEventListener("change", paint);
+  if (media && typeof media.addEventListener === "function") {
+    // A widget that was replaced is detached; its listener removes itself instead of repainting a dead tree.
+    const onChange = (): void => {
+      if (!outer.isConnected) {
+        media.removeEventListener("change", onChange);
+        return;
+      }
+      paint();
+    };
+    media.addEventListener("change", onChange);
+  }
   paint();
   return outer;
 }

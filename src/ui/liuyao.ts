@@ -174,7 +174,7 @@ function movingLines(doc: Document, lines: Json[], presentation: LiuyaoChartPres
   const moving = lines.filter((line) => line.changing === true).slice().reverse();
   if (!moving.length) return null;
   const section = el(doc, "section", "moving-lines");
-  add(section, el(doc, "h3", "", "Hào động biến thành"));
+  add(section, el(doc, "h2", "", "Hào động biến thành"));
   moving.forEach((line) => {
     const changed = changedFor(presentation, line.position);
     const naJia = isRec(line.naJia) ? line.naJia : {};

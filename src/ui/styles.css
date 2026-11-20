@@ -232,7 +232,7 @@ small{font-size:12px}:root{color-scheme:light dark;--bg:#fbf7ef;--panel:#fffdf8;
 .hex-table tr:has(.mvb) td { background: var(--tint); }
 .so { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 0 6px; border: 1px solid var(--line); background: var(--soft); margin: 1px; }
 .mvb { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 7px; margin: 1px; }
-.moving-lines h3 { font: 700 16px Georgia, serif; margin: 0 0 8px; }
+.moving-lines h2 { font: 700 16px Georgia, serif; margin: 0 0 8px; }
 .moving-card { margin-top: 8px; font-size: 13px; }
 .moving-card b { color: var(--accent); }
 .changed-note, .note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
@@ -287,7 +287,7 @@ button.palace-cell {
 .detail-sub { font-weight: 500; color: var(--muted); }
 .palace-detail .rel { color: var(--muted); margin: 8px 0 0; }
 .tam-phuong { margin-top: 16px; }
-.tam-phuong h3 { font: 700 16px Georgia, serif; margin: 0; }
+.tam-phuong h2 { font: 700 16px Georgia, serif; margin: 0; }
 .tam-phuong .note { color: var(--muted); margin: 2px 0 0; }
 .cluster-card { margin-top: 8px; }
 .all-palaces { margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }

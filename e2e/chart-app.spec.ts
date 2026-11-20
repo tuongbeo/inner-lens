@@ -50,7 +50,7 @@ test("ziwei shows a four-column map on a phone and the full grid on a laptop", a
   const lefts = await page.locator(".minimap .palace-cell").evaluateAll((nodes) =>
     new Set(nodes.map((n) => Math.round(n.getBoundingClientRect().left))).size);
   expect(lefts).toBe(4);
-  const heading = page.locator(".tam-phuong h3");
+  const heading = page.locator(".tam-phuong h2");
   const before = await heading.textContent();
   const other = page.locator('.minimap .palace-cell:not([aria-pressed="true"])').first();
   await other.click();
@@ -229,4 +229,17 @@ test("only the selected Ziwei cell carries the selection frame", async ({ page }
     expect(frames.filter((f) => f.border !== "1px"), `${width}px: no cell has a thick border`).toEqual([]);
     expect(frames.filter((f) => f.outline === "solid").map((f) => f.selected), `${width}px: only the selected cell has a solid frame`).toEqual([true]);
   }
+});
+
+test("renders a legacy Ziwei payload without lunarVi and with a palace lacking majorStars", async ({ page }) => {
+  const f = await fixtures.ziwei();
+  const output = structuredClone(f.toolOutput) as { viewModel: { dates: Record<string, unknown>; palaces: Array<Record<string, unknown>> } };
+  delete output.viewModel.dates.lunarVi;
+  delete output.viewModel.palaces[2]!.majorStars;
+  await loadChartApp(page, { toolOutput: output, toolResponseMetadata: f.toolResponseMetadata });
+  await page.setViewportSize({ width: 390, height: 900 });
+  await expect(page.locator(".minimap .palace-cell")).toHaveCount(12);
+  expect(await scrollOverflow(page)).toBeLessThanOrEqual(0);
+  const text = await page.locator("body").innerText();
+  expect(text).not.toMatch(/undefined|\[object/);
 });
