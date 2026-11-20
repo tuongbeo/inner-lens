@@ -37,12 +37,14 @@ Lưu ý độ tin cậy: đây là lời tự thuật của ChatGPT, không ph�
 |---|---|
 | Trong cuộc trò chuyện này: 1 lần `generate_personal_profile`, **0 lần gọi lại sau khi có lá số**, kết quả vẫn còn trong ngữ cảnh | **Giả thuyết "tính lại ở câu hỏi tiếp theo" chưa được xác nhận.** Cuộc này không có render trùng; cần bản ghi từ đúng cuộc trò chuyện bị trùng (iOS) |
 | `confirm_birth_details` bị gọi 2 lần: lần 1 giờ mặt trời thực, lần 2 chuyển sang `civil`. ChatGPT tự thừa nhận "giờ dân sự là phương án tôi đề xuất", chưa phải người dùng chọn | Model đã tự chọn thay người dùng, đúng điều policy cấm. Củng cố nhu cầu lựa chọn đánh số cố định (hạng mục D) |
-| ChatGPT gọi `list_resources` với `Inner_Lens` 4 lần và tìm skill theo từ khóa `ziwei` nhưng **không tìm thấy** | Tốn lượt gọi và token; và skill không có mặt trong cuộc trò chuyện |
+| ChatGPT gọi `list_resources` với `Inner_Lens` 4 lần và tìm theo từ khóa `ziwei` mà không ra; **không** dùng công cụ liệt kê skill | Tốn lượt gọi và token; model không tìm đúng chỗ để lấy skill |
 | ChatGPT **không gọi `prepare_interpretation` lẫn `validate_interpretation_report`**; tự trả lời từ `canonicalResult` và `viewModel` | **Nguyên nhân khả dĩ nhất của luận giải chung chung:** pipeline không chạy |
 | `overview.sections` có 7 domain đều `mappingStatus: "unavailable"`, `methodCardIds` rỗng | Phần model thấy trước khi luận giải gần như trống, nên nó không có gì cụ thể để nói |
 | `viewModel` có `龙德`, `大耗`, `劫杀` chưa dịch trên đương số khác | Xác nhận lỗi A không riêng đương số ban đầu (ChatGPT liệt kê 3 trong 4 sao) |
 
-Giải thích cho phát hiện về skill (đọc `docs/connect-chatgpt.md`): bốn skill chỉ đến người dùng qua gói plugin cài từ marketplace (`.codex-plugin/plugin.json`). Người dùng chỉ kết nối app trong chat thì **không có skill**, trong khi mô tả tool, `SERVER_INSTRUCTIONS` và `prepare_interpretation` đều bảo model "follow the matching generated Skill". Đây là giả thuyết mạnh nhưng chưa được kiểm chứng trực tiếp (xem hạng mục C).
+**Đính chính một giả thuyết sai của người viết:** bản trước của tài liệu này cho rằng skill không có mặt trong chat. Prompt kiểm chứng tiếp theo cho thấy điều ngược lại: ChatGPT liệt kê được 358 skill, có đủ bốn skill Inner Lens (`skills://plugins/app-…/interpret-ziwei`) và đọc được `interpret-ziwei`. Nó xác nhận hai mô tả tool có câu "follow matching generated Skill", và thừa nhận đã không dùng công cụ liệt kê skill, không gọi `prepare_interpretation` và không gọi validator. Kết luận đúng là **vấn đề khám phá (discoverability), không phải thiếu skill**: chỉ dẫn không nói model tìm skill ở đâu, nên model tìm tool bằng từ khóa rồi bỏ qua.
+
+**Nghi vấn lệch phiên bản skill:** ChatGPT báo skill nó đọc ghi "4/7 method card Tử Vi active", trong khi `skills/interpret-ziwei/SKILL.md` hiện tại ghi "7 of 10" (lịch sử git cho thấy các bản cũ ghi "4 of 7" và "5 of 7"). Có thể gói plugin cài trong ChatGPT cũ hơn server. Chưa kiểm chứng; lời tự thuật của ChatGPT cũng không nhất quán về số card.
 
 ## 3. Mục tiêu, không phải mục tiêu, và điều coi là thất bại
 
@@ -112,9 +114,10 @@ B được làm thành hai bước, bước sau có cổng kiểm chứng **[quy
 
 ### C. Luận giải chung chung (giả thuyết chính đã rõ hơn, chưa đổi code)
 
-Giả thuyết chính: model không có skill nên không chạy pipeline `prepare_interpretation` → `validate_interpretation_report`. Ứng viên sửa (chưa chốt, cần xác nhận giả thuyết bằng một prompt hỏi ChatGPT xem skill `interpret-ziwei` có khả dụng trong chat không):
-- Làm pipeline tự đủ trong MCP, không phụ thuộc skill: đưa quy trình bắt buộc (thứ tự gọi, quy tắc dựng báo cáo v2) vào kết quả `generate_personal_profile` hoặc `SERVER_INSTRUCTIONS` ở dạng gọn, và/hoặc phơi bày nội dung skill qua một MCP resource mà model đọc được. Cần cân nhắc ngân sách ký tự mô tả tool và kích thước method pack.
-- Nếu bản ghi cho thấy skill có mặt nhưng bị bỏ qua: tăng độ rõ của chỉ dẫn trong mô tả tool.
+Nguyên nhân đã được xác nhận bằng lời tự thuật của ChatGPT: model không chạy pipeline `prepare_interpretation` → `validate_interpretation_report` vì không khám phá và đọc skill (skill có mặt, xem mục 2). Hướng sửa dự kiến, chưa chốt, rẻ và có thể kiểm tra:
+- Thêm vào kết quả `generate_personal_profile` một trường bước kế tiếp tường minh (ví dụ `nextStep`: đọc skill `interpret-<hệ>` rồi gọi `prepare_interpretation` với `canonicalResult`), thay cho câu mơ hồ "Follow the active pipeline" ở `interpretationPolicy.firstResponse`. Model đọc kết quả tool ngay trước khi trả lời nên đây là chỗ đáng tin cậy nhất.
+- Đổi mô tả tool và `prepare_interpretation` từ "follow the matching generated Skill" thành chỉ đích danh skill theo hệ (`interpret-ziwei`, `interpret-bazi`, `interpret-liuyao`); vẫn phải nằm trong ngân sách ký tự của `test/plugin/conversation-policy.test.ts`.
+- Kiểm tra lệch phiên bản: so nội dung skill đang cài trong ChatGPT với `skills/` của repo (số card active), và nếu lệch thì xác định quy trình phát hành lại gói plugin.
 
 Hai đòn bẩy bổ sung sau khi pipeline chạy:
 - Bước 7 của skill đang yêu cầu "Stop after the validator result". Có thể cho phép một đoạn tóm tắt ngắn chỉ diễn đạt lại các claim nằm trong `validatedReport`, không thêm claim mới. Việc này không mâu thuẫn với chính sách "không tóm tắt claim không có trong `validatedReport`".
