@@ -235,4 +235,30 @@ describe("createZiweiViewModel", () => {
       expect(item.palaceName.translated).not.toMatch(/[一-鿿]/);
     });
   });
+
+  it("translates every star name for a sweep of charts", async () => {
+    const calculator = new ZiweiCalculator();
+    const sources = new Map<string, string>();
+    for (const birthDate of ["1991-09-01", "1985-03-15", "2000-12-20", "1978-07-07"]) {
+      for (const gender of ["M", "F"] as const) {
+        for (let hour = 0; hour < 24; hour += 4) {
+          const raw = await calculator.calculate({
+            system: "ziwei",
+            birth: { subjectName: "Sweep", birthDate, birthTime: `${String(hour).padStart(2, "0")}:30`, timezone: "Asia/Ho_Chi_Minh", gender },
+          });
+          for (const palace of createZiweiViewModel(raw).palaces) {
+            for (const star of [...palace.majorStars, ...palace.minorStars, ...palace.adjectiveStars]) {
+              expect({ source: star.name.source, isTranslated: star.name.isTranslated }).toEqual({ source: star.name.source, isTranslated: true });
+              expect(star.name.translated).not.toMatch(/[㐀-鿿]/);
+              sources.set(star.name.source, star.name.translated);
+            }
+          }
+        }
+      }
+    }
+    expect(sources.get("龙德")).toBe("Long Đức");
+    expect(sources.get("大耗")).toBe("Đại Hao");
+    expect(sources.get("劫杀")).toBe("Kiếp Sát");
+    expect(sources.get("截空")).toBe("Triệt Không");
+  }, 60_000);
 });

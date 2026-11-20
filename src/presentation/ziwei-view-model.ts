@@ -29,6 +29,7 @@ const starTranslations: Record<string, string> = {
   封诰: "Phong Cáo", 年解: "Niên Giải", 恩光: "Ân Quang", 截路: "Triệt Lộ", 旬空: "Tuần Không",
   月德: "Nguyệt Đức", 破碎: "Phá Toái", 空亡: "Không Vong", 红鸾: "Hồng Loan", 蜚廉: "Phi Liêm",
   解神: "Giải Thần", 阴煞: "Âm Sát", 龙池: "Long Trì",
+  龙德: "Long Đức", 大耗: "Đại Hao", 劫杀: "Kiếp Sát", 截空: "Triệt Không",
 };
 
 const brightnessTranslations: Record<string, string> = {
