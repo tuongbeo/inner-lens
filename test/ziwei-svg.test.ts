@@ -15,7 +15,8 @@ describe("renderZiweiSvg", () => {
     expect(rendered.svg.match(/data-palace-index=/g)).toHaveLength(12);
     for (let index = 0; index < 12; index++) expect(rendered.svg).toContain(`id="ziwei-palace-${index}"`);
     expect(rendered.svg).toContain('id="ziwei-central-metadata"');
-    expect(rendered.svg).toContain("MỆNH");
+    // The palace named Mệnh does not repeat its name as a badge; the body palace is marked THÂN.
+    expect(rendered.svg).not.toContain("MỆNH");
     expect(rendered.svg).toContain("THÂN");
     expect(rendered.svg).toMatch(/Liêm Trinh · Bình/);
     expect(rendered.svg).toMatch(/Thiên Tướng · Miếu/);
@@ -31,6 +32,17 @@ describe("renderZiweiSvg", () => {
     expect(match).not.toBeNull();
     return match![0];
   }
+
+  it("prints MỆNH only on a palace whose name is not Mệnh", async () => {
+    const vm = structuredClone(await view());
+    const other = vm.palaces.find((palace) => palace.name.translated !== "Mệnh" && !palace.isBodyPalace)!;
+    other.isSoulPalace = true;
+    const group = palaceGroupSvg(renderZiweiSvg(vm).svg, other.index);
+    expect(group).toContain("MỆNH");
+    const named = vm.palaces.find((palace) => palace.name.translated === "Mệnh")!;
+    named.isSoulPalace = false;
+    expect(palaceGroupSvg(renderZiweiSvg(vm).svg, named.index)).not.toContain("MỆNH");
+  });
 
   it("marks a palace without major stars in the svg", async () => {
     const vm = structuredClone(await view());

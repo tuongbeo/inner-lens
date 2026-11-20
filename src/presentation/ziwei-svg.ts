@@ -13,11 +13,19 @@ const VOID_STAR_SOURCES = new Set(["旬空", "截路", "空亡"]);
 function palaceGroup(palace: ZiweiDisplayPalace) {
   const x = palace.position.column * 240;
   const y = palace.position.row * 180;
-  const voidMarkers = palace.adjectiveStars.filter((star) => VOID_STAR_SOURCES.has(star.name.source)).map((star) => star.name.translated);
-  const markers = `${palace.isSoulPalace ? '<tspan class="badge">MỆNH</tspan>' : ""}${palace.isBodyPalace ? '<tspan class="badge"> THÂN</tspan>' : ""}${voidMarkers.length ? `<tspan class="void">${palace.isSoulPalace || palace.isBodyPalace ? " " : ""}${escapeXml(voidMarkers.join(" · "))}</tspan>` : ""}`;
-  const noStars = palace.majorStars.length + palace.minorStars.length + palace.adjectiveStars.length === 0;
-  const noMajor = palace.majorStars.length === 0;
-  const visibleStars = [...palace.majorStars, ...palace.minorStars].slice(0, noMajor ? 4 : 5);
+  // Legacy view models may lack a star list; a missing list is treated as empty for drawing only.
+  const list = (value: unknown): ZiweiDisplayStar[] => (Array.isArray(value) ? (value as ZiweiDisplayStar[]) : []);
+  const adjective = list(palace.adjectiveStars);
+  const majorStars = list(palace.majorStars);
+  const minorStars = list(palace.minorStars);
+  const voidMarkers = adjective.filter((star) => VOID_STAR_SOURCES.has(star.name.source)).map((star) => star.name.translated);
+  // A badge only appears when it differs from the palace name already printed.
+  const soulBadge = palace.isSoulPalace && palace.name.translated !== "Mệnh";
+  const bodyBadge = palace.isBodyPalace && palace.name.translated !== "Thân";
+  const markers = `${soulBadge ? '<tspan class="badge">MỆNH</tspan>' : ""}${bodyBadge ? `<tspan class="badge">${soulBadge ? " " : ""}THÂN</tspan>` : ""}${voidMarkers.length ? `<tspan class="void">${soulBadge || bodyBadge ? " " : ""}${escapeXml(voidMarkers.join(" · "))}</tspan>` : ""}`;
+  const noStars = majorStars.length + minorStars.length + adjective.length === 0;
+  const noMajor = Array.isArray(palace.majorStars) && majorStars.length === 0;
+  const visibleStars = [...majorStars, ...minorStars].slice(0, noMajor ? 4 : 5);
   const notes = noStars ? ["Không có sao"] : noMajor ? ["Vô chính diệu"] : [];
   const lines = [
     ...notes.map((note, index) => `<text x="${x + 12}" y="${y + 70 + index * 16}" class="star">${note}</text>`),
