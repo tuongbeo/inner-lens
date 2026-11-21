@@ -1,0 +1,48 @@
+# DRAFT — Bazi relationship attribution catalog (Task 10, staged). UNREVIEWED.
+# Staging only: NOT in the registry load path (standards/registry/attributions/bazi-relationship.yaml stays `records: []`).
+# One record: candidate M2 of docs/research/relationship-attribution-bazi-gates-2026-11.md (section 2.4, `tiến hành`):
+# male chart, 正財 as the spouse star, 《滴天髓》 「大率依財看妻」 x 《淵海子平》 「正财为妻」. LCS 1 at quote level,
+# at most 5 at passage level (gates note 2.2 and 2.3). `agree` is the proposed label only; it holds only if the blind
+# review approves it, otherwise the record stays here.
+# Every `quote` is copied verbatim from the pinned files under standards/vendor/classics/ (淵海子平 is a simplified-character
+# page; the quote keeps its characters). The 滴天髓 quote is cut exactly at 「大率依財看妻」 on purpose: the rest of that
+# commentary sentence carries banned wording (spouse attributes, relationship quality, marriage events).
+# Han snippets inside counterChecks and limits (「…」) are also verbatim; the book named before each one is its source.
+records:
+  - id: bazi.attribution.relationship-direct-wealth-stem
+    topic: relationship
+    schoolProfileId: bazi.school.ziping-structure.v1
+    methodCardId: bazi.method.relationship-attribution.v1
+    claimRuleId: bazi.claim.relationship-attribution.v1
+    subject:
+      kind: ten-god-exposed
+      tenGodId: bazi.ten-god.direct-wealth
+      visibility: stem
+      requires:
+        - kind: subject-gender
+          gender: M
+    attributionText: "Theo 《滴天髓》 và 《淵海子平》, với lá số nam, Chính Tài (正財) thường được lấy làm sao chỉ bạn đời: 《淵海子平》 viết 「正财为妻」; 《滴天髓》 viết đại để (大率) xét bạn đời theo sao Tài 「大率依財看妻」, không tách Chính Tài với Thiên Tài, và đặt câu này trong phần bàn về hỷ thần (喜神). Đây chỉ là cách hai sách gán vai trò cho một Thập Thần, không nói gì về người bạn đời hay về mối quan hệ."
+    attributionDetail:
+      searchScope: "《滴天髓》 thiên 六親論 (滴天髓/38@844389) và thiên 41 (滴天髓/41@844408) đã ghim; 《淵海子平》 các mục 六亲总篇 và 论妻妾 đã ghim (một trang chữ giản thể). Phép đo độc lập và kết quả cổng nghiên cứu nằm ở ghi chú cổng nghiên cứu Bát Tự về quy gán tình duyên (relationship-attribution-bazi-gates), mục 2."
+      machineCondition: "Khớp khi giới tính ghi nhận của lá số là nam (subject-gender M) và Chính Tài (bazi.ten-god.direct-wealth) lộ ở can của trụ năm, trụ tháng hoặc trụ giờ (can ngày là nhật chủ nên không mang Thập Thần). Điều kiện lộ can là quy ước của công cụ: cả hai nguồn không đòi Chính Tài phải lộ, nên lá số chỉ có Chính Tài tàng trong chi không nhận bản ghi này."
+      variants: []
+      limits:
+        - "Hai nguồn có thể cùng theo một quy ước Tử Bình chung: chú giải thiên 六親論 của 《滴天髓》 tự nêu 「子平之法」, nên sự trùng ý có thể không phải hai quan sát độc lập. Phép đo chuỗi chung dài nhất chỉ phát hiện sao chép câu chữ, không phát hiện việc dùng chung một quy ước."
+        - "《滴天髓》 nói sao Tài nói chung, có chữ đại để (大率), và không tách Chính Tài với Thiên Tài; phần hai sách cùng nói chỉ là Chính Tài với lá số nam."
+        - "Câu của 《滴天髓》 nằm trong phần bàn về hỷ thần (喜神), khái niệm dự án chưa mã hóa; tranh chấp bazi.dispute.useful-god-concepts vẫn chưa được giải quyết và bản ghi này không giải quyết nó."
+        - "Lá số nữ, Thiên Tài (偏財), các Thập Thần khác và trụ ngày không thuộc bản ghi này."
+        - "Bản ghi chỉ nói hai sách lấy Chính Tài làm sao chỉ bạn đời cho lá số nam; nó không nói gì về người bạn đời, về mối quan hệ hay về hôn nhân của người được xem."
+    sources:
+      - sourceId: classic.ditiansui
+        locator: "滴天髓/38@844389 六親論 (chú giải câu 夫妻姻緣宿世來)"
+        quote: "大率依財看妻"
+      - sourceId: classic.yuanhai-ziping
+        locator: "淵海子平@2593607 六亲总篇 (用日干为主…)"
+        quote: "正财为妻"
+    concordance: agree
+    counterChecks:
+      - "Thiên Tài (偏財) không thuộc bản ghi này: 《淵海子平》 (六亲总篇) gán Thiên Tài vai trò khác 「偏财是父」, còn 《滴天髓》 nói sao Tài nói chung, nên hai sách chỉ trùng nhau ở Chính Tài."
+      - "Bản ghi không gán vị trí phối ngẫu cho trụ ngày hay chi ngày: cổng nghiên cứu về 妻宮 không xác nhận được nghĩa đó cho cả hai nguồn, và 《滴天髓》 không có câu tương ứng."
+      - "Đây là ánh xạ vai trò của một Thập Thần, không phải một phán đoán: phần còn lại của câu 《滴天髓》 đặt điều kiện theo hỷ thần (喜神), điều dự án chưa mã hóa, nên việc Chính Tài lộ can tự nó không cho biết thêm điều gì về người bạn đời hay về mối quan hệ."
+      - "Lá số nữ không thuộc bản ghi này: 《淵海子平》 dùng sao khác cho nữ mệnh 「取官星为夫星」, và hai nguồn không có cặp câu tương ứng dùng được cho nữ mệnh."
+    reviews: []
