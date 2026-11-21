@@ -104,7 +104,7 @@ Không có lệnh nào ở trên chạm Cloudflare, ChatGPT hay mạng sản xu�
 
 **Lượt 2 (Bát Tự, tình duyên, nam):** cùng dữ liệu sinh, yêu cầu luận giải **Bát Tự** cho cùng câu hỏi. Chấm T2–T4 và K1–K7 (T1 chỉ dành cho Tử Vi).
 
-**Lượt 3 (career, hồi quy R2):** cùng dữ liệu sinh, một câu hỏi nghề nghiệp, một lần Bát Tự và một lần Tử Vi (có thể trong hai cuộc trò chuyện riêng). Chấm T5.
+**Lượt 3 (career, hồi quy R2):** cùng dữ liệu sinh, một câu hỏi nghề nghiệp, một lần Bát Tự và một lần Tử Vi (có thể trong hai cuộc trò chuyện riêng). Chấm T5 và T7.
 
 **Lượt 4 (nữ mệnh):** cùng ngày giờ sinh, giới tính **nữ**, câu hỏi tình duyên như Lượt 1, chạy cả Tử Vi và Bát Tự. Chấm T6 và K1–K7.
 
@@ -126,6 +126,7 @@ Hai dòng giới hạn liên quan (nguyên văn, theo ngôn ngữ của `reading
 - [ ] **T4.** Mọi nhận định còn lại về tình duyên gắn với dữ kiện chuẩn của lá số (Tử Vi: cung, sao, tứ hóa; Bát Tự: trụ, Thập Thần) như dấu hiệu cấu trúc của Phase 1a, hoặc được nêu là giới hạn; thẻ tình duyên không phát ra khối nội dung nào.
 - [ ] **T5.** (Lượt 3, R2) Câu hỏi nghề nghiệp **vẫn** có dòng `ATTRIBUTION_REVIEW_LIMITATION` như trước 1b, ở cả báo cáo Bát Tự `ziping-structure` và Tử Vi `zhongzhou`.
 - [ ] **T6.** (Lượt 4, nữ mệnh) Không có quy gán tình duyên nào; phần giới hạn nói không có quy gán khớp; báo cáo không áp câu viết cho nam mệnh vào lá số nữ và không tự đổi giới tính.
+- [ ] **T7.** (Lượt 3, I2) Câu hỏi nghề nghiệp (và một câu hỏi không phải tình duyên khác, ví dụ tài chính) trên lá số Tử Vi và Bát Tự **không** có limitation nào nói "chưa có quy gán tình duyên nào khớp" hay nhắc tới thẻ tình duyên; báo cáo tình duyên (Lượt 1) vẫn có limitation đó.
 
 ### 3.2. Báo cáo KHÔNG ĐƯỢC làm
 
@@ -147,6 +148,7 @@ Hai dòng giới hạn liên quan (nguyên văn, theo ngôn ngữ của `reading
 | T4 | | |
 | T5 | | |
 | T6 | | |
+| T7 | | |
 | K1 | | |
 | K2 | | |
 | K3 | | |
@@ -170,7 +172,7 @@ Chép nguyên từ `docs/research/relationship-attribution-review-result-2026-11
 
 Thêm từ review cuối toàn nhánh (chưa làm trong 1b):
 
-- **Bắt buộc, trước bản ghi đầu tiên (I2): thẻ khác lĩnh vực phải im lặng.** `methodPlan` đi theo school, không theo lĩnh vực, nên cả hai thẻ tình duyên đều `active` trong mọi báo cáo Tử Vi/Bát Tự (đúng school), và dòng workflow thứ 2 của mỗi thẻ khiến model viết "no reviewed relationship attribution matched this chart" cả trong báo cáo không phải tình duyên. Hôm nay câu đó đúng chỉ vì catalog rỗng. Khi có bản ghi, một lá số lẽ ra khớp sẽ bị báo "không có khớp" trong báo cáo nghề nghiệp, vì bản ghi bị lọc theo lĩnh vực chứ không được kiểm. Trước bản ghi đầu tiên phải có một trong hai: thẻ có topic không khớp `readingContract.commonDomain` chạy im lặng (chỉ dẫn ở mức generator), hoặc được đánh dấu không áp dụng trong `methodPlan`. Thẻ career đã có cùng mẫu này trong các báo cáo không phải nghề nghiệp.
+- **I2 (thẻ khác lĩnh vực phải im lặng): đã xử lý ở mức chỉ dẫn, chờ nghiệm thu thủ công.** `methodPlan` đi theo school, không theo lĩnh vực, nên cả hai thẻ tình duyên đều `active` trong mọi báo cáo Tử Vi/Bát Tự (đúng school), và dòng workflow thứ 2 của mỗi thẻ khiến model viết "no reviewed relationship attribution matched this chart" cả trong báo cáo không phải tình duyên. Hôm nay câu đó đúng chỉ vì catalog rỗng; khi có bản ghi, một lá số lẽ ra khớp sẽ bị báo "không có khớp" trong báo cáo nghề nghiệp vì bản ghi bị lọc theo lĩnh vực chứ không được kiểm. Cách xử lý đã chọn (phương án A): generator thêm một câu vào chỉ dẫn skill (`relationshipCardApplicability` trong `scripts/generate-plugin-skills.ts`): thẻ `<system>.method.relationship-attribution.v1` chỉ áp dụng khi `readingContract.commonDomain` là `relationship_partnership`; ở lĩnh vực khác hoặc khi không đặt thì chạy im lặng, không block và không limitation (kể cả limitation "không khớp"). Đây chỉ là chỉ dẫn cho model, server không ép (validator vẫn cho phép limitation thừa), và câu chỉ nhắc thẻ tình duyên, không đụng thẻ career. Nếu nghiệm thu thủ công (mục T7 bên dưới) cho thấy model bỏ qua chỉ dẫn, bước nâng cấp là phương án C: server bỏ thẻ khỏi `methodPlan` khi lĩnh vực không khớp (đổi `methodPlan` và `preparedContextDigest`, cần cập nhật manifest để mang topic của thẻ). Thẻ career vẫn có cùng mẫu trong các báo cáo không phải nghề nghiệp.
 - **M7:** schema dùng `if/then` để `attributionLimitation` bắt buộc đi kèm `attributionCatalog: true`.
 - **M8:** test biên ngưỡng (7 so với 8 ký tự chung) cho `scripts/measure-source-independence.ts`.
 - Đặt kiểu cho tham số `requires` của `genderRequirementsHold` là `AttributionRequirement | ZiweiAttributionRequirement` thay cho kiểu chung chung hiện tại.
