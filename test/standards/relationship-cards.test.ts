@@ -209,6 +209,12 @@ describe("bazi relationship attribution card", () => {
         revision: "task-bazi-relationship-claim-rule-review.2026-11-21",
         decision: "approved",
       },
+      {
+        role: "normalization-safety-review",
+        reviewer: "ai-automated-review-no-human-expert",
+        revision: "task-bazi-relationship-claim-rule-rereview.2026-11-21",
+        decision: "approved",
+      },
     ]);
     expect(rule?.sourceRefs.map(({ sourceId }) => sourceId)).toEqual(BAZI_SOURCE_IDS);
     expect(rule?.sourceRefs[0]?.locator).toContain("滴天髓/38@844389");

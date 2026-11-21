@@ -55,6 +55,8 @@ Review claim rule và thẻ:
 | | 3 | REVISE | 1 Blocking: đánh giá chính cung/sao Phu Thê là tốt/xấu lọt qua lối "diễn đạt về cung". Cộng 2 Should-fix |
 | | 4 (cuối) | **APPROVE** | 2 Should-fix, 5 Minor |
 | Thẻ + claim rule Bát Tự | 1 | **APPROVE** | Bắt đầu từ bản Tử Vi đã duyệt. 3 Should-fix, 5 Minor |
+| Thẻ + claim rule Bát Tự, re-review sau khi áp dụng các điểm còn lại | 1 | REVISE | 2 Blocking, 2 Should-fix, 2 Minor. Đã sửa cả sáu |
+| | 2 (cuối) | **APPROVE** | 1 Should-fix, 2 Minor (xem mục 4). Revision `task-bazi-relationship-claim-rule-rereview.2026-11-21`; đã dùng 2 trên 2 vòng |
 | Waiver tranh chấp `useful-god` của thẻ Bát Tự | 1 | **APPROVE** | 3 Minor |
 | Bản ghi `bazi.attribution.relationship-direct-wealth-stem` | 1 | REVISE | 1 Blocking: `counterChecks[0]` trích chọn lọc làm sai nghĩa 《淵海子平》. 2 Should-fix. Đã sửa cả ba |
 | | 2 (cuối) | **APPROVE** | 2 Should-fix, 5 Minor |
@@ -166,7 +168,7 @@ Chép nguyên từ `docs/research/relationship-attribution-review-result-2026-11
 
 - **Cả hai thẻ:** một phẩm chất hay kết cục mà nguồn gán cho bạn đời/hôn nhân có thể bị diễn đạt lại như thuộc tính của cung/sao/Thập Thần: cần một câu cấm rõ. Cấm nói về người thứ ba khác (con cái, cha mẹ), không chỉ bạn đời.
 - **Thẻ Tử Vi:** khai báo thực hành `unsupported-favorability` trong `requiredCategories`/`prohibitedPractices`; quy tắc ưu tiên viết cho thân báo cáo, chưa nói rõ cho phần giới hạn; câu "on behalf of this card" thu hẹp quy tắc không lấp khoảng trống; `第三宮 妻妾` là chú giải biên tập, không phải trích dẫn nguyên văn; câu đếm brightness (hãm địa) có thể đọc như phán quyết.
-- **Thẻ Bát Tự:** chữ "unless" của quy tắc giới tính mâu thuẫn với "lá số không có giới tính không nhận bản ghi"; thẻ tham chiếu tài liệu nghiên cứu mà model không thấy; locator 《淵海子平》 không gồm các dòng 妻宮; bản ghi nữ mệnh không thể `agree` trên thực tế; thẻ cần phản ánh yêu cầu "đã đo độc lập" của claim rule; ghi chú 《三命通會》 cần cảnh báo sách tổng hợp.
+- **Thẻ Bát Tự:** các điểm của review đầu (quy tắc giới tính "unless", con trỏ tới tài liệu nghiên cứu, locator 妻宮 của 《淵海子平》, bản ghi nữ mệnh và `agree`, yêu cầu "đã đo độc lập", cảnh báo sách tổng hợp cho 《三命通會》), cùng phần "Cả hai thẻ" cho Bát Tự, **đã được áp dụng và review lại** (APPROVE ở vòng 2 trên 2, revision `task-bazi-relationship-claim-rule-rereview.2026-11-21`; chi tiết ở mục 5 của tài liệu kết quả review). Còn lại ba điểm của vòng 2: (i) Should-fix: thêm 六亲总篇 vào locator 《淵海子平》 hoặc mở rộng ghi chú (「取官星为夫星；七杀是偏夫」 dòng 908, 「女命用官为夫、或杀」 dòng 1280 nằm ngoài mục đã ghim; bản ghi phải tự dẫn dòng của nó); (ii) Minor: nói nhất quán "bài 女命 và lời chú của nó"; (iii) Minor: ghi chú 妻宮 chỉ phủ các dòng có chữ 妻宮, các cách đọc bạn đời qua chi ngày còn ở dòng 992, 1006, 912.
 - **Bản ghi nháp:** `counterChecks[1]` còn mơ hồ ("những vai trò khác" mời hỏi tiếp); lớp ngắn dài và có thuật ngữ nội bộ ("khái niệm dự án chưa mã hóa"); nên nêu rõ lời ghi chú 喜神 gắn với 「妻子在於是」; nêu cảnh báo "hai sách có thể theo cùng quy ước Tử Bình" ngay ở lớp ngắn.
 - **Waiver Bát Tự:** câu "that ceiling is disclosed by the card" sao chép từ career nhưng ở đây dòng công bố là `when-matched`; `compensatingControls` là chuỗi tự do chưa được loader đối chiếu (áp dụng cả cho career).
 
