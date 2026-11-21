@@ -26,7 +26,7 @@
 
 ## Review Focus
 
-1. Lá số không có giới tính trong canonical: bản ghi có `subject-gender` không khớp, không ném lỗi (Task 1).
+1. Lá số không có `display.input.gender`: bản ghi có `subject-gender` không khớp, không ném lỗi (Task 1).
 2. `commonDomain` không đặt hoặc khác `relationship_partnership`: báo cáo career vẫn có `ATTRIBUTION_REVIEW_LIMITATION` như cũ (Task 4).
 3. Lá số nữ với bản ghi viết cho nam mệnh (và ngược lại): không khớp (Task 1, Task 8).
 4. Bản ghi `relationship` tiêm vào khi `commonDomain` là `career_authority`: không vào `attributionMatches` (Task 5, Task 8).
@@ -42,9 +42,9 @@
 - Test: `test/interpretation/attribution-matcher.test.ts`
 
 **Interfaces:**
-- Produces: `export type GenderAttributionRequirement = { kind: "subject-gender"; gender: "M" | "F" }` trong `src/standards/types.ts`, được thêm vào cả `AttributionRequirement` và `ZiweiAttributionRequirement`; hàm nội bộ `canonicalGender(canonical: Record<string, unknown>): "M" | "F" | undefined` trong `attribution-matcher.ts`.
+- Produces: `export type GenderAttributionRequirement = { kind: "subject-gender"; gender: "M" | "F" }` trong `src/standards/types.ts`, được thêm vào cả `AttributionRequirement` và `ZiweiAttributionRequirement`; hàm nội bộ `canonicalGender(canonical: Record<string, unknown>): "M" | "F" | undefined` trong `attribution-matcher.ts`, đọc `canonical.display.input.gender` (trường kiểm toán của calculator, cùng tiền lệ đọc `display.input.timeBasis` ở `prepare-interpretation.ts:141-168`).
 
-- [ ] **Step 1: Xác minh vị trí giới tính trong canonical.** Dùng `buildCareerFixtures()` (hoặc `prepareInterpretation` với fixture) in `canonical.input?.gender` cho Bát Tự và Tử Vi (`bazi-brief.ts:51-59` đọc `profile.input.gender` cho Bát Tự). Nếu cả hai hệ có `input.gender` thì tiếp tục. **Nếu một hệ không có, dừng và báo chủ dự án:** thêm trường vào canonical đổi `calculationDigest` và schema canonical, là quyết định ngoài phạm vi plan.
+- [ ] **Step 1: Xác nhận vị trí giới tính.** Đã xác minh khi thực thi: cả hai hệ có giới tính ở `display.input.gender` (Bát Tự: `display.input.gender` và `display.presentation.input.gender`; Tử Vi: `display.input.gender`), không có ở trường canonical cấp cao. Dùng `display.input.gender` cho cả hai hệ; không đổi canonical hay `calculationDigest`. Viết một test xác nhận cả hai fixture trả `"M"` từ `canonicalGender`.
 - [ ] **Step 2: Tạo guard career.** Tại HEAD trước mọi thay đổi, tính SHA-256 của 6 file career ở Global Constraints (`git show HEAD:<path> | sha256sum`). Viết `test/standards/career-unchanged.test.ts` với test `career cards, claim rules and catalogs are unchanged` kiểm hash từng file bằng hằng số này. Chạy: `npx vitest run test/standards/career-unchanged.test.ts`, mong đợi PASS. Commit riêng.
 - [ ] **Step 3: Viết test thất bại** trong `attribution-matcher.test.ts`: `subject-gender M matches a male Bazi chart and not a female one`, `subject-gender F matches a female Ziwei chart and not a male one`, `a record without subject-gender matches both genders`, `a chart without input.gender yields no match for a subject-gender record and does not throw`. Dùng record tiêm với `requires: [{ kind: "subject-gender", gender: "M" }]` và lá số nam từ `buildCareerFixtures()`; lá số nữ tạo bằng cách đổi `input.gender` thành `"F"` trên bản sao canonical. Chạy, mong đợi FAIL (kind chưa được biết).
 - [ ] **Step 4: Implement.** Thêm `GenderAttributionRequirement` vào type và schema (một mục `oneOf` mới: `kind` const `subject-gender`, `gender` enum `M|F`, cả hai required, `additionalProperties: false`, cho `ten-god-exposed.requires` và `ziwei-palace-stars.requires`; mảng Tử Vi chuyển từ `items` đơn sang `oneOf`). Trong matcher, đánh giá requirement `subject-gender` trước các requirement khác của subject: nếu `canonicalGender(canonical) !== requirement.gender` thì không khớp, nếu khớp thì không thêm evidence. Thu hẹp các chỗ đang giả định mọi requirement Tử Vi có `starId` (`attribution-matcher.ts` quanh dòng 153 và `attribution-catalog.ts` quanh dòng 124) bằng `kind === "star-brightness"`.
