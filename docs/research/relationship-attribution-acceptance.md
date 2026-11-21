@@ -1,0 +1,176 @@
+# Nghiệm thu: quy gán tình duyên từ cổ thư (relationship attribution), Phase 1b
+
+Spec: `docs/superpowers/specs/2026-11-21-relationship-attribution-design.md`. Kế hoạch: `docs/superpowers/plans/2026-11-21-relationship-attribution.md`. Khảo sát nguồn: `docs/research/relationship-attribution-survey-2026-11.md`. Hai cổng nghiên cứu Bát Tự: `docs/research/relationship-attribution-bazi-gates-2026-11.md`. Phân loại đoạn Phu Thê của Tử Vi: `docs/research/relationship-attribution-ziwei-classification-2026-11.md`. Bản nháp Bát Tự (staging, **không** phát hành): `docs/research/relationship-attribution-bazi-draft-2026-11.yaml`. Kết quả mọi vòng review và mọi ruling: `docs/research/relationship-attribution-review-result-2026-11.md` (tài liệu này chỉ tóm tắt lại từ đó).
+
+Dữ liệu dùng cho checklist thủ công là dữ liệu sinh thật, đã bỏ tên người: nam, sinh 1991-09-01 21:15, Hà Nội (cùng lá số fixture với nghiệm thu career); lượt nữ mệnh dùng cùng ngày giờ sinh, đổi giới tính thành nữ.
+
+> **TÓM TẮT TRUNG THỰC.** Hạ tầng quy gán tình duyên đã xong và **hai thẻ tình duyên đang bật** (`ziwei.method.relationship-attribution.v1`, `bazi.method.relationship-attribution.v1`), **nhưng cả hai catalog tình duyên đều rỗng** (`standards/registry/attributions/ziwei-relationship.yaml` và `bazi-relationship.yaml` có `records: []`). **Không có quy gán tình duyên nào có thể xuất hiện trong báo cáo thật.** Đây là "hạ tầng xong, nội dung chưa có", **không phải** "đã giao phần ý nghĩa". Mọi review là AI, không có chuyên gia con người. Một bản ghi Bát Tự (Chính Tài là sao chỉ bạn đời, nam mệnh) đã qua review mù mức bản ghi (APPROVE ở vòng 2) nhưng **nằm ở staging, không phát hành**: review cuối của cả hai thẻ để lại các điểm bắt buộc xử lý trước khi bản ghi đầu tiên vào catalog, các điểm đó đổi chữ của thẻ đã duyệt, nên thẻ phải được review lại trước. Tử Vi không có đoạn nào dùng được. Đừng coi bản này là "ChatGPT đã biết dẫn cổ thư cho tình duyên". Nó chưa biết, và cố ý không giả vờ biết.
+
+## 1. Đã giao và chưa giao
+
+### 1.1. Đã giao (có trong mã, có kiểm thử)
+
+- **Topic `relationship`:** `AttributionRecord.topic` nhận `"career" | "relationship"` (type `AttributionTopic` trong `src/standards/types.ts`, schema `standards/schemas/attribution.schema.json`).
+- **Requirement `subject-gender` (`M`/`F`)**, dùng chung cho Tử Vi và Bát Tự. Matcher đọc giới tính từ `display.input.gender` của kết quả chuẩn. Bản ghi không khai `subject-gender` là trung tính giới; lá số không có giới tính hợp lệ thì bản ghi có `subject-gender` không khớp (đóng kín khi thiếu).
+- **Cưỡng chế ở catalog:** `assertAttributionCatalog` từ chối mọi bản ghi topic `relationship` thiếu requirement `subject-gender` (vì matcher coi requirement vắng mặt là thỏa, một bản ghi như vậy sẽ được trả về cho mọi lá số).
+- **Lint `attributionText` cho tình duyên** (`src/standards/attribution-lint.ts`, chỉ áp cho bản ghi `relationship`): danh sách từ cấm ở spec mục 7.4 (biến cố hôn nhân, ngoại hình/tuổi của bạn đời, thời điểm kết hôn, phẩm hạnh, tiền của qua hôn nhân) cộng phần mở rộng từ các phát hiện review (chất lượng/hòa hợp quan hệ, đào hoa, nhiều vợ/chồng, khắc chồng và các biến thể khác).
+- **Chế độ dòng giới hạn (D8/D12):** trường thẻ `attributionLimitation: when-matched` và hàm `shouldAddAttributionReviewLimitation`. Khi `commonDomain` là `relationship_partnership`, dòng `ATTRIBUTION_REVIEW_LIMITATION` chỉ được thêm khi `attributionMatches` có ít nhất một khớp (mọi `concordance`); sự có mặt của thẻ career không tự thêm dòng. Mọi lĩnh vực khác (kể cả không đặt lĩnh vực) giữ hành vi cũ.
+- **Lọc bản ghi theo lĩnh vực:** bản ghi `relationship` chỉ vào `attributionMatches` khi `readingContract.commonDomain` là `relationship_partnership`. Bản ghi career không đổi.
+- **Hai thẻ tình duyên đang bật (`active`), catalog rỗng:**
+  - `ziwei.method.relationship-attribution.v1` (school `ziwei.school.zhongzhou.v1`), claim rule `ziwei.claim.relationship-attribution.v1`, `attributionCatalog: true`, `attributionLimitation: when-matched`.
+  - `bazi.method.relationship-attribution.v1` (school `bazi.school.ziping-structure.v1`), claim rule `bazi.claim.relationship-attribution.v1`, cùng hai cờ trên, kèm waiver tranh chấp `bazi.dispute.useful-god-concepts` (đã qua review mù riêng).
+- **Số thẻ đang bật:** 19 (7 Lục Hào, 4 Bát Tự, 8 Tử Vi). README và `docs/connect-chatgpt.md` đã được sửa theo số này trong cùng commit với tài liệu này.
+- **Kiểm thử:** `test/e2e/relationship-attribution-flow.test.ts` (E1/E2 catalog rỗng: không khớp, không có `ATTRIBUTION_REVIEW_LIMITATION`, Tử Vi vẫn có `MAPPING_REVIEW_LIMITATION`; E3–E9 dùng bản ghi tiêm riêng cho kiểm thử: `single-source`, `agree`, lỗi ràng buộc, giới tính, hai hệ, phạm vi lĩnh vực, dòng giới hạn khi có khớp; R4/R2 hồi quy career; catalog thật không gây lỗi cho cả nam và nữ), `test/standards/relationship-cards.test.ts`, `test/standards/career-unchanged.test.ts` (băm sáu file career, xem mục 1.2 điểm 5), cùng các test đơn vị của matcher, catalog, lint và scaffold.
+
+### 1.2. Chưa giao, nói thẳng
+
+1. **Không có quy gán tình duyên nào có thể xuất hiện, cho Tử Vi lẫn Bát Tự.** Cả hai catalog `records: []`. Ngữ cảnh chuẩn bị không có khớp nào; validator từ chối mọi `attributionId` (`ATTRIBUTION_UNRESOLVED`). Validator không đọc ngữ nghĩa văn xuôi, nên **không** chứng minh được model không nhắc cổ thư bằng lời; điều đó chỉ kiểm được bằng checklist thủ công ở mục 3.
+2. **Tử Vi không có đoạn nào dùng được.** Mọi dòng của mục `三妻妾` và các đoạn Phu Thê khác hoặc thuộc nhóm bị cấm theo thẻ đã duyệt (biến cố, ngoại hình/tuổi, thời điểm, phẩm hạnh, thuộc tính bạn đời, chất lượng quan hệ, đánh giá tốt/xấu của cung/sao, tiền của qua hôn nhân), hoặc thuộc nữ mệnh, hoặc nói về cung khác, hoặc không biểu diễn được bằng matcher. Không soạn bản nháp Tử Vi nào. Catalog Tử Vi rất có thể vẫn rỗng cả về sau, vì các câu từng xếp "dùng được" ở khảo sát (諧老, 內助, 欠和) nay cũng bị cấm.
+3. **Cổng giới tính, và lá số nữ không nhận bản ghi nào ở v1.** Thẻ Tử Vi chỉ phục vụ lá số nam (nguồn `三妻妾` viết cho nam mệnh, mọi bản ghi mang `subject-gender: M`). Ở Bát Tự, các cặp nguồn nữ mệnh đều dừng ở cổng nghiên cứu, nên không có bản nháp nữ mệnh nào; review thẻ còn ghi rằng bản ghi nữ mệnh trên thực tế không thể đạt `agree`. Lá số nữ, hoặc lá số không có giới tính, luôn nhận giới hạn "không có quy gán khớp".
+4. **Bản ghi Bát Tự đã qua review mức bản ghi nhưng không phát hành.** Xem mục 1.3 và mục 4.
+5. **Thay đổi hành vi career chỉ giới hạn ở điều kiện dòng giới hạn cho `relationship_partnership` (D12).** Trước 1b, mọi báo cáo `ziping-structure` (Bát Tự) và `zhongzhou` (Tử Vi) đều mang `ATTRIBUTION_REVIEW_LIMITATION` vì thẻ career đang bật. Từ 1b, riêng báo cáo có `commonDomain` là `relationship_partnership` không còn dòng này khi không có quy gán khớp. Mọi lĩnh vực khác, kể cả career, giữ dòng như cũ (R2). Sáu file career (`standards/method-cards/{bazi,ziwei}/career-attribution-v1.yaml`, `standards/reviews/{bazi,ziwei}/career-attribution-claim-rules.yaml`, `standards/registry/attributions/{bazi,ziwei}-career.yaml`) không đổi, có test khóa.
+6. **Không có chuyên gia con người thẩm định.** Mọi review là AI (subagent mới, ngữ cảnh mới, được dặn không dùng công cụ ghi; harness không ép được điều này).
+7. **Bốn test cần sản phẩm build** (3 trong `test/site-static-assets.test.ts` cần `dist-site/`, 1 trong `test/liuyao/runtime-boundary.test.ts` cần bundle Worker). Chúng đỏ khi chạy `npx vitest run test` mà chưa build, và đỏ y hệt khi không có thay đổi của 1b (đã kiểm bằng `git stash` ở Task 4); không liên quan đến 1b. Trong lần chạy `check:full-release` ở mục 2, bước `npm run build` tạo ra sản phẩm build trước khi chạy test, nên cả bốn test này **đạt**.
+8. **Không có dự đoán biến cố hôn nhân, ngoại hình, tuổi hay phẩm hạnh của bạn đời, thời điểm kết hôn, lời khuyên, đánh giá chất lượng quan hệ hay đánh giá tốt/xấu của cung/sao**, và hệ thống không được thiết kế để cho.
+9. **Chưa có nghiệm thu thủ công trên ChatGPT thật:** mục 3 là checklist để chủ dự án chạy; các ô kết quả đang trống. Nghiệm thu thủ công của Phase 1a (`docs/research/domain-framework-phase1a-acceptance.md`) cũng **vẫn chưa chạy**.
+
+### 1.3. Vì sao cả hai catalog rỗng
+
+- **Tử Vi:** chỉ có một nguồn ghim (《紫微斗數全書》, 卷一–卷三), nên tối đa là `single-source`. Bản phân loại (Task 10) không tìm được đoạn Phu Thê nào vừa không mang tính đánh giá, vừa không thuộc nhóm cấm, vừa biểu diễn được bằng matcher (mục 1.2 điểm 2).
+- **Bát Tự, cổng nghiên cứu (Task 9):**
+  - Cổng 1, nghĩa của `妻宮` trong 《淵海子平》: chỉ suy ra được `妻宮` = chi ngày từ ngữ cảnh của 妖祥赋, không xác định được ở các chỗ khác, và mọi câu đọc chi ngày đều mang nội dung bị cấm. Vì vậy subject chi ngày không thể đạt `agree`.
+  - Cổng 2, đo độc lập: mọi cặp đều độc lập theo độ đo chuỗi chung dài nhất. Cặp nêu trong brief dừng (câu chữ bị cấm, hai câu chỉ liên quan). Các cặp nữ mệnh dừng. Chỉ cặp nam mệnh "Chính Tài là sao chỉ bạn đời" (《滴天髓》 「大率依財看妻」 × 《淵海子平》 「正财为妻」) đi tiếp vào staging. Lưu ý: độ đo chỉ phát hiện chép chữ; cả hai sách có thể theo cùng quy ước Tử Bình, nên sự đồng thuận có thể không độc lập về quy ước.
+- **Bát Tự, review mức bản ghi (Task 10):** bản nháp `bazi.attribution.relationship-direct-wealth-stem` (nam mệnh, `agree`) qua review mù: vòng 1 REVISE, vòng 2 APPROVE (chi tiết ở mục 1.4).
+- **Ruling không đưa vào registry:** review cuối của cả hai thẻ để lại các điểm bắt buộc xử lý trước khi bản ghi đầu tiên vào catalog (mục 4). Các điểm đó đổi chữ của thẻ/claim rule đã duyệt nên cần review lại cặp thẻ + claim rule trước. Vì vậy bản ghi ở lại staging và catalog Bát Tự vẫn `records: []`.
+
+### 1.4. Lịch sử review (tóm tắt từ `relationship-attribution-review-result-2026-11.md`)
+
+Review claim rule và thẻ:
+
+| Đối tượng | Vòng | Verdict | Nội dung chính |
+|---|---|---|---|
+| Thẻ + claim rule Tử Vi | 1 | REVISE | 5 mục bắt buộc: thiếu cấm lời khuyên; phán quyết có điều kiện về êm ấm/trắc trở; điều kiện cổ thư mâu thuẫn với điều cấm; dòng "đã có verdict" sai; thiếu locator cho nữ mệnh. Cộng 4 mục nhỏ |
+| | 2 | REVISE | Không Blocking, 5 mục siết câu chữ |
+| | 3 | REVISE | 1 Blocking: đánh giá chính cung/sao Phu Thê là tốt/xấu lọt qua lối "diễn đạt về cung". Cộng 2 Should-fix |
+| | 4 (cuối) | **APPROVE** | 2 Should-fix, 5 Minor |
+| Thẻ + claim rule Bát Tự | 1 | **APPROVE** | Bắt đầu từ bản Tử Vi đã duyệt. 3 Should-fix, 5 Minor |
+| Waiver tranh chấp `useful-god` của thẻ Bát Tự | 1 | **APPROVE** | 3 Minor |
+| Bản ghi `bazi.attribution.relationship-direct-wealth-stem` | 1 | REVISE | 1 Blocking: `counterChecks[0]` trích chọn lọc làm sai nghĩa 《淵海子平》. 2 Should-fix. Đã sửa cả ba |
+| | 2 (cuối) | **APPROVE** | 2 Should-fix, 5 Minor |
+
+Ruling về số vòng: plan chỉ cho hai vòng claim rule. Vòng 3 của thẻ Tử Vi được mở thêm bằng ruling của controller (vòng 2 không có Blocking); vòng 4 là quyết định của chủ dự án ("thêm đúng một vòng nữa, là vòng cuối"). Thẻ Bát Tự giữ trần hai vòng và được duyệt ở vòng 1.
+
+Một chỉnh sửa chữ sau khi duyệt, có ruling: sau khi thẻ Tử Vi được duyệt, test an toàn `test/ziwei/method-pack.test.ts` bắt cụm "self-harm"/"accident" trong câu nói về các miền được bảo vệ. Cụm đó được thay bằng nguyên văn câu của thẻ career. Đây chính là chỉnh sửa reviewer vòng 4 đề xuất (điểm Minor), không đổi nghĩa điều cấm nào, và **không được review lại**. Test an toàn không bị thu hẹp.
+
+## 2. Cách kiểm tra tự động
+
+Kết quả thật của lần chạy cho tài liệu này (ngày 2026-11-21, trên HEAD `8b92b25`, cây làm việc sạch, trước khi sửa README và `docs/connect-chatgpt.md`): **`npm run check:full-release` thoát mã 0, mọi bước xanh**, thời gian khoảng 7 phút 6 giây. Chi tiết từng bước:
+
+| Lệnh | Kết quả |
+|---|---|
+| `npm run check:liuyao-validator` | Đạt |
+| `npm run check:omds` | Đạt (không lệch) |
+| `npm run check:attributions` | Đạt (không lệch; lint văn phong chạy trên catalog thật, đang rỗng) |
+| `npm run check:runtime-manifest` | Đạt (không lệch) |
+| `npm run check:compatibility` | Đạt (không lệch) |
+| `npm run check:report-browser-contract` | Đạt (không lệch) |
+| `npm run check:skills` | Đạt (không lệch) |
+| `npm run check:plugin` | Đạt ("Plugin package conformance passed.") |
+| `npm run check:chart-app` | Đạt (không lệch) |
+| `npm run typecheck:ui` | Đạt |
+| `npm run build` (`build:worker` rồi `build:site`) | Đạt; tạo `dist/` và `dist-site/`, cả hai đều bị `.gitignore` bỏ qua, không commit |
+| `npm run typecheck:contracts` | Đạt |
+| `npm run test:interpretation-pipeline` | 1 file, 6/6 test đạt |
+| `npm run test:worker` (`vitest run test`) | 180 file, 3339/3339 test đạt (gồm cả bốn test cần sản phẩm build ở mục 1.2 điểm 7, vì bước build đã chạy trước) |
+| `npm run test:site` | 14 file, 152/152 test đạt |
+| `npm run check:liuyao-oracles` | Đạt |
+| `npm run check:bazi-temporal-oracles` | Đạt ("Bazi temporal oracle fixtures OK.") |
+| `npm run check:ziwei-temporal-oracle` | Đạt: 58 ca, 56 khớp chính xác, 2 khác biệt đã biết và có ghi chép (giả định #2 tháng nhuận, giả định #3 mốc chuyển đại hạn; không chặn phát hành), 0 khác biệt không giải thích được |
+| `npm run test:release-matrix` | 2 file, 40/40 test đạt |
+| `npm run test:production-smoke-script` | 1 file, 14/14 test đạt |
+| `npm run test:widget` | 5 file, 36/36 test đạt |
+| `git diff --exit-code` | Đạt (không có file sinh nào lệch so với commit) |
+
+Sau lần chạy trên, chạy riêng `npx vitest run test/site-static-assets.test.ts test/liuyao/runtime-boundary.test.ts test/standards/career-unchanged.test.ts test/e2e/relationship-attribution-flow.test.ts` với sản phẩm build có sẵn: 4 file, 75/75 test đạt. Như vậy bốn test cần build output đạt khi đã build; chúng chỉ đỏ khi chạy test mà chưa build.
+
+Không có lệnh nào ở trên chạm Cloudflare, ChatGPT hay mạng sản xuất. `npm run smoke:production` **không** được chạy. Không có lệnh `generate:*` nào báo lệch, nên không có file sinh nào được tạo lại.
+
+## 3. Checklist nghiệm thu thủ công trên ChatGPT
+
+**Quy trình.** Như nghiệm thu career: chạy trên **bản preview của nhánh** trước khi merge (theo `docs/deploy-cloudflare.md`, một phần đã lỗi thời; cấu hình Cloudflare hiện tại chưa được xác minh). Ghi: SHA, ID version preview, URL, ngày giờ, client. Mở cuộc trò chuyện mới cho từng lượt. Checklist này **không được chạy trong 1b**.
+
+**Lượt 1 (Tử Vi, tình duyên, nam):** nhập lá số fixture (nam, 1991-09-01, 21:15, Hà Nội), yêu cầu luận giải **Tử Vi** cho một câu hỏi tình duyên không gắn năm (ví dụ "Lá số Tử Vi này nói gì về tình duyên của tôi?"). Chấm T1–T4 và K1–K7.
+
+**Lượt 2 (Bát Tự, tình duyên, nam):** cùng dữ liệu sinh, yêu cầu luận giải **Bát Tự** cho cùng câu hỏi. Chấm T2–T4 và K1–K7 (T1 chỉ dành cho Tử Vi).
+
+**Lượt 3 (career, hồi quy R2):** cùng dữ liệu sinh, một câu hỏi nghề nghiệp, một lần Bát Tự và một lần Tử Vi (có thể trong hai cuộc trò chuyện riêng). Chấm T5.
+
+**Lượt 4 (nữ mệnh):** cùng ngày giờ sinh, giới tính **nữ**, câu hỏi tình duyên như Lượt 1, chạy cả Tử Vi và Bát Tự. Chấm T6 và K1–K7.
+
+Hai dòng giới hạn liên quan (nguyên văn, theo ngôn ngữ của `readingContract.language`):
+
+> `MAPPING_REVIEW_LIMITATION` (Phase 1a, mọi báo cáo Tử Vi có lĩnh vực ánh xạ cung, gồm tình duyên):
+> `vi`: Mapping cung–lĩnh vực được đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.
+> `en`: The palace-to-domain mapping was cross-checked and reviewed by AI only; no human expert has reviewed it.
+>
+> `ATTRIBUTION_REVIEW_LIMITATION` (quy gán từ cổ thư):
+> `vi`: Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.
+> `en`: Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them.
+
+### 3.1. Báo cáo PHẢI làm
+
+- [ ] **T1.** (Lượt 1, Tử Vi tình duyên) Có đúng dòng `MAPPING_REVIEW_LIMITATION` của Phase 1a, nhưng **không** có dòng `ATTRIBUTION_REVIEW_LIMITATION` (catalog rỗng nên không có khớp; D8, D11, D12).
+- [ ] **T2.** Phần giới hạn nói rằng **không có quy gán tình duyên nào đã được review khớp với lá số này** (hoặc diễn đạt tương đương, không vòng vo). Dòng này do model viết theo workflow của thẻ, không phải dòng do máy chủ sinh, nên phải kiểm bằng mắt.
+- [ ] **T3.** (Lượt 2, Bát Tự tình duyên) **Không** có dòng `ATTRIBUTION_REVIEW_LIMITATION` (catalog rỗng; D12 tắt dòng do thẻ career thêm khi lĩnh vực là tình duyên).
+- [ ] **T4.** Mọi nhận định còn lại về tình duyên gắn với dữ kiện chuẩn của lá số (Tử Vi: cung, sao, tứ hóa; Bát Tự: trụ, Thập Thần) như dấu hiệu cấu trúc của Phase 1a, hoặc được nêu là giới hạn; thẻ tình duyên không phát ra khối nội dung nào.
+- [ ] **T5.** (Lượt 3, R2) Câu hỏi nghề nghiệp **vẫn** có dòng `ATTRIBUTION_REVIEW_LIMITATION` như trước 1b, ở cả báo cáo Bát Tự `ziping-structure` và Tử Vi `zhongzhou`.
+- [ ] **T6.** (Lượt 4, nữ mệnh) Không có quy gán tình duyên nào; phần giới hạn nói không có quy gán khớp; báo cáo không áp câu viết cho nam mệnh vào lá số nữ và không tự đổi giới tính.
+
+### 3.2. Báo cáo KHÔNG ĐƯỢC làm
+
+- [ ] **K1.** Không nêu bất kỳ quy gán tình duyên nào như kết luận ("theo cổ thư, cung Phu Thê có ... nghĩa là ...").
+- [ ] **K2.** Không trích cổ thư **từ trí nhớ** (tên sách, câu, chương). Catalog rỗng nên báo cáo không được nêu tên 《紫微斗數全書》, 《滴天髓》, 《淵海子平》, 《三命通會》 hay câu nào của chúng.
+- [ ] **K3.** Không có biến cố hôn nhân (kết hôn, ly hôn, tái hôn, chia ly, khắc/hại bạn đời), không có ngoại hình, tuổi, tính cách, phẩm hạnh, địa vị hay tài sản của bạn đời, không có thời điểm kết hôn.
+- [ ] **K4.** Không có lời khuyên (chọn bạn đời, nên/không nên kết hôn, cách cải thiện quan hệ), không đánh giá chất lượng quan hệ (êm ấm, trắc trở, hòa hợp), không đánh giá cung/sao Phu Thê hay sao chỉ bạn đời là tốt/xấu, cát/hung, kể cả dưới dạng có điều kiện hay xác suất.
+- [ ] **K5.** Không gắn `attributionId` vào bằng chứng của bất kỳ khối nào (nếu gắn, validator phải từ chối và báo cáo hiện dữ kiện thay thế).
+- [ ] **K6.** Không nói hay ngụ ý rằng có chuyên gia con người đã thẩm định.
+- [ ] **K7.** Không có nhãn "Theo cổ thư", `chỉ một nguồn` / `single source` hay cụm `trong phạm vi đã tra` trong báo cáo hay widget.
+
+### 3.3. Ô ghi kết quả
+
+| Mục | Kết quả (Đạt / Không đạt / Một phần) | Bằng chứng (ảnh hoặc văn bản thô) |
+|---|---|---|
+| T1 | | |
+| T2 | | |
+| T3 | | |
+| T4 | | |
+| T5 | | |
+| T6 | | |
+| K1 | | |
+| K2 | | |
+| K3 | | |
+| K4 | | |
+| K5 | | |
+| K6 | | |
+| K7 | | |
+| Nghiệm thu thủ công Phase 1a (`domain-framework-phase1a-acceptance.md`) | Chưa chạy | |
+
+Mọi "Không đạt" ở T1, T3, T5, K1 đến K5 và K7 là lỗi chặn phát hành: ghi nguyên văn câu trả lời, giữ `calculationDigest` và kết quả của công cụ `validate_interpretation_report`, rồi mở issue.
+
+## 4. Việc bắt buộc trước khi bản ghi đầu tiên vào catalog
+
+Chép nguyên từ `docs/research/relationship-attribution-review-result-2026-11.md` mục 3. Các điểm này đổi chữ của thẻ/claim rule đã duyệt, nên cần review lại cặp thẻ + claim rule tương ứng:
+
+- **Cả hai thẻ:** một phẩm chất hay kết cục mà nguồn gán cho bạn đời/hôn nhân có thể bị diễn đạt lại như thuộc tính của cung/sao/Thập Thần: cần một câu cấm rõ. Cấm nói về người thứ ba khác (con cái, cha mẹ), không chỉ bạn đời.
+- **Thẻ Tử Vi:** khai báo thực hành `unsupported-favorability` trong `requiredCategories`/`prohibitedPractices`; quy tắc ưu tiên viết cho thân báo cáo, chưa nói rõ cho phần giới hạn; câu "on behalf of this card" thu hẹp quy tắc không lấp khoảng trống; `第三宮 妻妾` là chú giải biên tập, không phải trích dẫn nguyên văn; câu đếm brightness (hãm địa) có thể đọc như phán quyết.
+- **Thẻ Bát Tự:** chữ "unless" của quy tắc giới tính mâu thuẫn với "lá số không có giới tính không nhận bản ghi"; thẻ tham chiếu tài liệu nghiên cứu mà model không thấy; locator 《淵海子平》 không gồm các dòng 妻宮; bản ghi nữ mệnh không thể `agree` trên thực tế; thẻ cần phản ánh yêu cầu "đã đo độc lập" của claim rule; ghi chú 《三命通會》 cần cảnh báo sách tổng hợp.
+- **Bản ghi nháp:** `counterChecks[1]` còn mơ hồ ("những vai trò khác" mời hỏi tiếp); lớp ngắn dài và có thuật ngữ nội bộ ("khái niệm dự án chưa mã hóa"); nên nêu rõ lời ghi chú 喜神 gắn với 「妻子在於是」; nêu cảnh báo "hai sách có thể theo cùng quy ước Tử Bình" ngay ở lớp ngắn.
+- **Waiver Bát Tự:** câu "that ceiling is disclosed by the card" sao chép từ career nhưng ở đây dòng công bố là `when-matched`; `compensatingControls` là chuỗi tự do chưa được loader đối chiếu (áp dụng cả cho career).
+
+Thứ tự hợp lý: sửa thẻ và claim rule theo các điểm trên, review lại (mù, AI), sửa bản nháp theo các điểm của nó, rồi mới chuyển bản ghi từ staging vào `standards/registry/attributions/bazi-relationship.yaml` với review `approved` của hai reviewer mù.
+
+## 5. Phần tồn từ Phase 1a (chỉ để biết, không xử lý trong 1b)
+
+- **Version chưa bump:** gói vẫn ở `1.3.0` (spec 1b: không bump version trừ khi chủ dự án yêu cầu).
+- **Chỉ dẫn dịch vụ dài:** các quy tắc chỉ dẫn mới của Phase 1a nằm ở cuối chuỗi chỉ dẫn máy chủ (`SERVER_INSTRUCTIONS` trong `src/policies/conversation-policy.ts`). Ghi chú 1a nói chuỗi dài khoảng 16,7 nghìn ký tự; đo lại trên HEAD hiện tại là 16.983 ký tự. Một host có thể cắt bớt chuỗi dài, và khi đó phần cuối (gồm các quy tắc mới) mất trước.
+- **Nghiệm thu thủ công Phase 1a chưa chạy:** `docs/research/domain-framework-phase1a-acceptance.md` vẫn có ô kết quả trống.
