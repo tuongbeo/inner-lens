@@ -253,17 +253,22 @@ export type AttributionRequirement =
   /** None of these Ten Gods is present, with the same `visibility` meaning; absence cites no evidence. */
   | { kind: "ten-god-absent"; tenGodIds: CanonicalId[]; visibility: "stem" | "any" }
   /** Project-defined criterion (not a classical quote): the Day Master is strong with at least `minSupporters` supporters. */
-  | { kind: "day-master-strong"; criterionId: "bazi.criterion.day-master-strong.v1"; minSupporters: number };
+  | { kind: "day-master-strong"; criterionId: "bazi.criterion.day-master-strong.v1"; minSupporters: number }
+  | GenderAttributionRequirement;
 
 /** The Ten God(s) of an exposure: exactly one of `tenGodId` or `tenGodIds` (two or more, any of which matches). */
 export type AttributionTenGodSelector =
   | { tenGodId: CanonicalId; tenGodIds?: never }
   | { tenGodIds: CanonicalId[]; tenGodId?: never };
 
+/** The chart's subject gender (read from the calculator's `display.input.gender`) must equal `gender`; cites no evidence. */
+export type GenderAttributionRequirement = { kind: "subject-gender"; gender: "M" | "F" };
+
 /** Extra chart condition a Ziwei palace subject needs; every listed condition must hold. */
 export type ZiweiAttributionRequirement =
   /** The star `starId` (one of the subject's `starIds`) sits in the subject's palace at one of `brightnessIds`. */
-  | { kind: "star-brightness"; starId: CanonicalId; brightnessIds: CanonicalId[] };
+  | { kind: "star-brightness"; starId: CanonicalId; brightnessIds: CanonicalId[] }
+  | GenderAttributionRequirement;
 
 export type AttributionSubject =
   | ({ kind: "ten-god-exposed"; pillar?: "year" | "month" | "day" | "hour"; visibility: "stem" | "hidden" | "any"; requires?: AttributionRequirement[] } & AttributionTenGodSelector)

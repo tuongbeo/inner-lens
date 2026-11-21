@@ -48,6 +48,12 @@
                     },
                     "required": ["kind", "criterionId", "minSupporters"],
                     "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": { "kind": { "const": "subject-gender" }, "gender": { "enum": ["M", "F"] } },
+                    "required": ["kind", "gender"],
+                    "additionalProperties": false
                   }
                 ]
               }
@@ -71,14 +77,24 @@
               "minItems": 1,
               "uniqueItems": true,
               "items": {
-                "type": "object",
-                "properties": {
-                  "kind": { "const": "star-brightness" },
-                  "starId": { "$ref": "#/$defs/canonicalId" },
-                  "brightnessIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/canonicalId" } }
-                },
-                "required": ["kind", "starId", "brightnessIds"],
-                "additionalProperties": false
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": { "const": "star-brightness" },
+                      "starId": { "$ref": "#/$defs/canonicalId" },
+                      "brightnessIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/canonicalId" } }
+                    },
+                    "required": ["kind", "starId", "brightnessIds"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": { "kind": { "const": "subject-gender" }, "gender": { "enum": ["M", "F"] } },
+                    "required": ["kind", "gender"],
+                    "additionalProperties": false
+                  }
+                ]
               }
             }
           },

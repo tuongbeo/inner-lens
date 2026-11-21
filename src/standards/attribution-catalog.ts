@@ -122,7 +122,7 @@ export function assertAttributionCatalog(
 
     if (record.subject.kind === "ziwei-palace-stars") {
       for (const requirement of record.subject.requires ?? []) {
-        if (!record.subject.starIds.includes(requirement.starId)) {
+        if (requirement.kind === "star-brightness" && !record.subject.starIds.includes(requirement.starId)) {
           fail(`star-brightness requirement starId ${requirement.starId} is not one of subject.starIds`);
         }
       }
