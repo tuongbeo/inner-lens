@@ -61,6 +61,36 @@ const RELATIONSHIP_FORBIDDEN_PATTERNS: ReadonlyArray<{ reason: string; pattern: 
     reason: "relationship wording: finance from marriage",
     pattern: new RegExp(`${word("nhờ vợ mà").source}|因妻得財`, "iu"),
   },
+  {
+    reason: "relationship wording: relationship quality or harmony",
+    pattern: new RegExp(
+      `${word("hòa thuận|hạnh phúc|êm ấm|trắc trở|sóng gió|bất hòa|bền lâu|gắn bó trọn đời").source}|諧老|內助|欠和|和氣|不和|和順|和顺|夫妻不和`,
+      "iu",
+    ),
+  },
+  {
+    reason: "relationship wording: good or bad evaluation",
+    pattern: new RegExp(`${word("cát|hung|tốt|xấu|đẹp|đắc địa|hãm địa").source}|吉|凶|不美`, "iu"),
+  },
+  {
+    reason: "relationship wording: partner attributes",
+    pattern: new RegExp(
+      `${word("hiền thục|hiền lương|bất hiền|giàu có|địa vị|xuất thân|nghề nghiệp của bạn đời|át chồng|át vợ|(?:vợ )?chồng quyền").source}|貴妻|妻奪夫權|旺夫`,
+      "iu",
+    ),
+  },
+  {
+    reason: "relationship wording: subject love life or morals",
+    pattern: new RegExp(`${word("chung thủy|thủy chung|đào hoa|nhiều vợ|nhiều chồng|nhiều mối").source}|桃花|多妻|淫`, "iu"),
+  },
+  {
+    reason: "relationship wording: variants",
+    pattern: new RegExp(`${word("khắc chồng|nhỏ tuổi hơn|kết hôn muộn").source}|去產|去产`, "iu"),
+  },
+  {
+    reason: "relationship wording: advice on whom to choose",
+    pattern: new RegExp(`${word("nên chọn người|nên lấy người|nên kết hôn với").source}|宜娶`, "iu"),
+  },
 ];
 
 function styleViolations(normalized: string, topic: AttributionTopic): string[] {

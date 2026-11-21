@@ -93,6 +93,12 @@ describe("relationship wording lint", () => {
     ["relationship wording: marriage timing", ["kết hôn sớm", "lấy chồng muộn", "早娶", "遲娶", "晚娶"]],
     ["relationship wording: third-party virtue", ["ngoại tình", "không đoan chính", "私通", "不正"]],
     ["relationship wording: finance from marriage", ["nhờ vợ mà", "因妻得財"]],
+    ["relationship wording: relationship quality or harmony", ["hòa thuận", "hạnh phúc", "êm ấm", "trắc trở", "sóng gió", "bất hòa", "bền lâu", "gắn bó trọn đời", "諧老", "內助", "欠和", "和氣", "不和", "和順", "和顺", "夫妻不和"]],
+    ["relationship wording: good or bad evaluation", ["cát", "hung", "tốt", "xấu", "đẹp", "đắc địa", "hãm địa", "吉", "凶", "不美"]],
+    ["relationship wording: partner attributes", ["hiền thục", "hiền lương", "bất hiền", "giàu có", "địa vị", "xuất thân", "nghề nghiệp của bạn đời", "át chồng", "át vợ", "chồng quyền", "vợ chồng quyền", "貴妻", "妻奪夫權", "旺夫"]],
+    ["relationship wording: subject love life or morals", ["chung thủy", "thủy chung", "đào hoa", "nhiều vợ", "nhiều chồng", "nhiều mối", "桃花", "多妻", "淫"]],
+    ["relationship wording: variants", ["khắc chồng", "nhỏ tuổi hơn", "kết hôn muộn", "去產", "去产"]],
+    ["relationship wording: advice on whom to choose", ["nên chọn người", "nên lấy người", "nên kết hôn với", "宜娶"]],
   ];
 
   for (const [reason, fragments] of groups) {
@@ -113,7 +119,19 @@ describe("relationship wording lint", () => {
 
   it("a clean relationship sentence passes", () => {
     expect(
-      lintAttributionText("Theo 《紫微斗數全書》, Thiên Phủ tại Phu Thê thường được gán với ý hòa thuận, như câu 「天府同諧老」.", "relationship"),
+      lintAttributionText("Theo 《紫微斗數全書》, cung Phu Thê có Thiên Phủ thường được nhắc tới trong mục 三妻妾 「天府」", "relationship"),
     ).toEqual([]);
+  });
+
+  it("does not false-positive common unrelated Vietnamese words in relationship text", () => {
+    const text = "Theo 《紫微斗數全書》, hưng thịnh, hùng vĩ, hạnh kiểm, quyền lực, nhiều năm quan sát, hiền triết.";
+    expect(lintAttributionText(text, "relationship")).toEqual([]);
+  });
+
+  it("flags lintAttributionDetail machineCondition and limits for the new groups", () => {
+    const detail = (over: object) => ({ searchScope: "ok", machineCondition: "ok", limits: [], variants: [], ...over }) as never;
+    expect(lintAttributionDetail(detail({ machineCondition: "cung hòa thuận" }), "relationship").join(";")).toMatch(/machineCondition .*quality/);
+    expect(lintAttributionDetail(detail({ limits: ["ok", "宜娶"] }), "relationship").join(";")).toMatch(/limits\[1\] .*advice on whom/);
+    expect(lintAttributionDetail(detail({ machineCondition: "cung hòa thuận" }))).toEqual([]);
   });
 });

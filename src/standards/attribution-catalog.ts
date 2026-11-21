@@ -124,6 +124,10 @@ export function assertAttributionCatalog(
 
     if (record.sources.length === 0) fail("requires at least one source");
 
+    if (record.topic === "relationship" && !("requires" in record.subject ? record.subject.requires ?? [] : []).some((requirement) => requirement.kind === "subject-gender")) {
+      fail("relationship record requires a subject-gender requirement");
+    }
+
     if (record.subject.kind === "ziwei-palace-stars") {
       for (const requirement of record.subject.requires ?? []) {
         if (requirement.kind === "star-brightness" && !record.subject.starIds.includes(requirement.starId)) {

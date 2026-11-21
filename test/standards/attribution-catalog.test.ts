@@ -497,10 +497,17 @@ describe("attribution topic", () => {
 
   afterAll(() => rmSync(join(root, "standards", "registry"), { recursive: true, force: true }));
 
+  const genderSubject: AttributionRecord["subject"] = {
+    kind: "ten-god-exposed",
+    tenGodId: parseCanonicalId("bazi.ten-god.direct-officer"),
+    visibility: "stem",
+    requires: [{ kind: "subject-gender", gender: "F" }],
+  };
+
   it("accepts topic relationship in the schema and the catalog check", () => {
     const loaded = loadWith({});
     expect(loaded[0]?.topic).toBe("relationship");
-    expect(() => assertAttributionCatalog([record({ topic: "relationship", methodCardId: parseCanonicalId(RELATIONSHIP_CARD) })], root, options)).not.toThrow();
+    expect(() => assertAttributionCatalog([record({ topic: "relationship", methodCardId: parseCanonicalId(RELATIONSHIP_CARD), subject: genderSubject })], root, options)).not.toThrow();
   });
 
   it("rejects an unknown topic with a schema error", () => {
@@ -515,6 +522,36 @@ describe("attribution topic", () => {
   it("rejects a career record whose methodCardId is a relationship-attribution card", () => {
     expect(() => assertAttributionCatalog([record({ methodCardId: parseCanonicalId(RELATIONSHIP_CARD) })], root, options))
       .toThrow(/topic career does not match method card bazi\.method\.relationship-attribution\.v1/);
+  });
+
+  describe("subject-gender enforcement on relationship records", () => {
+    const relationship = (subject: AttributionRecord["subject"]) =>
+      record({ topic: "relationship", methodCardId: parseCanonicalId(RELATIONSHIP_CARD), subject });
+    const ziweiNoGender: AttributionRecord["subject"] = {
+      kind: "ziwei-palace-stars",
+      palaceId: parseCanonicalId("ziwei.palace.spouse"),
+      starIds: [parseCanonicalId("ziwei.star.tai-yang")],
+    };
+    const ziweiGender: AttributionRecord["subject"] = { ...ziweiNoGender, requires: [{ kind: "subject-gender", gender: "M" }] } as AttributionRecord["subject"];
+    const baziNoGender: AttributionRecord["subject"] = { kind: "ten-god-exposed", tenGodId: parseCanonicalId("bazi.ten-god.direct-officer"), visibility: "stem" };
+
+    it.each([["ziwei-palace-stars", ziweiNoGender], ["ten-god-exposed", baziNoGender]] as const)(
+      "rejects a relationship record without a subject-gender requirement (%s)",
+      (_kind, subject) => {
+        expect(() => assertAttributionCatalog([relationship(subject)], root, options)).toThrow(/relationship record requires a subject-gender requirement/);
+      },
+    );
+
+    it.each([["ziwei-palace-stars", ziweiGender], ["ten-god-exposed", genderSubject]] as const)(
+      "accepts a relationship record with a subject-gender requirement (%s)",
+      (_kind, subject) => {
+        expect(() => assertAttributionCatalog([relationship(subject)], root, options)).not.toThrow();
+      },
+    );
+
+    it("does not require subject-gender for career records", () => {
+      expect(() => assertAttributionCatalog([record()], root, options)).not.toThrow();
+    });
   });
 
   describe("subject-gender requirement (schema)", () => {
