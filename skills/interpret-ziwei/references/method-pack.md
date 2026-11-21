@@ -459,8 +459,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 10. Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. Retain both sides of every conflict for provenance and reflection, but count only resolved supporting groups toward the major structural observation gate.
 11. State the source's evidence priority (same palace before trine and opposite, transformations considered first) and that schools may differ, without turning either into a weight. Synthesize only bounded reflective questions and conditional observations, keeping canonical fact, school procedure, inference, and user-provided context separate. Never turn an observation into a verdict about identity, aptitude, compatibility, wellbeing, professional merit, or future outcome.
 12. Emit the requested domain, target selection or unavailable status, evidence groups, supporting and counter-evidence, overlap, conflicts, unavailable mappings, provenance, and reflection questions. Then pass no conclusion to timing unless the user supplied a target period and separate canonical layer facts exist.
-13. Apply REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping. Structural groups may be classified, but every person-level or life-domain analysis remains explicitly unavailable until a separately reviewed canonical mapping exists; never imply that structural classification supplies that mapping.
-14. This workflow implements ziwei.claim.domain-analysis.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
+13. Apply DOMAIN_PALACE_MAP:=relationship_partnership=ziwei.palace.spouse|career_authority=ziwei.palace.career|self_operating_style=ziwei.palace.life|wealth_resources=ziwei.palace.wealth, taken from the palace-domain table of the pinned linden-ziwei-doushu-skill references/gongwei.md. The map only selects the target palace for the requested domain and never supplies a person-level meaning; for wealth_resources emit structural expression only and no financial conclusion. Every other requested domain, including health_vitality, family_social and property_mobility, keeps REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping and stays an explicit limitation.
+14. This workflow implements ziwei.claim.domain-analysis.v1, approved by the normalization-safety-review at revision task-domain-framework-1a-review.2026-11-20 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 
 ### Supporting indicators
 
@@ -532,6 +532,10 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Locator: `README.md#L69-L78`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Owner-attested method authority backing ziwei.claim.domain-analysis.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
+- Source `linden-ziwei-method-authority`
+  - Locator: `references/gongwei.md#L11-L19`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Only the palace identity of the palace table rows for 命宫, 夫妻宫, 财帛宫 and 官禄宫 is adopted, that is which palace corresponds to which of the four mapped domains of DOMAIN_PALACE_MAP; the 主掌 and 关键词 wording is not adopted as meaning, and for 命宫 the 性格 and 先天禀赋 wording is explicitly not adopted. The person-level columns (e.g. 感情模式、配偶特征、婚姻质量), the yin-yang and five-phase columns, and every other palace row stay excluded.
 
 **End method card:** `ziwei.method.domain-analysis.v1`
 

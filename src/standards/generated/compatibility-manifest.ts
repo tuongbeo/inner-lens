@@ -18,7 +18,7 @@ export interface ReleasePolicyV1 {
   requireAllMethodsUnavailable: boolean;
   activeTemporalSchemas: readonly string[];
 }
-export const REPORT_SCHEMA_SHA256 = "sha256:67b8c67b9c366394bd178fb4cce3a670a30a4bbdff2a9a4b07fccf440d83b1fe";
+export const REPORT_SCHEMA_SHA256 = "sha256:01661fae7348c4936544139fa92d3e24e476ed54f3ec8d3db3145625d80af655";
 export const ACTIVE_SCHOOL_PROFILE_IDS = ["liuyao.school.jingfang-zengshan.v1","bazi.school.ziping-structure.v1","bazi.school.strength-balancing.v1","bazi.school.climate-adjustment.v1","ziwei.school.zhongzhou.v1"] as const;
 
 export interface CompatibilityManifestV4 {
@@ -88,22 +88,22 @@ const canonicalCompatibilityManifest = deepFreeze({
     "interpretation-context-schema": {
       "impact": "shared",
       "state": "active",
-      "version": "sha256:848d1f829b55d9aa81f1a5a8ddd9492ab1ca4081aa3a14d1d113fe8a5415090f"
+      "version": "sha256:7fcf2d66e46ccd991b38b8dfc716dae39a747a3b25029fb38a1f1052d5c246fb"
     },
     "prepare-interpretation-input": {
       "impact": "shared",
       "state": "active",
-      "version": "sha256:38e112235519c54bc5358268d1e1d3edba055ae406d8fc77c00825f14fc37e11"
+      "version": "sha256:2b607a07276141a6e04ef1e6030992de17a0bdff7f224fad807b34c44a3e8748"
     },
     "prepare-interpretation-output": {
       "impact": "shared",
       "state": "active",
-      "version": "sha256:0da136d08188f075c03d9c686cbbc063a013c6c13ac74c8c8b1bb443e5aa6523"
+      "version": "sha256:ad7df2bb7c009ca1d2ff22f54a23372ea0803ce463bbc24bbb324976dbb64ecf"
     },
     "validate-interpretation-input": {
       "impact": "shared",
       "state": "active",
-      "version": "sha256:f93fc2f36b58135202750278104885d25463eea8d2859faf33c8ddda53a802f9"
+      "version": "sha256:5786ee2741430c2a52b1babf7bfc23024875a470e261f0a72152af0d9c6f1c2c"
     },
     "validate-interpretation-output": {
       "impact": "shared",

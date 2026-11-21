@@ -25,6 +25,7 @@ export const DOMAIN_TAXONOMY: readonly DomainTaxonomyEntry[] = [
   { commonDomain: "relationship_partnership", methodDomains: { bazi: ["relationship"], ziwei: ["relationship"], liuyao: ["application-line"] } },
   { commonDomain: "health_vitality", methodDomains: { bazi: ["wellbeing"], ziwei: ["health"] } },
   { commonDomain: "family_social", methodDomains: { ziwei: ["social"], liuyao: ["application-line"] } },
+  // Ziwei maps `mobility` (Thiên Di) only; Điền Trạch mapping is deferred to Phase 2 (spec section 11).
   { commonDomain: "property_mobility", methodDomains: { ziwei: ["mobility"], liuyao: ["application-line"] } },
   { commonDomain: "specific_decision_event", methodDomains: { liuyao: ["world-response", "changing-lines", "hexagram-transformation", "application-line"] } },
 ];

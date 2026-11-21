@@ -1,3 +1,4 @@
+import { isZiweiDomainMapped } from "./domain-palace-map.js";
 import { type Overview, type OverviewEvidence, type OverviewSection } from "./overview.js";
 
 export const ZIWEI_REQUIRED_DOMAINS = ["life", "career", "wealth", "relationship", "health"] as const;
@@ -73,12 +74,13 @@ export function createZiweiInterpretationBrief(rawProfile: unknown, suppliedSubj
   }
   const sections: OverviewSection<ZiweiDomain>[] = domains.map((domain) => {
     const palace = palaces.find((candidate) => domainPalaceNames[domain].includes(text(candidate.name)))!;
+    const mapped = isZiweiDomainMapped(domain);
     return {
       domain,
       evidence: evidenceFor(domain, palace),
-      mechanism: "unavailable-no-reviewed-canonical-mapping" as const,
-      mappingStatus: "unavailable" as const,
-      methodCardIds: [],
+      mechanism: mapped ? "reviewed-method-card" as const : "unavailable-no-reviewed-canonical-mapping" as const,
+      mappingStatus: mapped ? "available" as const : "unavailable" as const,
+      methodCardIds: mapped ? ["ziwei.method.domain-analysis.v1"] : [],
     };
   });
   const subject = suppliedSubject?.trim() || text(profile.input?.subjectName).trim();

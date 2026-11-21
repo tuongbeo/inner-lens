@@ -46,19 +46,19 @@ reportWidget:
 contractDigests:
   interpretation-context-schema:
     state: active
-    version: sha256:848d1f829b55d9aa81f1a5a8ddd9492ab1ca4081aa3a14d1d113fe8a5415090f
+    version: sha256:7fcf2d66e46ccd991b38b8dfc716dae39a747a3b25029fb38a1f1052d5c246fb
     impact: shared
   prepare-interpretation-input:
     state: active
-    version: sha256:38e112235519c54bc5358268d1e1d3edba055ae406d8fc77c00825f14fc37e11
+    version: sha256:2b607a07276141a6e04ef1e6030992de17a0bdff7f224fad807b34c44a3e8748
     impact: shared
   prepare-interpretation-output:
     state: active
-    version: sha256:0da136d08188f075c03d9c686cbbc063a013c6c13ac74c8c8b1bb443e5aa6523
+    version: sha256:ad7df2bb7c009ca1d2ff22f54a23372ea0803ce463bbc24bbb324976dbb64ecf
     impact: shared
   validate-interpretation-input:
     state: active
-    version: sha256:f93fc2f36b58135202750278104885d25463eea8d2859faf33c8ddda53a802f9
+    version: sha256:5786ee2741430c2a52b1babf7bfc23024875a470e261f0a72152af0d9c6f1c2c
     impact: shared
   validate-interpretation-output:
     state: active

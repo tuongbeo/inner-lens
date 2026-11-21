@@ -1,11 +1,15 @@
 // test/conversation-policy.test.ts
 import { describe, expect, it } from "vitest";
 import {
+  ANSWER_SHAPE_RULE,
+  conversationPolicy,
   CROSS_METHOD_RULE,
   INTERPRETATION_RULE,
   RECOMMENDATION_CATEGORY_RULE,
+  ROUTING_RULE,
   SERVER_INSTRUCTIONS,
   TEMPORAL_AND_SCENARIO_RULE,
+  UNVALIDATED_ANSWER_RULE,
 } from "../src/policies/conversation-policy.js";
 
 describe("INTERPRETATION_RULE", () => {
@@ -82,5 +86,81 @@ describe("SERVER_INSTRUCTIONS", () => {
     expect(SERVER_INSTRUCTIONS).toContain(TEMPORAL_AND_SCENARIO_RULE);
     expect(SERVER_INSTRUCTIONS).toContain(RECOMMENDATION_CATEGORY_RULE);
     expect(SERVER_INSTRUCTIONS).toContain(CROSS_METHOD_RULE);
+  });
+});
+
+describe("ROUTING_RULE", () => {
+  it("names every route, the contract field and the cross-method skill", () => {
+    for (const needle of ["structure", "timing", "situation", "cross-method", "readingContract.route", "synthesize-metaphysics"]) {
+      expect(ROUTING_RULE, needle).toContain(needle);
+    }
+  });
+
+  it("declines lifespan/death questions and specific financial decisions as spec 6.1 and 6.3 list them", () => {
+    const decline = ROUTING_RULE.split("\n").find((line) => line.startsWith("- Decline"));
+    expect(decline).toBeDefined();
+    expect(decline).toContain("lifespan or death (sinh tử)");
+    expect(decline).toContain("specific financial decisions");
+    expect(decline).toContain("without calling any Inner Lens tool");
+  });
+});
+
+describe("ANSWER_SHAPE_RULE", () => {
+  it("lists the six Vietnamese headings in order", () => {
+    const headings = [
+      "Kết luận",
+      "Dấu hiệu trong lá số",
+      "Vì sao",
+      "Hỗ trợ và hạn chế",
+      "Chưa biết",
+      "Cần chú ý và việc nên kiểm tra",
+    ];
+    const positions = headings.map((heading) => ANSWER_SHAPE_RULE.indexOf(heading));
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect(positions).toEqual([...positions].sort((left, right) => left - right));
+  });
+});
+
+describe("ANSWER_SHAPE_RULE bounds", () => {
+  it("draws the six parts only from validatedReport or the facts-only fallback, after the validator result", () => {
+    expect(ANSWER_SHAPE_RULE).toContain("only from the returned validatedReport or facts-only fallback");
+    expect(ANSWER_SHAPE_RULE).toContain("after the validator result");
+  });
+
+  it("lets the timing, health, wealth and fallback restrictions override every section", () => {
+    expect(ANSWER_SHAPE_RULE).toMatch(/timing[^.]*health_vitality[^.]*wealth_resources[^.]*fallback[^.]*override/);
+  });
+
+  it("ties each section-6 check to a cited validated claim and never makes it advice, a remedy or a warning", () => {
+    expect(ANSWER_SHAPE_RULE).toContain("Each check cites a validated claim");
+    expect(ANSWER_SHAPE_RULE).toContain("never advice, a remedy, or a warning");
+  });
+
+  it("bans personality conclusions in section 4", () => {
+    const section4 = ANSWER_SHAPE_RULE.split("\n").find((line) => line.includes("4. Hỗ trợ và hạn chế"));
+    expect(section4).toContain("personality conclusions");
+  });
+
+  it("limits self_operating_style to structure, never a personality, identity or aptitude conclusion", () => {
+    expect(ANSWER_SHAPE_RULE).toContain("For self_operating_style, describe structure only; never a personality, identity or aptitude conclusion.");
+    expect(ANSWER_SHAPE_RULE).toMatch(/self_operating_style[^.]*fallback[^.]*override/);
+  });
+});
+
+describe("UNVALIDATED_ANSWER_RULE", () => {
+  it("says the answer is not validated", () => {
+    expect(UNVALIDATED_ANSWER_RULE).toContain("not validated");
+  });
+});
+
+describe("SERVER_INSTRUCTIONS routing and answer rules", () => {
+  it("includes the routing, answer-shape and unvalidated-answer rules", () => {
+    expect(SERVER_INSTRUCTIONS).toContain(ROUTING_RULE);
+    expect(SERVER_INSTRUCTIONS).toContain(ANSWER_SHAPE_RULE);
+    expect(SERVER_INSTRUCTIONS).toContain(UNVALIDATED_ANSWER_RULE);
+  });
+
+  it("keeps conversationPolicy under 1200 characters", () => {
+    expect(conversationPolicy.length).toBeLessThan(1200);
   });
 });

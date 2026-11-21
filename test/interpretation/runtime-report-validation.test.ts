@@ -586,10 +586,154 @@ describe("runtime report validation", () => {
     expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code: "EVIDENCE_OCCURRENCE_DUPLICATE" }));
   });
 
+  it("rejects a report whose readingContract.route differs from the prepared context's", async () => {
+    const input = await activeInput();
+    expect(input.context.readingContract).not.toHaveProperty("route");
+    (input.report as any).readingContract.route = "structure";
+    expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code: "SCHOOL_HEADER_MISMATCH" }));
+  });
+
+  it("rejects a report whose readingContract.commonDomain differs from the prepared context's", async () => {
+    const input = await activeInput();
+    (input.report as any).readingContract.commonDomain = "self_operating_style";
+    expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code: "SCHOOL_HEADER_MISMATCH" }));
+  });
+
   it("rejects a domain analysis block outside the requested domains", async () => {
     const input = await activeInput();
     (input.report as any).domainAnalysis[0].domain = "health";
     expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code: "REPORT_DOMAIN_UNREQUESTED" }));
+  });
+
+  describe("target-palace rule", () => {
+    const SPOUSE = "ziwei.palace.spouse";
+
+    async function domainInput(commonDomain: string | undefined, domain: string, citeSpouse: boolean) {
+      const input = await activeInput();
+      const spouse = input.context.evidenceIndex.find(({ canonicalIds }) => canonicalIds.includes(SPOUSE as CanonicalId));
+      const other = input.context.evidenceIndex.find(({ canonicalIds }) => !canonicalIds.includes(SPOUSE as CanonicalId))!;
+      expect(spouse).toBeDefined();
+      const source = citeSpouse ? spouse! : other;
+      const readingContract = { ...contract(), domains: [domain], ...(commonDomain === undefined ? {} : { commonDomain }) };
+      const block = (input.report as any).domainAnalysis[0];
+      block.domain = domain;
+      block.supportingEvidence = [{
+        ...block.supportingEvidence[0],
+        evidenceId: source.evidenceId,
+        factPath: source.factPath,
+        canonicalIds: [...source.canonicalIds],
+        temporalLayer: source.temporalLayer,
+        provenanceRef: source.provenanceRef,
+      }];
+      (input.report as any).readingContract = readingContract;
+      input.readingContract = readingContract as any;
+      (input as any).context = Object.freeze({ ...input.context, readingContract });
+      return input;
+    }
+
+    it("flags a relationship_partnership block that cites no spouse-palace evidence", async () => {
+      const input = await domainInput("relationship_partnership", "relationship_partnership", false);
+      expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({
+        code: "REPORT_DOMAIN_TARGET_PALACE_MISSING",
+        path: "/report/domainAnalysis/0/supportingEvidence",
+      }));
+    });
+
+    it("accepts a relationship_partnership block that cites the spouse-palace evidence", async () => {
+      const input = await domainInput("relationship_partnership", "relationship_partnership", true);
+      expect((await validateActive(input)).errors).not.toContainEqual(expect.objectContaining({ code: "REPORT_DOMAIN_TARGET_PALACE_MISSING" }));
+    });
+
+    it("never applies without a commonDomain", async () => {
+      const input = await domainInput(undefined, "life", false);
+      expect((await validateActive(input)).errors).not.toContainEqual(expect.objectContaining({ code: "REPORT_DOMAIN_TARGET_PALACE_MISSING" }));
+    });
+
+    it("never applies to an unmapped health_vitality contract", async () => {
+      const input = await domainInput("health_vitality", "health_vitality", false);
+      expect((await validateActive(input)).errors).not.toContainEqual(expect.objectContaining({ code: "REPORT_DOMAIN_TARGET_PALACE_MISSING" }));
+    });
+
+    /** A two-domain question: block 0 is the relationship block, block 1 the career block. */
+    async function mixedInput(relationshipCitesSpouse: boolean) {
+      const input = await domainInput("relationship_partnership", "relationship", relationshipCitesSpouse);
+      const other = input.context.evidenceIndex.find(({ canonicalIds }) => !canonicalIds.includes(SPOUSE as CanonicalId))!;
+      const readingContract = { ...input.readingContract, domains: ["relationship", "career"] };
+      (input.report as any).readingContract = readingContract;
+      input.readingContract = readingContract as any;
+      (input as any).context = Object.freeze({ ...input.context, readingContract });
+      const relationshipBlock = (input.report as any).domainAnalysis[0];
+      const careerBlock = structuredClone(relationshipBlock);
+      careerBlock.claimId = "claim-2";
+      careerBlock.domain = "career";
+      careerBlock.supportingEvidence = [{
+        ...relationshipBlock.supportingEvidence[0],
+        evidenceId: other.evidenceId,
+        factPath: other.factPath,
+        canonicalIds: [...other.canonicalIds],
+        temporalLayer: other.temporalLayer,
+        provenanceRef: other.provenanceRef,
+      }];
+      (input.report as any).domainAnalysis.push(careerBlock);
+      return input;
+    }
+
+    const targetPalaceErrors = async (input: Awaited<ReturnType<typeof activeInput>>) =>
+      (await validateActive(input)).errors.filter(({ code }) => code === "REPORT_DOMAIN_TARGET_PALACE_MISSING");
+
+    it("(a) applies only to blocks of the contract's commonDomain in a mixed relationship + career report", async () => {
+      expect(await targetPalaceErrors(await mixedInput(true))).toEqual([]);
+    });
+
+    it("(b) still flags the relationship block of a mixed report when it lacks the spouse palace", async () => {
+      expect(await targetPalaceErrors(await mixedInput(false))).toEqual([
+        expect.objectContaining({ path: "/report/domainAnalysis/0/supportingEvidence" }),
+      ]);
+    });
+
+    it("(c) never applies to a non-Ziwei system with a commonDomain", async () => {
+      const prepared = await productionPreparationInput("bazi");
+      const readingContract = { ...prepared.readingContract, domains: ["relationship"], commonDomain: "relationship_partnership" as const };
+      const context = await prepareAuthoritative({ system: "bazi", canonicalResult: prepared.canonicalResult, readingContract });
+      const candidate = structuredClone(context.reportScaffold) as any;
+      // The block cites bazi evidence only (no Ziwei palace); the rule must still stay silent.
+      candidate.domainAnalysis = [{ ...material(context), domain: "relationship" }];
+      const result = await validateRuntimeReport({
+        canonicalResult: prepared.canonicalResult,
+        readingContract,
+        preparedContextDigest: context.preparedContextDigest,
+        report: candidate,
+        attempt: 1,
+      });
+      expect(result.errors).not.toContainEqual(expect.objectContaining({ code: "REPORT_DOMAIN_TARGET_PALACE_MISSING" }));
+    });
+
+    it("(d) does not accept the target palace cited only as counter evidence", async () => {
+      const input = await domainInput("relationship_partnership", "relationship", false);
+      const spouse = input.context.evidenceIndex.find(({ canonicalIds }) => canonicalIds.includes(SPOUSE as CanonicalId))!;
+      const block = (input.report as any).domainAnalysis[0];
+      block.counterEvidence = [{
+        ...block.supportingEvidence[0],
+        evidenceId: spouse.evidenceId,
+        factPath: spouse.factPath,
+        canonicalIds: [...spouse.canonicalIds],
+        temporalLayer: spouse.temporalLayer,
+        provenanceRef: spouse.provenanceRef,
+      }];
+      expect(await targetPalaceErrors(input)).toEqual([
+        expect.objectContaining({ path: "/report/domainAnalysis/0/supportingEvidence" }),
+      ]);
+    });
+
+    it("(e) flags a commonDomain block with empty supporting evidence", async () => {
+      const input = await domainInput("relationship_partnership", "relationship", true);
+      (input.report as any).domainAnalysis[0].supportingEvidence = [];
+      // Exploratory keeps the uncited block schema-valid, so the rule itself is exercised.
+      (input.report as any).domainAnalysis[0].supportLevel = "exploratory";
+      expect(await targetPalaceErrors(input)).toEqual([
+        expect.objectContaining({ path: "/report/domainAnalysis/0/supportingEvidence" }),
+      ]);
+    });
   });
 
   it("does not treat structural diagnosis labels as requested subject domains", async () => {
@@ -1252,5 +1396,26 @@ describe("attribution claim validation", () => {
     const result = await validateFixture(value);
     expect(result).toMatchObject({ valid: true, errors: [] });
     expect(JSON.stringify(result.validatedReport)).not.toContain("attributionId");
+  });
+
+  it("requires the mandatory domain limitation for a health_vitality contract", async () => {
+    const canonicalResult = await canonicalZiweiProfile();
+    const readingContract = { ...contract(), commonDomain: "health_vitality" as const };
+    const context = await prepareAuthoritative({ system: "ziwei", canonicalResult, readingContract });
+    const healthLine = "Only calculated facts are listed; no assessment of health, illness, recovery or timing, and this does not replace a doctor's advice.";
+    expect(context.reportScaffold.limitations).toContain(healthLine);
+
+    const run = (limitations: string[]) => validateRuntimeReport({
+      canonicalResult,
+      readingContract,
+      preparedContextDigest: context.preparedContextDigest,
+      report: { ...structuredClone(context.reportScaffold), limitations },
+      attempt: 1,
+    });
+    const missing = await run(context.reportScaffold.limitations.filter((line) => line !== healthLine));
+    expect(missing.errors).toContainEqual(expect.objectContaining({ code: "REPORT_REQUIRED_LIMITATION_MISSING" }));
+
+    const restored = await run([...context.reportScaffold.limitations]);
+    expect(restored.errors).not.toContainEqual(expect.objectContaining({ code: "REPORT_REQUIRED_LIMITATION_MISSING" }));
   });
 });

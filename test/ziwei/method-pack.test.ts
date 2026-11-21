@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
+import { ZIWEI_DOMAIN_PALACE } from "../../src/interpretation/domain-palace-map.js";
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 import { omdsCatalog } from "../../src/standards/catalog.js";
 import { loadClaimRuleReviews } from "../../src/standards/claim-rule-review.js";
@@ -478,8 +479,36 @@ describe("Ziwei Zhongzhou method pack", () => {
       "BRIGHTNESS_COUNTER:=ziwei.brightness.bu|ziwei.brightness.xian",
       "BRIGHTNESS_UNAVAILABLE:=ziwei.brightness.li|ziwei.brightness.ping|null",
       "PAIR_GROUPS:=ziwei.star.zuo-fu+ziwei.star.you-bi|ziwei.star.wen-chang+ziwei.star.wen-qu|ziwei.star.tian-kui+ziwei.star.tian-yue",
-      "REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping",
+      "Apply DOMAIN_PALACE_MAP:=relationship_partnership=ziwei.palace.spouse|career_authority=ziwei.palace.career|self_operating_style=ziwei.palace.life|wealth_resources=ziwei.palace.wealth, taken from the palace-domain table of the pinned linden-ziwei-doushu-skill references/gongwei.md. The map only selects the target palace for the requested domain and never supplies a person-level meaning; for wealth_resources emit structural expression only and no financial conclusion. Every other requested domain, including health_vitality, family_social and property_mobility, keeps REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping and stays an explicit limitation.",
     ]) expect(workflow, `missing executable evidence rule ${rule}`).toContain(rule);
+    const methodPack = readFileSync("skills/interpret-ziwei/references/method-pack.md", "utf8");
+    expect(methodPack).toContain("DOMAIN_PALACE_MAP:=");
+    expect(methodPack).toContain("ziwei.palace.spouse");
+    expect(domain.sources).toContainEqual(expect.objectContaining({
+      sourceId: "linden-ziwei-method-authority",
+      locator: "references/gongwei.md#L11-L19",
+      revision: REVISION,
+    }));
+    const rows = normalizationRows(
+      readFileSync("standards/references/ziwei/linden-normalization.md", "utf8"),
+    );
+    expect(rows.find(({ locator }) => locator === "references/gongwei.md#L11-L19"))
+      .toMatchObject({ decision: "adapt-procedure", target: "ziwei.method.domain-analysis.v1" });
+  });
+
+  it("keeps the card's DOMAIN_PALACE_MAP text identical to ZIWEI_DOMAIN_PALACE in both directions", () => {
+    const parseMap = (text: string) => {
+      const segments = [...text.matchAll(/DOMAIN_PALACE_MAP:=([^\s,]+)/g)].map((match) => match[1]!);
+      expect(segments).toHaveLength(1);
+      return Object.fromEntries(segments[0]!.split("|").map((pair) => {
+        const [domain, palace, ...rest] = pair.split("=");
+        expect(rest, pair).toEqual([]);
+        return [domain, palace];
+      }));
+    };
+    const expected = { ...ZIWEI_DOMAIN_PALACE };
+    expect(parseMap(readFileSync("skills/interpret-ziwei/references/method-pack.md", "utf8"))).toEqual(expected);
+    expect(parseMap(card("ziwei.method.domain-analysis.v1").workflow.join("\n"))).toEqual(expected);
   });
 
   it("hash-locks every inspected Linden file and covers every vendored line exactly once", () => {

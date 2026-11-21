@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  DOMAIN_LIMITATIONS,
+  MAPPING_REVIEW_LIMITATION,
+  domainLimitations,
+} from "../../src/interpretation/runtime/domain-limitations.js";
+import type { CommonDomain } from "../../src/interpretation/domain-taxonomy.js";
+import type { ReadingContractV2 } from "../../src/reports/v2-types.js";
+
+function contract(language: "vi" | "en", commonDomain?: CommonDomain): ReadingContractV2 {
+  return {
+    requestType: "natal",
+    domains: ["life"],
+    targetPeriod: null,
+    language,
+    schoolProfileId: "ziwei.school.zhongzhou.v1",
+    ...(commonDomain === undefined ? {} : { commonDomain }),
+  } as ReadingContractV2;
+}
+
+const HEALTH = {
+  vi: "Chỉ liệt kê dữ kiện đã tính; không đánh giá sức khỏe, bệnh tật, hồi phục hay thời điểm, và không thay thế ý kiến của bác sĩ.",
+  en: "Only calculated facts are listed; no assessment of health, illness, recovery or timing, and this does not replace a doctor's advice.",
+};
+
+describe("domainLimitations", () => {
+  it("returns only the vi health limitation for health_vitality in vi", () => {
+    expect(domainLimitations("ziwei", contract("vi", "health_vitality"))).toEqual([HEALTH.vi]);
+  });
+
+  it("returns only the en health limitation for health_vitality in en", () => {
+    expect(domainLimitations("ziwei", contract("en", "health_vitality"))).toEqual([HEALTH.en]);
+  });
+
+  it("returns [] when commonDomain is absent", () => {
+    expect(domainLimitations("ziwei", contract("vi"))).toEqual([]);
+  });
+
+  it("returns only MAPPING_REVIEW_LIMITATION for ziwei relationship_partnership", () => {
+    expect(domainLimitations("ziwei", contract("en", "relationship_partnership"))).toEqual([MAPPING_REVIEW_LIMITATION.en]);
+    expect(domainLimitations("ziwei", contract("vi", "relationship_partnership"))).toEqual([MAPPING_REVIEW_LIMITATION.vi]);
+  });
+
+  it("returns no mapping-review line for bazi relationship_partnership", () => {
+    expect(domainLimitations("bazi", contract("en", "relationship_partnership"))).toEqual([]);
+  });
+
+  it("carries the exact fixed copy", () => {
+    expect(DOMAIN_LIMITATIONS.wealth_resources).toEqual({
+      vi: "Chỉ mô tả cấu trúc trong lá số; không kết luận về thu nhập, đầu tư, được mất hay thời điểm, và không thay thế tư vấn tài chính.",
+      en: "Only the chart structure is described; no conclusion about income, investment, gain or loss, or timing, and this does not replace financial advice.",
+    });
+    const social = {
+      vi: "Chỉ mô tả cấu trúc trong lá số; không kết luận về sự kiện hay kết quả trong đời sống.",
+      en: "Only the chart structure is described; no conclusion about life events or outcomes.",
+    };
+    expect(DOMAIN_LIMITATIONS.family_social).toEqual(social);
+    expect(DOMAIN_LIMITATIONS.property_mobility).toEqual(social);
+    expect(MAPPING_REVIEW_LIMITATION).toEqual({
+      vi: "Mapping cung–lĩnh vực được đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.",
+      en: "The palace-to-domain mapping was cross-checked and reviewed by AI only; no human expert has reviewed it.",
+    });
+  });
+
+  it("combines the domain line and the mapping line for ziwei wealth_resources", () => {
+    expect(domainLimitations("ziwei", contract("en", "wealth_resources"))).toEqual([
+      DOMAIN_LIMITATIONS.wealth_resources!.en,
+      MAPPING_REVIEW_LIMITATION.en,
+    ]);
+  });
+});

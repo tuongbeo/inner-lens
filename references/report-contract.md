@@ -22,7 +22,7 @@ Version 2 is the active shared report contract for the new interpretation pipeli
 
 ## Generated schema constraint index
 
-- Canonical schema SHA-256: `9439f8ec5d233f31098d9e5b3d7b10cc106ae1bd3ff11f47cbfad3be234875ca`
+- Canonical schema SHA-256: `8282ada6dc400c8a4512b73e3e5883c5753115d4b55f04b5aacf64db50d5d027`
 - Paths are JSON-Schema pointers. Each row is generated recursively from the checked-in schema; property and definition lists are exact.
 
 - `#`: `{"$defs":["canonicalId","claimIdArray","evidenceRef","materialBlock","nonEmptyString","nonEmptyStringArray","readingContract","recommendation","recommendations","scenarioBranch","stringArray","targetGranularity","targetPeriod","temporalLayer","timelineEntry"],"$id":"https://inner.lens/omds/schemas/interpretation-report-v2.schema.json","$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"allOfCount":1,"properties":["calculationDigest","calculationSchemaVersion","domainAnalysis","inputConfidence","limitations","readingContract","recommendations","scenarios","schemaVersion","schoolProfileIds","structuralDiagnosis","system","timeline"],"required":["schemaVersion","calculationDigest","calculationSchemaVersion","system","schoolProfileIds","inputConfidence","readingContract","structuralDiagnosis","domainAnalysis","timeline","scenarios","recommendations","limitations"],"title":"Inner Lens interpretation report v2","type":"object"}`
@@ -72,11 +72,13 @@ Version 2 is the active shared report contract for the new interpretation pipeli
 - `#/$defs/nonEmptyString`: `{"minLength":1,"type":"string"}`
 - `#/$defs/nonEmptyStringArray`: `{"items":"child-schema","minItems":1,"type":"array"}`
 - `#/$defs/nonEmptyStringArray/items`: `{"$ref":"#/$defs/nonEmptyString"}`
-- `#/$defs/readingContract`: `{"additionalProperties":false,"properties":["domains","language","requestType","schoolProfileId","targetPeriod"],"required":["requestType","domains","targetPeriod","language","schoolProfileId"],"type":"object"}`
+- `#/$defs/readingContract`: `{"additionalProperties":false,"properties":["commonDomain","domains","language","requestType","route","schoolProfileId","targetPeriod"],"required":["requestType","domains","targetPeriod","language","schoolProfileId"],"type":"object"}`
+- `#/$defs/readingContract/properties/commonDomain`: `{"enum":["self_operating_style","career_authority","wealth_resources","relationship_partnership","health_vitality","family_social","property_mobility","specific_decision_event"]}`
 - `#/$defs/readingContract/properties/domains`: `{"items":"child-schema","minItems":1,"type":"array","uniqueItems":true}`
 - `#/$defs/readingContract/properties/domains/items`: `{"$ref":"#/$defs/nonEmptyString"}`
 - `#/$defs/readingContract/properties/language`: `{"enum":["vi","en"]}`
 - `#/$defs/readingContract/properties/requestType`: `{"enum":["natal","question","cross-method"]}`
+- `#/$defs/readingContract/properties/route`: `{"enum":["structure","timing","situation","cross-method"]}`
 - `#/$defs/readingContract/properties/schoolProfileId`: `{"enum":["liuyao.school.jingfang-zengshan.v1","bazi.school.ziping-structure.v1","bazi.school.strength-balancing.v1","bazi.school.climate-adjustment.v1","ziwei.school.zhongzhou.v1"]}`
 - `#/$defs/readingContract/properties/targetPeriod`: `{"anyOfCount":2}`
 - `#/$defs/readingContract/properties/targetPeriod/anyOf`: `{"branchCount":2}`

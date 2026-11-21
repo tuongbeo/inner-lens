@@ -7,6 +7,7 @@ import {
   parseTemporalEnvelope,
 } from "../../src/interpretation/runtime/contracts.js";
 import { registerInnerLensTargetPeriodKeyword } from "../../src/interpretation/runtime/target-period.js";
+import { COMMON_DOMAINS, READING_ROUTES } from "../../src/interpretation/routing.js";
 
 const schemaNames = [
   "source-ref",
@@ -36,6 +37,8 @@ function areInnerLensReadingContractsEqual(value: unknown): boolean {
   const leftContract = left as Record<string, unknown>;
   const rightContract = right as Record<string, unknown>;
   if (leftContract.requestType !== rightContract.requestType
+    || leftContract.route !== rightContract.route
+    || leftContract.commonDomain !== rightContract.commonDomain
     || leftContract.language !== rightContract.language
     || leftContract.schoolProfileId !== rightContract.schoolProfileId) return false;
   if (!Array.isArray(leftContract.domains) || !Array.isArray(rightContract.domains)
@@ -415,6 +418,20 @@ describe("OMDS JSON Schemas", () => {
     ) as Record<string, unknown>;
     expect(contextSchema["x-inner-lens-reading-contract-equality"]).toEqual({ version: 1 });
     expect(contextSchema["x-inner-lens-report-scaffold-digest-binding"]).toEqual({ version: 1 });
+  });
+
+  it("allows optional route and commonDomain on the reading contract, matching the runtime vocabulary", () => {
+    for (const name of ["interpretation-context", "interpretation-report-v2"] as const) {
+      const schema = JSON.parse(readFileSync(`standards/schemas/${name}.schema.json`, "utf8")) as {
+        $defs: { readingContract: { required: string[]; properties: Record<string, { enum?: string[] }>; additionalProperties: boolean } };
+      };
+      const contract = schema.$defs.readingContract;
+      expect(contract.properties.route?.enum).toEqual([...READING_ROUTES]);
+      expect(contract.properties.commonDomain?.enum).toEqual([...COMMON_DOMAINS]);
+      expect(contract.required).not.toContain("route");
+      expect(contract.required).not.toContain("commonDomain");
+      expect(contract.additionalProperties).toBe(false);
+    }
   });
 
   it("allows an optional canonical attributionId on report evidence refs without loosening the ref", () => {

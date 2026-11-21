@@ -76,7 +76,9 @@ describe.each(systems)("interpret-$system Skill", ({ system, profileId, schemaVe
     expect(rendered.referencePath).toBe(`skills/interpret-${system}/references/method-pack.md`);
     expect(rendered.skillMarkdown).toMatch(new RegExp(`^---\\nname: interpret-${system}\\n`));
     expect(rendered.skillMarkdown).toMatch(/description: .+when .+/i);
-    expect(rendered.skillMarkdown.length).toBeLessThan(8_500);
+    // Domain framework Task 7 added the routing, answer-shape and unvalidated-answer sentences (~400 chars).
+    // The Phase 1a final review (I2) moved the visible answer after the validator result (~200 chars; ziwei is 9,068).
+    expect(rendered.skillMarkdown.length).toBeLessThan(9_250);
     expect(rendered.skillMarkdown).toContain(tool);
     expect(rendered.skillMarkdown).toContain(schemaVersion);
     expect(rendered.skillMarkdown).toContain(profileId);

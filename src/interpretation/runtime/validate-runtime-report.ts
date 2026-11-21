@@ -1,3 +1,4 @@
+import { ZIWEI_DOMAIN_PALACE, ziweiDomainResolvesTo } from "../domain-palace-map.js";
 import type { InsightSystem } from "../../core/contracts.js";
 import { validateInterpretationReportV2 } from "../../reports/validate-report-v2.js";
 import type { InterpretationReportV2, ReadingContractV2 } from "../../reports/v2-types.js";
@@ -81,6 +82,8 @@ function sorted(errors: readonly ValidationErrorV1[]): ValidationErrorV1[] {
 
 function sameContract(left: ReadingContractV2, right: ReadingContractV2): boolean {
   return left.requestType === right.requestType
+    && left.route === right.route
+    && left.commonDomain === right.commonDomain
     && left.language === right.language
     && left.schoolProfileId === right.schoolProfileId
     && left.domains.length === right.domains.length
@@ -219,6 +222,29 @@ function validateDomainAnalysisDomains(state: ValidationState): void {
   }
   // Structural diagnosis is methodology-facing, not a requested subject domain.
   // Its evidence, method, claim, and safety bindings remain enforced elsewhere.
+}
+
+/**
+ * A Ziwei domain block of the contract's common domain must cite supporting evidence carrying the
+ * reviewed target palace. Blocks for other requested domains (a two-domain question) are not bound.
+ */
+function validateDomainTargetPalace(state: ValidationState): void {
+  if (state.report === null || state.context === null || state.context.system !== "ziwei") return;
+  const commonDomain = state.context.readingContract.commonDomain;
+  if (commonDomain === undefined) return;
+  const targetPalace = ZIWEI_DOMAIN_PALACE[commonDomain];
+  if (targetPalace === undefined) return;
+  for (const [index, block] of state.report.domainAnalysis.entries()) {
+    if (!ziweiDomainResolvesTo(block.domain, commonDomain)) continue;
+    if (!block.supportingEvidence.some((evidence) => evidence.canonicalIds.includes(targetPalace))) {
+      error(
+        state,
+        "REPORT_DOMAIN_TARGET_PALACE_MISSING",
+        `/report/domainAnalysis/${index}/supportingEvidence`,
+        "Domain analysis must cite evidence from the mapped target palace.",
+      );
+    }
+  }
 }
 
 function planByMethod(context: InterpretationContextV1): Map<CanonicalId, MethodPlanEntry> {
@@ -753,6 +779,7 @@ const phases = [
   validateReportHeader,
   validateRequiredLimitations,
   validateDomainAnalysisDomains,
+  validateDomainTargetPalace,
   validateSchoolAndMethodOwnership,
   validateClaimRuleOwnership,
   validateEvidencePathsAndCanonicalIds,
@@ -774,6 +801,7 @@ async function validateWithDependencies(
   validateReportHeader(state);
   validateRequiredLimitations(state);
   validateDomainAnalysisDomains(state);
+  validateDomainTargetPalace(state);
   validateSchoolAndMethodOwnership(state, dependencies.runtimeManifest);
   validateClaimRuleOwnership(state, dependencies.runtimeManifest);
   validateEvidencePathsAndCanonicalIds(state);
