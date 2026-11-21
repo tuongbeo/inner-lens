@@ -232,6 +232,11 @@ const canonicalCompatibilityManifest = deepFreeze({
       "state": "unavailable",
       "version": 1
     },
+    "ziwei.method.relationship-attribution.v1": {
+      "impact": "ziwei",
+      "state": "active",
+      "version": 1
+    },
     "ziwei.method.timing.v1": {
       "impact": "ziwei",
       "state": "unavailable",

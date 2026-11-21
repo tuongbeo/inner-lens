@@ -60,8 +60,9 @@ const systems = [
     profileId: parseCanonicalId("ziwei.school.zhongzhou.v1"),
     schemaVersion: "omds.ziwei-profile.v1",
     tool: "generate_personal_profile",
-    // Task 10 (career attribution layers) added ziwei.method.career-attribution.v1.
-    cards: 10,
+    // Task 10 (career attribution layers) added ziwei.method.career-attribution.v1;
+    // relationship attribution Task 6 added ziwei.method.relationship-attribution.v1.
+    cards: 11,
   },
 ];
 

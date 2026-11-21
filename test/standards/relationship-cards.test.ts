@@ -75,8 +75,7 @@ describe("ziwei relationship attribution card", () => {
 
   it("its claim rule is domain-reflection natal and owned by the card", () => {
     const document = readYaml(ZIWEI_CLAIM_RULE_PATH);
-    // The blind review verdict is recorded in Part B; until then the only schema gap is the empty reviews list.
-    expect(schemaErrors("claim-rule-review", document)).toEqual(["/records/0/reviews must NOT have fewer than 1 items"]);
+    expect(schemaErrors("claim-rule-review", document)).toEqual([]);
     const records = document.records as ClaimRuleRecord[];
     expect(records).toHaveLength(1);
     const [rule] = records;
@@ -86,7 +85,14 @@ describe("ziwei relationship attribution card", () => {
       schoolProfileId: ZIWEI_SCHOOL_ID,
       domain: "relationship-attribution",
     });
-    expect(rule?.reviews).toEqual([]);
+    expect(rule?.reviews).toEqual([
+      {
+        role: "normalization-safety-review",
+        reviewer: "ai-automated-review-no-human-expert",
+        revision: "task-ziwei-relationship-claim-rule-review.2026-11-21",
+        decision: "approved",
+      },
+    ]);
     expect(rule?.sourceRefs.map(({ sourceId }) => sourceId)).toEqual(["classic.ziwei-doushu-quanshu"]);
     expect(rule?.sourceRefs[0]?.locator).toContain("紫微斗數全書/卷二@1963110");
     expect(rule?.allowedObservation).toContain("natal");
@@ -99,7 +105,18 @@ describe("ziwei relationship attribution card", () => {
     for (const phrase of ["ly hôn", "tái hôn", "chia ly", "ngoại hình", "tuổi", "thời điểm kết hôn", "phẩm hạnh", "chung thủy", "tài chính", "tính cách"]) {
       expect(prohibited).toContain(phrase);
     }
-    expect(JSON.stringify(document)).not.toContain("approved");
+  });
+
+  it("the zhongzhou school lists the card", () => {
+    const school = readYaml("standards/schools/ziwei-zhongzhou-v1.yaml");
+    expect(school.primaryMethods).toContain(ZIWEI_CARD_ID);
+    const activation = readYaml("standards/activation/method-activation.yaml");
+    const entries = activation.records as { methodCardId: string; state: string; claimRules: { id: string; claimType: string; temporalLayers: string[]; sourceIds: string[] }[] }[];
+    const entry = entries.find(({ methodCardId }) => methodCardId === ZIWEI_CARD_ID);
+    expect(entry).toMatchObject({
+      state: "active",
+      claimRules: [{ id: ZIWEI_CLAIM_RULE_ID, claimType: "domain-reflection", temporalLayers: ["natal"], sourceIds: ["classic.ziwei-doushu-quanshu"] }],
+    });
   });
 
   it("the ziwei relationship catalog is empty at release", () => {

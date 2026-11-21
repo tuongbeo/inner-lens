@@ -106,6 +106,12 @@
     "ziwei.method.career-attribution.v1 / partial-or-conflicting-texts-in-limitations: no partial or conflicting attribution was matched, so no source disagreement is disclosed.",
     "ziwei.method.career-attribution.v1 / counter-evidence-and-limits: no attribution is stated, so no attribution counter-check applies.",
     "ziwei.method.career-attribution.v1 / unresolved-disputes-and-limits: no methodology dispute is recorded for the Zhongzhou school, and no attribution resolves or takes a side in any school difference.",
-    "ziwei.method.career-attribution.v1 / ai-review-only-quality-ceiling: any future attribution is extracted from a single pinned classical text and reviewed by AI only, without a human expert."
+    "ziwei.method.career-attribution.v1 / ai-review-only-quality-ceiling: any future attribution is extracted from a single pinned classical text and reviewed by AI only, without a human expert.",
+    "ziwei.method.relationship-attribution.v1 / matched-attributions-or-none: this historical fixture predates the relationship attribution catalog, so no attribution match exists and no attribution block is drawn.",
+    "ziwei.method.relationship-attribution.v1 / single-source-attributions-with-named-texts: no attribution was matched, so no classical text is named as the basis of a claim.",
+    "ziwei.method.relationship-attribution.v1 / partial-or-conflicting-texts-in-limitations: no partial or conflicting attribution was matched, so no source disagreement is disclosed.",
+    "ziwei.method.relationship-attribution.v1 / counter-evidence-and-limits: no attribution is stated, so no attribution counter-check applies.",
+    "ziwei.method.relationship-attribution.v1 / unresolved-disputes-and-limits: no methodology dispute is recorded for the Zhongzhou school, and no attribution resolves or takes a side in any school difference.",
+    "ziwei.method.relationship-attribution.v1 / ai-review-limitation-when-scaffolded: no relationship attribution was matched, so this card adds no AI-review limitation."
   ]
 }

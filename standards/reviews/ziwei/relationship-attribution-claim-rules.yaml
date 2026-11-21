@@ -42,4 +42,8 @@ records:
         locator: "紫微斗數全書/卷二@1963110 (三妻妾)"
         revision: "850736"
         note: "Văn bản cổ đã ghim, được nêu tên như nhóm lineage duy nhất ziwei-doushu-quanshu của Tử Vi cho quy tắc này; mục cung Phu Thê 三妻妾 (第三宮 妻妾, cung thứ ba, không phải \"ba vợ\") viết cho lá số nam, và chỉ 卷一 đến 卷三 của bản chép Wikisource cộng đồng, không nêu bản gốc, được ghim, nên bản ghi có thể là single-source nhưng không bao giờ đạt agree. Mỗi bản ghi attribution tự mang trích dẫn nguyên văn và locator riêng. Văn bản không mang thẩm quyền phương pháp."
-    reviews: []
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-ziwei-relationship-claim-rule-review.2026-11-21
+        decision: approved

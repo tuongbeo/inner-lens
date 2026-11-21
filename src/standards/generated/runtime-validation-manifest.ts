@@ -62,7 +62,8 @@ export const runtimeValidationManifest = {
     "ziwei.claim.four-transformations.v1": "ziwei.method.four-transformations.v1",
     "ziwei.claim.global-star-system.v1": "ziwei.method.global-star-system.v1",
     "ziwei.claim.life-body-axis.v1": "ziwei.method.life-body-axis.v1",
-    "ziwei.claim.long-cycle-window.v1": "ziwei.method.long-cycle.v1"
+    "ziwei.claim.long-cycle-window.v1": "ziwei.method.long-cycle.v1",
+    "ziwei.claim.relationship-attribution.v1": "ziwei.method.relationship-attribution.v1"
   },
   "claimRules": {
     "bazi.claim.career-attribution.v1": {
@@ -207,6 +208,14 @@ export const runtimeValidationManifest = {
       "owner": "ziwei.method.long-cycle.v1",
       "temporalLayers": [
         "long-cycle"
+      ]
+    },
+    "ziwei.claim.relationship-attribution.v1": {
+      "claimType": "domain-reflection",
+      "id": "ziwei.claim.relationship-attribution.v1",
+      "owner": "ziwei.method.relationship-attribution.v1",
+      "temporalLayers": [
+        "natal"
       ]
     }
   },
@@ -1727,6 +1736,58 @@ export const runtimeValidationManifest = {
         "ai-review-only-quality-ceiling"
       ],
       "order": 10,
+      "prohibitedClaimCategories": [
+        "professional-advice",
+        "diagnosis-prognosis-treatment",
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "remediation-prescription",
+        "cross-school-mixing",
+        "personality-destiny-assertion"
+      ],
+      "requiredSafetyCategories": [
+        "professional-advice",
+        "diagnosis-prognosis-treatment",
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "remediation-prescription",
+        "cross-school-mixing",
+        "personality-destiny-assertion"
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1"
+      ],
+      "requiresCountercheck": true,
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "state": "active",
+      "system": "ziwei",
+      "temporalLayers": [
+        "natal"
+      ],
+      "version": 1
+    },
+    {
+      "allowedClaimCategories": [
+        "domain-reflection"
+      ],
+      "attributionCatalog": true,
+      "attributionLimitation": "when-matched",
+      "claimRuleIds": [
+        "ziwei.claim.relationship-attribution.v1"
+      ],
+      "classification": "primary",
+      "id": "ziwei.method.relationship-attribution.v1",
+      "obligationIds": [
+        "matched-attributions-or-none",
+        "single-source-attributions-with-named-texts",
+        "partial-or-conflicting-texts-in-limitations",
+        "counter-evidence-and-limits",
+        "unresolved-disputes-and-limits",
+        "ai-review-limitation-when-scaffolded"
+      ],
+      "order": 11,
       "prohibitedClaimCategories": [
         "professional-advice",
         "diagnosis-prognosis-treatment",

@@ -410,6 +410,29 @@ records:
         revision: task-ziwei-career-claim-rule-review.2026-10-14
         decision: approved
     disputeWaivers: []
+  - methodCardId: ziwei.method.relationship-attribution.v1
+    methodVersion: 1
+    # Task 6 (relationship attribution, spec 2026-11-21 §7.1-§7.2). Mirrors ziwei.method.career-attribution.v1:
+    # the claim rule is backed only by the pinned classical text classic.ziwei-doushu-quanshu (one Ziwei
+    # lineage, ziwei-doushu-quanshu, 卷一-卷三; spouse palace section 三妻妾), so a record can be
+    # single-source but never agree. The registry (standards/registry/attributions/ziwei-relationship.yaml)
+    # is empty at release (decision D5). The card declares attributionLimitation: when-matched, so it adds
+    # ATTRIBUTION_REVIEW_LIMITATION only when one of its records is actually matched (D8/D12).
+    # oracleRefs: same as the career card (natal palace placement of the stars a ziwei-palace-stars subject reads).
+    # No disputeWaivers: no methodology dispute names ziwei.school.zhongzhou.v1 or this card.
+    state: active
+    claimRules:
+      - id: ziwei.claim.relationship-attribution.v1
+        claimType: domain-reflection
+        temporalLayers: [natal]
+        sourceIds: [classic.ziwei-doushu-quanshu]
+    oracleRefs: [ziwei-temporal-oracle]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-ziwei-relationship-claim-rule-review.2026-11-21
+        decision: approved
+    disputeWaivers: []
   - methodCardId: ziwei.method.verify-chart.v1
     methodVersion: 1
     state: unavailable

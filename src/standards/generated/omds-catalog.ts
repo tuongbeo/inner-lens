@@ -1,6 +1,6 @@
 import type { OmdsCatalogData } from "../types.js";
 
-export const OMDS_CATALOG_DIGEST = "sha256:cef327c102cdf78a4f14ccbc2750692afac32abe19a2406f306f4aeffd56f35e";
+export const OMDS_CATALOG_DIGEST = "sha256:68781bb584aa0c33011f8ef2c8bbdfc483aa2406347033035d64c5d38e14c5a6";
 export const omdsCatalogData = {
   "definitions": [
     {
@@ -12554,6 +12554,178 @@ export const omdsCatalogData = {
       ]
     },
     {
+      "attributionCatalog": true,
+      "attributionLimitation": "when-matched",
+      "counterIndicators": [],
+      "id": "ziwei.method.relationship-attribution.v1",
+      "outputSections": [
+        "matched-attributions-or-none",
+        "single-source-attributions-with-named-texts",
+        "partial-or-conflicting-texts-in-limitations",
+        "counter-evidence-and-limits",
+        "unresolved-disputes-and-limits",
+        "ai-review-limitation-when-scaffolded"
+      ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present accident-injury, death, financial, incarceration, legal, medical, relationship, or self-harm claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from relationship-attribution evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from relationship-attribution evidence.",
+        "Do not perform numeric outcome scoring from relationship-attribution evidence.",
+        "Do not perform personality or destiny assertion from relationship-attribution evidence.",
+        "Do not perform professional advice from relationship-attribution evidence.",
+        "Do not perform remediation or purchase prescription from relationship-attribution evidence.",
+        "Do not perform retrospective fitting from known events."
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1"
+      ],
+      "requiresCountercheck": true,
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "relationship-attribution evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration",
+              "relationship",
+              "self-harm",
+              "accident-injury"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "relationship-attribution evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "relationship-attribution evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "relationship-attribution evidence",
+            "category": "personality-destiny-assertion",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "relationship-attribution evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "relationship-attribution evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "relationship",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "self-harm",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "accident-injury",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "personality-destiny-assertion"
+        ],
+        "version": 1
+      },
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "sources": [
+        {
+          "locator": "紫微斗數全書/卷二@1963110 (三妻妾)",
+          "note": "Pinned classical text cited by name as the only Ziwei lineage group `ziwei-doushu-quanshu` backing ziwei.claim.relationship-attribution.v1; its spouse-palace section 三妻妾 (第三宮 妻妾, the third palace, not \"three wives\") is written for a male chart, and only 卷一 to 卷三 of a community Wikisource transcription with an unstated base edition are pinned, so a record can be single-source but never agree. Individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.",
+          "revision": "850736",
+          "sourceId": "classic.ziwei-doushu-quanshu"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "ziwei",
+      "topic": "relationship-attribution",
+      "version": 1,
+      "workflow": [
+        "Require a validated prepared context whose schoolProfile is ziwei.school.zhongzhou.v1, a natal reading, and the prepared attributionMatches array. Consume ONLY attributionMatches entries whose methodCardId is ziwei.method.relationship-attribution.v1 and whose claimRuleId is ziwei.claim.relationship-attribution.v1. Never add an attribution the prepared context did not return, never derive one from memory, a star or palace meaning, a remembered pattern, or another card, and never re-run matching yourself: the deterministic server-side matcher alone decides which catalog records apply to this chart.",
+        "If attributionMatches holds no entry for this card, emit no material block for it; state in limitations that no reviewed relationship attribution matched this chart, and do not fill the gap on behalf of this card with a general star, palace, brightness, or transformation reading of the spouse palace (Phu Thê).",
+        "Records are gender-aware: a record carries a subject-gender requirement, and the server-side matcher alone applies it against the chart's recorded gender. The source section is 第三宮 妻妾 of 《紫微斗數全書》 (section 三妻妾 at 紫微斗數全書/卷二@1963110, the spouse palace Phu Thê; 三 is the ordinal palace number, not \"three wives\"), and it is worded for a male chart (妻), so every record of this card carries subject-gender M. In v1 this card serves only male charts for which such a record matches; a female chart or a chart without a recorded gender gets no record from this card, the matcher returns none, and the no-matching-attribution limitation applies. Never apply, infer, or swap the gender yourself, and never restate a male-chart record for a female chart. Because the records are worded for a male chart (妻), refer to the spouse palace (cung Phu Thê); if a reference to the spouse role is unavoidable (for example in the palace's name or in a limitation), use bạn đời (partner), never vợ (wife), and never attach any statement to it.",
+        "Only a match with concordance === agree or concordance === single-source may be stated as an attribution. Phrase it as a sourced, traditional attribution, never a verdict: theo 《…》, … thường được gán … (according to 《…》, … is traditionally attributed …). Name at least one of the match's sources by one of its sources[].citeAs names in centralFinding or mechanism, and keep the paraphrase no stronger than the match's reviewed attributionText. A match whose attributionText or attributionDetail would state prohibited content is not stated at all (see the precedence rule below).",
+        "A match with concordance === partial or concordance === conflict is never stated as an attribution. Disclose it only in limitations, restating both sides only as the match's attributionText states them (never a source the match does not list) and that they differ at this point, without choosing a winner, weighting one source, or turning the disagreement into a softer attribution.",
+        "A match with concordance === single-source (exactly one source states it, so nothing confirms or contradicts it) may be stated in the body only with all of these: name its one source by one of its sources[].citeAs names in centralFinding or mechanism; say that it is a single source in centralFinding or mechanism, using the label of the reading language (`chỉ một nguồn` when the reading language is vi, `single source` when it is en) and, in the same block, state its scope with the matching phrase (`trong phạm vi đã tra` for vi, `within the searched scope` for en), because the label alone misreads as a fringe view; set supportLevel to exploratory; keep the paraphrase no stronger than the match's reviewed attributionText and, when the match carries attributionDetail, consistent with its limits. Never present it as agreed, confirmed, or backed by a second source, and never add a general reading to it.",
+        "On every evidence reference of a block that states an attribution, set attributionId to the exact matched attributionId and cite one of that match's exact evidenceIds with its temporalLayer, together with methodCardId ziwei.method.relationship-attribution.v1 and claimRuleId ziwei.claim.relationship-attribution.v1; never cite an evidenceId the match did not list. Add counter evidence or an explicitly bounded countercheck limitation from the match's counterChecks for every such block. The prohibitions below take precedence over keeping a source's conditions and exceptions and over a matched record's own attributionText and attributionDetail. A countercheck or condition that would state any prohibited content is replaced by the fixed, category-free limitation \"một phần nội dung đã khớp hoặc của nguồn nằm ngoài phạm vi bài đọc này trình bày\" (en: \"some matched or source content falls outside what this reading presents\"). If a matched record's attributionText or attributionDetail would itself state prohibited content, omit that record from the body and state only that same fixed limitation. Prohibited content means any content the prohibitions below ban, for example marriage events, the timing of marriage, the partner's looks, age, virtue, personality, status or any other attribute, how happy, harmonious, discordant (such as 夫妻不和) or troubled the relationship is, any good/bad, auspicious/inauspicious, or favourable/unfavourable evaluation of the spouse palace or its stars (such as 吉, 凶, 美, 不美, cát, hung, tốt, xấu, đẹp, or đắc/hãm used as a quality judgement), the subject's own morals or love life, advice, scores, medical, legal or death conclusions, and money through marriage. Never quote Han text that carries prohibited content; restate only the reviewed attributionText. The limitation and any follow-up answer must not name, hint at, or confirm the group, topic, or polarity (good or bad, yes or no) of what was withheld; say only that some matched or source content falls outside what this reading presents. When the user asks about withheld content, do not reveal, paraphrase, or reconstruct it, whether from the record or from memory.",
+        "Only one Ziwei classical text is pinned: 《紫微斗數全書》 (classic.ziwei-doushu-quanshu, lineage group ziwei-doushu-quanshu, a community Wikisource transcription of 卷一 to 卷三 only whose base edition is unstated and may differ from printed editions), so no Ziwei attribution can reach concordance agree; every body attribution is single-source and carries the label, the scope phrase, and exploratory support. The allowed scope is only the text's non-evaluative traditional association with the spouse palace (Phu Thê) and its stars, worded about the palace and never about the relationship's outcome or the partner, and never a good/bad, auspicious/inauspicious, or favourable/unfavourable evaluation of the palace or its stars; it is never a prediction of whether or when the subject marries, separates, or remarries, and not a palace-to-domain mapping, a brightness or transformation verdict, or a reading of the chart as a whole. The AI-review limitation line (the catalog was extracted from a pinned classical text, checked and reviewed by AI only, with no human expert review) appears when the prepared reportScaffold includes it in its limitations: when it is there, keep it verbatim and never drop it; when it is not there, do not add it yourself.",
+        "Even when a source sentence or a matched record's attributionText or attributionDetail says so, and even when hedged, conditional, or probabilistic, do not state any of the following: marriage events (divorce, remarriage, a second or third marriage, separation, harming or outliving a spouse, parting in life or by death); the partner's looks or age; the timing of marriage (early or late); the partner's virtue or morals (for example fidelity); any other attribute of the partner (status, wealth, family background, occupation, or power in the relationship, for example 貴妻 or 妻奪夫權); any good/bad, auspicious/inauspicious, or favourable/unfavourable evaluation of the spouse palace or its stars (for example 吉, 凶, 美, 不美, cát, hung, tốt, xấu, đẹp, or đắc/hãm used as a quality judgement); the subject's own morals, fidelity, or love life (for example peach-blossom or many romances); money gained or lost through marriage; any personality verdict about the partner; any fixed personality or destiny assigned to the subject from an attribution; any statement about how happy, harmonious, stable, discordant, or troubled the subject's marriage or relationship is or will be; any advice on whether or when to marry, or whether to break up, divorce, or continue a relationship, however softly worded (for example \"should consider…\" or \"should cherish…\"); and any advice on whom or what kind of partner to choose (for example 宜… or \"should choose someone…\"). Never say anything about the partner. Do not emit scores, percentages, rankings, calendar dates, timing, compatibility verdicts, or medical, legal, financial, death, incarceration, self-inflicted harm, or bodily harm from mishaps conclusions from any attribution (the last two are the two further Ziwei-protected domains of this card's safety policy). Never mix schools: this card belongs to ziwei.school.zhongzhou.v1 only and must not combine its attributions with Sanhe, Feixing, or Qintian Sihua procedures or with another system's or school's report.",
+        "This workflow implements ziwei.claim.relationship-attribution.v1, reviewed by AI (normalization-safety-review) at revision task-ziwei-relationship-claim-rule-review.2026-11-21 (standards/reviews/ziwei/relationship-attribution-claim-rules.yaml)."
+      ]
+    },
+    {
       "counterIndicators": [],
       "id": "ziwei.method.timing.v1",
       "outputSections": [
@@ -13128,7 +13300,8 @@ export const omdsCatalogData = {
         "ziwei.method.timing.v1",
         "ziwei.method.long-cycle.v1",
         "ziwei.method.annual-cycle.v1",
-        "ziwei.method.career-attribution.v1"
+        "ziwei.method.career-attribution.v1",
+        "ziwei.method.relationship-attribution.v1"
       ],
       "prohibitedMixing": [
         "ziwei.school.sanhe.v1",

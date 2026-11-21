@@ -167,6 +167,7 @@ const SYSTEM_CONFIG: Record<System, SystemConfig> = {
           id("ziwei.method.long-cycle.v1"),
           id("ziwei.method.annual-cycle.v1"),
           id("ziwei.method.career-attribution.v1"),
+          id("ziwei.method.relationship-attribution.v1"),
         ],
       },
       { id: id("ziwei.school.sanhe.v1"), methodIds: [] },
@@ -229,7 +230,7 @@ const OUTPUT_OBLIGATION_FIELDS: Record<ReportOutputField, readonly string[]> = {
     "conditional-transition-tests", "realization-test",
   ],
   limitations: [
-    "ai-review-only-quality-ceiling", "alternatives-and-missing-inputs", "conflicts-and-limits", "conflicts-and-unavailable-evidence",
+    "ai-review-limitation-when-scaffolded", "ai-review-only-quality-ceiling", "alternatives-and-missing-inputs", "conflicts-and-limits", "conflicts-and-unavailable-evidence",
     "counter-evidence-and-limits", "counter-indicators-and-limits", "counter-indicators-conflicts-and-limits",
     "evidence-boundary", "inactive-and-prohibited-useful-god-lenses", "overlap-conflicts-and-limits",
     "overlap-conflicts-and-unavailable", "partial-or-conflicting-texts-in-limitations", "proposed-source-gap-evidence", "proposed-source-gap-relations",
