@@ -49,7 +49,7 @@ Các điểm này đổi chữ của thẻ/claim rule đã duyệt, nên cần r
 
 ## 5. Re-review thẻ Bát Tự (2026-11-21)
 
-Các điểm mà review đầu của thẻ Bát Tự để lại (mục 3, gạch đầu dòng "Thẻ Bát Tự" và "Cả hai thẻ", tức ba Should-fix B1–B3 và các Minor của thẻ Bát Tự) **nay đã được áp dụng** vào `standards/method-cards/bazi/relationship-attribution-v1.yaml` và `standards/reviews/bazi/relationship-attribution-claim-rules.yaml`. Vì chúng đổi chữ đã duyệt, cặp thẻ + claim rule được review mù lại (revision `task-bazi-relationship-claim-rule-rereview.2026-11-21`, AI, ngữ cảnh mới).
+Các điểm mà review đầu của thẻ Bát Tự để lại (mục 3, gạch đầu dòng "Thẻ Bát Tự" và "Cả hai thẻ", tức ba Should-fix và các Minor của thẻ Bát Tự) **nay đã được áp dụng** vào `standards/method-cards/bazi/relationship-attribution-v1.yaml` và `standards/reviews/bazi/relationship-attribution-claim-rules.yaml`. Vì chúng đổi chữ đã duyệt, cặp thẻ + claim rule được review mù lại (revision `task-bazi-relationship-claim-rule-rereview.2026-11-21`, AI, ngữ cảnh mới).
 
 | Vòng | Verdict | Nội dung chính |
 |---|---|---|
