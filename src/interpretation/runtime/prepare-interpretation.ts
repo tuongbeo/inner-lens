@@ -21,6 +21,7 @@ import type { AttributionRecord } from "../../standards/types.js";
 import { routeSystemIssue } from "../routing.js";
 
 import { matchAttributions } from "./attribution-matcher.js";
+import { attributionRecordInScope } from "./attribution-scope.js";
 import { calculationDigest } from "./calculation-digest.js";
 import {
   interpretationContextSchema,
@@ -434,7 +435,9 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
     system: input.system,
     canonical,
     evidenceIndex,
-    records: attributionRecords.filter(({ methodCardId }) => activePlanCardIds.has(methodCardId)),
+    records: attributionRecords.filter(
+      (record) => activePlanCardIds.has(record.methodCardId) && attributionRecordInScope(record, contract.commonDomain),
+    ),
     sources: input.attributionSources ?? attributionCatalogData.sources,
   });
   const temporalAvailability = resolveTemporalAvailability(input.system, contract, boundForecastLayers(ziweiTemporal));
