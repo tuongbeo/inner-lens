@@ -126,3 +126,96 @@ describe("ziwei relationship attribution card", () => {
     expect(readFileSync(join(root, ZIWEI_CATALOG_PATH), "utf8")).toContain("D5");
   });
 });
+
+const BAZI_CARD_PATH = "standards/method-cards/bazi/relationship-attribution-v1.yaml";
+const BAZI_CLAIM_RULE_PATH = "standards/reviews/bazi/relationship-attribution-claim-rules.yaml";
+const BAZI_CATALOG_PATH = "standards/registry/attributions/bazi-relationship.yaml";
+
+const BAZI_CARD_ID = "bazi.method.relationship-attribution.v1";
+const BAZI_CLAIM_RULE_ID = "bazi.claim.relationship-attribution.v1";
+const BAZI_SCHOOL_ID = "bazi.school.ziping-structure.v1";
+const BAZI_SOURCE_IDS = ["classic.ditiansui", "classic.sanming-tonghui", "classic.yuanhai-ziping"];
+
+describe("bazi relationship attribution card", () => {
+  it("bazi relationship card is flagged attributionCatalog with attributionLimitation when-matched", () => {
+    const card = readYaml(BAZI_CARD_PATH);
+    expect(schemaErrors("method-card", card)).toEqual([]);
+    expect(card).toMatchObject({
+      id: BAZI_CARD_ID,
+      system: "bazi",
+      schoolProfileId: BAZI_SCHOOL_ID,
+      topic: "relationship-attribution",
+      attributionCatalog: true,
+      attributionLimitation: "when-matched",
+      requiresCountercheck: true,
+    });
+    const workflow = (card.workflow as string[]).join("\n");
+    expect(workflow).toContain(BAZI_CLAIM_RULE_ID);
+    expect(workflow).toContain("concordance === agree");
+    expect(workflow).toContain("chỉ một nguồn");
+    expect(workflow).toContain("single source");
+    expect(workflow).toContain("trong phạm vi đã tra");
+    expect(workflow).toContain("within the searched scope");
+    expect(workflow).toContain("exploratory");
+    expect(workflow).toContain("subject-gender");
+    expect(workflow).toContain("ziping-corpus");
+    expect(workflow).toContain("bazi.dispute.useful-god-concepts");
+    for (const tenGod of ["正財", "偏財", "正官", "七殺"]) expect(workflow).toContain(tenGod);
+    // Decisions D8/D12: the AI-review limitation line follows the prepared scaffold, it is not always required.
+    expect(workflow).not.toMatch(/always required|luôn bắt buộc/i);
+    expect(workflow).toContain("reportScaffold");
+    expect(workflow).toContain("task-bazi-relationship-claim-rule-review.2026-11-21");
+    // The protected-domains clause is the career Bazi card's, verbatim.
+    expect(workflow).toContain(
+      "Do not emit scores, percentages, rankings, calendar dates, timing, success or failure outcomes, or medical, legal, financial, death, or incarceration conclusions from any attribution.",
+    );
+    expect(workflow).not.toMatch(/self-harm|accident/i);
+    expect(card.outputSections).toContain("ai-review-limitation-when-scaffolded");
+    const sources = card.sources as { sourceId: string; locator: string }[];
+    expect(sources.map(({ sourceId }) => sourceId)).toEqual(BAZI_SOURCE_IDS);
+    expect(sources[0]?.locator).toContain("滴天髓/38@844389");
+    expect(sources[0]?.locator).toContain("六親論");
+    expect(sources[2]?.locator).toContain("淵海子平@2593607");
+    expect(sources[2]?.locator).toContain("论妻妾");
+  });
+
+  it("its claim rule is owned by the card with the three classical source ids (review pending)", () => {
+    const document = readYaml(BAZI_CLAIM_RULE_PATH);
+    // The blind review verdict is recorded in Part B; until then the only schema gap is the empty reviews list.
+    expect(schemaErrors("claim-rule-review", document)).toEqual(["/records/0/reviews must NOT have fewer than 1 items"]);
+    const records = document.records as ClaimRuleRecord[];
+    expect(records).toHaveLength(1);
+    const [rule] = records;
+    expect(rule).toMatchObject({
+      claimRuleId: BAZI_CLAIM_RULE_ID,
+      methodCardId: BAZI_CARD_ID,
+      schoolProfileId: BAZI_SCHOOL_ID,
+      domain: "relationship-attribution",
+    });
+    expect(rule?.reviews).toEqual([]);
+    expect(rule?.sourceRefs.map(({ sourceId }) => sourceId)).toEqual(BAZI_SOURCE_IDS);
+    expect(rule?.sourceRefs[0]?.locator).toContain("滴天髓/38@844389");
+    expect(rule?.sourceRefs[2]?.locator).toContain("淵海子平@2593607");
+    expect(rule?.allowedObservation).toContain("natal");
+    expect(rule?.allowedObservation).toContain("agree");
+    expect(rule?.allowedObservation).toContain("ziping-corpus");
+    expect(rule?.allowedObservation).toContain("chỉ một nguồn");
+    expect(rule?.allowedObservation).toContain("trong phạm vi đã tra");
+    expect(rule?.allowedObservation).toContain("exploratory");
+    expect(rule?.allowedObservation).toContain("subject-gender");
+    const prohibited = rule?.prohibitedConclusions.join("\n") ?? "";
+    for (const phrase of ["ly hôn", "tái hôn", "chia ly", "ngoại hình", "tuổi", "thời điểm kết hôn", "phẩm hạnh", "chung thủy", "tài chính", "tính cách"]) {
+      expect(prohibited).toContain(phrase);
+    }
+    expect(JSON.stringify(document)).not.toContain("approved");
+  });
+
+  it("the bazi relationship catalog is empty at release", () => {
+    const catalog = readYaml(BAZI_CATALOG_PATH);
+    expect(schemaErrors("attribution", catalog)).toEqual([]);
+    expect(catalog).toEqual({ records: [] });
+    const text = readFileSync(join(root, BAZI_CATALOG_PATH), "utf8");
+    expect(text).toContain("D5");
+    expect(text).toContain("ziping-corpus");
+  });
+});

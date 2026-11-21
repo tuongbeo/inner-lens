@@ -1,0 +1,10 @@
+# Bazi relationship attribution catalog (topic: relationship), owned by bazi.method.relationship-attribution.v1.
+# Empty at release on purpose (decision D5, spec 2026-11-21 §3 and §7.3). Bazi has two pinned lineage groups,
+# ditiansui (classic.ditiansui, 六親論 at 滴天髓/38@844389) and ziping-corpus (classic.yuanhai-ziping, 论妻妾 and the
+# 女命 sections at 淵海子平@2593607; classic.sanming-tonghui, 卷五 only). A record can reach agree only with one source
+# from each of the two independent lineages, after the pair passes the independence measurement and blind review; the
+# two ziping-corpus sources (淵海子平, 三命通會) share lineage and never pair with each other. Otherwise a record is
+# single-source. Each record carries a subject-gender requirement (male chart: 正財/偏財; female chart: 正官/七殺), and
+# the day-pillar position needs the 妻宮 research gate first. A record enters this file only after it passes blind
+# review (at most two rounds).
+records: []
