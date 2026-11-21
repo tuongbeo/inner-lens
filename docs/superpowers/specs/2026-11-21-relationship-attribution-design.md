@@ -51,6 +51,7 @@ Phạm vi hệ: cả Tử Vi (quanh cung Phu Thê) và Bát Tự (quanh vị tr�
 | D8 | **Dòng "review bằng AI…" (`ATTRIBUTION_REVIEW_LIMITATION`) chỉ hiện khi báo cáo thực sự nêu một quy gán.** Catalog rỗng hoặc không khớp thì không có dòng này. Phạm vi: chỉ thẻ tình duyên; career giữ hành vi hiện tại | Q3b (phạm vi career: lựa chọn của thiết kế) |
 | D9 | Cách tổng quát hóa là **phương án C** (mục 6) | Brief, chọn C |
 | D10 | Không điền ý nghĩa từ trí nhớ. Không dùng linden `gongwei.md` làm quy gán | Brief |
+| D11 | Dòng `MAPPING_REVIEW_LIMITATION` của Phase 1a giữ nguyên. D8 chỉ áp cho `ATTRIBUTION_REVIEW_LIMITATION` | O1, chọn A |
 
 ## 4. Ràng buộc
 
@@ -164,7 +165,7 @@ Một hệ được coi là hoàn thành khi:
 
 **Tích hợp / e2e** (theo mẫu `test/e2e/career-attribution-flow.test.ts`)
 
-- E1. Catalog thật rỗng, Tử Vi: không khớp, có dòng limitation về chưa có quy gán, không có `ATTRIBUTION_REVIEW_LIMITATION`. (Dòng `MAPPING_REVIEW_LIMITATION` của Phase 1a là điểm mở O1, mục 13: test chỉ khẳng định về `ATTRIBUTION_REVIEW_LIMITATION` cho đến khi O1 được chốt.)
+- E1. Catalog thật rỗng, Tử Vi: không khớp, có dòng limitation về chưa có quy gán, không có `ATTRIBUTION_REVIEW_LIMITATION`. Dòng `MAPPING_REVIEW_LIMITATION` của Phase 1a vẫn có trong báo cáo Tử Vi tình duyên (O1 = A, mục 13); E1 chỉ khẳng định sự vắng mặt của `ATTRIBUTION_REVIEW_LIMITATION`. Thêm test cố định: dòng 1a không đổi.
 - E2. Như E1 cho Bát Tự.
 - E8. Bản ghi `relationship` không vào `attributionMatches` khi `commonDomain` không phải `relationship_partnership`.
 - E9. Bản ghi tiêm khớp nhưng báo cáo không dẫn: dòng `ATTRIBUTION_REVIEW_LIMITATION` vẫn có trong scaffold (hướng an toàn, mục 7.1 điểm 5).
@@ -215,4 +216,4 @@ Một hệ được coi là hoàn thành khi:
 - **S4. Phạm vi cam kết của kế hoạch:** làm chắc hạ tầng dùng chung, test bản ghi tiêm (E3, E4, E6, E9), và hai cổng nghiên cứu (đo độc lập `ditiansui` × `yuanhai-ziping`, xác minh nghĩa `妻宮`). Soạn bản ghi, review mù ×2 và đưa vào registry là phần nội dung, theo D5 và có thể ra kết quả rỗng; hoàn thành mỗi hệ vẫn theo mục 9.
 - **S5. Số thẻ active:** thêm thẻ `active` làm đổi tổng số thẻ trong chỉ dẫn dịch vụ ("bazi 3 cards", "ziwei 5 cards") và các test đếm thẻ. Builder liệt kê và cập nhật các chỗ đó. R3 chỉ khẳng định bất biến nội dung sinh của thẻ, claim rule và catalog career, không khẳng định các con số tổng.
 
-**Điểm mở O1 (chờ chủ dự án):** Phase 1a đã có dòng `MAPPING_REVIEW_LIMITATION` ("Mapping cung–lĩnh vực được đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định", `src/interpretation/runtime/domain-limitations.ts:27`), thêm vào mọi báo cáo Tử Vi có `commonDomain` thuộc `ZIWEI_DOMAIN_PALACE`, trong đó có tình duyên. Câu hỏi: yêu cầu "không ghi review bằng AI hoặc nội dung tương tự" có áp cho dòng này không.
+**O1 (đã chốt, chủ dự án chọn A):** Phase 1a đã có dòng `MAPPING_REVIEW_LIMITATION` ("Mapping cung–lĩnh vực được đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định", `src/interpretation/runtime/domain-limitations.ts:27`), thêm vào mọi báo cáo Tử Vi có `commonDomain` thuộc `ZIWEI_DOMAIN_PALACE`, trong đó có tình duyên. Quyết định: **giữ nguyên dòng này**. Yêu cầu "không ghi review bằng AI" của D8 chỉ áp cho `ATTRIBUTION_REVIEW_LIMITATION`. Hệ quả cần biết: báo cáo Tử Vi tình duyên luôn mang dòng mapping của 1a, kể cả khi catalog rỗng và không có quy gán, nên người dùng vẫn thấy lời công bố "review bằng AI" về phần mapping. Không sửa `domainLimitations` hay test của 1a.
