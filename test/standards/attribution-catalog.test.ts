@@ -199,9 +199,9 @@ describe("assertAttributionCatalog", () => {
   });
 
   it("uses an injected flagged-card set instead of the generated catalog", () => {
-    const flaggedMethodCardIds = new Set(["bazi.method.ten-gods"]);
+    const flaggedMethodCardIds = new Set(["bazi.method.career-attribution.v2"]);
     const options = { sources, flaggedMethodCardIds };
-    expect(() => assertAttributionCatalog([record({ methodCardId: parseCanonicalId("bazi.method.ten-gods") })], root, options)).not.toThrow();
+    expect(() => assertAttributionCatalog([record({ methodCardId: parseCanonicalId("bazi.method.career-attribution.v2") })], root, options)).not.toThrow();
     expect(() => assertAttributionCatalog([record()], root, options))
       .toThrow(/method card bazi\.method\.career-attribution\.v1 is not flagged attributionCatalog: true/);
   });
@@ -462,6 +462,77 @@ describe("attribution subject extensions (schema)", () => {
     ["a duplicate requirement", { tenGodId: "bazi.ten-god.seven-killings", requires: [{ kind: "yang-blade" }, { kind: "yang-blade" }] }],
   ])("rejects %s", (_label, extra) => {
     expect(() => load(stem(extra))).toThrow(/Invalid attribution file/);
+  });
+});
+
+describe("attribution topic", () => {
+  const RELATIONSHIP_CARD = "bazi.method.relationship-attribution.v1";
+  const CAREER_CARD = "bazi.method.career-attribution.v1";
+  const flaggedMethodCardIds = new Set([RELATIONSHIP_CARD, CAREER_CARD]);
+  const options = { sources, flaggedMethodCardIds };
+
+  const loadWith = (overrides: Record<string, unknown>, subject: unknown = { kind: "ten-god-exposed", visibility: "stem", tenGodId: "bazi.ten-god.direct-officer" }) => {
+    const dir = join(root, "standards", "registry", "attributions");
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir, { recursive: true });
+    mkdirSync(join(root, "standards", "schemas"), { recursive: true });
+    copyFileSync(join(REPO_ROOT, "standards", "schemas", "attribution.schema.json"), join(root, "standards", "schemas", "attribution.schema.json"));
+    const base = {
+      id: "bazi.attribution.relationship.topic-test",
+      topic: "relationship",
+      schoolProfileId: "bazi.school.ziping",
+      methodCardId: RELATIONSHIP_CARD,
+      claimRuleId: "bazi.claim.relationship-test",
+      subject,
+      attributionText: "Theo 《子平真詮》, test.",
+      attributionDetail: DEFAULT_DETAIL,
+      sources: [{ sourceId: "classic.fake-a", locator: "chapter 1", quote: "官星透幹" }],
+      concordance: "single-source",
+      counterChecks: [],
+      reviews: [{ role: "normalization-safety-review", reviewer: "ai-automated-review-no-human-expert", revision: "x", decision: "approved" }],
+    };
+    writeFileSync(join(dir, "topic.yaml"), JSON.stringify({ records: [{ ...base, ...overrides }] }), "utf8");
+    return loadAttributionCatalog(root);
+  };
+
+  afterAll(() => rmSync(join(root, "standards", "registry"), { recursive: true, force: true }));
+
+  it("accepts topic relationship in the schema and the catalog check", () => {
+    const loaded = loadWith({});
+    expect(loaded[0]?.topic).toBe("relationship");
+    expect(() => assertAttributionCatalog([record({ topic: "relationship", methodCardId: parseCanonicalId(RELATIONSHIP_CARD) })], root, options)).not.toThrow();
+  });
+
+  it("rejects an unknown topic with a schema error", () => {
+    expect(() => loadWith({ topic: "health" })).toThrow(/Invalid attribution file/);
+  });
+
+  it("rejects a relationship record whose methodCardId is not a relationship-attribution card", () => {
+    expect(() => assertAttributionCatalog([record({ topic: "relationship" })], root, options))
+      .toThrow(/topic relationship does not match method card bazi\.method\.career-attribution\.v1/);
+  });
+
+  it("rejects a career record whose methodCardId is a relationship-attribution card", () => {
+    expect(() => assertAttributionCatalog([record({ methodCardId: parseCanonicalId(RELATIONSHIP_CARD) })], root, options))
+      .toThrow(/topic career does not match method card bazi\.method\.relationship-attribution\.v1/);
+  });
+
+  describe("subject-gender requirement (schema)", () => {
+    const baziSubject = (requires: unknown[]) => ({ kind: "ten-god-exposed", visibility: "stem", tenGodId: "bazi.ten-god.direct-officer", requires });
+    const ziweiSubject = (requires: unknown[]) => ({ kind: "ziwei-palace-stars", palaceId: "ziwei.palace.spouse", starIds: ["ziwei.star.tai-yang"], requires });
+    const subjects = [["bazi", baziSubject], ["ziwei", ziweiSubject]] as const;
+
+    it.each(subjects)("accepts a valid subject-gender requirement in the %s requires array", (_name, build) => {
+      expect(() => loadWith({}, build([{ kind: "subject-gender", gender: "F" }]))).not.toThrow();
+    });
+
+    it.each(subjects)("rejects a bad gender value in the %s requires array", (_name, build) => {
+      expect(() => loadWith({}, build([{ kind: "subject-gender", gender: "X" }]))).toThrow(/Invalid attribution file/);
+    });
+
+    it.each(subjects)("rejects an extra property on subject-gender in the %s requires array", (_name, build) => {
+      expect(() => loadWith({}, build([{ kind: "subject-gender", gender: "M", extra: true }]))).toThrow(/Invalid attribution file/);
+    });
   });
 });
 

@@ -118,6 +118,10 @@ export function assertAttributionCatalog(
       fail(`method card ${record.methodCardId} is not flagged attributionCatalog: true`);
     }
 
+    if (!record.methodCardId.includes(`.method.${record.topic}-attribution.`)) {
+      fail(`topic ${record.topic} does not match method card ${record.methodCardId}`);
+    }
+
     if (record.sources.length === 0) fail("requires at least one source");
 
     if (record.subject.kind === "ziwei-palace-stars") {

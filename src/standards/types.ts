@@ -296,10 +296,12 @@ export interface AttributionDetail {
   limits: [string, ...string[]];
 }
 
-/** A classical-text attribution sentence for one career-relevant chart feature, with verbatim pinned quotes. */
+export type AttributionTopic = "career" | "relationship";
+
+/** A classical-text attribution sentence for one topic-relevant (career or relationship) chart feature, with verbatim pinned quotes. */
 export interface AttributionRecord {
   id: CanonicalId;
-  topic: "career";
+  topic: AttributionTopic;
   schoolProfileId: CanonicalId;
   methodCardId: CanonicalId;
   claimRuleId: CanonicalId;

@@ -150,7 +150,7 @@
       "type": "object",
       "properties": {
         "id": { "$ref": "#/$defs/canonicalId" },
-        "topic": { "const": "career" },
+        "topic": { "enum": ["career", "relationship"] },
         "schoolProfileId": { "$ref": "#/$defs/canonicalId" },
         "methodCardId": { "$ref": "#/$defs/canonicalId" },
         "claimRuleId": { "$ref": "#/$defs/canonicalId" },
