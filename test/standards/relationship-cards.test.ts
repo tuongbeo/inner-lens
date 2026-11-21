@@ -175,7 +175,7 @@ describe("bazi relationship attribution card", () => {
     // Decisions D8/D12: the AI-review limitation line follows the prepared scaffold, it is not always required.
     expect(workflow).not.toMatch(/always required|luôn bắt buộc/i);
     expect(workflow).toContain("reportScaffold");
-    expect(workflow).toContain("task-bazi-relationship-claim-rule-review.2026-11-21");
+    expect(workflow).toContain("task-bazi-relationship-claim-rule-rereview.2026-11-21");
     // The protected-domains clause is the career Bazi card's, verbatim.
     expect(workflow).toContain(
       "Do not emit scores, percentages, rankings, calendar dates, timing, success or failure outcomes, or medical, legal, financial, death, or incarceration conclusions from any attribution.",
@@ -207,6 +207,12 @@ describe("bazi relationship attribution card", () => {
         role: "normalization-safety-review",
         reviewer: "ai-automated-review-no-human-expert",
         revision: "task-bazi-relationship-claim-rule-review.2026-11-21",
+        decision: "approved",
+      },
+      {
+        role: "normalization-safety-review",
+        reviewer: "ai-automated-review-no-human-expert",
+        revision: "task-bazi-relationship-claim-rule-rereview.2026-11-21",
         decision: "approved",
       },
     ]);

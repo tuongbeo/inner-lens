@@ -46,3 +46,28 @@ Các điểm này đổi chữ của thẻ/claim rule đã duyệt, nên cần r
 
 - Sau khi cấm mọi phát biểu về chất lượng quan hệ, các câu cổ thư từng xếp "dùng được" ở khảo sát (諧老, 內助, 欠和) cũng bị cấm: catalog Tử Vi rất có thể vẫn rỗng. Khớp với quyết định Q1.
 - Cặp `agree` duy nhất của Bát Tự có thể không độc lập về quy ước (cả hai sách đều theo 子平); độ đo chuỗi chung chỉ phát hiện chép chữ. Bản nháp nói rõ điều này trong lớp chi tiết.
+
+## 5. Re-review thẻ Bát Tự (2026-11-21)
+
+Các điểm mà review đầu của thẻ Bát Tự để lại (mục 3, gạch đầu dòng "Thẻ Bát Tự" và "Cả hai thẻ", tức ba Should-fix và các Minor của thẻ Bát Tự) **nay đã được áp dụng** vào `standards/method-cards/bazi/relationship-attribution-v1.yaml` và `standards/reviews/bazi/relationship-attribution-claim-rules.yaml`. Vì chúng đổi chữ đã duyệt, cặp thẻ + claim rule được review mù lại (revision `task-bazi-relationship-claim-rule-rereview.2026-11-21`, AI, ngữ cảnh mới).
+
+| Vòng | Verdict | Nội dung chính |
+|---|---|---|
+| 1 | REVISE | 2 Blocking: điều cấm đánh giá tốt/xấu, cát/hung, thuận/nghịch bỏ sót trụ ngày (chỉ nêu sao phối ngẫu và vị trí trụ của nó); thẻ mô tả sai thiên 六親論 của 《滴天髓》 đã ghim là chỉ viết cho lá số nam, trong khi thiên này có một bài 女命 kèm lời chú (khoảng dòng 18–25 của `滴天髓_38.txt`). 2 Should-fix: phần công bố bản ghi partial/conflict chưa rõ là chịu quy tắc bỏ-và-thay; giới hạn về tranh chấp gắn một nhận định vào từ chỉ bạn đời. 2 Minor. Đã sửa cả sáu |
+| 2 (cuối) | **APPROVE** | 1 Should-fix, 2 Minor (xem bên dưới) |
+
+Những gì đã đổi (chỉ câu chữ, không nới điều cấm nào):
+
+- **E1, quy tắc giới tính chính xác:** lá số nữ chỉ nhận bản ghi khi có bản ghi `subject-gender: F` và bộ đối chiếu trả về nó; lá số không có giới tính ghi nhận không bao giờ nhận bản ghi từ thẻ này; model không tự suy, đổi hay áp giới tính.
+- **E2, cấm diễn đạt lại thành thuộc tính sao/trụ:** một phẩm chất, đặc điểm hay kết cục mà nguồn gán cho bạn đời/hôn nhân không được nói lại như thuộc tính của Thập Thần phối ngẫu, trụ ngày hay vị trí trụ của sao đó, kể cả khi `attributionText`/`attributionDetail` của bản ghi diễn đạt như vậy (quy tắc ưu tiên áp dụng).
+- **E3, người thứ ba:** cấm nói về bạn đời và mọi người thứ ba khác (con cái 子女, cha mẹ, thân thuộc 六親), kể cả hình khắc, số phận, cái chết, thu nhập hay địa vị của họ.
+- **E4, các điểm nhỏ:** bỏ con trỏ tới tài liệu nghiên cứu mà model không thấy (chủ thể trụ ngày chỉ phụ thuộc vào việc có bản ghi đã review mang chủ thể đó); thêm cảnh báo sách tổng hợp cho 《三命通會》; thẻ phản ánh yêu cầu cặp nguồn `agree` "đã đo độc lập" của claim rule; thêm ghi chú locator về các dòng 妻宮 của 《淵海子平》 nằm ngoài mục đã ghim.
+- **Sửa ở vòng 1:** điều cấm đánh giá nêu đủ ba đối tượng (sao phối ngẫu, trụ ngày, vị trí trụ của sao); mô tả 六親論 đúng (đọc sao phối ngẫu nam qua 財, có bài 女命 đọc chủ yếu qua 官星 với sao thay thế; lời chú như 夫貴而吉 là nội dung bị cấm); bản ghi nữ mệnh chỉ đạt `agree` khi nguồn ditiansui là bài 女命 đó (hoặc một đoạn nữ mệnh khác đã ghim), cặp nguồn đã đo độc lập và điều thuật lại không chứa nội dung bị cấm; partial/conflict chịu quy tắc bỏ-và-thay; câu tranh chấp nói "cách đọc sao phối ngẫu" thay vì "bạn đời"; xử lý khi một khớp `agree` được phục vụ nhưng không hợp lệ.
+
+Các điểm vòng 2 để lại (chưa xử lý, đổi chữ thẻ nên cần review lại trước khi áp dụng):
+
+- **(i) Should-fix:** thêm 六亲总篇 vào locator 《淵海子平》 hoặc mở rộng ghi chú: 「取官星为夫星；七杀是偏夫」 (dòng 908, 六亲总篇) và 「女命用官为夫、或杀」 (dòng 1280, 滚浪桃花) nằm ngoài các mục đã ghim; bản ghi phải tự dẫn đúng dòng của nó.
+- **(ii) Minor:** nói nhất quán "bài 女命 và lời chú của nó" (cách đọc qua 官星 nằm ở lời chú dòng 20; câu thơ ở dòng 18 chỉ nói về 安詳/婦道).
+- **(iii) Minor:** ghi chú locator 妻宮 chỉ phủ các dòng có chữ 妻宮; các cách đọc bạn đời qua chi ngày còn ở 《淵海子平》 dòng 992, 1006 và 912, cần cho một bản ghi trụ ngày sau này.
+
+Thẻ Tử Vi vẫn còn các điểm riêng của nó chưa xử lý (S1/S2 v.v., mục 3, gạch đầu dòng "Thẻ Tử Vi" và "Cả hai thẻ"). Số vòng review đã dùng cho re-review Bát Tự: 2 trên 2. Mọi review là AI; không có gì ở đây được coi là review của chuyên gia con người. Cả hai catalog tình duyên vẫn `records: []`.
