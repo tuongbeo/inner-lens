@@ -48,17 +48,18 @@ Phạm vi hệ: cả Tử Vi (quanh cung Phu Thê) và Bát Tự (quanh vị tr�
 | D5 | **Catalog rỗng khi phát hành được chấp nhận.** Mỗi bản ghi tối đa hai vòng review mù. Báo cáo ghi trung thực là chưa có phần ý nghĩa | Q1 |
 | D6 | **Chỉ dùng nguồn đã ghim** (Wikisource + revid). Nguồn mới nằm ngoài 1b | Q2 |
 | D7 | **Review là AI** (review mù ×2, subagent mới). Không thêm cờ `human-gate` vào schema; schema giữ như career | Q3 |
-| D8 | **Dòng "review bằng AI…" (`ATTRIBUTION_REVIEW_LIMITATION`) chỉ hiện khi báo cáo thực sự nêu một quy gán.** Catalog rỗng hoặc không khớp thì không có dòng này. Phạm vi: chỉ thẻ tình duyên; career giữ hành vi hiện tại | Q3b (phạm vi career: lựa chọn của thiết kế) |
+| D8 | **Dòng "review bằng AI…" (`ATTRIBUTION_REVIEW_LIMITATION`) chỉ hiện khi báo cáo thực sự nêu một quy gán.** Catalog rỗng hoặc không khớp thì không có dòng này. Áp dụng cho báo cáo tình duyên (xem D12); báo cáo các lĩnh vực khác giữ hành vi hiện tại | Q3b |
 | D9 | Cách tổng quát hóa là **phương án C** (mục 6) | Brief, chọn C |
 | D10 | Không điền ý nghĩa từ trí nhớ. Không dùng linden `gongwei.md` làm quy gán | Brief |
 | D11 | Dòng `MAPPING_REVIEW_LIMITATION` của Phase 1a giữ nguyên. D8 chỉ áp cho `ATTRIBUTION_REVIEW_LIMITATION` | O1, chọn A |
+| D12 | Thẻ career đang `active` cho mọi báo cáo cùng school nên luôn thêm dòng giới hạn, làm D8 vô hiệu. Khi `commonDomain` là `relationship_partnership`, dòng do thẻ career thêm cũng chỉ hiện khi có quy gán tình duyên được nêu. Mọi lĩnh vực khác (kể cả career) giữ nguyên. Thẻ, claim rule, catalog career không đổi | Phát hiện khi lập plan; chủ dự án chọn A |
 
 ## 4. Ràng buộc
 
 - **C1.** Worker stateless và deterministic, không LLM, không lưu trữ.
 - **C2.** Không dùng từ ngữ cho phép: năm tốt/xấu, điểm số hoặc xác suất, sự kiện có ngày, kết luận tính cách, kết luận y khoa, pháp lý, tài chính.
 - **C3.** File sinh tự động chỉ regenerate bằng `npm run generate:*`, không sửa tay.
-- **C4.** Các thẻ, claim rule, review và catalog của career không đổi. Claim rule career được duyệt theo `revision` gắn với câu chữ của thẻ; sửa thẻ làm vô hiệu review.
+- **C4.** Các thẻ, claim rule, review và catalog của career không đổi. Claim rule career được duyệt theo `revision` gắn với câu chữ của thẻ; sửa thẻ làm vô hiệu review. Ngoại lệ duy nhất, nằm ở mã scaffold chứ không ở thẻ: điều kiện hiển thị dòng `ATTRIBUTION_REVIEW_LIMITATION` do thẻ career thêm, chỉ khi `commonDomain` là `relationship_partnership` (D12).
 - **C5.** Không có tên thật trong repo. Dữ liệu sinh phải ẩn danh như `buildCareerFixtures()` trong `test/support/career-fixture.ts`.
 - **C6.** Ngân sách độ dài chỉ dẫn model-facing trong `conversation-policy.ts` (policy dưới 1200 ký tự, `toolGuidance` dưới 500) vẫn được tôn trọng. Chỉ dẫn mới nằm trong thẻ hoặc tool description, không nhồi vào policy.
 - **C7.** Tên người xác nhận giấy phép nguồn: chủ dự án chịu trách nhiệm. Spec này không ghim nguồn mới nên không có mục đăng ký mới (mục 8).
@@ -98,7 +99,7 @@ Chọn C. Template hóa thẻ để Phase 2, khi đã có hai lĩnh vực để 
    - Câu chữ `workflow` bám theo thẻ career nhưng nói về tình duyên. Khác biệt cố định: không có quy gán dạng biến cố hay đặc điểm người thứ ba.
 3. **Hai catalog riêng.** `standards/registry/attributions/ziwei-relationship.yaml` và `bazi-relationship.yaml`, ban đầu `records: []`.
 4. **Điều kiện giới tính.** Một requirement mới `subject-gender` (giá trị `M`/`F`) dùng chung cho cả hai hệ, áp vào bản ghi để câu nam mệnh không khớp lá số nữ và ngược lại. Ngữ nghĩa (lựa chọn của thiết kế): bản ghi không khai `subject-gender` là trung tính giới; lá số không có giới tính hợp lệ thì bản ghi có `subject-gender` không khớp (không thêm đường limitation riêng). Giới tính là đầu vào bắt buộc của Bát Tự (`bazi-brief.ts:59` từ chối thiếu); builder xác minh điều tương tự cho Tử Vi. Cách matcher nhận giới tính để builder quyết định (mục 11).
-5. **Điều kiện hiển thị dòng giới hạn (D8).** `matchAttributions` chạy trước `buildReportScaffold` (`prepare-interpretation.ts:433` và `:470`), nên scaffold biết kết quả khớp. Với thẻ có cờ cấp thẻ, dòng `ATTRIBUTION_REVIEW_LIMITATION` chỉ được thêm vào `reportScaffold.limitations` khi có ít nhất một khớp `agree` hoặc `single-source` của thẻ đó, kể cả khi model sau đó không dẫn khớp ấy. Hiển thị thừa (có khớp nhưng không dẫn) là hướng an toàn; báo cáo dẫn quy gán mà thiếu dòng là không chấp nhận. Chỉ dẫn sinh vào skill (`attributionInstruction`, `scripts/generate-plugin-skills.ts:816`) cho thẻ có cờ nói "bắt buộc khi scaffold có dòng", không còn "luôn bắt buộc". Thẻ career không đặt cờ nên giữ nguyên văn hiện tại.
+5. **Điều kiện hiển thị dòng giới hạn (D8).** `matchAttributions` chạy trước `buildReportScaffold` (`prepare-interpretation.ts:433` và `:470`), nên scaffold biết kết quả khớp. Với thẻ có cờ cấp thẻ, dòng `ATTRIBUTION_REVIEW_LIMITATION` chỉ được thêm vào `reportScaffold.limitations` khi có ít nhất một khớp (mọi `concordance`) của thẻ đó, kể cả khi model sau đó không dẫn khớp ấy; `partial`/`conflict` được tính vì phần giới hạn có thể nhắc lại nội dung quy gán. Hiển thị thừa (có khớp nhưng không dẫn) là hướng an toàn; báo cáo dẫn quy gán mà thiếu dòng là không chấp nhận. Chỉ dẫn sinh vào skill (`attributionInstruction`, `scripts/generate-plugin-skills.ts:816`) cho thẻ có cờ nói "bắt buộc khi scaffold có dòng", không còn "luôn bắt buộc". Thẻ career không đặt cờ nên giữ nguyên văn hiện tại. **Quy tắc đầy đủ (D12):** gọi `commonDomain` của hợp đồng đọc là `d`. Nếu `d` là `relationship_partnership`: dòng được thêm khi và chỉ khi `attributionMatches` có ít nhất một khớp (của bất kỳ thẻ nào, mọi `concordance`); sự có mặt của thẻ career (chế độ `always`) tự nó không thêm dòng. Với mọi `d` khác (kể cả không đặt): thẻ chế độ `always` thêm dòng như hiện nay; bản ghi `relationship` bị lọc (điểm 8) nên thẻ `when-matched` không có khớp và không thêm dòng.
 6. **Lint `attributionText` cho tình duyên.** Mở rộng `src/standards/attribution-lint.ts` theo hướng chỉ áp cho bản ghi `relationship`, với danh sách từ cấm khởi đầu ở mục 7.3.
 7. **Validator, matcher, hiển thị.** Dùng lại. Các lỗi `ATTRIBUTION_*` đã khóa theo thẻ cờ `attributionCatalog`, không theo chủ đề, nên áp được cho thẻ mới.
 8. **Chọn bản ghi theo lĩnh vực.** Hiện matcher chạy cho mọi thẻ `active` trong `methodPlan` (`prepare-interpretation.ts:433-440`), và `methodPlan` được chọn theo school, không theo lĩnh vực. Nếu không lọc, bản ghi tình duyên sẽ trả về cả khi người dùng hỏi nghề nghiệp. Lựa chọn của thiết kế: bản ghi `relationship` chỉ vào `attributionMatches` khi `readingContract.commonDomain` là `relationship_partnership`. Bản ghi career không đổi (C4). Nếu cả hai topic cùng có khớp trong một ngữ cảnh, mỗi thẻ dùng khớp của chính nó theo `methodCardId`, không trộn.
@@ -178,7 +179,8 @@ Một hệ được coi là hoàn thành khi:
 **Hồi quy career**
 
 - R1. Toàn bộ test career hiện có vẫn pass.
-- R2. Báo cáo career có dòng "review bằng AI…" như cũ, kể cả khi catalog career rỗng.
+- R2. Với `commonDomain` khác `relationship_partnership` (kể cả không đặt), báo cáo career có dòng "review bằng AI…" như cũ, kể cả khi catalog career rỗng.
+- R4. Với `commonDomain = relationship_partnership` và catalog tình duyên rỗng, báo cáo Tử Vi và Bát Tự không có `ATTRIBUTION_REVIEW_LIMITATION` dù thẻ career đang `active` (D12).
 - R3. Digest và nội dung sinh của thẻ, claim rule, catalog career không đổi (so với bản trước thay đổi).
 
 **Nghiệm thu**
@@ -210,7 +212,7 @@ Một hệ được coi là hoàn thành khi:
 
 ## 13. Lựa chọn tự quyết sau lượt kiểm tra của builder (chủ dự án kiểm)
 
-- **S1. Điều kiện hiển thị dòng giới hạn:** tính ở scaffold theo khớp `agree`/`single-source`, thừa chứ không thiếu (mục 7.1 điểm 5).
+- **S1. Điều kiện hiển thị dòng giới hạn:** tính ở scaffold theo sự có mặt của khớp (mọi `concordance`), thừa chứ không thiếu (mục 7.1 điểm 5). Phạm vi đã mở rộng sang thẻ career trong báo cáo tình duyên theo D12.
 - **S2. Giới tính:** bản ghi không khai `subject-gender` là trung tính; thiếu giới tính thì bản ghi có yêu cầu không khớp (mục 7.1 điểm 4).
 - **S3. Chọn bản ghi theo lĩnh vực:** bản ghi `relationship` chỉ khớp khi `commonDomain` là `relationship_partnership` (mục 7.1 điểm 8).
 - **S4. Phạm vi cam kết của kế hoạch:** làm chắc hạ tầng dùng chung, test bản ghi tiêm (E3, E4, E6, E9), và hai cổng nghiên cứu (đo độc lập `ditiansui` × `yuanhai-ziping`, xác minh nghĩa `妻宮`). Soạn bản ghi, review mù ×2 và đưa vào registry là phần nội dung, theo D5 và có thể ra kết quả rỗng; hoàn thành mỗi hệ vẫn theo mục 9.
