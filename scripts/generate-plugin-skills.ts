@@ -816,7 +816,19 @@ function attributionInstruction(system: System): string {
     + " A `partial` or `conflict` match may appear only as a limitation that restates its `attributionText` (both sides only as that text states them, never a source the match does not list) and names no winner."
     + " A block citing a `single-source` match must also say so in its `centralFinding` or `mechanism` with the label of the reading language (`chỉ một nguồn` for `vi`, `single source` for `en`) plus the scope phrase of that language (`trong phạm vi đã tra` for `vi`, `within the searched scope` for `en`), use `supportLevel` `exploratory`, keep the prose consistent with the `limits` of the match's `attributionDetail` when present, and never present the match as agreed or confirmed by a second source."
     + " The `ATTRIBUTION_REVIEW_LIMITATION` entry of `reportScaffold.limitations` (AI-reviewed, no human expert, written in the reading contract's language) is required whenever it is present in `reportScaffold.limitations`, and must stay in the report verbatim; never add it yourself when the scaffold does not list it."
-    + " The obligations `ai-review-only-quality-ceiling` and `ai-review-limitation-when-scaffolded` are satisfied only by that `ATTRIBUTION_REVIEW_LIMITATION` entry copied verbatim from `reportScaffold.limitations`; when the scaffold does not list it, write no attribution AI-review statement of your own, neither verbatim nor reworded (other scaffold entries, such as the mapping review limitation, stay verbatim).";
+    + " The obligations `ai-review-only-quality-ceiling` and `ai-review-limitation-when-scaffolded` are satisfied only by that `ATTRIBUTION_REVIEW_LIMITATION` entry copied verbatim from `reportScaffold.limitations`; when the scaffold does not list it, write no attribution AI-review statement of your own, neither verbatim nor reworded (other scaffold entries, such as the mapping review limitation, stay verbatim)."
+    + relationshipCardApplicability(system);
+}
+
+/**
+ * Decision D12 / I2: `methodPlan` follows the school, not the domain, so the relationship-attribution card is
+ * `active` in every reading of its system. This sentence makes it run silently outside relationship readings
+ * (no block and no no-match limitation), matching the record scope filter (`attributionRecordInScope`).
+ */
+function relationshipCardApplicability(system: System): string {
+  const cardId = `${system}.method.relationship-attribution.v1`;
+  if (!(activeCardIds(system) as readonly string[]).includes(cardId)) return "";
+  return ` The \`${cardId}\` card applies only when \`readingContract.commonDomain\` is \`relationship_partnership\`; in any other reading, or when it is unset, it runs silently: emit no block and no limitation for it, including its no-match limitation; every scaffold entry stays verbatim.`;
 }
 
 function draftInstruction(system: System): string {

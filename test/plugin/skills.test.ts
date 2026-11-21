@@ -80,8 +80,9 @@ describe.each(systems)("interpret-$system Skill", ({ system, profileId, schemaVe
     expect(rendered.skillMarkdown).toMatch(/description: .+when .+/i);
     // Domain framework Task 7 added the routing, answer-shape and unvalidated-answer sentences (~400 chars).
     // The Phase 1a final review (I2) moved the visible answer after the validator result (~200 chars; ziwei is 9,068).
-    // The relationship-attribution final review (I1, M4) added the AI-review obligation sentence (~300 chars; ziwei is 9,537).
-    expect(rendered.skillMarkdown.length).toBeLessThan(9_650);
+    // The relationship-attribution final review (I1, M4) added the AI-review obligation sentence (~300 chars) and its re-review fix (ziwei is 9,633 after both).
+    // I2 added the relationship-card applicability sentence (~270 chars; ziwei is 9,901, plus ~30 chars for "every scaffold entry stays verbatim").
+    expect(rendered.skillMarkdown.length).toBeLessThan(10_000);
     expect(rendered.skillMarkdown).toContain(tool);
     expect(rendered.skillMarkdown).toContain(schemaVersion);
     expect(rendered.skillMarkdown).toContain(profileId);
@@ -671,6 +672,19 @@ describe("generated skills present confirmation choices", () => {
       );
       expect(skill).toContain("an attribution-card block without such an `attributionId` of an `agree` or `single-source` record is rejected.");
       expect(skill).not.toContain("a career attribution block without such an `attributionId`");
+    }
+  });
+
+  // I2 / D12 regression guard: methodPlan follows the school, not the domain, so the relationship card is
+  // active in every reading; the sentence makes it run silently outside relationship_partnership readings.
+  // It names only the relationship card (the career card keeps its existing behavior, C4).
+  it.each(["bazi", "ziwei"] as const)("pins the relationship-card applicability sentence in the %s Skill and keeps career out of it", (system) => {
+    const generated = renderPluginSkills().get(`skills/interpret-${system}/SKILL.md`)!;
+    const packaged = readFileSync(`skills/interpret-${system}/SKILL.md`, "utf8");
+    const sentence = `The \`${system}.method.relationship-attribution.v1\` card applies only when \`readingContract.commonDomain\` is \`relationship_partnership\`; in any other reading, or when it is unset, it runs silently: emit no block and no limitation for it, including its no-match limitation; every scaffold entry stays verbatim.`;
+    for (const skill of [generated, packaged]) {
+      expect(skill).toContain(sentence);
+      expect(skill).not.toContain(`The \`${system}.method.career-attribution.v1\` card applies only when`);
     }
   });
 });
