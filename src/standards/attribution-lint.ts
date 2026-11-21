@@ -1,4 +1,4 @@
-import type { AttributionDetail } from "./types.js";
+import type { AttributionDetail, AttributionTopic } from "./types.js";
 
 /**
  * Style gate for `attributionText`: the sentence must name its classical source,
@@ -36,9 +36,37 @@ const FORBIDDEN_PATTERNS: ReadonlyArray<{ reason: string; pattern: RegExp }> = [
   },
 ];
 
-function styleViolations(normalized: string): string[] {
+/**
+ * Spec 7.4: extra wording banned when the topic is "relationship". Vietnamese terms use `word(...)`;
+ * multi-character Han terms are plain substrings (no boundary notion in Han text).
+ */
+const RELATIONSHIP_FORBIDDEN_PATTERNS: ReadonlyArray<{ reason: string; pattern: RegExp }> = [
+  {
+    reason: "relationship wording: marriage event",
+    pattern: new RegExp(`${word("ly hôn|tái hôn|chia ly|khắc vợ|sinh ly|tử biệt").source}|生離|死別|二婚|克妻|剋妻|刑克|三度作新郎`, "iu"),
+  },
+  {
+    reason: "relationship wording: third-party looks or age",
+    pattern: new RegExp(`${word("xinh đẹp|nhan sắc|lớn tuổi hơn").source}|美容|貌美|年長|年少`, "iu"),
+  },
+  {
+    reason: "relationship wording: marriage timing",
+    pattern: new RegExp(`${word("kết hôn sớm|lấy chồng muộn").source}|早娶|遲娶|晚娶`, "iu"),
+  },
+  {
+    reason: "relationship wording: third-party virtue",
+    pattern: new RegExp(`${word("ngoại tình|không đoan chính").source}|私通|不正`, "iu"),
+  },
+  {
+    reason: "relationship wording: finance from marriage",
+    pattern: new RegExp(`${word("nhờ vợ mà").source}|因妻得財`, "iu"),
+  },
+];
+
+function styleViolations(normalized: string, topic: AttributionTopic): string[] {
   const violations: string[] = [];
-  for (const { reason, pattern } of FORBIDDEN_PATTERNS) {
+  const patterns = topic === "relationship" ? [...FORBIDDEN_PATTERNS, ...RELATIONSHIP_FORBIDDEN_PATTERNS] : FORBIDDEN_PATTERNS;
+  for (const { reason, pattern } of patterns) {
     const match = pattern.exec(normalized);
     if (match) violations.push(`${reason}: "${match[0]}"`);
   }
@@ -47,7 +75,7 @@ function styleViolations(normalized: string): string[] {
 }
 
 /** Returns the list of violations; an empty list means the text is clean. */
-export function lintAttributionText(text: string): string[] {
+export function lintAttributionText(text: string, topic: AttributionTopic = "career"): string[] {
   const normalized = text.normalize("NFC");
   const violations: string[] = [];
   if (!normalized.startsWith(OPENER)) violations.push(`must start with "${OPENER}"`);
@@ -55,7 +83,7 @@ export function lintAttributionText(text: string): string[] {
   if (length > ATTRIBUTION_SHORT_MAX_CHARS) {
     violations.push(`exceeds ${ATTRIBUTION_SHORT_MAX_CHARS} code points (found ${length})`);
   }
-  violations.push(...styleViolations(normalized));
+  violations.push(...styleViolations(normalized, topic));
   return violations;
 }
 
@@ -63,11 +91,11 @@ export function lintAttributionText(text: string): string[] {
  * Lints the detail layer's prose (`searchScope`, `machineCondition`, `limits`). `variants[]` is
  * skipped on purpose: its locators may carry numbers and its quotes are verbatim classical text.
  */
-export function lintAttributionDetail(detail: AttributionDetail): string[] {
+export function lintAttributionDetail(detail: AttributionDetail, topic: AttributionTopic = "career"): string[] {
   const fields: Array<[string, string]> = [
     ["searchScope", detail.searchScope],
     ["machineCondition", detail.machineCondition],
     ...detail.limits.map((limit, index): [string, string] => [`limits[${index}]`, limit]),
   ];
-  return fields.flatMap(([name, value]) => styleViolations(value.normalize("NFC")).map((violation) => `${name} ${violation}`));
+  return fields.flatMap(([name, value]) => styleViolations(value.normalize("NFC"), topic).map((violation) => `${name} ${violation}`));
 }

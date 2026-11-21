@@ -85,3 +85,35 @@ describe("layered attribution lint", () => {
     expect(lintAttributionDetail(detail).join(";")).not.toContain("must start with");
   });
 });
+
+describe("relationship wording lint", () => {
+  const groups: Array<[string, string[]]> = [
+    ["relationship wording: marriage event", ["ly hôn", "tái hôn", "chia ly", "khắc vợ", "sinh ly", "tử biệt", "生離", "死別", "二婚", "克妻", "剋妻", "刑克", "三度作新郎"]],
+    ["relationship wording: third-party looks or age", ["xinh đẹp", "nhan sắc", "lớn tuổi hơn", "美容", "貌美", "年長", "年少"]],
+    ["relationship wording: marriage timing", ["kết hôn sớm", "lấy chồng muộn", "早娶", "遲娶", "晚娶"]],
+    ["relationship wording: third-party virtue", ["ngoại tình", "không đoan chính", "私通", "不正"]],
+    ["relationship wording: finance from marriage", ["nhờ vợ mà", "因妻得財"]],
+  ];
+
+  for (const [reason, fragments] of groups) {
+    it.each(fragments)(`flags %s with reason "${reason}" for topic relationship`, (fragment) => {
+      const text = `Theo 《紫微斗數全書》, cách này thường được gán với ${fragment}.`;
+      expect(lintAttributionText(text, "relationship")).toEqual(expect.arrayContaining([expect.stringContaining(reason)]));
+      expect(lintAttributionDetail({ searchScope: text, machineCondition: "ok", limits: [], variants: [] } as never, "relationship")).toEqual(
+        expect.arrayContaining([expect.stringContaining(reason)]),
+      );
+    });
+
+    it.each(fragments)("does not flag %s for topic career (default)", (fragment) => {
+      const text = `Theo 《紫微斗數全書》, cách này thường được gán với ${fragment}.`;
+      expect(lintAttributionText(text)).toEqual([]);
+      expect(lintAttributionText(text, "career")).toEqual([]);
+    });
+  }
+
+  it("a clean relationship sentence passes", () => {
+    expect(
+      lintAttributionText("Theo 《紫微斗數全書》, Thiên Phủ tại Phu Thê thường được gán với ý hòa thuận, như câu 「天府同諧老」.", "relationship"),
+    ).toEqual([]);
+  });
+});

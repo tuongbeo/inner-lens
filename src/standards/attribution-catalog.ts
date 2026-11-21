@@ -133,9 +133,9 @@ export function assertAttributionCatalog(
     }
 
     // Spec §5.3 / final review I2: the attributionText style lint is part of the catalog gate.
-    for (const violation of lintAttributionText(record.attributionText)) fail(`attributionText ${violation}`);
+    for (const violation of lintAttributionText(record.attributionText, record.topic)) fail(`attributionText ${violation}`);
 
-    for (const violation of record.attributionDetail ? lintAttributionDetail(record.attributionDetail) : []) fail(`attributionDetail ${violation}`);
+    for (const violation of record.attributionDetail ? lintAttributionDetail(record.attributionDetail, record.topic) : []) fail(`attributionDetail ${violation}`);
 
     const shortLayer = normalize(record.attributionText.normalize("NFC"));
     if (!record.sources.some((ref) => shortLayer.includes(`「${normalize(ref.quote.normalize("NFC"))}」`))) {
