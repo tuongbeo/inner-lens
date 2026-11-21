@@ -828,7 +828,7 @@ function attributionInstruction(system: System): string {
 function relationshipCardApplicability(system: System): string {
   const cardId = `${system}.method.relationship-attribution.v1`;
   if (!(activeCardIds(system) as readonly string[]).includes(cardId)) return "";
-  return ` The \`${cardId}\` card applies only when \`readingContract.commonDomain\` is \`relationship_partnership\`; in any other reading, or when it is unset, it runs silently: emit no block and no limitation for it, including its no-match limitation.`;
+  return ` The \`${cardId}\` card applies only when \`readingContract.commonDomain\` is \`relationship_partnership\`; in any other reading, or when it is unset, it runs silently: emit no block and no limitation for it, including its no-match limitation; every scaffold entry stays verbatim.`;
 }
 
 function draftInstruction(system: System): string {
