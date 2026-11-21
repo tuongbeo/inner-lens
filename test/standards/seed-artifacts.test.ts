@@ -170,8 +170,9 @@ describe("OMDS seed artifacts", () => {
     const paths = methodCardPaths();
     // Task 10A added standards/method-cards/bazi/career-attribution-v1.yaml; Task 10 (layers P3)
     // added standards/method-cards/ziwei/career-attribution-v1.yaml; relationship attribution Task 6
-    // added standards/method-cards/ziwei/relationship-attribution-v1.yaml.
-    expect(paths).toHaveLength(27);
+    // added standards/method-cards/ziwei/relationship-attribution-v1.yaml; Task 7 added
+    // standards/method-cards/bazi/relationship-attribution-v1.yaml.
+    expect(paths).toHaveLength(28);
 
     for (const path of paths) {
       const card = load(path);

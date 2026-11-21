@@ -51,4 +51,8 @@ records:
         locator: "淵海子平@2593607 (论妻妾; 女命: 论妇人总诀, 女命总断歌, 女命富贵贫贱篇)"
         revision: "2593607"
         note: "Tuyển tập Tử Bình đã ghim (một trang giản thể, đánh dấu No source, không nêu bản gốc), thuộc nhóm lineage ziping-corpus cùng classic.sanming-tonghui vì chung kho 賦/詩訣 (喜忌篇, 繼善篇); không bao giờ ghép với classic.sanming-tonghui cho agree, chỉ ghép với classic.ditiansui. Nghĩa của 妻宮 trong trang này chưa được xác minh. Văn bản không mang thẩm quyền phương pháp."
-    reviews: []
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-bazi-relationship-claim-rule-review.2026-11-21
+        decision: approved

@@ -132,6 +132,11 @@ const canonicalCompatibilityManifest = deepFreeze({
       "state": "unavailable",
       "version": 1
     },
+    "bazi.method.relationship-attribution.v1": {
+      "impact": "bazi",
+      "state": "active",
+      "version": 1
+    },
     "bazi.method.seasonal-strength.v1": {
       "impact": "bazi",
       "state": "unavailable",

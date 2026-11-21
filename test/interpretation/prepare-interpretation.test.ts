@@ -965,8 +965,10 @@ describe("attribution matches in the prepared context", () => {
       readingContract: context.readingContract,
       temporalAvailability: context.temporalAvailability,
     };
+    // Relationship attribution Task 7 made bazi.method.relationship-attribution.v1 a second flagged Bazi card.
+    const flagged = new Set(["bazi.method.career-attribution.v1", "bazi.method.relationship-attribution.v1"]);
     const disputed = context.methodPlan.map((entry) => (
-      entry.methodCardId === "bazi.method.career-attribution.v1" ? { ...entry, status: "disputed" as const } : entry
+      flagged.has(entry.methodCardId) ? { ...entry, status: "disputed" as const } : entry
     ));
     expect(buildReportScaffold(header, context.methodPlan).limitations).toContain(ATTRIBUTION_REVIEW_LIMITATION.en);
     expect(buildReportScaffold(header, disputed).limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION.en);

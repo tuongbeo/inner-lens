@@ -139,6 +139,7 @@ const SYSTEM_CONFIG: Record<System, SystemConfig> = {
           id("bazi.method.domain-analysis.v1"),
           id("bazi.method.timing.v1"),
           id("bazi.method.career-attribution.v1"),
+          id("bazi.method.relationship-attribution.v1"),
         ],
       },
       {
