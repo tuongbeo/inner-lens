@@ -21,6 +21,7 @@ import type { AttributionRecord } from "../../standards/types.js";
 import { routeSystemIssue } from "../routing.js";
 
 import { matchAttributions } from "./attribution-matcher.js";
+import { attributionRecordInScope } from "./attribution-scope.js";
 import { calculationDigest } from "./calculation-digest.js";
 import {
   interpretationContextSchema,
@@ -32,7 +33,7 @@ import {
 } from "./contracts.js";
 import { buildBaziTemporalEvidenceIndex, buildEvidenceIndex, buildZiweiTemporalEvidenceIndex } from "./evidence-index.js";
 import { assertJsonSafe } from "./json-path.js";
-import { buildReportScaffold } from "./report-scaffold.js";
+import { buildReportScaffold, whenMatchedAttributionCardIds } from "./report-scaffold.js";
 import { isActiveSchoolProfileForSystem } from "./school-profile-policy.js";
 import { preparedContextDigest } from "./prepared-context-digest.js";
 
@@ -434,7 +435,9 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
     system: input.system,
     canonical,
     evidenceIndex,
-    records: attributionRecords.filter(({ methodCardId }) => activePlanCardIds.has(methodCardId)),
+    records: attributionRecords.filter(
+      (record) => activePlanCardIds.has(record.methodCardId) && attributionRecordInScope(record, contract.commonDomain),
+    ),
     sources: input.attributionSources ?? attributionCatalogData.sources,
   });
   const temporalAvailability = resolveTemporalAvailability(input.system, contract, boundForecastLayers(ziweiTemporal));
@@ -475,7 +478,7 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
       inputConfidence: "D",
       readingContract: contract,
       temporalAvailability,
-    }, methodPlan),
+    }, methodPlan, undefined, { matches: attributionMatches, whenMatchedCardIds: whenMatchedAttributionCardIds }),
     compatibility: { schemaVersion: compatibilityManifest.schemaVersion },
   };
   return interpretationContextSchema.parse(context);

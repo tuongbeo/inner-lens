@@ -59,6 +59,12 @@ export interface RuntimeMethodRecord {
    * `attributionId` on every evidence reference and material block it owns.
    */
   attributionCatalog: boolean;
+  /**
+   * Decisions D8/D12: present (as `"when-matched"`) only when the method card declares it; the
+   * AI-review limitation of such a card is added only when an attribution is matched. Absent means
+   * the default `"always"`, so the entries of the career cards stay unchanged.
+   */
+  attributionLimitation?: "when-matched";
 }
 
 export interface RuntimeValidationManifestV2 {
@@ -247,6 +253,7 @@ export function buildRuntimeValidationManifest(
       temporalLayers: [...new Set(activation.claimRules.flatMap(({ temporalLayers }) => temporalLayers))],
       requiredSafetyCategories: [...card.safetyPolicy.requiredCategories],
       attributionCatalog: card.attributionCatalog === true,
+      ...(card.attributionLimitation === "when-matched" ? { attributionLimitation: "when-matched" as const } : {}),
     } satisfies RuntimeMethodRecord;
   }).sort((left, right) => (
     left.schoolProfileId < right.schoolProfileId ? -1
@@ -309,6 +316,8 @@ export function renderRuntimeValidationManifestModule(data: RuntimeValidationMan
     "  requiredSafetyCategories: ProhibitedPracticeCategory[];",
     "  /** Copied from the method card (D3, finding C1): claims of a flagged card require a catalog attributionId. */",
     "  attributionCatalog: boolean;",
+    "  /** D8/D12: present only for a card whose AI-review limitation is added when an attribution is matched. */",
+    '  attributionLimitation?: "when-matched";',
     "}",
     "",
     "export interface RuntimeValidationManifestV2 {",

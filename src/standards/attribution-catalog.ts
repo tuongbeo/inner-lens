@@ -118,20 +118,28 @@ export function assertAttributionCatalog(
       fail(`method card ${record.methodCardId} is not flagged attributionCatalog: true`);
     }
 
+    if (!record.methodCardId.includes(`.method.${record.topic}-attribution.`)) {
+      fail(`topic ${record.topic} does not match method card ${record.methodCardId}`);
+    }
+
     if (record.sources.length === 0) fail("requires at least one source");
+
+    if (record.topic === "relationship" && !("requires" in record.subject ? record.subject.requires ?? [] : []).some((requirement) => requirement.kind === "subject-gender")) {
+      fail("relationship record requires a subject-gender requirement");
+    }
 
     if (record.subject.kind === "ziwei-palace-stars") {
       for (const requirement of record.subject.requires ?? []) {
-        if (!record.subject.starIds.includes(requirement.starId)) {
+        if (requirement.kind === "star-brightness" && !record.subject.starIds.includes(requirement.starId)) {
           fail(`star-brightness requirement starId ${requirement.starId} is not one of subject.starIds`);
         }
       }
     }
 
     // Spec §5.3 / final review I2: the attributionText style lint is part of the catalog gate.
-    for (const violation of lintAttributionText(record.attributionText)) fail(`attributionText ${violation}`);
+    for (const violation of lintAttributionText(record.attributionText, record.topic)) fail(`attributionText ${violation}`);
 
-    for (const violation of record.attributionDetail ? lintAttributionDetail(record.attributionDetail) : []) fail(`attributionDetail ${violation}`);
+    for (const violation of record.attributionDetail ? lintAttributionDetail(record.attributionDetail, record.topic) : []) fail(`attributionDetail ${violation}`);
 
     const shortLayer = normalize(record.attributionText.normalize("NFC"));
     if (!record.sources.some((ref) => shortLayer.includes(`「${normalize(ref.quote.normalize("NFC"))}」`))) {

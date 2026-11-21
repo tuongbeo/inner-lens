@@ -458,6 +458,61 @@ describe("matchAttributions (natal)", () => {
     expect(Object.hasOwn(matches[0]!, "attributionDetail")).toBe(false);
   });
 
+  describe("subject-gender requirement", () => {
+    const withGender = (canonical: unknown, gender: unknown): unknown => {
+      const copy = structuredClone(canonical) as { display: { input?: Record<string, unknown> } };
+      if (gender === undefined) delete copy.display.input!.gender;
+      else copy.display.input!.gender = gender;
+      return copy;
+    };
+    const baziRecord = (gender?: "M" | "F") => record("bazi.attribution.g.v1", {
+      kind: "ten-god-exposed", tenGodId: id("bazi.ten-god.direct-officer"), pillar: "year", visibility: "stem",
+      ...(gender === undefined ? {} : { requires: [{ kind: "subject-gender" as const, gender }] }),
+    });
+    const ziweiRecord = (gender?: "M" | "F") => record("ziwei.attribution.g.v1", {
+      kind: "ziwei-palace-stars",
+      palaceId: id("ziwei.palace.career"),
+      starIds: [id("ziwei.star.tai-yang"), id("ziwei.star.tai-yin")],
+      ...(gender === undefined ? {} : { requires: [{ kind: "subject-gender" as const, gender }] }),
+    }, "ziwei.method.star-brightness.v1");
+    const runBazi = (canonical: unknown, records: AttributionRecord[]) => matchAttributions({ system: "bazi", canonical, evidenceIndex: baziIndex, records });
+    const runZiwei = (canonical: unknown, records: AttributionRecord[]) => matchAttributions({ system: "ziwei", canonical, evidenceIndex: ziweiIndex, records });
+
+    it("subject-gender M matches a male Bazi chart and not a female one", () => {
+      expect(runBazi(baziCanonical, [baziRecord("M")])).toHaveLength(1);
+      expect(runBazi(withGender(baziCanonical, "F"), [baziRecord("M")])).toHaveLength(0);
+    });
+
+    it("subject-gender F matches a female Ziwei chart and not a male one", () => {
+      expect(runZiwei(withGender(ziweiCanonical, "F"), [ziweiRecord("F")])).toHaveLength(1);
+      expect(runZiwei(ziweiCanonical, [ziweiRecord("F")])).toHaveLength(0);
+    });
+
+    it("reads M from both fixtures (display.input.gender)", () => {
+      expect(runBazi(baziCanonical, [baziRecord("M")])).toHaveLength(1);
+      expect(runZiwei(ziweiCanonical, [ziweiRecord("M")])).toHaveLength(1);
+    });
+
+    it("adds no evidence for the gender requirement", () => {
+      expect(runBazi(baziCanonical, [baziRecord("M")])[0]!.evidenceIds).toEqual(runBazi(baziCanonical, [baziRecord()])[0]!.evidenceIds);
+      expect(runZiwei(ziweiCanonical, [ziweiRecord("M")])[0]!.evidenceIds).toEqual(runZiwei(ziweiCanonical, [ziweiRecord()])[0]!.evidenceIds);
+    });
+
+    it("a record without subject-gender matches both genders", () => {
+      expect(runBazi(baziCanonical, [baziRecord()])).toHaveLength(1);
+      expect(runBazi(withGender(baziCanonical, "F"), [baziRecord()])).toHaveLength(1);
+      expect(runZiwei(withGender(ziweiCanonical, "F"), [ziweiRecord()])).toHaveLength(1);
+    });
+
+    it("a chart without input.gender yields no match for a subject-gender record and does not throw", () => {
+      for (const bad of [undefined, "X", 1]) {
+        expect(runBazi(withGender(baziCanonical, bad), [baziRecord("M"), baziRecord("F")])).toEqual([]);
+      }
+      const noDisplay = { ...(baziCanonical as object), display: undefined };
+      expect(runBazi(noDisplay, [baziRecord("M")])).toEqual([]);
+    });
+  });
+
   it("rejects the annual-transformation kind until it is implemented", () => {
     expect(() => ziwei([record("ziwei.attribution.h.v1", { kind: "ziwei-annual-transformation", transformationId: id("ziwei.transformation.lu"), palaceId: id("ziwei.palace.career") }, "ziwei.method.annual-cycle.v1")]))
       .toThrow("unsupported subject kind: ziwei-annual-transformation");

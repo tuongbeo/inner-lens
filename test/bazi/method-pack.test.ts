@@ -32,6 +32,8 @@ const DEFAULT_METHOD_IDS = [
   "bazi.method.timing.v1",
   // Task 10A (career attribution plan): the attribution-catalog card joins the default profile.
   "bazi.method.career-attribution.v1",
+  // Relationship attribution Task 7: the relationship attribution-catalog card joins it too.
+  "bazi.method.relationship-attribution.v1",
 ] as const;
 const OPT_IN_METHOD_IDS = [
   "bazi.method.strength-balancing.v1",

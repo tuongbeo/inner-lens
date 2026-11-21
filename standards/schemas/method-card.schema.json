@@ -99,6 +99,10 @@
       "type": "boolean",
       "description": "Decision D3: when true, this card's claim rule may cite classical-text sources (pinned classical texts) instead of an owner-attested method authority, because its content comes only from the concordance-gated attribution catalog. Omit on every other card."
     },
+    "attributionLimitation": {
+      "enum": ["always", "when-matched"],
+      "description": "Decisions D8/D12: when the mandatory AI-review limitation is added for this attributionCatalog card. 'always' (the default when omitted) adds it whenever the card is active; 'when-matched' adds it only when an attribution is actually matched."
+    },
     "sources": {
       "type": "array",
       "items": { "$ref": "https://inner.lens/omds/schemas/source-ref.schema.json" },

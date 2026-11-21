@@ -52,16 +52,18 @@ const systems = [
     profileId: parseCanonicalId("bazi.school.ziping-structure.v1"),
     schemaVersion: "omds.bazi-profile.v1",
     tool: "generate_personal_profile",
-    // Task 10A added bazi.method.career-attribution.v1 to the default profile.
-    cards: 7,
+    // Task 10A added bazi.method.career-attribution.v1 to the default profile;
+    // relationship attribution Task 7 added bazi.method.relationship-attribution.v1.
+    cards: 8,
   },
   {
     system: "ziwei" as const,
     profileId: parseCanonicalId("ziwei.school.zhongzhou.v1"),
     schemaVersion: "omds.ziwei-profile.v1",
     tool: "generate_personal_profile",
-    // Task 10 (career attribution layers) added ziwei.method.career-attribution.v1.
-    cards: 10,
+    // Task 10 (career attribution layers) added ziwei.method.career-attribution.v1;
+    // relationship attribution Task 6 added ziwei.method.relationship-attribution.v1.
+    cards: 11,
   },
 ];
 
@@ -78,7 +80,8 @@ describe.each(systems)("interpret-$system Skill", ({ system, profileId, schemaVe
     expect(rendered.skillMarkdown).toMatch(/description: .+when .+/i);
     // Domain framework Task 7 added the routing, answer-shape and unvalidated-answer sentences (~400 chars).
     // The Phase 1a final review (I2) moved the visible answer after the validator result (~200 chars; ziwei is 9,068).
-    expect(rendered.skillMarkdown.length).toBeLessThan(9_250);
+    // The relationship-attribution final review (I1, M4) added the AI-review obligation sentence (~300 chars; ziwei is 9,537).
+    expect(rendered.skillMarkdown.length).toBeLessThan(9_650);
     expect(rendered.skillMarkdown).toContain(tool);
     expect(rendered.skillMarkdown).toContain(schemaVersion);
     expect(rendered.skillMarkdown).toContain(profileId);
@@ -272,7 +275,11 @@ describe("Skill method-pack boundaries", () => {
     expect(baziCatalogDefault).toBe("bazi.school.ziping-structure.v1");
     expect(runtimeValidationManifest.methods.filter(
       (method) => method.schoolProfileId === baziCatalogDefault && method.state === "active",
-    ).map(({ id }) => id)).toEqual(["bazi.method.ziping-structure.v1", "bazi.method.career-attribution.v1"]);
+    ).map(({ id }) => id)).toEqual([
+      "bazi.method.ziping-structure.v1",
+      "bazi.method.career-attribution.v1",
+      "bazi.method.relationship-attribution.v1",
+    ]);
     expect(outputs.get("skills/interpret-bazi/SKILL.md"))
       .toContain("When no supported override is explicit, select `bazi.school.ziping-structure.v1`");
   });
@@ -649,5 +656,21 @@ describe("generated skills present confirmation choices", () => {
     expect(first).toContain("never pick for the user");
     expect(first).toContain("one turn");
     expect(first).toContain("re-call");
+  });
+
+  // I1 / D8 regression guard: the career cards' `ai-review-only-quality-ceiling` obligation and the
+  // relationship cards' `ai-review-limitation-when-scaffolded` obligation are satisfied only by the
+  // scaffold's ATTRIBUTION_REVIEW_LIMITATION line, so a relationship reading without a match (D12)
+  // gets no reworded AI-review disclaimer. M4: the rejection sentence covers every attribution card.
+  it.each(["bazi", "ziwei"] as const)("pins the AI-review obligation and attribution-card rejection sentences in the %s Skill", (system) => {
+    const generated = renderPluginSkills().get(`skills/interpret-${system}/SKILL.md`)!;
+    const packaged = readFileSync(`skills/interpret-${system}/SKILL.md`, "utf8");
+    for (const skill of [generated, packaged]) {
+      expect(skill).toContain(
+        "The obligations `ai-review-only-quality-ceiling` and `ai-review-limitation-when-scaffolded` are satisfied only by that `ATTRIBUTION_REVIEW_LIMITATION` entry copied verbatim from `reportScaffold.limitations`; when the scaffold does not list it, write no attribution AI-review statement of your own, neither verbatim nor reworded (other scaffold entries, such as the mapping review limitation, stay verbatim).",
+      );
+      expect(skill).toContain("an attribution-card block without such an `attributionId` of an `agree` or `single-source` record is rejected.");
+      expect(skill).not.toContain("a career attribution block without such an `attributionId`");
+    }
   });
 });

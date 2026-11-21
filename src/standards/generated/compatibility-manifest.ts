@@ -132,6 +132,11 @@ const canonicalCompatibilityManifest = deepFreeze({
       "state": "unavailable",
       "version": 1
     },
+    "bazi.method.relationship-attribution.v1": {
+      "impact": "bazi",
+      "state": "active",
+      "version": 1
+    },
     "bazi.method.seasonal-strength.v1": {
       "impact": "bazi",
       "state": "unavailable",
@@ -230,6 +235,11 @@ const canonicalCompatibilityManifest = deepFreeze({
     "ziwei.method.palace-network.v1": {
       "impact": "ziwei",
       "state": "unavailable",
+      "version": 1
+    },
+    "ziwei.method.relationship-attribution.v1": {
+      "impact": "ziwei",
+      "state": "active",
       "version": 1
     },
     "ziwei.method.timing.v1": {

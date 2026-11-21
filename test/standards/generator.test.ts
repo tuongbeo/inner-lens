@@ -145,13 +145,17 @@ describe("OMDS generator", () => {
     // Domain framework Phase 1a Task 6 (2026-11-20) added the gongwei.md#L11-L19 palace-to-domain
     // source reference to ziwei.method.domain-analysis.v1, raising the method-card source count
     // from 141 to 142.
+    // Relationship attribution Task 6 (2026-11-21) added ziwei.method.relationship-attribution.v1 with
+    // one classical-text source reference, raising the method-card source count from 142 to 143.
+    // Relationship attribution Task 7 (2026-11-21) added bazi.method.relationship-attribution.v1 with
+    // three classical-text source references, raising the method-card source count from 143 to 146.
     expect(counts).toEqual({
       definitions: 311,
       schools: 16,
-      methodCards: 142,
+      methodCards: 146,
       disputePositions: 4,
     });
-    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(473);
+    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(477);
   });
 
   it("renders byte-stable TypeScript", async () => {

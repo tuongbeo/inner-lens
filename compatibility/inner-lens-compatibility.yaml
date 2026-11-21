@@ -139,6 +139,10 @@ methods:
     state: unavailable
     version: 1
     impact: bazi
+  bazi.method.relationship-attribution.v1:
+    state: active
+    version: 1
+    impact: bazi
   bazi.method.seasonal-strength.v1:
     state: unavailable
     version: 1
@@ -220,6 +224,10 @@ methods:
     version: 1
     impact: ziwei
   ziwei.method.career-attribution.v1:
+    state: active
+    version: 1
+    impact: ziwei
+  ziwei.method.relationship-attribution.v1:
     state: active
     version: 1
     impact: ziwei

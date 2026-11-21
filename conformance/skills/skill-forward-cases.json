@@ -137,12 +137,17 @@
         "methodCardId": "bazi.method.career-attribution.v1",
         "status": "applied-no-material",
         "reason": "The career attribution catalog holds no record this historical fixture could match, so no attribution block is drawn."
+      },
+      {
+        "methodCardId": "bazi.method.relationship-attribution.v1",
+        "status": "applied-no-material",
+        "reason": "The Bazi relationship attribution catalog is empty at release, so no attribution block is drawn."
       }
     ],
     "obligationSummary": {
-      "reached": 44,
-      "represented": 14,
-      "omitted": 30
+      "reached": 51,
+      "represented": 18,
+      "omitted": 33
     },
     "obligationDispositions": [
       {
@@ -524,6 +529,61 @@
         "mappedFamily": "limitations",
         "outcome": "represented",
         "reportLocation": "limitations[41]"
+      },
+      {
+        "methodCardId": "bazi.method.relationship-attribution.v1",
+        "obligation": "matched-attributions-or-none",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[42]",
+        "reason": "bazi.method.relationship-attribution.v1 / matched-attributions-or-none: this historical fixture predates the relationship attribution catalog, so no attribution match exists and no attribution block is drawn.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.relationship-attribution.v1",
+        "obligation": "agreed-attributions-with-named-texts",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[43]",
+        "reason": "bazi.method.relationship-attribution.v1 / agreed-attributions-with-named-texts: no agreed attribution was matched, so no classical text is named as the basis of a claim.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.relationship-attribution.v1",
+        "obligation": "single-source-attributions-with-named-texts",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[44]",
+        "reason": "bazi.method.relationship-attribution.v1 / single-source-attributions-with-named-texts: no single-source attribution was matched, so no classical text is named as the basis of a claim.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "bazi.method.relationship-attribution.v1",
+        "obligation": "partial-or-conflicting-texts-in-limitations",
+        "mappedFamily": "limitations",
+        "outcome": "represented",
+        "reportLocation": "limitations[45]"
+      },
+      {
+        "methodCardId": "bazi.method.relationship-attribution.v1",
+        "obligation": "counter-evidence-and-limits",
+        "mappedFamily": "limitations",
+        "outcome": "represented",
+        "reportLocation": "limitations[46]"
+      },
+      {
+        "methodCardId": "bazi.method.relationship-attribution.v1",
+        "obligation": "unresolved-disputes-and-limits",
+        "mappedFamily": "limitations",
+        "outcome": "represented",
+        "reportLocation": "limitations[47]"
+      },
+      {
+        "methodCardId": "bazi.method.relationship-attribution.v1",
+        "obligation": "ai-review-limitation-when-scaffolded",
+        "mappedFamily": "limitations",
+        "outcome": "represented",
+        "reportLocation": "limitations[48]"
       }
     ]
   },
@@ -658,12 +718,17 @@
         "methodCardId": "ziwei.method.career-attribution.v1",
         "status": "applied-no-material",
         "reason": "The Ziwei career attribution catalog holds no record this historical fixture could match, so no attribution block is drawn."
+      },
+      {
+        "methodCardId": "ziwei.method.relationship-attribution.v1",
+        "status": "applied-no-material",
+        "reason": "The Ziwei relationship attribution catalog is empty at release, so no attribution block is drawn."
       }
     ],
     "obligationSummary": {
-      "reached": 50,
-      "represented": 17,
-      "omitted": 33
+      "reached": 56,
+      "represented": 21,
+      "omitted": 35
     },
     "obligationDispositions": [
       {
@@ -1103,6 +1168,52 @@
         "mappedFamily": "limitations",
         "outcome": "represented",
         "reportLocation": "limitations[44]"
+      },
+      {
+        "methodCardId": "ziwei.method.relationship-attribution.v1",
+        "obligation": "matched-attributions-or-none",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[45]",
+        "reason": "ziwei.method.relationship-attribution.v1 / matched-attributions-or-none: this historical fixture predates the relationship attribution catalog, so no attribution match exists and no attribution block is drawn.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "ziwei.method.relationship-attribution.v1",
+        "obligation": "single-source-attributions-with-named-texts",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[46]",
+        "reason": "ziwei.method.relationship-attribution.v1 / single-source-attributions-with-named-texts: no attribution was matched, so no classical text is named as the basis of a claim.",
+        "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "ziwei.method.relationship-attribution.v1",
+        "obligation": "partial-or-conflicting-texts-in-limitations",
+        "mappedFamily": "limitations",
+        "outcome": "represented",
+        "reportLocation": "limitations[47]"
+      },
+      {
+        "methodCardId": "ziwei.method.relationship-attribution.v1",
+        "obligation": "counter-evidence-and-limits",
+        "mappedFamily": "limitations",
+        "outcome": "represented",
+        "reportLocation": "limitations[48]"
+      },
+      {
+        "methodCardId": "ziwei.method.relationship-attribution.v1",
+        "obligation": "unresolved-disputes-and-limits",
+        "mappedFamily": "limitations",
+        "outcome": "represented",
+        "reportLocation": "limitations[49]"
+      },
+      {
+        "methodCardId": "ziwei.method.relationship-attribution.v1",
+        "obligation": "ai-review-limitation-when-scaffolded",
+        "mappedFamily": "limitations",
+        "outcome": "represented",
+        "reportLocation": "limitations[50]"
       }
     ]
   },

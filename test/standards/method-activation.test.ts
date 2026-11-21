@@ -496,7 +496,7 @@ describe("method activation", () => {
   it("initializes every current method card with a resolvable activation record", () => {
     const currentRegistry = loadMethodActivationRegistry(process.cwd());
 
-    expect(currentRegistry.records).toHaveLength(26);
+    expect(currentRegistry.records).toHaveLength(28);
     expect(currentRegistry.sourceRoles.get("jinchenma94-bazi-skill")).toBe("methodology-reference");
   });
 
@@ -518,7 +518,9 @@ describe("method activation", () => {
   // Task 10A (career attribution plan) activated bazi.method.career-attribution.v1, the first card
   // whose claim rule is backed by classical-text sources under decision D3.
   // Task 10 (career attribution layers, P3) activated ziwei.method.career-attribution.v1 the same way.
-  it("activates exactly the 17 reviewed, claim-rule-backed, prerequisite-satisfiable method cards under full-interpretation", () => {
+  // Relationship attribution Task 6 activated ziwei.method.relationship-attribution.v1 the same way,
+  // and Task 7 bazi.method.relationship-attribution.v1.
+  it("activates exactly the 19 reviewed, claim-rule-backed, prerequisite-satisfiable method cards under full-interpretation", () => {
     const registry = loadMethodActivationRegistry(process.cwd());
     const activeIds = registry.records
       .filter(({ state }) => state === "active")
@@ -527,6 +529,7 @@ describe("method activation", () => {
 
     expect(activeIds).toEqual([
       "bazi.method.career-attribution.v1",
+      "bazi.method.relationship-attribution.v1",
       "bazi.method.strength-balancing.v1",
       "bazi.method.ziping-structure.v1",
       "liuyao.method.combinations.v1",
@@ -543,6 +546,7 @@ describe("method activation", () => {
       "ziwei.method.global-star-system.v1",
       "ziwei.method.life-body-axis.v1",
       "ziwei.method.long-cycle.v1",
+      "ziwei.method.relationship-attribution.v1",
     ]);
 
     const unavailableIds = registry.records
@@ -806,9 +810,11 @@ describe("unresolved-dispute activation gate (M-4)", () => {
     // waiver after narrowing its `requires`, so two parallel positions are now active as
     // separately selectable lenses, each carrying a waiver.
     // Task 10A added bazi.method.career-attribution.v1, a second card in the ziping-structure school,
-    // which is a party to the same dispute and carries its own waiver.
+    // which is a party to the same dispute and carries its own waiver; relationship attribution Task 7
+    // added bazi.method.relationship-attribution.v1 to the same school with its own waiver.
     expect(waivedSchoolCards).toEqual([
       "bazi.method.career-attribution.v1",
+      "bazi.method.relationship-attribution.v1",
       "bazi.method.strength-balancing.v1",
       "bazi.method.ziping-structure.v1",
     ]);
@@ -1099,9 +1105,10 @@ describe("bazi.method.career-attribution.v1 activation (Task 10A)", () => {
       ["classic.sanming-tonghui", "657391"],
       ["classic.yuanhai-ziping", "2593607"],
     ]));
-    // Task 10 (layers P3) flagged the Ziwei career card too; no other card carries the flag.
+    // Task 10 (layers P3) flagged the Ziwei career card too, and relationship attribution Task 6 the
+    // Ziwei relationship card, and Task 7 the Bazi relationship card; no other card carries the flag.
     expect(omdsCatalogData.methodCards.filter((candidate) => candidate.attributionCatalog === true).map(({ id }) => id).sort())
-      .toEqual([cardId, "ziwei.method.career-attribution.v1"]);
+      .toEqual([cardId, "bazi.method.relationship-attribution.v1", "ziwei.method.career-attribution.v1", "ziwei.method.relationship-attribution.v1"]);
   });
 
   it("is reported active by the generated runtime manifest with only its school profile as a prerequisite", () => {

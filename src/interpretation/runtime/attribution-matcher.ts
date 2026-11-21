@@ -27,6 +27,20 @@ function asArray(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
+/** Subject gender from the calculator's audit input (`display.input.gender`); anything but "M"/"F" is undefined (fail closed). */
+// Gender is read from `display.input.gender`. `calculationDigest` (calculation-digest.ts) strips
+// `display` as presentation, so it does NOT cover this field; it IS covered, through the matches it
+// decides, by `preparedContextDigest`. Do not "clean up" `display` out of the canonical envelope.
+function canonicalGender(canonical: JsonRecord): "M" | "F" | undefined {
+  const gender = asRecord(asRecord(canonical.display)?.input)?.gender;
+  return gender === "M" || gender === "F" ? gender : undefined;
+}
+
+/** True when every `subject-gender` requirement holds for this chart (vacuously true when there is none). */
+function genderRequirementsHold(canonical: JsonRecord, requires: readonly { kind: string; gender?: string }[] | undefined): boolean {
+  return (requires ?? []).every((requirement) => requirement.kind !== "subject-gender" || canonicalGender(canonical) === requirement.gender);
+}
+
 /** Resolves the evidence entry for an exact fact path whose canonical ID is `canonicalId`; never hand-builds an id. */
 function findEntry(
   byPath: ReadonlyMap<string, readonly EvidenceIndexEntry[]>,
@@ -151,6 +165,7 @@ function palaceStarEvidence(
   }
   // Every `requires` entry must hold; the brightness entry of the star in THIS palace is cited.
   for (const requirement of subject.requires ?? []) {
+    if (requirement.kind !== "star-brightness") continue; // subject-gender is evaluated before this and cites nothing
     const starIndex = stars.findIndex((star) => asRecord(star)?.starId === requirement.starId);
     if (starIndex < 0) return undefined;
     const brightnessId = asRecord(stars[starIndex])?.brightnessId;
@@ -190,8 +205,9 @@ export function matchAttributions(input: MatchAttributionsInput): AttributionMat
     let evidenceSets: EvidenceIndexEntry[][];
     switch (subject.kind) {
       case "ten-god-exposed":
-        evidenceSets = tenGodOccurrences(canonical, byPath, subject).map((entry) => [entry]);
+        evidenceSets = genderRequirementsHold(canonical, subject.requires) ? tenGodOccurrences(canonical, byPath, subject).map((entry) => [entry]) : [];
         for (const requirement of subject.requires ?? []) {
+          if (requirement.kind === "subject-gender") continue; // checked above; cites no evidence
           // `requires` is a closed set (schema-checked); each listed condition must hold or nothing matches.
           let extra: EvidenceIndexEntry[] | undefined;
           if (requirement.kind === "yang-blade") extra = yangBladeEvidence(canonical, byPath);
@@ -205,7 +221,7 @@ export function matchAttributions(input: MatchAttributionsInput): AttributionMat
         }
         break;
       case "ziwei-palace-stars": {
-        const entries = palaceStarEvidence(canonical, byPath, subject);
+        const entries = genderRequirementsHold(canonical, subject.requires) ? palaceStarEvidence(canonical, byPath, subject) : undefined;
         evidenceSets = entries === undefined ? [] : [entries];
         break;
       }

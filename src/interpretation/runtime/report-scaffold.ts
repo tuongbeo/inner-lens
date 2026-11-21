@@ -3,9 +3,10 @@ import type { InputConfidence } from "../../reports/types.js";
 import type { InterpretationReportScaffoldV2, ReadingContractV2 } from "../../reports/v2-types.js";
 import type { CanonicalId } from "../../standards/canonical-id.js";
 import { runtimeValidationManifest } from "../../standards/generated/runtime-validation-manifest.js";
+import type { CommonDomain } from "../domain-taxonomy.js";
 
 import { domainLimitations } from "./domain-limitations.js";
-import type { MethodPlanEntry, TemporalAvailability } from "./contracts.js";
+import type { AttributionMatch, MethodPlanEntry, TemporalAvailability } from "./contracts.js";
 
 export interface ReportScaffoldContextHeader {
   calculationDigest: string;
@@ -47,17 +48,59 @@ const flaggedAttributionCardIds: ReadonlySet<string> = new Set(
   runtimeValidationManifest.methods.filter(({ attributionCatalog }) => attributionCatalog).map(({ id }) => id),
 );
 
+/**
+ * Flagged cards whose AI-review limitation is added only when an attribution is matched (decisions
+ * D8/D12). The manifest carries `attributionLimitation` only for `"when-matched"`; absent is `"always"`.
+ */
+export const whenMatchedAttributionCardIds: ReadonlySet<string> = new Set(
+  runtimeValidationManifest.methods
+    .filter(({ attributionCatalog, attributionLimitation }) => attributionCatalog && attributionLimitation === "when-matched")
+    .map(({ id }) => id),
+);
+
+export interface AttributionReviewLimitationInput {
+  commonDomain: CommonDomain | undefined;
+  /** Flagged (`attributionCatalog`) cards that are active in the method plan. */
+  activeFlaggedCardIds: ReadonlySet<string>;
+  whenMatchedCardIds: ReadonlySet<string>;
+  matches: readonly AttributionMatch[];
+}
+
+/**
+ * Decisions D8/D12. A relationship reading carries the AI-review line only when at least one
+ * attribution (any card, any concordance) is matched: an active "always" card alone (the career
+ * card) does not add it there. Every other domain, including none, carries it when an active
+ * flagged card is in "always" mode, or when any attribution is matched.
+ */
+export function shouldAddAttributionReviewLimitation(input: AttributionReviewLimitationInput): boolean {
+  const matched = input.matches.length > 0;
+  if (input.commonDomain === "relationship_partnership") return matched;
+  if (matched) return true;
+  for (const cardId of input.activeFlaggedCardIds) {
+    if (!input.whenMatchedCardIds.has(cardId)) return true;
+  }
+  return false;
+}
+
 function temporalLimitations(availability: TemporalAvailability): string[] {
   return Object.entries(availability)
     .filter(([, value]) => !value.available)
     .map(([, value]) => value.reason ?? "The temporal layer is unavailable.");
 }
 
-/** Produces a prose-free report-v2 shape for a substantive Skill to fill later. */
+/**
+ * Produces a prose-free report-v2 shape for a substantive Skill to fill later.
+ *
+ * Without `attribution` (the three-argument form) the AI-review line is added whenever an ACTIVE
+ * flagged card is planned (final review I4). With it, the line follows
+ * `shouldAddAttributionReviewLimitation` (decisions D8/D12), counting only matches of flagged cards;
+ * `whenMatchedCardIds` defaults to the manifest's `"when-matched"` cards.
+ */
 export function buildReportScaffold(
   header: ReportScaffoldContextHeader,
   methodPlan: readonly MethodPlanEntry[],
   attributionCardIds: ReadonlySet<string> = flaggedAttributionCardIds,
+  attribution?: { matches: readonly AttributionMatch[]; whenMatchedCardIds?: ReadonlySet<string> },
 ): InterpretationReportScaffoldV2 {
   const methodLimitations = methodPlan
     .filter(({ status }) => status !== "active")
@@ -67,10 +110,22 @@ export function buildReportScaffold(
     ...methodLimitations,
     ...temporalLimitations(header.temporalAvailability),
   ];
-  // Final review I4: present whenever an ACTIVE flagged card is planned, whatever the catalog holds.
-  if (methodPlan.some(({ status, methodCardId }) => status === "active" && attributionCardIds.has(methodCardId))) {
-    limitations.push(ATTRIBUTION_REVIEW_LIMITATION[header.readingContract.language]);
-  }
+  const activeFlaggedCardIds = new Set(
+    methodPlan
+      .filter(({ status, methodCardId }) => status === "active" && attributionCardIds.has(methodCardId))
+      .map(({ methodCardId }) => methodCardId),
+  );
+  // Final review I4 (three-argument form): present whenever an ACTIVE flagged card is planned.
+  const addReviewLine = attribution === undefined
+    ? activeFlaggedCardIds.size > 0
+    : shouldAddAttributionReviewLimitation({
+      commonDomain: header.readingContract.commonDomain,
+      activeFlaggedCardIds,
+      whenMatchedCardIds: attribution.whenMatchedCardIds ?? whenMatchedAttributionCardIds,
+      // Only a match of a flagged attribution card counts (catalog records always belong to one).
+      matches: attribution.matches.filter(({ methodCardId }) => attributionCardIds.has(methodCardId)),
+    });
+  if (addReviewLine) limitations.push(ATTRIBUTION_REVIEW_LIMITATION[header.readingContract.language]);
   limitations.push(...domainLimitations(header.system, header.readingContract));
 
   return {

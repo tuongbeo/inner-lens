@@ -41,6 +41,49 @@ records:
           dispute in its own output sections, and source disagreements (partial or conflict) may
           only appear as limitations with both sides stated. This waiver is an AI-only review with
           no human expert, and that ceiling is disclosed by the card.
+  - methodCardId: bazi.method.relationship-attribution.v1
+    methodVersion: 1
+    # Task 7 (relationship attribution, spec 2026-11-21 §7.1 and §7.3). Mirrors bazi.method.career-attribution.v1:
+    # the claim rule is backed by pinned classical texts (two lineages, ditiansui and ziping-corpus; the two
+    # ziping-corpus sources never pair), admitted only because the card declares `attributionCatalog: true`.
+    # The registry (standards/registry/attributions/bazi-relationship.yaml) is empty at release (decision D5).
+    # The card declares attributionLimitation: when-matched, so it adds ATTRIBUTION_REVIEW_LIMITATION only
+    # when one of its records is actually matched (D8/D12).
+    state: active
+    claimRules:
+      - id: bazi.claim.relationship-attribution.v1
+        claimType: domain-reflection
+        temporalLayers: [natal]
+        sourceIds: [classic.ditiansui, classic.sanming-tonghui, classic.yuanhai-ziping]
+    oracleRefs: [sxtwl-astronomical-calendar]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-bazi-relationship-claim-rule-review.2026-11-21
+        decision: approved
+    disputeWaivers:
+      - disputeId: bazi.dispute.useful-god-concepts
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-bazi-relationship-attribution-waiver.2026-11-21
+        compensatingControls:
+          - runtime-single-school-report-header
+          - method-card-prohibited-practice.cross-school-mixing
+          - claim-rule-prohibited-conclusions.cross-school-mixing
+          - method-card-output-section.unresolved-disputes-and-limits
+          - method-card-output-section.partial-or-conflicting-texts-in-limitations
+        rationale: >-
+          This relationship card belongs to the ziping-structure school, whose structure position
+          (bazi.method.useful-god.structure) is one of four parallel, still-proposed positions in the
+          unresolved bazi.dispute.useful-god-concepts. The card neither applies nor resolves any of
+          those positions: it only restates relationship catalog attributions that the server-side
+          matcher returned, as sourced traditional associations with a spouse-star Ten God, never as
+          a useful-god, strength, climate or structure verdict, even where a source (六親論) ties the
+          spouse to the 喜神. The runtime admits exactly one schoolProfileId per report header, the
+          card declares cross-school-mixing as a prohibited practice, its reviewed claim rule forbids
+          combining schools in its prohibitedConclusions, the card discloses the open dispute in its
+          own output sections, and source disagreements (partial or conflict) may only appear as
+          limitations with both sides stated. This waiver is an AI-only review with no human expert,
+          and that ceiling is disclosed by the card.
   - methodCardId: bazi.method.climate-adjustment.v1
     methodVersion: 1
     # Task 6 fix round 2. Reverted to `unavailable`: every ID in this card's `requires` is treated
@@ -408,6 +451,29 @@ records:
       - role: normalization-safety-review
         reviewer: ai-automated-review-no-human-expert
         revision: task-ziwei-career-claim-rule-review.2026-10-14
+        decision: approved
+    disputeWaivers: []
+  - methodCardId: ziwei.method.relationship-attribution.v1
+    methodVersion: 1
+    # Task 6 (relationship attribution, spec 2026-11-21 §7.1-§7.2). Mirrors ziwei.method.career-attribution.v1:
+    # the claim rule is backed only by the pinned classical text classic.ziwei-doushu-quanshu (one Ziwei
+    # lineage, ziwei-doushu-quanshu, 卷一-卷三; spouse palace section 三妻妾), so a record can be
+    # single-source but never agree. The registry (standards/registry/attributions/ziwei-relationship.yaml)
+    # is empty at release (decision D5). The card declares attributionLimitation: when-matched, so it adds
+    # ATTRIBUTION_REVIEW_LIMITATION only when one of its records is actually matched (D8/D12).
+    # oracleRefs: same as the career card (natal palace placement of the stars a ziwei-palace-stars subject reads).
+    # No disputeWaivers: no methodology dispute names ziwei.school.zhongzhou.v1 or this card.
+    state: active
+    claimRules:
+      - id: ziwei.claim.relationship-attribution.v1
+        claimType: domain-reflection
+        temporalLayers: [natal]
+        sourceIds: [classic.ziwei-doushu-quanshu]
+    oracleRefs: [ziwei-temporal-oracle]
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-ziwei-relationship-claim-rule-review.2026-11-21
         decision: approved
     disputeWaivers: []
   - methodCardId: ziwei.method.verify-chart.v1

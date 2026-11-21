@@ -1,0 +1,6 @@
+# Ziwei relationship attribution catalog (topic: relationship), owned by ziwei.method.relationship-attribution.v1.
+# Empty at release on purpose (decision D5, spec 2026-11-21 §3 and §7.1). Only one Ziwei classical text is pinned
+# (classic.ziwei-doushu-quanshu, 卷一-卷三; spouse palace section 三妻妾 at 紫微斗數全書/卷二@1963110), so Ziwei has one
+# lineage and any future record is single-source. 三妻妾 is written for a male chart, so a record drawn from it carries a
+# subject-gender M requirement. A record enters this file only after it passes blind review (at most two rounds).
+records: []
