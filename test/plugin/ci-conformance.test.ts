@@ -194,36 +194,6 @@ describe("plugin conformance CI", () => {
     });
   });
 
-  it("runs the reproducible Node 20 gate with read-only repository permission and no secrets", () => {
-    const workflowText = readFileSync(resolve(root, ".github/workflows/conformance.yml"), "utf8");
-    const workflow = parse(workflowText) as {
-      permissions: Record<string, string>;
-      jobs: Record<string, {
-        "runs-on": string;
-        steps: Array<{
-          uses?: string;
-          run?: string;
-          with?: Record<string, unknown>;
-        }>;
-      }>;
-    };
-    const job = workflow.jobs.conformance;
-
-    expect(workflow.permissions).toEqual({ contents: "read" });
-    expect(job["runs-on"]).toBe("ubuntu-latest");
-    expect(job.steps).toEqual([
-      { uses: "actions/checkout@v4" },
-      {
-        uses: "actions/setup-node@v4",
-        with: { "node-version": 20, cache: "npm" },
-      },
-      { run: "npm ci" },
-      { run: "npx tsx scripts/check-private-owner-attestations.ts" },
-      { run: "npm run check:full-release" },
-    ]);
-    expect(workflowText).not.toMatch(/\bsecrets\b|api[_-]?key|authorization|bearer/i);
-  });
-
   it.each([
     ["README.md", "Release verification"],
     ["docs/connect-chatgpt.md", "Automated repository gate"],

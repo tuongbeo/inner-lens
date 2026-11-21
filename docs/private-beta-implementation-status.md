@@ -62,9 +62,10 @@ domain-owner review now carries a metadata-only, revision-pinned private
 attestation (`standards/sources/private-owner-attestations.yaml`,
 `src/standards/private-owner-attestation.ts`), and OMDS generation
 (`scripts/generate-omds.ts`), the plugin package checker
-(`scripts/check-plugin-package.ts`), and CI
+(`scripts/check-plugin-package.ts`), and, while it existed, CI
 (`.github/workflows/conformance.yml`, via
-`scripts/check-private-owner-attestations.ts`) all fail closed if a source's
+`scripts/check-private-owner-attestations.ts`; both GitHub workflows were later
+removed, so that script now runs only when invoked by hand) all fail closed if a source's
 pinned revision ever drifts away from its attestation, or if any attestation
 field or the attestation register itself leaks into distributed Worker or
 Plugin content.
