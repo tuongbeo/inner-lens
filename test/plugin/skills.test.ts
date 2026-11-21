@@ -656,4 +656,20 @@ describe("generated skills present confirmation choices", () => {
     expect(first).toContain("one turn");
     expect(first).toContain("re-call");
   });
+
+  // I1 / D8 regression guard: the career cards' `ai-review-only-quality-ceiling` obligation and the
+  // relationship cards' `ai-review-limitation-when-scaffolded` obligation are satisfied only by the
+  // scaffold's ATTRIBUTION_REVIEW_LIMITATION line, so a relationship reading without a match (D12)
+  // gets no reworded AI-review disclaimer. M4: the rejection sentence covers every attribution card.
+  it.each(["bazi", "ziwei"] as const)("pins the AI-review obligation and attribution-card rejection sentences in the %s Skill", (system) => {
+    const generated = renderPluginSkills().get(`skills/interpret-${system}/SKILL.md`)!;
+    const packaged = readFileSync(`skills/interpret-${system}/SKILL.md`, "utf8");
+    for (const skill of [generated, packaged]) {
+      expect(skill).toContain(
+        "The obligations `ai-review-only-quality-ceiling` and `ai-review-limitation-when-scaffolded` are satisfied only by that `ATTRIBUTION_REVIEW_LIMITATION` entry copied verbatim from `reportScaffold.limitations`; when the scaffold does not list it, write no AI-review statement at all, neither verbatim nor reworded.",
+      );
+      expect(skill).toContain("an attribution-card block without such an `attributionId` of an `agree` or `single-source` record is rejected.");
+      expect(skill).not.toContain("a career attribution block without such an `attributionId`");
+    }
+  });
 });
