@@ -140,6 +140,13 @@ export interface MethodCard {
    * requirement unchanged (`assertMethodActivation`, `assertClaimRuleReviews`).
    */
   attributionCatalog?: boolean;
+  /**
+   * Decisions D8/D12: when the mandatory AI-review limitation is added for this flagged card.
+   * `"always"` (the default, used by the career cards) adds it whenever the card is active;
+   * `"when-matched"` adds it only when an attribution is actually matched. Only meaningful with
+   * `attributionCatalog: true`; the runtime manifest carries the key only for `"when-matched"`.
+   */
+  attributionLimitation?: "always" | "when-matched";
   sources: SourceRef[];
 }
 

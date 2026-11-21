@@ -32,7 +32,7 @@ import {
 } from "./contracts.js";
 import { buildBaziTemporalEvidenceIndex, buildEvidenceIndex, buildZiweiTemporalEvidenceIndex } from "./evidence-index.js";
 import { assertJsonSafe } from "./json-path.js";
-import { buildReportScaffold } from "./report-scaffold.js";
+import { buildReportScaffold, whenMatchedAttributionCardIds } from "./report-scaffold.js";
 import { isActiveSchoolProfileForSystem } from "./school-profile-policy.js";
 import { preparedContextDigest } from "./prepared-context-digest.js";
 
@@ -475,7 +475,7 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
       inputConfidence: "D",
       readingContract: contract,
       temporalAvailability,
-    }, methodPlan),
+    }, methodPlan, undefined, { matches: attributionMatches, whenMatchedCardIds: whenMatchedAttributionCardIds }),
     compatibility: { schemaVersion: compatibilityManifest.schemaVersion },
   };
   return interpretationContextSchema.parse(context);

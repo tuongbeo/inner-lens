@@ -32,6 +32,8 @@ export interface RuntimeMethodRecord {
   requiredSafetyCategories: ProhibitedPracticeCategory[];
   /** Copied from the method card (D3, finding C1): claims of a flagged card require a catalog attributionId. */
   attributionCatalog: boolean;
+  /** D8/D12: present only for a card whose AI-review limitation is added when an attribution is matched. */
+  attributionLimitation?: "when-matched";
 }
 
 export interface RuntimeValidationManifestV2 {

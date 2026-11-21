@@ -90,7 +90,8 @@
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/prohibitedClaimCategory" }
         },
-        "attributionCatalog": { "type": "boolean" }
+        "attributionCatalog": { "type": "boolean" },
+        "attributionLimitation": { "const": "when-matched" }
       },
       "required": [
         "id",

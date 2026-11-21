@@ -929,6 +929,30 @@ describe("attribution matches in the prepared context", () => {
       .not.toContain(ATTRIBUTION_REVIEW_LIMITATION.en);
   });
 
+  // Decisions D8/D12 (R4): a relationship reading never carries the line for the career card alone.
+  it("omits the AI-review limitation for a relationship reading without any attribution match", async () => {
+    const ziping = "bazi.school.ziping-structure.v1";
+    const { bazi } = await buildCareerFixtures();
+    for (const language of ["vi", "en"] as const) {
+      const context = await prepareInterpretation({
+        system: "bazi",
+        canonicalResult: bazi,
+        readingContract: { ...natalContract(ziping, ["relationship"]), language, commonDomain: "relationship_partnership" },
+        attributionRecords: [],
+      });
+      expect(context.methodPlan.some(({ methodCardId, status }) => methodCardId === "bazi.method.career-attribution.v1" && status === "active")).toBe(true);
+      expect(context.attributionMatches).toEqual([]);
+      expect(context.reportScaffold.limitations).not.toContain(ATTRIBUTION_REVIEW_LIMITATION[language]);
+      const career = await prepareInterpretation({
+        system: "bazi",
+        canonicalResult: bazi,
+        readingContract: { ...natalContract(ziping, ["career"]), language, commonDomain: "career_authority" },
+        attributionRecords: [],
+      });
+      expect(career.reportScaffold.limitations).toContain(ATTRIBUTION_REVIEW_LIMITATION[language]);
+    }
+  });
+
   it("does not add the limitation when the flagged card is planned but not active", async () => {
     const { buildReportScaffold } = await import("../../src/interpretation/runtime/report-scaffold.js");
     const context = await prepare([], "bazi.school.ziping-structure.v1");
