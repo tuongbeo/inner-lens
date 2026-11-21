@@ -28,6 +28,9 @@ function asArray(value: unknown): unknown[] {
 }
 
 /** Subject gender from the calculator's audit input (`display.input.gender`); anything but "M"/"F" is undefined (fail closed). */
+// Gender is read from `display.input.gender`. `calculationDigest` (calculation-digest.ts) strips
+// `display` as presentation, so it does NOT cover this field; it IS covered, through the matches it
+// decides, by `preparedContextDigest`. Do not "clean up" `display` out of the canonical envelope.
 function canonicalGender(canonical: JsonRecord): "M" | "F" | undefined {
   const gender = asRecord(asRecord(canonical.display)?.input)?.gender;
   return gender === "M" || gender === "F" ? gender : undefined;
