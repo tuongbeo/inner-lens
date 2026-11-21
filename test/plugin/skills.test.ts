@@ -667,7 +667,7 @@ describe("generated skills present confirmation choices", () => {
     const packaged = readFileSync(`skills/interpret-${system}/SKILL.md`, "utf8");
     for (const skill of [generated, packaged]) {
       expect(skill).toContain(
-        "The obligations `ai-review-only-quality-ceiling` and `ai-review-limitation-when-scaffolded` are satisfied only by that `ATTRIBUTION_REVIEW_LIMITATION` entry copied verbatim from `reportScaffold.limitations`; when the scaffold does not list it, write no AI-review statement at all, neither verbatim nor reworded.",
+        "The obligations `ai-review-only-quality-ceiling` and `ai-review-limitation-when-scaffolded` are satisfied only by that `ATTRIBUTION_REVIEW_LIMITATION` entry copied verbatim from `reportScaffold.limitations`; when the scaffold does not list it, write no attribution AI-review statement of your own, neither verbatim nor reworded (other scaffold entries, such as the mapping review limitation, stay verbatim).",
       );
       expect(skill).toContain("an attribution-card block without such an `attributionId` of an `agree` or `single-source` record is rejected.");
       expect(skill).not.toContain("a career attribution block without such an `attributionId`");
