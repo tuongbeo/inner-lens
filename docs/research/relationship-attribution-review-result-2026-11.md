@@ -70,7 +70,7 @@ Các điểm vòng 2 để lại (chưa xử lý, đổi chữ thẻ nên cần 
 - **(ii) Minor:** nói nhất quán "bài 女命 và lời chú của nó" (cách đọc qua 官星 nằm ở lời chú dòng 20; câu thơ ở dòng 18 chỉ nói về 安詳/婦道).
 - **(iii) Minor:** ghi chú locator 妻宮 chỉ phủ các dòng có chữ 妻宮; các cách đọc bạn đời qua chi ngày còn ở 《淵海子平》 dòng 992, 1006 và 912, cần cho một bản ghi trụ ngày sau này.
 
-Thẻ Tử Vi vẫn còn các điểm riêng của nó chưa xử lý (S1/S2 v.v., mục 3, gạch đầu dòng "Thẻ Tử Vi" và "Cả hai thẻ"). Số vòng review đã dùng cho re-review Bát Tự: 2 trên 2. Mọi review là AI; không có gì ở đây được coi là review của chuyên gia con người. Cả hai catalog tình duyên vẫn `records: []`.
+Thẻ Tử Vi vẫn còn các điểm riêng của nó chưa xử lý (S1/S2 v.v., mục 3, gạch đầu dòng "Thẻ Tử Vi" và "Cả hai thẻ"). *(Lịch sử tại thời điểm viết mục 5; các điểm này đã được xử lý và review lại ở mục 6.)* Số vòng review đã dùng cho re-review Bát Tự: 2 trên 2. Mọi review là AI; không có gì ở đây được coi là review của chuyên gia con người. Cả hai catalog tình duyên vẫn `records: []`.
 
 ## 6. Re-review thẻ Tử Vi (2026-11-22)
 
