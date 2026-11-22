@@ -479,6 +479,10 @@ records:
         reviewer: ai-automated-review-no-human-expert
         revision: task-ziwei-relationship-claim-rule-review.2026-11-21
         decision: approved
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-ziwei-relationship-claim-rule-rereview.2026-11-22
+        decision: approved
     disputeWaivers: []
   - methodCardId: ziwei.method.verify-chart.v1
     methodVersion: 1
