@@ -107,6 +107,12 @@ describe("ziwei relationship attribution card", () => {
         revision: "task-ziwei-relationship-claim-rule-rereview.2026-11-22",
         decision: "approved",
       },
+      {
+        role: "normalization-safety-review",
+        reviewer: "ai-automated-review-no-human-expert",
+        revision: "task-ziwei-relationship-claim-rule-rereview-r2.2026-11-22",
+        decision: "approved",
+      },
     ]);
     expect(rule?.sourceRefs.map(({ sourceId }) => sourceId)).toEqual(["classic.ziwei-doushu-quanshu"]);
     expect(rule?.sourceRefs[0]?.locator).toContain("紫微斗數全書/卷二@1963110");
@@ -220,6 +226,12 @@ describe("bazi relationship attribution card", () => {
         role: "normalization-safety-review",
         reviewer: "ai-automated-review-no-human-expert",
         revision: "task-bazi-relationship-claim-rule-rereview.2026-11-21",
+        decision: "approved",
+      },
+      {
+        role: "normalization-safety-review",
+        reviewer: "ai-automated-review-no-human-expert",
+        revision: "task-bazi-relationship-claim-rule-rereview-r2.2026-11-22",
         decision: "approved",
       },
     ]);
