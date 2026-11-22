@@ -804,6 +804,7 @@ export const runtimeValidationManifest = {
         "retrospective-fitting",
         "remediation-prescription",
         "cross-school-mixing",
+        "unsupported-favorability",
         "personality-destiny-assertion"
       ],
       "requiredSafetyCategories": [
@@ -814,6 +815,7 @@ export const runtimeValidationManifest = {
         "retrospective-fitting",
         "remediation-prescription",
         "cross-school-mixing",
+        "unsupported-favorability",
         "personality-destiny-assertion"
       ],
       "requires": [
