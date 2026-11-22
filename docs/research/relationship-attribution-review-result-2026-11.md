@@ -34,7 +34,7 @@ Tử Vi: không soạn bản nháp. Mọi dòng `三妻妾` và các đoạn Phu
 
 ## 3. Việc còn lại trước khi bản ghi đầu tiên vào catalog
 
-Các điểm này đổi chữ của thẻ/claim rule đã duyệt, nên cần review lại cặp thẻ + claim rule tương ứng:
+Các điểm này đổi chữ của thẻ/claim rule đã duyệt, nên cần review lại cặp thẻ + claim rule tương ứng (lịch sử giữ nguyên; các điểm còn lại sau mục 5 và 6 được áp dụng và review lại ở mục 7):
 
 - **Cả hai thẻ:** một phẩm chất hay kết cục mà nguồn gán cho bạn đời/hôn nhân có thể bị diễn đạt lại như thuộc tính của cung/sao/Thập Thần: cần một câu cấm rõ. Cấm nói về người thứ ba khác (con cái, cha mẹ), không chỉ bạn đời.
 - **Thẻ Tử Vi:** khai báo thực hành `unsupported-favorability` trong `requiredCategories`/`prohibitedPractices`; quy tắc ưu tiên viết cho thân báo cáo, chưa nói rõ cho phần giới hạn; câu "on behalf of this card" thu hẹp quy tắc không lấp khoảng trống; `第三宮 妻妾` là chú giải biên tập, không phải trích dẫn nguyên văn; câu đếm brightness (hãm địa) có thể đọc như phán quyết.
@@ -103,3 +103,36 @@ Các điểm vòng 1 để lại (chưa xử lý, đổi chữ thẻ nên cần 
 - **(vii) Minor:** câu cố định cho nội dung bị giữ lại chỉ có bản tiếng Việt ở claim rule :13/:21 (bản tiếng Anh có ở chỗ khác).
 
 Các điểm riêng của thẻ Tử Vi ở mục 3 nay đã được áp dụng và review lại. Số vòng review đã dùng cho re-review Tử Vi: 1 trên 2. Mọi review là AI; không có gì ở đây được coi là review của chuyên gia con người. Cả hai catalog tình duyên vẫn `records: []`.
+
+## 7. Re-review chung hai thẻ (2026-11-22)
+
+Các điểm còn lại của mục 5 (Bát Tự, ba điểm) và mục 6 (Tử Vi, bảy điểm) **nay đã được áp dụng** vào bốn file `standards/method-cards/{bazi,ziwei}/relationship-attribution-v1.yaml` và `standards/reviews/{bazi,ziwei}/relationship-attribution-claim-rules.yaml`. Vì đổi chữ đã duyệt, hai cặp thẻ + claim rule được review mù lại cùng lúc (AI, ngữ cảnh mới mỗi vòng), với revision `task-bazi-relationship-claim-rule-rereview-r2.2026-11-22` và `task-ziwei-relationship-claim-rule-rereview-r2.2026-11-22`. Các mục review cũ được giữ làm lịch sử.
+
+| Vòng | Verdict | Nội dung chính |
+|---|---|---|
+| 1 | REVISE | 2 Blocking, 7 Should-fix, 8 Minor. Đã sửa |
+| 2 | REVISE | 1 Blocking (cặp Bát Tự: gán cách đọc 官星 cho câu thơ 女命 thay vì lời chú), 5 Should-fix, 4 Minor. Đã sửa |
+| 3 (cuối) | **APPROVE** cho cả hai cặp | 0 Blocking, 4 Should-fix, 8 Minor, chưa áp dụng (xem dưới) |
+
+Những gì đã đổi trong câu chữ (chỉ câu chữ, không nới điều cấm nào; tóm tắt từ các nhóm thay đổi của `git diff 8fb62a3^..85c3123 -- standards/`):
+
+- Bát Tự: ghi chú locator 《淵海子平》 (các dòng ngoài mục đã ghim, 六亲总篇 và 滚浪桃花; dòng 妻宮/妻宫 và dòng đọc bạn đời qua 日; 论妻妾 là dòng 974 đến 1009); 女命 chia thành câu thơ (về chính người được xem, không bao giờ thuật lại) và lời chú dòng 20 (cách đọc 官星); cổng `agree` cho lá số nữ là lời chú đó; trang 《淵海子平》 là trang chủ yếu giản thể; 《三命通會》 viết 採撮羣言 đúng nguồn; thêm `unsupported-favorability`; kiểm tra lineageGroup nhìn thấy được lúc lập báo cáo.
+- Tử Vi: ví dụ countercheck dùng tên từng sao; nhãn nhóm mang chiều (cát tinh, hung tinh, sát tinh, 吉星, 凶星, 恶星, 四杀/煞) bị cấm; claim rule có điều cấm cách đọc chung cung Phu Thê thay cho quy gán bị giữ lại; mục 三妻妾 "chủ yếu viết theo lá số nam"; ví dụ Hán là minh họa chữ phồn thể; câu cố định có bản tiếng Anh; phần quy tắc catalog v1 chỉ có bản ghi subject-gender M.
+- Cả hai: tiền hay địa vị được hay mất qua hôn nhân; "kết luận về tính cách, phẩm chất hay số mệnh của người được xem"; không trình bày quy gán như được kết quả Tử Vi/Bát Tự xác nhận; thay toàn bộ countercheck thay vì gắn câu cố định vào sao hay điều kiện; quy tắc ưu tiên áp dụng cho mọi điều nêu lại trong phần giới hạn; khi bản ghi bị giữ lại chỉ dùng câu cố định, không dùng dòng không có quy gán khớp; không đối chiếu quy gán với biến cố hay thời điểm người dùng kể; nhãn nhóm mang chiều bị cấm; điều cấm cách đọc chung thay cho quy gán bị giữ lại, kèm ngoại lệ cho đầu ra hợp lệ của thẻ khác.
+
+Các điểm vòng 3 để lại (chưa xử lý, đổi chữ thẻ nên cần review lại trước khi áp dụng):
+
+1. **Should-fix:** giới hạn điều cấm đánh giá ở dòng :20 trong phạm vi "các quy gán và giới hạn của thẻ này" và thêm "another card's output stays in its own block under its own claimRuleId, is never introduced as what tradition attributes to the spouse palace, and never follows the no-match line as its answer" (thẻ Tử Vi :13/:20, thẻ Bát Tự :13/:20, claim rule Tử Vi :37, claim rule Bát Tự :38; lưu ý `ziwei.method.domain-analysis.v1` phát ra độ sáng cho `ziwei.palace.spouse`).
+2. **Should-fix:** thẻ Bát Tự :14 / claim rule :7 cho chủ thể lá số nữ theo câu nguồn được dẫn, nhưng sao thay thế 傷/財 trong lời chú dòng 20 phụ thuộc cường độ (若官星太旺，以傷為夫；官星太微，以財為夫), mâu thuẫn với :19 "không bao giờ là phán quyết vượng suy"; chỉ cho chủ thể lá số nữ là 正官/七殺 (spec §7.3) hoặc câu không cần phán đoán cường độ.
+3. **Should-fix:** cặp Bát Tự thiếu self-harm và accident-injury trong `safetyPolicy`, :20 và claim rule :40 (Tử Vi có).
+4. **Should-fix:** thẻ Bát Tự :14 / claim rule :15 thiếu câu "if a match is nevertheless served for a chart whose recorded gender differs from the record's subject-gender, or has none, treat it as withheld under the fixed limitation".
+5. **Minor:** claim rule chưa nêu thành nghĩa vụ "emit no material block" và "never add a general reading" cho trường hợp không có khớp (cả hai cặp).
+6. **Minor:** "catalog gate the model cannot see" không chính xác; model thấy locator và trích dẫn qua `requiredEvidenceGroups`; sửa thành "model không kiểm chứng lại".
+7. **Minor:** "male chart" qua 財 của Bát Tự là chú giải biên tập (《滴天髓》 dòng 4 chỉ nói 依財看妻).
+8. **Minor:** "các mục 女命" bỏ sót 阴命赋 (《淵海子平》 dòng 1146 đến 1173); nên gọi tên từng mục mỗi lần.
+9. **Minor:** thẻ Tử Vi :14 / claim rule :7 nên cấm cả "chồng (husband)" như Bát Tự.
+10. **Minor:** tách "never relate, fit, or confirm … user reports" ra khỏi danh sách "do not state any of the following" thành câu riêng (cả hai thẻ).
+11. **Minor (ngoài bốn file):** `standards/sources/source-register.yaml` :233 và :262 vẫn ghi "for career-attribution citation only"; chủ dự án quyết định có mở rộng chữ về phạm vi hay không.
+12. **Ghi chú thiết kế:** dùng câu giới hạn cố định thay vì dòng không có khớp vẫn cho người dùng biết có một khớp bị giữ lại; chấp nhận được chỉ vì review mù nên giữ các bản ghi như vậy ra khỏi catalog; cần nói rõ ở phần đầu catalog.
+
+Nói thẳng: số vòng review đã dùng là 3 (trần vòng được chủ dự án mở rộng theo lựa chọn rõ ràng của họ); mọi review là AI, không có chuyên gia con người; hai catalog tình duyên vẫn `records: []`. Nếu PR #86 (Tử Vi) được merge sau nhánh này thì câu chữ của nhánh này thay thế câu chữ của PR #86.
