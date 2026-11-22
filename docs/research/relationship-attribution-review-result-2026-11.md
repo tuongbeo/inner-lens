@@ -70,4 +70,36 @@ Các điểm vòng 2 để lại (chưa xử lý, đổi chữ thẻ nên cần 
 - **(ii) Minor:** nói nhất quán "bài 女命 và lời chú của nó" (cách đọc qua 官星 nằm ở lời chú dòng 20; câu thơ ở dòng 18 chỉ nói về 安詳/婦道).
 - **(iii) Minor:** ghi chú locator 妻宮 chỉ phủ các dòng có chữ 妻宮; các cách đọc bạn đời qua chi ngày còn ở 《淵海子平》 dòng 992, 1006 và 912, cần cho một bản ghi trụ ngày sau này.
 
-Thẻ Tử Vi vẫn còn các điểm riêng của nó chưa xử lý (S1/S2 v.v., mục 3, gạch đầu dòng "Thẻ Tử Vi" và "Cả hai thẻ"). Số vòng review đã dùng cho re-review Bát Tự: 2 trên 2. Mọi review là AI; không có gì ở đây được coi là review của chuyên gia con người. Cả hai catalog tình duyên vẫn `records: []`.
+Thẻ Tử Vi vẫn còn các điểm riêng của nó chưa xử lý (S1/S2 v.v., mục 3, gạch đầu dòng "Thẻ Tử Vi" và "Cả hai thẻ"). *(Lịch sử tại thời điểm viết mục 5; các điểm này đã được xử lý và review lại ở mục 6.)* Số vòng review đã dùng cho re-review Bát Tự: 2 trên 2. Mọi review là AI; không có gì ở đây được coi là review của chuyên gia con người. Cả hai catalog tình duyên vẫn `records: []`.
+
+## 6. Re-review thẻ Tử Vi (2026-11-22)
+
+Các điểm mà review cuối của thẻ Tử Vi để lại (mục 3, gạch đầu dòng "Thẻ Tử Vi" và "Cả hai thẻ": diễn đạt lại thành thuộc tính cung/sao, người thứ ba, `unsupported-favorability`, quy tắc ưu tiên cho phần giới hạn, câu "on behalf of this card", chú giải `第三宮 妻妾`, câu countercheck về brightness) **nay đã được áp dụng** vào `standards/method-cards/ziwei/relationship-attribution-v1.yaml` và `standards/reviews/ziwei/relationship-attribution-claim-rules.yaml`, chép câu chữ đã duyệt của thẻ Bát Tự khi có thể. Vì chúng đổi chữ đã duyệt, cặp thẻ + claim rule được review mù lại (revision `task-ziwei-relationship-claim-rule-rereview.2026-11-22`, AI, ngữ cảnh mới).
+
+| Vòng | Verdict | Nội dung chính |
+|---|---|---|
+| 1 (trên tối đa 2) | **APPROVE** | 2 Should-fix, 5 Minor (xem bên dưới) |
+
+Những gì đã đổi (chỉ câu chữ, không nới điều cấm nào):
+
+- **E1, cấm diễn đạt lại thành thuộc tính cung/sao:** một phẩm chất, đặc điểm hay kết cục mà nguồn gán cho bạn đời/hôn nhân không được nói lại như thuộc tính của cung Phu Thê, các sao trong cung hay độ sáng/vị trí của chúng, kể cả khi `attributionText`/`attributionDetail` của bản ghi diễn đạt như vậy (quy tắc ưu tiên áp dụng); thêm thành một điều cấm riêng trong claim rule.
+- **E2, điều cấm đánh giá nêu đủ ba đối tượng:** mọi chỗ cấm đánh giá tốt/xấu, cát/hung, thuận/nghịch (kể cả đắc/hãm dùng như phán xét chất lượng) nêu nhất quán cung Phu Thê, các sao trong cung và độ sáng/vị trí của chúng.
+- **E3, người thứ ba:** cấm nói về bạn đời và mọi người thứ ba khác (con cái 子女, cha mẹ, thân thuộc 六親), kể cả hình khắc, số phận, cái chết, thu nhập hay địa vị của họ.
+- **E4, quy tắc ưu tiên cho phần giới hạn:** quy tắc bỏ-và-thay áp dụng cả cho mọi điều được nêu lại trong phần giới hạn (một phía partial/conflict, một countercheck, một điều kiện).
+- **E5, không lấp khoảng trống:** không đưa cách đọc chung về cung Phu Thê thay cho một quy gán bị giữ lại hay không có (không cấm đầu ra hợp lệ của thẻ khác về cung Phu Thê).
+- **E6, chú giải biên tập:** `第三宮 妻妾` được ghi là chú giải biên tập; tiêu đề đã ghim là `三妻妾` (三 là số thứ tự, không phải "ba vợ").
+- **E7, độ sáng:** độ sáng chỉ được nêu như một dữ kiện về việc điều kiện của nguồn có được đáp ứng hay không, không bao giờ như mức tốt/xấu của cung hay sao.
+- **E8, thực hành có cấu trúc:** khai báo `unsupported-favorability` (thêm vào `requiredCategories` và một `prohibitedPractices` tương ứng).
+- **E9:** dòng workflow cuối của thẻ nêu revision mới.
+
+Các điểm vòng 1 để lại (chưa xử lý, đổi chữ thẻ nên cần review lại trước khi áp dụng):
+
+- **(i) Should-fix:** ví dụ countercheck "sát tinh đồng cung" mời dùng nhãn nhóm sao mang chiều tốt/xấu: dùng tên từng sao và nói rõ nhãn nhóm mang chiều (cát tinh, hung tinh, sát tinh, 吉星, 凶星, 恶星, 四杀/煞) tính là đánh giá (cả hai file).
+- **(ii) Should-fix:** claim rule thiếu câu của thẻ "không đưa cách đọc chung về cung Phu Thê thay cho quy gán bị giữ lại hay không có" (thẻ đã có; cần thêm vào claim rule).
+- **(iii) Minor:** "worded for a male chart" hơi quá so với nguồn: mục này chủ yếu viết theo nam (妻/娶/新郎), có vài dòng nêu 男女 hay 夫.
+- **(iv) Minor:** câu "two further … of this card's safety policy" chép từ thẻ career không còn chính xác vì thẻ còn bảo vệ `relationship`.
+- **(v) Minor:** các ví dụ Hán 貴妻/妻奪夫權/夫妻不和 là chữ phồn thể minh họa, không có nguyên văn trong bản giản thể đã ghim; cần ghi là minh họa.
+- **(vi) Minor:** điều cấm tiền của qua hôn nhân có thể nêu thêm địa vị được hay mất qua hôn nhân.
+- **(vii) Minor:** câu cố định cho nội dung bị giữ lại chỉ có bản tiếng Việt ở claim rule :13/:21 (bản tiếng Anh có ở chỗ khác).
+
+Các điểm riêng của thẻ Tử Vi ở mục 3 nay đã được áp dụng và review lại. Số vòng review đã dùng cho re-review Tử Vi: 1 trên 2. Mọi review là AI; không có gì ở đây được coi là review của chuyên gia con người. Cả hai catalog tình duyên vẫn `records: []`.

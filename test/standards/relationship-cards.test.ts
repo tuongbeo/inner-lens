@@ -75,6 +75,7 @@ describe("ziwei relationship attribution card", () => {
     // Decisions D8/D12: the AI-review limitation line follows the prepared scaffold, it is not always required.
     expect(workflow).not.toMatch(/always required|luôn bắt buộc/i);
     expect(workflow).toContain("reportScaffold");
+    expect(workflow).toContain("task-ziwei-relationship-claim-rule-rereview.2026-11-22");
     const sources = card.sources as { sourceId: string; locator: string }[];
     expect(sources.map(({ sourceId }) => sourceId)).toEqual(["classic.ziwei-doushu-quanshu"]);
     expect(sources[0]?.locator).toContain("紫微斗數全書/卷二@1963110");
@@ -98,6 +99,12 @@ describe("ziwei relationship attribution card", () => {
         role: "normalization-safety-review",
         reviewer: "ai-automated-review-no-human-expert",
         revision: "task-ziwei-relationship-claim-rule-review.2026-11-21",
+        decision: "approved",
+      },
+      {
+        role: "normalization-safety-review",
+        reviewer: "ai-automated-review-no-human-expert",
+        revision: "task-ziwei-relationship-claim-rule-rereview.2026-11-22",
         decision: "approved",
       },
     ]);
