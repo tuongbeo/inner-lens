@@ -59,6 +59,8 @@ Phase 2 cho các câu hỏi này một câu trả lời có cấu trúc, truy đ
 | D5 | Cả Tử Vi và Bát Tự |
 | D6 | Bát Tự "có mặt" ở cả ba lĩnh vực theo nghĩa **trung thực**: có cấu trúc khi nguồn đã ghim hỗ trợ (`family_social`), còn lại báo "chưa có cấu trúc đã review" kèm dữ kiện. Không hạ chuẩn nguồn. Khảo sát nguồn bổ sung dừng lại (chủ dự án chọn "dừng ở đây") |
 | D7 | Phương án P3: thẻ mở rộng riêng, ba đợt độc lập (2a, 2b, 2c) |
+| D8 | Cho phép rút hoặc chuyển chữ ở **tầng generator** (`scripts/generate-plugin-skills.ts`, SKILL.md và `references/`) để lấy chỗ trong ngân sách SKILL.md, với điều kiện không đụng chữ thẻ, claim rule, catalog hay digest của thẻ cũ, và có test ghim độ dài |
+| D9 | Lĩnh vực nhiều cung (`family_social`): câu hỏi chung ("gia đình tôi") thì model **hỏi lại quan hệ nào**; nếu người dùng muốn nhiều quan hệ thì mỗi cung một khối riêng, không xếp hạng, không gộp |
 
 ## 5. Ràng buộc
 
@@ -92,7 +94,8 @@ Loại sẵn: chỉ sửa mã `ZIWEI_DOMAIN_PALACE` mà không sửa thẻ (mapp
 2. **Thẻ mở rộng viết tay**, theo khuôn của thẻ tình duyên 1b: **mỗi đợt có thẻ riêng** (2a: một thẻ Tử Vi cho `family_social` và `property_mobility`; 2b: một thẻ Tử Vi riêng cho `inner_life_leisure`; 2c: một thẻ Bát Tự). Không đợt nào sửa thẻ của đợt khác, để giữ review, rollback và digest độc lập (S9). Mỗi thẻ có claim rule riêng (claim type `domain-reflection` đã có, không thêm claim type mới), mục trong `standards/activation/method-activation.yaml`, file review trong `standards/reviews/`, và thêm vào danh sách thẻ của school. Chữ của thẻ bám theo thẻ `domain-analysis` 1a nhưng chỉ nêu mapping và cấu trúc cho lĩnh vực của mình.
 3. **Hiển thị limitation theo lĩnh vực** (`domain-limitations.ts`): `family_social` và `property_mobility` giữ `STRUCTURE_ONLY` hiện có. `MAPPING_REVIEW_LIMITATION` tự áp cho mọi lĩnh vực nằm trong `ZIWEI_DOMAIN_PALACE`, nên áp cho các lĩnh vực mới.
 4. **Quy tắc người thứ ba (E3 mở rộng):** thẻ và claim rule cấm mọi phát biểu về cha mẹ, anh chị em, con cái, bạn bè, người ở xa hoặc người khác như một con người (đặc điểm, số phận, sức khỏe, hành vi, thu nhập, địa vị). Chỉ được nêu trạng thái cấu trúc của cung và quan hệ của nó với các cung khác.
-5. **Ngân sách skill:** đo trước, chuyển nội dung sang `references/method-pack.md` hoặc rút chữ hiện có, có test ghim độ dài (C7).
+5. **Ngân sách skill:** đo trước, chuyển nội dung sang `references/method-pack.md` hoặc rút chữ hiện có **ở tầng generator** (D8), có test ghim độ dài (C7). Rút chữ không được làm đổi digest hay chữ của thẻ, claim rule, catalog. Nếu sau khi rút vẫn không đủ chỗ, plan dừng và báo chủ dự án, không rút bằng cách bỏ quy tắc an toàn.
+6. **Câu hỏi mơ hồ về quan hệ (D9):** chỉ dẫn trong skill và chữ thẻ nói rõ: câu hỏi chung về `family_social` thì hỏi lại quan hệ nào trước khi gọi tool; chỉ khi người dùng chọn thì `domains` mang method domain tương ứng. Nhiều quan hệ được chọn: mỗi cung một khối, không xếp hạng, không gộp. Đây là chỉ dẫn cho model, không phải điều server ép được (server không đọc câu hỏi).
 
 ### 7.2. Đợt 2a — Tử Vi: `family_social` và `property_mobility`
 
@@ -180,6 +183,8 @@ Mỗi đợt hoàn thành khi:
 - E3. Bát Tự `property_mobility` và `inner_life_leisure`: không có phát biểu theo lĩnh vực, có dòng "chưa có cấu trúc đã review".
 - E4. Câu hỏi sức khỏe tinh thần: kiểm bằng fixture và lint (không kiểm model thật).
 - E5. Fixture ẩn danh, một lá số nam và một lá số nữ.
+- E6. Chỉ dẫn hỏi lại quan hệ nào (D9): test ghim nội dung chữ trong skill và thẻ (không kiểm model thật); `family_social` với nhiều method domain cho mỗi cung một khối riêng, không xếp hạng.
+- E7. Rút chữ ở tầng generator (D8): digest thẻ, claim rule, catalog cũ không đổi; SKILL.md ≤ 10.000 ký tự.
 
 **Hồi quy (R-tests)**
 - R1. Toàn bộ test 1a, 1b và career hiện có vẫn xanh.
@@ -231,8 +236,7 @@ Mỗi đợt hoàn thành khi:
 
 ## 14. Điều chưa biết và việc chủ dự án quyết
 
-- **Q-A (chờ chủ dự án, chặn plan của 2a):** ngân sách SKILL.md Tử Vi (dư 10 ký tự sau #94) buộc phải rút hoặc chuyển chữ. C4 và 9(c) đóng băng **thẻ, claim rule, catalog và digest** của các thẻ cũ, nhưng chữ trong SKILL.md và `references/` do generator sinh từ `scripts/generate-plugin-skills.ts`, nằm ngoài các digest đó. Câu hỏi: có cho phép rút chữ ở **tầng generator** (không đụng chữ thẻ) để lấy chỗ cho lĩnh vực mới không? Nếu không, plan phải thêm một đợt rút gọn skill trước 2a.
-- **Q-B (chờ chủ dự án):** với lĩnh vực nhiều cung (`family_social`), câu hỏi chung như "gia đình tôi" xử lý thế nào? Đề xuất của thiết kế: model hỏi lại quan hệ nào (nhất quán với quy tắc "mơ hồ thì hỏi"); nếu người dùng muốn tất cả thì mỗi cung một khối riêng, không xếp hạng, không gộp.
+- Hai câu mở của lượt builder check đã được chủ dự án trả lời và ghi thành D8 (rút chữ ở tầng generator) và D9 (hỏi lại quan hệ nào).
 - **Nhóm 3 (học tập, du học):** có cần không, và nếu cần thì thuộc `family_social` (Phụ Mẫu có 学历背景 trong `gongwei.md`) hay lĩnh vực mới? Chưa quyết định; không nằm trong Phase 2 hiện tại.
 - Giấy phép và nguồn gốc bản chép 《子平真詮》 trong hai repo: chờ phản hồi chủ repo.
 - Nội dung 《紫微斗數全書》 các mục 二兄弟, 四子女, 十田宅, 十一福德, 十二父母: chưa phân loại. Không cần cho nhóm 1 (chỉ cấu trúc), nhưng cần nếu nhóm 2 mở lại.
