@@ -1,0 +1,18 @@
+{
+  "standards/method-cards/ziwei/career-attribution-v1.yaml": "dfe1d159fb7681e8f7cb37b7d7a54cd6fe1310df1b45fa57238451702b479b12",
+  "standards/method-cards/ziwei/relationship-attribution-v1.yaml": "a4094af8199158c7d9bad89afb1fd2ec3b12c0d48a8c3697880819e7fa29e377",
+  "standards/method-cards/ziwei/domain-analysis-v1.yaml": "2847f0d949d71c6584c30715f14b4b6c7ffdc5228bd5a67599e04e90ff8a6a82",
+  "standards/method-cards/bazi/career-attribution-v1.yaml": "192cb9a1ead63bb79902697568d7b95eb8eda19a3ffef016d3f01d3162957afb",
+  "standards/method-cards/bazi/relationship-attribution-v1.yaml": "010376908eb5dffb71f53a8f086b8fbb99e0835c1a7cf13a79bbc4790eac7ace",
+  "standards/method-cards/bazi/domain-analysis-v1.yaml": "11c6b4ef20d1226864efaa833aaee285f7c7053496d5808bb573d5981bf6b713",
+  "standards/reviews/ziwei/career-attribution-claim-rules.yaml": "9170102e8fef3c3bb0a6b1c0039c7409a1bd391cc3ee16d3eab66676c3a1f263",
+  "standards/reviews/ziwei/relationship-attribution-claim-rules.yaml": "a63ae27aeebe0f989f8bc2d4d80de6a24af57da8fcf071ef9a04ee46c1702474",
+  "standards/reviews/bazi/career-attribution-claim-rules.yaml": "3c42315fd54857c84497893b74292c2c85a7e80db86e6d17762ca8177fd342f2",
+  "standards/reviews/bazi/relationship-attribution-claim-rules.yaml": "7c7e7e20b54511427b509467b747fd1208fcefef59495130cfa68143f354e19e",
+  "standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml": "1052c142be033ebc740960bef14f18ed9ddfdfcd009422b38c0111b84fc3e24e",
+  "standards/reviews/bazi/ziping-domain-claim-rules.yaml": "82a4e74f22a5e8b6aa7322d6c098c0d65b7c568403464dcfc8ca1230bda90b8e",
+  "standards/registry/attributions/bazi-career.yaml": "4defdf2438c3976ef089f7038df33a02b64a731e9410ca99dacb0c6b5683b083",
+  "standards/registry/attributions/bazi-relationship.yaml": "a6e3b8a788b62983e1c159c5c9547141a08975f04ca569ce37077d6f1cd458dc",
+  "standards/registry/attributions/ziwei-career.yaml": "30206c97a6bbd93c910bda24d365a0028307ef2a4ceba061f6cfab26335849c2",
+  "standards/registry/attributions/ziwei-relationship.yaml": "86a43e00a40a8b8ec544be5f8f8d38ec74dd76c62adbcad58e972f624aa1e53e"
+}
