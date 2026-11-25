@@ -675,13 +675,13 @@ describe("generated skills present confirmation choices", () => {
     }
   });
 
-  // I2 / D12 regression guard: methodPlan follows the school, not the domain, so the relationship card is
-  // active in every reading; the sentence makes it run silently outside relationship_partnership readings.
+  // I2 / D12 regression guard: the server drops the relationship card from methodPlan outside
+  // relationship_partnership; the sentence tells the model to emit nothing for the then-absent card.
   // It names only the relationship card (the career card keeps its existing behavior, C4).
   it.each(["bazi", "ziwei"] as const)("pins the relationship-card applicability sentence in the %s Skill and keeps career out of it", (system) => {
     const generated = renderPluginSkills().get(`skills/interpret-${system}/SKILL.md`)!;
     const packaged = readFileSync(`skills/interpret-${system}/SKILL.md`, "utf8");
-    const sentence = `The \`${system}.method.relationship-attribution.v1\` card applies only when \`readingContract.commonDomain\` is \`relationship_partnership\`; in any other reading, or when it is unset, it runs silently: emit no block and no limitation for it, including its no-match limitation; every scaffold entry stays verbatim.`;
+    const sentence = `The \`${system}.method.relationship-attribution.v1\` card is planned only when \`readingContract.commonDomain\` is \`relationship_partnership\`; the server omits it from \`methodPlan\` in any other reading or when unset, so then emit no block and no limitation for it; every scaffold entry stays verbatim.`;
     for (const skill of [generated, packaged]) {
       expect(skill).toContain(sentence);
       expect(skill).not.toContain(`The \`${system}.method.career-attribution.v1\` card applies only when`);

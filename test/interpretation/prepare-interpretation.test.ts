@@ -137,6 +137,12 @@ async function matchingZiweiTemporalResult(
   });
 }
 
+/**
+ * I2: natalContract carries no commonDomain, so the relationship-attribution cards are not planned
+ * (they appear only for relationship_partnership). Expected plans therefore exclude them.
+ */
+const notRelationshipCard = ({ id }: { id: string }) => !id.endsWith(".method.relationship-attribution.v1");
+
 describe("deterministic interpretation preparation", () => {
   it("prepares one canonical Ziping calculation under every active Bazi interpretation school", async () => {
     const canonical = await canonicalBaziProfile();
@@ -160,6 +166,7 @@ describe("deterministic interpretation preparation", () => {
       const context = contexts[index]!;
       const expectedMethods = runtimeValidationManifest.methods
         .filter((method) => method.system === "bazi" && method.schoolProfileId === schoolProfileId)
+        .filter(notRelationshipCard)
         .sort((left, right) => left.order - right.order);
       expect(context.schoolProfile.id).toBe(schoolProfileId);
       expect(context.readingContract.schoolProfileId).toBe(schoolProfileId);
@@ -188,6 +195,7 @@ describe("deterministic interpretation preparation", () => {
     });
     const expected = runtimeValidationManifest.methods
       .filter(({ schoolProfileId }) => schoolProfileId === "bazi.school.ziping-structure.v1")
+      .filter(notRelationshipCard)
       .sort((left, right) => left.order - right.order);
 
     expect(context.schoolProfile.id).toBe("bazi.school.ziping-structure.v1");
@@ -411,7 +419,7 @@ describe("deterministic interpretation preparation", () => {
       // activation independently set (never derived from indexed temporal facts), and the
       // temporal layers stay marked unavailable for interpretation regardless of indexed facts.
       const expectedMethods = runtimeValidationManifest.methods.filter((method) => (
-        method.system === "bazi" && method.schoolProfileId === "bazi.school.ziping-structure.v1"
+        method.system === "bazi" && method.schoolProfileId === "bazi.school.ziping-structure.v1" && notRelationshipCard(method)
       ));
       expect(context.methodPlan.map(({ status }) => status).sort())
         .toEqual(expectedMethods.map(({ state }) => state).sort());
@@ -588,7 +596,7 @@ describe("deterministic interpretation preparation", () => {
       // activation independently set (never derived from indexed temporal facts), and the
       // temporal layers stay marked unavailable for interpretation regardless of indexed facts.
       const expectedMethods = runtimeValidationManifest.methods.filter((method) => (
-        method.system === "ziwei" && method.schoolProfileId === "ziwei.school.zhongzhou.v1"
+        method.system === "ziwei" && method.schoolProfileId === "ziwei.school.zhongzhou.v1" && notRelationshipCard(method)
       ));
       expect(context.methodPlan.map(({ status }) => status).sort())
         .toEqual(expectedMethods.map(({ state }) => state).sort());
