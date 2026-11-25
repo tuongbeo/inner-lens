@@ -6,7 +6,7 @@ This document is the working source of truth for submitting **Inner Lens** to th
 
 - [ ] Deploy this branch and verify `https://inner.lens.io.vn/`, `/about`, `/bazi`, `/ziwei`, `/liuyao`, `/how-it-works`, `/methodology`, `/privacy`, `/terms`, `/support`, `/en`, `/en/about`, `/en/bazi`, `/en/ziwei`, `/en/liuyao`, `/en/how-it-works`, `/en/methodology`, `/en/privacy`, `/en/terms`, `/en/support`, `/health`, and `/mcp`.
 - [ ] Confirm `inner.lens.io.vn` is verified/controlled by the submitter and TLS is valid.
-- [ ] Replace `.app.json`'s private-beta placeholder with the app/connection ID created in the ChatGPT developer platform.
+- [x] `.app.json` already holds a real app ID (`plugin_asdk_app_…`), not the private-beta placeholder; re-confirm it matches the ChatGPT developer platform app at submission.
 - [ ] Run `npm ci && npm run check`, then complete all reviewer scenarios below in a fresh ChatGPT conversation.
 - [ ] Confirm production CORS, abuse protection, rate limits, observability redaction, and incident contacts at Cloudflare.
 - [ ] Export the SVG master as the exact PNG dimensions/file size requested by the submission form; do not upscale a raster copy.
