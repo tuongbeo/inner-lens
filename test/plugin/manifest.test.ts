@@ -83,13 +83,13 @@ describe("Inner Lens release manifests", () => {
     expect(mcp.mcpServers["inner-lens"].url).toBe("https://inner.lens.io.vn/mcp");
   });
 
-  it("pins version 1.3.0 across package, plugin, and compatibility", () => {
+  it("pins version 1.4.0 across package, plugin, and compatibility", () => {
     expect(new Set([
       packageJson.version,
       plugin.version,
       compatibility.worker.version,
       compatibility.plugin.version,
-    ])).toEqual(new Set(["1.3.0"]));
+    ])).toEqual(new Set(["1.4.0"]));
   });
 
   it("advertises the active generated-Skill report pipeline with honest current limitations", () => {

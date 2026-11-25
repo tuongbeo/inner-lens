@@ -32,8 +32,18 @@
  * server-side into `attributionDisplays`, the `day-master-strong` and `star-brightness` requirements and
  * the Ziwei career-attribution card (active, empty catalog). The shipped attribution registry is still
  * empty for Bazi and Ziwei. See docs/research/career-attribution-acceptance.md.
+ *
+ * 1.4.0: domain framework and relationship attribution infrastructure (MINOR, additive; `REPORT_SCHEMA_SHA256`
+ * and the contract digests of `interpretation-context-schema`, `prepare-interpretation-input`,
+ * `prepare-interpretation-output` and `validate-interpretation-input` changed; every schema change is an
+ * optional field, nothing became required). Adds the optional `route` and `commonDomain` fields of the report
+ * v2 `readingContract`, the routing, answer-shape and domain-limitation policy, the Ziwei and Bazi relationship
+ * attribution method cards (active, with empty catalogs, so no relationship attribution can reach a user), the
+ * `attributionLimitation` method-card field, server-side scoping of the relationship cards to the
+ * `relationship_partnership` domain, and a mandatory-core-first ordering of the server instructions. See
+ * docs/research/relationship-attribution-acceptance.md and docs/research/domain-framework-phase1a-acceptance.md.
  */
-export const WORKER_RELEASE_VERSION = "1.3.0";
+export const WORKER_RELEASE_VERSION = "1.4.0";
 
 /** MCP implementation version, kept separate from release manifests to avoid transport drift. */
 export const SERVICE_VERSION = WORKER_RELEASE_VERSION;

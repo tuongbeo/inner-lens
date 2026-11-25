@@ -256,7 +256,7 @@ const canonicalCompatibilityManifest = deepFreeze({
   "plugin": {
     "impact": "shared",
     "state": "active",
-    "version": "1.3.0"
+    "version": "1.4.0"
   },
   "releasePolicy": {
     "activeTemporalSchemas": [
@@ -335,22 +335,22 @@ const canonicalCompatibilityManifest = deepFreeze({
     "interpret-bazi": {
       "impact": "bazi",
       "state": "active",
-      "version": "1.3.0"
+      "version": "1.4.0"
     },
     "interpret-liuyao": {
       "impact": "liuyao",
       "state": "active",
-      "version": "1.3.0"
+      "version": "1.4.0"
     },
     "interpret-ziwei": {
       "impact": "ziwei",
       "state": "active",
-      "version": "1.3.0"
+      "version": "1.4.0"
     },
     "synthesize-metaphysics": {
       "impact": "synthesis",
       "state": "active",
-      "version": "1.3.0"
+      "version": "1.4.0"
     }
   },
   "temporalSchemas": {
@@ -372,7 +372,7 @@ const canonicalCompatibilityManifest = deepFreeze({
   "worker": {
     "impact": "shared",
     "state": "active",
-    "version": "1.3.0"
+    "version": "1.4.0"
   }
 }) as CompatibilityManifestV4;
 const compatibilityManifestBaseline = stableSerialize(canonicalCompatibilityManifest);
