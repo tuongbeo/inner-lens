@@ -644,6 +644,9 @@ describe("generated skills reuse an existing calculation", () => {
     expect(first).toContain("Skip steps 1 and 2 when the exact `canonicalResult`");
     expect(first).toContain("already in this conversation");
     expect(first).toContain("recalculate only if");
+    // Reuse skips the calculation, not the per-question routing: the server derives mandatory limitations
+    // and the relationship-card scope from commonDomain, so a follow-up must set it again.
+    expect(first).toContain("set `route`, `commonDomain`, domains and target period again for this question");
     const second = lines.find((line) => line.startsWith("2. **calculate**"))!;
     expect(second).not.toContain("already in this conversation");
   });

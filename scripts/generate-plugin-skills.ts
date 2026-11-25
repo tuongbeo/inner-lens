@@ -740,7 +740,7 @@ function confirmationInstruction(system: System): string {
 
 function reuseInstruction(system: System): string {
   const same = system === "liuyao" ? "the same question and cast" : "the same subject and confirmed details";
-  return `Skip steps 1 and 2 when the exact \`canonicalResult\` for ${same} is already in this conversation, keep its confirmed \`readingContract\`, and go to step 3; recalculate only if it is missing, truncated or any detail changed.`;
+  return `Skip steps 1 and 2 when the exact \`canonicalResult\` for ${same} is already in this conversation; keep its \`readingContract\` but set \`route\`, \`commonDomain\`, domains and target period again for this question; go to step 3; recalculate only if missing, truncated or any detail changed.`;
 }
 
 function calculationInstruction(system: System): string {
