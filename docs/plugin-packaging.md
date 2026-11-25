@@ -37,6 +37,7 @@ dashboard version was built from, so a later `git diff` can answer what a submit
 | Dashboard version | Uploaded | Repository version | Repository commit |
 |---|---|---|---|
 | `1.0.2` | 2026-11-20 (submitted) | not recorded | not recorded |
+| `1.0.3` | planned, not uploaded yet (fill in the date after the upload) | `1.4.0` | `c45ec32` (`main` after #93 and #94; `check:full-release` exit 0 on this commit) |
 
 Add a row for every upload.
 
