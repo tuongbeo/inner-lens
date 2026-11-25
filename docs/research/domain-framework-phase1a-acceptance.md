@@ -64,3 +64,5 @@ Fill in one row per question. Mark pass or fail against all seven conditions and
 | Prompt test after Q3 | | |
 
 This manual run is the only check of model behaviour, and Phase 1a must not be called accepted before it is done and recorded here.
+
+**Status (2026-11-25):** not run. By the project owner's decision the package is submitted to the plugin directory first and this run happens after submission, so Phase 1a is **not accepted** at release time. The rows above stay empty until the run is done.

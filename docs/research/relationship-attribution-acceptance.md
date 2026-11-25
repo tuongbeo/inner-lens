@@ -189,6 +189,8 @@ Thứ tự hợp lý: sửa thẻ và claim rule theo các điểm trên, review
 
 ## 5. Phần tồn từ Phase 1a (chỉ để biết, không xử lý trong 1b)
 
-- **Version chưa bump:** gói vẫn ở `1.3.0` (spec 1b: không bump version trừ khi chủ dự án yêu cầu).
+- **Version (cập nhật 2026-11-25):** chủ dự án chọn `1.4.0` (MINOR, cộng thêm, đúng quy ước trong `src/version.ts`); đã bump ở mọi nơi version được ghim (package, plugin, `wrangler.jsonc`, manifest tương thích, test ghim).
 - **Chỉ dẫn dịch vụ dài:** các quy tắc chỉ dẫn mới của Phase 1a nằm ở cuối chuỗi chỉ dẫn máy chủ (`SERVER_INSTRUCTIONS` trong `src/policies/conversation-policy.ts`). Ghi chú 1a nói chuỗi dài khoảng 16,7 nghìn ký tự; đo lại trên HEAD hiện tại là 16.983 ký tự. Một host có thể cắt bớt chuỗi dài, và khi đó phần cuối (gồm các quy tắc mới) mất trước.
 - **Nghiệm thu thủ công Phase 1a chưa chạy:** `docs/research/domain-framework-phase1a-acceptance.md` vẫn có ô kết quả trống.
+- **Quyết định phát hành (2026-11-23, 2026-11-25):** catalog tình duyên rỗng khi submit; I2 đã được ép ở server trước khi submit (mục I2 ở trên); Phase 2 làm sau submit. **Nghiệm thu thủ công (T1–T7 và Phase 1a) chạy sau khi submit lên plugin directory**, nên chưa có bằng chứng nghiệm thu nào trước phát hành; các ô kết quả giữ trống cho đến khi chạy. Lần submit trước từng bị reject (`docs/openai-resubmission-audit.md`), và release gate của audit đó yêu cầu chạy case trên ChatGPT Web/Mobile trước khi resubmit: việc lệch khỏi gate này là quyết định có chủ đích của chủ dự án.
+- **Chỉ dẫn dịch vụ (cập nhật):** thứ tự của `SERVER_INSTRUCTIONS` đã được sắp lại (lõi bắt buộc ở đầu; xem PR #91), dài 17.387 ký tự. Thân BIRTH, ROUTING và khuôn sáu mục ANSWER_SHAPE vẫn nằm ngoài 4.096 ký tự đầu. Giới hạn của ChatGPT không có tài liệu.
