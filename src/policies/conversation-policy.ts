@@ -280,21 +280,34 @@ IF THE REPORT IS NOT VALIDATED:
 - If validate_interpretation_report was not called, or returned neither validatedReport nor a fallback, say in one sentence that the answer is not validated, give only calculated facts from tool results, and never state a domain meaning, tendency, or recommendation.
 `;
 
+/**
+ * Compact "mandatory core" placed FIRST in SERVER_INSTRUCTIONS so the most important rules sit inside the first
+ * 512 characters (OpenAI Apps SDK guidance). It only restates rules that already exist in full elsewhere in the
+ * instructions; it adds and softens nothing. Pinned by test/policies/instruction-budget.test.ts.
+ */
+export const MANDATORY_CORE_RULE =
+  "MANDATORY CORE: Use only the current conversation; no default subject, no memory or other chats. " +
+  "Never invent or alter chart data. Decline Western astrology, Tarot, Numerology, medical diagnosis, legal outcomes. " +
+  "No diagnosis, remedies, guarantees, or timing from the clock. Ask when birth date or time is ambiguous. " +
+  "Call confirm_birth_details before generate_personal_profile. Validate before answering.";
+
 export const SERVER_INSTRUCTIONS = [
+  MANDATORY_CORE_RULE,
   UNSUPPORTED_SYSTEMS_RULE,
   "Inner Lens is a stateless, tool-only MCP service for deterministic Bazi, Ziwei, and Liuyao calculations. ChatGPT provides the interpretation.",
+  // Safety and mandatory blocks first, so they survive a client-side cut of long instructions.
   conversationPolicy,
   SUBJECT_AND_CONTEXT_RULE,
+  UNVALIDATED_ANSWER_RULE,
+  RECOMMENDATION_CATEGORY_RULE,
+  CROSS_METHOD_RULE,
   BIRTH_CLARIFICATION_RULE,
+  ROUTING_RULE,
   TIME_BASIS_AND_BOUNDARIES_RULE,
   LIUYAO_CLARIFICATION_RULE,
   INTERPRETATION_RULE,
   TEMPORAL_AND_SCENARIO_RULE,
-  RECOMMENDATION_CATEGORY_RULE,
-  CROSS_METHOD_RULE,
-  ROUTING_RULE,
   ANSWER_SHAPE_RULE,
-  UNVALIDATED_ANSWER_RULE,
 ].join("\n");
 
 /**
