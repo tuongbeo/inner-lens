@@ -21,7 +21,7 @@ import type { AttributionRecord } from "../../standards/types.js";
 import { routeSystemIssue } from "../routing.js";
 
 import { matchAttributions } from "./attribution-matcher.js";
-import { attributionRecordInScope } from "./attribution-scope.js";
+import { attributionRecordInScope, cardInScope } from "./attribution-scope.js";
 import { calculationDigest } from "./calculation-digest.js";
 import {
   interpretationContextSchema,
@@ -427,7 +427,10 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
     ...(ziweiTemporal === null ? [] : buildZiweiTemporalEvidenceIndex(ziweiTemporal)),
   ];
   const attributionRecords = input.attributionRecords ?? attributionCatalogData.records;
-  const methodPlan = resolveRuntimeMethodPlan(input.system, contract.schoolProfileId, evidenceIndex);
+  // I2 (server-side): relationship cards are planned only for relationship_partnership; the
+  // validator re-prepares, so citing one elsewhere is METHOD_SCHOOL_MISMATCH and omitting it is valid.
+  const methodPlan = resolveRuntimeMethodPlan(input.system, contract.schoolProfileId, evidenceIndex)
+    .filter(({ methodCardId }) => cardInScope(methodCardId, contract.commonDomain));
   // Final review I6: only a record whose owning card is active in this school's computed plan may
   // reach the model; a match for a card outside the plan (or unavailable in it) is dropped here.
   const activePlanCardIds = new Set(methodPlan.filter(({ status }) => status === "active").map(({ methodCardId }) => methodCardId));

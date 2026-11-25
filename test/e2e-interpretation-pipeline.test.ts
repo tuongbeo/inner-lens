@@ -149,10 +149,14 @@ async function liuyaoFixture(): Promise<SystemFixture> {
  * (as this suite did before Task 1 of the integration-release plan) that every method is always
  * `unavailable`.
  */
+// I2: these readings carry no commonDomain, so the relationship-attribution cards are not planned.
+const notRelationshipCard = ({ id }: { id: string }) => !id.endsWith(".method.relationship-attribution.v1");
+
 function expectedMethodStatuses(system: string, schoolProfileId: string): Record<string, string> {
   return Object.fromEntries(
     runtimeValidationManifest.methods
       .filter((method) => method.system === system && method.schoolProfileId === schoolProfileId)
+      .filter(notRelationshipCard)
       .map((method) => [method.id, method.state]),
   );
 }
@@ -207,6 +211,7 @@ describe("three-system runtime interpretation pipeline through MCP", () => {
       const context = preparation.structuredContent!;
       const expectedMethods = runtimeValidationManifest.methods
         .filter((method) => method.system === "bazi" && method.schoolProfileId === schoolProfileId)
+        .filter(notRelationshipCard)
         .sort((left, right) => left.order - right.order);
       expect(context.schoolProfile.id).toBe(schoolProfileId);
       expect(context.reportScaffold.schoolProfileIds).toEqual([schoolProfileId]);

@@ -821,14 +821,14 @@ function attributionInstruction(system: System): string {
 }
 
 /**
- * Decision D12 / I2: `methodPlan` follows the school, not the domain, so the relationship-attribution card is
- * `active` in every reading of its system. This sentence makes it run silently outside relationship readings
- * (no block and no no-match limitation), matching the record scope filter (`attributionRecordInScope`).
+ * Decision D12 / I2, enforced server-side: `prepareInterpretation` drops the relationship-attribution card from
+ * `methodPlan` outside `relationship_partnership` (`cardInScope`), and the validator's re-preparation rejects a
+ * citation of it. This sentence tells the model to emit nothing for the absent card (no block, no no-match line).
  */
 function relationshipCardApplicability(system: System): string {
   const cardId = `${system}.method.relationship-attribution.v1`;
   if (!(activeCardIds(system) as readonly string[]).includes(cardId)) return "";
-  return ` The \`${cardId}\` card applies only when \`readingContract.commonDomain\` is \`relationship_partnership\`; in any other reading, or when it is unset, it runs silently: emit no block and no limitation for it, including its no-match limitation; every scaffold entry stays verbatim.`;
+  return ` The \`${cardId}\` card is planned only when \`readingContract.commonDomain\` is \`relationship_partnership\`; the server omits it from \`methodPlan\` in any other reading or when unset, so then emit no block and no limitation for it; every scaffold entry stays verbatim.`;
 }
 
 function draftInstruction(system: System): string {

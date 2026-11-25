@@ -70,9 +70,15 @@ interface Fixture {
   prepare: () => Promise<InterpretationContextV1>;
 }
 
-function baziFixture(schoolProfileId: string): Fixture {
+/**
+ * I2: the relationship-attribution cards are planned only for commonDomain relationship_partnership,
+ * so they are reached only by the `relationship` fixtures below. The gate itself is unchanged.
+ */
+const relationshipScope = { domains: ["relationship"], commonDomain: "relationship_partnership" };
+
+function baziFixture(schoolProfileId: string, relationship = false): Fixture {
   return {
-    id: `bazi/1964-07-07T15:40/${schoolProfileId}`,
+    id: `bazi/1964-07-07T15:40/${schoolProfileId}${relationship ? "/relationship" : ""}`,
     prepare: async () => {
       // Chosen because all ten `bazi.ten-god.*` IDs appear in this chart's evidence index, which
       // `bazi.method.strength-balancing.v1` requires. 88 of 2,160 swept birth inputs qualify.
@@ -89,15 +95,16 @@ function baziFixture(schoolProfileId: string): Fixture {
           targetPeriod: null,
           language: "en",
           schoolProfileId,
+          ...(relationship ? relationshipScope : {}),
         } as never,
       });
     },
   };
 }
 
-function ziweiFixture(): Fixture {
+function ziweiFixture(relationship = false): Fixture {
   return {
-    id: "ziwei/1991-02-01T19:45",
+    id: `ziwei/1991-02-01T19:45${relationship ? "/relationship" : ""}`,
     prepare: async () => {
       const canonicalResult = await new ZiweiCalculator().calculate({
         system: "ziwei",
@@ -112,6 +119,7 @@ function ziweiFixture(): Fixture {
           targetPeriod: null,
           language: "en",
           schoolProfileId: "ziwei.school.zhongzhou.v1",
+          ...(relationship ? relationshipScope : {}),
         } as never,
       });
     },
@@ -187,7 +195,9 @@ const fixtures: Fixture[] = [
   baziFixture("bazi.school.strength-balancing.v1"),
   baziFixture("bazi.school.ziping-structure.v1"),
   baziFixture("bazi.school.climate-adjustment.v1"),
+  baziFixture("bazi.school.ziping-structure.v1", true),
   ziweiFixture(),
+  ziweiFixture(true),
   ziweiTemporalFixture(),
   // Four casts, together covering all seven Liuyao cards: the month/day strength markers
   // (`liuyao.state.month-broken` in particular) and the twelve `common.branch.*` IDs that six of
