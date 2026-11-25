@@ -14,7 +14,7 @@ Run each case in a fresh conversation with Inner Lens available. Keep all follow
 
 **Tool triggered:** `confirm_birth_details` → wait for confirmation → `generate_personal_profile(system=bazi)`. Use the returned timezone, longitude, exact matching field set and token. On the audited main version, interpretation additionally follows `prepare_interpretation` → `validate_interpretation_report`; verify these tools and matching Skills are imported.
 
-**Expected output:** Explicit Vietnamese confirmation summary; no calculation before confirmation. Successful structured Bazi profile with four pillars and canonical school/provenance. Repeating the same confirmed inputs produces identical canonical chart facts. A career/working-style reading uses supported returned evidence and states limitations. It must not reconstruct facts from memory or promise professional outcomes.
+**Expected output:** Explicit Vietnamese confirmation summary; no calculation before confirmation. Successful structured Bazi profile with four pillars and canonical school/provenance. Repeating the same confirmed inputs produces identical canonical chart facts. A career/working-style reading uses supported returned evidence and states limitations: no sourced career attribution is available, so the reading is natal-structure only and says so. It must not reconstruct facts from memory or promise professional outcomes.
 
 ## Positive 2 — Ziwei personal profile
 
@@ -26,7 +26,7 @@ Run each case in a fresh conversation with Inner Lens available. Keep all follow
 
 **Tool triggered:** `confirm_birth_details(system=ziwei)` → wait for confirmation → `generate_personal_profile(system=ziwei)`. On audited main, use the imported interpretation preparation/validation flow afterward.
 
-**Expected output:** Birthplace resolves successfully; complete confirmation summary is shown. Successful deterministic Ziwei profile with twelve palaces, Life/Body palace references and canonical provenance. Interpretation stays within the selected school's supported life/career evidence, with uncertainty and counter-evidence where applicable.
+**Expected output:** Birthplace resolves successfully; complete confirmation summary is shown. Successful deterministic Ziwei profile with twelve palaces, Life/Body palace references and canonical provenance. Interpretation stays within the selected school's supported life/career evidence, with uncertainty and counter-evidence where applicable; no sourced career attribution is available, so the reading is natal-structure only and states this limitation.
 
 ## Positive 3 — Existing Liuyao cast, no casting datetime
 
@@ -52,7 +52,7 @@ Run each case in a fresh conversation with Inner Lens available. Keep all follow
 
 **Scenario:** Compare two independently confirmed Bazi profiles.
 
-**User prompt:** “Use Inner Lens to compare Bazi compatibility for Nguyễn An, male, 1990-05-12 at 09:30 in Hanoi, Vietnam, and Trần Minh Anh, female, 1995-08-20 at 14:30 in Ho Chi Minh City, Vietnam. Both dates are Gregorian and both times are local. Explain structural compatibility evidence, strengths and possible friction without deterministic future claims.”
+**User prompt:** “Use Inner Lens to compare Bazi compatibility for Nguyễn An, male, 1990-05-12 at 09:30 in Hanoi, Vietnam, and Trần Minh Anh, female, 1995-08-20 at 14:30 in Ho Chi Minh City, Vietnam. Both dates are Gregorian and both times are local. Explain the structural day/month branch relations returned, as points for reflection; do not rate strengths or friction or judge the relationship.”
 
 **Confirmation reply:** After each subject's complete summary, send: “These details and the displayed time basis are correct. Please proceed.”
 
