@@ -13,9 +13,32 @@ dashboard behaviour seen during that upload and not stated in the docs.
 |---|---|---|
 | Purpose | Personal marketplace, local install, conformance checks | Upload to the ChatGPT plugin dashboard |
 | Built by | The repository root, verified by `npm run check:plugin` | Hand-assembled from the files below |
-| Manifest | `.codex-plugin/plugin.json` with `apps`, `version` `1.3.x`, `name` `inner-lens` | `.codex-plugin/plugin.json` with `name` `app-<dashboard id>`, own version series (`1.0.x`) |
+| Manifest | `.codex-plugin/plugin.json` with `apps`, `version` = the repository release version (see `package.json`), `name` `inner-lens` | `.codex-plugin/plugin.json` with `name` `app-<dashboard id>`, own version series (`1.0.x`) |
 | `.app.json` | Present (`plugin_asdk_app_…`) | **Absent** |
 | `package.json`, lockfile | Present | Absent |
+
+## Version numbers
+
+Two unrelated version series exist and must not be mixed up.
+
+- **Repository release version** (the `version` in `package.json`): `package.json`, `.codex-plugin/plugin.json`,
+  `wrangler.jsonc` (`RELEASE_VERSION`), `src/version.ts` and `compatibility/inner-lens-compatibility.yaml`
+  move together, and `test/plugin/manifest.test.ts` pins them equal. Bumping it does **not** change what the
+  dashboard shows.
+- **Dashboard package version** (series `1.0.x`; the last upload was `1.0.2`): the only version the dashboard
+  sees. It comes from the `--version` argument of the build script below, which sets it in the ZIP's manifest
+  and refuses a value equal to the Released manifest's version. The next upload after `1.0.2` is `1.0.3`,
+  whatever the repository version is. Never pass the repository version as `--version`.
+
+The ZIP carries a snapshot of the repository's Skills at build time (the dashboard imports Skills as a
+submission-time snapshot). Build it only after the code is frozen, and record which repository commit each
+dashboard version was built from, so a later `git diff` can answer what a submitted version contained:
+
+| Dashboard version | Uploaded | Repository version | Repository commit |
+|---|---|---|---|
+| `1.0.2` | 2026-11-20 (submitted) | not recorded | not recorded |
+
+Add a row for every upload.
 
 Do not upload the repository package. Its `.app.json` id (`plugin_asdk_app_6a8c…`) is rejected by
 the dashboard: *"`apps.inner-lens.id` must begin with `asdk_app_`, `connector_`, or
