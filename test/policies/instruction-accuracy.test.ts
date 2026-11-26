@@ -225,14 +225,17 @@ describe("model-facing instruction accuracy (M-3 / I1)", () => {
     }
   });
 
-  it("states each system Skill's real active method count and names every active card (C-1)", () => {
+  it("states each system Skill's real active method count and names every active card via the method pack (C-1)", () => {
     for (const system of activeSystems()) {
       const markdown = readFileSync(resolve(root, `skills/interpret-${system}/SKILL.md`), "utf8");
       const active = activeCardIds(system);
       expect(markdown).toContain(
         `The current manifest activates ${active.length} of ${systemCardCount(system)} \`${system}\` method cards`,
       );
-      for (const cardId of active) expect(markdown).toContain(`\`${cardId}\``);
+      // Phase 2 D8: SKILL.md carries the count plus a pointer; the method pack names every active id.
+      expect(markdown).toContain("(ids: `references/method-pack.md`)");
+      const pack = readFileSync(resolve(root, `skills/interpret-${system}/references/method-pack.md`), "utf8");
+      for (const cardId of active) expect(pack).toContain(`\`${cardId}\``);
       expect(markdown).toMatch(/attempt a real interpretation/i);
       // Accuracy must not be bought by dropping the per-card limitation duty.
       expect(markdown).toMatch(/keep that obligation an explicit limitation instead of a block/i);

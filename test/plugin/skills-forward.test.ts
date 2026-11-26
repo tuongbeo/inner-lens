@@ -263,8 +263,11 @@ function assertRuntimeSystemFlow(entry: RuntimeSystemFlowCase, markdown: string)
     draft.includes(`The current manifest activates ${active.length} of ${total} \`${entry.system}\` method cards`),
     "real per-system activation count missing",
   );
+  // Phase 2 D8: the drafting step keeps the count and points at the method pack, which lists every id.
+  requireForward(draft.includes("(ids: `references/method-pack.md`)"), "method-pack pointer for active card ids missing");
+  const methodPack = renderPluginSkills().get(`skills/interpret-${entry.system}/references/method-pack.md`) ?? "";
   for (const cardId of active) {
-    requireForward(draft.includes(`\`${cardId}\``), `active card not named in the drafting step: ${cardId}`);
+    requireForward(methodPack.includes(`\`${cardId}\``), `active card not named in the method pack: ${cardId}`);
   }
   requireForward(/attempt a real interpretation/i.test(draft), "real interpretation attempt missing");
   requireForward(

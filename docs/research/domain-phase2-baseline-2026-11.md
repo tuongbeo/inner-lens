@@ -54,6 +54,8 @@ Các `toHaveLength(8)` không liên quan domain (Liuyao bát quái, giữ nguyê
 
 `grep -rn "toHaveLength(8)" test` cho 6 kết quả; chỉ 1 là domain.
 
-## 6. Thử cắt ngân sách SKILL.md ở tầng generator (Task 3, BLOCKED)
+## 6. Ngân sách SKILL.md ở tầng generator (Task 3, DONE)
 
-Thay danh sách id thẻ active ở bước 5 bằng số thẻ + con trỏ `references/method-pack.md` (id đã có ở đó, 11 mục `Method card ID`) chỉ giảm Ziwei 9990 -> 9758 (-232). Cắt thêm các câu thừa không phải quy tắc an toàn (lặp "Retain both returned digests" ở bước 6, gộp câu bước 7, bỏ "for this rendered package", rút vế "the remaining N cards the manifest does not activate...") đưa Ziwei về 9591, Bát Tự 9163, Liuyao 6525 (ký tự). Vẫn thiếu 91 ký tự để đạt 9500; phần còn lại đều là quy tắc an toàn/luồng (I1/I2, repair tối đa một lần, giới hạn attribution, quy tắc temporal) và nhiều câu bị test forward ghim. Không cắt tiếp. Bản vá một phần lưu ở `.superpowers/sdd/2026-11-25-domain-framework-phase2/task-3-partial.patch`; cây làm việc đã hoàn nguyên, chưa commit.
+Quyết định của chủ dự án: mục tiêu dư địa nới từ 9.500 lên **<= 9.600 ký tự** cho cả `interpret-ziwei` và `interpret-bazi`; giới hạn cứng 10.000 giữ nguyên.
+
+Thay danh sách id thẻ active ở bước 5 bằng số thẻ + con trỏ `references/method-pack.md` (id đã có ở đó, 11 mục `Method card ID`) chỉ giảm Ziwei 9990 -> 9758. Cắt thêm các câu thừa không phải quy tắc an toàn (gộp câu bước 7, bỏ "for this rendered package", rút vế "the remaining N cards the manifest does not activate...") đưa Ziwei về **9596**, Bát Tự **9168**, Liuyao **6402** (ký tự). Câu "Retain both returned digests." ở bước 6 được giữ lại vì test forward ghim nó. Không đổi `standards/` hay `src/policies`; I1/I2 và mọi quy tắc an toàn nguyên văn. Test `instruction-accuracy` và `skills-forward` chuyển sang hợp đồng mới: SKILL.md có số thẻ + con trỏ, còn id nằm trong method-pack.

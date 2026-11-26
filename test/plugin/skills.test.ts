@@ -636,6 +636,16 @@ describe("generated Skill package", () => {
   });
 });
 
+describe("SKILL.md size budget", () => {
+  // Phase 2 D8: owner target <= 9,600 chars (hard limit 10,000) leaves headroom for Waves 2a-2c.
+  it("ziwei SKILL.md leaves headroom for Phase 2", () => {
+    for (const entry of systems.filter((candidate) => candidate.system === "ziwei" || candidate.system === "bazi")) {
+      const { skillMarkdown } = renderSystemSkill(entry.system, entry.profileId);
+      expect(skillMarkdown.length, `interpret-${entry.system}`).toBeLessThanOrEqual(9_600);
+    }
+  });
+});
+
 describe("generated skills reuse an existing calculation", () => {
   it.each(["interpret-ziwei", "interpret-bazi", "interpret-liuyao"])("%s step 1 skips to step 3 when the exact canonicalResult is already in the conversation", (name) => {
     const text = readFileSync(join(root, "skills", name, "SKILL.md"), "utf8");
