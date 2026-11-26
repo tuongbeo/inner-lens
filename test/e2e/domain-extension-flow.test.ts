@@ -11,7 +11,7 @@ import {
   MAPPING_REVIEW_LIMITATION,
 } from "../../src/interpretation/runtime/domain-limitations.js";
 import { prepareInterpretation } from "../../src/interpretation/runtime/prepare-interpretation.js";
-import { validateRuntimeReportForTest } from "../../src/interpretation/runtime/validate-runtime-report.js";
+import { validateRuntimeReport, validateRuntimeReportForTest } from "../../src/interpretation/runtime/validate-runtime-report.js";
 import type { CanonicalId } from "../../src/standards/canonical-id.js";
 import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
 import {
@@ -283,4 +283,87 @@ describe("wave 2a: the Phase-1a readings prepare exactly as before (R3)", () => 
       });
     }
   }
+});
+
+/**
+ * Task 9 fix round 1. Production validator (`validateRuntimeReport`, which re-prepares from the real
+ * generated manifest), not the injected seam. Palace binding follows the method card, not only the
+ * block domain: a family/property card block must use a method domain of the reading's common
+ * domain (or the common domain itself) and cite one of its mapped palaces (review Important 1), and
+ * ziwei.method.domain-analysis.v1 never carries an extension domain (review Important 2, finding S4).
+ */
+const DOMAIN_ANALYSIS_CARD = "ziwei.method.domain-analysis.v1";
+const DOMAIN_ANALYSIS_RULE = "ziwei.claim.domain-analysis.v1";
+
+function asCard(evidence: ReturnType<typeof palaceEvidence>, methodCardId: string, claimRuleId: string) {
+  return { ...evidence, methodCardId, claimRuleId };
+}
+
+function realValidate(value: Prepared, report: unknown) {
+  return validateRuntimeReport({
+    canonicalResult: value.canonicalResult,
+    readingContract: value.readingContract,
+    preparedContextDigest: value.context.preparedContextDigest,
+    report,
+    attempt: 1,
+  });
+}
+
+describe("fix round 1: a family/property card block cannot escape palace binding (real validator)", () => {
+  it.each([
+    ["(a) family_social, domains [foo], block foo citing the spouse palace", "family_social", "foo", "ziwei.palace.spouse"],
+    ["(b) family_social, domains [career], block career citing the career palace", "family_social", "career", "ziwei.palace.career"],
+    ["(c) property_mobility, domains [siblings], block siblings citing the siblings palace", "property_mobility", "siblings", "ziwei.palace.siblings"],
+  ] as const)("%s is REPORT_DOMAIN_TARGET_PALACE_MISSING", async (_label, commonDomain, domain, palace) => {
+    const value = await prepare({ commonDomain, domains: [domain] });
+    const result = await realValidate(value, draft(value, [block(domain, [palaceEvidence(value.context, palace)])]));
+    expect(result.valid).toBe(false);
+    expect(codes(result)).toEqual(["REPORT_DOMAIN_TARGET_PALACE_MISSING"]);
+  });
+
+  it("an unrequested domain on a family card block is still REPORT_DOMAIN_UNREQUESTED", async () => {
+    const value = await prepare({ commonDomain: "family_social", domains: ["siblings"] });
+    const result = await realValidate(value, draft(value, [block("foo", [palaceEvidence(value.context, "ziwei.palace.siblings")])]));
+    expect(codes(result)).toContain("REPORT_DOMAIN_UNREQUESTED");
+  });
+
+  it("legitimate blocks still validate: siblings citing siblings, and family_social citing any one family palace", async () => {
+    const siblings = await prepare({ commonDomain: "family_social", domains: ["siblings"] });
+    expect(codes(await realValidate(siblings, draft(siblings, [block("siblings", [palaceEvidence(siblings.context, "ziwei.palace.siblings")])])))).toEqual([]);
+    const general = await prepare({ commonDomain: "family_social", domains: ["family_social"] });
+    for (const palace of ["ziwei.palace.siblings", "ziwei.palace.children", "ziwei.palace.parents", "ziwei.palace.friends"]) {
+      expect(codes(await realValidate(general, draft(general, [block("family_social", [palaceEvidence(general.context, palace)])]))), palace).toEqual([]);
+    }
+    const property = await prepare({ commonDomain: "property_mobility", domains: ["property_mobility"] });
+    expect(codes(await realValidate(property, draft(property, [block("property_mobility", [palaceEvidence(property.context, "ziwei.palace.travel")])])))).toEqual([]);
+  });
+});
+
+describe("fix round 1: extension domains belong only to the extension card (S4 precedence, real validator)", () => {
+  it.each([
+    ["family_social", "siblings", "ziwei.palace.siblings"],
+    ["family_social", "social", "ziwei.palace.friends"],
+    ["family_social", "family_social", "ziwei.palace.parents"],
+    ["property_mobility", "property", "ziwei.palace.property"],
+    ["property_mobility", "mobility", "ziwei.palace.travel"],
+    ["property_mobility", "property_mobility", "ziwei.palace.travel"],
+  ] as const)("a domain-analysis block for %s / %s is REPORT_DOMAIN_METHOD_CARD_MISMATCH", async (commonDomain, domain, palace) => {
+    const value = await prepare({ commonDomain, domains: [domain] });
+    const evidence = asCard(palaceEvidence(value.context, palace), DOMAIN_ANALYSIS_CARD, DOMAIN_ANALYSIS_RULE);
+    const result = await realValidate(value, draft(value, [{ ...block(domain, [evidence]), claimRuleId: DOMAIN_ANALYSIS_RULE }]));
+    expect(result.valid).toBe(false);
+    expect(codes(result)).toContain("REPORT_DOMAIN_METHOD_CARD_MISMATCH");
+  });
+
+  it.each([
+    ["relationship_partnership", "relationship", "ziwei.palace.spouse"],
+    ["career_authority", "career", "ziwei.palace.career"],
+    ["wealth_resources", "wealth", "ziwei.palace.wealth"],
+    ["self_operating_style", "life", "ziwei.palace.life"],
+  ] as const)("a Phase-1a domain-analysis block (%s / %s) is untouched by the precedence rule", async (commonDomain, domain, palace) => {
+    const value = await prepare({ commonDomain, domains: [domain] });
+    const evidence = asCard(palaceEvidence(value.context, palace), DOMAIN_ANALYSIS_CARD, DOMAIN_ANALYSIS_RULE);
+    const result = await realValidate(value, draft(value, [{ ...block(domain, [evidence]), claimRuleId: DOMAIN_ANALYSIS_RULE }]));
+    expect(codes(result)).toEqual([]);
+  });
 });

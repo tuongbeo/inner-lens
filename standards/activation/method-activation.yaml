@@ -503,7 +503,8 @@ records:
     # reviews mirrors the review recorded on the claim rule (AI-only, no human expert).
     # oracleRefs: same as the relationship card: ziwei-temporal-oracle cross-checks the natal palace placement of
     # the fourteen major stars plus Zuo-Fu, You-Bi, Wen-Chang and Wen-Qu that the target-palace network reads; it
-    # does NOT cover star brightness or Tian-Kui/Tian-Yue, so those reads are not oracle-backed.
+    # does NOT cover star brightness, Tian-Kui/Tian-Yue, or the palace-network relations (trine palaces and
+    # opposite palace) that the card reads, so those reads are not oracle-backed.
     # No disputeWaivers: no methodology dispute names ziwei.school.zhongzhou.v1 or this card.
     # prepareInterpretation plans the card only for commonDomain family_social or property_mobility
     # (src/interpretation/runtime/attribution-scope.ts).

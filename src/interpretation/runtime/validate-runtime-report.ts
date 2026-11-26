@@ -1,4 +1,4 @@
-import { ziweiTargetPalaces } from "../domain-palace-map.js";
+import { ZIWEI_EXTENDED_DOMAIN_PALACE, ziweiTargetPalaces } from "../domain-palace-map.js";
 import type { InsightSystem } from "../../core/contracts.js";
 import { validateInterpretationReportV2 } from "../../reports/validate-report-v2.js";
 import type { InterpretationReportV2, ReadingContractV2 } from "../../reports/v2-types.js";
@@ -224,17 +224,53 @@ function validateDomainAnalysisDomains(state: ValidationState): void {
   // Its evidence, method, claim, and safety bindings remain enforced elsewhere.
 }
 
+const FAMILY_PROPERTY_CARD = "ziwei.method.family-property-domain.v1";
+const DOMAIN_ANALYSIS_CARD = "ziwei.method.domain-analysis.v1";
+
+/** Method cards cited by a domain block's supporting or counter evidence. */
+function blockMethodCardIds(block: { supportingEvidence: readonly { methodCardId: string }[]; counterEvidence: readonly { methodCardId: string }[] }): Set<string> {
+  return new Set([...block.supportingEvidence, ...block.counterEvidence].map(({ methodCardId }) => methodCardId));
+}
+
+/** Wave 2a domains: every extended common domain and each of its method domains. */
+function isZiweiExtensionDomain(domain: string): boolean {
+  return Object.entries(ZIWEI_EXTENDED_DOMAIN_PALACE).some(([commonDomain, palaces]) =>
+    domain === commonDomain || (palaces !== undefined && Object.hasOwn(palaces, domain)));
+}
+
 /**
  * A Ziwei domain block of the contract's common domain must cite supporting evidence carrying the
- * reviewed target palace. Blocks for other requested domains (a two-domain question) are not bound.
+ * reviewed target palace. Blocks for other requested domains (a two-domain question) are not bound,
+ * except a block citing the family/property extension card: its domain must resolve to target
+ * palaces of the contract's common domain (no unmapped or cross-area domain), and it must cite one.
+ * The extension domains belong only to that card, never to ziwei.method.domain-analysis.v1 (S4).
  */
 function validateDomainTargetPalace(state: ValidationState): void {
   if (state.report === null || state.context === null || state.context.system !== "ziwei") return;
   const commonDomain = state.context.readingContract.commonDomain;
-  if (commonDomain === undefined) return;
   for (const [index, block] of state.report.domainAnalysis.entries()) {
+    const cards = blockMethodCardIds(block);
+    if (cards.has(DOMAIN_ANALYSIS_CARD) && isZiweiExtensionDomain(block.domain)) {
+      error(
+        state,
+        "REPORT_DOMAIN_METHOD_CARD_MISMATCH",
+        `/report/domainAnalysis/${index}/domain`,
+        `The family_social and property_mobility domains belong only to ${FAMILY_PROPERTY_CARD}, never to ${DOMAIN_ANALYSIS_CARD}.`,
+      );
+    }
+    if (commonDomain === undefined) continue;
     const targetPalaces = ziweiTargetPalaces(block.domain, commonDomain);
-    if (targetPalaces.length === 0) continue;
+    if (targetPalaces.length === 0) {
+      if (cards.has(FAMILY_PROPERTY_CARD)) {
+        error(
+          state,
+          "REPORT_DOMAIN_TARGET_PALACE_MISSING",
+          `/report/domainAnalysis/${index}/domain`,
+          "A family/property extension block must use a method domain of the reading's common domain and cite its mapped target palace.",
+        );
+      }
+      continue;
+    }
     if (!block.supportingEvidence.some((evidence) => targetPalaces.some((palace) => evidence.canonicalIds.includes(palace)))) {
       error(
         state,

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { ZIWEI_EXTENDED_DOMAIN_PALACE } from "../../src/interpretation/domain-palace-map.js";
 
@@ -738,18 +738,17 @@ describe("runtime report validation", () => {
     });
   });
 
-  describe("extended target-palace rule (injected family_social map)", () => {
-    const SPOUSE_ID = "ziwei.palace.spouse" as CanonicalId;
-    const MISSING_ID = "ziwei.palace.parents" as CanonicalId;
-    const registry = ZIWEI_EXTENDED_DOMAIN_PALACE as Record<string, unknown>;
-    beforeEach(() => { registry.family_social = { siblings: SPOUSE_ID, parents: MISSING_ID }; });
-    afterEach(() => { delete registry.family_social; });
+  // Task 9 fix round 1: the shipped wave 2a map is used directly (siblings -> ziwei.palace.siblings);
+  // the earlier injected map mutated ZIWEI_EXTENDED_DOMAIN_PALACE and deleted its shipped entry.
+  describe("extended target-palace rule (shipped family_social map)", () => {
+    const SIBLINGS_ID = "ziwei.palace.siblings" as CanonicalId;
+    const FAMILY_IDS = Object.values(ZIWEI_EXTENDED_DOMAIN_PALACE.family_social!);
 
-    async function extInput(domain: string, citeSpouse: boolean) {
+    async function extInput(domain: string, citeSiblings: boolean) {
       const input = await activeInput();
-      const spouse = input.context.evidenceIndex.find(({ canonicalIds }) => canonicalIds.includes(SPOUSE_ID))!;
-      const other = input.context.evidenceIndex.find(({ canonicalIds }) => !canonicalIds.includes(SPOUSE_ID))!;
-      const source = citeSpouse ? spouse : other;
+      const siblings = input.context.evidenceIndex.find(({ canonicalIds }) => canonicalIds.includes(SIBLINGS_ID))!;
+      const other = input.context.evidenceIndex.find(({ canonicalIds }) => !canonicalIds.some((id) => FAMILY_IDS.includes(id)))!;
+      const source = citeSiblings ? siblings : other;
       const readingContract = { ...contract(), domains: [domain], commonDomain: "family_social" as const };
       const block = (input.report as any).domainAnalysis[0];
       block.domain = domain;
