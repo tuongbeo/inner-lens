@@ -60,7 +60,8 @@ Baseline `test/fixtures/domain-1a-prepare-baseline.json` được chụp ở com
    - Mọi cung mà evidence của khối đó nói tới (cung sở hữu fact `palaces[i]` và mọi `ziwei.palace.*` trong `canonicalIds`) phải nằm trong mạng 4 cung (cung đích, tam hợp và đối cung đã phát sinh) của một cung đích, trừ hai fact công khai `lifePalaceId`/`bodyPalaceId`. Nếu không thì `REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK`.
 
    Vẫn chưa enforce:
-   - `structuralDiagnosis` của các thẻ khác không bị buộc vào cung.
+   - Ràng buộc thêm ở đợt này chỉ áp dụng cho khối trích `ziwei.method.family-property-domain.v1` và cho kiểm tra thứ tự ưu tiên của `ziwei.method.domain-analysis.v1`. `structuralDiagnosis` thuộc các thẻ active khác (global-star-system, life-body-axis, four-transformations, career-attribution) không bị buộc vào cung hay domain: chúng có thể mang nhãn domain mở rộng (ví dụ `parents`) và trích bất kỳ cung nào. Đã quan sát trong một probe ở final review: một khối `structuralDiagnosis` của global-star-system gắn nhãn `parents` và trích `ziwei.palace.spouse`, trong một lần đọc family_social/[parents], vẫn validate không lỗi. Tương tự, một khối `structuralDiagnosis` của domain-analysis gắn nhãn `relationship` và trích cung phối ngẫu (spouse) vẫn validate trong một lần đọc family_social (hành vi Phase 1a, không đổi). Muốn đóng lỗ hổng này thì phải mở rộng việc từ chối S4 sang mọi thẻ không thuộc family mà mang nhãn domain mở rộng (chỉ siết chặt, thay đổi code nhỏ); việc này được hoãn, chủ dự án quyết định.
+   - Đường lỗi `REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK` luôn trỏ tới `/supportingEvidence`, kể cả khi tham chiếu vi phạm nằm trong `counterEvidence` (chỉ là vấn đề hiển thị). Hiện chưa có test nào ghim quy tắc mạng cho `counterEvidence`.
    - Domain của `structuralDiagnosis` không bị buộc phải nằm trong `readingContract.domains`.
    - Nhiều cung đích (khối chung) được phép dùng hợp các mạng.
    - Câu chữ không được kiểm.
@@ -71,7 +72,7 @@ Baseline `test/fixtures/domain-1a-prepare-baseline.json` được chụp ở com
 
 - **Validator chặt hơn.** Một khối (`domainAnalysis` hoặc `structuralDiagnosis`) trích `ziwei.method.domain-analysis.v1` với domain `social` hoặc `mobility` (hay domain mở rộng khác) giờ bị `REPORT_DOMAIN_METHOD_CARD_MISMATCH`, kể cả khi không có `commonDomain` hoặc `commonDomain` là một lĩnh vực 1a.
 - **Overview của `generate_personal_profile`.** Mọi overview Tử Vi giờ có thêm 4 section (`siblings`, `children`, `parents`, `property`), và `social`/`mobility` hiện `available`/`reviewed-method-card` với thẻ family/property trong mọi lần đọc (chỉ hiển thị).
-- **Version.** Chuỗi version `1.4.0` trong README giờ mô tả nội dung khác với bản 1.4.0 đã nộp. Chủ dự án phải bump version trước mọi lần deploy (S13). Nhánh này không bump.
+- **Version.** Chuỗi version `1.4.0` trong README giờ mô tả nội dung khác với bản 1.4.0 đã nộp. Theo S5, version đi theo bản phát hành chứ không theo đợt; theo S13, việc thực thi bị chặn cho đến khi nộp 1.4.0 và version được quyết định theo từng bản phát hành. Vì vậy chủ dự án phải bump version trước mọi lần deploy. Nhánh này không bump.
 
 ### Mục hoãn
 
