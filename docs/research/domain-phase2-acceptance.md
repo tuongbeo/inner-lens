@@ -25,14 +25,16 @@ Nguồn: `docs/research/domain-phase2-review-result-2026-11.md`. AI-only, chưa 
 
 ### Ngân sách (đo ngày 2026-11-26 bằng lệnh thật)
 
-`SKILL.md` đo theo cách `test/plugin/skills.test.ts` dùng (`renderSystemSkill(...).skillMarkdown.length`, giới hạn `< 10_000`); `SERVER_INSTRUCTIONS` đo bằng `npx tsx` như `docs/research/domain-phase2-baseline-2026-11.md`.
+`SKILL.md` đo trên file đóng gói thật (`readFileSync(...).length`, trùng `renderPackagedSystemSkill(...).skillMarkdown.length`; giới hạn `< 10_000`). Lưu ý: `test/plugin/skills.test.ts` đo bản `renderSystemSkill` cô lập theo profile (bazi 8688), không phải bản đóng gói. `SERVER_INSTRUCTIONS` đo bằng `npx tsx` như `docs/research/domain-phase2-baseline-2026-11.md`.
 
 | Mục | Ký tự | Giới hạn | Còn lại |
 |---|---|---|---|
 | `interpret-ziwei` SKILL.md | 9596 | 10_000 | 404 |
-| `interpret-bazi` SKILL.md | 8688 | 10_000 | 1312 |
+| `interpret-bazi` SKILL.md | 9168 | 10_000 | 832 |
 | `interpret-liuyao` SKILL.md | 6402 | 10_000 | 3598 |
 | `SERVER_INSTRUCTIONS` | 17387 | 17_400 | 13 |
+
+Với mục tiêu owner 9_600 cho SKILL.md: ziwei còn dư 4, bazi còn dư 432, liuyao còn dư 3198 ký tự.
 
 Mã thoát check:full-release và SHA đầu nhánh: ghi trong mô tả PR (không ghi vào file để không đổi head).
 
