@@ -17,6 +17,8 @@ export const ZIWEI_DOMAIN_EVIDENCE_MATRIX: Record<ZiweiDomain, readonly string[]
   life: ZIWEI_EVIDENCE_KINDS, career: ZIWEI_EVIDENCE_KINDS, wealth: ZIWEI_EVIDENCE_KINDS,
   relationship: ZIWEI_EVIDENCE_KINDS, health: ZIWEI_EVIDENCE_KINDS,
   social: ZIWEI_EVIDENCE_KINDS, mobility: ZIWEI_EVIDENCE_KINDS,
+  siblings: ZIWEI_EVIDENCE_KINDS, children: ZIWEI_EVIDENCE_KINDS,
+  parents: ZIWEI_EVIDENCE_KINDS, property: ZIWEI_EVIDENCE_KINDS,
 };
 
 export const LIUYAO_DOMAIN_EVIDENCE_MATRIX: Record<LiuyaoDomain, readonly string[]> = {

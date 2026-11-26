@@ -3,7 +3,8 @@ import { type Overview, type OverviewEvidence, type OverviewSection } from "./ov
 
 export const ZIWEI_REQUIRED_DOMAINS = ["life", "career", "wealth", "relationship", "health"] as const;
 
-export type ZiweiDomain = (typeof ZIWEI_REQUIRED_DOMAINS)[number] | "social" | "mobility";
+export type ZiweiDomain = (typeof ZIWEI_REQUIRED_DOMAINS)[number] | "social" | "mobility"
+  | "siblings" | "children" | "parents" | "property";
 
 export type ZiweiEvidence = OverviewEvidence;
 export type ZiweiInterpretationSection = OverviewSection<ZiweiDomain>;
@@ -26,6 +27,10 @@ const domainPalaceNames: Record<ZiweiDomain, readonly string[]> = {
   health: ["疾厄", "Tật Ách"],
   social: ["仆役", "僕役", "交友", "Nô Bộc"],
   mobility: ["迁移", "遷移", "Thiên Di"],
+  siblings: ["兄弟", "Huynh Đệ"],
+  children: ["子女", "子息", "Tử Nữ", "Tử Tức"],
+  parents: ["父母", "Phụ Mẫu"],
+  property: ["田宅", "Điền Trạch"],
 };
 
 const SCHOOL_DECLARATION = "ziwei.school.zhongzhou.v1";

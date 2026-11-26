@@ -1,7 +1,10 @@
+import { createHash } from "node:crypto";
+
 import { describe, expect, it } from "vitest";
 
 import { ZiweiCalculator } from "../src/calculators/ziwei-calculator.js";
-import { createZiweiInterpretationBrief } from "../src/interpretation/ziwei-brief.js";
+import { ZIWEI_REQUIRED_DOMAINS, createZiweiInterpretationBrief } from "../src/interpretation/ziwei-brief.js";
+import { buildCareerFixtures } from "./support/career-fixture.js";
 
 describe("createZiweiInterpretationBrief", () => {
   it("marks legacy domain mappings unavailable and keeps facts display-only", async () => {
@@ -45,5 +48,62 @@ describe("createZiweiInterpretationBrief", () => {
     });
     const brief = createZiweiInterpretationBrief(result);
     expect(brief.schoolDeclaration).toBe("ziwei.school.zhongzhou.v1");
+  });
+});
+
+describe("Phase 2 palace-name variants (Task 5)", () => {
+  const LEGACY_DOMAINS = ["life", "career", "wealth", "relationship", "health", "social", "mobility"];
+
+  async function profileWithRenamed(rename: Record<string, string>): Promise<unknown> {
+    const { ziwei } = await buildCareerFixtures();
+    const display = (ziwei as unknown as { display: { palaces: Array<{ name: string }> } }).display;
+    const palaces = display.palaces.map((palace) => ({ ...palace, name: rename[palace.name] ?? palace.name }));
+    return { ...(ziwei as object), display: { ...display, palaces } };
+  }
+  const sectionOf = (brief: ReturnType<typeof createZiweiInterpretationBrief>, domain: string) =>
+    brief.sections.find((section) => section.domain === domain);
+
+  it.each([
+    ["children", ["子女", "子息", "Tử Nữ", "Tử Tức"], "子女"],
+    ["siblings", ["兄弟", "Huynh Đệ"], "兄弟"],
+    ["parents", ["父母", "Phụ Mẫu"], "父母"],
+    ["property", ["田宅", "Điền Trạch"], "田宅"],
+  ])("maps every %s palace label to its section, still unavailable", async (domain, labels, original) => {
+    for (const label of labels) {
+      const brief = createZiweiInterpretationBrief(await profileWithRenamed({ [original]: label }));
+      expect(sectionOf(brief, domain), `${domain}:${label}`).toMatchObject({
+        mappingStatus: "unavailable",
+        mechanism: "unavailable-no-reviewed-canonical-mapping",
+        methodCardIds: [],
+      });
+      expect(sectionOf(brief, domain)?.evidence[0]).toMatchObject({ kind: "palace", value: label });
+    }
+  });
+
+  it("gives Tử Nữ and Tử Tức the same children section modulo the label", async () => {
+    const nu = sectionOf(createZiweiInterpretationBrief(await profileWithRenamed({ 子女: "Tử Nữ" })), "children")!;
+    const tuc = sectionOf(createZiweiInterpretationBrief(await profileWithRenamed({ 子女: "Tử Tức" })), "children")!;
+    expect(nu.evidence.map(({ id, kind }) => [id, kind])).toEqual(tuc.evidence.map(({ id, kind }) => [id, kind]));
+    expect(nu.mappingStatus).toBe(tuc.mappingStatus);
+  });
+
+  it("routes friends label variants to social and does not throw on unknown labels", async () => {
+    for (const label of ["仆役", "僕役", "交友", "Nô Bộc"]) {
+      const brief = createZiweiInterpretationBrief(await profileWithRenamed({ 仆役: label }));
+      expect(sectionOf(brief, "social"), label).toBeDefined();
+    }
+    const brief = createZiweiInterpretationBrief(await profileWithRenamed({ 子女: "???", 兄弟: "Không rõ", 父母: "", 田宅: "Lạ" }));
+    for (const domain of ["children", "siblings", "parents", "property"]) expect(sectionOf(brief, domain)).toBeUndefined();
+    expect(brief.sections.map((section) => section.domain)).toEqual(expect.arrayContaining(["life", "career", "wealth", "relationship", "health"]));
+  });
+
+  it("keeps required domains and the existing sections byte-for-byte unchanged", async () => {
+    const { ziwei } = await buildCareerFixtures();
+    expect(ZIWEI_REQUIRED_DOMAINS).toEqual(["life", "career", "wealth", "relationship", "health"]);
+    const brief = createZiweiInterpretationBrief(ziwei);
+    const legacy = { ...brief, sections: brief.sections.filter((section) => LEGACY_DOMAINS.includes(section.domain)) };
+    // Hash of the full brief captured at 72652fa, before the new domains existed.
+    expect(createHash("sha256").update(JSON.stringify(legacy)).digest("hex"))
+      .toBe("ec8e2b81b8d9de41300358bd24a4a5fdab042852c75ee53a307a96eb9c805f12");
   });
 });
