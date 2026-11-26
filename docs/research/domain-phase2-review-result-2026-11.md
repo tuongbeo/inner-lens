@@ -1,6 +1,6 @@
 # Kết quả review Domain Framework Phase 2 (2026-11)
 
-Trạng thái: **ghi nhận các vòng review mù của Phase 2. Đợt 2a: round 3 APPROVE, review đã được ghi vào claim rule (`family-property-domain-claim-rules.yaml`, decision approved). Thẻ vẫn `unavailable` cho tới Task 9.**
+Trạng thái: **ghi nhận các vòng review mù của Phase 2. Đợt 2a: round 3 APPROVE, review đã được ghi vào claim rule (`family-property-domain-claim-rules.yaml`, decision approved). Task 9 đã kích hoạt thẻ (`state: active`), chỉ được lập kế hoạch cho `family_social` và `property_mobility`.**
 Spec: `docs/superpowers/specs/2026-11-25-domain-framework-phase2-design.md` (§7.1-§7.2). AI-only, chưa có chuyên gia con người: mọi reviewer là AI (subagent mới, ngữ cảnh mới, được dặn chỉ đọc; harness không ép được điều này).
 
 ## Đợt 2a — thẻ ziwei.method.family-property-domain.v1
@@ -118,6 +118,8 @@ Ghi nhận (Task 8 Step 3): review được ghi vào `standards/reviews/ziwei/fa
 
 ### Điểm Should-fix/Minor của vòng 3 chưa xử lý (đã hết 3 vòng; owner quyết)
 
+Reviewer vòng 3 khuyến nghị sửa S1–S7 trước hoặc cùng lúc với việc ghi nhận review, và nêu S1, S2, S3 là các điểm liên quan nhất tới nguy cơ model nói quá trong các cung gia đình; các điểm này KHÔNG được sửa vì đã chạm giới hạn 3 vòng (owner quyết).
+
 | Mục | Tóm tắt |
 |---|---|
 | S1 | Quy tắc người thứ ba ("other people") chỉ cấm "statement"/"phát biểu", không đủ công thức "statement, hint, tendency, possibility or conditional" dùng ở chỗ khác |
@@ -137,4 +139,4 @@ Ghi nhận (Task 8 Step 3): review được ghi vào `standards/reviews/ziwei/fa
 | M8 | "User-provided context" chưa định nghĩa (được giữ những gì) |
 | M9 | "Structural prominence" có thể đọc như phẩm chất; nên chỉ dùng canonical transformationId |
 
-AI-only, chưa có chuyên gia con người. Approval của vòng 3 gắn với nguyên văn thẻ và claim rule tại commit `a47b640` (trừ câu trạng thái duy nhất của thẻ được cập nhật ở Task 8 Step 3); mọi sửa đổi chữ hành vi sau này để xử lý S1-S7/M1-M9 cần một review mới. Trạng thái: **APPROVED (round 3 of 3), thẻ vẫn `unavailable` chờ Task 9**.
+AI-only, chưa có chuyên gia con người. Approval của vòng 3 gắn với nguyên văn thẻ và claim rule tại commit `a47b640` (trừ câu trạng thái duy nhất của thẻ được cập nhật ở Task 8 Step 3); mọi sửa đổi chữ hành vi sau này để xử lý S1-S7/M1-M9 cần một review mới. Trạng thái: **APPROVED (round 3 of 3); Task 9 kích hoạt thẻ (`state: active`) với claim rule và review này**.

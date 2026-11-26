@@ -726,8 +726,8 @@
       },
       {
         "methodCardId": "ziwei.method.family-property-domain.v1",
-        "status": "unavailable",
-        "reason": "The family and property domain extension card is unavailable until its claim rule is reviewed, and no family_social or property_mobility domain was requested."
+        "status": "applied-no-material",
+        "reason": "The family and property domain extension card is active but applies only to family_social and property_mobility, and neither domain was requested, so no extension block is drawn."
       }
     ],
     "obligationSummary": {

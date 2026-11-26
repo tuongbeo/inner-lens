@@ -24,9 +24,9 @@ export const DOMAIN_TAXONOMY: readonly DomainTaxonomyEntry[] = [
   { commonDomain: "wealth_resources", methodDomains: { bazi: ["wealth"], ziwei: ["wealth"], liuyao: ["application-line"] } },
   { commonDomain: "relationship_partnership", methodDomains: { bazi: ["relationship"], ziwei: ["relationship"], liuyao: ["application-line"] } },
   { commonDomain: "health_vitality", methodDomains: { bazi: ["wellbeing"], ziwei: ["health"] } },
-  { commonDomain: "family_social", methodDomains: { ziwei: ["social"], liuyao: ["application-line"] } },
-  // Ziwei maps `mobility` (Thiên Di) only; Điền Trạch mapping is deferred to Phase 2 (spec section 11).
-  { commonDomain: "property_mobility", methodDomains: { ziwei: ["mobility"], liuyao: ["application-line"] } },
+  // Wave 2a (Phase 2): the Ziwei method domains are the keys of ZIWEI_EXTENDED_DOMAIN_PALACE.
+  { commonDomain: "family_social", methodDomains: { ziwei: ["social", "siblings", "children", "parents"], liuyao: ["application-line"] } },
+  { commonDomain: "property_mobility", methodDomains: { ziwei: ["mobility", "property"], liuyao: ["application-line"] } },
   { commonDomain: "specific_decision_event", methodDomains: { liuyao: ["world-response", "changing-lines", "hexagram-transformation", "application-line"] } },
 ];
 

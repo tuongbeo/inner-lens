@@ -10,15 +10,19 @@ export function attributionRecordInScope(record: Pick<AttributionRecord, "topic"
 }
 
 /**
- * Method cards that exist only for the relationship_partnership domain (spec I2, enforced
- * server-side). Explicit on purpose: career cards are attribution-flagged too and are never dropped.
+ * Method cards planned only for some common domains, keyed by card id (spec I2, enforced
+ * server-side; the validator re-prepares, so citing an out-of-scope card is METHOD_SCHOOL_MISMATCH).
+ * Explicit on purpose: career cards are attribution-flagged too and are never dropped. Wave 2a adds
+ * the family/property extension card, planned only for family_social and property_mobility.
  */
-const RELATIONSHIP_ONLY_METHOD_CARD_IDS: ReadonlySet<string> = new Set([
-  "ziwei.method.relationship-attribution.v1",
-  "bazi.method.relationship-attribution.v1",
+const DOMAIN_SCOPED_METHOD_CARDS: ReadonlyMap<string, ReadonlySet<CommonDomain>> = new Map<string, ReadonlySet<CommonDomain>>([
+  ["ziwei.method.relationship-attribution.v1", new Set<CommonDomain>(["relationship_partnership"])],
+  ["bazi.method.relationship-attribution.v1", new Set<CommonDomain>(["relationship_partnership"])],
+  ["ziwei.method.family-property-domain.v1", new Set<CommonDomain>(["family_social", "property_mobility"])],
 ]);
 
-/** False for a relationship-only card outside relationship_partnership (undefined included); true for every other card. */
+/** False for a domain-scoped card outside its domains (undefined included); true for every other card. */
 export function cardInScope(methodCardId: string, commonDomain: CommonDomain | undefined): boolean {
-  return !RELATIONSHIP_ONLY_METHOD_CARD_IDS.has(methodCardId) || commonDomain === "relationship_partnership";
+  const domains = DOMAIN_SCOPED_METHOD_CARDS.get(methodCardId);
+  return domains === undefined || (commonDomain !== undefined && domains.has(commonDomain));
 }

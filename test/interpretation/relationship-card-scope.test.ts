@@ -57,9 +57,13 @@ async function prepare(system: System, commonDomain: CommonDomain | undefined) {
   return { canonicalResult, readingContract, context };
 }
 
+// Task 9 (wave 2a): the family/property extension card is planned only for family_social and
+// property_mobility, none of which this file prepares, so it is never part of the expected plan here.
+const FAMILY_PROPERTY_CARD = "ziwei.method.family-property-domain.v1";
+
 function fullManifestIds(system: System): string[] {
   return runtimeValidationManifest.methods
-    .filter((method) => method.system === system && method.schoolProfileId === SCHOOL[system])
+    .filter((method) => method.system === system && method.schoolProfileId === SCHOOL[system] && method.id !== FAMILY_PROPERTY_CARD)
     .sort((left, right) => left.order - right.order)
     .map(({ id }) => id as string);
 }

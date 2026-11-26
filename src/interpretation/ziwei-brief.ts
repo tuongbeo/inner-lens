@@ -35,6 +35,13 @@ const domainPalaceNames: Record<ZiweiDomain, readonly string[]> = {
 
 const SCHOOL_DECLARATION = "ziwei.school.zhongzhou.v1";
 
+/** Wave 2a: the six extension domains belong to the extension card, never to ziwei.method.domain-analysis.v1. */
+const EXTENSION_DOMAINS: ReadonlySet<ZiweiDomain> = new Set(["social", "mobility", "siblings", "children", "parents", "property"]);
+
+function methodCardFor(domain: ZiweiDomain): string {
+  return EXTENSION_DOMAINS.has(domain) ? "ziwei.method.family-property-domain.v1" : "ziwei.method.domain-analysis.v1";
+}
+
 function text(value: unknown): string { return typeof value === "string" ? value : ""; }
 function record(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(`Invalid Ziwei profile: ${label} is missing.`);
@@ -85,7 +92,7 @@ export function createZiweiInterpretationBrief(rawProfile: unknown, suppliedSubj
       evidence: evidenceFor(domain, palace),
       mechanism: mapped ? "reviewed-method-card" as const : "unavailable-no-reviewed-canonical-mapping" as const,
       mappingStatus: mapped ? "available" as const : "unavailable" as const,
-      methodCardIds: mapped ? ["ziwei.method.domain-analysis.v1"] : [],
+      methodCardIds: mapped ? [methodCardFor(domain)] : [],
     };
   });
   const subject = suppliedSubject?.trim() || text(profile.input?.subjectName).trim();

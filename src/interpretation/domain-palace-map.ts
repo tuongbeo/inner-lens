@@ -2,8 +2,8 @@ import { parseCanonicalId, type CanonicalId } from "../standards/canonical-id.js
 import { DOMAIN_TAXONOMY, type CommonDomain } from "./domain-taxonomy.js";
 
 /**
- * Reviewed Ziwei common-domain -> palace mapping. Health is tier 3 and social/mobility are
- * deferred to Phase 2, so only four domains are mapped.
+ * Reviewed Phase-1a Ziwei common-domain -> palace mapping (four domains). Health is tier 3;
+ * family_social and property_mobility are mapped by ZIWEI_EXTENDED_DOMAIN_PALACE (Phase 2, wave 2a).
  */
 export const ZIWEI_DOMAIN_PALACE: Readonly<Partial<Record<CommonDomain, CanonicalId>>> = {
   relationship_partnership: parseCanonicalId("ziwei.palace.spouse"),
@@ -19,12 +19,30 @@ function ziweiMethodDomains(commonDomain: CommonDomain): readonly string[] {
 
 /**
  * Extended (Phase 2) Ziwei mapping: common domain -> method domain -> palace. Parallel to
- * ZIWEI_DOMAIN_PALACE, which stays the untouched Phase-1a map. Entries are added later.
+ * ZIWEI_DOMAIN_PALACE, which stays the untouched Phase-1a map. Wave 2a entries mirror
+ * FAMILY_PROPERTY_PALACE_MAP of ziwei.method.family-property-domain.v1 (reviewed claim rule
+ * ziwei.claim.family-property-domain.v1); the method-domain keys equal DOMAIN_TAXONOMY's Ziwei lists.
  */
-export const ZIWEI_EXTENDED_DOMAIN_PALACE: Readonly<Partial<Record<CommonDomain, Readonly<Record<string, CanonicalId>>>>> = {};
+export const ZIWEI_EXTENDED_DOMAIN_PALACE: Readonly<Partial<Record<CommonDomain, Readonly<Record<string, CanonicalId>>>>> = {
+  family_social: {
+    siblings: parseCanonicalId("ziwei.palace.siblings"),
+    children: parseCanonicalId("ziwei.palace.children"),
+    parents: parseCanonicalId("ziwei.palace.parents"),
+    social: parseCanonicalId("ziwei.palace.friends"),
+  },
+  property_mobility: {
+    mobility: parseCanonicalId("ziwei.palace.travel"),
+    property: parseCanonicalId("ziwei.palace.property"),
+  },
+};
 
 type ExtendedMap = typeof ZIWEI_EXTENDED_DOMAIN_PALACE;
 
+/**
+ * The extended branch matches a key of any common domain's extended map, not only the taxonomy list
+ * of that domain; the shipped map's keys equal DOMAIN_TAXONOMY's Ziwei lists (pinned by tests), so
+ * both readings agree.
+ */
 export function isZiweiDomainMapped(ziweiDomain: string, extended: ExtendedMap = ZIWEI_EXTENDED_DOMAIN_PALACE): boolean {
   return DOMAIN_TAXONOMY.some(({ commonDomain }) =>
     ziweiMethodDomains(commonDomain).includes(ziweiDomain) && ZIWEI_DOMAIN_PALACE[commonDomain] !== undefined)
