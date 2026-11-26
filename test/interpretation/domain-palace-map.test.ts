@@ -1,8 +1,13 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
 
 import {
   ZIWEI_DOMAIN_PALACE,
   ZIWEI_EXTENDED_DOMAIN_PALACE,
+  ZIWEI_EXTENSION_DOMAINS,
   isZiweiCommonDomainMapped,
   isZiweiDomainMapped,
   ziweiDomainResolvesTo,
@@ -144,5 +149,51 @@ describe("extended Ziwei domain-palace infrastructure", () => {
     expect(isZiweiDomainMapped("siblings")).toBe(false);
     expect(isZiweiDomainMapped("siblings", ext)).toBe(true);
     expect(isZiweiDomainMapped("foo", ext)).toBe(false);
+  });
+});
+
+/**
+ * S4 drift guard (R-19 follow-up). The precedence rule of the runtime validator reads the static
+ * ZIWEI_EXTENSION_DOMAINS set, not ZIWEI_EXTENDED_DOMAIN_PALACE, so a re-activation that adds map keys must not
+ * silently diverge from it.
+ */
+describe("ZIWEI_EXTENSION_DOMAINS (static S4 set)", () => {
+  const root = join(import.meta.dirname, "..", "..");
+  /** Task 9's shipped map (`git show 375f6eb:src/interpretation/domain-palace-map.ts`) and taxonomy lists. */
+  const TASK_9_MAP: Record<string, readonly string[]> = {
+    family_social: ["siblings", "children", "parents", "social"],
+    property_mobility: ["mobility", "property"],
+  };
+
+  it("lists exactly the two common domains and six method domains", () => {
+    expect([...ZIWEI_EXTENSION_DOMAINS].sort()).toEqual(
+      ["children", "family_social", "mobility", "parents", "property", "property_mobility", "siblings", "social"],
+    );
+  });
+
+  it("contains every common domain and key of the shipped extended map and of the Task 9 map", () => {
+    for (const map of [ZIWEI_EXTENDED_DOMAIN_PALACE as Record<string, Record<string, unknown> | undefined>, Object.fromEntries(
+      Object.entries(TASK_9_MAP).map(([commonDomain, keys]) => [commonDomain, Object.fromEntries(keys.map((key) => [key, true]))]),
+    )]) {
+      for (const [commonDomain, palaces] of Object.entries(map)) {
+        expect(ZIWEI_EXTENSION_DOMAINS.has(commonDomain), commonDomain).toBe(true);
+        for (const key of Object.keys(palaces ?? {})) expect(ZIWEI_EXTENSION_DOMAINS.has(key), key).toBe(true);
+      }
+    }
+  });
+
+  it("contains every method domain of the card's FAMILY_PROPERTY_PALACE_MAP", () => {
+    const card = parse(readFileSync(join(root, "standards/method-cards/ziwei/family-property-domain-v1.yaml"), "utf8")) as { workflow: string[] };
+    const line = card.workflow.find((step) => step.includes("FAMILY_PROPERTY_PALACE_MAP:="))!;
+    expect(line).toBeDefined();
+    const entries = /FAMILY_PROPERTY_PALACE_MAP:=(\S+?),/.exec(line)![1]!.split("|").map((pair) => pair.split("=")[0]!);
+    expect(entries).toHaveLength(6);
+    for (const domain of entries) expect(ZIWEI_EXTENSION_DOMAINS.has(domain), domain).toBe(true);
+  });
+
+  it("contains no Phase-1a method or common domain", () => {
+    for (const domain of ["life", "career", "wealth", "relationship", "health", ...Object.keys(ZIWEI_DOMAIN_PALACE), "health_vitality"]) {
+      expect(ZIWEI_EXTENSION_DOMAINS.has(domain), domain).toBe(false);
+    }
   });
 });

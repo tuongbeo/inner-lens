@@ -802,7 +802,8 @@ describe("runtime report validation", () => {
   });
 
   // Deactivation (R-19): with the shipped, empty extended map the card-bound and extended target-palace rules
-  // are inert. Nothing throws, no family_social block is bound to a palace, and the S4 precedence is silent.
+  // are inert. Nothing throws and no family_social block is bound to a palace. The S4 precedence rule (static
+  // extension-domain set) concerns only ziwei.method.domain-analysis.v1, which this synthetic card is not.
   describe("extended target-palace rule (shipped map, empty after R-19)", () => {
     const SIBLINGS_ID = "ziwei.palace.siblings" as CanonicalId;
     const FAMILY_IDS = Object.values(WAVE_2A_FAMILY);

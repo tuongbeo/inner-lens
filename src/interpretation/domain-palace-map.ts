@@ -24,6 +24,24 @@ function ziweiMethodDomains(commonDomain: CommonDomain): readonly string[] {
  */
 export const ZIWEI_EXTENDED_DOMAIN_PALACE: Readonly<Partial<Record<CommonDomain, Readonly<Record<string, CanonicalId>>>>> = {};
 
+/**
+ * Static set of the wave 2a extension domains: the common domains family_social and property_mobility and the
+ * method domains of FAMILY_PROPERTY_PALACE_MAP of ziwei.method.family-property-domain.v1. Independent of
+ * ZIWEI_EXTENDED_DOMAIN_PALACE (empty while that card is unavailable, ruling R-19), so the runtime validator's
+ * S4 precedence rule keeps ziwei.method.domain-analysis.v1 off these domains in every state. A drift-guard test
+ * requires every extended-map key and every card map entry to be listed here.
+ */
+export const ZIWEI_EXTENSION_DOMAINS: ReadonlySet<string> = new Set([
+  "family_social",
+  "property_mobility",
+  "siblings",
+  "children",
+  "parents",
+  "social",
+  "mobility",
+  "property",
+]);
+
 type ExtendedMap = typeof ZIWEI_EXTENDED_DOMAIN_PALACE;
 
 export function isZiweiDomainMapped(ziweiDomain: string, extended: ExtendedMap = ZIWEI_EXTENDED_DOMAIN_PALACE): boolean {

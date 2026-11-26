@@ -37,8 +37,9 @@ import { buildRelationshipFixtures } from "../support/relationship-fixture.js";
  * active card is converted to its deactivated counterpart, mirroring the unavailable Bazi family card
  * (test/e2e/bazi-family-scope.test.ts): the card is planned, unavailable, only for family_social and
  * property_mobility, with the verbatim "Method ... is unavailable." scaffold line, and any block citing it
- * is rejected with METHOD_CARD_UNAVAILABLE. The card-bound validator rules stay in the code but are inert
- * where they depend on the (now empty) extended map.
+ * is rejected with METHOD_CARD_UNAVAILABLE. The card-bound target-palace and network rules stay in the code but
+ * are inert where they depend on the (now empty) extended map; the S4 precedence rule uses a static
+ * extension-domain set and still applies.
  */
 
 const root = join(import.meta.dirname, "..", "..");
@@ -401,25 +402,65 @@ describe("fix round 1 after R-19: a family/property card block is rejected as un
 });
 
 /**
- * S4 precedence after R-19: isZiweiExtensionDomain reads ZIWEI_EXTENDED_DOMAIN_PALACE, which is empty, so
- * REPORT_DOMAIN_METHOD_CARD_MISMATCH no longer fires (inert, as before Task 9). This is a known gap recorded in
- * the deactivation report: the validator does not by itself stop a ziwei.method.domain-analysis.v1 block on
- * these domains; that card's text keeps family_social and property_mobility as unmapped limitations.
+ * S4 precedence after R-19 (owner decision): isZiweiExtensionDomain uses the static ZIWEI_EXTENSION_DOMAINS set,
+ * not ZIWEI_EXTENDED_DOMAIN_PALACE, so a ziwei.method.domain-analysis.v1 block (domainAnalysis or
+ * structuralDiagnosis) carrying an extension domain is REPORT_DOMAIN_METHOD_CARD_MISMATCH whatever the map and
+ * whatever the reading's commonDomain (including none), while the family/property card stays unavailable.
  */
-describe("fix round 1 after R-19: the S4 precedence rule is inert with the empty extended map (real validator)", () => {
-  it.each([
-    ["family_social", "siblings", "ziwei.palace.siblings"],
-    ["family_social", "social", "ziwei.palace.friends"],
-    ["family_social", "family_social", "ziwei.palace.parents"],
-    ["property_mobility", "property", "ziwei.palace.property"],
-    ["property_mobility", "mobility", "ziwei.palace.travel"],
-    ["property_mobility", "property_mobility", "ziwei.palace.travel"],
-  ] as const)("a domain-analysis block for %s / %s raises no REPORT_DOMAIN_METHOD_CARD_MISMATCH and does not throw", async (commonDomain, domain, palace) => {
-    const value = await prepare({ commonDomain, domains: [domain] });
-    const evidence = asCard(palaceEvidence(value.context, palace), DOMAIN_ANALYSIS_CARD, DOMAIN_ANALYSIS_RULE);
-    const result = await realValidate(value, draft(value, [{ ...block(domain, [evidence]), claimRuleId: DOMAIN_ANALYSIS_RULE }]));
+const EXTENSION_DOMAIN_PALACE: readonly (readonly [string, string])[] = [
+  ["siblings", "ziwei.palace.siblings"],
+  ["children", "ziwei.palace.children"],
+  ["parents", "ziwei.palace.parents"],
+  ["social", "ziwei.palace.friends"],
+  ["mobility", "ziwei.palace.travel"],
+  ["property", "ziwei.palace.property"],
+  ["family_social", "ziwei.palace.parents"],
+  ["property_mobility", "ziwei.palace.travel"],
+];
+const S4_COMMON_DOMAINS: readonly (CommonDomain | undefined)[] = ["family_social", "property_mobility", "career_authority", "relationship_partnership", undefined];
+
+describe("S4 precedence after R-19: restored by the static extension-domain set (real validator)", () => {
+  for (const section of ["domainAnalysis", "structuralDiagnosis"] as const) {
+    for (const commonDomain of S4_COMMON_DOMAINS) {
+      it.each(EXTENSION_DOMAIN_PALACE)(`${section}, commonDomain ${String(commonDomain)}: a domain-analysis block for %s is exactly REPORT_DOMAIN_METHOD_CARD_MISMATCH`, async (domain, palace) => {
+        const value = await prepare({ commonDomain, domains: [domain] });
+        const evidence = asCard(palaceEvidence(value.context, palace), DOMAIN_ANALYSIS_CARD, DOMAIN_ANALYSIS_RULE);
+        const blocks = [{ ...block(domain, [evidence]), claimRuleId: DOMAIN_ANALYSIS_RULE }];
+        const report = section === "domainAnalysis" ? draft(value, blocks) : draftStructural(value, blocks);
+        const result = await realValidate(value, report);
+        expect(result.valid).toBe(false);
+        expect(codes(result)).toEqual(["REPORT_DOMAIN_METHOD_CARD_MISMATCH"]);
+        expect(result.errors[0]!.path).toBe(`/report/${section}/0/domain`);
+      });
+    }
+  }
+
+  it("a family-card block is not additionally flagged by the S4 branch (exact unavailable-card codes)", async () => {
+    for (const section of ["domainAnalysis", "structuralDiagnosis"] as const) {
+      const value = await prepare({ commonDomain: "family_social", domains: ["siblings"] });
+      const blocks = [block("siblings", [palaceEvidence(value.context, "ziwei.palace.siblings")])];
+      const result = await realValidate(value, section === "domainAnalysis" ? draft(value, blocks) : draftStructural(value, blocks));
+      expect(codes(result), section).toEqual(UNAVAILABLE_CARD_CODES);
+    }
+  });
+
+  it("a block mixing family-card and domain-analysis evidence on an extension domain is also MISMATCH", async () => {
+    const value = await prepare({ commonDomain: "family_social", domains: ["siblings"] });
+    const mixed = block("siblings", [
+      palaceEvidence(value.context, "ziwei.palace.siblings"),
+      asCard(palaceEvidence(value.context, "ziwei.palace.siblings"), DOMAIN_ANALYSIS_CARD, DOMAIN_ANALYSIS_RULE),
+    ]);
+    const result = await realValidate(value, draft(value, [mixed]));
+    expect(result.valid).toBe(false);
+    expect(codes(result)).toContain("REPORT_DOMAIN_METHOD_CARD_MISMATCH");
+    expect(codes(result)).toContain("METHOD_CARD_UNAVAILABLE");
+  });
+
+  it("a health_vitality domain-analysis block for health is not MISMATCH", async () => {
+    const value = await prepare({ commonDomain: "health_vitality", domains: ["health"] });
+    const evidence = asCard(palaceEvidence(value.context, "ziwei.palace.health"), DOMAIN_ANALYSIS_CARD, DOMAIN_ANALYSIS_RULE);
+    const result = await realValidate(value, draft(value, [{ ...block("health", [evidence]), claimRuleId: DOMAIN_ANALYSIS_RULE }]));
     expect(codes(result)).not.toContain("REPORT_DOMAIN_METHOD_CARD_MISMATCH");
-    expect(codes(result)).not.toContain("REPORT_DOMAIN_TARGET_PALACE_MISSING");
   });
 
   it.each([
@@ -476,11 +517,12 @@ describe("final-review fix wave after R-19: structuralDiagnosis binding (real va
     expect(codes(result)).toEqual(UNAVAILABLE_CARD_CODES);
   });
 
-  it("P5 family_social: a domain-analysis structural block for parents raises no REPORT_DOMAIN_METHOD_CARD_MISMATCH (S4 inert)", async () => {
+  it("P5 family_social: a domain-analysis structural block for parents is REPORT_DOMAIN_METHOD_CARD_MISMATCH (static set)", async () => {
     const value = await prepare({ commonDomain: "family_social", domains: ["parents"] });
     const evidence = asCard(palaceEvidence(value.context, "ziwei.palace.parents"), DOMAIN_ANALYSIS_CARD, DOMAIN_ANALYSIS_RULE);
     const result = await realValidate(value, draftStructural(value, [{ ...block("parents", [evidence]), claimRuleId: DOMAIN_ANALYSIS_RULE }]));
-    expect(codes(result)).not.toContain("REPORT_DOMAIN_METHOD_CARD_MISMATCH");
+    expect(result.valid).toBe(false);
+    expect(codes(result)).toEqual(["REPORT_DOMAIN_METHOD_CARD_MISMATCH"]);
   });
 
   it("a family-card domain block citing a palace outside the target's network is rejected as unavailable (network rule inert)", async () => {
@@ -523,6 +565,8 @@ describe("final-review fix wave after R-19: structuralDiagnosis binding (real va
   it.each([
     ["relationship_partnership", "relationship", "ziwei.palace.spouse"],
     ["career_authority", "career", "ziwei.palace.career"],
+    ["wealth_resources", "wealth", "ziwei.palace.wealth"],
+    ["self_operating_style", "life", "ziwei.palace.life"],
   ] as const)("a domain-analysis structural block for %s is unaffected", async (commonDomain, domain, palace) => {
     const value = await prepare({ commonDomain, domains: [domain] });
     const evidence = asCard(palaceEvidence(value.context, palace), DOMAIN_ANALYSIS_CARD, DOMAIN_ANALYSIS_RULE);
