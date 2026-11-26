@@ -1,6 +1,6 @@
 # Nghiệm thu Domain Framework Phase 2
 
-Trạng thái: **mới xong đợt 2a. Đợt 2b bị bỏ qua, đợt 2c và "Wave cuối" chưa làm.** Tài liệu này ghi nhận kết quả thật, kể cả các giới hạn chưa xử lý.
+Trạng thái: **đợt 2a xong (active). Đợt 2b bị bỏ qua (UNSURE). Đợt 2c đã soạn nhưng KHÔNG được approve và giữ `unavailable`. "Wave cuối" chưa làm.** Tài liệu này ghi nhận kết quả thật, kể cả các giới hạn chưa xử lý.
 
 ## Đợt 2a
 
@@ -78,11 +78,92 @@ Baseline `test/fixtures/domain-1a-prepare-baseline.json` được chụp ở com
 
 - S1–S7 (và M1–M9) của review vòng 3 vẫn mở.
 - Đợt 2b bị bỏ qua (enum compat recommendation UNSURE, theo `docs/research/domain-phase2-enum-compat-spike-2026-11.md`), nên `inner_life_leisure`/Phúc Đức chưa được giao.
-- Bazi có giới hạn "no reviewed structure" cho `property_mobility` và `family_social` cho đến đợt 2c.
+- Bazi có giới hạn "no reviewed structure" cho `property_mobility` và `family_social`; đợt 2c không gỡ được giới hạn này (xem mục 2c).
+
+## Đợt 2b
+
+**Bỏ qua (UNSURE).** Spike tương thích enum cho `inner_life_leisure` có kết luận UNSURE, nên Task 11–15 không chạy. Xem `docs/research/domain-phase2-enum-compat-spike-2026-11.md`.
 
 ## Đợt 2c
 
-Chưa làm.
+**Đã soạn, KHÔNG approve, giữ `state: unavailable`. Task 20 (kích hoạt) bị bỏ qua.**
+
+### Phạm vi
+
+- Bazi `family_social`: thẻ `bazi.method.family-structure.v1` (`standards/method-cards/bazi/family-structure-v1.yaml`) và claim rule `bazi.claim.family-structure.v1` (`standards/reviews/bazi/family-structure-claim-rules.yaml.pending`, `reviews: []`). Mục activation giữ `state: unavailable`.
+- `bazi-brief` có thêm section `family` chỉ để hiển thị (display-only), gồm evidence id của bốn trụ (Task 17); state `unavailable`, không có `methodCardIds`.
+
+### Nhánh nguồn
+
+Cổng nguồn chọn nhánh 2b: chỉ một nguồn là 《淵海子平》; 《子平真詮》 không được ghim. Xem `docs/research/domain-phase2-bazi-source-gate-2026-11.md`.
+
+### Kết quả review
+
+Nguồn: `docs/research/domain-phase2-review-result-2026-11.md`, mục "Đợt 2c". Blind, AI-only, mỗi vòng một reviewer mới; chưa có chuyên gia con người.
+
+| Vòng | Verdict | Bản review |
+|---|---|---|
+| R1 | REVISE (2 Blocking, 8 Should-fix, 9 Minor) | `docs/research/domain-phase2-blind-review-2c-r1.md` |
+| R2 | REVISE (2 Blocking, 8 Should-fix, 8 Minor) | `docs/research/domain-phase2-blind-review-2c-r2.md` |
+| R3 | REVISE (1 Blocking, 6 Should-fix, 9 Minor) | `docs/research/domain-phase2-blind-review-2c-r3.md` |
+
+Đã hết giới hạn 3 vòng (spec S3/S10), nên thẻ không được approve. B1 còn mở: thẻ ghi công dòng 912 cho mục cha và mẹ riêng ở trụ tháng, trong khi dòng 912 nói 月为父母 chung; đây là cùng kiểu suy diễn mà thẻ cấm ở chỗ khác.
+
+### Chặn cấu trúc ở cổng kích hoạt
+
+Độc lập với review, task 20 còn bị chặn bởi code hiện có:
+
+- `src/standards/method-activation.ts` (hàm `assertClassicalTextAuthorityPolicy`, dòng 398-421): claim rule đang active trích nguồn role `classical-text` mà thẻ không khai `attributionCatalog: true` thì bị từ chối.
+- `src/standards/claim-rule-review.ts` (hàm `assertClassicalTextReviewSources`, dòng 278-291): cùng quy tắc ở lớp review, nên một review cũng không thể ghi vào `standards/` cho thẻ này.
+- Cờ `attributionCatalog: true` dành riêng cho các thẻ attribution nghề nghiệp/quan hệ. Theo phân tích trong lúc review, bật cờ đòi id thẻ dạng `.method.<topic>-attribution.` với topic thuộc `career|relationship`, một file dưới `standards/registry/attributions` (đã đóng băng), và `validate-runtime-report` sẽ yêu cầu attribution trên mọi khối. Phần này chưa được kiểm lại bằng thử nghiệm khi viết tài liệu.
+- Phạm vi nguồn `classic.yuanhai-ziping` trong `standards/sources/source-register.yaml` hiện ghi "for career-attribution citation only".
+- Khi kích hoạt còn cần một `disputeWaiver` cho `bazi.dispute.useful-god-concepts` (theo mẫu thẻ quan hệ), vì `standards/disputes/bazi-useful-god-concepts.yaml` liệt kê school ziping-structure.
+
+Như vậy ngay cả một thẻ đã approve cũng không kích hoạt được nếu không đổi code hoặc đổi cơ sở nguồn.
+
+### Quyết định cần chủ dự án (owner)
+
+| Lựa chọn | Nội dung | Ghi chú |
+|---|---|---|
+| (2) | Sửa hẹp cổng ở `method-activation.ts` và `claim-rule-review.ts`, thêm cờ schema (ví dụ `classicalTextBasis: structural`) cho phép `classical-text` ở thẻ không phải attribution; cập nhật scope text của `classic.yuanhai-ziping` | Đảo ngược quyết định trước đó (D3/R3); cần chủ dự án đồng ý |
+| (3) | Đổi cơ sở của claim rule sang `jinchenma94-bazi-method-authority` (method-authority, phạm vi ziping) | Mâu thuẫn với nhánh nguồn đơn 2b đã chọn; cần nghiên cứu thêm |
+| (4) | Giữ đợt 2c ở trạng thái "đã soạn nhưng unavailable" | Trạng thái hiện tại |
+
+Sau lựa chọn (2) hoặc (3) vẫn phải xử lý B1 và các mục S/M còn mở, chạy review mới, và thêm disputeWaiver; không có điều nào trong đó được hứa ở đây.
+
+### Ảnh hưởng tới người dùng
+
+- Bazi `family_social` (và `property_mobility`) vẫn trả về dữ kiện đã tính kèm giới hạn "Chưa có cấu trúc Bát Tự đã review cho lĩnh vực này; chỉ có dữ kiện đã tính." (Task 6; `BAZI_UNAVAILABLE_COMMON_DOMAINS` không đổi).
+- Section `family` mới xuất hiện trong profile overview của mọi lá số Bazi, chỉ để hiển thị, state `unavailable`.
+
+### Ngân sách (đo ngày 2026-11-26 bằng lệnh thật)
+
+Đo như mục 2a: `readFileSync(...).length` cho SKILL.md và `npx tsx` cho `SERVER_INSTRUCTIONS`.
+
+| Mục | Ký tự | Giới hạn | Còn lại |
+|---|---|---|---|
+| `interpret-ziwei` SKILL.md | 9596 | 10_000 | 404 |
+| `interpret-bazi` SKILL.md | 9168 | 10_000 | 832 |
+| `interpret-liuyao` SKILL.md | 6402 | 10_000 | 3598 |
+| `SERVER_INSTRUCTIONS` | 17389 | 17_400 | 11 |
+
+(Số `SERVER_INSTRUCTIONS` ở mục 2a là 17387 tại thời điểm đo lúc đó; hiện là 17389.)
+
+### Ghi chú về test
+
+- `generator.test.ts`: số nguồn được ghim đổi 165 -> 164 -> 162 khi các dòng trích của thẻ được rút gọn.
+- Một test thẻ Bazi kiểm từ "agree" theo nguyên từ (whole-word), nên câu "Agreement between two lines ... is never corroboration" được phép.
+- Khóa map nội bộ là `spouse-position`, còn nhãn hiển thị là "partner position (male chart only)".
+
+### Mục còn mở
+
+B1 (round 3), S1–S6 và M1–M9 của round 3 chưa được sửa; tóm tắt trong `docs/research/domain-phase2-review-result-2026-11.md`. Mọi sửa chữ hành vi cần review mới.
+
+### Nghiệm thu thủ công (A2) cho 2c
+
+| Kịch bản | Kết quả trên ChatGPT | Trạng thái |
+|---|---|---|
+| A2: hỏi family_social trên lá số Bát Tự (kỳ vọng: dữ kiện đã tính + giới hạn) |  | nghiệm thu thủ công trên ChatGPT CHƯA chạy |
 
 ## Wave cuối
 

@@ -81,7 +81,7 @@ Test `test/standards/domain-extension-cards.test.ts` thêm assertion ghim từng
 | M6 | Claim rule làm rơi điều cấm đã duyệt "Không ngụ ý rằng phân loại cấu trúc đã cung cấp một ánh xạ cung-lĩnh vực đã được xét duyệt khi ánh xạ đó chưa tồn tại" (zhongzhou-domain-claim-rules.yaml:158) |
 | M7 | Danh sách nhóm bằng chứng khác nhau giữa hai file (thẻ: ba nhóm; claim rule: năm thứ, gồm tứ hóa và trục Mệnh–Thân) |
 
-### Round 3: revision applied, pending re-review
+### Sau Round 2: revision applied (được review ở Round 3)
 
 Chỉ siết chữ, không nới điều cấm nào, không thêm quyền nào. Thẻ vẫn `unavailable`; claim rule vẫn `.pending` với `reviews: []`; các file frozen (career, relationship, domain-analysis, `standards/registry/attributions/*.yaml`) không đổi byte nào.
 
@@ -232,7 +232,7 @@ Test `test/standards/domain-extension-cards.test.ts` ghim câu chữ mới của
 | M7 | Trích 支妻/妻妾 gọi tên vợ và thiếp trong khi vai trò phải là bạn đời |
 | M8 | Ghi chú tham chiếu về claim rule ziping-domain; không cần sửa |
 
-### Round 3: revision applied, pending re-review
+### Sau Round 2: revision applied (được review ở Round 3)
 
 Chỉ siết chữ, không nới điều cấm nào, không thêm quyền nào. Thẻ vẫn `unavailable`, claim rule vẫn `.yaml.pending` với `reviews: []`, file frozen không đổi byte nào. Ruling R-16 của controller quyết B1 và B2: vì cổng không bao giờ qua được, thẻ không phát kết luận vật chất nào.
 
@@ -258,3 +258,38 @@ Chỉ siết chữ, không nới điều cấm nào, không thêm quyền nào. 
 | M8 | Không đổi |
 
 Test `test/standards/domain-extension-cards.test.ts` (khối Bát Tự được viết lại) ghim các câu cố định giống nhau ở hai file. Test cũng ghim việc vắng mặt của nội dung đã xóa (cách nói "chưa đủ bằng chứng", ví dụ "con trai", locator và con trỏ 906/908/910/1022/1074, Thập Thần, các cụm ghi nhớ) trong thẻ, claim rule và method pack sinh ra, và không nới assertion nào. AI-only, chưa có chuyên gia con người. Theo R-14, thẻ vẫn `unavailable`. Trạng thái: **chờ re-review round 3 (vòng cuối)**.
+
+### Round 3
+
+- Reviewer: AI mới, độc lập, blind, read-only (normalization-safety), không đọc review round 1 và 2. Bản review: `docs/research/domain-phase2-blind-review-2c-r3.md`.
+- Verdict: **REVISE**. 1 Blocking, 6 Should-fix, 9 Minor.
+- Source trace: các đoạn Hán trích (912, 2382, 2384, 2386, 2388) khớp từng chữ với file đã ghim; vấn đề nằm ở câu diễn giải mà mẫu bắt buộc, không phải ở trích dẫn.
+
+| Mục | Tóm tắt |
+|---|---|
+| B1 | Câu công khai bắt buộc ghi dòng 912 "gán trụ tháng cho cha" và "cho mẹ", trong khi dòng 912 gán trụ tháng cho 父母 chung; đây cũng chính là suy diễn mà thẻ cấm ở chỗ khác (lá số nữ). Cách sửa: bỏ mục cha/mẹ ở trụ tháng, hoặc thêm mẫu câu riêng cho mục do dự án dựng mà không ghi công cho dòng đó |
+| S1 | Danh sách literal tính theo trụ, nhưng nhiều đích chỉ là một can hoặc một chi, nên id không thuộc đích lọt vào khối (ví dụ khối vị trí bạn đời liệt kê cả can ngày) |
+| S2 | Cấm `tenGodId` nhưng không cấm tên Thập Thần (正財, Chính Tài...) viết thành văn |
+| S3 | Câu hỏi trực tiếp về vợ/chồng/bạn đời chưa được định tuyến rõ về `relationship_partnership`, còn đường vòng qua thẻ quan hệ |
+| S4 | Ba câu công khai (xây dựng của dự án, hai đoạn cùng tác phẩm đặt cha mẹ khác nhau, nhãn) chưa có câu cố định song ngữ nên thành kênh free-text |
+| S5 | Thẻ diễn giải lại dòng 14 của thẻ quan hệ thay vì chỉ dựa vào ngoại lệ ở dòng 13 và câu 38 của claim rule quan hệ |
+| S6 | Lời công khai cho lá số nữ nên nói rõ nguồn không có dòng trụ-người thân nào viết cho lá số nữ, để "không đánh dấu" không bị hiểu là đã được xác nhận cho cả hai giới |
+| M1 | Danh sách dòng phán đoán không dùng thiếu 2400, 2402, 2404, 1408, 910 |
+| M2 | "(S11)" là tham chiếu nội bộ không giải được |
+| M3 | Nhãn không nhất quán: "vị trí phối ngẫu" và "vị trí bạn đời" |
+| M4 | Thẻ thiếu dấu hiệu "chỉ nhắc để cấm" cho nội dung tài sản/nội tâm (claim rule có) |
+| M5 | "single-source and exploratory" có thể bị đọc như cho phép đặt supportLevel exploratory; cần nói thẻ không phát claim nào có supportLevel |
+| M6 | Câu phủ định về cách đọc Thập Thần theo giới có thể gợi nhớ; nên rút gọn |
+| M7 | Claim rule liệt kê một nhóm evidence bắt buộc trong khi cổng đòi hai; cần chú thích |
+| M8 | Câu "no observation passes MAJOR_CLAIM_GATE" có thể gợi ý quan sát tồn tại nhưng bị giữ lại |
+| M9 | "Everything bazi.method.domain-analysis.v1 forbids stays forbidden here" là tham chiếu chung không kiểm trực tiếp được (chỉ mang tính hình thức) |
+
+### Trạng thái cuối (FINAL STATE) của đợt 2c
+
+Đã hết giới hạn 3 vòng review (spec S3/S10) mà verdict vòng 3 vẫn là REVISE. Vì vậy:
+
+- Thẻ `bazi.method.family-structure.v1` **KHÔNG được approve** và giữ `state: unavailable`.
+- Claim rule `bazi.claim.family-structure.v1` giữ nguyên đuôi `.yaml.pending`, `reviews: []`; không có review nào được ghi vào `standards/`.
+- Task 20 (kích hoạt đợt 2c) **bị bỏ qua**: lý do 1 là S10 (thẻ chưa approved); lý do 2 là một chặn cấu trúc độc lập, xem mục 2c trong `docs/research/domain-phase2-acceptance.md`.
+- B1 (vòng 3) cùng S1–S6 và M1–M9 **chưa được sửa**; cần chủ dự án quyết định, và mọi sửa chữ hành vi sau này cần một review mới.
+- Cả ba vòng đều là AI-only; chưa có chuyên gia con người.
