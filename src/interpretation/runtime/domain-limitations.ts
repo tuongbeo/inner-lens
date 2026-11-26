@@ -29,6 +29,17 @@ export const MAPPING_REVIEW_LIMITATION = Object.freeze({
   en: "The palace-to-domain mapping was cross-checked and reviewed by AI only; no human expert has reviewed it.",
 } as const satisfies Record<Lang, string>);
 
+export const BAZI_DOMAIN_UNAVAILABLE_LIMITATION: Readonly<Record<Lang, string>> = Object.freeze({
+  vi: "Chưa có cấu trúc Bát Tự đã review cho lĩnh vực này; chỉ có dữ kiện đã tính.",
+  en: "No reviewed Bazi structure exists for this domain yet; only calculated facts are available.",
+} as const satisfies Record<Lang, string>);
+
+/** Domains with no reviewed Bazi structure. Task 20 removes `family_social` from this set. */
+const BAZI_UNAVAILABLE_COMMON_DOMAINS: ReadonlySet<CommonDomain> = new Set<CommonDomain>([
+  "property_mobility",
+  "family_social",
+]);
+
 /** Limitations a report must carry for the contract's common domain; `[]` when none is set. */
 export function domainLimitations(system: InsightSystem, contract: ReadingContractV2): string[] {
   const { commonDomain, language } = contract;
@@ -38,6 +49,9 @@ export function domainLimitations(system: InsightSystem, contract: ReadingContra
   if (domainLine !== undefined) lines.push(domainLine);
   if (system === "ziwei" && isZiweiCommonDomainMapped(commonDomain)) {
     lines.push(MAPPING_REVIEW_LIMITATION[language]);
+  }
+  if (system === "bazi" && BAZI_UNAVAILABLE_COMMON_DOMAINS.has(commonDomain)) {
+    lines.push(BAZI_DOMAIN_UNAVAILABLE_LIMITATION[language]);
   }
   return lines;
 }

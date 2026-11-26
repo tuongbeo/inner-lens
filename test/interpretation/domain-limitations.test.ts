@@ -4,6 +4,7 @@ import { ZIWEI_EXTENDED_DOMAIN_PALACE } from "../../src/interpretation/domain-pa
 import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 
 import {
+  BAZI_DOMAIN_UNAVAILABLE_LIMITATION,
   DOMAIN_LIMITATIONS,
   MAPPING_REVIEW_LIMITATION,
   domainLimitations,
@@ -74,6 +75,39 @@ describe("domainLimitations", () => {
   });
 });
 
+describe("domainLimitations bazi unavailable-domain limitation", () => {
+  it("carries the exact fixed vi copy and an en equivalent", () => {
+    expect(BAZI_DOMAIN_UNAVAILABLE_LIMITATION.vi).toBe(
+      "Chưa có cấu trúc Bát Tự đã review cho lĩnh vực này; chỉ có dữ kiện đã tính.",
+    );
+    expect(BAZI_DOMAIN_UNAVAILABLE_LIMITATION.en.length).toBeGreaterThan(0);
+  });
+
+  it.each(["property_mobility", "family_social"] as const)("appends the line after the domain line for bazi %s in vi and en", (domain) => {
+    for (const lang of ["vi", "en"] as const) {
+      expect(domainLimitations("bazi", contract(lang, domain))).toEqual([
+        DOMAIN_LIMITATIONS[domain]![lang],
+        BAZI_DOMAIN_UNAVAILABLE_LIMITATION[lang],
+      ]);
+    }
+  });
+
+  it.each(["relationship_partnership", "career_authority"] as const)("does not add the line for bazi %s", (domain) => {
+    for (const lang of ["vi", "en"] as const) {
+      expect(domainLimitations("bazi", contract(lang, domain))).not.toContain(BAZI_DOMAIN_UNAVAILABLE_LIMITATION[lang]);
+    }
+  });
+
+  it("does not add the line for ziwei property_mobility", () => {
+    expect(domainLimitations("ziwei", contract("en", "property_mobility"))).toEqual([DOMAIN_LIMITATIONS.property_mobility!.en]);
+  });
+
+  it("adds the line exactly once", () => {
+    const lines = domainLimitations("bazi", contract("vi", "family_social"));
+    expect(lines.filter((l) => l === BAZI_DOMAIN_UNAVAILABLE_LIMITATION.vi)).toHaveLength(1);
+  });
+});
+
 describe("domainLimitations with an extended Ziwei mapping", () => {
   const extended = ZIWEI_EXTENDED_DOMAIN_PALACE as Record<string, unknown>;
   afterEach(() => { delete extended.family_social; });
@@ -88,6 +122,9 @@ describe("domainLimitations with an extended Ziwei mapping", () => {
       DOMAIN_LIMITATIONS.family_social!.en,
       MAPPING_REVIEW_LIMITATION.en,
     ]);
-    expect(domainLimitations("bazi", contract("en", "family_social"))).toEqual([DOMAIN_LIMITATIONS.family_social!.en]);
+    expect(domainLimitations("bazi", contract("en", "family_social"))).toEqual([
+      DOMAIN_LIMITATIONS.family_social!.en,
+      BAZI_DOMAIN_UNAVAILABLE_LIMITATION.en,
+    ]);
   });
 });
