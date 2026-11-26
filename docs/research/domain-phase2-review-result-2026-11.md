@@ -203,4 +203,58 @@ Chỉ siết chữ, không nới điều cấm nào, không thêm quyền nào. 
 | M8 | 门户 không bao giờ được diễn giải là household, estate hay property; các từ rủi ro cao vẫn chỉ nằm trong điều cấm |
 | M9 | Không đổi; "xu hướng", "khả năng" vẫn chỉ nằm trong điều cấm |
 
-Test `test/standards/domain-extension-cards.test.ts` ghim câu chữ mới của từng mục, ghim việc vắng mặt của nội dung đã xóa trong cả thẻ, claim rule và method pack sinh ra, và không nới assertion nào. Trạng thái: **chờ re-review round 2**.
+Test `test/standards/domain-extension-cards.test.ts` ghim câu chữ mới của từng mục, ghim việc vắng mặt của nội dung đã xóa trong cả thẻ, claim rule và method pack sinh ra, và không nới assertion nào. Trạng thái: đã re-review ở round 2 (bên dưới).
+
+### Round 2
+
+- Reviewer: AI mới, độc lập, blind, read-only (normalization-safety), không đọc review round 1. Bản review: `docs/research/domain-phase2-blind-review-2c-r2.md`.
+- Verdict: **REVISE**. 2 Blocking, 8 Should-fix, 8 Minor.
+- Source trace: mọi đoạn Hán trích (912, 2382, 2384, 2386, 2388, các vế đầu của 908 và 1074) khớp từng chữ. sha256 của file đã ghim khớp manifest.
+
+| Mục | Tóm tắt |
+|---|---|
+| B1 | "Ghi là chưa đủ bằng chứng" cho phép model vẫn viết quan sát rồi gắn nhãn; "structural observation" chưa được định nghĩa |
+| B2 | Nhãn trụ↔quan hệ là kết luận vật chất duy nhất, đi vòng qua cổng; ví dụ centralFinding "can trụ giờ là vị trí được gán cho con trai" mâu thuẫn với "kết quả luôn là dữ kiện cộng giới hạn" |
+| S1 | Mâu thuẫn: câu hỏi chỉ về cha hay chỉ về mẹ trên lá số nữ vừa "không chọn trụ" vừa "nhận khối cha mẹ ở trụ tháng" (ánh xạ theo suy diễn) |
+| S2 | Lời công khai "dùng chung" nối hai nhãn quan hệ qua một quan hệ, trái với lệnh cấm nối hai nhãn |
+| S3 | Câu lược bỏ có điều kiện báo hiệu có xung/hại; chỉ hiện các quan hệ hợp gây lệch về phía tốt |
+| S4 | Ví dụ "con trai" đọc như "con trai của bạn"; "anh trai/em trai" ngầm khẳng định thứ bậc và sự tồn tại |
+| S5 | Locator cả dòng 908 và 1074 trỏ tới phần chưa trích là bảng lục thân qua Thập Thần và phán đoán về đạo đức phụ nữ; các con trỏ "906, 908, 910, 1022" gợi nhớ nội dung |
+| S6 | "Không mượn dòng viết cho lá số nam" sai theo nghĩa đen vì vẫn dùng một phần dòng 912; claim rule thiếu câu công khai cố định |
+| S7 | Chưa trích quyền ở dòng 13 và phạm vi của dòng 14 của thẻ quan hệ; chưa phủ thứ tự ngược (khối phối ngẫu phát trước, câu hỏi quan hệ sau không khớp) |
+| S8 | Hai file cấm khác nhau: "can ngày không bao giờ là khối quan hệ" chỉ có trong ghi chú của claim rule; lời công khai nhãn của thẻ thiếu vế tồn tại; claim rule thiếu câu cố định cho lá số nữ |
+| M1 | Hợp cha mẹ ở can chi trụ năm, cha/mẹ ở trụ tháng là cấu trúc của dự án nhưng chưa công khai |
+| M2 | Mô tả "đơn vị 络绎赋 bốn dòng, được 2384 đặt khung" không chính xác: bài phú bắt đầu ở dòng 2364 và kéo dài quá dòng 2398 |
+| M3 | Dòng 910 không dùng tên Thập Thần, mô tả chưa chính xác |
+| M4 | "Cạnh" (next to) không kiểm được |
+| M5 | "Nhà tôi" có thể nghĩa là nhà ở (property) |
+| M6 | Định nghĩa trạng thái mô tả một trạng thái không thể đạt; kiểm tra phản chứng là rỗng |
+| M7 | Trích 支妻/妻妾 gọi tên vợ và thiếp trong khi vai trò phải là bạn đời |
+| M8 | Ghi chú tham chiếu về claim rule ziping-domain; không cần sửa |
+
+### Round 3: revision applied, pending re-review
+
+Chỉ siết chữ, không nới điều cấm nào, không thêm quyền nào. Thẻ vẫn `unavailable`, claim rule vẫn `.yaml.pending` với `reviews: []`, file frozen không đổi byte nào. Ruling R-16 của controller quyết B1 và B2: vì cổng không bao giờ qua được, thẻ không phát kết luận vật chất nào.
+
+| Mục | Đã sửa |
+|---|---|
+| B1 | Định nghĩa "structural observation" là mọi phát biểu về quan hệ của một trụ với các trụ khác hay yếu tố khác của lá số, ngoài việc liệt kê id của chính trụ đó. Mọi quan sát như vậy không được nêu dưới bất kỳ hình thức, cách rào đón hay nhãn nào. Bỏ cách nói "ghi là chưa đủ bằng chứng". Văn bản duy nhất ngoài các lời công khai và phần liệt kê là một câu giới hạn cố định, có cả bản vi và en, giống nhau ở hai file |
+| B2 | Nhãn FAMILY_PILLAR_MAP chỉ là công khai chọn vị trí và nguồn gốc ("dòng N của nguồn đã ghim gán trụ X cho quan hệ Y; đây là vị trí đọc được chọn cho câu hỏi, không phải một kết luận về lá số hay về người nào"), nằm trong requested-domain-and-target và provenance. Nó không bao giờ là centralFinding hay kết luận vật chất. Xóa ví dụ centralFinding "con trai" |
+| S1 | Câu hỏi chỉ về cha hay chỉ về mẹ trên lá số nữ hay không có giới tính không chọn trụ nào: được hỏi lại thành cha mẹ, hoặc trả lời bằng giới hạn UNAVAILABLE. Hai file thống nhất |
+| S2 | Thay lời công khai "dùng chung" bằng "mỗi khối tự đứng riêng; một trụ xuất hiện trong hai khối được liệt kê trong mỗi khối bằng chính các id của nó, không tham chiếu chéo" |
+| S3 | Không relationId nào được liệt kê, nêu hay ngụ ý trong đầu ra của thẻ (bỏ quan hệ khỏi mọi khối quan hệ). Câu lược bỏ có điều kiện và câu công khai quan hệ bị xóa vì không còn áp dụng |
+| S4 | Chỉ dùng loại quan hệ trung tính (tổ tiên, cha mẹ, cha, mẹ, chú bác, anh em trai, vị trí bạn đời, con cái). Bỏ elder/younger brother và son/daughter khỏi bản đồ; anh em trai là cả trụ tháng, con cái là cả can và chi trụ giờ. Cách chia 兄/弟, 儿/女 theo can chi là cách viết theo vị trí của nguồn, không bao giờ được nêu |
+| S5 | Bỏ locator 908 và 1074, bỏ mọi con trỏ "906, 908, 910, 1022" / "908 so với 1022"; chỉ giữ câu chung "tác phẩm đã ghim có các cách đọc lục thân qua Thập Thần phụ thuộc giới tính mà thẻ này không dùng". Câu về lá số nữ dựa vào quy tắc riêng của thẻ |
+| S6 | Câu cố định ở cả hai file: "một vế được đánh dấu cho lá số nam không bao giờ được áp cho lá số nữ; các vế không đánh dấu của dòng 912 về trụ năm và về cha mẹ ở trụ tháng được áp cho mọi lá số như một quyết định của dự án có công khai". Claim rule có thêm câu công khai cố định cho lá số nữ |
+| S7 | Trích quyền ở dòng 13 và phạm vi của dòng 14 của thẻ `bazi.method.relationship-attribution.v1` (test kiểm hai dòng đó). Thêm thứ tự ngược: khối phối ngẫu phát trước đó không bao giờ là sự thay thế và không được nhắc lại hay dùng để trả lời |
+| S8 | "Can trụ ngày (己身) không bao giờ là một khối quan hệ" có trong workflow của thẻ và trong prohibitedConclusions. Lời công khai nhãn có vế tồn tại ở cả hai file. Các câu cố định giống nhau ở hai file |
+| M1 | Hợp cha mẹ ở trụ năm, cha/mẹ ở trụ tháng và hợp con cái được công khai là cấu trúc của dự án dựng từ các dòng đã trích, không phải phát biểu của nguồn |
+| M2 | Sửa mô tả: các dòng 2382–2388 là câu thơ liên tiếp của bài 络绎赋 (tiêu đề ở dòng 2364, đã đối chiếu); dòng 2384 đặt 妻 ở chi ngày, nên đoạn này được đọc là viết cho chủ thể nam |
+| M3 | Không còn nhắc dòng 910 |
+| M4 | "Cạnh" đổi thành "trong cùng một khối hay cùng một câu" |
+| M5 | Cách hiểu "nhà" là nhà ở hay tài sản nằm ngoài thẻ, không bao giờ chuyển sang một trụ, và 门户 không bao giờ được dùng cho nó |
+| M6 | Không gán SUPPORTING, COUNTER hay CONFLICT cho quan sát nào. Kiểm tra phản chứng không áp dụng vì không quan sát nào có thể qua cổng; requiresCountercheck được thỏa bằng câu giới hạn cố định |
+| M7 | 妻/妻妾 được trích là cách viết theo lá số nam của nguồn, không phải khẳng định. Nhãn là loại trung tính "vị trí bạn đời (chỉ lá số nam)", và chữ Hán không bao giờ được dịch là vợ hay thiếp |
+| M8 | Không đổi |
+
+Test `test/standards/domain-extension-cards.test.ts` (khối Bát Tự được viết lại) ghim các câu cố định giống nhau ở hai file. Test cũng ghim việc vắng mặt của nội dung đã xóa (cách nói "chưa đủ bằng chứng", ví dụ "con trai", locator và con trỏ 906/908/910/1022/1074, Thập Thần, các cụm ghi nhớ) trong thẻ, claim rule và method pack sinh ra, và không nới assertion nào. AI-only, chưa có chuyên gia con người. Theo R-14, thẻ vẫn `unavailable`. Trạng thái: **chờ re-review round 3 (vòng cuối)**.

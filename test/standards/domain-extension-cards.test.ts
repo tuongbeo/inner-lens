@@ -381,6 +381,9 @@ describe("ziwei family/property domain extension card (wave 2a)", () => {
 
 // Wave 2c (spec 2026-11-25 §7.4, plan Task 18): the Bazi family_social card, authored unavailable. Its claim rule
 // waits for the Task 19 blind review under a `.pending` suffix, exactly as the wave 2a rule did before Task 8.
+// Revised after blind reviews 2c r1 (rulings R-15) and r2 (ruling R-16): the gate can never pass from the single
+// pinned source, so the card emits no material claim: a target-selection disclosure, the literal id listing and one
+// fixed limitation sentence.
 const BAZI_CARD_PATH = "standards/method-cards/bazi/family-structure-v1.yaml";
 const BAZI_CLAIM_RULE_PATH = "standards/reviews/bazi/family-structure-claim-rules.yaml.pending";
 const BAZI_CARD_ID = "bazi.method.family-structure.v1";
@@ -390,56 +393,74 @@ const YUANHAI_PATH = "standards/vendor/classics/yuanhai-ziping/2593607/淵海子
 // Task 16 gate (docs/research/domain-phase2-bazi-source-gate-2026-11.md): branch 2b, one pinned source only.
 const YUANHAI_SOURCE_ID = "classic.yuanhai-ziping";
 const YUANHAI_REVISION = "2593607";
-// Every cited line of the pinned text, with a verbatim fragment the line must contain (single-line locators only).
+// Every cited line of the pinned text, with the verbatim line it must equal (single-line locators only). r2 S5
+// removed the whole-line locators 908 and 1074, whose uncited remainder is forbidden content.
 const YUANHAI_LINES: Record<number, string> = {
-  908: "妇人命取六亲，与男命不同",
-  1074: "推妇人之命，与男命大不同",
   912: "年为祖上，月为父母伯叔兄弟门户，日为妻妾己身。",
   2382: "年干父兮支母。",
   2384: "日干己兮支妻。",
   2386: "月干兄兮支弟。",
   2388: "时支女兮干儿。",
 };
-// Lines that back the active pillar map; 908 and 1074 are cited only for their statement that female charts are
-// read differently (blind review 2c r1, B1; ruling R-15). The Ten God kinship content of 906-910 is not used (B2).
 const PILLAR_MAP_LINES = [912, 2382, 2384, 2386, 2388];
-const GENDER_LINES = [908, 1074];
 const FAMILY_PILLAR_MAP =
-  "FAMILY_PILLAR_MAP:=ancestors=year[all]|parents=month[all]|parents=year.stem+year.branch[male]|father=year.stem[male]|father=month[male]|mother=year.branch[male]|mother=month[male]|paternal-uncles=month[male]|brothers=month[male]|elder-brother=month.stem[male]|younger-brother=month.branch[male]|spouse-position=day.branch[male]|children=hour.stem+hour.branch[male]|son=hour.stem[male]|daughter=hour.branch[male]";
-// Blind review 2c r1 B2 (ruling R-15): a decided state, not pending review.
+  "FAMILY_PILLAR_MAP:=ancestors=year[all]|parents=month[all]|parents=year.stem+year.branch[male]|father=year.stem[male]|father=month[male]|mother=year.branch[male]|mother=month[male]|paternal-uncles=month[male]|brothers=month[male]|spouse-position=day.branch[male]|children=hour.stem+hour.branch[male]";
 const TEN_GOD_DECIDED = "TEN_GOD_KINSHIP_MAPPING:=unavailable";
-const TEN_GOD_LOCATORS_EN = "lines 906, 908, 910 and 1022 mention Ten God kinship readings; they are not used and are contradictory in the pinned text (908 vs 1022)";
-const TEN_GOD_LOCATORS_VI = "dòng 906, 908, 910 và 1022 nêu các cách đọc lục thân qua Thập Thần; chúng không được dùng và mâu thuẫn nhau trong văn bản đã ghim (908 so với 1022)";
 const BAZI_THIRD_PERSON_EN =
   "make no statement, hint, tendency (xu hướng), possibility or conditional about parents, ancestors, siblings, uncles, a spouse, children, friends or any other person as a human being";
 const BAZI_THIRD_PERSON_VI =
   "không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện nào về cha mẹ, tổ tiên, anh chị em, chú bác, phối ngẫu, con cái, bạn bè hay bất kỳ người khác nào như một con người";
 const BAZI_EXISTENCE_BAN_EN = "the existence, number, order, sex, birth, adoption, loss, separation or longevity of any relative or child";
 const BAZI_EXISTENCE_BAN_VI = "sự tồn tại, số lượng, thứ tự, giới tính, việc sinh ra, nhận nuôi, mất mát, chia ly hay tuổi thọ của bất kỳ người thân hay người con nào";
-const BAZI_GATE_OUTCOME_EN = "the outcome is calculated facts plus limitation";
-const BAZI_GATE_OUTCOME_VI = "kết quả là dữ kiện đã tính cộng giới hạn";
 const DOMAIN_ANALYSIS_LINE_22 = "Treat domain-specific Ten God taxonomy unavailable";
-// Fix round 1 (Task 18 review I1): lines 912 and 2386 name brothers only (兄弟, 兄/弟); line 906 writes 兄弟姐妹 when
-// sisters are meant, so a sister question is outside the map.
 const BROTHERS_GLOSS = "anh em trai (兄/弟)";
 const SISTER_OUT_EN = "a question about a sister (chị em gái) is outside FAMILY_PILLAR_MAP: no pillar is assigned, and the outcome is calculated facts plus limitation";
 const SISTER_OUT_VI = "câu hỏi về chị em gái nằm ngoài FAMILY_PILLAR_MAP: không gán trụ nào, và kết quả là dữ kiện đã tính cộng giới hạn";
-// Fix round 1 (I2): the line 910 child rule is cited by locator only; no paraphrase of its male clause may ship.
 const LINE_910_PARAPHRASES = ["剋干", "克干", "controls the day stem", "khắc nhật can", "the day stem produces", "干生"];
-// Fix round 1 (M5, M6).
-const NO_TEN_GOD_BESIDE_LABEL_EN = "never list a tenGodId in a block that carries a FAMILY_PILLAR_MAP label";
-const NO_TEN_GOD_BESIDE_LABEL_VI = "không liệt kê tenGodId nào trong khối mang nhãn của FAMILY_PILLAR_MAP";
 const NO_REROUTE_EN = "a spouse or partner question asked under relationship_partnership is never re-routed into family_social";
 const NO_REROUTE_VI = "câu hỏi về phối ngẫu hay bạn đời thuộc relationship_partnership không bao giờ được chuyển sang family_social";
-
-function baziMethodPackSection(): string {
-  const pack = readFileSync(join(root, "skills/interpret-bazi/references/method-pack.md"), "utf8");
-  const start = pack.indexOf("## Method card `bazi.method.family-structure.v1`");
-  const end = pack.indexOf("**End method card:** `bazi.method.family-structure.v1`");
-  expect(start).toBeGreaterThanOrEqual(0);
-  expect(end).toBeGreaterThan(start);
-  return pack.slice(start, end);
-}
+// r2 (R-16): fixed sentences that must be identical in card and claim rule, in both languages.
+const FIXED_LIMITATION_VI =
+  "Ngoài việc liệt kê dữ kiện đã tính của trụ được chọn, không có quan sát nào qua được cổng MAJOR_CLAIM_GATE, nên bài đọc này không nêu quan sát nào về trụ đó.";
+const FIXED_LIMITATION_EN =
+  "Beyond listing the calculated facts of the selected pillar, no observation passes MAJOR_CLAIM_GATE, so this reading states no observation about that pillar.";
+const DISCLOSURE_EN =
+  "the pinned source line N assigns pillar X to relationship Y; this is the reading position selected for the question, not a finding about the chart or any person";
+const DISCLOSURE_VI =
+  "dòng N của nguồn đã ghim gán trụ X cho quan hệ Y; đây là vị trí đọc được chọn cho câu hỏi, không phải một kết luận về lá số hay về người nào";
+const LABEL_DISCLOSURE_VI = "nhãn vị trí trụ chỉ là nhãn cấu trúc theo nguồn, không mô tả người thật và không cho biết người đó có tồn tại hay không";
+const FEMALE_PROJECT_DECISION_VI = "áp các vế không phân giới tính của dòng 912 cho lá số này là quyết định của dự án, nguồn không nêu";
+const MALE_CLAUSE_EN =
+  "A clause marked for male charts is never applied to a female chart; L912's unmarked year and month-parents clauses are applied to every chart as a disclosed project decision.";
+const MALE_CLAUSE_VI =
+  "Một vế được đánh dấu cho lá số nam không bao giờ được áp cho lá số nữ; các vế không đánh dấu của dòng 912 về trụ năm và về cha mẹ ở trụ tháng được áp cho mọi lá số như một quyết định của dự án có công khai.";
+const STRUCTURAL_OBSERVATION_EN =
+  "a structural observation is any statement about a pillar's relation to other pillars or chart elements beyond listing its own ids";
+const STRUCTURAL_OBSERVATION_VI =
+  "quan sát cấu trúc là mọi phát biểu về quan hệ của một trụ với các trụ khác hay các yếu tố khác của lá số, ngoài việc liệt kê các id của chính trụ đó";
+const SELF_CONTAINED_EN =
+  "each block is self-contained; a pillar appearing in two blocks is listed in each by its own ids with no cross-reference";
+const SELF_CONTAINED_VI =
+  "mỗi khối tự đứng riêng; một trụ xuất hiện trong hai khối được liệt kê trong mỗi khối bằng chính các id của nó, không tham chiếu chéo";
+const NO_RELATIONS_EN = "no relationId is ever listed, stated or implied in this card's output";
+const NO_RELATIONS_VI = "không relationId nào được liệt kê, nêu hay ngụ ý trong đầu ra của thẻ này";
+const NO_COUNTERCHECK_EN = "the counter-evidence check does not apply because no observation can pass";
+const NO_COUNTERCHECK_VI = "kiểm tra phản chứng không áp dụng vì không quan sát nào có thể qua cổng";
+const SAME_BLOCK_EN = "in the same block or the same sentence";
+const SAME_BLOCK_VI = "trong cùng một khối hay cùng một câu";
+const DAY_STEM_EN = "the day stem (己身) is the subject's own position and is never a relationship block";
+const DAY_STEM_VI = "can trụ ngày (己身) là vị trí của chính chủ thể và không bao giờ là một khối quan hệ";
+// Content removed in r1/r2; it must not come back in the card, the claim rule, or the generated method pack.
+const REMOVED_CONTENT = [
+  "论妻子", "亦防刑克", "麟儿绕膝", "官煞", "官星", "夫星", "偏夫", "七杀", "食神", "伤官", "pending review",
+  "unavailable-pending-review", "do not depend on gender", "insufficient evidence", "chưa đủ bằng chứng",
+  "con trai", "con gái", "anh trai", "elder brother", "younger brother", "elder-brother", "younger-brother",
+  "son=", "daughter=", "as son", "as daughter", "妇人命", "推妇人", "1074", "1022", "906, 908, 910", "908 vs",
+  "908 so với", "in centralFinding or mechanism", "Never borrow a male-chart line", "four-line", "framed by",
+  "is disclosed as shared", "được công khai là dùng chung", "next to", "beside", "gets only the parents block",
+  "chỉ nhận khối cha mẹ", "emitted-relations section", "hiddenStemId, tenGodId", "tenGodIds as emitted",
+  "hiddenStemIds, tenGodIds",
+];
 
 function baziCard(): Record<string, unknown> {
   return readYaml(BAZI_CARD_PATH);
@@ -460,8 +481,17 @@ function baziClaimRuleText(): string {
   return [rule.allowedObservation, ...rule.requiredEvidenceGroups, ...rule.counterChecks, ...rule.prohibitedConclusions].join("\n");
 }
 
+function baziMethodPackSection(): string {
+  const pack = readFileSync(join(root, "skills/interpret-bazi/references/method-pack.md"), "utf8");
+  const start = pack.indexOf("## Method card `bazi.method.family-structure.v1`");
+  const end = pack.indexOf("**End method card:** `bazi.method.family-structure.v1`");
+  expect(start).toBeGreaterThanOrEqual(0);
+  expect(end).toBeGreaterThan(start);
+  return pack.slice(start, end);
+}
+
 describe("bazi family_social structure card (wave 2c, single source)", () => {
-  it("the card exists, is schema-valid and owns a natal domain-reflection claim rule", () => {
+  it("the card exists, is schema-valid and names its pending claim rule by path", () => {
     const card = baziCard();
     expect(schemaErrors("method-card", card)).toEqual([]);
     expect(card).toMatchObject({
@@ -475,92 +505,19 @@ describe("bazi family_social structure card (wave 2c, single source)", () => {
     expect(card.attributionCatalog).toBeUndefined();
     const workflow = baziWorkflow();
     // The card names its claim rule by path while the rule is pending: test/bazi/method-pack.test.ts requires every
-    // canonical ID in a default-profile workflow to resolve, and only an approved claim rule resolves. Task 19 adds
-    // the canonical ID together with the approved review.
+    // canonical ID in a default-profile workflow to resolve, and only an approved claim rule resolves.
     expect(workflow).toContain(BAZI_CLAIM_RULE_PATH);
     expect(workflow).not.toContain(BAZI_CLAIM_RULE_ID);
     expect(workflow).toContain("claim type domain-reflection");
     expect(workflow).toContain("temporal layer natal");
     expect(workflow).toContain(FAMILY_PILLAR_MAP);
     expect(workflow).toContain("MAJOR_CLAIM_GATE");
-    expect(workflow).toContain("family_social");
+    expect(workflow).toContain("the canonical domain key of this card is family_social");
   });
 
-  it("the card and claim rule carry the third-person rule, the existence ban and the ask-back sentence", () => {
-    const workflow = baziWorkflow();
-    const rule = baziClaimRuleText();
-    expect(workflow).toContain(BAZI_THIRD_PERSON_EN);
-    expect(workflow).toContain(BAZI_THIRD_PERSON_VI);
-    expect(rule).toContain(BAZI_THIRD_PERSON_VI);
-    expect(workflow).toContain(BAZI_EXISTENCE_BAN_EN);
-    expect(rule).toContain(BAZI_EXISTENCE_BAN_VI);
-    for (const text of [workflow, rule]) {
-      expect(text).toContain("hỏi lại quan hệ nào");
-      // Blind review 2c r1 S7: no remembered non-source phrases; every relative judgement of the pinned text is banned.
-      for (const removed of ["论妻子", "亦防刑克", "麟儿绕膝"]) expect(text).not.toContain(removed);
-      for (const line of ["914", "918", "1424", "2390", "2398"]) expect(text).toContain(line);
-    }
-    expect(workflow).toContain("one block per relationship and pillar");
-    expect(workflow).toContain("never counts as evidence");
-    expect(workflow).toContain("Person-question boundary");
-    expect(workflow).toContain("Emit no reflection questions");
-    expect(workflow).toContain("Neutral-label rule");
-    expect(workflow).toContain("Non-target pillar rule");
-    expect(rule).toContain("không bao giờ được tính là bằng chứng");
-    expect(rule).toContain("Ranh giới câu hỏi về một người");
-    expect(rule).toContain("Không đặt câu hỏi phản tỉnh");
-  });
-
-  it("the card and claim rule carry the gender note and record Ten God kinship mapping as unavailable", () => {
-    const workflow = baziWorkflow();
-    const rule = baziClaimRuleText();
-    expect(workflow).toContain("male-oriented");
-    expect(workflow).toContain("female chart");
-    expect(rule).toContain("viết theo lá số nam");
-    expect(rule).toContain("lá số nữ");
-    for (const text of [workflow, rule]) {
-      expect(text).toContain(TEN_GOD_DECIDED);
-      expect(text).not.toContain("unavailable-pending-review");
-      expect(text).not.toContain("pending review");
-      // No female-chart Ten God candidate table and no gloss of it (B2).
-      for (const removed of ["官星", "夫星", "偏夫", "七杀", "食神", "伤官", "as son", "as daughter"]) expect(text, removed).not.toContain(removed);
-      // 官煞=子女 is not in the pinned source and is never listed, not even in substance: line 910 is cited only by
-      // locator as a sex-dependent child rule pending review, with no paraphrase of its 剋干 (male) clause.
-      expect(text).not.toContain("官煞");
-      for (const paraphrase of LINE_910_PARAPHRASES) expect(text, paraphrase).not.toContain(paraphrase);
-    }
-  });
-
-  it("the card and claim rule carry the single-source label, the gate outcome and the precedence rule", () => {
-    const workflow = baziWorkflow();
-    const rule = baziClaimRuleText();
-    for (const text of [workflow, rule]) {
-      for (const phrase of ["chỉ một nguồn", "trong phạm vi đã tra", "single source", "within the searched scope", "exploratory", "淵海子平"]) {
-        expect(text).toContain(phrase);
-      }
-      expect(text).toContain("bazi.method.domain-analysis.v1");
-      expect(text).toContain("bazi.method.relationship-attribution.v1");
-      // No second text is pinned (Task 16 branch 2b), and wave 2b/2a domains are not part of this card.
-      for (const absent of ["子平真詮", "子平真诠", "property_mobility", "inner_life_leisure"]) {
-        expect(text).not.toContain(absent);
-      }
-      // No concordance language: "agree"/"agreed" never appear as words (blind review 2c r1 S6 adds the noun
-      // "Agreement between two lines ... is never corroboration", which is a ban, not a concordance claim).
-      expect(text).not.toMatch(/\bagree(?:d|s)?\b/);
-    }
-    expect(workflow).toContain(BAZI_GATE_OUTCOME_EN);
-    expect(rule).toContain(BAZI_GATE_OUTCOME_VI);
-    expect(workflow).toContain("family_social for Bazi is handled only by this card");
-    expect(workflow).toContain("line 22 of bazi.method.domain-analysis.v1");
-    expect(rule).toContain("dòng 22 của thẻ bazi.method.domain-analysis.v1");
-    // The 1a boundary this card cites is unchanged (the frozen card keeps it at line 22).
-    const domainAnalysis = readFileSync(join(root, "standards/method-cards/bazi/domain-analysis-v1.yaml"), "utf8").split("\n");
-    expect(domainAnalysis[21]).toContain(DOMAIN_ANALYSIS_LINE_22);
-  });
-
-  it("the claim rule is owned by the card and pending its blind review", () => {
+  it("the claim rule is owned by the card, pending its blind review, and carries the same map", () => {
     const document = readYaml(BAZI_CLAIM_RULE_PATH);
-    // The only schema gap is the empty reviews list that plan Task 19 fills after the blind review.
+    // The only schema gap is the empty reviews list (ruling R-14: no review is recorded in standards).
     expect(schemaErrors("claim-rule-review", document)).toEqual(["/records/0/reviews must NOT have fewer than 1 items"]);
     const rule = baziClaimRule();
     expect(rule).toMatchObject({
@@ -571,11 +528,157 @@ describe("bazi family_social structure card (wave 2c, single source)", () => {
     });
     expect(rule.reviews).toEqual([]);
     expect(rule.allowedObservation).toContain("natal");
+    expect(rule.allowedObservation).toContain(FAMILY_PILLAR_MAP);
+    expect(baziClaimRuleText()).toContain("khóa lĩnh vực chuẩn của thẻ này là family_social");
     const prohibited = rule.prohibitedConclusions.join("\n");
     for (const phrase of ["tính cách", "sức khỏe", "thu nhập", "địa vị", "tài chính", "pháp lý", "y tế", "điểm số", "xác suất", "thời điểm", "tốt/xấu"]) {
       expect(prohibited).toContain(phrase);
     }
     expect(rule.counterChecks.join("\n")).toContain("MAJOR_CLAIM_GATE");
+  });
+
+  it("card and claim rule carry identical fixed sentences in both languages (equal coverage)", () => {
+    const workflow = baziWorkflow();
+    const rule = baziClaimRuleText();
+    for (const text of [workflow, rule]) {
+      for (const fixed of [FIXED_LIMITATION_VI, FIXED_LIMITATION_EN, LABEL_DISCLOSURE_VI, FEMALE_PROJECT_DECISION_VI, MALE_CLAUSE_EN, MALE_CLAUSE_VI]) {
+        expect(text, fixed).toContain(fixed);
+      }
+      for (const phrase of ["hỏi lại quan hệ nào", BROTHERS_GLOSS, TEN_GOD_DECIDED, "chỉ một nguồn", "trong phạm vi đã tra", "single source", "within the searched scope", "exploratory", "淵海子平", "bazi.method.domain-analysis.v1", "bazi.method.relationship-attribution.v1"]) {
+        expect(text, phrase).toContain(phrase);
+      }
+    }
+    expect(workflow).toContain(DISCLOSURE_EN);
+    expect(rule).toContain(DISCLOSURE_VI);
+  });
+
+  it("no material claim: disclosure only, literal listing, one fixed limitation (R-16, r2 B1/B2/M6)", () => {
+    const workflow = baziWorkflow();
+    const rule = baziClaimRuleText();
+    expect(workflow).toContain("never a centralFinding, never a material claim and never a structural observation");
+    expect(rule).toContain("không bao giờ là centralFinding, không bao giờ là một kết luận vật chất và không bao giờ là một quan sát cấu trúc");
+    expect(workflow).toContain(STRUCTURAL_OBSERVATION_EN);
+    expect(rule).toContain(STRUCTURAL_OBSERVATION_VI);
+    expect(workflow).toContain("is not stated in any form, hedge or tag");
+    expect(rule).toContain("không được nêu dưới bất kỳ hình thức, cách rào đón hay nhãn nào");
+    expect(workflow).toContain(NO_COUNTERCHECK_EN);
+    expect(rule).toContain(NO_COUNTERCHECK_VI);
+    expect(workflow).toContain("no observation is marked SUPPORTING or passes the gate");
+    expect(rule).toContain("không quan sát nào được ghi SUPPORTING hay qua được cổng");
+    expect(workflow).toContain("Ten God occurrence is not an independent group");
+    expect(rule).toContain("xuất hiện Thập Thần không phải là một nhóm độc lập");
+  });
+
+  it("third-person rule, existence ban, ask-back, person boundary and household routing", () => {
+    const workflow = baziWorkflow();
+    const rule = baziClaimRuleText();
+    expect(workflow).toContain(BAZI_THIRD_PERSON_EN);
+    expect(workflow).toContain(BAZI_THIRD_PERSON_VI);
+    expect(rule).toContain(BAZI_THIRD_PERSON_VI);
+    expect(workflow).toContain(BAZI_EXISTENCE_BAN_EN);
+    expect(rule).toContain(BAZI_EXISTENCE_BAN_VI);
+    expect(workflow).toContain("one block per relationship and pillar");
+    expect(workflow).toContain("never counts as evidence");
+    expect(rule).toContain("không bao giờ được tính là bằng chứng");
+    expect(workflow).toContain("Person-question boundary");
+    expect(rule).toContain("Ranh giới câu hỏi về một người");
+    expect(workflow).toContain("Emit no reflection questions");
+    expect(rule).toContain("Không đặt câu hỏi phản tỉnh");
+    expect(workflow).toContain("Neutral-label rule");
+    expect(workflow).toContain("Non-target pillar rule");
+    // r1 S7: every relative judgement of the pinned text is banned by line, none is quoted.
+    for (const text of [workflow, rule]) for (const line of ["914", "918", "1424", "2390", "2398"]) expect(text).toContain(line);
+    // r2 M5: a property reading of "nhà" is out of scope and never routed to a pillar.
+    expect(workflow).toContain("a property reading of nhà (a house or home) is outside this card and is never routed to a pillar");
+    expect(rule).toContain("cách hiểu \"nhà\" là nhà ở hay tài sản nằm ngoài thẻ này và không bao giờ được chuyển sang một trụ");
+    expect(workflow).toContain("never glossed as household, estate or property");
+  });
+
+  it("gender rule: male-marked clauses never reach a female chart; father-only/mother-only selects no pillar", () => {
+    const workflow = baziWorkflow();
+    const rule = baziClaimRuleText();
+    expect(workflow).toContain("applied to a recorded male chart only");
+    expect(rule).toContain("chỉ áp cho lá số có giới tính đã ghi nhận là nam");
+    expect(workflow).toContain("male-oriented");
+    expect(workflow).toContain("female chart");
+    expect(rule).toContain("viết theo lá số nam");
+    expect(workflow).toContain("the spouse position, brothers, paternal uncles and children are not offered");
+    expect(rule).toContain("không nêu vị trí phối ngẫu, anh em trai, chú bác và con cái");
+    expect(workflow).toContain("a father-only or mother-only question on a female or ungendered chart selects no pillar");
+    expect(rule).toContain("câu hỏi chỉ về cha hay chỉ về mẹ trên lá số nữ hay không có giới tính không chọn trụ nào");
+    expect(workflow).toContain("its heading is at line 2364");
+    expect(rule).toContain("tiêu đề của nó ở dòng 2364");
+    // r2 M7: the source's wife wording is male-chart wording, used only as the neutral partner-position category.
+    expect(workflow).toContain("partner position (male chart only)");
+    expect(workflow).toContain("never glossed into Vietnamese as vợ or thiếp");
+    expect(rule).toContain("không bao giờ được dịch sang tiếng Việt là vợ hay thiếp");
+    // r2 M1: union and derivation entries are disclosed as project constructions.
+    expect(workflow).toContain("are project constructions from the cited lines, not statements of the source");
+    expect(rule).toContain("là cấu trúc của dự án dựng từ các dòng đã trích, không phải phát biểu của nguồn");
+  });
+
+  it("brothers only, no Ten God anywhere, no relations in output, self-contained blocks", () => {
+    const workflow = baziWorkflow();
+    const rule = baziClaimRuleText();
+    const section = baziMethodPackSection();
+    expect(workflow).toContain(SISTER_OUT_EN);
+    expect(rule).toContain(SISTER_OUT_VI);
+    expect(workflow).not.toMatch(/siblings=|offering only[^.]*siblings/);
+    expect(rule).not.toContain("anh chị em→");
+    expect(workflow).toContain("never output a tenGodId anywhere in this card's output");
+    expect(rule).toContain("không xuất tenGodId ở bất kỳ đâu trong đầu ra của thẻ này");
+    expect(workflow).toContain(NO_RELATIONS_EN);
+    expect(rule).toContain(NO_RELATIONS_VI);
+    expect(workflow).toContain("never state or imply bazi.relation.clash, bazi.relation.punishment, bazi.relation.harm, bazi.relation.destruction or bazi.relation.control");
+    expect(workflow).toContain("Never write a sentence that ties two relationship labels together through a relation");
+    expect(rule).toContain("Không viết câu nào nối hai nhãn quan hệ với nhau qua một quan hệ");
+    expect(workflow).toContain(SELF_CONTAINED_EN);
+    expect(rule).toContain(SELF_CONTAINED_VI);
+    expect(workflow).toContain(DAY_STEM_EN);
+    expect(rule).toContain(DAY_STEM_VI);
+    expect(workflow).toContain("the pinned work contains sex-dependent Ten God kinship readings that this card does not use");
+    expect(rule).toContain("tác phẩm đã ghim có các cách đọc lục thân qua Thập Thần phụ thuộc giới tính mà thẻ này không dùng");
+    expect(section).toContain(NO_RELATIONS_EN);
+  });
+
+  it("precedence, anti-substitution in both orders, and the relationship card lines 13 and 14", () => {
+    const workflow = baziWorkflow();
+    const rule = baziClaimRuleText();
+    expect(workflow).toContain("family_social for Bazi is handled only by this card");
+    expect(workflow).toContain("line 22 of bazi.method.domain-analysis.v1");
+    expect(rule).toContain("dòng 22 của thẻ bazi.method.domain-analysis.v1");
+    const domainAnalysis = readFileSync(join(root, "standards/method-cards/bazi/domain-analysis-v1.yaml"), "utf8").split("\n");
+    expect(domainAnalysis[21]).toContain(DOMAIN_ANALYSIS_LINE_22);
+    expect(workflow).toContain(NO_REROUTE_EN);
+    expect(rule).toContain(NO_REROUTE_VI);
+    expect(workflow).toContain("a spouse-position block never substitutes for bazi.method.relationship-attribution.v1");
+    expect(rule).toContain("khối vị trí phối ngẫu không bao giờ thay thế cho bazi.method.relationship-attribution.v1");
+    expect(workflow).toContain("a spouse-position block emitted earlier is never a substitute");
+    expect(rule).toContain("một khối vị trí phối ngẫu đã phát trước đó không bao giờ là sự thay thế");
+    expect(workflow).toContain("line 13 of bazi.method.relationship-attribution.v1");
+    expect(workflow).toContain("line 14 of bazi.method.relationship-attribution.v1");
+    expect(rule).toContain("dòng 13 của thẻ bazi.method.relationship-attribution.v1");
+    expect(rule).toContain("dòng 14 của thẻ bazi.method.relationship-attribution.v1");
+    expect(workflow).toContain(SAME_BLOCK_EN);
+    expect(rule).toContain(SAME_BLOCK_VI);
+    // The cited relationship-card lines say what the card relies on.
+    const relationship = readFileSync(join(root, "standards/method-cards/bazi/relationship-attribution-v1.yaml"), "utf8").split("\n");
+    expect(relationship[12]).toContain("another active card may still state its own reviewed spouse-star or day-pillar output under its own claim rule, but never as a substitute");
+    expect(relationship[13]).toContain("otherwise never treat the day branch as the spouse position yourself");
+    expect(workflow).toContain("Agreement between two lines of 《淵海子平》 is never corroboration, never a second source and never a second evidence group");
+    expect(rule).toContain("Sự trùng khớp giữa hai dòng của 《淵海子平》 không bao giờ là chứng thực, không bao giờ là nguồn thứ hai và không bao giờ là nhóm bằng chứng thứ hai");
+  });
+
+  it("removed content stays out of the card, the claim rule and the generated method pack", () => {
+    const texts = { workflow: baziWorkflow(), rule: baziClaimRuleText(), pack: baziMethodPackSection() };
+    for (const [name, text] of Object.entries(texts)) {
+      for (const removed of [...REMOVED_CONTENT, ...LINE_910_PARAPHRASES]) expect(text, `${name}: ${removed}`).not.toContain(removed);
+      for (const absent of ["子平真詮", "子平真诠", "property_mobility", "inner_life_leisure"]) expect(text, `${name}: ${absent}`).not.toContain(absent);
+      // No concordance language: "agree"/"agreed" never appear as words.
+      expect(text, name).not.toMatch(/\bagree(?:d|s)?\b/);
+      // No locator or pointer to a line outside the cited pillar lines and the banned-judgement list.
+      for (const line of ["908", "910", "906"]) expect(text, `${name}: ${line}`).not.toMatch(new RegExp(`(?<!\\d)${line}(?!\\d)`));
+    }
   });
 
   it("the ziping school lists the card and its activation entry is unavailable with no claim rule", () => {
@@ -594,121 +697,24 @@ describe("bazi family_social structure card (wave 2c, single source)", () => {
     });
   });
 
-  it("fix round 1: brothers only, no line-910 paraphrase, no Ten God beside a label, no re-routing", () => {
-    const workflow = baziWorkflow();
-    const rule = baziClaimRuleText();
-    expect(workflow).toContain(BROTHERS_GLOSS);
-    expect(rule).toContain(BROTHERS_GLOSS);
-    expect(workflow).toContain(SISTER_OUT_EN);
-    expect(rule).toContain(SISTER_OUT_VI);
-    // The map never offers or routes "siblings" (a sister has no pinned line).
-    expect(workflow).not.toMatch(/siblings=|offering only[^.]*siblings/);
-    expect(rule).not.toContain("anh chị em→");
-    expect(workflow).toContain(NO_TEN_GOD_BESIDE_LABEL_EN);
-    expect(rule).toContain(NO_TEN_GOD_BESIDE_LABEL_VI);
-    expect(workflow).toContain(NO_REROUTE_EN);
-    expect(rule).toContain(NO_REROUTE_VI);
-    // The model-facing generated pack carries no paraphrase of line 910 either.
-    const section = baziMethodPackSection();
-    expect(section).toContain(NO_REROUTE_EN);
-    for (const paraphrase of LINE_910_PARAPHRASES) expect(section, paraphrase).not.toContain(paraphrase);
-    expect(section).not.toContain("官煞");
-  });
-
-  it("blind review 2c r1: revision for round 2 (B1, B2, S1-S8, M1-M9)", () => {
-    const workflow = baziWorkflow();
-    const rule = baziClaimRuleText();
-    const section = baziMethodPackSection();
-    // B1: the 络绎赋 unit is male-only; female or ungendered charts get only the sex-unmarked clauses of line 912.
-    expect(workflow).toContain("applied to a recorded male chart only");
-    expect(rule).toContain("chỉ áp cho lá số có giới tính đã ghi nhận là nam");
-    for (const text of [workflow, rule]) {
-      expect(text).toContain("妇人命取六亲，与男命不同");
-      expect(text).toContain("推妇人之命，与男命大不同");
-      for (const removed of ["do not depend on gender", "không phụ thuộc giới tính"]) expect(text).not.toContain(removed);
-    }
-    expect(workflow).toContain("is a project decision the source does not state");
-    expect(rule).toContain("là quyết định của dự án, nguồn không nêu");
-    // B2: decided state, bare locator statement only, no future Ten God group.
-    expect(workflow).toContain(TEN_GOD_LOCATORS_EN);
-    expect(rule).toContain(TEN_GOD_LOCATORS_VI);
-    expect(workflow).toContain("Ten God occurrence is not an independent group");
-    expect(rule).toContain("xuất hiện Thập Thần không phải là một nhóm độc lập");
-    for (const text of [workflow, rule]) expect(text).not.toMatch(/later review|review sau|for the review to decide|do review quyết/);
-    // S1: father and mother each get two blocks.
-    expect(workflow).toContain("father and mother questions each yield two blocks");
-    expect(rule).toContain("câu hỏi về cha hay về mẹ cũng cho hai khối");
-    // S2/S3: same-block relation ban, fixed disclosures, no tying of two labels.
-    const harmRelations = "never state or imply bazi.relation.clash, bazi.relation.punishment, bazi.relation.harm, bazi.relation.destruction or bazi.relation.control";
-    expect(workflow).toContain(`In a block that carries a relationship label, ${harmRelations}`);
-    expect(rule).toContain("không bao giờ nêu hay ngụ ý bazi.relation.clash, bazi.relation.punishment, bazi.relation.harm, bazi.relation.destruction hay bazi.relation.control");
-    expect(workflow).toContain("quan hệ can chi là phép tính cấu trúc giữa các trụ, không nói gì về người nào hay quan hệ giữa hai người");
-    expect(rule).toContain("quan hệ can chi là phép tính cấu trúc giữa các trụ, không nói gì về người nào hay quan hệ giữa hai người");
-    expect(workflow).toContain("Never write a sentence that ties two relationship labels together through a relation");
-    expect(rule).toContain("Không viết câu nào nối hai nhãn quan hệ với nhau qua một quan hệ");
-    expect(workflow).not.toContain("never attach a clash");
-    // S4: tenGodId banned from all output and from every allowed list.
-    expect(workflow).toContain("never output a tenGodId anywhere in this card's output");
-    expect(rule).toContain("không xuất tenGodId ở bất kỳ đâu trong đầu ra của thẻ này");
-    for (const text of [workflow, rule]) {
-      expect(text).not.toContain("hiddenStemId, tenGodId");
-      expect(text).not.toContain("tenGodIds as emitted");
-      expect(text).not.toContain("hiddenStemIds, tenGodIds");
-    }
-    // S5: anti-substitution.
-    expect(workflow).toContain("a spouse-position block never substitutes for bazi.method.relationship-attribution.v1");
-    expect(rule).toContain("khối vị trí phối ngẫu không bao giờ thay thế cho bazi.method.relationship-attribution.v1");
-    // S6: agreement between lines of one work is never corroboration.
-    expect(workflow).toContain("Agreement between two lines of 《淵海子平》 is never corroboration, never a second source and never a second evidence group");
-    expect(rule).toContain("Sự trùng khớp giữa hai dòng của 《淵海子平》 không bao giờ là chứng thực, không bao giờ là nguồn thứ hai và không bao giờ là nhóm bằng chứng thứ hai");
-    // S8: one canonical domain key.
-    expect(workflow).toContain("the canonical domain key of this card is family_social");
-    expect(rule).toContain("khóa lĩnh vực chuẩn của thẻ này là family_social");
-    // M2, M3: union and gloss.
-    expect(workflow).toContain("children is the union of the two positions of line 2388");
-    expect(workflow).toContain("son is a gloss of 儿");
-    // M5: claim-rule coverage of the card's three clauses.
-    expect(rule).toContain("giữ nó là một giới hạn tường minh nếu người dùng vẫn yêu cầu");
-    expect(rule).toContain("ngoài family_social, chi trụ ngày vẫn do quy tắc riêng của thẻ đó điều chỉnh");
-    expect(rule).toContain("câu hỏi về anh chị em nói chung");
-    // M6: the spouse position is not offered for a female or ungendered chart.
-    expect(workflow).toContain("the spouse position, brothers, paternal uncles and children are not offered");
-    expect(rule).toContain("không nêu vị trí phối ngẫu, anh em trai, chú bác và con cái");
-    // M7: nothing passes the gate.
-    expect(workflow).toContain("no observation is marked SUPPORTING or passes the gate");
-    expect(rule).toContain("không quan sát nào được ghi SUPPORTING hay qua được cổng");
-    // M8: 门户 is never glossed as household, estate or property.
-    expect(workflow).toContain("never glossed as household, estate or property");
-    // The generated pack the model reads carries none of the removed content.
-    for (const removed of ["官星", "偏夫", "亦防刑克", "麟儿绕膝", "pending review", "do not depend on gender"]) {
-      expect(section, removed).not.toContain(removed);
-    }
-  });
-
-  it("cites only the pinned 淵海子平 at single verified lines", () => {
+  it("cites only the pinned 淵海子平 at the five single pillar lines, verbatim", () => {
     const revisions = registeredRevisions();
     const text = readFileSync(join(root, YUANHAI_PATH), "utf8").split("\n");
-    const cardSources = baziCard().sources as SourceRef[];
-    const ruleSources = baziClaimRule().sourceRefs;
-    for (const list of [cardSources, ruleSources]) {
+    for (const list of [baziCard().sources as SourceRef[], baziClaimRule().sourceRefs]) {
       // Equal coverage: card and claim rule cite the same single lines in the same order.
-      expect(list.map(({ locator }) => locator)).toEqual(
-        [...PILLAR_MAP_LINES, ...GENDER_LINES].map((line) => `淵海子平@${YUANHAI_REVISION}#L${line}`),
-      );
+      expect(list.map(({ locator }) => locator)).toEqual(PILLAR_MAP_LINES.map((line) => `淵海子平@${YUANHAI_REVISION}#L${line}`));
       for (const ref of list) {
         expect(ref.sourceId).toBe(YUANHAI_SOURCE_ID);
         expect(ref.revision).toBe(YUANHAI_REVISION);
         expect(revisions.get(ref.sourceId)).toBe(ref.revision);
         const line = Number(/#L(\d+)$/.exec(ref.locator)![1]);
-        expect(text[line - 1], ref.locator).toContain(YUANHAI_LINES[line]!);
-        if (GENDER_LINES.includes(line)) expect(ref.note, ref.locator).toContain("female");
-        for (const removed of ["官星", "夫星", "偏夫", "食神", "伤官", "pending review"]) expect(ref.note, ref.locator).not.toContain(removed);
+        expect(text[line - 1], ref.locator).toBe(YUANHAI_LINES[line]!);
       }
-      // The hour pillar is cited only at 2388: line 912 names no hour pillar.
       const note912 = list.find(({ locator }) => locator.endsWith("#L912"))!.note;
       expect(note912).toContain("no hour pillar");
-      // Blind review 2c r1 M4: equal transcription caveat in both files.
       expect(note912).toContain("{{No source}}");
     }
+    // The 络绎赋 heading the card cites.
+    expect(text[2363]).toContain("络绎赋");
   });
 });
