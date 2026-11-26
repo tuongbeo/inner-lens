@@ -46,7 +46,9 @@ Mã thoát check:full-release và SHA đầu nhánh: ghi trong mô tả PR (khô
 
 ### R3: hành vi của bốn lĩnh vực 1a
 
-Baseline `test/fixtures/domain-1a-prepare-baseline.json` được chụp ở commit `4714c6f`, tức là **sau** Task 4–6 (không phải trước mọi thay đổi src của đợt 2a) và trước mọi thay đổi src của Task 9. Final review của nhánh đã đối chiếu lại với merge-base `7bc1672`: Ziwei natal 24/24 giống hệt, Bazi natal 20/20 giống hệt (hash của context, bỏ `preparedContextDigest`), Ziwei annual 3/3 giống hệt. Lưu ý cho đợt 2c: trước đợt sửa toàn nhánh 2c, thẻ `bazi.method.family-structure.v1` (unavailable) được đưa vào mọi bài đọc Bazi ziping, nên mỗi bài đọc có thêm một mục plan và một giới hạn "Method bazi.method.family-structure.v1 is unavailable.". Sau khi giới hạn phạm vi thẻ về `family_social`, các bài đọc Bazi natal khác `family_social` lại giống hệt merge-base `4909a9c`. Điều này được ghim bởi `test/e2e/bazi-family-scope.test.ts` với baseline `test/fixtures/bazi-natal-prepare-baseline.json`.
+Baseline `test/fixtures/domain-1a-prepare-baseline.json` được chụp ở commit `4714c6f`, tức là **sau** Task 4–6 (không phải trước mọi thay đổi src của đợt 2a) và trước mọi thay đổi src của Task 9. Final review của nhánh đã đối chiếu lại với merge-base `7bc1672`: Ziwei natal 24/24 giống hệt, Bazi natal 20/20 giống hệt (hash của context, bỏ `preparedContextDigest`), Ziwei annual 3/3 giống hệt.
+
+Bát Tự natal: xem mục Đợt 2c.
 
 ### Giới hạn đã biết, cần chủ dự án quyết
 
@@ -133,10 +135,16 @@ Như vậy, với code hiện tại, một thẻ đã approve vẫn bị cổng 
 
 Sau lựa chọn (2) hoặc (3) vẫn phải xử lý B1 và các mục S/M còn mở, chạy review mới, và thêm disputeWaiver; không có điều nào trong đó được hứa ở đây.
 
+### R3: Bát Tự natal (đợt 2c)
+
+Trước đợt sửa toàn nhánh 2c, thẻ `bazi.method.family-structure.v1` (unavailable) được đưa vào mọi bài đọc Bazi ziping, nên mỗi bài đọc có thêm một mục plan và một giới hạn "Method bazi.method.family-structure.v1 is unavailable.". Sau khi giới hạn phạm vi thẻ về `family_social`, các bài đọc Bazi natal khác `family_social` lại giống hệt merge-base `4909a9c` (chỉ bài đọc natal, theo snapshot R3 bên dưới). Điều này được ghim bởi `test/e2e/bazi-family-scope.test.ts` với baseline `test/fixtures/bazi-natal-prepare-baseline.json`.
+
+Phạm vi snapshot R3 cho Bát Tự: `test/fixtures/bazi-natal-prepare-baseline.json` và `test/support/bazi-natal-snapshot.ts` chỉ phủ bài đọc NATAL, 48 mục (nam/nữ x vi/en x ziping/strength-balancing x relationship, career, character, wealth, none, family_social). Bài đọc theo thời gian KHÔNG được snapshot; chúng không đổi chỉ theo cấu trúc, vì bộ lọc phạm vi được áp một lần trong `src/interpretation/runtime/prepare-interpretation.ts` (dòng 433-434) trước khi rẽ nhánh theo loại yêu cầu, nên natal và theo thời gian dùng chung. Lưu ý: `preparedContextDigest` bị loại khỏi mọi phép so sánh (nó băm manifest tương thích, nên kích hoạt hoặc đăng ký bất kỳ thẻ nào cũng đổi nó); với `family_social`, chỉ mục plan của thẻ và dòng giới hạn "is unavailable" của thẻ bị loại.
+
 ### Ảnh hưởng tới người dùng
 
 - Bazi `family_social` (và `property_mobility`) vẫn trả về dữ kiện đã tính kèm giới hạn "Chưa có cấu trúc Bát Tự đã review cho lĩnh vực này; chỉ có dữ kiện đã tính." (Task 6; `BAZI_UNAVAILABLE_COMMON_DOMAINS` không đổi).
-- Trước đợt sửa toàn nhánh 2c, thẻ unavailable được đưa vào `methodPlan` của mọi bài đọc Bazi ziping (natal và theo thời gian) và thêm một giới hạn bắt buộc "Method bazi.method.family-structure.v1 is unavailable." vào bài đọc career, relationship và mọi lĩnh vực khác. Sau khi thẻ được giới hạn phạm vi về `family_social` (`src/interpretation/runtime/attribution-scope.ts`), các bài đọc Bazi khác `family_social` lại giống hệt merge-base `4909a9c`. Bài đọc `family_social` có mục plan `unavailable` và giới hạn đó, như mọi thẻ unavailable được lập kế hoạch.
+- Trước đợt sửa toàn nhánh 2c, thẻ unavailable được đưa vào `methodPlan` của mọi bài đọc Bazi ziping (natal và theo thời gian) và thêm một giới hạn bắt buộc "Method bazi.method.family-structure.v1 is unavailable." vào bài đọc career, relationship và mọi lĩnh vực khác. Sau khi thẻ được giới hạn phạm vi về `family_social` (`src/interpretation/runtime/attribution-scope.ts`), các bài đọc Bazi NATAL khác `family_social` lại giống hệt merge-base `4909a9c` (được snapshot R3 ghim; xem mục "R3: Bát Tự natal"). Bài đọc theo thời gian không được snapshot; chúng không đổi chỉ theo cấu trúc, vì bộ lọc phạm vi được áp một lần trước khi rẽ nhánh theo loại yêu cầu. `preparedContextDigest` bị loại khỏi so sánh; với `family_social` chỉ mục plan của thẻ và dòng giới hạn "is unavailable" bị loại. Bài đọc `family_social` có mục plan `unavailable` và giới hạn đó, như mọi thẻ unavailable được lập kế hoạch.
 - Method pack Bazi (`skills/interpret-bazi/references/method-pack.md`) lớn hơn: 103_896 ký tự ở `4909a9c` so với 128_909 hiện nay (đo bằng `readFileSync(...).length`). Lý do là thẻ unavailable vẫn nằm trong skill pack mặc định. Điều này được ghi nhận, chưa đổi: việc đổi generator để bỏ thẻ unavailable khỏi pack được hoãn.
 - Section `family` mới xuất hiện trong profile overview của mọi lá số Bazi, chỉ để hiển thị, state `unavailable`. Section này phát cả bốn trụ cho lá số nữ, trong khi thẻ không dùng trụ giờ, vị trí bạn đời, anh em trai và chú bác cho lá số nữ. Hiện nay nó chỉ để hiển thị, nhưng cần xử lý nếu sau này kích hoạt thẻ.
 - Ma trận `DOMAIN_EVIDENCE` (`src/interpretation/domain-evidence-matrix.ts`) vẫn khai `family: ["pillar", "ten-god"]`, tức vẫn cho phép loại evidence `ten-god` (được ghim bởi test). Hiện nay điều này vô hại vì section `family` chỉ phát `pillar`.
