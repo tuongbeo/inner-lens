@@ -1,14 +1,33 @@
 # Nghiệm thu Domain Framework Phase 2
 
-Trạng thái: **đợt 2a xong (active). Đợt 2b bị bỏ qua (UNSURE). Đợt 2c đã soạn nhưng KHÔNG được approve và giữ `unavailable`. "Wave cuối" chưa làm.** Tài liệu này ghi nhận kết quả thật, kể cả các giới hạn chưa xử lý.
+Trạng thái: **đợt 2a đã kích hoạt rồi bị vô hiệu hóa lại (`unavailable`) theo quyết định của chủ dự án sau review mù của bản đang chạy. Đợt 2b bị bỏ qua (UNSURE). Đợt 2c đã soạn nhưng KHÔNG được approve và giữ `unavailable`. "Wave cuối" chưa làm.** Tài liệu này ghi nhận kết quả thật, kể cả các giới hạn chưa xử lý.
 
 ## Đợt 2a
+
+> **TRẠNG THÁI: ĐÃ VÔ HIỆU HÓA (unavailable) theo quyết định của chủ dự án sau review mù của bản đang chạy; xem PR này** (nhánh `claude/phase2-2a-deactivate`, ruling R-19).
+>
+> **Lý do.** Một review mù, độc lập, AI-only của chữ thẻ và claim rule *đang chạy* (live check) trả về REVISE với 3 Blocking:
+> - B1: id cung và nhãn trạng thái của lĩnh vực khác (health/fortune/spouse/property) bị in ra bên trong khối người thân và khối tài sản.
+> - B2: câu chuyển hướng sau một câu hỏi về người khác hay về quyết định lại dẫn người dùng vào một khối cung.
+> - B3: nhãn trạng thái và kết quả của cổng (gate) đóng vai trò như phán quyết.
+>
+> **Đã đổi.** `standards/activation/method-activation.yaml`: entry của thẻ về `state: unavailable` với `claimRules`, `oracleRefs`, `reviews`, `disputeWaivers` rỗng (như trước Task 9, có comment lý do). `ZIWEI_EXTENDED_DOMAIN_PALACE` về `{}`; `DOMAIN_TAXONOMY` của Ziwei cho `family_social` về `["social"]`, cho `property_mobility` về `["mobility"]`; overview Tử Vi (`ziwei-brief`) hiện lại sáu section `social`, `mobility`, `siblings`, `children`, `parents`, `property` là `unavailable`, `methodCardIds: []`. Số thẻ active: 20 → 19 (Ziwei 9 → 8) trong README, `.codex-plugin/plugin.json`, compatibility và SKILL.md sinh tự động.
+>
+> **Hành vi hiện tại.** Với Ziwei `family_social`/`property_mobility`: thẻ có trong `methodPlan` với `status: unavailable` và scaffold có dòng nguyên văn `Method ziwei.method.family-property-domain.v1 is unavailable.` (cùng cơ chế với thẻ gia đình của Bát Tự, đợt 2c); không còn `MAPPING_REVIEW_LIMITATION`; dòng STRUCTURE_ONLY giữ như trước Task 9. Mọi lĩnh vực khác và khi không có `commonDomain`: thẻ không có trong plan, không có dòng đó. Khối trích thẻ bị `METHOD_CARD_UNAVAILABLE`.
+>
+> **Còn giữ.** Scoping trong `cardInScope` (thẻ chỉ được lập kế hoạch cho hai lĩnh vực); các kiểm tra card-bound của validator và logic `REPORT_DOMAIN_METHOD_CARD_MISMATCH` (nay trơ vì bản đồ mở rộng rỗng, xem mục 5 bên dưới); chữ của thẻ; claim rule và review đã ghi trên claim rule. Review đó chỉ áp cho chữ cũ và **không còn là căn cứ duyệt** cho việc kích hoạt.
+>
+> **Yêu cầu thiết kế lại (trước mọi lần kích hoạt lại, kèm review mới).** (1) Dùng handle trung tính cho các thành viên mạng cung, không in id cung hay nhãn của lĩnh vực khác. (2) Không hiển thị cho người dùng bất kỳ nhãn trạng thái hay kết quả cổng nào. (3) Từ chối câu hỏi về người khác và câu hỏi ra quyết định mà không gợi ý một cung nào. (4) Một tập đóng các câu được phép nói.
+>
+> **Nghiệm thu thủ công ChatGPT chưa chạy.**
+
+Các mục dưới đây ghi lại đợt 2a lúc thẻ còn active (PR #97); chỗ nào không còn đúng sau khi vô hiệu hóa thì có ghi chú.
 
 ### Phạm vi
 
 - Tử Vi (Ziwei), hai domain mở rộng: `family_social` và `property_mobility`.
-- Thẻ phương pháp (method card): `ziwei.method.family-property-domain.v1`, trạng thái `active`.
-- Claim rule: `ziwei.claim.family-property-domain.v1` (`standards/reviews/ziwei/family-property-domain-claim-rules.yaml`, decision approved).
+- Thẻ phương pháp (method card): `ziwei.method.family-property-domain.v1`, trạng thái `unavailable` (active ở PR #97, đã vô hiệu hóa lại; xem đầu mục).
+- Claim rule: `ziwei.claim.family-property-domain.v1` (`standards/reviews/ziwei/family-property-domain-claim-rules.yaml`, review ghi decision approved cho chữ cũ; không còn là căn cứ duyệt).
 - Chữ của thẻ giới hạn nội dung vào cấu trúc cung (đồng cung, tam hợp, đối cung). Đây không phải một bảo đảm ở runtime: lời của claim do model viết theo chữ của thẻ, còn runtime validator chỉ kiểm evidence, ownership, palace binding và counter-check, không kiểm câu chữ. Theo ranh giới đã chấp nhận ở `docs/production-controls.md` (dòng 95–123): "claim wording is model-authored under Skill instruction; the runtime machine-checks evidence, ownership, category, countercheck, and claim-rule safety *structure*, but does not machine-check rendered prose content against `allowedObservation` / `prohibitedConclusions` at request time."
 
 ### Kết quả review
@@ -36,6 +55,8 @@ Nguồn: `docs/research/domain-phase2-review-result-2026-11.md`. AI-only, chưa 
 
 Với mục tiêu owner 9_600 cho SKILL.md: ziwei còn dư 4, bazi còn dư 432, liuyao còn dư 3198 ký tự.
 
+Sau khi vô hiệu hóa (đo lại bằng lệnh thật sau khi chạy lại các `generate:*`): `interpret-ziwei` 9596 (câu "activates 8 of 12" thay "9 of 12" và "other 4" thay "other 3", cùng độ dài), `interpret-bazi` 9168, `interpret-liuyao` 6402, `SERVER_INSTRUCTIONS` 17389 (trần 17_400, còn 11; con số 17387 ở bảng trên là số đo lúc đó, không đổi do việc vô hiệu hóa).
+
 Mã thoát check:full-release và SHA đầu nhánh: ghi trong mô tả PR (không ghi vào file để không đổi head).
 
 ### Nghiệm thu thủ công (A2)
@@ -50,13 +71,15 @@ Baseline `test/fixtures/domain-1a-prepare-baseline.json` được chụp ở com
 
 Bát Tự natal: xem mục Đợt 2c.
 
+Sau khi vô hiệu hóa: snapshot Ziwei natal R3 (`test/fixtures/domain-1a-prepare-baseline.json`) và snapshot Bát Tự natal vẫn qua mà không sửa fixture: sáu trường hợp 1a không có `family_social`/`property_mobility`, và scoping giữ nguyên nên thẻ vẫn không có trong plan của chúng.
+
 ### Giới hạn đã biết, cần chủ dự án quyết
 
 1. **Các kênh free-text không được kiểm câu chữ ở runtime.** `favorableExpression`/`adverseExpression` (schema bắt buộc không rỗng), `scenarios` (consequence/mitigation), `recommendations`, `limitations` ở cấp báo cáo và cấp khối chỉ được kiểm schema. Các câu như "You will buy a house in two years" hay "Buy a protective charm for your father" vẫn validate trong các probe của final review.
 2. **Report contract mâu thuẫn với lệnh cấm của thẻ.** `references/report-contract.md:233` định nghĩa `favorableExpression`/`adverseExpression` là "conditional expressions" và schema bắt buộc chúng không rỗng, trong khi thẻ cấm mọi điều kiện về tài sản, đi xa hay tốt/xấu. Không có chỉ dẫn nào nói model điền hai trường này một cách trung tính; mẫu dùng được nằm ở e2e `test/e2e/domain-extension-flow.test.ts:112-113`.
 3. **Chỉ dẫn D9 (hỏi lại quan hệ nào) đến muộn.** Nó chỉ nằm trong thẻ và `method-pack.md`, được đọc ở bước 4, sau khi `prepare_interpretation` (bước 3) đã chốt `readingContract.domains`. Nó không có trong SKILL.md, `ROUTING_RULE` hay mô tả của tool `prepare_interpretation`.
 4. **Validator chấp nhận khối chung.** Một khối với domain `family_social`/`property_mobility` trích bất kỳ một cung nào của lĩnh vực vẫn hợp lệ, dù thẻ nói không phát khối nào cho đến khi người dùng chọn. Plan (Review Focus 3) yêu cầu đúng hành vi "một cung bất kỳ" này.
-5. **Ràng buộc cho `structuralDiagnosis` (thêm ở đợt sửa sau final review).** Với mọi khối Ziwei, cả `domainAnalysis` lẫn `structuralDiagnosis`:
+5. **Ràng buộc cho `structuralDiagnosis` (thêm ở đợt sửa sau final review).** *Sau khi vô hiệu hóa:* các quy tắc dưới đây vẫn nằm trong code nhưng trơ vì `ZIWEI_EXTENDED_DOMAIN_PALACE` rỗng: `REPORT_DOMAIN_METHOD_CARD_MISMATCH` và `REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK` không còn phát; khối trích thẻ family/property bị `METHOD_CARD_UNAVAILABLE` (kèm `REPORT_DOMAIN_TARGET_PALACE_MISSING`). Hệ quả: như trước Task 9, validator không tự chặn một khối `ziwei.method.domain-analysis.v1` mang domain `family_social`/`siblings`/...; chỉ chữ của thẻ domain-analysis giữ hai lĩnh vực này là giới hạn chưa ánh xạ. Mô tả lúc thẻ còn active, với mọi khối Ziwei, cả `domainAnalysis` lẫn `structuralDiagnosis`:
    - Khối trích `ziwei.method.domain-analysis.v1` với domain mở rộng (`family_social`, `property_mobility`, `siblings`, `children`, `parents`, `social`, `mobility`, `property`) bị `REPORT_DOMAIN_METHOD_CARD_MISMATCH`.
    - Khối trích `ziwei.method.family-property-domain.v1` phải có domain giải ra cung đích của `commonDomain` và phải trích một cung đích, nếu không thì `REPORT_DOMAIN_TARGET_PALACE_MISSING`.
    - Mọi cung mà evidence của khối đó nói tới (cung sở hữu fact `palaces[i]` và mọi `ziwei.palace.*` trong `canonicalIds`) phải nằm trong mạng 4 cung (cung đích, tam hợp và đối cung đã phát sinh) của một cung đích, trừ hai fact công khai `lifePalaceId`/`bodyPalaceId`. Nếu không thì `REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK`.
@@ -71,6 +94,8 @@ Bát Tự natal: xem mục Đợt 2c.
 7. **Phạm vi của snapshot R3.** Snapshot R3 tự động chỉ phủ Ziwei natal; Bazi natal và Ziwei annual chỉ được so một lần trong final review (với merge-base).
 
 ### Thay đổi nhìn thấy được ở Phase 1a
+
+*Sau khi vô hiệu hóa:* hai mục đầu không còn đúng. `REPORT_DOMAIN_METHOD_CARD_MISMATCH` không còn phát (bản đồ mở rộng rỗng), và overview Tử Vi hiện lại `social`/`mobility` (cùng bốn section mới) là `unavailable` với `methodCardIds: []` như trước Task 9. Mục version vẫn đúng. Mô tả lúc thẻ còn active:
 
 - **Validator chặt hơn.** Một khối (`domainAnalysis` hoặc `structuralDiagnosis`) trích `ziwei.method.domain-analysis.v1` với domain `social` hoặc `mobility` (hay domain mở rộng khác) giờ bị `REPORT_DOMAIN_METHOD_CARD_MISMATCH`, kể cả khi không có `commonDomain` hoặc `commonDomain` là một lĩnh vực 1a.
 - **Overview của `generate_personal_profile`.** Mọi overview Tử Vi giờ có thêm 4 section (`siblings`, `children`, `parents`, `property`), và `social`/`mobility` hiện `available`/`reviewed-method-card` với thẻ family/property trong mọi lần đọc (chỉ hiển thị).

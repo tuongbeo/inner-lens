@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { ZIWEI_EXTENDED_DOMAIN_PALACE } from "../../src/interpretation/domain-palace-map.js";
 
@@ -738,11 +738,21 @@ describe("runtime report validation", () => {
     });
   });
 
-  // Task 9 fix round 1: the shipped wave 2a map is used directly (siblings -> ziwei.palace.siblings);
-  // the earlier injected map mutated ZIWEI_EXTENDED_DOMAIN_PALACE and deleted its shipped entry.
-  describe("extended target-palace rule (shipped family_social map)", () => {
+  // Task 9 fix round 1 used the shipped wave 2a map directly. After the deactivation (R-19) the shipped map is
+  // empty again, so the same wave 2a family_social entry is injected for the duration of each test (as the
+  // Task 4 tests did) and removed afterwards; the shipped-map behaviour is pinned in the next describe.
+  const WAVE_2A_FAMILY = {
+    siblings: "ziwei.palace.siblings" as CanonicalId,
+    children: "ziwei.palace.children" as CanonicalId,
+    parents: "ziwei.palace.parents" as CanonicalId,
+    social: "ziwei.palace.friends" as CanonicalId,
+  };
+  describe("extended target-palace rule (injected wave 2a family_social map)", () => {
     const SIBLINGS_ID = "ziwei.palace.siblings" as CanonicalId;
-    const FAMILY_IDS = Object.values(ZIWEI_EXTENDED_DOMAIN_PALACE.family_social!);
+    const FAMILY_IDS = Object.values(WAVE_2A_FAMILY);
+    const registry = ZIWEI_EXTENDED_DOMAIN_PALACE as Record<string, unknown>;
+    beforeEach(() => { registry.family_social = WAVE_2A_FAMILY; });
+    afterEach(() => { delete registry.family_social; });
 
     async function extInput(domain: string, citeSiblings: boolean) {
       const input = await activeInput();
@@ -788,6 +798,51 @@ describe("runtime report validation", () => {
 
     it("does not force a block of a different domain onto the extended palaces", async () => {
       expect(await errorsFor(await extInput("career", false))).toEqual([]);
+    });
+  });
+
+  // Deactivation (R-19): with the shipped, empty extended map the card-bound and extended target-palace rules
+  // are inert. Nothing throws, no family_social block is bound to a palace, and the S4 precedence is silent.
+  describe("extended target-palace rule (shipped map, empty after R-19)", () => {
+    const SIBLINGS_ID = "ziwei.palace.siblings" as CanonicalId;
+    const FAMILY_IDS = Object.values(WAVE_2A_FAMILY);
+
+    async function shippedInput(domain: string, citeSiblings: boolean) {
+      const input = await activeInput();
+      const siblings = input.context.evidenceIndex.find(({ canonicalIds }) => canonicalIds.includes(SIBLINGS_ID))!;
+      const other = input.context.evidenceIndex.find(({ canonicalIds }) => !canonicalIds.some((id) => FAMILY_IDS.includes(id)))!;
+      const source = citeSiblings ? siblings : other;
+      const readingContract = { ...contract(), domains: [domain], commonDomain: "family_social" as const };
+      const block = (input.report as any).domainAnalysis[0];
+      block.domain = domain;
+      block.supportingEvidence = [{
+        ...block.supportingEvidence[0],
+        evidenceId: source.evidenceId,
+        factPath: source.factPath,
+        canonicalIds: [...source.canonicalIds],
+        temporalLayer: source.temporalLayer,
+        provenanceRef: source.provenanceRef,
+      }];
+      (input.report as any).readingContract = readingContract;
+      input.readingContract = readingContract as any;
+      (input as any).context = Object.freeze({ ...input.context, readingContract });
+      return input;
+    }
+    const cardBoundCodes = new Set(["REPORT_DOMAIN_TARGET_PALACE_MISSING", "REPORT_DOMAIN_METHOD_CARD_MISMATCH", "REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK"]);
+
+    it("ships no family_social entry", () => {
+      expect(ZIWEI_EXTENDED_DOMAIN_PALACE).toEqual({});
+    });
+
+    it.each([
+      ["siblings", true],
+      ["siblings", false],
+      ["family_social", true],
+      ["family_social", false],
+      ["social", false],
+    ] as const)("a %s block (cites siblings: %s) raises no card-bound palace error and does not throw", async (domain, cite) => {
+      const result = await validateActive(await shippedInput(domain, cite));
+      expect(result.errors.filter(({ code }) => cardBoundCodes.has(code))).toEqual([]);
     });
   });
 

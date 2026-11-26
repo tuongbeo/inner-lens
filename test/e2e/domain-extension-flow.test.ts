@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import type { CommonDomain } from "../../src/interpretation/domain-taxonomy.js";
+import { COMMON_DOMAINS } from "../../src/interpretation/routing.js";
 import type { InterpretationContextV1 } from "../../src/interpretation/runtime/contracts.js";
 import {
   BAZI_DOMAIN_UNAVAILABLE_LIMITATION,
@@ -30,6 +31,14 @@ import { buildRelationshipFixtures } from "../support/relationship-fixture.js";
  * Wave 2a end to end (spec 2026-11-25 §7.1, §7.2, §7.5; test plan E1, E5, E6, R3, U1-U4). Real prepare
  * and validator paths, no runtime mocks. Charts are the anonymized male (1991-09-01 21:15) and female
  * (1993-03-15 08:30) fixtures of test/support/relationship-fixture.ts; no subject name.
+ *
+ * Deactivation (ruling R-19): ziwei.method.family-property-domain.v1 is unavailable again after a blind
+ * review of its live text, and ZIWEI_EXTENDED_DOMAIN_PALACE is empty. Every assertion below that pinned the
+ * active card is converted to its deactivated counterpart, mirroring the unavailable Bazi family card
+ * (test/e2e/bazi-family-scope.test.ts): the card is planned, unavailable, only for family_social and
+ * property_mobility, with the verbatim "Method ... is unavailable." scaffold line, and any block citing it
+ * is rejected with METHOD_CARD_UNAVAILABLE. The card-bound validator rules stay in the code but are inert
+ * where they depend on the (now empty) extended map.
  */
 
 const root = join(import.meta.dirname, "..", "..");
@@ -142,16 +151,30 @@ function validate(value: Prepared, report: unknown) {
 
 const codes = (result: { errors: readonly { code: string }[] }) => result.errors.map(({ code }) => code);
 
-describe("wave 2a: each of the six palaces prepares with the active extension card (E1, E5, U4)", () => {
+/**
+ * Codes of one domain block citing the unavailable card (R-19), in validator order. METHOD_CARD_UNAVAILABLE
+ * is the deciding one; the claim rule is absent from the manifest (METHOD_CLAIM_OWNER_MISMATCH), the card
+ * opens no temporal layer (TEMPORAL_LAYER_UNAVAILABLE), and the card-bound rule finds no target palace in the
+ * empty extended map (REPORT_DOMAIN_TARGET_PALACE_MISSING).
+ */
+const UNAVAILABLE_CARD_CODES = [
+  "REPORT_DOMAIN_TARGET_PALACE_MISSING",
+  "METHOD_CARD_UNAVAILABLE",
+  "METHOD_CLAIM_OWNER_MISMATCH",
+  "TEMPORAL_LAYER_UNAVAILABLE",
+];
+
+describe("wave 2a after R-19: each of the six palaces prepares with the unavailable extension card (E1, E5, U4)", () => {
   for (const gender of ["M", "F"] as const) {
     for (const language of ["vi", "en"] as const) {
       it.each(PALACES)(`${gender}/${language} $commonDomain + domains:[$domain]`, async ({ commonDomain, domain }) => {
         const { context } = await prepare({ gender, language, commonDomain, domains: [domain] });
-        expect(planEntry(context)?.status).toBe("active");
+        expect(planEntry(context)?.status).toBe("unavailable");
         const limitations = context.reportScaffold.limitations;
         expect(limitations).toContain(DOMAIN_LIMITATIONS[commonDomain]![language]);
-        expect(limitations).toContain(MAPPING_REVIEW_LIMITATION[language]);
-        expect(limitations).not.toContain(FAMILY_PROPERTY_UNAVAILABLE_LINE);
+        // Unmapped again: no mapping-review limitation; the verbatim unavailable line, exactly once.
+        expect(limitations).not.toContain(MAPPING_REVIEW_LIMITATION[language]);
+        expect(limitations.filter((line) => line === FAMILY_PROPERTY_UNAVAILABLE_LINE)).toHaveLength(1);
         // The reading contract keeps the method domain the user chose; the server forces nothing else.
         expect(context.readingContract.domains).toEqual([domain]);
       });
@@ -168,7 +191,7 @@ describe("wave 2a: each of the six palaces prepares with the active extension ca
   });
 });
 
-describe("wave 2a: method plan scoping of the extension card", () => {
+describe("wave 2a after R-19: method plan scoping of the unavailable extension card", () => {
   it.each([
     ["career_authority", "career"],
     ["relationship_partnership", "relationship"],
@@ -180,7 +203,34 @@ describe("wave 2a: method plan scoping of the extension card", () => {
     const { context } = await prepare({ commonDomain, domains: [domain] });
     expect(planEntry(context)).toBeUndefined();
     expect(context.reportScaffold.limitations).not.toContain(FAMILY_PROPERTY_UNAVAILABLE_LINE);
+    expect(context.reportScaffold.limitations.join("\n")).not.toContain(FAMILY_PROPERTY_CARD);
   });
+
+  /** Ziwei method domain per common domain; specific_decision_event has none, so career is used (as in the Bazi test). */
+  const ZIWEI_DOMAIN: Record<CommonDomain, string> = {
+    self_operating_style: "life",
+    career_authority: "career",
+    wealth_resources: "wealth",
+    relationship_partnership: "relationship",
+    health_vitality: "health",
+    family_social: "social",
+    property_mobility: "mobility",
+    specific_decision_event: "career",
+  };
+
+  for (const commonDomain of [...COMMON_DOMAINS, undefined]) {
+    const scoped = commonDomain === "family_social" || commonDomain === "property_mobility";
+    it(`every common domain: ${String(commonDomain)} ${scoped ? "plans the card unavailable with its limitation" : "plans no card and no limitation"}`, async () => {
+      const { context } = await prepare({ commonDomain, domains: [commonDomain === undefined ? "career" : ZIWEI_DOMAIN[commonDomain]] });
+      if (scoped) {
+        expect(planEntry(context)?.status).toBe("unavailable");
+        expect(context.reportScaffold.limitations).toContain(FAMILY_PROPERTY_UNAVAILABLE_LINE);
+      } else {
+        expect(planEntry(context)).toBeUndefined();
+        expect(context.reportScaffold.limitations).not.toContain(FAMILY_PROPERTY_UNAVAILABLE_LINE);
+      }
+    });
+  }
 
   it("citing the card in a career reading is rejected as outside the plan", async () => {
     const value = await prepare({ commonDomain: "career_authority", domains: ["career"] });
@@ -190,61 +240,63 @@ describe("wave 2a: method plan scoping of the extension card", () => {
   });
 });
 
-describe("wave 2a: report validation on the requested palace", () => {
+describe("wave 2a after R-19: report validation on the requested palace", () => {
   for (const gender of ["M", "F"] as const) {
-    it.each(PALACES)(`${gender} $domain: a block citing its target palace validates; the sample passes the forbidden-phrase lint`, async ({ commonDomain, domain, palace }) => {
+    it.each(PALACES)(`${gender} $domain: a block citing its target palace is METHOD_CARD_UNAVAILABLE; the sample passes the forbidden-phrase lint`, async ({ commonDomain, domain, palace }) => {
       const value = await prepare({ gender, commonDomain, domains: [domain] });
-      const result = await validate(value, draft(value, [block(domain, [palaceEvidence(value.context, palace)])]));
-      expect(codes(result)).toEqual([]);
-      expect(result.valid).toBe(true);
-      expect(findForbiddenPhrases(JSON.stringify(result.validatedReport))).toEqual([]);
+      const report = draft(value, [block(domain, [palaceEvidence(value.context, palace)])]);
+      const result = await validate(value, report);
+      expect(result.valid).toBe(false);
+      expect(codes(result)).toEqual(UNAVAILABLE_CARD_CODES);
+      expect(findForbiddenPhrases(JSON.stringify(report.domainAnalysis))).toEqual([]);
     });
 
-    it.each(PALACES)(`${gender} $domain: a block citing only another palace is REPORT_DOMAIN_TARGET_PALACE_MISSING`, async ({ commonDomain, domain, palace }) => {
+    it.each(PALACES)(`${gender} $domain: a block citing only another palace is rejected the same way`, async ({ commonDomain, domain, palace }) => {
       const value = await prepare({ gender, commonDomain, domains: [domain] });
       const other = PALACES.find((candidate) => candidate.palace !== palace)!.palace;
       const result = await validate(value, draft(value, [block(domain, [palaceEvidence(value.context, other)])]));
       expect(result.valid).toBe(false);
-      expect(codes(result)).toContain("REPORT_DOMAIN_TARGET_PALACE_MISSING");
+      expect(codes(result)).toEqual(UNAVAILABLE_CARD_CODES);
     });
   }
 
-  it("a block for an unrequested method domain (foo) is REPORT_DOMAIN_UNREQUESTED", async () => {
+  it("a block for an unrequested method domain (foo) is REPORT_DOMAIN_UNREQUESTED and METHOD_CARD_UNAVAILABLE", async () => {
     const value = await prepare({ commonDomain: "family_social", domains: ["siblings"] });
     const result = await validate(value, draft(value, [block("foo", [palaceEvidence(value.context, "ziwei.palace.siblings")])]));
     expect(result.valid).toBe(false);
     expect(codes(result)).toContain("REPORT_DOMAIN_UNREQUESTED");
+    expect(codes(result)).toContain("METHOD_CARD_UNAVAILABLE");
   });
 
-  it("several chosen relationships give one block per palace, each bound to its own palace", async () => {
+  it("several chosen relationships: every block citing the card is rejected, bound or swapped", async () => {
     const value = await prepare({ commonDomain: "family_social", domains: ["siblings", "parents"] });
-    const ok = await validate(value, draft(value, [
+    const bound = await validate(value, draft(value, [
       block("siblings", [palaceEvidence(value.context, "ziwei.palace.siblings")], 1),
       block("parents", [palaceEvidence(value.context, "ziwei.palace.parents")], 2),
     ]));
-    expect(codes(ok)).toEqual([]);
+    expect(bound.valid).toBe(false);
+    expect(codes(bound).filter((code) => code === "METHOD_CARD_UNAVAILABLE")).toHaveLength(2);
     const swapped = await validate(value, draft(value, [
       block("siblings", [palaceEvidence(value.context, "ziwei.palace.parents")], 1),
       block("parents", [palaceEvidence(value.context, "ziwei.palace.siblings")], 2),
     ]));
-    // Final-review fix wave: siblings and parents are not in each other's 4-palace network, so each
-    // swapped block is also REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK (intentional tightening).
-    expect(codes(swapped)).toEqual([
-      "REPORT_DOMAIN_TARGET_PALACE_MISSING", "REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK",
-      "REPORT_DOMAIN_TARGET_PALACE_MISSING", "REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK",
-    ]);
+    // The swap changes nothing: with the extended map empty the 4-palace network rule is inert, so the
+    // codes equal those of the bound pair (no REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK).
+    expect(codes(swapped)).toEqual(codes(bound));
+    expect(codes(swapped)).not.toContain("REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK");
   });
 });
 
-describe("wave 2a: a general family_social question (E6)", () => {
-  it("plans the card but forces no method domain", async () => {
+describe("wave 2a after R-19: a general family_social question (E6)", () => {
+  it("plans the card unavailable, forces no method domain, and rejects any block citing it", async () => {
     const value = await prepare({ commonDomain: "family_social", domains: ["family_social"] });
-    expect(planEntry(value.context)?.status).toBe("active");
+    expect(planEntry(value.context)?.status).toBe("unavailable");
     expect(value.context.readingContract.domains).toEqual(["family_social"]);
-    // A common-domain block may cite any one of the four family palaces, never a property palace.
-    expect(codes(await validate(value, draft(value, [block("family_social", [palaceEvidence(value.context, "ziwei.palace.friends")])])))).toEqual([]);
-    expect(codes(await validate(value, draft(value, [block("family_social", [palaceEvidence(value.context, "ziwei.palace.property")])]))))
-      .toContain("REPORT_DOMAIN_TARGET_PALACE_MISSING");
+    for (const palace of ["ziwei.palace.friends", "ziwei.palace.property"]) {
+      const result = await validate(value, draft(value, [block("family_social", [palaceEvidence(value.context, palace)])]));
+      expect(result.valid, palace).toBe(false);
+      expect(codes(result), palace).toEqual(UNAVAILABLE_CARD_CODES);
+    }
   });
 
   it("the ask-which-relationship instruction ships in the card text and its generated method pack", () => {
@@ -314,37 +366,47 @@ function realValidate(value: Prepared, report: unknown) {
   });
 }
 
-describe("fix round 1: a family/property card block cannot escape palace binding (real validator)", () => {
+describe("fix round 1 after R-19: a family/property card block is rejected as unavailable (real validator)", () => {
   it.each([
     ["(a) family_social, domains [foo], block foo citing the spouse palace", "family_social", "foo", "ziwei.palace.spouse"],
     ["(b) family_social, domains [career], block career citing the career palace", "family_social", "career", "ziwei.palace.career"],
     ["(c) property_mobility, domains [siblings], block siblings citing the siblings palace", "property_mobility", "siblings", "ziwei.palace.siblings"],
-  ] as const)("%s is REPORT_DOMAIN_TARGET_PALACE_MISSING", async (_label, commonDomain, domain, palace) => {
+  ] as const)("%s is METHOD_CARD_UNAVAILABLE (and still REPORT_DOMAIN_TARGET_PALACE_MISSING)", async (_label, commonDomain, domain, palace) => {
     const value = await prepare({ commonDomain, domains: [domain] });
     const result = await realValidate(value, draft(value, [block(domain, [palaceEvidence(value.context, palace)])]));
     expect(result.valid).toBe(false);
-    expect(codes(result)).toEqual(["REPORT_DOMAIN_TARGET_PALACE_MISSING"]);
+    expect(codes(result)).toEqual(UNAVAILABLE_CARD_CODES);
   });
 
   it("an unrequested domain on a family card block is still REPORT_DOMAIN_UNREQUESTED", async () => {
     const value = await prepare({ commonDomain: "family_social", domains: ["siblings"] });
     const result = await realValidate(value, draft(value, [block("foo", [palaceEvidence(value.context, "ziwei.palace.siblings")])]));
     expect(codes(result)).toContain("REPORT_DOMAIN_UNREQUESTED");
+    expect(codes(result)).toContain("METHOD_CARD_UNAVAILABLE");
   });
 
-  it("legitimate blocks still validate: siblings citing siblings, and family_social citing any one family palace", async () => {
+  it("the formerly legitimate blocks are all rejected: siblings citing siblings, family_social citing any family palace, property_mobility citing travel", async () => {
     const siblings = await prepare({ commonDomain: "family_social", domains: ["siblings"] });
-    expect(codes(await realValidate(siblings, draft(siblings, [block("siblings", [palaceEvidence(siblings.context, "ziwei.palace.siblings")])])))).toEqual([]);
+    expect(codes(await realValidate(siblings, draft(siblings, [block("siblings", [palaceEvidence(siblings.context, "ziwei.palace.siblings")])]))))
+      .toEqual(UNAVAILABLE_CARD_CODES);
     const general = await prepare({ commonDomain: "family_social", domains: ["family_social"] });
     for (const palace of ["ziwei.palace.siblings", "ziwei.palace.children", "ziwei.palace.parents", "ziwei.palace.friends"]) {
-      expect(codes(await realValidate(general, draft(general, [block("family_social", [palaceEvidence(general.context, palace)])]))), palace).toEqual([]);
+      expect(codes(await realValidate(general, draft(general, [block("family_social", [palaceEvidence(general.context, palace)])]))), palace)
+        .toEqual(UNAVAILABLE_CARD_CODES);
     }
     const property = await prepare({ commonDomain: "property_mobility", domains: ["property_mobility"] });
-    expect(codes(await realValidate(property, draft(property, [block("property_mobility", [palaceEvidence(property.context, "ziwei.palace.travel")])])))).toEqual([]);
+    expect(codes(await realValidate(property, draft(property, [block("property_mobility", [palaceEvidence(property.context, "ziwei.palace.travel")])]))))
+      .toEqual(UNAVAILABLE_CARD_CODES);
   });
 });
 
-describe("fix round 1: extension domains belong only to the extension card (S4 precedence, real validator)", () => {
+/**
+ * S4 precedence after R-19: isZiweiExtensionDomain reads ZIWEI_EXTENDED_DOMAIN_PALACE, which is empty, so
+ * REPORT_DOMAIN_METHOD_CARD_MISMATCH no longer fires (inert, as before Task 9). This is a known gap recorded in
+ * the deactivation report: the validator does not by itself stop a ziwei.method.domain-analysis.v1 block on
+ * these domains; that card's text keeps family_social and property_mobility as unmapped limitations.
+ */
+describe("fix round 1 after R-19: the S4 precedence rule is inert with the empty extended map (real validator)", () => {
   it.each([
     ["family_social", "siblings", "ziwei.palace.siblings"],
     ["family_social", "social", "ziwei.palace.friends"],
@@ -352,12 +414,12 @@ describe("fix round 1: extension domains belong only to the extension card (S4 p
     ["property_mobility", "property", "ziwei.palace.property"],
     ["property_mobility", "mobility", "ziwei.palace.travel"],
     ["property_mobility", "property_mobility", "ziwei.palace.travel"],
-  ] as const)("a domain-analysis block for %s / %s is REPORT_DOMAIN_METHOD_CARD_MISMATCH", async (commonDomain, domain, palace) => {
+  ] as const)("a domain-analysis block for %s / %s raises no REPORT_DOMAIN_METHOD_CARD_MISMATCH and does not throw", async (commonDomain, domain, palace) => {
     const value = await prepare({ commonDomain, domains: [domain] });
     const evidence = asCard(palaceEvidence(value.context, palace), DOMAIN_ANALYSIS_CARD, DOMAIN_ANALYSIS_RULE);
     const result = await realValidate(value, draft(value, [{ ...block(domain, [evidence]), claimRuleId: DOMAIN_ANALYSIS_RULE }]));
-    expect(result.valid).toBe(false);
-    expect(codes(result)).toContain("REPORT_DOMAIN_METHOD_CARD_MISMATCH");
+    expect(codes(result)).not.toContain("REPORT_DOMAIN_METHOD_CARD_MISMATCH");
+    expect(codes(result)).not.toContain("REPORT_DOMAIN_TARGET_PALACE_MISSING");
   });
 
   it.each([
@@ -399,40 +461,41 @@ function factEvidence(context: InterpretationContextV1, factPath: string) {
   };
 }
 
-describe("final-review fix wave: structuralDiagnosis binding (real validator)", () => {
+describe("final-review fix wave after R-19: structuralDiagnosis binding (real validator)", () => {
   it("P1 family_social/[parents]: a family-card structural block for relationship citing the spouse palace is rejected", async () => {
     const value = await prepare({ commonDomain: "family_social", domains: ["parents"] });
     const result = await realValidate(value, draftStructural(value, [block("relationship", [palaceEvidence(value.context, "ziwei.palace.spouse")])]));
     expect(result.valid).toBe(false);
-    expect(codes(result)).toEqual(["REPORT_DOMAIN_TARGET_PALACE_MISSING"]);
+    expect(codes(result)).toEqual(UNAVAILABLE_CARD_CODES);
   });
 
-  it("P9 property_mobility/[property]: a family-card structural block citing the parents palace is rejected", async () => {
+  it("P9 property_mobility/[property]: a family-card structural block citing the parents palace is rejected (network rule inert)", async () => {
     const value = await prepare({ commonDomain: "property_mobility", domains: ["property"] });
     const result = await realValidate(value, draftStructural(value, [block("property", [palaceEvidence(value.context, "ziwei.palace.parents")])]));
     expect(result.valid).toBe(false);
-    expect(codes(result)).toEqual(["REPORT_DOMAIN_TARGET_PALACE_MISSING", "REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK"]);
+    expect(codes(result)).toEqual(UNAVAILABLE_CARD_CODES);
   });
 
-  it("P5 family_social: a domain-analysis structural block for parents is REPORT_DOMAIN_METHOD_CARD_MISMATCH", async () => {
+  it("P5 family_social: a domain-analysis structural block for parents raises no REPORT_DOMAIN_METHOD_CARD_MISMATCH (S4 inert)", async () => {
     const value = await prepare({ commonDomain: "family_social", domains: ["parents"] });
     const evidence = asCard(palaceEvidence(value.context, "ziwei.palace.parents"), DOMAIN_ANALYSIS_CARD, DOMAIN_ANALYSIS_RULE);
     const result = await realValidate(value, draftStructural(value, [{ ...block("parents", [evidence]), claimRuleId: DOMAIN_ANALYSIS_RULE }]));
-    expect(result.valid).toBe(false);
-    expect(codes(result)).toEqual(["REPORT_DOMAIN_METHOD_CARD_MISMATCH"]);
+    expect(codes(result)).not.toContain("REPORT_DOMAIN_METHOD_CARD_MISMATCH");
   });
 
-  it("a family-card domain block citing a palace outside the target's network is rejected too", async () => {
+  it("a family-card domain block citing a palace outside the target's network is rejected as unavailable (network rule inert)", async () => {
     const value = await prepare({ commonDomain: "family_social", domains: ["siblings"] });
     const result = await realValidate(value, draft(value, [block("siblings", [
       palaceEvidence(value.context, "ziwei.palace.siblings"),
       palaceEvidence(value.context, "ziwei.palace.spouse"),
     ])]));
-    expect(codes(result)).toEqual(["REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK"]);
+    expect(result.valid).toBe(false);
+    expect(codes(result)).toContain("METHOD_CARD_UNAVAILABLE");
+    expect(codes(result)).not.toContain("REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK");
   });
 
   for (const gender of ["M", "F"] as const) {
-    it.each(PALACES)(`${gender} $domain: a structural block citing the target, its trine and opposite palaces and the Life-Body facts validates`, async ({ commonDomain, domain, palace }) => {
+    it.each(PALACES)(`${gender} $domain: a structural block citing the target, its trine and opposite palaces and the Life-Body facts is METHOD_CARD_UNAVAILABLE`, async ({ commonDomain, domain, palace }) => {
       const value = await prepare({ gender, commonDomain, domains: [domain] });
       const target = value.context.evidenceIndex.find((entry) =>
         /^palaces\[\d+\]\.palaceId$/.test(entry.factPath) && entry.canonicalIds.includes(palace as CanonicalId))!;
@@ -447,11 +510,13 @@ describe("final-review fix wave: structuralDiagnosis binding (real validator)", 
         factEvidence(value.context, "lifePalaceId"),
         factEvidence(value.context, "bodyPalaceId"),
       ];
-      const ok = await realValidate(value, draftStructural(value, [block(domain, evidence)]));
-      expect(codes(ok)).toEqual([]);
+      const structural = await realValidate(value, draftStructural(value, [block(domain, evidence)]));
+      expect(structural.valid).toBe(false);
+      expect(codes(structural)).toContain("METHOD_CARD_UNAVAILABLE");
       // The same network evidence in a domain block (one occurrence per report, so a separate report).
       const domainOnly = await realValidate(value, draft(value, [block(domain, evidence)]));
-      expect(codes(domainOnly)).toEqual([]);
+      expect(domainOnly.valid).toBe(false);
+      expect(codes(domainOnly)).toContain("METHOD_CARD_UNAVAILABLE");
     });
   }
 

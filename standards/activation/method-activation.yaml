@@ -511,31 +511,19 @@ records:
   - methodCardId: ziwei.method.family-property-domain.v1
     methodVersion: 1
     # Task 7 (domain framework phase 2, wave 2a, spec 2026-11-25 §7.1-§7.2). Hand-written extension card for
-    # family_social and property_mobility. Task 8 recorded the approved blind AI-only review (no human expert,
-    # round 3 of 3) of its claim rule ziwei.claim.family-property-domain.v1 in standards/reviews/ziwei/
-    # family-property-domain-claim-rules.yaml; Task 9 activates the card with that claim rule.
-    # Mirrors ziwei.method.domain-analysis.v1 for the source: the claim rule is backed only by the method
-    # authority linden-ziwei-method-authority (palace identity from references/gongwei.md, no meaning).
-    # reviews mirrors the review recorded on the claim rule (AI-only, no human expert).
-    # oracleRefs: same as the relationship card: ziwei-temporal-oracle cross-checks the natal palace placement of
-    # the fourteen major stars plus Zuo-Fu, You-Bi, Wen-Chang and Wen-Qu that the target-palace network reads; it
-    # does NOT cover star brightness, Tian-Kui/Tian-Yue, or the palace-network relations (trine palaces and
-    # opposite palace) that the card reads, so those reads are not oracle-backed.
-    # No disputeWaivers: no methodology dispute names ziwei.school.zhongzhou.v1 or this card.
-    # prepareInterpretation plans the card only for commonDomain family_social or property_mobility
-    # (src/interpretation/runtime/attribution-scope.ts).
-    state: active
-    claimRules:
-      - id: ziwei.claim.family-property-domain.v1
-        claimType: domain-reflection
-        temporalLayers: [natal]
-        sourceIds: [linden-ziwei-method-authority]
-    oracleRefs: [ziwei-temporal-oracle]
-    reviews:
-      - role: normalization-safety-review
-        reviewer: ai-automated-review-no-human-expert
-        revision: task-family-property-domain-review-r3.2026-11-26
-        decision: approved
+    # family_social and property_mobility. Task 9 (PR #97) activated it with claim rule
+    # ziwei.claim.family-property-domain.v1. Deactivated again (ruling R-19): an independent blind AI review of
+    # the live card text returned REVISE (other domains' palace ids and status labels printed in relative and
+    # asset blocks; the redirect after a person/decision question steers into a palace block; status labels and
+    # the gate result act as verdicts). The card needs a redesign and a new review before any re-activation.
+    # The review recorded on the claim rule covers the old text and is no longer an approval basis. As for every
+    # unavailable record, no claim rule, review, oracle or waiver is listed here
+    # (test/standards/method-activation.test.ts); prepareInterpretation still plans the unavailable card only for
+    # commonDomain family_social or property_mobility (src/interpretation/runtime/attribution-scope.ts).
+    state: unavailable
+    claimRules: []
+    oracleRefs: []
+    reviews: []
     disputeWaivers: []
   - methodCardId: ziwei.method.verify-chart.v1
     methodVersion: 1

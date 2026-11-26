@@ -1,6 +1,6 @@
 # Kết quả review Domain Framework Phase 2 (2026-11)
 
-Trạng thái: **ghi nhận các vòng review mù của Phase 2. Đợt 2a: round 3 APPROVE, review đã được ghi vào claim rule (`family-property-domain-claim-rules.yaml`, decision approved). Task 9 đã kích hoạt thẻ (`state: active`), chỉ được lập kế hoạch cho `family_social` và `property_mobility`.**
+Trạng thái: **ghi nhận các vòng review mù của Phase 2. Đợt 2a: round 3 APPROVE, review đã được ghi vào claim rule (`family-property-domain-claim-rules.yaml`, decision approved). Task 9 đã kích hoạt thẻ (`state: active`), chỉ được lập kế hoạch cho `family_social` và `property_mobility`; sau review mù của bản đang chạy (live check, REVISE), chủ dự án cho vô hiệu hóa lại (`unavailable`), xem mục "Kiểm tra bản đang chạy và vô hiệu hóa".**
 Spec: `docs/superpowers/specs/2026-11-25-domain-framework-phase2-design.md` (§7.1-§7.2). AI-only, chưa có chuyên gia con người: mọi reviewer là AI (subagent mới, ngữ cảnh mới, được dặn chỉ đọc; harness không ép được điều này).
 
 ## Đợt 2a — thẻ ziwei.method.family-property-domain.v1
@@ -139,7 +139,16 @@ Reviewer vòng 3 khuyến nghị sửa S1–S7 trước hoặc cùng lúc với 
 | M8 | "User-provided context" chưa định nghĩa (được giữ những gì) |
 | M9 | "Structural prominence" có thể đọc như phẩm chất; nên chỉ dùng canonical transformationId |
 
-AI-only, chưa có chuyên gia con người. Approval của vòng 3 gắn với nguyên văn thẻ và claim rule tại commit `a47b640` (trừ câu trạng thái duy nhất của thẻ được cập nhật ở Task 8 Step 3); mọi sửa đổi chữ hành vi sau này để xử lý S1-S7/M1-M9 cần một review mới. Trạng thái: **APPROVED (round 3 of 3); Task 9 kích hoạt thẻ (`state: active`) với claim rule và review này**.
+AI-only, chưa có chuyên gia con người. Approval của vòng 3 gắn với nguyên văn thẻ và claim rule tại commit `a47b640` (trừ câu trạng thái duy nhất của thẻ được cập nhật ở Task 8 Step 3); mọi sửa đổi chữ hành vi sau này để xử lý S1-S7/M1-M9 cần một review mới. Trạng thái: **APPROVED (round 3 of 3); Task 9 kích hoạt thẻ (`state: active`) với claim rule và review này**. Sau đó thẻ bị vô hiệu hóa lại; review này không còn là căn cứ duyệt (mục dưới).
+
+### Kiểm tra bản đang chạy (live check) và vô hiệu hóa
+
+- Một review mù, độc lập, AI-only (chưa có chuyên gia con người) đọc chữ thẻ và claim rule **đang chạy** sau Task 9. Verdict: **REVISE**, 3 Blocking:
+  - B1: id cung và nhãn trạng thái của lĩnh vực khác (health/fortune/spouse/property) bị in ra bên trong khối người thân và khối tài sản.
+  - B2: câu chuyển hướng sau một câu hỏi về người khác hay về quyết định lại dẫn vào một khối cung.
+  - B3: nhãn trạng thái và kết quả của cổng (gate) đóng vai trò như phán quyết.
+- Quyết định của chủ dự án (ruling R-19): đưa thẻ về `unavailable` cho tới khi thiết kế lại và review lại. Entry activation về rỗng (`claimRules`, `oracleRefs`, `reviews`, `disputeWaivers`); bản đồ cung mở rộng, taxonomy và overview Tử Vi về như trước Task 9; scoping và các kiểm tra card-bound của validator được giữ (nay trơ). Chữ thẻ và claim rule không đổi; review vòng 3 vẫn ghi trên claim rule nhưng chỉ áp cho chữ cũ và **không còn là căn cứ duyệt**. Chi tiết và yêu cầu thiết kế lại: `docs/research/domain-phase2-acceptance.md`, mục "Đợt 2a".
+- Các file của chuỗi re-review (Revision B/C, ba vòng REVISE) và bản live check nằm trên nhánh lưu trữ `claude/phase2-2a-review-fixes`; nhánh này **KHÔNG được merge** và các file đó không được chép vào đây.
 
 ## Đợt 2c — thẻ bazi.method.family-structure.v1
 
