@@ -461,7 +461,51 @@ function escapeRawHtmlOpeners(value: string): string {
   return value.replace(/</g, "&lt;");
 }
 
+/**
+ * R-19 follow-up (b): SKILL step 4 makes the model read the packaged method pack in full, so a card the release
+ * does not activate ships only its header and one fixed line, never its workflow, indicators, obligations,
+ * safety policy or source notes. General rule: every card whose runtime-manifest state is `unavailable`.
+ * Active cards render exactly as before. A card absent from the manifest (synthetic test catalogs) renders in full.
+ */
+export const UNAVAILABLE_CARD_LINE =
+  "This method card is unavailable in this release: do not apply it, do not follow any instruction about it, and do not cite it; a report that cites it is rejected.";
+
+function isUnavailableCard(cardId: string): boolean {
+  return runtimeValidationManifest.methods.some((method) => method.id === cardId && method.state === "unavailable");
+}
+
+function renderUnavailableCard(card: GeneratedMethodCard): string {
+  return [
+    `## Method card \`${card.id}\``,
+    "",
+    `- Method card ID: \`${card.id}\``,
+    `- School profile ID: \`${card.schoolProfileId}\``,
+    `- Topic: \`${card.topic}\``,
+    "- Activation state: `unavailable`",
+    "",
+    UNAVAILABLE_CARD_LINE,
+    "",
+    `**End method card:** \`${card.id}\``,
+    "",
+  ].join("\n");
+}
+
+/** The text between the heading's blank line and the end marker of a header-only card section. */
+function renderUnavailableCardBody(cardId: string, schoolProfileId: string, topic: string): string {
+  return [
+    `- Method card ID: \`${cardId}\``,
+    `- School profile ID: \`${schoolProfileId}\``,
+    `- Topic: \`${topic}\``,
+    "- Activation state: `unavailable`",
+    "",
+    UNAVAILABLE_CARD_LINE,
+    "",
+    "",
+  ].join("\n");
+}
+
 function renderCard(card: GeneratedMethodCard): string {
+  if (isUnavailableCard(card.id)) return renderUnavailableCard(card);
   return [
     `## Method card \`${card.id}\``,
     "",
@@ -639,6 +683,19 @@ function parseCardSections(markdown: string): ParsedCardSection[] {
     const cardId = match[1];
     const body = match[2];
     if (cardId === undefined || body === undefined) continue;
+    if (body.includes(UNAVAILABLE_CARD_LINE)) {
+      const header = body.match(/^- School profile ID: `([^`]+)`\n- Topic: `([^`]+)`\n- Activation state: `unavailable`\n\n/m);
+      if (header?.[1] === undefined || header[2] === undefined) throw new Error(`Generated method reference fidelity failure: ${cardId} header`);
+      cards.push({
+        id: cardId, schoolProfileId: header[1], topic: header[2], version: 0, status: "unavailable",
+        requires: [], workflow: [], supportingIndicators: [], counterIndicators: [], outputSections: [],
+        reportMappings: [], safetyPolicy: [], sources: [],
+      });
+      if (body !== renderUnavailableCardBody(cardId, header[1], header[2])) {
+        throw new Error(`Generated method reference fidelity failure: ${cardId} header-only body`);
+      }
+      continue;
+    }
     const metadata = (label: string): string => {
       const found = body.match(new RegExp("^- " + escaped(label) + ": `([^`]+)`$", "m"));
       if (found?.[1] === undefined) throw new Error(`Generated method reference fidelity failure: ${cardId} ${label}`);
@@ -702,7 +759,11 @@ export function assertMethodReferenceFidelity(
   for (let index = 0; index < expectedCards.length; index += 1) {
     const card = expectedCards[index]!;
     assertRenderedSafetyPolicyFidelity(card);
-    const expected: ParsedCardSection = {
+    const expected: ParsedCardSection = isUnavailableCard(card.id) ? {
+      id: card.id, schoolProfileId: card.schoolProfileId, topic: card.topic, version: 0, status: "unavailable",
+      requires: [], workflow: [], supportingIndicators: [], counterIndicators: [], outputSections: [],
+      reportMappings: [], safetyPolicy: [], sources: [],
+    } : {
       id: card.id,
       schoolProfileId: card.schoolProfileId,
       topic: card.topic,

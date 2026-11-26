@@ -107,6 +107,15 @@ describe.each(systems)("interpret-$system Skill", ({ system, profileId, schemaVe
     for (const cardId of profile.primaryMethods) {
       const card = omdsCatalogData.methodCards.find(({ id }) => id === cardId)!;
       expect(rendered.referenceMarkdown).toContain(`## Method card \`${card.id}\``);
+      // R-19 follow-up (b): an unavailable card renders header-only (pinned in test/plugin/method-pack-unavailable.test.ts).
+      if (runtimeValidationManifest.methods.find(({ id }) => id === cardId)?.state === "unavailable") {
+        expect(rendered.referenceMarkdown).toContain(
+          `- Method card ID: \`${card.id}\`\n- School profile ID: \`${card.schoolProfileId}\`\n- Topic: \`${card.topic}\`\n- Activation state: \`unavailable\``,
+        );
+        const renderedText = rendered.referenceMarkdown.replace(/&lt;/g, "<");
+        for (const step of card.workflow) expect(renderedText).not.toContain(step);
+        continue;
+      }
       for (const requirement of card.requires) expect(rendered.referenceMarkdown).toContain(`- \`${requirement}\``);
       const renderedWorkflowText = rendered.referenceMarkdown.replace(/&lt;/g, "<");
       for (const step of card.workflow) expect(renderedWorkflowText).toContain(step);
@@ -125,11 +134,12 @@ describe.each(systems)("interpret-$system Skill", ({ system, profileId, schemaVe
     }
   });
 
-  it("renders exactly one canonical safety section for every rendered method card", () => {
+  it("renders exactly one canonical safety section for every rendered active method card and none for an unavailable one", () => {
     const rendered = renderSystemSkill(system, profileId);
-    const methodCards = rendered.referenceMarkdown.match(/^## Method card `[^`]+`$/gm) ?? [];
+    const methodCards = [...rendered.referenceMarkdown.matchAll(/^## Method card `([^`]+)`$/gm)].map((match) => match[1]!);
+    const unavailable = methodCards.filter((id) => runtimeValidationManifest.methods.find((method) => method.id === id)?.state === "unavailable");
     const safetySections = rendered.referenceMarkdown.match(/^### Safety policy$/gm) ?? [];
-    expect(safetySections).toHaveLength(methodCards.length);
+    expect(safetySections).toHaveLength(methodCards.length - unavailable.length);
     expect(rendered.referenceMarkdown).not.toContain("### Prohibited inferences");
   });
 });
@@ -331,13 +341,20 @@ describe("Skill method-pack boundaries", () => {
 
   it("does not classify workflow or source prose when typed policy and generated guidance are unchanged", () => {
     const catalog = cloneCatalog();
+    // R-19 follow-up (b): bazi.method.verify-chart.v1 is unavailable and ships header-only, so prose injected
+    // there is not rendered; the same injection into the active strength-balancing card still is.
     const card = catalog.methodCards.find(({ id }) => id === "bazi.method.verify-chart.v1")!;
     card.workflow.unshift("You will face financial loss tomorrow.");
     card.sources[0]!.note = "You are destined for financial loss.";
+    const active = catalog.methodCards.find(({ id }) => id === "bazi.method.strength-balancing.v1")!;
+    active.workflow.unshift("You will face a windfall tomorrow.");
+    active.sources[0]!.note = "You are destined for a windfall.";
 
     const rendered = renderPluginSkills(catalog).get("skills/interpret-bazi/references/method-pack.md")!;
-    expect(rendered).toContain("You will face financial loss tomorrow.");
-    expect(rendered).toContain("You are destined for financial loss.");
+    expect(rendered).not.toContain("You will face financial loss tomorrow.");
+    expect(rendered).not.toContain("You are destined for financial loss.");
+    expect(rendered).toContain("You will face a windfall tomorrow.");
+    expect(rendered).toContain("You are destined for a windfall.");
   });
 
   it("rejects stale or tampered materialized safety guidance", () => {

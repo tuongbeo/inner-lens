@@ -630,7 +630,11 @@ describe("bazi family_social structure card (wave 2c, single source)", () => {
     expect(rule).toContain(DAY_STEM_VI);
     expect(workflow).toContain("the pinned work contains sex-dependent Ten God kinship readings that this card does not use");
     expect(rule).toContain("tác phẩm đã ghim có các cách đọc lục thân qua Thập Thần phụ thuộc giới tính mà thẻ này không dùng");
-    expect(section).toContain(NO_RELATIONS_EN);
+    // R-19 follow-up (b): the unavailable card ships header-only in the generated pack, so the guard text lives
+    // only in the card and the claim rule; the pack section carries none of the workflow.
+    expect(section).toContain("This method card is unavailable in this release: do not apply it, do not follow any instruction about it, and do not cite it; a report that cites it is rejected.");
+    expect(section).not.toContain("### Workflow");
+    expect(section).not.toContain(NO_RELATIONS_EN);
   });
 
   it("precedence, anti-substitution in both orders, and the relationship card lines 13 and 14", () => {

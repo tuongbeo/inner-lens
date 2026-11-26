@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { ZIWEI_EXTENDED_DOMAIN_PALACE } from "../../src/interpretation/domain-palace-map.js";
 import type { CommonDomain } from "../../src/interpretation/domain-taxonomy.js";
 import { COMMON_DOMAINS } from "../../src/interpretation/routing.js";
 import type { InterpretationContextV1 } from "../../src/interpretation/runtime/contracts.js";
@@ -153,13 +154,13 @@ function validate(value: Prepared, report: unknown) {
 const codes = (result: { errors: readonly { code: string }[] }) => result.errors.map(({ code }) => code);
 
 /**
- * Codes of one domain block citing the unavailable card (R-19), in validator order. METHOD_CARD_UNAVAILABLE
- * is the deciding one; the claim rule is absent from the manifest (METHOD_CLAIM_OWNER_MISMATCH), the card
- * opens no temporal layer (TEMPORAL_LAYER_UNAVAILABLE), and the card-bound rule finds no target palace in the
- * empty extended map (REPORT_DOMAIN_TARGET_PALACE_MISSING).
+ * Codes of one domain block citing the unavailable card (R-19), in validator order: exactly the codes of the
+ * Bazi analog (an unavailable bazi.method.family-structure.v1 block under family_social). METHOD_CARD_UNAVAILABLE
+ * is the deciding one; the claim rule is absent from the manifest (METHOD_CLAIM_OWNER_MISMATCH) and the card
+ * opens no temporal layer (TEMPORAL_LAYER_UNAVAILABLE). The family-card target-palace and network branches are
+ * skipped while the card is not active in the prepared plan, so no REPORT_DOMAIN_TARGET_PALACE_MISSING.
  */
 const UNAVAILABLE_CARD_CODES = [
-  "REPORT_DOMAIN_TARGET_PALACE_MISSING",
   "METHOD_CARD_UNAVAILABLE",
   "METHOD_CLAIM_OWNER_MISMATCH",
   "TEMPORAL_LAYER_UNAVAILABLE",
@@ -300,10 +301,12 @@ describe("wave 2a after R-19: a general family_social question (E6)", () => {
     }
   });
 
-  it("the ask-which-relationship instruction ships in the card text and its generated method pack", () => {
+  it("the ask-which-relationship instruction stays in the card text but is not shipped in the generated method pack", () => {
     const card = readFileSync(join(root, "standards/method-cards/ziwei/family-property-domain-v1.yaml"), "utf8");
     const pack = readFileSync(join(root, "skills/interpret-ziwei/references/method-pack.md"), "utf8");
-    for (const text of [card, pack]) expect(text).toContain("hỏi lại quan hệ nào");
+    expect(card).toContain("hỏi lại quan hệ nào");
+    // R-19 follow-up (b): the unavailable card is header-only in the pack (blocking finding B2 lives in this instruction).
+    expect(pack).not.toContain("hỏi lại quan hệ nào");
   });
 });
 
@@ -372,7 +375,7 @@ describe("fix round 1 after R-19: a family/property card block is rejected as un
     ["(a) family_social, domains [foo], block foo citing the spouse palace", "family_social", "foo", "ziwei.palace.spouse"],
     ["(b) family_social, domains [career], block career citing the career palace", "family_social", "career", "ziwei.palace.career"],
     ["(c) property_mobility, domains [siblings], block siblings citing the siblings palace", "property_mobility", "siblings", "ziwei.palace.siblings"],
-  ] as const)("%s is METHOD_CARD_UNAVAILABLE (and still REPORT_DOMAIN_TARGET_PALACE_MISSING)", async (_label, commonDomain, domain, palace) => {
+  ] as const)("%s is exactly the unavailable-card codes (no target-palace code)", async (_label, commonDomain, domain, palace) => {
     const value = await prepare({ commonDomain, domains: [domain] });
     const result = await realValidate(value, draft(value, [block(domain, [palaceEvidence(value.context, palace)])]));
     expect(result.valid).toBe(false);
@@ -572,5 +575,58 @@ describe("final-review fix wave after R-19: structuralDiagnosis binding (real va
     const evidence = asCard(palaceEvidence(value.context, palace), DOMAIN_ANALYSIS_CARD, DOMAIN_ANALYSIS_RULE);
     const result = await realValidate(value, draftStructural(value, [{ ...block(domain, [evidence]), claimRuleId: DOMAIN_ANALYSIS_RULE }]));
     expect(codes(result)).toEqual([]);
+  });
+});
+
+/**
+ * R-19 follow-up (c): the family-card target-palace and network branches are skipped only while the card is not
+ * active in the prepared plan. This simulates the active state in the test only: the Task 9 map is injected into
+ * ZIWEI_EXTENDED_DOMAIN_PALACE and the prepared context's plan entry is marked active (seam validator). Only the
+ * card-bound codes are compared, because the generated manifest still records the card unavailable.
+ */
+describe("simulated active state: the family-card branches stay live (seam validator)", () => {
+  const CARD_BOUND = new Set(["REPORT_DOMAIN_TARGET_PALACE_MISSING", "REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK", "REPORT_DOMAIN_METHOD_CARD_MISMATCH"]);
+  const registry = ZIWEI_EXTENDED_DOMAIN_PALACE as Record<string, unknown>;
+  beforeEach(() => {
+    registry.family_social = {
+      siblings: "ziwei.palace.siblings", children: "ziwei.palace.children", parents: "ziwei.palace.parents", social: "ziwei.palace.friends",
+    };
+  });
+  afterEach(() => { delete registry.family_social; });
+
+  async function activePrepared(domains: string[]): Promise<Prepared> {
+    const value = await prepare({ commonDomain: "family_social", domains });
+    const context = structuredClone(value.context);
+    const entry = context.methodPlan.find(({ methodCardId }) => methodCardId === FAMILY_PROPERTY_CARD)!;
+    (entry as { status: string }).status = "active";
+    return { ...value, context };
+  }
+  const cardBound = (result: { errors: readonly { code: string }[] }) => codes(result).filter((code) => CARD_BOUND.has(code));
+
+  it("bound blocks raise no card-bound code; swapped blocks raise target-palace and network codes", async () => {
+    const value = await activePrepared(["siblings", "parents"]);
+    expect(cardBound(await validate(value, draft(value, [
+      block("siblings", [palaceEvidence(value.context, "ziwei.palace.siblings")], 1),
+      block("parents", [palaceEvidence(value.context, "ziwei.palace.parents")], 2),
+    ])))).toEqual([]);
+    expect(cardBound(await validate(value, draft(value, [
+      block("siblings", [palaceEvidence(value.context, "ziwei.palace.parents")], 1),
+      block("parents", [palaceEvidence(value.context, "ziwei.palace.siblings")], 2),
+    ])))).toEqual([
+      "REPORT_DOMAIN_TARGET_PALACE_MISSING", "REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK",
+      "REPORT_DOMAIN_TARGET_PALACE_MISSING", "REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK",
+    ]);
+  });
+
+  it("an unmapped method domain on a family-card block is REPORT_DOMAIN_TARGET_PALACE_MISSING", async () => {
+    const value = await activePrepared(["career"]);
+    expect(cardBound(await validate(value, draft(value, [block("career", [palaceEvidence(value.context, "ziwei.palace.career")])]))))
+      .toEqual(["REPORT_DOMAIN_TARGET_PALACE_MISSING"]);
+  });
+
+  it("the same unmapped block with the card unavailable raises no card-bound code", async () => {
+    const value = await prepare({ commonDomain: "family_social", domains: ["career"] });
+    expect(cardBound(await validate(value, draft(value, [block("career", [palaceEvidence(value.context, "ziwei.palace.career")])]))))
+      .toEqual([]);
   });
 });

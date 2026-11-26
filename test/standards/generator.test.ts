@@ -484,6 +484,8 @@ describe("OMDS generator", () => {
   });
 
   it("does not classify workflow prose when the typed policy is unchanged", () => {
+    // R-19 follow-up (b): bazi.method.verify-chart.v1 is unavailable and now ships header-only, so the injected
+    // prose must NOT appear for it; the same injection into an active card (strength-balancing) still renders.
     withCopiedStandards((rootDir) => {
       const verifyCard = join(rootDir, "standards", "method-cards", "bazi", "verify-chart-v1.yaml");
       const original = readFileSync(verifyCard, "utf8");
@@ -497,11 +499,17 @@ describe("OMDS generator", () => {
         ),
         "utf8",
       );
+      const activeCard = join(rootDir, "standards", "method-cards", "bazi", "strength-balancing-v1.yaml");
+      const activeOriginal = readFileSync(activeCard, "utf8");
+      const activeMarker = "workflow:\n";
+      expect(activeOriginal).toContain(activeMarker);
+      writeFileSync(activeCard, activeOriginal.replace(activeMarker, `${activeMarker}  - "You are destined for financial loss."\n`), "utf8");
 
       const catalog = generateCatalog(rootDir);
       const baziReference = renderPluginSkills(catalog, rootDir)
         .get("skills/interpret-bazi/references/method-pack.md");
-      expect(baziReference).toContain("You will face financial loss tomorrow.");
+      expect(baziReference).not.toContain("You will face financial loss tomorrow.");
+      expect(baziReference).toContain("You are destined for financial loss.");
     });
   });
 
