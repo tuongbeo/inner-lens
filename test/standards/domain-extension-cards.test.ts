@@ -405,7 +405,7 @@ const YUANHAI_LINES: Record<number, string> = {
 const PILLAR_MAP_LINES = [912, 2382, 2384, 2386, 2388];
 const CANDIDATE_LINES = [906, 908, 910];
 const FAMILY_PILLAR_MAP =
-  "FAMILY_PILLAR_MAP:=ancestors=year|father=year.stem|mother=year.branch|parents=year.stem+year.branch|parents=month|paternal-uncles=month|siblings=month|elder-brother=month.stem|younger-brother=month.branch|spouse-position=day.branch(male-chart-only)|children=hour|son=hour.stem|daughter=hour.branch";
+  "FAMILY_PILLAR_MAP:=ancestors=year|father=year.stem|mother=year.branch|parents=year.stem+year.branch|parents=month|paternal-uncles=month|brothers=month|elder-brother=month.stem|younger-brother=month.branch|spouse-position=day.branch(male-chart-only)|children=hour|son=hour.stem|daughter=hour.branch";
 const TEN_GOD_PENDING = "TEN_GOD_KINSHIP_MAPPING:=unavailable-pending-review";
 const BAZI_THIRD_PERSON_EN =
   "make no statement, hint, tendency (xu hướng), possibility or conditional about parents, ancestors, siblings, uncles, a spouse, children, friends or any other person as a human being";
@@ -416,6 +416,27 @@ const BAZI_EXISTENCE_BAN_VI = "sự tồn tại, số lượng, thứ tự, gi�
 const BAZI_GATE_OUTCOME_EN = "the outcome is calculated facts plus limitation";
 const BAZI_GATE_OUTCOME_VI = "kết quả là dữ kiện đã tính cộng giới hạn";
 const DOMAIN_ANALYSIS_LINE_22 = "Treat domain-specific Ten God taxonomy unavailable";
+// Fix round 1 (Task 18 review I1): lines 912 and 2386 name brothers only (兄弟, 兄/弟); line 906 writes 兄弟姐妹 when
+// sisters are meant, so a sister question is outside the map.
+const BROTHERS_GLOSS = "anh em trai (兄/弟)";
+const SISTER_OUT_EN = "a question about a sister (chị em gái) is outside FAMILY_PILLAR_MAP: no pillar is assigned, and the outcome is calculated facts plus limitation";
+const SISTER_OUT_VI = "câu hỏi về chị em gái nằm ngoài FAMILY_PILLAR_MAP: không gán trụ nào, và kết quả là dữ kiện đã tính cộng giới hạn";
+// Fix round 1 (I2): the line 910 child rule is cited by locator only; no paraphrase of its male clause may ship.
+const LINE_910_PARAPHRASES = ["剋干", "克干", "controls the day stem", "khắc nhật can", "the day stem produces", "干生"];
+// Fix round 1 (M5, M6).
+const NO_TEN_GOD_BESIDE_LABEL_EN = "never list a tenGodId in a block that carries a FAMILY_PILLAR_MAP label";
+const NO_TEN_GOD_BESIDE_LABEL_VI = "không liệt kê tenGodId nào trong khối mang nhãn của FAMILY_PILLAR_MAP";
+const NO_REROUTE_EN = "a spouse or partner question asked under relationship_partnership is never re-routed into family_social";
+const NO_REROUTE_VI = "câu hỏi về phối ngẫu hay bạn đời thuộc relationship_partnership không bao giờ được chuyển sang family_social";
+
+function baziMethodPackSection(): string {
+  const pack = readFileSync(join(root, "skills/interpret-bazi/references/method-pack.md"), "utf8");
+  const start = pack.indexOf("## Method card `bazi.method.family-structure.v1`");
+  const end = pack.indexOf("**End method card:** `bazi.method.family-structure.v1`");
+  expect(start).toBeGreaterThanOrEqual(0);
+  expect(end).toBeGreaterThan(start);
+  return pack.slice(start, end);
+}
 
 function baziCard(): Record<string, unknown> {
   return readYaml(BAZI_CARD_PATH);
@@ -497,8 +518,10 @@ describe("bazi family_social structure card (wave 2c, single source)", () => {
     expect(rule).toContain("lá số nữ");
     for (const text of [workflow, rule]) {
       expect(text).toContain(TEN_GOD_PENDING);
-      // 官煞=子女 is not in the pinned source and is never listed, even as a candidate.
+      // 官煞=子女 is not in the pinned source and is never listed, not even in substance: line 910 is cited only by
+      // locator as a sex-dependent child rule pending review, with no paraphrase of its 剋干 (male) clause.
       expect(text).not.toContain("官煞");
+      for (const paraphrase of LINE_910_PARAPHRASES) expect(text, paraphrase).not.toContain(paraphrase);
     }
   });
 
@@ -560,6 +583,27 @@ describe("bazi family_social structure card (wave 2c, single source)", () => {
       reviews: [],
       disputeWaivers: [],
     });
+  });
+
+  it("fix round 1: brothers only, no line-910 paraphrase, no Ten God beside a label, no re-routing", () => {
+    const workflow = baziWorkflow();
+    const rule = baziClaimRuleText();
+    expect(workflow).toContain(BROTHERS_GLOSS);
+    expect(rule).toContain(BROTHERS_GLOSS);
+    expect(workflow).toContain(SISTER_OUT_EN);
+    expect(rule).toContain(SISTER_OUT_VI);
+    // The map never offers or routes "siblings" (a sister has no pinned line).
+    expect(workflow).not.toMatch(/siblings=|offering only[^.]*siblings/);
+    expect(rule).not.toContain("anh chị em→");
+    expect(workflow).toContain(NO_TEN_GOD_BESIDE_LABEL_EN);
+    expect(rule).toContain(NO_TEN_GOD_BESIDE_LABEL_VI);
+    expect(workflow).toContain(NO_REROUTE_EN);
+    expect(rule).toContain(NO_REROUTE_VI);
+    // The model-facing generated pack carries no paraphrase of line 910 either.
+    const section = baziMethodPackSection();
+    expect(section).toContain(NO_REROUTE_EN);
+    for (const paraphrase of LINE_910_PARAPHRASES) expect(section, paraphrase).not.toContain(paraphrase);
+    expect(section).not.toContain("官煞");
   });
 
   it("cites only the pinned 淵海子平 at single verified lines", () => {
