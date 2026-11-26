@@ -26,7 +26,7 @@ File: `standards/vendor/classics/yuanhai-ziping/2593607/淵海子平.txt`.
 - Dòng 906 (nam mệnh, 用日干为主): 「正印正母；偏印偏母及祖父也；偏财是父，乃母之夫星也，亦为偏妻；正财为妻；偏财为妾，为父是也；比肩为兄弟姐妹也；七杀是男；正官是女；食神是男孙；伤官是女孙及祖母也。」
 - Dòng 908 (nữ mệnh): 「妇人命取六亲，与男命不同：取官星为夫星；七杀是偏夫；食神是男；伤官是女。」
 
-Spec dòng 136 ("官星=夫, 七杀=偏夫" ở 906–908): **Xác nhận**, nhưng nội dung nữ mệnh nằm hoàn toàn ở **dòng 908**; dòng 906 là bản nam mệnh. Cần lưu ý cho Task 18: (a) ở dòng 906, 偏财 gán đồng thời cho 父, 偏妻 và 妾, tức không đơn nghĩa; (b) ở 906 nam mệnh 七杀=con trai, 正官=con gái, còn ở 908 nữ mệnh 七杀=偏夫, 食神=con trai, 伤官=con gái, nên cùng một Thập Thần đổi nghĩa theo giới tính và không được dùng một bảng chung; (c) 官煞=子女 trong spec (dòng 135, từ 《子平真詮》) **không** có trong nguồn đã ghim, chỉ 七杀是男/正官是女 cho nam mệnh. Phần Thập Thần ↔ 六亲 chỉ dùng được những gì dòng 906/908 nói.
+Spec dòng 136 ("官星=夫, 七杀=偏夫" ở 906–908): **Xác nhận**, nhưng nội dung nữ mệnh nằm hoàn toàn ở **dòng 908**; dòng 906 là bản nam mệnh. Cần lưu ý cho Task 18: (a) ở dòng 906, 偏财 gán đồng thời cho 父, 偏妻 và 妾, tức không đơn nghĩa; (b) ở 906 nam mệnh 七杀=con trai, 正官=con gái, còn ở 908 nữ mệnh 七杀=偏夫, 食神=con trai, 伤官=con gái, nên cùng một Thập Thần đổi nghĩa theo giới tính và không được dùng một bảng chung; (c) chuỗi chữ 官煞=子女 trong spec (dòng 135, từ 《子平真詮》) **không** có nguyên văn trong nguồn đã ghim. Tuy vậy, cách đọc 官杀→子 có mặt về nội dung: dòng 910 「男取剋干为嗣」 (với lá số nam, cái khắc can ngày, tức 官杀, là con nối dõi) và dòng 1024 「男命官杀得地，而稟中和者，言其有子」, cùng 七杀是男/正官是女 cho nam mệnh ở dòng 906. Đính chính trong đợt sửa toàn nhánh 2c: cả hai dòng đã được đối chiếu với file đã ghim. Thẻ không dùng các dòng này (TEN_GOD_KINSHIP_MAPPING:=unavailable). Phần Thập Thần ↔ 六亲 chỉ dùng được những gì dòng 906/908 nói.
 
 ## 4. Entry đăng ký (đọc từ `standards/sources/source-register.yaml`)
 
@@ -38,6 +38,8 @@ Spec dòng 136 ("官星=夫, 七杀=偏夫" ở 906–908): **Xác nhận**, nh�
 - Lưu ý: trang Wikisource ghi `{{No source}}`, tác giả 題楊淙, thời Minh; chỉ dùng để trích dẫn, không có thẩm quyền phương pháp.
 
 ## 5. Nhãn trên thẻ
+
+> **Đã bị thay thế bởi ruling R-16** (Task 19, sau review mù 2c round 2). Thẻ `bazi.method.family-structure.v1` không phát kết luận vật chất nào, và không có phát biểu `exploratory` có nhãn trong `centralFinding` hay `mechanism`. Mỗi khối chỉ gồm lời công khai chọn vị trí (target-selection disclosure, mang nhãn "chỉ một nguồn … trong phạm vi đã tra"), phần liệt kê id của trụ được chọn và một câu giới hạn cố định. Phần dưới đây chỉ giữ để ghi lại quyết định ban đầu.
 
 Theo quy ước "một nguồn" hiện có (`standards/method-cards/ziwei/*-attribution-v1.yaml`, `standards/reviews/bazi/*-claim-rules.yaml`): nhãn + cụm phạm vi trong cùng khối `centralFinding` hoặc `mechanism`, kèm `supportLevel: exploratory`.
 
@@ -51,6 +53,8 @@ Không dùng "đồng thuận/agree/xác nhận" và không nhắc 《子平真�
 `scripts/measure-source-independence.ts` **không chạy**: không có nguồn thứ hai được ghim, nên không có cặp để đo (và chạy trên file chưa được cấp phép sẽ vi phạm quy tắc "không tự ghim").
 
 ## 7. Hệ quả cho MAJOR_CLAIM_GATE (spec 7.4)
+
+> **Đã bị thay thế bởi ruling R-16.** Cổng không thể qua được từ nguồn đơn đã ghim (nhóm duy nhất là vị trí trụ), nên kết quả luôn là dữ kiện đã tính cộng một câu giới hạn cố định. Không có phát biểu `exploratory` nào: mọi quan sát cấu trúc đều không được nêu dưới bất kỳ hình thức nào.
 
 Cổng đếm **nhóm bằng chứng (evidence groups) trong lá số**, không đếm số nguồn. Nếu `family_social` của Bát Tự không đạt hai nhóm độc lập, đợt 2c cho ra facts + limitation; chấp nhận được (S11). Nguồn đơn chỉ cho phép phát biểu `exploratory` có nhãn, không bao giờ `agree`.
 

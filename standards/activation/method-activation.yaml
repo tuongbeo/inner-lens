@@ -118,9 +118,10 @@ records:
   - methodCardId: bazi.method.family-structure.v1
     methodVersion: 1
     # Task 18 (domain framework phase 2, wave 2c, spec 2026-11-25 §7.4). Hand-written extension card for Bazi
-    # family_social (pillar positions only). Its claim rule bazi.claim.family-structure.v1 waits for the blind AI
-    # review of Task 19 (standards/reviews/bazi/family-structure-claim-rules.yaml.pending), so the card stays
-    # unavailable with no claim rule, review or oracle here: an unavailable record carries no claim rule.
+    # family_social (pillar positions only). Its claim rule bazi.claim.family-structure.v1
+    # (standards/reviews/bazi/family-structure-claim-rules.yaml.pending) was not approved after three AI-only
+    # blind-review rounds (Task 19), and activation is not planned (ruling R-14), so the card stays unavailable
+    # with no claim rule, review or oracle here: an unavailable record carries no claim rule.
     # Source branch (Task 16 gate, branch 2b): the claim rule cites only classic.yuanhai-ziping, so a later
     # activation would record sourceIds: [classic.yuanhai-ziping]. No disputeWaivers: nothing is activated, and
     # the card applies no useful-god, strength, climate or structure position (it keeps

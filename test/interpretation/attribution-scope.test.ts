@@ -44,6 +44,13 @@ describe("cardInScope", () => {
     }
   });
 
+  it("the wave 2c Bazi family card is planned only for family_social (whole-branch review I1)", () => {
+    expect(ALL).toHaveLength(9);
+    for (const domain of ALL) {
+      expect(cardInScope("bazi.method.family-structure.v1", domain), String(domain)).toBe(domain === "family_social");
+    }
+  });
+
   it("every other card stays in scope in every domain, including the career cards", () => {
     for (const cardId of ["ziwei.method.domain-analysis.v1", "ziwei.method.career-attribution.v1", "bazi.method.career-attribution.v1"]) {
       for (const domain of ALL) expect(cardInScope(cardId, domain)).toBe(true);

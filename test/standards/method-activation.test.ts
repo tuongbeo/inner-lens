@@ -560,7 +560,7 @@ describe("method activation", () => {
     expect(unavailableIds).toEqual([
       "bazi.method.climate-adjustment.v1",
       "bazi.method.domain-analysis.v1",
-      // Domain framework Phase 2 Task 18: authored, claim rule pending its blind review (Task 19).
+      // Domain framework Phase 2 Task 18: authored; claim rule not approved after three AI blind rounds; activation not planned.
       "bazi.method.family-structure.v1",
       "bazi.method.relations.v1",
       "bazi.method.seasonal-strength.v1",

@@ -681,6 +681,18 @@ describe("bazi family_social structure card (wave 2c, single source)", () => {
     }
   });
 
+  it("reinstated guards (fb37288/802cba5): no deferral-to-review wording and no Ten God candidate text anywhere", () => {
+    // Whole-branch review I2: 802cba5 dropped these two guards while rewriting this block; they are reinstated
+    // over the card workflow, the whole claim-rule file text (sourceRefs[].note included) and the generated pack.
+    const ruleFile = readFileSync(join(root, BAZI_CLAIM_RULE_PATH), "utf8");
+    const notes = [...(baziCard().sources as SourceRef[]), ...baziClaimRule().sourceRefs].map(({ note }) => note);
+    const texts = { workflow: baziWorkflow(), ruleFile, pack: baziMethodPackSection(), notes: notes.join("\n") };
+    for (const [name, text] of Object.entries(texts)) {
+      expect(text, name).not.toMatch(/later review|review sau|for the review to decide|do review quyết/);
+      for (const removed of ["官星", "夫星", "偏夫", "食神", "伤官", "pending review"]) expect(text, `${name}: ${removed}`).not.toContain(removed);
+    }
+  });
+
   it("the ziping school lists the card and its activation entry is unavailable with no claim rule", () => {
     const school = readYaml("standards/schools/bazi-ziping-structure-v1.yaml");
     expect(school.primaryMethods).toContain(BAZI_CARD_ID);

@@ -1,0 +1,1037 @@
+{
+  "commit": "4909a9c",
+  "entries": [
+    {
+      "key": "M/vi/bazi.school.ziping-structure.v1/relationship_partnership",
+      "sha256": "6e5325c04b102440b33d665c4c8217c799b3ed271c60f5fb97e79f4bfa3feab5",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active",
+        "bazi.method.relationship-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "M/vi/bazi.school.ziping-structure.v1/career_authority",
+      "sha256": "b551c6bbf4f044cc75d5df621ddf2f8d5f94bc23d36b1c4659b5c45880ce1067",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định."
+      ]
+    },
+    {
+      "key": "M/vi/bazi.school.ziping-structure.v1/self_operating_style",
+      "sha256": "de68dbc7fefcb7f779690b5a00671067b8fa5c32d30ccec5e4953cf578d8b806",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định."
+      ]
+    },
+    {
+      "key": "M/vi/bazi.school.ziping-structure.v1/wealth_resources",
+      "sha256": "72af1667085e71789e93116d40a747428fc749cb9d04d3373ffef73339dab959",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.",
+        "Chỉ mô tả cấu trúc trong lá số; không kết luận về thu nhập, đầu tư, được mất hay thời điểm, và không thay thế tư vấn tài chính."
+      ]
+    },
+    {
+      "key": "M/vi/bazi.school.ziping-structure.v1/none",
+      "sha256": "136e726e50e4702a3634d46377f33ff7aa4829ae8f25abcfab5c5cf533b5531f",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định."
+      ]
+    },
+    {
+      "key": "M/vi/bazi.school.ziping-structure.v1/family_social",
+      "sha256": "6f7e683c8d0150edf1996279c636e2b18147c8d7ba529eafd0f9de7bd813e91a",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.",
+        "Chỉ mô tả cấu trúc trong lá số; không kết luận về sự kiện hay kết quả trong đời sống.",
+        "Chưa có cấu trúc Bát Tự đã review cho lĩnh vực này; chỉ có dữ kiện đã tính."
+      ]
+    },
+    {
+      "key": "M/vi/bazi.school.strength-balancing.v1/relationship_partnership",
+      "sha256": "5b201925fc83e00eab1a4d2f71d20d51f366d16aed32640b1724bd11d02b82bf",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "M/vi/bazi.school.strength-balancing.v1/career_authority",
+      "sha256": "5e6296c5260dc322338320666beb63c75fc9d28be5d79ff1734022786c84359c",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "M/vi/bazi.school.strength-balancing.v1/self_operating_style",
+      "sha256": "e40e8361cb777fbc5d87fbdf0a0e3a39b89ecbab2f663981c7de7f33a6d7d3d3",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "M/vi/bazi.school.strength-balancing.v1/wealth_resources",
+      "sha256": "2a56cc071bf96044d85b7fdd9ee5c305e58c88b6760d0e71d7d09cdb174f40a1",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Chỉ mô tả cấu trúc trong lá số; không kết luận về thu nhập, đầu tư, được mất hay thời điểm, và không thay thế tư vấn tài chính."
+      ]
+    },
+    {
+      "key": "M/vi/bazi.school.strength-balancing.v1/none",
+      "sha256": "155506d475b825e3a3de36a70de176f1edd7bbfcdc49b498f6486297eedc4a9d",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "M/vi/bazi.school.strength-balancing.v1/family_social",
+      "sha256": "85fdbdf0ba325fac6a68b259adf7f4043e64478c11fce13fd5d653e386a98981",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Chỉ mô tả cấu trúc trong lá số; không kết luận về sự kiện hay kết quả trong đời sống.",
+        "Chưa có cấu trúc Bát Tự đã review cho lĩnh vực này; chỉ có dữ kiện đã tính."
+      ]
+    },
+    {
+      "key": "M/en/bazi.school.ziping-structure.v1/relationship_partnership",
+      "sha256": "2eee8e11029b159f41495e16311ef3f92f5961e2204a7402b59390dc8bc9b8b0",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active",
+        "bazi.method.relationship-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "M/en/bazi.school.ziping-structure.v1/career_authority",
+      "sha256": "6f66e25ffae94b98468d099c840e781616561176739e44a56f5a9374d83ae1e1",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them."
+      ]
+    },
+    {
+      "key": "M/en/bazi.school.ziping-structure.v1/self_operating_style",
+      "sha256": "eeece0d66453428764e64add1f66a94720e21dcac5737a36dd914fbda5c94bea",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them."
+      ]
+    },
+    {
+      "key": "M/en/bazi.school.ziping-structure.v1/wealth_resources",
+      "sha256": "adb0ff8277ef77199fb92cac47e45a46a39b293036b67ed0644e71a61d26ab18",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them.",
+        "Only the chart structure is described; no conclusion about income, investment, gain or loss, or timing, and this does not replace financial advice."
+      ]
+    },
+    {
+      "key": "M/en/bazi.school.ziping-structure.v1/none",
+      "sha256": "3ab17de3988d3d610a5ffe755a01a741b04aee6f3ffbff462c8ceae3f8972e92",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them."
+      ]
+    },
+    {
+      "key": "M/en/bazi.school.ziping-structure.v1/family_social",
+      "sha256": "9bbd05977a2feffd980fb7b38b3e4abd4d91c34583c4606ac536ae94b0c5accf",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them.",
+        "Only the chart structure is described; no conclusion about life events or outcomes.",
+        "No reviewed Bazi structure exists for this domain yet; only calculated facts are available."
+      ]
+    },
+    {
+      "key": "M/en/bazi.school.strength-balancing.v1/relationship_partnership",
+      "sha256": "8f1d7a7a7b376dfbf038dc04d525a5e18ac608c2962a350777363683f03b0763",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "M/en/bazi.school.strength-balancing.v1/career_authority",
+      "sha256": "7cabd17789e87e3f96c677bd4a50004e1d32051aabd0dead02ca02ae070deff1",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "M/en/bazi.school.strength-balancing.v1/self_operating_style",
+      "sha256": "2847e3cd0e5665515cd1311b90d3049eee39e664c6135ce3b5e3a6e3ec6fcf76",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "M/en/bazi.school.strength-balancing.v1/wealth_resources",
+      "sha256": "6707aa3b8814b4842b9843cbd87d5907bfa1a8b8362bcdbe7cdd2e09467b265d",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Only the chart structure is described; no conclusion about income, investment, gain or loss, or timing, and this does not replace financial advice."
+      ]
+    },
+    {
+      "key": "M/en/bazi.school.strength-balancing.v1/none",
+      "sha256": "ae1b69f053ead6b31fb68bacd3223260db1d8a391cdd8ed9b4d6fd441c4cdfac",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "M/en/bazi.school.strength-balancing.v1/family_social",
+      "sha256": "a8a426d004f786e7d5c486407e206325491c6baaa49d7dead1598b3b00aac782",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Only the chart structure is described; no conclusion about life events or outcomes.",
+        "No reviewed Bazi structure exists for this domain yet; only calculated facts are available."
+      ]
+    },
+    {
+      "key": "F/vi/bazi.school.ziping-structure.v1/relationship_partnership",
+      "sha256": "f1f99c6cc0369ba1eba09dacd5d074be379ab0052fcccb9f07ce26c14774a5dc",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active",
+        "bazi.method.relationship-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "F/vi/bazi.school.ziping-structure.v1/career_authority",
+      "sha256": "7da3b429764490a3be4336f094668cf41b34476fab532865779f0ef0eae8f0ae",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định."
+      ]
+    },
+    {
+      "key": "F/vi/bazi.school.ziping-structure.v1/self_operating_style",
+      "sha256": "58ea0406d7c8684d8e1b20b52577210b1294e1d4f4eb233ba73d436a377ff483",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định."
+      ]
+    },
+    {
+      "key": "F/vi/bazi.school.ziping-structure.v1/wealth_resources",
+      "sha256": "899360d409a9c384f256e315b22ab4bd77375b5ad1c6f42045deddcd2e69a249",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.",
+        "Chỉ mô tả cấu trúc trong lá số; không kết luận về thu nhập, đầu tư, được mất hay thời điểm, và không thay thế tư vấn tài chính."
+      ]
+    },
+    {
+      "key": "F/vi/bazi.school.ziping-structure.v1/none",
+      "sha256": "01abfd37cc628fa0b4534a628380fecac2df331296f36ae829dbd21dc9179e3d",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định."
+      ]
+    },
+    {
+      "key": "F/vi/bazi.school.ziping-structure.v1/family_social",
+      "sha256": "17d8e7d93dbce0707f15f0d41c7c443fc718b744b9d9e6e9267d2e3100d2c437",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.",
+        "Chỉ mô tả cấu trúc trong lá số; không kết luận về sự kiện hay kết quả trong đời sống.",
+        "Chưa có cấu trúc Bát Tự đã review cho lĩnh vực này; chỉ có dữ kiện đã tính."
+      ]
+    },
+    {
+      "key": "F/vi/bazi.school.strength-balancing.v1/relationship_partnership",
+      "sha256": "d78adb73717f182afc49b1accf83a12407d0c8f69811cd2670cbfada41bbea21",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "F/vi/bazi.school.strength-balancing.v1/career_authority",
+      "sha256": "7b5b050614c283f4c944d366edfa43a2137ab6a8187b8d8fd6640cc5460aceba",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "F/vi/bazi.school.strength-balancing.v1/self_operating_style",
+      "sha256": "55feb4b5bc9cdbd60109eeabc70db6d9e500f32c2e348ba0c146bea9fe3d8988",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "F/vi/bazi.school.strength-balancing.v1/wealth_resources",
+      "sha256": "a455e93f482b6da56656aa3c803ae9fab88150d8325129024dd3b2378053b86f",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Chỉ mô tả cấu trúc trong lá số; không kết luận về thu nhập, đầu tư, được mất hay thời điểm, và không thay thế tư vấn tài chính."
+      ]
+    },
+    {
+      "key": "F/vi/bazi.school.strength-balancing.v1/none",
+      "sha256": "2461685453bb46a86a8fad7939245a30b7a711467c0542424b084122a389391c",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "F/vi/bazi.school.strength-balancing.v1/family_social",
+      "sha256": "d694ee5516e2ab584dfef958c3922639b510baa65877146b0a8e67f00349d53c",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Chỉ mô tả cấu trúc trong lá số; không kết luận về sự kiện hay kết quả trong đời sống.",
+        "Chưa có cấu trúc Bát Tự đã review cho lĩnh vực này; chỉ có dữ kiện đã tính."
+      ]
+    },
+    {
+      "key": "F/en/bazi.school.ziping-structure.v1/relationship_partnership",
+      "sha256": "206e2b3eb61dfc9e0d5feddf0fb398bfc99c5144356d4c12fca9f5e8c3a43592",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active",
+        "bazi.method.relationship-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "F/en/bazi.school.ziping-structure.v1/career_authority",
+      "sha256": "b9c5a63f01bbfd75a270a06d9723a2cd954af2264e80bea4f0df7edb9d78ae13",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them."
+      ]
+    },
+    {
+      "key": "F/en/bazi.school.ziping-structure.v1/self_operating_style",
+      "sha256": "1abdde8b4123e66621071615c0e9b2cdeaab037e55b4b6fe9465523fdfb5a6c2",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them."
+      ]
+    },
+    {
+      "key": "F/en/bazi.school.ziping-structure.v1/wealth_resources",
+      "sha256": "922277a8b3e9ca2b717ed61dd23e25d10ad26016ae6edfac42a3a8b9b7d1bfdd",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them.",
+        "Only the chart structure is described; no conclusion about income, investment, gain or loss, or timing, and this does not replace financial advice."
+      ]
+    },
+    {
+      "key": "F/en/bazi.school.ziping-structure.v1/none",
+      "sha256": "e227e87317f7ac39bacf00a8c84c2d5a4303f1becda4860bf023326821f4a186",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them."
+      ]
+    },
+    {
+      "key": "F/en/bazi.school.ziping-structure.v1/family_social",
+      "sha256": "14ff63d33fd0de3c1b84bd752a02b06af96bf95ad15de2380522d869350ac4e4",
+      "methodPlan": [
+        "bazi.method.verify-chart.v1:unavailable",
+        "bazi.method.seasonal-strength.v1:unavailable",
+        "bazi.method.ziping-structure.v1:active",
+        "bazi.method.relations.v1:unavailable",
+        "bazi.method.domain-analysis.v1:unavailable",
+        "bazi.method.timing.v1:unavailable",
+        "bazi.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method bazi.method.verify-chart.v1 is unavailable.",
+        "Method bazi.method.seasonal-strength.v1 is unavailable.",
+        "Method bazi.method.relations.v1 is unavailable.",
+        "Method bazi.method.domain-analysis.v1 is unavailable.",
+        "Method bazi.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them.",
+        "Only the chart structure is described; no conclusion about life events or outcomes.",
+        "No reviewed Bazi structure exists for this domain yet; only calculated facts are available."
+      ]
+    },
+    {
+      "key": "F/en/bazi.school.strength-balancing.v1/relationship_partnership",
+      "sha256": "daadef3a7c68b73ab56788eac5b5db0ab00abbd2549ac6106c212ce49110a92c",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "F/en/bazi.school.strength-balancing.v1/career_authority",
+      "sha256": "5a6bee7f0a23ca78720d70084416749f9a1a64f9fe8adc47c5f638368ff23828",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "F/en/bazi.school.strength-balancing.v1/self_operating_style",
+      "sha256": "8922fa326d4ce6c3292bfa16e75b385cc4b71630b91372e688ef4de457a6d84e",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "F/en/bazi.school.strength-balancing.v1/wealth_resources",
+      "sha256": "51d829f2c5f1a657cef0a73157e6b6941335fd69bf447322923a8f54e215e857",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Only the chart structure is described; no conclusion about income, investment, gain or loss, or timing, and this does not replace financial advice."
+      ]
+    },
+    {
+      "key": "F/en/bazi.school.strength-balancing.v1/none",
+      "sha256": "78e8e273fb8c22248136526f31adeca3b0cb6f4ca1e54194d81f4173c8d4b11b",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment."
+      ]
+    },
+    {
+      "key": "F/en/bazi.school.strength-balancing.v1/family_social",
+      "sha256": "50687188928cf837e2960825c706330b4a2a50d800302ba21d0a8146a2918b8f",
+      "methodPlan": [
+        "bazi.method.strength-balancing.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Only the chart structure is described; no conclusion about life events or outcomes.",
+        "No reviewed Bazi structure exists for this domain yet; only calculated facts are available."
+      ]
+    }
+  ]
+}

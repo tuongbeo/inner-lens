@@ -46,7 +46,7 @@ Mã thoát check:full-release và SHA đầu nhánh: ghi trong mô tả PR (khô
 
 ### R3: hành vi của bốn lĩnh vực 1a
 
-Baseline `test/fixtures/domain-1a-prepare-baseline.json` được chụp ở commit `4714c6f`, tức là **sau** Task 4–6 (không phải trước mọi thay đổi src của đợt 2a) và trước mọi thay đổi src của Task 9. Final review của nhánh đã đối chiếu lại với merge-base `7bc1672`: Ziwei natal 24/24 giống hệt, Bazi natal 20/20 giống hệt (hash của context, bỏ `preparedContextDigest`), Ziwei annual 3/3 giống hệt.
+Baseline `test/fixtures/domain-1a-prepare-baseline.json` được chụp ở commit `4714c6f`, tức là **sau** Task 4–6 (không phải trước mọi thay đổi src của đợt 2a) và trước mọi thay đổi src của Task 9. Final review của nhánh đã đối chiếu lại với merge-base `7bc1672`: Ziwei natal 24/24 giống hệt, Bazi natal 20/20 giống hệt (hash của context, bỏ `preparedContextDigest`), Ziwei annual 3/3 giống hệt. Lưu ý cho đợt 2c: trước đợt sửa toàn nhánh 2c, thẻ `bazi.method.family-structure.v1` (unavailable) được đưa vào mọi bài đọc Bazi ziping, nên mỗi bài đọc có thêm một mục plan và một giới hạn "Method bazi.method.family-structure.v1 is unavailable.". Sau khi giới hạn phạm vi thẻ về `family_social`, các bài đọc Bazi natal khác `family_social` lại giống hệt merge-base `4909a9c`. Điều này được ghim bởi `test/e2e/bazi-family-scope.test.ts` với baseline `test/fixtures/bazi-natal-prepare-baseline.json`.
 
 ### Giới hạn đã biết, cần chủ dự án quyết
 
@@ -111,15 +111,17 @@ Nguồn: `docs/research/domain-phase2-review-result-2026-11.md`, mục "Đợt 2
 
 ### Chặn cấu trúc ở cổng kích hoạt
 
-Độc lập với review, task 20 còn bị chặn bởi code hiện có:
+Độc lập với review, task 20 còn bị chặn bởi code hiện có. Các điểm dưới đây đã được kiểm lại bằng cách đọc file trong đợt sửa toàn nhánh:
 
 - `src/standards/method-activation.ts` (hàm `assertClassicalTextAuthorityPolicy`, dòng 398-421): claim rule đang active trích nguồn role `classical-text` mà thẻ không khai `attributionCatalog: true` thì bị từ chối.
 - `src/standards/claim-rule-review.ts` (hàm `assertClassicalTextReviewSources`, dòng 278-291): cùng quy tắc ở lớp review, nên một review cũng không thể ghi vào `standards/` cho thẻ này.
-- Cờ `attributionCatalog: true` dành riêng cho các thẻ attribution nghề nghiệp/quan hệ. Theo phân tích trong lúc review, bật cờ đòi id thẻ dạng `.method.<topic>-attribution.` với topic thuộc `career|relationship`, một file dưới `standards/registry/attributions` (đã đóng băng), và `validate-runtime-report` sẽ yêu cầu attribution trên mọi khối. Phần này chưa được kiểm lại bằng thử nghiệm khi viết tài liệu.
-- Phạm vi nguồn `classic.yuanhai-ziping` trong `standards/sources/source-register.yaml` hiện ghi "for career-attribution citation only".
-- Khi kích hoạt còn cần một `disputeWaiver` cho `bazi.dispute.useful-god-concepts` (theo mẫu thẻ quan hệ), vì `standards/disputes/bazi-useful-god-concepts.yaml` liệt kê school ziping-structure.
+- Nếu bật cờ `attributionCatalog: true`, `src/interpretation/runtime/validate-runtime-report.ts` (dòng 815 và 824) đòi `ATTRIBUTION_REQUIRED`: mọi khối và mọi evidence của thẻ được gắn cờ phải trích một attribution khớp. Thẻ cấu trúc trụ không có attribution nào.
+- Phạm vi nguồn `classic.yuanhai-ziping` trong `standards/sources/source-register.yaml` (dòng 411) ghi "for career-attribution citation only".
+- Khi kích hoạt còn cần một `disputeWaiver` cho `bazi.dispute.useful-god-concepts` (`src/standards/method-activation.ts`, hàm `assertUnresolvedDisputesWaived`, dòng 600-628), vì school ziping-structure là một position của tranh chấp chưa giải quyết.
 
-Như vậy ngay cả một thẻ đã approve cũng không kích hoạt được nếu không đổi code hoặc đổi cơ sở nguồn.
+Đính chính phân tích trước: id thẻ dạng `.method.<topic>-attribution.`, topic thuộc `career|relationship` và file dưới `standards/registry/attributions` là yêu cầu áp lên các **bản ghi** của attribution catalog (`src/standards/attribution-catalog.ts:121`, `standards/schemas/attribution.schema.json:153`), không phải yêu cầu trực tiếp lên cờ của thẻ. Thư mục catalog rỗng hoặc thiếu được nạp như catalog rỗng (`attribution-catalog.ts:57-59`).
+
+Như vậy, với code hiện tại, một thẻ đã approve vẫn bị cổng `classical-text` từ chối khi kích hoạt (hai hàm ở trên). Nếu bật cờ để qua cổng, validator sẽ đòi attribution trên mọi khối, và thẻ không có attribution nào. Cả hai đường đều cần đổi code hoặc đổi cơ sở nguồn.
 
 ### Quyết định cần chủ dự án (owner)
 
@@ -134,7 +136,10 @@ Sau lựa chọn (2) hoặc (3) vẫn phải xử lý B1 và các mục S/M còn
 ### Ảnh hưởng tới người dùng
 
 - Bazi `family_social` (và `property_mobility`) vẫn trả về dữ kiện đã tính kèm giới hạn "Chưa có cấu trúc Bát Tự đã review cho lĩnh vực này; chỉ có dữ kiện đã tính." (Task 6; `BAZI_UNAVAILABLE_COMMON_DOMAINS` không đổi).
-- Section `family` mới xuất hiện trong profile overview của mọi lá số Bazi, chỉ để hiển thị, state `unavailable`.
+- Trước đợt sửa toàn nhánh 2c, thẻ unavailable được đưa vào `methodPlan` của mọi bài đọc Bazi ziping (natal và theo thời gian) và thêm một giới hạn bắt buộc "Method bazi.method.family-structure.v1 is unavailable." vào bài đọc career, relationship và mọi lĩnh vực khác. Sau khi thẻ được giới hạn phạm vi về `family_social` (`src/interpretation/runtime/attribution-scope.ts`), các bài đọc Bazi khác `family_social` lại giống hệt merge-base `4909a9c`. Bài đọc `family_social` có mục plan `unavailable` và giới hạn đó, như mọi thẻ unavailable được lập kế hoạch.
+- Method pack Bazi (`skills/interpret-bazi/references/method-pack.md`) lớn hơn: 103_896 ký tự ở `4909a9c` so với 128_909 hiện nay (đo bằng `readFileSync(...).length`). Lý do là thẻ unavailable vẫn nằm trong skill pack mặc định. Điều này được ghi nhận, chưa đổi: việc đổi generator để bỏ thẻ unavailable khỏi pack được hoãn.
+- Section `family` mới xuất hiện trong profile overview của mọi lá số Bazi, chỉ để hiển thị, state `unavailable`. Section này phát cả bốn trụ cho lá số nữ, trong khi thẻ không dùng trụ giờ, vị trí bạn đời, anh em trai và chú bác cho lá số nữ. Hiện nay nó chỉ để hiển thị, nhưng cần xử lý nếu sau này kích hoạt thẻ.
+- Ma trận `DOMAIN_EVIDENCE` (`src/interpretation/domain-evidence-matrix.ts`) vẫn khai `family: ["pillar", "ten-god"]`, tức vẫn cho phép loại evidence `ten-god` (được ghim bởi test). Hiện nay điều này vô hại vì section `family` chỉ phát `pillar`.
 
 ### Ngân sách (đo ngày 2026-11-26 bằng lệnh thật)
 
@@ -153,11 +158,16 @@ Sau lựa chọn (2) hoặc (3) vẫn phải xử lý B1 và các mục S/M còn
 
 - `generator.test.ts`: số nguồn được ghim đổi 165 -> 164 -> 162 khi các dòng trích của thẻ được rút gọn.
 - Một test thẻ Bazi kiểm từ "agree" theo nguyên từ (whole-word), nên câu "Agreement between two lines ... is never corroboration" được phép.
+- Hai guard bị rơi ở commit `802cba5` (từ ngữ "để review sau quyết" và văn bản ứng viên Thập Thần trong ghi chú nguồn) đã được khôi phục ở đợt sửa toàn nhánh. Chúng áp cho workflow của thẻ, toàn văn file claim rule và method pack sinh ra.
 - Khóa map nội bộ là `spouse-position`, còn nhãn hiển thị là "partner position (male chart only)".
 
 ### Mục còn mở
 
 B1 (round 3), S1–S6 và M1–M9 của round 3 chưa được sửa; tóm tắt trong `docs/research/domain-phase2-review-result-2026-11.md`. Mọi sửa chữ hành vi cần review mới.
+
+**Không kích hoạt thẻ ở dạng hiện tại.** Lý do: B1 và S1–S6, M1–M9 của round 3 còn mở; mọi sửa chữ cần một review mới; và cổng `classical-text` ở `method-activation.ts`/`claim-rule-review.ts` chặn kích hoạt một thẻ không có `attributionCatalog: true` (mục "Chặn cấu trúc ở cổng kích hoạt").
+
+Mã thoát check:full-release và SHA đầu nhánh: ghi trong mô tả PR (không ghi vào file để không đổi head).
 
 ### Nghiệm thu thủ công (A2) cho 2c
 

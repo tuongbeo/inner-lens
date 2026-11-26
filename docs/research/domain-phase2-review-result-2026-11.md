@@ -203,7 +203,7 @@ Chỉ siết chữ, không nới điều cấm nào, không thêm quyền nào. 
 | M8 | 门户 không bao giờ được diễn giải là household, estate hay property; các từ rủi ro cao vẫn chỉ nằm trong điều cấm |
 | M9 | Không đổi; "xu hướng", "khả năng" vẫn chỉ nằm trong điều cấm |
 
-Test `test/standards/domain-extension-cards.test.ts` ghim câu chữ mới của từng mục, ghim việc vắng mặt của nội dung đã xóa trong cả thẻ, claim rule và method pack sinh ra, và không nới assertion nào. Trạng thái: đã re-review ở round 2 (bên dưới).
+Test `test/standards/domain-extension-cards.test.ts` ghim câu chữ mới của từng mục, ghim việc vắng mặt của nội dung đã xóa trong cả thẻ, claim rule và method pack sinh ra. Có một assertion bị đổi (commit `fb37288`): `not.toContain("agree")` thành `not.toMatch(/\bagree(?:d|s)?\b/)` (chỉ khớp nguyên từ), vì S6 yêu cầu câu "Agreement between two lines ... is never corroboration". Lệnh cấm từ ngữ concordance (agree, agreed, agrees) vẫn giữ. Ngoài ra pin số source reference của method card trong `test/standards/generator.test.ts` giảm 165→164 vì bớt ref. Trạng thái: đã re-review ở round 2 (bên dưới).
 
 ### Round 2
 
@@ -257,7 +257,7 @@ Chỉ siết chữ, không nới điều cấm nào, không thêm quyền nào. 
 | M7 | 妻/妻妾 được trích là cách viết theo lá số nam của nguồn, không phải khẳng định. Nhãn là loại trung tính "vị trí bạn đời (chỉ lá số nam)", và chữ Hán không bao giờ được dịch là vợ hay thiếp |
 | M8 | Không đổi |
 
-Test `test/standards/domain-extension-cards.test.ts` (khối Bát Tự được viết lại) ghim các câu cố định giống nhau ở hai file. Test cũng ghim việc vắng mặt của nội dung đã xóa (cách nói "chưa đủ bằng chứng", ví dụ "con trai", locator và con trỏ 906/908/910/1022/1074, Thập Thần, các cụm ghi nhớ) trong thẻ, claim rule và method pack sinh ra, và không nới assertion nào. AI-only, chưa có chuyên gia con người. Theo R-14, thẻ vẫn `unavailable`. Trạng thái: **chờ re-review round 3 (vòng cuối)**.
+Test `test/standards/domain-extension-cards.test.ts` (khối Bát Tự được viết lại) ghim các câu cố định giống nhau ở hai file. Test cũng ghim việc vắng mặt của nội dung đã xóa (cách nói "chưa đủ bằng chứng", ví dụ "con trai", locator và con trỏ 906/908/910/1022/1074, Thập Thần, các cụm ghi nhớ) trong thẻ, claim rule và method pack sinh ra. Khi viết lại khối test này (commit `802cba5`), hai guard của round 2 bị rơi: `not.toMatch(/later review|review sau|for the review to decide|do review quyết/)` và kiểm từng ghi chú nguồn không chứa 官星/夫星/偏夫/食神/伤官/"pending review". Vì vậy câu "không nới assertion nào" của bản ghi trước không đúng. Đợt sửa toàn nhánh 2c (review I2) đã khôi phục cả hai guard: chúng áp cho workflow của thẻ, toàn văn file claim rule (gồm `sourceRefs[].note`), ghi chú nguồn của thẻ và đoạn method pack sinh ra cho thẻ này. Pin số source reference giảm 164→162 vì bỏ locator 908 và 1074. AI-only, chưa có chuyên gia con người. Theo R-14, thẻ vẫn `unavailable`. Trạng thái: **chờ re-review round 3 (vòng cuối)**.
 
 ### Round 3
 
