@@ -1,11 +1,11 @@
 # Kết quả review Domain Framework Phase 2 (2026-11)
 
-Trạng thái: **ghi nhận các vòng review mù của Phase 2. Thẻ vẫn `unavailable`; claim rule vẫn ở tên `.pending` với `reviews: []`.**
+Trạng thái: **ghi nhận các vòng review mù của Phase 2. Đợt 2a: round 3 APPROVE, review đã được ghi vào claim rule (`family-property-domain-claim-rules.yaml`, decision approved). Thẻ vẫn `unavailable` cho tới Task 9.**
 Spec: `docs/superpowers/specs/2026-11-25-domain-framework-phase2-design.md` (§7.1-§7.2). AI-only, chưa có chuyên gia con người: mọi reviewer là AI (subagent mới, ngữ cảnh mới, được dặn chỉ đọc; harness không ép được điều này).
 
 ## Đợt 2a — thẻ ziwei.method.family-property-domain.v1
 
-Đối tượng: `standards/method-cards/ziwei/family-property-domain-v1.yaml` (thẻ) và `standards/reviews/ziwei/family-property-domain-claim-rules.yaml.pending` (claim rule).
+Đối tượng: `standards/method-cards/ziwei/family-property-domain-v1.yaml` (thẻ) và `standards/reviews/ziwei/family-property-domain-claim-rules.yaml.pending` (claim rule; đổi tên thành `family-property-domain-claim-rules.yaml` khi ghi review đã duyệt ở Task 8 Step 3).
 
 ### Round 1
 
@@ -106,3 +106,35 @@ Chỉ siết chữ, không nới điều cấm nào, không thêm quyền nào. 
 | Tự rà soát | Thẻ thêm "lời hỏi lại không tính là bằng chứng" (claim rule đã có); claim rule mở rộng điều cấm kho diễn giải (không chỉ "để lấp ánh xạ còn thiếu"); cấm khớp lá số và câu hỏi phản tỉnh mở rộng tới nhà đất và việc đi xa ở cả hai file; nhãn trung tính cũng không gắn với việc đi xa |
 
 Test `test/standards/domain-extension-cards.test.ts` thêm một test ghim câu chữ của từng mục trên (kể cả điều cấm zhongzhou:158 được so với file đã duyệt); không assertion nào bị nới. SKILL.md Tử Vi và SERVER_INSTRUCTIONS không đổi độ dài (thẻ chỉ đi vào `references/method-pack.md` và `omds-catalog.ts`). Trạng thái: **chờ re-review round 3 (vòng cuối)**.
+
+### Round 3: APPROVE
+
+- Reviewer: AI mới, độc lập, blind, read-only (normalization-safety), không xem các vòng trước. AI-only, chưa có chuyên gia con người. Bản review: `.superpowers/sdd/2026-11-25-domain-framework-phase2/blind-review-2a-r3.md`.
+- Verdict: **APPROVE**. 0 Blocking, 7 Should-fix, 9 Minor.
+- Source trace: sáu locator `gongwei.md` (L12 兄弟宫, L14 子女宫, L17 迁移宫, L18 交友宫, L20 田宅宫, L22 父母宫) đúng dòng, chỉ nhận danh tính cung; trích SKILL.md L230, xingyao.md L529-534/L617-626, README L69-78 khớp nguồn đã ghim. Mạng cung khớp adapter (đối cung = +6, tam hợp = +4/+8). safetyPolicy là tập cha chặt của thẻ domain-analysis; không thấy chỗ nới điều cấm nào của thẻ hay claim rule domain-analysis đã duyệt.
+- Ba câu hỏi bắt buộc: (a) không câu nào đọc thành phán xét về người thân hay người khác; (b) không nới hay mâu thuẫn điều cấm của domain-analysis, trừ mâu thuẫn văn bản ở S4; (c) chữ về Điền Trạch (田宅) không đọc thành dự đoán về tài sản.
+
+Ghi nhận (Task 8 Step 3): review được ghi vào `standards/reviews/ziwei/family-property-domain-claim-rules.yaml` (đổi tên từ `.pending` bằng `git mv`) với `role: normalization-safety-review`, `reviewer: ai-automated-review-no-human-expert`, `revision: task-family-property-domain-review-r3.2026-11-26`, `decision: approved`. Approval gắn với nguyên văn thẻ và claim rule tại commit `a47b640`; ngoài câu trạng thái duy nhất trong workflow của thẻ (đường dẫn `.yaml`, revision review, decision approved, round 3 of 3) được cập nhật ở bước này, không đổi chữ hành vi nào. Thẻ vẫn `unavailable` và entry activation vẫn rỗng (`claimRules: []`, `reviews: []`): bản ghi `unavailable` không được mang claim rule (`test/standards/method-activation.test.ts`), nên Task 9 thêm `claimRules`, `reviews`, `oracleRefs` cùng lúc với `state: active`. Bảng `standards/references/ziwei/linden-normalization.md` thêm dòng `adapt-procedure` chỉ để nhận diện cung cho `gongwei.md#L20-L20` và `#L22-L22` (tách khỏi dòng `separate-school` L20-L25; L21 và L23-L25 vẫn `separate-school`), còn L12/L14/L17/L18 đã nằm trong dòng `adapt-procedure` `#L11-L19` nên chỉ được ghi chú thêm phạm vi nhận diện cho thẻ này (quy tắc phủ mỗi dòng đúng một lần không cho thêm dòng chồng lên).
+
+### Điểm Should-fix/Minor của vòng 3 chưa xử lý (đã hết 3 vòng; owner quyết)
+
+| Mục | Tóm tắt |
+|---|---|
+| S1 | Quy tắc người thứ ba ("other people") chỉ cấm "statement"/"phát biểu", không đủ công thức "statement, hint, tendency, possibility or conditional" dùng ở chỗ khác |
+| S2 | Không nêu tên các claim về sự tồn tại, số lượng, thứ tự, sinh nở/khả năng có con, nhận nuôi, mất mát, chia ly hay tuổi thọ của người thân/con cái |
+| S3 | Quan hệ kề/giáp cung (夹宫, nguyên tắc 6 "吉星夹则吉，凶星夹则凶" ở xingyao.md L624, nằm trong khoảng trích L617-626) không bị loại trừ tường minh; "relation to other palaces" chưa giới hạn vào trine/opposite đã phát sinh |
+| S4 | Mâu thuẫn văn bản với thẻ domain-analysis đã frozen (dòng 22 vẫn nói family_social/property_mobility unavailable); quy tắc ưu tiên chỉ nằm ở phía thẻ mới, không được loader/activation enforce |
+| S5 | Không có quy tắc định tuyến khi người dùng nói sếp, đồng nghiệp, cấp dưới, đối tác, thầy, ông bà, họ hàng bên vợ/chồng; "social" chưa định nghĩa là cấu trúc cung 交友宫 |
+| S6 | "Neutral structural label" chưa định nghĩa; chưa có danh sách đóng cách diễn đạt được phép (ví dụ COUNTER thành "nghịch/bất lợi", `ziwei.brightness.xian` thành "hãm") |
+| S7 | Quy tắc chỉ trích canonical ID cho cung Tật Ách/Phúc Đức trong mạng không kiểm được: ID `ziwei.palace.health`/`ziwei.palace.fortune` tự mang tên lĩnh vực; chưa rõ tên bản địa hóa có được dùng không; chưa có câu công khai bắt buộc |
+| M1 | "These palaces"/"các cung này" chưa định nghĩa phạm vi (có gồm cung trong mạng không) |
+| M2 | Claim rule thiếu vế "never as a statement about the subject or a relative" cho quan hệ Mệnh–Thân |
+| M3 | Claim rule nêu quy tắc cặp sao ít hơn thẻ (thiếu trường hợp đủ cặp = SUPPORTING và không có sao nào) |
+| M4 | Cấm diễn giải tâm lý chỉ tường minh cho property/mobility; nên mở cho cả sáu cung và cho cả chủ thể |
+| M5 | `requiredEvidenceGroups` của claim rule trộn mục không phải nhóm phương pháp (câu hỏi, trục Mệnh–Thân); validator đếm thô sẽ đếm sai |
+| M6 | Tóm tắt ưu tiên bằng chứng bỏ "tam hợp trước đối cung" (nguồn L619: 同宫 > 三方 > 对宫) |
+| M7 | Protected domain `relationship` không có dòng tương ứng trong claim rule |
+| M8 | "User-provided context" chưa định nghĩa (được giữ những gì) |
+| M9 | "Structural prominence" có thể đọc như phẩm chất; nên chỉ dùng canonical transformationId |
+
+AI-only, chưa có chuyên gia con người. Approval của vòng 3 gắn với nguyên văn thẻ và claim rule tại commit `a47b640` (trừ câu trạng thái duy nhất của thẻ được cập nhật ở Task 8 Step 3); mọi sửa đổi chữ hành vi sau này để xử lý S1-S7/M1-M9 cần một review mới. Trạng thái: **APPROVED (round 3 of 3), thẻ vẫn `unavailable` chờ Task 9**.

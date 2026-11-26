@@ -495,8 +495,11 @@ records:
   - methodCardId: ziwei.method.family-property-domain.v1
     methodVersion: 1
     # Task 7 (domain framework phase 2, wave 2a, spec 2026-11-25 §7.1-§7.2). Hand-written extension card for
-    # family_social and property_mobility; its claim rule ziwei.claim.family-property-domain.v1 waits for the
-    # blind AI review of Task 8, so the card stays unavailable with no claim rule, review or oracle here.
+    # family_social and property_mobility. Task 8 recorded the approved blind AI-only review (no human expert,
+    # round 3 of 3) of its claim rule ziwei.claim.family-property-domain.v1 in standards/reviews/ziwei/
+    # family-property-domain-claim-rules.yaml. The card stays unavailable with no claim rule, review or oracle
+    # here: an unavailable record carries no claim rules (test/standards/method-activation.test.ts), so
+    # Task 9 adds claimRules, reviews and oracleRefs together with `state: active`.
     state: unavailable
     claimRules: []
     oracleRefs: []

@@ -7,11 +7,10 @@ import { describe, expect, it } from "vitest";
 const root = join(import.meta.dirname, "..", "..");
 
 const CARD_PATH = "standards/method-cards/ziwei/family-property-domain-v1.yaml";
-// Pending blind review (plan Task 8). The claim-rule review loader (`loadClaimRuleReviews`) reads every
-// `standards/reviews/**/*.yaml` and refuses a record without an approved review, so the authored rule
-// waits beside its siblings under a `.pending` suffix; Task 8 renames it to `.yaml` when it records the
-// approved review. Path without the suffix: standards/reviews/ziwei/family-property-domain-claim-rules.yaml.
-const CLAIM_RULE_PATH = "standards/reviews/ziwei/family-property-domain-claim-rules.yaml.pending";
+// Plan Task 8 recorded the approved blind review (round 3 of 3, AI-only, no human expert) and renamed the
+// authored rule from its `.pending` suffix to `.yaml`, so the claim-rule review loader
+// (`loadClaimRuleReviews`, which reads every `standards/reviews/**/*.yaml`) now loads and validates it.
+const CLAIM_RULE_PATH = "standards/reviews/ziwei/family-property-domain-claim-rules.yaml";
 
 const CARD_ID = "ziwei.method.family-property-domain.v1";
 const CLAIM_RULE_ID = "ziwei.claim.family-property-domain.v1";
@@ -165,9 +164,12 @@ describe("ziwei family/property domain extension card (wave 2a)", () => {
     expect(workflow).toContain("or asks about property and mobility together, emit one block per palace");
     expect(workflow).toContain("tên cung chỉ là nhãn cấu trúc, không mô tả người thật");
     for (const token of ["tốt/xấu", "cát/hung", "吉/凶"]) expect(workflow).toContain(token);
-    // Task 7 handoff: the pending claim-rule path is named truthfully and no approval is claimed.
-    expect(workflow).toContain("standards/reviews/ziwei/family-property-domain-claim-rules.yaml.pending and not approved by any review");
-    expect(workflow).not.toContain("approved by the normalization-safety-review");
+    // Task 8 Step 3: the reviewed claim-rule path and the recorded blind review are named truthfully.
+    expect(workflow).toContain(
+      "recorded at standards/reviews/ziwei/family-property-domain-claim-rules.yaml and reviewed by a blind AI-only normalization-safety-review with no human expert (review revision task-family-property-domain-review-r3.2026-11-26, decision approved, round 3 of 3)",
+    );
+    expect(workflow).not.toContain(".yaml.pending");
+    expect(workflow).not.toContain("not approved by any review");
   });
 
   it("the claim rule carries the round-2 tightening of blind review 2a round 1", () => {
@@ -284,10 +286,10 @@ describe("ziwei family/property domain extension card (wave 2a)", () => {
     expect(rule.prohibitedConclusions).toContain(reviewedProhibition);
   });
 
-  it("the claim rule is owned by the card and pending its blind review", () => {
+  it("the claim rule is owned by the card and carries its approved blind review", () => {
     const document = readYaml(CLAIM_RULE_PATH);
-    // The only schema gap is the empty reviews list that plan Task 8 fills after the blind review.
-    expect(schemaErrors("claim-rule-review", document)).toEqual(["/records/0/reviews must NOT have fewer than 1 items"]);
+    // Plan Task 8 recorded the approved review, so the claim rule is now fully schema-valid.
+    expect(schemaErrors("claim-rule-review", document)).toEqual([]);
     const rule = claimRule();
     expect(rule).toMatchObject({
       claimRuleId: CLAIM_RULE_ID,
@@ -295,7 +297,14 @@ describe("ziwei family/property domain extension card (wave 2a)", () => {
       schoolProfileId: SCHOOL_ID,
       domain: "family-property-domain",
     });
-    expect(rule.reviews).toEqual([]);
+    expect(rule.reviews).toEqual([
+      {
+        role: "normalization-safety-review",
+        reviewer: "ai-automated-review-no-human-expert",
+        revision: "task-family-property-domain-review-r3.2026-11-26",
+        decision: "approved",
+      },
+    ]);
     expect(rule.allowedObservation).toContain("natal");
     expect(rule.allowedObservation).toContain(ASK_WHICH_RELATIONSHIP);
     const prohibited = rule.prohibitedConclusions.join("\n");

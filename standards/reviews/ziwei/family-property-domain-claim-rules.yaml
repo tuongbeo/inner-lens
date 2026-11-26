@@ -1,7 +1,8 @@
-# Pending blind review (plan Task 8, spec 2026-11-25 §7.1-§7.2). `loadClaimRuleReviews` reads every
-# standards/reviews/**/*.yaml and `assertClaimRuleReviews` refuses a record whose `reviews` list is empty
-# ("must only be recorded once approved"), so this authored claim rule waits under a `.pending` suffix.
-# Task 8 renames it to family-property-domain-claim-rules.yaml when it records the approved review.
+# Blind review (plan Task 8, spec 2026-11-25 §7.1-§7.2): approved in round 3 of 3 by a fresh, independent
+# AI-only normalization-safety-review with no human expert (0 Blocking). Seven Should-fix and nine Minor
+# findings of that round remain unaddressed (3-round cap reached; owner decides); see
+# docs/research/domain-phase2-review-result-2026-11.md. The approval attaches to this claim-rule text as of
+# commit a47b640, which is unchanged here; the method card stays unavailable until Task 9 activates it.
 # Self-harm, accident-injury and similar high-stakes terms appear below only inside prohibitions
 # (prohibition-only mentions); this rule allows no statement about any such topic.
 version: 1
@@ -88,4 +89,8 @@ records:
         locator: "references/gongwei.md#L22"
         revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
         note: Only the palace identity of the 父母宫 row of the palace table is adopted, that is which palace corresponds to the method domain parents of FAMILY_PROPERTY_PALACE_MAP; the 主掌 and 关键词 wording, the person-level columns, and the yin-yang and five-phase columns are not adopted as meaning.
-    reviews: []
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-family-property-domain-review-r3.2026-11-26
+        decision: approved
