@@ -521,7 +521,7 @@ describe("method activation", () => {
   // Task 10 (career attribution layers, P3) activated ziwei.method.career-attribution.v1 the same way.
   // Relationship attribution Task 6 activated ziwei.method.relationship-attribution.v1 the same way,
   // and Task 7 bazi.method.relationship-attribution.v1.
-  it("activates exactly the 19 reviewed, claim-rule-backed, prerequisite-satisfiable method cards under full-interpretation", () => {
+  it("activates exactly the 20 reviewed, claim-rule-backed, prerequisite-satisfiable method cards under full-interpretation", () => {
     const registry = loadMethodActivationRegistry(process.cwd());
     const activeIds = registry.records
       .filter(({ state }) => state === "active")
@@ -543,6 +543,8 @@ describe("method activation", () => {
       "ziwei.method.annual-cycle.v1",
       "ziwei.method.career-attribution.v1",
       "ziwei.method.domain-analysis.v1",
+      // Domain framework Phase 2 Task 9 (wave 2a): activated with its approved blind review (round 3 of 3).
+      "ziwei.method.family-property-domain.v1",
       "ziwei.method.four-transformations.v1",
       "ziwei.method.global-star-system.v1",
       "ziwei.method.life-body-axis.v1",
@@ -561,8 +563,6 @@ describe("method activation", () => {
       "bazi.method.seasonal-strength.v1",
       "bazi.method.timing.v1",
       "bazi.method.verify-chart.v1",
-      // Domain framework Phase 2 Task 7: authored, claim rule pending its blind review (Task 8).
-      "ziwei.method.family-property-domain.v1",
       "ziwei.method.palace-network.v1",
       "ziwei.method.timing.v1",
       "ziwei.method.verify-chart.v1",

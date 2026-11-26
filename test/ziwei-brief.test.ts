@@ -52,7 +52,7 @@ describe("createZiweiInterpretationBrief", () => {
 });
 
 describe("Phase 2 palace-name variants (Task 5)", () => {
-  const LEGACY_DOMAINS = ["life", "career", "wealth", "relationship", "health", "social", "mobility"];
+  const EXTENSION_DOMAINS = ["social", "mobility", "siblings", "children", "parents", "property"];
 
   async function profileWithRenamed(rename: Record<string, string>): Promise<unknown> {
     const { ziwei } = await buildCareerFixtures();
@@ -68,13 +68,13 @@ describe("Phase 2 palace-name variants (Task 5)", () => {
     ["siblings", ["兄弟", "Huynh Đệ"], "兄弟"],
     ["parents", ["父母", "Phụ Mẫu"], "父母"],
     ["property", ["田宅", "Điền Trạch"], "田宅"],
-  ])("maps every %s palace label to its section, still unavailable", async (domain, labels, original) => {
+  ])("maps every %s palace label to its section, now mapped to the extension card (Task 9)", async (domain, labels, original) => {
     for (const label of labels) {
       const brief = createZiweiInterpretationBrief(await profileWithRenamed({ [original]: label }));
       expect(sectionOf(brief, domain), `${domain}:${label}`).toMatchObject({
-        mappingStatus: "unavailable",
-        mechanism: "unavailable-no-reviewed-canonical-mapping",
-        methodCardIds: [],
+        mappingStatus: "available",
+        mechanism: "reviewed-method-card",
+        methodCardIds: ["ziwei.method.family-property-domain.v1"],
       });
       expect(sectionOf(brief, domain)?.evidence[0]).toMatchObject({ kind: "palace", value: label });
     }
@@ -97,13 +97,23 @@ describe("Phase 2 palace-name variants (Task 5)", () => {
     expect(brief.sections.map((section) => section.domain)).toEqual(expect.arrayContaining(["life", "career", "wealth", "relationship", "health"]));
   });
 
-  it("keeps required domains and the existing sections byte-for-byte unchanged", async () => {
+  it("keeps required domains and the Phase-1a sections byte-for-byte unchanged", async () => {
     const { ziwei } = await buildCareerFixtures();
     expect(ZIWEI_REQUIRED_DOMAINS).toEqual(["life", "career", "wealth", "relationship", "health"]);
     const brief = createZiweiInterpretationBrief(ziwei);
-    const legacy = { ...brief, sections: brief.sections.filter((section) => LEGACY_DOMAINS.includes(section.domain)) };
-    // Hash of the full brief captured at 72652fa, before the new domains existed.
-    expect(createHash("sha256").update(JSON.stringify(legacy)).digest("hex"))
-      .toBe("ec8e2b81b8d9de41300358bd24a4a5fdab042852c75ee53a307a96eb9c805f12");
+    // Task 9 (intentional pin update): social and mobility now map to the extension card, so the
+    // seven-section hash captured at 72652fa (ec8e2b81...) moves. The five required sections plus
+    // the header are pinned instead, hashed at 4714c6f before any Task 9 src change.
+    const phase1a = { ...brief, sections: brief.sections.filter((section) => (ZIWEI_REQUIRED_DOMAINS as readonly string[]).includes(section.domain)) };
+    expect(createHash("sha256").update(JSON.stringify(phase1a)).digest("hex"))
+      .toBe("db16feb927dfd2114988dbbba64446a92592344238614987d6aeaea3538dc335");
+    // The evidence of the six extension sections is unchanged too (hash at 4714c6f); only their mapping moved.
+    const extension = brief.sections.filter((section) => EXTENSION_DOMAINS.includes(section.domain)).map(({ domain, evidence }) => ({ domain, evidence }));
+    expect(createHash("sha256").update(JSON.stringify(extension)).digest("hex"))
+      .toBe("1776dec8b7b4722bad7f9cb5e54fb4ad7f13b3925992eedbdee92863bcf26f73");
+    for (const section of brief.sections.filter(({ domain }) => EXTENSION_DOMAINS.includes(domain))) {
+      expect(section).toMatchObject({ mappingStatus: "available", mechanism: "reviewed-method-card", methodCardIds: ["ziwei.method.family-property-domain.v1"] });
+    }
+    expect(brief.sections.find(({ domain }) => domain === "health")).toMatchObject({ mappingStatus: "unavailable", methodCardIds: [] });
   });
 });

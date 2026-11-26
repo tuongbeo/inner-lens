@@ -316,18 +316,29 @@ describe("ziwei family/property domain extension card (wave 2a)", () => {
     expect(rule.counterChecks.join("\n")).toContain("MAJOR_CLAIM_GATE");
   });
 
-  it("the zhongzhou school lists the card and its activation entry is unavailable", () => {
+  it("the zhongzhou school lists the card and its activation entry is active with the reviewed claim rule (Task 9)", () => {
     const school = readYaml("standards/schools/ziwei-zhongzhou-v1.yaml");
     expect(school.primaryMethods).toContain(CARD_ID);
     const entries = readYaml("standards/activation/method-activation.yaml").records as ActivationEntry[];
     const entry = entries.find(({ methodCardId }) => methodCardId === CARD_ID);
+    // Intentional pin update: Task 7 pinned the unavailable, empty entry; Task 9 activates it.
     expect(entry).toEqual({
       methodCardId: CARD_ID,
       methodVersion: 1,
-      state: "unavailable",
-      claimRules: [],
-      oracleRefs: [],
-      reviews: [],
+      state: "active",
+      claimRules: [
+        {
+          id: CLAIM_RULE_ID,
+          claimType: "domain-reflection",
+          temporalLayers: ["natal"],
+          sourceIds: ["linden-ziwei-method-authority"],
+        },
+      ],
+      // Mirrors the relationship card: the oracle cross-checks the natal placement of the major stars and
+      // of zuo-fu, you-bi, wen-chang and wen-qu that the target-palace network reads.
+      oracleRefs: ["ziwei-temporal-oracle"],
+      // Mirrors the review recorded on the claim rule itself.
+      reviews: claimRule().reviews,
       disputeWaivers: [],
     });
   });

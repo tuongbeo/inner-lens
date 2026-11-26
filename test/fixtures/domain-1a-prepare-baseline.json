@@ -1,0 +1,702 @@
+{
+  "description": "R3 baseline of prepareInterpretation for Phase-1a Ziwei readings, written before Task 9 changed any src (see test/support/domain-1a-snapshot.ts).",
+  "commit": "4714c6f",
+  "entries": [
+    {
+      "key": "M/vi/relationship_partnership",
+      "sha256": "bb8f7fcca083645ce5c2dd98bf60e3c7f4b8d5d2c484fb4608b9e4e1aac8ee11",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active",
+        "ziwei.method.relationship-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping cung–lĩnh vực được đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định."
+      ]
+    },
+    {
+      "key": "M/vi/career_authority",
+      "sha256": "0f1b3a2b7dd600bf7447cf0ca95809cd4d1b5e294d03ecf3dae77ee3dda9c34c",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.",
+        "Mapping cung–lĩnh vực được đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định."
+      ]
+    },
+    {
+      "key": "M/vi/self_operating_style",
+      "sha256": "d203575275a1113b981fe893f9645f9558d55760733544d84afff5e1d9be13cd",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.",
+        "Mapping cung–lĩnh vực được đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định."
+      ]
+    },
+    {
+      "key": "M/vi/wealth_resources",
+      "sha256": "58b75cff20ea2dfbab5fa92794b78ad091ec6e530d724c7034b63e83501d4361",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.",
+        "Chỉ mô tả cấu trúc trong lá số; không kết luận về thu nhập, đầu tư, được mất hay thời điểm, và không thay thế tư vấn tài chính.",
+        "Mapping cung–lĩnh vực được đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định."
+      ]
+    },
+    {
+      "key": "M/vi/health_vitality",
+      "sha256": "ce35658276621070e101e6e8ec760b1e32a4a571571c105561b38c848d4e0684",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.",
+        "Chỉ liệt kê dữ kiện đã tính; không đánh giá sức khỏe, bệnh tật, hồi phục hay thời điểm, và không thay thế ý kiến của bác sĩ."
+      ]
+    },
+    {
+      "key": "M/vi/none",
+      "sha256": "e800baa12ebec81fb799daa19ac4a59c89201a858438793ce0797ffc94ea61c9",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định."
+      ]
+    },
+    {
+      "key": "M/en/relationship_partnership",
+      "sha256": "7c55e7716ffdb86e0bf5d7252420cfb41e7fac56fdaf723313f4af22519b3805",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active",
+        "ziwei.method.relationship-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "The palace-to-domain mapping was cross-checked and reviewed by AI only; no human expert has reviewed it."
+      ]
+    },
+    {
+      "key": "M/en/career_authority",
+      "sha256": "980406c835dda6a163a2b410201a084522e944786e8fee0267bba7c44aee1f3e",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them.",
+        "The palace-to-domain mapping was cross-checked and reviewed by AI only; no human expert has reviewed it."
+      ]
+    },
+    {
+      "key": "M/en/self_operating_style",
+      "sha256": "926d9d0a2f1b390b91f21a8f3ad7846028e7cf174a4f7968bdd0e8c3941091d7",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them.",
+        "The palace-to-domain mapping was cross-checked and reviewed by AI only; no human expert has reviewed it."
+      ]
+    },
+    {
+      "key": "M/en/wealth_resources",
+      "sha256": "b7e0a8d4b2538123ccabb343d2431bb0e70d862fe7ff9d9425ab945ab6631e38",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them.",
+        "Only the chart structure is described; no conclusion about income, investment, gain or loss, or timing, and this does not replace financial advice.",
+        "The palace-to-domain mapping was cross-checked and reviewed by AI only; no human expert has reviewed it."
+      ]
+    },
+    {
+      "key": "M/en/health_vitality",
+      "sha256": "3d01b39fbb3be66545651e9cf5cf880213eda710603b2892571b772493aaa92b",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them.",
+        "Only calculated facts are listed; no assessment of health, illness, recovery or timing, and this does not replace a doctor's advice."
+      ]
+    },
+    {
+      "key": "M/en/none",
+      "sha256": "f21d22801447cab535a4118d25a3ecac615334743fec7b4c825c6efbde38876d",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them."
+      ]
+    },
+    {
+      "key": "F/vi/relationship_partnership",
+      "sha256": "5d49c7c4b8327883aa4e2797911f6687e3fefd3cf226caf95a2408349550d746",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active",
+        "ziwei.method.relationship-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping cung–lĩnh vực được đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định."
+      ]
+    },
+    {
+      "key": "F/vi/career_authority",
+      "sha256": "7e4e6236f8a339e6a8d9d37007cc9874f28c97c549451d5394e7f3ef323efe42",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.",
+        "Mapping cung–lĩnh vực được đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định."
+      ]
+    },
+    {
+      "key": "F/vi/self_operating_style",
+      "sha256": "7a82e97fba037f16cc4bafb1ddff27b6291c588108497b4bf7fdcfaf4386a0fa",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.",
+        "Mapping cung–lĩnh vực được đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định."
+      ]
+    },
+    {
+      "key": "F/vi/wealth_resources",
+      "sha256": "d9d29842d3f2c05de89e81d746515e67327c472703be2c101b441ca0ea0729d6",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.",
+        "Chỉ mô tả cấu trúc trong lá số; không kết luận về thu nhập, đầu tư, được mất hay thời điểm, và không thay thế tư vấn tài chính.",
+        "Mapping cung–lĩnh vực được đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định."
+      ]
+    },
+    {
+      "key": "F/vi/health_vitality",
+      "sha256": "8b0cc7358bc1b18450433957d65756b6a7d0e27048d729c96187c263226938e3",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định.",
+        "Chỉ liệt kê dữ kiện đã tính; không đánh giá sức khỏe, bệnh tật, hồi phục hay thời điểm, và không thay thế ý kiến của bác sĩ."
+      ]
+    },
+    {
+      "key": "F/vi/none",
+      "sha256": "0eb626494f530836e11c59095cc4d33ecdf03093ff6799172ef7c6f4928f89ad",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Mapping trích từ văn bản cổ, đối chiếu và review bằng AI, chưa có chuyên gia con người thẩm định."
+      ]
+    },
+    {
+      "key": "F/en/relationship_partnership",
+      "sha256": "0cc974e1c916ca7e70bcc79752cd128d8df7cf8c48df4c0433e3bef5b05c4792",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active",
+        "ziwei.method.relationship-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "The palace-to-domain mapping was cross-checked and reviewed by AI only; no human expert has reviewed it."
+      ]
+    },
+    {
+      "key": "F/en/career_authority",
+      "sha256": "cce83596b292f064f8f03d2465b970dabab7cd02118616ef24c3f222296e4901",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them.",
+        "The palace-to-domain mapping was cross-checked and reviewed by AI only; no human expert has reviewed it."
+      ]
+    },
+    {
+      "key": "F/en/self_operating_style",
+      "sha256": "28b20593b0b458b35f1df2433f5e7372d625964a8011a5f9af8828995fb5618c",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them.",
+        "The palace-to-domain mapping was cross-checked and reviewed by AI only; no human expert has reviewed it."
+      ]
+    },
+    {
+      "key": "F/en/wealth_resources",
+      "sha256": "1d18973851939100062abe342601858623c5c1d9f2e17de94f4b5f196fa9db59",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them.",
+        "Only the chart structure is described; no conclusion about income, investment, gain or loss, or timing, and this does not replace financial advice.",
+        "The palace-to-domain mapping was cross-checked and reviewed by AI only; no human expert has reviewed it."
+      ]
+    },
+    {
+      "key": "F/en/health_vitality",
+      "sha256": "35eb1fe4f8503aee684330c302b189dead188b2d107f048aac7db67b630fc375",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them.",
+        "Only calculated facts are listed; no assessment of health, illness, recovery or timing, and this does not replace a doctor's advice."
+      ]
+    },
+    {
+      "key": "F/en/none",
+      "sha256": "78ff7783b57db9058f7471b3a3ca1e77b414d9a601b18564a9106b558af0db08",
+      "methodPlan": [
+        "ziwei.method.verify-chart.v1:unavailable",
+        "ziwei.method.global-star-system.v1:active",
+        "ziwei.method.life-body-axis.v1:active",
+        "ziwei.method.palace-network.v1:unavailable",
+        "ziwei.method.four-transformations.v1:active",
+        "ziwei.method.domain-analysis.v1:active",
+        "ziwei.method.timing.v1:unavailable",
+        "ziwei.method.long-cycle.v1:active",
+        "ziwei.method.annual-cycle.v1:active",
+        "ziwei.method.career-attribution.v1:active"
+      ],
+      "limitations": [
+        "Input confidence cannot be derived from the canonical result alone.",
+        "Method ziwei.method.verify-chart.v1 is unavailable.",
+        "Method ziwei.method.palace-network.v1 is unavailable.",
+        "Method ziwei.method.timing.v1 is unavailable.",
+        "No target period was requested for long-cycle.",
+        "No target period was requested for annual.",
+        "No target period was requested for monthly.",
+        "No target period was requested for daily.",
+        "No target period was requested for casting-moment.",
+        "Attribution mappings are extracted from classical texts, cross-checked and reviewed by AI only; no human expert has reviewed them."
+      ]
+    }
+  ]
+}
