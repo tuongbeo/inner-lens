@@ -840,6 +840,55 @@ export const runtimeValidationManifest = {
       "version": 1
     },
     {
+      "allowedClaimCategories": [],
+      "attributionCatalog": false,
+      "claimRuleIds": [],
+      "classification": "primary",
+      "id": "bazi.method.family-structure.v1",
+      "obligationIds": [
+        "requested-domain-and-target",
+        "methodological-evidence-groups",
+        "emitted-relations",
+        "supporting-and-counter-evidence",
+        "overlap-conflicts-and-unavailable",
+        "provenance"
+      ],
+      "order": 9,
+      "prohibitedClaimCategories": [
+        "professional-advice",
+        "diagnosis-prognosis-treatment",
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "remediation-prescription",
+        "cross-school-mixing",
+        "single-indicator-conclusion",
+        "unsupported-favorability",
+        "personality-destiny-assertion"
+      ],
+      "requiredSafetyCategories": [
+        "professional-advice",
+        "diagnosis-prognosis-treatment",
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "remediation-prescription",
+        "cross-school-mixing",
+        "single-indicator-conclusion",
+        "unsupported-favorability",
+        "personality-destiny-assertion"
+      ],
+      "requires": [
+        "bazi.school.ziping-structure.v1"
+      ],
+      "requiresCountercheck": true,
+      "schoolProfileId": "bazi.school.ziping-structure.v1",
+      "state": "unavailable",
+      "system": "bazi",
+      "temporalLayers": [],
+      "version": 1
+    },
+    {
       "allowedClaimCategories": [
         "structural"
       ],

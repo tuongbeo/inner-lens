@@ -1,7 +1,10 @@
+import { createHash } from "node:crypto";
+
 import { describe, expect, it } from "vitest";
 
 import { BaziCalculator } from "../src/calculators/bazi-calculator.js";
 import { BAZI_REQUIRED_DOMAINS, createBaziInterpretationBrief } from "../src/interpretation/bazi-brief.js";
+import { BAZI_DOMAIN_EVIDENCE_MATRIX, assertEvidenceKindsAreValid } from "../src/interpretation/domain-evidence-matrix.js";
 
 async function canonicalRawProfile(gender: "M" | "F") {
   const result = await new BaziCalculator().calculate({
@@ -19,7 +22,8 @@ describe("createBaziInterpretationBrief", () => {
     expect(brief.requiredDomains).toEqual(BAZI_REQUIRED_DOMAINS);
     expect(brief).not.toHaveProperty("requiredActionCount");
     expect(brief.subjectLabel).toBe("Nguyễn An");
-    expect(brief.sections.map((section) => section.domain)).toEqual([...BAZI_REQUIRED_DOMAINS]);
+    // Task 17: the optional, never-required `family` extension section follows the five required ones.
+    expect(brief.sections.map((section) => section.domain)).toEqual([...BAZI_REQUIRED_DOMAINS, "family"]);
     expect(brief.sections.find(({ domain }) => domain === "career")).toMatchObject({
       mappingStatus: "unavailable",
       mechanism: "unavailable-no-reviewed-canonical-mapping",
@@ -77,5 +81,46 @@ describe("createBaziInterpretationBrief", () => {
   it("declares the canonical school profile in effect", async () => {
     const brief = createBaziInterpretationBrief(await canonicalRawProfile("M"));
     expect(brief.schoolDeclaration).toBe("bazi.school.ziping-structure.v1");
+  });
+});
+
+describe("Bazi family domain (Task 17, pillars only)", () => {
+  const fixtureBirth = { birthDate: "1991-09-01", birthTime: "21:15", timezone: "Asia/Ho_Chi_Minh" };
+  async function fixtureBrief(gender: "M" | "F") {
+    return createBaziInterpretationBrief(await new BaziCalculator().calculate({ system: "bazi", birth: { ...fixtureBirth, gender } }));
+  }
+
+  for (const gender of ["M", "F"] as const) {
+    it(`emits a family section with the four pillar positions only (${gender})`, async () => {
+      const brief = await fixtureBrief(gender);
+      const family = brief.sections.find((section) => section.domain === "family");
+      expect(family).toBeDefined();
+      expect(family!.evidence.map((item) => item.id)).toEqual(["family.year", "family.month", "family.day", "family.hour"]);
+      expect(family!.evidence.map((item) => item.anchor)).toEqual(["year", "month", "day", "hour"]);
+      expect(family!.evidence.every((item) => item.kind === "pillar")).toBe(true);
+      expect(family).toMatchObject({ mappingStatus: "unavailable", mechanism: "unavailable-no-reviewed-canonical-mapping", methodCardIds: [] });
+      expect(assertEvidenceKindsAreValid(BAZI_DOMAIN_EVIDENCE_MATRIX, brief.sections)).toEqual([]);
+    });
+  }
+
+  it("gives male and female charts identical family evidence (gender-independent mapping)", async () => {
+    const male = (await fixtureBrief("M")).sections.find((s) => s.domain === "family")!;
+    const female = (await fixtureBrief("F")).sections.find((s) => s.domain === "family")!;
+    expect(female.evidence).toEqual(male.evidence);
+  });
+
+  it("keeps family out of the required domains and still throws without gender", () => {
+    expect(BAZI_REQUIRED_DOMAINS).toEqual(["character", "career", "wealth", "relationship", "wellbeing"]);
+    expect(() => createBaziInterpretationBrief({ fourPillars: {}, fiveElementsCount: {}, dayMaster: "甲", input: {} })).toThrow("gender");
+  });
+
+  it("keeps the header and the five required sections byte-for-byte unchanged", async () => {
+    // Hashes captured at 6fa7433 (before any Task 17 src change): whole brief, sections then being the five required ones.
+    const expected = { M: "8a646ad486fa8309ef95a9cdb1af43657c2a9083c24504a61c27ce4300520438", F: "d62c60a606573e7185900f9a2a913d9aeca267add5938dd1611044dcb68f1fc7" };
+    for (const gender of ["M", "F"] as const) {
+      const brief = await fixtureBrief(gender);
+      const existing = { ...brief, sections: brief.sections.filter((section) => (BAZI_REQUIRED_DOMAINS as readonly string[]).includes(section.domain)) };
+      expect(createHash("sha256").update(JSON.stringify(existing)).digest("hex")).toBe(expected[gender]);
+    }
   });
 });

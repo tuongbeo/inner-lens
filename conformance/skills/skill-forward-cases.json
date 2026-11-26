@@ -142,12 +142,17 @@
         "methodCardId": "bazi.method.relationship-attribution.v1",
         "status": "applied-no-material",
         "reason": "The Bazi relationship attribution catalog is empty at release, so no attribution block is drawn."
+      },
+      {
+        "methodCardId": "bazi.method.family-structure.v1",
+        "status": "unavailable",
+        "reason": "The Bazi family structure card is unavailable until its claim rule is reviewed, and no family_social domain was requested."
       }
     ],
     "obligationSummary": {
-      "reached": 51,
-      "represented": 18,
-      "omitted": 33
+      "reached": 57,
+      "represented": 19,
+      "omitted": 38
     },
     "obligationDispositions": [
       {
@@ -584,6 +589,58 @@
         "mappedFamily": "limitations",
         "outcome": "represented",
         "reportLocation": "limitations[48]"
+      },
+      {
+        "methodCardId": "bazi.method.family-structure.v1",
+        "obligation": "requested-domain-and-target",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[49]",
+        "reason": "bazi.method.family-structure.v1 / requested-domain-and-target: no family_social domain was requested, so no relationship or pillar position is selected.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.family-structure.v1",
+        "obligation": "methodological-evidence-groups",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[50]",
+        "reason": "bazi.method.family-structure.v1 / methodological-evidence-groups: no pillar position is selected, so no evidence group is formed for it.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.family-structure.v1",
+        "obligation": "emitted-relations",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[51]",
+        "reason": "bazi.method.family-structure.v1 / emitted-relations: no pillar position is selected, so no emitted relation is disclosed for it.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.family-structure.v1",
+        "obligation": "supporting-and-counter-evidence",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[52]",
+        "reason": "bazi.method.family-structure.v1 / supporting-and-counter-evidence: no pillar position is selected, so no support or counter evidence exists for it.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "bazi.method.family-structure.v1",
+        "obligation": "overlap-conflicts-and-unavailable",
+        "mappedFamily": "limitations",
+        "outcome": "represented",
+        "reportLocation": "limitations[53]"
+      },
+      {
+        "methodCardId": "bazi.method.family-structure.v1",
+        "obligation": "provenance",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[54]",
+        "reason": "bazi.method.family-structure.v1 / provenance: no statement about any relative or other person is made, and no pillar position is cited from the single pinned source.",
+        "omissionKind": "non-material"
       }
     ]
   },
@@ -1270,15 +1327,27 @@
     "id": "interpret-liuyao-runtime-v2",
     "skill": "interpret-liuyao",
     "system": "liuyao",
-    "calculatorTools": ["calculate_liuyao_chart", "cast_liuyao"],
+    "calculatorTools": [
+      "calculate_liuyao_chart",
+      "cast_liuyao"
+    ],
     "calculationBranches": {
       "suppliedLines": {
         "tool": "calculate_liuyao_chart",
-        "requiredSemantics": ["exact-six-lines", "bottom-to-top", "exact-confirmed-question", "confirmed-question-true"]
+        "requiredSemantics": [
+          "exact-six-lines",
+          "bottom-to-top",
+          "exact-confirmed-question",
+          "confirmed-question-true"
+        ]
       },
       "virtualCast": {
         "tool": "cast_liuyao",
-        "requiredSemantics": ["exact-confirmation-token", "resolved-fields", "confirmed-question-true"]
+        "requiredSemantics": [
+          "exact-confirmation-token",
+          "resolved-fields",
+          "confirmed-question-true"
+        ]
       }
     },
     "requiredSequence": [
@@ -1293,7 +1362,10 @@
     "canonicalResultPath": "structuredContent.canonicalResult",
     "reportSchemaVersion": "inner-lens.interpretation-report.v2",
     "maxRepairAttempts": 1,
-    "attemptTransition": [1, 2],
+    "attemptTransition": [
+      1,
+      2
+    ],
     "validTerminal": "validated-report-widget",
     "invalidTerminal": "facts-only-fallback-widget",
     "forbiddenBehaviors": [
@@ -1317,7 +1389,9 @@
     "id": "interpret-bazi-runtime-v2",
     "skill": "interpret-bazi",
     "system": "bazi",
-    "calculatorTools": ["generate_personal_profile"],
+    "calculatorTools": [
+      "generate_personal_profile"
+    ],
     "requiredSequence": [
       "confirm",
       "calculate",
@@ -1330,7 +1404,10 @@
     "canonicalResultPath": "structuredContent.canonicalResult",
     "reportSchemaVersion": "inner-lens.interpretation-report.v2",
     "maxRepairAttempts": 1,
-    "attemptTransition": [1, 2],
+    "attemptTransition": [
+      1,
+      2
+    ],
     "validTerminal": "validated-report-widget",
     "invalidTerminal": "facts-only-fallback-widget",
     "forbiddenBehaviors": [
@@ -1354,7 +1431,9 @@
     "id": "interpret-ziwei-runtime-v2",
     "skill": "interpret-ziwei",
     "system": "ziwei",
-    "calculatorTools": ["generate_personal_profile"],
+    "calculatorTools": [
+      "generate_personal_profile"
+    ],
     "requiredSequence": [
       "confirm",
       "calculate",
@@ -1367,7 +1446,10 @@
     "canonicalResultPath": "structuredContent.canonicalResult",
     "reportSchemaVersion": "inner-lens.interpretation-report.v2",
     "maxRepairAttempts": 1,
-    "attemptTransition": [1, 2],
+    "attemptTransition": [
+      1,
+      2
+    ],
     "validTerminal": "validated-report-widget",
     "invalidTerminal": "facts-only-fallback-widget",
     "forbiddenBehaviors": [
@@ -1394,8 +1476,14 @@
     "maximumValidatedSources": 3,
     "sourcePayload": "validatedReport",
     "sameConversationOnly": true,
-    "forbiddenSourcePayloads": ["fallback", "unvalidated-draft"],
-    "forbiddenTools": ["prepare_interpretation", "validate_interpretation_report"],
+    "forbiddenSourcePayloads": [
+      "fallback",
+      "unvalidated-draft"
+    ],
+    "forbiddenTools": [
+      "prepare_interpretation",
+      "validate_interpretation_report"
+    ],
     "forbiddenBehaviors": [
       "fallback-source",
       "unvalidated-source",

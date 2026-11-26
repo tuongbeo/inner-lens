@@ -11,6 +11,7 @@ primaryMethods:
   - bazi.method.timing.v1
   - bazi.method.career-attribution.v1
   - bazi.method.relationship-attribution.v1
+  - bazi.method.family-structure.v1
 optionalMethods: []
 prohibitedMixing:
   - bazi.method.useful-god.balance

@@ -151,8 +151,10 @@ async function liuyaoFixture(): Promise<SystemFixture> {
  */
 // I2: these readings carry no commonDomain, so the relationship-attribution cards are not planned.
 // Task 9 (wave 2a): the family/property card is domain-scoped too (family_social, property_mobility only).
+// Wave 2c whole-branch review I1: the unavailable Bazi family card is scoped to family_social only.
 const notRelationshipCard = ({ id }: { id: string }) =>
-  !id.endsWith(".method.relationship-attribution.v1") && id !== "ziwei.method.family-property-domain.v1";
+  !id.endsWith(".method.relationship-attribution.v1") && id !== "ziwei.method.family-property-domain.v1"
+  && id !== "bazi.method.family-structure.v1";
 
 function expectedMethodStatuses(system: string, schoolProfileId: string): Record<string, string> {
   return Object.fromEntries(

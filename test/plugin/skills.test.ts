@@ -53,8 +53,9 @@ const systems = [
     schemaVersion: "omds.bazi-profile.v1",
     tool: "generate_personal_profile",
     // Task 10A added bazi.method.career-attribution.v1 to the default profile;
-    // relationship attribution Task 7 added bazi.method.relationship-attribution.v1.
-    cards: 8,
+    // relationship attribution Task 7 added bazi.method.relationship-attribution.v1;
+    // domain framework Phase 2 Task 18 added the unavailable bazi.method.family-structure.v1.
+    cards: 9,
   },
   {
     system: "ziwei" as const,

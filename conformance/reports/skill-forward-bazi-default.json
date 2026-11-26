@@ -111,6 +111,12 @@
     "bazi.method.relationship-attribution.v1 / partial-or-conflicting-texts-in-limitations: no partial or conflicting attribution was matched, so no source disagreement is disclosed.",
     "bazi.method.relationship-attribution.v1 / counter-evidence-and-limits: no attribution is stated, so no attribution counter-check applies.",
     "bazi.method.relationship-attribution.v1 / unresolved-disputes-and-limits: the useful-god dispute stays unresolved and no attribution takes a side in it.",
-    "bazi.method.relationship-attribution.v1 / ai-review-limitation-when-scaffolded: no relationship attribution was matched, so this card adds no AI-review limitation."
+    "bazi.method.relationship-attribution.v1 / ai-review-limitation-when-scaffolded: no relationship attribution was matched, so this card adds no AI-review limitation.",
+    "bazi.method.family-structure.v1 / requested-domain-and-target: no family_social domain was requested, so no relationship or pillar position is selected.",
+    "bazi.method.family-structure.v1 / methodological-evidence-groups: no pillar position is selected, so no evidence group is formed for it.",
+    "bazi.method.family-structure.v1 / emitted-relations: no pillar position is selected, so no emitted relation is disclosed for it.",
+    "bazi.method.family-structure.v1 / supporting-and-counter-evidence: no pillar position is selected, so no support or counter evidence exists for it.",
+    "bazi.method.family-structure.v1 / overlap-conflicts-and-unavailable: family_social evidence is unavailable because the Bazi family structure card is not active, and no evidence is double-counted.",
+    "bazi.method.family-structure.v1 / provenance: no statement about any relative or other person is made, and no pillar position is cited from the single pinned source."
   ]
 }

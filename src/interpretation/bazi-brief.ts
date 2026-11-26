@@ -1,7 +1,11 @@
 import { type Overview, type OverviewEvidence, type OverviewSection } from "./overview.js";
 
 export const BAZI_REQUIRED_DOMAINS = ["character", "career", "wealth", "relationship", "wellbeing"] as const;
-export type BaziDomain = (typeof BAZI_REQUIRED_DOMAINS)[number];
+/**
+ * Wave 2c: `family` is an extension domain and is never required. Its card bazi.method.family-structure.v1 is
+ * authored but stays unavailable (not approved after three AI blind-review rounds; activation not planned).
+ */
+export type BaziDomain = (typeof BAZI_REQUIRED_DOMAINS)[number] | "family";
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -74,12 +78,20 @@ export function createBaziInterpretationBrief(rawProfile: unknown, suppliedSubje
     id: `fiveElement.${element}`, kind: "five-element-count", anchor: "chart", value: `${element}:${count}`,
   }));
 
+  // Pillar positions only. Ten God occurrences for 六亲 stay out: the card records TEN_GOD_KINSHIP_MAPPING as
+  // unavailable (a decided state), and the card itself is unavailable with no activation planned.
+  const familyEvidence: OverviewEvidence[] = PILLAR_NAMES.map((pillarName) => {
+    const pillar = record(fourPillars[pillarName], `${pillarName} pillar`) as PillarLike;
+    return { id: `family.${pillarName}`, kind: "pillar", anchor: pillarName, value: `${text(pillar.stem)}${text(pillar.branch)}` };
+  });
+
   const evidenceByDomain: Record<BaziDomain, OverviewEvidence[]> = {
+    family: familyEvidence,
     character: characterEvidence, career: careerEvidence, wealth: wealthEvidence,
     relationship: relationshipEvidence, wellbeing: wellbeingEvidence,
   };
 
-  const sections: OverviewSection<BaziDomain>[] = BAZI_REQUIRED_DOMAINS.map((domain) => ({
+  const sections: OverviewSection<BaziDomain>[] = ([...BAZI_REQUIRED_DOMAINS, "family"] as const).map((domain) => ({
     domain,
     evidence: evidenceByDomain[domain],
     mechanism: "unavailable-no-reviewed-canonical-mapping",

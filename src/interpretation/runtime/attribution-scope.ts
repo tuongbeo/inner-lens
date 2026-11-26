@@ -13,12 +13,16 @@ export function attributionRecordInScope(record: Pick<AttributionRecord, "topic"
  * Method cards planned only for some common domains, keyed by card id (spec I2, enforced
  * server-side; the validator re-prepares, so citing an out-of-scope card is METHOD_SCHOOL_MISMATCH).
  * Explicit on purpose: career cards are attribution-flagged too and are never dropped. Wave 2a adds
- * the family/property extension card, planned only for family_social and property_mobility.
+ * the family/property extension card, planned only for family_social and property_mobility; wave 2c adds
+ * the Bazi family card, planned only for family_social.
  */
 const DOMAIN_SCOPED_METHOD_CARDS: ReadonlyMap<string, ReadonlySet<CommonDomain>> = new Map<string, ReadonlySet<CommonDomain>>([
   ["ziwei.method.relationship-attribution.v1", new Set<CommonDomain>(["relationship_partnership"])],
   ["bazi.method.relationship-attribution.v1", new Set<CommonDomain>(["relationship_partnership"])],
   ["ziwei.method.family-property-domain.v1", new Set<CommonDomain>(["family_social", "property_mobility"])],
+  // Wave 2c (whole-branch review I1): the unavailable Bazi family card is planned only for family_social, so
+  // it adds no plan entry or "is unavailable" scaffold line to any other Bazi reading.
+  ["bazi.method.family-structure.v1", new Set<CommonDomain>(["family_social"])],
 ]);
 
 /** False for a domain-scoped card outside its domains (undefined included); true for every other card. */

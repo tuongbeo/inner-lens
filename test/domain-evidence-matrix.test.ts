@@ -24,6 +24,14 @@ describe("assertEvidenceKindsAreValid", () => {
     expect(assertEvidenceKindsAreValid(BAZI_DOMAIN_EVIDENCE_MATRIX, brief.sections)).toEqual([]);
   });
 
+  it("declares family as pillar + ten-god and finds no violations on the family section", async () => {
+    expect(BAZI_DOMAIN_EVIDENCE_MATRIX.family).toEqual(["pillar", "ten-god"]);
+    const { bazi } = await buildCareerFixtures();
+    const brief = createBaziInterpretationBrief(bazi);
+    expect(brief.sections.find((section) => section.domain === "family")?.evidence).toHaveLength(4);
+    expect(assertEvidenceKindsAreValid(BAZI_DOMAIN_EVIDENCE_MATRIX, brief.sections)).toEqual([]);
+  });
+
   it("finds no violations for the real Ziwei brief", async () => {
     const result = await new ZiweiCalculator().calculate({
       system: "ziwei",

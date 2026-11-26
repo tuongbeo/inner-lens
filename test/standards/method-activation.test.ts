@@ -497,7 +497,8 @@ describe("method activation", () => {
     const currentRegistry = loadMethodActivationRegistry(process.cwd());
 
     // Domain framework Phase 2 Task 7 added the unavailable ziwei.method.family-property-domain.v1 record (28 -> 29).
-    expect(currentRegistry.records).toHaveLength(29);
+    // Domain framework Phase 2 Task 18 added the unavailable bazi.method.family-structure.v1 record (29 -> 30).
+    expect(currentRegistry.records).toHaveLength(30);
     expect(currentRegistry.sourceRoles.get("jinchenma94-bazi-skill")).toBe("methodology-reference");
   });
 
@@ -559,6 +560,8 @@ describe("method activation", () => {
     expect(unavailableIds).toEqual([
       "bazi.method.climate-adjustment.v1",
       "bazi.method.domain-analysis.v1",
+      // Domain framework Phase 2 Task 18: authored; claim rule not approved after three AI blind rounds; activation not planned.
+      "bazi.method.family-structure.v1",
       "bazi.method.relations.v1",
       "bazi.method.seasonal-strength.v1",
       "bazi.method.timing.v1",
