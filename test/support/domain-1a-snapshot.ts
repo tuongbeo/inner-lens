@@ -10,7 +10,8 @@ import { buildRelationshipFixtures } from "./relationship-fixture.js";
  * R3 (spec 2026-11-25 §10): the Phase-1a Ziwei readings must prepare exactly as before wave 2a
  * activates `ziwei.method.family-property-domain.v1`. The baseline in
  * test/fixtures/domain-1a-prepare-baseline.json was written by `snapshotPhase1aContexts` at commit
- * 4714c6f, before any src change of Task 9.
+ * 4714c6f: after the src changes of Tasks 4-6 and before any src change of Task 9. The final branch
+ * review re-verified the same comparison against the merge-base 7bc1672.
  *
  * Two parts are excluded from the comparison, both on purpose:
  * - `preparedContextDigest`: it hashes the whole compatibility manifest, which changes whenever any

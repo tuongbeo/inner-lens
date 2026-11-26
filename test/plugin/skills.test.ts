@@ -645,6 +645,14 @@ describe("SKILL.md size budget", () => {
       expect(skillMarkdown.length, `interpret-${entry.system}`).toBeLessThanOrEqual(9_600);
     }
   });
+
+  // Final-review fix wave (Minor 2): renderSystemSkill above is the isolated render; the shipped,
+  // packaged files on disk are what the plugin carries (bazi is longer there), so pin those too.
+  it("the shipped SKILL.md files on disk stay within the Phase 2 budget", () => {
+    const length = (system: string) => readFileSync(join(root, "skills", `interpret-${system}`, "SKILL.md"), "utf8").length;
+    for (const system of ["ziwei", "bazi"]) expect(length(system), `interpret-${system}`).toBeLessThanOrEqual(9_600);
+    for (const system of ["ziwei", "bazi", "liuyao"]) expect(length(system), `interpret-${system}`).toBeLessThan(10_000);
+  });
 });
 
 describe("generated skills reuse an existing calculation", () => {

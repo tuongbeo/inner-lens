@@ -22,7 +22,7 @@ Ngày đo: 2026-11-25. Tài liệu này ghi điều kiện đầu vào và các 
 
 ## 4. Số đo
 
-Độ dài `SKILL.md` (ký tự, cùng cách `test/plugin/skills.test.ts` đếm: `skillMarkdown.length`, giới hạn `< 10_000`):
+Độ dài `SKILL.md` (ký tự, đo trên file đã đóng gói trên đĩa `skills/interpret-*/SKILL.md`, giới hạn `< 10_000`). Lưu ý: đây **không** phải cùng phép đo với các test cũ trong `test/plugin/skills.test.ts`, vốn đếm `renderSystemSkill(...).skillMarkdown.length` (bản render riêng lẻ); với Bát Tự hai số khác nhau (ví dụ sau đợt 2a: render riêng lẻ 8.688, file trên đĩa 9.168). Từ đợt sửa sau final review, test cũng ghim file trên đĩa (Tử Vi và Bát Tự ≤ 9.600, cả ba < 10.000):
 
 | File | Ký tự | Byte | Còn lại so với 10_000 |
 |---|---|---|---|

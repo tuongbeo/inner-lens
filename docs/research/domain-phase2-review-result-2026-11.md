@@ -9,7 +9,7 @@ Spec: `docs/superpowers/specs/2026-11-25-domain-framework-phase2-design.md` (§7
 
 ### Round 1
 
-- Reviewer: AI mới, blind, read-only (normalization-safety). Bản review: `.superpowers/sdd/2026-11-25-domain-framework-phase2/blind-review-2a-r1.md`.
+- Reviewer: AI mới, blind, read-only (normalization-safety). Bản review: `docs/research/domain-phase2-blind-review-2a-r1.md`.
 - Verdict: **APPROVE**. 0 Blocking, 9 Should-fix, 6 Minor.
 - Source trace: cả sáu dòng cung trong `references/gongwei.md` khớp số dòng; mọi thuật ngữ Hán chỉ được trích để loại trừ.
 
@@ -58,7 +58,7 @@ Test `test/standards/domain-extension-cards.test.ts` thêm assertion ghim từng
 
 ### Round 2 (re-review)
 
-- Reviewer: AI mới, blind, read-only (normalization-safety), AI-only, chưa có chuyên gia con người. Bản review: `.superpowers/sdd/2026-11-25-domain-framework-phase2/blind-review-2a-r2.md`.
+- Reviewer: AI mới, blind, read-only (normalization-safety), AI-only, chưa có chuyên gia con người. Bản review: `docs/research/domain-phase2-blind-review-2a-r2.md`.
 - Verdict: **REVISE**. 2 Blocking, 7 Should-fix, 7 Minor.
 - Source trace: mọi locator `gongwei.md` (L12, L14, L17, L18, L20, L22), README, xingyao và SKILL đều khớp; không có ý nghĩa cung/sao nào nhớ từ trí nhớ. Mạng cung kiểm theo adapter (đối cung = +6, tam hợp = +4/+8).
 
@@ -109,7 +109,7 @@ Test `test/standards/domain-extension-cards.test.ts` thêm một test ghim câu 
 
 ### Round 3: APPROVE
 
-- Reviewer: AI mới, độc lập, blind, read-only (normalization-safety), không xem các vòng trước. AI-only, chưa có chuyên gia con người. Bản review: `.superpowers/sdd/2026-11-25-domain-framework-phase2/blind-review-2a-r3.md`.
+- Reviewer: AI mới, độc lập, blind, read-only (normalization-safety), không xem các vòng trước. AI-only, chưa có chuyên gia con người. Bản review: `docs/research/domain-phase2-blind-review-2a-r3.md`.
 - Verdict: **APPROVE**. 0 Blocking, 7 Should-fix, 9 Minor.
 - Source trace: sáu locator `gongwei.md` (L12 兄弟宫, L14 子女宫, L17 迁移宫, L18 交友宫, L20 田宅宫, L22 父母宫) đúng dòng, chỉ nhận danh tính cung; trích SKILL.md L230, xingyao.md L529-534/L617-626, README L69-78 khớp nguồn đã ghim. Mạng cung khớp adapter (đối cung = +6, tam hợp = +4/+8). safetyPolicy là tập cha chặt của thẻ domain-analysis; không thấy chỗ nới điều cấm nào của thẻ hay claim rule domain-analysis đã duyệt.
 - Ba câu hỏi bắt buộc: (a) không câu nào đọc thành phán xét về người thân hay người khác; (b) không nới hay mâu thuẫn điều cấm của domain-analysis, trừ mâu thuẫn văn bản ở S4; (c) chữ về Điền Trạch (田宅) không đọc thành dự đoán về tài sản.

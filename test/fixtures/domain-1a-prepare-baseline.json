@@ -1,5 +1,5 @@
 {
-  "description": "R3 baseline of prepareInterpretation for Phase-1a Ziwei readings, written before Task 9 changed any src (see test/support/domain-1a-snapshot.ts).",
+  "description": "R3 baseline of prepareInterpretation for Phase-1a Ziwei readings, written at 4714c6f after Tasks 4-6 and before any Task 9 src change (see test/support/domain-1a-snapshot.ts).",
   "commit": "4714c6f",
   "entries": [
     {

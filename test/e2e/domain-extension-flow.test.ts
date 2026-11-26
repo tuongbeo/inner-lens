@@ -227,7 +227,12 @@ describe("wave 2a: report validation on the requested palace", () => {
       block("siblings", [palaceEvidence(value.context, "ziwei.palace.parents")], 1),
       block("parents", [palaceEvidence(value.context, "ziwei.palace.siblings")], 2),
     ]));
-    expect(codes(swapped)).toEqual(["REPORT_DOMAIN_TARGET_PALACE_MISSING", "REPORT_DOMAIN_TARGET_PALACE_MISSING"]);
+    // Final-review fix wave: siblings and parents are not in each other's 4-palace network, so each
+    // swapped block is also REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK (intentional tightening).
+    expect(codes(swapped)).toEqual([
+      "REPORT_DOMAIN_TARGET_PALACE_MISSING", "REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK",
+      "REPORT_DOMAIN_TARGET_PALACE_MISSING", "REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK",
+    ]);
   });
 });
 
@@ -364,6 +369,99 @@ describe("fix round 1: extension domains belong only to the extension card (S4 p
     const value = await prepare({ commonDomain, domains: [domain] });
     const evidence = asCard(palaceEvidence(value.context, palace), DOMAIN_ANALYSIS_CARD, DOMAIN_ANALYSIS_RULE);
     const result = await realValidate(value, draft(value, [{ ...block(domain, [evidence]), claimRuleId: DOMAIN_ANALYSIS_RULE }]));
+    expect(codes(result)).toEqual([]);
+  });
+});
+
+/**
+ * Final-review fix wave, Important 1. A structuralDiagnosis block also carries a `domain`, and the
+ * generated method pack routes two of the family card's obligations there, so the card-bound palace
+ * rule, the 4-palace network rule and the S4 precedence apply to structuralDiagnosis too.
+ * Production validator only (`validateRuntimeReport`).
+ */
+function draftStructural(value: Prepared, blocks: ReturnType<typeof block>[]) {
+  const report = structuredClone(value.context.reportScaffold) as Record<string, unknown>;
+  report.structuralDiagnosis = blocks;
+  return report;
+}
+
+function factEvidence(context: InterpretationContextV1, factPath: string) {
+  const entry = context.evidenceIndex.find((candidate) => candidate.factPath === factPath)!;
+  expect(entry, factPath).toBeDefined();
+  return {
+    evidenceId: entry.evidenceId,
+    factPath: entry.factPath,
+    canonicalIds: [...entry.canonicalIds],
+    methodCardId: FAMILY_PROPERTY_CARD,
+    claimRuleId: RULE,
+    temporalLayer: entry.temporalLayer,
+    provenanceRef: entry.provenanceRef,
+  };
+}
+
+describe("final-review fix wave: structuralDiagnosis binding (real validator)", () => {
+  it("P1 family_social/[parents]: a family-card structural block for relationship citing the spouse palace is rejected", async () => {
+    const value = await prepare({ commonDomain: "family_social", domains: ["parents"] });
+    const result = await realValidate(value, draftStructural(value, [block("relationship", [palaceEvidence(value.context, "ziwei.palace.spouse")])]));
+    expect(result.valid).toBe(false);
+    expect(codes(result)).toEqual(["REPORT_DOMAIN_TARGET_PALACE_MISSING"]);
+  });
+
+  it("P9 property_mobility/[property]: a family-card structural block citing the parents palace is rejected", async () => {
+    const value = await prepare({ commonDomain: "property_mobility", domains: ["property"] });
+    const result = await realValidate(value, draftStructural(value, [block("property", [palaceEvidence(value.context, "ziwei.palace.parents")])]));
+    expect(result.valid).toBe(false);
+    expect(codes(result)).toEqual(["REPORT_DOMAIN_TARGET_PALACE_MISSING", "REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK"]);
+  });
+
+  it("P5 family_social: a domain-analysis structural block for parents is REPORT_DOMAIN_METHOD_CARD_MISMATCH", async () => {
+    const value = await prepare({ commonDomain: "family_social", domains: ["parents"] });
+    const evidence = asCard(palaceEvidence(value.context, "ziwei.palace.parents"), DOMAIN_ANALYSIS_CARD, DOMAIN_ANALYSIS_RULE);
+    const result = await realValidate(value, draftStructural(value, [{ ...block("parents", [evidence]), claimRuleId: DOMAIN_ANALYSIS_RULE }]));
+    expect(result.valid).toBe(false);
+    expect(codes(result)).toEqual(["REPORT_DOMAIN_METHOD_CARD_MISMATCH"]);
+  });
+
+  it("a family-card domain block citing a palace outside the target's network is rejected too", async () => {
+    const value = await prepare({ commonDomain: "family_social", domains: ["siblings"] });
+    const result = await realValidate(value, draft(value, [block("siblings", [
+      palaceEvidence(value.context, "ziwei.palace.siblings"),
+      palaceEvidence(value.context, "ziwei.palace.spouse"),
+    ])]));
+    expect(codes(result)).toEqual(["REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK"]);
+  });
+
+  for (const gender of ["M", "F"] as const) {
+    it.each(PALACES)(`${gender} $domain: a structural block citing the target, its trine and opposite palaces and the Life-Body facts validates`, async ({ commonDomain, domain, palace }) => {
+      const value = await prepare({ gender, commonDomain, domains: [domain] });
+      const target = value.context.evidenceIndex.find((entry) =>
+        /^palaces\[\d+\]\.palaceId$/.test(entry.factPath) && entry.canonicalIds.includes(palace as CanonicalId))!;
+      const prefix = target.factPath.replace(/\.palaceId$/, "");
+      const network = value.context.evidenceIndex
+        .filter((entry) => entry.factPath === `${prefix}.oppositePalaceId` || entry.factPath.startsWith(`${prefix}.trinePalaceIds[`))
+        .flatMap(({ canonicalIds }) => canonicalIds);
+      expect(network).toHaveLength(3);
+      const evidence = [
+        palaceEvidence(value.context, palace),
+        ...network.map((member) => palaceEvidence(value.context, member)),
+        factEvidence(value.context, "lifePalaceId"),
+        factEvidence(value.context, "bodyPalaceId"),
+      ];
+      const ok = await realValidate(value, draftStructural(value, [block(domain, evidence)]));
+      expect(codes(ok)).toEqual([]);
+      // The same network evidence in a domain block (one occurrence per report, so a separate report).
+      const domainOnly = await realValidate(value, draft(value, [block(domain, evidence)]));
+      expect(codes(domainOnly)).toEqual([]);
+    });
+  }
+
+  it.each([
+    ["relationship_partnership", "relationship", "ziwei.palace.spouse"],
+    ["career_authority", "career", "ziwei.palace.career"],
+  ] as const)("a domain-analysis structural block for %s is unaffected", async (commonDomain, domain, palace) => {
+    const value = await prepare({ commonDomain, domains: [domain] });
+    const evidence = asCard(palaceEvidence(value.context, palace), DOMAIN_ANALYSIS_CARD, DOMAIN_ANALYSIS_RULE);
+    const result = await realValidate(value, draftStructural(value, [{ ...block(domain, [evidence]), claimRuleId: DOMAIN_ANALYSIS_RULE }]));
     expect(codes(result)).toEqual([]);
   });
 });
