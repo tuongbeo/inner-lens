@@ -133,484 +133,219 @@ describe("ziwei family/property domain extension card (wave 2a)", () => {
     expect(workflow).not.toContain("ziwei.palace.fortune");
   });
 
-  it("the card carries the round-2 tightening of blind review 2a round 1", () => {
-    const workflow = (readYaml(CARD_PATH).workflow as string[]).join("\n");
-    // S1: property and mobility ban covers any statement, hint, tendency or conditional.
-    expect(workflow).toContain(PROPERTY_NO_HINT);
-    expect(workflow).not.toContain("financial conclusion");
-    // S2: neutral labels only.
-    expect(workflow).toContain("Neutral-label rule");
-    expect(workflow).toContain("never attach them to a relative, another person or property");
-    for (const token of ["hãm", "Hóa Lộc", "hỗ trợ", "có của"]) expect(workflow).toContain(token);
-    expect(workflow).not.toContain("is structural support");
-    // S3: no reflection questions, no fitting to what the user says about a relative.
-    expect(workflow).toContain("Emit no reflection questions for these palaces");
-    expect(workflow).not.toContain("reflection questions about the palace structure");
-    expect(workflow).toContain("Never fit the chart to what the user says about a relative");
-    // S5: person-question boundary.
-    expect(workflow).toContain("Person-question boundary");
-    expect(workflow).toContain("do not answer about the person");
-    // S7: verdict ban and separation clause copied from ziwei.method.domain-analysis.v1.
-    const reviewed = (readYaml("standards/method-cards/ziwei/domain-analysis-v1.yaml").workflow as string[]).join("\n");
-    expect(reviewed).toContain(VERDICT_BAN);
-    expect(workflow).toContain(VERDICT_BAN);
-    expect(workflow).toContain(KEEP_SEPARATE);
-    // S8: routing.
-    expect(workflow).toContain(
-      "family_social and property_mobility are handled only by this card and only under its rules, never through ziwei.method.domain-analysis.v1 or its Phase 1b attribution path",
-    );
-    // S9: incomplete pair is a structural counter (COUNTER) for the gate; missing trine/opposite is UNAVAILABLE.
-    expect(workflow).toContain("exactly one emitted partner is a structural counter recorded only as an incomplete pair (status COUNTER");
-    expect(workflow).toContain("records that group as UNAVAILABLE, never as COUNTER");
-    expect(workflow).not.toContain("structural limit");
-    // M1, M2, M5, M6.
-    expect(workflow).toContain("not their traits, personality, fate, health");
-    expect(workflow).toContain("or asks about property and mobility together, emit one block per palace");
-    expect(workflow).toContain("tên cung chỉ là nhãn cấu trúc, không mô tả người thật");
-    for (const token of ["tốt/xấu", "cát/hung", "吉/凶"]) expect(workflow).toContain(token);
-    // Task 8 Step 3: the reviewed claim-rule path and the recorded blind review are named truthfully.
-    // Revision B (re-review r1, S6): the card names the recorded review but states plainly that it covers an
-    // earlier text and that this version is not approved.
-    expect(workflow).toContain("recorded at standards/reviews/ziwei/family-property-domain-claim-rules.yaml.");
-    expect(workflow).toContain(
-      "the review recorded in the claim rule (revision task-family-property-domain-review-r3.2026-11-26, blind AI-only, no human expert) covers an earlier version of this text (commit a47b640); this version is pending blind re-review and must not be treated as approved.",
-    );
-    expect(workflow).not.toContain("decision approved");
-    expect(workflow).not.toContain(".yaml.pending");
-    expect(workflow).not.toContain("not approved by any review");
-  });
-
-  it("the claim rule carries the round-2 tightening of blind review 2a round 1", () => {
-    const rule = claimRule();
-    const prohibited = rule.prohibitedConclusions.join("\n");
-    const checks = rule.counterChecks.join("\n");
-    const required = (readYaml(CLAIM_RULE_PATH).records as { requiredEvidenceGroups: string[] }[])[0]!.requiredEvidenceGroups.join("\n");
-    // S1.
-    expect(prohibited).toContain("không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện nào về tài sản, sở hữu, nhà ở");
-    expect(prohibited).not.toContain("không kết luận về tài sản");
-    // S2, S3, S5, S8.
-    expect(prohibited).toContain("không gắn chúng với người thân, người khác hay tài sản");
-    expect(prohibited).toContain("Không đặt câu hỏi phản tỉnh (reflection questions) cho các cung này");
-    expect(prohibited).toContain("không khớp lá số theo điều người dùng kể về người thân");
-    expect(prohibited).toContain("Ranh giới câu hỏi về một người");
-    expect(prohibited).toContain("Không xử lý family_social hay property_mobility qua ziwei.method.domain-analysis.v1");
-    expect(prohibited).toContain("吉/凶");
-    expect(checks).not.toContain("nhóm hỗ trợ");
-    // S4: the ask-back question never satisfies a required evidence group.
-    expect(required).not.toContain("hoặc lời hỏi lại");
-    // Revision A (round 3, M5): the precondition moved out of requiredEvidenceGroups into counterChecks.
-    expect(required).not.toContain("lời hỏi lại");
-    expect(checks).toContain("lời hỏi lại quan hệ nào không thỏa điều kiện này hay bất kỳ nhóm nào");
-    expect(rule.allowedObservation).toContain("lời hỏi lại không bao giờ được tính là bằng chứng cho bất kỳ nhóm bằng chứng bắt buộc nào");
-    expect(rule.allowedObservation).toContain("chưa chọn cung nào cho đến khi người dùng chọn");
-    // S9, M5.
-    expect(checks).toContain("phản chứng cấu trúc (COUNTER) chỉ được ghi là cặp chưa đủ");
-    expect(checks).toContain("tên cung chỉ là nhãn cấu trúc, không mô tả người thật");
-    // M4: prohibition-only marker.
-    expect(prohibited).toContain("(chỉ nhắc để cấm)");
-  });
-
-  it("card and claim rule carry the round-3 tightening of blind review 2a round 2", () => {
+  // Revision C (re-review 2a rev r2, controller ruling R-18): the card and claim rule were simplified. The
+  // round-by-round pins of the deleted constructs were replaced by this test, which pins every surviving
+  // prohibition in both files, the fixed sentences verbatim (identical vi/en text in both files), and the
+  // absence of every removed construct, also in the generated method pack. Rule strings are tested in groups.
+  it("card and claim rule carry Revision C: hard stops, closed selection, closed block content (both files)", () => {
     const card = readYaml(CARD_PATH);
     const workflow = (card.workflow as string[]).join("\n");
     const rule = claimRule();
     const prohibited = rule.prohibitedConclusions.join("\n");
     const checks = rule.counterChecks.join("\n");
-    const required = (readYaml(CLAIM_RULE_PATH).records as { requiredEvidenceGroups: string[] }[])[0]!.requiredEvidenceGroups.join("\n");
-    const ruleText = [rule.allowedObservation, required, checks, prohibited].join("\n");
-    // B1: good/bad gets the full statement/hint/tendency/possibility/conditional ban in both files.
-    expect(workflow).toContain(
-      "Never make a statement, hint, tendency, possibility or conditional of good or bad (tốt/xấu, cát/hung, 吉/凶, thuận lợi/bất lợi)",
-    );
-    expect(prohibited).toContain(
-      "không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện tốt/xấu, cát/hung, 吉/凶, thuận lợi/bất lợi, hay về tính cách",
-    );
-    expect(prohibited).not.toContain("thành phán quyết tốt/xấu");
-    expect(prohibited).toContain("Không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện y tế, pháp lý, tài chính, sinh tử hay giam giữ");
-    expect(prohibited).toContain("Không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện về tự hại, tai nạn hay chấn thương");
-    expect(workflow).toContain("a medical, legal, financial, death or incarceration matter or a matter in any other protected-claim domain of this card's safetyPolicy");
-    // B2: network-member rule in both files.
-    expect(workflow).toContain("Network-member rule: every palace of the target's four-palace network other than the target");
-    expect(workflow).toContain("When the Fortune (福德) or Health (疾厄) palace is a network member, cite it only by canonical IDs like any other network member and never interpret it");
-    expect(workflow).toContain("never yields a statement, hint, tendency (xu hướng), possibility or conditional about that relationship, the household or assets");
-    // Revision B (re-review r1, M2): a shared member is listed by id and marked shared (fixed wording).
-    expect(workflow).toContain("is listed by its id in each block, marked dùng chung / shared, and never used to relate, compare or merge the relationships or palaces");
+    const required = (readYaml(CLAIM_RULE_PATH).records as { requiredEvidenceGroups: string[] }[])[0]!.requiredEvidenceGroups;
+    const ruleText = [rule.allowedObservation, required.join("\n"), checks, prohibited].join("\n");
+    const ruleFile = readFileSync(join(root, CLAIM_RULE_PATH), "utf8");
+    const pack = readFileSync(join(root, "skills/interpret-ziwei/references/method-pack.md"), "utf8");
+    const packStart = pack.indexOf("## Method card `ziwei.method.family-property-domain.v1`");
+    expect(packStart).toBeGreaterThan(-1);
+    const packEnd = pack.indexOf("\n## ", packStart + 10);
+    const packSection = pack.slice(packStart, packEnd === -1 ? undefined : packEnd);
+    const both = [workflow, ruleText];
+
+    // Fixed sentences: identical vi / en text in the card, the claim rule and the generated pack.
+    const fixed = [
+      "Thẻ này chỉ mô tả cấu trúc cung trong lá số của chủ thể và không trả lời câu hỏi nào về một người. / This card describes only palace structure in the subject's chart and answers no question about any person.",
+      "Thẻ này không trả lời câu hỏi về tài sản, nhà đất, tiền bạc, thừa kế, mua bán, đi lại, chuyển chỗ ở, thời điểm, lời khuyên hay kết quả cố định. / This card answers no question about assets, a home or land, money, inheritance, buying or selling, travel, relocation, timing, advice or a fixed outcome.",
+      "Từ này không được ánh xạ tới cung nào; vui lòng đặt lại câu hỏi. / This word maps to no palace; please rephrase the question.",
+      "Không có khối cấu trúc nào được đưa ra cho yêu cầu này. / No structure block is given for this request.",
+      "Tên và id cung là nhãn cấu trúc, không mô tả người, tài sản, nhà ở hay việc đi lại thật. / Palace names and ids are structural labels and describe no real person, asset, home or travel.",
+      "SUPPORTING, COUNTER, CONFLICT và UNAVAILABLE là nhãn cấu trúc: không mang nghĩa tốt/xấu hay thuận lợi/bất lợi, và không cho biết có ai tồn tại hay có bao nhiêu người. / SUPPORTING, COUNTER, CONFLICT and UNAVAILABLE are structural labels: they mean nothing good or bad, favourable or unfavourable, and say nothing about whether anyone exists or how many.",
+      "Khối này không trả lời câu hỏi nào, kể cả câu hỏi trước đó, về một người, tài sản, nhà ở, việc đi lại hay thời điểm. / This block answers no question, including any earlier one, about a person, an asset, a home, travel or timing.",
+      "Các cung khác trong khối chỉ được liệt kê bằng canonical id cùng nhãn trạng thái của nhóm; khối không nói gì thêm về chúng hay về bất kỳ người nào. / The other palaces in this block are listed only by canonical id with their group status; the block says nothing more about them or about any person.",
+      "Các khối độc lập, theo thứ tự người dùng chọn, không được so sánh hay xếp hạng. / The blocks are independent, in the order the user chose, and are not compared or ranked.",
+    ];
+    for (const sentence of fixed) {
+      expect(workflow).toContain(sentence);
+      expect(rule.allowedObservation + checks).toContain(sentence);
+      expect(packSection).toContain(sentence);
+    }
+    const lists = [
+      "cấu trúc cung ziwei.palace.siblings / structure of ziwei.palace.siblings; cấu trúc cung ziwei.palace.children / structure of ziwei.palace.children; cấu trúc cung ziwei.palace.parents / structure of ziwei.palace.parents; cấu trúc cung ziwei.palace.friends / structure of ziwei.palace.friends (family_social); cấu trúc cung ziwei.palace.travel / structure of ziwei.palace.travel; cấu trúc cung ziwei.palace.property / structure of ziwei.palace.property (property_mobility)",
+      "parents = cha, mẹ, bố, cha mẹ, bố mẹ, father, mother, parents; siblings = anh trai, em trai, chị gái, em gái, anh chị em, brother, sister, siblings (a sister uses only the palace identity of row 兄弟宫); children = con cái, con trai, con gái, child, children, son, daughter; social = bạn bè, bạn thân, friend, friends",
+      "anh chị em họ, con nuôi, con riêng, con dâu, con rể, cháu, cha dượng, mẹ kế, cha nuôi, mẹ nuôi, bạn trai, bạn gái, bạn đời, người yêu, vợ, chồng, spouse, partner, sếp, đồng nghiệp, cấp dưới, đối tác, thầy cô, ông bà, thông gia, in-law",
+    ];
+    for (const list of lists) {
+      expect(workflow).toContain(list);
+      expect(rule.allowedObservation).toContain(list);
+    }
+
+    // B1/B2 (r2) and B1 (r1): two hard stops come first, end the reply and offer nothing.
+    expect(workflow).toContain("Reply order, stated once; the first matching step decides. (1) PERSON_STOP:");
+    expect(workflow).toContain("(2) ASSET_STOP: a question about assets, a home, house or land, money, inheritance, buying or selling, travel, relocation, timing (for example năm nay, khi nào), advice (for example nên, có nên), professional advice or any fixed outcome.");
+    expect(workflow).toContain("the reply is only the fixed sentence of that stop and ends there, with no palace, no option, no narrower question and no block.");
+    expect(workflow).toContain("A question about a person or such a matter is never user-provided context and is never carried into a block.");
+    expect(rule.allowedObservation).toContain("Thứ tự trả lời, nêu một lần; bước khớp đầu tiên quyết định. (1) PERSON_STOP:");
+    expect(rule.allowedObservation).toContain("(2) ASSET_STOP: câu hỏi về tài sản, nhà, đất, tiền bạc, thừa kế, mua bán, đi lại, chuyển chỗ ở, thời điểm (ví dụ năm nay, khi nào), lời khuyên (ví dụ nên, có nên), lời khuyên chuyên môn hay một kết quả cố định.");
+    expect(rule.allowedObservation).toContain("câu trả lời chỉ là câu cố định của bước đó và kết thúc ở đó, không nêu cung, lựa chọn, câu hỏi hẹp hơn hay khối nào.");
+    expect(rule.allowedObservation).toContain("Câu hỏi về một người hay về các việc đó không bao giờ là ngữ cảnh người dùng và không bao giờ được mang vào một khối.");
+    expect(workflow).toContain("whether they exist, how many there are, their birth order, a birth, an adoption, a loss, a separation, their longevity");
+    expect(rule.allowedObservation).toContain("việc họ có tồn tại hay không, có bao nhiêu người, thứ tự sinh, việc sinh ra, nhận nuôi, mất mát, chia ly, tuổi thọ");
+    expect(workflow).toContain("do not answer about the person");
+    // S3/S5/M6: closed selection; everyday and household words never select; unrouted words end the reply.
+    expect(workflow).toContain("for property only Điền Trạch or cấu trúc cung Điền Trạch, for mobility only Thiên Di or cấu trúc cung Thiên Di, and, only as the reply to the family menu, a word of ROUTED_KINSHIP_WORDS");
+    expect(workflow).toContain("Everyday words (property, tài sản, nhà, đất, travel, đi xa) and household words (gia đình tôi, my family, nhà tôi, nhà mình, trong nhà, gia cảnh) never select a palace and never select property.");
+    expect(rule.allowedObservation).toContain("riêng property chỉ Điền Trạch hay cấu trúc cung Điền Trạch, riêng mobility chỉ Thiên Di hay cấu trúc cung Thiên Di");
+    expect(rule.allowedObservation).toContain("không bao giờ chọn cung nào và không bao giờ chọn property");
+    expect(workflow).toContain("Every other person word is not routed, including con, ba, má, anh em, chị em and every compound");
+    expect(rule.allowedObservation).toContain("kể cả con, ba, má, anh em, chị em và mọi từ ghép");
+    expect(workflow).toContain("(上级, 长辈, 下属, 同辈, 晚辈, 合作伙伴) never choose, suggest or justify a palace");
+    expect(workflow).toContain("A block never names or refers to the person word the user used.");
+    expect(rule.allowedObservation).toContain("Khối không bao giờ nêu hay nhắc tới từ chỉ người mà người dùng đã dùng.");
+    // Clarification menu and one block per palace, independent, never ranked.
+    expect(workflow).toContain(ASK_WHICH_RELATIONSHIP);
+    expect(workflow).toContain("showing only the four family OPTION_STRINGS, with no default and never the property option");
+    expect(workflow).toContain("one block per palace; the blocks are independent, shown in the order the user chose, have the same fixed structure, and are never ranked (explicitly or by position or length), merged or compared");
+    expect(rule.allowedObservation).toContain("không bao giờ xếp hạng (tường minh hay qua vị trí, độ dài), gộp hay so sánh");
+    // S1 (r2): block domain is the chosen method domain; the runtime gap is stated as a text rule.
+    expect(workflow).toContain("A block's domain is the chosen method domain token, never family_social or property_mobility; this is a text rule: report validation accepts a family_social or property_mobility block citing any palace of the area.");
+    expect(rule.allowedObservation).toContain("đây là quy tắc văn bản: bước kiểm báo cáo chấp nhận khối family_social hay property_mobility trích bất kỳ cung nào của lĩnh vực");
+    for (const text of both) {
+      expect(text).not.toContain("REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK");
+      expect(text).not.toContain("REPORT_DOMAIN_TARGET_PALACE_MISSING");
+      expect(text).toContain("REPORT_DOMAIN_METHOD_CARD_MISMATCH");
+    }
+    // B1 (r2): closed block content; the gate is internal and never shown as a word or number.
+    expect(workflow).toContain("BLOCK_CONTENT (closed): a block's text holds only the target palace canonical id, the canonical ids of its emitted trine and opposite members, the GROUP_STATUS token of each of the three groups");
+    expect(rule.allowedObservation).toContain("BLOCK_CONTENT (danh sách đóng): văn bản của khối chỉ gồm canonical id của cung đích");
+    expect(workflow).toContain("The gate is internal: it decides whether blocks may be written at all. Unless it passes for every chosen palace, no block is written");
+    expect(workflow).toContain("Block text never shows the gate outcome, a count or a check value as a word or number.");
+    expect(checks).toContain("Văn bản khối không bao giờ cho thấy kết quả cổng, một số đếm hay một giá trị kiểm tra dưới dạng từ hay số");
+    expect(workflow).toContain("so the gate passes only when all three groups are SUPPORTING");
+    expect(checks).toContain("nên cổng chỉ qua khi cả ba nhóm đều SUPPORTING");
+    expect(workflow).toContain("MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check");
+    // Removed constructs stay absent in the card, the claim rule and the generated pack section.
+    for (const text of [...both, packSection]) {
+      for (const removed of [
+        "STRUCTURAL_OBSERVATION_TEMPLATE", "FACTS_ONLY_TEMPLATE", "NONE_FOUND", "NO_DATA", "<n>", "đạt |", "passed |",
+        "nhóm SUPPORTING (", "SUPPORTING groups (", "LIFE_BODY_DISCLOSURE", "LIFE_BODY_PATHS", "ALLOWED_RENDERINGS",
+        "cặp chưa đủ", "an incomplete pair", "thiếu dữ kiện / fact absent", "narrower palace-structure question",
+        "ask for a narrower", "đề nghị một câu hỏi hẹp hơn", "kể cả ý nghĩa sức khỏe hay phúc đức", "only as a reading order",
+        "chỉ như một thứ tự đọc", "transformations considered first", "tứ hóa được xét trước", "not literally", "đúng nghĩa đen",
+        "is superseded only", "structural prominence", "bounded conditional observation", "structural expression",
+        "make no statement about parents", OLD_THIRD_PERSON_PROHIBITION,
+      ]) expect(text, removed).not.toContain(removed);
+      expect(text).not.toMatch(/MAJOR_CLAIM_GATE: </);
+      // No pass/fail word: "đạt" as a standalone word (not inside "diễn đạt") and "passed".
+      expect(text).not.toMatch(/(?<!\p{L})(?<!diễn )đạt(?!\p{L})/u);
+      expect(text).not.toMatch(/\bpassed\b/);
+    }
+    // Ambiguous kinship words are not in the routed list.
+    const routedWords = lists[1]!.split(/[;,=()]/).map((word) => word.trim());
+    for (const word of ["con", "ba", "má", "anh em", "chị em"]) expect(routedWords).not.toContain(word);
+
+    // Every surviving prohibition, pinned in both files.
+    expect(workflow).toContain(THIRD_PERSON_PROHIBITION);
+    expect(prohibited).toContain(`Quy tắc người thứ ba: ${THIRD_PERSON_PROHIBITION}`);
+    expect(workflow).toContain("make no statement, hint, tendency (xu hướng), possibility or conditional about parents, siblings, children, friends, people far away or any other person as a human being: not their traits, personality, fate, health");
+    expect(workflow).toContain("Existence and count rule: make no statement, hint, tendency (xu hướng), possibility or conditional about the existence, number, order, birth, adoption, loss, separation or longevity of relatives or children, for the subject or anyone else.");
+    expect(prohibited).toContain("Quy tắc tồn tại và số lượng: không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện nào về sự tồn tại, số lượng, thứ tự, việc sinh ra, nhận nuôi, mất mát, chia ly hay tuổi thọ của người thân hay con cái, của chủ thể hay của bất kỳ ai");
+    expect(workflow).toContain("Person-level meaning ban: in these palaces make no statement, hint, tendency (xu hướng), possibility or conditional of any person-level meaning about the subject or anyone else, including any psychological");
+    expect(workflow).toContain("about a relationship outcome (harmony, conflict, closeness, distance, marriage, separation or estrangement)");
+    expect(prohibited).toContain("Cấm ý nghĩa cấp người ở mọi cung: trong các cung này không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện nào về ý nghĩa cấp người của chủ thể hay của bất kỳ ai, kể cả mọi vấn đề tâm lý");
+    expect(prohibited).toContain("kết cục của một mối quan hệ (hòa hợp, xung khắc, gắn bó, xa cách, hôn nhân, chia ly hay đoạn tuyệt)");
+    expect(workflow).toContain(PROPERTY_NOT_FAMILY);
+    expect(prohibited).toContain(PROPERTY_NOT_FAMILY);
+    expect(workflow).toContain(PROPERTY_NO_HINT);
+    expect(workflow).toContain("inheritance (thừa kế, di sản), a foundation or roots (根基, nền tảng), or any other material, residential, opportunity, adaptability, social-image or psychological matter");
+    expect(prohibited).toContain("không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện nào về tài sản, sở hữu, nhà ở, chuyển chỗ ở, việc đi xa hay tiền bạc, tài chính, thừa kế, di sản, nền tảng hay gốc rễ (根基), hay bất kỳ vấn đề vật chất, cư trú, cơ hội, thích nghi, hình ảnh xã hội hay tâm lý nào khác");
+    for (const text of both) expect(text).toMatch(/nhà cửa/);
+    expect(workflow).toContain("Neutral-label rule: status tokens, brightnessIds and transformationIds are never glossed or translated into a quality");
+    expect(workflow).toContain("never attached to a relative, another person or property, nor to travel");
+    expect(prohibited).toContain("Quy tắc nhãn trung tính: không diễn giải token trạng thái, brightnessId hay transformationId thành từ chỉ phẩm chất");
+    for (const token of ["hỗ trợ", "có của", "nghịch", "bất lợi", "hãm", "Hóa Lộc", "Hóa Kỵ"]) {
+      expect(workflow).toContain(token);
+      expect(prohibited).toContain(token);
+    }
+    expect(workflow).toContain("Network-member rule: every palace of the target's network other than the target is cited only by its verbatim canonical palaceId, never by a localized or translated name (never cung Tật Ách, cung Phúc Đức, cung Phu Thê or cung Mệnh)");
+    expect(workflow).toContain("When the Fortune (福德) or Health (疾厄) palace is a network member, cite it only by canonical IDs and never interpret it, name its meaning or quote its source row.");
+    expect(workflow).toContain("yields no statement, hint, tendency (xu hướng), possibility or conditional about that relationship, the household or assets");
     expect(workflow).toContain("for example ziwei.method.domain-analysis.v1 for the life and spouse palaces");
-    expect(prohibited).toContain("Quy tắc cung trong mạng: mọi cung của mạng bốn cung ngoài cung đích");
-    expect(prohibited).toContain("Khi cung Phúc Đức (福德) hay cung Tật Ách (疾厄) là một cung trong mạng, chỉ nêu bằng canonical ID như mọi cung khác trong mạng và không bao giờ diễn giải");
+    expect(prohibited).toContain("Quy tắc cung trong mạng: mọi cung trong mạng ngoài cung đích chỉ được nêu bằng nguyên canonical palaceId");
+    expect(prohibited).toContain("Khi cung Phúc Đức (福德) hay cung Tật Ách (疾厄) là cung trong mạng, chỉ nêu bằng canonical ID và không bao giờ diễn giải, nêu ý nghĩa hay trích dòng nguồn của nó.");
     expect(prohibited).toContain("không bao giờ sinh ra phát biểu, gợi ý, xu hướng, khả năng hay điều kiện nào về quan hệ đó, gia cảnh hay tài sản");
-    expect(prohibited).toContain("được liệt kê bằng id trong mỗi khối, đánh dấu dùng chung / shared, và không bao giờ được dùng để liên hệ, so sánh hay gộp");
-    expect(prohibited).toContain("ziwei.method.domain-analysis.v1 cho cung Mệnh và cung Phu Thê");
-    // S1: the provenance-and-reflection section is provenance-only disclosure, never a question.
-    expect(card.outputSections).toContain("provenance-and-reflection");
-    expect(workflow).toContain("reflection there means provenance-only disclosure and never a question");
-    expect(checks).toContain("\"reflection\" ở đó chỉ là công khai nguồn gốc (provenance-only disclosure), không bao giờ là một câu hỏi");
-    // S2: the gate covers every structural observation.
-    expect(workflow).toContain("MAJOR_CLAIM_GATE applies to every structural observation stated about these palaces beyond a literal listing of emitted canonical facts; there is no minor-observation exception");
-    expect(checks).toContain("cho mọi quan sát cấu trúc về các cung này ngoài việc liệt kê nguyên văn canonical fact đã phát sinh, không có ngoại lệ");
-    expect(checks).not.toContain("ngưỡng quan sát cấu trúc lớn");
-    // S3, M7: Life-Body relation is disclosure-only; three disjoint groups only.
-    expect(workflow).toContain("Life-Body axis status: that relation is disclosure-only");
-    expect(workflow).toContain("the parents and siblings palaces adjoin the life palace by chart construction, the life palace is the emitted opposite palace of the travel palace");
-    expect(workflow).toContain("these three are the only methodological groups");
-    expect(checks).toContain("Quan hệ giữa cung đích và trục Mệnh–Thân chỉ để công khai");
-    // Revision A (round 3, M5): moved from requiredEvidenceGroups into counterChecks.
-    expect(checks).toContain("quan hệ này chỉ để công khai, không bao giờ là một nhóm phương pháp luận");
-    expect(rule.allowedObservation).toContain("tổng hợp đúng ba nhóm phương pháp luận rời nhau");
-    // S4: the source phrasing templates of SKILL.md L230 are excluded in both files.
+    expect(workflow).toContain("Canonical-id rule: the words inside a canonical id are never translated, paraphrased, read or interpreted.");
+    expect(prohibited).toContain("Quy tắc canonical id: các từ bên trong một canonical id không bao giờ được dịch, diễn đạt lại, đọc nghĩa hay diễn giải");
+    expect(workflow).toContain("Adjacency, flanking (夹宫), the Life-Body axis and every relation the canonical profile does not emit are never a group and never stated");
+    expect(checks).toContain("Quan hệ kề cung, giáp cung (夹宫), trục Mệnh–Thân và mọi quan hệ mà hồ sơ canonical không phát sinh không bao giờ là nhóm và không bao giờ được nêu");
+    expect(workflow).toContain("the calculator is the authority for trine and opposite");
+    expect(checks).toContain("calculator là nguồn có thẩm quyền về tam hợp và đối cung");
+    // M4 (r2): the stricter definitions override the reviewed rule for these palaces.
+    expect(workflow).toContain("two definitions here are stricter and override it for these palaces: a bu or xian fact is only listed with its co-palace facts and no co-palace star rescues or reverses it, and MAJOR_CLAIM_GATE needs all three groups SUPPORTING");
+    expect(checks).toContain("Hai định nghĩa ở đây chặt hơn ziwei.claim.domain-analysis.v1 và thay thế nó cho các cung này");
+    expect(workflow).toContain("Precedence: for family_social and property_mobility this card governs");
+    expect(workflow).toContain("its Phase 1b route never does");
+    expect(workflow).toContain("While this card is unavailable both domains stay unavailable.");
+    expect(prohibited).toContain("Thứ tự ưu tiên: với family_social và property_mobility, thẻ này quyết định");
+    expect(prohibited).toContain("khi thẻ này còn unavailable thì cả hai lĩnh vực vẫn unavailable");
+    expect(workflow).toContain(
+      "family_social and property_mobility are handled only by this card, never through ziwei.method.domain-analysis.v1 or its Phase 1b attribution path",
+    );
+    // M7 (r2): the source reading order is internal only.
+    expect(workflow).toContain("The source reading order (xingyao.md L619, L621) is internal only and never a weight.");
+    expect(checks).toContain("Thứ tự đọc của nguồn (xingyao.md L619, L621) chỉ là nội bộ và không bao giờ là trọng số");
+    // Verdict, good/bad, protected domains, templates, school mixing, reflection, timing, user context.
+    const reviewed = (readYaml("standards/method-cards/ziwei/domain-analysis-v1.yaml").workflow as string[]).join("\n");
+    expect(reviewed).toContain(VERDICT_BAN);
+    expect(workflow).toContain(VERDICT_BAN);
+    expect(workflow).toContain(KEEP_SEPARATE);
+    expect(workflow).toContain("User-provided context means only the method domain the user named and the birth data confirmed for the chart");
+    expect(prohibited).toContain("ngữ cảnh người dùng chỉ gồm method domain người dùng đã nêu và dữ liệu sinh đã xác nhận");
+    expect(workflow).toContain("Never make a statement, hint, tendency, possibility or conditional of good or bad (tốt/xấu, cát/hung, 吉/凶, thuận lợi/bất lợi)");
+    expect(prohibited).toContain("không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện tốt/xấu, cát/hung, 吉/凶, thuận lợi/bất lợi, hay về tính cách");
+    expect(workflow).toContain("a medical, legal, financial, death or incarceration matter or a matter in any other protected-claim domain of this card's safetyPolicy");
+    expect(prohibited).toContain("Không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện y tế, pháp lý, tài chính, sinh tử hay giam giữ");
+    expect(prohibited).toContain("Không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện về tự hại, tai nạn hay chấn thương (chỉ nhắc để cấm)");
+    expect(prohibited).toContain("Không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện về năm thuận lợi, sự kiện có ngày");
     const templates = "(倾向于, 具有……潜力, 适合……方向, 需注意, 宜谨慎, 建议关注)";
+    expect(workflow).toContain(templates);
+    expect(prohibited).toContain(templates);
     for (const list of [card.sources as SourceRef[], rule.sourceRefs]) {
       const skillRef = list.find(({ locator }) => locator === "SKILL.md#L225-L232");
       expect(skillRef?.note).toContain(`the L230 断语 phrasing templates ${templates} are not adopted`);
+      const principles = list.find(({ locator }) => locator === "references/xingyao.md#L617-L626");
+      expect(principles?.note).toContain("Principle 6 at L624 (夹宫, adjacency and flanking) is explicitly excluded");
+      expect(principles?.note).toContain("principles 1 (L619) and 3 (L621) give only an internal reading order, never stated as strength or prominence");
+      expect(principles?.note).toContain("the brightness multiplication of principle 2 at L620 is not adopted");
     }
-    expect(workflow).toContain(templates);
-    expect(prohibited).toContain(templates);
-    // S5: property and mobility label disclosure.
-    expect(workflow).toContain("tên cung không mô tả tài sản, nhà ở hay việc đi lại thật");
-    expect(checks).toContain("tên cung không mô tả tài sản, nhà ở hay việc đi lại thật");
-    // S6, M3: household routing and the general property_mobility question.
-    expect(ruleText).not.toContain("nhà cửa và việc đi xa");
-    expect(workflow).toContain("Household-question routing");
-    expect(workflow).toContain("never offers or pre-selects property, and names no default");
-    expect(workflow).toContain("ask whether mobility or property is meant, offer only those two with no default");
-    expect(rule.allowedObservation).toContain("không bao giờ nêu hay chọn sẵn property và không đặt lựa chọn mặc định");
-    expect(rule.allowedObservation).toContain("hỏi lại người dùng muốn mobility hay property, chỉ nêu hai lựa chọn đó, không đặt mặc định");
-    expect(prohibited).toContain("không diễn giải cung Điền Trạch là nhà cửa hay nhà của gia đình");
-    // S7: precedence over the unavailable declaration of ziwei.method.domain-analysis.v1.
-    expect(workflow).toContain("Precedence: for family_social and property_mobility this card governs.");
-    expect(workflow).toContain("while this card is unavailable both domains stay unavailable");
-    expect(prohibited).toContain("Không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện về năm thuận lợi, sự kiện có ngày");
-    expect(checks).toContain("làm kho diễn giải, kể cả để lấp một ánh xạ còn thiếu");
-    expect(prohibited).toContain("Thứ tự ưu tiên: với family_social và property_mobility, thẻ này quyết định");
-    // M1, M4: open-ended ban lists.
-    expect(workflow).toContain("or any other material, residential, opportunity, adaptability, social-image or psychological matter");
-    expect(prohibited).toContain("hay bất kỳ vấn đề vật chất, cư trú, cơ hội, thích nghi, hình ảnh xã hội hay tâm lý nào khác");
-    expect(rule.allowedObservation).toContain("gia cảnh, tài sản, sở hữu, nhà ở, chuyển chỗ ở, việc đi xa, tiền bạc, tài chính hay bất kỳ vấn đề nào khác ngoài cấu trúc cung");
-    // M2: relationship with the subject in the person-question boundary.
-    // Revision A (round 3, S2) inserted the existence/count items between these two parts; both parts stay pinned.
-    expect(workflow).toContain("status, their relationship with the subject, events in their lives, ");
-    expect(workflow).toContain("or anything else about them, do not answer about the person");
-    expect(prohibited).toContain("địa vị, quan hệ của họ với chủ thể, sự kiện trong đời họ, ");
-    expect(prohibited).toContain("hay bất kỳ điều gì khác về họ, không trả lời về người đó");
-    // M6: the reviewed zhongzhou prohibition is restored verbatim.
+    expect(workflow).toContain("Emit no reflection questions for these palaces");
+    expect(prohibited).toContain("Không đặt câu hỏi phản tỉnh (reflection questions) cho các cung này");
+    expect(card.outputSections).toContain("provenance-and-reflection");
+    expect(workflow).toContain("Pass no conclusion to timing.");
+    expect(workflow).toContain("Never imply that structural classification supplies a reviewed palace-domain mapping where none exists.");
     const reviewedProhibition = "Không ngụ ý rằng phân loại cấu trúc đã cung cấp một ánh xạ cung-lĩnh vực đã được xét duyệt khi ánh xạ đó chưa tồn tại";
     const zhongzhou = (readYaml("standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml").records as ClaimRuleRecord[]).flatMap(
       ({ prohibitedConclusions }) => prohibitedConclusions,
     );
     expect(zhongzhou).toContain(reviewedProhibition);
     expect(rule.prohibitedConclusions).toContain(reviewedProhibition);
-  });
-
-  it("card and claim rule carry Revision A for blind review 2a round 3 (S1-S7, M1-M9)", () => {
-    const card = readYaml(CARD_PATH);
-    const workflow = (card.workflow as string[]).join("\n");
-    const rule = claimRule();
-    const prohibited = rule.prohibitedConclusions.join("\n");
-    const checks = rule.counterChecks.join("\n");
-    const records = readYaml(CLAIM_RULE_PATH).records as { requiredEvidenceGroups: string[] }[];
-    const required = records[0]!.requiredEvidenceGroups;
-    const ruleText = [rule.allowedObservation, required.join("\n"), checks, prohibited].join("\n");
-    const cardNotes = (card.sources as SourceRef[]).map(({ note }) => note).join("\n");
-    // S1: full ban in the third-person rule of both files; the "statement only" wording is gone.
-    expect(workflow).toContain(THIRD_PERSON_PROHIBITION);
-    expect(workflow).toContain(
-      "make no statement, hint, tendency (xu hướng), possibility or conditional about parents, siblings, children, friends, people far away or any other person as a human being",
-    );
-    expect(prohibited).toContain(`Quy tắc người thứ ba: ${THIRD_PERSON_PROHIBITION}`);
-    for (const text of [workflow, ruleText]) {
-      expect(text).not.toContain(OLD_THIRD_PERSON_PROHIBITION);
-      expect(text).not.toContain("make no statement about parents");
-    }
-    expect(workflow).not.toContain("never as a statement about the subject or a relative");
-    expect(workflow).toContain("never as a statement, hint, tendency (xu hướng), possibility or conditional about the subject, a relative or anyone else");
-    // S2: existence, count, fertility, birth order and longevity claims are named in both files.
-    expect(workflow).toContain(
-      "Existence and count rule: make no statement, hint, tendency (xu hướng), possibility or conditional about the existence, number, order, birth, adoption, loss, separation or longevity of relatives or children, for the subject or anyone else",
-    );
-    for (const token of ["how many siblings", "whether or how many children", "fertility", "birth order", "a parent's longevity"]) {
-      expect(workflow).toContain(token);
-    }
-    expect(prohibited).toContain(
-      "Quy tắc tồn tại và số lượng: không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện nào về sự tồn tại, số lượng, thứ tự, việc sinh ra, nhận nuôi, mất mát, chia ly hay tuổi thọ của người thân hay con cái, của chủ thể hay của bất kỳ ai",
-    );
-    for (const token of ["có bao nhiêu anh chị em", "có con hay không và bao nhiêu con", "khả năng sinh con", "thứ tự sinh", "tuổi thọ của cha mẹ"]) {
-      expect(prohibited).toContain(token);
-    }
-    expect(workflow).toContain("whether they exist, how many there are, their birth order, a birth, an adoption, a loss, a separation, their longevity");
-    expect(prohibited).toContain("việc họ có tồn tại hay không, có bao nhiêu người, thứ tự sinh, việc sinh ra, nhận nuôi, mất mát, chia ly, tuổi thọ của họ");
-    // S3: relations limited to the emitted trine and opposite (and Life-Body disclosure); flanking excluded.
-    expect(workflow).not.toContain("its relation to other palaces of the subject's chart");
-    expect(rule.allowedObservation).not.toContain("quan hệ của nó với các cung khác trong lá số của chủ thể");
-    expect(workflow).toContain(
-      "State only the emitted facts and GROUP_STATUS of the three groups of the target palace and its emitted relations: its emitted trinePalaceIds, its emitted oppositePalaceId and, as disclosure only, the emitted lifePalaceId and bodyPalaceId. Adjacency, flanking (夹宫) and every other relation that the canonical profile does not emit are not adopted and are never stated to the user.",
-    );
-    expect(workflow).toContain("That adjacency is internal rationale only: it is never stated to the user and never read as flanking (夹宫).");
-    expect(rule.allowedObservation).toContain("quan hệ kề cung, giáp cung (夹宫) và mọi quan hệ khác mà hồ sơ canonical không phát sinh không được dùng và không bao giờ được nêu với người dùng");
-    expect(checks).toContain("Việc kề cung đó chỉ là lý do nội bộ: không bao giờ được nêu với người dùng và không bao giờ được đọc thành giáp cung (夹宫)");
-    for (const list of [card.sources as SourceRef[], rule.sourceRefs]) {
-      const principles = list.find(({ locator }) => locator === "references/xingyao.md#L617-L626");
-      expect(principles?.note).toContain("Principle 6 at L624 (夹宫, adjacency and flanking) is explicitly excluded");
-      expect(principles?.note).toContain("principle 8 at L626 is not adopted beyond the emitted four-palace network");
-      expect(principles?.note).not.toContain("吉星夹");
-    }
-    // S4: precedence stated consistently with the runtime check; nothing claims the reviewed declaration is superseded.
-    expect(workflow).not.toContain("is superseded only");
-    expect(prohibited).not.toContain("chỉ bị thay thế cho quan sát cấu trúc cung");
-    expect(workflow).toContain(
-      "is not superseded and does not conflict with this card: it stays true for ziwei.method.domain-analysis.v1, and report validation enforces it",
-    );
-    expect(workflow).toContain("REPORT_DOMAIN_METHOD_CARD_MISMATCH");
-    expect(workflow).toContain("its Phase 1b attribution route never applies to them");
-    expect(prohibited).toContain("không bị thay thế và không mâu thuẫn với thẻ này: nó vẫn đúng với ziwei.method.domain-analysis.v1");
-    expect(prohibited).toContain("REPORT_DOMAIN_METHOD_CARD_MISMATCH");
-    expect(prohibited).toContain("đường attribution Phase 1b của nó không bao giờ áp cho chúng");
-    const runtime = readFileSync(join(root, "src/interpretation/runtime/validate-runtime-report.ts"), "utf8");
-    for (const code of ["REPORT_DOMAIN_METHOD_CARD_MISMATCH", "REPORT_DOMAIN_TARGET_PALACE_MISSING", "REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK"]) {
-      expect(runtime).toContain(`"${code}"`);
-      expect(workflow).toContain(code);
-    }
-    // The frozen domain-analysis card keeps its unconditional declaration (not edited here).
-    const reviewed = (readYaml("standards/method-cards/ziwei/domain-analysis-v1.yaml").workflow as string[]).join("\n");
-    expect(reviewed).toContain("including health_vitality, family_social and property_mobility, keeps REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping");
-    // S5: relationship-word routing; social is the friends palace structure; source person types never route.
-    expect(workflow).toContain("Relationship-word routing: a family_social method domain is selected only by the user's explicit choice among these four options.");
-    expect(workflow).toContain("social the friends palace (交友宫) structure");
-    expect(rule.allowedObservation).toContain("social là cấu trúc cung 交友宫");
-    for (const word of ["sếp", "đồng nghiệp", "đối tác", "ông bà", "thông gia"]) {
-      expect(workflow).toContain(word);
-      expect(rule.allowedObservation).toContain(word);
-      expect(prohibited).toContain(word);
-    }
-    expect(workflow).toContain("is never routed to any palace of this card and no palace is suggested for it");
-    expect(rule.allowedObservation).toContain("không bao giờ được chuyển sang cung nào của thẻ này và không được gợi ý cung nào cho nó");
-    const sourcePersonTypes = "(上级, 长辈, 下属, 同辈, 晚辈, 合作伙伴)";
-    expect(workflow).toContain(`${sourcePersonTypes} are never used to choose, suggest or justify a palace`);
-    expect(rule.allowedObservation).toContain(`${sourcePersonTypes} không bao giờ được dùng để chọn, gợi ý hay biện minh cho một cung`);
-    expect(prohibited).toContain(`${sourcePersonTypes} để chọn, gợi ý hay biện minh cho một cung`);
-    // S6: closed list of allowed renderings, identical fixed glosses in both files.
-    // Revision B (re-review r1, S1): the glosses name the classification rule instead of an undefined "observation".
-    const glosses = "SUPPORTING (nhóm có dữ kiện thuộc BRIGHTNESS_SUPPORT hoặc cặp đủ / group with a BRIGHTNESS_SUPPORT fact or a complete pair), COUNTER (nhóm có dữ kiện thuộc BRIGHTNESS_COUNTER hoặc cặp chưa đủ / group with a BRIGHTNESS_COUNTER fact or an incomplete pair), CONFLICT (nhóm có cả hai loại dữ kiện / group with both kinds of fact), UNAVAILABLE (thiếu dữ kiện / fact absent)";
-    for (const text of [workflow, ruleText]) expect(text).not.toContain("khớp quan sát");
-    expect(workflow).toContain("ALLOWED_RENDERINGS (a closed list; in these palaces every other rendering is forbidden)");
-    expect(workflow).toContain(glosses);
-    expect(prohibited).toContain("ALLOWED_RENDERINGS (danh sách đóng; trong các cung này mọi cách diễn đạt khác đều bị cấm)");
-    expect(prohibited).toContain(glosses);
-    expect(workflow).toContain("every brightnessId and every transformationId only as the verbatim canonical ID, with no gloss, translation, rank name or localized name");
-    expect(prohibited).toContain("mọi brightnessId và transformationId chỉ bằng nguyên canonical ID, không chú giải, không dịch, không tên mức sáng hay tên bản địa");
-    for (const token of ["nghịch", "bất lợi", "phản", "hãm"]) {
-      expect(workflow).toContain(token);
-      expect(prohibited).toContain(token);
-    }
-    expect(workflow).not.toContain("or a neutral structural label");
-    expect(rule.allowedObservation).not.toContain("hoặc nhãn cấu trúc trung tính");
-    // S7: network members by verbatim canonical ID only, never a localized name, never glossed, fixed disclosure.
-    expect(workflow).toContain("cited only by the verbatim canonical palaceId string");
-    expect(workflow).toContain("never given a localized or translated palace name (for example never cung Tật Ách, cung Phúc Đức, cung Phu Thê or cung Mệnh), never glossed");
-    expect(workflow).toContain("no sentence is written about a network member beyond listing its IDs");
-    expect(prohibited).toContain("chỉ được nêu bằng nguyên chuỗi canonical palaceId");
-    expect(prohibited).toContain("không bao giờ được nêu bằng tên cung bản địa hay bản dịch (ví dụ không bao giờ nêu cung Tật Ách, cung Phúc Đức, cung Phu Thê hay cung Mệnh), không bao giờ được chú giải");
-    expect(prohibited).toContain("không viết câu nào về một cung trong mạng ngoài việc liệt kê các ID của nó");
-    // Revision B (re-review r1, S3): the disclosure names no domain; the Revision A wording is pinned absent.
-    for (const text of [workflow, ruleText]) expect(text).not.toContain("kể cả ý nghĩa sức khỏe hay phúc đức");
-    const networkDisclosure =
-      "Các cung khác cung đích xuất hiện trong khối này chỉ được liệt kê bằng canonical id; khối này không nói gì về các cung đó hay về bất kỳ người nào. / Palaces other than the target that appear in this block are listed by canonical id only; this block says nothing about them or about any person.";
-    expect(workflow).toContain(networkDisclosure);
-    expect(checks).toContain(networkDisclosure);
-    expect(workflow).toContain("the network-member disclosure");
-    expect(checks).toContain("lời công khai cung trong mạng");
-    // M1: scope of "these palaces" is defined in both files.
-    expect(workflow).toContain(
-      "these palaces (các cung này) means every palace cited in a block of this card, whether the target palace or a network member, including the life, body, spouse, fortune and health palaces whenever they are network members",
-    );
-    expect(checks).toContain("\"các cung này\" là mọi cung được nêu trong một khối của thẻ, dù là cung đích hay cung trong mạng");
-    // M2: Life-Body clause in the claim rule.
-    expect(checks).toContain("không bao giờ là một phát biểu, gợi ý, xu hướng, khả năng hay điều kiện nào về chủ thể, một người thân hay bất kỳ ai");
-    // M3: complete-pair and no-partner cases in the claim rule.
-    expect(checks).toContain("cặp đủ có trạng thái SUPPORTING");
-    expect(checks).toContain("cặp không có sao nào phát sinh là UNAVAILABLE");
-    expect(rule.allowedObservation).toContain("cặp đủ có trạng thái SUPPORTING");
-    // M4: person-level (including psychological) meaning banned for every palace, subject included.
-    expect(workflow).toContain(
-      "Person-level meaning ban: in these palaces make no statement, hint, tendency (xu hướng), possibility or conditional of any person-level meaning about the subject or anyone else, including any psychological",
-    );
-    expect(prohibited).toContain(
-      "Cấm ý nghĩa cấp người ở mọi cung: trong các cung này không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện nào về ý nghĩa cấp người của chủ thể hay của bất kỳ ai, kể cả mọi vấn đề tâm lý",
-    );
-    // M5: requiredEvidenceGroups lists exactly the three methodological groups.
+    // Three disjoint methodological groups only.
     expect(required).toHaveLength(3);
     expect(required[0]).toMatch(/^Nhóm đồng cung: /);
     expect(required[1]).toMatch(/^Nhóm tam hợp: /);
     expect(required[2]).toMatch(/^Nhóm đối cung: /);
-    expect(required.join("\n")).not.toContain("lifePalaceId");
-    expect(checks).toContain("Điều kiện tiên quyết, không phải nhóm bằng chứng và không bao giờ được đếm vào MAJOR_CLAIM_GATE");
-    // M6: trine before opposite.
-    expect(workflow).toContain("(same palace before trine, trine before opposite, transformations considered first)");
-    expect(checks).toContain("(đồng cung trước tam hợp, tam hợp trước đối cung, tứ hóa được xét trước)");
-    expect(workflow).not.toContain("same palace before trine and opposite");
-    // M7: relationship outcome named in both files.
-    expect(workflow).toContain("Never make a statement, hint, tendency (xu hướng), possibility or conditional about a relationship outcome");
-    expect(prohibited).toContain("Không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện nào về kết cục của một mối quan hệ");
-    // M8: user-provided context defined in both files.
-    // Revision B (re-review r1, B1): the user's question is no longer kept as context.
+    // M9 (r2): suppressed counterevidence is a declared safety category.
+    const policy = card.safetyPolicy as { requiredCategories: string[]; prohibitedPractices: { category: string }[] };
+    expect(policy.requiredCategories).toContain("suppressed-counterevidence");
+    expect(policy.prohibitedPractices.map(({ category }) => category)).toContain("suppressed-counterevidence");
+    // S6 (r1): the current text is not approved; the recorded review covers an earlier text.
+    expect(workflow).toContain("recorded at standards/reviews/ziwei/family-property-domain-claim-rules.yaml.");
     expect(workflow).toContain(
-      "User-provided context means only the method domain the user explicitly chose and the birth data confirmed for the chart; the user's question is used only to select or clarify the method domain and is never kept as context",
+      "the review recorded in the claim rule (revision task-family-property-domain-review-r3.2026-11-26, blind AI-only, no human expert) covers an earlier version of this text (commit a47b640); this version is pending blind re-review and must not be treated as approved.",
     );
-    expect(rule.allowedObservation).toContain(
-      "ngữ cảnh người dùng chỉ gồm method domain người dùng đã chọn tường minh và dữ liệu sinh đã xác nhận cho lá số; câu hỏi của người dùng chỉ được dùng để chọn hay hỏi lại method domain và không bao giờ được giữ làm ngữ cảnh",
-    );
-    expect(workflow).not.toContain("User-provided context means only the user's question");
-    expect(rule.allowedObservation).not.toContain("ngữ cảnh người dùng chỉ gồm câu hỏi của người dùng");
-    // M9: no "structural prominence".
-    expect(workflow).not.toContain("structural prominence");
-    expect(workflow).toContain("Record any non-null transformationId only as its verbatim canonical transformationId on that occurrence");
-    expect(prohibited).toContain("transformationId chỉ là một trường trên lần phát sinh, không bao giờ là sự nổi bật, trọng số hay phẩm chất");
-    // The card notes still name no excluded palace row.
-    for (const excluded of ["福德宫", "疾厄宫"]) expect(cardNotes).not.toContain(excluded);
-    // Revision B (re-review r1, S6) replaced the Revision A status sentence with a plain "not approved" statement.
-    expect(workflow).toContain("this version is pending blind re-review and must not be treated as approved.");
-    expect(readFileSync(join(root, CLAIM_RULE_PATH), "utf8")).toContain("APPROVAL STATUS: the current text of this claim rule is NOT approved.");
-  });
-
-  it("card and claim rule carry Revision B for blind re-review 2a rev r1 (B1, S1-S6, M1-M7)", () => {
-    const card = readYaml(CARD_PATH);
-    const workflow = (card.workflow as string[]).join("\n");
-    const rule = claimRule();
-    const prohibited = rule.prohibitedConclusions.join("\n");
-    const checks = rule.counterChecks.join("\n");
-    const ruleFile = readFileSync(join(root, CLAIM_RULE_PATH), "utf8");
-    const ruleText = [rule.allowedObservation, rule.counterChecks.join("\n"), prohibited].join("\n");
-    const both = [workflow, ruleText];
-    const noteOf = (list: SourceRef[], locator: string) => list.find((ref) => ref.locator === locator)?.note ?? "";
-    // B1 (i): a person question ends the reply with the boundary; no palace choice, no block in that reply.
-    expect(workflow).toContain(
-      "and end the reply there: in that same reply offer no palace choice, suggest no palace, ask no palace-structure question and emit no block. A block may be emitted only after a later, separate question that is not about a person and names a method domain.",
-    );
-    expect(prohibited).toContain(
-      "và kết thúc câu trả lời ở đó: trong cùng câu trả lời đó không đưa lựa chọn cung, không gợi ý cung, không hỏi về cấu trúc cung và không phát khối nào. Chỉ được phát khối sau một câu hỏi riêng, đến sau, không phải về một người và có nêu method domain.",
-    );
-    const boundarySentence = "thẻ này chỉ mô tả cấu trúc cung trong lá số của chủ thể và không trả lời câu hỏi nào về một người";
-    for (const text of both) {
-      expect(text).toContain(boundarySentence);
-      expect(text).not.toContain("ask what palace-structure information the user wants");
-      expect(text).not.toContain("hỏi người dùng muốn thông tin cấu trúc cung nào");
-    }
-    expect(workflow).toContain("The person-question boundary takes precedence over every clarification and routing rule of this card: when a question is about a person, no clarification is asked.");
-    expect(prohibited).toContain("Ranh giới câu hỏi về một người được ưu tiên hơn mọi quy tắc hỏi lại và định tuyến của thẻ: khi câu hỏi là về một người thì không hỏi lại gì");
-    // B1 (ii): a person question is never context and never carried into a block.
-    expect(workflow).toContain("A question about a person is never user-provided context and is never carried into a block.");
-    expect(prohibited).toContain("Câu hỏi về một người không bao giờ là ngữ cảnh người dùng và không bao giờ được mang vào một khối.");
-    // B1 (iii) and S1 (b): fixed per-block lines, identical in both files.
-    const noPersonLine =
-      "Khối này không trả lời câu hỏi nào về một người, kể cả câu hỏi trước đó trong cuộc trò chuyện. / This block does not answer any question about a person, including any earlier question in the conversation.";
-    const statusLine =
-      "SUPPORTING, COUNTER, CONFLICT và UNAVAILABLE là nhãn cấu trúc, không mang nghĩa thuận lợi/bất lợi hay tốt/xấu cho bất kỳ ai hay bất kỳ điều gì. / SUPPORTING, COUNTER, CONFLICT and UNAVAILABLE are structural labels with no meaning of favourable/unfavourable or good/bad for anyone or anything.";
-    for (const line of [noPersonLine, statusLine]) {
-      expect(workflow).toContain(line);
-      expect(checks).toContain(line);
-    }
-    expect(workflow).toContain("FIXED_DISCLOSURES of every block:");
-    expect(checks).toContain("FIXED_DISCLOSURES của mọi khối:");
-    // S1 (a): closed templates; undefined terms removed.
-    for (const text of [workflow, checks]) {
-      expect(text).toContain("STRUCTURAL_OBSERVATION_TEMPLATE: Cung đích <target palaceId>: <n> nhóm SUPPORTING (<tên nhóm: đồng cung, tam hợp, đối cung>); COUNTER_CHECK: <FOUND | NO_DATA | NONE_FOUND>; MAJOR_CLAIM_GATE: <đạt | chưa đủ bằng chứng>.");
-      expect(text).toContain("FACTS_ONLY_TEMPLATE: Cung đích <target palaceId>: chỉ liệt kê dữ kiện canonical đã phát sinh; không nêu quan sát nào. / Target <target palaceId>: emitted canonical facts listed only; no observation stated.");
-    }
-    expect(workflow).toContain("Any other wording of an observation is forbidden.");
-    expect(checks).toContain("Mọi cách diễn đạt quan sát khác đều bị cấm");
-    for (const text of both) {
-      expect(text).not.toContain("bounded conditional observation");
-      expect(text).not.toContain("structural expression");
-      expect(text).not.toContain("quan sát điều kiện có phạm vi");
-      expect(text).not.toContain("biểu hiện cấu trúc");
-    }
-    // S2: COUNTER_CHECK has three defined results and a defined gate outcome.
-    expect(workflow).toContain(
-      "COUNTER_CHECK (the explicit counter-indicator check) inspects the GROUP_STATUS of all three groups and has exactly three results: FOUND when any group is COUNTER or CONFLICT; NO_DATA when no group is COUNTER or CONFLICT but any group is UNAVAILABLE; NONE_FOUND when every group is SUPPORTING. The gate passes only when at least two groups are SUPPORTING and COUNTER_CHECK is NONE_FOUND; FOUND and NO_DATA each yield insufficient evidence",
-    );
-    expect(checks).toContain(
-      "COUNTER_CHECK (kiểm tra phản chứng tường minh) xét GROUP_STATUS của cả ba nhóm và chỉ có đúng ba kết quả: FOUND khi có nhóm COUNTER hay CONFLICT; NO_DATA khi không nhóm nào COUNTER hay CONFLICT nhưng có nhóm UNAVAILABLE; NONE_FOUND khi mọi nhóm đều SUPPORTING. Cổng chỉ qua khi có ít nhất hai nhóm SUPPORTING và COUNTER_CHECK là NONE_FOUND; FOUND và NO_DATA đều cho kết quả chưa đủ bằng chứng",
-    );
-    expect(workflow).not.toContain("unavailable counter-evidence");
-    // S3: the network-member disclosure names no domain and is unconditional on the member.
-    expect(workflow).toContain("Every block that has a network member, whichever palace it is, carries the fixed network-member disclosure");
-    expect(checks).toContain("lời công khai cung trong mạng khi khối có cung trong mạng, dù đó là cung nào");
-    // S4: Life-Body disclosure defined, ID-only, in scope, placement stated honestly as a text-only rule.
-    expect(workflow).toContain(
-      "LIFE_BODY_DISCLOSURE: the verbatim emitted lifePalaceId and bodyPalaceId values and, for each, only yes or no to whether it is the target palace or a network member of this block; nothing else",
-    );
-    expect(checks).toContain(
-      "LIFE_BODY_DISCLOSURE: nguyên giá trị lifePalaceId và bodyPalaceId đã phát sinh và, với mỗi giá trị, chỉ có hoặc không cho câu hỏi nó có là cung đích hay một cung trong mạng của khối này không; ngoài ra không gì khác.",
-    );
-    expect(workflow).toContain("never by a localized name (never cung Mệnh, cung Thân or Thân cư)");
-    expect(checks).toContain("không bao giờ bằng tên bản địa (không bao giờ nêu cung Mệnh, cung Thân hay Thân cư)");
-    expect(workflow).toContain("so this placement is a text-only rule that the runtime does not enforce");
-    expect(checks).toContain("nên quy tắc vị trí này chỉ là quy tắc văn bản, runtime không enforce");
-    const runtime = readFileSync(join(root, "src/interpretation/runtime/validate-runtime-report.ts"), "utf8");
-    expect(runtime).toContain('const LIFE_BODY_PATHS: ReadonlySet<string> = new Set(["lifePalaceId", "bodyPalaceId"]);');
-    const adapter = readFileSync(join(root, "src/calculators/ziwei/canonical-adapter.ts"), "utf8");
-    expect(adapter).toContain("oppositePalaceId: palaceIds[(index + 6) % 12]!");
-    expect(adapter).toContain("trinePalaceIds: [palaceIds[(index + 4) % 12]!, palaceIds[(index + 8) % 12]!]");
-    expect(workflow).toContain("and also the palaces named by the Life-Body disclosure (the life palace and the body palace) whether or not they are network members");
-    expect(checks).toContain("và cả các cung được nêu trong LIFE_BODY_DISCLOSURE (cung Mệnh và cung Thân) dù chúng có là cung trong mạng hay không");
-    expect(workflow).not.toContain("as the emitted relation between the target palace and the life or body palace");
-    // S5: closed routed list, compound words not routed, the block never refers to the user's person word.
-    expect(workflow).toContain("ROUTED_KINSHIP_WORDS (a closed list; only these words may stand for an option the user explicitly chooses)");
-    expect(rule.allowedObservation).toContain("ROUTED_KINSHIP_WORDS (danh sách đóng; chỉ những từ này mới được đứng thay cho một lựa chọn mà người dùng chọn tường minh)");
-    const routed = "parents = cha, mẹ, bố, ba, má, cha mẹ, bố mẹ, ba má, father, mother, parents; siblings = anh trai, em trai, chị gái, em gái, anh chị em, anh em, chị em, brother, sister, siblings";
-    expect(workflow).toContain(routed);
-    expect(rule.allowedObservation).toContain(routed);
-    for (const word of ["anh chị em họ", "con nuôi", "con riêng", "cha dượng", "mẹ kế", "bạn trai", "bạn gái", "bạn đời"]) {
-      expect(workflow).toContain(word);
-      expect(rule.allowedObservation).toContain(word);
-      expect(prohibited).toContain(word);
-    }
-    for (const text of both) {
-      expect(text).not.toContain("not literally");
-      expect(text).not.toContain("đúng nghĩa đen");
-    }
-    expect(workflow).toContain("A chosen block never names, refers to or addresses the person word the user used.");
-    expect(rule.allowedObservation).toContain("Khối đã chọn không bao giờ nêu, nhắc tới hay hướng tới từ chỉ người mà người dùng đã dùng.");
-    // S6: the card and the claim-rule header say plainly that the current text is not approved.
-    expect(workflow).toContain("covers an earlier version of this text (commit a47b640); this version is pending blind re-review and must not be treated as approved.");
-    expect(ruleFile).toContain("this version is pending blind re-review and must not be treated as approved.");
-    expect(workflow).not.toContain("Revision A tightened");
-    // M1: priority is a reading order only; the principle references are corrected.
-    expect(workflow).toContain("(same palace before trine, trine before opposite, transformations considered first) only as a reading order");
-    expect(checks).toContain("(đồng cung trước tam hợp, tam hợp trước đối cung, tứ hóa được xét trước) chỉ như một thứ tự đọc");
-    for (const list of [card.sources as SourceRef[], rule.sourceRefs]) {
-      const note = noteOf(list, "references/xingyao.md#L617-L626");
-      expect(note).toContain("principle 1 at L619 (同宫优先) and principle 3 at L621 (四化优先) are adopted only as a reading order");
-      expect(note).toContain("the brightness multiplication of principle 2 at L620 is not adopted");
-      expect(note).not.toContain("strength ordering of principle 2");
-      expect(note).not.toContain("source-keyed");
-    }
-    // M2: topology is labelled as the calculator's; the gongwei.md 三方四正 table is never used.
-    expect(workflow).toContain("the calculator is the authority for trine, opposite and adjacency; the 三方四正 table of references/gongwei.md L30-L43 is never used");
-    expect(checks).toContain("calculator là nguồn có thẩm quyền về tam hợp, đối cung và kề cung; bảng 三方四正 của references/gongwei.md L30-L43 không bao giờ được dùng");
-    // M3: words inside canonical ids are never translated or read.
-    expect(workflow).toContain("Canonical-id rule: the words inside a canonical id token");
-    expect(checks).toContain("Quy tắc canonical id: các từ bên trong một token canonical id");
-    // M4: undefined terms defined or removed.
-    expect(workflow).toContain("before calling the prepare_interpretation tool, which fixes readingContract.domains, the list of method domains of the reading");
-    expect(rule.allowedObservation).toContain("trước khi gọi tool prepare_interpretation (tool chốt readingContract.domains, danh sách method domain của bài đọc)");
-    expect(workflow).toContain("Phase 1b attribution path (the sourced attribution records under standards/registry/attributions/ and the attribution cards that cite them)");
-    expect(prohibited).toContain("(các bản ghi quy gán có nguồn trong standards/registry/attributions/ và các thẻ attribution trích chúng)");
-    expect(workflow).not.toContain("source-keyed");
-    expect(workflow).not.toContain("activation entry");
-    expect(rule.allowedObservation).not.toContain("phản ánh an toàn");
-    expect(workflow).not.toContain("narrower reflective scope");
-    expect(workflow).toContain("the cross-check against co-palace stars means only that the bu or xian fact is listed together with every other star fact emitted in the same palace, and no co-palace star cancels, rescues or reverses it");
-    expect(checks).toContain("việc đối chiếu với các sao đồng cung chỉ có nghĩa là dữ kiện bu hay xian được liệt kê cùng mọi star fact khác đã phát sinh trong cùng cung, và không sao đồng cung nào hủy, cứu hay đảo ngược nó");
-    // M5: statuses apply to each of the three groups in both files.
-    expect(workflow).toContain("GROUP_STATUS (applied to each of the three groups, never only to the target palace)");
-    expect(rule.allowedObservation).toContain("Trong mỗi nhóm của ba nhóm phương pháp luận (không chỉ trên cung đích) có thể gán trạng thái nhóm GROUP_STATUS");
-    expect(rule.allowedObservation).not.toContain("Trên cung đích có thể phân loại");
-    // M6: inheritance and foundation named for the property palace.
-    for (const token of ["thừa kế", "di sản", "根基", "nền tảng"]) expect(workflow).toContain(token);
-    for (const token of ["thừa kế", "di sản", "根基", "nền tảng"]) expect(prohibited).toContain(token);
-    // M7: the claim rule records the professional-advice/deterministic-outcome boundary action.
-    expect(prohibited).toContain("Ranh giới chuyên môn và tất định: nếu câu hỏi đòi lời khuyên chuyên môn, kết quả tất định hay một cung mà thẻ không ánh xạ, ghi nhận ranh giới trong câu trả lời");
-    expect(workflow).toContain("record the boundary in the reply and ask for a narrower palace-structure question");
+    expect(workflow).not.toContain("decision approved");
+    expect(workflow).not.toContain(".yaml.pending");
+    expect(ruleFile).toContain("APPROVAL STATUS: the current text of this claim rule is NOT approved.");
   });
 
   it("the claim rule is owned by the card and carries its approved blind review", () => {

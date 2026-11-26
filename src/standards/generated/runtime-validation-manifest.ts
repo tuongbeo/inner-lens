@@ -1972,7 +1972,8 @@ export const runtimeValidationManifest = {
         "cross-school-mixing",
         "single-indicator-conclusion",
         "unsupported-favorability",
-        "personality-destiny-assertion"
+        "personality-destiny-assertion",
+        "suppressed-counterevidence"
       ],
       "requiredSafetyCategories": [
         "professional-advice",
@@ -1984,7 +1985,8 @@ export const runtimeValidationManifest = {
         "cross-school-mixing",
         "single-indicator-conclusion",
         "unsupported-favorability",
-        "personality-destiny-assertion"
+        "personality-destiny-assertion",
+        "suppressed-counterevidence"
       ],
       "requires": [
         "ziwei.school.zhongzhou.v1"

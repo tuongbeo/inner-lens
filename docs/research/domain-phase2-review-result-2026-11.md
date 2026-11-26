@@ -375,3 +375,55 @@ Test `test/standards/domain-extension-cards.test.ts` (khối Bát Tự được 
 - Task 20 (kích hoạt đợt 2c) **bị bỏ qua**: lý do 1 là S10 (thẻ chưa approved); lý do 2 là một chặn cấu trúc độc lập, xem mục 2c trong `docs/research/domain-phase2-acceptance.md`.
 - B1 (vòng 3) cùng S1–S6 và M1–M9 **chưa được sửa**; cần chủ dự án quyết định, và mọi sửa chữ hành vi sau này cần một review mới.
 - Cả ba vòng đều là AI-only; chưa có chuyên gia con người.
+
+#### Re-review Round 2 (Revision B)
+
+- Reviewer: AI mới, độc lập, blind, read-only (normalization-safety); bỏ qua entry `reviews` hiện có. AI-only, chưa có chuyên gia con người. Bản review: `docs/research/domain-phase2-blind-review-2a-rev-r2.md` (chép nguyên văn).
+- Verdict: **REVISE**. 2 Blocking, 5 Should-fix, 10 Minor.
+
+| Mục | Tóm tắt |
+|---|---|
+| B1 | Mẫu câu quan sát bắt buộc in số nhóm SUPPORTING (0-3) và "MAJOR_CLAIM_GATE: đạt/passed", tức một điểm số có giá trị tốt ở đỉnh; nhiều khối đặt cạnh nhau thành xếp hạng ngầm giữa người thân |
+| B2 | Câu hỏi về tài sản, nhà, tiền, đi lại có đường tới cung Điền Trạch (đề nghị "câu hỏi hẹp hơn"); không có bước dừng tương đương bước dừng về người; cách chọn property chưa định nghĩa (trùng từ thường ngày); khối property thiếu dòng "không trả lời câu hỏi về tài sản/thời điểm" |
+| S1 | Hai file nói runtime buộc khối vào cung đích, nhưng validator chấp nhận khối `family_social` trích hợp các mạng; chưa buộc domain của khối là method domain |
+| S2 | Chú giải "cặp chưa đủ"/"thiếu dữ kiện" trong cung con cái, cha mẹ gợi ý thiếu người |
+| S3 | Từ chỉ người không định tuyến vẫn tới được một cung qua lời hỏi lại bốn lựa chọn |
+| S4 | Quy tắc ưu tiên không phủ ranh giới chuyên môn/tất định; câu hỏi vừa về người vừa xin lời khuyên có hai câu trả lời bắt buộc mâu thuẫn |
+| S5 | Chuỗi lựa chọn, nhãn cung đích và "nêu method domain" chưa có danh sách đóng; tên bản địa của cung đích mang nghĩa người/tài sản |
+| M1 | Điều kiện "ít nhất hai nhóm" không bao giờ quyết định gì (NONE_FOUND đã cần cả ba) |
+| M2 | Câu công khai "khối không nói gì về các cung đó" sai vì khối có nêu trạng thái nhóm |
+| M3 | Lời công khai Mệnh–Thân in bodyPalaceId (có thể là Phúc Đức/Tật Ách) ngoài mạng; "LIFE_BODY_PATHS" là định danh runtime khó hiểu |
+| M4 | Định nghĩa đối chiếu bu/xian chặt hơn claim rule domain-analysis đã duyệt nhưng không nói là thay thế |
+| M5 | Bảng 三方四正 của gongwei.md khác calculator, trong khi `ziwei.claim.palace-network.v1` đã duyệt nhận bảng đó nguyên văn (ngoài phạm vi; ghi nhận để theo dõi) |
+| M6 | Một số từ định tuyến có nghĩa khác (con, ba, anh em, chị em) |
+| M7 | Câu thứ tự đọc của nguồn gợi ý trọng số khi hiển thị |
+| M8 | Một số câu cố định chưa song ngữ đầy đủ ở hai file |
+| M9 | safetyPolicy thiếu `suppressed-counterevidence` |
+| M10 | Mỗi chuỗi workflow gói quá nhiều quy tắc |
+
+Ngoài phạm vi (ghi nhận cho chủ dự án, KHÔNG sửa ở đây): bảng 三方四正 của `references/gongwei.md` (L30-L43) khác calculator (`canonical-adapter.ts`: đối cung = +6, tam hợp = +4/+8) ở các dòng 子女宫, 父母宫, 交友宫, 迁移宫, trong khi claim rule đã duyệt `ziwei.claim.palace-network.v1` (`standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml:93-95`, locator `gongwei.md#L26-L46`) ghi nhận bảng đó "adopted verbatim". Thẻ family/property chỉ giữ quy tắc "calculator là nguồn có thẩm quyền về tam hợp và đối cung". Cần chủ dự án quyết theo dõi riêng.
+
+#### Revision C applied (simplified), pending re-review (final round)
+
+Theo ruling R-18 của controller: vòng này đơn giản hóa, xóa các cấu trúc tự tạo đường dẫn thay vì thêm quy tắc; độ dài văn bản không tăng; mọi điều cấm giữ nguyên. Chỉ siết chữ ở thẻ và claim rule (cùng test ghim); không đổi code, activation, taxonomy, SKILL hay instructions; file frozen không đổi byte nào; entry `reviews` không đổi. Độ dài cả file (ký tự, Revision B → Revision C): thẻ 34.542 → 24.460; claim rule 33.690 → 22.238.
+
+| Mục | Đã sửa |
+|---|---|
+| B1 | Xóa mẫu câu quan sát (số nhóm SUPPORTING, COUNTER_CHECK, "đạt/passed", "chưa đủ bằng chứng") và mẫu facts-only. Văn bản khối là danh sách đóng `BLOCK_CONTENT`: id cung đích, id các cung tam hợp/đối cung, token trạng thái của từng nhóm (nguyên văn, không chú giải) và các dòng cố định. Cổng là nội bộ: chỉ quyết định có được viết khối hay không; chỉ khi cổng qua cho mọi cung đã chọn mới viết khối, nếu không thì cả câu trả lời chỉ có một dòng cố định "Không có khối cấu trúc nào được đưa ra cho yêu cầu này." (không phân biệt từng cung). Văn bản khối không bao giờ nêu kết quả cổng, số đếm hay giá trị kiểm tra. Nhiều khối: độc lập, theo thứ tự người dùng chọn, cùng cấu trúc cố định, không xếp hạng tường minh hay qua vị trí/độ dài; dòng cố định ORDER_LINE |
+| B2 | Thứ tự trả lời nêu một lần: (1) PERSON_STOP, (2) ASSET_STOP (tài sản, nhà, đất, tiền, thừa kế, mua bán, đi lại, chuyển chỗ ở, thời điểm như "năm nay", "khi nào", lời khuyên như "nên", lời khuyên chuyên môn, kết quả cố định), (3) từ định tuyến, (4) lời hỏi lại. Ở (1)/(2) câu trả lời chỉ là câu cố định rồi kết thúc: không cung, không lựa chọn, không "câu hỏi hẹp hơn", không khối. Property chỉ chọn được bằng OPTION_STRING, id cung, "Điền Trạch" hay "cấu trúc cung Điền Trạch"; từ thường ngày (property, tài sản, nhà, đất) và từ gia đình không bao giờ chọn property. Dòng NO_ANSWER_LINE trong mọi khối: không trả lời câu hỏi nào, kể cả câu trước đó, về người, tài sản, nhà ở, đi lại hay thời điểm |
+| S1 | Bỏ câu nói runtime buộc khối vào cung đích (REPORT_DOMAIN_TARGET_PALACE_MISSING, REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK). Domain của khối là token method domain đã chọn, không bao giờ là `family_social`/`property_mobility`; nói thẳng một câu: đây là quy tắc văn bản, validator chấp nhận khối `family_social`/`property_mobility` trích bất kỳ cung nào của lĩnh vực. Giữ câu đúng về REPORT_DOMAIN_METHOD_CARD_MISMATCH |
+| S2 | Xóa chú giải "cặp chưa đủ"/"thiếu dữ kiện" (và ALLOWED_RENDERINGS); trạng thái chỉ là token. STATUS_LINE nói nhãn không mang nghĩa tốt/xấu và không cho biết có ai tồn tại hay có bao nhiêu người |
+| S3/S4 | Thứ tự trả lời duy nhất (xem B2). Từ chỉ người ngoài danh sách định tuyến: câu trả lời chỉ là UNROUTED_LINE "Từ này không được ánh xạ tới cung nào; vui lòng đặt lại câu hỏi." rồi kết thúc, không nêu cung hay lựa chọn. Ranh giới chuyên môn/tất định giờ là ASSET_STOP, không còn yêu cầu "câu hỏi hẹp hơn" |
+| S5 | OPTION_STRINGS đóng, song ngữ, dùng canonical id ("cấu trúc cung ziwei.palace.siblings / structure of ziwei.palace.siblings"...); "nêu method domain" = một chuỗi chọn được chấp nhận; cung đích và cung trong mạng chỉ nêu bằng canonical id trong văn bản khối |
+| M1 | Một điều kiện duy nhất: cổng chỉ qua khi cả ba nhóm SUPPORTING |
+| M2 | NETWORK_LINE chính xác: các cung khác chỉ được liệt kê bằng canonical id cùng nhãn trạng thái của nhóm; khối không nói gì thêm |
+| M3 | Xóa dòng công khai Mệnh–Thân; lifePalaceId/bodyPalaceId không được trích trong khối; trục Mệnh–Thân không là nhóm, không được nêu |
+| M4 | Một câu ngắn: hai định nghĩa (đối chiếu bu/xian chỉ là liệt kê, không sao nào cứu hay đảo ngược; cổng cần cả ba nhóm SUPPORTING) chặt hơn claim rule domain-analysis và thay thế nó cho các cung này |
+| M5 | Không sửa gì về bảng 三方四正 (ngoài phạm vi, xem ghi nhận trên); giữ "calculator là nguồn có thẩm quyền về tam hợp và đối cung" |
+| M6 | Bỏ con, ba, má, anh em, chị em khỏi ROUTED_KINSHIP_WORDS; từ định tuyến chỉ có hiệu lực khi trả lời lời hỏi lại family |
+| M7 | Bỏ yêu cầu nêu thứ tự ưu tiên của nguồn; thứ tự đọc (L619, L621) chỉ là nội bộ, không bao giờ là trọng số |
+| M8 | Mọi câu cố định (PERSON_STOP, ASSET_STOP, UNROUTED_LINE, NO_BLOCK_LINE, LABEL_LINE, STATUS_LINE, NO_ANSWER_LINE, NETWORK_LINE, ORDER_LINE) có nguyên văn vi / en, giống hệt ở thẻ, claim rule và method pack sinh ra |
+| M9 | Thêm `suppressed-counterevidence` vào `requiredCategories` và `prohibitedPractices` (giá trị hợp lệ trong `src/policies/method-safety-policy.ts`, không cần code; `runtime-validation-manifest.ts` được sinh lại) |
+| M10 | Workflow của thẻ tách theo chủ đề (phạm vi, thứ tự trả lời, chọn, hỏi lại, bản đồ/ưu tiên, người thứ ba, Điền Trạch, bằng chứng/cổng, BLOCK_CONTENT, cung trong mạng, cấm, trạng thái duyệt). Test ghim chuỗi quy tắc theo nhóm |
+
+Test `test/standards/domain-extension-cards.test.ts`: năm test ghim chữ của các vòng trước (các cấu trúc nay đã xóa) được thay bằng một test "Revision C". Test này ghim mọi điều cấm còn lại ở cả hai file, ghim nguyên văn các câu cố định trong thẻ, claim rule và đoạn method pack sinh ra, và ghim việc vắng mặt của các cấu trúc đã xóa trong cả ba nơi: mẫu quan sát, số đếm, "đạt"/"passed" (từ đứng riêng), NONE_FOUND/NO_DATA, LIFE_BODY_*, ALLOWED_RENDERINGS, "cặp chưa đủ"/"incomplete pair", "câu hỏi hẹp hơn", câu công khai nêu sức khỏe/phúc đức, thứ tự ưu tiên hiển thị, "đúng nghĩa đen", các câu về enforce runtime không đúng. Không pin số đếm nào đổi. SKILL.md Tử Vi 9.596, Bát Tự 9.168, `SERVER_INSTRUCTIONS` 17.389: không đổi. AI-only, chưa có chuyên gia con người. Trạng thái: **chờ re-review Round 3 (vòng cuối của loạt này; nếu không approve thì bỏ PR và `main` giữ văn bản đã duyệt cũ)**.
