@@ -427,8 +427,9 @@ export async function prepareInterpretation(input: PrepareInterpretationInputV1)
     ...(ziweiTemporal === null ? [] : buildZiweiTemporalEvidenceIndex(ziweiTemporal)),
   ];
   const attributionRecords = input.attributionRecords ?? attributionCatalogData.records;
-  // I2 (server-side): relationship cards are planned only for relationship_partnership; the
-  // validator re-prepares, so citing one elsewhere is METHOD_SCHOOL_MISMATCH and omitting it is valid.
+  // I2 (server-side): relationship cards are planned only for relationship_partnership and the wave 2a
+  // family/property card only for family_social and property_mobility; the validator re-prepares, so
+  // citing one elsewhere is METHOD_SCHOOL_MISMATCH and omitting it is valid.
   const methodPlan = resolveRuntimeMethodPlan(input.system, contract.schoolProfileId, evidenceIndex)
     .filter(({ methodCardId }) => cardInScope(methodCardId, contract.commonDomain));
   // Final review I6: only a record whose owning card is active in this school's computed plan may

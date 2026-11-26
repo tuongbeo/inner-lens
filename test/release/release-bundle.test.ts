@@ -42,7 +42,7 @@ describe("release bundle", () => {
   // defect class as finding M-2 (see test/standards/method-prerequisite-satisfiability.test.ts):
   // bazi.method.ziping-structure.v1 and bazi.method.climate-adjustment.v1 (all five
   // common.element.* IDs) and ziwei.method.palace-network.v1 (both ziwei.palace-relation.* IDs).
-  it("only names the exact 19 method cards that are activated, and no others", () => {
+  it("only names the exact 20 method cards that are activated, and no others", () => {
     expect([...releaseBundle.systems.liuyao.activeMethodIds]).toEqual([
       "liuyao.method.combinations.v1",
       "liuyao.method.month-day-strength.v1",
@@ -62,6 +62,8 @@ describe("release bundle", () => {
       "ziwei.method.annual-cycle.v1",
       "ziwei.method.career-attribution.v1",
       "ziwei.method.domain-analysis.v1",
+      // Domain framework Phase 2 Task 9 (wave 2a).
+      "ziwei.method.family-property-domain.v1",
       "ziwei.method.four-transformations.v1",
       "ziwei.method.global-star-system.v1",
       "ziwei.method.life-body-axis.v1",
@@ -70,7 +72,7 @@ describe("release bundle", () => {
     ]);
     const totalActive = Object.values(releaseBundle.systems)
       .reduce((sum, capability) => sum + capability.activeMethodIds.length, 0);
-    expect(totalActive).toBe(19);
+    expect(totalActive).toBe(20);
   });
 
   it("derives each system's Skill digest from its packaged Skill entry", () => {

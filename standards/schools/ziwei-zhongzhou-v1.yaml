@@ -14,6 +14,7 @@ primaryMethods:
   - ziwei.method.annual-cycle.v1
   - ziwei.method.career-attribution.v1
   - ziwei.method.relationship-attribution.v1
+  - ziwei.method.family-property-domain.v1
 optionalMethods: []
 prohibitedMixing:
   - ziwei.school.sanhe.v1

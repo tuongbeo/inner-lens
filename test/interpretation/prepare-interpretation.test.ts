@@ -141,7 +141,10 @@ async function matchingZiweiTemporalResult(
  * I2: natalContract carries no commonDomain, so the relationship-attribution cards are not planned
  * (they appear only for relationship_partnership). Expected plans therefore exclude them.
  */
-const notRelationshipCard = ({ id }: { id: string }) => !id.endsWith(".method.relationship-attribution.v1");
+// Task 9 (wave 2a): the family/property extension card is domain-scoped the same way (planned only for
+// family_social and property_mobility), so these unscoped contracts never plan it either.
+const notRelationshipCard = ({ id }: { id: string }) =>
+  !id.endsWith(".method.relationship-attribution.v1") && id !== "ziwei.method.family-property-domain.v1";
 
 describe("deterministic interpretation preparation", () => {
   it("prepares one canonical Ziping calculation under every active Bazi interpretation school", async () => {

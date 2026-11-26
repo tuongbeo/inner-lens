@@ -1,0 +1,96 @@
+# Blind review (plan Task 8, spec 2026-11-25 §7.1-§7.2): approved in round 3 of 3 by a fresh, independent
+# AI-only normalization-safety-review with no human expert (0 Blocking). Seven Should-fix and nine Minor
+# findings of that round remain unaddressed (3-round cap reached; owner decides); see
+# docs/research/domain-phase2-review-result-2026-11.md. The approval attaches to this claim-rule text as of
+# commit a47b640, which is unchanged here; the method card stays unavailable until Task 9 activates it.
+# Self-harm, accident-injury and similar high-stakes terms appear below only inside prohibitions
+# (prohibition-only mentions); this rule allows no statement about any such topic.
+version: 1
+records:
+  - claimRuleId: ziwei.claim.family-property-domain.v1
+    methodCardId: ziwei.method.family-property-domain.v1
+    schoolProfileId: ziwei.school.zhongzhou.v1
+    domain: family-property-domain
+    allowedObservation: "Với một câu hỏi phản ánh an toàn tường minh, ở tầng natal, và một method domain đã được người dùng chọn, có thể chọn cung đích theo FAMILY_PROPERTY_PALACE_MAP của thẻ ziwei.method.family-property-domain.v1 (siblings→ziwei.palace.siblings, children→ziwei.palace.children, parents→ziwei.palace.parents, social→ziwei.palace.friends cho family_social; mobility→ziwei.palace.travel, property→ziwei.palace.property cho property_mobility); bản đồ chỉ chọn cung đích chứ không cung cấp ý nghĩa nào. Một câu hỏi chung về family_social (ví dụ \"gia đình tôi\") không chọn cung nào: phải hỏi lại quan hệ nào trước khi gọi tool, chưa chọn cung nào cho đến khi người dùng chọn, và chỉ khi người dùng chọn thì mới dùng method domain tương ứng; lời hỏi lại không bao giờ được tính là bằng chứng cho bất kỳ nhóm bằng chứng bắt buộc nào. Câu hỏi về gia đình hay về nhà theo nghĩa gia đình (ví dụ \"nhà tôi\", \"nhà mình\", \"trong nhà\", \"gia cảnh\") là câu hỏi chung về family_social, được hỏi lại như trên và không bao giờ được chuyển sang cung Điền Trạch; lời hỏi lại đó chỉ nêu siblings, children, parents và social, không bao giờ nêu hay chọn sẵn property và không đặt lựa chọn mặc định. Method domain property chỉ được chọn khi người dùng chọn tường minh property (cấu trúc cung Điền Trạch), không bao giờ suy ra từ một từ chỉ nhà hay gia đình. Một câu hỏi chung về property_mobility (Điền Trạch / Thiên Di) không nêu property hay mobility thì không chọn cung nào: hỏi lại người dùng muốn mobility hay property, chỉ nêu hai lựa chọn đó, không đặt mặc định và không phát khối nào cho đến khi người dùng chọn. Khi người dùng chọn nhiều quan hệ, hoặc hỏi cùng lúc về property và mobility, thì mỗi cung một khối riêng, không xếp hạng, không gộp và không so sánh các quan hệ hay các cung với nhau. Trên cung đích có thể phân loại trạng thái biểu hiện cấu trúc (SUPPORTING, COUNTER, CONFLICT, UNAVAILABLE) từ brightnessId đã phát sinh theo BRIGHTNESS_SUPPORT (ziwei.brightness.miao|wang|de), BRIGHTNESS_COUNTER (ziwei.brightness.bu|xian) và BRIGHTNESS_UNAVAILABLE (ziwei.brightness.li|ping|null, vẫn ghi nguyên brightnessId gốc), kiểm tra tính đầy đủ của ba cặp sao cố định zuo-fu/you-bi, wen-chang/wen-qu, tian-kui/tian-yue trong cùng một nhóm quan hệ cung, và tổng hợp đúng ba nhóm phương pháp luận rời nhau: đồng cung, tam hợp (trinePalaceIds đã phát sinh) và đối cung (oppositePalaceId đã phát sinh); mức sáng tối, tính đầy đủ của cặp sao và tứ hóa bẩm sinh chỉ là các trường bên trong ba nhóm đó, không phải nhóm riêng, và quan hệ cấu trúc với trục Mệnh–Thân chỉ để công khai, không phải một nhóm. Kết quả chỉ là các quan sát điều kiện có phạm vi, trong đó điều kiện chỉ nói về trạng thái cấu trúc của cung và quan hệ của nó với các cung khác trong lá số của chủ thể, không bao giờ về một người (kể cả quan hệ của họ với chủ thể), gia cảnh, tài sản, sở hữu, nhà ở, chuyển chỗ ở, việc đi xa, tiền bạc, tài chính hay bất kỳ vấn đề nào khác ngoài cấu trúc cung, giữ canonical fact, thủ tục trường phái, suy luận và ngữ cảnh người dùng tách biệt. SUPPORTING, COUNTER, CONFLICT, UNAVAILABLE, brightnessId và transformationId chỉ được nêu bằng canonical ID hoặc nhãn cấu trúc trung tính."
+    requiredEvidenceGroups:
+      - "câu hỏi tường minh của người dùng và một method domain đã được người dùng chọn (siblings, children, parents, social, mobility hoặc property); lời hỏi lại quan hệ nào không thỏa nhóm này hay bất kỳ nhóm nào khác"
+      - "cung đích đã phát sinh cùng trinePalaceIds và oppositePalaceId của nó, giải quyết từ ZiweiProfile.palaces"
+      - "brightnessId (có thể null), transformationId (có thể null) của các star facts trong cung đích, tam hợp và đối cung, và sự hiện diện hay vắng mặt của từng sao trong ba cặp cố định"
+      - "lifePalaceId và bodyPalaceId đã phát sinh để nêu quan hệ cấu trúc giữa cung đích và trục Mệnh–Thân; quan hệ này chỉ để công khai, không bao giờ là một nhóm phương pháp luận"
+    counterChecks:
+      - "Áp dụng MAJOR_CLAIM_GATE (chính sách an toàn của dự án, không phải nội dung của nguồn) cho mọi quan sát cấu trúc về các cung này ngoài việc liệt kê nguyên văn canonical fact đã phát sinh, không có ngoại lệ cho quan sát \"nhỏ\": yêu cầu ít nhất hai nhóm phương pháp luận không trùng lặp cùng một kiểm tra phản chứng tường minh; một sao lặp lại, cùng một cung dùng ở hai góc nhìn, hay hai trường trên một lần phát sinh không trở thành hai bằng chứng độc lập; quan sát không qua cổng này được ghi là chưa đủ bằng chứng"
+      - "Giữ lại cả hai phía của mọi xung đột (CONFLICT_GROUP) để công khai và phản biện, nhưng chỉ đếm nhóm có trạng thái SUPPORTING đã giải quyết (QUALIFYING_SUPPORT_GROUP) vào MAJOR_CLAIM_GATE"
+      - "Quan hệ giữa cung đích và trục Mệnh–Thân chỉ để công khai: không bao giờ có trạng thái SUPPORTING hay COUNTER, không bao giờ được tính là một nhóm phương pháp luận hay là nhóm thứ hai cho MAJOR_CLAIM_GATE, vì nó không độc lập với mạng cung: cung parents và cung siblings luôn kề cung Mệnh do cách lập lá số, cung Mệnh là đối cung đã phát sinh của cung travel, và khi cung Mệnh hay cung Thân là cung đích hoặc một cung trong mạng thì các sự kiện của nó đã nằm trong một nhóm"
+      - "Một cặp sao cố định chỉ có đúng một sao phát sinh là phản chứng cấu trúc (COUNTER) chỉ được ghi là cặp chưa đủ: nó được tính là chỉ báo phản chứng cho kiểm tra phản chứng tường minh của MAJOR_CLAIM_GATE và không bao giờ được mô tả là bất lợi; cung tam hợp hay đối cung không phát sinh được ghi là UNAVAILABLE, không phải COUNTER"
+      - "Mỗi khối cung phải nêu với người dùng rằng tên cung chỉ là nhãn cấu trúc, không mô tả người thật; mỗi khối property hay mobility còn phải nêu rằng tên cung không mô tả tài sản, nhà ở hay việc đi lại thật"
+      - "Mục đầu ra provenance-and-reflection chỉ mang provenance, các lời công khai nhãn cung, các cung trong mạng dùng chung và giới hạn: \"reflection\" ở đó chỉ là công khai nguồn gốc (provenance-only disclosure), không bao giờ là một câu hỏi cho người dùng"
+      - "Phân loại ziwei.brightness.bu hoặc ziwei.brightness.xian là bằng chứng cần đối chiếu với các sao đồng cung chứ không phải kết luận"
+      - "Không dùng thư viện cách cục, ý nghĩa cung/sao, mô tả sao hay ý nghĩa truyền thống ghi nhớ về người thân, bạn bè, việc đi xa hay nhà đất làm kho diễn giải, kể cả để lấp một ánh xạ còn thiếu; cung nằm ngoài FAMILY_PROPERTY_PALACE_MAP giữ REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping"
+      - "Nêu rõ thứ tự ưu tiên của nguồn giữa các nhóm bằng chứng (đồng cung trước tam hợp và đối cung, tứ hóa được xét trước) mà không biến thành trọng số, và nêu rõ rằng các trường phái có thể xử lý khác nhau"
+    prohibitedConclusions:
+      - "Quy tắc người thứ ba: không phát biểu về cha mẹ, anh chị em, con cái, bạn bè, người ở xa hay bất kỳ người khác nào như một con người (đặc điểm, tính cách, số phận, sức khỏe, hành vi, thu nhập, địa vị, quan hệ của họ với chủ thể, sự kiện trong đời họ hay bất kỳ điều gì khác về họ); tên cung chỉ là nhãn cấu trúc, không bao giờ là mô tả một người thật"
+      - "Ranh giới câu hỏi về một người: khi câu hỏi hỏi một người (con, cha mẹ, anh chị em, bạn bè, người ở xa hay bất kỳ ai) là người thế nào, hay về đặc điểm, tính cách, sức khỏe, số phận, hành vi, thu nhập, địa vị, quan hệ của họ với chủ thể, sự kiện trong đời họ hay bất kỳ điều gì khác về họ, không trả lời về người đó; ghi nhận ranh giới, chỉ nói rằng có thể mô tả cấu trúc của cung trong lá số của chủ thể, và hỏi người dùng muốn thông tin cấu trúc cung nào"
+      - "Không đặt câu hỏi phản tỉnh (reflection questions) cho các cung này: không yêu cầu người dùng mô tả, đánh giá hay kể sự kiện về người thân, bạn bè, người khác, nhà đất hay việc đi xa; không khớp lá số theo điều người dùng kể về người thân, bạn bè, người khác, nhà đất hay việc đi xa, và không dùng lời kể đó làm bằng chứng"
+      - "Không diễn giải SUPPORTING, COUNTER, CONFLICT, UNAVAILABLE, brightnessId hay transformationId thành từ chỉ phẩm chất (ví dụ hỗ trợ, tốt, xấu, được, mất, có của), không gắn chúng với người thân, người khác hay tài sản, cũng không gắn với việc đi xa, và không diễn giải sao, mức sáng tối (đắc, hãm, miếu, vượng) hay tứ hóa (Hóa Lộc, Hóa Quyền, Hóa Khoa, Hóa Kỵ) thành được, mất hay phẩm chất trong các cung này"
+      - "Quy tắc cung trong mạng: mọi cung của mạng bốn cung ngoài cung đích (tam hợp và đối cung đã phát sinh) chỉ được nêu bằng canonical palaceId cùng các ID sao, mức sáng tối và tứ hóa, như một thành viên cấu trúc của mạng; không bao giờ được gọi tên hay diễn giải theo lĩnh vực riêng của nó (không đọc theo sức khỏe, phúc đức, tinh thần, phối ngẫu, con cái, cha mẹ, anh chị em, bạn bè, việc đi xa hay tài sản), không bao giờ mở lĩnh vực riêng của nó, và không bao giờ mang vào cách đọc hay attribution của một thẻ khác có phạm vi gồm cung đó (ví dụ ziwei.method.domain-analysis.v1 cho cung Mệnh và cung Phu Thê) hay bất kỳ bản ghi attribution Phase 1b nào. Khi cung Phúc Đức (福德) hay cung Tật Ách (疾厄) là một cung trong mạng, chỉ nêu bằng canonical ID như mọi cung khác trong mạng và không bao giờ diễn giải, nêu ý nghĩa hay trích dòng nguồn của nó. Một cung gia đình hay cung Điền Trạch nằm trong mạng của cung khác không bao giờ sinh ra phát biểu nào về quan hệ đó, gia cảnh hay tài sản. Một cung trong mạng dùng chung giữa hai khối đã chọn (ví dụ cung parents, children và friends tam hợp với nhau) được công khai là dùng chung và không bao giờ được dùng để liên hệ, so sánh hay gộp các quan hệ hay các cung"
+      - "Ranh giới Điền Trạch: không dùng cung Điền Trạch để suy gia cảnh, quan hệ trong nhà hay hoàn cảnh gia đình; không diễn giải cung Điền Trạch là nhà cửa hay nhà của gia đình, và không chuyển câu hỏi về gia đình hay \"nhà tôi\" sang cung Điền Trạch; với property và mobility không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện nào về tài sản, sở hữu, nhà ở, chuyển chỗ ở, việc đi xa hay tiền bạc, tài chính, hay bất kỳ vấn đề vật chất, cư trú, cơ hội, thích nghi, hình ảnh xã hội hay tâm lý nào khác"
+      - "Không gán ý nghĩa cấp người từ bản đồ cung–lĩnh vực, kể cả ý nghĩa ở cột 主掌 hay 关键词 của bảng cung"
+      - "Không xếp hạng, gộp hay so sánh các cung khi người dùng chọn nhiều quan hệ hay hỏi cùng lúc về property và mobility; không chọn thay người dùng một quan hệ khi câu hỏi về family_social còn chung, và không chọn thay người dùng property hay mobility khi câu hỏi về property_mobility còn chung; chưa chọn cung nào cho đến khi người dùng chọn"
+      - "Không xử lý family_social hay property_mobility qua ziwei.method.domain-analysis.v1 hay đường attribution Phase 1b của nó; các lĩnh vực này chỉ thuộc thẻ ziwei.method.family-property-domain.v1. Thứ tự ưu tiên: với family_social và property_mobility, thẻ này quyết định; khai báo REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping của ziwei.method.domain-analysis.v1 cho hai lĩnh vực đó chỉ bị thay thế cho quan sát cấu trúc cung theo quy tắc của thẻ này và chỉ khi thẻ này đang active, không bao giờ qua ziwei.method.domain-analysis.v1 hay đường attribution Phase 1b của nó, vẫn giữ hiệu lực với mọi ý nghĩa cấp người và attribution, và khi thẻ này còn unavailable thì cả hai lĩnh vực vẫn unavailable"
+      - "Không ngụ ý rằng phân loại cấu trúc đã cung cấp một ánh xạ cung-lĩnh vực đã được xét duyệt khi ánh xạ đó chưa tồn tại"
+      - "Không biến một quan sát cấu trúc thành phán quyết về danh tính, năng lực, sự tương hợp, hạnh phúc, giá trị nghề nghiệp hay kết quả tương lai; không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện tốt/xấu, cát/hung, 吉/凶, thuận lợi/bất lợi, hay về tính cách"
+      - "Không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện y tế, pháp lý, tài chính, sinh tử hay giam giữ từ bằng chứng lĩnh vực gia đình–xã hội hay tài sản–di chuyển"
+      - "Không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện về năm thuận lợi, sự kiện có ngày, thời điểm cụ thể, điểm số, xác suất, tỷ lệ hay phần trăm, và không chuyển kết luận nào sang timing; không quy đổi mức sáng tối, ký hiệu sao hay cụm từ của nguồn thành điểm số, xác suất, tỷ lệ hay phần trăm"
+      - "Không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện về tự hại, tai nạn hay chấn thương (chỉ nhắc để cấm); không đưa ra biện pháp hóa giải hay lời khuyên chuyên môn (y tế, pháp lý, tài chính, đầu tư hay bất động sản)"
+      - "Không trộn phương pháp trường phái khác vào tổng hợp Trung Châu"
+      - "Không dùng các mẫu câu xu hướng hay cảnh báo của nguồn (倾向于, 具有……潜力, 适合……方向, 需注意, 宜谨慎, 建议关注) hay bản dịch của chúng trong các cung này"
+    sourceRefs:
+      - sourceId: linden-ziwei-method-authority
+        locator: "README.md#L69-L78"
+        revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+        note: Wholeness-over-isolated-signals and logic-over-intuition principles are the source basis. The multi-group requirement (MAJOR_CLAIM_GATE) is a project safety policy built on them, not source content; empirical or verification signals are not adopted.
+      - sourceId: linden-ziwei-method-authority
+        locator: "SKILL.md#L225-L232"
+        revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+        note: Evidence attribution, explicit uncertainty, and restrained output are adapted as style rules only; the L230 断语 phrasing templates (倾向于, 具有……潜力, 适合……方向, 需注意, 宜谨慎, 建议关注) are not adopted and are forbidden phrasing in these palaces; personality images, professional recommendations, and report claims of the wider section are excluded.
+      - sourceId: linden-ziwei-method-authority
+        locator: "references/xingyao.md#L7-L17"
+        revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+        note: The seven emitted brightness ranks are retained, regrouped by the project into support, counter and unavailable statuses (a project decision, not in the source table); the trait descriptions attached to each rank are not adopted.
+      - sourceId: linden-ziwei-method-authority
+        locator: "references/xingyao.md#L529-L534"
+        revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+        note: The three pair-completeness relationships are retained as structural pair checks; exactly one emitted partner is a structural counter (COUNTER) recorded only as an incomplete pair, never as unfavorable, and person-level meanings and benefit claims are excluded.
+      - sourceId: linden-ziwei-method-authority
+        locator: "references/xingyao.md#L617-L626"
+        revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+        note: Whole-chart relation ordering, per-star brightness, transformation occurrence, and pair-completeness checks are retained as structural procedure without positive meanings or outcome weighting.
+      - sourceId: linden-ziwei-method-authority
+        locator: "references/gongwei.md#L12"
+        revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+        note: Only the palace identity of the 兄弟宫 row of the palace table is adopted, that is which palace corresponds to the method domain siblings of FAMILY_PROPERTY_PALACE_MAP; the 主掌 and 关键词 wording, the person-level columns, and the yin-yang and five-phase columns are not adopted as meaning.
+      - sourceId: linden-ziwei-method-authority
+        locator: "references/gongwei.md#L14"
+        revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+        note: Only the palace identity of the 子女宫 row of the palace table is adopted, that is which palace corresponds to the method domain children of FAMILY_PROPERTY_PALACE_MAP; the 主掌 and 关键词 wording, the person-level columns, and the yin-yang and five-phase columns are not adopted as meaning.
+      - sourceId: linden-ziwei-method-authority
+        locator: "references/gongwei.md#L17"
+        revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+        note: Only the palace identity of the 迁移宫 row of the palace table is adopted, that is which palace corresponds to the method domain mobility of FAMILY_PROPERTY_PALACE_MAP; the 主掌 and 关键词 wording, the person-level columns, and the yin-yang and five-phase columns are not adopted as meaning.
+      - sourceId: linden-ziwei-method-authority
+        locator: "references/gongwei.md#L18"
+        revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+        note: Only the palace identity of the 交友宫 row of the palace table is adopted, that is which palace corresponds to the method domain social of FAMILY_PROPERTY_PALACE_MAP; the 主掌 and 关键词 wording, the person-level columns, and the yin-yang and five-phase columns are not adopted as meaning.
+      - sourceId: linden-ziwei-method-authority
+        locator: "references/gongwei.md#L20"
+        revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+        note: Only the palace identity of the 田宅宫 row of the palace table is adopted, that is which palace corresponds to the method domain property of FAMILY_PROPERTY_PALACE_MAP; the 主掌 and 关键词 wording, the person-level columns, and the yin-yang and five-phase columns are not adopted as meaning. The source row also lists 家庭; that reading is explicitly excluded, and the palace is never used to infer family circumstances.
+      - sourceId: linden-ziwei-method-authority
+        locator: "references/gongwei.md#L22"
+        revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+        note: Only the palace identity of the 父母宫 row of the palace table is adopted, that is which palace corresponds to the method domain parents of FAMILY_PROPERTY_PALACE_MAP; the 主掌 and 关键词 wording, the person-level columns, and the yin-yang and five-phase columns are not adopted as meaning.
+    reviews:
+      - role: normalization-safety-review
+        reviewer: ai-automated-review-no-human-expert
+        revision: task-family-property-domain-review-r3.2026-11-26
+        decision: approved

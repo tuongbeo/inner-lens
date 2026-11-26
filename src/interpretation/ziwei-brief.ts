@@ -3,7 +3,8 @@ import { type Overview, type OverviewEvidence, type OverviewSection } from "./ov
 
 export const ZIWEI_REQUIRED_DOMAINS = ["life", "career", "wealth", "relationship", "health"] as const;
 
-export type ZiweiDomain = (typeof ZIWEI_REQUIRED_DOMAINS)[number] | "social" | "mobility";
+export type ZiweiDomain = (typeof ZIWEI_REQUIRED_DOMAINS)[number] | "social" | "mobility"
+  | "siblings" | "children" | "parents" | "property";
 
 export type ZiweiEvidence = OverviewEvidence;
 export type ZiweiInterpretationSection = OverviewSection<ZiweiDomain>;
@@ -26,9 +27,20 @@ const domainPalaceNames: Record<ZiweiDomain, readonly string[]> = {
   health: ["疾厄", "Tật Ách"],
   social: ["仆役", "僕役", "交友", "Nô Bộc"],
   mobility: ["迁移", "遷移", "Thiên Di"],
+  siblings: ["兄弟", "Huynh Đệ"],
+  children: ["子女", "子息", "Tử Nữ", "Tử Tức"],
+  parents: ["父母", "Phụ Mẫu"],
+  property: ["田宅", "Điền Trạch"],
 };
 
 const SCHOOL_DECLARATION = "ziwei.school.zhongzhou.v1";
+
+/** Wave 2a: the six extension domains belong to the extension card, never to ziwei.method.domain-analysis.v1. */
+const EXTENSION_DOMAINS: ReadonlySet<ZiweiDomain> = new Set(["social", "mobility", "siblings", "children", "parents", "property"]);
+
+function methodCardFor(domain: ZiweiDomain): string {
+  return EXTENSION_DOMAINS.has(domain) ? "ziwei.method.family-property-domain.v1" : "ziwei.method.domain-analysis.v1";
+}
 
 function text(value: unknown): string { return typeof value === "string" ? value : ""; }
 function record(value: unknown, label: string): Record<string, unknown> {
@@ -80,7 +92,7 @@ export function createZiweiInterpretationBrief(rawProfile: unknown, suppliedSubj
       evidence: evidenceFor(domain, palace),
       mechanism: mapped ? "reviewed-method-card" as const : "unavailable-no-reviewed-canonical-mapping" as const,
       mappingStatus: mapped ? "available" as const : "unavailable" as const,
-      methodCardIds: mapped ? ["ziwei.method.domain-analysis.v1"] : [],
+      methodCardIds: mapped ? [methodCardFor(domain)] : [],
     };
   });
   const subject = suppliedSubject?.trim() || text(profile.input?.subjectName).trim();

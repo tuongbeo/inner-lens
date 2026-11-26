@@ -1,4 +1,4 @@
-import { ZIWEI_DOMAIN_PALACE, ziweiDomainResolvesTo } from "../domain-palace-map.js";
+import { ZIWEI_EXTENDED_DOMAIN_PALACE, ziweiTargetPalaces } from "../domain-palace-map.js";
 import type { InsightSystem } from "../../core/contracts.js";
 import { validateInterpretationReportV2 } from "../../reports/validate-report-v2.js";
 import type { InterpretationReportV2, ReadingContractV2 } from "../../reports/v2-types.js";
@@ -224,25 +224,121 @@ function validateDomainAnalysisDomains(state: ValidationState): void {
   // Its evidence, method, claim, and safety bindings remain enforced elsewhere.
 }
 
+const FAMILY_PROPERTY_CARD = "ziwei.method.family-property-domain.v1";
+const DOMAIN_ANALYSIS_CARD = "ziwei.method.domain-analysis.v1";
+
+/** Method cards cited by a domain block's supporting or counter evidence. */
+function blockMethodCardIds(block: { supportingEvidence: readonly { methodCardId: string }[]; counterEvidence: readonly { methodCardId: string }[] }): Set<string> {
+  return new Set([...block.supportingEvidence, ...block.counterEvidence].map(({ methodCardId }) => methodCardId));
+}
+
+/** Wave 2a domains: every extended common domain and each of its method domains. */
+function isZiweiExtensionDomain(domain: string): boolean {
+  return Object.entries(ZIWEI_EXTENDED_DOMAIN_PALACE).some(([commonDomain, palaces]) =>
+    domain === commonDomain || (palaces !== undefined && Object.hasOwn(palaces, domain)));
+}
+
+const PALACE_PATH = /^palaces\[(\d+)\]/;
+/** Top-level Life-Body facts: disclosure-only for the extension card, allowed outside the network. */
+const LIFE_BODY_PATHS: ReadonlySet<string> = new Set(["lifePalaceId", "bodyPalaceId"]);
+
+/** Palace record index -> its palace, opposite and trine palace IDs, read from the evidence index. */
+function palaceNetworks(context: InterpretationContextV1): Map<string, Set<string>> {
+  const byIndex = new Map<string, { palace?: string; members: string[] }>();
+  for (const entry of context.evidenceIndex) {
+    const match = /^palaces\[(\d+)\]\.(palaceId|oppositePalaceId|trinePalaceIds\[\d+\])$/.exec(entry.factPath);
+    if (match === null) continue;
+    const record = byIndex.get(match[1]!) ?? { members: [] };
+    if (match[2] === "palaceId") record.palace = entry.canonicalIds[0];
+    record.members.push(...entry.canonicalIds);
+    byIndex.set(match[1]!, record);
+  }
+  const networks = new Map<string, Set<string>>();
+  for (const { palace, members } of byIndex.values()) if (palace !== undefined) networks.set(palace, new Set(members));
+  return networks;
+}
+
+/** Palaces an evidence reference is about: its owning palace record and any palace it names. */
+function evidencePalaces(context: InterpretationContextV1, evidence: { factPath: string; canonicalIds: readonly string[] }): string[] {
+  const palaces = evidence.canonicalIds.filter((id) => id.startsWith("ziwei.palace."));
+  const owner = PALACE_PATH.exec(evidence.factPath);
+  if (owner !== null) {
+    const record = context.evidenceIndex.find(({ factPath }) => factPath === `palaces[${owner[1]}].palaceId`);
+    if (record !== undefined) palaces.push(...record.canonicalIds);
+  }
+  return palaces;
+}
+
 /**
- * A Ziwei domain block of the contract's common domain must cite supporting evidence carrying the
- * reviewed target palace. Blocks for other requested domains (a two-domain question) are not bound.
+ * Card-bound palace rules for Ziwei material blocks (domainAnalysis and structuralDiagnosis):
+ * - S4: the extension domains belong only to ziwei.method.family-property-domain.v1, never to
+ *   ziwei.method.domain-analysis.v1 (REPORT_DOMAIN_METHOD_CARD_MISMATCH).
+ * - A block citing the family/property card must use a domain that resolves to target palaces of the
+ *   contract's common domain and cite one of them (REPORT_DOMAIN_TARGET_PALACE_MISSING); every palace
+ *   its evidence is about must lie in the 4-palace network (target, emitted trines, emitted opposite)
+ *   of a target palace, except the disclosure-only lifePalaceId/bodyPalaceId facts
+ *   (REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK).
+ * - Phase 1a (domainAnalysis only, unchanged): a domain block of the contract's common domain must cite
+ *   its mapped target palace; blocks for other requested domains are not bound.
  */
 function validateDomainTargetPalace(state: ValidationState): void {
   if (state.report === null || state.context === null || state.context.system !== "ziwei") return;
-  const commonDomain = state.context.readingContract.commonDomain;
-  if (commonDomain === undefined) return;
-  const targetPalace = ZIWEI_DOMAIN_PALACE[commonDomain];
-  if (targetPalace === undefined) return;
-  for (const [index, block] of state.report.domainAnalysis.entries()) {
-    if (!ziweiDomainResolvesTo(block.domain, commonDomain)) continue;
-    if (!block.supportingEvidence.some((evidence) => evidence.canonicalIds.includes(targetPalace))) {
-      error(
-        state,
-        "REPORT_DOMAIN_TARGET_PALACE_MISSING",
-        `/report/domainAnalysis/${index}/supportingEvidence`,
-        "Domain analysis must cite evidence from the mapped target palace.",
-      );
+  const context = state.context;
+  const commonDomain = context.readingContract.commonDomain;
+  const sections = [
+    ["domainAnalysis", state.report.domainAnalysis],
+    ["structuralDiagnosis", state.report.structuralDiagnosis],
+  ] as const;
+  let networks: Map<string, Set<string>> | undefined;
+  for (const [section, blocks] of sections) {
+    for (const [index, block] of blocks.entries()) {
+      const base = `/report/${section}/${index}`;
+      const cards = blockMethodCardIds(block);
+      if (cards.has(DOMAIN_ANALYSIS_CARD) && isZiweiExtensionDomain(block.domain)) {
+        error(
+          state,
+          "REPORT_DOMAIN_METHOD_CARD_MISMATCH",
+          `${base}/domain`,
+          `The family_social and property_mobility domains belong only to ${FAMILY_PROPERTY_CARD}, never to ${DOMAIN_ANALYSIS_CARD}.`,
+        );
+      }
+      if (commonDomain === undefined) continue;
+      const targetPalaces = ziweiTargetPalaces(block.domain, commonDomain);
+      const familyCard = cards.has(FAMILY_PROPERTY_CARD);
+      if (targetPalaces.length === 0) {
+        if (familyCard) {
+          error(
+            state,
+            "REPORT_DOMAIN_TARGET_PALACE_MISSING",
+            `${base}/domain`,
+            "A family/property extension block must use a method domain of the reading's common domain and cite its mapped target palace.",
+          );
+        }
+        continue;
+      }
+      if (section === "structuralDiagnosis" && !familyCard) continue;
+      if (!block.supportingEvidence.some((evidence) => targetPalaces.some((palace) => evidence.canonicalIds.includes(palace)))) {
+        error(
+          state,
+          "REPORT_DOMAIN_TARGET_PALACE_MISSING",
+          `${base}/supportingEvidence`,
+          "Domain analysis must cite evidence from the mapped target palace.",
+        );
+      }
+      if (!familyCard) continue;
+      networks ??= palaceNetworks(context);
+      const allowed = new Set(targetPalaces.flatMap((palace) => [...(networks!.get(palace) ?? [palace])]));
+      const outside = [...block.supportingEvidence, ...block.counterEvidence].some((evidence) =>
+        !LIFE_BODY_PATHS.has(evidence.factPath)
+        && evidencePalaces(context, evidence).some((palace) => !allowed.has(palace)));
+      if (outside) {
+        error(
+          state,
+          "REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK",
+          `${base}/supportingEvidence`,
+          "A family/property extension block may cite only its target palace, that palace's emitted trine and opposite palaces, and the Life-Body facts.",
+        );
+      }
     }
   }
 }

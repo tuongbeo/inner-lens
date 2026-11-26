@@ -75,6 +75,8 @@ interface Fixture {
  * so they are reached only by the `relationship` fixtures below. The gate itself is unchanged.
  */
 const relationshipScope = { domains: ["relationship"], commonDomain: "relationship_partnership" };
+/** Wave 2a (Task 9): the family/property extension card is planned only for family_social and property_mobility. */
+const familyScope = { domains: ["siblings"], commonDomain: "family_social" };
 
 function baziFixture(schoolProfileId: string, relationship = false): Fixture {
   return {
@@ -102,9 +104,9 @@ function baziFixture(schoolProfileId: string, relationship = false): Fixture {
   };
 }
 
-function ziweiFixture(relationship = false): Fixture {
+function ziweiFixture(relationship = false, family = false): Fixture {
   return {
-    id: `ziwei/1991-02-01T19:45${relationship ? "/relationship" : ""}`,
+    id: `ziwei/1991-02-01T19:45${relationship ? "/relationship" : ""}${family ? "/family_social" : ""}`,
     prepare: async () => {
       const canonicalResult = await new ZiweiCalculator().calculate({
         system: "ziwei",
@@ -120,6 +122,7 @@ function ziweiFixture(relationship = false): Fixture {
           language: "en",
           schoolProfileId: "ziwei.school.zhongzhou.v1",
           ...(relationship ? relationshipScope : {}),
+          ...(family ? familyScope : {}),
         } as never,
       });
     },
@@ -198,6 +201,7 @@ const fixtures: Fixture[] = [
   baziFixture("bazi.school.ziping-structure.v1", true),
   ziweiFixture(),
   ziweiFixture(true),
+  ziweiFixture(false, true),
   ziweiTemporalFixture(),
   // Four casts, together covering all seven Liuyao cards: the month/day strength markers
   // (`liuyao.state.month-broken` in particular) and the twelve `common.branch.*` IDs that six of

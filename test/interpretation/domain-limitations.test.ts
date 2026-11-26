@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { ZIWEI_EXTENDED_DOMAIN_PALACE } from "../../src/interpretation/domain-palace-map.js";
+
 import {
+  BAZI_DOMAIN_UNAVAILABLE_LIMITATION,
   DOMAIN_LIMITATIONS,
   MAPPING_REVIEW_LIMITATION,
   domainLimitations,
@@ -68,5 +71,63 @@ describe("domainLimitations", () => {
       DOMAIN_LIMITATIONS.wealth_resources!.en,
       MAPPING_REVIEW_LIMITATION.en,
     ]);
+  });
+});
+
+describe("domainLimitations bazi unavailable-domain limitation", () => {
+  it("carries the exact fixed vi copy and an en equivalent", () => {
+    expect(BAZI_DOMAIN_UNAVAILABLE_LIMITATION.vi).toBe(
+      "Chưa có cấu trúc Bát Tự đã review cho lĩnh vực này; chỉ có dữ kiện đã tính.",
+    );
+    expect(BAZI_DOMAIN_UNAVAILABLE_LIMITATION.en.length).toBeGreaterThan(0);
+  });
+
+  it.each(["property_mobility", "family_social"] as const)("appends the line after the domain line for bazi %s in vi and en", (domain) => {
+    for (const lang of ["vi", "en"] as const) {
+      expect(domainLimitations("bazi", contract(lang, domain))).toEqual([
+        DOMAIN_LIMITATIONS[domain]![lang],
+        BAZI_DOMAIN_UNAVAILABLE_LIMITATION[lang],
+      ]);
+    }
+  });
+
+  it.each(["relationship_partnership", "career_authority"] as const)("does not add the line for bazi %s", (domain) => {
+    for (const lang of ["vi", "en"] as const) {
+      expect(domainLimitations("bazi", contract(lang, domain))).not.toContain(BAZI_DOMAIN_UNAVAILABLE_LIMITATION[lang]);
+    }
+  });
+
+  it("does not add the line for ziwei property_mobility", () => {
+    // Task 9: Ziwei property_mobility is mapped now, so the mapping-review line follows STRUCTURE_ONLY.
+    expect(domainLimitations("ziwei", contract("en", "property_mobility")))
+      .toEqual([DOMAIN_LIMITATIONS.property_mobility!.en, MAPPING_REVIEW_LIMITATION.en]);
+  });
+
+  it("adds the line exactly once", () => {
+    const lines = domainLimitations("bazi", contract("vi", "family_social"));
+    expect(lines.filter((l) => l === BAZI_DOMAIN_UNAVAILABLE_LIMITATION.vi)).toHaveLength(1);
+  });
+});
+
+describe("domainLimitations with the shipped wave 2a Ziwei mapping (Task 9, U4)", () => {
+  // Intentional update: the Task 4 tests mutated an empty ZIWEI_EXTENDED_DOMAIN_PALACE; Task 9 ships
+  // the family_social and property_mobility entries, so the shipped map is exercised directly.
+  it.each(["family_social", "property_mobility"] as const)("ziwei %s: STRUCTURE_ONLY then the mapping-review limitation", (domain) => {
+    expect(Object.hasOwn(ZIWEI_EXTENDED_DOMAIN_PALACE, domain)).toBe(true);
+    for (const lang of ["vi", "en"] as const) {
+      expect(domainLimitations("ziwei", contract(lang, domain))).toEqual([
+        DOMAIN_LIMITATIONS[domain]![lang],
+        MAPPING_REVIEW_LIMITATION[lang],
+      ]);
+    }
+  });
+
+  it.each(["family_social", "property_mobility"] as const)("bazi %s: STRUCTURE_ONLY then the Bazi unavailable line, no mapping-review limitation", (domain) => {
+    for (const lang of ["vi", "en"] as const) {
+      expect(domainLimitations("bazi", contract(lang, domain))).toEqual([
+        DOMAIN_LIMITATIONS[domain]![lang],
+        BAZI_DOMAIN_UNAVAILABLE_LIMITATION[lang],
+      ]);
+    }
   });
 });

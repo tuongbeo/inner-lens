@@ -171,9 +171,11 @@ async function runZiweiInterpretationFlow(input: AnnualInput) {
   // `prepare_interpretation` itself consults -- 5 of 7 Ziwei methods are active as of Task 1 of
   // the integration-release plan, restated here as a live assertion rather than trusted prose.
   const expectedZiweiMethods = runtimeValidationManifest.methods.filter((method) => (
-    // I2: this reading has no commonDomain, so the relationship-attribution card is not planned.
+    // I2: this reading has no commonDomain, so the relationship-attribution card is not planned, nor
+    // (Task 9, wave 2a) the family/property card, planned only for family_social and property_mobility.
     method.system === "ziwei" && method.schoolProfileId === "ziwei.school.zhongzhou.v1"
       && method.id !== "ziwei.method.relationship-attribution.v1"
+      && method.id !== "ziwei.method.family-property-domain.v1"
   ));
   expect(context.methodPlan.map(({ status }: { status: string }) => status).sort())
     .toEqual(expectedZiweiMethods.map(({ state }) => state).sort());

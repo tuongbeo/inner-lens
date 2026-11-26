@@ -150,7 +150,9 @@ async function liuyaoFixture(): Promise<SystemFixture> {
  * `unavailable`.
  */
 // I2: these readings carry no commonDomain, so the relationship-attribution cards are not planned.
-const notRelationshipCard = ({ id }: { id: string }) => !id.endsWith(".method.relationship-attribution.v1");
+// Task 9 (wave 2a): the family/property card is domain-scoped too (family_social, property_mobility only).
+const notRelationshipCard = ({ id }: { id: string }) =>
+  !id.endsWith(".method.relationship-attribution.v1") && id !== "ziwei.method.family-property-domain.v1";
 
 function expectedMethodStatuses(system: string, schoolProfileId: string): Record<string, string> {
   return Object.fromEntries(

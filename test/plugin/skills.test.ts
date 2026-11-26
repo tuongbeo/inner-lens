@@ -62,8 +62,9 @@ const systems = [
     schemaVersion: "omds.ziwei-profile.v1",
     tool: "generate_personal_profile",
     // Task 10 (career attribution layers) added ziwei.method.career-attribution.v1;
-    // relationship attribution Task 6 added ziwei.method.relationship-attribution.v1.
-    cards: 11,
+    // relationship attribution Task 6 added ziwei.method.relationship-attribution.v1;
+    // domain framework Phase 2 Task 7 added the unavailable ziwei.method.family-property-domain.v1.
+    cards: 12,
   },
 ];
 
@@ -633,6 +634,24 @@ describe("generated Skill package", () => {
     for (const file of ["src/index.ts", "src/server/create-server.ts"]) {
       expect(readFileSync(join(root, file), "utf8")).not.toMatch(/generate-plugin-skills|skills\/interpret-/);
     }
+  });
+});
+
+describe("SKILL.md size budget", () => {
+  // Phase 2 D8: owner target <= 9,600 chars (hard limit 10,000) leaves headroom for Waves 2a-2c.
+  it("ziwei SKILL.md leaves headroom for Phase 2", () => {
+    for (const entry of systems.filter((candidate) => candidate.system === "ziwei" || candidate.system === "bazi")) {
+      const { skillMarkdown } = renderSystemSkill(entry.system, entry.profileId);
+      expect(skillMarkdown.length, `interpret-${entry.system}`).toBeLessThanOrEqual(9_600);
+    }
+  });
+
+  // Final-review fix wave (Minor 2): renderSystemSkill above is the isolated render; the shipped,
+  // packaged files on disk are what the plugin carries (bazi is longer there), so pin those too.
+  it("the shipped SKILL.md files on disk stay within the Phase 2 budget", () => {
+    const length = (system: string) => readFileSync(join(root, "skills", `interpret-${system}`, "SKILL.md"), "utf8").length;
+    for (const system of ["ziwei", "bazi"]) expect(length(system), `interpret-${system}`).toBeLessThanOrEqual(9_600);
+    for (const system of ["ziwei", "bazi", "liuyao"]) expect(length(system), `interpret-${system}`).toBeLessThan(10_000);
   });
 });
 

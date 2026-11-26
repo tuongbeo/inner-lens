@@ -212,6 +212,11 @@ const canonicalCompatibilityManifest = deepFreeze({
       "state": "active",
       "version": 1
     },
+    "ziwei.method.family-property-domain.v1": {
+      "impact": "ziwei",
+      "state": "active",
+      "version": 1
+    },
     "ziwei.method.four-transformations.v1": {
       "impact": "ziwei",
       "state": "active",

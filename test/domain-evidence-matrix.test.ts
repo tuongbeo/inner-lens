@@ -11,6 +11,7 @@ import {
   assertEvidenceKindsAreValid,
 } from "../src/interpretation/domain-evidence-matrix.js";
 import { createLiuyaoInterpretationBrief } from "../src/interpretation/liuyao-brief.js";
+import { buildCareerFixtures } from "./support/career-fixture.js";
 import { createZiweiInterpretationBrief } from "../src/interpretation/ziwei-brief.js";
 
 describe("assertEvidenceKindsAreValid", () => {
@@ -29,6 +30,16 @@ describe("assertEvidenceKindsAreValid", () => {
       birth: { birthDate: "1991-02-01", birthTime: "19:45", timezone: "Asia/Ho_Chi_Minh", gender: "M", subjectName: "Nguyễn Văn A" },
     });
     const brief = createZiweiInterpretationBrief(result);
+    expect(assertEvidenceKindsAreValid(ZIWEI_DOMAIN_EVIDENCE_MATRIX, brief.sections)).toEqual([]);
+  });
+
+  it("declares the new Ziwei domains and finds no violations on a full chart", async () => {
+    for (const domain of ["siblings", "children", "parents", "property"] as const) {
+      expect(ZIWEI_DOMAIN_EVIDENCE_MATRIX[domain]).toEqual(ZIWEI_DOMAIN_EVIDENCE_MATRIX.life);
+    }
+    const { ziwei } = await buildCareerFixtures();
+    const brief = createZiweiInterpretationBrief(ziwei);
+    expect(brief.sections.map((section) => section.domain)).toEqual(expect.arrayContaining(["siblings", "children", "parents", "property"]));
     expect(assertEvidenceKindsAreValid(ZIWEI_DOMAIN_EVIDENCE_MATRIX, brief.sections)).toEqual([]);
   });
 

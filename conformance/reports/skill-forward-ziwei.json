@@ -112,6 +112,11 @@
     "ziwei.method.relationship-attribution.v1 / partial-or-conflicting-texts-in-limitations: no partial or conflicting attribution was matched, so no source disagreement is disclosed.",
     "ziwei.method.relationship-attribution.v1 / counter-evidence-and-limits: no attribution is stated, so no attribution counter-check applies.",
     "ziwei.method.relationship-attribution.v1 / unresolved-disputes-and-limits: no methodology dispute is recorded for the Zhongzhou school, and no attribution resolves or takes a side in any school difference.",
-    "ziwei.method.relationship-attribution.v1 / ai-review-limitation-when-scaffolded: no relationship attribution was matched, so this card adds no AI-review limitation."
+    "ziwei.method.relationship-attribution.v1 / ai-review-limitation-when-scaffolded: no relationship attribution was matched, so this card adds no AI-review limitation.",
+    "ziwei.method.family-property-domain.v1 / requested-domain-and-target: no family_social or property_mobility domain was requested, so no extension palace is selected.",
+    "ziwei.method.family-property-domain.v1 / methodological-evidence-groups: no extension palace is selected, so no methodological group is formed for it.",
+    "ziwei.method.family-property-domain.v1 / supporting-and-counter-evidence: no extension palace is selected, so no support or counter group exists for it.",
+    "ziwei.method.family-property-domain.v1 / overlap-conflicts-and-unavailable: no family_social or property_mobility domain was requested, so no extension evidence is drawn, and no evidence is double-counted.",
+    "ziwei.method.family-property-domain.v1 / provenance-and-reflection: no statement about any relative, friend or other person and no property inference is made."
   ]
 }

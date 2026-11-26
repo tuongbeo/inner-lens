@@ -22,7 +22,7 @@ describe("domain routing skill wording", () => {
       expect(step7).toBeDefined();
       expect(step5).not.toContain("Write the visible answer in the six-part shape");
       expect(step5).toContain("is written only after the validator result (step 7)");
-      expect(step7).toContain("Stop after the validator result. Then, without calling another tool, write the six-part answer from the returned `validatedReport` or fallback only.");
+      expect(step7).toContain("Stop after the validator result. Then, without calling another tool, write the six-part answer from only the returned `validatedReport` or the attempt-two facts-only `fallback`. The attached report widget renders automatically.");
     });
   }
 

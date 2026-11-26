@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { ZIWEI_EXTENDED_DOMAIN_PALACE } from "../../src/interpretation/domain-palace-map.js";
+
 import { BaziCalculator } from "../../src/calculators/bazi-calculator.js";
 import { LiuyaoCalculator } from "../../src/calculators/liuyao-calculator.js";
 import { ZiweiCalculator } from "../../src/calculators/ziwei-calculator.js";
@@ -734,6 +736,65 @@ describe("runtime report validation", () => {
         expect.objectContaining({ path: "/report/domainAnalysis/0/supportingEvidence" }),
       ]);
     });
+  });
+
+  // Task 9 fix round 1: the shipped wave 2a map is used directly (siblings -> ziwei.palace.siblings);
+  // the earlier injected map mutated ZIWEI_EXTENDED_DOMAIN_PALACE and deleted its shipped entry.
+  describe("extended target-palace rule (shipped family_social map)", () => {
+    const SIBLINGS_ID = "ziwei.palace.siblings" as CanonicalId;
+    const FAMILY_IDS = Object.values(ZIWEI_EXTENDED_DOMAIN_PALACE.family_social!);
+
+    async function extInput(domain: string, citeSiblings: boolean) {
+      const input = await activeInput();
+      const siblings = input.context.evidenceIndex.find(({ canonicalIds }) => canonicalIds.includes(SIBLINGS_ID))!;
+      const other = input.context.evidenceIndex.find(({ canonicalIds }) => !canonicalIds.some((id) => FAMILY_IDS.includes(id)))!;
+      const source = citeSiblings ? siblings : other;
+      const readingContract = { ...contract(), domains: [domain], commonDomain: "family_social" as const };
+      const block = (input.report as any).domainAnalysis[0];
+      block.domain = domain;
+      block.supportingEvidence = [{
+        ...block.supportingEvidence[0],
+        evidenceId: source.evidenceId,
+        factPath: source.factPath,
+        canonicalIds: [...source.canonicalIds],
+        temporalLayer: source.temporalLayer,
+        provenanceRef: source.provenanceRef,
+      }];
+      (input.report as any).readingContract = readingContract;
+      input.readingContract = readingContract as any;
+      (input as any).context = Object.freeze({ ...input.context, readingContract });
+      return input;
+    }
+    const errorsFor = async (input: Awaited<ReturnType<typeof activeInput>>) =>
+      (await validateActive(input)).errors.filter(({ code }) => code === "REPORT_DOMAIN_TARGET_PALACE_MISSING");
+
+    it("accepts a method-domain block citing its mapped palace", async () => {
+      expect(await errorsFor(await extInput("siblings", true))).toEqual([]);
+    });
+
+    it("flags a method-domain block that does not cite its mapped palace", async () => {
+      expect(await errorsFor(await extInput("siblings", false))).toEqual([
+        expect.objectContaining({ path: "/report/domainAnalysis/0/supportingEvidence" }),
+      ]);
+    });
+
+    it("accepts a commonDomain block citing ANY palace of the domain", async () => {
+      expect(await errorsFor(await extInput("family_social", true))).toEqual([]);
+    });
+
+    it("flags a commonDomain block citing NONE of the domain's palaces", async () => {
+      expect(await errorsFor(await extInput("family_social", false))).toHaveLength(1);
+    });
+
+    it("does not force a block of a different domain onto the extended palaces", async () => {
+      expect(await errorsFor(await extInput("career", false))).toEqual([]);
+    });
+  });
+
+  it("rejects an unknown method domain `foo` as REPORT_DOMAIN_UNREQUESTED", async () => {
+    const input = await activeInput();
+    (input.report as any).domainAnalysis[0].domain = "foo";
+    expect((await validateActive(input)).errors).toContainEqual(expect.objectContaining({ code: "REPORT_DOMAIN_UNREQUESTED" }));
   });
 
   it("does not treat structural diagnosis labels as requested subject domains", async () => {
