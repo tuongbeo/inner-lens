@@ -1,4 +1,4 @@
-import { ZIWEI_DOMAIN_PALACE, ziweiDomainResolvesTo } from "../domain-palace-map.js";
+import { ziweiTargetPalaces } from "../domain-palace-map.js";
 import type { InsightSystem } from "../../core/contracts.js";
 import { validateInterpretationReportV2 } from "../../reports/validate-report-v2.js";
 import type { InterpretationReportV2, ReadingContractV2 } from "../../reports/v2-types.js";
@@ -232,11 +232,10 @@ function validateDomainTargetPalace(state: ValidationState): void {
   if (state.report === null || state.context === null || state.context.system !== "ziwei") return;
   const commonDomain = state.context.readingContract.commonDomain;
   if (commonDomain === undefined) return;
-  const targetPalace = ZIWEI_DOMAIN_PALACE[commonDomain];
-  if (targetPalace === undefined) return;
   for (const [index, block] of state.report.domainAnalysis.entries()) {
-    if (!ziweiDomainResolvesTo(block.domain, commonDomain)) continue;
-    if (!block.supportingEvidence.some((evidence) => evidence.canonicalIds.includes(targetPalace))) {
+    const targetPalaces = ziweiTargetPalaces(block.domain, commonDomain);
+    if (targetPalaces.length === 0) continue;
+    if (!block.supportingEvidence.some((evidence) => targetPalaces.some((palace) => evidence.canonicalIds.includes(palace)))) {
       error(
         state,
         "REPORT_DOMAIN_TARGET_PALACE_MISSING",

@@ -17,9 +17,23 @@ function ziweiMethodDomains(commonDomain: CommonDomain): readonly string[] {
   return DOMAIN_TAXONOMY.find((entry) => entry.commonDomain === commonDomain)?.methodDomains.ziwei ?? [];
 }
 
-export function isZiweiDomainMapped(ziweiDomain: string): boolean {
+/**
+ * Extended (Phase 2) Ziwei mapping: common domain -> method domain -> palace. Parallel to
+ * ZIWEI_DOMAIN_PALACE, which stays the untouched Phase-1a map. Entries are added later.
+ */
+export const ZIWEI_EXTENDED_DOMAIN_PALACE: Readonly<Partial<Record<CommonDomain, Readonly<Record<string, CanonicalId>>>>> = {};
+
+type ExtendedMap = typeof ZIWEI_EXTENDED_DOMAIN_PALACE;
+
+export function isZiweiDomainMapped(ziweiDomain: string, extended: ExtendedMap = ZIWEI_EXTENDED_DOMAIN_PALACE): boolean {
   return DOMAIN_TAXONOMY.some(({ commonDomain }) =>
-    ziweiMethodDomains(commonDomain).includes(ziweiDomain) && ZIWEI_DOMAIN_PALACE[commonDomain] !== undefined);
+    ziweiMethodDomains(commonDomain).includes(ziweiDomain) && ZIWEI_DOMAIN_PALACE[commonDomain] !== undefined)
+    || Object.values(extended).some((palaces) => palaces !== undefined && Object.hasOwn(palaces, ziweiDomain));
+}
+
+/** True when the common domain has a reviewed Ziwei palace mapping (Phase 1a or extended). */
+export function isZiweiCommonDomainMapped(commonDomain: CommonDomain, extended: ExtendedMap = ZIWEI_EXTENDED_DOMAIN_PALACE): boolean {
+  return Object.hasOwn(ZIWEI_DOMAIN_PALACE, commonDomain) || Object.hasOwn(extended, commonDomain);
 }
 
 /**
@@ -28,4 +42,23 @@ export function isZiweiDomainMapped(ziweiDomain: string): boolean {
  */
 export function ziweiDomainResolvesTo(domain: string, commonDomain: CommonDomain): boolean {
   return domain === commonDomain || ziweiMethodDomains(commonDomain).includes(domain);
+}
+
+/**
+ * Target palaces a block of method domain `domain` must cite under `commonDomain`. An extended
+ * method domain gives its one palace; the common domain itself gives every palace of that domain;
+ * a Phase-1a domain keeps its single ZIWEI_DOMAIN_PALACE palace. Anything else is `[]` (no check).
+ */
+export function ziweiTargetPalaces(
+  domain: string,
+  commonDomain: CommonDomain,
+  extended: ExtendedMap = ZIWEI_EXTENDED_DOMAIN_PALACE,
+): readonly CanonicalId[] {
+  const palaces = Object.hasOwn(extended, commonDomain) ? extended[commonDomain] : undefined;
+  if (palaces !== undefined) {
+    if (domain === commonDomain) return Object.values(palaces);
+    return Object.hasOwn(palaces, domain) ? [palaces[domain]!] : [];
+  }
+  const palace = ZIWEI_DOMAIN_PALACE[commonDomain];
+  return palace !== undefined && ziweiDomainResolvesTo(domain, commonDomain) ? [palace] : [];
 }

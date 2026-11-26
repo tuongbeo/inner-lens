@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { ZIWEI_EXTENDED_DOMAIN_PALACE } from "../../src/interpretation/domain-palace-map.js";
+import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 
 import {
   DOMAIN_LIMITATIONS,
@@ -68,5 +71,23 @@ describe("domainLimitations", () => {
       DOMAIN_LIMITATIONS.wealth_resources!.en,
       MAPPING_REVIEW_LIMITATION.en,
     ]);
+  });
+});
+
+describe("domainLimitations with an extended Ziwei mapping", () => {
+  const extended = ZIWEI_EXTENDED_DOMAIN_PALACE as Record<string, unknown>;
+  afterEach(() => { delete extended.family_social; });
+
+  it("adds no mapping-review limitation for family_social while the extended map is empty", () => {
+    expect(domainLimitations("ziwei", contract("en", "family_social"))).toEqual([DOMAIN_LIMITATIONS.family_social!.en]);
+  });
+
+  it("adds the mapping-review limitation once family_social is mapped (ziwei only)", () => {
+    extended.family_social = { siblings: parseCanonicalId("ziwei.palace.siblings") };
+    expect(domainLimitations("ziwei", contract("en", "family_social"))).toEqual([
+      DOMAIN_LIMITATIONS.family_social!.en,
+      MAPPING_REVIEW_LIMITATION.en,
+    ]);
+    expect(domainLimitations("bazi", contract("en", "family_social"))).toEqual([DOMAIN_LIMITATIONS.family_social!.en]);
   });
 });

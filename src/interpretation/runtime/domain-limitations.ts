@@ -1,6 +1,6 @@
 import type { InsightSystem } from "../../core/contracts.js";
 import type { ReadingContractV2 } from "../../reports/v2-types.js";
-import { ZIWEI_DOMAIN_PALACE } from "../domain-palace-map.js";
+import { isZiweiCommonDomainMapped } from "../domain-palace-map.js";
 import type { CommonDomain } from "../domain-taxonomy.js";
 
 type Lang = ReadingContractV2["language"];
@@ -36,7 +36,7 @@ export function domainLimitations(system: InsightSystem, contract: ReadingContra
   const lines: string[] = [];
   const domainLine = DOMAIN_LIMITATIONS[commonDomain]?.[language];
   if (domainLine !== undefined) lines.push(domainLine);
-  if (system === "ziwei" && Object.hasOwn(ZIWEI_DOMAIN_PALACE, commonDomain)) {
+  if (system === "ziwei" && isZiweiCommonDomainMapped(commonDomain)) {
     lines.push(MAPPING_REVIEW_LIMITATION[language]);
   }
   return lines;
