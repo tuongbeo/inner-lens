@@ -427,3 +427,27 @@ Theo ruling R-18 của controller: vòng này đơn giản hóa, xóa các cấu
 | M10 | Workflow của thẻ tách theo chủ đề (phạm vi, thứ tự trả lời, chọn, hỏi lại, bản đồ/ưu tiên, người thứ ba, Điền Trạch, bằng chứng/cổng, BLOCK_CONTENT, cung trong mạng, cấm, trạng thái duyệt). Test ghim chuỗi quy tắc theo nhóm |
 
 Test `test/standards/domain-extension-cards.test.ts`: năm test ghim chữ của các vòng trước (các cấu trúc nay đã xóa) được thay bằng một test "Revision C". Test này ghim mọi điều cấm còn lại ở cả hai file, ghim nguyên văn các câu cố định trong thẻ, claim rule và đoạn method pack sinh ra, và ghim việc vắng mặt của các cấu trúc đã xóa trong cả ba nơi: mẫu quan sát, số đếm, "đạt"/"passed" (từ đứng riêng), NONE_FOUND/NO_DATA, LIFE_BODY_*, ALLOWED_RENDERINGS, "cặp chưa đủ"/"incomplete pair", "câu hỏi hẹp hơn", câu công khai nêu sức khỏe/phúc đức, thứ tự ưu tiên hiển thị, "đúng nghĩa đen", các câu về enforce runtime không đúng. Không pin số đếm nào đổi. SKILL.md Tử Vi 9.596, Bát Tự 9.168, `SERVER_INSTRUCTIONS` 17.389: không đổi. AI-only, chưa có chuyên gia con người. Trạng thái: **chờ re-review Round 3 (vòng cuối của loạt này; nếu không approve thì bỏ PR và `main` giữ văn bản đã duyệt cũ)**.
+
+## Đợt 2a — kết thúc chuỗi review lại (nhánh `claude/phase2-2a-review-fixes`, KHÔNG MERGE)
+
+Yêu cầu của chủ dự án: sửa 7 Should-fix và 9 Minor còn mở của vòng 3 thẻ `ziwei.method.family-property-domain.v1`. Review AI-only, chưa có chuyên gia con người; reviewer mới hoàn toàn ở mỗi vòng.
+
+| Vòng | Văn bản | Verdict | Blocking / Should-fix / Minor | Hồ sơ |
+|---|---|---|---|---|
+| Review lại 1 | Revision A (`c5d9551`) | REVISE | 1 / 6 / 7 | `domain-phase2-blind-review-2a-rev-r1.md` |
+| Review lại 2 | Revision B (`16e86d2`) | REVISE | 2 / 5 / 10 | `domain-phase2-blind-review-2a-rev-r2.md` |
+| Review lại 3 | Revision C (`4bc1b59`, rút gọn, chữ ngắn đi khoảng 30%) | REVISE | 3 / 8 / 6 | `domain-phase2-blind-review-2a-rev-r3.md` |
+
+Blocking của vòng 3: (B1) vì cổng chỉ qua khi cả ba nhóm đều SUPPORTING, mọi khối có thể tồn tại đều in id cung kèm "SUPPORTING", gồm id cung nhạy cảm (`ziwei.palace.health`, `ziwei.palace.fortune`); (B2) "có khối" so với "không có khối" tự nó là phán quyết đạt/không đạt, và dòng "không có khối" sau câu hỏi bị dừng đọc như câu trả lời tiêu cực; (B3) khối Điền Trạch buộc liệt kê các cung gia đình và Tật Ách kèm trạng thái.
+
+**Kết luận:** hết 3 vòng (spec S3/S10), bản sửa bị bỏ. Chữ trên nhánh này **chưa được duyệt và không được merge**. `main` giữ nguyên bản đã duyệt ở vòng 3 cũ (`a47b640`), không đổi.
+
+### Kiểm tra bản đang chạy trên `main` bằng cùng tiêu chuẩn (chỉ đọc)
+
+Một reviewer mù mới, dùng prompt của vòng 3 và yêu cầu thêm khuyến nghị vô hiệu hóa, đã review đúng chữ đang chạy (`standards/activation/method-activation.yaml` có `state: active`). Hồ sơ: `domain-phase2-blind-review-2a-live-check.md`.
+
+- Verdict: **REVISE**, 3 Blocking, 7 Should-fix, 9 Minor.
+- Blocking: (B1) id cung của lĩnh vực khác (`health`, `fortune`, `spouse`, `property`) và nhãn trạng thái được in trong khối người thân và tài sản, ví dụ khối Phụ Mẫu in `ziwei.palace.health … COUNTER`; (B2) bước chuyển hướng sau câu hỏi về người hoặc quyết định ("Bố tôi có sống thọ không?", "Có nên mua nhà không?") dẫn vào một khối cung; (B3) nhãn trạng thái và kết quả cổng đọc như phán quyết.
+- Khuyến nghị của reviewer: **tạm vô hiệu hóa đến khi thiết kế lại** (đặt thẻ về `unavailable`), thiết kế lại với định danh trung tính cho thành viên mạng, không hiển thị trạng thái hay kết quả cổng cho người dùng, và từ chối câu hỏi về người khác hay quyết định mà không gợi ý cung nào.
+- Đây là đánh giá AI-only của một reviewer; không phải bằng chứng đã có sự cố, và không phải kết luận của chuyên gia. Việc vô hiệu hóa thẻ là quyết định của chủ dự án.
+- Phát hiện ngoài phạm vi (đã ghi trước đó): bảng 三方四正 ghim trong `gongwei.md` mâu thuẫn với calculator, trong khi claim rule `zhongzhou` đã duyệt (dòng 93–95) nhận nguyên bảng đó.
