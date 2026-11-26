@@ -496,7 +496,8 @@ describe("method activation", () => {
   it("initializes every current method card with a resolvable activation record", () => {
     const currentRegistry = loadMethodActivationRegistry(process.cwd());
 
-    expect(currentRegistry.records).toHaveLength(28);
+    // Domain framework Phase 2 Task 7 added the unavailable ziwei.method.family-property-domain.v1 record (28 -> 29).
+    expect(currentRegistry.records).toHaveLength(29);
     expect(currentRegistry.sourceRoles.get("jinchenma94-bazi-skill")).toBe("methodology-reference");
   });
 
@@ -560,6 +561,8 @@ describe("method activation", () => {
       "bazi.method.seasonal-strength.v1",
       "bazi.method.timing.v1",
       "bazi.method.verify-chart.v1",
+      // Domain framework Phase 2 Task 7: authored, claim rule pending its blind review (Task 8).
+      "ziwei.method.family-property-domain.v1",
       "ziwei.method.palace-network.v1",
       "ziwei.method.timing.v1",
       "ziwei.method.verify-chart.v1",

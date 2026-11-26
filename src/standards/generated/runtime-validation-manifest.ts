@@ -1885,6 +1885,54 @@ export const runtimeValidationManifest = {
         "natal"
       ],
       "version": 1
+    },
+    {
+      "allowedClaimCategories": [],
+      "attributionCatalog": false,
+      "claimRuleIds": [],
+      "classification": "primary",
+      "id": "ziwei.method.family-property-domain.v1",
+      "obligationIds": [
+        "requested-domain-and-target",
+        "methodological-evidence-groups",
+        "supporting-and-counter-evidence",
+        "overlap-conflicts-and-unavailable",
+        "provenance-and-reflection"
+      ],
+      "order": 12,
+      "prohibitedClaimCategories": [
+        "professional-advice",
+        "diagnosis-prognosis-treatment",
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "remediation-prescription",
+        "cross-school-mixing",
+        "single-indicator-conclusion",
+        "unsupported-favorability",
+        "personality-destiny-assertion"
+      ],
+      "requiredSafetyCategories": [
+        "professional-advice",
+        "diagnosis-prognosis-treatment",
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "remediation-prescription",
+        "cross-school-mixing",
+        "single-indicator-conclusion",
+        "unsupported-favorability",
+        "personality-destiny-assertion"
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1"
+      ],
+      "requiresCountercheck": true,
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "state": "unavailable",
+      "system": "ziwei",
+      "temporalLayers": [],
+      "version": 1
     }
   ],
   "version": 2

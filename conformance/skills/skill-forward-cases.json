@@ -723,12 +723,17 @@
         "methodCardId": "ziwei.method.relationship-attribution.v1",
         "status": "applied-no-material",
         "reason": "The Ziwei relationship attribution catalog is empty at release, so no attribution block is drawn."
+      },
+      {
+        "methodCardId": "ziwei.method.family-property-domain.v1",
+        "status": "unavailable",
+        "reason": "The family and property domain extension card is unavailable until its claim rule is reviewed, and no family_social or property_mobility domain was requested."
       }
     ],
     "obligationSummary": {
-      "reached": 56,
-      "represented": 21,
-      "omitted": 35
+      "reached": 61,
+      "represented": 22,
+      "omitted": 39
     },
     "obligationDispositions": [
       {
@@ -1214,6 +1219,49 @@
         "mappedFamily": "limitations",
         "outcome": "represented",
         "reportLocation": "limitations[50]"
+      },
+      {
+        "methodCardId": "ziwei.method.family-property-domain.v1",
+        "obligation": "requested-domain-and-target",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[51]",
+        "reason": "ziwei.method.family-property-domain.v1 / requested-domain-and-target: no family_social or property_mobility domain was requested, so no extension palace is selected.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.family-property-domain.v1",
+        "obligation": "methodological-evidence-groups",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[52]",
+        "reason": "ziwei.method.family-property-domain.v1 / methodological-evidence-groups: no extension palace is selected, so no methodological group is formed for it.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.family-property-domain.v1",
+        "obligation": "supporting-and-counter-evidence",
+        "mappedFamily": "structuralDiagnosis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[53]",
+        "reason": "ziwei.method.family-property-domain.v1 / supporting-and-counter-evidence: no extension palace is selected, so no support or counter group exists for it.",
+        "omissionKind": "unavailable"
+      },
+      {
+        "methodCardId": "ziwei.method.family-property-domain.v1",
+        "obligation": "overlap-conflicts-and-unavailable",
+        "mappedFamily": "limitations",
+        "outcome": "represented",
+        "reportLocation": "limitations[54]"
+      },
+      {
+        "methodCardId": "ziwei.method.family-property-domain.v1",
+        "obligation": "provenance-and-reflection",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[55]",
+        "reason": "ziwei.method.family-property-domain.v1 / provenance-and-reflection: no statement about any relative, friend or other person and no property inference is made.",
+        "omissionKind": "non-material"
       }
     ]
   },

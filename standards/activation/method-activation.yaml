@@ -492,6 +492,16 @@ records:
         revision: task-ziwei-relationship-claim-rule-rereview-r2.2026-11-22
         decision: approved
     disputeWaivers: []
+  - methodCardId: ziwei.method.family-property-domain.v1
+    methodVersion: 1
+    # Task 7 (domain framework phase 2, wave 2a, spec 2026-11-25 §7.1-§7.2). Hand-written extension card for
+    # family_social and property_mobility; its claim rule ziwei.claim.family-property-domain.v1 waits for the
+    # blind AI review of Task 8, so the card stays unavailable with no claim rule, review or oracle here.
+    state: unavailable
+    claimRules: []
+    oracleRefs: []
+    reviews: []
+    disputeWaivers: []
   - methodCardId: ziwei.method.verify-chart.v1
     methodVersion: 1
     state: unavailable

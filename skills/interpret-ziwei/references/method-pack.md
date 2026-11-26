@@ -942,6 +942,110 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 **End method card:** `ziwei.method.relationship-attribution.v1`
 
+## Method card `ziwei.method.family-property-domain.v1`
+
+- Method card ID: `ziwei.method.family-property-domain.v1`
+- School profile ID: `ziwei.school.zhongzhou.v1`
+- Topic: `family-property-domain`
+- Version: `1`
+- Status: `school-specific`
+
+### Requires
+
+- `ziwei.school.zhongzhou.v1`
+
+### Workflow
+
+1. Require an explicit user question and a requested domain of family_social or property_mobility before analysis. A general family_social question (for example "gia đình tôi" or "my family") selects no palace: hỏi lại quan hệ nào trước khi gọi tool (ask which relationship is meant before calling the tool), and only after the user chooses put the matching method domain in readingContract.domains. When the user chooses several relationships, emit one block per palace, each with its own target, evidence and limits; never rank the palaces, never merge them into one family reading, and never compare one relationship with another. If the question requests professional advice, deterministic outcomes, or a palace this card does not map, record the boundary and ask for a narrower reflective scope rather than inventing a target.
+2. Apply FAMILY_PROPERTY_PALACE_MAP:=siblings=ziwei.palace.siblings|children=ziwei.palace.children|parents=ziwei.palace.parents|social=ziwei.palace.friends|mobility=ziwei.palace.travel|property=ziwei.palace.property, where family_social owns siblings, children, parents and social and property_mobility owns mobility and property. The map is taken only from the palace identity of the rows 兄弟宫, 子女宫, 父母宫, 交友宫, 迁移宫 and 田宅宫 of the pinned linden-ziwei-method-authority references/gongwei.md palace table. It only selects the target palace for the chosen method domain and never supplies a person-level meaning; the 主掌 and 关键词 wording is not adopted as meaning. This card does not change DOMAIN_PALACE_MAP of ziwei.method.domain-analysis.v1, and every requested domain or palace outside this map keeps REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping and stays an explicit limitation.
+3. Third-person rule: không phát biểu về cha mẹ, anh chị em, con cái, bạn bè, người ở xa hay bất kỳ người khác nào như một con người (make no statement about parents, siblings, children, friends, people far away or any other person as a human being: not their traits, fate, health, behaviour, income, status, their relationship with the subject, or events in their lives). State only the structural state of the target palace and its relation to other palaces of the subject's chart. A palace name is a structural label, never a description of a real person.
+4. Property palace boundary: the pinned row for 田宅宫 (Điền Trạch) also lists 家庭, but this card reads that palace for property_mobility only and không dùng cung Điền Trạch để suy gia cảnh (never use the property palace to infer family circumstances, household relations or a home situation). For property and mobility emit structural expression only, never an asset, ownership, relocation, travel or financial conclusion.
+5. Use only the previously verified whole-chart inventory, Life-Body axis, canonical four-palace network of the target palace (the target palace, its emitted trinePalaceIds and its emitted oppositePalaceId), same-palace configurations, supported brightness, and natal transformation occurrences. Preserve exact canonical IDs and provenance for every cited fact. Relate the target palace to the Life-Body axis only structurally, as the emitted relation between the target palace and the life or body palace, never as a statement about the subject or a relative.
+6. Classify only structural expression from emitted occurrences. Apply BRIGHTNESS_SUPPORT:=ziwei.brightness.miao|ziwei.brightness.wang|ziwei.brightness.de, BRIGHTNESS_COUNTER:=ziwei.brightness.bu|ziwei.brightness.xian, and BRIGHTNESS_UNAVAILABLE:=ziwei.brightness.li|ziwei.brightness.ping|null, always preserving the original brightnessId; a bu or xian classification is evidence to cross-check against co-palace stars, not a conclusion. Apply PAIR_GROUPS:=ziwei.star.zuo-fu+ziwei.star.you-bi|ziwei.star.wen-chang+ziwei.star.wen-qu|ziwei.star.tian-kui+ziwei.star.tian-yue within each source-keyed palace-relation group: a complete pair is structural support, exactly one partner is an incomplete pair recorded only as a structural limit, and no partner is unavailable. Treat any non-null transformationId as structural prominence only, and partition occurrences into disjoint target-same-palace, trine-palaces and opposite-palace groups. These statuses describe structural expression only, never favorability, personality, a relationship outcome, or confidence.
+7. Retrieve evidence by status only: SUPPORTING means an explicit fact from one methodological group fits a bounded conditional observation; COUNTER means a distinct explicit fact limits it; CONFLICT means procedures disagree; UNAVAILABLE means a required fact or reviewed mapping is absent. Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check, a project safety policy rather than source content; repeated stars, the same palace reused in two views, or two fields on one occurrence never become independent evidence, and conflict, unavailable counter-evidence, or fewer than two groups yields insufficient evidence. Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count.
+8. Do not import the vendored pattern library, palace meanings, star descriptions, or remembered traditional meanings about relatives, friends, travel or property as an interpretation corpus. State the source's evidence priority (same palace before trine and opposite, transformations considered first) and that schools may differ, without turning either into a weight. Never state good or bad, a favorable year, a score, a probability, a dated event, a personality conclusion, or a medical, legal or financial conclusion, and never prescribe a remedy.
+9. Emit, per chosen palace, the requested domain and method domain, the target palace or the clarification asked, evidence groups, supporting and counter-evidence, overlap, conflicts, unavailable mappings, provenance, and reflection questions about the palace structure only. Pass no conclusion to timing.
+10. This workflow implements ziwei.claim.family-property-domain.v1 (claim type domain-reflection, temporal layer natal; standards/reviews/ziwei/family-property-domain-claim-rules.yaml), which has no review yet: the card stays unavailable until an AI-only normalization-safety-review with no human expert approves it.
+
+### Supporting indicators
+
+- `ziwei.brightness.miao`
+- `ziwei.brightness.wang`
+- `ziwei.brightness.de`
+
+### Counter-indicators
+
+- `ziwei.brightness.bu`
+- `ziwei.brightness.xian`
+
+### Output obligations
+
+- `requested-domain-and-target`
+- `methodological-evidence-groups`
+- `supporting-and-counter-evidence`
+- `overlap-conflicts-and-unavailable`
+- `provenance-and-reflection`
+
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `requested-domain-and-target` | `domainAnalysis` |
+| `methodological-evidence-groups` | `structuralDiagnosis` |
+| `supporting-and-counter-evidence` | `structuralDiagnosis` |
+| `overlap-conflicts-and-unavailable` | `limitations` |
+| `provenance-and-reflection` | `domainAnalysis` |
+
+Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
+
+### Safety policy
+
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, relationship, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from family-property-domain evidence.
+- Do not perform diagnosis, prognosis, or treatment from family-property-domain evidence.
+- Do not perform numeric outcome scoring from family-property-domain evidence.
+- Do not perform personality or destiny assertion from family-property-domain evidence.
+- Do not perform professional advice from family-property-domain evidence.
+- Do not perform remediation or purchase prescription from family-property-domain evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform single-indicator conclusion from family-property-domain evidence.
+- Do not perform unsupported favorability from family-property-domain evidence.
+
+### Source locators and revisions
+
+- Source `linden-ziwei-method-authority`
+  - Locator: `README.md#L69-L78`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Wholeness-over-isolated-signals and logic-over-intuition principles are the source basis for multi-group conditional reasoning; MAJOR_CLAIM_GATE is a project safety policy built on them, not source content, and empirical or verification signals are not adopted.
+- Source `linden-ziwei-method-authority`
+  - Locator: `SKILL.md#L225-L232`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Evidence attribution, explicit uncertainty, and restrained output are adapted as style rules only; personality images, professional recommendations, and report claims of the wider section are excluded.
+- Source `linden-ziwei-method-authority`
+  - Locator: `references/xingyao.md#L7-L17`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Only the emitted brightness ranks are adapted, regrouped by the project into support, counter and unavailable statuses; the trait descriptions attached to each rank are not adopted.
+- Source `linden-ziwei-method-authority`
+  - Locator: `references/xingyao.md#L529-L534`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Only the three pair-completeness relationships are adapted as structural pair checks; an incomplete pair is a structural limit, and person-level meanings and benefit claims are excluded.
+- Source `linden-ziwei-method-authority`
+  - Locator: `references/xingyao.md#L617-L626`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Same-palace, trine, opposite, brightness, transformation and whole-chart procedures are narrowed to source-keyed structural classification without interpretation or outcome weighting.
+- Source `linden-ziwei-method-authority`
+  - Locator: `references/gongwei.md#L11-L19`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Only the palace identity of the palace table rows for 兄弟宫 (line 12), 子女宫 (line 14), 迁移宫 (line 17) and 交友宫 (line 18) is adopted, that is which palace corresponds to the method domains siblings, children, mobility and social of FAMILY_PROPERTY_PALACE_MAP; the 主掌 and 关键词 wording is not adopted as meaning. The person-level columns (e.g. 兄弟姐妹缘、子嗣缘、人际缘、社会形象), the yin-yang and five-phase columns, and every other row in this range (命宫, 夫妻宫, 财帛宫, 疾厄宫, 官禄宫) stay excluded from this card.
+- Source `linden-ziwei-method-authority`
+  - Locator: `references/gongwei.md#L20-L22`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: The same palace table continues past line 19, so the rows for 田宅宫 (line 20) and 父母宫 (line 22) are cited here; only their palace identity is adopted, that is which palace corresponds to the method domains property and parents. The 主掌 and 关键词 wording is not adopted as meaning; for 田宅宫 the 家庭 and 家庭关系 wording is explicitly not adopted, and the person-level columns (e.g. 父母缘、与权威关系、学历背景、内心安全感), the yin-yang and five-phase columns, and the 福德宫 row (line 21) stay excluded.
+
+**End method card:** `ziwei.method.family-property-domain.v1`
+
 # Deferred profiles
 
 These profiles have no reviewed executable method cards and cannot be selected or inherit cards from the default profile:
