@@ -392,21 +392,24 @@ const YUANHAI_SOURCE_ID = "classic.yuanhai-ziping";
 const YUANHAI_REVISION = "2593607";
 // Every cited line of the pinned text, with a verbatim fragment the line must contain (single-line locators only).
 const YUANHAI_LINES: Record<number, string> = {
-  906: "偏财是父，乃母之夫星也，亦为偏妻",
-  908: "妇人命取六亲，与男命不同：取官星为夫星；七杀是偏夫；食神是男；伤官是女。",
-  910: "男取剋干为嗣，女取干生为子息",
+  908: "妇人命取六亲，与男命不同",
+  1074: "推妇人之命，与男命大不同",
   912: "年为祖上，月为父母伯叔兄弟门户，日为妻妾己身。",
   2382: "年干父兮支母。",
   2384: "日干己兮支妻。",
   2386: "月干兄兮支弟。",
   2388: "时支女兮干儿。",
 };
-// Lines that back the active pillar map; 906-910 are cited only as Ten God candidates pending review.
+// Lines that back the active pillar map; 908 and 1074 are cited only for their statement that female charts are
+// read differently (blind review 2c r1, B1; ruling R-15). The Ten God kinship content of 906-910 is not used (B2).
 const PILLAR_MAP_LINES = [912, 2382, 2384, 2386, 2388];
-const CANDIDATE_LINES = [906, 908, 910];
+const GENDER_LINES = [908, 1074];
 const FAMILY_PILLAR_MAP =
-  "FAMILY_PILLAR_MAP:=ancestors=year|father=year.stem|mother=year.branch|parents=year.stem+year.branch|parents=month|paternal-uncles=month|brothers=month|elder-brother=month.stem|younger-brother=month.branch|spouse-position=day.branch(male-chart-only)|children=hour|son=hour.stem|daughter=hour.branch";
-const TEN_GOD_PENDING = "TEN_GOD_KINSHIP_MAPPING:=unavailable-pending-review";
+  "FAMILY_PILLAR_MAP:=ancestors=year[all]|parents=month[all]|parents=year.stem+year.branch[male]|father=year.stem[male]|father=month[male]|mother=year.branch[male]|mother=month[male]|paternal-uncles=month[male]|brothers=month[male]|elder-brother=month.stem[male]|younger-brother=month.branch[male]|spouse-position=day.branch[male]|children=hour.stem+hour.branch[male]|son=hour.stem[male]|daughter=hour.branch[male]";
+// Blind review 2c r1 B2 (ruling R-15): a decided state, not pending review.
+const TEN_GOD_DECIDED = "TEN_GOD_KINSHIP_MAPPING:=unavailable";
+const TEN_GOD_LOCATORS_EN = "lines 906, 908, 910 and 1022 mention Ten God kinship readings; they are not used and are contradictory in the pinned text (908 vs 1022)";
+const TEN_GOD_LOCATORS_VI = "dòng 906, 908, 910 và 1022 nêu các cách đọc lục thân qua Thập Thần; chúng không được dùng và mâu thuẫn nhau trong văn bản đã ghim (908 so với 1022)";
 const BAZI_THIRD_PERSON_EN =
   "make no statement, hint, tendency (xu hướng), possibility or conditional about parents, ancestors, siblings, uncles, a spouse, children, friends or any other person as a human being";
 const BAZI_THIRD_PERSON_VI =
@@ -493,10 +496,9 @@ describe("bazi family_social structure card (wave 2c, single source)", () => {
     expect(rule).toContain(BAZI_EXISTENCE_BAN_VI);
     for (const text of [workflow, rule]) {
       expect(text).toContain("hỏi lại quan hệ nào");
-      // 论妻子-style judgements about a wife or children are banned (illustrations only, not in the pinned text).
-      expect(text).toContain("论妻子");
-      expect(text).toContain("亦防刑克");
-      expect(text).toContain("麟儿绕膝");
+      // Blind review 2c r1 S7: no remembered non-source phrases; every relative judgement of the pinned text is banned.
+      for (const removed of ["论妻子", "亦防刑克", "麟儿绕膝"]) expect(text).not.toContain(removed);
+      for (const line of ["914", "918", "1424", "2390", "2398"]) expect(text).toContain(line);
     }
     expect(workflow).toContain("one block per relationship and pillar");
     expect(workflow).toContain("never counts as evidence");
@@ -509,7 +511,7 @@ describe("bazi family_social structure card (wave 2c, single source)", () => {
     expect(rule).toContain("Không đặt câu hỏi phản tỉnh");
   });
 
-  it("the card and claim rule carry the gender note and keep Ten God kinship mapping pending review", () => {
+  it("the card and claim rule carry the gender note and record Ten God kinship mapping as unavailable", () => {
     const workflow = baziWorkflow();
     const rule = baziClaimRuleText();
     expect(workflow).toContain("male-oriented");
@@ -517,7 +519,11 @@ describe("bazi family_social structure card (wave 2c, single source)", () => {
     expect(rule).toContain("viết theo lá số nam");
     expect(rule).toContain("lá số nữ");
     for (const text of [workflow, rule]) {
-      expect(text).toContain(TEN_GOD_PENDING);
+      expect(text).toContain(TEN_GOD_DECIDED);
+      expect(text).not.toContain("unavailable-pending-review");
+      expect(text).not.toContain("pending review");
+      // No female-chart Ten God candidate table and no gloss of it (B2).
+      for (const removed of ["官星", "夫星", "偏夫", "七杀", "食神", "伤官", "as son", "as daughter"]) expect(text, removed).not.toContain(removed);
       // 官煞=子女 is not in the pinned source and is never listed, not even in substance: line 910 is cited only by
       // locator as a sex-dependent child rule pending review, with no paraphrase of its 剋干 (male) clause.
       expect(text).not.toContain("官煞");
@@ -535,9 +541,12 @@ describe("bazi family_social structure card (wave 2c, single source)", () => {
       expect(text).toContain("bazi.method.domain-analysis.v1");
       expect(text).toContain("bazi.method.relationship-attribution.v1");
       // No second text is pinned (Task 16 branch 2b), and wave 2b/2a domains are not part of this card.
-      for (const absent of ["子平真詮", "子平真诠", "property_mobility", "inner_life_leisure", "agree"]) {
+      for (const absent of ["子平真詮", "子平真诠", "property_mobility", "inner_life_leisure"]) {
         expect(text).not.toContain(absent);
       }
+      // No concordance language: "agree"/"agreed" never appear as words (blind review 2c r1 S6 adds the noun
+      // "Agreement between two lines ... is never corroboration", which is a ban, not a concordance claim).
+      expect(text).not.toMatch(/\bagree(?:d|s)?\b/);
     }
     expect(workflow).toContain(BAZI_GATE_OUTCOME_EN);
     expect(rule).toContain(BAZI_GATE_OUTCOME_VI);
@@ -606,6 +615,76 @@ describe("bazi family_social structure card (wave 2c, single source)", () => {
     expect(section).not.toContain("官煞");
   });
 
+  it("blind review 2c r1: revision for round 2 (B1, B2, S1-S8, M1-M9)", () => {
+    const workflow = baziWorkflow();
+    const rule = baziClaimRuleText();
+    const section = baziMethodPackSection();
+    // B1: the 络绎赋 unit is male-only; female or ungendered charts get only the sex-unmarked clauses of line 912.
+    expect(workflow).toContain("applied to a recorded male chart only");
+    expect(rule).toContain("chỉ áp cho lá số có giới tính đã ghi nhận là nam");
+    for (const text of [workflow, rule]) {
+      expect(text).toContain("妇人命取六亲，与男命不同");
+      expect(text).toContain("推妇人之命，与男命大不同");
+      for (const removed of ["do not depend on gender", "không phụ thuộc giới tính"]) expect(text).not.toContain(removed);
+    }
+    expect(workflow).toContain("is a project decision the source does not state");
+    expect(rule).toContain("là quyết định của dự án, nguồn không nêu");
+    // B2: decided state, bare locator statement only, no future Ten God group.
+    expect(workflow).toContain(TEN_GOD_LOCATORS_EN);
+    expect(rule).toContain(TEN_GOD_LOCATORS_VI);
+    expect(workflow).toContain("Ten God occurrence is not an independent group");
+    expect(rule).toContain("xuất hiện Thập Thần không phải là một nhóm độc lập");
+    for (const text of [workflow, rule]) expect(text).not.toMatch(/later review|review sau|for the review to decide|do review quyết/);
+    // S1: father and mother each get two blocks.
+    expect(workflow).toContain("father and mother questions each yield two blocks");
+    expect(rule).toContain("câu hỏi về cha hay về mẹ cũng cho hai khối");
+    // S2/S3: same-block relation ban, fixed disclosures, no tying of two labels.
+    const harmRelations = "never state or imply bazi.relation.clash, bazi.relation.punishment, bazi.relation.harm, bazi.relation.destruction or bazi.relation.control";
+    expect(workflow).toContain(`In a block that carries a relationship label, ${harmRelations}`);
+    expect(rule).toContain("không bao giờ nêu hay ngụ ý bazi.relation.clash, bazi.relation.punishment, bazi.relation.harm, bazi.relation.destruction hay bazi.relation.control");
+    expect(workflow).toContain("quan hệ can chi là phép tính cấu trúc giữa các trụ, không nói gì về người nào hay quan hệ giữa hai người");
+    expect(rule).toContain("quan hệ can chi là phép tính cấu trúc giữa các trụ, không nói gì về người nào hay quan hệ giữa hai người");
+    expect(workflow).toContain("Never write a sentence that ties two relationship labels together through a relation");
+    expect(rule).toContain("Không viết câu nào nối hai nhãn quan hệ với nhau qua một quan hệ");
+    expect(workflow).not.toContain("never attach a clash");
+    // S4: tenGodId banned from all output and from every allowed list.
+    expect(workflow).toContain("never output a tenGodId anywhere in this card's output");
+    expect(rule).toContain("không xuất tenGodId ở bất kỳ đâu trong đầu ra của thẻ này");
+    for (const text of [workflow, rule]) {
+      expect(text).not.toContain("hiddenStemId, tenGodId");
+      expect(text).not.toContain("tenGodIds as emitted");
+      expect(text).not.toContain("hiddenStemIds, tenGodIds");
+    }
+    // S5: anti-substitution.
+    expect(workflow).toContain("a spouse-position block never substitutes for bazi.method.relationship-attribution.v1");
+    expect(rule).toContain("khối vị trí phối ngẫu không bao giờ thay thế cho bazi.method.relationship-attribution.v1");
+    // S6: agreement between lines of one work is never corroboration.
+    expect(workflow).toContain("Agreement between two lines of 《淵海子平》 is never corroboration, never a second source and never a second evidence group");
+    expect(rule).toContain("Sự trùng khớp giữa hai dòng của 《淵海子平》 không bao giờ là chứng thực, không bao giờ là nguồn thứ hai và không bao giờ là nhóm bằng chứng thứ hai");
+    // S8: one canonical domain key.
+    expect(workflow).toContain("the canonical domain key of this card is family_social");
+    expect(rule).toContain("khóa lĩnh vực chuẩn của thẻ này là family_social");
+    // M2, M3: union and gloss.
+    expect(workflow).toContain("children is the union of the two positions of line 2388");
+    expect(workflow).toContain("son is a gloss of 儿");
+    // M5: claim-rule coverage of the card's three clauses.
+    expect(rule).toContain("giữ nó là một giới hạn tường minh nếu người dùng vẫn yêu cầu");
+    expect(rule).toContain("ngoài family_social, chi trụ ngày vẫn do quy tắc riêng của thẻ đó điều chỉnh");
+    expect(rule).toContain("câu hỏi về anh chị em nói chung");
+    // M6: the spouse position is not offered for a female or ungendered chart.
+    expect(workflow).toContain("the spouse position, brothers, paternal uncles and children are not offered");
+    expect(rule).toContain("không nêu vị trí phối ngẫu, anh em trai, chú bác và con cái");
+    // M7: nothing passes the gate.
+    expect(workflow).toContain("no observation is marked SUPPORTING or passes the gate");
+    expect(rule).toContain("không quan sát nào được ghi SUPPORTING hay qua được cổng");
+    // M8: 门户 is never glossed as household, estate or property.
+    expect(workflow).toContain("never glossed as household, estate or property");
+    // The generated pack the model reads carries none of the removed content.
+    for (const removed of ["官星", "偏夫", "亦防刑克", "麟儿绕膝", "pending review", "do not depend on gender"]) {
+      expect(section, removed).not.toContain(removed);
+    }
+  });
+
   it("cites only the pinned 淵海子平 at single verified lines", () => {
     const revisions = registeredRevisions();
     const text = readFileSync(join(root, YUANHAI_PATH), "utf8").split("\n");
@@ -614,7 +693,7 @@ describe("bazi family_social structure card (wave 2c, single source)", () => {
     for (const list of [cardSources, ruleSources]) {
       // Equal coverage: card and claim rule cite the same single lines in the same order.
       expect(list.map(({ locator }) => locator)).toEqual(
-        [...PILLAR_MAP_LINES, ...CANDIDATE_LINES].map((line) => `淵海子平@${YUANHAI_REVISION}#L${line}`),
+        [...PILLAR_MAP_LINES, ...GENDER_LINES].map((line) => `淵海子平@${YUANHAI_REVISION}#L${line}`),
       );
       for (const ref of list) {
         expect(ref.sourceId).toBe(YUANHAI_SOURCE_ID);
@@ -622,11 +701,14 @@ describe("bazi family_social structure card (wave 2c, single source)", () => {
         expect(revisions.get(ref.sourceId)).toBe(ref.revision);
         const line = Number(/#L(\d+)$/.exec(ref.locator)![1]);
         expect(text[line - 1], ref.locator).toContain(YUANHAI_LINES[line]!);
-        if (CANDIDATE_LINES.includes(line)) expect(ref.note, ref.locator).toContain("pending review");
+        if (GENDER_LINES.includes(line)) expect(ref.note, ref.locator).toContain("female");
+        for (const removed of ["官星", "夫星", "偏夫", "食神", "伤官", "pending review"]) expect(ref.note, ref.locator).not.toContain(removed);
       }
       // The hour pillar is cited only at 2388: line 912 names no hour pillar.
       const note912 = list.find(({ locator }) => locator.endsWith("#L912"))!.note;
       expect(note912).toContain("no hour pillar");
+      // Blind review 2c r1 M4: equal transcription caveat in both files.
+      expect(note912).toContain("{{No source}}");
     }
   });
 });

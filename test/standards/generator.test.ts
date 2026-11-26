@@ -155,13 +155,15 @@ describe("OMDS generator", () => {
     // locators into six single-row locators, raising the method-card source count from 153 to 157.
     // Domain framework Phase 2 Task 18 (2026-11-26) added bazi.method.family-structure.v1 with eight single-line
     // classic.yuanhai-ziping source references, raising the method-card source count from 157 to 165.
+    // Task 19 revision r1 (blind review 2c round 1, B1/B2) dropped the Ten God refs at lines 906 and 910 and added
+    // line 1074 (female charts read differently), lowering the method-card source count from 165 to 164.
     expect(counts).toEqual({
       definitions: 311,
       schools: 16,
-      methodCards: 165,
+      methodCards: 164,
       disputePositions: 4,
     });
-    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(496);
+    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(495);
   });
 
   it("renders byte-stable TypeScript", async () => {
