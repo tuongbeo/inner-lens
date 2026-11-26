@@ -135,6 +135,10 @@ methods:
     state: unavailable
     version: 1
     impact: bazi
+  bazi.method.family-structure.v1:
+    state: unavailable
+    version: 1
+    impact: bazi
   bazi.method.relations.v1:
     state: unavailable
     version: 1

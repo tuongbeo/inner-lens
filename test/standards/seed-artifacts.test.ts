@@ -172,8 +172,9 @@ describe("OMDS seed artifacts", () => {
     // added standards/method-cards/ziwei/career-attribution-v1.yaml; relationship attribution Task 6
     // added standards/method-cards/ziwei/relationship-attribution-v1.yaml; Task 7 added
     // standards/method-cards/bazi/relationship-attribution-v1.yaml; domain framework Phase 2 Task 7 added
-    // standards/method-cards/ziwei/family-property-domain-v1.yaml.
-    expect(paths).toHaveLength(29);
+    // standards/method-cards/ziwei/family-property-domain-v1.yaml; domain framework Phase 2 Task 18 added
+    // standards/method-cards/bazi/family-structure-v1.yaml.
+    expect(paths).toHaveLength(30);
 
     for (const path of paths) {
       const card = load(path);

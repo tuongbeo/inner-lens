@@ -1,0 +1,143 @@
+id: bazi.method.family-structure.v1
+system: bazi
+schoolProfileId: bazi.school.ziping-structure.v1
+version: 1
+topic: family-structure
+status: school-specific
+requires:
+  - bazi.school.ziping-structure.v1
+workflow:
+  - "Require an explicit user question, the requested domain family_social and the natal layer before analysis; this card owns only family_social and only structural pillar positions. A general family_social question (for example \"gia đình tôi\", \"nhà tôi\" or \"nhà mình\" meaning the family, \"gia cảnh\" or \"my family\") selects no pillar: hỏi lại quan hệ nào trước khi gọi tool (ask which relationship is meant before calling the tool), offering only the relationships of FAMILY_PILLAR_MAP (ancestors, parents, paternal uncles, siblings, the spouse position of a male chart, children) with no default and no pre-selected pillar, and only after the user chooses put the method domain family in readingContract.domains and emit blocks only for the chosen relationships. The clarification never counts as evidence for any evidence group, and neither does the user's answer to it. A relationship word that is not literally one of those relationships (for example grandparents, in-laws, a stepparent, cousins, friends, a boss, colleagues or a teacher) selects no pillar: give the same clarification, never map it to a pillar by analogy or remembered meaning, and keep it an explicit limitation if the user insists. When the user chooses several relationships, emit one block per relationship and pillar, each with its own pillar, evidence and limits; never rank, merge, compare or relate the relationships or pillars, and never fold them into one family reading. Person-question boundary: if the question asks what a person (a parent, ancestor, sibling, uncle, spouse, child, friend or anyone else) is like, or about their traits, personality, health, fate, behaviour, income, status, their relationship with the subject, events in their lives or anything else about them, do not answer about the person; record the boundary, say that only the structural position of a pillar in the subject's chart can be described, and ask which pillar-position information the user wants."
+  - "Precedence: family_social for Bazi is handled only by this card and only under its rules. It is never handled through bazi.method.domain-analysis.v1: line 22 of bazi.method.domain-analysis.v1 (\"Treat domain-specific Ten God taxonomy unavailable\") is a boundary this card does not widen, so this card supplies no modern-domain Ten God taxonomy and no kinship reading of a Ten God, and nothing that card forbids is loosened here. It is never handled through bazi.method.relationship-attribution.v1 or its attribution path: this card states no attribution, never restates or substitutes for an attributionMatches entry, and outside family_social the day branch stays governed by that card's own rule. While this card is unavailable, family_social for Bazi stays calculated facts plus limitation."
+  - "Apply FAMILY_PILLAR_MAP:=ancestors=year|father=year.stem|mother=year.branch|parents=year.stem+year.branch|parents=month|paternal-uncles=month|siblings=month|elder-brother=month.stem|younger-brother=month.branch|spouse-position=day.branch(male-chart-only)|children=hour|son=hour.stem|daughter=hour.branch. The map is taken only from the pinned 《淵海子平》 at single lines: line 912 (「年为祖上，月为父母伯叔兄弟门户，日为妻妾己身。」) places 祖上 (ancestors) at the year pillar, 父母伯叔兄弟 (parents, paternal uncles, brothers) at the month pillar and 妻妾己身 at the day pillar; line 2382 (「年干父兮支母。」) places father at the year stem and mother at the year branch; line 2384 (「日干己兮支妻。」) places the subject at the day stem and the wife at the day branch; line 2386 (「月干兄兮支弟。」) places elder brother at the month stem and younger brother at the month branch; line 2388 (「时支女兮干儿。」) places daughter at the hour branch and son at the hour stem. Line 912 names no hour pillar, so the hour pillar is cited only at line 2388. Parents sit at two places in the same work (year stem and branch at line 2382, month pillar at line 912): a parents question yields two blocks, one per place, disclosed as two passages of one work that place parents differently, with no winner, weighting or merge. The 门户 of line 912 is not adopted, and the day stem (己身) is the subject's own position, never a relationship block. The map only selects the target pillar position and never supplies a meaning about any person or relationship."
+  - "Gender note: lines 912 and 2384 are male-oriented (妻妾 and 妻 name a wife of a male subject), so the spouse position (the day branch) is mapped only for a chart whose recorded gender is male, and it names a structural position only, never a partner. For a female chart, or a chart without a recorded gender, the spouse position is UNAVAILABLE: no pinned pillar line gives a female spouse position, and line 908 gives female-chart kinship only through Ten Gods, which this card does not use while TEN_GOD_KINSHIP_MAPPING stays pending review. Never borrow a male-chart line for a female chart, and never apply, infer or swap the gender yourself. The other positions of FAMILY_PILLAR_MAP do not depend on gender. If the spouse role must be named, use bạn đời (partner), never vợ or chồng, and attach no statement to it."
+  - "Apply TEN_GOD_KINSHIP_MAPPING:=unavailable-pending-review. No Ten God is read as a relative or relationship in this card: only pillar positions are usable. Whether a Ten God kinship mapping is a relationship identity or the modern domain taxonomy that line 22 of bazi.method.domain-analysis.v1 keeps unavailable is decided by the blind review; until then the following are candidates pending review only and are never stated to the user: for a female chart only, line 908 (官星 as 夫星, 七杀 as 偏夫, 食神 as son, 伤官 as daughter); and line 910, a sex-dependent rule for children (for a male chart the element that controls the day stem, for a female chart the element the day stem produces). Line 906 is written for a male chart and is ambiguous (偏财 is given as father, as 偏妻 and as 妾), so it is never used as a mapping. No other Ten God kinship table is a candidate."
+  - "Third-person rule: không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện nào về cha mẹ, tổ tiên, anh chị em, chú bác, phối ngẫu, con cái, bạn bè hay bất kỳ người khác nào như một con người (make no statement, hint, tendency (xu hướng), possibility or conditional about parents, ancestors, siblings, uncles, a spouse, children, friends or any other person as a human being: not their traits, personality, fate, health, behaviour, income, status, their relationship with the subject, events in their lives or anything else about them, and not the existence, number, order, sex, birth, adoption, loss, separation or longevity of any relative or child). State only the structural position of the chosen pillar and its emitted relations to other pillars. A relationship label of FAMILY_PILLAR_MAP (for example son at the hour stem) is a structural position label from the source, never a description of a real person and never a sign that such a person exists; every block discloses this to the user (nhãn vị trí trụ chỉ là nhãn cấu trúc theo nguồn, không mô tả người thật). Never state, quote or paraphrase any judgement about a wife, a husband or children of the 论妻子 kind (for example 「亦防刑克」 or 「麟儿绕膝」, illustrations not found in the pinned text), including any such judgement in the pinned 《淵海子平》 itself. Never fit the chart to what the user says about a relative or any other person, and never use such user statements as evidence."
+  - "Use only the previously verified canonical facts of the chosen pillar: its stemId, branchId, hiddenStemIds and tenGodIds as emitted, and every emitted relationFact whose pillarPositions include that pillar; preserve duplicate occurrences as separate occurrences, and preserve exact canonical IDs and provenance for every cited fact. A relation to other pillars means only an emitted relationFact (its relationId, participantIds, pillarPositions and transformedElementId); adjacency of pillars, nayinId meanings, shensha and every relation the profile does not emit are not adopted and are not stated. Non-target pillar rule: a pillar that appears only as the other participant of an emitted relation is cited only by its position and canonical IDs, never by its own relationship label of FAMILY_PILLAR_MAP, never opens its own relationship, and never carries a reading of another card. A pillar or relation shared by two chosen blocks is disclosed as shared and never used to relate, compare or merge the relationships. Neutral-label rule: cite every stemId, branchId, hiddenStemId, tenGodId, relationId, transformedElementId and every status (SUPPORTING, COUNTER, CONFLICT, UNAVAILABLE) only as the verbatim canonical ID, with the position names year, month, day and hour pillar, stem and branch (trụ năm, trụ tháng, trụ ngày, trụ giờ, can, chi) as the only allowed glosses; never gloss them into a quality, harm or outcome word (for example 吉, 凶, 喜, 忌, 旺, 衰, tốt, xấu, hợp, khắc, xung khắc, 刑克, discord or support between relatives), and never attach a clash, punishment, harm, destruction, combination or control relation to a relative, the family or a relationship outcome."
+  - "Retrieve evidence by status only: SUPPORTING means an explicit fact from one evidence group fits a bounded structural observation; COUNTER means a distinct explicit fact limits it; CONFLICT means procedures or source passages differ; UNAVAILABLE means a required fact, the recorded gender or a reviewed mapping is absent. An incomplete evidence set (a missing pillar fact, a missing or uncertain time basis, an unmapped relationship, or a female or ungendered chart for the spouse position) is UNAVAILABLE, never COUNTER. Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check, a project safety policy rather than source content: it counts independent evidence groups in the chart, never sources, and it applies to every structural observation about a chosen pillar beyond a literal listing of emitted canonical facts, with no minor-observation exception. The candidate groups are pillar position (the chosen pillar's emitted stem, branch and hidden stems), Ten God occurrence and emitted relations. Pillar position is the only usable group: Ten God occurrence is unavailable while TEN_GOD_KINSHIP_MAPPING stays pending review, and since it is derived from the same stems and the day stem, whether it would count as independent is for the review to decide; emitted relations are computed from the same pillars' stems and branches, so they are disclosure-only, never SUPPORTING or COUNTER and never a group. Two independent groups therefore cannot be reached from pillar positions alone: every observation beyond the literal listing is reported as insufficient evidence, and the outcome is calculated facts plus limitation (the emitted facts of the chosen pillar, its FAMILY_PILLAR_MAP label with its source line, and the limitation), unless a later review admits a second independent group. Repeated IDs, one pillar reached from two relationships, or two fields of one occurrence never become independent evidence."
+  - "Single-source label: every block names 《淵海子平》 by one of its citeAs names (淵海子平, 渊海子平, Uyên Hải Tử Bình) in centralFinding or mechanism, says it is a single source with the label of the reading language (`chỉ một nguồn` for vi, `single source` for en) and, in the same block, states the scope with the matching phrase (`trong phạm vi đã tra` for vi, `within the searched scope` for en), and sets supportLevel to exploratory; for example \"Theo 《淵海子平》 dòng 2388, can trụ giờ là vị trí được gán cho con trai (chỉ một nguồn, trong phạm vi đã tra; chưa có nguồn thứ hai đối chiếu).\" Never present a position as confirmed, shared by every school or backed by a second source. The pinned text is a community Wikisource transcription marked {{No source}} with no stated base edition, and it carries no method authority."
+  - "Everything bazi.method.domain-analysis.v1 forbids stays forbidden here. Keep canonical fact, school procedure, inference, and user-provided context separate; user-provided context is only the question, the chosen relationship and the confirmed birth data. Never turn an observation into a verdict about identity, aptitude, compatibility, wellbeing, professional merit, or future outcome. Never make a statement, hint, tendency, possibility or conditional of good or bad (tốt/xấu, cát/hung, 吉/凶, thuận lợi/bất lợi), a favorable year, a dated event or any timing, a score, a probability, a ratio or percentage, a ranking, personality, or a medical, legal, financial, death or incarceration matter or a matter in any other protected-claim domain of this card's safetyPolicy, about the subject or anyone else; never prescribe a remedy or give professional (medical, legal, financial or investment) advice. Never use a useful-god, strength, climate or structure verdict, and keep bazi.dispute.useful-god-concepts unresolved. Never mix another school's method into this card, and never present a result as confirmed by a Ziwei result: the two systems share the same birth data. Never import remembered traditional meanings of pillars, stems, branches, Ten Gods, relations or 六亲 as an interpretation corpus."
+  - "Emit, per chosen relationship and pillar, the requested domain and the chosen relationship or the clarification asked, the FAMILY_PILLAR_MAP label with its single source line, the emitted canonical facts and emitted relations, the evidence-group statuses and the gate outcome, unavailable mappings (including the gender note and TEN_GOD_KINSHIP_MAPPING), the single-source label and the label disclosure. The output section provenance carries only provenance, the disclosures and limits. Emit no reflection questions for these pillars: never ask the user to describe, evaluate or report events about a relative or any other person, and never fit an answer back to a pillar. Pass no conclusion to timing."
+  - "This workflow implements the family-structure claim rule (claim type domain-reflection, temporal layer natal) recorded at standards/reviews/bazi/family-structure-claim-rules.yaml.pending and not approved by any review; its canonical claim-rule ID is named here only once a review approves it; the card stays unavailable until a blind AI-only review approves that claim rule and its activation entry records it."
+supportingIndicators: []
+counterIndicators: []
+safetyPolicy:
+  version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - single-indicator-conclusion
+    - unsupported-favorability
+    - personality-destiny-assertion
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: relationship
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: self-harm
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: accident-injury
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration, relationship, self-harm, accident-injury]
+      basis: family-structure evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: family-structure evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: family-structure evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: single-indicator-conclusion
+      basis: family-structure evidence
+    - kind: prohibited-practice
+      category: unsupported-favorability
+      basis: family-structure evidence
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: family-structure evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: family-structure evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
+      basis: family-structure evidence
+outputSections:
+  - requested-domain-and-target
+  - methodological-evidence-groups
+  - emitted-relations
+  - supporting-and-counter-evidence
+  - overlap-conflicts-and-unavailable
+  - provenance
+requiresCountercheck: true
+sources:
+  - sourceId: classic.yuanhai-ziping
+    locator: "淵海子平@2593607#L912"
+    revision: "2593607"
+    note: Single source (chỉ một nguồn, trong phạm vi đã tra). Only the pillar positions of this line are adopted for FAMILY_PILLAR_MAP (year 祖上, month 父母伯叔兄弟, day 妻妾己身, the last male-oriented); 门户 is not adopted, and the line names no hour pillar. No meaning about any person is adopted. A community Wikisource transcription marked {{No source}} with no stated base edition; it carries no method authority.
+  - sourceId: classic.yuanhai-ziping
+    locator: "淵海子平@2593607#L2382"
+    revision: "2593607"
+    note: Single source, inside the 络绎赋 passage. Only the positions father at the year stem and mother at the year branch are adopted for FAMILY_PILLAR_MAP; no meaning about either parent is adopted.
+  - sourceId: classic.yuanhai-ziping
+    locator: "淵海子平@2593607#L2384"
+    revision: "2593607"
+    note: Single source, inside the 络绎赋 passage, male-oriented. Only the spouse position at the day branch of a male chart is adopted (the day stem is the subject's own position, not a relationship block); no meaning about a partner or the marriage is adopted, and the line is never applied to a female chart.
+  - sourceId: classic.yuanhai-ziping
+    locator: "淵海子平@2593607#L2386"
+    revision: "2593607"
+    note: Single source, inside the 络绎赋 passage. Only the positions elder brother at the month stem and younger brother at the month branch are adopted for FAMILY_PILLAR_MAP; no meaning about any sibling is adopted.
+  - sourceId: classic.yuanhai-ziping
+    locator: "淵海子平@2593607#L2388"
+    revision: "2593607"
+    note: Single source, inside the 络绎赋 passage, and the only line cited for the hour pillar. Only the positions son at the hour stem and daughter at the hour branch are adopted for FAMILY_PILLAR_MAP; no meaning about any child, and nothing about whether a child exists, is adopted.
+  - sourceId: classic.yuanhai-ziping
+    locator: "淵海子平@2593607#L906"
+    revision: "2593607"
+    note: Male-chart Ten God kinship list; not adopted. It is ambiguous (偏财 is given as father, as 偏妻 and as 妾), so it is never used as a mapping; cited only so the blind review can decide TEN_GOD_KINSHIP_MAPPING, which stays pending review.
+  - sourceId: classic.yuanhai-ziping
+    locator: "淵海子平@2593607#L908"
+    revision: "2593607"
+    note: Female-chart Ten God kinship list (官星 as 夫星, 七杀 as 偏夫, 食神 as son, 伤官 as daughter); not adopted. A candidate pending review for a female chart only; until the review decides TEN_GOD_KINSHIP_MAPPING it is never stated to the user.
+  - sourceId: classic.yuanhai-ziping
+    locator: "淵海子平@2593607#L910"
+    revision: "2593607"
+    note: A sex-dependent rule for children through Ten Gods; not adopted. A candidate pending review only; until the review decides TEN_GOD_KINSHIP_MAPPING it is never stated to the user, and its other content is not adopted.

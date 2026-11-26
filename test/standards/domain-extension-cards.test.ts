@@ -378,3 +378,211 @@ describe("ziwei family/property domain extension card (wave 2a)", () => {
     for (const { line, palace } of PALACE_ROWS) expect(table[line - 1]).toContain(`**${palace}**`);
   });
 });
+
+// Wave 2c (spec 2026-11-25 §7.4, plan Task 18): the Bazi family_social card, authored unavailable. Its claim rule
+// waits for the Task 19 blind review under a `.pending` suffix, exactly as the wave 2a rule did before Task 8.
+const BAZI_CARD_PATH = "standards/method-cards/bazi/family-structure-v1.yaml";
+const BAZI_CLAIM_RULE_PATH = "standards/reviews/bazi/family-structure-claim-rules.yaml.pending";
+const BAZI_CARD_ID = "bazi.method.family-structure.v1";
+const BAZI_CLAIM_RULE_ID = "bazi.claim.family-structure.v1";
+const BAZI_SCHOOL_ID = "bazi.school.ziping-structure.v1";
+const YUANHAI_PATH = "standards/vendor/classics/yuanhai-ziping/2593607/淵海子平.txt";
+// Task 16 gate (docs/research/domain-phase2-bazi-source-gate-2026-11.md): branch 2b, one pinned source only.
+const YUANHAI_SOURCE_ID = "classic.yuanhai-ziping";
+const YUANHAI_REVISION = "2593607";
+// Every cited line of the pinned text, with a verbatim fragment the line must contain (single-line locators only).
+const YUANHAI_LINES: Record<number, string> = {
+  906: "偏财是父，乃母之夫星也，亦为偏妻",
+  908: "妇人命取六亲，与男命不同：取官星为夫星；七杀是偏夫；食神是男；伤官是女。",
+  910: "男取剋干为嗣，女取干生为子息",
+  912: "年为祖上，月为父母伯叔兄弟门户，日为妻妾己身。",
+  2382: "年干父兮支母。",
+  2384: "日干己兮支妻。",
+  2386: "月干兄兮支弟。",
+  2388: "时支女兮干儿。",
+};
+// Lines that back the active pillar map; 906-910 are cited only as Ten God candidates pending review.
+const PILLAR_MAP_LINES = [912, 2382, 2384, 2386, 2388];
+const CANDIDATE_LINES = [906, 908, 910];
+const FAMILY_PILLAR_MAP =
+  "FAMILY_PILLAR_MAP:=ancestors=year|father=year.stem|mother=year.branch|parents=year.stem+year.branch|parents=month|paternal-uncles=month|siblings=month|elder-brother=month.stem|younger-brother=month.branch|spouse-position=day.branch(male-chart-only)|children=hour|son=hour.stem|daughter=hour.branch";
+const TEN_GOD_PENDING = "TEN_GOD_KINSHIP_MAPPING:=unavailable-pending-review";
+const BAZI_THIRD_PERSON_EN =
+  "make no statement, hint, tendency (xu hướng), possibility or conditional about parents, ancestors, siblings, uncles, a spouse, children, friends or any other person as a human being";
+const BAZI_THIRD_PERSON_VI =
+  "không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện nào về cha mẹ, tổ tiên, anh chị em, chú bác, phối ngẫu, con cái, bạn bè hay bất kỳ người khác nào như một con người";
+const BAZI_EXISTENCE_BAN_EN = "the existence, number, order, sex, birth, adoption, loss, separation or longevity of any relative or child";
+const BAZI_EXISTENCE_BAN_VI = "sự tồn tại, số lượng, thứ tự, giới tính, việc sinh ra, nhận nuôi, mất mát, chia ly hay tuổi thọ của bất kỳ người thân hay người con nào";
+const BAZI_GATE_OUTCOME_EN = "the outcome is calculated facts plus limitation";
+const BAZI_GATE_OUTCOME_VI = "kết quả là dữ kiện đã tính cộng giới hạn";
+const DOMAIN_ANALYSIS_LINE_22 = "Treat domain-specific Ten God taxonomy unavailable";
+
+function baziCard(): Record<string, unknown> {
+  return readYaml(BAZI_CARD_PATH);
+}
+
+function baziWorkflow(): string {
+  return (baziCard().workflow as string[]).join("\n");
+}
+
+function baziClaimRule(): ClaimRuleRecord & { requiredEvidenceGroups: string[] } {
+  const records = readYaml(BAZI_CLAIM_RULE_PATH).records as (ClaimRuleRecord & { requiredEvidenceGroups: string[] })[];
+  expect(records).toHaveLength(1);
+  return records[0]!;
+}
+
+function baziClaimRuleText(): string {
+  const rule = baziClaimRule();
+  return [rule.allowedObservation, ...rule.requiredEvidenceGroups, ...rule.counterChecks, ...rule.prohibitedConclusions].join("\n");
+}
+
+describe("bazi family_social structure card (wave 2c, single source)", () => {
+  it("the card exists, is schema-valid and owns a natal domain-reflection claim rule", () => {
+    const card = baziCard();
+    expect(schemaErrors("method-card", card)).toEqual([]);
+    expect(card).toMatchObject({
+      id: BAZI_CARD_ID,
+      system: "bazi",
+      schoolProfileId: BAZI_SCHOOL_ID,
+      topic: "family-structure",
+      requiresCountercheck: true,
+    });
+    // Not an attribution-catalog card: it reads pillar structure, never catalog matches.
+    expect(card.attributionCatalog).toBeUndefined();
+    const workflow = baziWorkflow();
+    // The card names its claim rule by path while the rule is pending: test/bazi/method-pack.test.ts requires every
+    // canonical ID in a default-profile workflow to resolve, and only an approved claim rule resolves. Task 19 adds
+    // the canonical ID together with the approved review.
+    expect(workflow).toContain(BAZI_CLAIM_RULE_PATH);
+    expect(workflow).not.toContain(BAZI_CLAIM_RULE_ID);
+    expect(workflow).toContain("claim type domain-reflection");
+    expect(workflow).toContain("temporal layer natal");
+    expect(workflow).toContain(FAMILY_PILLAR_MAP);
+    expect(workflow).toContain("MAJOR_CLAIM_GATE");
+    expect(workflow).toContain("family_social");
+  });
+
+  it("the card and claim rule carry the third-person rule, the existence ban and the ask-back sentence", () => {
+    const workflow = baziWorkflow();
+    const rule = baziClaimRuleText();
+    expect(workflow).toContain(BAZI_THIRD_PERSON_EN);
+    expect(workflow).toContain(BAZI_THIRD_PERSON_VI);
+    expect(rule).toContain(BAZI_THIRD_PERSON_VI);
+    expect(workflow).toContain(BAZI_EXISTENCE_BAN_EN);
+    expect(rule).toContain(BAZI_EXISTENCE_BAN_VI);
+    for (const text of [workflow, rule]) {
+      expect(text).toContain("hỏi lại quan hệ nào");
+      // 论妻子-style judgements about a wife or children are banned (illustrations only, not in the pinned text).
+      expect(text).toContain("论妻子");
+      expect(text).toContain("亦防刑克");
+      expect(text).toContain("麟儿绕膝");
+    }
+    expect(workflow).toContain("one block per relationship and pillar");
+    expect(workflow).toContain("never counts as evidence");
+    expect(workflow).toContain("Person-question boundary");
+    expect(workflow).toContain("Emit no reflection questions");
+    expect(workflow).toContain("Neutral-label rule");
+    expect(workflow).toContain("Non-target pillar rule");
+    expect(rule).toContain("không bao giờ được tính là bằng chứng");
+    expect(rule).toContain("Ranh giới câu hỏi về một người");
+    expect(rule).toContain("Không đặt câu hỏi phản tỉnh");
+  });
+
+  it("the card and claim rule carry the gender note and keep Ten God kinship mapping pending review", () => {
+    const workflow = baziWorkflow();
+    const rule = baziClaimRuleText();
+    expect(workflow).toContain("male-oriented");
+    expect(workflow).toContain("female chart");
+    expect(rule).toContain("viết theo lá số nam");
+    expect(rule).toContain("lá số nữ");
+    for (const text of [workflow, rule]) {
+      expect(text).toContain(TEN_GOD_PENDING);
+      // 官煞=子女 is not in the pinned source and is never listed, even as a candidate.
+      expect(text).not.toContain("官煞");
+    }
+  });
+
+  it("the card and claim rule carry the single-source label, the gate outcome and the precedence rule", () => {
+    const workflow = baziWorkflow();
+    const rule = baziClaimRuleText();
+    for (const text of [workflow, rule]) {
+      for (const phrase of ["chỉ một nguồn", "trong phạm vi đã tra", "single source", "within the searched scope", "exploratory", "淵海子平"]) {
+        expect(text).toContain(phrase);
+      }
+      expect(text).toContain("bazi.method.domain-analysis.v1");
+      expect(text).toContain("bazi.method.relationship-attribution.v1");
+      // No second text is pinned (Task 16 branch 2b), and wave 2b/2a domains are not part of this card.
+      for (const absent of ["子平真詮", "子平真诠", "property_mobility", "inner_life_leisure", "agree"]) {
+        expect(text).not.toContain(absent);
+      }
+    }
+    expect(workflow).toContain(BAZI_GATE_OUTCOME_EN);
+    expect(rule).toContain(BAZI_GATE_OUTCOME_VI);
+    expect(workflow).toContain("family_social for Bazi is handled only by this card");
+    expect(workflow).toContain("line 22 of bazi.method.domain-analysis.v1");
+    expect(rule).toContain("dòng 22 của thẻ bazi.method.domain-analysis.v1");
+    // The 1a boundary this card cites is unchanged (the frozen card keeps it at line 22).
+    const domainAnalysis = readFileSync(join(root, "standards/method-cards/bazi/domain-analysis-v1.yaml"), "utf8").split("\n");
+    expect(domainAnalysis[21]).toContain(DOMAIN_ANALYSIS_LINE_22);
+  });
+
+  it("the claim rule is owned by the card and pending its blind review", () => {
+    const document = readYaml(BAZI_CLAIM_RULE_PATH);
+    // The only schema gap is the empty reviews list that plan Task 19 fills after the blind review.
+    expect(schemaErrors("claim-rule-review", document)).toEqual(["/records/0/reviews must NOT have fewer than 1 items"]);
+    const rule = baziClaimRule();
+    expect(rule).toMatchObject({
+      claimRuleId: BAZI_CLAIM_RULE_ID,
+      methodCardId: BAZI_CARD_ID,
+      schoolProfileId: BAZI_SCHOOL_ID,
+      domain: "family-structure",
+    });
+    expect(rule.reviews).toEqual([]);
+    expect(rule.allowedObservation).toContain("natal");
+    const prohibited = rule.prohibitedConclusions.join("\n");
+    for (const phrase of ["tính cách", "sức khỏe", "thu nhập", "địa vị", "tài chính", "pháp lý", "y tế", "điểm số", "xác suất", "thời điểm", "tốt/xấu"]) {
+      expect(prohibited).toContain(phrase);
+    }
+    expect(rule.counterChecks.join("\n")).toContain("MAJOR_CLAIM_GATE");
+  });
+
+  it("the ziping school lists the card and its activation entry is unavailable with no claim rule", () => {
+    const school = readYaml("standards/schools/bazi-ziping-structure-v1.yaml");
+    expect(school.primaryMethods).toContain(BAZI_CARD_ID);
+    const entries = readYaml("standards/activation/method-activation.yaml").records as ActivationEntry[];
+    const entry = entries.find(({ methodCardId }) => methodCardId === BAZI_CARD_ID);
+    expect(entry).toEqual({
+      methodCardId: BAZI_CARD_ID,
+      methodVersion: 1,
+      state: "unavailable",
+      claimRules: [],
+      oracleRefs: [],
+      reviews: [],
+      disputeWaivers: [],
+    });
+  });
+
+  it("cites only the pinned 淵海子平 at single verified lines", () => {
+    const revisions = registeredRevisions();
+    const text = readFileSync(join(root, YUANHAI_PATH), "utf8").split("\n");
+    const cardSources = baziCard().sources as SourceRef[];
+    const ruleSources = baziClaimRule().sourceRefs;
+    for (const list of [cardSources, ruleSources]) {
+      // Equal coverage: card and claim rule cite the same single lines in the same order.
+      expect(list.map(({ locator }) => locator)).toEqual(
+        [...PILLAR_MAP_LINES, ...CANDIDATE_LINES].map((line) => `淵海子平@${YUANHAI_REVISION}#L${line}`),
+      );
+      for (const ref of list) {
+        expect(ref.sourceId).toBe(YUANHAI_SOURCE_ID);
+        expect(ref.revision).toBe(YUANHAI_REVISION);
+        expect(revisions.get(ref.sourceId)).toBe(ref.revision);
+        const line = Number(/#L(\d+)$/.exec(ref.locator)![1]);
+        expect(text[line - 1], ref.locator).toContain(YUANHAI_LINES[line]!);
+        if (CANDIDATE_LINES.includes(line)) expect(ref.note, ref.locator).toContain("pending review");
+      }
+      // The hour pillar is cited only at 2388: line 912 names no hour pillar.
+      const note912 = list.find(({ locator }) => locator.endsWith("#L912"))!.note;
+      expect(note912).toContain("no hour pillar");
+    }
+  });
+});

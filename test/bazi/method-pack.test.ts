@@ -34,6 +34,8 @@ const DEFAULT_METHOD_IDS = [
   "bazi.method.career-attribution.v1",
   // Relationship attribution Task 7: the relationship attribution-catalog card joins it too.
   "bazi.method.relationship-attribution.v1",
+  // Domain framework Phase 2 Task 18: the hand-written family_social card (unavailable until reviewed).
+  "bazi.method.family-structure.v1",
 ] as const;
 const OPT_IN_METHOD_IDS = [
   "bazi.method.strength-balancing.v1",
