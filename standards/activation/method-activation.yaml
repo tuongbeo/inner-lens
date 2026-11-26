@@ -516,7 +516,8 @@ records:
     # the live card text returned REVISE (other domains' palace ids and status labels printed in relative and
     # asset blocks; the redirect after a person/decision question steers into a palace block; status labels and
     # the gate result act as verdicts). The card needs a redesign and a new review before any re-activation.
-    # The review recorded on the claim rule covers the old text and is no longer an approval basis. As for every
+    # The review recorded on the claim rule (round 3 of 3, commit a47b640 text) is superseded by the later
+    # live-check blind review of the same text (REVISE, 3 Blocking) and is not an approval basis. As for every
     # unavailable record, no claim rule, review, oracle or waiver is listed here
     # (test/standards/method-activation.test.ts); prepareInterpretation still plans the unavailable card only for
     # commonDomain family_social or property_mobility (src/interpretation/runtime/attribution-scope.ts).
