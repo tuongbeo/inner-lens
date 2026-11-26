@@ -1,7 +1,8 @@
 import { type Overview, type OverviewEvidence, type OverviewSection } from "./overview.js";
 
 export const BAZI_REQUIRED_DOMAINS = ["character", "career", "wealth", "relationship", "wellbeing"] as const;
-export type BaziDomain = (typeof BAZI_REQUIRED_DOMAINS)[number];
+/** Wave 2c: `family` is an extension domain; it is never required and has no method card yet (Task 20). */
+export type BaziDomain = (typeof BAZI_REQUIRED_DOMAINS)[number] | "family";
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -74,12 +75,19 @@ export function createBaziInterpretationBrief(rawProfile: unknown, suppliedSubje
     id: `fiveElement.${element}`, kind: "five-element-count", anchor: "chart", value: `${element}:${count}`,
   }));
 
+  // Pillar positions only; Ten God occurrences for 六亲 stay out until the blind review (Task 19/20).
+  const familyEvidence: OverviewEvidence[] = PILLAR_NAMES.map((pillarName) => {
+    const pillar = record(fourPillars[pillarName], `${pillarName} pillar`) as PillarLike;
+    return { id: `family.${pillarName}`, kind: "pillar", anchor: pillarName, value: `${text(pillar.stem)}${text(pillar.branch)}` };
+  });
+
   const evidenceByDomain: Record<BaziDomain, OverviewEvidence[]> = {
+    family: familyEvidence,
     character: characterEvidence, career: careerEvidence, wealth: wealthEvidence,
     relationship: relationshipEvidence, wellbeing: wellbeingEvidence,
   };
 
-  const sections: OverviewSection<BaziDomain>[] = BAZI_REQUIRED_DOMAINS.map((domain) => ({
+  const sections: OverviewSection<BaziDomain>[] = ([...BAZI_REQUIRED_DOMAINS, "family"] as const).map((domain) => ({
     domain,
     evidence: evidenceByDomain[domain],
     mechanism: "unavailable-no-reviewed-canonical-mapping",

@@ -9,6 +9,7 @@ export const BAZI_DOMAIN_EVIDENCE_MATRIX: Record<BaziDomain, readonly string[]> 
   wealth: ["ten-god"],
   relationship: ["pillar", "ten-god"],
   wellbeing: ["five-element-count"],
+  family: ["pillar", "ten-god"],
 };
 
 /** ziwei-brief.ts's evidenceFor() emits the same kind set for every domain uniformly. */
