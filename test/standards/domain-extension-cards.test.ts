@@ -198,6 +198,92 @@ describe("ziwei family/property domain extension card (wave 2a)", () => {
     expect(prohibited).toContain("(chỉ nhắc để cấm)");
   });
 
+  it("card and claim rule carry the round-3 tightening of blind review 2a round 2", () => {
+    const card = readYaml(CARD_PATH);
+    const workflow = (card.workflow as string[]).join("\n");
+    const rule = claimRule();
+    const prohibited = rule.prohibitedConclusions.join("\n");
+    const checks = rule.counterChecks.join("\n");
+    const required = (readYaml(CLAIM_RULE_PATH).records as { requiredEvidenceGroups: string[] }[])[0]!.requiredEvidenceGroups.join("\n");
+    const ruleText = [rule.allowedObservation, required, checks, prohibited].join("\n");
+    // B1: good/bad gets the full statement/hint/tendency/possibility/conditional ban in both files.
+    expect(workflow).toContain(
+      "Never make a statement, hint, tendency, possibility or conditional of good or bad (tốt/xấu, cát/hung, 吉/凶, thuận lợi/bất lợi)",
+    );
+    expect(prohibited).toContain(
+      "không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện tốt/xấu, cát/hung, 吉/凶, thuận lợi/bất lợi, hay về tính cách",
+    );
+    expect(prohibited).not.toContain("thành phán quyết tốt/xấu");
+    expect(prohibited).toContain("Không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện y tế, pháp lý, tài chính, sinh tử hay giam giữ");
+    expect(prohibited).toContain("Không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện về tự hại, tai nạn hay chấn thương");
+    expect(workflow).toContain("a medical, legal, financial, death or incarceration matter or a matter in any other protected-claim domain of this card's safetyPolicy");
+    // B2: network-member rule in both files.
+    expect(workflow).toContain("Network-member rule: every palace of the target's four-palace network other than the target");
+    expect(workflow).toContain("When the Fortune (福德) or Health (疾厄) palace is a network member, cite it only by canonical IDs like any other network member and never interpret it");
+    expect(workflow).toContain("never yields a statement about that relationship, the household or assets");
+    expect(workflow).toContain("is disclosed as shared and never used to relate, compare or merge the relationships or palaces");
+    expect(workflow).toContain("for example ziwei.method.domain-analysis.v1 for the life and spouse palaces");
+    expect(prohibited).toContain("Quy tắc cung trong mạng: mọi cung của mạng bốn cung ngoài cung đích");
+    expect(prohibited).toContain("Khi cung Phúc Đức (福德) hay cung Tật Ách (疾厄) là một cung trong mạng, chỉ nêu bằng canonical ID như mọi cung khác trong mạng và không bao giờ diễn giải");
+    expect(prohibited).toContain("không bao giờ sinh ra phát biểu nào về quan hệ đó, gia cảnh hay tài sản");
+    expect(prohibited).toContain("được công khai là dùng chung và không bao giờ được dùng để liên hệ, so sánh hay gộp");
+    expect(prohibited).toContain("ziwei.method.domain-analysis.v1 cho cung Mệnh và cung Phu Thê");
+    // S1: the provenance-and-reflection section is provenance-only disclosure, never a question.
+    expect(card.outputSections).toContain("provenance-and-reflection");
+    expect(workflow).toContain("reflection there means provenance-only disclosure and never a question");
+    expect(checks).toContain("\"reflection\" ở đó chỉ là công khai nguồn gốc (provenance-only disclosure), không bao giờ là một câu hỏi");
+    // S2: the gate covers every structural observation.
+    expect(workflow).toContain("MAJOR_CLAIM_GATE applies to every structural observation stated about these palaces beyond a literal listing of emitted canonical facts; there is no minor-observation exception");
+    expect(checks).toContain("cho mọi quan sát cấu trúc về các cung này ngoài việc liệt kê nguyên văn canonical fact đã phát sinh, không có ngoại lệ");
+    expect(checks).not.toContain("ngưỡng quan sát cấu trúc lớn");
+    // S3, M7: Life-Body relation is disclosure-only; three disjoint groups only.
+    expect(workflow).toContain("Life-Body axis status: that relation is disclosure-only");
+    expect(workflow).toContain("the parents and siblings palaces adjoin the life palace by chart construction, the life palace is the emitted opposite palace of the travel palace");
+    expect(workflow).toContain("these three are the only methodological groups");
+    expect(checks).toContain("Quan hệ giữa cung đích và trục Mệnh–Thân chỉ để công khai");
+    expect(required).toContain("quan hệ này chỉ để công khai, không bao giờ là một nhóm phương pháp luận");
+    expect(rule.allowedObservation).toContain("tổng hợp đúng ba nhóm phương pháp luận rời nhau");
+    // S4: the source phrasing templates of SKILL.md L230 are excluded in both files.
+    const templates = "(倾向于, 具有……潜力, 适合……方向, 需注意, 宜谨慎, 建议关注)";
+    for (const list of [card.sources as SourceRef[], rule.sourceRefs]) {
+      const skillRef = list.find(({ locator }) => locator === "SKILL.md#L225-L232");
+      expect(skillRef?.note).toContain(`the L230 断语 phrasing templates ${templates} are not adopted`);
+    }
+    expect(workflow).toContain(templates);
+    expect(prohibited).toContain(templates);
+    // S5: property and mobility label disclosure.
+    expect(workflow).toContain("tên cung không mô tả tài sản, nhà ở hay việc đi lại thật");
+    expect(checks).toContain("tên cung không mô tả tài sản, nhà ở hay việc đi lại thật");
+    // S6, M3: household routing and the general property_mobility question.
+    expect(ruleText).not.toContain("nhà cửa và việc đi xa");
+    expect(workflow).toContain("Household-question routing");
+    expect(workflow).toContain("never offers or pre-selects property, and names no default");
+    expect(workflow).toContain("ask whether mobility or property is meant, offer only those two with no default");
+    expect(rule.allowedObservation).toContain("không bao giờ nêu hay chọn sẵn property và không đặt lựa chọn mặc định");
+    expect(rule.allowedObservation).toContain("hỏi lại người dùng muốn mobility hay property, chỉ nêu hai lựa chọn đó, không đặt mặc định");
+    expect(prohibited).toContain("không diễn giải cung Điền Trạch là nhà cửa hay nhà của gia đình");
+    // S7: precedence over the unavailable declaration of ziwei.method.domain-analysis.v1.
+    expect(workflow).toContain("Precedence: for family_social and property_mobility this card governs.");
+    expect(workflow).toContain("while this card is unavailable both domains stay unavailable");
+    expect(prohibited).toContain("Không phát biểu, gợi ý, nêu xu hướng, khả năng hay điều kiện về năm thuận lợi, sự kiện có ngày");
+    expect(checks).toContain("làm kho diễn giải, kể cả để lấp một ánh xạ còn thiếu");
+    expect(prohibited).toContain("Thứ tự ưu tiên: với family_social và property_mobility, thẻ này quyết định");
+    // M1, M4: open-ended ban lists.
+    expect(workflow).toContain("or any other material, residential, opportunity, adaptability, social-image or psychological matter");
+    expect(prohibited).toContain("hay bất kỳ vấn đề vật chất, cư trú, cơ hội, thích nghi, hình ảnh xã hội hay tâm lý nào khác");
+    expect(rule.allowedObservation).toContain("gia cảnh, tài sản, sở hữu, nhà ở, chuyển chỗ ở, việc đi xa, tiền bạc, tài chính hay bất kỳ vấn đề nào khác ngoài cấu trúc cung");
+    // M2: relationship with the subject in the person-question boundary.
+    expect(workflow).toContain("status, their relationship with the subject, events in their lives or anything else about them, do not answer about the person");
+    expect(prohibited).toContain("địa vị, quan hệ của họ với chủ thể, sự kiện trong đời họ hay bất kỳ điều gì khác về họ, không trả lời về người đó");
+    // M6: the reviewed zhongzhou prohibition is restored verbatim.
+    const reviewedProhibition = "Không ngụ ý rằng phân loại cấu trúc đã cung cấp một ánh xạ cung-lĩnh vực đã được xét duyệt khi ánh xạ đó chưa tồn tại";
+    const zhongzhou = (readYaml("standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml").records as ClaimRuleRecord[]).flatMap(
+      ({ prohibitedConclusions }) => prohibitedConclusions,
+    );
+    expect(zhongzhou).toContain(reviewedProhibition);
+    expect(rule.prohibitedConclusions).toContain(reviewedProhibition);
+  });
+
   it("the claim rule is owned by the card and pending its blind review", () => {
     const document = readYaml(CLAIM_RULE_PATH);
     // The only schema gap is the empty reviews list that plan Task 8 fills after the blind review.
