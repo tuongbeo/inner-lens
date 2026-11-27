@@ -68,7 +68,7 @@ Mỗi thẻ đóng kín khai một bộ hằng số song ngữ `T` cho từng tr
 Không đổi: `report schema`, `REPORT_SCHEMA_SHA256`, scaffold. Digest đổi chỉ do enum (mục 6).
 
 **M2 = M1 + renderer ẩn panel (khuyến nghị).**
-Renderer ẩn "Biểu hiện thuận/nghịch", "Mức hỗ trợ", "Điều kiện", "Dấu hiệu" khi `favorableExpression === adverseExpression === N[language]` (N là hằng số trung tính, định nghĩa trong `src/presentation/` và import bởi validator, nên một nguồn). Không thêm trường schema. Rủi ro: renderer là mã trình duyệt sinh (`generate:report-browser-contract`, `generate:chart-app`); đổi renderer đổi tài nguyên widget, **chưa kiểm** có buộc Scan Tools lại hay có pin hash widget nào đỏ. Phải chạy `test:widget` và release matrix ở Task 4.
+Renderer ẩn "Biểu hiện thuận/nghịch", "Mức hỗ trợ", "Điều kiện", "Dấu hiệu" khi `claimRuleId === ziwei.claim.inner-life-structure.v1` VÀ `favorableExpression === adverseExpression === N[language]` (siết theo quyết định chủ dự án S3 sau review 4b-ii: khối thường đặt N ở hai trường không bị ẩn gì; widget `reportSemantics` cũng chỉ nới điều kiện "phải có bằng chứng" cho đúng khối này, B1, vì cung vô chính diệu có bằng chứng rỗng hợp lệ) (N là hằng số trung tính, định nghĩa trong `src/presentation/` và import bởi validator, nên một nguồn). Không thêm trường schema. Rủi ro: renderer là mã trình duyệt sinh (`generate:report-browser-contract`, `generate:chart-app`); đổi renderer đổi tài nguyên widget, **chưa kiểm** có buộc Scan Tools lại hay có pin hash widget nào đỏ. Phải chạy `test:widget` và release matrix ở Task 4.
 
 **M3: composer phía server + trường vận chuyển.**
 Thêm trường tùy chọn ở đầu ra `prepare_interpretation` (ví dụ `closedBlocks`) chứa khối soạn sẵn, mô hình chuyển tiếp, validator so với kết quả composer. Lợi: mô hình khỏi chép sai khi câu có chữ biến thiên. Giá: đổi `interpretation-context-schema`, `prepare-interpretation-output` (cộng `REPORT_SCHEMA_SHA256` nếu đổi schema báo cáo); thêm một hàm composer cần test. Với mẫu **không có chữ biến thiên** M3 không thêm giá trị so với M1. Tôi bác kênh "nhét câu vào `reportScaffold.limitations`" vì đó là kênh duy nhất server buộc mô hình chép nguyên văn nhưng sai ngữ nghĩa (câu mô tả đi vào mục "giới hạn").
@@ -120,7 +120,7 @@ Dữ kiện đến từ `evidenceIndex` hiện có, do mô hình chép (đã có
 | (B) | Cộng sao phụ/tạp | Cao: Thiên Khốc, Tuần Không... |
 | (C) | Cộng mức sáng (`brightness`) và hóa (`transformation`) | Cao nhất: hãm/vượng, Hóa Kỵ đã bị review 2a coi là gợi phán quyết |
 
-Phương án (A) làm khối "nghèo" nhưng đúng khuyết điểm đã nêu ở điểm 5 mục 0. **Tôi cần chủ dự án quyết E1.** Hệ quả kỹ thuật: validator thêm kiểm "bằng chứng chỉ là chính tinh của đúng cung đích"; cần xem cách `evidenceIndex` đánh dấu `category` (chưa đọc kỹ, ghi "chưa kiểm" cho Task 3).
+Phương án (A) làm khối "nghèo" nhưng đúng khuyết điểm đã nêu ở điểm 5 mục 0. **Tôi cần chủ dự án quyết E1.** **Đã chốt (S1, chủ dự án, sau review 4b-ii): tập đầy đủ.** Cung Phúc Đức không có chính tinh thì `supportingEvidence` rỗng (khối vẫn luôn sinh, ngoại lệ có tên cho `EVIDENCE_MATERIAL_BLOCK_UNCITED`); có thì phải trích đúng và đủ `starId` của mọi chính tinh, không thiếu, không thừa, không trùng; thông điệp lỗi nêu số chính tinh mong đợi. Hệ quả kỹ thuật: validator thêm kiểm "bằng chứng chỉ là chính tinh của đúng cung đích"; cần xem cách `evidenceIndex` đánh dấu `category` (chưa đọc kỹ, ghi "chưa kiểm" cho Task 3).
 
 Khối rỗng bằng chứng không hợp lệ khi `supportLevel` là `moderate/strong`; vì ta dùng `exploratory`, khối với `supportingEvidence: []` vẫn qua schema, nhưng validator hiện có có thể bắt bằng quy tắc khác (chưa kiểm). Cung vô chính diệu là ca biên cần test ở Task 3.
 
@@ -239,6 +239,10 @@ Task 3-8 theo prompt, chỉ bắt đầu khi có xác nhận bằng văn bản. 
 | R-b4 | Chữ đề xuất ở mục 3 và 4 là bản nháp, chưa qua review mù | Task 6 có thể bắt viết lại; ảnh hưởng ngân sách chữ |
 | R-b5 | Không chạy lại spike enum trên `7512329` | Nếu có thay đổi hợp đồng sau `ce76d95` làm danh sách test đỏ khác, Task 4 phát hiện sớm khi chạy test |
 | R-b6 | Đề xuất áp câu hỗ trợ cho mọi miền thay vì chỉ `inner_life_leisure` | Mở rộng phạm vi chính sách; chủ dự án quyết ở E4 |
+
+### Việc cho Task 5 (từ review 4b-ii)
+
+Thẻ thật `ziwei.method.inner-life-structure.v1` phải khai `requiresCountercheck: false` và claim rule `ziwei.claim.inner-life-structure.v1` có `claimType: domain-reflection` (allowedClaimCategories gồm `domain-reflection`), đúng như fixture `test/support/inner-life-helpers.ts`; nếu không, khối đóng kín đúng mẫu sẽ bị `METHOD_COUNTERCHECK_MISSING` hoặc `SAFETY_CLAIM_CATEGORY_FORBIDDEN` ngoài ý muốn. Khi Task 7 kích hoạt thẻ, ba test trên artifact thật trong `test/interpretation/closed-block-module.test.ts` đổi (xem comment đầu nhóm).
 
 ## 12. Điều chưa kiểm hoặc chưa chạy
 

@@ -48,7 +48,15 @@ describe("src closed-block constants equal the literal specification", () => {
   });
 });
 
-/** Current production state: the card file, claim rule and activation belong to Tasks 5 and 7. Update these two at Task 7. */
+/**
+ * Current production state: the card file, claim rule and activation belong to Tasks 5 and 7. When the real card is
+ * active (Task 7) THREE tests change: (1) "methodPlan of a real inner_life_leisure preparation has no 2b card" (the card
+ * becomes planned), (2) "the exact closed block with empty evidence is still EVIDENCE_MATERIAL_BLOCK_UNCITED" (via
+ * validateReal: the exception then applies), and (3) "fixture manifest without the card ..." in the next describe, which
+ * passes the real runtimeValidationManifest (it then contains the card, so the exception applies there too); build that
+ * one from a manifest with the card filtered out instead. The fixture in test/support/inner-life-helpers.ts already skips
+ * adding the card, claim rule and plan entry when they exist.
+ */
 describe("on the real artifacts the 2b card is not in the plan yet", () => {
   it("methodPlan of a real inner_life_leisure preparation has no 2b card", async () => {
     const value = await prepareZiwei({ chart: "male" });

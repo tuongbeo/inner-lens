@@ -385,6 +385,13 @@ function isFortuneMajorStarId(context: InterpretationContextV1, factPath: string
   return palace?.canonicalIds[0] === "ziwei.palace.fortune" && type?.canonicalIds[0] === "ziwei.star-type.major";
 }
 
+/** factPaths of the starId of every major star of the Phúc Đức palace in the prepared evidence index. */
+function fortuneMajorStarPaths(context: InterpretationContextV1): Set<string> {
+  return new Set(context.evidenceIndex
+    .map(({ factPath }) => factPath)
+    .filter((factPath) => isFortuneMajorStarId(context, factPath)));
+}
+
 const sameStrings = (left: readonly string[], right: readonly string[]) =>
   left.length === right.length && left.every((value, index) => value === right[index]);
 
@@ -414,8 +421,11 @@ function closedBlockDeviations(context: InterpretationContextV1, block: ClosedBl
       break;
     }
   }
-  if (block.supportingEvidence.some((evidence) => !isFortuneMajorStarId(context, evidence.factPath))) {
-    reasons.push("supportingEvidence may cite only the palaces[i].stars[j].starId of a major star of the palace ziwei.palace.fortune itself, and may be empty when that palace holds no major star");
+  // Full set (S1): no major star in Phúc Đức -> no evidence; otherwise exactly the starId of every major star.
+  const expectedStars = fortuneMajorStarPaths(context);
+  const cited = block.supportingEvidence.map(({ factPath }) => factPath);
+  if (cited.length !== expectedStars.size || new Set(cited).size !== cited.length || cited.some((path) => !expectedStars.has(path))) {
+    reasons.push(`supportingEvidence must be exactly the starId (palaces[i].stars[j].starId) of every major star of the palace ziwei.palace.fortune, with none missing, extra or repeated: ${expectedStars.size} major ${expectedStars.size === 1 ? "star is" : "stars are"} expected${expectedStars.size === 0 ? ", so supportingEvidence must be empty" : ""}`);
   }
   return reasons;
 }

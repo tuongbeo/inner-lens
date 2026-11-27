@@ -1,4 +1,4 @@
-import { CLOSED_BLOCK_NOT_APPLICABLE } from "./closed-block-text.js";
+import { CLOSED_BLOCK_NOT_APPLICABLE, CLOSED_BLOCK_RULE_ID } from "./closed-block-text.js";
 import { escapeHtml, REPORT_LABELS, resolveReportLocale, type ReportLabels, type ReportLocale } from "./report-i18n.js";
 
 /**
@@ -181,13 +181,13 @@ function citedAttributionLayersHtml(block: UnknownRecord, displays: Map<string, 
 }
 
 /**
- * Closed structural block (wave 2b, approved E3): both expressions equal the neutral sentence N of the report
- * language, so the favorable/adverse, support level, activation conditions and observable signals panels have no
- * content and are hidden. Any other pair of expressions shows every panel.
+ * Closed structural block (wave 2b, approved E3, tightened by S3): the claim rule is the closed block's AND both
+ * expressions equal the neutral sentence N of the report language, so the favorable/adverse, support level, activation conditions and observable signals panels have no
+ * content and are hidden. Anything else shows every panel.
  */
 function isClosedBlock(block: UnknownRecord, language: ReportLocale): boolean {
   const neutral = CLOSED_BLOCK_NOT_APPLICABLE[language];
-  return block.favorableExpression === neutral && block.adverseExpression === neutral;
+  return block.claimRuleId === CLOSED_BLOCK_RULE_ID && block.favorableExpression === neutral && block.adverseExpression === neutral;
 }
 
 function materialBlockHtml(block: unknown, L: ReportLabels, displays: Map<string, DisplayEntry>, language: ReportLocale): string {

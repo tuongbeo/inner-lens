@@ -349,3 +349,47 @@ describe("citing the card outside inner_life_leisure is METHOD_SCHOOL_MISMATCH (
     expect(codesOf(result)).toContain("METHOD_SCHOOL_MISMATCH");
   });
 });
+
+// S1 (project owner): the evidence is the FULL set of major stars of Phúc Đức: none when it has none, otherwise exactly
+// every one (starId), no more, no fewer, no duplicates.
+describe("supportingEvidence is the full set of the major stars of Phúc Đức", () => {
+  const expectation = (result: { errors: readonly { code: string; message: string }[] }) => mismatch(result).map(({ message }) => message).join("\n");
+
+  it("a chart with a major star and empty supportingEvidence is rejected, the message says how many are expected", async () => {
+    const value = await prepareZiwei({ chart: "male" });
+    const result = await validate(value, reportWith(value, [closedBlock(value, { supportingEvidence: [] })]));
+    expect(result.valid).toBe(false);
+    expect(codesOf(result)).toContain(CLOSED_BLOCK_MISMATCH_CODE);
+    expect(expectation(result)).toContain("1 major star");
+  });
+
+  it("two major stars, one cited: rejected, the message says 2 are expected", async () => {
+    const value = await prepareZiwei({ chart: "twoMajorMale" });
+    const majors = fortuneStarEvidence(value, "major");
+    expect(majors).toHaveLength(2);
+    const result = await validate(value, reportWith(value, [closedBlock(value, { supportingEvidence: [majors[0]] })]));
+    expect(result.valid).toBe(false);
+    expect(expectation(result)).toContain("2 major stars");
+  });
+
+  it("two major stars, the same one cited twice: rejected by the closed-block rule", async () => {
+    const value = await prepareZiwei({ chart: "twoMajorMale" });
+    const majors = fortuneStarEvidence(value, "major");
+    const result = await validate(value, reportWith(value, [closedBlock(value, { supportingEvidence: [majors[0], majors[0]] })]));
+    expect(result.valid).toBe(false);
+    expect(codesOf(result)).toContain(CLOSED_BLOCK_MISMATCH_CODE);
+  });
+
+  it.each(LANGUAGES)("two major stars, both cited: passes (%s)", async (language) => {
+    const value = await prepareZiwei({ chart: "twoMajorMale", language });
+    const result = await validate(value, reportWith(value, [closedBlock(value)]));
+    expect(codesOf(result)).toEqual([]);
+    expect(result.valid).toBe(true);
+  });
+
+  it("vô chính diệu with one non-major star cited is still rejected and the message says 0 are expected", async () => {
+    const value = await prepareZiwei({ chart: "acentricMale" });
+    const result = await validate(value, reportWith(value, [closedBlock(value, { supportingEvidence: [fortuneStarEvidence(value, "non-major")[0]] })]));
+    expect(expectation(result)).toContain("0 major stars");
+  });
+});

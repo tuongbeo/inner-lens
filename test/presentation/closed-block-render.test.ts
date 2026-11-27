@@ -119,6 +119,14 @@ describe.each(["vi", "en"] as const)("closed block panels (%s)", (language) => {
     expect(labels).toContain(L.adverse);
   });
 
+  // S3 (project owner): hiding is bound to the closed claim rule as well, so an ordinary block that happens to carry N in
+  // both expressions keeps every panel.
+  it("does NOT hide anything for a block of another claim rule with favorable = adverse = N", () => {
+    const { labels, badges } = renderBlock(language, { claimRuleId: "ziwei.claim.domain-analysis.v1", domain: "career" });
+    for (const shown of [L.favorable, L.adverse, L.conditions, L.signals]) expect(labels).toContain(shown);
+    expect(badges.some((badge) => badge?.startsWith(L.support))).toBe(true);
+  });
+
   it("keeps conditions and signals visible for a non-closed block that has them", () => {
     const { labels } = renderBlock(language, {
       favorableExpression: "Bounded favorable.",

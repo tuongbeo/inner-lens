@@ -46,17 +46,22 @@ const INNER_LIFE_METHOD = Object.freeze({
 
 export const FIXTURE_MANIFEST = Object.freeze({
   ...runtimeValidationManifest,
-  methods: [...runtimeValidationManifest.methods, INNER_LIFE_METHOD],
-  claimRuleOwner: { ...runtimeValidationManifest.claimRuleOwner, [INNER_LIFE_RULE_ID]: INNER_LIFE_CARD_ID },
+  // "Already there, do not add": once the real card is active (Task 7) the fixture must not duplicate it.
+  methods: runtimeValidationManifest.methods.some(({ id }) => id === INNER_LIFE_CARD_ID)
+    ? runtimeValidationManifest.methods
+    : [...runtimeValidationManifest.methods, INNER_LIFE_METHOD],
+  claimRuleOwner: { [INNER_LIFE_RULE_ID]: INNER_LIFE_CARD_ID, ...runtimeValidationManifest.claimRuleOwner },
   claimRules: {
-    ...runtimeValidationManifest.claimRules,
     [INNER_LIFE_RULE_ID]: Object.freeze({ id: INNER_LIFE_RULE_ID, owner: INNER_LIFE_CARD_ID, claimType: "domain-reflection", temporalLayers: ["natal"] }),
+    ...runtimeValidationManifest.claimRules,
   },
 }) as unknown as RuntimeValidationManifestV2;
 
 /** The real context with the 2b card planned as active when (and only when) production scoping puts it in the plan. */
 export function withInnerLifeCard(context: InterpretationContextV1): InterpretationContextV1 {
   if (!cardInScope(INNER_LIFE_CARD_ID, context.readingContract.commonDomain)) return context;
+  // "Already there, do not add": once the real card is active (Task 7) the real plan carries it.
+  if (context.methodPlan.some(({ methodCardId }) => methodCardId === INNER_LIFE_CARD_ID)) return context;
   return {
     ...context,
     methodPlan: [...context.methodPlan, {
@@ -71,7 +76,7 @@ export function withInnerLifeCard(context: InterpretationContextV1): Interpretat
   };
 }
 
-export type ChartKey = "male" | "female" | "acentricMale";
+export type ChartKey = "male" | "female" | "acentricMale" | "twoMajorMale";
 
 /**
  * `inner_life_leisure` is not in the CommonDomain type yet (the enum gains it in the implementation task), so the

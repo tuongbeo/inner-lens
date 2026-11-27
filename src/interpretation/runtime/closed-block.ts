@@ -1,5 +1,5 @@
 import type { ReadingContractV2 } from "../../reports/v2-types.js";
-import { CLOSED_BLOCK_NOT_APPLICABLE } from "../../presentation/closed-block-text.js";
+import { CLOSED_BLOCK_NOT_APPLICABLE, CLOSED_BLOCK_RULE_ID } from "../../presentation/closed-block-text.js";
 
 import { DOMAIN_LIMITATIONS } from "./domain-limitations.js";
 
@@ -9,7 +9,7 @@ import { DOMAIN_LIMITATIONS } from "./domain-limitations.js";
  * separate tasks; this module only names them and holds the template.
  */
 export const CLOSED_BLOCK_CARD_ID = "ziwei.method.inner-life-structure.v1";
-export const CLOSED_BLOCK_RULE_ID = "ziwei.claim.inner-life-structure.v1";
+export { CLOSED_BLOCK_RULE_ID };
 export const CLOSED_BLOCK_DOMAIN = "inner_life_leisure";
 
 type Lang = ReadingContractV2["language"];
