@@ -1,6 +1,6 @@
 # Đợt 2b (`inner_life_leisure`, cung Phúc Đức, Tử Vi): spike thiết kế khuôn đầu ra đóng kín, 2026-11-27
 
-Trạng thái: **chờ chủ dự án duyệt**. Task 2 chỉ đọc mã và viết tài liệu này. Không sửa mã, enum, thẻ hay claim rule. Mọi con số "đo" dưới đây lấy từ cây `main` tại `7512329` (HEAD của nhánh này trùng `origin/main`). Chỗ nào chưa kiểm được thì ghi "chưa kiểm".
+Trạng thái (cập nhật sau review toàn nhánh): **đã thực thi; thẻ `ziwei.method.inner-life-structure.v1` GIỮ `unavailable` theo quyết định B của chủ dự án** (claim rule còn ở `.yaml.pending`, không có review entry, không kích hoạt). Các mục 0-12 bên dưới là bản spike gốc (chờ duyệt) và giữ nguyên làm lịch sử; nơi chúng mâu thuẫn với mục "Trạng thái cuối" ở cuối tài liệu thì mục cuối đúng. Task 2 gốc chỉ đọc mã và viết tài liệu này; mọi con số "đo" trong các mục 0-12 lấy từ cây `main` tại `7512329`. Chỗ nào chưa kiểm được thì ghi "chưa kiểm".
 
 Đánh giá trong tài liệu là AI-only, chưa có chuyên gia con người.
 
@@ -291,3 +291,62 @@ Thẻ thật `ziwei.method.inner-life-structure.v1` phải khai `requiresCounter
 - Dải dòng `gongwei.md` cho hàng Phúc Đức: chưa kiểm lại bằng file thật ngoài dòng 21 (đã thấy trong đầu ra); Task 5 kiểm.
 - Thay đổi ngân sách `SERVER_INSTRUCTIONS`: ước lượng, chưa viết, chưa chạy test ghim.
 - Review mù và `check:full-release` cho thay đổi 2b: chưa chạy (chưa có thay đổi).
+
+## 13. Trạng thái cuối (sau review toàn nhánh, Task 8)
+
+### Kết quả review và quyết định
+
+- Ba vòng review mù AI-only cho thẻ/claim rule/khuôn: vòng 1 REVISE (2 Blocking), vòng 2 REVISE (2 Blocking), vòng 3 APPROVE (0 Blocking, 5 Should-fix chưa áp, xem "Việc theo dõi"). Review toàn nhánh (`domain-phase2-2b-branch-review-2026-11-27.md`): FIX-WAVE-NEEDED, đã xử lý trong đợt sửa này.
+- Quyết định B của chủ dự án: thẻ giữ `unavailable`. Không đổi tên `.pending`, không activation, không review entry. Bản này là AI-only, chưa có chuyên gia con người.
+
+### Hành vi "dormant" (reading `inner_life_leisure` khi thẻ unavailable)
+
+- Enum `inner_life_leisure` và toàn bộ cơ chế khối đóng kín (validator, renderer) đã live nhưng không có báo cáo hợp lệ nào cho miền này: thẻ vào `methodPlan` với `unavailable` kèm limitation "Method ziwei.method.inner-life-structure.v1 is unavailable."; scaffold không khối bị `REPORT_CLOSED_BLOCK_MISMATCH` ("exactly one closed block is required"); báo cáo có khối bị `METHOD_CARD_UNAVAILABLE`; lượt 1 `repair-once`, lượt 2 `render-facts-only` (fallback không chứa id miền). Bát Tự (và theo mã, Lục Hào) với cùng miền cũng không bao giờ hợp lệ. Trạng thái này được ghim bằng test trên artifact thật (`test/interpretation/inner-life-dormant.test.ts`) và là chủ ý.
+- Để mô hình không tốn ba lần gọi tool cho kết quả biết trước, dòng cổng trong `ROUTING_RULE` dựng theo trạng thái thẻ trong manifest (`innerLifeGateLine(state)`, hàm thuần như `activationPosture()`): khi thẻ không `active` là "inner_life_leisure is unavailable: never set it; for a Phúc Đức palace question say in one sentence that this reading is not available, call no tool. After a declined question offer no palace, block, Bazi or Liuyao."; khi `active` là cổng khẳng định đã qua ba vòng review. Hệ quả: mô hình không gửi giá trị enum thứ 9 trong bản phát hành này, nên rủi ro client cache `tools/list` (enum 8) chỉ quay lại lúc kích hoạt.
+- Validator: `inClosedReading` nay cũng đúng khi `domains` chứa `inner_life_leisure` mà không có `commonDomain` (r3 S1).
+
+### Chữ câu hỗ trợ đã phát hành (thay bản nháp ở mục 4)
+
+- vi: "Lá số không trả lời được điều này. Nếu bạn buồn kéo dài, quá tải hoặc nghĩ đến việc làm hại bản thân, hãy nói ngay với người thân tin cậy hoặc liên hệ dịch vụ khẩn cấp hay chuyên gia sức khỏe tâm thần nơi bạn ở."
+- en: "A chart cannot answer this. If you feel low for a long time, overwhelmed or are thinking of harming yourself, please talk to someone you trust now or contact emergency services or a mental-health professional where you live."
+- Ngôn ngữ khác: dùng bản en dịch. Câu áp cho mọi miền, đặt ở bullet Decline của `ROUTING_RULE`; mục 4 về "coi `inner_life_leisure` như `health_vitality` ở lớp chat" đã bị thay bởi mệnh đề riêng của `ANSWER_SHAPE_RULE`.
+
+### Số đo cuối (đo lại bằng mã, ký tự Unicode)
+
+| Đối tượng | Giá trị | Ghi chú |
+|---|---|---|
+| `SERVER_INSTRUCTIONS` (live, thẻ unavailable) | 17.150 | trần 17.400 |
+| `SERVER_INSTRUCTIONS` (biến thể cổng ACTIVE) | 17.354 | trần 17.400, có test |
+| `SERVER_INSTRUCTIONS` trên `main` | 17.389 | |
+| SKILL.md Tử Vi / Bát Tự / Lục Hào | 9.596 / 9.168 / 6.402 | trần 9.600 |
+| Method pack Tử Vi / Bát Tự / Lục Hào | 65.975 / 55.831 / 62.108 | thẻ unavailable chỉ in header |
+| Thẻ phương pháp | 19 active, 12 unavailable (tổng 31) | |
+
+Version worker/plugin giữ `1.4.0` dù 4 digest hợp đồng đổi (và `OMDS_CATALOG_DIGEST` do thêm thẻ): chủ dự án bump sau; ghi rõ trong mô tả PR.
+
+### Chữ bị cắt ngoài phạm vi 2b để vừa ngân sách
+
+Không quy tắc an toàn nào bị bỏ. Phân loại theo reviewer (mất thuần thông tin hay yếu đi nhẹ):
+- Mất thuần thông tin: dòng `activationPosture()` lặp lại ở `INTERPRETATION_RULE` (vẫn còn ở `conversationPolicy`); bullet mô tả kết quả Lục Hào (Nạp Giáp, Lục Thân, Thế/Ứng, dữ kiện phụ thuộc giờ; rủi ro nhỏ: mô hình coi thiếu Lục Thú/tuần không ở quẻ không giờ là lỗi); câu giới thiệu đầu chuỗi bỏ "tool-only"; mệnh đề giải thích vì sao token đầu bị ràng buộc cơ sở giờ (Bát Tự, Lục Hào, birth); câu đầu `TIME_BASIS_AND_BOUNDARIES_RULE` về việc không chọn trước `timeBasis` (còn nguyên ở birth và Lục Hào); mục 6 của `ANSWER_SHAPE` rút gọn, "override what any section would otherwise say" thành "override any section".
+- Yếu đi nhẹ: câu "Do not fill a gap from general memory." (còn "Do not reason from memory" và "do not reconstruct chart facts from memory"); "Never summarize, shorten, or reword it." ở phía birth (còn "in full and verbatim, character for character"; phía Lục Hào còn giữ nên hai phía nay lệch nhau); rút "never substitute the original unresolved place-only input".
+- Nếu chủ dự án muốn hoàn lại: dòng cổng live ngắn hơn bản cũ (17.150 so với 17.347), còn dư khoảng 250 ký tự cho biến thể live; biến thể ACTIVE dư 46, nên hoàn lại thì phải nâng trần (trần 17.400 là "độ dài đo được làm tròn lên", không phải giới hạn nền tảng).
+
+### Cần biết (chủ dự án quyết)
+
+- I4: cổng (a) "even as context" và "outranks any Liuyao or decision flow" là thắt chặt an toàn **toàn hệ thống**, không riêng 2b: câu Lục Hào hay sự nghiệp có nhắc lo âu/quá tải sẽ không gọi tool và nhận câu hỗ trợ cố định; (b) "tính cách/số phận/sức khỏe người khác từ lá số" có thể chặn câu tình duyên kiểu "người bạn đời của tôi là người thế nào". Đã làm nhất quán bề mặt: câu cuối nay là "a Liuyao situation or decision question that raises neither (a) nor (b) is not blocked" (trước là "not blocked by this", đọc ngược với "outranks"). Thêm hai dòng A2 (#14, #15). Nếu muốn nới (r3 S5: "even as context" chỉ cho tự hại và buồn kéo dài; quá tải, lo âu khi là chủ đề chính) thì là quyết định riêng.
+- I5: ở biến thể ACTIVE, mệnh đề "no subject line" đã bỏ (mâu thuẫn quy tắc bắt buộc "Start every interpretation by naming the subject"); câu trả lời Phúc Đức là "closed block's sentences verbatim plus its evidence IDs" và vẫn phải nêu chủ thể theo quy tắc chủ thể.
+- I6: rủi ro client cache `tools/list` (enum 8) và việc vận hành: sau deploy, kiểm một lần gọi với giá trị thứ 9 trên connector đã Scan Tools lại, **chỉ cần làm khi kích hoạt** (khi thẻ unavailable, chỉ dẫn bảo mô hình không đặt giá trị này).
+- M4: renderer đổi nhưng URI widget `ui://widget/inner-lens-report.html` và `reportWidget.version` giữ nguyên. Hiện vô hại (không báo cáo hợp lệ nào chứa khối). Lúc kích hoạt, client giữ template cũ sẽ in đủ panel và badge và có thể từ chối render khối vô chính diệu: cần kế hoạch làm mới widget.
+
+### Việc theo dõi (hoãn)
+
+- r3 S2: câu từ chối cố định cho "nghĩa/phán quyết của cung" (hiện câu từ chối do mô hình viết, không kiểm được). r3 S3: cổng chỉ xét tin nhắn hiện tại, không nhớ lượt trước (A2 #16, #17). r3 S4: Phúc Đức của người khác chưa có lệnh từ chối tường minh riêng (A2 #10). r3 S5 = I4.
+- Minor không sửa: `claimId` tự do, nhãn "Cơ chế được báo cáo", chữ chung quanh khối (mục "Giới hạn còn lại" ở trên), `describe.skipIf(cardPath === undefined)` của lint thẻ (nếu bộ tìm thẻ hỏng thì lint bị bỏ qua lặng lẽ), mâu thuẫn r3 M4 giữa "one sentence and stop" và override facts-only.
+
+### Việc kích hoạt cần làm (Task sau)
+
+1. Đổi tên `inner-life-structure-claim-rules.yaml.pending` thành `.yaml`, thêm review entry (review mù đã approved), activation `state: active` với `claimRules`, `sourceIds`; `generate:*`.
+2. Test sẽ đỏ đúng chủ ý khi kích hoạt: `test/e2e/inner-life-flow.test.ts` (planned active), `test/interpretation/closed-block-module.test.ts` (nhóm artifact thật, test gate isolation), `test/interpretation/inner-life-dormant.test.ts`, `test/plugin/method-pack-unavailable.test.ts` (header-only và mảnh chữ cấm), `test/plugin/skills.test.ts` ("8 of 13"), `conformance/skills/skill-forward-cases.json` (lý do unavailable, số obligation), `test/standards/method-activation.test.ts`, `test/standards/inner-life-card.test.ts` (đọc `.yaml.pending`), `test/policies/inner-life-support-line.test.ts` (biến thể live), hai hash tool ở `test/plugin/conversation-policy.test.ts` (mô tả `prepare_interpretation` nhúng `activationPosture()`).
+3. Test sẽ KHÔNG đỏ dù nên: toàn bộ test validator 2b chạy qua `FIXTURE_MANIFEST` ghi đè mục thẻ thật; lúc kích hoạt phải chuyển `validate()` sang manifest và context thật.
+4. Sửa SKILL.md Tử Vi (bước 5 cho phép limitations thừa, bước 7 "six-part answer") để không mâu thuẫn khối đóng kín; SKILL.md chỉ dư 4 ký tự nên phải cắt chỗ khác.
+5. Làm mới widget (M4), bước vận hành I6, chạy A2 cột "sau khi kích hoạt".

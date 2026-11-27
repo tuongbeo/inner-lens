@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SERVER_INSTRUCTIONS } from "../../src/policies/conversation-policy.js";
+import { innerLifeGateLine, SERVER_INSTRUCTIONS } from "../../src/policies/conversation-policy.js";
 
 /**
  * Pins WHERE the mandatory rules sit inside SERVER_INSTRUCTIONS, not what they say.
@@ -29,6 +29,7 @@ describe("SERVER_INSTRUCTIONS ordering budget", () => {
       "Ask when birth date or time is ambiguous",
       "confirm_birth_details before generate_personal_profile",
       "Validate before answering",
+      "Self-harm or overwhelm: no tool; use QUESTION ROUTING's fixed text",
     ]) {
       expect(within(FIRST_512, phrase), phrase).toBe(true);
     }
@@ -53,5 +54,16 @@ describe("SERVER_INSTRUCTIONS ordering budget", () => {
 
   it("does not grow beyond the measured length (inner_life_leisure is already part of COMMON_DOMAINS)", () => {
     expect(SERVER_INSTRUCTIONS.length).toBeLessThanOrEqual(MAX_LENGTH);
+  });
+
+  it("the variant with the card ACTIVE also fits (the activation task meets no surprise)", () => {
+    const live = innerLifeGateLine("unavailable");
+    const active = SERVER_INSTRUCTIONS.replace(live, innerLifeGateLine("active"));
+    expect(active).not.toBe(SERVER_INSTRUCTIONS);
+    expect(active.length).toBeLessThanOrEqual(MAX_LENGTH);
+  });
+
+  it("the live (card unavailable) variant is shorter than the active one", () => {
+    expect(innerLifeGateLine("unavailable").length).toBeLessThan(innerLifeGateLine("active").length);
   });
 });

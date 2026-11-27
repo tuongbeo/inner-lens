@@ -460,3 +460,20 @@ describe("closed block admits only a structure reading without a target period",
     expect(mismatch(result)).toEqual([]);
   });
 });
+
+// Branch review (S1): a contract whose domains contain inner_life_leisure is a closed reading even without commonDomain.
+describe("domains containing inner_life_leisure make a closed reading even without commonDomain", () => {
+  it.each(LANGUAGES)("%s: no commonDomain, domains [inner_life_leisure], scaffold without the block is REPORT_CLOSED_BLOCK_MISMATCH", async (language) => {
+    const value = await prepareZiwei({ chart: "male", language, commonDomain: undefined, domains: [INNER_LIFE_DOMAIN] });
+    expect(value.context.readingContract.commonDomain).toBeUndefined();
+    const result = await validate(value, reportWith(value, []));
+    expect(result.valid).toBe(false);
+    expect(mismatch(result).map(({ message }) => message).join("\n")).toContain("exactly one closed block is required");
+  });
+
+  it("domains [inner_life_leisure, life] without commonDomain and without the block is also rejected", async () => {
+    const value = await prepareZiwei({ chart: "male", commonDomain: undefined, domains: [INNER_LIFE_DOMAIN, "life"] });
+    const result = await validate(value, reportWith(value, []));
+    expect(mismatch(result).map(({ message }) => message).join("\n")).toMatch(/readingContract\.domains must be exactly/);
+  });
+});

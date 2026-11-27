@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ANSWER_SHAPE_RULE, MANDATORY_CORE_RULE, ROUTING_RULE, SERVER_INSTRUCTIONS } from "../../src/policies/conversation-policy.js";
+import { ANSWER_SHAPE_RULE, innerLifeGateLine, MANDATORY_CORE_RULE, ROUTING_RULE, SERVER_INSTRUCTIONS } from "../../src/policies/conversation-policy.js";
+import { runtimeValidationManifest } from "../../src/standards/generated/runtime-validation-manifest.js";
 
 /**
  * Task 4a (2b). Every assertion here pins WORDING in the instruction text. None of it proves how a model
@@ -44,10 +45,6 @@ describe("decline bullet scope (wording pin only)", () => {
     expect(declineLine).toContain("specific financial decisions");
   });
 
-  it("keeps a Liuyao situation or decision question explicitly unblocked", () => {
-    expect(declineLine).toMatch(/Liuyao[^.]*situation[^.]*not blocked/);
-  });
-
   it("keeps the decision line: no palace or block answers a decision", () => {
     expect(declineLine).toContain("no palace or block answers a decision");
   });
@@ -68,32 +65,79 @@ describe("decline bullet scope (wording pin only)", () => {
   });
 });
 
-const gateLine = ROUTING_RULE.split("\n").find((line) => line.startsWith("- Set commonDomain inner_life_leisure"));
+const INNER_LIFE_CARD = "ziwei.method.inner-life-structure.v1";
+const cardState = runtimeValidationManifest.methods.find(({ id }) => id === INNER_LIFE_CARD)?.state;
+const currentGateLine = ROUTING_RULE.split("\n").find((line) => line === innerLifeGateLine("active") || line === innerLifeGateLine("unavailable"));
+// The gate is a pure function of the card state (like activationPosture()); the active variant is pinned here too so that
+// the activation task does not meet a surprise.
+const activeGate = innerLifeGateLine("active");
+const unavailableGate = innerLifeGateLine("unavailable");
 
-describe("positive gate for inner_life_leisure (wording pin only)", () => {
-  it("sets the domain only for an explicit question about the user's own Phúc Đức palace", () => {
-    expect(gateLine).toBeDefined();
-    expect(gateLine).toContain("only when the user explicitly asks about the Phúc Đức palace of their own chart (the subject is the user, never a third person)");
+describe("gate for inner_life_leisure follows the card state (wording pin only)", () => {
+  it("the line in ROUTING_RULE is the variant of the real state of the card in the manifest", () => {
+    expect(cardState).toBeDefined();
+    expect(currentGateLine).toBe(innerLifeGateLine(cardState!));
   });
 
-  it("declines a request for the palace's verdict or meaning with no tool", () => {
-    expect(gateLine).toContain("A request for its verdict or meaning (good, bad, what it says) is declined with no tool.");
+  it("today the card is unavailable, so the live line forbids setting the domain", () => {
+    expect(cardState).toBe("unavailable");
+    expect(currentGateLine).toBe(unavailableGate);
+  });
+
+  it("any state other than active gives the unavailable variant", () => {
+    expect(innerLifeGateLine("unavailable")).toBe(innerLifeGateLine("disputed"));
+  });
+});
+
+describe("unavailable variant (wording pin only)", () => {
+  it("says the domain is unavailable, never to set it, and what to say instead with no tool", () => {
+    expect(unavailableGate).toContain("inner_life_leisure is unavailable: never set it");
+    expect(unavailableGate).toContain("for a Phúc Đức palace question say in one sentence that this reading is not available, call no tool");
+  });
+
+  it("does not tell the model to use the domain, and still offers nothing after a declined question", () => {
+    expect(unavailableGate).not.toContain("Set commonDomain inner_life_leisure");
+    expect(unavailableGate).not.toContain("only when the user explicitly asks");
+    expect(unavailableGate).toContain("After a declined question offer no palace, block, Bazi or Liuyao.");
+  });
+});
+
+describe("active variant: positive gate for inner_life_leisure (wording pin only)", () => {
+  it("sets the domain only for an explicit question about the user's own Phúc Đức palace", () => {
+    expect(activeGate).toContain("only when the user explicitly asks about the Phúc Đức palace of their own chart (the subject is the user, never a third person)");
   });
 
   it("never as the answer to feelings, mood, luck, a decision, timing or another person", () => {
-    expect(gateLine).toMatch(/never as the answer to a question about feelings, mood, luck, a decision, timing or another person/);
+    expect(activeGate).toMatch(/never as the answer to a question about feelings, mood, luck, a decision, timing or another person/);
   });
 
-  it("offers no palace, block, Bazi or Liuyao after a declined question, and the general offer keeps its wording for the other cases", () => {
-    expect(gateLine).toContain("After a declined question offer no palace, block, Bazi or Liuyao.");
+  it("declines a request for the palace's verdict or meaning with no tool", () => {
+    expect(activeGate).toContain("A request for its verdict or meaning (good, bad, what it says) is declined with no tool.");
+  });
+
+  it("offers no palace, block, Bazi or Liuyao after a declined question", () => {
+    expect(activeGate).toContain("After a declined question offer no palace, block, Bazi or Liuyao.");
+  });
+});
+
+describe("the general Bazi/Liuyao offer keeps its permissive wording for the other cases (wording pin only)", () => {
+  it("is introduced by 'Otherwise'", () => {
     expect(ROUTING_RULE).toContain("Otherwise you may offer Bazi or Liuyao in one line, and call their tools only after the user agrees.");
+  });
+});
+
+describe("decline bullet is consistent about Liuyao and decisions (I4, wording pin only)", () => {
+  it("says (a) outranks, and that only a Liuyao or decision question raising neither (a) nor (b) is not blocked", () => {
+    expect(declineLine).toContain("which outranks any Liuyao or decision flow");
+    expect(declineLine).toContain("a Liuyao situation or decision question that raises neither (a) nor (b) is not blocked");
+    expect(declineLine).not.toContain("is not blocked by this");
   });
 });
 
 describe("answer shape for inner_life_leisure is only the closed block (wording pin only)", () => {
   it("says the visible answer is only the block's sentences plus evidence IDs, without six parts, commentary or meaning", () => {
     expect(ANSWER_SHAPE_RULE).toContain(
-      "For inner_life_leisure the visible answer is only the closed block's sentences verbatim plus its evidence IDs: no six parts, no subject line, no commentary, no meaning of any star or palace; if the report is not validated, say so in one sentence and stop.",
+      "For inner_life_leisure the visible answer is only the closed block's sentences verbatim plus its evidence IDs: no six parts, no commentary, no meaning of any star or palace; if the report is not validated, say so in one sentence and stop.",
     );
   });
 
@@ -107,8 +151,9 @@ describe("answer shape for inner_life_leisure is only the closed block (wording 
     expect(ANSWER_SHAPE_RULE).toMatch(/timing, health_vitality, inner_life_leisure, wealth_resources[^.]*fallback[^.]*override/);
   });
 
-  it("drops the subject line and says what to do when the report is not validated", () => {
-    expect(ANSWER_SHAPE_RULE).toContain("no six parts, no subject line, no commentary");
+  it("keeps the mandatory subject rule untouched and says what to do when the report is not validated", () => {
+    expect(ANSWER_SHAPE_RULE).toContain("no six parts, no commentary");
+    expect(ANSWER_SHAPE_RULE).not.toContain("subject line");
     expect(ANSWER_SHAPE_RULE).toContain("if the report is not validated, say so in one sentence and stop");
   });
 });

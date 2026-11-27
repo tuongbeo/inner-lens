@@ -111,7 +111,10 @@ describe("an inner_life_leisure reading admits no block but the closed block", (
 });
 
 describe("the vô chính diệu exception is gated on the card being active in the manifest", () => {
-  it("real manifest (card unavailable): the exact closed block with empty evidence is EVIDENCE_MATERIAL_BLOCK_UNCITED", async () => {
+  // A HYBRID on purpose (not a production state): the plan says active, the manifest says unavailable, so only the manifest
+  // gate of the exception is isolated. The real production state is pinned in "on the real artifacts" above and in
+  // inner-life-dormant.test.ts.
+  it("gate isolation (plan active, manifest unavailable): the exact closed block with empty evidence is EVIDENCE_MATERIAL_BLOCK_UNCITED", async () => {
     const value = await prepareZiwei({ chart: "acentricMale" });
     const result = await validateRuntimeReportForTest({
       canonicalResult: value.canonicalResult as never,

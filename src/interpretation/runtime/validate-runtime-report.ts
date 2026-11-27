@@ -461,7 +461,7 @@ function validateClosedBlock(state: ValidationState): void {
       }
     }
   }
-  const inClosedReading = context.readingContract.commonDomain === CLOSED_BLOCK_DOMAIN;
+  const inClosedReading = context.readingContract.commonDomain === CLOSED_BLOCK_DOMAIN || context.readingContract.domains.includes(CLOSED_BLOCK_DOMAIN);
   if (closed.length === 0 && !inClosedReading) return;
   for (const path of others) {
     error(state, CLOSED_BLOCK_MISMATCH, path, `A ${CLOSED_BLOCK_DOMAIN} report admits only the closed structural block of ${CLOSED_BLOCK_CARD_ID}; no other block may be present.`);

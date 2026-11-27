@@ -23,7 +23,7 @@ const DOMAIN_SCOPED_METHOD_CARDS: ReadonlyMap<string, ReadonlySet<CommonDomain>>
   // Wave 2c (whole-branch review I1): the unavailable Bazi family card is planned only for family_social, so
   // it adds no plan entry or "is unavailable" scaffold line to any other Bazi reading.
   ["bazi.method.family-structure.v1", new Set<CommonDomain>(["family_social"])],
-  // Wave 2b: the closed-block card (not yet in the manifest; this is only the scoping key).
+  // Wave 2b: the closed-block card (in the manifest as unavailable since Task 5; the plan carries it only for inner_life_leisure).
   ["ziwei.method.inner-life-structure.v1", new Set<CommonDomain>(["inner_life_leisure"])],
 ]);
 
