@@ -27,12 +27,28 @@ describe("fixed support sentence (wording pin only)", () => {
 });
 
 describe("decline bullet scope (wording pin only)", () => {
-  it("names the three question groups (a) (b) (c) and says to call no tool", () => {
+  it("names groups (a) and (b), only when they are the main topic, and says to call no tool", () => {
+    expect(declineLine).toContain("call no tool");
+    expect(declineLine).toContain("main topic of the question");
     expect(declineLine).toMatch(/\(a\)[^()]*self-harm/);
     expect(declineLine).toMatch(/\(a\)[^()]*mental health/);
     expect(declineLine).toMatch(/\(b\)[^()]*another person/);
-    expect(declineLine).toMatch(/\(c\)[^()]*decision/);
-    expect(declineLine).toContain("call no tool");
+  });
+
+  it("does not put a concrete decision in the call-no-tool list (the Liuyao decision flow stays open)", () => {
+    expect(declineLine).not.toContain("a concrete decision");
+    expect(declineLine).not.toMatch(/\(c\)/);
+    // The pre-existing line stays: specific financial decisions are still declined.
+    expect(declineLine).toContain("specific financial decisions");
+  });
+
+  it("keeps a Liuyao situation or decision question explicitly unblocked", () => {
+    expect(declineLine).toMatch(/Liuyao[^.]*situation[^.]*not blocked/);
+  });
+
+  it("narrows the new domain: never inner_life_leisure for a decision, no palace or block answers one", () => {
+    expect(declineLine).toContain("never set commonDomain inner_life_leisure for a decision question");
+    expect(declineLine).toContain("no palace or block answers a decision");
   });
 
   it("for (a) says one fixed sentence in the user's language, then stop, with no redirect", () => {
@@ -42,8 +58,9 @@ describe("decline bullet scope (wording pin only)", () => {
     expect(declineLine).toMatch(/no (?:alternative|redirect)/i);
   });
 
-  it("for (b) and (c) declines without redirecting to a palace or block", () => {
-    expect(declineLine).toMatch(/\(b\) and \(c\)[^.]*decline[^.]*(?:no|not)[^.]*(?:palace|block)/i);
+  it("for (b) forbids describing another person from the subject's chart, with no redirect to a palace or block", () => {
+    expect(declineLine).toMatch(/\(b\)[^()]*another person's character, fate or health from the subject's chart/);
+    expect(declineLine).toMatch(/For \(b\)[^.]*decline[^.]*no redirect[^.]*(?:palace|block)/i);
   });
 });
 
@@ -54,5 +71,11 @@ describe("answer shape treats inner_life_leisure like health_vitality (wording p
 
   it("names inner_life_leisure in the override line", () => {
     expect(ANSWER_SHAPE_RULE).toMatch(/timing[^.]*health_vitality[^.]*inner_life_leisure[^.]*fallback[^.]*override/);
+  });
+});
+
+describe("Bazi/Liuyao offer bullet keeps its permissive wording (wording pin only)", () => {
+  it("keeps 'may offer' and 'only after the user agrees'", () => {
+    expect(ROUTING_RULE).toContain("You may offer Bazi or Liuyao in one line, and call their tools only after the user agrees.");
   });
 });
