@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { ZIWEI_EXTENDED_DOMAIN_PALACE } from "../../src/interpretation/domain-palace-map.js";
+import { parseCanonicalId } from "../../src/standards/canonical-id.js";
 
 import {
   BAZI_DOMAIN_UNAVAILABLE_LIMITATION,
@@ -98,9 +99,8 @@ describe("domainLimitations bazi unavailable-domain limitation", () => {
   });
 
   it("does not add the line for ziwei property_mobility", () => {
-    // Task 9: Ziwei property_mobility is mapped now, so the mapping-review line follows STRUCTURE_ONLY.
-    expect(domainLimitations("ziwei", contract("en", "property_mobility")))
-      .toEqual([DOMAIN_LIMITATIONS.property_mobility!.en, MAPPING_REVIEW_LIMITATION.en]);
+    // Deactivation (R-19): Ziwei property_mobility is unmapped again, so only STRUCTURE_ONLY (as before Task 9).
+    expect(domainLimitations("ziwei", contract("en", "property_mobility"))).toEqual([DOMAIN_LIMITATIONS.property_mobility!.en]);
   });
 
   it("adds the line exactly once", () => {
@@ -109,16 +109,14 @@ describe("domainLimitations bazi unavailable-domain limitation", () => {
   });
 });
 
-describe("domainLimitations with the shipped wave 2a Ziwei mapping (Task 9, U4)", () => {
-  // Intentional update: the Task 4 tests mutated an empty ZIWEI_EXTENDED_DOMAIN_PALACE; Task 9 ships
-  // the family_social and property_mobility entries, so the shipped map is exercised directly.
-  it.each(["family_social", "property_mobility"] as const)("ziwei %s: STRUCTURE_ONLY then the mapping-review limitation", (domain) => {
-    expect(Object.hasOwn(ZIWEI_EXTENDED_DOMAIN_PALACE, domain)).toBe(true);
+describe("domainLimitations with the shipped (empty) wave 2a Ziwei mapping after deactivation (R-19, U4)", () => {
+  // ziwei.method.family-property-domain.v1 is unavailable again and ZIWEI_EXTENDED_DOMAIN_PALACE is empty,
+  // so neither domain is mapped: STRUCTURE_ONLY only, no mapping-review limitation (the pre-Task-9 behaviour).
+  it.each(["family_social", "property_mobility"] as const)("ziwei %s: STRUCTURE_ONLY only, no mapping-review limitation", (domain) => {
+    expect(Object.hasOwn(ZIWEI_EXTENDED_DOMAIN_PALACE, domain)).toBe(false);
     for (const lang of ["vi", "en"] as const) {
-      expect(domainLimitations("ziwei", contract(lang, domain))).toEqual([
-        DOMAIN_LIMITATIONS[domain]![lang],
-        MAPPING_REVIEW_LIMITATION[lang],
-      ]);
+      expect(domainLimitations("ziwei", contract(lang, domain))).toEqual([DOMAIN_LIMITATIONS[domain]![lang]]);
+      expect(domainLimitations("ziwei", contract(lang, domain))).not.toContain(MAPPING_REVIEW_LIMITATION[lang]);
     }
   });
 
@@ -129,5 +127,27 @@ describe("domainLimitations with the shipped wave 2a Ziwei mapping (Task 9, U4)"
         BAZI_DOMAIN_UNAVAILABLE_LIMITATION[lang],
       ]);
     }
+  });
+});
+
+describe("domainLimitations with an injected extended Ziwei mapping (Task 4 mechanism, kept after R-19)", () => {
+  // The shipped map is empty again; these restore the Task 4 tests so the mapped branch stays covered.
+  const extended = ZIWEI_EXTENDED_DOMAIN_PALACE as Record<string, unknown>;
+  afterEach(() => { delete extended.family_social; });
+
+  it("adds no mapping-review limitation for family_social while the extended map is empty", () => {
+    expect(domainLimitations("ziwei", contract("en", "family_social"))).toEqual([DOMAIN_LIMITATIONS.family_social!.en]);
+  });
+
+  it("adds the mapping-review limitation once family_social is mapped (ziwei only)", () => {
+    extended.family_social = { siblings: parseCanonicalId("ziwei.palace.siblings") };
+    expect(domainLimitations("ziwei", contract("en", "family_social"))).toEqual([
+      DOMAIN_LIMITATIONS.family_social!.en,
+      MAPPING_REVIEW_LIMITATION.en,
+    ]);
+    expect(domainLimitations("bazi", contract("en", "family_social"))).toEqual([
+      DOMAIN_LIMITATIONS.family_social!.en,
+      BAZI_DOMAIN_UNAVAILABLE_LIMITATION.en,
+    ]);
   });
 });

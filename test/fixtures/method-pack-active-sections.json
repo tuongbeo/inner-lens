@@ -1,0 +1,69 @@
+{
+  "commit": "c24f6e9",
+  "note": "sha256 of each ACTIVE card section (from '## Method card' through its '**End method card:**' line) in the generated method packs before unavailable cards became header-only",
+  "systems": {
+    "ziwei": {
+      "ziwei.method.global-star-system.v1": [
+        "73f198e085aecad37328be08a9d4faaf53a410a7d850ef535f4aa0340945d5f5"
+      ],
+      "ziwei.method.life-body-axis.v1": [
+        "c200f9091cf62aa41e08e7a5de19afaa4b71fcf85b6621c59c624c733af433dc"
+      ],
+      "ziwei.method.four-transformations.v1": [
+        "502fc430a34d51a4f7b2d3556d16bcbab6d69bdf6d2e0619746d24f0acd037da"
+      ],
+      "ziwei.method.domain-analysis.v1": [
+        "087905012516b5b64de6fd573185f92a0316e5ce2e06982c5c8d2e5fa2af4c60"
+      ],
+      "ziwei.method.long-cycle.v1": [
+        "c29f211b3bf2a1ad2b442580feec5a1dcc0b494d26f9f27c06b05c2bb13193f8"
+      ],
+      "ziwei.method.annual-cycle.v1": [
+        "f59e7867e9b7f0e277384b5148b97ed1f2f02db98c7dba4ad726e4bff761eae0"
+      ],
+      "ziwei.method.career-attribution.v1": [
+        "440f081af03c8fb99d50c102feb143e8a6aa891b30eaf0e69f90b135e9db3b4c"
+      ],
+      "ziwei.method.relationship-attribution.v1": [
+        "b5796f2eedca9b7d26ae454ae0487d7366e8f859982af46635b2cabbe351c6b9"
+      ]
+    },
+    "bazi": {
+      "bazi.method.ziping-structure.v1": [
+        "d4abea9fed6b34fdcbbc4e1ff754c86fafdb43095682beca96797992adfa102a"
+      ],
+      "bazi.method.career-attribution.v1": [
+        "e5b87bfdd63437fa65a153320d36528a09cc19adebc21c62dbf32b64ca3708c0"
+      ],
+      "bazi.method.relationship-attribution.v1": [
+        "5dc09547c5efc9219dab75e52db082fbe8c9b197fdb687b6bd9ea725fc765643"
+      ],
+      "bazi.method.strength-balancing.v1": [
+        "409722ea8a0a59fd91c61cd4da8686e9a205529550a5ba9937de85e5a36d1f43"
+      ]
+    },
+    "liuyao": {
+      "liuyao.method.question-contract.v1": [
+        "e37d4cd1ca73a5db54af27d922f35b235ca68b5301af30a2720401261e7030b7"
+      ],
+      "liuyao.method.use-spirit-selection.v1": [
+        "c8bfbc0370df64156d4da943b4424b3aeed85d07b8fcf862bb3682ec1dad34e6"
+      ],
+      "liuyao.method.month-day-strength.v1": [
+        "079f01f383391578f108c0227dd44d3cf2ac103e741c816357e28a79919f4383"
+      ],
+      "liuyao.method.moving-line-effects.v1": [
+        "4021e44a1da298efa85ffc02d97ee9e2e99929d4eff13eea683c63eb9d125a64"
+      ],
+      "liuyao.method.combinations.v1": [
+        "c450f1f8558fe151c96f8cee0045ab1881ca140be8d8f46c2b5cdf806966a76a"
+      ],
+      "liuyao.method.tomb-storage.v1": [
+        "65d2dd37f3496e41340f0fcfede2abf1cbb07472c4d74efd579f0c7a2a81c964"
+      ],
+      "liuyao.method.timing.v1": [
+        "3671d3fbcf2e24c383ad969cddb2fdfb45f4b15a3533ed01f6ea734f6dea105c"
+      ]
+    }
+  }
+}

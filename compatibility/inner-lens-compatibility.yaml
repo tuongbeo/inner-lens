@@ -236,7 +236,7 @@ methods:
     version: 1
     impact: ziwei
   ziwei.method.family-property-domain.v1:
-    state: active
+    state: unavailable
     version: 1
     impact: ziwei
   ziwei.method.verify-chart.v1:

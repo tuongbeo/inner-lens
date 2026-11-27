@@ -60,7 +60,6 @@ export const runtimeValidationManifest = {
     "ziwei.claim.annual-window.v1": "ziwei.method.annual-cycle.v1",
     "ziwei.claim.career-attribution.v1": "ziwei.method.career-attribution.v1",
     "ziwei.claim.domain-analysis.v1": "ziwei.method.domain-analysis.v1",
-    "ziwei.claim.family-property-domain.v1": "ziwei.method.family-property-domain.v1",
     "ziwei.claim.four-transformations.v1": "ziwei.method.four-transformations.v1",
     "ziwei.claim.global-star-system.v1": "ziwei.method.global-star-system.v1",
     "ziwei.claim.life-body-axis.v1": "ziwei.method.life-body-axis.v1",
@@ -184,14 +183,6 @@ export const runtimeValidationManifest = {
       "claimType": "domain-reflection",
       "id": "ziwei.claim.domain-analysis.v1",
       "owner": "ziwei.method.domain-analysis.v1",
-      "temporalLayers": [
-        "natal"
-      ]
-    },
-    "ziwei.claim.family-property-domain.v1": {
-      "claimType": "domain-reflection",
-      "id": "ziwei.claim.family-property-domain.v1",
-      "owner": "ziwei.method.family-property-domain.v1",
       "temporalLayers": [
         "natal"
       ]
@@ -1945,13 +1936,9 @@ export const runtimeValidationManifest = {
       "version": 1
     },
     {
-      "allowedClaimCategories": [
-        "domain-reflection"
-      ],
+      "allowedClaimCategories": [],
       "attributionCatalog": false,
-      "claimRuleIds": [
-        "ziwei.claim.family-property-domain.v1"
-      ],
+      "claimRuleIds": [],
       "classification": "primary",
       "id": "ziwei.method.family-property-domain.v1",
       "obligationIds": [
@@ -1991,11 +1978,9 @@ export const runtimeValidationManifest = {
       ],
       "requiresCountercheck": true,
       "schoolProfileId": "ziwei.school.zhongzhou.v1",
-      "state": "active",
+      "state": "unavailable",
       "system": "ziwei",
-      "temporalLayers": [
-        "natal"
-      ],
+      "temporalLayers": [],
       "version": 1
     }
   ],

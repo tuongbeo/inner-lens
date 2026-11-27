@@ -1,4 +1,4 @@
-import { ZIWEI_EXTENDED_DOMAIN_PALACE, ziweiTargetPalaces } from "../domain-palace-map.js";
+import { ZIWEI_EXTENSION_DOMAINS, ziweiTargetPalaces } from "../domain-palace-map.js";
 import type { InsightSystem } from "../../core/contracts.js";
 import { validateInterpretationReportV2 } from "../../reports/validate-report-v2.js";
 import type { InterpretationReportV2, ReadingContractV2 } from "../../reports/v2-types.js";
@@ -232,10 +232,12 @@ function blockMethodCardIds(block: { supportingEvidence: readonly { methodCardId
   return new Set([...block.supportingEvidence, ...block.counterEvidence].map(({ methodCardId }) => methodCardId));
 }
 
-/** Wave 2a domains: every extended common domain and each of its method domains. */
+/**
+ * Wave 2a domains (family_social, property_mobility and their six method domains), read from the static
+ * ZIWEI_EXTENSION_DOMAINS set so the S4 rule holds while the extended map is empty (ruling R-19).
+ */
 function isZiweiExtensionDomain(domain: string): boolean {
-  return Object.entries(ZIWEI_EXTENDED_DOMAIN_PALACE).some(([commonDomain, palaces]) =>
-    domain === commonDomain || (palaces !== undefined && Object.hasOwn(palaces, domain)));
+  return ZIWEI_EXTENSION_DOMAINS.has(domain);
 }
 
 const PALACE_PATH = /^palaces\[(\d+)\]/;
@@ -271,9 +273,10 @@ function evidencePalaces(context: InterpretationContextV1, evidence: { factPath:
 
 /**
  * Card-bound palace rules for Ziwei material blocks (domainAnalysis and structuralDiagnosis):
- * - S4: the extension domains belong only to ziwei.method.family-property-domain.v1, never to
- *   ziwei.method.domain-analysis.v1 (REPORT_DOMAIN_METHOD_CARD_MISMATCH).
- * - A block citing the family/property card must use a domain that resolves to target palaces of the
+ * - S4: ziwei.method.domain-analysis.v1 never carries an extension domain (static ZIWEI_EXTENSION_DOMAINS,
+ *   whatever the extended map or commonDomain; REPORT_DOMAIN_METHOD_CARD_MISMATCH). Those domains belong to
+ *   ziwei.method.family-property-domain.v1, currently unavailable (R-19).
+ * - While the family/property card is active in the prepared plan, a block citing it must use a domain that resolves to target palaces of the
  *   contract's common domain and cite one of them (REPORT_DOMAIN_TARGET_PALACE_MISSING); every palace
  *   its evidence is about must lie in the 4-palace network (target, emitted trines, emitted opposite)
  *   of a target palace, except the disclosure-only lifePalaceId/bodyPalaceId facts
@@ -290,6 +293,12 @@ function validateDomainTargetPalace(state: ValidationState): void {
     ["structuralDiagnosis", state.report.structuralDiagnosis],
   ] as const;
   let networks: Map<string, Set<string>> | undefined;
+  // R-19 follow-up (c): the family/property target-palace and network branches apply only while that card is
+  // active in the prepared plan. While it is unavailable (or not planned), a block citing it is rejected by the
+  // method checks alone (METHOD_CARD_UNAVAILABLE / METHOD_SCHOOL_MISMATCH), like the Bazi family card, with no
+  // extra REPORT_DOMAIN_TARGET_PALACE_MISSING. The S4 precedence check above does not depend on this.
+  const familyCardActive = context.methodPlan.some(({ methodCardId, status }) =>
+    methodCardId === FAMILY_PROPERTY_CARD && status === "active");
   for (const [section, blocks] of sections) {
     for (const [index, block] of blocks.entries()) {
       const base = `/report/${section}/${index}`;
@@ -299,12 +308,12 @@ function validateDomainTargetPalace(state: ValidationState): void {
           state,
           "REPORT_DOMAIN_METHOD_CARD_MISMATCH",
           `${base}/domain`,
-          `The family_social and property_mobility domains belong only to ${FAMILY_PROPERTY_CARD}, never to ${DOMAIN_ANALYSIS_CARD}.`,
+          `${DOMAIN_ANALYSIS_CARD} does not handle the family_social/property_mobility domains (siblings, children, parents, social, mobility, property); a separate method card (${FAMILY_PROPERTY_CARD}) governs them and is currently unavailable.`,
         );
       }
       if (commonDomain === undefined) continue;
       const targetPalaces = ziweiTargetPalaces(block.domain, commonDomain);
-      const familyCard = cards.has(FAMILY_PROPERTY_CARD);
+      const familyCard = familyCardActive && cards.has(FAMILY_PROPERTY_CARD);
       if (targetPalaces.length === 0) {
         if (familyCard) {
           error(

@@ -316,29 +316,21 @@ describe("ziwei family/property domain extension card (wave 2a)", () => {
     expect(rule.counterChecks.join("\n")).toContain("MAJOR_CLAIM_GATE");
   });
 
-  it("the zhongzhou school lists the card and its activation entry is active with the reviewed claim rule (Task 9)", () => {
+  it("the zhongzhou school lists the card and its activation entry is unavailable and empty (deactivated, R-19)", () => {
     const school = readYaml("standards/schools/ziwei-zhongzhou-v1.yaml");
     expect(school.primaryMethods).toContain(CARD_ID);
     const entries = readYaml("standards/activation/method-activation.yaml").records as ActivationEntry[];
     const entry = entries.find(({ methodCardId }) => methodCardId === CARD_ID);
-    // Intentional pin update: Task 7 pinned the unavailable, empty entry; Task 9 activates it.
+    // Task 7 pinned this unavailable, empty entry; Task 9 activated it; the owner set it back to unavailable
+    // after a blind review of the live text (R-19). The review stays recorded on the claim rule (pinned above)
+    // but is no longer an approval basis, so the activation entry lists no claim rule, review or oracle.
     expect(entry).toEqual({
       methodCardId: CARD_ID,
       methodVersion: 1,
-      state: "active",
-      claimRules: [
-        {
-          id: CLAIM_RULE_ID,
-          claimType: "domain-reflection",
-          temporalLayers: ["natal"],
-          sourceIds: ["linden-ziwei-method-authority"],
-        },
-      ],
-      // Mirrors the relationship card: the oracle cross-checks the natal placement of the major stars and
-      // of zuo-fu, you-bi, wen-chang and wen-qu that the target-palace network reads.
-      oracleRefs: ["ziwei-temporal-oracle"],
-      // Mirrors the review recorded on the claim rule itself.
-      reviews: claimRule().reviews,
+      state: "unavailable",
+      claimRules: [],
+      oracleRefs: [],
+      reviews: [],
       disputeWaivers: [],
     });
   });
@@ -638,7 +630,11 @@ describe("bazi family_social structure card (wave 2c, single source)", () => {
     expect(rule).toContain(DAY_STEM_VI);
     expect(workflow).toContain("the pinned work contains sex-dependent Ten God kinship readings that this card does not use");
     expect(rule).toContain("tác phẩm đã ghim có các cách đọc lục thân qua Thập Thần phụ thuộc giới tính mà thẻ này không dùng");
-    expect(section).toContain(NO_RELATIONS_EN);
+    // R-19 follow-up (b): the unavailable card ships header-only in the generated pack, so the guard text lives
+    // only in the card and the claim rule; the pack section carries none of the workflow.
+    expect(section).toContain("This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.");
+    expect(section).not.toContain("### Workflow");
+    expect(section).not.toContain(NO_RELATIONS_EN);
   });
 
   it("precedence, anti-substitution in both orders, and the relationship card lines 13 and 14", () => {

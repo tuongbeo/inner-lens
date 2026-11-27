@@ -17,9 +17,10 @@ import { buildRelationshipFixtures } from "./relationship-fixture.js";
  * - `preparedContextDigest`: it hashes the whole compatibility manifest, which changes whenever any
  *   method entry changes state, so it can never stay equal across an activation.
  * - the `ziwei.method.family-property-domain.v1` plan entry and its "Method ... is unavailable."
- *   scaffold line: Task 7 added them to every Ziwei reading only while the card was unavailable; once
- *   active, the card is planned only for family_social and property_mobility, so they disappear. The
- *   test asserts their absence separately.
+ *   scaffold line: Task 7 added them to every Ziwei reading only while the card was unavailable; since
+ *   Task 9 the card is planned only for family_social and property_mobility, so they disappear from these
+ *   cases. The deactivation (ruling R-19) set the card back to unavailable but kept that scoping, so the
+ *   cases here are unchanged. The test asserts their absence separately.
  */
 export const FAMILY_PROPERTY_CARD = "ziwei.method.family-property-domain.v1";
 export const FAMILY_PROPERTY_UNAVAILABLE_LINE = `Method ${FAMILY_PROPERTY_CARD} is unavailable.`;

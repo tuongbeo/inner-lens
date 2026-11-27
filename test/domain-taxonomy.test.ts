@@ -19,12 +19,14 @@ describe("DOMAIN_TAXONOMY", () => {
   });
 });
 
-describe("DOMAIN_TAXONOMY wave 2a (Task 9, U3)", () => {
+// Deactivation (ruling R-19): ziwei.method.family-property-domain.v1 is unavailable again, so the two
+// domains keep their pre-Task-9 Ziwei lists (social only; mobility only) and stay unmapped.
+describe("DOMAIN_TAXONOMY wave 2a after deactivation (R-19)", () => {
   const ziweiOf = (commonDomain: string) => DOMAIN_TAXONOMY.find((entry) => entry.commonDomain === commonDomain)?.methodDomains.ziwei;
 
-  it("lists the four family method domains and the two property/mobility method domains for Ziwei", () => {
-    expect(ziweiOf("family_social")).toEqual(["social", "siblings", "children", "parents"]);
-    expect(ziweiOf("property_mobility")).toEqual(["mobility", "property"]);
+  it("lists only the pre-Task-9 Ziwei method domains for family_social and property_mobility", () => {
+    expect(ziweiOf("family_social")).toEqual(["social"]);
+    expect(ziweiOf("property_mobility")).toEqual(["mobility"]);
   });
 
   it("keeps eight common domains (wave 2b is skipped) and the Phase-1a Ziwei lists unchanged", () => {
