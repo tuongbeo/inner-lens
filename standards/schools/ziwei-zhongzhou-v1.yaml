@@ -15,6 +15,7 @@ primaryMethods:
   - ziwei.method.career-attribution.v1
   - ziwei.method.relationship-attribution.v1
   - ziwei.method.family-property-domain.v1
+  - ziwei.method.inner-life-structure.v1
 optionalMethods: []
 prohibitedMixing:
   - ziwei.school.sanhe.v1

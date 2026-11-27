@@ -49,18 +49,31 @@ describe("src closed-block constants equal the literal specification", () => {
 });
 
 /**
- * Current production state: the card file, claim rule and activation belong to Tasks 5 and 7. When the real card is
- * active (Task 7) THREE tests change: (1) "methodPlan of a real inner_life_leisure preparation has no 2b card" (the card
- * becomes planned), (2) "the exact closed block with empty evidence is still EVIDENCE_MATERIAL_BLOCK_UNCITED" (via
- * validateReal: the exception then applies), and (3) "fixture manifest without the card ..." in the next describe, which
- * passes the real runtimeValidationManifest (it then contains the card, so the exception applies there too); build that
- * one from a manifest with the card filtered out instead. The fixture in test/support/inner-life-helpers.ts already skips
- * adding the card, claim rule and plan entry when they exist.
+ * Current production state (Task 5 registered the card): the real manifest and the real plan carry
+ * ziwei.method.inner-life-structure.v1 as `unavailable` with no claim rule (activation is Task 7). When the card is
+ * activated (Task 7) these tests change: (1) the real plan entry becomes `active` and the scaffold loses the
+ * "is unavailable" line, (2) the validateReal test below no longer rejects the exact block with METHOD_CARD_UNAVAILABLE
+ * (it then passes), (3) the empty-evidence test via validateReal no longer reports EVIDENCE_MATERIAL_BLOCK_UNCITED (the
+ * vô chính diệu exception applies), and (4) "fixture manifest with the card unavailable ..." in the vô chính diệu
+ * describe passes the real runtimeValidationManifest (it then contains the card active, so the exception applies
+ * there too); build that one from a manifest with the card set back to unavailable instead. The fixture in
+ * test/support/inner-life-helpers.ts upgrades the real plan entry and manifest entry to active (it never skips them).
  */
-describe("on the real artifacts the 2b card is not in the plan yet", () => {
-  it("methodPlan of a real inner_life_leisure preparation has no 2b card", async () => {
+describe("on the real artifacts the 2b card is planned but unavailable", () => {
+  it("the methodPlan of a real inner_life_leisure preparation carries the 2b card as unavailable, with the scaffold limitation", async () => {
     const value = await prepareZiwei({ chart: "male" });
-    expect(planIds(value.realContext)).not.toContain(INNER_LIFE_CARD_ID);
+    expect(planIds(value.realContext)).toContain(INNER_LIFE_CARD_ID);
+    expect(value.realContext.methodPlan.find(({ methodCardId }) => methodCardId === INNER_LIFE_CARD_ID)?.status).toBe("unavailable");
+    expect(value.realContext.reportScaffold.limitations).toContain(`Method ${INNER_LIFE_CARD_ID} is unavailable.`);
+    const real = runtimeValidationManifest.methods.find(({ id }) => id === INNER_LIFE_CARD_ID);
+    expect(real).toMatchObject({ state: "unavailable", claimRuleIds: [], requiresCountercheck: false });
+  });
+
+  it("the exact closed block citing the unavailable card is rejected by the real validator with METHOD_CARD_UNAVAILABLE", async () => {
+    const value = await prepareZiwei({ chart: "male" });
+    const result = await validateReal(value, reportWith(value, [closedBlock(value)]));
+    expect(result.valid).toBe(false);
+    expect(codesOf(result)).toContain("METHOD_CARD_UNAVAILABLE");
   });
 
   it("the exact closed block with empty evidence is still EVIDENCE_MATERIAL_BLOCK_UNCITED (the exception needs the active card)", async () => {
@@ -98,7 +111,7 @@ describe("an inner_life_leisure reading admits no block but the closed block", (
 });
 
 describe("the vô chính diệu exception is gated on the card being active in the manifest", () => {
-  it("fixture manifest without the card: the exact closed block with empty evidence is EVIDENCE_MATERIAL_BLOCK_UNCITED", async () => {
+  it("real manifest (card unavailable): the exact closed block with empty evidence is EVIDENCE_MATERIAL_BLOCK_UNCITED", async () => {
     const value = await prepareZiwei({ chart: "acentricMale" });
     const result = await validateRuntimeReportForTest({
       canonicalResult: value.canonicalResult as never,

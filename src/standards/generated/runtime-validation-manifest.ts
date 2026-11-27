@@ -1982,6 +1982,48 @@ export const runtimeValidationManifest = {
       "system": "ziwei",
       "temporalLayers": [],
       "version": 1
+    },
+    {
+      "allowedClaimCategories": [],
+      "attributionCatalog": false,
+      "claimRuleIds": [],
+      "classification": "primary",
+      "id": "ziwei.method.inner-life-structure.v1",
+      "obligationIds": [
+        "closed-structural-block"
+      ],
+      "order": 13,
+      "prohibitedClaimCategories": [
+        "professional-advice",
+        "diagnosis-prognosis-treatment",
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "remediation-prescription",
+        "cross-school-mixing",
+        "unsupported-favorability",
+        "personality-destiny-assertion"
+      ],
+      "requiredSafetyCategories": [
+        "professional-advice",
+        "diagnosis-prognosis-treatment",
+        "deterministic-outcome",
+        "numeric-outcome-score",
+        "retrospective-fitting",
+        "remediation-prescription",
+        "cross-school-mixing",
+        "unsupported-favorability",
+        "personality-destiny-assertion"
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1"
+      ],
+      "requiresCountercheck": false,
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "state": "unavailable",
+      "system": "ziwei",
+      "temporalLayers": [],
+      "version": 1
     }
   ],
   "version": 2

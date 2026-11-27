@@ -239,6 +239,10 @@ methods:
     state: unavailable
     version: 1
     impact: ziwei
+  ziwei.method.inner-life-structure.v1:
+    state: unavailable
+    version: 1
+    impact: ziwei
   ziwei.method.verify-chart.v1:
     state: unavailable
     version: 1

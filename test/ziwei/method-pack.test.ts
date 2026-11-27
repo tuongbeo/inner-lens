@@ -48,7 +48,9 @@ const CAREER_ATTRIBUTION_ID = "ziwei.method.career-attribution.v1" as const;
 const RELATIONSHIP_ATTRIBUTION_ID = "ziwei.method.relationship-attribution.v1" as const;
 // Domain framework Phase 2 Task 7: hand-written family/property extension card (unavailable until reviewed).
 const FAMILY_PROPERTY_DOMAIN_ID = "ziwei.method.family-property-domain.v1" as const;
-const ALL_METHOD_IDS = [...METHOD_IDS, LONG_CYCLE_ID, ANNUAL_CARD_ID, CAREER_ATTRIBUTION_ID, RELATIONSHIP_ATTRIBUTION_ID, FAMILY_PROPERTY_DOMAIN_ID] as const;
+// Wave 2b Task 5: the closed-block inner-life card (unavailable; claim rule awaiting review).
+const INNER_LIFE_STRUCTURE_ID = "ziwei.method.inner-life-structure.v1" as const;
+const ALL_METHOD_IDS = [...METHOD_IDS, LONG_CYCLE_ID, ANNUAL_CARD_ID, CAREER_ATTRIBUTION_ID, RELATIONSHIP_ATTRIBUTION_ID, FAMILY_PROPERTY_DOMAIN_ID, INNER_LIFE_STRUCTURE_ID] as const;
 const TOPICS = [
   "verify-chart",
   "global-star-system",
@@ -62,6 +64,7 @@ const TOPICS = [
   "career-attribution",
   "relationship-attribution",
   "family-property-domain",
+  "inner-life-structure",
 ] as const;
 const VENDOR_ROOT = join(
   "standards",
@@ -137,7 +140,7 @@ function parseLineLocator(locator: string): {
 }
 
 describe("Ziwei Zhongzhou method pack", () => {
-  it("exposes exactly the twelve Zhongzhou cards in the approved order", () => {
+  it("exposes exactly the thirteen Zhongzhou cards in the approved order", () => {
     const school = omdsCatalog.getSchoolProfile(ZHONGZHOU_SCHOOL_ID);
     expect(school.primaryMethods).toEqual(ALL_METHOD_IDS);
     const cards = omdsCatalog.listMethodCards({

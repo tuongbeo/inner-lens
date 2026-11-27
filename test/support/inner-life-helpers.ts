@@ -21,35 +21,27 @@ export const BAZI_SCHOOL = "bazi.school.ziping-structure.v1";
 
 /**
  * Immutable future-capability fixture (same seam as test/interpretation/runtime-report-validation.test.ts): the real
- * runtime manifest plus the 2b card and claim rule as ACTIVE, so these tests do not depend on Task 5 (card file) or
- * Task 7 (activation). The card/claim rule do not exist in the generated manifest yet; the fixture is the only place
- * that declares them. Everything else (prepareInterpretation, scoping via cardInScope, the validator) is production code.
+ * runtime manifest with the 2b card and claim rule as ACTIVE, so these tests do not depend on Task 7 (activation).
+ * Since Task 5 the real manifest already declares the card, as `unavailable` with no claim rule; the fixture
+ * OVERRIDES that entry (it never skips it) with exactly what an activation would produce: state active, the claim
+ * rule, `domain-reflection` and the `natal` layer; everything else (order, requires, obligations, countercheck flag,
+ * the safety categories) stays the real entry. Everything else (prepareInterpretation, scoping via cardInScope, the
+ * validator) is production code.
  */
+const REAL_INNER_LIFE_METHOD = runtimeValidationManifest.methods.find(({ id }) => id === INNER_LIFE_CARD_ID);
+if (REAL_INNER_LIFE_METHOD === undefined) throw new Error(`${INNER_LIFE_CARD_ID} is missing from the real runtime manifest (Task 5 registers it).`);
+
 const INNER_LIFE_METHOD = Object.freeze({
-  id: INNER_LIFE_CARD_ID,
-  version: 1,
-  system: "ziwei",
-  schoolProfileId: ZIWEI_SCHOOL,
-  order: 99,
-  classification: "primary",
+  ...REAL_INNER_LIFE_METHOD,
   state: "active",
-  requires: [ZIWEI_SCHOOL],
   claimRuleIds: [INNER_LIFE_RULE_ID],
   allowedClaimCategories: ["domain-reflection"],
-  prohibitedClaimCategories: [],
-  obligationIds: ["closed-structural-block"],
-  requiresCountercheck: false,
   temporalLayers: ["natal"],
-  requiredSafetyCategories: [],
-  attributionCatalog: false,
 });
 
 export const FIXTURE_MANIFEST = Object.freeze({
   ...runtimeValidationManifest,
-  // "Already there, do not add": once the real card is active (Task 7) the fixture must not duplicate it.
-  methods: runtimeValidationManifest.methods.some(({ id }) => id === INNER_LIFE_CARD_ID)
-    ? runtimeValidationManifest.methods
-    : [...runtimeValidationManifest.methods, INNER_LIFE_METHOD],
+  methods: runtimeValidationManifest.methods.map((method) => (method.id === INNER_LIFE_CARD_ID ? INNER_LIFE_METHOD : method)),
   claimRuleOwner: { [INNER_LIFE_RULE_ID]: INNER_LIFE_CARD_ID, ...runtimeValidationManifest.claimRuleOwner },
   claimRules: {
     [INNER_LIFE_RULE_ID]: Object.freeze({ id: INNER_LIFE_RULE_ID, owner: INNER_LIFE_CARD_ID, claimType: "domain-reflection", temporalLayers: ["natal"] }),
@@ -57,22 +49,25 @@ export const FIXTURE_MANIFEST = Object.freeze({
   },
 }) as unknown as RuntimeValidationManifestV2;
 
-/** The real context with the 2b card planned as active when (and only when) production scoping puts it in the plan. */
+/** The scaffold limitation the real (unavailable) card adds; an active card adds none. */
+const UNAVAILABLE_LIMITATION = `Method ${INNER_LIFE_CARD_ID} is unavailable.`;
+
+/**
+ * The real context with the 2b card raised from `unavailable` to `active` (what activation will do) when production
+ * scoping plans it, with the unavailable-card scaffold limitation removed. The real plan entry is UPGRADED, never
+ * skipped: it must exist (the real card is registered since Task 5) or the fixture fails loudly.
+ */
 export function withInnerLifeCard(context: InterpretationContextV1): InterpretationContextV1 {
   if (!cardInScope(INNER_LIFE_CARD_ID, context.readingContract.commonDomain)) return context;
-  // "Already there, do not add": once the real card is active (Task 7) the real plan carries it.
-  if (context.methodPlan.some(({ methodCardId }) => methodCardId === INNER_LIFE_CARD_ID)) return context;
+  const entry = context.methodPlan.find(({ methodCardId }) => methodCardId === INNER_LIFE_CARD_ID);
+  if (entry === undefined) throw new Error(`${INNER_LIFE_CARD_ID} is in scope but absent from the real method plan.`);
   return {
     ...context,
-    methodPlan: [...context.methodPlan, {
-      methodCardId: INNER_LIFE_CARD_ID,
-      order: 99,
-      classification: "primary" as const,
-      temporalLayer: "natal" as const,
-      status: "active" as const,
-      prerequisites: [{ id: ZIWEI_SCHOOL, satisfied: true, reason: null }],
-      obligations: ["closed-structural-block"],
-    }] as never,
+    methodPlan: context.methodPlan.map((candidate) => (candidate === entry ? { ...entry, status: "active" as const } : candidate)) as never,
+    reportScaffold: {
+      ...context.reportScaffold,
+      limitations: context.reportScaffold.limitations.filter((limitation) => limitation !== UNAVAILABLE_LIMITATION),
+    } as never,
   };
 }
 

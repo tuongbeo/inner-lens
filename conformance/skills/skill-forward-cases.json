@@ -785,12 +785,17 @@
         "methodCardId": "ziwei.method.family-property-domain.v1",
         "status": "unavailable",
         "reason": "The family and property domain extension card is unavailable (set back after a blind review of its live text; redesign pending), and no family_social or property_mobility domain was requested."
+      },
+      {
+        "methodCardId": "ziwei.method.inner-life-structure.v1",
+        "status": "unavailable",
+        "reason": "The inner-life structure card is unavailable in this release (its claim rule awaits review), and no inner_life_leisure reading was requested."
       }
     ],
     "obligationSummary": {
-      "reached": 61,
+      "reached": 62,
       "represented": 22,
-      "omitted": 39
+      "omitted": 40
     },
     "obligationDispositions": [
       {
@@ -1319,6 +1324,15 @@
         "reportLocation": "limitations[55]",
         "reason": "ziwei.method.family-property-domain.v1 / provenance-and-reflection: no statement about any relative, friend or other person and no property inference is made.",
         "omissionKind": "non-material"
+      },
+      {
+        "methodCardId": "ziwei.method.inner-life-structure.v1",
+        "obligation": "closed-structural-block",
+        "mappedFamily": "domainAnalysis",
+        "outcome": "omitted",
+        "reportLocation": "limitations[56]",
+        "reason": "ziwei.method.inner-life-structure.v1 / closed-structural-block: no inner_life_leisure reading was requested and the card is unavailable, so no Phúc Đức block is drawn.",
+        "omissionKind": "unavailable"
       }
     ]
   },

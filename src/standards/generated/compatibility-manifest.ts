@@ -232,6 +232,11 @@ const canonicalCompatibilityManifest = deepFreeze({
       "state": "active",
       "version": 1
     },
+    "ziwei.method.inner-life-structure.v1": {
+      "impact": "ziwei",
+      "state": "unavailable",
+      "version": 1
+    },
     "ziwei.method.life-body-axis.v1": {
       "impact": "ziwei",
       "state": "active",

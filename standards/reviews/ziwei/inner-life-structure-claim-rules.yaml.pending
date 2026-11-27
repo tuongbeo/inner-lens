@@ -1,0 +1,22 @@
+# Chưa có review (Task 5 đợt 2b). Bộ nạp claim rule chỉ nhận bản ghi đã có review approved nên rule này nằm dưới đuôi
+# `.pending`, giống rule của 2c; thẻ ziwei.method.inner-life-structure.v1 giữ trạng thái unavailable.
+version: 1
+records:
+  - claimRuleId: ziwei.claim.inner-life-structure.v1
+    methodCardId: ziwei.method.inner-life-structure.v1
+    schoolProfileId: ziwei.school.zhongzhou.v1
+    domain: inner-life-structure
+    allowedObservation: "Với câu hỏi tường minh của chủ thể về cung Phúc Đức của chính lá số mình (commonDomain inner_life_leisure), ở tầng natal, chỉ được phát đúng một khối đóng kín cho cung ziwei.palace.fortune, với chữ đúng nguyên văn bảng T, N, L của thẻ theo ngôn ngữ báo cáo, supportLevel exploratory, và bằng chứng chỉ gồm starId của mọi chính tinh (typeId ziwei.star-type.major) của cung đó."
+    requiredEvidenceGroups:
+      - "starId của mọi sao typeId ziwei.star-type.major thuộc cung ziwei.palace.fortune (palaces[i].stars[j].starId), đủ và không trùng; cung không có chính tinh thì không trích gì"
+    counterChecks:
+      - "Không áp dụng MAJOR_CLAIM_GATE vì khối không nêu quan sát nào ngoài việc liệt kê dữ kiện đã tính; requiresCountercheck là false và limitation L là giới hạn cố định của khối"
+    prohibitedConclusions:
+      - "Không nêu nghĩa của cung, tâm lý, cảm xúc, tính cách, tinh thần tốt hay xấu, phúc hay họa, khuyến nghị hay thời điểm; không dùng cột 主掌 hay 关键词 của bảng cung"
+      - "Không trích cung khác, mạng cung, sao phụ hay tạp, mức sáng tối hay tứ hóa; không phát khối cho người khác, quyết định hay sức khỏe, và không ghi chú hay nhận xét ngoài khối"
+    sourceRefs:
+      - sourceId: linden-ziwei-method-authority
+        locator: "references/gongwei.md#L21"
+        revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+        note: Only the palace identity of the 福德宫 row of the palace table is adopted, that is which palace corresponds to ziwei.palace.fortune; the 主掌 and 关键词 wording, the yin-yang and five-phase columns, and any meaning of the palace are not adopted.
+    reviews: []

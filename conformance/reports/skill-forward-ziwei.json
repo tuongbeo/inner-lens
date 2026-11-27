@@ -117,6 +117,7 @@
     "ziwei.method.family-property-domain.v1 / methodological-evidence-groups: no extension palace is selected, so no methodological group is formed for it.",
     "ziwei.method.family-property-domain.v1 / supporting-and-counter-evidence: no extension palace is selected, so no support or counter group exists for it.",
     "ziwei.method.family-property-domain.v1 / overlap-conflicts-and-unavailable: family_social and property_mobility evidence is unavailable because the extension card is not active, and no evidence is double-counted.",
-    "ziwei.method.family-property-domain.v1 / provenance-and-reflection: no statement about any relative, friend or other person and no property inference is made."
+    "ziwei.method.family-property-domain.v1 / provenance-and-reflection: no statement about any relative, friend or other person and no property inference is made.",
+    "ziwei.method.inner-life-structure.v1 / closed-structural-block: no inner_life_leisure reading was requested and the card is unavailable, so no Phúc Đức block is drawn."
   ]
 }

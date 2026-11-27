@@ -42,6 +42,13 @@ describe("inner_life_leisure plans the closed card and its mandatory limitations
     }
   }
 
+  it.each(LANGUAGES)("%s: on the real artifacts (card not yet activated) the card is planned unavailable with the verbatim limitation", async (language) => {
+    const { realContext } = await prepareZiwei({ chart: "male", language });
+    expect(realContext.methodPlan.find(({ methodCardId }) => methodCardId === INNER_LIFE_CARD_ID)?.status).toBe("unavailable");
+    expect(realContext.reportScaffold.limitations).toContain(`Method ${INNER_LIFE_CARD_ID} is unavailable.`);
+    expect(realContext.reportScaffold.limitations).toContain(CLOSED_BLOCK_TEXT[language].limitation);
+  });
+
   it("the scaffold hands out no block and no section content for this card (server only selects the template)", async () => {
     const { context } = await prepareZiwei({ chart: "male" });
     expect(context.reportScaffold.structuralDiagnosis).toEqual([]);
@@ -59,8 +66,8 @@ describe("inner_life_leisure plans the closed card and its mandatory limitations
 });
 
 describe("every other common domain leaves the card out of the plan (H1, H4)", () => {
-  // Negative scoping cannot be red before the card exists (a card that does not exist is trivially absent). These
-  // are regression guards that bite once the card is registered; the positive tests above are the red ones.
+  // Negative scoping bites since Task 5 registered the card (unavailable): a card outside its domain must add no
+  // plan entry and no "is unavailable" scaffold line to any other reading.
   const OTHERS: readonly (readonly [string | undefined, string])[] = [
     ["health_vitality", "health"],
     ["specific_decision_event", "career"],

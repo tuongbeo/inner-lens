@@ -144,9 +144,10 @@ async function matchingZiweiTemporalResult(
 // Task 9 (wave 2a): the family/property extension card is domain-scoped the same way (planned only for
 // family_social and property_mobility), so these unscoped contracts never plan it either.
 // Wave 2c whole-branch review I1: the unavailable Bazi family card is scoped to family_social only.
+// Wave 2b Task 5: the unavailable Ziwei inner-life card is scoped to inner_life_leisure only.
 const notRelationshipCard = ({ id }: { id: string }) =>
   !id.endsWith(".method.relationship-attribution.v1") && id !== "ziwei.method.family-property-domain.v1"
-  && id !== "bazi.method.family-structure.v1";
+  && id !== "bazi.method.family-structure.v1" && id !== "ziwei.method.inner-life-structure.v1";
 
 describe("deterministic interpretation preparation", () => {
   it("prepares one canonical Ziping calculation under every active Bazi interpretation school", async () => {
