@@ -14,6 +14,13 @@ const FIRST_512 = 512;
 const FIRST_4096 = 4096;
 const MAX_LENGTH = 17_400; // no-growth cap: measured length rounded up to the next hundred
 
+/**
+ * Task 4b will add `inner_life_leisure` to COMMON_DOMAINS, which costs ", inner_life_leisure" = 20 characters in
+ * SERVER_INSTRUCTIONS. Task 4a must already leave room for it so 4b cannot push the text over the cap.
+ * Remove this constant and the projected test once 4b adds the real enum value (the plain cap test then covers it).
+ */
+const PROJECTED_DOMAIN_NAME_COST = 20;
+
 const within = (limit: number, phrase: string): boolean => {
   const at = SERVER_INSTRUCTIONS.indexOf(phrase);
   return at >= 0 && at + phrase.length <= limit;
@@ -53,5 +60,9 @@ describe("SERVER_INSTRUCTIONS ordering budget", () => {
 
   it("does not grow beyond the measured length", () => {
     expect(SERVER_INSTRUCTIONS.length).toBeLessThanOrEqual(MAX_LENGTH);
+  });
+
+  it("still fits the cap after inner_life_leisure joins COMMON_DOMAINS (projected; wording length only)", () => {
+    expect(SERVER_INSTRUCTIONS.length + PROJECTED_DOMAIN_NAME_COST).toBeLessThanOrEqual(MAX_LENGTH);
   });
 });
