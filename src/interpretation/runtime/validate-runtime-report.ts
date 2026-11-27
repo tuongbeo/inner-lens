@@ -470,6 +470,11 @@ function validateClosedBlock(state: ValidationState): void {
   if (closed.length > 1) {
     error(state, CLOSED_BLOCK_MISMATCH, closed[1]!, "A report carries exactly one closed structural block.");
   }
+  // Review 2b round 1 (S2): a natal structure reading only; a question with a time frame never receives the block.
+  const { route, targetPeriod } = context.readingContract;
+  if ((route !== undefined && route !== "structure") || targetPeriod !== null) {
+    error(state, CLOSED_BLOCK_MISMATCH, "/report/readingContract", `Closed structural block: only a natal structure reading admits it; readingContract.route must be structure (or absent) and readingContract.targetPeriod must be null.`);
+  }
   for (const section of ["scenarios", "recommendations", "timeline"] as const) {
     if (report[section].length !== 0) {
       error(state, CLOSED_BLOCK_MISMATCH, `/report/${section}`, `Closed structural block: ${section} must be empty.`);

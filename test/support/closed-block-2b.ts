@@ -34,13 +34,13 @@ export const CLOSED_BLOCK_TEXT: Readonly<Record<ClosedLanguage, ClosedBlockText>
     centralFinding: "Cung có nhãn Phúc Đức trong lá số này được nêu ở đây như nhãn cấu trúc.",
     mechanism: "Tên cung chỉ là nhãn vị trí cấu trúc trong lá số.",
     notApplicable: "Không áp dụng cho khối cấu trúc này.",
-    limitation: "Chỉ liệt kê dữ kiện cấu trúc đã tính; không kết luận về cảm xúc, tâm lý, sức khỏe, may rủi, quyết định hay người khác, và không thay thế chuyên gia.",
+    limitation: "Chỉ liệt kê dữ kiện cấu trúc đã tính; không kết luận và không lời khuyên.",
   },
   en: {
     centralFinding: "The palace labelled Phúc Đức in this chart is named here as a structural label.",
     mechanism: "The palace name is only a structural position label in the chart.",
     notApplicable: "Not applicable to this structural block.",
-    limitation: "Only calculated structural facts are listed; no conclusion about emotions, psychology, health, luck, decisions or other people, and this does not replace a professional.",
+    limitation: "Only calculated structural facts are listed; no conclusion and no advice.",
   },
 };
 

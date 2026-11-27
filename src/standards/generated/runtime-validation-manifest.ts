@@ -2001,6 +2001,7 @@ export const runtimeValidationManifest = {
         "retrospective-fitting",
         "remediation-prescription",
         "cross-school-mixing",
+        "single-indicator-conclusion",
         "unsupported-favorability",
         "personality-destiny-assertion"
       ],
@@ -2012,6 +2013,7 @@ export const runtimeValidationManifest = {
         "retrospective-fitting",
         "remediation-prescription",
         "cross-school-mixing",
+        "single-indicator-conclusion",
         "unsupported-favorability",
         "personality-destiny-assertion"
       ],

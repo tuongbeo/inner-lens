@@ -24,8 +24,8 @@ export const DOMAIN_LIMITATIONS: Readonly<Partial<Record<CommonDomain, Readonly<
   property_mobility: STRUCTURE_ONLY,
   // Wave 2b: block-level limitation L, kept verbatim equal to the closed block's text (design section 3).
   inner_life_leisure: Object.freeze({
-    vi: "Chỉ liệt kê dữ kiện cấu trúc đã tính; không kết luận về cảm xúc, tâm lý, sức khỏe, may rủi, quyết định hay người khác, và không thay thế chuyên gia.",
-    en: "Only calculated structural facts are listed; no conclusion about emotions, psychology, health, luck, decisions or other people, and this does not replace a professional.",
+    vi: "Chỉ liệt kê dữ kiện cấu trúc đã tính; không kết luận và không lời khuyên.",
+    en: "Only calculated structural facts are listed; no conclusion and no advice.",
   }),
 });
 

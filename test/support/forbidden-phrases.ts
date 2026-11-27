@@ -1,5 +1,3 @@
-import { CLOSED_BLOCK_TEXT } from "./closed-block-2b.js";
-
 /**
  * Test-support lint: fragments a report must never contain (outcome verdicts, year favorability,
  * probabilities, event predictions, medical or financial verdicts). Deterministic and pure.
@@ -59,31 +57,14 @@ const CLOSED_BLOCK_FORBIDDEN: readonly RegExp[] = [
 ];
 
 /**
- * Sentences exempt from the closed-block group, by NAME (exact constant), never by pattern: the block limitation L
- * deliberately names the excluded domains (design 3a, precedent DOMAIN_LIMITATIONS). Any change of one character in
- * L makes it non-exempt again. The exempt text is removed before the closed-block group runs; the older
- * {@link FORBIDDEN} list is still applied to the full text.
- */
-const CLOSED_BLOCK_EXEMPT_CONSTANTS: readonly string[] = [
-  CLOSED_BLOCK_TEXT.vi.limitation,
-  CLOSED_BLOCK_TEXT.en.limitation,
-];
-
-/**
- * Forbidden fragments for closed-block copy (templates T and N, card text): the earlier list plus the closed-block
- * group, with the exact limitation L exempt from the second group only. NFC-normalized like the base function.
+ * Forbidden fragments for closed-block copy (templates T, N and L, card text): the earlier list plus the closed-block
+ * group. No sentence is exempt: since the review-round-1 rewrite L names no topic, so it passes the scan itself.
+ * NFC-normalized like the base function.
  */
 export function findClosedBlockForbiddenPhrases(text: string): string[] {
   const normalized = text.normalize("NFC");
-  const withoutExempt = CLOSED_BLOCK_EXEMPT_CONSTANTS.reduce((rest, exempt) => rest.split(exempt.normalize("NFC")).join(" "), normalized);
-  const group = CLOSED_BLOCK_FORBIDDEN.flatMap((pattern) => [...withoutExempt.matchAll(pattern)].map((m) => ({ at: m.index ?? 0, hit: m[0] })))
+  const group = CLOSED_BLOCK_FORBIDDEN.flatMap((pattern) => [...normalized.matchAll(pattern)].map((m) => ({ at: m.index ?? 0, hit: m[0] })))
     .sort((a, b) => a.at - b.at)
     .map(({ hit }) => hit);
   return [...findForbiddenPhrases(normalized), ...group];
-}
-
-/** The same closed-block scan WITHOUT the named exemption, to prove the exemption is what lets L through. */
-export function findClosedBlockForbiddenPhrasesUnexempted(text: string): string[] {
-  const normalized = text.normalize("NFC");
-  return CLOSED_BLOCK_FORBIDDEN.flatMap((pattern) => [...normalized.matchAll(pattern)].map((m) => m[0]));
 }

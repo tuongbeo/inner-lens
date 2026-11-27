@@ -55,7 +55,7 @@ describe.each(LANGUAGES)("closed block is valid in its exact form (%s)", (langua
     expect(result.valid).toBe(true);
   });
 
-  it("the sample text itself passes the closed-block forbidden-phrase lint (limitation L exempt by name)", () => {
+  it("the sample text itself passes the closed-block forbidden-phrase lint (L needs no exemption)", () => {
     const text = CLOSED_BLOCK_TEXT[language];
     expect(findClosedBlockForbiddenPhrases([text.centralFinding, text.mechanism, text.notApplicable].join("\n"))).toEqual([]);
   });
@@ -391,5 +391,42 @@ describe("supportingEvidence is the full set of the major stars of Phúc Đức"
     const value = await prepareZiwei({ chart: "acentricMale" });
     const result = await validate(value, reportWith(value, [closedBlock(value, { supportingEvidence: [fortuneStarEvidence(value, "non-major")[0]] })]));
     expect(expectation(result)).toContain("0 major stars");
+  });
+});
+
+/** Review 2b round 1 (S2): only a natal structure reading without a target period admits the closed block. */
+describe("closed block admits only a structure reading without a target period", () => {
+  const withContract = (value: Prepared, patch: Record<string, unknown>): Prepared => ({
+    ...value,
+    context: { ...value.context, readingContract: { ...value.context.readingContract, ...patch } as never },
+  });
+
+  it("the exact block in a structure reading (route structure) with targetPeriod null passes", async () => {
+    const value = await prepareZiwei({ chart: "male" });
+    expect(value.context.readingContract.route).toBe("structure");
+    expect(codesOf(await validate(value, reportWith(value, [closedBlock(value)])))).toEqual([]);
+  });
+
+  it("route timing is REPORT_CLOSED_BLOCK_MISMATCH and the message names the reason", async () => {
+    const value = withContract(await prepareZiwei({ chart: "male" }), { route: "timing" });
+    const result = await validate(value, reportWith(value, [closedBlock(value)]));
+    const hit = mismatch(result);
+    expect(hit.length).toBeGreaterThan(0);
+    expect(hit.map(({ message }) => message).join("\n")).toMatch(/route must be structure/);
+  });
+
+  it("a target period is REPORT_CLOSED_BLOCK_MISMATCH and the message names the reason", async () => {
+    const targetPeriod = { start: "2027-01-01T00:00:00+07:00", end: "2028-01-01T00:00:00+07:00", granularity: "year" };
+    const value = withContract(await prepareZiwei({ chart: "male" }), { targetPeriod });
+    const result = await validate(value, reportWith(value, [closedBlock(value)]));
+    expect(mismatch(result).map(({ message }) => message).join("\n")).toMatch(/targetPeriod must be null/);
+  });
+
+  it("an absent route stays valid (the field is optional)", async () => {
+    const base = await prepareZiwei({ chart: "male" });
+    const { route: _route, ...rest } = base.context.readingContract as unknown as Record<string, unknown>;
+    const value: Prepared = { ...base, context: { ...base.context, readingContract: rest as never } };
+    const result = await validate(value, reportWith(value, [closedBlock(value)]));
+    expect(mismatch(result)).toEqual([]);
   });
 });

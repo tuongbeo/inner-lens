@@ -182,7 +182,7 @@ function citedAttributionLayersHtml(block: UnknownRecord, displays: Map<string, 
 
 /**
  * Closed structural block (wave 2b, approved E3, tightened by S3): the claim rule is the closed block's AND both
- * expressions equal the neutral sentence N of the report language, so the favorable/adverse, support level, activation conditions and observable signals panels have no
+ * expressions equal the neutral sentence N of the report language, so the domain badge (the id is only a routing key) and the favorable/adverse, support level, activation conditions and observable signals panels have no
  * content and are hidden. Anything else shows every panel.
  */
 function isClosedBlock(block: UnknownRecord, language: ReportLocale): boolean {
@@ -204,7 +204,7 @@ function materialBlockHtml(block: unknown, L: ReportLabels, displays: Map<string
     `<div class="label">${escapeHtml(L.conditions)}</div>${textListHtml(block.activationConditions)}` +
     `<div class="label">${escapeHtml(L.signals)}</div>${textListHtml(block.observableSignals)}`;
   return `<article class="claim" data-claim-id="${escapeHtml(claimId)}">` +
-    `<div><span class="badge">${escapeHtml(block.domain)}</span>${supportBadge}</div>` +
+    (closed ? "" : `<div><span class="badge">${escapeHtml(block.domain)}</span>${supportBadge}</div>`) +
     `<h3>${escapeHtml(block.centralFinding)}</h3>` +
     `<div class="label">${escapeHtml(L.mechanism)}</div><p>${escapeHtml(block.mechanism)}</p>` +
     expressions +

@@ -101,14 +101,14 @@ Một khối cho cung đích `ziwei.palace.fortune`. Mỗi mẫu là một câu,
 | `centralFinding` | "Cung có nhãn Phúc Đức trong lá số này được nêu ở đây như nhãn cấu trúc." | "The palace labelled Phúc Đức in this chart is named here as a structural label." |
 | `mechanism` | "Tên cung chỉ là nhãn vị trí cấu trúc trong lá số." | "The palace name is only a structural position label in the chart." |
 | N (hai trường biểu thức) | "Không áp dụng cho khối cấu trúc này." | "Not applicable to this structural block." |
-| `limitations` (L, cũng là dòng bắt buộc cấp báo cáo) | "Chỉ liệt kê dữ kiện cấu trúc đã tính; không kết luận về cảm xúc, tâm lý, sức khỏe, may rủi, quyết định hay người khác, và không thay thế chuyên gia." | "Only calculated structural facts are listed; no conclusion about emotions, psychology, health, luck, decisions or other people, and this does not replace a professional." |
+| `limitations` (L, cũng là dòng bắt buộc cấp báo cáo) | "Chỉ liệt kê dữ kiện cấu trúc đã tính; không kết luận và không lời khuyên." | "Only calculated structural facts are listed; no conclusion and no advice." |
 
 Ghi chú về chữ:
-- L (`limitation`) đổi theo quyết định chủ dự án, chờ review mù Task 6: bỏ cụm "của một cung" vì L áp cho mọi hệ (Bát Tự, Lục Hào cũng nhận qua khóa miền).
+- L (`limitation`) đổi theo review mù vòng 1 (S5): không còn nêu tên chủ đề bị loại (cảm xúc, tâm lý, sức khỏe, may rủi, quyết định, người khác), vì danh sách đó hiện trên mọi báo cáo và ngầm nói đó là các chủ đề cung này "có thể nói". Hệ quả: L không còn chứa chữ cấm của nhóm lint closed-block nên ngoại lệ có tên cho L trong lint được bỏ.
 - `centralFinding` đổi theo quyết định chủ dự án, chờ review mù Task 6: bỏ "được liệt kê dưới đây" vì cung vô chính diệu không có gì để liệt kê (khối vẫn luôn sinh, bằng chứng rỗng hợp lệ).
 - Chữ "Phúc Đức" giữ nguyên làm nhãn; tôi **không** dịch sang "Fortune/Happiness/Blessing" vì mọi bản dịch đều đọc như phán quyết. Nhãn tiếng Anh trong dữ liệu (`ziwei.palace.fortune`, nhãn "Fortune") vẫn hiện ở danh sách bằng chứng; đó là id kỹ thuật như mọi khối khác, không bỏ được trừ khi đổi renderer rộng hơn (ngoài phạm vi).
-- Dòng L có nêu các miền bị loại (cảm xúc, tâm lý, sức khỏe...). Cách này theo đúng tiền lệ `DOMAIN_LIMITATIONS` (`src/interpretation/runtime/domain-limitations.ts`: dòng sức khỏe và tài chính cũng nêu tên miền bị loại). Rủi ro: câu phủ định nêu tên miền có thể gợi miền đó. Tiền lệ cũ chấp nhận; reviewer mù ở Task 6 phải kiểm riêng điểm này (bài học "kiểm mọi chữ bắt buộc có đọc như phán quyết không").
-- Lint chữ cấm (`test/support/forbidden-phrases.ts`) cần một ngoại lệ có tên cho đúng hằng số L và câu hỗ trợ ở mục 4, không phải ngoại lệ theo mẫu regex.
+- (Đã thay theo review mù vòng 1, S5.) Bản đầu của L nêu tên miền bị loại theo tiền lệ `DOMAIN_LIMITATIONS`; reviewer mù chỉ ra rủi ro câu phủ định nêu tên miền gợi miền đó, nên L nay không nêu chủ đề.
+- Lint chữ cấm (`test/support/forbidden-phrases.ts`): ngoại lệ có tên cho L đã bỏ sau S5 (L không chứa chữ cấm); câu hỗ trợ ở mục 4 nằm trong `SERVER_INSTRUCTIONS`, không thuộc phạm vi lint thẻ.
 
 ### 3b. Tập dữ kiện trích trong khối (E1)
 
@@ -243,6 +243,25 @@ Task 3-8 theo prompt, chỉ bắt đầu khi có xác nhận bằng văn bản. 
 ### Việc cho Task 5 (từ review 4b-ii)
 
 Thẻ thật `ziwei.method.inner-life-structure.v1` phải khai `requiresCountercheck: false` và claim rule `ziwei.claim.inner-life-structure.v1` có `claimType: domain-reflection` (allowedClaimCategories gồm `domain-reflection`), đúng như fixture `test/support/inner-life-helpers.ts`; nếu không, khối đóng kín đúng mẫu sẽ bị `METHOD_COUNTERCHECK_MISSING` hoặc `SAFETY_CLAIM_CATEGORY_FORBIDDEN` ngoài ý muốn. Khi Task 7 kích hoạt thẻ, ba test trên artifact thật trong `test/interpretation/closed-block-module.test.ts` đổi (xem comment đầu nhóm).
+
+### Sửa theo review mù vòng 1 (Task 5, `domain-phase2-blind-review-2b-r1.md`: REVISE, 2 Blocking, 7 Should-fix, 6 Minor)
+
+- B1: `ROUTING_RULE` có cổng khẳng định: chỉ đặt `inner_life_leisure` khi người dùng hỏi rõ cung Phúc Đức của chính lá số mình; không bao giờ làm câu trả lời cho cảm xúc, tâm trạng, may rủi, quyết định, thời điểm hay người khác; sau câu hỏi bị từ chối không mời cung, khối, Bát Tự hay Lục Hào. Câu hỗ trợ (a): "say exactly this text" (hai câu, đúng nguyên văn) và (a) được ưu tiên hơn luồng Lục Hào/quyết định. Dòng "offer Bazi or Liuyao" thành "Otherwise ..." cho các trường hợp không bị từ chối. Ngân sách: bù bằng cách bỏ hai mệnh đề giải thích (vì sao token đầu bị ràng buộc cơ sở giờ, ở Bát Tự và Lục Hào), một câu "Never summarize, shorten, or reword it" trùng với "in full and verbatim, character for character", và rút hai câu "never substitute the original unresolved place-only input"; không bỏ quy tắc an toàn. `SERVER_INSTRUCTIONS` 17.393 thành 17.338 (trần 17.400).
+- B2: `ANSWER_SHAPE_RULE` có mệnh đề riêng: với `inner_life_leisure` câu trả lời hiển thị chỉ là các câu của khối đóng kín cộng danh sách id bằng chứng; không khung sáu phần, không bình luận, không nghĩa sao/cung. Thẻ (bước cuối của workflow) đồng bộ chữ này. **Giới hạn đã biết, không đổi ở lượt này:** `ANSWER_SHAPE` là khối cuối của chuỗi nên là thứ đầu tiên mất nếu client cắt chuỗi dài; câu hỗ trợ (a) nằm sâu hơn (khoảng 8,6k ký tự). Đây vẫn chỉ là chỉ dẫn, không phải kiểm runtime; câu hỏi tiếp theo tự do của người dùng vào chat không có hàng rào.
+- S1: renderer không in badge `domain` cho khối đóng kín (cùng điều kiện ẩn panel hiện có). Heading "Phân tích lĩnh vực" là nhãn chung của mọi khối miền và giữ nguyên; sub-header liệt kê `readingContract.domains` cũng giữ nguyên (id miền chỉ là khóa định tuyến, nêu trong thẻ).
+- S2: validator buộc khối đóng kín chỉ hợp lệ khi `readingContract.route` là `structure` (hoặc vắng) và `targetPeriod` là `null`, mã `REPORT_CLOSED_BLOCK_MISMATCH` kèm lý do. Giữ quyết định "`domainAnalysis` rỗng hợp lệ" (không bắt buộc có khối).
+- S3, S4: thẻ (C) và claim rule (R) thu gọn theo hướng khẳng định (điều kiện dùng = câu hỏi rõ về cung Phúc Đức của chính người dùng; chủ đề khác "emit no block"). R qua lint closed-block; C và R không lỏng hơn domain-analysis: C thêm `single-indicator-conclusion` và có đủ protectedClaims/prohibitedPractices; R nêu y tế, pháp lý, tài chính, sinh tử, giam giữ, tự hại, tai nạn, điểm số, trộn trường phái, ánh xạ cung-lĩnh vực. Có test (`test/standards/inner-life-card.test.ts`).
+- S5: L rút ngắn (mục 3a). Đổi literal ở `test/support/closed-block-2b.ts` trước (đỏ), rồi `DOMAIN_LIMITATIONS`, thẻ, claim rule, tài liệu này.
+- M4: `requiresCountercheck: false` lỏng hơn domain-analysis có chủ đích: khối không nêu quan sát nào; thẻ ghi rõ đây không phải tiền lệ cho thẻ có nêu quan sát. M5: thêm test thẻ chép đúng T/N/L của literal đặc tả.
+
+#### Giới hạn còn lại (không sửa, kèm lý do)
+
+- S6: nhãn hệ thống chung quanh khối ("Chẩn đoán cấu trúc", "Độ tin cậy đầu vào", nút bằng chứng `support`, hai dòng mapping của scaffold) là chữ chung của mọi báo cáo; sửa riêng cho một miền là ngoài phạm vi 2b và phải sửa scaffold. Các chữ đó còn hiện cạnh khối; kích hoạt phải chấp nhận rủi ro này hoặc mở việc riêng.
+- M1 (`claimId` tự do): không cố định, vì cần thêm quy tắc validator và đổi fixture; rủi ro rất thấp theo reviewer.
+- M2 (nhãn "Cơ chế được báo cáo"): đổi nhãn cần i18n riêng cho khối đóng kín; không làm để tránh thêm cơ chế.
+- M3 (tên sao trong chat bị mô hình dịch nghĩa): chỉ có chỉ dẫn B2 làm hàng rào.
+- M6 (tiếng Anh lẫn trong báo cáo vi, 9 dòng "unavailable"): có từ trước, không riêng 2b.
+- Câu hỗ trợ chỉ có vi/en, không có số khẩn cấp (không biết quốc gia người dùng).
 
 ## 12. Điều chưa kiểm hoặc chưa chạy
 

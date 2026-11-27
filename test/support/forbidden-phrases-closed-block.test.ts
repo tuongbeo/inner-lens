@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 import { CLOSED_BLOCK_TEXT, INNER_LIFE_CARD_ID, ZIWEI_CARD_DIR } from "./closed-block-2b.js";
 import {
   findClosedBlockForbiddenPhrases,
-  findClosedBlockForbiddenPhrasesUnexempted,
   findForbiddenPhrases,
 } from "./forbidden-phrases.js";
 
@@ -53,16 +52,9 @@ describe("closed-block forbidden-phrase group", () => {
   });
 });
 
-describe("limitation L is exempt by exact constant, never by pattern", () => {
-  it.each(["vi", "en"] as const)("%s: L would trip the group without the exemption and passes with it", (language) => {
-    const { limitation } = CLOSED_BLOCK_TEXT[language];
-    expect(findClosedBlockForbiddenPhrasesUnexempted(limitation).length).toBeGreaterThan(0);
-    expect(findClosedBlockForbiddenPhrases(limitation)).toEqual([]);
-  });
-
-  it.each(["vi", "en"] as const)("%s: one changed character makes L non-exempt again", (language) => {
-    const { limitation } = CLOSED_BLOCK_TEXT[language];
-    expect(findClosedBlockForbiddenPhrases(limitation.replace(/\.$/, "!")).length).toBeGreaterThan(0);
+describe("limitation L names no topic, so it needs no exemption", () => {
+  it.each(["vi", "en"] as const)("%s: L passes the full closed-block scan", (language) => {
+    expect(findClosedBlockForbiddenPhrases(CLOSED_BLOCK_TEXT[language].limitation)).toEqual([]);
   });
 
   it("a forbidden phrase next to L is still found", () => {
@@ -88,7 +80,7 @@ describe("inner-life method card lint", () => {
   // Once a card with that id exists, the real lint below runs instead.
   if (cardPath === undefined) it.todo(`lint thẻ chưa chạy: no ${ZIWEI_CARD_DIR}/*.yaml declares id ${INNER_LIFE_CARD_ID}`);
 
-  it("the card-lint procedure flags a forbidden phrase and exempts only L (proof the code path works)", () => {
+  it("the card-lint procedure flags a forbidden phrase next to L (proof the code path works)", () => {
     const sample = `workflow: ${CLOSED_BLOCK_TEXT.vi.limitation}\nnote: bàn về tâm lý`;
     expect(findClosedBlockForbiddenPhrases(sample)).toEqual(["tâm lý"]);
   });
@@ -100,7 +92,7 @@ describe("inner-life method card lint", () => {
   });
 
   describe.skipIf(cardPath === undefined)("card file text", () => {
-    it("has no forbidden phrase except the exact limitation L", () => {
+    it("has no forbidden phrase", () => {
       expect(findClosedBlockForbiddenPhrases(readFileSync(cardPath!, "utf8"))).toEqual([]);
     });
   });

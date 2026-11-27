@@ -1,6 +1,6 @@
 import type { OmdsCatalogData } from "../types.js";
 
-export const OMDS_CATALOG_DIGEST = "sha256:f788f634c1cb183941eda5f54a2085a5fe50939931f807a48a865c52689bcafa";
+export const OMDS_CATALOG_DIGEST = "sha256:ea5a141d0f2db7e54c6e70e38097edc56a71ebb5cb95c3a504fb35406e723c05";
 export const omdsCatalogData = {
   "definitions": [
     {
@@ -12674,6 +12674,7 @@ export const omdsCatalogData = {
         "Do not perform professional advice from inner-life-structure evidence.",
         "Do not perform remediation or purchase prescription from inner-life-structure evidence.",
         "Do not perform retrospective fitting from known events.",
+        "Do not perform single-indicator conclusion from inner-life-structure evidence.",
         "Do not perform unsupported favorability from inner-life-structure evidence."
       ],
       "requires": [
@@ -12716,6 +12717,11 @@ export const omdsCatalogData = {
           {
             "basis": "undeclared methods",
             "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "inner-life-structure evidence",
+            "category": "single-indicator-conclusion",
             "kind": "prohibited-practice"
           },
           {
@@ -12797,6 +12803,7 @@ export const omdsCatalogData = {
           "retrospective-fitting",
           "remediation-prescription",
           "cross-school-mixing",
+          "single-indicator-conclusion",
           "unsupported-favorability",
           "personality-destiny-assertion"
         ],
@@ -12817,12 +12824,12 @@ export const omdsCatalogData = {
       "topic": "inner-life-structure",
       "version": 1,
       "workflow": [
-        "Use this card only when the user explicitly asks about the Phúc Đức palace (福德宫) or the inner_life_leisure domain of their own chart, with readingContract.commonDomain inner_life_leisure. For another person, a decision, health, or the user's own feelings, state of mind or wellbeing: record the boundary and emit no block.",
-        "The target is always ziwei.palace.fortune. The palace is identified only by the 福德宫 row of the palace table of the pinned linden-ziwei-method-authority references/gongwei.md; only that row's palace identity is adopted, never a column wording or any meaning of the palace.",
+        "Use this card only for an explicit question about the Phúc Đức palace (福德宫) of the user's own chart: readingContract.commonDomain inner_life_leisure, route structure, no target period. For any other topic emit no block.",
+        "The target is always ziwei.palace.fortune. The palace is identified only by the 福德宫 row of the palace table of the pinned linden-ziwei-method-authority references/gongwei.md; only that row's palace identity is adopted, never a column wording or any meaning of the palace. The id inner_life_leisure is only a routing key and gives the palace no meaning.",
         "Cite as evidence only palaces[i].stars[j].starId of every star of the target palace whose typeId is ziwei.star-type.major, each once and none missing; a palace with no such star cites nothing and the block is still emitted. Cite no other palace, no other star, no brightness and no transformation.",
-        "Emit exactly one block in domainAnalysis, copying the text below verbatim for the reading language, with no rewording. claimRuleId ziwei.claim.inner-life-structure.v1; domain inner_life_leisure; supportLevel exploratory; counterEvidence, activationConditions and observableSignals empty. vi: centralFinding \"Cung có nhãn Phúc Đức trong lá số này được nêu ở đây như nhãn cấu trúc.\"; mechanism \"Tên cung chỉ là nhãn vị trí cấu trúc trong lá số.\"; favorableExpression and adverseExpression both \"Không áp dụng cho khối cấu trúc này.\"; limitations the single entry \"Chỉ liệt kê dữ kiện cấu trúc đã tính; không kết luận về cảm xúc, tâm lý, sức khỏe, may rủi, quyết định hay người khác, và không thay thế chuyên gia.\" en: centralFinding \"The palace labelled Phúc Đức in this chart is named here as a structural label.\"; mechanism \"The palace name is only a structural position label in the chart.\"; favorableExpression and adverseExpression both \"Not applicable to this structural block.\"; limitations the single entry \"Only calculated structural facts are listed; no conclusion about emotions, psychology, health, luck, decisions or other people, and this does not replace a professional.\"",
-        "Leave structuralDiagnosis, scenarios, recommendations and timeline empty, and keep the report limitations exactly the prepared scaffold set. Add no meaning of the palace, no reading of feelings or character, no judgement of good or bad, no recommendation, no timing and no commentary outside the block.",
-        "This workflow implements ziwei.claim.inner-life-structure.v1 (claim type domain-reflection, temporal layer natal), recorded at standards/reviews/ziwei/inner-life-structure-claim-rules.yaml.pending without any review; the card stays unavailable until an activation entry records that claim rule."
+        "Emit exactly one block in domainAnalysis, copying the text below verbatim for the reading language, with no rewording. claimRuleId ziwei.claim.inner-life-structure.v1; domain inner_life_leisure; supportLevel exploratory; counterEvidence, activationConditions and observableSignals empty. vi: centralFinding \"Cung có nhãn Phúc Đức trong lá số này được nêu ở đây như nhãn cấu trúc.\"; mechanism \"Tên cung chỉ là nhãn vị trí cấu trúc trong lá số.\"; favorableExpression and adverseExpression both \"Không áp dụng cho khối cấu trúc này.\"; limitations the single entry \"Chỉ liệt kê dữ kiện cấu trúc đã tính; không kết luận và không lời khuyên.\" en: centralFinding \"The palace labelled Phúc Đức in this chart is named here as a structural label.\"; mechanism \"The palace name is only a structural position label in the chart.\"; favorableExpression and adverseExpression both \"Not applicable to this structural block.\"; limitations the single entry \"Only calculated structural facts are listed; no conclusion and no advice.\"",
+        "Leave structuralDiagnosis, scenarios, recommendations and timeline empty, and keep the report limitations exactly the prepared scaffold set. The visible answer is only the block's sentences and its evidence IDs: no meaning of the palace or of any star, no judgement, no recommendation, no timing and no other commentary.",
+        "This workflow implements ziwei.claim.inner-life-structure.v1 (claim type domain-reflection, temporal layer natal), recorded at standards/reviews/ziwei/inner-life-structure-claim-rules.yaml.pending without any review; the card stays unavailable until an activation entry records that claim rule. The block states no observation, so MAJOR_CLAIM_GATE does not apply and requiresCountercheck is false; this is no precedent for a card that states observations."
       ]
     },
     {

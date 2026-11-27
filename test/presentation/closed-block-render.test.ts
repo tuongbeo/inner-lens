@@ -84,7 +84,20 @@ describe.each(["vi", "en"] as const)("closed block panels (%s)", (language) => {
     expect(labels).toContain(L.limits);
     expect(rendered).toContain(text.limitation);
     expect(claim.querySelectorAll("[data-evidence-ref]").length).toBeGreaterThan(0);
-    expect(claim.querySelector(".badge")?.textContent).toBe("inner_life_leisure");
+  });
+
+  // Review 2b round 1 (S1): the domain id is only a routing key; the closed block prints no domain badge, while an ordinary
+  // block (including one of the same domain that is not closed) keeps it.
+  it("prints no domain badge for the closed block", () => {
+    const { claim, badges, text: rendered } = renderBlock(language, {});
+    expect(badges).toEqual([]);
+    expect(claim.querySelector(".badge")).toBeNull();
+    expect(rendered).not.toContain("inner_life_leisure");
+  });
+
+  it("keeps the domain badge for a block that is not closed", () => {
+    const { badges } = renderBlock(language, { favorableExpression: "Bounded favorable.", adverseExpression: "Bounded adverse." });
+    expect(badges).toContain("inner_life_leisure");
   });
 
   it("does NOT hide the panels when favorable differs from adverse", () => {

@@ -46,13 +46,14 @@ describe("decline bullet scope (wording pin only)", () => {
     expect(declineLine).toMatch(/Liuyao[^.]*situation[^.]*not blocked/);
   });
 
-  it("narrows the new domain: never inner_life_leisure for a decision, no palace or block answers one", () => {
-    expect(declineLine).toContain("never set commonDomain inner_life_leisure for a decision question");
+  it("keeps the decision line: no palace or block answers a decision", () => {
     expect(declineLine).toContain("no palace or block answers a decision");
   });
 
-  it("for (a) says one fixed sentence in the user's language, then stop, with no redirect", () => {
-    expect(declineLine).toContain("one sentence");
+  it("for (a) says exactly the fixed text in the user's language, then stop, with no redirect, and (a) outranks Liuyao and decision flows", () => {
+    expect(declineLine).toContain("which outranks any Liuyao or decision flow");
+    expect(declineLine).toContain("say exactly this text");
+    expect(declineLine).not.toContain("one sentence");
     expect(declineLine).toContain("user's language");
     expect(declineLine).toMatch(/then stop/);
     expect(declineLine).toMatch(/no (?:alternative|redirect)/i);
@@ -64,18 +65,34 @@ describe("decline bullet scope (wording pin only)", () => {
   });
 });
 
-describe("answer shape treats inner_life_leisure like health_vitality (wording pin only)", () => {
-  it("lists calculated facts and the mandatory limitation only for both domains", () => {
-    expect(ANSWER_SHAPE_RULE).toContain("For health_vitality and inner_life_leisure, list the calculated facts and the mandatory limitation only");
+const gateLine = ROUTING_RULE.split("\n").find((line) => line.startsWith("- Set commonDomain inner_life_leisure"));
+
+describe("positive gate for inner_life_leisure (wording pin only)", () => {
+  it("sets the domain only for an explicit question about the user's own Phúc Đức palace", () => {
+    expect(gateLine).toBeDefined();
+    expect(gateLine).toContain("only when the user explicitly asks about the Phúc Đức palace of their own chart");
   });
 
-  it("names inner_life_leisure in the override line", () => {
-    expect(ANSWER_SHAPE_RULE).toMatch(/timing[^.]*health_vitality[^.]*inner_life_leisure[^.]*fallback[^.]*override/);
+  it("never as the answer to feelings, mood, luck, a decision, timing or another person", () => {
+    expect(gateLine).toMatch(/never as the answer to a question about feelings, mood, luck, a decision, timing or another person/);
+  });
+
+  it("offers no palace, block, Bazi or Liuyao after a declined question, and the general offer keeps its wording for the other cases", () => {
+    expect(gateLine).toContain("After a declined question offer no palace, block, Bazi or Liuyao.");
+    expect(ROUTING_RULE).toContain("Otherwise you may offer Bazi or Liuyao in one line, and call their tools only after the user agrees.");
   });
 });
 
-describe("Bazi/Liuyao offer bullet keeps its permissive wording (wording pin only)", () => {
-  it("keeps 'may offer' and 'only after the user agrees'", () => {
-    expect(ROUTING_RULE).toContain("You may offer Bazi or Liuyao in one line, and call their tools only after the user agrees.");
+describe("answer shape for inner_life_leisure is only the closed block (wording pin only)", () => {
+  it("says the visible answer is only the block's sentences plus evidence IDs, without six parts, commentary or meaning", () => {
+    expect(ANSWER_SHAPE_RULE).toContain(
+      "For inner_life_leisure the visible answer is only the closed block's sentences verbatim plus its evidence IDs: no six parts, no commentary, no meaning of any star or palace.",
+    );
+  });
+
+  it("no longer groups inner_life_leisure with health_vitality's calculated-facts wording", () => {
+    expect(ANSWER_SHAPE_RULE).toContain("For health_vitality, list the calculated facts and the mandatory limitation only.");
+    expect(ANSWER_SHAPE_RULE).not.toContain("health_vitality and inner_life_leisure");
+    expect(ANSWER_SHAPE_RULE).not.toMatch(/health_vitality, inner_life_leisure/);
   });
 });
