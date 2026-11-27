@@ -526,6 +526,18 @@ records:
     oracleRefs: []
     reviews: []
     disputeWaivers: []
+  - methodCardId: ziwei.method.inner-life-structure.v1
+    methodVersion: 1
+    # Task 5 (wave 2b, design 2026-11-27). Closed structural block for inner_life_leisure (Phúc Đức palace).
+    # Its claim rule ziwei.claim.inner-life-structure.v1 has no review yet
+    # (standards/reviews/ziwei/inner-life-structure-claim-rules.yaml.pending), so the card stays unavailable
+    # with no claim rule, review, oracle or waiver; activation is a later task. prepareInterpretation plans the
+    # unavailable card only for commonDomain inner_life_leisure (src/interpretation/runtime/attribution-scope.ts).
+    state: unavailable
+    claimRules: []
+    oracleRefs: []
+    reviews: []
+    disputeWaivers: []
   - methodCardId: ziwei.method.verify-chart.v1
     methodVersion: 1
     state: unavailable

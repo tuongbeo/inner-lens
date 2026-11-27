@@ -18,7 +18,7 @@ export interface ReleasePolicyV1 {
   requireAllMethodsUnavailable: boolean;
   activeTemporalSchemas: readonly string[];
 }
-export const REPORT_SCHEMA_SHA256 = "sha256:01661fae7348c4936544139fa92d3e24e476ed54f3ec8d3db3145625d80af655";
+export const REPORT_SCHEMA_SHA256 = "sha256:93be05eaed358aa0060896c96c22f8172508bfc41992cbaa36fa3a4ea413bac6";
 export const ACTIVE_SCHOOL_PROFILE_IDS = ["liuyao.school.jingfang-zengshan.v1","bazi.school.ziping-structure.v1","bazi.school.strength-balancing.v1","bazi.school.climate-adjustment.v1","ziwei.school.zhongzhou.v1"] as const;
 
 export interface CompatibilityManifestV4 {
@@ -88,22 +88,22 @@ const canonicalCompatibilityManifest = deepFreeze({
     "interpretation-context-schema": {
       "impact": "shared",
       "state": "active",
-      "version": "sha256:7fcf2d66e46ccd991b38b8dfc716dae39a747a3b25029fb38a1f1052d5c246fb"
+      "version": "sha256:6e261b5d04e9609632b873c413b5bf00c3a90356e9aacadc49e625fe50a1a77c"
     },
     "prepare-interpretation-input": {
       "impact": "shared",
       "state": "active",
-      "version": "sha256:2b607a07276141a6e04ef1e6030992de17a0bdff7f224fad807b34c44a3e8748"
+      "version": "sha256:5b5971db6cb07d96579c072c638bafd1b03c5173bb093e53f069d92548ea91b4"
     },
     "prepare-interpretation-output": {
       "impact": "shared",
       "state": "active",
-      "version": "sha256:ad7df2bb7c009ca1d2ff22f54a23372ea0803ce463bbc24bbb324976dbb64ecf"
+      "version": "sha256:b2e2962db18dae7020679f03ddd89d843fa42f3864a8eed2a04bff26e274aa65"
     },
     "validate-interpretation-input": {
       "impact": "shared",
       "state": "active",
-      "version": "sha256:5786ee2741430c2a52b1babf7bfc23024875a470e261f0a72152af0d9c6f1c2c"
+      "version": "sha256:5e9f0255eb4a6672358382aa0759abbb4cbb4c2454220b7d7b5776bcf1f678e5"
     },
     "validate-interpretation-output": {
       "impact": "shared",
@@ -230,6 +230,11 @@ const canonicalCompatibilityManifest = deepFreeze({
     "ziwei.method.global-star-system.v1": {
       "impact": "ziwei",
       "state": "active",
+      "version": 1
+    },
+    "ziwei.method.inner-life-structure.v1": {
+      "impact": "ziwei",
+      "state": "unavailable",
       "version": 1
     },
     "ziwei.method.life-body-axis.v1": {

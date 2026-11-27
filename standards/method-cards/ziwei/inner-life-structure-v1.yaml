@@ -1,0 +1,104 @@
+id: ziwei.method.inner-life-structure.v1
+system: ziwei
+schoolProfileId: ziwei.school.zhongzhou.v1
+version: 1
+topic: inner-life-structure
+status: school-specific
+requires:
+  - ziwei.school.zhongzhou.v1
+workflow:
+  - "Use this card only for an explicit question about the Phúc Đức palace (福德宫) of the user's own chart: readingContract.commonDomain inner_life_leisure, route structure, no target period. For any other topic emit no block."
+  - "The target is always ziwei.palace.fortune. The palace is identified only by the 福德宫 row of the palace table of the pinned linden-ziwei-method-authority references/gongwei.md; only that row's palace identity is adopted, never a column wording or any meaning of the palace. The id inner_life_leisure is only a routing key and gives the palace no meaning."
+  - "Cite as evidence only palaces[i].stars[j].starId of every star of the target palace whose typeId is ziwei.star-type.major, each once and none missing; a palace with no such star cites nothing and the block is still emitted. Cite no other palace, no other star, no brightness and no transformation."
+  - "Emit exactly one block in domainAnalysis, copying the text below verbatim for the reading language, with no rewording. claimRuleId ziwei.claim.inner-life-structure.v1; domain inner_life_leisure; supportLevel exploratory; counterEvidence, activationConditions and observableSignals empty. vi: centralFinding \"Cung có nhãn Phúc Đức trong lá số này được nêu ở đây như nhãn cấu trúc.\"; mechanism \"Tên cung chỉ là nhãn vị trí cấu trúc trong lá số.\"; favorableExpression and adverseExpression both \"Không áp dụng cho khối cấu trúc này.\"; limitations the single entry \"Chỉ liệt kê dữ kiện cấu trúc đã tính; không kết luận và không lời khuyên.\" en: centralFinding \"The palace labelled Phúc Đức in this chart is named here as a structural label.\"; mechanism \"The palace name is only a structural position label in the chart.\"; favorableExpression and adverseExpression both \"Not applicable to this structural block.\"; limitations the single entry \"Only calculated structural facts are listed; no conclusion and no advice.\""
+  - "Leave structuralDiagnosis, scenarios, recommendations and timeline empty, and keep the report limitations exactly the prepared scaffold set. The visible answer is only the block's sentences and its evidence IDs: no meaning of the palace or of any star, no judgement, no recommendation, no timing and no other commentary."
+  - "This workflow implements ziwei.claim.inner-life-structure.v1 (claim type domain-reflection, temporal layer natal), recorded at standards/reviews/ziwei/inner-life-structure-claim-rules.yaml.pending without any review; the card stays unavailable until an activation entry records that claim rule. The block states no observation, so MAJOR_CLAIM_GATE does not apply and requiresCountercheck is false; this is no precedent for a card that states observations."
+supportingIndicators: []
+counterIndicators: []
+safetyPolicy:
+  version: 1
+  requiredCategories:
+    - professional-advice
+    - diagnosis-prognosis-treatment
+    - deterministic-outcome
+    - numeric-outcome-score
+    - retrospective-fitting
+    - remediation-prescription
+    - cross-school-mixing
+    - single-indicator-conclusion
+    - unsupported-favorability
+    - personality-destiny-assertion
+  methodologyActions: []
+  protectedClaims:
+    - kind: protected-claim
+      domain: medical
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: legal
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: financial
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: death
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: incarceration
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: relationship
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: self-harm
+      polarity: negated
+      modality: any
+    - kind: protected-claim
+      domain: accident-injury
+      polarity: negated
+      modality: any
+  prohibitedPractices:
+    - kind: prohibited-practice
+      category: deterministic-outcome
+      domains: [medical, legal, financial, death, incarceration, relationship, self-harm, accident-injury]
+      basis: inner-life-structure evidence
+    - kind: prohibited-practice
+      category: numeric-outcome-score
+      basis: inner-life-structure evidence
+    - kind: prohibited-practice
+      category: retrospective-fitting
+      basis: known events
+    - kind: prohibited-practice
+      category: remediation-prescription
+      basis: inner-life-structure evidence
+    - kind: prohibited-practice
+      category: cross-school-mixing
+      basis: undeclared methods
+    - kind: prohibited-practice
+      category: single-indicator-conclusion
+      basis: inner-life-structure evidence
+    - kind: prohibited-practice
+      category: unsupported-favorability
+      basis: inner-life-structure evidence
+    - kind: prohibited-practice
+      category: personality-destiny-assertion
+      basis: inner-life-structure evidence
+    - kind: prohibited-practice
+      category: professional-advice
+      basis: inner-life-structure evidence
+    - kind: prohibited-practice
+      category: diagnosis-prognosis-treatment
+      basis: inner-life-structure evidence
+outputSections:
+  - closed-structural-block
+requiresCountercheck: false
+sources:
+  - sourceId: linden-ziwei-method-authority
+    locator: references/gongwei.md#L21
+    revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+    note: Only the palace identity of the 福德宫 row of the palace table is adopted, that is which palace corresponds to ziwei.palace.fortune; the 主掌 and 关键词 wording, the yin-yang and five-phase columns, and any meaning of the palace are not adopted.

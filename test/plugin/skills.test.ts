@@ -64,8 +64,9 @@ const systems = [
     tool: "generate_personal_profile",
     // Task 10 (career attribution layers) added ziwei.method.career-attribution.v1;
     // relationship attribution Task 6 added ziwei.method.relationship-attribution.v1;
-    // domain framework Phase 2 Task 7 added the unavailable ziwei.method.family-property-domain.v1.
-    cards: 12,
+    // domain framework Phase 2 Task 7 added the unavailable ziwei.method.family-property-domain.v1;
+    // wave 2b Task 5 added the unavailable ziwei.method.inner-life-structure.v1.
+    cards: 13,
   },
 ];
 

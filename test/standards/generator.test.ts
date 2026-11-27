@@ -159,13 +159,15 @@ describe("OMDS generator", () => {
     // line 1074 (female charts read differently), lowering the method-card source count from 165 to 164.
     // Task 19 revision r2 (blind review 2c round 2, S5) removed the whole-line locators 908 and 1074, lowering
     // the method-card source count from 164 to 162.
+    // Domain framework Phase 2 Task 5 (wave 2b) added ziwei.method.inner-life-structure.v1 with the single
+    // linden-ziwei-method-authority source reference references/gongwei.md#L21, raising the count from 162 to 163.
     expect(counts).toEqual({
       definitions: 311,
       schools: 16,
-      methodCards: 162,
+      methodCards: 163,
       disputePositions: 4,
     });
-    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(493);
+    expect(Object.values(counts).reduce((total, count) => total + count, 0)).toBe(494);
   });
 
   it("renders byte-stable TypeScript", async () => {

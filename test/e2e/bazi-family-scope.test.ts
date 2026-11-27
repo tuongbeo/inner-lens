@@ -44,6 +44,7 @@ const BAZI_DOMAIN: Record<CommonDomain, string> = {
   family_social: "career",
   property_mobility: "career",
   specific_decision_event: "career",
+  inner_life_leisure: "career",
 };
 
 describe("wave 2c: the unavailable Bazi family card is planned only for family_social", () => {

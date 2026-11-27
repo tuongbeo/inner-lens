@@ -63,11 +63,14 @@ const FAMILY_PROPERTY_CARD = "ziwei.method.family-property-domain.v1";
 // Wave 2c whole-branch review I1: the unavailable Bazi family card is planned only for family_social, which this
 // file never prepares either.
 const FAMILY_STRUCTURE_CARD = "bazi.method.family-structure.v1";
+// Wave 2b Task 5: the unavailable Ziwei inner-life card is planned only for inner_life_leisure, which this file
+// never prepares either.
+const INNER_LIFE_CARD = "ziwei.method.inner-life-structure.v1";
 
 function fullManifestIds(system: System): string[] {
   return runtimeValidationManifest.methods
     .filter((method) => method.system === system && method.schoolProfileId === SCHOOL[system]
-      && method.id !== FAMILY_PROPERTY_CARD && method.id !== FAMILY_STRUCTURE_CARD)
+      && method.id !== FAMILY_PROPERTY_CARD && method.id !== FAMILY_STRUCTURE_CARD && method.id !== INNER_LIFE_CARD)
     .sort((left, right) => left.order - right.order)
     .map(({ id }) => id as string);
 }

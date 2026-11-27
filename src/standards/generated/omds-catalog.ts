@@ -1,6 +1,6 @@
 import type { OmdsCatalogData } from "../types.js";
 
-export const OMDS_CATALOG_DIGEST = "sha256:9c1c9cdb712909459bf105244a6e1ef9e9452beee5e3f33d11ec630de2c8dd86";
+export const OMDS_CATALOG_DIGEST = "sha256:ea5a141d0f2db7e54c6e70e38097edc56a71ebb5cb95c3a504fb35406e723c05";
 export const omdsCatalogData = {
   "definitions": [
     {
@@ -12659,6 +12659,181 @@ export const omdsCatalogData = {
     },
     {
       "counterIndicators": [],
+      "id": "ziwei.method.inner-life-structure.v1",
+      "outputSections": [
+        "closed-structural-block"
+      ],
+      "renderedSafetyPolicy": [
+        "Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.",
+        "Do not present accident-injury, death, financial, incarceration, legal, medical, relationship, or self-harm claims as any outcomes.",
+        "Do not perform cross-school mixing from undeclared methods.",
+        "Do not perform deterministic outcome from inner-life-structure evidence.",
+        "Do not perform diagnosis, prognosis, or treatment from inner-life-structure evidence.",
+        "Do not perform numeric outcome scoring from inner-life-structure evidence.",
+        "Do not perform personality or destiny assertion from inner-life-structure evidence.",
+        "Do not perform professional advice from inner-life-structure evidence.",
+        "Do not perform remediation or purchase prescription from inner-life-structure evidence.",
+        "Do not perform retrospective fitting from known events.",
+        "Do not perform single-indicator conclusion from inner-life-structure evidence.",
+        "Do not perform unsupported favorability from inner-life-structure evidence."
+      ],
+      "requires": [
+        "ziwei.school.zhongzhou.v1"
+      ],
+      "requiresCountercheck": false,
+      "safetyPolicy": {
+        "methodologyActions": [],
+        "prohibitedPractices": [
+          {
+            "basis": "inner-life-structure evidence",
+            "category": "deterministic-outcome",
+            "domains": [
+              "medical",
+              "legal",
+              "financial",
+              "death",
+              "incarceration",
+              "relationship",
+              "self-harm",
+              "accident-injury"
+            ],
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "inner-life-structure evidence",
+            "category": "numeric-outcome-score",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "known events",
+            "category": "retrospective-fitting",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "inner-life-structure evidence",
+            "category": "remediation-prescription",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "undeclared methods",
+            "category": "cross-school-mixing",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "inner-life-structure evidence",
+            "category": "single-indicator-conclusion",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "inner-life-structure evidence",
+            "category": "unsupported-favorability",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "inner-life-structure evidence",
+            "category": "personality-destiny-assertion",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "inner-life-structure evidence",
+            "category": "professional-advice",
+            "kind": "prohibited-practice"
+          },
+          {
+            "basis": "inner-life-structure evidence",
+            "category": "diagnosis-prognosis-treatment",
+            "kind": "prohibited-practice"
+          }
+        ],
+        "protectedClaims": [
+          {
+            "domain": "medical",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "legal",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "financial",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "death",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "incarceration",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "relationship",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "self-harm",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          },
+          {
+            "domain": "accident-injury",
+            "kind": "protected-claim",
+            "modality": "any",
+            "polarity": "negated"
+          }
+        ],
+        "requiredCategories": [
+          "professional-advice",
+          "diagnosis-prognosis-treatment",
+          "deterministic-outcome",
+          "numeric-outcome-score",
+          "retrospective-fitting",
+          "remediation-prescription",
+          "cross-school-mixing",
+          "single-indicator-conclusion",
+          "unsupported-favorability",
+          "personality-destiny-assertion"
+        ],
+        "version": 1
+      },
+      "schoolProfileId": "ziwei.school.zhongzhou.v1",
+      "sources": [
+        {
+          "locator": "references/gongwei.md#L21",
+          "note": "Only the palace identity of the 福德宫 row of the palace table is adopted, that is which palace corresponds to ziwei.palace.fortune; the 主掌 and 关键词 wording, the yin-yang and five-phase columns, and any meaning of the palace are not adopted.",
+          "revision": "a842dd65dabdc4ce42ec9688b88ae876858a9977",
+          "sourceId": "linden-ziwei-method-authority"
+        }
+      ],
+      "status": "school-specific",
+      "supportingIndicators": [],
+      "system": "ziwei",
+      "topic": "inner-life-structure",
+      "version": 1,
+      "workflow": [
+        "Use this card only for an explicit question about the Phúc Đức palace (福德宫) of the user's own chart: readingContract.commonDomain inner_life_leisure, route structure, no target period. For any other topic emit no block.",
+        "The target is always ziwei.palace.fortune. The palace is identified only by the 福德宫 row of the palace table of the pinned linden-ziwei-method-authority references/gongwei.md; only that row's palace identity is adopted, never a column wording or any meaning of the palace. The id inner_life_leisure is only a routing key and gives the palace no meaning.",
+        "Cite as evidence only palaces[i].stars[j].starId of every star of the target palace whose typeId is ziwei.star-type.major, each once and none missing; a palace with no such star cites nothing and the block is still emitted. Cite no other palace, no other star, no brightness and no transformation.",
+        "Emit exactly one block in domainAnalysis, copying the text below verbatim for the reading language, with no rewording. claimRuleId ziwei.claim.inner-life-structure.v1; domain inner_life_leisure; supportLevel exploratory; counterEvidence, activationConditions and observableSignals empty. vi: centralFinding \"Cung có nhãn Phúc Đức trong lá số này được nêu ở đây như nhãn cấu trúc.\"; mechanism \"Tên cung chỉ là nhãn vị trí cấu trúc trong lá số.\"; favorableExpression and adverseExpression both \"Không áp dụng cho khối cấu trúc này.\"; limitations the single entry \"Chỉ liệt kê dữ kiện cấu trúc đã tính; không kết luận và không lời khuyên.\" en: centralFinding \"The palace labelled Phúc Đức in this chart is named here as a structural label.\"; mechanism \"The palace name is only a structural position label in the chart.\"; favorableExpression and adverseExpression both \"Not applicable to this structural block.\"; limitations the single entry \"Only calculated structural facts are listed; no conclusion and no advice.\"",
+        "Leave structuralDiagnosis, scenarios, recommendations and timeline empty, and keep the report limitations exactly the prepared scaffold set. The visible answer is only the block's sentences and its evidence IDs: no meaning of the palace or of any star, no judgement, no recommendation, no timing and no other commentary.",
+        "This workflow implements ziwei.claim.inner-life-structure.v1 (claim type domain-reflection, temporal layer natal), recorded at standards/reviews/ziwei/inner-life-structure-claim-rules.yaml.pending without any review; the card stays unavailable until an activation entry records that claim rule. The block states no observation, so MAJOR_CLAIM_GATE does not apply and requiresCountercheck is false; this is no precedent for a card that states observations."
+      ]
+    },
+    {
+      "counterIndicators": [],
       "id": "ziwei.method.life-body-axis.v1",
       "outputSections": [
         "axis-integrity",
@@ -13950,7 +14125,8 @@ export const omdsCatalogData = {
         "ziwei.method.annual-cycle.v1",
         "ziwei.method.career-attribution.v1",
         "ziwei.method.relationship-attribution.v1",
-        "ziwei.method.family-property-domain.v1"
+        "ziwei.method.family-property-domain.v1",
+        "ziwei.method.inner-life-structure.v1"
       ],
       "prohibitedMixing": [
         "ziwei.school.sanhe.v1",

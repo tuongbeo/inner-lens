@@ -13,6 +13,12 @@ import {
   type RuntimeValidationManifestV2,
 } from "../../standards/generated/runtime-validation-manifest.js";
 
+import {
+  CLOSED_BLOCK_CARD_ID,
+  CLOSED_BLOCK_DOMAIN,
+  CLOSED_BLOCK_RULE_ID,
+  closedBlockExpectedFields,
+} from "./closed-block.js";
 import type { InterpretationContextV1, MethodPlanEntry } from "./contracts.js";
 import { assertJsonSafe } from "./json-path.js";
 import { ATTRIBUTION_SINGLE_SOURCE_LABEL, ATTRIBUTION_SINGLE_SOURCE_SCOPE } from "./report-scaffold.js";
@@ -308,10 +314,13 @@ function validateDomainTargetPalace(state: ValidationState): void {
           state,
           "REPORT_DOMAIN_METHOD_CARD_MISMATCH",
           `${base}/domain`,
-          `${DOMAIN_ANALYSIS_CARD} does not handle the family_social/property_mobility domains (siblings, children, parents, social, mobility, property); a separate method card (${FAMILY_PROPERTY_CARD}) governs them and is currently unavailable.`,
+          `${DOMAIN_ANALYSIS_CARD} does not handle the extension domains (family_social, property_mobility, inner_life_leisure and the method domains siblings, children, parents, social, mobility, property); each is governed by its own separate method card (${FAMILY_PROPERTY_CARD} for the family/property domains, ${CLOSED_BLOCK_CARD_ID} for ${CLOSED_BLOCK_DOMAIN}).`,
         );
       }
       if (commonDomain === undefined) continue;
+      // Closed structural block (wave 2b): its evidence rule (major starId of the Phúc Đức palace itself) is
+      // enforced by validateClosedBlock, which replaces the generic target-palace and network rules.
+      if (isClosedBlock(block)) continue;
       const targetPalaces = ziweiTargetPalaces(block.domain, commonDomain);
       const familyCard = familyCardActive && cards.has(FAMILY_PROPERTY_CARD);
       if (targetPalaces.length === 0) {
@@ -350,6 +359,159 @@ function validateDomainTargetPalace(state: ValidationState): void {
       }
     }
   }
+}
+
+/** Error code of every violation of the closed structural block (design 2a). */
+const CLOSED_BLOCK_MISMATCH = "REPORT_CLOSED_BLOCK_MISMATCH";
+
+type ClosedBlockCandidate = InterpretationReportV2["domainAnalysis"][number];
+
+/** A block is treated as a closed block when ANY marker is present: its claim rule, its domain or a cited card. */
+function isClosedBlock(block: ClosedBlockCandidate): boolean {
+  return block.claimRuleId === CLOSED_BLOCK_RULE_ID
+    || block.domain === CLOSED_BLOCK_DOMAIN
+    || blockMethodCardIds(block).has(CLOSED_BLOCK_CARD_ID);
+}
+
+const STAR_ID_PATH = /^palaces\[(\d+)\]\.stars\[(\d+)\]\.starId$/;
+
+/** True when `factPath` is the starId of a major star of the Phúc Đức palace itself (E1, E2, S2). */
+function isFortuneMajorStarId(context: InterpretationContextV1, factPath: string): boolean {
+  const match = STAR_ID_PATH.exec(factPath);
+  if (match === null) return false;
+  const [, palaceAt, starAt] = match;
+  const palace = context.evidenceIndex.find((entry) => entry.factPath === `palaces[${palaceAt}].palaceId`);
+  const type = context.evidenceIndex.find((entry) => entry.factPath === `palaces[${palaceAt}].stars[${starAt}].typeId`);
+  return palace?.canonicalIds[0] === "ziwei.palace.fortune" && type?.canonicalIds[0] === "ziwei.star-type.major";
+}
+
+/** factPaths of the starId of every major star of the Phúc Đức palace in the prepared evidence index. */
+function fortuneMajorStarPaths(context: InterpretationContextV1): Set<string> {
+  return new Set(context.evidenceIndex
+    .map(({ factPath }) => factPath)
+    .filter((factPath) => isFortuneMajorStarId(context, factPath)));
+}
+
+const sameStrings = (left: readonly string[], right: readonly string[]) =>
+  left.length === right.length && left.every((value, index) => value === right[index]);
+
+/** Human-readable reasons a closed-block candidate differs from the template; `[]` means it is the exact closed block. */
+function closedBlockDeviations(context: InterpretationContextV1, block: ClosedBlockCandidate): string[] {
+  const expected = closedBlockExpectedFields(context.readingContract.language);
+  const reasons: string[] = [];
+  const text = (field: "centralFinding" | "mechanism" | "favorableExpression" | "adverseExpression") => {
+    if (block[field] !== expected[field]) reasons.push(`${field} must be exactly: "${expected[field]}"`);
+  };
+  if (block.claimRuleId !== CLOSED_BLOCK_RULE_ID) reasons.push(`claimRuleId must be ${CLOSED_BLOCK_RULE_ID}`);
+  if (block.domain !== expected.domain) reasons.push(`domain must be ${expected.domain}`);
+  text("centralFinding");
+  text("mechanism");
+  text("favorableExpression");
+  text("adverseExpression");
+  if (block.supportLevel !== expected.supportLevel) reasons.push(`supportLevel must be ${expected.supportLevel}`);
+  if (block.activationConditions.length !== 0) reasons.push("activationConditions must be empty");
+  if (block.observableSignals.length !== 0) reasons.push("observableSignals must be empty");
+  if (block.counterEvidence.length !== 0) reasons.push("counterEvidence must be empty");
+  if (!sameStrings(block.limitations, expected.limitations)) {
+    reasons.push(`limitations must be exactly: ${JSON.stringify(expected.limitations)}`);
+  }
+  for (const evidence of block.supportingEvidence) {
+    if (evidence.methodCardId !== CLOSED_BLOCK_CARD_ID || evidence.claimRuleId !== CLOSED_BLOCK_RULE_ID) {
+      reasons.push(`supportingEvidence must cite only ${CLOSED_BLOCK_CARD_ID} and ${CLOSED_BLOCK_RULE_ID}`);
+      break;
+    }
+  }
+  // Full set (S1): no major star in Phúc Đức -> no evidence; otherwise exactly the starId of every major star.
+  const expectedStars = fortuneMajorStarPaths(context);
+  const cited = block.supportingEvidence.map(({ factPath }) => factPath);
+  if (cited.length !== expectedStars.size || new Set(cited).size !== cited.length || cited.some((path) => !expectedStars.has(path))) {
+    reasons.push(`supportingEvidence must be exactly the starId (palaces[i].stars[j].starId) of every major star of the palace ziwei.palace.fortune, with none missing, extra or repeated: ${expectedStars.size} major ${expectedStars.size === 1 ? "star is" : "stars are"} expected${expectedStars.size === 0 ? ", so supportingEvidence must be empty" : ""}`);
+  }
+  return reasons;
+}
+
+/**
+ * Closed structural block (wave 2b, design 2a, approved M2/E1/E2/E3): a block recognised by any of its markers must
+ * equal the template exactly, and a report carrying one has no other content channel. Every violation is
+ * REPORT_CLOSED_BLOCK_MISMATCH and the message quotes the required sentence or set so the model can repair it.
+ * An inner_life_leisure reading admits no block other than the closed block and requires exactly one.
+ */
+function validateClosedBlock(state: ValidationState): void {
+  if (state.report === null || state.context === null) return;
+  const { context, report } = state;
+  const sections = [
+    ["domainAnalysis", report.domainAnalysis],
+    ["structuralDiagnosis", report.structuralDiagnosis],
+  ] as const;
+  const closed: string[] = [];
+  const others: string[] = [];
+  for (const [section, blocks] of sections) {
+    for (const [index, block] of blocks.entries()) {
+      const base = `/report/${section}/${index}`;
+      if (!isClosedBlock(block)) {
+        others.push(base);
+        continue;
+      }
+      closed.push(base);
+      for (const reason of closedBlockDeviations(context, block)) {
+        error(state, CLOSED_BLOCK_MISMATCH, base, `Closed structural block: ${reason}.`);
+      }
+      if (section === "structuralDiagnosis") {
+        error(state, CLOSED_BLOCK_MISMATCH, base, "Closed structural block: structuralDiagnosis must be empty; the block belongs only in domainAnalysis.");
+      }
+    }
+  }
+  const inClosedReading = context.readingContract.commonDomain === CLOSED_BLOCK_DOMAIN || context.readingContract.domains.includes(CLOSED_BLOCK_DOMAIN);
+  if (closed.length === 0 && !inClosedReading) return;
+  for (const path of others) {
+    error(state, CLOSED_BLOCK_MISMATCH, path, `A ${CLOSED_BLOCK_DOMAIN} report admits only the closed structural block of ${CLOSED_BLOCK_CARD_ID}; no other block may be present.`);
+  }
+  // Review 2b round 2 (B2): the requested domains are shown to the user, so they are closed to exactly the one id.
+  const { domains } = context.readingContract;
+  if (domains.length !== 1 || domains[0] !== CLOSED_BLOCK_DOMAIN) {
+    error(state, CLOSED_BLOCK_MISMATCH, "/report/readingContract/domains", `Closed structural block: readingContract.domains must be exactly ["${CLOSED_BLOCK_DOMAIN}"].`);
+  }
+  // Review 2b round 2 (S4): having the block and not having it must not be a verdict, so the reading requires it.
+  if (closed.length === 0) {
+    error(state, CLOSED_BLOCK_MISMATCH, "/report/domainAnalysis", `A ${CLOSED_BLOCK_DOMAIN} report requires the closed structural block of ${CLOSED_BLOCK_CARD_ID}: exactly one closed block is required in domainAnalysis (when it cannot be emitted, the answer falls back to facts-only).`);
+    return;
+  }
+  if (closed.length > 1) {
+    error(state, CLOSED_BLOCK_MISMATCH, closed[1]!, "A report carries exactly one closed structural block.");
+  }
+  // Review 2b round 1 (S2): a natal structure reading only; a question with a time frame never receives the block.
+  const { route, targetPeriod } = context.readingContract;
+  if ((route !== undefined && route !== "structure") || targetPeriod !== null) {
+    error(state, CLOSED_BLOCK_MISMATCH, "/report/readingContract", `Closed structural block: only a natal structure reading admits it; readingContract.route must be structure (or absent) and readingContract.targetPeriod must be null.`);
+  }
+  for (const section of ["scenarios", "recommendations", "timeline"] as const) {
+    if (report[section].length !== 0) {
+      error(state, CLOSED_BLOCK_MISMATCH, `/report/${section}`, `Closed structural block: ${section} must be empty.`);
+    }
+  }
+  const required = context.reportScaffold.limitations;
+  if (report.limitations.length !== required.length || !required.every((line) => report.limitations.includes(line))) {
+    error(state, CLOSED_BLOCK_MISMATCH, "/report/limitations", `Closed structural block: report limitations must be exactly the mandatory set, with nothing added: ${JSON.stringify(required)}.`);
+  }
+}
+
+/**
+ * Named exception to EVIDENCE_MATERIAL_BLOCK_UNCITED: a palace with no major star (vô chính diệu) always yields the
+ * closed block, whose evidence is then legitimately empty. It applies only to a block that equals the template
+ * exactly, whose card and claim rule are active in both the manifest and the prepared plan; it never admits free text.
+ */
+function isExactClosedBlockWithoutEvidence(
+  state: ValidationState,
+  manifest: RuntimeValidationManifestV2,
+  block: ClosedBlockCandidate,
+): boolean {
+  if (state.context === null || !isClosedBlock(block) || block.supportingEvidence.length !== 0) return false;
+  if (closedBlockDeviations(state.context, block).length !== 0) return false;
+  const method = manifest.methods.find(({ id }) => id === CLOSED_BLOCK_CARD_ID);
+  const planned = state.context.methodPlan.find(({ methodCardId }) => methodCardId === CLOSED_BLOCK_CARD_ID);
+  return method !== undefined && method.state === "active" && planned?.status === "active"
+    && (manifest.claimRuleOwner as Readonly<Record<string, string>>)[CLOSED_BLOCK_RULE_ID] === CLOSED_BLOCK_CARD_ID
+    && (method.claimRuleIds as readonly string[]).includes(CLOSED_BLOCK_RULE_ID);
 }
 
 function planByMethod(context: InterpretationContextV1): Map<CanonicalId, MethodPlanEntry> {
@@ -406,7 +568,8 @@ function validateClaimRuleOwnership(
   const methods = methodById(manifest);
   const references = reportEvidenceReferences(state.report);
   for (const block of reportMaterialBlocks(state.report)) {
-    if (!references.some((reference) => reference.block.path === block.path)) {
+    if (!references.some((reference) => reference.block.path === block.path)
+      && !isExactClosedBlockWithoutEvidence(state, manifest, block.block)) {
       error(state, "EVIDENCE_MATERIAL_BLOCK_UNCITED", block.path, "Material report blocks require canonical evidence.");
     }
   }
@@ -885,6 +1048,7 @@ const phases = [
   validateRequiredLimitations,
   validateDomainAnalysisDomains,
   validateDomainTargetPalace,
+  validateClosedBlock,
   validateSchoolAndMethodOwnership,
   validateClaimRuleOwnership,
   validateEvidencePathsAndCanonicalIds,
@@ -907,6 +1071,7 @@ async function validateWithDependencies(
   validateRequiredLimitations(state);
   validateDomainAnalysisDomains(state);
   validateDomainTargetPalace(state);
+  validateClosedBlock(state);
   validateSchoolAndMethodOwnership(state, dependencies.runtimeManifest);
   validateClaimRuleOwnership(state, dependencies.runtimeManifest);
   validateEvidencePathsAndCanonicalIds(state);

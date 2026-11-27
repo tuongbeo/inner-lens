@@ -176,6 +176,8 @@ async function runZiweiInterpretationFlow(input: AnnualInput) {
     method.system === "ziwei" && method.schoolProfileId === "ziwei.school.zhongzhou.v1"
       && method.id !== "ziwei.method.relationship-attribution.v1"
       && method.id !== "ziwei.method.family-property-domain.v1"
+      // Wave 2b (Task 5): the inner-life card is planned only for inner_life_leisure.
+      && method.id !== "ziwei.method.inner-life-structure.v1"
   ));
   expect(context.methodPlan.map(({ status }: { status: string }) => status).sort())
     .toEqual(expectedZiweiMethods.map(({ state }) => state).sort());

@@ -498,7 +498,8 @@ describe("method activation", () => {
 
     // Domain framework Phase 2 Task 7 added the unavailable ziwei.method.family-property-domain.v1 record (28 -> 29).
     // Domain framework Phase 2 Task 18 added the unavailable bazi.method.family-structure.v1 record (29 -> 30).
-    expect(currentRegistry.records).toHaveLength(30);
+    // Domain framework Phase 2 Task 5 (wave 2b) added the unavailable ziwei.method.inner-life-structure.v1 record (30 -> 31).
+    expect(currentRegistry.records).toHaveLength(31);
     expect(currentRegistry.sourceRoles.get("jinchenma94-bazi-skill")).toBe("methodology-reference");
   });
 
@@ -567,6 +568,8 @@ describe("method activation", () => {
       // Domain framework Phase 2: activated in Task 9 (wave 2a), set back to unavailable after a blind review
       // of the live text (R-19); redesign pending.
       "ziwei.method.family-property-domain.v1",
+      // Domain framework Phase 2 Task 5 (wave 2b): authored; claim rule has no review yet (.yaml.pending).
+      "ziwei.method.inner-life-structure.v1",
       "ziwei.method.palace-network.v1",
       "ziwei.method.timing.v1",
       "ziwei.method.verify-chart.v1",

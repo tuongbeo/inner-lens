@@ -45,7 +45,7 @@ describe("cardInScope", () => {
   });
 
   it("the wave 2c Bazi family card is planned only for family_social (whole-branch review I1)", () => {
-    expect(ALL).toHaveLength(9);
+    expect(ALL).toHaveLength(10); // nine common domains (wave 2b) plus undefined
     for (const domain of ALL) {
       expect(cardInScope("bazi.method.family-structure.v1", domain), String(domain)).toBe(domain === "family_social");
     }

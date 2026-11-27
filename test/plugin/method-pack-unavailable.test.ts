@@ -49,8 +49,12 @@ describe("method pack: unavailable cards are header-only", () => {
     }
   });
 
-  it("the two family extension cards are header-only in their packs", () => {
-    for (const [system, id] of [["ziwei", "ziwei.method.family-property-domain.v1"], ["bazi", "bazi.method.family-structure.v1"]] as const) {
+  it("the two family extension cards and the wave 2b inner-life card are header-only in their packs", () => {
+    for (const [system, id] of [
+      ["ziwei", "ziwei.method.family-property-domain.v1"],
+      ["bazi", "bazi.method.family-structure.v1"],
+      ["ziwei", "ziwei.method.inner-life-structure.v1"],
+    ] as const) {
       const found = sections(pack(system)).filter((section) => section.id === id);
       expect(found.length, id).toBeGreaterThan(0);
       for (const { text } of found) expect(text).toContain(UNAVAILABLE_LINE);
@@ -62,6 +66,8 @@ describe("method pack: unavailable cards are header-only", () => {
       "### Workflow", "### Requires", "### Safety policy", "### Output obligations", "### Report mapping",
       "hỏi lại quan hệ nào", "ask which relationship", "FAMILY_PROPERTY_PALACE_MAP", "MAJOR_CLAIM_GATE",
       "trinePalaceIds", "oppositePalace", "spouse-position", "月为父母",
+      // Wave 2b (Task 5): the closed-block card's verbatim text and target never ship while it is unavailable.
+      "Cung có nhãn Phúc Đức", "ziwei.palace.fortune", "ziwei.star-type.major", "福德宫",
     ];
     for (const { id, text } of sections(pack(system)).filter((section) => stateOf(section.id) === "unavailable")) {
       for (const fragment of fragments) expect(text.includes(fragment), `${id}: ${fragment}`).toBe(false);

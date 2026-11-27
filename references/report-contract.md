@@ -22,7 +22,7 @@ Version 2 is the active shared report contract for the new interpretation pipeli
 
 ## Generated schema constraint index
 
-- Canonical schema SHA-256: `8282ada6dc400c8a4512b73e3e5883c5753115d4b55f04b5aacf64db50d5d027`
+- Canonical schema SHA-256: `d6e80d8948f1b1612195609113d9777b7c90b1d0f50d96469205e161661dbcc8`
 - Paths are JSON-Schema pointers. Each row is generated recursively from the checked-in schema; property and definition lists are exact.
 
 - `#`: `{"$defs":["canonicalId","claimIdArray","evidenceRef","materialBlock","nonEmptyString","nonEmptyStringArray","readingContract","recommendation","recommendations","scenarioBranch","stringArray","targetGranularity","targetPeriod","temporalLayer","timelineEntry"],"$id":"https://inner.lens/omds/schemas/interpretation-report-v2.schema.json","$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"allOfCount":1,"properties":["calculationDigest","calculationSchemaVersion","domainAnalysis","inputConfidence","limitations","readingContract","recommendations","scenarios","schemaVersion","schoolProfileIds","structuralDiagnosis","system","timeline"],"required":["schemaVersion","calculationDigest","calculationSchemaVersion","system","schoolProfileIds","inputConfidence","readingContract","structuralDiagnosis","domainAnalysis","timeline","scenarios","recommendations","limitations"],"title":"Inner Lens interpretation report v2","type":"object"}`
@@ -73,7 +73,7 @@ Version 2 is the active shared report contract for the new interpretation pipeli
 - `#/$defs/nonEmptyStringArray`: `{"items":"child-schema","minItems":1,"type":"array"}`
 - `#/$defs/nonEmptyStringArray/items`: `{"$ref":"#/$defs/nonEmptyString"}`
 - `#/$defs/readingContract`: `{"additionalProperties":false,"properties":["commonDomain","domains","language","requestType","route","schoolProfileId","targetPeriod"],"required":["requestType","domains","targetPeriod","language","schoolProfileId"],"type":"object"}`
-- `#/$defs/readingContract/properties/commonDomain`: `{"enum":["self_operating_style","career_authority","wealth_resources","relationship_partnership","health_vitality","family_social","property_mobility","specific_decision_event"]}`
+- `#/$defs/readingContract/properties/commonDomain`: `{"enum":["self_operating_style","career_authority","wealth_resources","relationship_partnership","health_vitality","family_social","property_mobility","specific_decision_event","inner_life_leisure"]}`
 - `#/$defs/readingContract/properties/domains`: `{"items":"child-schema","minItems":1,"type":"array","uniqueItems":true}`
 - `#/$defs/readingContract/properties/domains/items`: `{"$ref":"#/$defs/nonEmptyString"}`
 - `#/$defs/readingContract/properties/language`: `{"enum":["vi","en"]}`

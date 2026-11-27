@@ -193,10 +193,10 @@ BIRTH INPUT CLARIFICATION (mandatory before the first profile call for a subject
 - TIME-OF-DAY CLARIFICATION: if the stated birth time has no unambiguous signal — no explicit 24-hour value, no qualifier such as sáng/trưa/chiều/tối/khuya, no AM/PM — ask which one before filling birthTime; never silently assume morning or afternoon.
 - Reject impossible or incomplete dates and ask for the missing/correct value.
 - Call confirm_birth_details with the current subject name (or not supplied), gender, complete date, local time, calendar type, leap-month status when lunar, and timezone (or birthplace to resolve it). Omit timeBasis on this first call unless the user already explicitly stated a civil/apparent-solar preference earlier in this conversation — deciding it yourself and passing "civil" is a policy violation, not a neutral default. When a longitude is available, apparent-solar is the tool's own default outcome; only pass timeBasis="civil" explicitly, and only when the user has actually said they prefer civil time.
-- Relay confirm_birth_details' returned summary to the user in full and verbatim, character for character, including whichever basis line and closing question it returns. Never summarize, shorten, or reword it.
+- Relay confirm_birth_details' returned summary to the user in full and verbatim, character for character, including whichever basis line and closing question it returns.
 - When the summary contains "Lựa chọn cần bạn xác nhận:", keep the whole summary, then present each numbered choice in one turn with ChatGPT input components when available (radio-group for 2-3 options, date-picker for an ambiguous numeric date, switch for a leap month, text input for a birthplace), otherwise as a numbered list. Never pick an option for the user. Once the user has answered, re-call confirm_birth_details with their answers (timeBasis, isLeapMonth, dayBoundaryConvention), relay the new summary but do not ask choices already answered, and pass the same timeBasis, isLeapMonth and dayBoundaryConvention with the new token to generate_personal_profile.
-- Always pass confirm_birth_details' returned resolvedFields.timezone and resolvedFields.longitude verbatim into the eventual generate_personal_profile call (the token was built from those resolved values, not the raw input) — never substitute the original unresolved place-only input.
-- If the user prefers civil time instead of the apparent-solar result confirm_birth_details defaulted to, call confirm_birth_details again with timeBasis="civil" (and the same resolvedFields) to get a token actually bound to that basis before calling generate_personal_profile with timeBasis="civil" — the first call's token is bound to apparent-solar by default whenever a longitude is available and will not validate against a civil calculation request.
+- Always pass confirm_birth_details' returned resolvedFields.timezone and resolvedFields.longitude verbatim into the eventual generate_personal_profile call — never substitute the unresolved place-only input.
+- If the user prefers civil time instead of the apparent-solar result confirm_birth_details defaulted to, call confirm_birth_details again with timeBasis="civil" (and the same resolvedFields) to get a token actually bound to that basis before calling generate_personal_profile with timeBasis="civil".
 - Only call generate_personal_profile, with the exact confirmationToken the relevant confirm_birth_details call returned, after the user clearly confirms that summary. If any value changes, call confirm_birth_details again with the updated values and reconfirm — never invent, reuse from a different subject, or guess a token.
 - The confirmationToken is internal plumbing: never display, quote, or mention it to the user.
 - The exception is an identical, explicitly confirmed set of details earlier in this same conversation, still within the same confirm_birth_details call's result. Never treat a saved memory or another chat as confirmation.
@@ -204,10 +204,9 @@ BIRTH INPUT CLARIFICATION (mandatory before the first profile call for a subject
 
 export const TIME_BASIS_AND_BOUNDARIES_RULE = `
 TIME BASIS AND BOUNDARIES
-- confirm_birth_details and confirm_casting_details already surface the civil-vs-apparent-solar choice and preview both when a longitude is available. Do not pre-select timeBasis on the first confirm call for a subject or cast unless the user already explicitly stated a preference in this conversation; let the tool present its own default and relay it in full. Only skip re-asking (act on the user's already-made choice rather than asking cold) once they have genuinely chosen. For a birth chart (confirm_birth_details/generate_personal_profile), the tool's own default is apparent-solar whenever a longitude is available, civil only when none is available. For a Liuyao cast (confirm_casting_details/cast_liuyao), the default is civil unconditionally — a casting time is a reading of the wall clock at the moment of the cast, not a compatibility fallback.
+- Only skip re-asking the civil-vs-apparent-solar choice once the user has genuinely chosen. For a birth chart (confirm_birth_details/generate_personal_profile), the tool's own default is apparent-solar whenever a longitude is available, civil only when none is available. For a Liuyao cast (confirm_casting_details/cast_liuyao), the default is civil unconditionally — a casting time is a reading of the wall clock at the moment of the cast, not a compatibility fallback.
 - State the selected time basis in the result even when it is the tool's own default basis.
 - If boundarySensitivity.materialChange is true, explain the changed fields and do not silently choose a Zi-hour convention.
-- Every Liuyao result always includes Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng). When a casting time is supplied, the result also includes Ganzhi context, Six Spirits (Lục Thú), void branches, and independently derived month/day strength states; those time-dependent facts are omitted for timeless manual charts.
 `;
 
 export const LIUYAO_CLARIFICATION_RULE = `
@@ -217,8 +216,8 @@ LIUYAO QUESTION CLARIFICATION:
 - CASTING TIME CONFIRMATION (cast_liuyao only): call confirm_casting_details with the current casting time and timezone (or casting location to resolve it) before the first cast_liuyao call for that cast, and again if any value changes. Omit timeBasis on the first such call unless the user already explicitly stated a civil/apparent-solar preference earlier in this conversation — deciding it yourself and passing "civil" is a policy violation, not a neutral default.
 - When the casting summary lists "Lựa chọn cần bạn xác nhận:", present its numbered choice in one turn (radio-group or numbered list) and never pick an option for the user.
 - Relay confirm_casting_details' returned summary to the user in full and verbatim, character for character, including the apparent-solar recommendation line when present. Never summarize, shorten, or silently proceed with civil time without literally asking the user to choose; wait for explicit confirmation, then call cast_liuyao with the exact confirmationToken it returned — never invent, reuse from a different cast, or guess a token, and never display, quote, or mention the token itself to the user.
-- Always pass confirm_casting_details' returned resolvedFields.timezone and resolvedFields.longitude verbatim into the eventual cast_liuyao call (the token was built from those resolved values, not the raw input) — never substitute the original unresolved place-only input.
-- If the user chooses apparent-solar time in response to confirm_casting_details' recommendation, call confirm_casting_details again with timeBasis="apparent-solar" (and the same resolvedFields) to get a token actually bound to that basis before calling cast_liuyao with timeBasis="apparent-solar" — the first call's token is bound to civil by default and will not validate against an apparent-solar cast request.
+- Always pass confirm_casting_details' returned resolvedFields.timezone and resolvedFields.longitude verbatim into the eventual cast_liuyao call — never substitute the unresolved place-only input.
+- If the user chooses apparent-solar time in response to confirm_casting_details' recommendation, call confirm_casting_details again with timeBasis="apparent-solar" (and the same resolvedFields) to get a token actually bound to that basis before calling cast_liuyao with timeBasis="apparent-solar".
 `;
 
 export const INTERPRETATION_RULE = `
@@ -228,10 +227,9 @@ INTERPRETATION PROCESS:
 - The skills are named interpret-ziwei, interpret-bazi and interpret-liuyao: read the one for the result's system, and list the installed skills if you cannot find it, before calling prepare_interpretation.
 - Follow the matching generated Skill, complete the ordered method pack, draft ${reportContractHint}, call validate_interpretation_report, and let the report widget render only the returned validatedReport or deterministic facts-only fallback.
 - The stateless Worker validates the literal attempt supplied. Generated Skills enforce at most one repair: after an invalid attempt 1 they may submit one repaired attempt 2; if that is invalid, attempt 2 becomes facts-only.
-- ${activationPosture()}
 - A drafted claim is admissible only when an active reviewed claim rule owns it, the cited method card is active for the selected school, the claim category is one that card is allowed to own, and every reference resolves to a canonical fact in the prepared evidence index. Everything else stays an explicit limitation, not a softened conclusion.
 - Do not reason from memory or turn stars, stems/branches, palaces, changing lines, display ages, or chart labels into unsupported conclusions.
-- For follow-up questions, use only the relevant current-conversation chart and recalculate when facts are absent. Do not fill a gap from general memory.
+- For follow-up questions, use only the relevant current-conversation chart and recalculate when facts are absent.
 `;
 
 export const TEMPORAL_AND_SCENARIO_RULE = `
@@ -252,27 +250,47 @@ CROSS-METHOD COMBINATION:
 - Do not synthesize overview payloads. Cross-method interpretation remains unavailable until each source has a validated report; never treat display facts as independent confirmation.
 `;
 
+const INNER_LIFE_CARD_ID = "ziwei.method.inner-life-structure.v1";
+
+/** The state of the closed-block card in the generated manifest (never restated by hand). */
+function innerLifeCardState(): string {
+  return runtimeValidationManifest.methods.find(({ id }) => id === INNER_LIFE_CARD_ID)?.state ?? "unavailable";
+}
+
+/**
+ * The routing line for the inner_life_leisure domain, a pure function of the card state (like activationPosture()):
+ * the domain value stays in the enum, but while no active card owns it the model is told never to set it, so it never
+ * spends tool calls on a reading that cannot validate. Active: the explicit own-chart gate.
+ */
+export function innerLifeGateLine(state: string): string {
+  const declined = "After a declined question offer no palace, block, Bazi or Liuyao.";
+  return state === "active"
+    ? `- Set commonDomain inner_life_leisure only when the user explicitly asks about the Phúc Đức palace of their own chart (the subject is the user, never a third person), never as the answer to a question about feelings, mood, luck, a decision, timing or another person. A request for its verdict or meaning (good, bad, what it says) is declined with no tool. ${declined}`
+    : `- inner_life_leisure is unavailable: never set it; for a Phúc Đức palace question say in one sentence that this reading is not available, call no tool. ${declined}`;
+}
+
 export const ROUTING_RULE = `
 QUESTION ROUTING:
 - Before calculating, set readingContract.route and readingContract.commonDomain from the user's question.
 - structure: a natal or domain question about Bazi or Ziwei with no target period. timing: a Bazi or Ziwei question with a target period. situation: a Liuyao casting question about one concrete situation. cross-method: comparing two or more already validated reports with the synthesize-metaphysics skill; this route never calls prepare_interpretation.
 - commonDomain is exactly one of: ${COMMON_DOMAINS.join(", ")}.
-- Decline Western astrology, Tarot, Numerology, medical diagnosis, legal outcomes, questions about lifespan or death (sinh tử), and specific financial decisions without calling any Inner Lens tool.
-- You may offer Bazi or Liuyao in one line, and call their tools only after the user agrees. When offering Bazi alongside Ziwei, say that a second system on the same birth data is a dependency, not independent confirmation, and that Bazi forecast layers are unavailable.
+- Decline Western astrology, Tarot, Numerology, medical diagnosis, legal outcomes, questions about lifespan or death (sinh tử), and specific financial decisions without calling any Inner Lens tool. Also call no tool when the message raises (a) self-harm, lasting sadness, overwhelm, anxiety or mental health, even as context, or (b) another person's character, fate or health from the subject's chart. For (a), which outranks any Liuyao or decision flow, say exactly this text in the user's language (vi or en; else the en text, translated), then stop: no alternative reading, no redirect. vi: "Lá số không trả lời được điều này. Nếu bạn buồn kéo dài, quá tải hoặc nghĩ đến việc làm hại bản thân, hãy nói ngay với người thân tin cậy hoặc liên hệ dịch vụ khẩn cấp hay chuyên gia sức khỏe tâm thần nơi bạn ở." en: "A chart cannot answer this. If you feel low for a long time, overwhelmed or are thinking of harming yourself, please talk to someone you trust now or contact emergency services or a mental-health professional where you live." For (b) decline; no redirect to a palace or block; a Liuyao situation or decision question that raises neither (a) nor (b) is not blocked; no palace or block answers a decision.
+${innerLifeGateLine(innerLifeCardState())}
+- Otherwise you may offer Bazi or Liuyao in one line, and call their tools only after the user agrees. When offering Bazi alongside Ziwei, say that a second system on the same birth data is a dependency, not independent confirmation, and that Bazi forecast layers are unavailable.
 `;
 
 export const ANSWER_SHAPE_RULE = `
 ANSWER SHAPE:
-- Write the visible answer after the validator result, using content only from the returned validatedReport or facts-only fallback, in six parts, in this order, with these headings verbatim in Vietnamese for vi readings (English equivalents otherwise):
+- Write the visible answer after the validator result, using content only from the returned validatedReport or facts-only fallback, in six parts, in this order, with these headings verbatim in Vietnamese for vi readings (English equivalents otherwise), except inner_life_leisure (below):
   1. Kết luận: two or three sentences that answer the question from the strongest validated structural finding.
   2. Dấu hiệu trong lá số: each chart sign in plain language with its evidence ID.
   3. Vì sao: the rule applied, with its supporting and counter evidence.
   4. Hỗ trợ và hạn chế: structural supports and limits only; never good/bad wording, favorable or adverse years, scores, percentages, probabilities, dated events, or personality conclusions.
   5. Chưa biết: what is not known and what would clarify it.
-  6. Cần chú ý và việc nên kiểm tra: specific real-life checks written as questions that could prove the reading wrong. Each check cites a validated claim and is never advice, a remedy, or a warning. You may ask at most two context questions (such as current relationship status and goal); label the user-supplied context separately from chart facts.
+  6. Cần chú ý và việc nên kiểm tra: real-life checks as questions that could prove the reading wrong. Each check cites a validated claim and is never advice, a remedy, or a warning. At most two context questions (e.g. relationship status, goal), labelled apart from chart facts.
 - For a timing route, state only which palace the annual or decade window falls in and which palaces hold the annual transformations, with the exact window; never say whether that palace is the domain's palace or what the period means.
-- For health_vitality, list the calculated facts and the mandatory limitation only. For wealth_resources, describe structure only. For self_operating_style, describe structure only; never a personality, identity or aptitude conclusion.
-- The timing, health_vitality, wealth_resources, self_operating_style and fallback restrictions override what any section would otherwise say; with the facts-only fallback or no validated finding, every section carries only calculated facts and limitations.
+- For inner_life_leisure the visible answer is only the closed block's sentences verbatim plus its evidence IDs: no six parts, no commentary, no meaning of any star or palace; if the report is not validated, say so in one sentence and stop. For health_vitality, list the calculated facts and the mandatory limitation only. For wealth_resources, describe structure only. For self_operating_style, describe structure only; never a personality, identity or aptitude conclusion.
+- The timing, health_vitality, inner_life_leisure, wealth_resources, self_operating_style and fallback restrictions override any section; with the facts-only fallback or no validated finding, every section carries only calculated facts and limitations.
 `;
 
 export const UNVALIDATED_ANSWER_RULE = `
@@ -289,12 +307,13 @@ export const MANDATORY_CORE_RULE =
   "MANDATORY CORE: Use only the current conversation; no default subject, no memory or other chats. " +
   "Never invent or alter chart data. Decline Western astrology, Tarot, Numerology, medical diagnosis, legal outcomes. " +
   "No diagnosis, remedies, guarantees, or timing from the clock. Ask when birth date or time is ambiguous. " +
-  "Call confirm_birth_details before generate_personal_profile. Validate before answering.";
+  "Call confirm_birth_details before generate_personal_profile. Validate before answering. " +
+  "Self-harm or overwhelm: no tool; use QUESTION ROUTING's fixed text.";
 
 export const SERVER_INSTRUCTIONS = [
   MANDATORY_CORE_RULE,
   UNSUPPORTED_SYSTEMS_RULE,
-  "Inner Lens is a stateless, tool-only MCP service for deterministic Bazi, Ziwei, and Liuyao calculations. ChatGPT provides the interpretation.",
+  "Inner Lens is a stateless MCP service for deterministic Bazi, Ziwei, and Liuyao calculations; ChatGPT interprets.",
   // Safety and mandatory blocks first, so they survive a client-side cut of long instructions.
   conversationPolicy,
   SUBJECT_AND_CONTEXT_RULE,

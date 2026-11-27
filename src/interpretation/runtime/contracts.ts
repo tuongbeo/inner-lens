@@ -261,7 +261,7 @@ export const readingContractSchema: z.ZodType<ReadingContractV2, z.ZodTypeDef, u
     "How this reading is routed: structure (natal or domain question), timing (a target period), situation (a Liuyao casting question), cross-method (comparison of validated reports). Optional; the generated Skills require it.",
   ),
   commonDomain: z.enum(COMMON_DOMAINS).optional().describe(
-    "Common life domain of the question. health_vitality, wealth_resources, family_social and property_mobility add mandatory limitations.",
+    "Common life domain of the question. health_vitality, wealth_resources, family_social, property_mobility and inner_life_leisure add mandatory limitations.",
   ),
 }).strict().superRefine((contract, context) => {
   const issue = routeContractIssue(contract);

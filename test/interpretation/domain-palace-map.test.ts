@@ -53,11 +53,11 @@ describe("extended Ziwei domain-palace infrastructure", () => {
     },
   } as const;
 
-  it("ships an empty extended map after the deactivation of the family/property card (R-19, U1)", () => {
-    expect(ZIWEI_EXTENDED_DOMAIN_PALACE).toEqual({});
+  it("ships only the wave 2b inner_life_leisure entry after the deactivation of the family/property card (R-19, U1)", () => {
+    expect(ZIWEI_EXTENDED_DOMAIN_PALACE).toEqual({ inner_life_leisure: { inner_life_leisure: "ziwei.palace.fortune" } });
   });
 
-  it("the shipped (empty) map resolves no wave 2a method domain to a palace and never throws (R-19, U1)", () => {
+  it("the shipped map (only the wave 2b inner_life_leisure entry) resolves no wave 2a method domain to a palace and never throws (R-19, U1)", () => {
     const cases = [
       ["siblings", "family_social", false],
       ["children", "family_social", false],
@@ -165,9 +165,9 @@ describe("ZIWEI_EXTENSION_DOMAINS (static S4 set)", () => {
     property_mobility: ["mobility", "property"],
   };
 
-  it("lists exactly the two common domains and six method domains", () => {
+  it("lists exactly the three common domains (wave 2a pair plus wave 2b inner_life_leisure) and six wave 2a method domains", () => {
     expect([...ZIWEI_EXTENSION_DOMAINS].sort()).toEqual(
-      ["children", "family_social", "mobility", "parents", "property", "property_mobility", "siblings", "social"],
+      ["children", "family_social", "inner_life_leisure", "mobility", "parents", "property", "property_mobility", "siblings", "social"],
     );
   });
 

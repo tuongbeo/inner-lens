@@ -743,6 +743,17 @@ This method card is unavailable in this release: do not apply it or follow its p
 
 **End method card:** `ziwei.method.family-property-domain.v1`
 
+## Method card `ziwei.method.inner-life-structure.v1`
+
+- Method card ID: `ziwei.method.inner-life-structure.v1`
+- School profile ID: `ziwei.school.zhongzhou.v1`
+- Topic: `inner-life-structure`
+- Activation state: `unavailable`
+
+This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.
+
+**End method card:** `ziwei.method.inner-life-structure.v1`
+
 # Deferred profiles
 
 These profiles have no reviewed executable method cards and cannot be selected or inherit cards from the default profile:

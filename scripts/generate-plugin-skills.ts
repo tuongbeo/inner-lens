@@ -171,6 +171,7 @@ const SYSTEM_CONFIG: Record<System, SystemConfig> = {
           id("ziwei.method.career-attribution.v1"),
           id("ziwei.method.relationship-attribution.v1"),
           id("ziwei.method.family-property-domain.v1"),
+          id("ziwei.method.inner-life-structure.v1"),
         ],
       },
       { id: id("ziwei.school.sanhe.v1"), methodIds: [] },
@@ -217,7 +218,7 @@ const OUTPUT_OBLIGATION_FIELDS: Record<ReportOutputField, readonly string[]> = {
     "whole-chart-inventory",
   ],
   domainAnalysis: [
-    "agreed-attributions-with-named-texts", "decision-object", "element-relation-candidates", "explicit-question",
+    "agreed-attributions-with-named-texts", "closed-structural-block", "decision-object", "element-relation-candidates", "explicit-question",
     "matched-attributions-or-none", "provenance-and-reflection", "requested-domain", "requested-domain-and-target",
     "safety-boundary-and-reflection", "selected-focus-or-clarification", "selection-handoff", "single-source-attributions-with-named-texts",
     "structural-parties", "supporting-and-counter-conditions", "target-selection",

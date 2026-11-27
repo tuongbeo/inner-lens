@@ -1,3 +1,4 @@
+import { CLOSED_BLOCK_NOT_APPLICABLE, CLOSED_BLOCK_RULE_ID } from "./closed-block-text.js";
 import { escapeHtml, REPORT_LABELS, resolveReportLocale, type ReportLabels, type ReportLocale } from "./report-i18n.js";
 
 /**
@@ -49,7 +50,7 @@ function textListHtml(values: unknown): string {
   return `<ul>${list.map((value) => `<li>${escapeHtml(value)}</li>`).join("")}</ul>`;
 }
 
-function evidenceRefHtml(ref: unknown, kind: "support" | "counter", index: number, L: ReportLabels): string {
+function evidenceRefHtml(ref: unknown, kind: "support" | "counter", index: number, L: ReportLabels, showRole = true): string {
   if (!isRecord(ref)) return "";
   const evidenceId = String(ref.evidenceId ?? `evidence-${index}`);
   const panelId = `evidence-panel-${idAttr(evidenceId, index)}-${kind}-${index}`;
@@ -67,15 +68,15 @@ function evidenceRefHtml(ref: unknown, kind: "support" | "counter", index: numbe
     : `<span class="badge attribution" data-attribution-id="${escapeHtml(attributionId)}" title="${escapeHtml(attributionId)}">${escapeHtml(L.attribution)}</span>`;
   return `<div class="audit" data-evidence-ref="${escapeHtml(evidenceId)}">` + attributionMarker +
     `<button type="button" class="evidence-toggle" aria-expanded="false" aria-controls="${escapeHtml(panelId)}">` +
-    `${escapeHtml(L.audit)} · ${escapeHtml(kind)} · ${escapeHtml(evidenceId)}</button>` +
+    `${escapeHtml(L.audit)} · ${showRole ? `${escapeHtml(kind)} · ` : ""}${escapeHtml(evidenceId)}</button>` +
     `<div id="${escapeHtml(panelId)}" class="evidence-panel" hidden>` +
     rows.map(([key, value]) => `<div>${escapeHtml(key)}: ${escapeHtml(value)}</div>`).join("") +
     `</div></div>`;
 }
 
-function evidenceListHtml(refs: unknown, kind: "support" | "counter", L: ReportLabels): string {
+function evidenceListHtml(refs: unknown, kind: "support" | "counter", L: ReportLabels, showRole = true): string {
   if (!Array.isArray(refs)) return "";
-  return refs.map((ref, index) => evidenceRefHtml(ref, kind, index, L)).join("");
+  return refs.map((ref, index) => evidenceRefHtml(ref, kind, index, L, showRole)).join("");
 }
 
 type DisplayDetail = {
@@ -179,31 +180,47 @@ function citedAttributionLayersHtml(block: UnknownRecord, displays: Map<string, 
   return html;
 }
 
-function materialBlockHtml(block: unknown, L: ReportLabels, displays: Map<string, DisplayEntry>): string {
+/**
+ * Closed structural block (wave 2b, approved E3, tightened by S3): the claim rule is the closed block's AND both
+ * expressions equal the neutral sentence N of the report language, so the domain badge (the id is only a routing key) and the favorable/adverse, support level, activation conditions and observable signals panels have no
+ * content and are hidden. Anything else shows every panel.
+ */
+function isClosedBlock(block: UnknownRecord, language: ReportLocale): boolean {
+  const neutral = CLOSED_BLOCK_NOT_APPLICABLE[language];
+  return block.claimRuleId === CLOSED_BLOCK_RULE_ID && block.favorableExpression === neutral && block.adverseExpression === neutral;
+}
+
+function materialBlockHtml(block: unknown, L: ReportLabels, displays: Map<string, DisplayEntry>, language: ReportLocale): string {
   if (!isRecord(block)) return "";
   const claimId = String(block.claimId ?? "");
-  return `<article class="claim" data-claim-id="${escapeHtml(claimId)}">` +
-    `<div><span class="badge">${escapeHtml(block.domain)}</span><span class="badge">${escapeHtml(L.support)}: ${escapeHtml(block.supportLevel)}</span></div>` +
-    `<h3>${escapeHtml(block.centralFinding)}</h3>` +
-    `<div class="label">${escapeHtml(L.mechanism)}</div><p>${escapeHtml(block.mechanism)}</p>` +
+  const closed = isClosedBlock(block, language);
+  const supportBadge = closed ? "" : `<span class="badge">${escapeHtml(L.support)}: ${escapeHtml(block.supportLevel)}</span>`;
+  const expressions = closed ? "" :
     `<div class="expressions">` +
     `<div class="card"><div class="label">${escapeHtml(L.favorable)}</div><p>${escapeHtml(block.favorableExpression)}</p></div>` +
     `<div class="card"><div class="label">${escapeHtml(L.adverse)}</div><p>${escapeHtml(block.adverseExpression)}</p></div>` +
-    `</div>` +
+    `</div>`;
+  const conditionsAndSignals = closed ? "" :
     `<div class="label">${escapeHtml(L.conditions)}</div>${textListHtml(block.activationConditions)}` +
-    `<div class="label">${escapeHtml(L.signals)}</div>${textListHtml(block.observableSignals)}` +
+    `<div class="label">${escapeHtml(L.signals)}</div>${textListHtml(block.observableSignals)}`;
+  return `<article class="claim" data-claim-id="${escapeHtml(claimId)}">` +
+    (closed ? "" : `<div><span class="badge">${escapeHtml(block.domain)}</span>${supportBadge}</div>`) +
+    `<h3>${escapeHtml(block.centralFinding)}</h3>` +
+    `<div class="label">${escapeHtml(L.mechanism)}</div><p>${escapeHtml(block.mechanism)}</p>` +
+    expressions +
+    conditionsAndSignals +
     `<div class="label">${escapeHtml(L.limits)}</div>${textListHtml(block.limitations)}` +
-    evidenceListHtml(block.supportingEvidence, "support", L) +
+    evidenceListHtml(block.supportingEvidence, "support", L, !closed) +
     evidenceListHtml(block.counterEvidence, "counter", L) +
     citedAttributionLayersHtml(block, displays, L) +
     `</article>`;
 }
 
-function materialSectionHtml(title: string, sectionKey: string, blocks: unknown, L: ReportLabels, displays: Map<string, DisplayEntry>): string {
+function materialSectionHtml(title: string, sectionKey: string, blocks: unknown, L: ReportLabels, displays: Map<string, DisplayEntry>, language: ReportLocale): string {
   const list = Array.isArray(blocks) ? blocks : [];
   const body = list.length === 0
     ? `<span class="badge limit">${escapeHtml(L.unavailableValue)}</span>`
-    : list.map((block) => materialBlockHtml(block, L, displays)).join("");
+    : list.map((block) => materialBlockHtml(block, L, displays, language)).join("");
   return `<section class="section" data-section="${escapeHtml(sectionKey)}"><h2>${escapeHtml(title)}</h2>${body}</section>`;
 }
 
@@ -261,7 +278,7 @@ function limitationsSectionHtml(values: unknown, digest: unknown, L: ReportLabel
     `</section>`;
 }
 
-function readingContractHeaderHtml(report: UnknownRecord, L: ReportLabels): string {
+function readingContractHeaderHtml(report: UnknownRecord, L: ReportLabels, hasClosedBlock: boolean): string {
   const readingContract = isRecord(report.readingContract) ? report.readingContract : {};
   const domains = stringArray(readingContract.domains);
   const target = readingContract.targetPeriod;
@@ -269,7 +286,8 @@ function readingContractHeaderHtml(report: UnknownRecord, L: ReportLabels): stri
     ? `${String(target.start ?? "")} – ${String(target.end ?? "")} · ${String(target.granularity ?? "")}`
     : L.noTarget;
   return `<header class="hero"><h1>${escapeHtml(L.title)}</h1>` +
-    `<p class="sub">${escapeHtml(domains.join(" · "))}</p>` +
+    // The requested domain id is only a routing key: a report with the closed block prints no domain line.
+    (hasClosedBlock ? "" : `<p class="sub">${escapeHtml(domains.join(" · "))}</p>`) +
     `<div class="meta-grid">` +
     metaRow(L.schema, report.schemaVersion, false, L) +
     metaRow(L.system, report.system, false, L) +
@@ -282,11 +300,13 @@ function readingContractHeaderHtml(report: UnknownRecord, L: ReportLabels): stri
     `</div></header>`;
 }
 
-function renderValidatedBodyHtml(report: UnknownRecord, digest: unknown, L: ReportLabels, displays: Map<string, DisplayEntry>): string {
+function renderValidatedBodyHtml(report: UnknownRecord, digest: unknown, L: ReportLabels, displays: Map<string, DisplayEntry>, locale: ReportLocale): string {
+  // The block's own language decides which neutral sentence N applies; the chrome locale is only the fallback.
+  const language = isRecord(report.readingContract) ? resolveReportLocale(report.readingContract.language ?? locale) : locale;
   return `<p class="status-line">${escapeHtml(L.status)}: ${escapeHtml(L.statusValidated)}</p>` +
-    readingContractHeaderHtml(report, L) +
-    materialSectionHtml(L.structuralDiagnosis, "structural-diagnosis", report.structuralDiagnosis, L, displays) +
-    materialSectionHtml(L.domainAnalysis, "domain-analysis", report.domainAnalysis, L, displays) +
+    readingContractHeaderHtml(report, L, Array.isArray(report.domainAnalysis) && report.domainAnalysis.some((block) => isRecord(block) && isClosedBlock(block, language))) +
+    materialSectionHtml(L.structuralDiagnosis, "structural-diagnosis", report.structuralDiagnosis, L, displays, language) +
+    materialSectionHtml(L.domainAnalysis, "domain-analysis", report.domainAnalysis, L, displays, language) +
     timelineSectionHtml(report.timeline, L) +
     scenariosSectionHtml(report.scenarios, L) +
     actionsSectionHtml(report.recommendations, L) +
@@ -343,7 +363,7 @@ export function renderReportBodyHtml(output: unknown, locale: ReportLocale | str
   const L = REPORT_LABELS[resolveReportLocale(locale)];
   const record = isRecord(output) ? output : {};
   if (record.nextAction === "render-validated" && isRecord(record.validatedReport)) {
-    return renderValidatedBodyHtml(record.validatedReport, record.calculationDigest, L, readAttributionDisplays(record));
+    return renderValidatedBodyHtml(record.validatedReport, record.calculationDigest, L, readAttributionDisplays(record), resolveReportLocale(locale));
   }
   if (record.nextAction === "render-facts-only" && isRecord(record.fallback)) {
     return renderFactsOnlyBodyHtml(record.fallback, record.calculationDigest, L);

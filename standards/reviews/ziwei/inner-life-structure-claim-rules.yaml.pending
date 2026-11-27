@@ -1,0 +1,30 @@
+# Chưa có review (Task 5 đợt 2b, sửa theo review mù vòng 1). Bộ nạp claim rule chỉ nhận bản ghi đã có review approved
+# nên rule này nằm dưới đuôi `.pending`, giống rule của 2c; thẻ ziwei.method.inner-life-structure.v1 giữ trạng thái unavailable.
+version: 1
+records:
+  - claimRuleId: ziwei.claim.inner-life-structure.v1
+    methodCardId: ziwei.method.inner-life-structure.v1
+    schoolProfileId: ziwei.school.zhongzhou.v1
+    domain: inner-life-structure
+    allowedObservation: "Chỉ với câu hỏi tường minh về cung Phúc Đức của chính lá số người dùng (natal, không mốc thời gian), được phát đúng một khối đóng kín cho cung ziwei.palace.fortune, chữ đúng nguyên văn các câu trong workflow của thẻ theo ngôn ngữ báo cáo, supportLevel exploratory, bằng chứng chỉ gồm starId của mọi chính tinh của cung đó."
+    requiredEvidenceGroups:
+      - "starId của mọi sao typeId ziwei.star-type.major thuộc cung ziwei.palace.fortune (palaces[i].stars[j].starId), đủ và không trùng; cung không có chính tinh thì không trích gì"
+    counterChecks:
+      - "Khối không nêu quan sát nào ngoài việc liệt kê dữ kiện đã tính nên MAJOR_CLAIM_GATE không áp dụng và requiresCountercheck là false; đây không phải tiền lệ cho thẻ có nêu quan sát"
+    prohibitedConclusions:
+      - "Không nêu nghĩa của cung hay của sao, không dùng cột 主掌 hay 关键词 của bảng cung, và không coi id inner_life_leisure là nghĩa của cung"
+      - "Mọi chủ đề khác ngoài câu hỏi tường minh về cung Phúc Đức của chính người dùng: không phát khối và không ghi chú ngoài khối"
+      - "Không trích cung khác, mạng cung, sao phụ hay tạp, mức sáng tối hay tứ hóa"
+      - "Không phán quyết tốt xấu, cát hung, 吉凶, tính cách hay số phận, không quy đổi thành điểm số, tỷ lệ hay thứ hạng"
+      - "Không nêu điều gì về y tế, pháp lý, tài chính, sinh tử, giam giữ, tự hại, tai nạn hay chấn thương"
+      - "Không nêu thời điểm, mốc thời gian hay sự kiện có ngày, và không chuyển kết luận nào sang timing"
+      - "Không đưa ra biện pháp hóa giải, khuyến nghị hay lời khuyên chuyên môn"
+      - "Không biến dữ kiện thành phán quyết về danh tính, năng lực, sự tương hợp hay trạng thái bên trong của một người, và không nêu điều gì về người khác, về quyết định hay về vận số của chủ thể"
+      - "Không trộn phương pháp của trường phái khác"
+      - "Không ngụ ý ánh xạ cung-lĩnh vực do chuyên gia xét duyệt: việc ánh xạ miền inner_life_leisure sang cung ziwei.palace.fortune là quyết định của dự án, chỉ được review bằng AI, đúng như dòng giới hạn mapping bắt buộc của báo cáo"
+    sourceRefs:
+      - sourceId: linden-ziwei-method-authority
+        locator: "references/gongwei.md#L21"
+        revision: a842dd65dabdc4ce42ec9688b88ae876858a9977
+        note: Only the palace identity of the 福德宫 row of the palace table is adopted, that is which palace corresponds to ziwei.palace.fortune; the 主掌 and 关键词 wording, the yin-yang and five-phase columns, and any meaning of the palace are not adopted.
+    reviews: []

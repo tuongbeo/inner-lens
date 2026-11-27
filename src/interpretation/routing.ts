@@ -19,6 +19,7 @@ export const DOMAIN_TIER: Readonly<Record<CommonDomain, DomainTier>> = {
   property_mobility: "structure-only",
   health_vitality: "facts-only",
   specific_decision_event: "decision",
+  inner_life_leisure: "structure-only",
 };
 
 type RouteContract = Pick<ReadingContractV2, "requestType" | "targetPeriod"> & { route?: ReadingRoute };
