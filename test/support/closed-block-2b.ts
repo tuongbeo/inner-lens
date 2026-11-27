@@ -13,8 +13,8 @@ export const INNER_LIFE_RULE_ID = "ziwei.claim.inner-life-structure.v1";
 export const CLOSED_BLOCK_MISMATCH_CODE = "REPORT_CLOSED_BLOCK_MISMATCH";
 /** Planned commonDomain value and, at the same time, the method domain of the block. Not in the CommonDomain type yet. */
 export const INNER_LIFE_DOMAIN = "inner_life_leisure";
-/** Planned card file; the card lint (forbidden-phrases-closed-block.test.ts) runs on it only once it exists. */
-export const INNER_LIFE_CARD_FILE = "standards/method-cards/ziwei/inner-life-structure-v1.yaml";
+/** Directory scanned for the card (by its id, never by file name) by the card lint in forbidden-phrases-closed-block.test.ts. */
+export const ZIWEI_CARD_DIR = "standards/method-cards/ziwei";
 
 export type ClosedLanguage = "vi" | "en";
 

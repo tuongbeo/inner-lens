@@ -5,6 +5,7 @@ import {
   CLOSED_BLOCK_TEXT,
   CLOSED_BLOCK_MISMATCH_CODE,
   INNER_LIFE_DOMAIN,
+  INNER_LIFE_RULE_ID,
   type ClosedLanguage,
 } from "../support/closed-block-2b.js";
 import {
@@ -127,11 +128,16 @@ describe("report-level deviations of a report that carries the closed block", ()
     return { value, block: closedBlock(value) };
   }
   const scenario = (branch: string) => ({ branch, triggers: [], signals: [], consequence: "Bounded.", mitigation: "Bounded.", evidenceClaimIds: ["inner-life-1"] });
+  const messages = (result: { errors: readonly { code: string; message: string }[] }) => mismatch(result).map(({ message }) => message).join("\n");
 
+  // Each report-level error names the offending section so the model can repair it; the limitations error carries the
+  // exact mandatory set. (The brief asks for "câu mẫu hoặc tập limitations bắt buộc đúng"; sections with no sample
+  // sentence of their own are pinned by section name.)
   it("scenarios not empty", async () => {
     const { value, block } = await setup();
     const result = await validate(value, reportWith(value, [block], { scenarios: ["favorable", "base", "adverse"].map(scenario) }));
     expect(codesOf(result)).toContain(CLOSED_BLOCK_MISMATCH_CODE);
+    expect(messages(result)).toContain("scenarios");
   });
 
   it("recommendations not empty", async () => {
@@ -139,6 +145,7 @@ describe("report-level deviations of a report that carries the closed block", ()
     const recommendations = ["leverage", "protect", "verify"].map((kind) => ({ kind, text: "Bounded step.", evidenceClaimIds: ["inner-life-1"] }));
     const result = await validate(value, reportWith(value, [block], { recommendations }));
     expect(codesOf(result)).toContain(CLOSED_BLOCK_MISMATCH_CODE);
+    expect(messages(result)).toContain("recommendations");
   });
 
   it("timeline not empty", async () => {
@@ -146,14 +153,16 @@ describe("report-level deviations of a report that carries the closed block", ()
     const timeline = [{ window: "natal", layer: "natal", themes: [], conditions: [], clarity: "bounded", evidenceClaimIds: ["inner-life-1"] }];
     const result = await validate(value, reportWith(value, [block], { timeline }));
     expect(codesOf(result)).toContain(CLOSED_BLOCK_MISMATCH_CODE);
+    expect(messages(result)).toContain("timeline");
   });
 
-  it("report-level limitations carry an extra line beyond the mandatory set", async () => {
+  it("report-level limitations carry an extra line: the error carries every mandatory line (header, L, mapping line)", async () => {
     const { value, block } = await setup();
     const scaffold = value.context.reportScaffold.limitations;
     const result = await validate(value, reportWith(value, [block], { limitations: [...scaffold, "An extra free-text limitation."] }));
     expect(result.valid).toBe(false);
     expect(codesOf(result)).toContain(CLOSED_BLOCK_MISMATCH_CODE);
+    for (const line of scaffold) expect(messages(result)).toContain(line);
   });
 
   it("a block of another card in the same report", async () => {
@@ -171,40 +180,96 @@ describe("report-level deviations of a report that carries the closed block", ()
   });
 
   it("structuralDiagnosis not empty (no second path for the block)", async () => {
-    const { value, block } = await setup();
+    const { block, value } = await setup();
     // The only block sits in structuralDiagnosis instead of domainAnalysis.
     const result = await validate(value, reportWith(value, [], { structuralDiagnosis: [block] }));
+    expect(codesOf(result)).toContain(CLOSED_BLOCK_MISMATCH_CODE);
+    expect(messages(result)).toContain("structuralDiagnosis");
+  });
+
+  // Default applied (brief item 6): one closed block per report. A second closed block with another claimId is rejected.
+  it("two closed blocks in the same report (different claimId) are rejected", async () => {
+    const { value, block } = await setup();
+    const result = await validate(value, reportWith(value, [block, closedBlock(value, { claimId: "inner-life-2" })]));
+    expect(result.valid).toBe(false);
     expect(codesOf(result)).toContain(CLOSED_BLOCK_MISMATCH_CODE);
   });
 });
 
-describe("evidence is only the major stars of the Phúc Đức palace itself (E1, E2)", () => {
-  // Design section 10 names REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK (reused with network = {target palace}) for another
-  // palace's id; the Task 3 brief names REPORT_CLOSED_BLOCK_MISMATCH for every evidence deviation. Either code is
-  // accepted for evidence outside the target palace; the decision is reported to the project owner.
-  const EVIDENCE_REJECTION = [CLOSED_BLOCK_MISMATCH_CODE, "REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK"];
+// Default applied (brief item 4): dropping the block is valid, as for every other domain (facts-only).
+describe("a report with no closed block is valid (dropping the block = facts-only)", () => {
+  it.each(LANGUAGES)("%s: commonDomain inner_life_leisure with domainAnalysis empty (the scaffold as handed out)", async (language) => {
+    const value = await prepareZiwei({ chart: "male", language });
+    const result = await validate(value, reportWith(value, []));
+    expect(codesOf(result)).toEqual([]);
+    expect(result.valid).toBe(true);
+  });
+});
 
-  async function rejected(value: Prepared, evidence: unknown[], expected: readonly string[]) {
-    const result = await validate(value, reportWith(value, [closedBlock(value, { supportingEvidence: evidence })]));
+/**
+ * The closed-block rule recognises a closed block by ANY of: claimRuleId = INNER_LIFE_RULE_ID, domain =
+ * "inner_life_leisure", an evidence ref with methodCardId = the 2b card. Every case below carries a wrong
+ * centralFinding, so a rule that recognised the block would reject it; each must be REPORT_CLOSED_BLOCK_MISMATCH.
+ */
+describe("the closed-block rule recognises the block by any single marker", () => {
+  const WRONG = { centralFinding: "A free-text finding." };
+  const OTHER_CARD = "ziwei.method.domain-analysis.v1";
+  const OTHER_RULE = "ziwei.claim.domain-analysis.v1";
+
+  it("(a) vô chính diệu chart, empty supportingEvidence, wrong centralFinding", async () => {
+    const value = await prepareZiwei({ chart: "acentricMale" });
+    const result = await validate(value, reportWith(value, [closedBlock(value, { ...WRONG, supportingEvidence: [] })]));
     expect(result.valid).toBe(false);
-    expect(codesOf(result).some((code) => expected.includes(code)), JSON.stringify(codesOf(result))).toBe(true);
+    expect(codesOf(result)).toContain(CLOSED_BLOCK_MISMATCH_CODE);
+  });
+
+  it("(b) domain inner_life_leisure but the evidence belongs to another card", async () => {
+    const value = await prepareZiwei({ chart: "male" });
+    const evidence = fortuneStarEvidence(value, "major", OTHER_CARD, OTHER_RULE);
+    const result = await validate(value, reportWith(value, [closedBlock(value, { ...WRONG, claimRuleId: OTHER_RULE, supportingEvidence: evidence })]));
+    expect(result.valid).toBe(false);
+    expect(codesOf(result)).toContain(CLOSED_BLOCK_MISMATCH_CODE);
+  });
+
+  it("(c) commonDomain inner_life_leisure but block.domain is another domain (claim rule and evidence are the 2b card)", async () => {
+    const value = await prepareZiwei({ chart: "male", domains: [INNER_LIFE_DOMAIN, "life"] });
+    const result = await validate(value, reportWith(value, [closedBlock(value, { ...WRONG, domain: "life" })]));
+    expect(result.valid).toBe(false);
+    expect(codesOf(result)).toContain(CLOSED_BLOCK_MISMATCH_CODE);
+  });
+
+  it("(d) another claimRuleId but the evidence belongs to the 2b card", async () => {
+    const value = await prepareZiwei({ chart: "male", domains: [INNER_LIFE_DOMAIN, "life"] });
+    const result = await validate(value, reportWith(value, [closedBlock(value, { ...WRONG, domain: "life", claimRuleId: OTHER_RULE })]));
+    expect(result.valid).toBe(false);
+    expect(codesOf(result)).toContain(CLOSED_BLOCK_MISMATCH_CODE);
+  });
+
+  it("(e) claimRuleId is the 2b rule but the evidence belongs to another card", async () => {
+    const value = await prepareZiwei({ chart: "male", domains: [INNER_LIFE_DOMAIN, "life"] });
+    const evidence = fortuneStarEvidence(value, "major", OTHER_CARD, INNER_LIFE_RULE_ID);
+    const result = await validate(value, reportWith(value, [closedBlock(value, { ...WRONG, domain: "life", claimRuleId: INNER_LIFE_RULE_ID, supportingEvidence: evidence })]));
+    expect(result.valid).toBe(false);
+    expect(codesOf(result)).toContain(CLOSED_BLOCK_MISMATCH_CODE);
+  });
+});
+
+describe("evidence is only the starId of a major star of the Phúc Đức palace itself (E1, E2, S2)", () => {
+  // Every violation of this card is REPORT_CLOSED_BLOCK_MISMATCH, including evidence of another palace.
+  async function rejected(value: Prepared, evidence: unknown[], label = "") {
+    const result = await validate(value, reportWith(value, [closedBlock(value, { supportingEvidence: evidence })]));
+    expect(result.valid, label).toBe(false);
+    expect(codesOf(result), label).toContain(CLOSED_BLOCK_MISMATCH_CODE);
   }
 
   it.each(["wealth", "spouse", "travel", "friends"])("the id of palace %s as the only evidence", async (name) => {
     const value = await prepareZiwei({ chart: "male" });
-    await rejected(value, [palaceIdEvidence(value, `ziwei.palace.${name}`)], EVIDENCE_REJECTION);
+    await rejected(value, [palaceIdEvidence(value, `ziwei.palace.${name}`)]);
   });
 
   it("a major star plus the palace id of another palace", async () => {
     const value = await prepareZiwei({ chart: "male" });
-    await rejected(value, [...fortuneStarEvidence(value, "major"), palaceIdEvidence(value, "ziwei.palace.wealth")], EVIDENCE_REJECTION);
-  });
-
-  it("the opposite or trine member ids carried by Phúc Đức's own facts (network is dropped)", async () => {
-    const value = await prepareZiwei({ chart: "male" });
-    const prefix = fortunePrefix(value);
-    await rejected(value, [evidenceAt(value.context, `${prefix}.oppositePalaceId`)], EVIDENCE_REJECTION);
-    await rejected(value, [evidenceAt(value.context, `${prefix}.trinePalaceIds[0]`)], EVIDENCE_REJECTION);
+    await rejected(value, [...fortuneStarEvidence(value, "major"), palaceIdEvidence(value, "ziwei.palace.wealth")]);
   });
 
   it("a major star of another palace", async () => {
@@ -214,25 +279,46 @@ describe("evidence is only the major stars of the Phúc Đức palace itself (E1
       palaceId !== "ziwei.palace.fortune" && stars.some(({ typeId }) => typeId === "ziwei.star-type.major"));
     expect(palaceAt, "fixture: some other palace has a major star").toBeGreaterThanOrEqual(0);
     const starAt = profile.palaces[palaceAt]!.stars.findIndex(({ typeId }) => typeId === "ziwei.star-type.major");
-    await rejected(value, [evidenceAt(value.context, `palaces[${palaceAt}].stars[${starAt}].starId`)], EVIDENCE_REJECTION);
+    await rejected(value, [evidenceAt(value.context, `palaces[${palaceAt}].stars[${starAt}].starId`)]);
   });
 
-  it("a non-major star of Phúc Đức itself", async () => {
+  it("a non-major star of Phúc Đức itself (starId)", async () => {
     const value = await prepareZiwei({ chart: "male" });
-    await rejected(value, [fortuneStarEvidence(value, "non-major")[0]], [CLOSED_BLOCK_MISMATCH_CODE]);
+    await rejected(value, [fortuneStarEvidence(value, "non-major")[0]]);
   });
 
-  it("the brightness of the major star", async () => {
+  // S2: the only allowed evidence is palaces[F].stars[j].starId of a major star; every other fact of the palace is out.
+  it.each([
+    ["palaceId", (prefix: string) => `${prefix}.palaceId`],
+    ["branchId", (prefix: string) => `${prefix}.branchId`],
+    ["stemId", (prefix: string) => `${prefix}.stemId`],
+    ["oppositePalaceId", (prefix: string) => `${prefix}.oppositePalaceId`],
+    ["trinePalaceIds[0]", (prefix: string) => `${prefix}.trinePalaceIds[0]`],
+    ["trinePalaceIds[1]", (prefix: string) => `${prefix}.trinePalaceIds[1]`],
+    ["major star typeId", (prefix: string) => `${prefix}.stars[0].typeId`],
+    ["major star scopeId", (prefix: string) => `${prefix}.stars[0].scopeId`],
+    ["major star brightnessId", (prefix: string) => `${prefix}.stars[0].brightnessId`],
+  ])("a fact of the palace itself: %s", async (_name, path) => {
+    const value = await prepareZiwei({ chart: "male" });
+    await rejected(value, [evidenceAt(value.context, path(fortunePrefix(value)))], _name);
+  });
+
+  it("any other indexed fact of the palace (full sweep: isLifePalace, isBodyPalace and whatever else is indexed)", async () => {
     const value = await prepareZiwei({ chart: "male" });
     const prefix = fortunePrefix(value);
-    await rejected(value, [evidenceAt(value.context, `${prefix}.stars[0].brightnessId`)], [CLOSED_BLOCK_MISMATCH_CODE]);
+    const majorStarIds = new Set(fortuneStarEvidence(value, "major").map(({ factPath }) => factPath));
+    const others = value.context.evidenceIndex.filter(({ factPath }) => factPath.startsWith(`${prefix}.`) && !majorStarIds.has(factPath));
+    expect(others.length).toBeGreaterThan(9);
+    for (const entry of others) await rejected(value, [evidenceAt(value.context, entry.factPath)], entry.factPath);
   });
 
-  it("a transformation (hóa) of a Phúc Đức star", async () => {
+  // The transformation (hóa, here Hóa Kỵ) of a MINOR star: a fact of the palace that is not a major starId. Distinct
+  // from the starId case above because transformationId is a different factPath.
+  it("the transformation (Hóa Kỵ) carried by a minor star of the palace", async () => {
     const value = await prepareZiwei({ chart: "male" });
     const entry = value.context.evidenceIndex.find(({ factPath }) => factPath.startsWith(`${fortunePrefix(value)}.stars[`) && factPath.endsWith(".transformationId"));
     expect(entry, "fixture: a Phúc Đức star carries a transformation").toBeDefined();
-    await rejected(value, [evidenceAt(value.context, entry!.factPath)], [CLOSED_BLOCK_MISMATCH_CODE]);
+    await rejected(value, [evidenceAt(value.context, entry!.factPath)]);
   });
 });
 

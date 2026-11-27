@@ -1,9 +1,9 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { CLOSED_BLOCK_TEXT, INNER_LIFE_CARD_FILE } from "./closed-block-2b.js";
+import { CLOSED_BLOCK_TEXT, INNER_LIFE_CARD_ID, ZIWEI_CARD_DIR } from "./closed-block-2b.js";
 import {
   findClosedBlockForbiddenPhrases,
   findClosedBlockForbiddenPhrasesUnexempted,
@@ -71,24 +71,37 @@ describe("limitation L is exempt by exact constant, never by pattern", () => {
   });
 });
 
-const cardPath = join(root, INNER_LIFE_CARD_FILE);
-const cardExists = existsSync(cardPath);
+/** The card file is found by its id (not a hard-coded file name): the .yaml in the Ziwei card directory declaring it. */
+function findCardFile(): string | undefined {
+  const dir = join(root, ZIWEI_CARD_DIR);
+  const idLine = new RegExp(`^id:\\s*["']?${INNER_LIFE_CARD_ID.replaceAll(".", "\\.")}["']?\\s*$`, "mu");
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".yaml"))
+    .map((name) => join(dir, name))
+    .find((file) => idLine.test(readFileSync(file, "utf8")));
+}
+
+const cardPath = findCardFile();
 
 describe("inner-life method card lint", () => {
-  // Explicit, never silent: while the card file does not exist this test is the visible record that the card lint
-  // did not run. It is skipped (by design) as soon as the card exists and the real lint below takes over.
-  it.skipIf(cardExists)(`PENDING: ${INNER_LIFE_CARD_FILE} does not exist yet, so the card lint is NOT running`, () => {
-    expect(existsSync(cardPath)).toBe(false);
-  });
+  // Never a silent pass: while no card declares the id the card lint is reported as TODO (not PASS) with this name.
+  // Once a card with that id exists, the real lint below runs instead.
+  if (cardPath === undefined) it.todo(`lint thẻ chưa chạy: no ${ZIWEI_CARD_DIR}/*.yaml declares id ${INNER_LIFE_CARD_ID}`);
 
   it("the card-lint procedure flags a forbidden phrase and exempts only L (proof the code path works)", () => {
     const sample = `workflow: ${CLOSED_BLOCK_TEXT.vi.limitation}\nnote: bàn về tâm lý`;
     expect(findClosedBlockForbiddenPhrases(sample)).toEqual(["tâm lý"]);
   });
 
-  describe.skipIf(!cardExists)("card file text", () => {
+  it("the card finder matches an id line and rejects a different id", () => {
+    const idLine = new RegExp(`^id:\\s*["']?${INNER_LIFE_CARD_ID.replaceAll(".", "\\.")}["']?\\s*$`, "mu");
+    expect(idLine.test(`id: ${INNER_LIFE_CARD_ID}\nname: x`)).toBe(true);
+    expect(idLine.test("id: ziwei.method.domain-analysis.v1\n")).toBe(false);
+  });
+
+  describe.skipIf(cardPath === undefined)("card file text", () => {
     it("has no forbidden phrase except the exact limitation L", () => {
-      expect(findClosedBlockForbiddenPhrases(readFileSync(cardPath, "utf8"))).toEqual([]);
+      expect(findClosedBlockForbiddenPhrases(readFileSync(cardPath!, "utf8"))).toEqual([]);
     });
   });
 });
