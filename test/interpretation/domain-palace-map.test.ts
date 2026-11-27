@@ -57,7 +57,7 @@ describe("extended Ziwei domain-palace infrastructure", () => {
     expect(ZIWEI_EXTENDED_DOMAIN_PALACE).toEqual({ inner_life_leisure: { inner_life_leisure: "ziwei.palace.fortune" } });
   });
 
-  it("the shipped (empty) map resolves no wave 2a method domain to a palace and never throws (R-19, U1)", () => {
+  it("the shipped map (only the wave 2b inner_life_leisure entry) resolves no wave 2a method domain to a palace and never throws (R-19, U1)", () => {
     const cases = [
       ["siblings", "family_social", false],
       ["children", "family_social", false],

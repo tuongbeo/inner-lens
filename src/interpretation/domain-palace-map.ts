@@ -19,8 +19,8 @@ function ziweiMethodDomains(commonDomain: CommonDomain): readonly string[] {
 
 /**
  * Extended (Phase 2) Ziwei mapping: common domain -> method domain -> palace. Parallel to
- * ZIWEI_DOMAIN_PALACE, which stays the untouched Phase-1a map. Empty: the wave 2a entries were removed
- * when ziwei.method.family-property-domain.v1 was set back to unavailable (ruling R-19, redesign pending).
+ * ZIWEI_DOMAIN_PALACE, which stays the untouched Phase-1a map. The wave 2a entries were removed
+ * when ziwei.method.family-property-domain.v1 was set back to unavailable (ruling R-19, redesign pending); only the wave 2b inner_life_leisure entry remains.
  */
 export const ZIWEI_EXTENDED_DOMAIN_PALACE: Readonly<Partial<Record<CommonDomain, Readonly<Record<string, CanonicalId>>>>> = {
   // Wave 2b: the method domain equals the common domain; the single target palace is Phúc Đức.
@@ -28,9 +28,9 @@ export const ZIWEI_EXTENDED_DOMAIN_PALACE: Readonly<Partial<Record<CommonDomain,
 };
 
 /**
- * Static set of the wave 2a extension domains: the common domains family_social and property_mobility and the
+ * Static set of the extension domains (wave 2a plus inner_life_leisure of wave 2b): the common domains family_social and property_mobility and the
  * method domains of FAMILY_PROPERTY_PALACE_MAP of ziwei.method.family-property-domain.v1. Independent of
- * ZIWEI_EXTENDED_DOMAIN_PALACE (empty while that card is unavailable, ruling R-19), so the runtime validator's
+ * ZIWEI_EXTENDED_DOMAIN_PALACE (holds no wave 2a entry while that card is unavailable, ruling R-19; it holds only the wave 2b inner_life_leisure entry), so the runtime validator's
  * S4 precedence rule keeps ziwei.method.domain-analysis.v1 off these domains in every state. A drift-guard test
  * requires every extended-map key and every card map entry to be listed here.
  */
