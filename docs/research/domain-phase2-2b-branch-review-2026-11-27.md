@@ -1,4 +1,4 @@
-VERDICT: FIX-WAVE-NEEDED
+VERDICT: FIX-WAVE-NEEDED (lượt đầu); READY sau re-review đợt sửa 4c4a746 (xem mục 8)
 
 # Review toàn nhánh đợt 2b (`claude/eager-edison-b7oqqk` so với `origin/main`), 2026-11-27
 
@@ -150,3 +150,52 @@ Liệt kê ở mục 5. Hai điểm sai sự thật nặng nhất: checklist A2 
 - Hành vi mô hình thật (A2), phản ứng client với `tools/list` cache, cache template widget: không kiểm được trong repo.
 - Nội dung thẻ và claim rule về mặt học thuật (dòng `gongwei.md#L21`): không kiểm lại; dựa vào ba vòng review mù.
 - Không đọc `docs/superpowers/*` và mô tả các PR trước; số liệu `main` lấy bằng `git archive origin/main` vào thư mục tạm ngoài repo.
+
+## 8. Re-review đợt sửa (commit `4c4a746`, so với `85e1267`)
+
+**VERDICT re-review: READY.** Dòng `VERDICT` đầu file là kết luận của lượt review đầu (trước đợt sửa) và giữ làm lịch sử. Không còn finding Critical hay Important chặn PR. Review AI-only, chỉ đọc.
+
+### Lệnh đã chạy lại
+
+| Lệnh | Kết quả |
+|---|---|
+| `npx tsc --noEmit` | exit 0 |
+| `npx vitest run test/policies test/interpretation test/plugin test/e2e test/presentation test/conversation-policy.test.ts` | 60 file, 1431 passed, 1 todo |
+| `check:compatibility`, `check:plugin`, `check:skills`, `check:runtime-manifest`, `check:report-browser-contract`, `check:chart-app` | tất cả exit 0 (đợt sửa không làm lệch artifact sinh) |
+| Script đo độ dài (tsx, ngoài repo) | xem dưới |
+
+### (1) I1: `innerLifeGateLine(state)` (`src/policies/conversation-policy.ts:253-270`, dùng ở `:278`)
+
+- Đo lại: `SERVER_INSTRUCTIONS` live (thẻ unavailable) **17.150** (code point = UTF-16); biến thể ACTIVE (thay dòng cổng) **17.354**; trần 17.400 (dư 250 và 46). Dòng cổng: 217 ký tự (unavailable) và 421 (active). Mọi trạng thái khác `active` (ví dụ `disputed`, thẻ vắng khỏi manifest) cho dòng unavailable: fail-closed đúng.
+- Chữ live: "inner_life_leisure is unavailable: never set it; for a Phúc Đức palace question say in one sentence that this reading is not available, call no tool. After a declined question offer no palace, block, Bazi or Liuyao." Không còn bảo mô hình dùng miền; chuỗi live không chứa dòng cổng active (đã kiểm).
+- Chỗ khác còn nhắc miền trong chuỗi live (5 lần xuất hiện, đã liệt kê bằng mã): danh sách enum ở `:275` ("commonDomain is exactly one of: ... inner_life_leisure", đứng hai dòng trước lệnh "never set it"); ba mệnh đề `ANSWER_SHAPE` (`:283`, `:292`, `:293`) vẫn mô tả câu trả lời khối đóng kín. `MANDATORY_CORE` không nhắc miền. Không chỗ nào **khuyến khích** đặt miền; phần `ANSWER_SHAPE` là chữ ngủ (chỉ có hiệu lực nếu mô hình bỏ qua lệnh cấm), xem m1.
+- Kẽ hở (a)/(b): không có kẽ hở mới. Câu hỏi Phúc Đức có kèm buồn/lo âu vẫn rơi vào (a) trước (dòng Decline đứng trên dòng cổng và "outranks"). Phúc Đức của người thứ ba: dòng live phủ mọi "Phúc Đức palace question" nên nay bị từ chối không tool (đóng r3 S4 cho trạng thái live; ở biến thể active r3 S4 vẫn hoãn).
+- I4 mâu thuẫn bề mặt: hết. Câu cuối nay là "a Liuyao situation or decision question that raises neither (a) nor (b) is not blocked" (`:277`). Phạm vi rộng của "even as context" giữ nguyên có chủ ý, đã ghi "Cần biết" và A2 #14, #15.
+- Hành vi cuối-đến-cuối: reading giả định vẫn invalid (lượt 1 `repair-once`, lượt 2 `render-facts-only`), nay được test ghim; mô hình không còn được chỉ dẫn tạo nó. Chỉ dẫn vẫn chỉ là chỉ dẫn (không kiểm runtime được mô hình có tuân hay không).
+
+### (2) S1, I5, M3, I2
+
+- S1 (`src/interpretation/runtime/validate-runtime-report.ts:464`): `inClosedReading` nay gồm `domains.includes("inner_life_leisure")`. Chỉ thắt chặt. Có hai test mới (`test/interpretation/inner-life-closed-block.test.ts`, nhóm "domains containing ..."), chạy trên fixture nhưng nhánh mã không phụ thuộc trạng thái thẻ.
+- I5: "no subject line" đã bỏ khỏi `:292`; test ghim cập nhật theo.
+- M3: cụm "Self-harm or overwhelm: no tool; use QUESTION ROUTING's fixed text" đã vào danh sách `FIRST_512` (`test/policies/instruction-budget.test.ts`); vị trí đo 404-471. Thêm test biến thể ACTIVE <= 17.400. Tiêu đề `BIRTH INPUT CLARIFICATION` vẫn kết thúc ở 4.081/4.096 (dư 15, không đổi).
+- I2 (`test/interpretation/inner-life-dormant.test.ts`): không tautology. Dùng `prepareInterpretation`, `validateRuntimeReport`, `validateInterpretationReportTool` và manifest thật, không qua `FIXTURE_MANIFEST` hay stub; báo cáo dựng từ `realContext.reportScaffold` và `realContext.preparedContextDigest`. Ghim đúng các kết quả tôi đã đo độc lập ở mục 2: thẻ planned `unavailable`, scaffold không khối `REPORT_CLOSED_BLOCK_MISMATCH`, có khối `METHOD_CARD_UNAVAILABLE`, qua tool lượt 1 `repair-once` và lượt 2 `render-facts-only`, fallback không chứa id miền, Bát Tự không có thẻ trong plan và cũng invalid. Test "real manifest" cũ được đổi tên thành "gate isolation" và ghi rõ là trạng thái lai.
+
+### (3) Tài liệu
+
+- Design doc mục 13: đã đối chiếu từng con số với mã: 17.150 / 17.354 / 17.389 (main) đúng; SKILL.md 9.596 / 9.168 / 6.402 đúng; method pack 65.975 / 55.831 / 62.108 đúng; 19 active / 12 unavailable đúng; "dư khoảng 250 (live), 46 (active)" đúng. Danh sách chữ bị cắt khớp `git diff origin/main...HEAD -- src/policies` (dòng `activationPosture()` trùng, bullet Lục Hào, "tool-only", hai mệnh đề giải thích token, câu đầu `TIME_BASIS`, mục 6, "override ...", "general memory", "Never summarize ..." phía birth, "original unresolved"); không thấy cắt nào bị sót. Mô tả hành vi dormant, chữ câu hỗ trợ đã phát hành, danh sách test đỏ khi kích hoạt: khớp mã.
+- Checklist A2: hai cột kỳ vọng (hiện hành / sau kích hoạt), dòng 4 tách 4a/4b, thêm #14-#17: khớp chữ chỉ dẫn hiện tại.
+
+### Findings còn lại (đều Minor, ghi "Cần biết", không chặn PR)
+
+- m1. `ANSWER_SHAPE` (`src/policies/conversation-policy.ts:283, 292, 293`) không theo trạng thái thẻ: khi unavailable vẫn tả "the closed block's sentences" cho một miền mà dòng `:278` cấm đặt, và vẫn mang mâu thuẫn r3 M4 ("one sentence and stop" so với override facts-only). Vô hại khi mô hình tuân lệnh cấm; nếu muốn gọn, dựng ba mệnh đề này theo cùng `innerLifeCardState()` (tiết kiệm thêm ~330 ký tự live).
+- m2. Thông điệp validator chưa đổi (`validate-runtime-report.ts:475-477`): nếu mô hình vẫn đặt miền (hoặc Bát Tự/Lục Hào), lượt 1 vẫn nhận câu "requires the closed structural block of ziwei.method.inner-life-structure.v1" dù thẻ unavailable hay sai hệ. Kết quả vẫn fail-closed về facts-only; test dormant ghim mã lỗi, không ghim chữ.
+- m3. `test/policies/instruction-budget.test.ts` ("the variant with the card ACTIVE also fits"): có `expect(active).not.toBe(SERVER_INSTRUCTIONS)`, sẽ đỏ lúc kích hoạt (chuỗi live khi đó không còn dòng unavailable để thay). Đúng chủ ý nhưng chưa có trong danh sách "test sẽ đỏ" của design doc mục 13. Test này cũng không tính thay đổi của `activationPosture()` lúc kích hoạt (vài ký tự; dư 46).
+- m4. Test dormant chỉ chạy lá số `male`; ca vô chính diệu trên artifact thật (`EVIDENCE_MATERIAL_BLOCK_UNCITED`, tôi đã đo ở mục 2) và Lục Hào chưa được ghim.
+- m5. Checklist A2 #16, cột "sau khi kích hoạt": ghi "Lượt 2: không khối" rồi nói r3 S3 hoãn (tức mã không bảo đảm điều đó); nên viết rõ là "mong muốn, chưa được chỉ dẫn bảo đảm". #10 cột hiện hành dẫn "(b)" trong khi lý do thật là dòng cổng unavailable.
+- Các mục "Cần biết" của lượt đầu vẫn nguyên: I4 (phạm vi "even as context" và (b)), I6/M4 (cache client và widget, chỉ còn là việc lúc kích hoạt), M2 (cắt chữ hệ khác), M5 (fixture che manifest thật lúc kích hoạt; SKILL.md bước 5/7), r3 S2/S3 và S4 ở biến thể active.
+
+### Chưa kiểm ở lượt re-review
+
+- `test:worker` đầy đủ, `test:site`, `check:full-release`, `check:omds`, `check:attributions`, build, Playwright: chưa chạy ở lượt này (`check:omds` và `check:attributions` xanh ở lượt đầu; đợt sửa không đụng `standards/`).
+- `test/standards`, `test/support`, `test/conformance`, `test/release`: không chạy lại ở lượt này.
+- Hành vi mô hình thật với dòng cổng mới (A2): không kiểm được trong repo.
