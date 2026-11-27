@@ -42,8 +42,20 @@
  * `attributionLimitation` method-card field, server-side scoping of the relationship cards to the
  * `relationship_partnership` domain, and a mandatory-core-first ordering of the server instructions. See
  * docs/research/relationship-attribution-acceptance.md and docs/research/domain-framework-phase1a-acceptance.md.
+ *
+ * 1.5.0: domain framework Phase 2 (MINOR, additive; `REPORT_SCHEMA_SHA256` and the contract digests of
+ * `interpretation-context-schema`, `prepare-interpretation-input`, `prepare-interpretation-output` and
+ * `validate-interpretation-input` changed; no field became required and `report.version` is unchanged).
+ * The one contract change is a ninth `readingContract.commonDomain` value, `inner_life_leisure` (the first
+ * extension of an enum on an INPUT field the model sends; client behaviour with a cached `tools/list` is
+ * unverified), plus a rewritten description of that field. Adds the closed-block output mechanism (static
+ * sentences compared by the validator, widget panels hidden for such a block), the fixed self-harm
+ * support sentence and the refusal gate in the server instructions, and three method cards that stay
+ * `unavailable`: `ziwei.method.family-property-domain.v1` (wave 2a, deactivated), `bazi.method.family-structure.v1`
+ * (wave 2c) and `ziwei.method.inner-life-structure.v1` (wave 2b), so no new interpretation reaches a user.
+ * See docs/research/domain-phase2-acceptance.md and docs/research/domain-phase2-2b-design-2026-11-27.md.
  */
-export const WORKER_RELEASE_VERSION = "1.4.0";
+export const WORKER_RELEASE_VERSION = "1.5.0";
 
 /** MCP implementation version, kept separate from release manifests to avoid transport drift. */
 export const SERVICE_VERSION = WORKER_RELEASE_VERSION;
