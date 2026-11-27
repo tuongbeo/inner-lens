@@ -50,7 +50,7 @@ function textListHtml(values: unknown): string {
   return `<ul>${list.map((value) => `<li>${escapeHtml(value)}</li>`).join("")}</ul>`;
 }
 
-function evidenceRefHtml(ref: unknown, kind: "support" | "counter", index: number, L: ReportLabels): string {
+function evidenceRefHtml(ref: unknown, kind: "support" | "counter", index: number, L: ReportLabels, showRole = true): string {
   if (!isRecord(ref)) return "";
   const evidenceId = String(ref.evidenceId ?? `evidence-${index}`);
   const panelId = `evidence-panel-${idAttr(evidenceId, index)}-${kind}-${index}`;
@@ -68,15 +68,15 @@ function evidenceRefHtml(ref: unknown, kind: "support" | "counter", index: numbe
     : `<span class="badge attribution" data-attribution-id="${escapeHtml(attributionId)}" title="${escapeHtml(attributionId)}">${escapeHtml(L.attribution)}</span>`;
   return `<div class="audit" data-evidence-ref="${escapeHtml(evidenceId)}">` + attributionMarker +
     `<button type="button" class="evidence-toggle" aria-expanded="false" aria-controls="${escapeHtml(panelId)}">` +
-    `${escapeHtml(L.audit)} · ${escapeHtml(kind)} · ${escapeHtml(evidenceId)}</button>` +
+    `${escapeHtml(L.audit)} · ${showRole ? `${escapeHtml(kind)} · ` : ""}${escapeHtml(evidenceId)}</button>` +
     `<div id="${escapeHtml(panelId)}" class="evidence-panel" hidden>` +
     rows.map(([key, value]) => `<div>${escapeHtml(key)}: ${escapeHtml(value)}</div>`).join("") +
     `</div></div>`;
 }
 
-function evidenceListHtml(refs: unknown, kind: "support" | "counter", L: ReportLabels): string {
+function evidenceListHtml(refs: unknown, kind: "support" | "counter", L: ReportLabels, showRole = true): string {
   if (!Array.isArray(refs)) return "";
-  return refs.map((ref, index) => evidenceRefHtml(ref, kind, index, L)).join("");
+  return refs.map((ref, index) => evidenceRefHtml(ref, kind, index, L, showRole)).join("");
 }
 
 type DisplayDetail = {
@@ -210,7 +210,7 @@ function materialBlockHtml(block: unknown, L: ReportLabels, displays: Map<string
     expressions +
     conditionsAndSignals +
     `<div class="label">${escapeHtml(L.limits)}</div>${textListHtml(block.limitations)}` +
-    evidenceListHtml(block.supportingEvidence, "support", L) +
+    evidenceListHtml(block.supportingEvidence, "support", L, !closed) +
     evidenceListHtml(block.counterEvidence, "counter", L) +
     citedAttributionLayersHtml(block, displays, L) +
     `</article>`;
@@ -278,7 +278,7 @@ function limitationsSectionHtml(values: unknown, digest: unknown, L: ReportLabel
     `</section>`;
 }
 
-function readingContractHeaderHtml(report: UnknownRecord, L: ReportLabels): string {
+function readingContractHeaderHtml(report: UnknownRecord, L: ReportLabels, hasClosedBlock: boolean): string {
   const readingContract = isRecord(report.readingContract) ? report.readingContract : {};
   const domains = stringArray(readingContract.domains);
   const target = readingContract.targetPeriod;
@@ -286,7 +286,8 @@ function readingContractHeaderHtml(report: UnknownRecord, L: ReportLabels): stri
     ? `${String(target.start ?? "")} – ${String(target.end ?? "")} · ${String(target.granularity ?? "")}`
     : L.noTarget;
   return `<header class="hero"><h1>${escapeHtml(L.title)}</h1>` +
-    `<p class="sub">${escapeHtml(domains.join(" · "))}</p>` +
+    // The requested domain id is only a routing key: a report with the closed block prints no domain line.
+    (hasClosedBlock ? "" : `<p class="sub">${escapeHtml(domains.join(" · "))}</p>`) +
     `<div class="meta-grid">` +
     metaRow(L.schema, report.schemaVersion, false, L) +
     metaRow(L.system, report.system, false, L) +
@@ -303,7 +304,7 @@ function renderValidatedBodyHtml(report: UnknownRecord, digest: unknown, L: Repo
   // The block's own language decides which neutral sentence N applies; the chrome locale is only the fallback.
   const language = isRecord(report.readingContract) ? resolveReportLocale(report.readingContract.language ?? locale) : locale;
   return `<p class="status-line">${escapeHtml(L.status)}: ${escapeHtml(L.statusValidated)}</p>` +
-    readingContractHeaderHtml(report, L) +
+    readingContractHeaderHtml(report, L, Array.isArray(report.domainAnalysis) && report.domainAnalysis.some((block) => isRecord(block) && isClosedBlock(block, language))) +
     materialSectionHtml(L.structuralDiagnosis, "structural-diagnosis", report.structuralDiagnosis, L, displays, language) +
     materialSectionHtml(L.domainAnalysis, "domain-analysis", report.domainAnalysis, L, displays, language) +
     timelineSectionHtml(report.timeline, L) +

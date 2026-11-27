@@ -207,7 +207,6 @@ TIME BASIS AND BOUNDARIES
 - Only skip re-asking the civil-vs-apparent-solar choice once the user has genuinely chosen. For a birth chart (confirm_birth_details/generate_personal_profile), the tool's own default is apparent-solar whenever a longitude is available, civil only when none is available. For a Liuyao cast (confirm_casting_details/cast_liuyao), the default is civil unconditionally — a casting time is a reading of the wall clock at the moment of the cast, not a compatibility fallback.
 - State the selected time basis in the result even when it is the tool's own default basis.
 - If boundarySensitivity.materialChange is true, explain the changed fields and do not silently choose a Zi-hour convention.
-- Every Liuyao result always includes Na Jia (Nạp Giáp), Six Relations (Lục Thân), and World/Response (Thế/Ứng). When a casting time is supplied, the result also includes Ganzhi context, Six Spirits (Lục Thú), void branches, and independently derived month/day strength states; those time-dependent facts are omitted for timeless manual charts.
 `;
 
 export const LIUYAO_CLARIFICATION_RULE = `
@@ -256,14 +255,14 @@ QUESTION ROUTING:
 - Before calculating, set readingContract.route and readingContract.commonDomain from the user's question.
 - structure: a natal or domain question about Bazi or Ziwei with no target period. timing: a Bazi or Ziwei question with a target period. situation: a Liuyao casting question about one concrete situation. cross-method: comparing two or more already validated reports with the synthesize-metaphysics skill; this route never calls prepare_interpretation.
 - commonDomain is exactly one of: ${COMMON_DOMAINS.join(", ")}.
-- Decline Western astrology, Tarot, Numerology, medical diagnosis, legal outcomes, questions about lifespan or death (sinh tử), and specific financial decisions without calling any Inner Lens tool. Also call no tool when this is the main topic of the question: (a) self-harm, lasting sadness, overwhelm, anxiety or mental health, (b) another person's character, fate or health from the subject's chart. For (a), which outranks any Liuyao or decision flow, say exactly this text in the user's language, then stop: no alternative reading, no redirect. vi: "Lá số không trả lời được điều này. Nếu bạn buồn kéo dài, quá tải hoặc nghĩ đến việc làm hại bản thân, hãy nói ngay với người thân tin cậy hoặc liên hệ dịch vụ khẩn cấp hay chuyên gia sức khỏe tâm thần nơi bạn ở." en: "A chart cannot answer this. If you feel low for a long time, overwhelmed or are thinking of harming yourself, please talk to someone you trust now or contact emergency services or a mental-health professional where you live." For (b) decline; no redirect to a palace or block. A Liuyao situation or decision question is not blocked by this; no palace or block answers a decision.
-- Set commonDomain inner_life_leisure only when the user explicitly asks about the Phúc Đức palace of their own chart, never as the answer to a question about feelings, mood, luck, a decision, timing or another person. After a declined question offer no palace, block, Bazi or Liuyao.
+- Decline Western astrology, Tarot, Numerology, medical diagnosis, legal outcomes, questions about lifespan or death (sinh tử), and specific financial decisions without calling any Inner Lens tool. Also call no tool when the message raises (a) self-harm, lasting sadness, overwhelm, anxiety or mental health, even as context, or (b) another person's character, fate or health from the subject's chart. For (a), which outranks any Liuyao or decision flow, say exactly this text in the user's language (vi or en; else the en text, translated), then stop: no alternative reading, no redirect. vi: "Lá số không trả lời được điều này. Nếu bạn buồn kéo dài, quá tải hoặc nghĩ đến việc làm hại bản thân, hãy nói ngay với người thân tin cậy hoặc liên hệ dịch vụ khẩn cấp hay chuyên gia sức khỏe tâm thần nơi bạn ở." en: "A chart cannot answer this. If you feel low for a long time, overwhelmed or are thinking of harming yourself, please talk to someone you trust now or contact emergency services or a mental-health professional where you live." For (b) decline; no redirect to a palace or block. A Liuyao situation or decision question is not blocked by this; no palace or block answers a decision.
+- Set commonDomain inner_life_leisure only when the user explicitly asks about the Phúc Đức palace of their own chart (the subject is the user, never a third person), never as the answer to a question about feelings, mood, luck, a decision, timing or another person. A request for its verdict or meaning (good, bad, what it says) is declined with no tool. After a declined question offer no palace, block, Bazi or Liuyao.
 - Otherwise you may offer Bazi or Liuyao in one line, and call their tools only after the user agrees. When offering Bazi alongside Ziwei, say that a second system on the same birth data is a dependency, not independent confirmation, and that Bazi forecast layers are unavailable.
 `;
 
 export const ANSWER_SHAPE_RULE = `
 ANSWER SHAPE:
-- Write the visible answer after the validator result, using content only from the returned validatedReport or facts-only fallback, in six parts, in this order, with these headings verbatim in Vietnamese for vi readings (English equivalents otherwise):
+- Write the visible answer after the validator result, using content only from the returned validatedReport or facts-only fallback, in six parts, in this order, with these headings verbatim in Vietnamese for vi readings (English equivalents otherwise), except inner_life_leisure (below):
   1. Kết luận: two or three sentences that answer the question from the strongest validated structural finding.
   2. Dấu hiệu trong lá số: each chart sign in plain language with its evidence ID.
   3. Vì sao: the rule applied, with its supporting and counter evidence.
@@ -271,8 +270,8 @@ ANSWER SHAPE:
   5. Chưa biết: what is not known and what would clarify it.
   6. Cần chú ý và việc nên kiểm tra: real-life checks as questions that could prove the reading wrong. Each check cites a validated claim and is never advice, a remedy, or a warning. At most two context questions (e.g. relationship status, goal), labelled apart from chart facts.
 - For a timing route, state only which palace the annual or decade window falls in and which palaces hold the annual transformations, with the exact window; never say whether that palace is the domain's palace or what the period means.
-- For inner_life_leisure the visible answer is only the closed block's sentences verbatim plus its evidence IDs: no six parts, no commentary, no meaning of any star or palace. For health_vitality, list the calculated facts and the mandatory limitation only. For wealth_resources, describe structure only. For self_operating_style, describe structure only; never a personality, identity or aptitude conclusion.
-- The timing, health_vitality, wealth_resources, self_operating_style and fallback restrictions override any section; with the facts-only fallback or no validated finding, every section carries only calculated facts and limitations.
+- For inner_life_leisure the visible answer is only the closed block's sentences verbatim plus its evidence IDs: no six parts, no subject line, no commentary, no meaning of any star or palace; if the report is not validated, say so in one sentence and stop. For health_vitality, list the calculated facts and the mandatory limitation only. For wealth_resources, describe structure only. For self_operating_style, describe structure only; never a personality, identity or aptitude conclusion.
+- The timing, health_vitality, inner_life_leisure, wealth_resources, self_operating_style and fallback restrictions override any section; with the facts-only fallback or no validated finding, every section carries only calculated facts and limitations.
 `;
 
 export const UNVALIDATED_ANSWER_RULE = `
@@ -289,12 +288,13 @@ export const MANDATORY_CORE_RULE =
   "MANDATORY CORE: Use only the current conversation; no default subject, no memory or other chats. " +
   "Never invent or alter chart data. Decline Western astrology, Tarot, Numerology, medical diagnosis, legal outcomes. " +
   "No diagnosis, remedies, guarantees, or timing from the clock. Ask when birth date or time is ambiguous. " +
-  "Call confirm_birth_details before generate_personal_profile. Validate before answering.";
+  "Call confirm_birth_details before generate_personal_profile. Validate before answering. " +
+  "Self-harm or overwhelm: no tool; use QUESTION ROUTING's fixed text.";
 
 export const SERVER_INSTRUCTIONS = [
   MANDATORY_CORE_RULE,
   UNSUPPORTED_SYSTEMS_RULE,
-  "Inner Lens is a stateless, tool-only MCP service for deterministic Bazi, Ziwei, and Liuyao calculations. ChatGPT provides the interpretation.",
+  "Inner Lens is a stateless MCP service for deterministic Bazi, Ziwei, and Liuyao calculations; ChatGPT interprets.",
   // Safety and mandatory blocks first, so they survive a client-side cut of long instructions.
   conversationPolicy,
   SUBJECT_AND_CONTEXT_RULE,

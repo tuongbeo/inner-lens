@@ -40,8 +40,8 @@ export function findForbiddenPhrases(text: string): string[] {
  */
 const CLOSED_BLOCK_FORBIDDEN: readonly RegExp[] = [
   // Psychology / mental health / emotion
-  /tâm lý|sức kh(?:ỏe|oẻ) tinh thần|cảm xúc|tâm trạng/giu,
-  /\bpsycholog\w*|\bemotion\w*|\bmental(?:ly)? (?:health|state|well-?being)\b|\bmood\b/giu,
+  /tâm lý|sức kh(?:ỏe|oẻ) tinh thần|cảm xúc|tâm trạng|may rủi|hạnh phúc/giu,
+  /\bpsycholog\w*|\bemotion\w*|\bmental(?:ly)?[ -](?:health|state|well-?being)\b|\bmood\b|\bwell-?being\b|\bluck\b/giu,
   /心理|情绪|精神健康|精神状态/gu,
   // "Spirit good or bad"
   /tinh thần (?:tốt |xấu )?hay (?:xấu|tốt)|tinh thần (?:tốt|xấu)/giu,

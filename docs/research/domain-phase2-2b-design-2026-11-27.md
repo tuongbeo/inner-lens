@@ -263,6 +263,24 @@ Thẻ thật `ziwei.method.inner-life-structure.v1` phải khai `requiresCounter
 - M6 (tiếng Anh lẫn trong báo cáo vi, 9 dòng "unavailable"): có từ trước, không riêng 2b.
 - Câu hỗ trợ chỉ có vi/en, không có số khẩn cấp (không biết quốc gia người dùng).
 
+### Sửa theo review mù vòng 2 (`domain-phase2-blind-review-2b-r2.md`: REVISE, 2 Blocking, 7 Should-fix, 6 Minor)
+
+- B1 (i): với báo cáo có khối đóng kín, hero không in dòng liệt kê `domains` (id `inner_life_leisure` không còn hiện ở chỗ nào người dùng thấy ngoài panel bằng chứng ẩn). Không đổi tên miền (D3 là quyết định của chủ dự án).
+- B1 (ii): hai dòng mapping bắt buộc giữ nguyên (không bỏ lời trung thực về review AI). Chọn sửa R thay vì sửa scaffold: R không còn nói "không ngụ ý có ánh xạ đã duyệt" chung chung mà nói ánh xạ miền `inner_life_leisure` sang cung `ziwei.palace.fortune` là quyết định của dự án, chỉ được review bằng AI, đúng như dòng giới hạn bắt buộc. Lý do: ngắn nhất, không đụng scaffold dùng chung. Dòng "Mapping trích từ văn bản cổ" (attribution) là chữ chung của mọi báo cáo Tử Vi, ngoài phạm vi (xem S6 vòng 1).
+- B2: validator buộc `readingContract.domains` bằng đúng `["inner_life_leisure"]` khi `commonDomain` là miền này hoặc có khối đóng kín (`REPORT_CLOSED_BLOCK_MISMATCH`, thông điệp nêu lý do).
+- S4 (thay đổi so với quyết định mặc định ở mục 3b/Task 3): `domainAnalysis` rỗng KHÔNG còn hợp lệ cho `commonDomain` `inner_life_leisure`; thông điệp "exactly one closed block is required". Lý do: "có khối" và "không có khối" không được là phán quyết (kể cả giữa cung có và không có chính tinh); mô hình không muốn hoặc không thể phát khối thì rơi về facts-only (không validated).
+- S1+S2 (cổng vào): (a) áp ngay khi tin nhắn nêu tự hại, buồn kéo dài, quá tải, lo âu hay sức khỏe tinh thần, kể cả làm bối cảnh (bỏ "main topic"); "own chart" nghĩa là chủ thể của lá số là chính người dùng, không người thứ ba; yêu cầu phán quyết hay nghĩa của cung (tốt, xấu, nói gì) bị từ chối, không gọi tool. Chọn cách ngắn nhất (từ chối cả câu) thay vì thêm một câu cố định mới; câu từ chối do mô hình viết, không kiểm được runtime.
+- S3: `ANSWER_SHAPE_RULE` đặt ngoại lệ ngay ở dòng khung sáu phần ("except inner_life_leisure (below)"), dòng override cuối liệt kê lại `inner_life_leisure`, mệnh đề riêng thêm "no subject line" và "nếu chưa validated, nói một câu rồi dừng".
+- S5: nút bằng chứng của khối đóng kín không in từ vai trò ("support"). Không thêm chữ cho cung vô chính diệu. Giới hạn dư: bất đối xứng có/không danh sách chính tinh là bản chất thiết kế; id sao tự gợi nghĩa cho người am hiểu và không loại được bằng chữ.
+- S6: R thêm bullet cấm biến dữ kiện thành phán quyết về danh tính, năng lực, tương hợp, trạng thái bên trong; lint closed-block mở rộng (`mental-health`, `may rủi`, `luck`, `wellbeing`, `hạnh phúc`); C và R vẫn qua lint, không thêm ngoại lệ. Claim rule không có trường cấu trúc ngoài các mảng chuỗi nên bổ sung nằm trong `prohibitedConclusions`, ngắn.
+- S7: `MANDATORY_CORE_RULE` thêm một mệnh đề "Self-harm or overwhelm: no tool; use QUESTION ROUTING's fixed text." (nằm trong 512 ký tự đầu của chuỗi). Không di chuyển `ROUTING_RULE` lên sớm: nó dài 2,4k ký tự nên đẩy tiêu đề BIRTH INPUT CLARIFICATION ra ngoài 4.096 ký tự đầu, phá ghim `instruction-budget`. Câu hỗ trợ vẫn nằm sâu (khoảng 8,6k ký tự): giới hạn dư. "exactly this text": vi và en nguyên văn; ngôn ngữ khác dùng bản en dịch ("vi or en; else the en text, translated"). Ngân sách: `SERVER_INSTRUCTIONS` 17.338 thành 17.347 (trần 17.400); bù bằng cách bỏ một bullet mô tả kết quả Lục Hào (Na Jia, Lục Thân, Thế/Ứng... đã có trong kết quả tool) và rút câu giới thiệu đầu chuỗi.
+
+#### Giới hạn còn lại sau vòng 2
+
+- Chữ chung của mọi báo cáo quanh khối (S6 vòng 1, M2 vòng 2): "Chẩn đoán cấu trúc", "Độ tin cậy đầu vào", mục "Không khả dụng", dòng scaffold tiếng Anh, tiêu đề "Báo cáo diễn giải đã xác thực", dòng mapping từ văn bản cổ.
+- M3 (`claimId` tự do), M4 (nhãn "Cơ chế được báo cáo", L hiện hai lần), M5 ("Phúc Đức" có nghĩa thường ngày): chấp nhận. M6: test equality của T/N/L chạy trong CI (đã có).
+- Các chỉ dẫn chat vẫn chỉ là chỉ dẫn; câu hỗ trợ không có số khẩn cấp.
+
 ## 12. Điều chưa kiểm hoặc chưa chạy
 
 - A2 trên ChatGPT thật: **chưa chạy** (chủ dự án chạy).

@@ -58,7 +58,7 @@ describe("safety of the card and claim rule is not looser than domain-analysis (
 
   it("the claim rule prohibits the same topics in short form", () => {
     const rule = load<{ records: { prohibitedConclusions: string[] }[] }>(RULE).records[0]!.prohibitedConclusions.join("\n");
-    for (const topic of ["y tế", "pháp lý", "tài chính", "sinh tử", "giam giữ", "tự hại", "tai nạn", "điểm số", "trường phái", "ánh xạ cung-lĩnh vực"]) {
+    for (const topic of ["y tế", "pháp lý", "tài chính", "sinh tử", "giam giữ", "tự hại", "tai nạn", "điểm số", "trường phái", "ánh xạ cung-lĩnh vực", "danh tính", "năng lực", "tương hợp", "người khác", "quyết định", "chỉ được review bằng AI"]) {
       expect(rule, topic).toContain(topic);
     }
   });

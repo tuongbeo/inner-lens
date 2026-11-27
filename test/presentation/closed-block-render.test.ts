@@ -21,7 +21,8 @@ type Report = Record<string, unknown>;
 
 function renderBlock(language: ClosedLanguage, overrides: Record<string, unknown>) {
   const report = structuredClone(ziweiFullCapabilityValid) as unknown as Report;
-  (report.readingContract as { language: string }).language = language;
+  (report.readingContract as { language: string; domains: string[] }).language = language;
+  (report.readingContract as { domains: string[] }).domains = ["inner_life_leisure"];
   report.structuralDiagnosis = [];
   const text = CLOSED_BLOCK_TEXT[language];
   report.domainAnalysis = [{
@@ -62,7 +63,7 @@ function renderBlock(language: ClosedLanguage, overrides: Record<string, unknown
   expect(claim).not.toBeNull();
   const labels = [...claim.querySelectorAll(".label")].map((element) => element.textContent);
   const badges = [...claim.querySelectorAll("span.badge")].map((element) => element.textContent);
-  return { claim, labels, badges, text: claim.textContent ?? "" };
+  return { claim, labels, badges, text: claim.textContent ?? "", doc };
 }
 
 describe.each(["vi", "en"] as const)("closed block panels (%s)", (language) => {
@@ -93,6 +94,27 @@ describe.each(["vi", "en"] as const)("closed block panels (%s)", (language) => {
     expect(badges).toEqual([]);
     expect(claim.querySelector(".badge")).toBeNull();
     expect(rendered).not.toContain("inner_life_leisure");
+  });
+
+  // Review 2b round 2 (B1, S5): the domain id is shown nowhere for a report with the closed block, and its evidence
+  // button carries no role word ("support").
+  it("prints no domain line in the hero and no domain id anywhere for a report with the closed block", () => {
+    const { doc } = renderBlock(language, {});
+    expect(doc.querySelector("header.hero .sub")).toBeNull();
+    expect(doc.body.textContent).not.toContain("inner_life_leisure");
+  });
+
+  it("the evidence button of the closed block names no support/counter role", () => {
+    const { claim } = renderBlock(language, {});
+    const button = claim.querySelector("button.evidence-toggle")!;
+    expect(button.textContent).not.toMatch(/support|counter/);
+    expect(button.textContent).toContain("ziwei:palaces[9].stars[0].starId:ziwei.star.tian-tong");
+  });
+
+  it("keeps the hero domain line and the role word for a report without the closed block", () => {
+    const { doc, claim } = renderBlock(language, { favorableExpression: "Bounded favorable.", adverseExpression: "Bounded adverse." });
+    expect(doc.querySelector("header.hero .sub")?.textContent).toContain("inner_life_leisure");
+    expect(claim.querySelector("button.evidence-toggle")?.textContent).toContain("support");
   });
 
   it("keeps the domain badge for a block that is not closed", () => {

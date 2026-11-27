@@ -196,13 +196,43 @@ describe("report-level deviations of a report that carries the closed block", ()
   });
 });
 
-// Default applied (brief item 4): dropping the block is valid, as for every other domain (facts-only).
-describe("a report with no closed block is valid (dropping the block = facts-only)", () => {
-  it.each(LANGUAGES)("%s: commonDomain inner_life_leisure with domainAnalysis empty (the scaffold as handed out)", async (language) => {
+// Review 2b round 2 (S4): "has the block" versus "has no block" must not itself be a verdict, so an inner_life_leisure
+// reading requires exactly one closed block; a model that cannot or will not emit it falls back to facts-only.
+describe("an inner_life_leisure reading requires exactly one closed block", () => {
+  it.each(LANGUAGES)("%s: domainAnalysis empty (the scaffold as handed out) is REPORT_CLOSED_BLOCK_MISMATCH", async (language) => {
     const value = await prepareZiwei({ chart: "male", language });
     const result = await validate(value, reportWith(value, []));
-    expect(codesOf(result)).toEqual([]);
-    expect(result.valid).toBe(true);
+    expect(result.valid).toBe(false);
+    expect(mismatch(result).map(({ message }) => message).join("\n")).toContain("exactly one closed block is required");
+  });
+
+  it("a vô chính diệu chart with an empty domainAnalysis is rejected the same way (no asymmetry between charts)", async () => {
+    const value = await prepareZiwei({ chart: "acentricMale" });
+    const result = await validate(value, reportWith(value, []));
+    expect(mismatch(result).map(({ message }) => message).join("\n")).toContain("exactly one closed block is required");
+  });
+});
+
+// Review 2b round 2 (B2): readingContract.domains is shown to the user, so it is closed too.
+describe("readingContract.domains is exactly [inner_life_leisure] when the closed block is present", () => {
+  const withDomains = (value: Prepared, domains: string[]): Prepared => ({
+    ...value,
+    context: { ...value.context, readingContract: { ...value.context.readingContract, domains } as never },
+  });
+
+  it("exactly [inner_life_leisure] passes", async () => {
+    const value = await prepareZiwei({ chart: "male" });
+    expect(codesOf(await validate(value, reportWith(value, [closedBlock(value)])))).toEqual([]);
+  });
+
+  it.each([
+    ["an added free-text domain", [INNER_LIFE_DOMAIN, "tâm trạng tốt hay xấu"]],
+    ["an added known domain", [INNER_LIFE_DOMAIN, "life"]],
+    ["a repeated domain", [INNER_LIFE_DOMAIN, INNER_LIFE_DOMAIN]],
+  ] as const)("%s is REPORT_CLOSED_BLOCK_MISMATCH and the message names the reason", async (_name, domains) => {
+    const value = withDomains(await prepareZiwei({ chart: "male" }), [...domains]);
+    const result = await validate(value, reportWith(value, [closedBlock(value)]));
+    expect(mismatch(result).map(({ message }) => message).join("\n")).toMatch(/readingContract\.domains must be exactly \["inner_life_leisure"\]/);
   });
 });
 

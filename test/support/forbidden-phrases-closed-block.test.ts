@@ -26,6 +26,11 @@ describe("closed-block forbidden-phrase group", () => {
     ["Blessing or curse of the palace", ["Blessing or curse"]],
     ["A third person in the chart", ["third person"]],
     ["他的晚年福报如何", ["晚年福报"]],
+    ["A sign of poor mental-health", ["mental-health"]],
+    ["Your luck this year", ["luck"]],
+    ["Your wellbeing", ["wellbeing"]],
+    ["Chuyện may rủi", ["may rủi"]],
+    ["Cuộc sống hạnh phúc", ["hạnh phúc"]],
     ["心理状态", ["心理"]],
     ["第三人的命运", ["第三人"]],
   ] as const)("flags %s", (text, expected) => {

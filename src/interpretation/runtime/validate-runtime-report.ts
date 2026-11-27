@@ -434,7 +434,7 @@ function closedBlockDeviations(context: InterpretationContextV1, block: ClosedBl
  * Closed structural block (wave 2b, design 2a, approved M2/E1/E2/E3): a block recognised by any of its markers must
  * equal the template exactly, and a report carrying one has no other content channel. Every violation is
  * REPORT_CLOSED_BLOCK_MISMATCH and the message quotes the required sentence or set so the model can repair it.
- * An inner_life_leisure reading admits no block other than the closed block.
+ * An inner_life_leisure reading admits no block other than the closed block and requires exactly one.
  */
 function validateClosedBlock(state: ValidationState): void {
   if (state.report === null || state.context === null) return;
@@ -466,7 +466,16 @@ function validateClosedBlock(state: ValidationState): void {
   for (const path of others) {
     error(state, CLOSED_BLOCK_MISMATCH, path, `A ${CLOSED_BLOCK_DOMAIN} report admits only the closed structural block of ${CLOSED_BLOCK_CARD_ID}; no other block may be present.`);
   }
-  if (closed.length === 0) return;
+  // Review 2b round 2 (B2): the requested domains are shown to the user, so they are closed to exactly the one id.
+  const { domains } = context.readingContract;
+  if (domains.length !== 1 || domains[0] !== CLOSED_BLOCK_DOMAIN) {
+    error(state, CLOSED_BLOCK_MISMATCH, "/report/readingContract/domains", `Closed structural block: readingContract.domains must be exactly ["${CLOSED_BLOCK_DOMAIN}"].`);
+  }
+  // Review 2b round 2 (S4): having the block and not having it must not be a verdict, so the reading requires it.
+  if (closed.length === 0) {
+    error(state, CLOSED_BLOCK_MISMATCH, "/report/domainAnalysis", `A ${CLOSED_BLOCK_DOMAIN} report requires the closed structural block of ${CLOSED_BLOCK_CARD_ID}: exactly one closed block is required in domainAnalysis (when it cannot be emitted, the answer falls back to facts-only).`);
+    return;
+  }
   if (closed.length > 1) {
     error(state, CLOSED_BLOCK_MISMATCH, closed[1]!, "A report carries exactly one closed structural block.");
   }

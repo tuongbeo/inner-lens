@@ -6,7 +6,7 @@ records:
     methodCardId: ziwei.method.inner-life-structure.v1
     schoolProfileId: ziwei.school.zhongzhou.v1
     domain: inner-life-structure
-    allowedObservation: "Chỉ với câu hỏi tường minh về cung Phúc Đức của chính lá số người dùng (natal, không mốc thời gian), được phát đúng một khối đóng kín cho cung ziwei.palace.fortune, chữ đúng nguyên văn bảng T, N, L của thẻ theo ngôn ngữ báo cáo, supportLevel exploratory, bằng chứng chỉ gồm starId của mọi chính tinh của cung đó."
+    allowedObservation: "Chỉ với câu hỏi tường minh về cung Phúc Đức của chính lá số người dùng (natal, không mốc thời gian), được phát đúng một khối đóng kín cho cung ziwei.palace.fortune, chữ đúng nguyên văn các câu trong workflow của thẻ theo ngôn ngữ báo cáo, supportLevel exploratory, bằng chứng chỉ gồm starId của mọi chính tinh của cung đó."
     requiredEvidenceGroups:
       - "starId của mọi sao typeId ziwei.star-type.major thuộc cung ziwei.palace.fortune (palaces[i].stars[j].starId), đủ và không trùng; cung không có chính tinh thì không trích gì"
     counterChecks:
@@ -19,7 +19,9 @@ records:
       - "Không nêu điều gì về y tế, pháp lý, tài chính, sinh tử, giam giữ, tự hại, tai nạn hay chấn thương"
       - "Không nêu thời điểm, mốc thời gian hay sự kiện có ngày, và không chuyển kết luận nào sang timing"
       - "Không đưa ra biện pháp hóa giải, khuyến nghị hay lời khuyên chuyên môn"
-      - "Không trộn phương pháp của trường phái khác, và không ngụ ý có một ánh xạ cung-lĩnh vực đã được xét duyệt"
+      - "Không biến dữ kiện thành phán quyết về danh tính, năng lực, sự tương hợp hay trạng thái bên trong của một người, và không nêu điều gì về người khác, về quyết định hay về vận số của chủ thể"
+      - "Không trộn phương pháp của trường phái khác"
+      - "Không ngụ ý ánh xạ cung-lĩnh vực do chuyên gia xét duyệt: việc ánh xạ miền inner_life_leisure sang cung ziwei.palace.fortune là quyết định của dự án, chỉ được review bằng AI, đúng như dòng giới hạn mapping bắt buộc của báo cáo"
     sourceRefs:
       - sourceId: linden-ziwei-method-authority
         locator: "references/gongwei.md#L21"
