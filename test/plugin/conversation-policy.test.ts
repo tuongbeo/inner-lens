@@ -52,11 +52,11 @@ const unchangedContractHashes = {
   // Domain framework Phase 1a adds optional readingContract.route and readingContract.commonDomain to the input,
   // and to the reading contract carried in this output schema.
   // Wave 2b adds the ninth commonDomain enum member inner_life_leisure to both (input and output reading contract).
-  prepare_interpretation: "9ddd00ad90fee83e63e505656b3865d01912c9479f1e2e31165bd31d2259ff71",
+  prepare_interpretation: "878976468782f7e4a3b8856721a75bb217644f45cb8734ab9a5e23aa27db2b0a",
   // Layers P1 adds the optional attributionDisplays field to this output schema; its concordance is narrowed to agree|single-source (spec 4.2).
   // Domain framework Phase 1a adds optional readingContract.route and readingContract.commonDomain to the input.
   // Wave 2b adds the ninth commonDomain enum member inner_life_leisure to that input.
-  validate_interpretation_report: "ea2c6e0bcaa4dc86858b13aa0d60fa44d152c180bf8e71a6f415d83d5aed8678",
+  validate_interpretation_report: "dec83918f7c120ab6211ec603bbd4449d435237888614cff1af8d50c8f0bad61",
   calculate_ziwei_temporal_profile: "357a26ddff9fc1b1adb4435cd1788725c22ea43d7cfbe025f9c421a98d54b60b",
 } as const;
 

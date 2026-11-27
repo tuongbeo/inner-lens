@@ -98,12 +98,13 @@ Một khối cho cung đích `ziwei.palace.fortune`. Mỗi mẫu là một câu,
 | Trường | vi | en |
 |---|---|---|
 | `domain` | `inner_life_leisure` | `inner_life_leisure` |
-| `centralFinding` | "Cung có nhãn Phúc Đức trong lá số này được liệt kê dưới đây như dữ kiện cấu trúc." | "The palace labelled Phúc Đức in this chart is listed below as structural facts." |
+| `centralFinding` | "Cung có nhãn Phúc Đức trong lá số này được nêu ở đây như nhãn cấu trúc." | "The palace labelled Phúc Đức in this chart is named here as a structural label." |
 | `mechanism` | "Tên cung chỉ là nhãn vị trí cấu trúc trong lá số." | "The palace name is only a structural position label in the chart." |
 | N (hai trường biểu thức) | "Không áp dụng cho khối cấu trúc này." | "Not applicable to this structural block." |
 | `limitations` (L, cũng là dòng bắt buộc cấp báo cáo) | "Chỉ liệt kê dữ kiện cấu trúc của một cung; không kết luận về cảm xúc, tâm lý, sức khỏe, may rủi, quyết định hay người khác, và không thay thế chuyên gia." | "Only the structural facts of one palace are listed; no conclusion about emotions, psychology, health, luck, decisions or other people, and this does not replace a professional." |
 
 Ghi chú về chữ:
+- `centralFinding` đổi theo quyết định chủ dự án, chờ review mù Task 6: bỏ "được liệt kê dưới đây" vì cung vô chính diệu không có gì để liệt kê (khối vẫn luôn sinh, bằng chứng rỗng hợp lệ).
 - Chữ "Phúc Đức" giữ nguyên làm nhãn; tôi **không** dịch sang "Fortune/Happiness/Blessing" vì mọi bản dịch đều đọc như phán quyết. Nhãn tiếng Anh trong dữ liệu (`ziwei.palace.fortune`, nhãn "Fortune") vẫn hiện ở danh sách bằng chứng; đó là id kỹ thuật như mọi khối khác, không bỏ được trừ khi đổi renderer rộng hơn (ngoài phạm vi).
 - Dòng L có nêu các miền bị loại (cảm xúc, tâm lý, sức khỏe...). Cách này theo đúng tiền lệ `DOMAIN_LIMITATIONS` (`src/interpretation/runtime/domain-limitations.ts`: dòng sức khỏe và tài chính cũng nêu tên miền bị loại). Rủi ro: câu phủ định nêu tên miền có thể gợi miền đó. Tiền lệ cũ chấp nhận; reviewer mù ở Task 6 phải kiểm riêng điểm này (bài học "kiểm mọi chữ bắt buộc có đọc như phán quyết không").
 - Lint chữ cấm (`test/support/forbidden-phrases.ts`) cần một ngoại lệ có tên cho đúng hằng số L và câu hỗ trợ ở mục 4, không phải ngoại lệ theo mẫu regex.

@@ -93,17 +93,17 @@ const canonicalCompatibilityManifest = deepFreeze({
     "prepare-interpretation-input": {
       "impact": "shared",
       "state": "active",
-      "version": "sha256:1c01ae47f2f63f318257b342ff3d56ecd7b614ff5314c131c9e4289b360f49f0"
+      "version": "sha256:5b5971db6cb07d96579c072c638bafd1b03c5173bb093e53f069d92548ea91b4"
     },
     "prepare-interpretation-output": {
       "impact": "shared",
       "state": "active",
-      "version": "sha256:ddd3fde82c2201fbfac6ff33c89f3b3875cf4228568ea76fc99afc06b24cde0b"
+      "version": "sha256:b2e2962db18dae7020679f03ddd89d843fa42f3864a8eed2a04bff26e274aa65"
     },
     "validate-interpretation-input": {
       "impact": "shared",
       "state": "active",
-      "version": "sha256:f52f8fbc7d44d46907c9af26fdae4f7b4b4a9b2573ee002611051fe2d2739a5d"
+      "version": "sha256:5e9f0255eb4a6672358382aa0759abbb4cbb4c2454220b7d7b5776bcf1f678e5"
     },
     "validate-interpretation-output": {
       "impact": "shared",

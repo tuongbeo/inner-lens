@@ -2,8 +2,10 @@ import { expect } from "vitest";
 
 import type { ZiweiProfile } from "../../src/calculators/ziwei/types.js";
 import type { InterpretationContextV1 } from "../../src/interpretation/runtime/contracts.js";
+import { cardInScope } from "../../src/interpretation/runtime/attribution-scope.js";
 import { prepareInterpretation } from "../../src/interpretation/runtime/prepare-interpretation.js";
-import { validateRuntimeReport } from "../../src/interpretation/runtime/validate-runtime-report.js";
+import { validateRuntimeReport, validateRuntimeReportForTest } from "../../src/interpretation/runtime/validate-runtime-report.js";
+import { runtimeValidationManifest, type RuntimeValidationManifestV2 } from "../../src/standards/generated/runtime-validation-manifest.js";
 import {
   CLOSED_BLOCK_FIXED,
   CLOSED_BLOCK_TEXT,
@@ -16,6 +18,58 @@ import { buildInnerLifeFixtures, palaceIndex } from "./inner-life-fixture.js";
 
 export const ZIWEI_SCHOOL = "ziwei.school.zhongzhou.v1";
 export const BAZI_SCHOOL = "bazi.school.ziping-structure.v1";
+
+/**
+ * Immutable future-capability fixture (same seam as test/interpretation/runtime-report-validation.test.ts): the real
+ * runtime manifest plus the 2b card and claim rule as ACTIVE, so these tests do not depend on Task 5 (card file) or
+ * Task 7 (activation). The card/claim rule do not exist in the generated manifest yet; the fixture is the only place
+ * that declares them. Everything else (prepareInterpretation, scoping via cardInScope, the validator) is production code.
+ */
+const INNER_LIFE_METHOD = Object.freeze({
+  id: INNER_LIFE_CARD_ID,
+  version: 1,
+  system: "ziwei",
+  schoolProfileId: ZIWEI_SCHOOL,
+  order: 99,
+  classification: "primary",
+  state: "active",
+  requires: [ZIWEI_SCHOOL],
+  claimRuleIds: [INNER_LIFE_RULE_ID],
+  allowedClaimCategories: ["domain-reflection"],
+  prohibitedClaimCategories: [],
+  obligationIds: ["closed-structural-block"],
+  requiresCountercheck: false,
+  temporalLayers: ["natal"],
+  requiredSafetyCategories: [],
+  attributionCatalog: false,
+});
+
+export const FIXTURE_MANIFEST = Object.freeze({
+  ...runtimeValidationManifest,
+  methods: [...runtimeValidationManifest.methods, INNER_LIFE_METHOD],
+  claimRuleOwner: { ...runtimeValidationManifest.claimRuleOwner, [INNER_LIFE_RULE_ID]: INNER_LIFE_CARD_ID },
+  claimRules: {
+    ...runtimeValidationManifest.claimRules,
+    [INNER_LIFE_RULE_ID]: Object.freeze({ id: INNER_LIFE_RULE_ID, owner: INNER_LIFE_CARD_ID, claimType: "domain-reflection", temporalLayers: ["natal"] }),
+  },
+}) as unknown as RuntimeValidationManifestV2;
+
+/** The real context with the 2b card planned as active when (and only when) production scoping puts it in the plan. */
+export function withInnerLifeCard(context: InterpretationContextV1): InterpretationContextV1 {
+  if (!cardInScope(INNER_LIFE_CARD_ID, context.readingContract.commonDomain)) return context;
+  return {
+    ...context,
+    methodPlan: [...context.methodPlan, {
+      methodCardId: INNER_LIFE_CARD_ID,
+      order: 99,
+      classification: "primary" as const,
+      temporalLayer: "natal" as const,
+      status: "active" as const,
+      prerequisites: [{ id: ZIWEI_SCHOOL, satisfied: true, reason: null }],
+      obligations: ["closed-structural-block"],
+    }] as never,
+  };
+}
 
 export type ChartKey = "male" | "female" | "acentricMale";
 
@@ -42,13 +96,13 @@ export async function prepareZiwei(options: { chart?: ChartKey; language?: Close
   const language = options.language ?? "vi";
   const commonDomain = "commonDomain" in options ? options.commonDomain : INNER_LIFE_DOMAIN;
   const readingContract = ziweiContract(commonDomain, options.domains ?? [INNER_LIFE_DOMAIN], language);
-  const context = await prepareInterpretation({
+  const realContext = await prepareInterpretation({
     system: "ziwei",
     canonicalResult: canonicalResult as never,
-    // Cast: "inner_life_leisure" is outside the CommonDomain union until the enum is added.
     readingContract: readingContract as never,
   });
-  return { canonicalResult, readingContract, context, language };
+  // `context` is the fixture context (card active); `realContext` is what production prepares today.
+  return { canonicalResult, readingContract, context: withInnerLifeCard(realContext), realContext, language };
 }
 
 export type Prepared = Awaited<ReturnType<typeof prepareZiwei>>;
@@ -135,11 +189,23 @@ export function reportWith(value: Prepared, blocks: Block[], overrides: Block = 
   return { ...report, ...overrides };
 }
 
+/** Validates against the fixture (card active in manifest and plan). */
 export function validate(value: Prepared, report: unknown) {
-  return validateRuntimeReport({
+  return validateRuntimeReportForTest({
     canonicalResult: value.canonicalResult as never,
     readingContract: value.readingContract as never,
     preparedContextDigest: value.context.preparedContextDigest,
+    report,
+    attempt: 1,
+  }, { runtimeManifest: FIXTURE_MANIFEST, prepareInterpretation: async () => value.context });
+}
+
+/** Validates with the production validator and artifacts (the card does not exist there yet). */
+export function validateReal(value: Prepared, report: unknown) {
+  return validateRuntimeReport({
+    canonicalResult: value.canonicalResult as never,
+    readingContract: value.readingContract as never,
+    preparedContextDigest: value.realContext.preparedContextDigest,
     report,
     attempt: 1,
   });
