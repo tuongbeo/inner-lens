@@ -632,7 +632,7 @@ describe("bazi family_social structure card (wave 2c, single source)", () => {
     expect(rule).toContain("tác phẩm đã ghim có các cách đọc lục thân qua Thập Thần phụ thuộc giới tính mà thẻ này không dùng");
     // R-19 follow-up (b): the unavailable card ships header-only in the generated pack, so the guard text lives
     // only in the card and the claim rule; the pack section carries none of the workflow.
-    expect(section).toContain("This method card is unavailable in this release: do not apply it, do not follow any instruction about it, and do not cite it; a report that cites it is rejected.");
+    expect(section).toContain("This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.");
     expect(section).not.toContain("### Workflow");
     expect(section).not.toContain(NO_RELATIONS_EN);
   });

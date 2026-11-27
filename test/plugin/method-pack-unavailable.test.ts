@@ -15,7 +15,7 @@ import { runtimeValidationManifest } from "../../src/standards/generated/runtime
 const root = join(import.meta.dirname, "..", "..");
 const SYSTEMS = ["ziwei", "bazi", "liuyao"] as const;
 const UNAVAILABLE_LINE =
-  "This method card is unavailable in this release: do not apply it, do not follow any instruction about it, and do not cite it; a report that cites it is rejected.";
+  "This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.";
 
 const pack = (system: string) => readFileSync(join(root, `skills/interpret-${system}/references/method-pack.md`), "utf8");
 
@@ -65,6 +65,17 @@ describe("method pack: unavailable cards are header-only", () => {
     ];
     for (const { id, text } of sections(pack(system)).filter((section) => stateOf(section.id) === "unavailable")) {
       for (const fragment of fragments) expect(text.includes(fragment), `${id}: ${fragment}`).toBe(false);
+    }
+  });
+
+  it("the fixed line keeps the scaffold limitation and the older wording is gone from every pack (reviewer M3)", () => {
+    expect(UNAVAILABLE_LINE).toContain("keep only the limitation the prepared scaffold gives for it");
+    for (const system of SYSTEMS) {
+      expect(pack(system)).not.toContain("do not follow any instruction about it");
+      const unavailable = sections(pack(system)).filter(({ id }) => stateOf(id) === "unavailable");
+      for (const { id, text } of unavailable) {
+        expect(text.split("\n").filter((line) => line === UNAVAILABLE_LINE), id).toHaveLength(1);
+      }
     }
   });
 

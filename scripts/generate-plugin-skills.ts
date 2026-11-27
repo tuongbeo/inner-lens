@@ -468,7 +468,7 @@ function escapeRawHtmlOpeners(value: string): string {
  * Active cards render exactly as before. A card absent from the manifest (synthetic test catalogs) renders in full.
  */
 export const UNAVAILABLE_CARD_LINE =
-  "This method card is unavailable in this release: do not apply it, do not follow any instruction about it, and do not cite it; a report that cites it is rejected.";
+  "This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.";
 
 function isUnavailableCard(cardId: string): boolean {
   return runtimeValidationManifest.methods.some((method) => method.id === cardId && method.state === "unavailable");

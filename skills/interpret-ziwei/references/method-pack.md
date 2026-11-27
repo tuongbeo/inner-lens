@@ -24,7 +24,7 @@ Apply these cards in the declared order below only when this profile is selected
 - Topic: `verify-chart`
 - Activation state: `unavailable`
 
-This method card is unavailable in this release: do not apply it, do not follow any instruction about it, and do not cite it; a report that cites it is rejected.
+This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.
 
 **End method card:** `ziwei.method.verify-chart.v1`
 
@@ -200,7 +200,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Topic: `palace-network`
 - Activation state: `unavailable`
 
-This method card is unavailable in this release: do not apply it, do not follow any instruction about it, and do not cite it; a report that cites it is rejected.
+This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.
 
 **End method card:** `ziwei.method.palace-network.v1`
 
@@ -403,7 +403,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Topic: `timing`
 - Activation state: `unavailable`
 
-This method card is unavailable in this release: do not apply it, do not follow any instruction about it, and do not cite it; a report that cites it is rejected.
+This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.
 
 **End method card:** `ziwei.method.timing.v1`
 
@@ -739,7 +739,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Topic: `family-property-domain`
 - Activation state: `unavailable`
 
-This method card is unavailable in this release: do not apply it, do not follow any instruction about it, and do not cite it; a report that cites it is rejected.
+This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.
 
 **End method card:** `ziwei.method.family-property-domain.v1`
 

@@ -28,7 +28,7 @@ Apply these cards in the declared order below only when this profile is selected
 - Topic: `verify-chart`
 - Activation state: `unavailable`
 
-This method card is unavailable in this release: do not apply it, do not follow any instruction about it, and do not cite it; a report that cites it is rejected.
+This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.
 
 **End method card:** `bazi.method.verify-chart.v1`
 
@@ -39,7 +39,7 @@ This method card is unavailable in this release: do not apply it, do not follow 
 - Topic: `seasonal-strength`
 - Activation state: `unavailable`
 
-This method card is unavailable in this release: do not apply it, do not follow any instruction about it, and do not cite it; a report that cites it is rejected.
+This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.
 
 **End method card:** `bazi.method.seasonal-strength.v1`
 
@@ -144,7 +144,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Topic: `relations`
 - Activation state: `unavailable`
 
-This method card is unavailable in this release: do not apply it, do not follow any instruction about it, and do not cite it; a report that cites it is rejected.
+This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.
 
 **End method card:** `bazi.method.relations.v1`
 
@@ -155,7 +155,7 @@ This method card is unavailable in this release: do not apply it, do not follow 
 - Topic: `domain-analysis`
 - Activation state: `unavailable`
 
-This method card is unavailable in this release: do not apply it, do not follow any instruction about it, and do not cite it; a report that cites it is rejected.
+This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.
 
 **End method card:** `bazi.method.domain-analysis.v1`
 
@@ -166,7 +166,7 @@ This method card is unavailable in this release: do not apply it, do not follow 
 - Topic: `timing`
 - Activation state: `unavailable`
 
-This method card is unavailable in this release: do not apply it, do not follow any instruction about it, and do not cite it; a report that cites it is rejected.
+This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.
 
 **End method card:** `bazi.method.timing.v1`
 
@@ -349,7 +349,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 - Topic: `family-structure`
 - Activation state: `unavailable`
 
-This method card is unavailable in this release: do not apply it, do not follow any instruction about it, and do not cite it; a report that cites it is rejected.
+This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.
 
 **End method card:** `bazi.method.family-structure.v1`
 
@@ -502,6 +502,6 @@ Apply these cards in the declared order below only when this profile is selected
 - Topic: `climate-adjustment`
 - Activation state: `unavailable`
 
-This method card is unavailable in this release: do not apply it, do not follow any instruction about it, and do not cite it; a report that cites it is rejected.
+This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.
 
 **End method card:** `bazi.method.climate-adjustment.v1`
