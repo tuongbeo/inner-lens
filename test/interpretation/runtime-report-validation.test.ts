@@ -831,8 +831,8 @@ describe("runtime report validation", () => {
     }
     const cardBoundCodes = new Set(["REPORT_DOMAIN_TARGET_PALACE_MISSING", "REPORT_DOMAIN_METHOD_CARD_MISMATCH", "REPORT_EVIDENCE_OUTSIDE_TARGET_NETWORK"]);
 
-    it("ships no family_social entry", () => {
-      expect(ZIWEI_EXTENDED_DOMAIN_PALACE).toEqual({});
+    it("ships no family_social entry (only the wave 2b inner_life_leisure entry)", () => {
+      expect(ZIWEI_EXTENDED_DOMAIN_PALACE).toEqual({ inner_life_leisure: { inner_life_leisure: "ziwei.palace.fortune" } });
     });
 
     it.each([

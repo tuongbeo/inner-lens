@@ -190,7 +190,8 @@
             "health_vitality",
             "family_social",
             "property_mobility",
-            "specific_decision_event"
+            "specific_decision_event",
+            "inner_life_leisure"
           ]
         }
       },

@@ -87,7 +87,7 @@ describe("MCP tool publication", () => {
       ]);
       expect(contract.properties.route).toMatchObject({ enum: ["structure", "timing", "situation", "cross-method"] });
       expect(contract.properties.route.description).toContain("Optional; the generated Skills require it.");
-      expect(contract.properties.commonDomain.enum).toHaveLength(8);
+      expect(contract.properties.commonDomain.enum).toHaveLength(9);
       expect(contract.properties.commonDomain.description).toContain("add mandatory limitations");
     }
   });

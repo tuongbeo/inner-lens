@@ -5,7 +5,8 @@ export type MethodId = InsightSystem;
 
 export type CommonDomain =
   | "self_operating_style" | "career_authority" | "wealth_resources" | "relationship_partnership"
-  | "health_vitality" | "family_social" | "property_mobility" | "specific_decision_event";
+  | "health_vitality" | "family_social" | "property_mobility" | "specific_decision_event"
+  | "inner_life_leisure";
 
 export interface DomainTaxonomyEntry {
   commonDomain: CommonDomain;
@@ -28,6 +29,8 @@ export const DOMAIN_TAXONOMY: readonly DomainTaxonomyEntry[] = [
   // Ziwei maps `mobility` (Thiên Di) only; Điền Trạch mapping is deferred to Phase 2 (spec section 11).
   { commonDomain: "property_mobility", methodDomains: { ziwei: ["mobility"], liuyao: ["application-line"] } },
   { commonDomain: "specific_decision_event", methodDomains: { liuyao: ["world-response", "changing-lines", "hexagram-transformation", "application-line"] } },
+  // Wave 2b: Ziwei only (Phúc Đức palace, structure-only closed block); no Bazi or Liuyao method domain.
+  { commonDomain: "inner_life_leisure", methodDomains: { ziwei: ["inner_life_leisure"] } },
 ];
 
 export interface MethodRouterEntry {

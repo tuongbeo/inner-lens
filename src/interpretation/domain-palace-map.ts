@@ -22,7 +22,10 @@ function ziweiMethodDomains(commonDomain: CommonDomain): readonly string[] {
  * ZIWEI_DOMAIN_PALACE, which stays the untouched Phase-1a map. Empty: the wave 2a entries were removed
  * when ziwei.method.family-property-domain.v1 was set back to unavailable (ruling R-19, redesign pending).
  */
-export const ZIWEI_EXTENDED_DOMAIN_PALACE: Readonly<Partial<Record<CommonDomain, Readonly<Record<string, CanonicalId>>>>> = {};
+export const ZIWEI_EXTENDED_DOMAIN_PALACE: Readonly<Partial<Record<CommonDomain, Readonly<Record<string, CanonicalId>>>>> = {
+  // Wave 2b: the method domain equals the common domain; the single target palace is Phúc Đức.
+  inner_life_leisure: { inner_life_leisure: parseCanonicalId("ziwei.palace.fortune") },
+};
 
 /**
  * Static set of the wave 2a extension domains: the common domains family_social and property_mobility and the
@@ -40,6 +43,8 @@ export const ZIWEI_EXTENSION_DOMAINS: ReadonlySet<string> = new Set([
   "social",
   "mobility",
   "property",
+  // Wave 2b: keeps ziwei.method.domain-analysis.v1 off this domain (S4 precedence).
+  "inner_life_leisure",
 ]);
 
 type ExtendedMap = typeof ZIWEI_EXTENDED_DOMAIN_PALACE;

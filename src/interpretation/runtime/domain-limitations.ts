@@ -22,6 +22,11 @@ export const DOMAIN_LIMITATIONS: Readonly<Partial<Record<CommonDomain, Readonly<
   }),
   family_social: STRUCTURE_ONLY,
   property_mobility: STRUCTURE_ONLY,
+  // Wave 2b: block-level limitation L, kept verbatim equal to the closed block's text (design section 3).
+  inner_life_leisure: Object.freeze({
+    vi: "Chỉ liệt kê dữ kiện cấu trúc của một cung; không kết luận về cảm xúc, tâm lý, sức khỏe, may rủi, quyết định hay người khác, và không thay thế chuyên gia.",
+    en: "Only the structural facts of one palace are listed; no conclusion about emotions, psychology, health, luck, decisions or other people, and this does not replace a professional.",
+  }),
 });
 
 export const MAPPING_REVIEW_LIMITATION = Object.freeze({
@@ -38,6 +43,7 @@ export const BAZI_DOMAIN_UNAVAILABLE_LIMITATION: Readonly<Record<Lang, string>> 
 const BAZI_UNAVAILABLE_COMMON_DOMAINS: ReadonlySet<CommonDomain> = new Set<CommonDomain>([
   "property_mobility",
   "family_social",
+  "inner_life_leisure",
 ]);
 
 /** Limitations a report must carry for the contract's common domain; `[]` when none is set. */

@@ -29,9 +29,9 @@ describe("DOMAIN_TAXONOMY wave 2a after deactivation (R-19)", () => {
     expect(ziweiOf("property_mobility")).toEqual(["mobility"]);
   });
 
-  it("keeps eight common domains (wave 2b is skipped) and the Phase-1a Ziwei lists unchanged", () => {
-    expect(DOMAIN_TAXONOMY.map(({ commonDomain }) => commonDomain)).toHaveLength(8);
-    expect(DOMAIN_TAXONOMY.map(({ commonDomain }) => commonDomain)).not.toContain("inner_life_leisure");
+  it("has nine common domains (wave 2b adds inner_life_leisure) and the Phase-1a Ziwei lists unchanged", () => {
+    expect(DOMAIN_TAXONOMY.map(({ commonDomain }) => commonDomain)).toHaveLength(9);
+    expect(DOMAIN_TAXONOMY.map(({ commonDomain }) => commonDomain)).toContain("inner_life_leisure");
     expect(ziweiOf("self_operating_style")).toEqual(["life"]);
     expect(ziweiOf("career_authority")).toEqual(["career"]);
     expect(ziweiOf("wealth_resources")).toEqual(["wealth"]);

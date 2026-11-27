@@ -3,7 +3,15 @@ import { describe, expect, it } from "vitest";
 import worker from "../../src/index.js";
 import { DOMAIN_TAXONOMY } from "../../src/interpretation/domain-taxonomy.js";
 import { COMMON_DOMAINS } from "../../src/interpretation/routing.js";
-import { INNER_LIFE_DOMAIN } from "../support/closed-block-2b.js";
+import { DOMAIN_TIER } from "../../src/interpretation/routing.js";
+import { ziweiTargetPalaces, isZiweiCommonDomainMapped, ZIWEI_EXTENSION_DOMAINS } from "../../src/interpretation/domain-palace-map.js";
+import { cardInScope } from "../../src/interpretation/runtime/attribution-scope.js";
+import {
+  BAZI_DOMAIN_UNAVAILABLE_LIMITATION, DOMAIN_LIMITATIONS, MAPPING_REVIEW_LIMITATION, domainLimitations,
+} from "../../src/interpretation/runtime/domain-limitations.js";
+import type { CommonDomain } from "../../src/interpretation/domain-taxonomy.js";
+import type { ReadingContractV2 } from "../../src/reports/v2-types.js";
+import { CLOSED_BLOCK_TEXT, INNER_LIFE_CARD_ID, INNER_LIFE_DOMAIN } from "../support/closed-block-2b.js";
 
 /**
  * Wave 2b taxonomy regression (design section 6): the ninth common domain inner_life_leisure is part of the enum,
@@ -35,5 +43,43 @@ describe("inner_life_leisure in the taxonomy", () => {
     const rpc = JSON.parse(body.replace("event: message\ndata: ", "")) as { result: { content: { text: string }[] } };
     const capabilities = JSON.parse(rpc.result.content[0]!.text) as { domainTaxonomy: { commonDomain: string }[] };
     expect(capabilities.domainTaxonomy.map(({ commonDomain }) => commonDomain)).toContain(INNER_LIFE_DOMAIN);
+  });
+});
+
+/** Task 4b-i: the routing, limitation, palace-map and card-scope tables that make the ninth value usable (cards, rules, renderer come later). */
+describe("inner_life_leisure in the routing tables (Task 4b-i)", () => {
+  const domain = INNER_LIFE_DOMAIN as CommonDomain;
+  const contract = (language: "vi" | "en") => ({ commonDomain: domain, language }) as unknown as ReadingContractV2;
+
+  it("DOMAIN_TIER is structure-only", () => {
+    expect(DOMAIN_TIER[domain]).toBe("structure-only");
+  });
+
+  it("DOMAIN_LIMITATIONS carries L verbatim in vi and en", () => {
+    expect(DOMAIN_LIMITATIONS[domain]).toEqual({ vi: CLOSED_BLOCK_TEXT.vi.limitation, en: CLOSED_BLOCK_TEXT.en.limitation });
+  });
+
+  it("domainLimitations for ziwei is [L, MAPPING_REVIEW_LIMITATION] in both languages", () => {
+    for (const language of ["vi", "en"] as const) {
+      expect(domainLimitations("ziwei", contract(language))).toEqual([CLOSED_BLOCK_TEXT[language].limitation, MAPPING_REVIEW_LIMITATION[language]]);
+    }
+  });
+
+  it("domainLimitations for bazi is [L, BAZI_DOMAIN_UNAVAILABLE_LIMITATION] (L is per domain, applied to every system like STRUCTURE_ONLY)", () => {
+    for (const language of ["vi", "en"] as const) {
+      expect(domainLimitations("bazi", contract(language))).toEqual([CLOSED_BLOCK_TEXT[language].limitation, BAZI_DOMAIN_UNAVAILABLE_LIMITATION[language]]);
+    }
+  });
+
+  it("Ziwei maps it to ziwei.palace.fortune and the S4 static set lists it", () => {
+    expect(isZiweiCommonDomainMapped(domain)).toBe(true);
+    expect(ziweiTargetPalaces(INNER_LIFE_DOMAIN, domain)).toEqual(["ziwei.palace.fortune"]);
+    expect(ZIWEI_EXTENSION_DOMAINS.has(INNER_LIFE_DOMAIN)).toBe(true);
+  });
+
+  it("the inner-life card is in scope only for inner_life_leisure", () => {
+    const domains = COMMON_DOMAINS as readonly CommonDomain[];
+    for (const d of domains) expect(cardInScope(INNER_LIFE_CARD_ID, d), d).toBe(d === domain);
+    expect(cardInScope(INNER_LIFE_CARD_ID, undefined)).toBe(false);
   });
 });

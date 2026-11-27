@@ -218,6 +218,7 @@ describe("wave 2a after R-19: method plan scoping of the unavailable extension c
     family_social: "social",
     property_mobility: "mobility",
     specific_decision_event: "career",
+    inner_life_leisure: "inner_life_leisure",
   };
 
   for (const commonDomain of [...COMMON_DOMAINS, undefined]) {
