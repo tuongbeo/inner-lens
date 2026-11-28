@@ -143,3 +143,38 @@ describe("claude plugin skills and folder limits", () => {
     expect(() => assertLocalMarkdownLinks(markdown, pluginAbs)).not.toThrow();
   });
 });
+
+describe("claude plugin readme", () => {
+  const readme = (): string => readText(`${PLUGIN_DIR}/README.md`);
+  const TOOLS = [
+    "calculate_bazi_temporal_profile", "calculate_liuyao_chart", "calculate_ziwei_temporal_profile",
+    "cast_liuyao", "confirm_birth_details", "confirm_casting_details", "export_chart_widget",
+    "export_ziwei_chart", "generate_personal_profile", "get_bazi_compatibility_context",
+    "get_bazi_life_cycle_context", "get_cross_method_evidence", "get_cross_method_overlap",
+    "get_service_capabilities", "prepare_interpretation", "validate_interpretation_report",
+  ];
+
+  it("has at least 40 words outside code blocks", () => {
+    const prose = readme().replace(/```[\s\S]*?```/g, " ");
+    expect(prose.split(/\s+/).filter(Boolean).length).toBeGreaterThanOrEqual(40);
+  });
+
+  it("discloses the remote endpoint and data sent", () => {
+    const text = readme().toLowerCase();
+    expect(text).toContain("https://inner.lens.io.vn/mcp");
+    for (const word of ["birth", "timezone", "question", "stateless", "no account"]) expect(text).toContain(word);
+  });
+
+  it("states limits", () => {
+    const text = readme().toLowerCase();
+    expect(text).toContain("not a prediction");
+    expect(text).toContain("medical");
+    expect(text).toContain("legal");
+  });
+
+  it("lists every skill and mcp tool", () => {
+    const text = readme();
+    for (const skill of readdirSync(resolve(root, `${PLUGIN_DIR}/skills`))) expect(text, skill).toContain(skill);
+    for (const tool of TOOLS) expect(text, tool).toContain(tool);
+  });
+});
