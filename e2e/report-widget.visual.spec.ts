@@ -48,9 +48,13 @@ for (const [name, language] of [["facts-only-vi-768", "vi"], ["facts-only-en-768
   test(name, async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 1000 });
     await loadReportWidget(page, await factsOnlyReportOutput("ziwei", language));
+    // The full Ziwei fact list renders ~34,000px tall, which made each baseline over 5 MiB (the
+    // plugin directory rejects such files). The top of the page covers the facts-only header, the
+    // metadata grid and the first fact groups; the full fact list is asserted in report-widget.spec.ts.
     await expect(page).toHaveScreenshot(`${name}.png`, {
       animations: "disabled",
       fullPage: true,
+      clip: { x: 0, y: 0, width: 768, height: 2400 },
       maxDiffPixelRatio: 0.01,
     });
   });
