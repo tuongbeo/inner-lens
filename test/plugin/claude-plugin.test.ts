@@ -204,6 +204,14 @@ describe("claude plugin skills and folder limits", () => {
   });
 });
 
+describe("repository size limits for directory validation", () => {
+  it("no tracked file reaches 5 MiB (the portal rejects the repository otherwise)", () => {
+    const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" }).split("\0").filter(Boolean);
+    const tooLarge = tracked.filter((rel) => existsSync(resolve(root, rel)) && statSync(resolve(root, rel)).size >= 5 * 1024 * 1024);
+    expect(tooLarge).toEqual([]);
+  });
+});
+
 describe("claude plugin readme", () => {
   const readme = (): string => readText(`${PLUGIN_DIR}/README.md`);
   const TOOLS = [...readText("src/server/create-server.ts").matchAll(/registerTool\(\s*"([a-z_]+)"/g)].map((match) => match[1]!);
