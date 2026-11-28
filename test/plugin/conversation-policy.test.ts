@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import expectedTools from "../../conformance/mcp/expected-tools.json";
 import worker from "../../src/index.js";
 import {
+  INTERPRETATION_RULE,
   SERVER_INSTRUCTIONS,
   conversationPolicy,
   interpretationPolicy,
@@ -94,6 +95,17 @@ describe("MCP conversation policy", () => {
     }
     expect(conversationPolicy).not.toContain("not registered");
     expect(conversationPolicy).not.toMatch(/future|later validator|when .* released/i);
+  });
+
+  // The same instructions reach hosts that attach the report widget (ChatGPT) and hosts that do
+  // not (Claude), so neither sentence may assume the widget is displayed.
+  it("does not assume the report widget is displayed", () => {
+    for (const [name, text] of [["conversationPolicy", conversationPolicy], ["INTERPRETATION_RULE", INTERPRETATION_RULE]] as const) {
+      expect(text, name).toContain("report widget");
+      expect(text, name).toMatch(/written answer/);
+      expect(text, name).toMatch(/never claim(?:ing)? a widget is shown/i);
+    }
+    expect(SERVER_INSTRUCTIONS).toContain("validatedReport");
   });
 
   it("contains no substantive method vocabulary or embedded canonical method data", () => {

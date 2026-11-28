@@ -151,12 +151,12 @@ export const TEMPORAL_BOUNDARY_SENTENCE =
 
 export const conversationPolicy =
   "Use facts only from tool structuredContent; never invent or alter chart data. " +
-  "Do not interpret directly from overview, which is display-only. " +
-  "After calculation, registered prepare_interpretation accepts only the exact current-conversation nested canonicalResult; follow the matching generated Skill, draft the report v2, call validate_interpretation_report, and render only its validatedReport or facts-only fallback in the report widget. " +
+  "Do not interpret directly from overview. " +
+  "After calculation, registered prepare_interpretation takes only the exact current-conversation nested canonicalResult; follow the matching generated Skill, call validate_interpretation_report; show only its validatedReport or facts-only fallback in the report widget if attached, else a written answer; never claim a widget is shown. " +
   `${activationPosture()} ` +
   "Do not infer timing from display values or the current clock. " +
   "Do not diagnose, replace professional advice, make high-stakes conclusions, prescribe remedies, or guarantee outcomes. " +
-  `Every drafted report must use ${reportContractHint}.`;
+  `Every report must use ${reportContractHint}.`;
 
 export type GuidedSystem = "liuyao" | "bazi" | "ziwei";
 
@@ -225,7 +225,7 @@ INTERPRETATION PROCESS:
 - After a successful calculation, identify the subject and selected canonical school, then pass only that result's exact current-conversation nested canonicalResult to registered prepare_interpretation, never enriched structuredContent.
 - Do not interpret directly from overview. Its evidence is display-only and cannot satisfy version-2 evidence references.
 - The skills are named interpret-ziwei, interpret-bazi and interpret-liuyao: read the one for the result's system, and list the installed skills if you cannot find it, before calling prepare_interpretation.
-- Follow the matching generated Skill, complete the ordered method pack, draft ${reportContractHint}, call validate_interpretation_report, and let the report widget render only the returned validatedReport or deterministic facts-only fallback.
+- Follow the matching generated Skill, complete the ordered method pack, draft ${reportContractHint}, call validate_interpretation_report; show only its validatedReport or facts-only fallback in the report widget if attached, else a written answer; never claim a widget is shown.
 - The stateless Worker validates the literal attempt supplied. Generated Skills enforce at most one repair: after an invalid attempt 1 they may submit one repaired attempt 2; if that is invalid, attempt 2 becomes facts-only.
 - A drafted claim is admissible only when an active reviewed claim rule owns it, the cited method card is active for the selected school, the claim category is one that card is allowed to own, and every reference resolves to a canonical fact in the prepared evidence index. Everything else stays an explicit limitation, not a softened conclusion.
 - Do not reason from memory or turn stars, stems/branches, palaces, changing lines, display ages, or chart labels into unsupported conclusions.
