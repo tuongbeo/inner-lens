@@ -6,7 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { assertLocalMarkdownLinks } from "../../scripts/generate-plugin-skills.js";
-import { renderClaudePluginSkills } from "../../scripts/sync-claude-plugin.js";
+import { renderClaudePluginSkills, syncClaudePlugin } from "../../scripts/sync-claude-plugin.js";
 
 const root = process.cwd();
 const PLUGIN_DIR = "plugins/inner-lens";
@@ -82,11 +82,70 @@ describe("claude plugin skills and folder limits", () => {
     }
   });
 
-  it("plugin skills are byte-identical to source skills", () => {
+  it("plugin files on disk equal the rendered output and nothing else exists", () => {
     const rendered = renderClaudePluginSkills(root);
     for (const [key, value] of rendered) expect(readText(key)).toBe(value);
     const onDisk = files.filter((rel) => rel.startsWith("skills/") || rel.startsWith("references/")).map((rel) => `${PLUGIN_DIR}/${rel}`);
     expect(onDisk.sort()).toEqual([...rendered.keys()].sort());
+  });
+
+  it("only step 7 of the interpret skills differs from the source skills", () => {
+    for (const system of ["bazi", "liuyao", "ziwei"]) {
+      const source = readText(`skills/interpret-${system}/SKILL.md`).split("\n");
+      const plugin = readText(`${PLUGIN_DIR}/skills/interpret-${system}/SKILL.md`).split("\n");
+      expect(plugin.length).toBe(source.length);
+      const changed = source.flatMap((line, index) => (line === plugin[index] ? [] : [index]));
+      expect(changed.length, system).toBe(1);
+      expect(source[changed[0]!]!.startsWith("7. ")).toBe(true);
+      expect(plugin[changed[0]!]!.startsWith("7. ")).toBe(true);
+    }
+    for (const rel of ["skills/synthesize-metaphysics/SKILL.md", "references/report-contract.md"]) {
+      expect(readText(`${PLUGIN_DIR}/${rel}`)).toBe(readText(rel));
+    }
+  });
+
+  it("claude skills never promise a report widget", () => {
+    for (const system of ["bazi", "liuyao", "ziwei"]) {
+      const text = readText(`${PLUGIN_DIR}/skills/interpret-${system}/SKILL.md`);
+      expect(text, system).not.toContain("render_widget");
+      expect(text, system).not.toContain("renders automatically");
+      expect(text, system).toContain("written answer");
+      expect(text, system).toContain("Do not tell the user a report widget is shown");
+    }
+  });
+
+  it("renderClaudePluginSkills fails loudly when step 7 is missing or duplicated", () => {
+    const tmp = mkdtempSync(join(tmpdir(), "claude-plugin-"));
+    try {
+      const source = join(tmp, "skills/interpret-x/SKILL.md");
+      mkdirSync(dirname(source), { recursive: true });
+      writeFileSync(source, "# x\n\n1. one\n");
+      expect(() => renderClaudePluginSkills(tmp)).toThrow(/step 7/);
+      const step = "7. **render_widget** Stop after the validator result. The attached report widget renders automatically.";
+      writeFileSync(source, `${step}\n${step}\n`);
+      expect(() => renderClaudePluginSkills(tmp)).toThrow(/step 7/);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("syncClaudePlugin --write removes stale files and their empty folders; --check reports drift", () => {
+    const tmp = mkdtempSync(join(tmpdir(), "claude-plugin-"));
+    try {
+      const write = (path: string, content: string) => {
+        mkdirSync(dirname(join(tmp, path)), { recursive: true });
+        writeFileSync(join(tmp, path), content);
+      };
+      write("skills/a/SKILL.md", "a\n");
+      write(`${PLUGIN_DIR}/skills/old/SKILL.md`, "stale\n");
+      expect(() => syncClaudePlugin(tmp, "check")).toThrow(/stale.*old\/SKILL\.md/);
+      syncClaudePlugin(tmp, "write");
+      expect(existsSync(join(tmp, `${PLUGIN_DIR}/skills/old`))).toBe(false);
+      expect(readFileSync(join(tmp, `${PLUGIN_DIR}/skills/a/SKILL.md`), "utf8")).toBe("a\n");
+      expect(() => syncClaudePlugin(tmp, "check")).not.toThrow();
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 
   it("renderClaudePluginSkills follows the source tree, including a deleted source file", () => {
@@ -127,6 +186,7 @@ describe("claude plugin skills and folder limits", () => {
       expect(rel.split("/").includes("__MACOSX"), `${rel} is a macOS archive entry`).toBe(false);
     }
     expect(entries).not.toContain("hooks/hooks.json");
+    expect(entries.filter((rel) => rel.split("/").includes(".claude")), ".claude dev config").toEqual([]);
     const byDirectory = new Map<string, string[]>();
     for (const rel of entries) {
       const parent = dirname(rel);
@@ -146,17 +206,21 @@ describe("claude plugin skills and folder limits", () => {
 
 describe("claude plugin readme", () => {
   const readme = (): string => readText(`${PLUGIN_DIR}/README.md`);
-  const TOOLS = [
-    "calculate_bazi_temporal_profile", "calculate_liuyao_chart", "calculate_ziwei_temporal_profile",
-    "cast_liuyao", "confirm_birth_details", "confirm_casting_details", "export_chart_widget",
-    "export_ziwei_chart", "generate_personal_profile", "get_bazi_compatibility_context",
-    "get_bazi_life_cycle_context", "get_cross_method_evidence", "get_cross_method_overlap",
-    "get_service_capabilities", "prepare_interpretation", "validate_interpretation_report",
-  ];
+  const TOOLS = [...readText("src/server/create-server.ts").matchAll(/registerTool\(\s*"([a-z_]+)"/g)].map((match) => match[1]!);
+  const proseWithoutCode = (markdown: string): string =>
+    markdown
+      .replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*$/gm, " ")
+      .split("\n")
+      .filter((line) => !/^( {4}|\t)/.test(line))
+      .join("\n");
 
   it("has at least 40 words outside code blocks", () => {
-    const prose = readme().replace(/```[\s\S]*?```/g, " ");
-    expect(prose.split(/\s+/).filter(Boolean).length).toBeGreaterThanOrEqual(40);
+    expect(proseWithoutCode(readme()).split(/\s+/).filter(Boolean).length).toBeGreaterThanOrEqual(40);
+  });
+
+  it("word counting ignores backtick fences, tilde fences and indented code", () => {
+    const sample = "one two\n\n```\nin backtick fence\n```\n\n~~~\nin tilde fence\n~~~\n\n    indented code line\nthree";
+    expect(proseWithoutCode(sample).split(/\s+/).filter(Boolean)).toEqual(["one", "two", "three"]);
   });
 
   it("discloses the remote endpoint and data sent", () => {
@@ -183,6 +247,7 @@ describe("claude plugin readme", () => {
 
   it("lists every skill and mcp tool", () => {
     const text = readme();
+    expect(TOOLS.length).toBeGreaterThanOrEqual(16);
     for (const skill of readdirSync(resolve(root, `${PLUGIN_DIR}/skills`))) expect(text, skill).toContain(skill);
     for (const tool of TOOLS) expect(text, tool).toContain(tool);
   });

@@ -62,6 +62,10 @@ npm run generate:skills
 
 Write-mode generation can change repository contents and therefore does not prove conformance. Review and commit the intended output, then run the read-only release sequence from a clean checkout.
 
+## License
+
+Inner Lens' own code and documentation are released under the MIT License (see `LICENSE`). Third-party material under `standards/vendor/` keeps its own terms, is not covered by that license, and is not part of the Claude plugin folder.
+
 ## Documents
 
 - [Architecture](docs/architecture.md)
