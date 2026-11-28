@@ -42,6 +42,7 @@
     "check:plugin": "tsx scripts/check-plugin-package.ts",
     "sync:claude-plugin": "tsx scripts/sync-claude-plugin.ts --write",
     "check:claude-plugin": "tsx scripts/sync-claude-plugin.ts --check",
+    "publish:claude-plugin-branch": "tsx scripts/publish-claude-plugin-branch.ts",
     "check:liuyao-oracles": "tsx scripts/sync-liuyao-oracles.ts --check",
     "check:bazi-temporal-oracles": "tsx scripts/sync-bazi-temporal-oracles.ts --check",
     "check:ziwei-temporal-oracle": "tsx scripts/check-ziwei-temporal-oracle.ts",
