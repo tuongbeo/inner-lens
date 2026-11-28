@@ -54,7 +54,7 @@ dashboard version was built from, so a later `git diff` can answer what a submit
 | Dashboard version | Uploaded | Repository version | Repository commit |
 |---|---|---|---|
 | `1.0.2` | 2026-11-20 (submitted) | not recorded | not recorded |
-| `1.0.3` | planned, not uploaded yet (fill in the date after the upload) | `1.4.0` | `c45ec32` (`main` after #93 and #94; `check:full-release` exit 0 on this commit) |
+| `1.0.3` | built 2026-11-28, not uploaded yet (fill in the date after the upload); ZIP sha256 `0aefe82c6154bed33dd86d4fe72db9abd70fb74e113eaf918c275125055dc2c4`, built from the `1.0.2` Released manifest with only `version` changed | `1.5.0` | `8d3e98b` (`main` after #102; `check:full-release` exit 0 on `2b09ff2`, the head of #102, whose only change to `main` is the merge commit) |
 
 Add a row for every upload.
 
