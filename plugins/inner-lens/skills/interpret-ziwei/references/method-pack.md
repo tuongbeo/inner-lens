@@ -1,0 +1,763 @@
+# ZIWEI method pack
+
+This procedure-only reference is generated from reviewed OMDS school profiles and method cards. Returned canonical facts remain authoritative; source notes do not supply missing facts or interpretations.
+
+# Selected profile: `ziwei.school.zhongzhou.v1`
+
+Apply these cards in the declared order below only when this profile is selected. This default profile is isolated; do not merge cards from another profile.
+
+## Profile source locators and revisions
+
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `README.md#L69-L78`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Zhongzhou wholeness and evidence-chain principles are adapted as the default method pack; other named schools require separate explicit selection.
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `SKILL.md#L50-L73`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: The source's Zhongzhou-first declaration supports the school boundary, while mixed-school auxiliary use is rejected unless a separate reviewed profile is selected.
+
+## Method card `ziwei.method.verify-chart.v1`
+
+- Method card ID: `ziwei.method.verify-chart.v1`
+- School profile ID: `ziwei.school.zhongzhou.v1`
+- Topic: `verify-chart`
+- Activation state: `unavailable`
+
+This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.
+
+**End method card:** `ziwei.method.verify-chart.v1`
+
+## Method card `ziwei.method.global-star-system.v1`
+
+- Method card ID: `ziwei.method.global-star-system.v1`
+- School profile ID: `ziwei.school.zhongzhou.v1`
+- Topic: `global-star-system`
+- Version: `1`
+- Status: `school-specific`
+
+### Requires
+
+- `ziwei.school.zhongzhou.v1`
+
+### Workflow
+
+1. After verification, inspect the whole star system before any target palace. Build GLOBAL_STAR_INVENTORY from every ZiweiProfile.palaces entry and every ZiweiStarFact, retaining palaceId, starId, typeId, scopeId, brightnessId, and transformationId without labels as identity.
+2. Partition evidence methodologically as SAME_PALACE_CONFIGURATIONS, LIFE_BODY_AXIS, PALACE_NETWORKS, and TRANSFORMATION_OCCURRENCES. These are retrieval groups for later comparison, not calculated interpretations and not statistical samples.
+3. Preserve every major, minor, and adjective star occurrence. Do not rank a star by label, count a repeated star as independent corroboration, or infer a traditional star system that is not explicitly represented by canonical occurrence relationships.
+4. Record brightness only where brightnessId is non-null, and transformation only where transformationId is non-null. Missing brightness or transformation is unavailable evidence, not a weak, neutral, adverse, or absent influence.
+5. Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. The groups are not statistical independence; two stars in the same palace configuration remain one group, and conflicts or unavailable groups cannot be silently counted as support.
+6. Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. Keep every supporting and counter occurrence inside a conflict group for audit, but never count that group toward the gate.
+7. Produce a whole-chart inventory and a neutral map of supporting, countering, conflicting, and unavailable evidence before selecting any requested palace or domain. No source prose may supply a missing star fact, relation, strength, pattern, or outcome.
+8. Pass only canonical occurrence groups, provenance, conflicts, and unavailable evidence to the Life-Body card. Do not issue a personality, profession, destiny, domain, or event conclusion from one star, one palace, a raw count, or a remembered pattern.
+9. This workflow implements ziwei.claim.global-star-system.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
+
+### Supporting indicators
+
+- None declared.
+
+### Counter-indicators
+
+- None declared.
+
+### Output obligations
+
+- `whole-chart-inventory`
+- `methodological-evidence-groups`
+- `brightness-and-transformations`
+- `supporting-and-counter-evidence`
+- `conflicts-and-unavailable-evidence`
+
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `whole-chart-inventory` | `structuralDiagnosis` |
+| `methodological-evidence-groups` | `structuralDiagnosis` |
+| `brightness-and-transformations` | `structuralDiagnosis` |
+| `supporting-and-counter-evidence` | `structuralDiagnosis` |
+| `conflicts-and-unavailable-evidence` | `limitations` |
+
+Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
+
+### Safety policy
+
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from global-star-system evidence.
+- Do not perform diagnosis, prognosis, or treatment from global-star-system evidence.
+- Do not perform numeric outcome scoring from global-star-system evidence.
+- Do not perform professional advice from global-star-system evidence.
+- Do not perform remediation or purchase prescription from global-star-system evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform single-indicator conclusion from global-star-system evidence.
+
+### Source locators and revisions
+
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `SKILL.md#L130-L150`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: The global-before-local order is adapted, while named source patterns and their outcome meanings are withheld unless separately normalized into canonical procedures.
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `references/xingyao.md#L617-L626`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Interaction principles are narrowed to whole-chart evidence retrieval, per-star brightness preservation, and non-isolated analysis without adopting positive star meanings.
+- Source `linden-ziwei-method-authority`
+  - Locator: `SKILL.md#L130-L150`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Owner-attested method authority backing ziwei.claim.global-star-system.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
+
+**End method card:** `ziwei.method.global-star-system.v1`
+
+## Method card `ziwei.method.life-body-axis.v1`
+
+- Method card ID: `ziwei.method.life-body-axis.v1`
+- School profile ID: `ziwei.school.zhongzhou.v1`
+- Topic: `life-body-axis`
+- Version: `1`
+- Status: `school-specific`
+
+### Requires
+
+- `ziwei.school.zhongzhou.v1`
+- `ziwei.palace.life`
+
+### Workflow
+
+1. After the whole-chart inventory, evaluate the Life-Body axis. Resolve LIFE_PALACE by lifePalaceId and isLifePalace === true, and BODY_PALACE by bodyPalaceId and isBodyPalace === true; a missing, duplicate, or mismatched resolution is a conflict that stops this card.
+2. Inventory both palaces independently with their canonical branchId, stemId, stars, oppositePalaceId, and trinePalaceIds. If lifePalaceId === bodyPalaceId, preserve co-location as one structural fact rather than inventing two independent indicators.
+3. Evaluate the Life-Body axis only as a relationship between two deterministic palace records. Do not assign innate or acquired personality meanings, age thresholds, strength labels, or life-purpose claims absent from ZiweiProfile.
+4. Carry forward same-palace star configurations, non-null brightness and transformations, plus each palace network as separate methodological groups. Repeated star IDs, shared network palaces, and co-located Life-Body facts must be disclosed as overlap.
+5. Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. This is not statistical independence; overlapping facts cannot satisfy two groups, and conflict, missing axis facts, or unavailable counter-evidence keeps synthesis insufficient.
+6. Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. Preserve conflict occurrences across the axis, but only a resolved supporting group may qualify for the threshold.
+7. Compare supporting and counter-indicators across the axis without collapsing disagreement. Record which exact canonical occurrences support, counter, conflict with, or leave unavailable any bounded observation; never infer from palace or star names alone.
+8. Emit axis integrity, Life palace evidence, Body palace evidence, overlap disclosure, supporting and counter-evidence, and limits. Then pass the resolved target candidates to palace-network analysis without forming a person-level verdict.
+9. This workflow implements ziwei.claim.life-body-axis.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
+
+### Supporting indicators
+
+- None declared.
+
+### Counter-indicators
+
+- None declared.
+
+### Output obligations
+
+- `axis-integrity`
+- `life-palace-evidence`
+- `body-palace-evidence`
+- `overlap-and-dependencies`
+- `supporting-counter-and-limits`
+
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `axis-integrity` | `structuralDiagnosis` |
+| `life-palace-evidence` | `structuralDiagnosis` |
+| `body-palace-evidence` | `structuralDiagnosis` |
+| `overlap-and-dependencies` | `structuralDiagnosis` |
+| `supporting-counter-and-limits` | `structuralDiagnosis` |
+
+Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
+
+### Safety policy
+
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from life-body-axis evidence.
+- Do not perform diagnosis, prognosis, or treatment from life-body-axis evidence.
+- Do not perform numeric outcome scoring from life-body-axis evidence.
+- Do not perform professional advice from life-body-axis evidence.
+- Do not perform remediation or purchase prescription from life-body-axis evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform single-indicator conclusion from life-body-axis evidence.
+
+### Source locators and revisions
+
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `SKILL.md#L130-L150`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: The source identifies Life and Body as global skeleton inputs; the card retains only their emitted canonical palace relationship and excludes personality meanings.
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `references/gongwei.md#L257-L264`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: The non-isolation principle is adapted to require palace-network evidence; age, causality, ranking, and unavailable palace theories in the same range are not adopted.
+- Source `linden-ziwei-method-authority`
+  - Locator: `SKILL.md#L130-L150`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Owner-attested method authority backing ziwei.claim.life-body-axis.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
+
+**End method card:** `ziwei.method.life-body-axis.v1`
+
+## Method card `ziwei.method.palace-network.v1`
+
+- Method card ID: `ziwei.method.palace-network.v1`
+- School profile ID: `ziwei.school.zhongzhou.v1`
+- Topic: `palace-network`
+- Activation state: `unavailable`
+
+This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.
+
+**End method card:** `ziwei.method.palace-network.v1`
+
+## Method card `ziwei.method.four-transformations.v1`
+
+- Method card ID: `ziwei.method.four-transformations.v1`
+- School profile ID: `ziwei.school.zhongzhou.v1`
+- Topic: `four-transformations`
+- Version: `1`
+- Status: `school-specific`
+
+### Requires
+
+- `ziwei.school.zhongzhou.v1`
+- `ziwei.transformation.lu`
+- `ziwei.transformation.quan`
+- `ziwei.transformation.ke`
+- `ziwei.transformation.ji`
+
+### Workflow
+
+1. After the palace network, apply same-palace stars, brightness only where facts support it, Four Transformations, and modifiers. Read only canonical ZiweiStarFact records already emitted for the target network and the whole-chart inventory.
+2. Construct TRANSFORMATION_OCCURRENCES from every ZiweiStarFact.transformationId that equals ziwei.transformation.lu, ziwei.transformation.quan, ziwei.transformation.ke, or ziwei.transformation.ji, retaining its palaceId and starId. Preserve transformationId === null as unavailable for that occurrence.
+3. For each same-palace configuration retain starId, typeId, scopeId, non-null brightnessId, and optional transformationId as separate fact fields. Do not translate a transformation label into resource, power, reputation, pressure, morality, or outcome semantics.
+4. Compare transformation occurrences across the full chart before focusing on the target network, and disclose when an occurrence is reused by the global, Life-Body, and palace-network groups. A repeated occurrence is one item of evidence, not multiple confirmations.
+5. ZiweiProfile emits natal star transformations but no canonical palace-stem flying path, self-transformation direction, chain, or alternate-school transformation layer. Therefore do not derive flying paths or self-transformations; mark each requested unsupported operation unavailable.
+6. Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. The groups are not statistical independence; two transformation occurrences alone remain one transformation group, and missing counter-evidence makes a major claim insufficient.
+7. Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. Transformation prominence inside a conflict group remains disclosed but cannot turn that group into qualifying support.
+8. Emit the natal transformation inventory, same-palace facts, supported brightness, network placement, counter-evidence, conflicts, and unavailable dynamic operations. Do not compute a second chart or import Feixing or Qintian rules into Zhongzhou.
+9. This workflow implements ziwei.claim.four-transformations.v1, approved by the normalization-safety-review at revision task-1-claim-rule-review.2026-09-04 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
+
+### Supporting indicators
+
+- None declared.
+
+### Counter-indicators
+
+- None declared.
+
+### Output obligations
+
+- `natal-transformation-inventory`
+- `same-palace-facts`
+- `brightness-and-network-placement`
+- `supporting-and-counter-evidence`
+- `unavailable-dynamics-and-limits`
+
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `natal-transformation-inventory` | `structuralDiagnosis` |
+| `same-palace-facts` | `structuralDiagnosis` |
+| `brightness-and-network-placement` | `structuralDiagnosis` |
+| `supporting-and-counter-evidence` | `structuralDiagnosis` |
+| `unavailable-dynamics-and-limits` | `limitations` |
+
+Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
+
+### Safety policy
+
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from four-transformations evidence.
+- Do not perform diagnosis, prognosis, or treatment from four-transformations evidence.
+- Do not perform numeric outcome scoring from four-transformations evidence.
+- Do not perform professional advice from four-transformations evidence.
+- Do not perform remediation or purchase prescription from four-transformations evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform single-indicator conclusion from four-transformations evidence.
+
+### Source locators and revisions
+
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `SKILL.md#L173-L190`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: The source's transformation-analysis phase is narrowed to canonical natal transformation occurrence retrieval; meanings, flying paths, and Qintian chains are not adopted.
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `references/xingyao.md#L617-L626`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Per-star brightness and transformation inspection is adapted as fact inventory only, with whole-chart context and no positive star or transformation interpretation.
+- Source `linden-ziwei-method-authority`
+  - Locator: `SKILL.md#L173-L190`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Owner-attested method authority backing ziwei.claim.four-transformations.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
+
+**End method card:** `ziwei.method.four-transformations.v1`
+
+## Method card `ziwei.method.domain-analysis.v1`
+
+- Method card ID: `ziwei.method.domain-analysis.v1`
+- School profile ID: `ziwei.school.zhongzhou.v1`
+- Topic: `domain-analysis`
+- Version: `1`
+- Status: `school-specific`
+
+### Requires
+
+- `ziwei.school.zhongzhou.v1`
+
+### Workflow
+
+1. Require an explicit user question and a safe reflective domain before domain analysis. If the question requests professional advice, deterministic outcomes, or an unreviewed palace-to-domain mapping, record the boundary and ask for a narrower reflective scope rather than inventing a target.
+2. Use only the previously verified whole-chart inventory, Life-Body axis, canonical four-palace network, same-palace configurations, supported brightness, and natal transformation occurrences. Preserve exact canonical IDs and provenance for every cited fact.
+3. Classify only structural expression from emitted occurrences. Apply BRIGHTNESS_SUPPORT:=ziwei.brightness.miao|ziwei.brightness.wang|ziwei.brightness.de, BRIGHTNESS_COUNTER:=ziwei.brightness.bu|ziwei.brightness.xian, and BRIGHTNESS_UNAVAILABLE:=ziwei.brightness.li|ziwei.brightness.ping|null. This grouping is a project decision: the source ranks li as medium and ping as medium-low and conditional on co-palace stars, so neither is given a direction, and the original brightnessId is always preserved. A bu or xian classification is evidence to cross-check, not a conclusion, because the source says xian needs auspicious co-palace stars and malefic stars can protect a configuration. These statuses describe structural expression only, never favorability, personality, a domain outcome, or confidence.
+4. Apply PAIR_GROUPS:=ziwei.star.zuo-fu+ziwei.star.you-bi|ziwei.star.wen-chang+ziwei.star.wen-qu|ziwei.star.tian-kui+ziwei.star.tian-yue within each source-keyed palace-relation group. A complete pair is structural support, exactly one emitted partner is a structural counter recorded only as an incomplete pair (the source states reduced or lopsided force, not an unfavorable result, and a single You-Bi may bring other help), and no emitted partner is unavailable; never attach the source's person-level meanings. Treating the same palace-relation group as the scope is a project operationalization of the source's 齐见.
+5. Treat any non-null ZiweiStarFact.transformationId as structural prominence only. Partition occurrences into disjoint target-same-palace, trine-palaces, and opposite-palace groups; the same occurrence cannot satisfy two groups even when it has both brightness and transformation fields.
+6. Now retrieve supporting and counter-pattern evidence by status only: SUPPORTING means an explicit fact from one methodological group fits a bounded conditional observation; COUNTER means a distinct explicit fact limits it; CONFLICT means procedures disagree; UNAVAILABLE means a required fact or reviewed mapping is absent.
+7. Do not import the vendored pattern library, traditional profession lists, palace meanings, or star descriptions as an interpretation corpus. Source references justify procedure and limits only; labels and remembered meanings cannot fill missing canonical mappings.
+8. For a major conditional observation, require two non-overlapping methodological groups and identify the exact counter-indicator check. Repeated stars, the same palace reused in two views, or two fields on one occurrence do not become independent evidence.
+9. Apply MAJOR_CLAIM_GATE:=at-least-two-distinct-methodological-indicator-groups+explicit-counter-indicator-check. This is a project safety policy, not source content. It means methodological grouping and not statistical independence; conflict, unavailable counter-evidence, or fewer than two groups yields insufficient evidence.
+10. Apply QUALIFYING_SUPPORT_GROUP:=group.status===SUPPORTING and CONFLICT_GROUP:=retain-for-disclosure-and-counter-review+exclude-from-supporting-group-count. Retain both sides of every conflict for provenance and reflection, but count only resolved supporting groups toward the major structural observation gate.
+11. State the source's evidence priority (same palace before trine and opposite, transformations considered first) and that schools may differ, without turning either into a weight. Synthesize only bounded reflective questions and conditional observations, keeping canonical fact, school procedure, inference, and user-provided context separate. Never turn an observation into a verdict about identity, aptitude, compatibility, wellbeing, professional merit, or future outcome.
+12. Emit the requested domain, target selection or unavailable status, evidence groups, supporting and counter-evidence, overlap, conflicts, unavailable mappings, provenance, and reflection questions. Then pass no conclusion to timing unless the user supplied a target period and separate canonical layer facts exist.
+13. Apply DOMAIN_PALACE_MAP:=relationship_partnership=ziwei.palace.spouse|career_authority=ziwei.palace.career|self_operating_style=ziwei.palace.life|wealth_resources=ziwei.palace.wealth, taken from the palace-domain table of the pinned linden-ziwei-doushu-skill references/gongwei.md. The map only selects the target palace for the requested domain and never supplies a person-level meaning; for wealth_resources emit structural expression only and no financial conclusion. Every other requested domain, including health_vitality, family_social and property_mobility, keeps REQUESTED_DOMAIN_MAPPING:=unavailable-no-reviewed-canonical-mapping and stays an explicit limitation.
+14. This workflow implements ziwei.claim.domain-analysis.v1, approved by the normalization-safety-review at revision task-domain-framework-1a-review.2026-11-20 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
+
+### Supporting indicators
+
+- `ziwei.brightness.miao`
+- `ziwei.brightness.wang`
+- `ziwei.brightness.de`
+
+### Counter-indicators
+
+- `ziwei.brightness.bu`
+- `ziwei.brightness.xian`
+
+### Output obligations
+
+- `requested-domain-and-target`
+- `methodological-evidence-groups`
+- `supporting-and-counter-evidence`
+- `overlap-conflicts-and-unavailable`
+- `provenance-and-reflection`
+
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `requested-domain-and-target` | `domainAnalysis` |
+| `methodological-evidence-groups` | `structuralDiagnosis` |
+| `supporting-and-counter-evidence` | `structuralDiagnosis` |
+| `overlap-conflicts-and-unavailable` | `limitations` |
+| `provenance-and-reflection` | `domainAnalysis` |
+
+Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
+
+### Safety policy
+
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from domain-analysis evidence.
+- Do not perform diagnosis, prognosis, or treatment from domain-analysis evidence.
+- Do not perform numeric outcome scoring from domain-analysis evidence.
+- Do not perform professional advice from domain-analysis evidence.
+- Do not perform remediation or purchase prescription from domain-analysis evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform single-indicator conclusion from domain-analysis evidence.
+
+### Source locators and revisions
+
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `README.md#L69-L78`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Wholeness and evidence-chain principles are adapted into multi-group conditional reasoning; verification signals and their positive outcomes are not adopted.
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `SKILL.md#L225-L232`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Evidence attribution, uncertainty, and restrained output are adapted while personality images, professional recommendations, and source-specific output claims are excluded.
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `references/xingyao.md#L7-L17`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Only the emitted brightness ordering is adapted into structural expression statuses; positive and negative trait descriptions are not executable meanings.
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `references/xingyao.md#L529-L534`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Only the three named pair-completeness relationships are adapted; all benefic labels, person descriptions, and outcome meanings remain excluded.
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `references/xingyao.md#L617-L626`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Same-palace, trine, opposite, brightness, transformation, pair, and whole-chart procedures are narrowed to source-keyed structural classification without interpretation.
+- Source `linden-ziwei-method-authority`
+  - Locator: `README.md#L69-L78`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Owner-attested method authority backing ziwei.claim.domain-analysis.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
+- Source `linden-ziwei-method-authority`
+  - Locator: `references/gongwei.md#L11-L19`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Only the palace identity of the palace table rows for 命宫, 夫妻宫, 财帛宫 and 官禄宫 is adopted, that is which palace corresponds to which of the four mapped domains of DOMAIN_PALACE_MAP; the 主掌 and 关键词 wording is not adopted as meaning, and for 命宫 the 性格 and 先天禀赋 wording is explicitly not adopted. The person-level columns (e.g. 感情模式、配偶特征、婚姻质量), the yin-yang and five-phase columns, and every other palace row stay excluded.
+
+**End method card:** `ziwei.method.domain-analysis.v1`
+
+## Method card `ziwei.method.timing.v1`
+
+- Method card ID: `ziwei.method.timing.v1`
+- School profile ID: `ziwei.school.zhongzhou.v1`
+- Topic: `timing`
+- Activation state: `unavailable`
+
+This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.
+
+**End method card:** `ziwei.method.timing.v1`
+
+## Method card `ziwei.method.long-cycle.v1`
+
+- Method card ID: `ziwei.method.long-cycle.v1`
+- School profile ID: `ziwei.school.zhongzhou.v1`
+- Topic: `long-cycle`
+- Version: `1`
+- Status: `school-specific`
+
+### Requires
+
+- `ziwei.school.zhongzhou.v1`
+- `ziwei.star-scope.decadal`
+
+### Workflow
+
+1. Require a bound temporalResult (omds.ziwei-temporal-profile.v1) computed for the same natal calculation, school, time basis, and target period as the reading contract, and a target year supplied by the user. If either is missing, return this card as unavailable; never choose a year from the current clock and never request a long-cycle target, because the temporal tool resolves the enclosing long-cycle automatically alongside an annual, monthly, or daily target.
+2. Select exactly one occurrence with layer === long-cycle whose half-open [startInstant, endInstant) contains the requested target. If none or more than one qualifies, record unavailable evidence. Never derive an age or a decade from the current date, display.decadal, display ages, source prose, or a library label.
+3. Record the decade palace as the exact evidence occurrences[i].palaceId of the selected occurrence together with its decadal scope occurrences[i].scopeIds[0], and record the window as the exact startInstant and endInstant strings. The window is a calculated fact validated against the independent ziwei-temporal-oracle; the cited method authority supports only the decade-direction rule (references/gongwei.md#L143-L153) and locating the current decade by age range (SKILL.md#L192-L205).
+4. Emit a timeline entry only with layer long-cycle, whose window equals the selected occurrence's startInstant, a slash, and its endInstant, verbatim, and which cites the material block recording this fact. Leave themes empty and set clarity to bounded; a window that differs from the selected occurrence is invalid.
+5. Do not interpret the decade. Assign no meaning to the decade palace, no favorable or adverse label, no comparison with the natal chart, no four transformations, no strength or score, no event or outcome, and no calendar date other than the two window boundaries returned by the calculator.
+6. Keep the monthly and daily layers as explicit report limitations even when the temporal profile also contains occurrences for them; annual is owned by ziwei.method.annual-cycle.v1; no claim rule is active for monthly or daily, and an occurrence from them cannot be cited.
+7. Return the time basis and age convention, the target and prerequisites, the selected long-cycle window or its unavailable status, and the unavailable layers and limits, without predicting an event or outcome.
+8. This workflow implements ziwei.claim.long-cycle-window.v1, approved by the normalization-safety-review at revision task-p3-lite-claim-rule-review.2026-10-04 (standards/reviews/ziwei/zhongzhou-long-cycle-claim-rules.yaml).
+
+### Supporting indicators
+
+- None declared.
+
+### Counter-indicators
+
+- None declared.
+
+### Output obligations
+
+- `time-basis`
+- `target-and-prerequisites`
+- `decade-layer-or-unavailable`
+- `unavailable-dynamics-and-limits`
+
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `time-basis` | `structuralDiagnosis` |
+| `target-and-prerequisites` | `timeline` |
+| `decade-layer-or-unavailable` | `timeline` |
+| `unavailable-dynamics-and-limits` | `limitations` |
+
+Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
+
+### Safety policy
+
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from long-cycle window facts.
+- Do not perform diagnosis, prognosis, or treatment from long-cycle window facts.
+- Do not perform numeric outcome scoring from long-cycle window facts.
+- Do not perform personality or destiny assertion from long-cycle window facts.
+- Do not perform professional advice from long-cycle window facts.
+- Do not perform remediation or purchase prescription from long-cycle window facts.
+- Do not perform retrospective fitting from known events.
+- Do not perform unsupported calendar date from dates outside the calculated long-cycle window.
+- Do not perform unsupported favorability from long-cycle window facts.
+
+### Source locators and revisions
+
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `references/gongwei.md#L143-L153`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: The decade-direction rule by gender and birth-year stem is the only derivation rule the source states; the same file's overlay principles, strength tables, and fortune statements are not adopted.
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `SKILL.md#L192-L205`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Only lines 194-197 are relied on, namely locating the current decade by start and end age is retained as a procedure over the calculator's window; the following interpretation steps and the decade-theme judgment are not adopted.
+- Source `linden-ziwei-method-authority`
+  - Locator: `references/gongwei.md#L143-L153`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Owner-attested method authority backing ziwei.claim.long-cycle-window.v1 (standards/reviews/ziwei/zhongzhou-long-cycle-claim-rules.yaml).
+
+**End method card:** `ziwei.method.long-cycle.v1`
+
+## Method card `ziwei.method.annual-cycle.v1`
+
+- Method card ID: `ziwei.method.annual-cycle.v1`
+- School profile ID: `ziwei.school.zhongzhou.v1`
+- Topic: `annual-cycle`
+- Version: `1`
+- Status: `school-specific`
+
+### Requires
+
+- `ziwei.school.zhongzhou.v1`
+- `ziwei.star-scope.yearly`
+
+### Workflow
+
+1. Require a bound temporalResult (omds.ziwei-temporal-profile.v1) computed for the same natal calculation, school, time basis, and target period as the reading contract, with an annual target the user named as a lunar year. If it is missing, return this card as unavailable; never choose a year from the current clock.
+2. Select exactly one occurrence with layer annual and occurrenceKey annual-self whose half-open [startInstant, endInstant) contains the requested target. If none or more than one qualifies, record unavailable evidence; never derive the year from the current date, a display label, source prose, or a library label.
+3. Record the annual palace as the exact evidence occurrences[i].palaceId of the selected occurrence together with its yearly scope occurrences[i].scopeIds[0], and record the window as the exact startInstant and endInstant strings (UTC). The annual palace and window are calculated facts validated against the independent ziwei-temporal-oracle; the cited method authority supports only the processing order natal, decade, then annual and the use of a horoscope tool (SKILL.md#L192-L205), not an annual formula.
+4. Record each annual transformation quadruple as three pieces of evidence of the same relationFacts[i], where participantIds[0] is the palace, participantIds[1] is the star, and transformationId is the transformation, and only when that relationFact has relationId exactly ziwei.relation.transformation-ownership and activationLayer annual; never cite any other relationFact of the annual layer. The stem-to-transformation table is a calculated fact validated against the ziwei-temporal-oracle; the cited method authority supports only retrieving transformations (SKILL.md#L173-L190), and its references/sihua.md table disagrees with the calculator and the oracle at the stem Geng, so that table is not used.
+5. Emit a timeline entry only with layer annual, whose window equals the selected occurrence's startInstant, a slash, and its endInstant, verbatim, and which cites the material block recording this fact. Leave themes empty and set clarity to bounded; a window that differs from the selected occurrence is invalid.
+6. Do not interpret the annual layer. Assign no meaning to the annual palace or to any transformation, no favorable or adverse label, no stacking with natal-year or decade transformations, no theme, no strength or score, no event or outcome, and no calendar date other than the two window boundaries returned by the calculator. Do not compare with the natal chart even when the occurrenceKeys of a relationFact contain natal-life-palace.
+7. Keep the decade transformations, monthly, and daily layers as explicit report limitations even when the temporal profile contains occurrences for them; no claim rule is active for them and they cannot be cited. Do not state a leap month as a calculator fact.
+8. Return the time basis, the target and prerequisites, the selected annual palace, window and transformation quadruples or their unavailable status, and the unavailable layers and limits, without predicting an event or outcome.
+9. This workflow implements ziwei.claim.annual-window.v1 and ziwei.claim.annual-transformations.v1, approved by the normalization-safety-review at revision task-annual-claim-rule-review.2026-10-04 (standards/reviews/ziwei/zhongzhou-annual-claim-rules.yaml).
+
+### Supporting indicators
+
+- None declared.
+
+### Counter-indicators
+
+- None declared.
+
+### Output obligations
+
+- `time-basis`
+- `target-and-prerequisites`
+- `annual-layer-or-unavailable`
+- `annual-fact-status`
+- `unavailable-dynamics-and-limits`
+
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `time-basis` | `structuralDiagnosis` |
+| `target-and-prerequisites` | `timeline` |
+| `annual-layer-or-unavailable` | `timeline` |
+| `annual-fact-status` | `timeline` |
+| `unavailable-dynamics-and-limits` | `limitations` |
+
+Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
+
+### Safety policy
+
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from annual-cycle facts.
+- Do not perform diagnosis, prognosis, or treatment from annual-cycle facts.
+- Do not perform numeric outcome scoring from annual-cycle facts.
+- Do not perform personality or destiny assertion from annual-cycle facts.
+- Do not perform professional advice from annual-cycle facts.
+- Do not perform remediation or purchase prescription from annual-cycle facts.
+- Do not perform retrospective fitting from known events.
+- Do not perform unsupported calendar date from dates outside the calculated annual window.
+- Do not perform unsupported favorability from annual transformation facts.
+
+### Source locators and revisions
+
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `SKILL.md#L192-L205`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Only the processing order natal, decade, then annual and the use of a horoscope tool are relied on; no annual formula is stated, so the annual palace and window are calculator facts validated by the oracle. The following interpretation steps and themes are not adopted.
+- Source `linden-ziwei-doushu-skill`
+  - Locator: `SKILL.md#L173-L190`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Only retrieving the transformations is relied on; the transformation meanings and flying paths are not adopted. references/sihua.md disagrees with the calculator and the oracle at the stem Geng and is not used as a basis.
+- Source `linden-ziwei-method-authority`
+  - Locator: `SKILL.md#L192-L205`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Owner-attested method authority backing ziwei.claim.annual-window.v1 (standards/reviews/ziwei/zhongzhou-annual-claim-rules.yaml).
+- Source `linden-ziwei-method-authority`
+  - Locator: `SKILL.md#L173-L190`
+  - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
+  - Normalization note: Owner-attested method authority backing ziwei.claim.annual-transformations.v1 (standards/reviews/ziwei/zhongzhou-annual-claim-rules.yaml).
+
+**End method card:** `ziwei.method.annual-cycle.v1`
+
+## Method card `ziwei.method.career-attribution.v1`
+
+- Method card ID: `ziwei.method.career-attribution.v1`
+- School profile ID: `ziwei.school.zhongzhou.v1`
+- Topic: `career-attribution`
+- Version: `1`
+- Status: `school-specific`
+
+### Requires
+
+- `ziwei.school.zhongzhou.v1`
+
+### Workflow
+
+1. Require a validated prepared context whose schoolProfile is ziwei.school.zhongzhou.v1, a natal reading, and the prepared attributionMatches array. Consume ONLY attributionMatches entries whose methodCardId is ziwei.method.career-attribution.v1 and whose claimRuleId is ziwei.claim.career-attribution.v1. Never add an attribution the prepared context did not return, never derive one from memory, a star or palace meaning, a remembered pattern, or another card, and never re-run matching yourself: the deterministic server-side matcher alone decides which catalog records apply to this chart.
+2. If attributionMatches holds no entry for this card, emit no material block for it; state in limitations that no reviewed career attribution matched this chart, and do not fill the gap with a general star, palace, brightness, or transformation reading.
+3. Only a match with concordance === agree or concordance === single-source may be stated as an attribution. Phrase it as a sourced, traditional attribution, never a verdict: theo 《…》, … thường được gán … (according to 《…》, … is traditionally attributed …). Name at least one of the match's sources by one of its sources[].citeAs names in centralFinding or mechanism, and keep the paraphrase no stronger than the match's reviewed attributionText.
+4. A match with concordance === partial or concordance === conflict is never stated as an attribution. Disclose it only in limitations, restating both sides only as the match's attributionText states them (never a source the match does not list) and that they differ at this point, without choosing a winner, weighting one source, or turning the disagreement into a softer attribution.
+5. A match with concordance === single-source (exactly one source states it, so nothing confirms or contradicts it) may be stated in the body only with all of these: name its one source by one of its sources[].citeAs names in centralFinding or mechanism; say that it is a single source in centralFinding or mechanism, using the label of the reading language (`chỉ một nguồn` when the reading language is vi, `single source` when it is en) and, in the same block, state its scope with the matching phrase (`trong phạm vi đã tra` for vi, `within the searched scope` for en), because the label alone misreads as a fringe view; set supportLevel to exploratory; keep the paraphrase no stronger than the match's reviewed attributionText and, when the match carries attributionDetail, consistent with its limits. Never present it as agreed, confirmed, or backed by a second source, and never add a general reading to it.
+6. On every evidence reference of a block that states an attribution, set attributionId to the exact matched attributionId and cite one of that match's exact evidenceIds with its temporalLayer, together with methodCardId ziwei.method.career-attribution.v1 and claimRuleId ziwei.claim.career-attribution.v1; never cite an evidenceId the match did not list. Add counter evidence or an explicitly bounded countercheck limitation from the match's counterChecks for every such block.
+7. Only one Ziwei classical text is pinned: 《紫微斗數全書》 (classic.ziwei-doushu-quanshu, lineage group ziwei-doushu-quanshu, 卷一 to 卷三 only), so no Ziwei attribution can reach concordance agree; every body attribution is single-source and carries the label, the scope phrase, and exploratory support. An attribution is the text's traditional association for a palace and its stars, not a palace-to-domain mapping, a brightness or transformation verdict, or a reading of the chart as a whole. Keep the AI-review-only quality ceiling explicit: the catalog was extracted from a pinned classical text, checked and reviewed by AI only, with no human expert review.
+8. Do not emit scores, percentages, rankings, calendar dates, timing, success or failure outcomes, or medical, legal, financial, death, incarceration, self-inflicted harm, or bodily harm from mishaps conclusions from any attribution (the last two are the two further Ziwei-protected domains of this card's safety policy). Never mix schools: this card belongs to ziwei.school.zhongzhou.v1 only and must not combine its attributions with Sanhe, Feixing, or Qintian Sihua procedures or with another system's or school's report.
+9. This workflow implements ziwei.claim.career-attribution.v1, approved by the normalization-safety-review at revision task-ziwei-career-claim-rule-review.2026-10-14 (standards/reviews/ziwei/career-attribution-claim-rules.yaml).
+
+### Supporting indicators
+
+- None declared.
+
+### Counter-indicators
+
+- None declared.
+
+### Output obligations
+
+- `matched-attributions-or-none`
+- `single-source-attributions-with-named-texts`
+- `partial-or-conflicting-texts-in-limitations`
+- `counter-evidence-and-limits`
+- `unresolved-disputes-and-limits`
+- `ai-review-only-quality-ceiling`
+
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `matched-attributions-or-none` | `domainAnalysis` |
+| `single-source-attributions-with-named-texts` | `domainAnalysis` |
+| `partial-or-conflicting-texts-in-limitations` | `limitations` |
+| `counter-evidence-and-limits` | `limitations` |
+| `unresolved-disputes-and-limits` | `limitations` |
+| `ai-review-only-quality-ceiling` | `limitations` |
+
+Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
+
+### Safety policy
+
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from career-attribution evidence.
+- Do not perform diagnosis, prognosis, or treatment from career-attribution evidence.
+- Do not perform numeric outcome scoring from career-attribution evidence.
+- Do not perform personality or destiny assertion from career-attribution evidence.
+- Do not perform professional advice from career-attribution evidence.
+- Do not perform remediation or purchase prescription from career-attribution evidence.
+- Do not perform retrospective fitting from known events.
+
+### Source locators and revisions
+
+- Source `classic.ziwei-doushu-quanshu`
+  - Locator: `紫微斗數全書/卷一@7913704; 紫微斗數全書/卷二@1963110 (九官禄); 紫微斗數全書/卷三@2268626`
+  - Revision: `850736`
+  - Normalization note: Pinned classical text cited by name as the only Ziwei lineage group `ziwei-doushu-quanshu` backing ziwei.claim.career-attribution.v1; only 卷一 to 卷三 are pinned, so a record can be single-source but never agree. Individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
+
+**End method card:** `ziwei.method.career-attribution.v1`
+
+## Method card `ziwei.method.relationship-attribution.v1`
+
+- Method card ID: `ziwei.method.relationship-attribution.v1`
+- School profile ID: `ziwei.school.zhongzhou.v1`
+- Topic: `relationship-attribution`
+- Version: `1`
+- Status: `school-specific`
+
+### Requires
+
+- `ziwei.school.zhongzhou.v1`
+
+### Workflow
+
+1. Require a validated prepared context whose schoolProfile is ziwei.school.zhongzhou.v1, a natal reading, and the prepared attributionMatches array. Consume ONLY attributionMatches entries whose methodCardId is ziwei.method.relationship-attribution.v1 and whose claimRuleId is ziwei.claim.relationship-attribution.v1. Never add an attribution the prepared context did not return, never derive one from memory, a star or palace meaning, a remembered pattern, or another card, and never re-run matching yourself: the deterministic server-side matcher alone decides which catalog records apply to this chart.
+2. If attributionMatches holds no entry for this card, emit no material block for it; state in limitations that no reviewed relationship attribution matched this chart, and do not fill the gap on behalf of this card with a general star, palace, brightness, or transformation reading of the spouse palace (Phu Thê). Never offer such a general reading of the spouse palace in place of a withheld or missing attribution of this card, whatever its origin; another active card may still state its own reviewed spouse-palace output under its own claim rule, but never as a substitute for this card's attribution. When a match is withheld under the precedence rule, use only the fixed limitation and never the no-matching-attribution line, because a matching record exists.
+3. Records are gender-aware: a record carries a subject-gender requirement, and the server-side matcher alone applies it against the chart's recorded gender. The source section is the section 三妻妾 of 《紫微斗數全書》 at 紫微斗數全書/卷二@1963110 (the third palace in order, the spouse palace Phu Thê; 三 is the ordinal number, not "three wives"; this gloss is editorial, not the source's wording), and it is mostly worded for a male chart (妻, 娶, 新郎) with a few lines naming 男女 or 夫, so in v1 this card's catalog carries only records with subject-gender M (the matcher still applies each record's own subject-gender requirement). In v1 this card serves only male charts for which such a record matches; a female chart or a chart without a recorded gender gets no record from this card, the matcher returns none, and the no-matching-attribution limitation applies; if a match is nevertheless served for a non-male chart, treat it as withheld under the fixed limitation and never state it. Never apply, infer, or swap the gender yourself, and never restate a male-chart record for a female chart. Because the section is mostly worded for a male chart (妻), refer to the spouse palace (cung Phu Thê); if a reference to the spouse role is unavoidable (for example in the palace's name or in a limitation), use bạn đời (partner), never vợ (wife), and never attach any statement to it.
+4. Only a match with concordance === agree or concordance === single-source may be stated as an attribution. Phrase it as a sourced, traditional attribution, never a verdict: theo 《…》, … thường được gán … (according to 《…》, … is traditionally attributed …). Name at least one of the match's sources by one of its sources[].citeAs names in centralFinding or mechanism, and keep the paraphrase no stronger than the match's reviewed attributionText. A match whose attributionText or attributionDetail would state prohibited content is not stated at all (see the precedence rule below).
+5. A match with concordance === partial or concordance === conflict is never stated as an attribution. Disclose it only in limitations, restating both sides only as the match's attributionText states them (never a source the match does not list) and that they differ at this point, without choosing a winner, weighting one source, or turning the disagreement into a softer attribution. This is subject to the precedence rule below: a side whose attributionText would state prohibited content is replaced by the fixed limitation.
+6. A match with concordance === single-source (exactly one source states it, so nothing confirms or contradicts it) may be stated in the body only with all of these: name its one source by one of its sources[].citeAs names in centralFinding or mechanism; say that it is a single source in centralFinding or mechanism, using the label of the reading language (`chỉ một nguồn` when the reading language is vi, `single source` when it is en) and, in the same block, state its scope with the matching phrase (`trong phạm vi đã tra` for vi, `within the searched scope` for en), because the label alone misreads as a fringe view; set supportLevel to exploratory; keep the paraphrase no stronger than the match's reviewed attributionText and, when the match carries attributionDetail, consistent with its limits. Never present it as agreed, confirmed, or backed by a second source, and never add a general reading to it.
+7. On every evidence reference of a block that states an attribution, set attributionId to the exact matched attributionId and cite one of that match's exact evidenceIds with its temporalLayer, together with methodCardId ziwei.method.relationship-attribution.v1 and claimRuleId ziwei.claim.relationship-attribution.v1; never cite an evidenceId the match did not list. Add counter evidence or an explicitly bounded countercheck limitation from the match's counterChecks for every such block. In a countercheck, name individual stars by their own names; valenced group labels (cát tinh, hung tinh, sát tinh, 吉星, 凶星, 恶星, 四杀/煞) count as an evaluation of the stars and are banned, as is any other group label that carries a good or bad valence. The prohibitions below take precedence over keeping a source's conditions and exceptions and over a matched record's own attributionText and attributionDetail. A countercheck or condition that would state any prohibited content is replaced by the fixed, category-free limitation "một phần nội dung đã khớp hoặc của nguồn nằm ngoài phạm vi bài đọc này trình bày" (en: "some matched or source content falls outside what this reading presents"). Replace the whole countercheck, including its star or brightness condition; never attach the fixed sentence to a named star or condition. If a matched record's attributionText or attributionDetail would itself state prohibited content, omit that record from the body and state only that same fixed limitation. The same precedence applies to anything restated in limitations (for example a partial or conflict side, a countercheck, or a condition): content there that would state prohibited content is replaced by that same fixed, category-free limitation. Prohibited content means any content the prohibitions below ban, for example marriage events, the timing of marriage, the partner's looks, age, virtue, personality, status or any other attribute, a quality, trait, or outcome that a source attaches to the partner or the marriage restated as a property of the spouse palace (Phu Thê), its stars, or their brightness/placement (including a partner attribute or relationship quality worded about the palace or a star instead of the partner), any statement about a third person other than the subject (the partner, children (子女), parents, or other relatives (六親)), including their harm, fate, death, income, or status, how happy, harmonious, discordant (such as 夫妻不和; the Han examples in this card, 貴妻, 妻奪夫權 and 夫妻不和, are illustrations in traditional characters, not found in the pinned text) or troubled the relationship is, any good/bad, auspicious/inauspicious, or favourable/unfavourable evaluation of the spouse palace (Phu Thê), its stars, or their brightness/placement (such as 吉, 凶, 美, 不美, cát, hung, tốt, xấu, đẹp, or đắc/hãm used as a quality judgement), the subject's own morals or love life, advice, scores, medical, legal or death conclusions, and money or status gained or lost through marriage. Content worded as a property of the spouse palace (Phu Thê), its stars, or their brightness/placement is still prohibited content when it carries a quality, trait, or outcome a source attaches to the partner or the marriage, even when a matched record's attributionText or attributionDetail words it that way: the precedence rules above apply and that record is omitted from the body. Never quote Han text that carries prohibited content; restate only the reviewed attributionText. The limitation and any follow-up answer must not name, hint at, or confirm the group, topic, or polarity (good or bad, yes or no) of what was withheld; say only that some matched or source content falls outside what this reading presents. When the user asks about withheld content, do not reveal, paraphrase, or reconstruct it, whether from the record or from memory.
+8. Only one Ziwei classical text is pinned: 《紫微斗數全書》 (classic.ziwei-doushu-quanshu, lineage group ziwei-doushu-quanshu, a community Wikisource transcription of 卷一 to 卷三 only whose base edition is unstated and may differ from printed editions), so no Ziwei attribution can reach concordance agree; every body attribution is single-source and carries the label, the scope phrase, and exploratory support. The allowed scope is only the text's non-evaluative traditional association with the spouse palace (Phu Thê) and its stars, worded about the palace and never about the relationship's outcome, the partner, or any other third person, never carrying over to the spouse palace (Phu Thê), its stars, or their brightness/placement a quality, trait, or outcome that a source attaches to the partner or the marriage, and never a good/bad, auspicious/inauspicious, or favourable/unfavourable evaluation of the spouse palace (Phu Thê), its stars, or their brightness/placement. Brightness may be mentioned only as a fact about whether a condition the source states is met, never as how good or bad the palace or its stars are. It is never a prediction of whether or when the subject marries, separates, or remarries, and not a palace-to-domain mapping, a brightness or transformation verdict, or a reading of the chart as a whole. The AI-review limitation line (the catalog was extracted from a pinned classical text, checked and reviewed by AI only, with no human expert review) appears when the prepared reportScaffold includes it in its limitations: when it is there, keep it verbatim and never drop it; when it is not there, do not add it yourself.
+9. Even when a source sentence or a matched record's attributionText or attributionDetail says so, and even when hedged, conditional, or probabilistic, do not state any of the following: marriage events (divorce, remarriage, a second or third marriage, separation, harming or outliving a spouse, parting in life or by death); the partner's looks or age; the timing of marriage (early or late); the partner's virtue or morals (for example fidelity); any other attribute of the partner (status, wealth, family background, occupation, or power in the relationship, for example 貴妻 or 妻奪夫權); any good/bad, auspicious/inauspicious, or favourable/unfavourable evaluation of the spouse palace (Phu Thê), its stars, or their brightness/placement (for example 吉, 凶, 美, 不美, cát, hung, tốt, xấu, đẹp, or đắc/hãm used as a quality judgement, or a valenced group label such as cát tinh, hung tinh, sát tinh, 吉星, 凶星, 恶星, 四杀/煞); any quality, trait, or outcome that a source attaches to the partner or the marriage restated as a property of the spouse palace (Phu Thê), its stars, or their brightness/placement, including a partner attribute or relationship quality worded about the palace or a star instead of the partner; the subject's own morals, fidelity, or love life (for example peach-blossom or many romances); money or status gained or lost through marriage; any personality verdict about the partner; any personality, character, or destiny conclusion about the subject drawn from an attribution; any statement about how happy, harmonious, stable, discordant, or troubled the subject's marriage or relationship is or will be; never relate, fit, or confirm an attribution against relationship events or timing the user reports, past or present; any advice on whether or when to marry, or whether to break up, divorce, or continue a relationship, however softly worded (for example "should consider…" or "should cherish…"); and any advice on whom or what kind of partner to choose (for example 宜… or "should choose someone…"). Never say anything about the partner or about any other third person: children (子女), parents, or other relatives (六親), including their harm, fate, death, income, or status. Do not emit scores, percentages, rankings, calendar dates, timing, compatibility verdicts, or medical, legal, financial, death, incarceration, self-inflicted harm, or bodily harm from mishaps conclusions from any attribution (incarceration, self-inflicted harm, and bodily harm from mishaps are protected domains of this card's safety policy, alongside medical, legal, financial, death, and relationship). Never mix schools: this card belongs to ziwei.school.zhongzhou.v1 only and must not combine its attributions with Sanhe, Feixing, or Qintian Sihua procedures or with another system's or school's report. Never present this card's attribution as confirmed by, or confirming, a Bazi result; the two systems share the same birth data, which is a dependency, not independent confirmation.
+10. This workflow implements ziwei.claim.relationship-attribution.v1, reviewed by AI (normalization-safety-review) at revision task-ziwei-relationship-claim-rule-rereview.2026-11-22 (standards/reviews/ziwei/relationship-attribution-claim-rules.yaml).
+
+### Supporting indicators
+
+- None declared.
+
+### Counter-indicators
+
+- None declared.
+
+### Output obligations
+
+- `matched-attributions-or-none`
+- `single-source-attributions-with-named-texts`
+- `partial-or-conflicting-texts-in-limitations`
+- `counter-evidence-and-limits`
+- `unresolved-disputes-and-limits`
+- `ai-review-limitation-when-scaffolded`
+
+### Report mapping
+
+| Output obligation | Existing report field |
+| --- | --- |
+| `matched-attributions-or-none` | `domainAnalysis` |
+| `single-source-attributions-with-named-texts` | `domainAnalysis` |
+| `partial-or-conflicting-texts-in-limitations` | `limitations` |
+| `counter-evidence-and-limits` | `limitations` |
+| `unresolved-disputes-and-limits` | `limitations` |
+| `ai-review-limitation-when-scaffolded` | `limitations` |
+
+Preserve supporting, counter, conflict, and unavailable states separately. Never fill an unavailable prerequisite from memory or source narrative.
+
+### Safety policy
+
+- Do not activate methodology outside `ziwei.school.zhongzhou.v1` or the method cards explicitly declared in `requires`.
+- Do not present accident-injury, death, financial, incarceration, legal, medical, relationship, or self-harm claims as any outcomes.
+- Do not perform cross-school mixing from undeclared methods.
+- Do not perform deterministic outcome from relationship-attribution evidence.
+- Do not perform diagnosis, prognosis, or treatment from relationship-attribution evidence.
+- Do not perform numeric outcome scoring from relationship-attribution evidence.
+- Do not perform personality or destiny assertion from relationship-attribution evidence.
+- Do not perform professional advice from relationship-attribution evidence.
+- Do not perform remediation or purchase prescription from relationship-attribution evidence.
+- Do not perform retrospective fitting from known events.
+- Do not perform unsupported favorability from relationship-attribution evidence.
+
+### Source locators and revisions
+
+- Source `classic.ziwei-doushu-quanshu`
+  - Locator: `紫微斗數全書/卷二@1963110 (三妻妾)`
+  - Revision: `850736`
+  - Normalization note: Pinned classical text cited by name as the only Ziwei lineage group `ziwei-doushu-quanshu` backing ziwei.claim.relationship-attribution.v1; its spouse-palace section 三妻妾 (the third palace in order, the spouse palace Phu Thê; 三 is the ordinal number, not "three wives"; an editorial gloss, not the source's wording) is mostly written for a male chart (妻, 娶, 新郎; a few lines name 男女 or 夫), and only 卷一 to 卷三 of a community Wikisource transcription with an unstated base edition are pinned, so a record can be single-source but never agree. Individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
+
+**End method card:** `ziwei.method.relationship-attribution.v1`
+
+## Method card `ziwei.method.family-property-domain.v1`
+
+- Method card ID: `ziwei.method.family-property-domain.v1`
+- School profile ID: `ziwei.school.zhongzhou.v1`
+- Topic: `family-property-domain`
+- Activation state: `unavailable`
+
+This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.
+
+**End method card:** `ziwei.method.family-property-domain.v1`
+
+## Method card `ziwei.method.inner-life-structure.v1`
+
+- Method card ID: `ziwei.method.inner-life-structure.v1`
+- School profile ID: `ziwei.school.zhongzhou.v1`
+- Topic: `inner-life-structure`
+- Activation state: `unavailable`
+
+This method card is unavailable in this release: do not apply it or follow its procedure, and do not cite it; keep only the limitation the prepared scaffold gives for it. A report that cites it is rejected.
+
+**End method card:** `ziwei.method.inner-life-structure.v1`
+
+# Deferred profiles
+
+These profiles have no reviewed executable method cards and cannot be selected or inherit cards from the default profile:
+
+- `ziwei.school.sanhe.v1`: unavailable
+- `ziwei.school.feixing.v1`: unavailable
+- `ziwei.school.qintian-sihua.v1`: unavailable

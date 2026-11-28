@@ -1,7 +1,12 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { resolve } from "node:path";
+import { execFileSync } from "node:child_process";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
+
+import { assertLocalMarkdownLinks } from "../../scripts/generate-plugin-skills.js";
+import { renderClaudePluginSkills } from "../../scripts/sync-claude-plugin.js";
 
 const root = process.cwd();
 const PLUGIN_DIR = "plugins/inner-lens";
@@ -47,5 +52,94 @@ describe("claude plugin manifest", () => {
     expect(readText(`${PLUGIN_DIR}/LICENSE`)).toBe(rootLicense);
     expect(rootLicense.startsWith("MIT License")).toBe(true);
     expect(rootLicense).toContain("Copyright (c) 2026 Inner Lens contributors");
+  });
+});
+
+/** Every path under `dir`, relative to it, files and directories alike, without following symlinks. */
+function walkEntries(dir: string, prefix = ""): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(join(dir, prefix), { withFileTypes: true })) {
+    const rel = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
+    out.push(rel);
+    if (entry.isDirectory()) out.push(...walkEntries(dir, rel));
+  }
+  return out;
+}
+
+describe("claude plugin skills and folder limits", () => {
+  const pluginAbs = resolve(root, PLUGIN_DIR);
+  const entries = walkEntries(pluginAbs);
+  const files = entries.filter((rel) => !lstatSync(join(pluginAbs, rel)).isDirectory());
+
+  it("renderClaudePluginSkills mirrors every file under skills/ and the references/ they link to", () => {
+    const rendered = renderClaudePluginSkills(root);
+    const tracked = execFileSync("git", ["ls-files", "skills", "references"], { cwd: root, encoding: "utf8" })
+      .split("\n")
+      .filter(Boolean);
+    expect(rendered.size).toBe(tracked.length);
+    for (const key of rendered.keys()) {
+      expect(key.startsWith(`${PLUGIN_DIR}/skills/`) || key.startsWith(`${PLUGIN_DIR}/references/`), key).toBe(true);
+    }
+  });
+
+  it("plugin skills are byte-identical to source skills", () => {
+    const rendered = renderClaudePluginSkills(root);
+    for (const [key, value] of rendered) expect(readText(key)).toBe(value);
+    const onDisk = files.filter((rel) => rel.startsWith("skills/") || rel.startsWith("references/")).map((rel) => `${PLUGIN_DIR}/${rel}`);
+    expect(onDisk.sort()).toEqual([...rendered.keys()].sort());
+  });
+
+  it("renderClaudePluginSkills follows the source tree, including a deleted source file", () => {
+    const tmp = mkdtempSync(join(tmpdir(), "claude-plugin-"));
+    try {
+      const source = join(tmp, "skills/a/SKILL.md");
+      mkdirSync(dirname(source), { recursive: true });
+      writeFileSync(source, "---\nname: a\ndescription: x\n---\n");
+      expect([...renderClaudePluginSkills(tmp).keys()]).toEqual([`${PLUGIN_DIR}/skills/a/SKILL.md`]);
+      rmSync(source);
+      expect(renderClaudePluginSkills(tmp).size).toBe(0);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("folder limits", () => {
+    expect(files.length).toBeLessThanOrEqual(512);
+    const allowed = new Set([".md", ".json", ".svg", ".txt", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".woff", ".woff2", ".ttf", ".otf"]);
+    const media = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp", ".woff", ".woff2", ".ttf", ".otf"]);
+    for (const rel of files) {
+      const absolute = join(pluginAbs, rel);
+      expect(lstatSync(absolute).isSymbolicLink(), `${rel} is a symlink`).toBe(false);
+      const name = rel.split("/").at(-1) as string;
+      const ext = name.includes(".") ? name.slice(name.lastIndexOf(".")).toLowerCase() : "";
+      if (name !== "LICENSE") expect(allowed.has(ext), `${rel} has a disallowed type`).toBe(true);
+      if (!media.has(ext)) expect(statSync(absolute).size, `${rel} is 256 KiB or more`).toBeLessThan(262144);
+    }
+  });
+
+  it("forbidden files", () => {
+    const forbidden = new Set([
+      "package.json", "package-lock.json", "npm-shrinkwrap.json", "bun.lock", "bun.lockb",
+      ".npmrc", "bunfig.toml", "uv.toml", ".DS_Store", "Thumbs.db", "desktop.ini",
+    ]);
+    for (const rel of entries) {
+      expect(forbidden.has(rel.split("/").at(-1) as string), `${rel} is forbidden`).toBe(false);
+      expect(rel.split("/").includes("__MACOSX"), `${rel} is a macOS archive entry`).toBe(false);
+    }
+    expect(entries).not.toContain("hooks/hooks.json");
+    const byDirectory = new Map<string, string[]>();
+    for (const rel of entries) {
+      const parent = dirname(rel);
+      byDirectory.set(parent, [...(byDirectory.get(parent) ?? []), (rel.split("/").at(-1) as string).toLowerCase()]);
+    }
+    for (const [parent, names] of byDirectory) expect(new Set(names).size, `case collision in ${parent}`).toBe(names.length);
+  });
+
+  it("markdown links stay inside the plugin", () => {
+    const markdown = new Map(
+      files.filter((rel) => rel.endsWith(".md") && (rel.startsWith("skills/") || rel.startsWith("references/"))).map((rel) => [rel, readFileSync(join(pluginAbs, rel), "utf8")]),
+    );
+    expect(markdown.size).toBeGreaterThan(0);
+    expect(() => assertLocalMarkdownLinks(markdown, pluginAbs)).not.toThrow();
   });
 });
