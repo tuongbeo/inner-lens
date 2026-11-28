@@ -165,6 +165,15 @@ describe("claude plugin readme", () => {
     for (const word of ["birth", "timezone", "question", "stateless", "no account"]) expect(text).toContain(word);
   });
 
+  it("discloses every field class the tools accept and the log caveat", () => {
+    const text = readme().toLowerCase();
+    for (const word of ["name", "longitude", "casting", "second person", "interpretation report", "technical logs", "privacy"]) {
+      expect(text, word).toContain(word);
+    }
+    expect(text).not.toContain("do not include anything else");
+    expect(text).not.toContain("does not retain");
+  });
+
   it("states limits", () => {
     const text = readme().toLowerCase();
     expect(text).toContain("not a prediction");

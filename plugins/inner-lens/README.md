@@ -40,7 +40,14 @@ The plugin connects to one remote MCP server and exposes these tools:
 
 The plugin runs no local code, hooks or scripts, and it reads nothing from your machine or environment. Its only network destination is the MCP server at `https://inner.lens.io.vn/mcp`.
 
-When Claude calls a tool, the details you gave in the conversation are sent to that server: birth date and time, timezone, calendar, gender, an optional birthplace, and for Liuyao your reflection question and casting values. Do not include anything else. The service is stateless: it keeps no account, history or analytics, and it does not retain the supplied details after answering. Privacy details: `https://inner.lens.io.vn/en/privacy`.
+When Claude calls a tool, the details you gave in the conversation are sent to that server. Depending on the tool, that can include:
+
+- the chart subject's name as you stated it, birth date and time, timezone, calendar, gender, and an optional birthplace or longitude;
+- a second person's birth details when you ask for a Bazi compatibility reading;
+- for Liuyao, your reflection question, its classification (for example the other party, the outcome you want, or the alternatives you are weighing), the casting time and place, and the casting or line values;
+- the chart data returned by earlier tools, which Claude passes back to follow-up tools, and the interpretation report Claude drafts, which is sent to `validate_interpretation_report` for checking.
+
+Share only what you are comfortable sending, and only what the question needs. The service is stateless: it keeps no account, history or analytics, and it does not store the supplied details. Infrastructure may keep limited technical logs, as described in the privacy policy at `https://inner.lens.io.vn/en/privacy`.
 
 ## Limits
 
