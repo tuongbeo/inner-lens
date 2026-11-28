@@ -110,7 +110,7 @@ Sau khi vô hiệu hóa: snapshot Ziwei natal R3 (`test/fixtures/domain-1a-prepa
 
 - **Validator chặt hơn.** Một khối (`domainAnalysis` hoặc `structuralDiagnosis`) trích `ziwei.method.domain-analysis.v1` với domain `social` hoặc `mobility` (hay domain mở rộng khác) giờ bị `REPORT_DOMAIN_METHOD_CARD_MISMATCH`, kể cả khi không có `commonDomain` hoặc `commonDomain` là một lĩnh vực 1a.
 - **Overview của `generate_personal_profile`.** Mọi overview Tử Vi giờ có thêm 4 section (`siblings`, `children`, `parents`, `property`), và `social`/`mobility` hiện `available`/`reviewed-method-card` với thẻ family/property trong mọi lần đọc (chỉ hiển thị).
-- **Version.** Chuỗi version `1.4.0` trong README giờ mô tả nội dung khác với bản 1.4.0 đã nộp. Theo S5, version đi theo bản phát hành chứ không theo đợt; theo S13, việc thực thi bị chặn cho đến khi nộp 1.4.0 và version được quyết định theo từng bản phát hành. Vì vậy chủ dự án phải bump version trước mọi lần deploy. Nhánh này không bump.
+- **Version.** Chuỗi version `1.4.0` trong README giờ mô tả nội dung khác với bản 1.4.0 đã nộp. Theo S5, version đi theo bản phát hành chứ không theo đợt; theo S13, việc thực thi bị chặn cho đến khi nộp 1.4.0 và version được quyết định theo từng bản phát hành. Vì vậy chủ dự án phải bump version trước mọi lần deploy. Nhánh này không bump. **Cập nhật 2026-11-27:** chủ dự án yêu cầu bump MINOR; PR riêng đưa worker, plugin và bốn skill lên `1.5.0` (không tag, không deploy, không đóng gói dashboard). Lý do MINOR: mọi thay đổi hợp đồng của Phase 2 là cộng thêm (giá trị enum thứ 9 của `readingContract.commonDomain`, mô tả trường, ba thẻ vẫn `unavailable`); chi tiết ở `src/version.ts`.
 
 ### Mục hoãn
 
