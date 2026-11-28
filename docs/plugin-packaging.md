@@ -17,6 +17,22 @@ dashboard behaviour seen during that upload and not stated in the docs.
 | `.app.json` | Present (`plugin_asdk_app_…`) | **Absent** |
 | `package.json`, lockfile | Present | Absent |
 
+## Claude plugin directory: the `claude-plugin` branch
+
+The Claude plugin directory's portal scans the repository it is pointed at, and timed out on this one
+(about 1,050 files, 29 MB, mostly tests, docs and screenshots). The plugin itself is the 13 files in
+`plugins/inner-lens/`, so the portal follows a branch whose root is exactly that folder.
+
+- **Portal Source:** repository `https://github.com/tuongbeo/inner-lens`, branch `claude-plugin`, no plugin
+  path (the plugin is the branch root, so `.claude-plugin/plugin.json` sits at the top).
+- **Build it:** `npm run publish:claude-plugin-branch` creates or advances the local `claude-plugin` branch
+  from `origin/main`'s `plugins/inner-lens` (git plumbing only: your checkout is not touched). Add `--push`
+  to push it. Each run adds one commit only when the folder's contents changed.
+- **When:** after any change under `plugins/inner-lens/` reaches `main` (including
+  `npm run sync:claude-plugin` output and a version bump), run it again. The branch is generated; never edit it.
+- **Not a replacement for the checks:** the branch holds the same files that `npm run check:claude-plugin`,
+  `test/plugin/claude-plugin.test.ts` and `claude plugin validate ./plugins/inner-lens` already cover.
+
 ## Version numbers
 
 Two unrelated version series exist and must not be mixed up.
