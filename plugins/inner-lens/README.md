@@ -47,7 +47,7 @@ When Claude calls a tool, the details you gave in the conversation are sent to t
 - for Liuyao, your reflection question, its classification (for example the other party, the outcome you want, or the alternatives you are weighing), the casting time and place, and the casting or line values;
 - the chart data returned by earlier tools, which Claude passes back to follow-up tools, and the interpretation report Claude drafts, which is sent to `validate_interpretation_report` for checking.
 
-Share only what you are comfortable sending, and only what the question needs. The service is stateless: it keeps no account, history or analytics, and it does not store the supplied details. Infrastructure may keep limited technical logs, as described in the privacy policy at `https://inner.lens.io.vn/en/privacy`.
+Share only what you are comfortable sending, and only what the question needs. The service is stateless: it keeps no account, history or analytics, and it does not store the supplied details. Infrastructure may keep limited technical logs, as described in the privacy policy: <https://inner.lens.io.vn/en/privacy>.
 
 ## Limits
 

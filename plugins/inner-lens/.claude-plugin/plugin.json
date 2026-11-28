@@ -7,5 +7,13 @@
   },
   "license": "MIT",
   "repository": "https://github.com/tuongbeo/inner-lens",
-  "keywords": ["self-discovery", "reflection", "bazi", "ziwei", "liuyao"]
+  "keywords": [
+    "self-discovery",
+    "reflection",
+    "bazi",
+    "ziwei",
+    "liuyao"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://inner.lens.io.vn/en/privacy"
 }
