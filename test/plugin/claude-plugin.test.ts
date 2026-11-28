@@ -33,8 +33,14 @@ describe("claude plugin manifest", () => {
     expect(manifest.version).toBe(readJson(".codex-plugin/plugin.json").version);
   });
 
-  it(".claude-plugin holds only plugin.json", () => {
-    expect(readdirSync(resolve(root, `${PLUGIN_DIR}/.claude-plugin`))).toEqual(["plugin.json"]);
+  it(".claude-plugin holds only plugin.json and the icon the manifest declares", () => {
+    const { icon } = readJson(manifestPath);
+    const expected = ["plugin.json", ...(typeof icon === "string" ? [icon.split("/").at(-1) as string] : [])].sort();
+    expect(readdirSync(resolve(root, `${PLUGIN_DIR}/.claude-plugin`)).sort()).toEqual(expected);
+    if (typeof icon === "string") {
+      expect(icon.startsWith("./.claude-plugin/"), "icon path stays inside .claude-plugin").toBe(true);
+      expect(existsSync(resolve(root, PLUGIN_DIR, icon)), "declared icon exists").toBe(true);
+    }
   });
 
   it("mcp config matches the root server entry", () => {

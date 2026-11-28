@@ -1,0 +1,46 @@
+# Keeps the `claude-plugin` branch (the plugin folder as the root of a branch, which the Claude
+# plugin directory portal follows) in step with `plugins/inner-lens/` on `main`.
+# See "Claude plugin directory: the `claude-plugin` branch" in docs/plugin-packaging.md.
+name: Sync claude-plugin branch
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/inner-lens/**"
+      - "scripts/publish-claude-plugin-branch.ts"
+      - ".github/workflows/sync-claude-plugin-branch.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-claude-plugin-branch
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'tuongbeo/inner-lens'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # origin/main is the source and origin/claude-plugin the parent of the next commit.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies (no lifecycle scripts)
+        run: npm ci --ignore-scripts
+      - name: Check the plugin's skills copy is in sync with skills/
+        run: npm run check:claude-plugin
+      - name: Publish plugins/inner-lens to the claude-plugin branch
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: npm run publish:claude-plugin-branch -- origin/main claude-plugin --push

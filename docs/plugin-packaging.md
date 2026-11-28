@@ -28,8 +28,15 @@ The Claude plugin directory's portal scans the repository it is pointed at, and 
 - **Build it:** `npm run publish:claude-plugin-branch` creates or advances the local `claude-plugin` branch
   from `origin/main`'s `plugins/inner-lens` (git plumbing only: your checkout is not touched). Add `--push`
   to push it. Each run adds one commit only when the folder's contents changed.
-- **When:** after any change under `plugins/inner-lens/` reaches `main` (including
-  `npm run sync:claude-plugin` output and a version bump), run it again. The branch is generated; never edit it.
+- **When:** automatically. `.github/workflows/sync-claude-plugin-branch.yml` runs on every push to `main` that
+  touches `plugins/inner-lens/**`, the publisher script or the workflow itself (and on demand from the
+  Actions tab, "Run workflow"). It installs with `npm ci --ignore-scripts`, runs `npm run check:claude-plugin`
+  (so a stale skills copy fails the run instead of being published), then publishes with `--push` as
+  `github-actions[bot]`. It needs only `contents: write` and the default `GITHUB_TOKEN`; no other secret.
+  The same command is the manual fallback. The branch is generated; never edit it.
+- **If the workflow fails:** a protected `claude-plugin` branch (a rule that blocks pushes by
+  `github-actions[bot]`) or Actions being disabled for the repository are the likely causes; fix the setting
+  or run the script by hand with `--push`.
 - **Not a replacement for the checks:** the branch holds the same files that `npm run check:claude-plugin`,
   `test/plugin/claude-plugin.test.ts` and `claude plugin validate ./plugins/inner-lens` already cover.
 
