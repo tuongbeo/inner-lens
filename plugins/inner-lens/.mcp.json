@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "inner-lens": {
+      "type": "http",
+      "url": "https://inner.lens.io.vn/mcp"
+    }
+  }
+}

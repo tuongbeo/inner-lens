@@ -22,8 +22,9 @@ dashboard behaviour seen during that upload and not stated in the docs.
 Two unrelated version series exist and must not be mixed up.
 
 - **Repository release version** (the `version` in `package.json`): `package.json`, `.codex-plugin/plugin.json`,
-  `wrangler.jsonc` (`RELEASE_VERSION`), `src/version.ts` and `compatibility/inner-lens-compatibility.yaml`
-  move together, and `test/plugin/manifest.test.ts` pins them equal. Bumping it does **not** change what the
+  `wrangler.jsonc` (`RELEASE_VERSION`), `src/version.ts`, `compatibility/inner-lens-compatibility.yaml` and
+  `plugins/inner-lens/.claude-plugin/plugin.json` move together, and `test/plugin/manifest.test.ts` and
+  `test/plugin/claude-plugin.test.ts` pin them equal. Bumping it does **not** change what the
   dashboard shows.
 - **Dashboard package version** (series `1.0.x`; the last upload was `1.0.2`): the only version the dashboard
   sees. It comes from the `--version` argument of the build script below, which sets it in the ZIP's manifest
