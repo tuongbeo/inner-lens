@@ -20,8 +20,25 @@ export interface PublishResult {
   commit: string;
 }
 
+/**
+ * `git commit-tree` refuses to run without an identity, and clean CI builders (for example
+ * Cloudflare Workers Builds) have none. These defaults apply only when the environment does not
+ * set its own GIT_AUTHOR_* / GIT_COMMITTER_* values, so the GitHub Actions workflow still wins.
+ */
+const DEFAULT_IDENTITY = {
+  GIT_AUTHOR_NAME: "inner-lens-sync",
+  GIT_AUTHOR_EMAIL: "noreply@inner.lens.io.vn",
+  GIT_COMMITTER_NAME: "inner-lens-sync",
+  GIT_COMMITTER_EMAIL: "noreply@inner.lens.io.vn",
+};
+
 function git(repoDir: string, args: string[]): string {
-  return execFileSync("git", args, { cwd: repoDir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  return execFileSync("git", args, {
+    cwd: repoDir,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+    env: { ...DEFAULT_IDENTITY, ...process.env },
+  }).trim();
 }
 
 function tryGit(repoDir: string, args: string[]): string | undefined {

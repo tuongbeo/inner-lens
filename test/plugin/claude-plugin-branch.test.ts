@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { publishPluginBranch } from "../../scripts/publish-claude-plugin-branch.js";
 
@@ -26,6 +26,14 @@ describe("publishPluginBranch", () => {
   };
 
   beforeEach(() => {
+    // Reproduce a clean CI builder (Cloudflare Workers Builds): no global/system git config and no
+    // identity in the environment. The helper above passes its own identity explicitly, so only the
+    // script under test runs without one.
+    vi.stubEnv("HOME", mkdtempSync(join(tmpdir(), "plugin-branch-home-")));
+    vi.stubEnv("GIT_CONFIG_GLOBAL", "/dev/null");
+    vi.stubEnv("GIT_CONFIG_SYSTEM", "/dev/null");
+    vi.stubEnv("EMAIL", undefined);
+    for (const name of Object.keys(identity)) vi.stubEnv(name, undefined);
     repo = mkdtempSync(join(tmpdir(), "plugin-branch-"));
     git("init", "-q", "-b", "main");
     write("package.json", "{}\n");
@@ -35,7 +43,24 @@ describe("publishPluginBranch", () => {
     commitAll("initial");
   });
 
-  afterEach(() => rmSync(repo, { recursive: true, force: true }));
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    rmSync(repo, { recursive: true, force: true });
+  });
+
+  it("commits with a default noreply identity when the environment has none", () => {
+    const result = publishPluginBranch({ repoDir: repo, source: "main", branch: "claude-plugin" });
+    expect(git("log", "-1", "--format=%an <%ae>|%cn <%ce>", result.commit)).toBe(
+      "inner-lens-sync <noreply@inner.lens.io.vn>|inner-lens-sync <noreply@inner.lens.io.vn>",
+    );
+  });
+
+  it("lets an identity from the environment override the default", () => {
+    vi.stubEnv("GIT_AUTHOR_NAME", "Custom");
+    vi.stubEnv("GIT_AUTHOR_EMAIL", "custom@example.com");
+    const result = publishPluginBranch({ repoDir: repo, source: "main", branch: "claude-plugin" });
+    expect(git("log", "-1", "--format=%an <%ae>|%cn", result.commit)).toBe("Custom <custom@example.com>|inner-lens-sync");
+  });
 
   it("publishes only the plugin folder, at the root of the branch", () => {
     const result = publishPluginBranch({ repoDir: repo, source: "main", branch: "claude-plugin" });
