@@ -40,7 +40,8 @@ already holds Claude-only rewrites (step 7 of the interpret skills).
    in property lists); rename `$defs`, `$ref`, `$comment` to `defs`, `ref`, `comment`. The `$` regex
    anchors inside `pattern` values stay, because removing them would change the constraint.
 3. Interpret `method-pack.md`, Claude copy: remove every `  - Locator: ...` line. `Source`, `Revision`
-   and `Normalization note` stay. Exact source positions remain in the repository's `skills/`.
+   and `Normalization note` stay. Line anchors (`#L130-L149`) cited inside method
+   text are dropped too; the sentences stay. Exact source positions remain in the repository's `skills/`.
 4. A transform that finds nothing it expects to change fails the sync, as the step 7 rewrite already does,
    so a generator change cannot silently publish the old text.
 5. A test scans the plugin folder for: `$` followed by a letter or `{`, `Locator:`, `--plugin-dir`, the

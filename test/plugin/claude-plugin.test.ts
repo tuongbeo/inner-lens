@@ -110,10 +110,11 @@ describe("claude plugin skills and folder limits", () => {
     }
   });
 
-  it("claude method packs differ from the source only by the removed Locator lines", () => {
+  it("claude method packs differ from the source only by removed Locator lines and line anchors", () => {
     for (const system of ["bazi", "liuyao", "ziwei"]) {
       const rel = `skills/interpret-${system}/references/method-pack.md`;
-      const expected = readText(rel).split("\n").filter((line) => !line.startsWith("  - Locator: "));
+      const expected = readText(rel).split("\n").filter((line) => !line.startsWith("  - Locator: "))
+        .map((line) => line.replace(/\.md#L\d+(?:-L\d+)?/g, ".md"));
       expect(readText(`${PLUGIN_DIR}/${rel}`).split("\n"), system).toEqual(expected);
     }
   });
@@ -166,7 +167,7 @@ describe("claude plugin skills and folder limits", () => {
     for (const rel of files.filter((path) => !path.endsWith(".png"))) {
       const text = readText(`${PLUGIN_DIR}/${rel}`);
       expect(text, rel).not.toMatch(/\$[A-Za-z_{]/);
-      expect(text, rel).not.toMatch(/Locator:|--plugin-dir|\bhooks\b/i);
+      expect(text, rel).not.toMatch(/Locator:|#L\d|--plugin-dir|\bhooks\b/i);
       if (!LINKS_ALLOWED.includes(rel)) expect(text, rel).not.toMatch(/https?:\/\//);
     }
   });

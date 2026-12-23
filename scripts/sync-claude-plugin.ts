@@ -20,6 +20,9 @@ const INTERPRET_SKILL = /^skills\/interpret-[^/]+\/SKILL\.md$/;
 // `pattern` values stay, because removing them would change the constraint.
 const METHOD_PACK = /^skills\/interpret-[^/]+\/references\/method-pack\.md$/;
 const LOCATOR_LINE = /^  - Locator: .*\n/gm;
+// Method text also cites a few source positions inline. The files are not shipped, so the line
+// anchor goes and the sentence stays.
+const LINE_ANCHOR = /(\.md)#L\d+(?:-L\d+)?/g;
 const REPORT_CONTRACT = "references/report-contract.md";
 const SCHEMA_IDENTITY_ENTRY = /"\$(?:id|schema)":"[^"]*",/g;
 const SCHEMA_KEYWORD = /\$(defs|ref|comment)\b/g;
@@ -47,7 +50,7 @@ function toClaudeMethodPack(sourcePath: string, markdown: string): string {
   if (stripped === markdown || /Locator:/i.test(stripped)) {
     throw new Error(`Expected every Locator line in ${sourcePath} to be a "  - Locator: " line; update scripts/sync-claude-plugin.ts to match the generated method pack`);
   }
-  return stripped;
+  return stripped.replace(LINE_ANCHOR, "$1");
 }
 
 function toClaudeReportContract(markdown: string): string {
@@ -68,7 +71,7 @@ function toClaudeFile(sourcePath: string, markdown: string): string {
  * Every file under `skills/` and `references/` mapped to its place in the Claude plugin folder.
  * Keys are repo-root-relative. Values are the source file contents, except three Claude-only
  * rewrites: the interpret skills' report step (see CLAUDE_REPORT_STEP), the method packs' Locator
- * lines, and the report contract's `$` schema keywords.
+ * lines and inline line anchors, and the report contract's `$` schema keywords.
  */
 export function renderClaudePluginSkills(rootDir = process.cwd()): Map<string, string> {
   const outputs = new Map<string, string>();

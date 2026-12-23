@@ -123,7 +123,7 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
   - Normalization note: Ordinary and special structure category names are retained only to bound candidate availability, without source outcome claims.
 - Source `jinchenma94-bazi-skill`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
-  - Normalization note: The source separately lists balance, climate adjustment, and bridging; structure is separately sourced at references/classical-texts.md#L130-L149, while following tendency remains unavailable with no selectable school or executable card.
+  - Normalization note: The source separately lists balance, climate adjustment, and bridging; structure is separately sourced at references/classical-texts.md, while following tendency remains unavailable with no selectable school or executable card.
 - Source `jinchenma94-bazi-method-authority`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Owner-attested method authority backing bazi.claim.ziping-structure-candidates.v1 (standards/reviews/bazi/ziping-domain-claim-rules.yaml).
