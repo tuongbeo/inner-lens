@@ -161,6 +161,16 @@ describe("claude plugin skills and folder limits", () => {
     }
   });
 
+  it("holds no text the directory policy check is known to flag", () => {
+    const LINKS_ALLOWED = ["README.md", ".claude-plugin/plugin.json", ".mcp.json"];
+    for (const rel of files.filter((path) => !path.endsWith(".png"))) {
+      const text = readText(`${PLUGIN_DIR}/${rel}`);
+      expect(text, rel).not.toMatch(/\$[A-Za-z_{]/);
+      expect(text, rel).not.toMatch(/Locator:|--plugin-dir|\bhooks\b/i);
+      if (!LINKS_ALLOWED.includes(rel)) expect(text, rel).not.toMatch(/https?:\/\//);
+    }
+  });
+
   it("claude skills never promise a report widget", () => {
     for (const system of ["bazi", "liuyao", "ziwei"]) {
       const text = readText(`${PLUGIN_DIR}/skills/interpret-${system}/SKILL.md`);

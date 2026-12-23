@@ -11,10 +11,6 @@ Results are for reflection only. They are not a prediction, not a guarantee, and
 - Produces a structured interpretation report whose claims cite the calculated evidence, and renders only what the validator accepts. If a report fails validation, Claude falls back to calculated facts only.
 - Exports a portable, script-free SVG chart.
 
-## Install
-
-Add this plugin from the Claude plugin directory, or point Claude Code at a checkout of this repository's `plugins/inner-lens` folder with `claude --plugin-dir`.
-
 ## Skills
 
 - `interpret-bazi` – natal and timing reflection from a Bazi profile.
@@ -38,7 +34,7 @@ The plugin connects to one remote MCP server and exposes these tools:
 
 ## What is sent where
 
-The plugin runs no local code, hooks or scripts, and it reads nothing from your machine or environment. Its only network destination is the MCP server at `https://inner.lens.io.vn/mcp`.
+The plugin is made of written skills and one remote connection, and it reads nothing from your computer. Its only network destination is the MCP server at `https://inner.lens.io.vn/mcp`.
 
 When Claude calls a tool, the details you gave in the conversation are sent to that server. Depending on the tool, that can include:
 
