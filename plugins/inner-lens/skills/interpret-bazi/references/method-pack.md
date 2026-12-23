@@ -13,11 +13,9 @@ Apply these cards in the declared order below only when this profile is selected
 ## Profile source locators and revisions
 
 - Source `jinchenma94-bazi-skill`
-  - Locator: `references/classical-texts.md#L130-L149`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Zi Ping structure vocabulary is adapted into evidence procedures; rank, success, and adversity assertions are excluded.
 - Source `jinchenma94-bazi-skill`
-  - Locator: `SKILL.md#L170-L173`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: The source's separate analysis phase is retained as provenance for the six-card workflow; unsafe downstream procedures are independently excluded.
 
@@ -115,23 +113,18 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `jinchenma94-bazi-skill`
-  - Locator: `references/classical-texts.md#L39-L45`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: All month-hidden stems remain inventory evidence, but only an exact Ten God visibly exposed in a non-day heavenly stem is eligible; the listed candidate-specific support and counter conditions are retained without personality, rank, valence, or outcome claims.
 - Source `jinchenma94-bazi-skill`
-  - Locator: `references/classical-texts.md#L130-L149`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: The Direct Officer assistant example is bounded to Direct Resource and Indirect Resource occurrence evidence; status rank, force, favorable or adverse labels, and life outcomes are excluded.
 - Source `jinchenma94-bazi-skill`
-  - Locator: `references/classical-texts.md#L85-L88`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Ordinary and special structure category names are retained only to bound candidate availability, without source outcome claims.
 - Source `jinchenma94-bazi-skill`
-  - Locator: `references/classical-texts.md#L89-L93`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: The source separately lists balance, climate adjustment, and bridging; structure is separately sourced at references/classical-texts.md#L130-L149, while following tendency remains unavailable with no selectable school or executable card.
 - Source `jinchenma94-bazi-method-authority`
-  - Locator: `references/classical-texts.md#L39-L45`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Owner-attested method authority backing bazi.claim.ziping-structure-candidates.v1 (standards/reviews/bazi/ziping-domain-claim-rules.yaml).
 
@@ -240,15 +233,12 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `classic.ditiansui`
-  - Locator: `滴天髓/06@844363 (格局論); 滴天髓/39@844409 (出身論); 滴天髓/40@844391 (地位論)`
   - Revision: `844410`
   - Normalization note: Pinned classical text cited by name as the independent Bazi lineage group `ditiansui` backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
 - Source `classic.sanming-tonghui`
-  - Locator: `三命通會 (四庫全書本)/卷05@2082207 (論古人立印食官財名義, 論正官, 論偏官, 論正財, 論偏財, 論印綬, 論倒食, 論傷官, 論陽刃, 論建禄)`
   - Revision: `657391`
   - Normalization note: Pinned classical compilation (卷五 only) cited by name as a member of Bazi lineage group `ziping-corpus` (shared with classic.yuanhai-ziping) backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
 - Source `classic.yuanhai-ziping`
-  - Locator: `淵海子平@2593607 (正官论, 论七杀, 五行元理消息赋)`
   - Revision: `2593607`
   - Normalization note: Pinned classical Ziping compendium cited by name as a member of Bazi lineage group `ziping-corpus` (shared with classic.sanming-tonghui, so the two never pair for agree) backing bazi.claim.career-attribution.v1; individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
 
@@ -328,15 +318,12 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `classic.ditiansui`
-  - Locator: `滴天髓/38@844389 (六親論)`
   - Revision: `844410`
   - Normalization note: Pinned classical text cited by name as the independent Bazi lineage group `ditiansui` backing bazi.claim.relationship-attribution.v1; chapter 六親論 reads the spouse star of a male chart through the 財 star (妻財), holds a 女命 verse about the subject's own character and morals and, under it, a commentary (line 20 of 滴天髓_38) that reads the spouse star of a female chart mainly through the 官星 (with substitutes such as 傷 or 財 in some conditions), and ties its spouse-star reading to the 喜神, which this project does not encode. A community Wikisource transcription whose base edition is unstated and may differ from printed editions. Individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
 - Source `classic.sanming-tonghui`
-  - Locator: `三命通會 (四庫全書本)/卷05@2082207 (論正官, 論偏官, 論正財, 論偏財)`
   - Revision: `657391`
   - Normalization note: Pinned classical compilation (卷五 only, so no dedicated spouse section is pinned) cited by name as a member of Bazi lineage group `ziping-corpus` (shared with classic.yuanhai-ziping, so the two never pair for agree) backing bazi.claim.relationship-attribution.v1. It is a compilation (採撮羣言), so a passage it copies from an earlier work is never counted as independent of that work. Individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
 - Source `classic.yuanhai-ziping`
-  - Locator: `淵海子平@2593607 (论妻妾; 女命: 论妇人总诀, 女命总断歌, 女命富贵贫贱篇)`
   - Revision: `2593607`
   - Normalization note: Pinned classical Ziping compendium (a mostly simplified-character Wikisource page marked {{No source}} and {{傳統漢字化}}, no original edition named) cited by name as a member of Bazi lineage group `ziping-corpus` (shared with classic.sanming-tonghui, so the two never pair for agree; it pairs only with classic.ditiansui) backing bazi.claim.relationship-attribution.v1; what its 妻宮 denotes is not yet verified. The page's 妻宮 or 妻宫 passages (around lines 2050, 2394, 2398, 2722, 3232, and 3808 of the pinned file, written with the simplified 妻宫, and line 4493, written with the traditional 妻宮) lie outside the 论妻妾 and 女命 sections this locator pins, so a future day-pillar record must cite its own lines. Likewise, 《淵海子平》 「取官星为夫星；七杀是偏夫」 (line 908, under 六亲总篇) and 「女命用官为夫、或杀」 (line 1280, under 滚浪桃花) lie outside the pinned sections, so a record that relies on them must cite its own exact lines. The 妻宮 note covers only lines containing the string 妻宮 or 妻宫. Readings of the spouse through the day (日) at line 912 (日为妻妾己身) (under 六亲总篇) lie outside the pinned sections, while lines 992 and 1006 lie inside 论妻妾 (lines 974 to 1009); a future day-pillar record must still cite its own exact lines for each of them. Individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
 
@@ -360,11 +347,9 @@ Apply these cards in the declared order below only when this profile is selected
 ## Profile source locators and revisions
 
 - Source `jinchenma94-bazi-skill`
-  - Locator: `references/classical-texts.md#L61-L67`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Support and assistance remain qualitative evidence dimensions without numeric weights or categorical thresholds; root status is unavailable because no reviewed emitted fact establishes it.
 - Source `jinchenma94-bazi-skill`
-  - Locator: `references/classical-texts.md#L89-L93`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Strength balancing remains an opt-in proposed position in the unresolved useful-god dispute.
 
@@ -454,27 +439,21 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `jinchenma94-bazi-skill`
-  - Locator: `references/classical-texts.md#L61-L67`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Exact hidden day-master occurrences and peer/resource assistance are kept separate; root status remains unavailable because the required life-stage rule is excluded, and categorical strength and outcome claims are not imported.
 - Source `jinchenma94-bazi-skill`
-  - Locator: `references/classical-texts.md#L68-L71`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Only the extreme-strong distinction (旺极宜泄不宜克, glossed as draining through output stars) is retained behind a separately established reviewed condition. The extreme-weak clause (衰极宜扶不宜帮) is not imported because the cited lines do not map 扶 or 帮 to resource or peer groups. Ordinary thresholds are not inferred and bridging remains a separate unresolved position.
 - Source `jinchenma94-bazi-skill`
-  - Locator: `references/wuxing-tables.md#L100-L112`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Ten God derivation groups support explicit occurrence classification, while personality and social-role meanings are excluded.
 - Source `jinchenma94-bazi-skill`
-  - Locator: `references/wuxing-tables.md#L128-L133`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Five-element generation and control cycles support qualitative counter-checks without outcome interpretation.
 - Source `jinchenma94-bazi-skill`
-  - Locator: `references/wuxing-tables.md#L157-L173`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Hidden-stem identity and order support exact occurrence records only, not root status; the following approximate percentage weights are excluded from the method.
 - Source `jinchenma94-bazi-method-authority.strength-balancing`
-  - Locator: `references/classical-texts.md#L61-L67`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Owner-attested method authority backing bazi.claim.strength-balancing-evidence.v1 (standards/reviews/bazi/strength-balancing-claim-rules.yaml).
 
@@ -487,11 +466,9 @@ Apply these cards in the declared order below only when this profile is selected
 ## Profile source locators and revisions
 
 - Source `jinchenma94-bazi-skill`
-  - Locator: `references/classical-texts.md#L16-L24`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Climate-adjustment conditions are retained as questions about explicit seasonal facts, not as universal element prescriptions or promised outcomes.
 - Source `jinchenma94-bazi-skill`
-  - Locator: `references/classical-texts.md#L89-L93`
   - Revision: `112a5d84cd1a001a0038cafca3be68d93e4c0cc9`
   - Normalization note: Climate adjustment remains an opt-in proposed position in the unresolved useful-god dispute.
 

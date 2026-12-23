@@ -9,23 +9,18 @@ Apply these cards in the declared order below only when this profile is selected
 ## Profile source locators and revisions
 
 - Source `yigram-najia-rules`
-  - Locator: `rules/palace-and-generation.md#palace-generation-and-shiying-positions`
   - Revision: `0bb53f14c1cd379afeeccaa5a3dbb8531686ffe9`
   - Normalization note: Jingfang eight-palace and Shi-Ying seed reference.
 - Source `johnson-liuyao-divination`
-  - Locator: `skill/liuyao-divination/SKILL.md#L20-L36`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Najia, month-day, and moving-change board reference.
 - Source `johnson-liuyao-divination`
-  - Locator: `skill/liuyao-divination/SKILL.md#L37-L76`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Pinned source order normalized into the seven procedure-only cards listed in primaryMethods.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/08-断卦步骤.md#L5-L22`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Pinned eight-step order normalized into method-card dependencies; conclusion-writing stages are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/08-断卦步骤.md#L23-L33`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Pinned per-step counter-checks retained to support the source-backed primaryMethods order.
 
@@ -105,19 +100,15 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `johnson-liuyao-divination`
-  - Locator: `skill/liuyao-divination/SKILL.md#L14-L19`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Scope distinctions retained while prediction and professional-domain examples are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/02-用神取用.md#L54-L63`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The explicit question-object prerequisite is retained; absolute result claims are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `skill/liuyao-divination/SKILL.md#L201-L203`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Professional-advice and factual-prediction boundaries are retained as prohibited inferences.
 - Source `johnson-liuyao-method-authority`
-  - Locator: `skill/liuyao-divination/SKILL.md#L14-L19`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Owner-attested method authority backing liuyao.claim.question-contract-scope.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
@@ -221,55 +212,42 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `johnson-liuyao-divination`
-  - Locator: `references/02-用神取用.md#L5-L14`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Object-to-relation mappings are conditionalized on explicit wording; diagnosis and gender assumptions are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/02-用神取用.md#L15-L32`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Common selection mappings are conditionalized on the declared object and never treated as universal outcomes.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/02-用神取用.md#L33-L43`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: World and response are retained as structural cross-checks without favorable or adverse result claims.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/02-用神取用.md#L44-L53`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Hidden-line lookup is retained as missing-visible-candidate procedure; asserted implications are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/02-用神取用.md#L54-L63`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Question-first selection and ambiguity handling are retained as ordered procedure.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/09-四神与有力无力.md#L7-L19`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Four-spirit definitions are reduced to exact element-cycle candidates because LiuyaoReading emits no four-spirit role IDs.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/09-四神与有力无力.md#L20-L27`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Generator support tests use only emitted state markers and changed element facts, without an effectiveness verdict.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/09-四神与有力无力.md#L28-L38`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Generator counterconditions are limited to emitted break, clash, and void markers; un-emitted stages are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/09-四神与有力无力.md#L39-L46`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Controller candidates are identified by the exact control cycle and evaluated only through available line facts.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/09-四神与有力无力.md#L47-L56`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Controller counterchecks preserve mixed or missing evidence rather than reversing or asserting an effect.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/09-四神与有力无力.md#L57-L62`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: A resolved focus element is retained as a hard prerequisite; root, viability, and outcome claims are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/09-四神与有力无力.md#L63-L66`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The indirect chain is retained only as an element-cycle candidate with no asserted force or domain meaning.
 - Source `johnson-liuyao-method-authority`
-  - Locator: `references/02-用神取用.md#L5-L14`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Owner-attested method authority backing liuyao.claim.use-spirit-selection.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
@@ -370,23 +348,18 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `johnson-liuyao-divination`
-  - Locator: `references/03-旺衰月日.md#L7-L12`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Month and day are retained as separate context inputs rather than a certainty rule.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/03-旺衰月日.md#L50-L62`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Only emitted support, break, and clash markers are retained; control, drain, expenditure, and combination claims are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/03-旺衰月日.md#L63-L69`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Aggregate strength language is replaced by an ordered comparison that preserves conflicting emitted states.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/03-旺衰月日.md#L88-L101`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: A distinct multiple-control inventory is implemented while categorical privilege, immunity, and damage claims are excluded.
 - Source `johnson-liuyao-method-authority`
-  - Locator: `references/03-旺衰月日.md#L7-L12`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Owner-attested method authority backing liuyao.claim.month-day-strength.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
@@ -508,55 +481,42 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `johnson-liuyao-divination`
-  - Locator: `references/04-动静暗破.md#L10-L22`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The exact six opposition pairs are retained for branch checks while month-break outcome meanings are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/04-动静暗破.md#L5-L9`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Explicit changing status is retained; narrative meanings of movement are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/04-动静暗破.md#L23-L51`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Only the dark-movement distinction is retained, requiring a static line with month-branch support that is struck by the day branch. The day-break distinction is not emitted because the reading carries no weak-state marker, and void is kept as a state rather than a criterion.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/04-动静暗破.md#L52-L79`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Void distinctions are retained only when ganzhi and changed branch facts support the conditional check.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/05-进退神化.md#L5-L25`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Exact same-element branch direction pairs are retained while directional result claims are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/05-进退神化.md#L26-L38`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Changed-to-primary element relations are retained as conditional structural comparisons, not outcomes.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/05-进退神化.md#L39-L48`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Changed branch void, break, and tomb checks are retained only when derivable from emitted ganzhi facts.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/05-进退神化.md#L49-L59`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The ordered transition questions are retained as procedure with a required counter-evidence pass.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/10-卦变反伏.md#L7-L21`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Palace element comparison is retained as an auxiliary pattern; absolute favorable and adverse claims are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/10-卦变反伏.md#L22-L30`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Reversal is conditionalized to exact emitted branch transitions; narrative domain outcomes are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/10-卦变反伏.md#L31-L39`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Repetition is conditionalized to complete emitted branch comparisons; narrative domain outcomes are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/10-卦变反伏.md#L40-L46`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The distinction checklist is retained only as an evidence test with unresolved status when incomplete.
 - Source `johnson-liuyao-method-authority`
-  - Locator: `references/04-动静暗破.md#L5-L9`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Owner-attested method authority backing liuyao.claim.moving-line-effects.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
@@ -655,23 +615,18 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `johnson-liuyao-divination`
-  - Locator: `references/04-动静暗破.md#L10-L22`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The exact opposition table is retained only for bilateral checks; predicted month-break effects are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/06-三合六合.md#L5-L42`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Triad sets use a local supported and unbroken dark-movement derivation plus a two-active-source threshold; asserted meanings are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/06-三合六合.md#L43-L65`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Exact branch pairs are retained with binding and activation treated as alternatives requiring facts.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/06-三合六合.md#L66-L77`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Clash interactions are retained as counter-checks without favorable or adverse outcome labels.
 - Source `johnson-liuyao-method-authority`
-  - Locator: `references/06-三合六合.md#L5-L42`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Owner-attested method authority backing liuyao.claim.combinations.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
@@ -765,31 +720,24 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `johnson-liuyao-divination`
-  - Locator: `references/04-动静暗破.md#L10-L22`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The exact opposition pairs are reused only to identify release candidates, not to import month-break meanings.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/07-墓库论.md#L5-L24`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Element-to-tomb mapping is retained as a deterministic candidate lookup without narrative meaning.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/07-墓库论.md#L25-L35`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Entry locations are retained only when the corresponding month, day, moving, or changed branch is emitted.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/07-墓库论.md#L36-L44`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Storage and constraint alternatives are conditionalized on independent strength markers, not assumed.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/07-墓库论.md#L45-L74`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Void and opposing-branch effects are retained as bilateral counter-checks; asserted outcomes are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/07-墓库论.md#L86-L98`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The summary is used only as a candidate checklist, never as a result template.
 - Source `johnson-liuyao-method-authority`
-  - Locator: `references/07-墓库论.md#L5-L24`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Owner-attested method authority backing liuyao.claim.tomb-storage.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 
@@ -901,39 +849,30 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `johnson-liuyao-divination`
-  - Locator: `references/04-动静暗破.md#L10-L22`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The exact opposition table is used for conditional trigger lookup only; month-break consequence claims are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/04-动静暗破.md#L52-L79`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Void state membership remains separate from value-fill and opposition trigger candidates; asserted effects are excluded.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/05-进退神化.md#L5-L25`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Exact progression and retreat pairs gate candidate triggers without importing direction or outcome meanings.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/06-三合六合.md#L43-L65`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Exact combine pairs support conditional pair-trigger lookup; binding and activation meanings remain unresolved.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/06-三合六合.md#L66-L77`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Combination-opposition interaction is retained only as a competing-trigger countercheck without valence.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/07-墓库论.md#L45-L74`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Tomb release branches and their bilateral element effects are retained as candidates, never promised windows.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/08-断卦步骤.md#L94-L123`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Selected rows become conditional candidates; progression uses current only, while retreat uses changed plus opposition, with counterchecks.
 - Source `johnson-liuyao-divination`
-  - Locator: `references/08-断卦步骤.md#L135-L137`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: The safety boundary is retained: method output is reflective procedure, not factual prediction or professional advice.
 - Source `johnson-liuyao-method-authority`
-  - Locator: `references/08-断卦步骤.md#L94-L123`
   - Revision: `1a5a78b513c0e7b46dfb29f74043bcf978c32a3e`
   - Normalization note: Owner-attested method authority backing liuyao.claim.timing.v1 (standards/reviews/liuyao/jingfang-zengshan-claim-rules.yaml).
 

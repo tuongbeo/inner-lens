@@ -9,11 +9,9 @@ Apply these cards in the declared order below only when this profile is selected
 ## Profile source locators and revisions
 
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `README.md#L69-L78`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Zhongzhou wholeness and evidence-chain principles are adapted as the default method pack; other named schools require separate explicit selection.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `SKILL.md#L50-L73`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The source's Zhongzhou-first declaration supports the school boundary, while mixed-school auxiliary use is rejected unless a separate reviewed profile is selected.
 
@@ -96,15 +94,12 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `SKILL.md#L130-L150`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The global-before-local order is adapted, while named source patterns and their outcome meanings are withheld unless separately normalized into canonical procedures.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `references/xingyao.md#L617-L626`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Interaction principles are narrowed to whole-chart evidence retrieval, per-star brightness preservation, and non-isolated analysis without adopting positive star meanings.
 - Source `linden-ziwei-method-authority`
-  - Locator: `SKILL.md#L130-L150`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Owner-attested method authority backing ziwei.claim.global-star-system.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 
@@ -179,15 +174,12 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `SKILL.md#L130-L150`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The source identifies Life and Body as global skeleton inputs; the card retains only their emitted canonical palace relationship and excludes personality meanings.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `references/gongwei.md#L257-L264`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The non-isolation principle is adapted to require palace-network evidence; age, causality, ranking, and unavailable palace theories in the same range are not adopted.
 - Source `linden-ziwei-method-authority`
-  - Locator: `SKILL.md#L130-L150`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Owner-attested method authority backing ziwei.claim.life-body-axis.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 
@@ -276,15 +268,12 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `SKILL.md#L173-L190`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The source's transformation-analysis phase is narrowed to canonical natal transformation occurrence retrieval; meanings, flying paths, and Qintian chains are not adopted.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `references/xingyao.md#L617-L626`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Per-star brightness and transformation inspection is adapted as fact inventory only, with whole-chart context and no positive star or transformation interpretation.
 - Source `linden-ziwei-method-authority`
-  - Locator: `SKILL.md#L173-L190`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Owner-attested method authority backing ziwei.claim.four-transformations.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 
@@ -366,31 +355,24 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `README.md#L69-L78`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Wholeness and evidence-chain principles are adapted into multi-group conditional reasoning; verification signals and their positive outcomes are not adopted.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `SKILL.md#L225-L232`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Evidence attribution, uncertainty, and restrained output are adapted while personality images, professional recommendations, and source-specific output claims are excluded.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `references/xingyao.md#L7-L17`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Only the emitted brightness ordering is adapted into structural expression statuses; positive and negative trait descriptions are not executable meanings.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `references/xingyao.md#L529-L534`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Only the three named pair-completeness relationships are adapted; all benefic labels, person descriptions, and outcome meanings remain excluded.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `references/xingyao.md#L617-L626`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Same-palace, trine, opposite, brightness, transformation, pair, and whole-chart procedures are narrowed to source-keyed structural classification without interpretation.
 - Source `linden-ziwei-method-authority`
-  - Locator: `README.md#L69-L78`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Owner-attested method authority backing ziwei.claim.domain-analysis.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 - Source `linden-ziwei-method-authority`
-  - Locator: `references/gongwei.md#L11-L19`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Only the palace identity of the palace table rows for 命宫, 夫妻宫, 财帛宫 and 官禄宫 is adopted, that is which palace corresponds to which of the four mapped domains of DOMAIN_PALACE_MAP; the 主掌 and 关键词 wording is not adopted as meaning, and for 命宫 the 性格 and 先天禀赋 wording is explicitly not adopted. The person-level columns (e.g. 感情模式、配偶特征、婚姻质量), the yin-yang and five-phase columns, and every other palace row stay excluded.
 
@@ -475,15 +457,12 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `references/gongwei.md#L143-L153`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The decade-direction rule by gender and birth-year stem is the only derivation rule the source states; the same file's overlay principles, strength tables, and fortune statements are not adopted.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `SKILL.md#L192-L205`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Only lines 194-197 are relied on, namely locating the current decade by start and end age is retained as a procedure over the calculator's window; the following interpretation steps and the decade-theme judgment are not adopted.
 - Source `linden-ziwei-method-authority`
-  - Locator: `references/gongwei.md#L143-L153`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Owner-attested method authority backing ziwei.claim.long-cycle-window.v1 (standards/reviews/ziwei/zhongzhou-long-cycle-claim-rules.yaml).
 
@@ -560,19 +539,15 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `SKILL.md#L192-L205`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Only the processing order natal, decade, then annual and the use of a horoscope tool are relied on; no annual formula is stated, so the annual palace and window are calculator facts validated by the oracle. The following interpretation steps and themes are not adopted.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `SKILL.md#L173-L190`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Only retrieving the transformations is relied on; the transformation meanings and flying paths are not adopted. references/sihua.md disagrees with the calculator and the oracle at the stem Geng and is not used as a basis.
 - Source `linden-ziwei-method-authority`
-  - Locator: `SKILL.md#L192-L205`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Owner-attested method authority backing ziwei.claim.annual-window.v1 (standards/reviews/ziwei/zhongzhou-annual-claim-rules.yaml).
 - Source `linden-ziwei-method-authority`
-  - Locator: `SKILL.md#L173-L190`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Owner-attested method authority backing ziwei.claim.annual-transformations.v1 (standards/reviews/ziwei/zhongzhou-annual-claim-rules.yaml).
 
@@ -648,7 +623,6 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `classic.ziwei-doushu-quanshu`
-  - Locator: `紫微斗數全書/卷一@7913704; 紫微斗數全書/卷二@1963110 (九官禄); 紫微斗數全書/卷三@2268626`
   - Revision: `850736`
   - Normalization note: Pinned classical text cited by name as the only Ziwei lineage group `ziwei-doushu-quanshu` backing ziwei.claim.career-attribution.v1; only 卷一 to 卷三 are pinned, so a record can be single-source but never agree. Individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
 
@@ -726,7 +700,6 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `classic.ziwei-doushu-quanshu`
-  - Locator: `紫微斗數全書/卷二@1963110 (三妻妾)`
   - Revision: `850736`
   - Normalization note: Pinned classical text cited by name as the only Ziwei lineage group `ziwei-doushu-quanshu` backing ziwei.claim.relationship-attribution.v1; its spouse-palace section 三妻妾 (the third palace in order, the spouse palace Phu Thê; 三 is the ordinal number, not "three wives"; an editorial gloss, not the source's wording) is mostly written for a male chart (妻, 娶, 新郎; a few lines name 男女 or 夫), and only 卷一 to 卷三 of a community Wikisource transcription with an unstated base edition are pinned, so a record can be single-source but never agree. Individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
 
