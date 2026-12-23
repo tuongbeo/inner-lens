@@ -105,8 +105,70 @@ describe("claude plugin skills and folder limits", () => {
       expect(source[changed[0]!]!.startsWith("7. ")).toBe(true);
       expect(plugin[changed[0]!]!.startsWith("7. ")).toBe(true);
     }
-    for (const rel of ["skills/synthesize-metaphysics/SKILL.md", "references/report-contract.md"]) {
+    for (const rel of ["skills/synthesize-metaphysics/SKILL.md"]) {
       expect(readText(`${PLUGIN_DIR}/${rel}`)).toBe(readText(rel));
+    }
+  });
+
+  it("claude method packs differ from the source only by removed Locator lines and line anchors", () => {
+    for (const system of ["bazi", "liuyao", "ziwei"]) {
+      const rel = `skills/interpret-${system}/references/method-pack.md`;
+      const expected = readText(rel).split("\n").filter((line) => !line.startsWith("  - Locator: "))
+        .map((line) => line.replace(/\.md#L\d+(?:-L\d+)?/g, ".md"));
+      expect(readText(`${PLUGIN_DIR}/${rel}`).split("\n"), system).toEqual(expected);
+    }
+  });
+
+  it("claude report contract keeps every constraint row without $ keywords", () => {
+    const rel = "references/report-contract.md";
+    const rename = (value: unknown): unknown => {
+      if (Array.isArray(value)) return value.map(rename);
+      if (typeof value === "string") return value.replace(/^\$(defs|ref|comment)$/, "$1").replace(/^#\/\$defs/, "#/defs");
+      if (value === null || typeof value !== "object") return value;
+      return Object.fromEntries(Object.entries(value)
+        .filter(([key]) => key !== "$id" && key !== "$schema")
+        .map(([key, inner]) => [key.replace(/^\$(defs|ref|comment)$/, "$1"), rename(inner)]));
+    };
+    const ROW = /^- `(#[^`]*)`: `(.*)`$/;
+    const source = readText(rel).split("\n");
+    const plugin = readText(`${PLUGIN_DIR}/${rel}`).split("\n");
+    expect(plugin.length).toBe(source.length);
+    source.forEach((line, index) => {
+      const row = ROW.exec(line);
+      if (row === null) return expect(plugin[index]).toBe(line);
+      const actual = ROW.exec(plugin[index]!)!;
+      expect(actual[1]).toBe(row[1]!.replace("#/$defs", "#/defs"));
+      expect(JSON.parse(actual[2]!)).toEqual(rename(JSON.parse(row[2]!)));
+    });
+  });
+
+  it("renderClaudePluginSkills fails loudly when a rewrite finds nothing or leaves a Locator", () => {
+    const tmp = mkdtempSync(join(tmpdir(), "claude-plugin-"));
+    const write = (rel: string, text: string): void => {
+      mkdirSync(dirname(join(tmp, rel)), { recursive: true });
+      writeFileSync(join(tmp, rel), text);
+    };
+    const pack = "skills/interpret-x/references/method-pack.md";
+    try {
+      write(pack, "# pack\n");
+      expect(() => renderClaudePluginSkills(tmp)).toThrow(/Locator/);
+      write(pack, "  - Locator: `a.md#L1`\n    * Locator: `b.md#L2`\n");
+      expect(() => renderClaudePluginSkills(tmp)).toThrow(/Locator/);
+      rmSync(join(tmp, pack));
+      write("references/report-contract.md", "# contract\n");
+      expect(() => renderClaudePluginSkills(tmp)).toThrow(/report contract/);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("holds no text the directory policy check is known to flag", () => {
+    const LINKS_ALLOWED = ["README.md", ".claude-plugin/plugin.json", ".mcp.json"];
+    for (const rel of files.filter((path) => !path.endsWith(".png"))) {
+      const text = readText(`${PLUGIN_DIR}/${rel}`);
+      expect(text, rel).not.toMatch(/\$[A-Za-z_{]/);
+      expect(text, rel).not.toMatch(/Locator:|#L\d|--plugin-dir|\bhooks\b/i);
+      if (!LINKS_ALLOWED.includes(rel)) expect(text, rel).not.toMatch(/https?:\/\//);
     }
   });
 

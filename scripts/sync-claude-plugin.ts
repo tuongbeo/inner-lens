@@ -14,6 +14,19 @@ const CLAUDE_REPORT_STEP = "7. **present_report** Stop after the validator resul
 const WIDGET_STEP = /^7\. \*\*render_widget\*\*.*$/gm;
 const INTERPRET_SKILL = /^skills\/interpret-[^/]+\/SKILL\.md$/;
 
+// The Claude directory check reads source locators (`SKILL.md#L170`) as links and agent file names,
+// and JSON Schema keywords such as `$defs` as shell variables. Neither changes what Claude must do,
+// so the Claude copy drops the locators and spells the keywords without `$`. The `$` anchors inside
+// `pattern` values stay, because removing them would change the constraint.
+const METHOD_PACK = /^skills\/interpret-[^/]+\/references\/method-pack\.md$/;
+const LOCATOR_LINE = /^  - Locator: .*\n/gm;
+// Method text also cites a few source positions inline. The files are not shipped, so the line
+// anchor goes and the sentence stays.
+const LINE_ANCHOR = /(\.md)#L\d+(?:-L\d+)?/g;
+const REPORT_CONTRACT = "references/report-contract.md";
+const SCHEMA_IDENTITY_ENTRY = /"\$(?:id|schema)":"[^"]*",/g;
+const SCHEMA_KEYWORD = /\$(defs|ref|comment)\b/g;
+
 function listFiles(rootDir: string, directory: string): string[] {
   const absolute = join(rootDir, directory);
   if (!existsSync(absolute)) return [];
@@ -25,25 +38,47 @@ function listFiles(rootDir: string, directory: string): string[] {
     .sort();
 }
 
-function toClaudeSkill(sourcePath: string, markdown: string): string {
-  if (!INTERPRET_SKILL.test(sourcePath)) return markdown;
+function toClaudeInterpretSkill(sourcePath: string, markdown: string): string {
   if ((markdown.match(WIDGET_STEP) ?? []).length !== 1) {
     throw new Error(`Expected exactly one report widget step 7 in ${sourcePath}; update scripts/sync-claude-plugin.ts to match the generated Skill`);
   }
   return markdown.replace(WIDGET_STEP, () => CLAUDE_REPORT_STEP);
 }
 
+function toClaudeMethodPack(sourcePath: string, markdown: string): string {
+  const stripped = markdown.replace(LOCATOR_LINE, "");
+  if (stripped === markdown || /Locator:/i.test(stripped)) {
+    throw new Error(`Expected every Locator line in ${sourcePath} to be a "  - Locator: " line; update scripts/sync-claude-plugin.ts to match the generated method pack`);
+  }
+  return stripped.replace(LINE_ANCHOR, "$1");
+}
+
+function toClaudeReportContract(markdown: string): string {
+  if (!['"$id"', '"$schema"', "$defs"].every((keyword) => markdown.includes(keyword))) {
+    throw new Error("Expected $ keywords in the report contract; update scripts/sync-claude-plugin.ts to match the generated reference");
+  }
+  return markdown.replace(SCHEMA_IDENTITY_ENTRY, "").replace(SCHEMA_KEYWORD, "$1");
+}
+
+function toClaudeFile(sourcePath: string, markdown: string): string {
+  if (INTERPRET_SKILL.test(sourcePath)) return toClaudeInterpretSkill(sourcePath, markdown);
+  if (METHOD_PACK.test(sourcePath)) return toClaudeMethodPack(sourcePath, markdown);
+  if (sourcePath === REPORT_CONTRACT) return toClaudeReportContract(markdown);
+  return markdown;
+}
+
 /**
  * Every file under `skills/` and `references/` mapped to its place in the Claude plugin folder.
- * Keys are repo-root-relative. Values are the source file contents, except the interpret skills'
- * report step (see CLAUDE_REPORT_STEP).
+ * Keys are repo-root-relative. Values are the source file contents, except three Claude-only
+ * rewrites: the interpret skills' report step (see CLAUDE_REPORT_STEP), the method packs' Locator
+ * lines and inline line anchors, and the report contract's `$` schema keywords.
  */
 export function renderClaudePluginSkills(rootDir = process.cwd()): Map<string, string> {
   const outputs = new Map<string, string>();
   for (const directory of MIRRORED_DIRECTORIES) {
     for (const sourcePath of listFiles(rootDir, directory)) {
       const markdown = readFileSync(join(rootDir, sourcePath), "utf8");
-      outputs.set(`${PLUGIN_ROOT}/${sourcePath}`, toClaudeSkill(sourcePath, markdown));
+      outputs.set(`${PLUGIN_ROOT}/${sourcePath}`, toClaudeFile(sourcePath, markdown));
     }
   }
   return outputs;

@@ -9,11 +9,9 @@ Apply these cards in the declared order below only when this profile is selected
 ## Profile source locators and revisions
 
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `README.md#L69-L78`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Zhongzhou wholeness and evidence-chain principles are adapted as the default method pack; other named schools require separate explicit selection.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `SKILL.md#L50-L73`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The source's Zhongzhou-first declaration supports the school boundary, while mixed-school auxiliary use is rejected unless a separate reviewed profile is selected.
 
@@ -96,15 +94,12 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `SKILL.md#L130-L150`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The global-before-local order is adapted, while named source patterns and their outcome meanings are withheld unless separately normalized into canonical procedures.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `references/xingyao.md#L617-L626`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Interaction principles are narrowed to whole-chart evidence retrieval, per-star brightness preservation, and non-isolated analysis without adopting positive star meanings.
 - Source `linden-ziwei-method-authority`
-  - Locator: `SKILL.md#L130-L150`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Owner-attested method authority backing ziwei.claim.global-star-system.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 
@@ -179,15 +174,12 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `SKILL.md#L130-L150`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The source identifies Life and Body as global skeleton inputs; the card retains only their emitted canonical palace relationship and excludes personality meanings.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `references/gongwei.md#L257-L264`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The non-isolation principle is adapted to require palace-network evidence; age, causality, ranking, and unavailable palace theories in the same range are not adopted.
 - Source `linden-ziwei-method-authority`
-  - Locator: `SKILL.md#L130-L150`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Owner-attested method authority backing ziwei.claim.life-body-axis.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 
@@ -276,15 +268,12 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `SKILL.md#L173-L190`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The source's transformation-analysis phase is narrowed to canonical natal transformation occurrence retrieval; meanings, flying paths, and Qintian chains are not adopted.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `references/xingyao.md#L617-L626`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Per-star brightness and transformation inspection is adapted as fact inventory only, with whole-chart context and no positive star or transformation interpretation.
 - Source `linden-ziwei-method-authority`
-  - Locator: `SKILL.md#L173-L190`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Owner-attested method authority backing ziwei.claim.four-transformations.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 
@@ -366,31 +355,24 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `README.md#L69-L78`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Wholeness and evidence-chain principles are adapted into multi-group conditional reasoning; verification signals and their positive outcomes are not adopted.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `SKILL.md#L225-L232`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Evidence attribution, uncertainty, and restrained output are adapted while personality images, professional recommendations, and source-specific output claims are excluded.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `references/xingyao.md#L7-L17`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Only the emitted brightness ordering is adapted into structural expression statuses; positive and negative trait descriptions are not executable meanings.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `references/xingyao.md#L529-L534`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Only the three named pair-completeness relationships are adapted; all benefic labels, person descriptions, and outcome meanings remain excluded.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `references/xingyao.md#L617-L626`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Same-palace, trine, opposite, brightness, transformation, pair, and whole-chart procedures are narrowed to source-keyed structural classification without interpretation.
 - Source `linden-ziwei-method-authority`
-  - Locator: `README.md#L69-L78`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Owner-attested method authority backing ziwei.claim.domain-analysis.v1 (standards/reviews/ziwei/zhongzhou-domain-claim-rules.yaml).
 - Source `linden-ziwei-method-authority`
-  - Locator: `references/gongwei.md#L11-L19`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Only the palace identity of the palace table rows for 命宫, 夫妻宫, 财帛宫 and 官禄宫 is adopted, that is which palace corresponds to which of the four mapped domains of DOMAIN_PALACE_MAP; the 主掌 and 关键词 wording is not adopted as meaning, and for 命宫 the 性格 and 先天禀赋 wording is explicitly not adopted. The person-level columns (e.g. 感情模式、配偶特征、婚姻质量), the yin-yang and five-phase columns, and every other palace row stay excluded.
 
@@ -424,7 +406,7 @@ This method card is unavailable in this release: do not apply it or follow its p
 
 1. Require a bound temporalResult (omds.ziwei-temporal-profile.v1) computed for the same natal calculation, school, time basis, and target period as the reading contract, and a target year supplied by the user. If either is missing, return this card as unavailable; never choose a year from the current clock and never request a long-cycle target, because the temporal tool resolves the enclosing long-cycle automatically alongside an annual, monthly, or daily target.
 2. Select exactly one occurrence with layer === long-cycle whose half-open [startInstant, endInstant) contains the requested target. If none or more than one qualifies, record unavailable evidence. Never derive an age or a decade from the current date, display.decadal, display ages, source prose, or a library label.
-3. Record the decade palace as the exact evidence occurrences[i].palaceId of the selected occurrence together with its decadal scope occurrences[i].scopeIds[0], and record the window as the exact startInstant and endInstant strings. The window is a calculated fact validated against the independent ziwei-temporal-oracle; the cited method authority supports only the decade-direction rule (references/gongwei.md#L143-L153) and locating the current decade by age range (SKILL.md#L192-L205).
+3. Record the decade palace as the exact evidence occurrences[i].palaceId of the selected occurrence together with its decadal scope occurrences[i].scopeIds[0], and record the window as the exact startInstant and endInstant strings. The window is a calculated fact validated against the independent ziwei-temporal-oracle; the cited method authority supports only the decade-direction rule (references/gongwei.md) and locating the current decade by age range (SKILL.md).
 4. Emit a timeline entry only with layer long-cycle, whose window equals the selected occurrence's startInstant, a slash, and its endInstant, verbatim, and which cites the material block recording this fact. Leave themes empty and set clarity to bounded; a window that differs from the selected occurrence is invalid.
 5. Do not interpret the decade. Assign no meaning to the decade palace, no favorable or adverse label, no comparison with the natal chart, no four transformations, no strength or score, no event or outcome, and no calendar date other than the two window boundaries returned by the calculator.
 6. Keep the monthly and daily layers as explicit report limitations even when the temporal profile also contains occurrences for them; annual is owned by ziwei.method.annual-cycle.v1; no claim rule is active for monthly or daily, and an occurrence from them cannot be cited.
@@ -475,15 +457,12 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `references/gongwei.md#L143-L153`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: The decade-direction rule by gender and birth-year stem is the only derivation rule the source states; the same file's overlay principles, strength tables, and fortune statements are not adopted.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `SKILL.md#L192-L205`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Only lines 194-197 are relied on, namely locating the current decade by start and end age is retained as a procedure over the calculator's window; the following interpretation steps and the decade-theme judgment are not adopted.
 - Source `linden-ziwei-method-authority`
-  - Locator: `references/gongwei.md#L143-L153`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Owner-attested method authority backing ziwei.claim.long-cycle-window.v1 (standards/reviews/ziwei/zhongzhou-long-cycle-claim-rules.yaml).
 
@@ -506,8 +485,8 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 
 1. Require a bound temporalResult (omds.ziwei-temporal-profile.v1) computed for the same natal calculation, school, time basis, and target period as the reading contract, with an annual target the user named as a lunar year. If it is missing, return this card as unavailable; never choose a year from the current clock.
 2. Select exactly one occurrence with layer annual and occurrenceKey annual-self whose half-open [startInstant, endInstant) contains the requested target. If none or more than one qualifies, record unavailable evidence; never derive the year from the current date, a display label, source prose, or a library label.
-3. Record the annual palace as the exact evidence occurrences[i].palaceId of the selected occurrence together with its yearly scope occurrences[i].scopeIds[0], and record the window as the exact startInstant and endInstant strings (UTC). The annual palace and window are calculated facts validated against the independent ziwei-temporal-oracle; the cited method authority supports only the processing order natal, decade, then annual and the use of a horoscope tool (SKILL.md#L192-L205), not an annual formula.
-4. Record each annual transformation quadruple as three pieces of evidence of the same relationFacts[i], where participantIds[0] is the palace, participantIds[1] is the star, and transformationId is the transformation, and only when that relationFact has relationId exactly ziwei.relation.transformation-ownership and activationLayer annual; never cite any other relationFact of the annual layer. The stem-to-transformation table is a calculated fact validated against the ziwei-temporal-oracle; the cited method authority supports only retrieving transformations (SKILL.md#L173-L190), and its references/sihua.md table disagrees with the calculator and the oracle at the stem Geng, so that table is not used.
+3. Record the annual palace as the exact evidence occurrences[i].palaceId of the selected occurrence together with its yearly scope occurrences[i].scopeIds[0], and record the window as the exact startInstant and endInstant strings (UTC). The annual palace and window are calculated facts validated against the independent ziwei-temporal-oracle; the cited method authority supports only the processing order natal, decade, then annual and the use of a horoscope tool (SKILL.md), not an annual formula.
+4. Record each annual transformation quadruple as three pieces of evidence of the same relationFacts[i], where participantIds[0] is the palace, participantIds[1] is the star, and transformationId is the transformation, and only when that relationFact has relationId exactly ziwei.relation.transformation-ownership and activationLayer annual; never cite any other relationFact of the annual layer. The stem-to-transformation table is a calculated fact validated against the ziwei-temporal-oracle; the cited method authority supports only retrieving transformations (SKILL.md), and its references/sihua.md table disagrees with the calculator and the oracle at the stem Geng, so that table is not used.
 5. Emit a timeline entry only with layer annual, whose window equals the selected occurrence's startInstant, a slash, and its endInstant, verbatim, and which cites the material block recording this fact. Leave themes empty and set clarity to bounded; a window that differs from the selected occurrence is invalid.
 6. Do not interpret the annual layer. Assign no meaning to the annual palace or to any transformation, no favorable or adverse label, no stacking with natal-year or decade transformations, no theme, no strength or score, no event or outcome, and no calendar date other than the two window boundaries returned by the calculator. Do not compare with the natal chart even when the occurrenceKeys of a relationFact contain natal-life-palace.
 7. Keep the decade transformations, monthly, and daily layers as explicit report limitations even when the temporal profile contains occurrences for them; no claim rule is active for them and they cannot be cited. Do not state a leap month as a calculator fact.
@@ -560,19 +539,15 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `SKILL.md#L192-L205`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Only the processing order natal, decade, then annual and the use of a horoscope tool are relied on; no annual formula is stated, so the annual palace and window are calculator facts validated by the oracle. The following interpretation steps and themes are not adopted.
 - Source `linden-ziwei-doushu-skill`
-  - Locator: `SKILL.md#L173-L190`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Only retrieving the transformations is relied on; the transformation meanings and flying paths are not adopted. references/sihua.md disagrees with the calculator and the oracle at the stem Geng and is not used as a basis.
 - Source `linden-ziwei-method-authority`
-  - Locator: `SKILL.md#L192-L205`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Owner-attested method authority backing ziwei.claim.annual-window.v1 (standards/reviews/ziwei/zhongzhou-annual-claim-rules.yaml).
 - Source `linden-ziwei-method-authority`
-  - Locator: `SKILL.md#L173-L190`
   - Revision: `a842dd65dabdc4ce42ec9688b88ae876858a9977`
   - Normalization note: Owner-attested method authority backing ziwei.claim.annual-transformations.v1 (standards/reviews/ziwei/zhongzhou-annual-claim-rules.yaml).
 
@@ -648,7 +623,6 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `classic.ziwei-doushu-quanshu`
-  - Locator: `紫微斗數全書/卷一@7913704; 紫微斗數全書/卷二@1963110 (九官禄); 紫微斗數全書/卷三@2268626`
   - Revision: `850736`
   - Normalization note: Pinned classical text cited by name as the only Ziwei lineage group `ziwei-doushu-quanshu` backing ziwei.claim.career-attribution.v1; only 卷一 to 卷三 are pinned, so a record can be single-source but never agree. Individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
 
@@ -726,7 +700,6 @@ Preserve supporting, counter, conflict, and unavailable states separately. Never
 ### Source locators and revisions
 
 - Source `classic.ziwei-doushu-quanshu`
-  - Locator: `紫微斗數全書/卷二@1963110 (三妻妾)`
   - Revision: `850736`
   - Normalization note: Pinned classical text cited by name as the only Ziwei lineage group `ziwei-doushu-quanshu` backing ziwei.claim.relationship-attribution.v1; its spouse-palace section 三妻妾 (the third palace in order, the spouse palace Phu Thê; 三 is the ordinal number, not "three wives"; an editorial gloss, not the source's wording) is mostly written for a male chart (妻, 娶, 新郎; a few lines name 男女 or 夫), and only 卷一 to 卷三 of a community Wikisource transcription with an unstated base edition are pinned, so a record can be single-source but never agree. Individual attribution records carry their own verbatim quotes and locators, and the text carries no method authority.
 
